@@ -1599,6 +1599,13 @@ real refusal and success markers keep their timestamps or remain absent.
 Gemini retries after
 a per-minute quota error only within the session already running.
 
+O6.88. When the mission folder holds a copy of the code in `repo/`, the launcher
+counts at the end the files that differ from the version checked out at the
+start, new files included, and prints the number. The count runs inside the
+sandbox, because the mission can write the Git settings of its copy. A normal
+end with no changed file records « aucun fichier modifié » instead of
+« réussie ». A mission that only reads receives no copy.
+
 O6.84. OpenAI is declared there as the provider `openai`, with the key in
 `~/.config/opencode/openai.key`, readable by the user only. The launcher accepts
 only the Codex model named in CLAUDE_PROJECT.md, at medium effort. The spending

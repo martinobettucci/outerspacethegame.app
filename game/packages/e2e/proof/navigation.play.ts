@@ -73,7 +73,8 @@ test('Turn, pan, back out, compare a real flight receipt, reconnect and track it
   await key('ArrowDown');
   await key('Enter');
   await button('Adjust course').waitFor();
-  await expect(button('Adjust course')).toBeFocused();
+  await expect(button('Adjust course')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Review course' })).toBeFocused();
   await key('Escape');
   await expect(surface).toBeFocused();
   await key('Escape');

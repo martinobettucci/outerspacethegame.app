@@ -76,7 +76,8 @@ test('With GPU disabled retain manual flight, surface commands and re-entry', as
   await key('Shift+ArrowLeft');
   await key('ArrowDown');
   await key('Enter');
-  await expect(button('Adjust course')).toBeFocused();
+  await expect(button('Adjust course')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Review course' })).toBeFocused();
   await key('Escape');
   await key('Escape');
   await button('Reset view').click();

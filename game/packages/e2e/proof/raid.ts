@@ -69,11 +69,15 @@ export async function conductRaid(
     await surface();
   };
   const key = (k: string) => page.keyboard.press(k);
-  const stepTo = async (label: RegExp) => {
+  const stepTo = async (label: RegExp, pointer = false) => {
     const target = page.getByRole('button', { name: label }).first();
     await expect(target).toBeAttached({ timeout: 20000 });
-    for (let i = 0; i < 130 && !(await target.and(page.locator(':focus')).count()); i++) await key('Tab');
-    await expect(target).toBeFocused();
+    // A repair lasts less than a minute: the backup display takes the pointer the second time.
+    if (pointer) await target.click();
+    else {
+      for (let i = 0; i < 130 && !(await target.and(page.locator(':focus')).count()); i++) await key('Tab');
+      await expect(target).toBeFocused();
+    }
     console.log('Selected', (await target.getAttribute('aria-label')) ?? (await target.innerText()));
     if (!capture && !fallback) {
       const plate = page.getByRole('group', { name: 'Site condition' });
@@ -89,7 +93,7 @@ export async function conductRaid(
       await expect(target).toContainText('HP');
       await shot(label.source.includes('Repair') ? '10b-radar-repair' : '02b-radar');
     }
-    await key('Enter');
+    if (!pointer) await key('Enter');
   };
   const condition = page.getByRole('region', { name: 'Site condition' });
   const damage = /^Tile .*Damaged/;
@@ -212,7 +216,7 @@ export async function conductRaid(
       await button('Audio mixer').click();
     }
     await reconnect();
-    await stepTo(/^Tile .*Repair in progress/);
+    await stepTo(/^Tile .*Repair in progress/, fallback);
     await button('Inspect damage up close').click();
     if (fallback) {
       const area = page.getByRole('group', { name: 'Parcel inspection' });

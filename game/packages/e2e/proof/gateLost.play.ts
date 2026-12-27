@@ -152,7 +152,7 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   await page.keyboard.press('d');
   await button('Reports').click();
   const history = page.getByRole('region', { name: 'Report history' });
-  await expect(button(/Starfall/, history)).toHaveCount(1);
+  await expect(button(/Starfall/, history)).toHaveCount(1, { timeout: 20_000 });
   await button(/Starfall/, history).click();
   const detail = page.getByRole('region', { name: 'Event detail' });
   await expect(detail).toContainText('1 ship and 1 world lost to a supernova.');

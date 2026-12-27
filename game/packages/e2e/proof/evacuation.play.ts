@@ -62,6 +62,7 @@ test('Protect residual residents or review and commit the last sailing from Drax
     await expect(nav).toBeVisible();
   }
   let lastCount = 0;
+  const staying = cabin.locator('b').filter({ hasText: /stay home$/ });
   async function plan() {
     await command();
     await expect(cabin).toContainText('0/800k');
@@ -73,7 +74,7 @@ test('Protect residual residents or review and commit the last sailing from Drax
     expect(capacity).toBeLessThanOrEqual(800);
     if (!lastCount) lastCount = capacity;
     await expect(slider).toHaveValue(String(lastCount));
-    await expect(cabin).toContainText(/(\b0|\d[\d,]*k) stay home/);
+    await expect(staying).toHaveText(/^(0|\d[\d,]*k) stay home$/);
   }
   await page.goto('/');
   await enter('E-mail', 'atlas-30476766@atg.local');
@@ -86,7 +87,7 @@ test('Protect residual residents or review and commit the last sailing from Drax
   await wait(1350);
   await shot('01-origin');
   await plan();
-  const remaining = count((await cabin.innerText()).match(/(\b0|\d[\d,]*k) stay home/)![1]!);
+  const remaining = count((await staying.innerText()).match(/^(0|\d[\d,]*k) stay home$/)![1]!);
   if (remaining > 0) {
     // At most two whole residents can remain after flooring three classes.
     expect(remaining).toBeLessThanOrEqual(2);

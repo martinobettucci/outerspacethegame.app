@@ -101,6 +101,7 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
     await pays.press('Enter');
     await reach(button(/^Open pod/));
     await expect(cards).toHaveCount(before + 1, { timeout: 25_000 });
+    await expect.poll(() => people.length).toBe(before + 1);
     const recruit = people.at(-1)!;
     const reveal = page.locator('.pod-reveal');
 

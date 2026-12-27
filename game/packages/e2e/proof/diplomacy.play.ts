@@ -500,7 +500,7 @@ async function revisit(host: Page, proof: TestInfo) {
   await expect(allowance).toContainText('12');
   await frame(host, proof, '29-allowance-calculator');
   await read(host, 'Exact rule & formula').click();
-  await expect(manual.getByText('Read each row in order', { exact: false })).toBeVisible();
+  await expect(manual.getByRole('listitem').filter({ hasText: 'Hail window' })).toContainText('24 real h');
   await frame(host, proof, '30-codex-rules');
   await host.keyboard.press('Escape');
   await expect(manual).toHaveCount(0);

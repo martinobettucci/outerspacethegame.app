@@ -57,6 +57,7 @@ import { battleRange, inRange, orbitGround, rangeName, rangeOf, reportRange } fr
 import { api, type GalaxyBody } from '../../api';
 import './engagementWatch.css';
 import { routeValue } from '../../i18n/issuedNames';
+import { shotName } from '../../i18n/combatMail';
 
 type WatchProps = { board: CombatBoard; controls: Controls; selected?: string };
 function theaterName(w: CombatWatch, fr: boolean) {
@@ -415,7 +416,7 @@ function Theater({
           ? labels.unitNames[hit.replay.from.key]
           : hit.replay?.from.kind === 'screen'
             ? t('Screen', 'Défense')
-            : hit.source;
+            : shotName(hit.replay?.from, hit.source, board.ships);
       const to =
         hit.replay?.to.kind === 'unit'
           ? labels.unitNames[hit.replay.to.key]
@@ -423,7 +424,7 @@ function Theater({
             ? t('Screen', 'Défense')
             : hit.replay?.to.kind === 'structure'
               ? t('Building', 'Bâtiment')
-              : hit.target;
+              : shotName(hit.replay?.to, hit.target, board.ships);
       return (
         (name ? name + ' · ' : '') +
         from +

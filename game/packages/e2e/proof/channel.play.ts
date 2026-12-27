@@ -39,7 +39,12 @@ test('Channel four pairs a governor and a pilot by their visited ports', async (
     await tab(guest, 'Depots').click();
     await shot(guest, proof, '07-depot');
     await expect(tv(guest)).toContainText('Drarim');
-    await expect(tv(guest).getByRole('row').filter({ hasText: 'Silicon' })).toContainText('30 T');
+    const siliconRow = tv(guest).getByRole('row').filter({ hasText: 'Silicon' });
+    await expect(siliconRow).toBeVisible();
+    // The Forged of the port wear out a few kilograms of the 30 T delivered.
+    const held = Number((await siliconRow.innerText()).match(/([\d.]+)\s*T/)![1]);
+    expect(held).toBeGreaterThan(29.7);
+    expect(held).toBeLessThanOrEqual(30);
     await expect(button(tv(guest), 'Set share · Silicon')).toBeEnabled();
     expect(errors).toEqual([]);
   } finally {

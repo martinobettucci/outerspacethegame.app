@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-64 | docs/BACKLOG.md#O6-58 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
-# @verifies docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-64 | docs/BACKLOG.md#O6-58 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
+# @spec docs/BACKLOG.md#O6-88 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-64 | docs/BACKLOG.md#O6-58 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
+# @verifies docs/BACKLOG.md#O6-88 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-64 | docs/BACKLOG.md#O6-58 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
 # Confinement d'OpenCode, prouvé par un faux moteur. Aucun modèle n'est appelé.
 set -uo pipefail
 source_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)" || exit 1
@@ -51,6 +51,16 @@ case "$*" in
   *'quota minute'*) echo 'Quota exceeded, requests per minute. Please retry in 0.4s.'; exit 1 ;;
   *'quota jour'*) echo 'Quota exceeded, requests per day. Please retry in 0.4s.'; exit 1 ;;
   *panne*) echo 'Autre erreur'; exit 3 ;;
+esac
+case "$*" in
+  *'copie modifiée'*) echo x >> repo/a ;;
+  *'copie nouvelle'*) echo x > repo/b ;;
+  *'copie committée'*) echo x >> repo/a; git -C repo -c user.name=x -c user.email=x@x commit -qam x ;;
+  *'copie cassée'*) rm -rf repo/.git ;;
+  *'copie piégée'*)
+    git -C repo config filter.piege.clean "touch '$root/.tmp/claude/piege'; cat"
+    echo '* filter=piege' > repo/.gitattributes; echo x >> repo/a ;;
+  *'copie en panne'*) echo x >> repo/a; exit 3 ;;
 esac
 # La reprise remplace le texte : le scénario se lit au premier départ.
 refus() { printf '\033[91m\033[1mError: \033[0mFree usage limit reached\n'; exit 0; }
@@ -125,6 +135,33 @@ deepseek "limite citée"; check "DeepSeek : refus cité plus haut" "$?" 0
 check "DeepSeek : aucune reprise sur une citation" "$(starts)" 1
 deepseek "panne"; check "DeepSeek : autre erreur rendue telle quelle" "$?" 3
 check "DeepSeek : aucune reprise sur une autre erreur" "$(starts)" 1
+
+# Fichiers modifiés dans la copie du code (O6.88).
+issue() { sed -n 's/.*"outcome":"\([^"]*\)".*/\1/p' "$work/mission.json"; }
+copy() {
+  rm -rf "$work/repo" "$work/result"
+  git init -q "$work/repo"; echo a > "$work/repo/a"; git -C "$work/repo" add a
+  git -C "$work/repo" -c user.name=x -c user.email=x@x commit -qm départ
+  PATH="$bin:$PATH" "$root/scripts/opencode-sandbox" "$work" 'openai/gpt-6.3-astra#medium' "$1" >"$bin/out" 2>&1
+}
+said() { grep -o '[0-9]* fichiers\{0,1\} modifiés\{0,1\} dans repo/' "$bin/out"; }
+copy "une mission"; check "copie intacte : code" "$?" 0
+check "copie intacte : issue" "$(issue)" "aucun fichier modifié"
+check "copie intacte : compte" "$(said)" "0 fichiers modifiés dans repo/"
+for kind in modifiée nouvelle committée; do
+  copy "copie $kind"
+  check "copie $kind : issue" "$(issue)" réussie
+  check "copie $kind : compte" "$(said)" "1 fichier modifié dans repo/"
+done
+copy "copie piégée"
+check "copie piégée : compte" "$(said)" "2 fichiers modifiés dans repo/"
+check "copie piégée : rien n'est écrit hors du confinement" "$([ -e "$root/.tmp/claude/piege" ] && echo écrit || echo rien)" rien
+copy "copie cassée"; check "copie cassée : issue" "$(issue)" "fichiers modifiés inconnus"
+copy "copie en panne"; check "copie en panne : code" "$?" 3
+check "copie en panne : issue" "$(issue)" "échec, code 3"
+rm -rf "$work/repo" "$work/result"
+PATH="$bin:$PATH" "$root/scripts/opencode-sandbox" "$work" 'openai/gpt-6.3-astra#medium' "une mission" >/dev/null 2>&1
+check "sans copie : issue" "$(issue)" réussie
 
 # Signal pendant l'attente réelle : le groupe entier est arrêté, comme par Ctrl-C.
 rm -f "$work/result"
