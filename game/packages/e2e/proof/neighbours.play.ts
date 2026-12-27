@@ -41,15 +41,18 @@ test('Separate nearby worlds, rotate the chart and cancel an approach at the mov
         a!.y + a!.height <= b!.y ||
         b!.y + b!.height <= a!.y,
     ).toBeTruthy();
-    await expect(rings).toHaveCount(2);
+    // Every world of the player on the glass has a ring, the home world included.
+    await expect.poll(() => rings.count()).toBeGreaterThanOrEqual(2);
+    const count = await rings.count();
     const centres = [];
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < count; i++) {
       const p = await rings.nth(i).boundingBox();
       if (!p) throw Error('Missing world reticle');
       centres.push({ x: p.x + p.width / 2, y: p.y + p.height / 2, r: (p.width - 18) / 2 });
     }
-    const [u, v] = centres;
-    expect(Math.hypot(u!.x - v!.x, u!.y - v!.y) - u!.r - v!.r).toBeGreaterThan(7.5);
+    for (const [i, u] of centres.entries())
+      for (const v of centres.slice(i + 1))
+        expect(Math.hypot(u.x - v.x, u.y - v.y) - u.r - v.r).toBeGreaterThan(7.5);
     return centres;
   }
   await page.goto('/');
@@ -77,7 +80,8 @@ test('Separate nearby worlds, rotate the chart and cancel an approach at the mov
   }
   await button('Reset view').click();
   const inspected = new Set<string>();
-  for (let i = 0; i < 2; i++) {
+  const worlds = (await clear()).length;
+  for (let i = 0; i < worlds; i++) {
     await page.waitForTimeout(330);
     const p = (await clear())[i]!;
     await page.mouse.click(p.x, p.y);
@@ -87,7 +91,8 @@ test('Separate nearby worlds, rotate the chart and cancel an approach at the mov
     inspected.add((await active.getAttribute('aria-label'))!);
     await close.click();
   }
-  expect([...inspected].sort()).toEqual(names.map((name) => 'Inspect ' + name));
+  expect(inspected.size).toBe(worlds);
+  expect([...inspected]).toEqual(expect.arrayContaining(names.map((name) => 'Inspect ' + name)));
   const bounds = await page.getByTestId('galaxy-canvas').boundingBox();
   if (!bounds) throw Error('Chart not visible');
   let x = bounds.x + bounds.width * 0.44,
