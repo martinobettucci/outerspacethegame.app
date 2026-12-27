@@ -1,18 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import { TERRAFORM_HOURS, TERRAFORM_CORES, PROBE } from '@atg/shared'
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
-/**
- * Codex — catalogue des TYPES de bâtiments (décision responsable
- * 2026-07-20, JOURNAL) : rôle en clair + politique d'instances VALIDÉE
- * (single = une seule instance utile/permise par monde ; multiple =
- * l'effet s'empile, plafonné par les tuiles/gisements). Table
- * EXHAUSTIVE (règle de complétude — 29 types, clinique incluse).
- *
- * NB : la table décrit la POLITIQUE validée ; l'application des caps
- * (`maxInstances`) est le chantier « télescope sur tuile + instances »
- * en cours côté responsable (migration 025).
- */
-
+/** Every building has a role and an instance policy matching the catalogue. */
 export type CodexInstances = 'single' | 'multiple';
 
 export interface CodexBuildingEntry {
@@ -24,6 +14,16 @@ export interface CodexBuildingEntry {
 }
 
 export const BUILDING_CODEX: Record<string, CodexBuildingEntry> = {
+  solar_field: {
+    role: 'Makes fuel cells from sunlight, even during the night. Clouds and storms reduce the yield.',
+    instances: 'single',
+    note: 'One per planet, on a plot. No crew or crystals needed.',
+  },
+  wind_turbine: {
+    role: 'Turns stronger winds into more fuel cells. A storm can make up for a dim sky.',
+    instances: 'single',
+    note: 'One per planet with weather, on a plot. No crew or crystals needed.',
+  },
   telescope: {
     role: 'Opens your sky: each level extends how far this world can see and read other worlds.',
     instances: 'single',

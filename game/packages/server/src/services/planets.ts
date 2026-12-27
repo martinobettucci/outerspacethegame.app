@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 import { readAgeForecast } from '../sim/ageForecast.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
@@ -43,7 +44,8 @@ import { orbitalDesk } from './orbitalWorlds.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
-import {engineering, fund, settleClimate} from './civilEngineering.js';
+import {engineering, fund, manufactured, settleClimate} from './civilEngineering.js';
+import { privatePower } from '../sim/skyGeneration.js';
 import {isProgramme, type Delivery, type Engineering, type StandbyLack} from '@atg/shared';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
@@ -65,6 +67,7 @@ import { assertWarehouseClosable, voidExchangeBuilding } from './exchange.js';
  * des transactions ; chaque commande rebase les débits de la planète.
  */
 import {
+  isGenerator, powerSummary, type PowerSummary,
   type AmmSlot,
   type Archetype,
   BASIC_RESOURCES,
@@ -228,6 +231,7 @@ export interface PlanetDetail extends StorageReading {
   quality: Quality;
   tiles: number;
   isStarter: boolean;
+  power: PowerSummary;
   awaitingFounders:boolean;
   foundingStock?:{water:number;foods:FoodStock;oxygen:number;orbitOxygen:number};
   machining: Awaited<ReturnType<typeof listWorkOrders>>;
@@ -557,6 +561,7 @@ export async function planetDetail(
     const ages = readAgeForecast(snap, nowMs, config.TIME_SCALE, governancePrivileges(archetypes).illnessDecay, demographics);
     demographics.births = { human: ages.movements.human.born, vess: ages.movements.vess.born };
     demographics.birthsPerDay = demographics.births.human + demographics.births.vess;
+    const power = powerSummary(privatePower({ ...body, artificial: snap.artificial }, snap, nowMs, config));
     const detail:PlanetDetail={
       ...(hibernation?{hibernation}:{}),
       civil: await engineering(client, body, researchCostFactor),
@@ -603,6 +608,7 @@ export async function planetDetail(
       workforceAssigned,
       workforceAssignable: Math.floor(snap.pyramid.actives),
       shift: snap.shift,
+      power,
       idle: snap.idle,
       worksStore: {
         stock: snap.stocks, base: snap.works.base, kept: snap.works.kept, dayMs: dayMs(),
@@ -660,6 +666,7 @@ export async function planetDetail(
         .sort((a, b) => a.resource.localeCompare(b.resource)),
       buildings: buildingRows.map((b) => {
         const r = rateByBuilding.get(b.id);
+        const generator = power.sites.find(site => site.buildingId === b.id);
         const optimal = jobsOptimal(
           b.key,
           b.level as 1 | 2 | 3,
@@ -707,7 +714,9 @@ export async function planetDetail(
           limiting: r
             ? r.limiting
             : b.status === 'active'
-              ? b.run_pct === 0 && BUILDINGS[b.key as BuildingKey].batchesPerDayByLevel
+              ? generator?.stop === 'storage_full'
+                ? 'storage_full'
+                : b.run_pct === 0 && (generator || BUILDINGS[b.key as BuildingKey].batchesPerDayByLevel)
                 ? 'paused'
                 : workforceU !== null && workforceU < 0.35
                 ? 'understaffed'
@@ -988,6 +997,8 @@ async function settleResearch(
   if (!node) throw new CommandError('not_found', notices.unknownTechnology(nodeKey));
   return orderTransaction(pool, async (client) => {
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
+    if (nodeKey === 'wind_turbine' && manufactured(planet.config))
+      throw new CommandError('not_available', notices.turbineNeedsWind);
     const availability = await worldTechAvailability(client, {
       id: bodyId,
       seed: planet.seed,
@@ -1134,6 +1145,8 @@ export async function placeBuilding(
   return orderTransaction(pool, async (client) => {
     const nowMs = opts.nowMs ?? Date.now();
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
+    if (buildingKey === 'wind_turbine' && manufactured(planet.config))
+      throw new CommandError('unbuildable', notices.turbineNeedsWind);
     if (planet.tiles === 0) {
       throw new CommandError(
         'unbuildable',
@@ -1484,6 +1497,8 @@ export async function setBuildingSettings(
 
     const workforce = settings.workforce ?? rows[0].workforce;
     const runPct = settings.runPct ?? rows[0].run_pct;
+    if (isGenerator(rows[0].key) && (workforce !== 0 || (runPct !== 0 && runPct !== 100)))
+      throw new CommandError('workforce_invalid', notices.automaticGenerator);
     if (
       !Number.isInteger(workforce) ||
       workforce < 0 ||

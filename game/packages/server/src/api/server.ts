@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { tradeTargets } from '@atg/shared';
@@ -614,7 +615,10 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
   });
 
   app.get('/planets/:id', async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
     const player = await requirePlayer(req);
+    const viewer = req.headers['x-atg-viewer'];
+    if (viewer !== undefined && viewer !== player.id) return reply.code(403).send({ error: 'session_changed' });
     const { id } = req.params as { id: string };
     try {
       return await planetDetail(deps.pool, player.id, id);

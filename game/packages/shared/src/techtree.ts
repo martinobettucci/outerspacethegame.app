@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_GUIDE.md §5 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -11,13 +12,13 @@
  * les arêtes marquées [TUNE-GAP] ci-dessous sont des propositions,
  * listées dans TECH_TUNE_GAPS et en attente d'un tour d'équilibrage.
  *
- * Canon intangible : telescope, probe_pad, depot, mine, colony_program ET
+ * Canon intangible : telescope, probe_pad, depot, mine, solar_field, wind_turbine, colony_program ET
  * spaceport ne sont JAMAIS masqués par le seed (garantie du démarrage,
  * GB §18/§19 ; spaceport ajouté par la réforme colonisation anti-soft-lock,
  * décision responsable 2026-07-24 — tout monde possédable peut toujours
  * poser un spaceport L1 : il embarque les settlers ET fabrique le
  * colonisateur, GB §19.3). Le spaceport reste DEPTH-CAPPÉ normalement
- * (seuls telescope/probe_pad/depot/mine/colony_program gardent L3 garanti,
+ * (les T0 et colony_program gardent L3 garanti,
  * cf. NEVER_CAPPED) : L1 est garanti, L2/L3 restent une chance de seed.
  */
 import { BUILDINGS, type BuildingKey } from './buildings.js';
@@ -66,7 +67,7 @@ const b = (key: BuildingKey, prerequisites: readonly TechNodeKey[]): TechNodeDef
   tier: BUILDINGS[key].tier,
   prerequisites,
   politics: BUILDINGS[key].politics,
-  neverMasked: ['telescope', 'probe_pad', 'depot', 'mine', 'spaceport'].includes(key),
+  neverMasked: ['telescope', 'probe_pad', 'depot', 'mine', 'spaceport', 'solar_field', 'wind_turbine'].includes(key),
   unlockCost: BUILDINGS[key].unlockCost,
 });
 
@@ -86,6 +87,8 @@ const NEVER_CAPPED = new Set<TechNodeKey>([
   'probe_pad',
   'depot',
   'mine',
+  'solar_field',
+  'wind_turbine',
   'colony_program',
 ]);
 
@@ -186,6 +189,9 @@ export const TECH_NODES: Record<TechNodeKey, TechNodeDef> = {
   stargate_yard: b('stargate_yard', ['shipyard']),
   terraformer: b('terraformer', ['lab']),
   artificial_planet_yard: b('artificial_planet_yard', ['stargate_yard']),
+  // Append after existing draws. Inserting a T0 above would reroll every later study.
+  solar_field: b('solar_field', []),
+  wind_turbine: b('wind_turbine', []),
   ...(Object.fromEntries(ACCESSORY_NODES.map(a)) as Record<AccessoryNodeKey, TechNodeDef>),
 };
 
@@ -205,6 +211,8 @@ export const STARTER_PRE_UNLOCKED: readonly TechNodeKey[] = [
   'probe_pad',
   'depot',
   'mine',
+  'solar_field',
+  'wind_turbine',
 ];
 
 /** Probabilité de conservation d'une branche par palier. [TUNE] DG §5 */

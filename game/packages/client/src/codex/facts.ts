@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
@@ -66,7 +67,7 @@ import {
   BUILDINGS,
   RETOOL_HOURS,
   INSTANT_RETOOL_WINDOW_HOURS,
-  GAME_DAY_SECONDS, SKY_DAY,
+  GAME_DAY_SECONDS, SKY_DAY, GENERATOR_CELLS, GENERATOR_KEYS, SOLAR_HOURS, SOLAR_SKY,
   BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, telescopeRangePc, DEEP_SIGHT_BONUS_TIERS,
   GOVERNORS_REQUIRED, GOVERNANCE_UNDERSTAFFED_G, GOVERNANCE_RARITY_BONUS_PER_TIER,
   RARITY_TIER_INDEX, governanceMultiplier,
@@ -165,6 +166,13 @@ function deepScan() {
 /** Live values, pulled from the shared canon. No literals — see contract above. */
 export const CODEX_FACTS = {
   sky: SKY_DAY,
+  power: {
+    hours: SOLAR_HOURS, levels: GENERATOR_CELLS, cover: SOLAR_SKY,
+    prices: GENERATOR_KEYS.map(key => {
+      const { unlockCost, placementCost, levelUpCost } = BUILDINGS[key];
+      return { key, study: unlockCost, works: [placementCost, ...levelUpCost] };
+    }),
+  },
   meals: { value: FOOD_VALUE, foodsByLevel: [1, 2, 3].map(farmLineLimit) },
   peoples: {
     /** Lowest and highest share of the Forged, then of the Vess. */

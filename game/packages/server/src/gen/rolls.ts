@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-20 | docs/DESIGN_GUIDE.md §§16, 19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §2.1 | docs/DAT.md §14.95 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -370,7 +371,8 @@ export function rollBonusPlanet(seed: string, rhoEff: number): PlanetRoll {
  * monde bonus pouvait faire naître un stargate_yard L3 abandonné, hérité
  * fonctionnel + forcé dans l'ADN L3. Le plafond de tier ferme cette porte.
  * Set courant : telescope, depot, warehouse, spaceport, workshop, clinic,
- * obs_station.
+ * obs_station, solar_field, wind_turbine. Les deux derniers attendent la
+ * remise en état avant de produire et de suivre les changements du vent.
  */
 export const RUIN_MAX_TIER = 2;
 export const RUIN_POOL: readonly BuildingKey[] = (

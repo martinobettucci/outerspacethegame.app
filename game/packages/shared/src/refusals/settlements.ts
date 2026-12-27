@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -283,6 +284,14 @@ export const settlements = {
   planetGovernanceMaskBlocksTechnology: pair(
     "This planet's governance mask blocks that technology.",
     'Le gouvernement de cette planète interdit cette technologie.',
+  ),
+  turbineNeedsWind: pair(
+    'This world has no weather. Without wind, a turbine cannot turn.',
+    'Ce monde n’a pas de météo. Sans vent, une éolienne ne peut pas tourner.',
+  ),
+  automaticGenerator: pair(
+    'This building runs on its own. You can stop it or start it again.',
+    'Ce bâtiment fonctionne seul. Vous pouvez l’arrêter ou le remettre en marche.',
   ),
   buildingDoesNotUseRecipe: pair(
     'This building does not use a recipe.',

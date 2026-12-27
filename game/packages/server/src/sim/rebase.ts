@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { bringWorks, openWorks, serveSites, writeWorks, type ServedWorks } from '../services/works.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
@@ -73,6 +74,7 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
+import { generationAt } from './skyGeneration.js';
 import { enqueue } from './events.js';
 import { crossingTime, evalLazy, gameDaysToRealMs, type LazyQuantity, whenReaches } from './lazy.js';
 import {
@@ -103,6 +105,7 @@ interface HoverShip extends Record<string, unknown> {
 
 export interface ProductionSnapshot {
   readonly sealedMs?: number;
+  readonly nextSkyMs?: number | null;
   artificial:boolean;
   bodyId: string;
   ownerId: string | null;
@@ -215,7 +218,7 @@ export async function loadProductionSnapshot(
 ): Promise<ProductionSnapshot | null> {
   const lock = opts.forUpdate ? ' FOR UPDATE' : '';
   const { rows: bodyRows } = await client.query(
-    `SELECT id, owner_id, size, quality, climate, tiles, population, awaiting_founders,
+    `SELECT id, owner_id, seed, size, quality, climate, tiles, population, awaiting_founders,
             pop_children, pop_seniors, peoples, trades, illness, pop_as_of, clock_deadlines,
             demo_counters, unemp_over_days, colonized_at, config, silicon_order, chassis_order, service_rates
      FROM bodies WHERE id = $1 AND body_type = 'planet'${lock}`,
@@ -260,7 +263,8 @@ export async function loadProductionSnapshot(
   }
 
   const { rows: buildingRows } = await client.query(
-    `SELECT id, key, level, status, workforce, run_pct, recipe, lines, config, staffed_at
+    `SELECT id, key, level, status, workforce, run_pct, recipe, lines, config, staffed_at,
+            combat_hp, abandoned_at, repair_due_at
      FROM buildings WHERE body_id = $1 ORDER BY created_at, id`,
     [bodyId],
   );
@@ -448,9 +452,14 @@ export async function loadProductionSnapshot(
   // What the rule reads. The owner is served it too: the panel of a team
   // forecasts with the same function (`shared/src/shiftRule.ts`).
   const assigned = buildingRows.reduce((sum, b) => sum + Number(b.workforce ?? 0), 0);
+  const { generation, nextSkyMs } = generationAt(
+    { id: body.id, seed: body.seed, climate, artificial }, buildingRows,
+    stopped ? 'sealed' : planetMultiplier > 0 ? null : 'stopped', domesticMs, config,
+  );
   const shift: ShiftInput = {
     world: {
       siliconOrder,
+      ...(generation && { generation }),
       artificial,
       planetMultiplier,
       population,
@@ -491,7 +500,7 @@ export async function loadProductionSnapshot(
   };
   const works = serveSites(sites, stocks, kept, rates, !stopped && !!body.owner_id && !body.awaiting_founders);
   return {
-    works,
+    works, nextSkyMs,
     ...(stopped ? {sealedMs:Number(stopped.sealed_ms)} : {}),
     bodyId,
     ownerId: body.owner_id,
@@ -649,12 +658,17 @@ export async function recomputePlanetRates(
   await client.query(
     `DELETE FROM events
      WHERE processed_at IS NULL
-       AND kind IN ('stock_edge', 'deposit_dry')
+       AND kind IN ('stock_edge', 'deposit_dry', 'sky_change')
        AND lower(payload->>'bodyId') = lower($1)`,
     [bodyId],
   );
 
   if (snap.sealedMs != null) return snap;
+  // The due instant ends the old rate. A delayed worker reads the same
+  // sequence, one spell per pass, even across a full day of the same sky.
+  if (snap.nextSkyMs != null) {
+    await enqueue(client, 'sky_change', crossingTime(snap.nextSkyMs, nowMs), { bodyId });
+  }
   await settleDeathClocks(client, snap, nowMs);
   let earliestStockEdge: number | null = null;
   // Bords à la baisse : un stock atteint 0.

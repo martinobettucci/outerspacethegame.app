@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -18,6 +19,8 @@ type Names<K extends string> = Record<Language, Record<K, string>>;
 /** Buildings of a colony. */
 export const buildingNames: Names<BuildingKey> = {
   en: {
+    solar_field: 'solar field',
+    wind_turbine: 'wind turbine',
     telescope: 'telescope',
     probe_pad: 'probe pad',
     depot: 'depot',
@@ -49,6 +52,8 @@ export const buildingNames: Names<BuildingKey> = {
     artificial_planet_yard: 'artificial planet yard',
   },
   fr: {
+    solar_field: 'champ solaire',
+    wind_turbine: 'éolienne',
     telescope: 'télescope',
     probe_pad: 'rampe de sondes',
     depot: 'dépôt',

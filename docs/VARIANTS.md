@@ -16,9 +16,9 @@ Two views count:
 
 The states below come from reading the code on 2026-12-27. Only the farm is « seen » yet, at the levels and views that its row names. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
 
-## Buildings: 29 types, three levels, 87 variants
+## Buildings: 31 types, three levels, 93 variants
 
-The large view shows the building at its level behind, and one machine in front. That machine is what the player explores. It is chosen by the type of building only: it is the same at the three levels, and several buildings share one. Its speed follows the output, not the level.
+The large view shows the building behind its working machine. Sun trackers have two, four or six panels. Wind rotors have three, four or five blades. Both follow the same sky as their building. Other machines keep one shape at all three levels and several buildings share one. Their speed follows the output.
 
 | Building | Recipes that must differ | Placed, L1 to L3 | Machine of the large view | Shared with | Machine, L1 | Machine, L2 | Machine, L3 |
 |---|---|---|---|---|---|---|---|
@@ -51,6 +51,8 @@ The large view shows the building at its level behind, and one machine in front.
 | stargate yard | — | own | Gantry crane | shipyard | shared | to do | to do |
 | terraformer | — | own | Air intake | — | own | to do | to do |
 | artificial planet yard | — | own | Solar collectors | — | own | to do | to do |
+| solar field | — | own | Sun trackers | — | own | own | own |
+| wind turbine | — | own | Wind rotors | — | own | own | own |
 
 ## Hulls: nine, with their slots
 
@@ -149,9 +151,9 @@ The shape is the one drawn on the hull. The enhanced grade only adds two brass b
 | ram scoop | fuel | small crane | 9 | shared | shared |
 | salvage grapnel | accessory | small crane | 9 | shared | shared |
 
-## Printed plans: 27
+## Printed plans: 29
 
-A plan is carried, never fitted: it is a token with the sign of its building in the store and in the hold. telescope, probe pad, depot, warehouse, mine, farm, waterworks, smelter, crystal extractor, refinery, fuel cell plant, spaceport, workshop, market, residential, lab, clinic, OBS station, shipyard, military district, weapon foundry, research center, diplomatic district, casino, commerce district, faction HQ, stargate yard. State: own.
+A plan is carried, never fitted: it is a token with the sign of its building in the store and in the hold. telescope, probe pad, depot, warehouse, mine, farm, waterworks, smelter, crystal extractor, refinery, fuel cell plant, spaceport, workshop, market, residential, lab, clinic, OBS station, shipyard, military district, weapon foundry, research center, diplomatic district, casino, commerce district, faction HQ, stargate yard, solar field, wind turbine. State: own.
 
 ## Combat units: 6 types, two levels for the turrets and the cannon, three for the tanks
 
@@ -168,5 +170,5 @@ A plan is carried, never fitted: it is a token with the sign of its building in 
 
 | Family | Variants | Own in the large view | Shared | To do |
 |---|---|---|---|---|
-| Machines of the buildings | 87 | 10 | 19 | 58 |
+| Machines of the buildings | 93 | 16 | 19 | 58 |
 | Accessories | 90 | 9 | 81 | 0 |

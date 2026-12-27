@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- Sur chaque monde, vous pouvez poser un champ solaire et, s’il y a du vent, une éolienne pour produire quelques piles sans personnel ni cristaux. Le bulletin météo indique ce qu’ils produiront (O5.30, O5.31).
+
 - **Chaque monde a sa propre durée du jour (O1.99).** Sur vos mondes, appuyez sur l’heure pour voir l’aube, le coucher du soleil, la durée du jour et la météo des 24 prochaines heures de jeu.
 
 - **Dans le spatioport et l’entrepôt (O1.78)**, on entend les pas sur le béton et l’acier, les chariots, le treuil, les caisses, les claviers et les murmures au rythme du travail.

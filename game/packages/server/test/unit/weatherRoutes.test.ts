@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
 /** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/DAT.md §14.146 */
 import { randomUUID } from 'node:crypto';
@@ -29,7 +31,7 @@ it.each([1, 3600])('projects current sight and refuses a private reading uniform
   const path = (world: string) => '/planets/' + world + '/weather';
   const get = (url: string, headers: Record<string, string> = auth) => app.inject({ method: 'GET', url, headers });
   try {
-    for (const url of [path(id), '/galaxy/sky']) {
+    for (const url of [path(id), '/galaxy/sky', '/planets/' + id]) {
       const anonymous = await get(url, {});
       expect(anonymous.statusCode).toBe(401);
       expect(anonymous.headers['cache-control']).toBe('private, no-store');

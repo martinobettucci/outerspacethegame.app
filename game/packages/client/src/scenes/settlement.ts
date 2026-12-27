@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§2.2b, 3.2-v2 k | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 | docs/MANUAL_PLAN.md §10.81 */
 import type { PlanetIntel } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
@@ -13,7 +14,7 @@ export type SurfaceWorld = Pick<
   | 'planetEfficiency' | 'workforceAssigned' | 'workforceAssignable'
 > &
   Partial<
-    Pick<PlanetDetail, 'civil' | 'orbital' | 'hibernation' | 'repairBlocked' | 'groundUnits' | 'machining'>
+    Pick<PlanetDetail, 'power' | 'civil' | 'orbital' | 'hibernation' | 'repairBlocked' | 'groundUnits' | 'machining'>
   > & {
     /** Read from a survey: nobody owns this world any more. */
     ruins?: boolean;

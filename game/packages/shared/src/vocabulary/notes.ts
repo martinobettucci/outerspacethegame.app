@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
@@ -84,6 +85,8 @@ const planNoteFr =
   'Usage unique dans l’ADN technologique d’un monde éligible. La construction se paie séparément.';
 
 const buildingEffectsFr: Record<BuildingKey, string> = {
+  solar_field: 'quelques piles à combustible grâce au soleil, moins sous les nuages. Un par planète, sans équipe',
+  wind_turbine: 'quelques piles à combustible grâce au vent. Une par planète avec météo, sans équipe',
   telescope: 'portée +200 pc par niveau. 1 seul par monde, exactement 1 case',
   // @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1
   probe_pad: `construit des sondes, ${PROBE.startsPerDay.pad.join('/')} départs par jour selon le niveau, une seule par planète, sans case`,

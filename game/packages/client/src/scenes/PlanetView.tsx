@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
@@ -335,7 +336,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const readWorld = useCallback(async () => {
     const read = shifts.begin();
     try {
-      const current = await api.planet(planetId);
+      const current = await api.planet(planetId, me?.player.id);
       const confirmed = shifts.take(read,current);
       if (!confirmed) return;
       setPlanet(current);
@@ -347,7 +348,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       const e = err as ApiError;
       setError(e.error === 'forbidden' ? 'forbidden' : 'generic');
     }
-  }, [planetId,report,shifts]);
+  }, [planetId,me?.player.id,report,shifts]);
   // After an order or a deadline, answers that left earlier describe the past.
   const refresh = useCallback(() => {
     shifts.supersede();

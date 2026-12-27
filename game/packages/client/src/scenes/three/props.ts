@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DESIGN_SYSTEM_APP.md §14.133 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
@@ -7,7 +8,7 @@
 import { holdExtension } from './fixtures/holdExtension';
 import { makePlanToken } from './planToken';
 import {routerCradle,repairCradle} from './fixtures/spares';
-import { PLAN_DESIGNS, BUILDINGS, GEAR, RESOURCES, type ResourceId } from '@atg/shared';
+import { isGenerator, PLAN_DESIGNS, BUILDINGS, GEAR, RESOURCES, type ResourceId } from '@atg/shared';
 import { Atelier, paint as p, randomFrom, seedOf, type XYZ } from './atelier';
 
 import { build as canister } from './fixtures/canisters';
@@ -384,6 +385,7 @@ export function buildGear(key: string) {
     return makePlanToken(
       PLAN_DESIGNS.findIndex((k) => k === gear.design),
       BUILDINGS[gear.design].tier,
+      isGenerator(gear.design) ? gear.design : undefined,
     );
   const a = new Atelier(24, 0.71),
     k = key.replace(/_enhanced$/, ''),

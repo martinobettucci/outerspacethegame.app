@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /**
  * @verifies docs/BACKLOG.md §P0.3-audio “A — Audio layer” (completeness contract);
@@ -42,8 +44,14 @@ import {
 import { ROOM_FILES, ROOM_HITS, ROOM_LOOPS } from './roomSounds.js';
 
 describe('audio manifest completeness', () => {
-  it('has one ambience loop for every building (29, no gaps)', () => {
-    expect(ALL_BUILDING_KEYS.length).toBe(29);
+  it('keeps the descriptions for every machine together with its recording', () => {
+    const script = readFileSync(new URL('../../../scripts/genAudio.mjs', import.meta.url), 'utf8');
+    const list = script.split('const AMBIENCE = {')[1]!.split('};')[0]!;
+    expect([...list.matchAll(/^  (\w+):/gm)].map(([, key]) => key).sort()).toEqual([...ALL_BUILDING_KEYS].sort());
+  });
+
+  it('has one ambience loop for every building (31, no gaps)', () => {
+    expect(ALL_BUILDING_KEYS.length).toBe(31);
     for (const key of ALL_BUILDING_KEYS) {
       expect(AUDIO_AMBIENCE[key], `ambience for ${key}`).toBeTruthy();
     }

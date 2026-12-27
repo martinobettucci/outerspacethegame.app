@@ -18,7 +18,7 @@ How to build one, step by step: [« To add a room »](DESIGN_SYSTEM_APP.md#to-ad
 
 States: to do, next, in progress, served (in the game), finished (movement, sound, both languages, phone and full campaign proved).
 
-## Buildings (29, three levels each)
+## Buildings (31, three levels each)
 
 | # | Key in the code | What is inside | Unit | State |
 |---|---|---|---|---|
@@ -51,6 +51,8 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 27 | `stargate_yard` | Stargate yard | O1.59 | to do |
 | 28 | `terraformer` | Terraformer | O1.59 | to do |
 | 29 | `artificial_planet_yard` | Artificial planet yard | O1.59 | to do |
+| 30 | `solar_field` | Solar field, inverters and cell racks | O1.59 | to do |
+| 31 | `wind_turbine` | Wind turbine, yaw drive and generator | O1.59 | to do |
 
 ## Hulls (11)
 
@@ -58,43 +60,43 @@ With the real crew, cargo, fuel, equipment and damage. In flight, at berth, and 
 
 | # | Key in the code | What is inside | Unit | State |
 |---|---|---|---|---|
-| 30 | `personal` | Personal ship: cockpit and cabin | O1.82 | to do |
-| 31 | `cargo_s` | Small cargo: cockpit, bunk, hold with the real containers | O1.82 | to do |
-| 32 | `cargo_m` | Medium cargo: bridge, mess, engine room, hold | O1.82 | to do |
-| 33 | `cargo_l` | Large cargo: bridge, crew deck, engine room, vehicle deck and holds | O1.82 | to do |
-| 34 | `civil_s` | Small civil hull: cockpit and the seats of its passengers | O1.82 | to do |
-| 35 | `civil_m` | Medium civil hull: bridge, cabins, supplies | O1.82 | to do |
-| 36 | `civil_l` | Large civil hull: bridge, decks of settlers, supplies | O1.82 | to do |
-| 37 | `combat_s` | Small combat hull: cockpit, weapon and ammunition feed | O1.82 | to do |
-| 38 | `combat_m` | Medium combat hull: bridge, gun deck, damage control, engine room | O1.82 | to do |
-| 39 | `combat_l` | Crusader: a flying colony with its dock, its city and its people | O1.82 | to do |
-| 40 | `probe` | Probe, levels 1 to 3: instruments and drive, no crew because nobody flies in it | O1.82 | to do |
+| 32 | `personal` | Personal ship: cockpit and cabin | O1.82 | to do |
+| 33 | `cargo_s` | Small cargo: cockpit, bunk, hold with the real containers | O1.82 | to do |
+| 34 | `cargo_m` | Medium cargo: bridge, mess, engine room, hold | O1.82 | to do |
+| 35 | `cargo_l` | Large cargo: bridge, crew deck, engine room, vehicle deck and holds | O1.82 | to do |
+| 36 | `civil_s` | Small civil hull: cockpit and the seats of its passengers | O1.82 | to do |
+| 37 | `civil_m` | Medium civil hull: bridge, cabins, supplies | O1.82 | to do |
+| 38 | `civil_l` | Large civil hull: bridge, decks of settlers, supplies | O1.82 | to do |
+| 39 | `combat_s` | Small combat hull: cockpit, weapon and ammunition feed | O1.82 | to do |
+| 40 | `combat_m` | Medium combat hull: bridge, gun deck, damage control, engine room | O1.82 | to do |
+| 41 | `combat_l` | Crusader: a flying colony with its dock, its city and its people | O1.82 | to do |
+| 42 | `probe` | Probe, levels 1 to 3: instruments and drive, no crew because nobody flies in it | O1.82 | to do |
 
 ## Places and works (6)
 
 | # | Key in the code | What is inside | Unit | State |
 |---|---|---|---|---|
-| 41 | `settlement_dome` | Settlement dome: streets, homes, gardens and the residents by age and people | O1.83 | to do |
-| 42 | `settlement_dome_derelict` | Abandoned dome: the same place without its people | O1.83 | to do |
-| 43 | `gate` | Stargate: control room and ring chamber, in construction, charging, open, closed and one-way | O1.83 | to do |
-| 44 | `orbital_platform` | Artificial world: living deck and city | O1.83 | to do |
-| 45 | `orbital_dock` | Artificial world: docks and rail | O1.83 | to do |
-| 46 | `wreck` | Wreck of a hull, dark and open to space | O1.83 | to do |
+| 43 | `settlement_dome` | Settlement dome: streets, homes, gardens and the residents by age and people | O1.83 | to do |
+| 44 | `settlement_dome_derelict` | Abandoned dome: the same place without its people | O1.83 | to do |
+| 45 | `gate` | Stargate: control room and ring chamber, in construction, charging, open, closed and one-way | O1.83 | to do |
+| 46 | `orbital_platform` | Artificial world: living deck and city | O1.83 | to do |
+| 47 | `orbital_dock` | Artificial world: docks and rail | O1.83 | to do |
+| 48 | `wreck` | Wreck of a hull, dark and open to space | O1.83 | to do |
 
 ## Garrison (7)
 
 | # | Key in the code | What is inside | Unit | State |
 |---|---|---|---|---|
-| 47 | `garrison` | Garrison of a world: guard room, quarters, armoury, command post | O1.84 | to do |
-| 48 | `turret_light` | Light turret: gunner post and ammunition | O1.84 | to do |
-| 49 | `turret_heavy` | Heavy turret: gun chamber and crew | O1.84 | to do |
-| 50 | `cannon` | Orbital cannon: charging hall and fire control | O1.84 | to do |
-| 51 | `tank_ground` | Ground tank: driver, gunner, commander | O1.84 | to do |
-| 52 | `tank_antiair` | Anti-air tank: crew and radar | O1.84 | to do |
-| 53 | `tank_combined` | Combined tank: crew and both weapons | O1.84 | to do |
+| 49 | `garrison` | Garrison of a world: guard room, quarters, armoury, command post | O1.84 | to do |
+| 50 | `turret_light` | Light turret: gunner post and ammunition | O1.84 | to do |
+| 51 | `turret_heavy` | Heavy turret: gun chamber and crew | O1.84 | to do |
+| 52 | `cannon` | Orbital cannon: charging hall and fire control | O1.84 | to do |
+| 53 | `tank_ground` | Ground tank: driver, gunner, commander | O1.84 | to do |
+| 54 | `tank_antiair` | Anti-air tank: crew and radar | O1.84 | to do |
+| 55 | `tank_combined` | Combined tank: crew and both weapons | O1.84 | to do |
 
 ## Count
 
-53 interiors: 2 served, 51 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
+55 interiors: 2 served, 53 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.

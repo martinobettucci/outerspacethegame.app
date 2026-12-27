@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -26,6 +27,7 @@ import {
 } from 'lucide-react';
 import type { Language } from '../i18n/terms';
 import { levelMark, term } from '../i18n/catalogue';
+import { powerLabels, powerNumber } from '../i18n/powerLabels';
 import { formatPeople } from '../i18n/displayUnits';
 import { MotionHold } from '../access/MotionHold';
 import { useGameClock } from '../hooks/useGameClock';
@@ -65,6 +67,8 @@ function status({ lang, site, reason }: Feed, now: number) {
   if (b.condition?.hp === 0) return fr ? 'Hors service' : 'Out of service';
   if (b.status === 'retooling') return term(lang, b.status);
   if (b.status !== 'active') return term(lang, b.status) + ' · ' + worksLabels[lang].stage[progressOf(site, now).stage];
+  const stop = site.power?.reading.reasons.stop;
+  if (stop) return powerLabels[lang].reasons[stop];
   if (site.load > 0) return fr ? 'En service' : 'Running';
   if (!site.staffed) return fr ? 'Site inhabité' : 'Uninhabited';
   if (b.limiting && b.limiting !== 'ok' && reason) return reason;
@@ -236,7 +240,9 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
             <span>
               {b.condition?.repairOre
                 ? word('Integrity', 'Intégrité') + ' ' + routeValue(b.condition.hp, lang) + ' / ' + routeValue(b.condition.maxHp, lang)
-                : word('Personnel', 'Personnel') + ' ' + formatPeople(fr ? 'fr' : 'en', b.workforce)}
+                : site.power
+                  ? powerNumber(site.power.reading.now, lang) + ' ' + powerLabels[lang].unit
+                  : word('Personnel', 'Personnel') + ' ' + formatPeople(fr ? 'fr' : 'en', b.workforce)}
             </span>
           </div>
           <button

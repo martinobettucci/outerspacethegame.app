@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_GUIDE.md §5 | docs/BALANCE_LOG.md Round 45 */
 import { describe, expect, it } from 'vitest';
@@ -51,7 +53,7 @@ describe('an accessory is a technology of the common tree', () => {
       const sum = (cost: object) => Object.values(cost).reduce((a: number, b: number) => a + b, 0);
       return sum(BUILDINGS[key].unlockCost) / sum(BUILDINGS[key].placementCost);
     });
-    expect(ratios.filter((ratio) => ratio > 1.8 && ratio <= 2)).toHaveLength(28);
+    expect(ratios.filter((ratio) => ratio > 1.8 && ratio <= 2)).toHaveLength(30);
   });
 
   it('answers for the item a world wants to make', () => {
@@ -70,7 +72,12 @@ describe('the draw of a world', () => {
     for (const [kind, rho] of [['starter', 0], ['wild', 0], ['bonus', 0.25], ['bonus', 0.8]] as const)
       for (let i = 0; i < 250; i++) {
         const { maxLevel } = planetTechAvailability(`dna-golden:${kind}:captain-${i}`, rho);
-        digest.update(JSON.stringify([...maxLevel].filter(([key]) => !key.startsWith('gear_')).sort()));
+        // The two opening designs have no draw on the old branches. Keep
+        // the original fingerprint over exactly the original catalogue.
+        expect(maxLevel.get('solar_field')).toBe(3);
+        expect(maxLevel.get('wind_turbine')).toBe(3);
+        digest.update(JSON.stringify([...maxLevel].filter(([key]) =>
+          !key.startsWith('gear_') && key !== 'solar_field' && key !== 'wind_turbine').sort()));
       }
     expect(digest.digest('hex').slice(0, 16)).toBe('df592a107bf5079a');
   });

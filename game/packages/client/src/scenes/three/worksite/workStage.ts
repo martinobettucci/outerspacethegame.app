@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/ANIMATION.md §19 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import * as T from 'three';
+import { isGenerator } from '@atg/shared';
 import { lights, seedOf, disposeTree } from '../atelier';
 import { buildStructure, surveyed } from '../colonyModels';
 import { deckCrew } from '../deckCrew';
@@ -27,6 +29,8 @@ import {
   type Topography,
 } from '../planetRelief';
 import { utilitySignals } from '../surfaceSignals';
+import { skyNow } from '../sky/skyClock';
+import { siteLamps } from '../sky/siteLamps';
 import { SurfaceLibrary } from '../surfaces';
 import { ownViewport } from '../viewport';
 import { equipment, type Actuator } from './equipment';
@@ -91,6 +95,7 @@ export async function inspectWorksite(
   let render: (now: number) => void;
   let house: T.Group | undefined, shown = '', dress: ReturnType<typeof dressCondition> = null;
   let signal: ReturnType<typeof utilitySignals> = () => {};
+  let lamps: ReturnType<typeof siteLamps> | undefined;
   const machinery = siteMachinery(true);
   let berth: T.Group | undefined, stores: T.Group | undefined;
   let crew: ReturnType<typeof deckCrew> | undefined, dust: ReturnType<typeof dustBurst> | undefined;
@@ -192,7 +197,7 @@ export async function inspectWorksite(
     // camera and the sound stay.
     const raise = (at: number) => {
       const reading = frame.site, now = reading.building, { stage, goal } = progressOf(reading, at);
-      const idle = now.status === 'active' && reading.load === 0 ? 'idle' : now.status;
+      const idle = now.status === 'active' && !isGenerator(now.key) && reading.load === 0 ? 'idle' : now.status;
       const next = buildStructure(now.key, now.level, climate, idle, now.recipe,
         stage === 'finished' ? undefined : { stage, goal, live: true }, cropsOf(now));
       const machines: Machines | undefined = next.userData.machines;
@@ -200,6 +205,7 @@ export async function inspectWorksite(
       next.position.set(houseX, 0.061, 0);
       dress = dressCondition(next, now, reading.frozenAt, reading.staffed, 0);
       signal = utilitySignals(next, now, reading.load > 0);
+      lamps = next.userData.skyMachine ? siteLamps(next) : undefined;
       if (house) disposeTree(house);
       scene.add((house = next));
       next.updateMatrixWorld();
@@ -253,9 +259,10 @@ export async function inspectWorksite(
       }
     };
     let cover = 0, elapsed = 0;
-    actor = create(seed, cropsOf(b));
+    actor = create(seed, cropsOf(b), b.level, climate);
     berth = dockMachine(actor);
-    actor.tick(0, site.load, initial.reduced);
+    actor.tick(0, site.load, initial.reduced, site.worldId && actor.group.userData.skyMachine
+      ? skyNow({ id: site.worldId, climate, artificial: orbital }, initial.reduced) : undefined);
     berth.visible = equipped(site, Date.now());
     const top = machineTop(berth);
     camera = new WorkLens(height, top);
@@ -301,10 +308,13 @@ export async function inspectWorksite(
       const rig = camera.rig;
       if (!frame.still || first || still) {
         actor!.serve?.(cropsOf(frame.site.building) ?? []);
-        actor!.tick(seconds, load, still);
+        const weather = frame.site.worldId && (lamps || actor!.group.userData.skyMachine)
+          ? skyNow({ id: frame.site.worldId, climate, artificial: orbital }, still) : undefined;
+        actor!.tick(seconds, load, still, weather);
         turnPage(still ? Date.now() : heldTime, Math.min(0.1, seconds - elapsed), still);
         elapsed = seconds;
-        signal(seconds);
+        signal(seconds, weather, still, load);
+        if (weather) lamps?.(Math.max(0, -weather.sun.height), load);
         dress?.(seconds, heldTime, frame.site.scale, still);
         machinery.tick(seconds, still);
         // The crew kneels at its tools and stands up to guide a load.

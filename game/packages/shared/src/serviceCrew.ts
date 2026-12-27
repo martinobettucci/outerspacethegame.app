@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/BACKLOG.md#O5-25 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /**
- * A building without a recipe follows its staff: full service from the crew the
+ * A staffed building without a recipe follows its staff: full service from the crew the
  * panel recommends, then the bell of the industries, never less than its bottom.
  * Pure rules: the server reads the team of the world once and stores the rates.
  */

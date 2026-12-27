@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
@@ -15,6 +17,7 @@ import { createHash } from 'node:crypto';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
+import { ALL_BUILDING_KEYS } from '../packages/shared/dist/buildings.js';
 import { ROOM_FILES, ROOM_LOOPS } from '../packages/shared/dist/roomSounds.js';
 
 const root = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL('../packages/client/public/audio/', import.meta.url));
@@ -27,12 +30,13 @@ const sky = [
   ...['temperate', 'cold', 'hot', 'poison'].flatMap(c => [c + '-day', c + '-night']),
   'rain', 'acid-rain', 'wind', 'snow-wind', 'sand', 'thunder-1', 'thunder-2', 'thunder-3',
 ];
-const catalogue = {bgm: 3, ambience: 29, select: 15, effects: 18, environment: 6, program: 12, machine: 22,
+const catalogue = {bgm: 3, ambience: ALL_BUILDING_KEYS.length, select: 15, effects: 18, environment: 6, program: 12, machine: 22,
   radio: 1968, relay: 18, exchange: 15, room: ROOM_FILES.length, sky: sky.length};
 // A voice file bears the identifier of its line, the presenters under relay/.
 const table = readFileSync(new URL('../content/voices/lines.jsonl', import.meta.url), 'utf8')
   .trimEnd().split('\n').map((row) => JSON.parse(row));
 const lines = {
+  ambience: ALL_BUILDING_KEYS,
   room: ROOM_FILES.map(file => file.slice('room/'.length)),
   sky,
   radio: table.filter((line) => line.occasion !== 'ident').map((line) => line.id),

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/MANUAL_PLAN.md §10.94 */
@@ -161,7 +162,7 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
   buildings: {
     en: {
       title: 'Construction Yard',
-      body: 'Read construction and research requirements, then follow upgrades and work in progress.',
+      body: 'Check construction and research, follow upgrades and see how a solar field and wind turbine produce fuel cells.',
       terms: [
         'retool',
         'recipe',
@@ -177,7 +178,7 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
     },
     fr: {
       title: 'Chantier de construction',
-      body: 'Consultez les prérequis, la recherche, la construction et le suivi des chantiers en cours.',
+      body: 'Suivez les études et les chantiers et voyez comment le champ solaire et l’éolienne produisent des piles.',
       terms: [
         'bâtiments',
         'outillage',

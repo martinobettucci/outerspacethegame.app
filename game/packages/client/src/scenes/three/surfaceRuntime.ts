@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
@@ -22,7 +23,7 @@ import { orbitalPlatform, deckScale } from './orbitalPlatform';
 import { lattice } from './lattice';
 import { reactorHoist } from './reactorHoist';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
-import { climateProgress, type WorksStage } from '@atg/shared';
+import { climateProgress, isGenerator, type WorksStage } from '@atg/shared';
 import { airPass } from './sky/airPass';
 import { sceneSky } from './sky/sceneSky';
 import { siteLamps } from './sky/siteLamps';
@@ -94,7 +95,7 @@ type Placed = {
   mesh: T.Group;
   signature: string;
   accessFace: number;
-  step: (time: number, utc: number) => void;
+  step: (time: number, utc: number, sky: ReturnType<typeof skyNow>, activity: number) => void;
   building: PlanetBuilding;
   stage: WorksStage;
   /** Instant of the next stage of the works. */
@@ -369,7 +370,8 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       const hull =
         !held && b.key === 'artificial_planet_yard' && b.status === 'active' ? reading.orbital?.hull : null;
       changing ||= !!cycle || !!hull?.startedAt;
-      const active = b.status === 'active' && !cycle && load === 0 ? 'idle' : b.status;
+      const automatic = b.status === 'active' && isGenerator(b.key);
+      const active = b.status === 'active' && !automatic && !cycle && load === 0 ? 'idle' : b.status;
       changing ||= !!(b.condition?.repairDueAt || b.condition?.incidentAt);
       const plot = grid.sites[i] ?? piers[i - tiles]!;
       const accessFace = responseHeading(plot.x, plot.z);
@@ -382,7 +384,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         active,
         b.recipe,
         cropMark(crops),
-        load > 0,
+        automatic || load > 0,
         b.condition?.revision,
         b.condition?.repairDueAt,
         pausedAt,
@@ -432,7 +434,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         cradle.scale.setScalar(0.52);
         mesh.add(cradle);
       }
-      const step = (t: number, utc: number) => {
+      const step = (t: number, utc: number, sky: ReturnType<typeof skyNow>, activity: number) => {
         if (jig && lift && hull?.readyAt && hull.startedAt) {
           const start = Date.parse(hull.startedAt),
             duration = Math.max(1, Date.parse(hull.readyAt) - start);
@@ -440,7 +442,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
           jig.tick(t, progress, movement.matches);
           lift.tick(t, progress, movement.matches);
         }
-        utility(t);
+        utility(t, sky, movement.matches, activity);
         condition?.(t, utc, events.speed(), movement.matches);
         if (cycle && reactor && front) {
           const p = climateProgress(cycle, utc);
@@ -507,7 +509,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     (terrain ?? standby)?.herd?.tick(t, movement.matches);
     const utc = Date.now();
     turnStages(utc, lapse);
-    for (const s of structures.values()) s.step(t, utc);
+    for (const s of structures.values()) s.step(t, utc, sky, s.load);
     machinery.tick(t, movement.matches);
     sites.forEach((site, i) => site.paint(!structures.has(i), i === hover || i === selected, placing, t, look.lamps));
     picture.draw(scene, rig.camera, now);

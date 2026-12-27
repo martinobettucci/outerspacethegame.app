@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 */
 /** @spec docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
@@ -170,6 +172,10 @@ try {
       { ...careers.flight, studies: ['cargo_netting', 'electrolyzer'] });
   } else if (career === 'flight' || career === 'voyage') {
     await seedIndustry(pool, 'flight', Date.now(), career === 'voyage' ? 'returning-local' : 'fresh');
+  } else if (career === 'weather') {
+    const { seedWeather } = await import('./weatherProof.js');
+    if (process.argv[3] && process.argv[3] !== 'power') throw Error('Use weather or weather power.');
+    await seedWeather(pool, process.argv[3] === 'power');
   } else if (career === 'science') {
     await seedIndustry(pool, 'science');
   } else if (career === 'orbital') {

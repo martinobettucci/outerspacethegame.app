@@ -1,26 +1,22 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
-import { createHmac } from 'node:crypto';
+import { loadProductionSnapshot } from '../sim/rebase.js';
+import { privatePower, skySource } from '../sim/skyGeneration.js';
 import type pg from 'pg';
 import {
+  GENERATOR_KEYS,
   BASE_SKY_PC, PROBE_SCAN_PC, SHIP_SCAN_PC, TELESCOPE_SCOPE_PC_PER_LEVEL,
-  observedSky, weatherBulletin, worldSky, type Climate, type SkyObservation, type SkySource, type WeatherBulletin,
+  observedSky, weatherBulletin, worldSky, type Climate, type SkyObservation, type WeatherBulletin,
 } from '@atg/shared';
 import type { Config } from '../config.js';
 import { visibleBodyIds } from './world.js';
+
+export { skySeed } from '../sim/skyGeneration.js';
 
 type SkyClock = Pick<Config, 'UNIVERSE_SEED' | 'TIME_SCALE'>;
 type Body = { id: string; owner_id: string | null; seed: string; climate: Climate; artificial: boolean };
 const fields = `b.id, b.owner_id, b.seed, b.climate, b.config @> '{"artificial":true}' AS artificial`;
 const hasSky = `b.body_type='planet' AND b.climate IS NOT NULL AND b.config->>'annihilated' IS NULL`;
-
-/** The universe seed stays fixed. Rotating the luck pepper must never move a sunrise. */
-export function skySeed(universeSeed: string, bodySeed: string): string {
-  return createHmac('sha256', universeSeed).update('world-sky\0').update(bodySeed).digest('hex');
-}
-
-function source(body: Body, clock: SkyClock): SkySource {
-  return { id: body.id, climate: body.climate, artificial: body.artificial, seed: skySeed(clock.UNIVERSE_SEED, body.seed) };
-}
 
 /** The one decision for the private reading. O2.53 adds the telescope here. */
 export function mayReadBulletin(playerId: string, body: Pick<Body, 'owner_id'> | undefined): boolean {
@@ -30,11 +26,30 @@ export function mayReadBulletin(playerId: string, body: Pick<Body, 'owner_id'> |
 export async function bulletinFor(
   db: pg.Pool, playerId: string, bodyId: string, clock: SkyClock,
 ): Promise<WeatherBulletin | null> {
-  const { rows: [body] } = await db.query<Body>(
-    `SELECT ${fields} FROM bodies b WHERE b.id=$1 AND ${hasSky}`, [bodyId],
+  const { rows: [body] } = await db.query<Body & { equipped: boolean }>(
+    `SELECT ${fields}, EXISTS (SELECT FROM buildings g WHERE g.body_id=b.id AND g.key=ANY($2::text[])) AS equipped
+       FROM bodies b WHERE b.id=$1 AND ${hasSky}`, [bodyId, GENERATOR_KEYS],
   );
   if (!body || !mayReadBulletin(playerId, body)) return null;
-  return weatherBulletin(source(body, clock), Date.now(), clock.TIME_SCALE);
+  const now = Date.now();
+  const result = weatherBulletin(skySource(body, clock), now, clock.TIME_SCALE);
+  if (!body.equipped) return result;
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    const snap = await loadProductionSnapshot(client, body.id, now);
+    await client.query('COMMIT');
+    // Ownership or climate could change between the two reads. Never
+    // attach a new owner's buildings to the previous owner's weather.
+    if (!snap || snap.ownerId !== playerId || snap.climate !== body.climate || snap.artificial !== body.artificial) return null;
+    result.power = privatePower(body, snap, now, clock);
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 /** A chart observer, a crew fighting on site or a garrison watching the ground
@@ -59,6 +74,6 @@ export async function presentSkies(
     [playerId, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC, false, bodyId ?? null],
   );
   const atMs = Date.now(), skies: SkyObservation['skies'] = {};
-  for (const body of rows) skies[body.id] = observedSky(worldSky(source(body, clock), atMs, clock.TIME_SCALE));
+  for (const body of rows) skies[body.id] = observedSky(worldSky(skySource(body, clock), atMs, clock.TIME_SCALE));
   return { atMs, skies };
 }

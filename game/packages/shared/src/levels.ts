@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §§14.142, 14.150 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /**
@@ -5,6 +6,7 @@
  * that the server applies; nothing that stays the same is listed.
  */
 import { BUILDING_HP_BY_LEVEL, BUILDINGS, type BuildingKey } from './buildings.js';
+import { GENERATOR_CELLS } from './skyPower.js';
 import { WORKSHOP_CHASSIS_PER_DAY } from './chassis.js';
 import { COMBAT } from './combat.js';
 import { DIPLOMATIC_BONUS_PINGS, DIPLOMATIC_BONUS_SHARES, PINGS_PER_DAY, researchCostFactor } from './diplomacy.js';
@@ -44,7 +46,7 @@ export type LevelValue =
   | { kind: 'flows'; flows: Partial<Record<ResourceId, number>> };
 
 export type LevelRowId =
-  | 'armour' | 'crew' | 'batches' | 'made' | 'used' | 'range' | 'storage' | 'docks'
+  | 'armour' | 'peakCells' | 'crew' | 'batches' | 'made' | 'used' | 'range' | 'storage' | 'docks'
   | 'places' | 'repair' | 'chassis' | 'slots' | 'fee' | 'births' | 'epidemic' | 'radius'
   | 'discount' | 'unitHours' | 'itemHours' | 'garrison' | 'unitGrade' | 'probeStarts' | 'probeLevel'
   | 'pings' | 'shares' | 'houseFee' | 'dailyLimit' | 'lines' | 'foods';
@@ -119,6 +121,10 @@ function figures(key: BuildingKey, level: BuildingLevel, context: LevelContext):
   if (isService(key) && SERVICE_EFFECTS[key] !== 'none')
     rows.crew = count(crewNeeded(key, level, context.population));
   switch (key) {
+    case 'solar_field':
+    case 'wind_turbine':
+      rows.peakCells = count(GENERATOR_CELLS[at]!);
+      break;
     case 'telescope':
       rows.range = { kind: 'pc', n: telescopeRangePc(level) };
       break;

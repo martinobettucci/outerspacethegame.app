@@ -339,13 +339,14 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
 - **Population is three ages** — children, actives, seniors — aging on
   fixed epochs; only actives work; children and seniors eat smaller
   rations but produce nothing. The pyramid is public on the stats page.
-- **Every building employs.** A building's optimal staffing **scales with
+- **The solar field and wind turbine employ nobody.** One of each per world, on a plot, supplies a few fuel cells without crystals. Sunlight over the day and the current sky govern the field. Wind governs the turbine, which needs a world with weather. The pair supplements the store and helps pay a small garrison (DESIGN_GUIDE §§6.1–6.3).
+- **Other buildings employ.** A building's optimal staffing **scales with
   the planet's total population**: productivity scales with population
   *through employment*, never through a global multiplier. Leave a grown
   planet un-rebalanced and every building drifts left on its bell —
   neglect **erodes**.
 - **A service slows down without its people and never stops.** A port, a
-  market, a warehouse, a clinic, a telescope and every other building without
+  market, a warehouse, a clinic, a telescope and every other service without
   a recipe keeps its full service as soon as its recommended crew is present.
   Below that crew it follows the same bell as the industries. With nobody at
   all it still gives the bottom of the curve, about an eighth of its service.
@@ -721,7 +722,7 @@ The engine of specialization, progression and production-balancing.
   tree stored.
 - **The never-gated set.** A handful of nodes sit at the **very first level of
   every planet's tree**, always available regardless of seed: **telescope,
-  probe pad, depot, mine, `colony_program`, and the base spaceport**. Placement
+  probe pad, depot, mine, solar field, wind turbine, `colony_program`, and the base spaceport**. Placement
   is still paid. This
   underwrites the starter guarantee (§19); for the spaceport it further
   guarantees that **every ownable world can always host a launch base and mint
@@ -763,7 +764,7 @@ The engine of specialization, progression and production-balancing.
   player can therefore always bootstrap toward exploration.
 - **Starter knowledge (canon):** the starter planet
   begins with the **T0 never-gated building set already unlocked as knowledge**
-  — telescope, probe pad, depot, **mine** (placement is still paid), so that a
+  — telescope, probe pad, depot, **mine**, solar field and wind turbine (placement is still paid), so that a
   player can never spend the grant before affording the mine. A colony receives
   the same T0 knowledge when it is founded (FLIGHT §7). A purchased planet does
   not (OPTIONAL_SERVICES §5.2).
@@ -957,9 +958,9 @@ Fuel-type travel effects: DESIGN_GUIDE §8.3.
 - **Refined** (fungible, industry-combined): **steel** (light, heavy), **water**
   (normal, heavy), **food** (×3 types), **medicine** (×3 types).
 - **Fuel cells** (fungible) — the **universal refined resource / "spice"**:
-  refined from crystals in a **refinery**. A **solar field** (O5.30, not served)
-  or a **wind turbine** (O5.31, not served) makes a few, only to help out; usable for anything, the de-facto
-  **reserve** of the no-currency economy (§13).
+  refined from crystals in a **refinery**. A **solar field** (O5.30)
+  or a **wind turbine** (O5.31) provides a small supplement. Fuel cells serve
+  as the **reserve** of the no-currency economy (§13).
 - **Derived items** (non-fungible, per-unit, rare, §8): scarce crafted
   items/accessories (e.g. beam lasers) — a few at a time.
 - **Propulsion fuel** (fungible, **star-sourced**, cold / hot / gas): travel only
@@ -980,8 +981,7 @@ yields: DESIGN_GUIDE §6.
   commerce district, diplomatic district, military district, research center,
   industrial district / factories, **faction HQ** (§23), **refinery**
   (crystals → fuel cells), **solar field** and **wind turbine** (a few fuel
-  cells from the sun and the wind of the world, one of each per world; O5.30 and
-  O5.31, not served), mines, workshop, marketplace. Buildings exist in
+  cells from the sun and wind, one of each per world, O5.30 and O5.31), mines, workshop, marketplace. Buildings exist in
   **3 levels — basic / normal / advanced** (level = building stats, §18), each
   with **climate-adaptation** art per planet type.
 - **Ground units** (planet defense, 6 types, DESIGN_GUIDE §10.1): light

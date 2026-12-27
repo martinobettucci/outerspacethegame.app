@@ -472,7 +472,7 @@ the daily simulation and the planet ledger (C/A/S pyramid, consuming-idle
 share, employment, illness after clinic reduction, natality factors, signed
 net flows and per-building jobs). Water/food forecast their fixed-deadline
 loss; hostile-climate oxygen forecasts an instant loss at its projected
-stock edge. The clinic is catalog/tech building 29 (T2, politics-free
+stock edge. The clinic is one of 31 buildings in the catalogue and technology tree (T2, politics-free
 `[TUNE-v1]`, −0.10/−0.20/−0.35 illness). Ships carry a constrained C/A/S
 manifest and a category-aware route history. Extinction is centralized,
 recolonization uses the exact manifest and tier 3 reads the demographic
@@ -2792,13 +2792,13 @@ The entry screen reads no refusal: after a refused registration it prints its ow
 - The demolition of a building at its first works starts from what stood: `config.worksFrom`. A building being raised was whole, so it starts from 1.
 - `GET /planets/:id` adds `startedAt` and `worksFrom` to each building, for the owner only. The public view of a world does not change.
 
-**Shapes.** `scenes/three/works/`. `Survey` has the interface of the workshop that lays a building (`Atelier`) and records each solid with its measures instead of drawing it. The real plan of the building runs once in it. `sorting.ts` gives each solid a role from its shape and place. `stages.ts` composes the plot: what is laid as it is, what becomes a steel frame of the same size (`frame.ts`), what waits. Then it holds each part that stands alone, so nothing floats. Eleven buildings name some of their parts with `as(role, …)` because the shape alone says the wrong thing: water, crops, a ring, a hull. A design is surveyed once per level and kept.
+**Shapes.** `scenes/three/works/`. `Survey` has the interface of the workshop that lays a building (`Atelier`) and records each solid with its measures instead of drawing it. The real plan of the building runs once in it. `sorting.ts` gives each solid a role from its shape and place. `stages.ts` composes the plot: what is laid as it is, what becomes a steel frame of the same size (`frame.ts`), what waits. Then it holds each part that stands alone, so nothing floats. Buildings name some of their parts with `as(role, …)` because the shape alone says the wrong thing: water, crops, a ring, a hull. A design is surveyed once per level and kept.
 
 For a new level the parts of the standing one are recognised by their measures. They are laid as they are, and only the others go through the stages. A part that the new level replaces leaves at the semi-finished stage, with its successor.
 
-Written by hand, 29 types at 3 levels and 3 stages would be 261 models to keep in step with the finished ones. A change of a building now changes its site by itself.
+Written by hand, 31 types at 3 levels and 3 stages would be 279 models to keep in step with the finished ones. A change of a building now changes its site by itself.
 
-**Live view.** `siteMachinery` moves the cranes and the diggers of every site of a view, one instanced draw per moving part. `dustBurst` covers a change of stage. In the colony only the plot that changes is built again. In the inspection `houseSignature` rebuilds the building and nothing else; `siteSignature`, which reopens the connection, no longer holds the level or the status. Sound: the yard and its microphone stay through the works.
+**Live view.** `siteMachinery` moves the cranes and the diggers of every site of a view, one instanced draw per moving part. `dustBurst` covers a change of stage. In the colony only the plot that changes is built again. In the inspection `houseSignature` rebuilds the building. A new level of the field or the turbine also changes the front machine, so `siteSignature` includes the level for these two designs. Sound: the yard and its microphone stay through the works.
 
 **Budget.** A world of 16 plots with 16 different buildings, 1440×900, drawn by the real colony view with every plot in the same state.
 
@@ -2815,7 +2815,7 @@ Written by hand, 29 types at 3 levels and 3 stages would be 261 models to keep i
 
 The last line holds 1.5 % more triangles than the finished level 2, in 5 % fewer draws: the standing building and its site are there together. The frame is the median of 15 rounds on an integrated graphics chip, without the limit of the screen. The rounds of one state spread from 13 to 40 ms because the machine was shared, so the differences between the lines are noise: no stage is measurably slower than the finished colony. Every finish on a plot costs one draw for the picture and one for the shadow, so the small plant (`works/plant.ts`) wears the painted and the service finishes that a site has anyway, and bracing thinner than a pixel has three faces.
 
-**Tests.** `works.test.ts` (rule), `buildStages.test.ts` (served start at time scales 1 and 3600, a stop, unfinished demolition, outsider), `works/stages.test.ts` (29 types and the three gas wells at three levels: nothing hangs, nothing leaves the plot, each stage holds more than the one before, the last stage equals the full model byte for byte, a colony under works asks for no more draws than the finished one), `works/machinery.test.ts`, `siteStage.test.tsx`, `worksite/equipment.test.ts`. Played: `buildStages.play.ts` at time scale 360, where the first works last one minute.
+**Tests.** `works.test.ts` (rule), `buildStages.test.ts` (served start at time scales 1 and 3600, a stop, unfinished demolition, outsider), `works/stages.test.ts` (31 types and the three gas wells at three levels: nothing hangs, nothing leaves the plot, each stage holds more than the one before, the last stage equals the full model byte for byte, a colony under works asks for no more draws than the finished one), `works/machinery.test.ts`, `siteStage.test.tsx`, `worksite/equipment.test.ts`. Played: `buildStages.play.ts` at time scale 360, where the first works last one minute.
 
 ## 14.143 — Works are paid as they progress (O5.28)
 
@@ -2905,7 +2905,7 @@ both are part of the shared package.
 
 ## 14.146 — The hour and the weather of a world (O1.95, O1.99)
 
-**One function.** The server calls `worldSky(world, instant, speed)` in `shared/src/worldSky.ts`. It reads the climate, whether the world is artificial and a private seed. The seed is an HMAC-SHA256 of a distinct sky label and the stored body seed, keyed by `UNIVERSE_SEED`. That key stays fixed for the life of the universe. The luck pepper can rotate because the draws it protects are stored. A sky is recomputed, so rotation would change the day of an existing world. No new setting, storage or migration.
+**One function.** The server calls `worldSky(world, instant, speed)` in `shared/src/worldSky.ts`. It reads the climate, whether the world is artificial and a private seed. The seed is an HMAC-SHA256 of a distinct sky label and the stored body seed, keyed by `UNIVERSE_SEED`. That key stays fixed for the life of the universe. The luck pepper can rotate because the draws it protects are stored. A sky is recomputed, so rotation would change the day of an existing world. The sky needs no setting or stored sequence.
 
 - The local clock has a fixed shift. An independent draw gives the minutes from dawn to noon, between 10 and 90 % of half a game day [TUNE]. Sunset follows noon by the same number of minutes. Both arcs meet at the same speed, drawn independently for that world. A current direction alone gives no length. The globe uses that direction to turn the town towards its star.
 - Weather spells last four game hours with limits that move by up to 45 minutes. A spell is read from its number alone. The previous weather fades over the first hour of the present one. Heat haze needs daylight throughout that passage.
@@ -2956,6 +2956,12 @@ The interface keeps its colours at every hour (`e2e/tests/world-sky.spec.ts`).
 The machine was shared, so a difference below half a millisecond says nothing. The phone is its screen size on the same machine, not a real phone.
 
 **Clock of the reader.** The server supplies the local hour. The device measures elapsed time for the blend and the countdown. No rule depends on the picture.
+
+### 14.146.1 — The rate between two changes of wind (O5.30, O5.31)
+
+`sim/skyGeneration.ts` draws on that same private seed. For a world with an operating generator, the rebase supplies the present spell's steady wind and daily sunlight to `computeRates`. Each machine posts its own fuel cells before the colony takes its share. No crew or recipe enters that rate. The picture alone eases between winds. The next `sky_change` carries only the body id and falls on the first millisecond of the new spell, even under the same weather name. Like a stock edge it runs at the due instant, materialises the old rate, then replaces the pending edge under the world lock. A backlog follows every intervening spell in order. Pausing the last machine, sealing the world or losing the site removes the clock. Artificial worlds have no such clock.
+
+The owner receives a rate, daily average and upkeep equivalent with the planet detail. An installed machine adds its current sky, stop and comparison. Only the private weather bulletin carries the sequence of periods. Both routes require ownership, reject a mismatched viewer and forbid caching. The pure functions of `shared/src/skyPower.ts` also serve the hand, the ledger, the level comparison and the bulletin. The public projection never receives a seed, wind schedule or future output. Migration 145 describes the two designs and enforces the single plot of each kind.
 
 ## 14.150 — The tank of a trip under way (O2.52)
 

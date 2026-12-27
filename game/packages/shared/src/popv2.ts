@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
@@ -290,11 +291,13 @@ export function applyDeaths(pyr: Pyramid, deaths: number): Pyramid {
 /* ------------------------------------------------------------------ */
 
 /**
- * Postes de base par type de bâtiment — TOUS les bâtiments emploient
- * (canon GB §10 v2). Table EXHAUSTIVE (règle de complétude) : les 29
+ * Postes de base par type de bâtiment, y compris les deux sans équipe
+ * (canon GB §10). Table EXHAUSTIVE (règle de complétude) : les 31
  * types du catalogue. [TUNE] DG §3.2-v2 e.
  */
 export const BASE_JOBS: Record<string, number> = {
+  solar_field: 0,
+  wind_turbine: 0,
   telescope: 10,
   probe_pad: 15,
   depot: 10,

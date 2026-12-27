@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 (parts named for the works) */
 /** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 (opening of a room) */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
@@ -296,7 +297,17 @@ export class Atelier {
       xyz.push(...a[0]!, ...a[i + 1]!, ...a[i]!, ...b[0]!, ...b[i]!, ...b[i + 1]!);
     return this.part({ position: new Float32Array(xyz) }, c, [0, 0, 0], undefined, lit);
   }
-  finish(name: string) {
+  finish(name: string, singleFinish = false) {
+    // A small joint on the inspection rig owns one colour batch. Keep the
+    // individual vertex colours and leave its separately driven lights alone.
+    if (singleFinish) {
+      const metal: Corners[] = [];
+      for (const [skin, pieces] of this.batches) if (skin !== 'lamp') {
+        metal.push(...pieces);
+        this.batches.delete(skin);
+      }
+      this.batches.set('alloy', metal);
+    }
     const group = new T.Group();
     group.name = name;
     this.batches.forEach((batch, skin) => {
