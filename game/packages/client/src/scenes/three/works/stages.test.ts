@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
+/** @verifies docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 /** @verifies docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 import * as T from 'three';
@@ -67,6 +69,15 @@ function hanging(model: T.Group) {
 }
 
 describe('a building site, over every type and every level', () => {
+  it('grounds the generic mine at every stage, including the finished rotating head', () => {
+    for (const stage of [...STAGES, 'finished'] as const) {
+      const model = buildStructure('mine', 3, 'temperate', stage === 'finished' ? 'active' : 'constructing', 'generic_mine', { stage });
+      const { loose, where, reach } = hanging(model);
+      expect(loose, stage + ' ' + where).toBe(0);
+      expect(reach).toBeLessThanOrEqual(PLOT + 0.001);
+      disposeTree(model);
+    }
+  });
   it.each(designs)('%s: nothing floats and nothing leaves the plot', (_, key, recipe) => {
     const floats: string[] = [];
     for (const level of [1, 2, 3]) for (const stage of STAGES) {

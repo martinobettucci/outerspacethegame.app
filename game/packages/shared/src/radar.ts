@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/COMBAT.md §15 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** The one rule for the reach of every instrument. The server grants sight
@@ -5,7 +6,7 @@
 import { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL } from './constants.js';
 import { shipScanPc } from './passives.js';
 
-/** Radius around a stopped probe without a telescope. [TUNE-GAP] */
+/** Radius around a probe without a telescope. [TUNE-GAP] */
 export const PROBE_SCAN_PC = 60;
 /** Radius around any other ship without a signal mirror. [TUNE-GAP] */
 export const SHIP_SCAN_PC = 20;

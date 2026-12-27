@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 import { PopulationAges } from './PopulationAges';
 /** @spec docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §§14.129, 14.150 */
@@ -36,6 +37,9 @@ import { percentText } from '../i18n/tradeLabels';
 import { levelMark, recipeName, term } from '../i18n/catalogue';
 import type { TextCatalogue } from '../i18n/en';
 import { textFor, useLanguage } from '../i18n/language';
+import { GENERIC_MINE } from '@atg/shared';
+import { MineOutputs } from './GenericMine';
+import { siteName } from '../i18n/genericMine';
 import { limitingText, ResourceLedger } from './ResourceLedger';
 import { WindowTabs } from './WindowTabs';
 import { ColonyPeoples, countsOf, weight } from './ColonyPeoples';
@@ -339,8 +343,8 @@ export function PlanetStats({
             {planet.buildings.map((building) => (
               <tr key={building.id}>
                 <td className="ls-data-table__unit">
-                  {term(lang, building.key)}
-                  {building.recipe ? ` · ${(building.lines?.map((line) => line.recipe) ?? [building.recipe]).map((recipe) => recipeName(lang, recipe)).join(', ')}` : ''}
+                  {siteName(lang, building)}
+                  {building.recipe && building.recipe !== GENERIC_MINE.recipe && building.works?.kind !== 'generic' ? ` · ${(building.lines?.map((line) => line.recipe) ?? [building.recipe]).map((recipe) => recipeName(lang, recipe)).join(', ')}` : ''}
                 </td>
                 <td>{levelMark(lang, building.level)}</td>
                 <td>
@@ -361,7 +365,7 @@ export function PlanetStats({
                     : '—'}
                 </td>
                 <td className="ls-data-table__number">
-                  {building.workforceU !== null
+                  {building.workforceU !== null && building.recipe !== GENERIC_MINE.recipe
                     ? percent(efficiency(building.workforceU))
                     : '—'}
                 </td>
@@ -381,6 +385,8 @@ export function PlanetStats({
             ))}
           </tbody>
         </table>
+        {planet.buildings.filter(b => b.recipe === GENERIC_MINE.recipe).map(site =>
+          <MineOutputs key={site.id} site={site} ledger={planet.ledger} lang={lang} />)}
       </section>
     </>
   );

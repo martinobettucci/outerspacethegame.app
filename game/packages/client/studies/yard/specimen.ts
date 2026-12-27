@@ -1,8 +1,26 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/MOVEMENTS.md §02 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
-import type { BuildingKey } from '@atg/shared';
+import { GENERIC_MINE, type BuildingKey } from '@atg/shared';
 import type { PlanetBuilding } from '../../src/api';
-import type { SiteReading } from '../../src/scenes/three/worksite/site';
+import { mechanisms, type SiteReading } from '../../src/scenes/three/worksite/site';
 export type Ground = SiteReading['climate'] | 'orbital';
+const list = (Object.keys(mechanisms) as BuildingKey[])
+  .map((key) => ({ key, recipe: key === 'mine' ? 'extract:ore' : null, design: 'building-' + key }))
+  .concat(
+    ['hydrogen', 'oxygen', 'deuterium'].map((gas) => ({
+      key: 'mine' as const,
+      recipe: 'extract:' + gas,
+      design: 'well-' + gas,
+    })),
+  );
+
+/** The lesson offers only levels and settings the player can actually meet. */
+export function yardModels(level: number, ground: Ground) {
+  return level === GENERIC_MINE.level && ground !== 'orbital'
+    ? list.concat({ key: 'mine', recipe: GENERIC_MINE.recipe, design: 'generic-mine' })
+    : list;
+}
+
 export function specimen(
   key: BuildingKey,
   zone: Ground,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/DAT.md §14.85 | docs/MANUAL_PLAN.md §10.85 */
@@ -16,7 +17,7 @@ export const discoveryCopy = {
       ['Deep sight', 'Quality, tonnage left in each deposit and technology DNA.'],
     ],
     deep: (probe: number) =>
-      `Deep sight takes a probe stopped within ${probe} pc of the world, or a level 3 telescope with a scientific eye.`,
+      `Deep sight takes a probe within ${probe} pc of the world, or a level 3 telescope with a scientific eye.`,
     science: (bonus: number) =>
       `A scientific voice on the telescope’s own world adds ${bonus} level, once: a Scientist governor, or your ship landed there if your politics are Scientific. See the Governance chapter.`,
     gear: 'Some ship equipment raises what a craft reads where it stands, or records a reading.',
@@ -29,7 +30,7 @@ export const discoveryCopy = {
     radar: (ship: number, probe: number) =>
       `Select a ship to see its radar on the chart: a solid blue circle with a turning beam, usually ${ship} pc around the hull. A simple probe reaches ${probe} pc. Some equipment extends the circle. Under Flight, press the range in parsecs to frame it. While a ship is docked aboard a carrier, it has no radar and reveals nothing of its own.`,
     radarWay:
-      'The circle travels with the ship. It charts the worlds inside it and shows how close another ship must come to be detected. A ship in flight charts no new world until it stops. Only a probe with a telescope charts on the way. A ship docked aboard a carrier shows no circle: the carrier watches for other ships. Dashed circles are different: they show the limits of fuel and supplies. If you reduce motion, the beam rests and the circle stays.',
+      'The circle travels with the ship. Every ship shows the worlds inside its circle, in flight and at rest. When the last instrument loses sight of a world, it leaves the chart and its card closes. A ship docked aboard a carrier shows no circle: the carrier watches for other ships. Dashed circles are different: they show the limits of fuel and supplies. If you reduce motion, the beam rests and the circle stays.',
     signals: 'The Defense & conquest chapter explains what a ship contact tells you. To hail a world or a ship you can see, turn to Comms & diplomacy.',
     probes: (range: number) =>
       `Select your colony on the chart and order a probe. The telescope and tanker designs carry a level 1 telescope that sees ${range} pc, in flight too. A world has one pad. Its level sets how many probes it starts over the last game day, and a short crew lowers that figure. Losing a probe does not refund its place. The pad level controls which designs you can build. Open Fleet to inspect the scout, telescope or tanker. Look for the telescopic mirror, the high-gain dish and, on the tanker, the jointed fuel boom and twin tanks. Set the order of its reserves before you leave. Hovering also consumes fuel.`,
@@ -55,7 +56,7 @@ export const discoveryCopy = {
       ['Observation approfondie', 'Qualité, tonnage restant de chaque gisement et ADN technologique.'],
     ],
     deep: (probe: number) =>
-      `L’observation approfondie demande une sonde arrêtée à ${probe} pc au plus du monde, ou un télescope de niveau 3 doublé d’un regard scientifique.`,
+      `L’observation approfondie demande une sonde à ${probe} pc au plus du monde, ou un télescope de niveau 3 doublé d’un regard scientifique.`,
     science: (bonus: number) =>
       `Une voix scientifique sur le monde du télescope ajoute ${bonus} niveau, une seule fois : un gouverneur Scientifique, ou votre vaisseau posé là si votre politique est Scientifique. Voir le chapitre Salle du conseil.`,
     gear: 'Certains équipements de vaisseau élèvent ce qu’un appareil lit sur place, ou enregistrent un relevé.',
@@ -68,7 +69,7 @@ export const discoveryCopy = {
     radar: (ship: number, probe: number) =>
       `Sélectionnez un vaisseau pour voir son radar sur la carte : un cercle bleu continu où tourne un faisceau, en général à ${ship} pc autour de la coque. Une sonde simple porte à ${probe} pc. Certains équipements agrandissent le cercle. Dans Vol, appuyez sur la portée en parsecs pour la cadrer. Tant qu’un vaisseau est à quai à bord d’un transporteur, il n’a pas de radar et ne révèle rien par lui-même.`,
     radarWay:
-      'Le cercle suit le vaisseau. Il relève les mondes qu’il contient et montre à quelle distance un autre vaisseau est détecté. Un vaisseau en vol ne découvre aucun nouveau monde avant de s’arrêter. Seule une sonde équipée d’un télescope en découvre en chemin. Un vaisseau amarré à bord d’un porteur n’affiche pas de cercle : le porteur guette les autres vaisseaux. Les cercles en pointillés sont différents : ils montrent les limites du carburant et des vivres. Si vous réduisez les animations, le faisceau s’arrête et le cercle reste.',
+      'Le cercle suit le vaisseau. Chaque vaisseau montre les mondes dans son cercle, en vol comme à l’arrêt. Quand le dernier instrument perd un monde de vue, il quitte la carte et sa fiche se ferme. Un vaisseau amarré à bord d’un porteur n’affiche pas de cercle : le porteur guette les autres vaisseaux. Les cercles en pointillés sont différents : ils montrent les limites du carburant et des vivres. Si vous réduisez les animations, le faisceau s’arrête et le cercle reste.',
     signals: 'Le chapitre Poste de défense explique ce qu’un contact vous apprend d’un vaisseau. Pour appeler un monde ou un appareil visible, voyez le chapitre Salon des ambassades.',
     probes: (range: number) =>
       `Pour observer de plus près, sélectionnez la colonie sur la carte et commandez une sonde. Les modèles télescope et ravitailleur portent un télescope de niveau 1 qui voit à ${range} pc, même en vol. Un monde a une seule rampe. Son niveau fixe le nombre de sondes qu’elle lance sur le dernier jour de jeu, et un équipage réduit abaisse ce nombre. Une perte de sonde ne restitue pas son quota. Le niveau de la rampe détermine les modèles constructibles. Dans Flotte, inspectez l’éclaireur, le télescope ou le ravitailleur. Repérez le miroir, la parabole à haut gain et, sur le ravitailleur, la perche articulée et les deux réservoirs. Réglez la priorité des réserves avant le départ. Le vol stationnaire consomme aussi du carburant.`,

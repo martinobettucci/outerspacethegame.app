@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/SCHEMA.md §147 | docs/MANUAL_PLAN.md §10.134 */
+/** @verifies docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/SCHEMA.md §147 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @verifies docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
@@ -513,6 +515,22 @@ describe('Public sales, sealed custody and title transfer', () => {
       .toEqual({owner_id:first.id,quality:offset<0?'B':'A',terraformed_at:offset<0?null:due})
     expect((await pool.query('SELECT FROM terraform_cycles WHERE body_id=$1',[port])).rows).toHaveLength(0)
   })
+  it.each([1, 3600])('sells the world with its generic mine at ×%i', async speed => {
+    const deployed = config.TIME_SCALE;
+    try {
+      config.TIME_SCALE = speed;
+      const mine = await row(`INSERT INTO buildings(body_id,key,level,status,recipe,tile_index,run_pct,config)
+        VALUES($1,'mine',3,'active','generic_mine',8,60,'{"investedPaid":{"ore":128,"carbon":24,"silicon":24}}')
+        RETURNING id`, [port]);
+      await buy(first, (await sale(port)).id);
+      expect(await row(`SELECT w.owner_id, b.recipe, b.level, b.run_pct, b.config FROM buildings b
+        JOIN bodies w ON w.id=b.body_id WHERE b.id=$1`, [mine.id])).toMatchObject({
+        owner_id: first.id, recipe: 'generic_mine', level: 3, run_pct: 60,
+        config: { investedPaid: { ore: 128, carbon: 24, silicon: 24 } },
+      });
+    } finally { config.TIME_SCALE = deployed; }
+  });
+
   it('requires the world name, blocks starter sales, discloses the mask and transfers governors with population', async () => {
     const person = await row(
       `INSERT INTO npcs(gender,face,owner_id,role,people,rarity,bound_host_type,bound_host_id)

@@ -3,6 +3,11 @@
 ## [Non publié]
 
 - **Un chantier se lance même si le stock ne suffit pas (O5.32).** Le jeu ne refuse plus une construction ou une amélioration faute de matières. Il prévient de ce qui manque, le chantier attend sans rien prendre, puis commence seul à l’arrivée de la marchandise.
+
+- Vous pouvez transformer définitivement une mine de niveau 3 par planète pour obtenir chaque jour 2 T de chacune des 12 matières de base sans épuiser les gisements (O5.34).
+
+- En vol, vos vaisseaux et vos sondes voient les mondes à portée de radar. Un monde quitte la carte quand plus aucun instrument ne le voit.
+
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 - Vous pouvez confier un bâtiment à un personnage pour de bon. Vous voyez le gain avant de choisir et son nom avant de le perdre en démolissant le bâtiment (O2.51).
 

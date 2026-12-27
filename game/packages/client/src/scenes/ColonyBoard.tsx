@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -66,6 +67,8 @@ type BoardProps = {
   place: (index: number) => void;
   cancel: () => void;
 };
+import { siteName } from '../i18n/genericMine';
+import { sitePicture } from './three/siteActivity';
 import { term, levelMark } from '../i18n/catalogue';
 import {siteCodes,placeBeacons} from './workBeacons';
 import {stationedUnits,type StationedUnit} from './garrisonPosts';
@@ -355,9 +358,9 @@ export function ColonyBoard(props: BoardProps) {
           if (!b && (!card || index >= planet.tiles)) return null;
           const label =
             b && index >= planet.tiles
-              ? (fr?'Ponton de service ':'Service pier ') + (index - planet.tiles + 1) + ' — ' + human(b.key) + ' ' + levelMark(lang, b.level)
+              ? (fr?'Ponton de service ':'Service pier ') + (index - planet.tiles + 1) + ' — ' + siteName(lang, b) + ' ' + levelMark(lang, b.level)
               : b
-                ? `${legends.tile} ${index + 1} — ${human(b.key)} ${levelMark(lang, b.level)}`
+                ? `${legends.tile} ${index + 1} — ${siteName(lang, b)} ${levelMark(lang, b.level)}`
                 : `${legends.tile} ${index + 1} — ${fr?'construire':'build'} ${human(card!)}`;
           const sight = reading(b);
           const state = sight ? [sight.label, sight.status, sight.armour].join(' · ') : '';
@@ -389,13 +392,11 @@ export function ColonyBoard(props: BoardProps) {
           {closeUp && closeReading && (
             <div className="surface-magnifier" role="group" aria-label={legends.parcelInspection}>
               <img
-                src={
-                  '/generated/models/building-' + closeUp.key + '-' + Math.min(3, closeUp.level) + '.webp'
-                }
+                src={sitePicture(closeUp)}
                 alt=""
               />
               <SightPlate lang={lang}
-                name={human(closeUp.key)}
+                name={siteName(lang, closeUp)}
                 level={closeUp.level}
                 sight={closeReading}
                 site={
@@ -449,10 +450,10 @@ export function ColonyBoard(props: BoardProps) {
               >
                 <img
                   alt=""
-                  src={'/generated/models/building-' + b.key + '-' + Math.min(3, b.level) + '.webp'}
+                  src={sitePicture(b)}
                 />
                 <span>
-                  {legends.pier} {human(b.key)}
+                  {legends.pier} {siteName(lang, b)}
                   <ParcelStatus sight={reading(b)} />
                 </span>
               </button>
@@ -471,15 +472,13 @@ export function ColonyBoard(props: BoardProps) {
                 {depicted ? (
                   <img
                     alt=""
-                    src={
-                      '/generated/models/building-' + depicted + '-' + Math.min(3, b?.level ?? 1) + '.webp'
-                    }
+                    src={b ? sitePicture(b) : '/generated/models/building-' + depicted + '-1.webp'}
                   />
                 ) : (
                   <i aria-hidden />
                 )}
                 <span>
-                  {legends.tile} {i + 1} · {b ? human(b.key) : card ? `${legends.build} ` + human(card) : legends.free}
+                  {legends.tile} {i + 1} · {b ? siteName(lang, b) : card ? `${legends.build} ` + human(card) : legends.free}
                   <ParcelStatus sight={reading(b)} />
                 </span>
               </button>
@@ -535,7 +534,7 @@ export function ColonyBoard(props: BoardProps) {
         )}
       </div>
       {!error && target >= 0 && tip && incident && (
-        <SightPlate lang={lang} sight={incident} site={targetName} name={human(tip.key)} level={tip.level} />
+        <SightPlate lang={lang} sight={incident} site={targetName} name={siteName(lang, tip)} level={tip.level} />
       )}
       {!error && target === DOME && look && (
         <div className="surface-plot">
@@ -547,7 +546,7 @@ export function ColonyBoard(props: BoardProps) {
         <div className="surface-plot">
           <b>{targetName}</b>
           {tip
-            ? human(tip.key) + ' · ' + levelMark(lang, tip.level) + ' · ' + human(tip.status)
+            ? siteName(lang, tip) + ' · ' + levelMark(lang, tip.level) + ' · ' + human(tip.status)
             : card
               ? `${legends.place} ` + human(card)
               : legends.unoccupied}

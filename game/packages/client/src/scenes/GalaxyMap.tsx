@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/DESIGN_SYSTEM_APP.md §14.133 | docs/DAT.md §14.135 | docs/MANUAL_PLAN.md §10.116 */
@@ -153,6 +154,7 @@ import {
 } from './rangeOverlays.ts';
 import { api, type ApiError, type DerelictView, type GalaxyBody, type JunkFieldView, type ShipView, type StargateView } from '../api.js';
 import type { PlanetIntel } from '@atg/shared';
+import { surveyObservers } from './liveSight';
 import { readChart, tellChart, type ChartNotice } from './chartNotice';
 import { FollowNote, FOLLOW_NOTE_MS, type FollowChange } from '../components/FollowNote';
 import { routeValue, localFleet } from '../i18n/issuedNames';
@@ -219,6 +221,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const [gpuCycle,retryGpu]=useState(0);
   const [backup,setBackup]=useState(false);
   const [selected, setSelected] = useState<GalaxyBody | null>(null);
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
   const [rawShips, setShips] = useState<ShipView[]>([]);
   const ships = useMemo(() => localFleet(rawShips, lang), [rawShips, lang]);
   useShipCast(rawShips);
@@ -340,8 +344,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   // Never reuse a previous observer's report for the newly selected sky.
   const sight=selected&&bodies?.find(b=>b.id===selected.id);
   const inspecting=sight&&!sight.owned&&sight.bodyType==='planet'&&!sight.annihilated?sight.id:null;
-  const observers=inspecting?ships.filter(s=>s.hullCategory==='probe'&&s.status==='hovering'&&s.hoverBodyId===inspecting)
-    .map(s=>s.id).sort().join(','):'';
+  const observers=inspecting && sight ? surveyObservers(sight, ships) : '';
   const surveyKey=inspecting?inspecting+'@'+observers:null;
   const [report,setReport]=useState<({key:string}&({kind:'error'}|{kind:'ready';data:PlanetIntel}))|null>(null);
   const intel=report?.key===surveyKey?report:surveyKey?{kind:'loading' as const}:null;
@@ -651,7 +654,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             }
           }
           setError(false);
-          setSelected(prev=>prev?(r.bodies.find(b=>b.id===prev.id)??null):null);
+          const picked = selectedRef.current;
+          if (picked) {
+            const next = r.bodies.find(body => body.id === picked.id) ?? null;
+            if (!next && !witnessed.length) setNotice(tellChart('outOfSight', picked.name));
+            setSelected(next);
+          }
           setBodies((current) =>
             current && JSON.stringify(current) === JSON.stringify(r.bodies)
               ? current

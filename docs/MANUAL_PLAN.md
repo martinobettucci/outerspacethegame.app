@@ -13,9 +13,10 @@
 ATG is a deep systems game (finite deposits, three-age demographics with
 death clocks, efficiency curves, employment mortality, storage brakes, an AMM
 market). New players face a dense HUD and **emergent caveats that live only in
-code** — e.g. a depleted deposit yields **0 forever** and does *not* fall back
-to trace mining, while a never-seeded basic mines a flat trace rate forever.
-The Codex explains them.
+code**. An ordinary mine on a dry seam yields **0 forever**. It gathers
+traces only where that basic material has no deposit. A generic mine
+gathers traces independently of the seams (§10.134). The Codex explains
+these rules as the player reaches them.
 
 The internal canon (`docs/GAME_BOOK.md`, `docs/DESIGN_GUIDE.md`) is developer-facing and
 references implementation (Postgres, ticks, handlers). The Codex is a distinct
@@ -137,9 +138,10 @@ they have discovered.
 ## 6. Section outline (spoiler-free)
 
 1. **Deposits & mining** — natural deposits (the 3–7 on a planet), finite &
-   deplete, **dry = 0 forever**; the 12 basics are always mineable at the flat
-   trace rate; the asymmetry (dry deposit ≠ trace fallback); crystals need a
-   matching deposit. Sources: `TRACE_MINING_T_PER_DAY`, deposit model.
+   deplete, **dry = 0 forever** on that seam. Ordinary mines gather traces
+   of absent basics. Crystals need a matching deposit. At the point defined
+   in §10.134, explain the generic mine and its separate trace supply.
+   Sources include `TRACE_MINING_T_PER_DAY`, `GENERIC_MINE` and the deposit model.
 2. **Population** — three ages (children/actives/seniors), aging on fixed
    epochs, only actives work; natality needs residential + good management;
    survival rations, oxygen on hostile climates; medicine optional and outside
@@ -756,7 +758,7 @@ Flight & settlement chapter, under its own heading before Known hazards. Say tha
 
 ## 10.79 — Ship radar
 
-Flight & settlement chapter, heading Ship radar. Explain the solid circle, the turning beam and the button that frames it. Read the ordinary range and the range of a simple probe from the shared rule. Say that the circle travels with the ship, that a ship in flight charts no new world until it stops, and that only a probe with a telescope charts on the way. Distinguish the dashed circles of fuel and supplies. Mention reduced motion. Say that some equipment extends the circle, without naming it. Say that a ship docked aboard a carrier shows no circle and that the carrier watches for other ships.
+Discovery chapter, heading Ship radar. Explain the solid circle, the turning beam and the button that frames it. Read the ordinary range and the range of a simple probe from the shared rule. Every radar shows the worlds inside its circle, at rest and in flight. Explain that a world disappears when the last instrument loses sight of it. A probe gives the same detail at the same distance throughout the flight. Distinguish the dashed circles of fuel and supplies. Mention reduced motion. Say that some equipment extends the circle, without naming it. Say that a ship docked aboard a carrier shows no circle and that the carrier watches for other ships.
 
 ## 10.80 — Population counted in thousands (O1.71)
 
@@ -1095,3 +1097,16 @@ buildings undisclosed. The demonstration has a held site and a vacancy
 with a candidate on Rysh in the `conquest posts` career. Play both
 languages on the wide bridge, at 1152 and on a phone,
 including the output before and after and the named dismantling warning.
+
+## 10.134 — A generic mine (O5.34)
+
+In the deposit chapter, only for someone who can see a level 3 mine, show
+how to open the permanent change, compare output with the former seam
+and confirm. Give its shared price, base duration, single place per planet,
+daily rate per material and total. It keeps its crew and plot, stops during
+works and releases the seam only at the end. Explain payment as work
+progresses, waiting and the half returned on abandonment or demolition.
+All basic materials arrive together even over a dry or worked seam. No
+deposit shrinks. No crystal is produced. Run and storage govern the rate.
+Point to the named lines in the forecast and planet ledger. Use shared
+figures in both languages and keep this paragraph out of earlier discoveries.

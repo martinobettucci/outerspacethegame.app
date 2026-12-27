@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/ANIMATION.md §19 | docs/DAT.md §14.142 */
@@ -49,7 +50,7 @@ import { cropMark, cropsOf } from './crops';
 import {portResponse} from './portResponse';
 import {perimeterWatch} from './perimeterWatch';
 import { streetLife } from './streetLife';
-import { siteActivity } from './siteActivity';
+import { plantRecipe, siteActivity } from './siteActivity';
 import { coastline } from './landscape';
 import { ocean } from './ocean';
 import { PlanCamera, type PlanView } from './orbit';
@@ -281,7 +282,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   function raiseDust(i: number, { mesh, stage, building: b }: Placed, age = 0) {
     if (movement.matches || dust.has(i)) return;
     // Only earth is left at the end of a demolition: its cloud stays low.
-    const tall = b.status === 'demolishing' && stage === 'grounds' ? 0.2 : surveyed(b.key, b.upgradeTo ?? b.level, b.recipe, cropsOf(b)).top;
+    const tall = b.status === 'demolishing' && stage === 'grounds' ? 0.2 : surveyed(b.key, b.upgradeTo ?? b.level, plantRecipe(b), cropsOf(b)).top;
     const cloud = dustBurst(seed + i, tall, age);
     cloud.mesh.position.copy(mesh.position);
     dust.set(i, cloud);
@@ -380,7 +381,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         b.key,
         b.level,
         active,
-        b.recipe,
+        plantRecipe(b),
         cropMark(crops),
         load > 0,
         b.condition?.revision,
@@ -405,7 +406,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         if (current.building.id === b.id && current.stage !== works.stage) raiseDust(i, current, DUST.rise);
         disposeTree(current.mesh);
       }
-      const mesh = buildStructure(b.key, b.level, climate, active, b.recipe,
+      const mesh = buildStructure(b.key, b.level, climate, active, plantRecipe(b),
         works.stage === 'finished' ? undefined : { stage: works.stage, goal: works.goal, live: true }, crops);
       const condition = dressCondition(mesh, b, pausedAt, emergencyStaff, accessFace);
       placeParcel(mesh,grid,piers,i,!!platform);
@@ -440,7 +441,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
           jig.tick(t, progress, movement.matches);
           lift.tick(t, progress, movement.matches);
         }
-        utility(t);
+        utility(t, structures.get(i)?.load ?? 0, movement.matches);
         condition?.(t, utc, events.speed(), movement.matches);
         if (cycle && reactor && front) {
           const p = climateProgress(cycle, utc);

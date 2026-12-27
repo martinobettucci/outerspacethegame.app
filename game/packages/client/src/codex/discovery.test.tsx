@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
+/** @verifies docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @verifies docs/BACKLOG.md#O5-22 | docs/DESIGN_GUIDE.md §4.1 | docs/MANUAL_PLAN.md §10.100 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
@@ -46,6 +48,11 @@ describe('the two chapters sit beside flight', () => {
 });
 
 describe('discovery reads its figures from the shared rules', () => {
+  it.each(LANGS)('explains live sight both in motion and at rest · %s', (lang) => {
+    const copy = discoveryCopy[lang];
+    expect(copy.radarWay).toContain(lang === 'fr' ? 'en vol comme à l’arrêt' : 'in flight and at rest');
+    expect(copy.deep(shared.PROBE_SCAN_PC)).not.toMatch(/stopped|arrêtée/);
+  });
   it.each(LANGS)('ranges and probe orders · %s', (lang) => {
     const copy = discoveryCopy[lang];
     const html = read('discovery', lang);

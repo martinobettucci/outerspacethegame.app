@@ -1,14 +1,17 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
-import type { BuildingKey } from '@atg/shared';
+import { GENERIC_MINE, type BuildingKey } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../../api';
 import { cropMark, cropsOf } from '../crops';
-import { siteActivity } from '../siteActivity';
+import { mineWords } from '../../../i18n/genericMine';
+import { plantRecipe, siteActivity } from '../siteActivity';
 import { siteProgress } from '../works/progress';
 
 export const mechanismLabels = {
+  traceSeparator: [mineWords.en.separator, mineWords.fr.separator],
   oreConveyor: ['Crushing line', 'Concassage'],
   retortBank: ['Pressure vessels', 'Séparateurs sous pression'],
   assemblerLine: ['Assembly line', 'Chaîne de montage'],
@@ -63,7 +66,8 @@ export const mechanisms = {
   artificial_planet_yard: 'sunRack',
 } as const satisfies Record<BuildingKey, Mechanism>;
 
-export function mechanismFor(site: Pick<PlanetBuilding, 'key' | 'recipe'>): Mechanism {
+export function mechanismFor(site: Pick<PlanetBuilding, 'key' | 'recipe' | 'works'>): Mechanism {
+  if (site.key === 'mine' && plantRecipe(site) === GENERIC_MINE.recipe) return 'traceSeparator';
   if (site.key === 'mine' && /^extract:(hydrogen|oxygen|deuterium)$/.test(site.recipe ?? ''))
     return 'ionWell';
   return mechanisms[site.key];
@@ -121,7 +125,7 @@ export function progressOf({ building, frozenAt }: SiteReading, nowMs: number) {
 // not replace its geometry or recenter the pilot's camera. Works that turn a
 // page, end or begin change the building on its plot and nothing around it.
 export function siteSignature({ building: b, climate, orbital }: SiteReading) {
-  return JSON.stringify([b.id, b.key, b.recipe, climate, orbital, cropsOf(b)?.map((crop) => crop.food)]);
+  return JSON.stringify([b.id, b.key, plantRecipe(b), climate, orbital, cropsOf(b)?.map((crop) => crop.food)]);
 }
 /** The machine of the yard is large equipment: it comes at the semi-finished
  * stage of the first works and leaves with the same stage of a demolition. */

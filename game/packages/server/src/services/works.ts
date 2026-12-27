@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/SCHEMA.md §147 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/BACKLOG.md#O5-32 | docs/DESIGN_GUIDE.md §6.0 | docs/SCHEMA.md §139 | docs/DAT.md §14.143 */
 /**
  * The works of a world on their rows: read, brought to an instant, served from
@@ -6,7 +7,7 @@
  * second half, on a world that it holds.
  */
 import {
-  abandonReturns, advanceWorks, begunGram, GAME_DAY_SECONDS, outlook, resolveCost, serveWorks, term, toGrams,
+  armourAt, GENERIC_MINE, abandonReturns, advanceWorks, begunGram, GAME_DAY_SECONDS, outlook, resolveCost, serveWorks, term, toGrams,
   toTonnes, usedGrams, workDone, workPerDay,
   type Climate, type CostBundle, type PacedWork, type ResourceBundle, type ResourceFlow, type ResourceId,
 } from '@atg/shared';
@@ -14,12 +15,15 @@ import type pg from 'pg';
 import { config } from '../config.js';
 import { enqueue } from '../sim/events.js';
 import { evalLazy, type LazyQuantity } from '../sim/lazy.js';
+import { addBundles, paidSoFar, readInvestedPaid } from './demolitionAccount.js';
 import { reportCombat } from './combatReports.js';
 
 type Goods = Partial<Record<ResourceId, number>>;
 export interface SiteWork extends PacedWork {
   buildingId: string;
-  kind: 'build' | 'level';
+  kind: 'build' | 'level' | 'generic';
+  /** Calculated from the actual turns when a late reading crosses delivery. */
+  paidAtMs?: number;
   asOfMs: number;
   /** Next change foreseen when the row was written. */
   turnAtMs: number | null;
@@ -62,7 +66,9 @@ export function bringWorks(
   // Until the next change foreseen the lines already hold the takes: only the
   // fraction of a gram that is begun has to be moved.
   const linear = works.map((w): SiteWork => w.state !== 'running' ? w
-    : { ...w, doneMs: Math.min(w.totalMs, w.doneMs + Math.max(0, Math.round(until - w.asOfMs))) });
+    : { ...w, doneMs: Math.min(w.totalMs, w.doneMs + Math.max(0, Math.round(until - w.asOfMs))),
+      ...(w.kind === 'generic' && w.asOfMs + w.totalMs - w.doneMs <= until &&
+        { paidAtMs: w.asOfMs + w.totalMs - w.doneMs }) });
   const late = nowMs > until;
   const at = (r: ResourceId) => {
     const line = lines[r];
@@ -81,7 +87,11 @@ export function bringWorks(
     for (const [r, t] of Object.entries(workPerDay(w, day)) as [ResourceId, number][]) base[r]! += t;
   const next = advanceWorks(linear, { stock, base, kept }, Math.round(nowMs - until), day);
   for (const r of goods) stocks[r] = next.stock[r] ?? 0;
-  return next.works.map((w, i) => ({ ...works[i]!, ...w, asOfMs: nowMs }));
+  return next.works.map((w, i) => {
+    const prior = linear[i]!;
+    const end = prior.kind === 'generic' && next.turns.find(t => t.id === w.id && t.turn === 'finished');
+    return { ...prior, ...w, asOfMs: nowMs, ...(end && { paidAtMs: until + end.atMs }) };
+  });
 }
 
 export interface ServedWorks { works: SiteWork[]; kept: Goods; base: Goods; nextMs: number | null }
@@ -121,7 +131,9 @@ export async function writeWorks(
     await client.query(
       `UPDATE works SET done_ms=$2, as_of=$3, state=$4, waiting_for=$5, turn_at=$6, told_at=coalesce($7,told_at) WHERE id=$1`,
       [w.id, w.doneMs, new Date(w.asOfMs), w.state, w.waitingFor, turnAt, tell ? new Date(nowMs) : null]);
-    if (world.sealed) continue;
+    // A paid conversion is delivered by this same rebase. No new end
+    // should be scheduled for a building that is already producing.
+    if (world.sealed || w.paidAtMs !== undefined) continue;
     const end = workDone(w) ? w.endsAtMs ?? nowMs : w.state === 'running' ? nowMs + w.totalMs - w.doneMs : null;
     if (end === w.endsAtMs) continue;
     await client.query('UPDATE buildings SET completes_at=$2 WHERE id=$1', [w.buildingId, end === null ? null : new Date(end)]);
@@ -165,11 +177,39 @@ export async function startWork(client: pg.PoolClient, work: {
   return rows[0]!.id;
 }
 
+/**
+ * Settle a paid site once. Both a completion event and the rate calculation
+ * crossing a conversion use the same receipt and investment rules.
+ */
+export async function finishSite(client: pg.PoolClient, buildingId: string, at: Date): Promise<string | null> {
+  const { rows: [work] } = await client.query(
+    'DELETE FROM works WHERE building_id=$1 AND closed_at IS NULL AND done_ms>=total_ms RETURNING price,kind', [buildingId]);
+  if (!work) return null;
+  const { rows: [b] } = await client.query(
+    `SELECT key,level,config FROM buildings WHERE id=$1 AND status='constructing' FOR UPDATE`, [buildingId]);
+  if (!b) return null;
+  const current = Number(b.level);
+  const target = work.kind === 'level' && Number(b.config?.upgradeTo) === current + 1 ? current + 1 : current;
+  const before = work.kind === 'build' ? readInvestedPaid(b.config) : paidSoFar(b.key, current, b.config);
+  // Keep every HP lost in construction. NULL still means full armour.
+  await client.query(
+    `UPDATE buildings SET status='active',completes_at=NULL,level=$2,combat_hp=combat_hp+$3,
+       recipe=coalesce($7::text, recipe),
+       config=(coalesce(config,'{}'::jsonb)-'upgradeTo'-'worksMs'-'genericMine')||jsonb_build_object('investedPaid',$4::jsonb),
+       staffed_at=CASE WHEN $5 THEN $6 ELSE staffed_at END,
+       condition_revision=condition_revision+CASE WHEN level=$2 AND $7::text IS NULL THEN 0 ELSE 1 END
+     WHERE id=$1`,
+    [buildingId, target, armourAt(target) - armourAt(current),
+      JSON.stringify(addBundles(before, toTonnes(work.price))), work.kind === 'build', at,
+      work.kind === 'generic' ? GENERIC_MINE.recipe : null]);
+  return b.key;
+}
+
 /** An order is about to read or move the store. When the worker is behind a
  * change of the works, they are brought up to date first. */
 export async function followWorks(client: pg.PoolClient, bodyId: string, nowMs: number) {
   const { rowCount } = await client.query(
-    'SELECT 1 FROM works WHERE body_id=$1 AND closed_at IS NULL AND turn_at<$2 LIMIT 1', [bodyId, new Date(nowMs)]);
+    `SELECT 1 FROM works WHERE body_id=$1 AND closed_at IS NULL AND (turn_at<$2 OR (kind='generic' AND turn_at=$2)) LIMIT 1`, [bodyId, new Date(nowMs)]);
   if (rowCount) await (await import('../sim/rebase.js')).recomputePlanetRates(client, bodyId, nowMs);
 }
 

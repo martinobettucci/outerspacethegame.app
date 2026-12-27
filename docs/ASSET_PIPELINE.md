@@ -140,6 +140,12 @@ directory and Git. Build new geometry, decals and materials for ATG.
   including shade, vegetation, snow or water where appropriate. Carry
   this principle through the industrial yards and civic structures.
   Distinguish functions by shape and changing machinery.
+* O5.34 · The generic mine has a circular distributor and twelve bins
+  at level 3. Both distances share the casting in `architecture/genericMine.ts`.
+  The yard adds guards, inspection catches and an exposed feed head.
+  Its fallback is `public/generated/models/generic-mine-3.webp`, a transparent
+  512 px portrait from the same geometry, camera and crop as §10.1.
+  The two local loops reuse the mine and workshop recordings (AUDIO_PLAN §14).
 * Preserve warm windows, indigo ceramic, turquoise navigation glass,
   amber freight paint and occasional saturated livery under realistic
   illumination. Hangars, access stairs, guard rails, loading equipment,

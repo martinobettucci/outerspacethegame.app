@@ -1,37 +1,31 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/MOVEMENTS.md §02 */
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
 import { Aperture, ChevronLeft } from 'lucide-react';
-import { term, resourceName, type BuildingKey } from '@atg/shared';
-import { mechanisms, mechanismFor, mechanismLabels } from '../../src/scenes/three/worksite/site';
+import { term, resourceName } from '@atg/shared';
+import { mechanismFor, mechanismLabels } from '../../src/scenes/three/worksite/site';
 import { WorkshopMonitor } from '../../src/components/WorkshopMonitor';
 import { startMotion } from '../../src/access/motionChoice';
-import { specimen, type Ground } from './specimen';
+import { siteName } from '../../src/i18n/genericMine';
+import { specimen, yardModels, type Ground } from './specimen';
 import './yard.css';
 
-const list = (Object.keys(mechanisms) as BuildingKey[])
-  .map((key) => ({ key, recipe: key === 'mine' ? 'extract:ore' : null, design: 'building-' + key }))
-  .concat(
-    ['hydrogen', 'oxygen', 'deuterium'].map((gas) => ({
-      key: 'mine' as const,
-      recipe: 'extract:' + gas,
-      design: 'well-' + gas,
-    })),
-  );
 const query = new URLSearchParams(location.search);
 const fr = query.get('lang') === 'fr',
   lang = fr ? 'fr' : 'en';
 const word = (en: string, label: string) => (fr ? label : en);
 function Yard() {
-  const [choice, choose] = useState<(typeof list)[number]>();
+  const [choice, choose] = useState<ReturnType<typeof yardModels>[number]>();
   const [biome, climate] = useState<Ground>('temperate');
   const [level, grade] = useState(2);
   const [load, duty] = useState(1);
+  const list = yardModels(level, biome);
   const plate = (design: string) => '/generated/models/' + design + '-' + level + '.webp';
   const names = (item: (typeof list)[number]) =>
-    term(lang, item.key) +
+    siteName(lang, item) +
     (item.design.startsWith('well-') ? ' · ' + resourceName(lang, item.design.slice(5)) : '');
   return (
     <main className="yard-room">

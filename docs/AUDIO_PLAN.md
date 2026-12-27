@@ -853,6 +853,7 @@ recording takes a new line there.
 | Thing | Recording | Submitted by |
 |---|---|---|
 | 29 buildings | `ambience/<building>` | colony, site monitor, room |
+| Generic mine (O5.34) | `ambience/mine` at a lower pitch with the lighter `ambience/workshop` drive, one local mix at the separator | colony and site monitor |
 | 9 hulls, personal ship, probe | `machine/<hull>` | chart, hull monitor, colony (hulls drawn on the ground and at berths), rooms, unit and hull profile |
 | 6 ground units | `machine/<unit>` | colony (posts of the garrison), unit profile, replayed encounter of Defense |
 | Crusader | `machine/civil_l`, the recording of the large civil hull | as a hull |

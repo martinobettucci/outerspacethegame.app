@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import type { Group } from 'three';
@@ -15,6 +16,7 @@ type Factory = (seed: number, crops?: readonly Crop[]) => Actuator;
 
 // Ship only the chosen mechanism to the inspection monitor.
 export const equipment: Record<Mechanism, () => Promise<Factory>> = {
+  traceSeparator: async () => (await import('../machinery/traceSeparator')).createTraceSeparator,
   oreConveyor: async () => (await import('../machinery/oreConveyor')).createOreConveyor,
   retortBank: async () => (await import('../machinery/retortBank')).createRetortBank,
   assemblerLine: async () => (await import('../machinery/assemblerLine')).createAssemblerLine,

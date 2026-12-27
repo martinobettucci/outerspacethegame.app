@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
@@ -62,6 +63,7 @@ function shared(lang: Language) {
   const course = (at: string, burned: number) =>
     `${arrival(at)} · ${routeValue(burned, lang)} u ${t.fuelCost}`;
   return {
+    outOfSight: (name: string) => name + ' · ' + t.outOfSight,
     line: (line: ChartLine) => t[line],
     port: (line: PortLine) => port[line],
     refused: (lead: ChartLine, error: unknown) => t[lead] + ' — ' + reason(error),

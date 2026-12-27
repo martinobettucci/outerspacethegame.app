@@ -1840,7 +1840,7 @@ The review counts as a panel of the chart: names, craft marks and recovery signa
 
 Galaxy. A selected ship shows one solid blue circle at its real range, with a turning beam and a fading wake behind it. The boundary lights up where the beam passes. Range marks stand every 5 pc up to 100 pc and every 25 pc beyond. Line widths are in screen pixels, so 20 pc on a phone reads like 460 pc on a desktop. Dashed circles stay reserved for fuel and supplies.
 
-Flight shows the row Ship radar, or Probe telescope, with its range. The button frames the circle around the current position of the ship. The circle follows the hull without a jump. With reduced motion the beam rests and the circle stays. The backup chart draws the same instrument and takes the place of the lost one. Checked at 1440 × 900, 1152 × 720 and on the phone view, in both languages.
+Flight shows the row Ship radar, or Probe telescope, with its range. The button frames the circle around the current position of the ship. The circle follows the hull without a jump. Every working radar shows the worlds it covers, in flight and at rest. The chart keeps its framing and selection as contacts change. When the last instrument loses the selected world, its card closes and a short notice names the contact lost. A world still covered keeps its card at the current level of detail. With reduced motion the beam rests and the circle stays. The backup chart draws the same instrument and takes the place of the lost one. Checked at 1440 × 900, 1152 × 720 and on the phone view, in both languages.
 
 ## 14.98 — Population reads in thousands (O1.71)
 
@@ -2704,3 +2704,29 @@ character card name the building and world. A dismantling names exactly
 the person lost before the order. Reuse the bridge controls and focus
 behaviour, also at 1152 and on a phone. Keep the two languages and
 portraits of all three peoples and genders.
+
+### 14.157 · Changing a mine for good (O5.34)
+
+- **Entry.** A level 3 mine shows what the change gives and what the works
+  cost. A key that cannot be used has a visible reason. A generic mine
+  retains its run, crew and demolition controls. Its name replaces the old
+  product. There is no retool or higher level.
+- **Review.** Use the spending glass (§14.142) with the store of §14.149.
+  Keep the world name, a plain warning of permanence, the work time in both
+  clocks, and the fact that the mine stops. Compare the material, actual
+  tonnes per game day, crew and deposit left with what the new mine will
+  give at this setting. Show the ceiling and the twelve names. A full or
+  empty store never prevents the order. The shortage and time of a stop
+  are warnings. Enter the displayed world name for the permanent choice.
+  Cancel starts with focus. Escape cancels. The final red key names the
+  action and price and sends once. Giving the work up explains that the
+  former mine and concession stay.
+- **Reading.** The panel, resource ledger and team forecast name each
+  material with its rate, even at zero. Use compact rows that wrap inside
+  the existing glass on a phone. Keep the sum distinct from each output.
+- **Model.** A ring of twelve bins and a central rotary separator identify
+  this plant at either distance. Survey its own parts for grounds, foundations,
+  semi-finished and finished stages (§14.138). The large view puts the
+  separator within reach. Drive the shaft, lamps and local sound together
+  from actual production, stop them at zero and respect reduced motion.
+  While building, only the running work crew and its equipment move.

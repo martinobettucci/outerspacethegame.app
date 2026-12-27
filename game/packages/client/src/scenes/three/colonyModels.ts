@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
+import { GENERIC_MINE } from '@atg/shared';
+import { buildSeparator } from './architecture/genericMine';
 import { build as buildDryMine } from './architecture/mine';
 import { build as buildGasWell } from './architecture/gasworks';
 import { build as buildFarm } from './architecture/farm';
@@ -86,6 +89,7 @@ function shelter(a: Atelier, climate: string) {
 
 /** Lays the plan of a building on a kit, its moving part on another. */
 function layPlan(key: BuildingKey, level: number, recipe: string | null | undefined, a: Atelier, rotor: Atelier, crops?: readonly Crop[]) {
+  if (key === 'mine' && recipe === GENERIC_MINE.recipe) return buildSeparator(a, rotor);
   if (key === 'mine' && recipe?.startsWith('extract:')) {
     const resource = recipe.slice(8);
     if (['hydrogen', 'oxygen', 'deuterium'].includes(resource)) buildGasWell(level, a, resource);
@@ -169,6 +173,7 @@ export function buildStructure(
   if (mobile.children.length) {
     for (const part of mobile.children) part.position.y -= pivot[1];
     mobile.position.set(...pivot);
+    if (recipe === GENERIC_MINE.recipe) mobile.userData.separator = true;
     mobile.userData.angularSpeed = status === 'active' ? speed : 0;
     mobile.userData.axis = key === 'stargate_yard' ? 'z' : 'y';
     model.add(mobile);
@@ -178,6 +183,9 @@ export function buildStructure(
       if (m instanceof T.Mesh && m.name === 'lamps')
         m.material.color.setScalar(status === 'idle' ? 0.29 : 1.04);
     });
+  if (status !== 'active' && recipe === GENERIC_MINE.recipe) mobile.traverse(part => {
+    if (part instanceof T.Mesh && part.name === 'lamps') part.material.color.setScalar(0);
+  });
   return model;
 }
 

@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 import type { Gender, ResourceId } from '@atg/shared';
+import { mineWords } from '../i18n/genericMine';
 import { accountLabels } from '../i18n/accountLabels';
 import { term } from '../i18n/catalogue';
 import { governorNamed } from '../i18n/characterWords';
@@ -17,6 +19,7 @@ export type SiteNotice =
   | 'assembly'
   | 'delivery'
   | 'research'
+  | 'mineOrdered'
   | 'needOre'
   | { governor: Gender | undefined }
   /** Goods received, as the server credited them. */
@@ -69,6 +72,7 @@ export function describeNotice(lang: 'en' | 'fr', entry: SiteNotice): string {
       : `Disassembled ${name}. ${list ? 'Back in store: ' + list + '.' : 'Nothing came back.'}`;
   }
   switch (entry) {
+    case 'mineOrdered': return mineWords[lang].ordered;
     case 'needOre':
       return fr
         ? 'Minerai insuffisant. Vérifiez le stock disponible.'

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM.md §§4–9 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
 /**
@@ -7,6 +8,8 @@
  */
 import { useId, useMemo, useState } from 'react';
 import { ChevronDown, Crosshair, Factory, Fuel, Hammer, HelpCircle, Package, Shield, Users, Wrench, type LucideIcon } from 'lucide-react';
+import { GENERIC_MINE } from '@atg/shared';
+import { siteName } from '../i18n/genericMine';
 import type { DailyTake, MachiningOrder, ResourceId, UnitKey } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
 import { combatText } from '../combat/copy';
@@ -54,10 +57,10 @@ function describe(lang: Lang, resource: ResourceId, line: PrintedLine, buildings
     case 'building': {
       const site = buildings.find((b) => b.id === source.id);
       if (!site) return { icon: Factory, name: words.other };
-      const recipe = site.recipe ? ` · ${recipeName(lang, site.recipe)}` : '';
+      const recipe = site.recipe === GENERIC_MINE.recipe ? ` · ${resourceName(lang, resource)}` : site.recipe ? ` · ${recipeName(lang, site.recipe)}` : '';
       const twin = buildings.some((b) => b.id !== site.id && b.key === site.key && b.level === site.level && b.recipe === site.recipe);
       return { icon: Factory,
-        name: `${term(lang, site.key)} ${levelMark(lang, site.level)}${recipe}${twin && site.tileIndex !== null ? ` · ${words.plot(site.tileIndex + 1)}` : ''}`,
+        name: `${siteName(lang, site)} ${levelMark(lang, site.level)}${recipe}${twin && site.tileIndex !== null ? ` · ${words.plot(site.tileIndex + 1)}` : ''}`,
         note: site.limiting && site.limiting !== 'ok' ? limitingText(lang, site.limiting) : undefined };
     }
     // @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §§6.0, 17 | docs/DESIGN_SYSTEM_APP.md §14.79 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §9 | docs/DAT.md §14 */
 /**
@@ -5,6 +6,7 @@
  * order panel asks it what the order leaves behind, and the server never
  * refuses an order because of it.
  */
+import { GENERIC_MINE } from './genericMine.js';
 import { BUILDINGS } from './buildings.js';
 import { discountedUnlockCost } from './diplomacy.js';
 import { unusedGrams, workDone, type PacedWork } from './pacedWorks.js';
@@ -17,7 +19,7 @@ export interface FirstMineWorld {
   id: string;
   tiles: number;
   stock: Readonly<Record<string, { amount: number } | undefined>>;
-  buildings: readonly { status: string; recipe: string | null; works?: { id: string } | null }[];
+  buildings: readonly { status: string; recipe: string | null; works?: { id: string; kind?: string } | null }[];
   /** Works under way, which still take their ore from the store. */
   worksStore?: { queue: readonly PacedWork[] };
   deposits: readonly { resource: string; remainingT: number }[];
@@ -56,9 +58,12 @@ export interface FirstMineShortfall {
   underWay?: true;
 }
 
-/** Any ore mine that is built, being built or being retooled to ore. */
+const givesOre = (b: FirstMineWorld['buildings'][number]) => b.status !== 'demolishing'
+  && (b.recipe === ORE_MINE_RECIPE || b.recipe === GENERIC_MINE.recipe || b.works?.kind === 'generic');
+
+/** Includes a mine changing from a different material to all basic goods. */
 export function hasOreIncome(world: Pick<FirstMineWorld, 'buildings'>): boolean {
-  return world.buildings.some((b) => b.recipe === ORE_MINE_RECIPE && b.status !== 'demolishing');
+  return world.buildings.some(givesOre);
 }
 
 /** Own ore aboard a ship at this world or on its way to it. The ship that an
@@ -93,14 +98,14 @@ export function firstMineShortfall(
   order: OreOrder,
   cargoBound: boolean,
 ): FirstMineShortfall | null {
-  if (!(order.oreT > 0) || order.recipe === ORE_MINE_RECIPE) return null;
+  if (!(order.oreT > 0) || order.recipe === ORE_MINE_RECIPE || order.recipe === GENERIC_MINE.recipe) return null;
   if (cargoBound || !canMineOre(world)) return null;
   const held = (world.stock.ore?.amount ?? 0) - order.oreT;
   if (held < -1e-9 && !order.instalments) return null;
   const open = (world.worksStore?.queue ?? []).filter((w) => !w.prepaid && !workDone(w));
   const toTake = (w: PacedWork) => (unusedGrams(w).ore ?? 0) / 1e6;
   // A mine under way gives ore once its own ore is taken. Any other mine does already.
-  const mines = world.buildings.filter((b) => b.recipe === ORE_MINE_RECIPE && b.status !== 'demolishing');
+  const mines = world.buildings.filter(givesOre);
   const rising = mines.map((b) => b.status === 'constructing' ? open.find((w) => w.id === b.works?.id) : undefined);
   if (rising.some((w) => !w)) return null;
   const left = held - open.reduce((sum, w) => sum + (w === rising[0] ? 0 : toTake(w)), 0);

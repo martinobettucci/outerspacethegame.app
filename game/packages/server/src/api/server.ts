@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
@@ -197,6 +198,7 @@ import {
   abandonWork,
   demolishBuilding,
   levelUpBuilding,
+  restructureMine,
   placeBuilding,
   planetDetail,
   retoolBuilding,
@@ -766,6 +768,16 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       await orderChassis(deps.pool, player.id, id, parsed.data.count);
       return { ok: true };
     });
+  });
+
+  app.post('/planets/:id/buildings/:buildingId/generic-mine', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const target = z.object({ id: z.string().uuid(), buildingId: z.string().uuid() }).safeParse(req.params);
+    if (!target.success || !z.object({}).strict().optional().safeParse(req.body).success)
+      return reply.status(400).send({ error: 'invalid_input' });
+    return wrap(reply, () => restructureMine(deps.pool, player.id, target.data.id, target.data.buildingId, {
+      timeScale: deps.config.TIME_SCALE,
+    }));
   });
 
   app.post('/planets/:id/buildings/:buildingId/levelup', async (req, reply) => {

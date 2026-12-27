@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138, §14.56, §14.112 | docs/MANUAL_PLAN.md §10.120 | docs/DAT.md §14.142 */
 import { WORKS_STAGES } from '@atg/shared';
 import { useTimeBasis } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
-import { term } from '../i18n/catalogue';
+import { siteName } from '../i18n/genericMine';
 import { formatDuration } from '../i18n/displayUnits';
 import type { Language } from '../i18n/terms';
 import { worksLabels } from '../i18n/worksLabels';
@@ -39,7 +40,7 @@ export function SiteStage({ site, lang }: { site: SiteReading; lang: Language })
         </span>
       )}
       <span className="site-stage__spoken" aria-live="polite" aria-atomic="true">
-        {down ? words.saidDown(term(lang, b.key), name) : words.said(term(lang, b.key), n + 1, of, name)}
+        {down ? words.saidDown(siteName(lang, b), name) : words.said(siteName(lang, b), n + 1, of, name)}
       </span>
     </section>
   );

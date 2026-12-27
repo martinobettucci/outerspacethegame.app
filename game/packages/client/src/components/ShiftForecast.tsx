@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** What a team makes and uses now, beside what Apply will give. The figures are
  * the rule of the server (`shared/src/shiftRule.ts`), run on the order shown. */
 import {
-  draftShift, settleShift,
+  GENERIC_MINE, draftShift, settleShift,
   type IndustryState, type RatesResult, type ResourceId, type ShiftInput,
 } from '@atg/shared';
 import { routeValue } from '../i18n/issuedNames';
@@ -55,8 +56,12 @@ export function ShiftForecast({ shift, idle, buildingId, order, optimal, limit, 
     return settleShift(!trained ? input : { ...input,
       posts: input.posts.map((p) => (p.buildingId === buildingId ? { ...p, staffedDays: Infinity } : p)) }).rates;
   };
-  const paused = order.runPct === 0;
-  const empty = order.workforce === 0;
+  // A new stop costs the mine its current output on every line. Once
+  // stopped, the standing forecast shows the potential at full speed.
+  const stopping = post?.recipe === GENERIC_MINE.recipe && post.runPct > 0 && order.runPct === 0;
+  const paused = order.runPct === 0 && !stopping;
+  // A trace still runs at the same setting when its team changes.
+  const empty = order.workforce === 0 && line.recipe !== GENERIC_MINE.recipe;
   const standing = !post || paused || empty;
   const best = Math.min(optimal ?? line.workforce, limit ?? Infinity);
   const shown = { workforce: empty ? best : order.workforce, runPct: paused ? 100 : order.runPct };

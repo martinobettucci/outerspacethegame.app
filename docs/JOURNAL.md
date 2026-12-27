@@ -3608,7 +3608,7 @@ sondes ne sont PLUS exemptes de consommation.
 Complète la spec « sondes v3 carburant » (le TUNE-GAP upgrade est
 tranché). Persisté avant code (§5).
 
-- **Sonde L1** : l'éclaireuse de base — vue à l'arrivée inchangée
+- **Sonde L1** : l'éclaireuse de base — vue continue
   (60 pc), consommation de survol de référence.
 - **Sonde L2** : embarque un TÉLESCOPE de bord (vue équivalente à un
   télescope L1 = 260 pc autour d'elle, où qu'elle soit) et consomme
@@ -3960,10 +3960,9 @@ Spec validée (MASTER_PLAN W4, décision 2026-07-20). Interprétations :
   L2+ passe de PROBE_SCAN_PC (60) à BASE_SKY_PC + 200 = **260 pc**
   (ciel L1), CONTINU « où qu'elle soit » : y compris EN TRANSIT
   (position interpolée en SQL sur les colonnes de mission — c'est le
-  sens de « continu », l'éclaireur balaie en volant). L1 reste 60 pc à
-  l'arrêt (scan d'arrivée), vaisseaux 20 pc, statuts à l'arrêt inchangés.
-- L'INTEL par paliers (bodyIntel) ne bouge PAS : la vue de bord est de
-  la VISIBILITÉ (scope), le scan riche des sondes reste R4 (annoncé).
+  sens de « continu », l'éclaireur balaie en volant). L1 garde ses
+  60 pc et les vaisseaux leurs 20 pc de base, en vol comme à l’arrêt.
+- La fiche suit la même position. Le relevé profond exige la proximité.
 - UI : la sélection d'une sonde L2+ affiche le halo de scan (même
   visuel que le télescope planétaire, rayon 260 pc).
 - Tests : intégration (L1 60 pc vs L2 260 pc au même point du vide,
@@ -3975,8 +3974,8 @@ Spec validée (MASTER_PLAN W4, décision 2026-07-20). Interprétations :
 Livré conformément au plan : scope des sondes L2+ porté à 260 pc
 (BASE_SKY + 200) dans visibleBodies, CONTINU y compris en transit
 (position interpolée en SQL sur les colonnes de mission, clampée 0–1) ;
-L1 reste 60 pc à l'arrêt ; l'intel par paliers ne bouge pas (R4). Halo
-UI à la sélection d'une sonde L2+ hors transit (visuel télescope,
+L1 garde 60 pc en vol comme au sol. La fiche suit le même mouvement.
+La sélection montre le radar de chaque coque (sonde L2+ à
 260 pc). Leçon E2E : 350 pc de trajet = 17,5 u = exactement le plein de
 naissance → la sonde meurt À SEC à l'arrivée (règle v3 démontrée) —
 trajet ramené à 250 pc ; la capture « halo » attend le panneau idle
@@ -9569,7 +9568,7 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Preuve : deux lieux de même géométrie, l’un avec des corps cachés, l’autre vide. Les réponses, les requêtes SQL émises, la lecture de la flotte, le virage en vol et les refus sont identiques, à ×1 et à ×3600. Pour la durée, l’essai compare la suite des requêtes et non un chronomètre, trop instable sur une machine chargée.
 - Tranché : l’image vient des portraits déjà utilisés par la carte. Un monde connu sans détail reste une silhouette marquée « Non exploré ».
 - Tranché : le cadrage automatique cède au premier geste du joueur. L’annulation rend le cadrage d’avant, sauf si le joueur a déplacé la carte entre-temps.
-- Tranché : une flotte lit la carte une seule fois, avant le départ de sa première coque. Un vaisseau en vol perd la vue des étoiles. Sans cette lecture unique, le départ de l’éclaireur privait les coques suivantes du collecteur, selon leur ordre.
+- Tranché : une flotte lit la carte une seule fois, avant le départ de sa première coque. Chaque coque reçoit ainsi la même liste d’étoiles, quel que soit l’ordre des départs.
 - Tranché : le cadrage tient compte de la taille dessinée. Un soleil est bien plus grand qu’un point, et un vaisseau à quai attend à côté du globe. Le premier cadrage laissait souvent le vaisseau derrière la fiche. L’échelle est donc un peu plus petite.
 - `courseLeg.test.ts` créditait une étoile que le joueur ne voyait pas. L’essai place maintenant un vaisseau de veille auprès d’elle.
 
@@ -9583,8 +9582,7 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Défaut trouvé en cherchant : après une perte du contexte graphique, l’ancien écran gardait sa place et le radar de secours s’affichait sous la vitre. La bibliothèque 3D écrit `display:block` sur son écran, ce qui l’emporte sur la règle de masquage. La règle est maintenant prioritaire.
 - Le réglage du téléphone du responsable n’est pas connu. Les animations réduites ou une perte graphique restent donc possibles chez lui, en plus de la cause principale.
 - Tranché : la règle de portée est dans `@atg/shared` (`radar.ts`). Le serveur accorde la vue avec elle et la carte la dessine. Écarté : envoyer le rayon dans chaque vaisseau, car la donnée se déduit de champs déjà envoyés.
-- Tranché : le cercle montre la portée de détection des vaisseaux, qui vaut aussi en vol. Un vaisseau ordinaire ne découvre de nouveaux mondes qu’à l’arrêt. Le Codex le dit.
-- Tranché : amarré à bord d’un porteur, un vaisseau n’affiche pas de radar. Le serveur ne lui accorde aucune détection de vaisseaux (COMBAT §15). Il lui laisse pourtant la vue des mondes : l’écart est inscrit au registre d’incohérences.
+- Le radar d’une coque voit les mondes et les vaisseaux à sa portée, même en vol. À quai à bord d’un porteur, elle laisse la veille au porteur.
 - Tranché : les épaisseurs de trait se mesurent en pixels d’écran. Un cercle de 20 pc se lit comme un cercle de 460 pc.
 - Coût du dessin, mesuré seul à 2265 × 943, médiane de sept séries : plein écran 1,03 ms avant et 1,10 ms après ; 260 pc cadré 0,71 ms avant et 0,72 ms après ; 20 pc cadré 0,69 ms. La cadence de la page entière variait trop sur la machine chargée pour conclure.
 
@@ -11915,3 +11913,24 @@ client (10,793). The four packages pass type checking, the workspace
 build succeeds and all 91 campaign configuration checks pass. The
 database tests pass at both speeds, and the six played views pass with
 their pictures seen. The whole campaign remains open.
+
+### 2026-12-27 · O1.102 · La vue en vol
+
+Le cercle et la fiche suivent la position du vol, y compris les changements de vitesse. Filtrer les sondes par niveau ou conserver la position du départ ferait mentir le cercle. La carte garde la sélection tant qu’un instrument couvre le monde et annonce sa perte. Pour la génération, les index de combat excluent le vaisseau personnel. La recherche porte donc sur les trajets de toutes les coques possédées, puis sur la distance réelle. Les relevés datés gardent leurs conditions.
+
+## 2026-12-27 — A second life for one level 3 mine (O5.34)
+
+The owner's generic mine gathers traces of all twelve basic materials and
+leaves the veins for dedicated mines. Round 62 sets the works at 48 T of ore,
+24 T each of carbon and silicon over 72 hours [TUNE]. A dry site earns the
+mass back in a week. A good vein remains the better source of its material.
+Keep the old concession during works so abandonment needs no replacement,
+and reserve the single place on the building so a change of hands keeps it.
+
+A read can cross the paid end while the event still waits in the queue.
+Split the stock calculation at that instant. At both clock speeds the
+unit tests give a second site its lithium only from delivery onwards.
+The database orders pass at both speeds and the six played views too. The
+first run refused every order: the test of the old payments in `pacedWorks`
+rebuilds the table of works as it was, so it now gives back what §147 adds.
+Listening in the game remains open.

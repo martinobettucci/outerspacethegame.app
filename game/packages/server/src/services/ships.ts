@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { followWorks } from './works.js';
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
@@ -709,8 +710,7 @@ export interface WingDeparture {
   eventId?:string
   reserve:number
   take?:number
-  /** Chart read before the first hull leaves. A hull under way loses sight of
-   * its star, which must not deprive the hulls that leave after it. */
+  /** One chart at launch for the whole fleet, independent of dispatch order. */
   stars?:KnownStars
   company?:CompanyChoice
 }

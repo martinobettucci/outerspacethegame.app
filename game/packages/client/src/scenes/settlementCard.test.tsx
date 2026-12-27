@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
+/** @verifies docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
 /** @verifies docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
 import type { Desk } from '../components/SettlementCard';
+import { GENERIC_MINE } from '@atg/shared';
 import { ColonyBoard } from './ColonyBoard';
 import { DOME, type SurfaceWorld } from './settlement';
 
@@ -53,6 +56,16 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 const names = (selector: string) => screen.all(selector).map((e) => e.getAttribute('aria-label'));
+
+it.each(['en', 'fr'] as const)('shows the separator and the correct mine name when the camera is offline in %s', async lang => {
+  const b = { id: 'm', tileIndex: 0, key: 'mine', level: 3, recipe: GENERIC_MINE.recipe, status: 'active' };
+  const buildings = [b] as SurfaceWorld['buildings'];
+  screen = await mountScreen(board(world({ buildings })), undefined, lang);
+  await screen.wait(20);
+  const image = screen.all('.surface-fallback img')[0]!;
+  expect(image.getAttribute('src')).toBe('/generated/models/generic-mine-3.webp');
+  expect(image.parentElement!.textContent).toContain(lang === 'fr' ? 'Mine générique' : 'Generic mine');
+});
 
 describe('settlement dome on the surface', () => {
   it('carries one marker named in both languages and opens the four desks', async () => {

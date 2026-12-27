@@ -1724,7 +1724,7 @@ migration is added.
 
 `components/TripSight.tsx` renders the target from the map data already in the client. `scenes/courseSight.ts` turns the chosen destination into the picture and facts to show. `scenes/three/courseLine.ts` draws the course, and `frameCourse` in the same file computes a view that holds ship and target beside the sheet. `shipReach` and `destinationReach` give it the size drawn at each end. No request is added.
 
-`knownStars()` in `services/ships.ts` is the only source of stars for the gravity sling and the ram scoop. It filters `visibleBodies` for the player. A launch or a turn therefore gives the same reply, the same statements and the same fleet readout beside an undiscovered body as in empty space. A fleet reads this list once in `commitFlights`, before its first hull leaves, because a hull under way no longer sees stars. Do not add a query on `bodies` to the launch path without this filter. `courseSecrecy.test.ts` compares the two cases through the API.
+`knownStars()` in `services/ships.ts` is the only source of stars for the gravity sling and the ram scoop. It filters `visibleBodies` for the player. A launch or a turn therefore gives the same reply, the same statements and the same fleet readout beside an undiscovered body as in empty space. A fleet reads this list once in `commitFlights`, before its first hull leaves, so every hull uses the same snapshot regardless of dispatch order. Do not add a query on `bodies` to the launch path without this filter. `courseSecrecy.test.ts` compares the two cases through the API.
 
 ## 14.81 — One rule for radar ranges
 
@@ -2113,10 +2113,9 @@ it launches onto the bare ground (`checkBerth`, `vaultBerthFree`). The fleet
 view marks a stored hull of such an active-port-less world with `withoutPort`,
 which only drives the warning; the server decides.
 
-**Docked sight.** A ship docked aboard a carrier (`follow_ship_id` set and
-status `docked`) is excluded from the three readings that give sight: the ship
-circles of `sight`, the presence rows of `bodyIntel` and the probe subjects of a
-chart report.
+**Hull sight (O1.102).** The chart, live planet detail and report subjects use the same hull positions and ranges. An escort follows its leader but uses its own equipment. Between departure and arrival, interpolate between the two surrounding time and distance marks of the leg, including changes of speed. Use the same reach and grade as at rest. A probe gives deep sight only within its local scan radius, even with a longer telescope range. Docked passengers, stored hulls, freight and unowned ships give no sight. A paid report or dated scan grants no live circle.
+
+The chart reads the captain’s ships by owner and searches the body grid around each instrument. For world generation, bound the search by the longest possible reach. Use the body grid for worlds and the indexed boxes of stationary positions and routes for ships, including personal ships (SCHEMA §148). Test the exact distance after finding candidates. Never grant sight to the whole route.
 
 **Offer notices.** A notice that announces a pending offer is tied to that
 offer and leaves when the server no longer lists it as pending.
@@ -2871,7 +2870,7 @@ The last line holds 1.5 % more triangles than the finished level 2, in 5 % fewer
 
 ## 14.143 — Works are paid as they progress (O5.28)
 
-**Rule.** `shared/src/pacedWorks.ts` is the only place that knows how a work is paid (DESIGN_GUIDE §6.0). It is pure and closed. Constructions and levels use it; O5.29 brings every other work to it. Nobody writes a second one. The fuel of a trip follows the distance instead (§14.150).
+**Rule.** `shared/src/pacedWorks.ts` is the only place that knows how a work is paid (DESIGN_GUIDE §6.0). It is pure and closed. Constructions, levels and mine conversions (§14.153) use it. O5.29 brings every other work to it. Nobody writes a second one. The fuel of a trip follows the distance instead (§14.150).
 
 - Progress is a whole number of real milliseconds, a price a whole number of grams. What is taken is `floor(price × done ÷ length)`, so it depends on the progress alone and never on how often somebody looked.
 - `serveWorks` decides, oldest first, who can go on. A running work needs one minute of its goods in the store, a stopped or new one needs an hour of them (or the rest of its price if less), at the flows of the moment. Without that gap a work would stop and start at each gram. It also gives the next instant when something changes: an end, a good that runs short, a good that is back.
@@ -3075,3 +3074,45 @@ loses its people in buildings even if the buildings remain. Conquest, gift
 and sale transfer the bindings with the world in the same transaction.
 The change of title between two owners fires the trigger of §143, including
 a transfer for no payment. The game has no separate order to give a world.
+
+## 14.153 — The generic mine (O5.34)
+
+**One change of plant.** `POST /planets/:id/buildings/:buildingId/generic-mine`
+takes no recipe, price or time from the player. It returns `completesAt`
+(UTC or null while waiting). In the order transaction `restructureMine`
+holds the owned world and the building. Only an active level 3 mine on
+natural ground can start. Ownership and the availability of the world come
+first. A ruin, a repair, other works, a permanent mine or another mine already
+changing or changed on this world each give a reason. Pausing by the run
+control is allowed. No goods are needed to give the order.
+
+**Keep the concession until delivery.** The building keeps its key, level,
+plot, crew, seniority, run setting and armour. It enters construction with
+its former extraction recipe and a reservation on that same row (SCHEMA
+§147). One index covers both phases even for competing orders. A full
+store pays the price in 72 game hours before the usual government and
+engineer reductions (Round 62). One `generic` row uses §14.143, so the mine
+stops immediately and a missing good delays the work. Abandoning returns
+half the actual take once, removes the reservation and wakes the old mine.
+No other building can claim its deposit in the meantime.
+
+**At the paid end**, materialise the old rates through the exact instant,
+add the price once to `investedPaid`, switch the recipe to `generic_mine`,
+clear the reservation and rebase from that instant. A read ahead of the event shows the same change
+without writing. A late reading splits the stock lines at delivery so that
+another site can use the new flow only from that instant. An obsolete event
+cannot complete unpaid work. The old deposit is now free. Demolition
+returns half the investment including the conversion and frees the unique
+place when the building disappears. The recipe and work belong to the
+world and survive sale, gift and conquest. Neither the placement nor the
+retool list contains this recipe. The level remains at its ceiling.
+
+**One source, twelve flows.** The shared rule posts each basic resource,
+including a zero line when paused. The daily figure for the machine is
+the sum. Each line uses the ordinary trace rate times run fraction and
+storage brake on a producing natural world. Neither efficiency, trades,
+crew training nor the presence of a deposit alters the trace. There is
+no deposit debit or crystal. The same lines feed consumers, stock edges,
+ledger, shift previews and the first ore warning. The idle post forecasts
+the new output during works, while the review excludes the former mine's
+income from the paying store. No independent clock or recipe per material.

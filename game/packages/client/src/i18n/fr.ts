@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md */
@@ -161,6 +162,7 @@ export const fr = {
     title: 'Ciel connu',
     fleet: 'Flotte',
     sendShip: 'Envoyer le vaisseau',
+    outOfSight: 'Aucun instrument ne voit plus ce contact.',
     sendHint:
       'Choisissez la destination sur la carte ou déplacez la carte et appuyez sur Entrée pour tracer la route.',
     launchProbe: 'Envoyer la sonde',

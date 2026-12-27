@@ -412,6 +412,9 @@ describe('works paid before the migration', () => {
       for (const [id, end] of [[whole, half + total / 2], [raised, half + total]] as const)
         await c.query("INSERT INTO events(due_at,kind,payload) VALUES($1,'construction_complete',$2)", [new Date(end), { buildingId: id }]);
       await c.query(sql);
+      // The table is made anew: the next files need what a later migration adds.
+      await c.query(`ALTER TABLE works DROP CONSTRAINT works_kind_check;
+        ALTER TABLE works ADD CONSTRAINT works_kind_check CHECK (kind IN ('build','level','generic'))`);
       await c.query('COMMIT');
 
       const work = async (id: string) => (await pool.query('SELECT * FROM works WHERE building_id=$1', [id])).rows[0];

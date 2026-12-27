@@ -517,7 +517,7 @@ Each planet rolls 3–7 deposits [TUNE] from its seed (starter minimums: §2.2):
 - Deposit hits 0 ⇒ **dry forever** (canon). UI must show projected dry date.
 - **Trace mining** (no deposit): flat **2 T/day** [TUNE], exempt from
   efficiency — a bootstrap floor, never an industry.
-- **Generic mine** (O5.34, specified, not served yet). Owner decision,
+- **Generic mine** (O5.34). Owner decision,
   2026-12-27. A level 3 mine can be restructured into a generic mine, for good.
   It then gives the trace rate of **each of the 12 basic materials at the same
   time**: 2 T/day × 12 = 24 T/day [TUNE]. A material counts whether its deposit
@@ -527,8 +527,10 @@ Each planet rolls 3–7 deposits [TUNE] from its seed (starter minimums: §2.2):
   the run setting and the storage brake, and gives nothing on an artificial
   world. The works follow §6.0: paid as they progress, mine stopped, an
   abandoned work gives half back and leaves the level 3 mine as it was. The
-  former deposit is free for another mine when the works end. Price and duration
-  come from the balance round of the unit.
+  former deposit is free for another mine when the works end. The works take 48 T
+  of ore, 24 T of carbon and 24 T of silicon over 72 game hours before
+  reductions [TUNE, BALANCE_LOG Round 62]. The mine keeps its plot and
+  level. It can be dismantled. Sale, gift and conquest keep the change.
 
 ### 3.3b Fungible storage caps (depots)
 The planet's **ready** fungible stock is capped by **base allowance +
@@ -733,7 +735,8 @@ is never politics-gated). [TUNE: exact matrix lives in data.]
   base × {1, 1.6, 2.0} [TUNE]. Per archetype: Militarist production interval
   ×0.85/×0.75 (a rate, NOT extra queues);
   Industrialist −25/−40/−50% on **durations only (build/retool/queue), never
-  batches/day**, instant retool ≤ 1 switch/24 h; Civic illness decay
+  batches/day**, instant retool ≤ 1 switch/24 h **for the whole world**
+  (2026-12-27, any building counts), the others at the normal duration; Civic illness decay
   ×2/×2.5/×3, settler risk ÷2/÷3/÷4; Mercantile daily limits +0/50/100%;
   Diplomatic +10 pings & +2 share slots per extra; Scientific **intel bonus
   hard-capped at +1 tier** (extras give unlock −5% each, inside the −50%
@@ -1026,7 +1029,7 @@ A thing that lasts takes its goods all along, never at the signature. It holds f
 - **Starting asks for no full store.** The review names the total, the daily take, what the store covers and when it runs short. Missing goods are a warning, never a refusal: the player may plan to bring them from elsewhere (owner, 2026-12-27). An order given on an empty store is accepted; its work waits from the start, takes nothing, names what it lacks and starts by itself when the good arrives.
 - **A missing good stops the work.** It keeps its progress, takes nothing, and says which good it waits for. It starts again by itself when the good is there. Its end moves by the time lost. The player is told once when it stops.
 - **Several works on one store.** The oldest is served first, the others with what is left. Food, water, air and the reserves already protected for people come before any work.
-- **The only source of a good.** A building works no longer while its level rises. When it alone digs or makes a good that this level takes, the works can stop for good. The review says it before the order: no end can be foreseen. Bringing the good or abandoning gets out of it. The same happens when works started together ask more than the store holds (Round 57).
+- **The only source of a good.** A building stops while its level rises or a mine is being restructured. When it alone digs or makes a good that the works take, the works can stop for good. The review says it before the order: no end can be foreseen. Bringing the good or abandoning gets out of it. The same happens when works started together ask more than the store holds (Round 57).
 - **Abandoning is like demolishing.** Any work can be given up. Half of what it has really taken comes back, and nothing for what it had not taken yet. An abandoned construction frees its plot after the demolition time. An abandoned level gives the building back at its former level, at work again.
 - **A trip burns its fuel along the way.** The tank goes down with the distance. A launch is still refused when the tank does not cover the trip: a crew is not sent to be lost. A trip that is cut, diverted or lost keeps in the tank what it had not burned. The fuel that the trip will still burn is promised to it: an order that wants it is refused and says so. Fuel lost on the way for another reason leaves the ship adrift where it runs dry.
 - **What shortens a construction or a level** (O5.35, owner, 2026-12-27; specified, not served yet). Four things, and no other. (1) An industrial government and (2) the best engineer character of the world, both served today. (3) Workers: unemployed adults assigned to the works with a slider, up to −30 %, who come back at the end. Engineers by trade in the population make them more effective, up to −10 % more. (4) The research « Prefabrication », three ranks, up to −15 % on the planet. The effects multiply and the duration never goes below a quarter of the normal one. The total price does not change: faster works take more goods a day. The review shows the normal duration, each thing that shortens it, what could still do so, and the daily take that results. Percentages and number of workers `[TUNE]`, set by a balance round. No accessory shortens works and no surcharge buys time: both were refused by the owner.
@@ -1038,8 +1041,9 @@ Every amount follows from the start, the pace and the stops, computed in closed 
 - All buildings: **exactly 1 tile** (canon; only `probe_pad` remains exempt as
   tile-free infrastructure), 3 levels, climate-variant art. Level-up in place.
 - **Demolish:** any building → **50% resource refund**, tile freed, 6 h [TUNE].
-- **Industry mints exactly one output** (canon): one recipe per instance,
-  chosen at construction; re-targeting = 24 h retool [TUNE].
+- **An ordinary industry makes one output.** Choose its recipe at
+  construction. Changing it takes a 24 h retool [TUNE]. A generic mine
+  gives all basic materials together (§3.3) and cannot be retooled.
 - **The farm makes up to one food per level** (owner, 2026-12-27; O5.27). Its
   batches are shared equally between the foods in service, and each consumes
   its own resources. At level 2, two foods run at 10 batches each, or one at
@@ -1224,7 +1228,7 @@ their homeworld with 25 % fuel (§8.1-v3 birth rule, natal star type);
 **star scoop** ≤8 pc refills the tank for −10 HP. **Multi-fuel tank**:
 separate stocks per chemistry, per-probe consumption order, burned in that order along the way.
 Three levels, pad-level gated, surcosts stack [TUNE]: **L1** base (60 pc
-arrival sky) · **L2** +20 ore +10 silicon — onboard L1 telescope (260 pc
+continuous radar) · **L2** +20 ore +10 silicon — onboard L1 telescope (260 pc
 continuous, swept even IN TRANSIT) and HALF hover burn · **L3** +40 ore +25 silicon — L2 +
 **tanker**: anchors to one of your hulls, BOTH stopped in openspace, and
 pumps the receiver-engine's fuel at **20 u/game-hour** [TUNE], settled at

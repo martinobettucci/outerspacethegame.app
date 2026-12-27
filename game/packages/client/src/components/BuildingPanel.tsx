@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.153 | docs/MANUAL_PLAN.md §10.132 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
@@ -87,7 +88,7 @@ import {
   engineRecipe,
   GEAR,
   HULLS,
-  RECIPES,
+  BASIC_RESOURCES, GENERIC_MINE, RECIPES,
   recipeEngine,
   shipBuildCost,
   type CostBundle,
@@ -126,6 +127,9 @@ import { showDesk, type PanelInterior } from '../interior/useInterior';
 import '../styles/planet-panels.css';
 import { About, ListAbout } from './About';
 import { FarmLines, type FarmOrders } from './FarmLines';
+import { mineWords, siteName } from '../i18n/genericMine';
+import { sitePicture } from '../scenes/three/siteActivity';
+import { MineOrder, MineOutputs } from './GenericMine';
 import { ShiftForecast } from './ShiftForecast';
 import { routeValue } from '../i18n/issuedNames';
 
@@ -141,6 +145,7 @@ function costText(cost: CostBundle, lang:Language): string {
 }
 
 export function routeResources(recipe: string): string[] {
+  if (recipe === GENERIC_MINE.recipe) return [...BASIC_RESOURCES];
   if (recipe.startsWith('extract:')) return [recipe.slice(8)];
   if (recipe.startsWith('engine_')) return [`fuel_${recipe.slice(7)}`];
   const definition = RECIPES[recipe as keyof typeof RECIPES];
@@ -189,6 +194,7 @@ export function BuildingPanel({
   farmOrders,
   scale,ore,repairBlocked,onRepair,onLocate,
   onLevelUp,
+  onGenericMine,
   onDemolish,
   /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
   onAbandon,
@@ -304,6 +310,7 @@ export function BuildingPanel({
   onLocate:()=>void;
   onRepair:(revision:number,ore:number)=>Promise<void>;
   onLevelUp: () => void;
+  onGenericMine?: () => void;
   onDemolish: () => void;
   onAbandon?: (workId: string) => void;
   onClose: () => void;
@@ -408,8 +415,8 @@ export function BuildingPanel({
 
   // A farm names its foods here. What each one takes is written on its line.
   const handled: string[] = building.lines?.map((line) => line.recipe) ?? routeResources(building.recipe ?? '');
-  const well=building.key==='mine'&&building.recipe?.match(/^extract:(oxygen|hydrogen|deuterium)$/);
-  const design=well?'well-'+well[1]:'building-'+building.key;
+  const generic = building.recipe === GENERIC_MINE.recipe;
+  const converting = building.works?.kind === 'generic';
   const limitWords = (limit: string) => limit.startsWith('input:')
     ? `${t.planet.inputStarved} ${term(lang, limit.slice(6))}`
     : (t.planet.limiting[limit] ?? limit);
@@ -429,14 +436,14 @@ export function BuildingPanel({
       className="ls-command-panel ls-building-panel"
     >
       <header className="ls-inspector-header">
-        <InspectFacility lang={lang} site={site} reason={limitingText??''} source={'/generated/models/'+design+'-'+building.level+'.webp'}/>
+        <InspectFacility lang={lang} site={site} reason={limitingText??''} source={sitePicture(building)}/>
         <div className="ls-inspector-heading">
           <span className="ls-panel-kicker">
-            {legends.surfaceUnit} {term(lang, building.key)} · {levelMark(lang, building.level)}{building.upgradeTo?' → '+levelMark(lang, building.upgradeTo):''}
+            {legends.surfaceUnit} {siteName(lang, building)} · {levelMark(lang, building.level)}{building.upgradeTo?' → '+levelMark(lang, building.upgradeTo):''}
           </span>
           <h3 className="ls-panel-title cmd-building-title">
-            <span>{term(lang, building.key)}</span>
-            {building.recipe && (
+            <span>{siteName(lang, building)}</span>
+            {building.recipe && !generic && !converting && (
               <span
                 className="cmd-building-title__resources"
                 aria-label={`${legends.resourcesHandled} ${handled.map((resource) => term(lang, resource)).join(', ')}`}
@@ -519,7 +526,10 @@ export function BuildingPanel({
         <StorageCurve storage={storage} lang={lang} />
       )}
       {building.lines && <FarmLines building={building} levelCap={levelCap} lang={lang} orders={farmOrders} />}
-      {building.recipe && !building.lines && (
+      {generic && <MineOutputs ledger={world?.ledger} site={building} lang={lang} />}
+      {!generic && building.key === 'mine' && building.level === GENERIC_MINE.level && world && onGenericMine &&
+        <MineOrder world={world} site={building} lang={lang} ask={onGenericMine} />}
+      {building.recipe && !building.lines && !generic && !converting && (
         <p className="ls-production-route">
           <span>{legends.productionRoute}</span>
           <span className="ls-production-route__icons" aria-hidden="true">
@@ -1418,10 +1428,11 @@ export function BuildingPanel({
             {(workforce !== building.workforce || runPct !== building.runPct) && <span>{legends.preview}</span>}
             <HelpMark topic="shift" />
           </div>
-          {building.workforceOptimal > 0 && <p className="service-rule">
+          {(generic || converting) && <p className="service-rule">{mineWords[lang].rule}</p>}
+          {!generic && !converting && building.workforceOptimal > 0 && <p className="service-rule">
             {legends.industryBest(formatPeople(lang, Math.round(building.workforceOptimal * EFFICIENCY_MU)))}
           </p>}
-          {building.workforceU !== null && (
+          {!generic && !converting && building.workforceU !== null && (
             <EfficiencyCurve
               u={workforce !== building.workforce && building.workforceOptimal > 0
                 ? workforce/building.workforceOptimal : building.workforceU}
@@ -1470,7 +1481,7 @@ export function BuildingPanel({
           >
             {t.planet.apply}
           </button>
-          {building.status === 'active' && onRetool && !building.lines && !building.condition?.repairDueAt && (
+          {building.status === 'active' && onRetool && !generic && !building.lines && !building.condition?.repairDueAt && (
             <div className="ls-help-row">
               <button
                 type="button"
@@ -1501,7 +1512,7 @@ export function BuildingPanel({
         </div>
       )}
       {!building.works && <div className="ls-building-actions">
-        <button
+        {!generic && <button
           type="button"
           className="ls-button ls-button--violet"
           aria-describedby="level-first-mine"
@@ -1521,7 +1532,7 @@ export function BuildingPanel({
           {building.level >= levelCap
             ? `${t.planet.maxLevelReached} ${levelMark(lang, levelCap)}`
             : `${t.planet.levelUp} → ${levelMark(lang, building.level + 1)}`}
-        </button>
+        </button>}
         <button
           type="button"
           className="ls-button ls-button--danger"

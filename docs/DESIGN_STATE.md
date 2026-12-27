@@ -49,7 +49,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 |---|---|---|---|---|---|
 | Needs of a person | The same aboard as on a world, according to the people | 2026-12-25 | [DESIGN_GUIDE §4.2](DESIGN_GUIDE.md#42-npc-roles) | served | O2.38, O2.39 |
 | Silicon shortages | The parts of the Forged come first. Farms and other industries share the rest in proportion to demand | 2026-12-27 | [DESIGN_GUIDE §3.2-v2 n](DESIGN_GUIDE.md#n-three-peoples-o239-tune) | served, campaign open | O5.33 |
-| Generic mine | A level 3 mine changes for good. It gives 2 T a day of each of the 12 basic materials, draws on no deposit, never a crystal. One per planet | 2026-12-27 | [DESIGN_GUIDE §3.3](DESIGN_GUIDE.md#33-deposits--depletion) | specified | O5.34 |
+| Generic mine | A level 3 mine changes for good. It gives 2 T a day of each of the 12 basic materials, draws on no deposit, never a crystal. One per planet | 2026-12-27 | [DESIGN_GUIDE §3.3](DESIGN_GUIDE.md#33-deposits--depletion) | served, proof open | O5.34 |
 | Shorter constructions | An industrial government, the best engineer character, unemployed adults put on the works (more effective with engineers by trade) and the research « Prefabrication ». Effects multiply, never below a quarter of the duration. No accessory, no surcharge | 2026-12-27 | [DESIGN_GUIDE §6.0](DESIGN_GUIDE.md#6-buildings--industry) | specified | O5.35 |
 | Mixed populations | The population of a world is a mix of the three peoples | 2026-12-25 | [GAME_BOOK §10](GAME_BOOK.md#10-efficiency-population--employment) | served | O2.39 |
 | Population display | One person of the simulation reads as one thousand (178k of 12300k). Display only | 2026-12-25 | [GAME_BOOK §10](GAME_BOOK.md#10-efficiency-population--employment) | served, campaign open | O1.71 |
@@ -225,7 +225,8 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Ship panel | Real tabs | 2026-12-25 | [DESIGN_SYSTEM_APP §14.5](DESIGN_SYSTEM_APP.md#145-chart-stations) | served, campaign open | O1.63 |
 | Resources of a world | Planet stats in three tabs, Resources first. Every source and every use, from the calculation of the simulation, for the owner only | 2026-12-26 | [DESIGN_SYSTEM_APP §14.129](DESIGN_SYSTEM_APP.md#14129--what-makes-and-what-uses-each-resource-o177) | in the code, not deployed | O1.77 |
 | Radar | Drawn and moving for the selected ship | 2026-12-25 | [DESIGN_SYSTEM_APP §14.97](DESIGN_SYSTEM_APP.md#1497--radar-of-the-selected-ship) | served, proof open | O1.65 |
-| Sight of a hull | What a radar covers is on the chart, stopped or in flight, for every hull | 2026-12-27 | [GAME_BOOK §4](GAME_BOOK.md#4-discovery-telescopes--fog-of-war) | specified | O1.102 |
+| Journal of a probe | Last reading of what crossed its radar, drawn at 25 % on request, not selectable. Lost with the probe | 2026-12-27 | [GAME_BOOK §4](GAME_BOOK.md#4-discovery-telescopes--fog-of-war) | specified | O1.103 |
+| Sight of a hull | What a radar covers is on the chart, stopped or in flight, for every hull | 2026-12-27 | [GAME_BOOK §4](GAME_BOOK.md#4-discovery-telescopes--fog-of-war) | served, campaign open | O1.102 |
 | Where units are | Landed, docked and stored units leave the chart | 2026-12-25 | [GAME_BOOK §17](GAME_BOOK.md#17-rendering) | served, proof open | O1.57 |
 | Phone | The whole bridge, scaled | 2026-12-25 | [DESIGN_SYSTEM_APP §7](DESIGN_SYSTEM_APP.md#7-platforms--responsive) | served, proof open | O6.46 |
 | Languages | One per screen, French or English | 2026-12-24 | [DESIGN_SYSTEM_APP §14.54](DESIGN_SYSTEM_APP.md#1454-language-through-a-change-of-station) | partly served | O1.52, O1.62 |

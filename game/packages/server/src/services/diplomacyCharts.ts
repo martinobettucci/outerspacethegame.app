@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
@@ -20,7 +21,7 @@ import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
 import { CommandError } from './planets.js';
 import { rateSql } from './serviceRates.js';
 import {
-  BASE_SKY_PC, bodyIntel, PROBE_SCAN_PC, TELESCOPE_SCOPE_PC_PER_LEVEL,
+  BASE_SKY_PC, bodyIntel, hullScopes, PROBE_SCAN_PC, SHIP_SCAN_PC, TELESCOPE_SCOPE_PC_PER_LEVEL,
 } from './world.js';
 import { diplomaticCommand, lockSovereigns, requireContact, requireWorld, signalBudget, type Db } from './diplomacyCore.js';
 import { canUseTrade, isExcluded } from './diplomacyAccess.js';
@@ -187,16 +188,15 @@ async function reportSubjects(db: Db, actor: string) {
                 AND s.hull_category='personal' AND p.politics='scientific')
        )
        UNION ALL
-       SELECT x,y,$4::float FROM ships WHERE owner_id=$1 AND hull_category='probe'
-         AND status IN ('hovering','idle','docked','stranded')
-         AND (follow_ship_id IS NULL OR status<>'docked')
+       SELECT x,y,$4::float FROM (${hullScopes('= $1')}) watch
+         WHERE hull_category='probe'
      )
      SELECT b.id,b.name FROM bodies b WHERE b.body_type='planet' AND (
          b.owner_id=$1 OR EXISTS(SELECT 1 FROM player_body_intel i
-            WHERE i.player_id=$1 AND i.body_id=b.id AND i.tier=$5)
+            WHERE i.player_id=$1 AND i.body_id=b.id AND i.tier=$6)
          OR EXISTS(SELECT 1 FROM eyes e WHERE (e.x-b.x)^2+(e.y-b.y)^2<=e.radius^2)
        ) ORDER BY b.name,b.id`,
-    [actor, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, INTEL_TIER_DEEP_SIGHT],
+    [actor, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC, INTEL_TIER_DEEP_SIGHT],
   );
   return rows.map((r) => ({ id: r.id, name: r.name }));
 }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
@@ -190,7 +191,7 @@ export interface GalaxyBody {
 type WorkClock = import('@atg/shared').WorkClock;
 export interface WorkReading extends WorkClock {
   id: string;
-  kind: 'build' | 'level';
+  kind: 'build' | 'level' | 'generic';
   prepaid: boolean;
   price: import('@atg/shared').ResourceBundle;
   taken: import('@atg/shared').ResourceBundle;
@@ -634,6 +635,8 @@ export const api = {
   orderTrades: (id:string,target:import('@atg/shared').TradeTargets)=>call<{ok:true}>('POST',`/planets/${id}/trades`,target),
   orderChassis: (planetId: string, count: number) =>
     call<{ ok: true }>('POST', `/planets/${planetId}/chassis-order`, { count }),
+  restructureMine: (planetId: string, buildingId: string) =>
+    call<{ completesAt: string | null }>('POST', `/planets/${planetId}/buildings/${buildingId}/generic-mine`),
   levelUp: (planetId: string, buildingId: string) =>
     call<{ newLevel: number; completesAt: string | null }>(
       'POST',
@@ -641,7 +644,7 @@ export const api = {
     ),
   /** @spec docs/BACKLOG.md#O5-28 */
   abandonWork: (planetId: string, workId: string) =>
-    call<{ buildingId: string; kind: 'build' | 'level'; returned: import('@atg/shared').ResourceBundle; clearedAt: string | null }>(
+    call<{ buildingId: string; kind: WorkReading['kind']; returned: import('@atg/shared').ResourceBundle; clearedAt: string | null }>(
       'POST', `/planets/${planetId}/works/${workId}/abandon`),
   assignBuildingPost: (planetId: string, buildingId: string, npcId: string) =>
     call<{ ok: true; buildingId: string; npcId: string }>(

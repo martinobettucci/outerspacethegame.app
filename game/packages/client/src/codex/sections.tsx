@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/MANUAL_PLAN.md §§5, 10.128 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -109,6 +110,7 @@ import { formatPeople } from '../i18n/displayUnits';
 import { useBook } from './language';
 import { Passage } from './help';
 import { CODEX_FACTS } from './facts.ts';
+import { mineWords } from '../i18n/genericMine';
 import { mealsCopy } from './mealsCopy';
 import { peoplesCopy } from './peoplesCopy';
 import { mealWords } from '../i18n/mealWords';
@@ -195,7 +197,42 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function DepositsBody() {
+/** Read only the open, owned world, like the building catalogue. A delayed
+ * reading from a previous world must never reveal an undiscovered choice. */
+function MineGuide({ planetId }: CodexBodyContext) {
+  const { lang, pct, perDay, count } = useBook();
+  const { genericMine, basicMaterials, traceRatePerDay, workedSeam } = CODEX_FACTS;
+  const { guide, name, review, cost } = mineWords[lang];
+  const [known, setKnown] = useState<string | null>(null);
+  useEffect(() => {
+    if (!planetId) return;
+    let cancelled = false;
+    api.planet(planetId).then(world => {
+      if (!cancelled && world.id === planetId && !world.civil?.artificial &&
+        world.buildings.some(b => b.key === 'mine' && b.level === genericMine.level)) setKnown(planetId);
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [planetId, genericMine]);
+  if (!planetId || known !== planetId) return null;
+  return (
+    <section data-part="generic-mine-guide">
+      <h3>{name}</h3>
+      <p>{guide.trade(basicMaterials, perDay(traceRatePerDay), perDay(genericMine.totalPerDay), perDay(workedSeam))}</p>
+      <p>{guide.where(genericMine.level, review)}</p>
+      <p>{guide.paid}</p>
+      <ul className="ls-codex-facts">
+        <Fact label={guide.limit} value={count(genericMine.limit)} />
+        <Fact label={guide.time} value={count(genericMine.hours) + ' h'} />
+        {Object.entries(genericMine.cost).map(([key, amount]) =>
+          <Fact key={key} label={cost + ' · ' + resourceName(lang, key as keyof typeof genericMine.cost)} value={count(amount) + ' T'} />)}
+      </ul>
+      <p className="ls-codex-warn">{guide.returns(pct(ABANDON_RETURN), pct(DEMOLISH_REFUND_RATIO))}</p>
+      <p>{guide.read}</p>
+    </section>
+  );
+}
+
+function DepositsBody({ planetId }: CodexBodyContext) {
   const { c, lang, perDay, pct, extra } = useBook();
   const f = CODEX_FACTS;
   return (
@@ -207,11 +244,12 @@ function DepositsBody() {
       <p>{c.deposits.finite}</p>
       <p>{c.deposits.storage(pct(f.storageBrakeStart))}</p>
       <p>{c.deposits.firstMine(`${routeValue(f.firstMineOreT, lang)} T`)}</p>
-      <p>{c.deposits.trace}</p>
+      <p>{c.deposits.trace(f.basicMaterials)}</p>
       <p className="ls-codex-warn">{c.deposits.trap}</p>
       <p>{c.deposits.crystals}</p>
       <DepositDepletionDiagram />
       <p className="ls-codex-caption">{c.deposits.diagramCaption}</p>
+      <MineGuide key={planetId} planetId={planetId} />
       <ExactRule>
         <p>{c.deposits.exactIntro}</p>
         <ul className="ls-codex-facts">

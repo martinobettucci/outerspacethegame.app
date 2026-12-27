@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
@@ -84,7 +85,7 @@ import {
   COLONY_ESTABLISH_HOURS,
   COLONY_GRACE_DAYS,
   minimumEmbarkation,
-  TRACE_MINING_T_PER_DAY,
+  TRACE_MINING_T_PER_DAY, BASIC_RESOURCES, GENERIC_MINE,
   EFFICIENCY_FLOOR,
   EFFICIENCY_MU,
   SERVICE_FLOOR,
@@ -241,6 +242,9 @@ export const CODEX_FACTS = {
   /** Ore the colony keeps for its first mine. */
   firstMineOreT: BUILDINGS.mine!.placementCost.ore ?? 0,
   traceRatePerDay: TRACE_MINING_T_PER_DAY,
+  basicMaterials: BASIC_RESOURCES.length,
+  genericMine: GENERIC_MINE,
+  workedSeam: BUILDINGS.mine.batchesPerDayByLevel![GENERIC_MINE.level - 1]!,
   // Efficiency & employment
   efficiencyPeakU: EFFICIENCY_MU,
   efficiencyFloor: EFFICIENCY_FLOOR,

@@ -1,8 +1,23 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
-import { BUILDINGS, type MachiningOrder } from '@atg/shared';
+import { BUILDINGS, GENERIC_MINE, type MachiningOrder } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
 import type { Point, Site } from './streetTypes';
+
+// A conversion keeps the old concession until it is paid, but the
+// survey, inspection and motion already belong to the new plant.
+export function plantRecipe(site: Pick<PlanetBuilding, 'key' | 'recipe' | 'works'>) {
+  return site.key === 'mine' && site.works?.kind === 'generic' ? GENERIC_MINE.recipe : site.recipe;
+}
+
+// The panel and the radar use the same picture if the camera is offline.
+export function sitePicture(site: Pick<PlanetBuilding, 'key' | 'level' | 'recipe' | 'works'>) {
+  const recipe = plantRecipe(site);
+  const well = site.key === 'mine' && recipe?.match(/^extract:(oxygen|hydrogen|deuterium)$/);
+  const design = recipe === GENERIC_MINE.recipe ? 'generic-mine' : well ? 'well-' + well[1] : 'building-' + site.key;
+  return '/generated/models/' + design + '-' + Math.min(3, site.level) + '.webp';
+}
 
 const unit = (v: number) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
 type Telemetry = Pick<
@@ -22,6 +37,12 @@ export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, '
     // Works that wait for a good stand still, crane and people included.
     const moving = b.works ? b.works.state === 'running' : b.completesAt !== null;
     return { use: 'works', load: moving && planet.population > 0 ? 1 : 0 };
+  }
+  if (b.key === 'mine' && b.recipe === GENERIC_MINE.recipe) {
+    const stopped = !planet.population || b.runPct <= 0 || b.condition?.abandoned ||
+      b.condition?.repairDueAt != null || b.condition?.hp === 0;
+    const output = unit((b.effBatchesPerDay ?? 0) / GENERIC_MINE.totalPerDay);
+    return { use: 'industry', load: stopped ? 0 : Math.sqrt(output) };
   }
   if (b.key === 'residential')
     return {
