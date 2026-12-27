@@ -94,3 +94,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : un véhicule ou un plan commandé à bord se paie en vingt versements (DAT §14.100), et la commande attend son stock. Depuis la fenêtre de confirmation (O1.88), la touche qui paie reste fermée tant que tout le prix n’est pas en soute, et le texte dit « Paid now ». Le joueur ne peut plus commander avant de livrer.
 - Mesure : `crusaderBuild.play.ts:213`, campagne du navigateur, 27 décembre : « The store is short: 10 T Light steel », 0 T en soute. Le même ordre passait avant O1.88.
 - Issue retenue : pour ces commandes, la fenêtre laisse confirmer, dit que le prix se paie au fil du travail et que la commande attendra ce qui manque. Le parcours reste tel quel, il prouvera la correction. À accorder avec O5.28 et O5.29.
+
+### Sur la fiche d’un objet, la touche « Install in cargo bay » passe sous le bord
+
+- Status: open
+- Constat : depuis O1.85, dans la coque ouverte, la fiche d’un objet est plus haute que la fenêtre. Le joueur doit faire défiler pour trouver la touche qui installe.
+- Mesure : relevé de la campagne du navigateur, 1440 × 900, 27 décembre.
+- Issue retenue : les touches de la fiche restent visibles en bas, et seul le texte au-dessus défile, comme dans la fenêtre de confirmation (O1.88).
