@@ -187,7 +187,7 @@ test('Two new Sovereigns fuel a real round trip with a split orbital purchase', 
     await expect(seller).toContainText('Hot star-fuel');
     await expect(seller).toContainText('0.02 T Ore per tonne');
     const direct = seller.getByRole('checkbox', { name: /Direct delivery/ });
-    await input(seller.getByRole('spinbutton', { name: 'Buy fuel_hot' }), '20');
+    await input(seller.getByRole('spinbutton', { name: 'Buy Hot star-fuel' }), '20');
     await expect(button('Buy', seller)).toBeDisabled();
     await direct.click();
     await expect(direct).toBeChecked();

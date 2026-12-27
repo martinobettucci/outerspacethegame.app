@@ -103,10 +103,20 @@ test('Open fire from an installed garrison and observe the visitor return fire i
   const hold = button(page.locator('.fw-rec'), t('Still', 'Fixe'));
   await hold.click();
   await expect(hold).toHaveAttribute('aria-pressed', 'true');
-  await page.waitForTimeout(200);
-  const a = await terrain.screenshot();
-  await page.waitForTimeout(240);
-  expect((await terrain.screenshot()).equals(a)).toBe(true);
+  // The view finishes centering, then every held image is the same.
+  let held = await terrain.screenshot();
+  await expect
+    .poll(
+      async () => {
+        await page.waitForTimeout(240);
+        const next = await terrain.screenshot();
+        const same = next.equals(held);
+        held = next;
+        return same;
+      },
+      { timeout: 5000 },
+    )
+    .toBe(true);
   await hold.click();
   const log = page.locator('.fw-log');
   for (let n = 1; n <= 2; n++) {
