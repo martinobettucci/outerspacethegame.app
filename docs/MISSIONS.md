@@ -28,7 +28,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/sun-wind-u/MISSION.md` | `sun-wind` (O5.30, O5.31 : champ solaire et éolienne, règles, trois niveaux, modèles, écrans, Round 59) | lancement le 27/12 à 23:05 (charge prévue : 90 min, 6 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/port-services-u/MISSION.md` | `port-services` (O3.10 : les services d’un port se vendent, migration 146, Round 61) | lancement le 27/12 à 22:55 (charge prévue : 90 min, 5 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/generic-mine-u/MISSION.md` | `generic-mine` (O5.34 : une mine de niveau 3 devient une mine générique, migration 147, Round 62) | lancement le 27/12 à 22:45 (charge prévue : 75 min, 4 % de la semaine Codex, 3 Go) |
-| `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/flying-radar-u/MISSION.md` | `flying-radar` (O1.102 : le radar d’une coque en vol montre ce qu’il couvre) | livrée le 27/12 à 23:44, intégration en cours |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -257,6 +256,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `ground-study` (O4.23, étude) | Codex Astra 6.3, persistant | forfait | 1 h 25 pour 3 h prévues | forfait | acceptée : règles et Round 53, le jeu servi reste à écrire |
 | 27/12 | `day-lengths` (O1.99) | Codex Astra 6.3, persistant | forfait | 1 h 15 pour 3 h prévues | forfait | acceptée : seul le choix d’un voisin du parcours `worldSky` changé, deux mondes tirés à la même heure |
 | 27/12 | `building-posts` (O2.51) | Codex Astra 6.3, persistant | forfait | 1 h 15 pour 60 min prévues | forfait | acceptée telle quelle, chapitres renumérotés à la fusion |
+| 27/12 | `flying-radar` (O1.102) | Astra 6.3 élevé | `codex exec`, forfait | 25 min | 2 % de la semaine Codex | acceptée, migration renumérotée à la fusion |
 
 ## Preuves du coordinateur
 
