@@ -949,7 +949,7 @@ Constructions and levels (O5.28) and trips (O2.52, FLIGHT §20) follow this rule
 A thing that lasts takes its goods all along, never at the signature. It holds for the fuel of a trip, a construction, a level, a ship, a unit, a probe, an item, a repair, a refit, a retool, a training, and for whatever is added later.
 
 - **At the pace of the work.** Half of the works done, half of the price taken. No good is set aside: the store shows what is really there, and the screen shows what the works will still take.
-- **Starting asks for no full store.** The review names the total, the daily take, what the store covers and when it runs short. Missing goods are a warning, no longer a refusal. A new work still needs what its first game hour takes.
+- **Starting asks for no full store.** The review names the total, the daily take, what the store covers and when it runs short. Missing goods are a warning, never a refusal: the player may plan to bring them from elsewhere (owner, 2026-12-27). An order given on an empty store is accepted; its work waits from the start, takes nothing, names what it lacks and starts by itself when the good arrives. Until O5.32 is published, the server still refuses a store that does not hold the first game hour.
 - **A missing good stops the work.** It keeps its progress, takes nothing, and says which good it waits for. It starts again by itself when the good is there. Its end moves by the time lost. The player is told once when it stops.
 - **Several works on one store.** The oldest is served first, the others with what is left. Food, water, air and the reserves already protected for people come before any work.
 - **The only source of a good.** A building works no longer while its level rises. When it alone digs or makes a good that this level takes, the works can stop for good. The review says it before the order: no end can be foreseen. Bringing the good or abandoning gets out of it. The same happens when works started together ask more than the store holds (Round 57).
@@ -994,7 +994,7 @@ Every amount follows from the start, the pace and the stops, computed in closed 
   engineer at work, §11.4), its goods taken from the on-planet stock at the
   pace of the works (§6.0) → active. Resources may be hauled from other owned
   planets (canon), also while the works go on.
-- **Paced works, numbers [TUNE]:** a stopped or new work starts with one game
+- **Paced works, numbers [TUNE]:** a stopped or new work sets off with one game
   hour of its goods in the store, and stops when less than one game minute is
   left. Three days of what the residents eat, drink, breathe and wear out stay
   out of its reach. Half comes back on abandon.
