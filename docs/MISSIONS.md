@@ -25,7 +25,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/percent-sign-2-u/MISSION.md` | `percent-sign-2` (O1.101 : le signe « % » des écrans français restants, liste dictée) | lancée le 27/12 à 18:22, détachée ; DeepSeek a refusé à 17:56 (charge prévue : 1 h, 0 $, 1 Go) |
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/played-fixes-12-u/MISSION.md` | `played-fixes-12` (O6.83 : `supply` lit le nom affiché du carburant, `groundOpener` attend une image posée, code dicté) | session de l'outillage ; DeepSeek a refusé le 27/12 à 20:22 ; à lancer sur Qwen dès sa place rendue par `played-fixes-11`, courte, avant `start-anyway` si le coordinateur en est d’accord (charge prévue : 5 min, 0 $, 1 Go) |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/played-fixes-12-u/MISSION.md` | `played-fixes-12` (O6.83 : `supply` lit le nom affiché du carburant, `groundOpener` attend une image posée, code dicté) | session de l'outillage ; refusée par DeepSeek à 20:22, lancée sur Qwen le 27/12 à 20:28 (charge prévue : 5 min, 0 $, 1 Go) |
 | `scripts/opencode-sandbox`, Qwen 3.6 ou Gemini Flash Lite | `.tmp/claude/start-anyway-u/MISSION.md` | `start-anyway` (O5.32 : un chantier démarre quel que soit le stock, code dicté) | à lancer par la première voie libre : Qwen après `played-fixes-11`, sinon Gemini le 28/12 à 9:00 (charge prévue : 1 h sur Qwen, 10 min sur Gemini, 0 $, 2 Go) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
