@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+/** @verifies docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3, §5 | docs/DESIGN_GUIDE.md §11
  * @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3, §5, §7 | docs/DESIGN_GUIDE.md §11 */
@@ -128,7 +130,7 @@ describe('census_run (DG §11.5)', () => {
     expect(gold.shipCargoT - baseGold.shipCargoT).toBeCloseTo(7, 6);
     expect(gold.totalT - baseGold.totalT).toBeCloseTo(stockT + 7, 1);
     lastGoldTotal = Number(gold.totalT);
-    expect(snaps[0].meta.sources).toEqual(['planet_stock', 'ship_cargo', 'amm_pools', 'exchange_escrow']);
+    expect(snaps[0].meta.sources).toEqual(['planet_stock', 'ship_cargo', 'amm_pools', 'exchange_escrow', 'port_advances']);
     expect(snaps[0].meta.shipCount).toBeGreaterThanOrEqual(1);
 
     const { rows: pending } = await pool.query(

@@ -3,6 +3,7 @@
 ## [Non publié]
 
 - **Un chantier se lance même si le stock ne suffit pas (O5.32).** Le jeu ne refuse plus une construction ou une amélioration faute de matières. Il prévient de ce qui manque, le chantier attend sans rien prendre, puis commence seul à l’arrivée de la marchandise.
+- **Services du port (O3.10).** Vous fixez les prix et les réserves de votre monde. En visite, vous voyez le prix avant de vous poser, achetez de quoi repartir et retrouvez dans « Retraits » le paiement des jours non entamés et des réparations non effectuées.
 
 - Vous pouvez transformer définitivement une mine de niveau 3 par planète pour obtenir chaque jour 2 T de chacune des 12 matières de base sans épuiser les gisements (O5.34).
 
@@ -14,6 +15,7 @@
 - **Chaque monde a sa propre durée du jour (O1.99).** Sur vos mondes, appuyez sur l’heure pour voir l’aube, le coucher du soleil, la durée du jour et la météo des 24 prochaines heures de jeu.
 
 - Quand le stock de silicium est vide, les pièces des Forgés passent en premier, puis les fermes et les autres industries se partagent automatiquement le reste selon leurs besoins (O5.33).
+
 
 - **Ventes (O3.12).** Avant de signer, vous voyez les taux de carburant et leur origine. Si le vendeur ne possède pas le port, le jeu applique la juste valeur. Sous pli fermé, les taux restent ceux de l’ouverture.
 

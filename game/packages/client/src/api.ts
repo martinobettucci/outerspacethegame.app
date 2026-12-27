@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
@@ -70,7 +71,9 @@ import type {
 } from '@atg/shared';
 
 import { languageHeader, readProblem, replyLanguage, type BridgeProblem } from './i18n/problems';
-export type ApiError = BridgeProblem;
+export type ApiError = BridgeProblem & {
+  current?: Pick<import('@atg/shared').PortBoard, 'prices' | 'rates' | 'ally'>;
+};
 
 import { orderCue, sound } from './audio/effects';
 
@@ -94,7 +97,7 @@ export async function call<T>(
     throw unavailable();
   }
   if (!res.ok) {
-    let payload: { error?: string; message?: string } = {};
+    let payload: { error?: string; message?: string; current?: ApiError['current'] } = {};
     try {
       payload = await res.json();
     } catch {
@@ -103,6 +106,9 @@ export async function call<T>(
     const err = readProblem(res.status, payload, res.headers?.get?.('Content-Language'), replyLanguage(), write);
     const cue = method !== 'GET' && orderCue(path,false);
     if (cue) sound(cue);
+    if (res.status === 409 && path.endsWith('/port-services') && payload.current?.prices) {
+      throw Object.assign(err, { current: payload.current });
+    }
     throw err;
   }
   let value: T;
@@ -474,6 +480,8 @@ export interface ShipView {
   /** Redéploiement warehouse→quai en cours (ISO), sinon null. */
   retrievesAt: string | null;
   waitingForBerth?: boolean;
+  portCollection?: boolean;
+  hasPortReceipts?: boolean;
   /** Docked on a world without an active spaceport: storage is refused. */
   withoutPort?: boolean;
   autoTrade: import('@atg/shared').AutoTradeRule[];
@@ -1091,6 +1099,15 @@ export const api = {
       `/ships/${shipId}/traverse`,
       { gateId, ...(fuel && { fuel }) },
     ),
+  portBoard: (bodyId: string) =>
+    call<import('@atg/shared').PortBoard>('GET', `/bodies/${bodyId}/port-services`),
+  portSetting: (bodyId: string, setting: import('@atg/shared').PortSetting) =>
+    call<import('@atg/shared').PortBoard>('POST', `/bodies/${bodyId}/port-services`, setting),
+  portOrder: (shipId: string, bill: import('@atg/shared').PortOrder) =>
+    call<import('@atg/shared').PortReceipt[]>('POST', `/ships/${shipId}/port-services`, bill),
+  portReceipts: (shipId?: string, before?: string) =>
+    call<import('@atg/shared').PortReceipt[]>('GET',
+      (shipId ? `/ships/${shipId}` : '') + '/port-receipts' + (before ? '?before=' + before : '')),
   fuelRates: (bodyId: string, shipId?: string) =>
     call<import('@atg/shared').FuelTerms>('GET',
       `/bodies/${bodyId}/fuel-rates${shipId ? `?shipId=${shipId}` : ''}`),

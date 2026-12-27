@@ -390,10 +390,10 @@ counts in the stock and slows production like any other.
 
 ### 11.3. Buying fuel
 
-Fuel is never created by a payment or a conversion. It can be bought only where
-a market offers it in a pair. A mercantile world may offer fuel without a
-market building only if its owner opened that pair (DESIGN_GUIDE §11.2). Existing
-worlds keep what they offer today.
+Fuel is never created by a payment or a conversion. A market can offer it in
+a pair. A mercantile world may offer it through hospitality (DESIGN_GUIDE
+§11.2). A posted pump (§12) is also an offer from the owner's free stock.
+It supplies a compatible tank directly.
 
 ### 11.4. The last resort
 
@@ -417,6 +417,14 @@ owner may not know. It is rounded, changes only with the census, and is marked
 as a proposal. Neither the screen, the Codex, a message nor an answer of the
 server says how it is computed or gives its terms. A buyer sees the asked price
 only.
+
+**Weighed by the balance** (O3.13, owner, 2026-12-28; not served yet). Two
+readings are blended, as a weighted geometric mean: the value of the last
+census, and a reference value of each good drawn from the balance rounds (what
+it costs to extract, refine and carry). The reference weighs more than half, 70 %
+to start [TUNE]. A good made scarce or hoarded by a few worlds moves the
+proposal, and never takes it away from the balance. The same proposal serves
+fuel rates, sales and port services. Its origin stays secret as above.
 
 ### 11.6. Proof
 
@@ -622,14 +630,14 @@ included, from the stock of a world of the player. Nothing is converted there.
 | 14 | Haulage pay | served |
 | 15 | Gate toll, by hand and in a signed flight | served |
 | 16 | Toll of FLIGHT §29 | waits for O2.47, which creates it |
-| 17 | Services of a port (§12) | wait for O3.10, which creates them |
+| 17 | Services of a port (§12) | served |
 | 18 | Recruitment pod | served |
 | 19 | Bond of a sale | served |
 | 20 | Fee of a faction charter | served |
 
 ## 12. Services of a port
 
-O3.10. Owner decision, 2026-12-25: services are a trade. Specified, not served.
+O3.10. Services are a trade.
 A world without ore can live on its position, its workshop and its berths.
 
 **What can be sold.** Landing, a berth per day, guest parking per day, repair
@@ -646,6 +654,12 @@ repair, fuel and provisions follow the fair value of what they use (§11.5),
 plus a margin of 10 % for the host [TUNE]. An owner may choose to give a
 service, never by accident.
 
+**In kilograms** (O3.13, owner, 2026-12-28; not served yet). The owner types
+every price of the counter in kilograms, and the visitor chooses provisions in
+kilograms. A reading passes to tonnes from 1 T, like everywhere in the game.
+Provisions are priced for 100 kg, fuel for a unit of the tank, repairs for a
+hull point. The smallest price stays one gram.
+
 **The sale.** The visitor sees the prices before landing, then signs an amount:
 hull points, units of fuel, days. The payment follows §11: the good asked for,
 then fuel within the limits of the ship. It enters the stock of the host in the
@@ -660,6 +674,19 @@ like a pair of the market (§11.3).
 
 **Reading.** The port shows what each service earned and used over the last 30
 days. The visitor keeps a receipt. Other players see the posted prices only.
+
+**Terms of the counter.** The reduced price is half [TUNE]. One line per
+fuel and provision keeps the prices of different goods independent. A gift
+requires an explicit choice. The three days of supplies kept for the people
+by the rule of works also apply here. A visitor can sign for up to 30 game
+days [TUNE] within the dwell limit. Only days begun and work performed are
+earned. The port sets aside the rest of the payment and the available steel
+in its stock (DAT §14.152). Unused payment comes back in Claims. Normal
+eviction follows the paid stay with up to one game hour to go [TUNE].
+A parked hull out of time waits for collection outside the private room.
+A captain can supply a purchased hull before deployment. Another ship of
+that captain on site may pay. A pilot who owes nothing and wants no paid
+berth can leave directly into orbit.
 
 Proof: conservation of every tonne, host without steel in the middle of a
 repair, early departure, price changed between review and signature, ally that

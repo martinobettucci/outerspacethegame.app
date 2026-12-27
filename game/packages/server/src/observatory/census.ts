@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+import { heldAtPort } from '../services/portLedger.js';
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import type pg from 'pg';
@@ -12,6 +14,7 @@ export async function collectCensus(c: pg.PoolClient, nowMs: number) {
   const { rows } = await c.query(`
  SELECT 'world' AS kind,resource, amount_t AS amount, rate_t_per_day AS rate,as_of AS stamp,NULL::jsonb AS contents
  FROM planet_stock
+ UNION ALL SELECT 'port',NULL,NULL,NULL,NULL,to_jsonb(r) FROM port_receipts r WHERE state='open'
  UNION ALL SELECT 'hold',NULL,NULL,NULL,NULL,cargo FROM ships
  UNION ALL SELECT 'hold',NULL,NULL,NULL,NULL,founding_supplies FROM ships WHERE founding_supplies IS NOT NULL
  UNION ALL SELECT 'market',NULL,NULL,NULL,NULL,config FROM buildings WHERE key='market'
@@ -37,6 +40,9 @@ export async function collectCensus(c: pg.PoolClient, nowMs: number) {
           asOfMs: new Date(r.stamp).getTime(),
         });
         break;
+      case 'port':
+        escrow.push(heldAtPort(r.contents, nowMs));
+        break;
       case 'hold':
         ships.push(r.contents ?? {});
         break;
@@ -57,7 +63,7 @@ export async function collectCensus(c: pg.PoolClient, nowMs: number) {
   }
   const totals = aggregateCensus(stock, ships, nowMs, pools, escrow);
   const meta = {
-    sources: ['planet_stock', 'ship_cargo', 'amm_pools', 'exchange_escrow'],
+    sources: ['planet_stock', 'ship_cargo', 'amm_pools', 'exchange_escrow', 'port_advances'],
     bodyCount,
     shipCount: ships.length,
   };

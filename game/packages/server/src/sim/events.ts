@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
@@ -88,6 +89,7 @@ export type EventKind =
   | 'colony_established'
   | 'census_run'
   | 'dock_eviction'
+  | 'port_day'
   | 'retool_complete'
   | 'ship_retrieved'
   | 'survival_low'

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/DESIGN_SYSTEM_APP.md §14.133 | docs/DAT.md §14.135 | docs/MANUAL_PLAN.md §10.116 */
@@ -45,6 +46,7 @@ import type { HullSize } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
 import { ChartSpends, type ProcessInput, type ShipAsk, type ShipDone } from './ChartSpends';
 import { AlliedVault } from '../diplomacy/AlliedVault';
+import { PortKey, usePortDesk } from '../port/PortServices';
 import { berthLabels } from '../i18n/berthLabels';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
@@ -328,6 +330,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const homeDock=selectedShip&&['docked','warehoused'].includes(selectedShip.status)
     ?bodies?.find(b=>b.owned&&b.id===selectedShip.dockedBodyId):undefined;
   const gearSource=refitWorld??homeDock;
+  const portDesk = usePortDesk();
+  const foreignPort = selectedShip && !selectedShip.followShipId && selectedShip.hullCategory !== 'probe'
+    ? hoveringAt?.ownerId && !hoveringAt.owned ? hoveringAt.id
+      : !homeDock && ['docked', 'warehoused'].includes(selectedShip.status)
+        ? selectedShip.dockedBodyId ?? undefined : undefined
+    : undefined;
   useEffect(()=>{
     if(!gearSource){setInstallGearList([]);return;}
     let current=true;
@@ -979,6 +987,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 
   return (
     <div className="galaxy-scene" data-aim={targeting?"yes":undefined} data-review={course&&subject?"yes":undefined}>
+      {portDesk.panel}
       <div ref={mountRef} className="galaxy-canvas" data-testid="galaxy-canvas" />
       {(error||backup)&&<div className="chart-link-state">
         {error&&<span role="alert">{legends.lastKnownSurveyReconnecting}</span>}
@@ -1249,6 +1258,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             <LifeSupport ship={selectedShip} refresh={refreshShips} feedback={setNotice}/>
           </ShipBank>
           <ShipBank bank="Berth">
+          {(foreignPort || selectedShip.hasPortReceipts) &&
+            <PortKey bodyId={foreignPort} shipId={selectedShip.id} refresh={refreshShips} />}
           {hoveringAt?.climate==='poison'&&<small>{legends.orbitalOperationsOnlyToxicAtmosphere}</small>}
           {/* @spec docs/BACKLOG.md#O1-89 | docs/DESIGN_SYSTEM_APP.md §14.5 : une coque rangée ressort depuis son quai. */}
           {selectedShip.status === 'warehoused' &&
@@ -1290,17 +1301,15 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
            hoveringAt?.ownerId && hoveringAt.climate!=='poison' && (
             <button
               type="button"
-              onClick={() =>
-                api
-                  .land(selectedShip.id)
-                  .then(() => {
-                    setNotice(tellChart('line','landed'));
-                    void refreshShips();
-                  })
-                  .catch((err: ApiError) =>
-                    setNotice(tellChart('refused','landRefused',err)),
-                  )
-              }
+              onClick={() => {
+                const land = () => api.land(selectedShip.id).then(() => {
+                  setNotice(tellChart('line','landed'));
+                  void refreshShips();
+                }).catch((err: ApiError) => setNotice(tellChart('refused','landRefused',err)));
+                if (foreignPort) portDesk.open({ bodyId: foreignPort, shipId: selectedShip.id,
+                  shortcut: 'landing', free: land, refresh: refreshShips });
+                else void land();
+              }}
               className="chart-key chart-key--hot"
 >
               <ArrowDownToLine size={14} aria-hidden /> {t.galaxy.land}
@@ -1360,9 +1369,10 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             bodies.some((b) => b.id === selectedShip.dockedBodyId && !b.owned && b.ally) && (
               <AlliedVault bodyId={selectedShip.dockedBodyId} size={selectedShip.hullSize as HullSize}
                 withoutPort={selectedShip.withoutPort}
-                store={() => api.warehouse(selectedShip.id)
-                  .then(() => { setNotice(tellChart('line','warehouseDone')); void refreshShips(); })
-                  .catch((err: ApiError) => setNotice(tellChart('refused','warehouseRefused',err)))}/>
+                store={() => portDesk.open({ bodyId: foreignPort, shipId: selectedShip.id,
+                  shortcut: 'parking', refresh: refreshShips, free: () => api.warehouse(selectedShip.id)
+                    .then(() => { setNotice(tellChart('line','warehouseDone')); void refreshShips(); })
+                    .catch((err: ApiError) => setNotice(tellChart('refused','warehouseRefused',err))) })} />
             )}
           {serviceable(selectedShip) && selectedShip.tankU > 0 && selectedShip.hullCategory!=='probe' &&
             ['docked', 'hovering', 'stranded'].includes(selectedShip.status) &&
@@ -2663,6 +2673,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               <Home size={14} aria-hidden /> {settlementLabels[lang].look}
             </button>
           )}
+          {selected.bodyType === 'planet' && !!selected.ownerId && !selected.annihilated &&
+            <PortKey key={'port-' + selected.id} bodyId={selected.id} />}
           {selected.owned&&!selected.awaitingFounders&&<ProbeRack key={selected.id} bodyId={selected.id} ships={ships}
             refresh={refreshShips} feedback={setNotice} send={shipId=>{
               setTargeting({kind:'probe',shipId});

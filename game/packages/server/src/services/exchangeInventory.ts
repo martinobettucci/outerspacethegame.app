@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
@@ -184,7 +185,7 @@ async function ensureRoom(
     )
     : await c.query(
       `SELECT (
-        (SELECT count(*) FROM ships WHERE docked_body_id=$1 AND status='warehoused'
+        (SELECT count(*) FROM ships WHERE docked_body_id=$1 AND status='warehoused' AND NOT port_collection
           AND warehouse_id IS NOT DISTINCT FROM $2::uuid AND hull_size=$3) +
         (SELECT count(*) FROM ground_units WHERE body_id=$1 AND status IN ('stored','installing','returning')
           AND warehouse_id IS NOT DISTINCT FROM $2::uuid AND size=$3)

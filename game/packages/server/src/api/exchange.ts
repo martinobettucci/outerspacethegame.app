@@ -1,3 +1,10 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+import { isExchangeResource, PORT_MATERIALS, PORT_SERVICES } from '@atg/shared';
+import { portBoard, setPortTerms } from '../services/portPrices.js';
+import { portReceipts } from '../services/portLedger.js';
+import { orderPortServices } from '../services/portOrders.js';
+import { changedPort } from '../services/portSale.js';
+import { commandProblem } from './problem.js';
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1, 11.5, 11.7 | docs/DAT.md §§14.106, 14.133 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -69,6 +76,60 @@ export function registerExchangeRoutes(
   });
   const rate = z.number().finite().positive().nullable().optional();
   const port = z.object({ id }).strict();
+  const known = key.refine(isExchangeResource);
+  const service = z.enum(PORT_SERVICES);
+  const ally = z.enum(['same', 'half', 'free']);
+  const setting = z.union([
+    z.object({ service, ally, mode: z.enum(['default', 'gift']) }).strict(),
+    z.object({ service, ally, mode: z.literal('fixed'), resource: known, unitT: tons }).strict(),
+    z.object({ reserve: z.enum(PORT_MATERIALS), tons: z.number().finite().min(0).max(EXCHANGE_MAX_T) }).strict(),
+  ]);
+  const line = z.object({
+    service, quantity: tons, fuel, rate: z.number().finite().positive().optional(),
+    price: z.object({ resource: known, unitT: z.number().finite().nonnegative(),
+      heavyT: z.number().finite().nonnegative().optional() }).strict(),
+  }).strict();
+  const ticket = z.object({ ref: id, bodyId: id, hostId: id, ally: z.boolean(), payerId: id,
+    lines: z.array(line).min(1).max(PORT_SERVICES.length), freightId: id.optional() }).strict();
+  app.get('/bodies/:id/port-services', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const where = port.safeParse(req.params);
+    if (!where.success || !z.object({}).strict().safeParse(req.query).success) return invalid(reply);
+    reply.header('Cache-Control', 'private, no-store');
+    return wrap(reply, () => portBoard(pool, player.id, where.data.id));
+  });
+  app.post('/bodies/:id/port-services', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const where = port.safeParse(req.params);
+    const input = setting.safeParse(req.body);
+    if (!where.success || !input.success) return invalid(reply);
+    return wrap(reply, () => setPortTerms(pool, player.id, where.data.id, input.data));
+  });
+  const page = z.object({ before: id.optional() }).strict();
+  for (const path of ['/ships/:id/port-receipts', '/port-receipts']) {
+    app.get(path, async (req, reply) => {
+      const player = await requirePlayer(req);
+      const where = z.object({ id: id.optional() }).strict().safeParse(req.params);
+      const query = page.safeParse(req.query);
+      if (!where.success || !query.success) return invalid(reply);
+      reply.header('Cache-Control', 'private, no-store');
+      return wrap(reply, () => portReceipts(pool, player.id, where.data.id, Date.now(), query.data.before));
+    });
+  }
+  app.post('/ships/:id/port-services', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const where = port.safeParse(req.params);
+    const input = ticket.safeParse(req.body);
+    if (!where.success || !input.success) return invalid(reply);
+    return wrap(reply, async () => {
+      try {
+        return await orderPortServices(pool, player.id, where.data.id, input.data);
+      } catch (e) {
+        if (changedPort(e)) return reply.status(409).send({ ...commandProblem(reply, e), current: e.current });
+        throw e;
+      }
+    });
+  });
   app.get('/bodies/:id/fuel-rates', async (req, reply) => {
     const player = await requirePlayer(req);
     const where = port.safeParse(req.params);

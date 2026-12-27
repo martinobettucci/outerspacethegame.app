@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/MANUAL_PLAN.md §10.115 */
@@ -32,7 +33,7 @@ export const exchangeFr = {
   fuel:
     'Chaque monde accepte le carburant pour ses prix. Quand le bien demandé manque en soute, le formulaire montre la part manquante et son coût en carburant froid, chaud et gazeux. Choisissez un type. Il est pris en soute, puis au réservoir si ce vaisseau brûle ce type. Lisez ce qui reste au réservoir avant de signer, car le retour en a besoin. Le port ne prend jamais plus que le montant signé. Si le taux a monté entre-temps, il refuse et ne prélève rien.',
   fuelWhere:
-    'Les paires, les fonds, les itinéraires, l’accueil, les ventes, les offres manuelles, les péages des portes et les rapports de balayage suivent cette règle. Un carburant ne peut pas payer son propre achat : pour du carburant chaud, choisissez le froid, le gazeux ou le bien demandé.',
+    'Les paires, les fonds, les itinéraires, l’accueil, les ventes, les offres manuelles, les péages des portes, les rapports de balayage et les Services du port suivent cette règle. Un carburant ne peut pas payer son propre achat : pour du carburant chaud, choisissez le froid, le gazeux ou le bien demandé.',
   fuelOffer:
     'Le propriétaire répond à une offre manuelle en votre absence. Choisissez, à l’envoi, le type et le montant prélevé au plus. L’offre garde le taux de ce moment. Le réservoir garde de quoi rejoindre votre monde le plus proche, ou tenir un jour en orbite. L’acceptation est refusée si votre vaisseau ne peut plus payer comme signé. Si le propriétaire répond avec d’autres conditions, vous signez à nouveau en les acceptant.',
   fuelSale:
@@ -66,7 +67,7 @@ export const exchangeFr = {
   claims:
     'Ouvrez Retraits pour les produits de vente, remboursements, équipements et retraits du visiteur. Sur votre monde, récupérez les biens dans le stock local. Ailleurs, envoyez un vaisseau au port d’origine. Il peut les retirer depuis l’orbite même si le droit d’atterrir a été retiré. Dans un port en sous-effectif, charger un colis dans un vaisseau à quai attend l’ouverture du quai, comme le fret. Manque de place en soute ? Prenez une partie du lot. Si le monde a été détruit, choisissez une colonie restante.',
   vehicles:
-    'Un vaisseau acheté reste à son poste. Affectez-lui un équipage complet pour le lancer à l’étranger. Embarquez les unités terrestres achetées depuis la garnison locale. Les personnages rejoignent votre effectif. Retrouvez le reçu dans l’historique des ventes.',
+    'Un vaisseau acheté reste en entrepôt. Affectez-lui un équipage complet pour le lancer à l’étranger. Dans Quai, choisissez Services du port pour lui acheter des provisions, de l’air ou du carburant. Un autre de vos vaisseaux sur place peut payer. Embarquez les unités terrestres achetées depuis la garnison locale. Les personnages rejoignent votre effectif. Retrouvez le reçu dans l’historique des ventes.',
   history:
     'L’historique des ventes réunit vos propres ventes, vos achats et les ventes où vous avez enchéri. Les ventes ouvertes viennent en premier, puis les dernières clôtures.',
   census:

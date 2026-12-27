@@ -859,9 +859,15 @@ All classes meet in active housing: an existing neighbourhood needs no new indus
 At the daily count, graduate yesterday's class, release excess specialists to civilian
 work and enrol up to 5% of adults (floor, at least one if possible), in table order,
 against whole percentage targets totalling 100. No order means keep existing skills.
-Each seat costs 1 kg light steel up front and leaves one post vacant across the shifts
-for one game day. No credit. Losing the last school at a count cancels the class
-without refund. A revised order applies next count. Numbers [TUNE].
+A pupil leaves one post vacant across the shifts for one game day and lives at the
+training centre: one extra daily ration on top of the ordinary one, 1 kg [TUNE] of what
+their people live on (§4.2), food for Humans and Vess, cells for the Forged (owner,
+2026-12-28; O2.54). Pupils are shared between peoples like the adults. The ration is
+taken along the day (§6.0), never in advance. Residents are served first and the
+death clocks never count the extra ration. When it is missing the course waits, keeps
+its progress and starts again by itself. Until O2.54 is published the game still takes
+1 kg of light steel when the class opens. Losing the last school at a count cancels the
+class without refund. A revised order applies next count. Numbers [TUNE].
 
 | Trade | Effect per share of active adults [TUNE] |
 |---|---|
@@ -879,7 +885,7 @@ effect here (COMBAT §29, O4.23).
   without practising it.
 - A trade is a bonus, never a key: a building always runs with civilians. No
   existing world may stop because of this rule.
-- Training takes time and a job left empty. It costs supplies, no new resource.
+- Training takes time, a job left empty and food. No new resource, never a material.
 - Trades cross peoples (O2.39): every people can learn every trade.
 - Settlers and landing parties leave with their trades and keep them.
 - One reading on the planet screen: numbers per trade, training under way, one
@@ -1030,6 +1036,7 @@ A thing that lasts takes its goods all along, never at the signature. It holds f
 - **A missing good stops the work.** It keeps its progress, takes nothing, and says which good it waits for. It starts again by itself when the good is there. Its end moves by the time lost. The player is told once when it stops.
 - **Several works on one store.** The oldest is served first, the others with what is left. Food, water, air and the reserves already protected for people come before any work.
 - **The only source of a good.** A building stops while its level rises or a mine is being restructured. When it alone digs or makes a good that the works take, the works can stop for good. The review says it before the order: no end can be foreseen. Bringing the good or abandoning gets out of it. The same happens when works started together ask more than the store holds (Round 57).
+- **The player can suspend a work** (O5.37, owner, 2026-12-28; specified, not served yet). It keeps its progress, takes no good, gives none back and leaves its turn to the next works. Only the player's order starts it again: a full store never does. Its workers (O5.35) are free meanwhile. It can be abandoned while suspended, at the usual half. A building whose level rises stays out of service while its works are suspended. No limit of time or number. The suspension follows the world to a new owner.
 - **Abandoning is like demolishing.** Any work can be given up. Half of what it has really taken comes back, and nothing for what it had not taken yet. An abandoned construction frees its plot after the demolition time. An abandoned level gives the building back at its former level, at work again.
 - **A trip burns its fuel along the way.** The tank goes down with the distance. A launch is still refused when the tank does not cover the trip: a crew is not sent to be lost. A trip that is cut, diverted or lost keeps in the tank what it had not burned. The fuel that the trip will still burn is promised to it: an order that wants it is refused and says so. Fuel lost on the way for another reason leaves the ship adrift where it runs dry.
 - **What shortens a construction or a level** (O5.35, owner, 2026-12-27; specified, not served yet). Four things, and no other. (1) An industrial government and (2) the best engineer character of the world, both served today. (3) Workers: unemployed adults assigned to the works with a slider, up to −30 %, who come back at the end. Engineers by trade in the population make them more effective, up to −10 % more. (4) The research « Prefabrication », three ranks, up to −15 % on the planet. The effects multiply and the duration never goes below a quarter of the normal one. The total price does not change: faster works take more goods a day. The review shows the normal duration, each thing that shortens it, what could still do so, and the daily take that results. Percentages and number of workers `[TUNE]`, set by a balance round. No accessory shortens works and no surcharge buys time: both were refused by the owner.
@@ -1317,8 +1324,12 @@ DOCKED on the planet; costs steel proportional to HP restored, payable in
 **light OR heavy steel**: light first at
 0.1 T/HP, heavy covers any shortfall at 0.05 T/HP [TUNE]; policy:
 whom to serve (canon). At a port that wears hulls, a full hull is held at
-full. The workshop repairs exactly the wear, at the same steel price. Today the host pays this steel, even for a visitor. The
-visitor will pay the host (EXCHANGE §12, BACKLOG O3.10). The Crusader never
+full for its owner. The workshop repairs exactly the wear at the same steel price.
+A visitor signs a finite number of points in advance (EXCHANGE §12). The
+workshop sets aside only steel available above the reserve, light first.
+It spends steel per point worked, even when wear offsets part of the gain.
+At the end of the work, on departure or when steel or permission runs out,
+any unworked part comes back in the goods paid, in Claims. The Crusader never
 docks: its repair path is the
 **fab_bay** active accessory (GEAR_CATALOG §2).
 
@@ -1537,7 +1548,8 @@ Landing rights gate access. Fixed-rate re-pricing ≤ 1/min [TUNE].
 ### 11.2 AMM & liquidity (the no-currency answer)
 - **Star-fuel is accepted in payment everywhere**, at the rate of each world,
   with a proposed fair value (EXCHANGE §11, state by payment in §11.7). It is
-  sold only as a pair of a market.
+  sold through a market pair, an offer of hospitality or a posted pump
+  to a compatible tank (EXCHANGE §12).
 - **Pool = one market trade SLOT = ONE pair** (canon — slots = market
   level, L1/L2/L3 = 1/2/3; pairs are physical). Reserves x, y, constant
   product.

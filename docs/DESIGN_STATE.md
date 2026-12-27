@@ -28,7 +28,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Shield of a new account | For a time, near the first world, with a limit on goods received | 2026-07-12 | [DESIGN_GUIDE §2.2](DESIGN_GUIDE.md#22-new-player-spawn-the-fermi-pocket) | served | – |
 | Time | One clock for the whole simulation. Social delays stay in real time | 2026-07-24 | [DESIGN_GUIDE §1](DESIGN_GUIDE.md#1-time--simulation-model) | served | – |
 | Speed factor | Never shown or named in play. In production one game day lasts six real hours | 2026-12-25 | [OVERHAUL §O6.34](OVERHAUL.md#o634-player-time-and-the-development-clock) | served | O6.54 |
-| Currency | None is invented. Prices are in goods, and fuel is accepted everywhere | 2026-12-25 | [EXCHANGE §11](EXCHANGE.md#11-fuel-is-always-accepted) | partly served, eighteen payments of twenty, no limit set per ship | O3.8, O3.9 |
+| Currency | None is invented. Prices are in goods, and fuel is accepted everywhere | 2026-12-25 | [EXCHANGE §11](EXCHANGE.md#11-fuel-is-always-accepted) | partly served, nineteen payments of twenty, no limit set per ship | O3.8, O3.9 |
 
 ## Start and frontier
 
@@ -142,7 +142,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Fleets | Named groups with a leader, sent as one | 2026-12-24 | [FLIGHT §23](FLIGHT.md#23-formations-and-reinforcements) | served | – |
 | Vehicle freight | A stored hull or a vehicle can be cargo | 2026-12-25 | [VEHICLE_FREIGHT](VEHICLE_FREIGHT.md) | served | – |
 | Repairs | Docked, with light then heavy steel | 2026-07-25 | [DESIGN_GUIDE §8.7](DESIGN_GUIDE.md#87-repair--rearm) | served | – |
-| Services of a port | Sold by the owner at posted prices: landing, berth, repair, fuel, provisions | 2026-12-25 | [EXCHANGE §12](EXCHANGE.md#12-services-of-a-port) | specified | O3.10 |
+| Services of a port | Posted prices for landing, berth, guest parking, repair, fuel, provisions and air | 2026-12-25 | [EXCHANGE §12](EXCHANGE.md#12-services-of-a-port) | implemented, database and played proofs open | O3.10 |
 
 ## Gear
 
@@ -186,6 +186,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Taking a world by the ground | Both populations fight by trade. Take 51% of a site and 51% of sites, all on one or two. Standing orders and a 36-hour floor protect an absent defender. Survivors join the colony | 2026-12-27 | [COMBAT §29](COMBAT.md#29-taking-a-world-by-the-ground), [DAT §14.141](DAT.md#14141--taking-a-world-by-the-ground-o423-next-delivery) | shared study measured in [Round 53](BALANCE_LOG.md#round-53-taking-a-world-by-the-ground-o423-tune), unserved. Leaflet specified | O4.23, O4.24 |
 | Trades of the population | Civilians, engineers, medics, officials, soldiers | 2026-12-25 | [DESIGN_GUIDE §4.4](DESIGN_GUIDE.md#44-trades-of-the-population-tune) | implemented, Round 50; full campaign pending | O2.48 |
 | Setting the trades | A radial map: one handle per trade, rungs of 5 %, the five shares always make 100 % | 2026-12-27 | [DESIGN_SYSTEM_APP §14.146](DESIGN_SYSTEM_APP.md) | built, played; full campaign left | O1.97 |
+| Cost of a training | One extra daily ration per pupil, food or cells by people, taken along the day; no light steel | 2026-12-28 | [DESIGN_GUIDE §4.4](DESIGN_GUIDE.md#44-trades-of-the-population-tune) | to do | O2.54 |
 
 ## Stars and debris
 

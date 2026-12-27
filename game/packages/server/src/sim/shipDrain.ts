@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/SCHEMA.md §095 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §6/§12 | docs/SCHEMA.md §116 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
@@ -153,6 +154,7 @@ export async function rebaseShipDrain(
     survivalServed?: Fed;
     checkLowNow?:boolean;
     repairHpPerDay?: number;
+    portUntilMs?: number | null;
   } = {},
 ): Promise<{ type: string; units: number; ratePerDay: number }> {
   const slots=storedSlots(ship,nowMs);
@@ -193,7 +195,7 @@ export async function rebaseShipDrain(
   // récolte d_safe, réparation d'atelier — tout se rebase là où l'état
   // change ; le taux de réparation SERVI vient du recompute planétaire).
   await rebaseShipHull(client, ship, nowMs, {
-    repairHpPerDay: opts.repairHpPerDay,
+    repairHpPerDay: opts.repairHpPerDay, portUntilMs: opts.portUntilMs,
   });
   return { type: evaluated.type, units, ratePerDay: rate };
 }
@@ -471,15 +473,31 @@ export function evalShipHull(
     net += kinetic - left;
     kinetic = left;
   };
+  // Stop the gross component even when a read or a departure overtakes
+  // the workshop event. The field still thins and ordinary wear continues.
+  const limit = ship.port_repair_until_ms;
+  let previous = start;
+  let stopped = false;
+  const interval = (to: number, extra = 0) => {
+    if (!stopped && limit != null && limit <= to) {
+      if (limit > previous) pass((limit - previous) / day, extra);
+      hp = Math.min(maxHp, hp);
+      net -= Number(ship.hull_repair_hp_per_day ?? 0);
+      previous = Math.max(previous, limit);
+      stopped = true;
+    }
+    pass(Math.max(0, to - previous) / day, extra);
+    previous = to;
+  };
   // A winch adds wear only during its confirmed work interval.
   const work = ship.nox_work;
   const begin = work ? Math.max(start, work.started) : nowMs;
   const end = work ? Math.min(nowMs, work.due) : nowMs;
   if (end > begin) {
-    pass((begin - start) / day);
-    pass((end - begin) / day, noxWearPerDay(maxHp, !!ship.shield_radio));
+    interval(begin);
+    interval(end, noxWearPerDay(maxHp, !!ship.shield_radio));
   }
-  pass((nowMs - (end > begin ? end : start)) / day);
+  interval(nowMs);
   return { hp: Math.min(maxHp, hp), maxHp, net, kinetic };
 }
 
@@ -488,7 +506,7 @@ export async function rebaseShipHull(
   client: pg.PoolClient,
   ship: ShipRow,
   nowMs: number,
-  opts: { repairHpPerDay?: number } = {},
+  opts: { repairHpPerDay?: number; portUntilMs?: number | null } = {},
 ): Promise<{ hp: number; maxHp: number; wearPerDay: number }> {
   const maxHp = shipMaxHp(ship);
   let hp = evalShipHull(ship, nowMs).hp;
@@ -545,15 +563,20 @@ export async function rebaseShipHull(
   // workshop only makes good the wear. Stopping and starting again at every
   // lost fraction would wake the worker without end.
   const full = hp >= maxHp - 1e-9;
-  const served = ship.status === 'docked' ? Math.max(0, opts.repairHpPerDay ?? 0) : 0;
+  const until = ship.status !== 'docked' ? null :
+    opts.portUntilMs === undefined ? ship.port_repair_until_ms ?? null : opts.portUntilMs;
+  const previous = until != null ? Number(ship.hull_repair_hp_per_day ?? 0) : 0;
+  const served = ship.status === 'docked' && (until == null || until > nowMs)
+    ? Math.max(0, opts.repairHpPerDay ?? previous) : 0;
   const repair = full ? Math.min(served, wearPerDay + kinetic) : served;
   const net = repair - wearPerDay - kinetic;
   const rate = stoppedRate(hp, net, kinetic);
   await client.query(
     `UPDATE ships SET hull_hp = $2, hull_wear_hp_per_day = $3,
-        hull_as_of = to_timestamp($4 / 1000.0), hull_kinetic_hp_per_day = $5, hull_repair_hp_per_day = $6
+        hull_as_of = to_timestamp($4 / 1000.0), hull_kinetic_hp_per_day = $5, hull_repair_hp_per_day = $6,
+        port_repair_until_ms = $7
      WHERE id = $1`,
-    [ship.id, hp, rate, nowMs, kinetic, repair],
+    [ship.id, hp, rate, nowMs, kinetic, repair, until],
   );
   if (kinetic || ship.hull_kinetic_hp_per_day) await scheduleLoss(client, ship, hp, rate, kinetic, nowMs);
   // Bord de PLEIN (rate > 0) : l'événement hull_repaired arrête l'acier.
@@ -566,9 +589,10 @@ export async function rebaseShipHull(
   if (repair > 0 && !full) {
     // A workshop can also win later, when enough of the field is gone.
     const days = repairedDays(hp, maxHp, rate, kinetic);
-    const at = days === null ? null : nowMs + gameDaysToRealMs(days, config.TIME_SCALE);
-    if (at !== null && at < 8_640_000_000_000_000) {
-      await enqueue(client, 'hull_repaired', new Date(Math.ceil(at) + 2), {
+    const at = Math.min(until ?? Infinity,
+      days === null ? Infinity : nowMs + gameDaysToRealMs(days, config.TIME_SCALE) + 2);
+    if (at < 8_640_000_000_000_000) {
+      await enqueue(client, 'hull_repaired', crossingTime(at, nowMs), {
         shipId: ship.id,
       });
     }

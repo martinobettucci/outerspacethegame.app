@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md */
@@ -215,7 +216,7 @@ export const fr = {
     retrieveRefused: 'Redéploiement refusé',
     retrieving: 'Redéploiement',
     warehousedHint:
-      'Aucun entretien dans le hangar. L’équipage a été libéré à l’entrée. Le redéploiement prend 1, 3 ou 6 h selon la taille et demande un quai libre, sauf sur un monde sans spatioport.',
+      'L’équipage quitte le bord au rangement. L’hôte peut facturer le stationnement. Le redéploiement prend 1, 3 ou 6 h selon la taille et exige un quai libre si le monde a un spatioport. Si le quai est payant pour vous, faites les réserves de vol avant de repartir directement en orbite.',
     fuelTitle: 'Carburant',
     fuelPerDay: 'u/j',
     fuelServedByPlanet: 'vol stationnaire à la charge de la planète survolée',

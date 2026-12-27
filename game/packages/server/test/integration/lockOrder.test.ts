@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+/** @verifies docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.134, 14.140 */
 /** @verifies docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.134, 14.140 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
@@ -17,6 +19,8 @@ import { answerProposal, postProposal } from '../../src/services/exchangeManual.
 import { lockHulls } from '../../src/services/hullLocks.js';
 import { disassembleGear, loadItemCargo } from '../../src/services/gear.js';
 import { hoverAtCrusader } from '../../src/services/ships.js';
+import { portBoard, setPortTerms } from '../../src/services/portPrices.js';
+import { orderPortServices } from '../../src/services/portOrders.js';
 import { CRUSADER } from '@atg/shared';
 import { CombatSite } from './combatFixtures.js';
 import { createTestPool, staffTestHull } from './helpers.js';
@@ -133,6 +137,44 @@ describe('a stored ship and the ship paying for it', () => {
     expect(await meet(pair, pay, sold, 'ships')).toEqual(['done', 'done']);
     expect((await s.row('SELECT owner_id FROM ships WHERE id=$1', [sold]))!.owner_id).toBe(buyer);
     expect((await s.row('SELECT cargo FROM ships WHERE id=$1', [payer]))!.cargo).toEqual({});
+  });
+});
+
+describe('the service counter', () => {
+  it.each(['world', 'payer', 'customer'])('settles a repair across a rival order holding the %s first', async held => {
+    const guest = await s.player('Visitor');
+    await pool.query("INSERT INTO planet_facilities(body_id,repairs) VALUES ($1,'everyone')", [world]);
+    await s.stock(world, 'steel_l', 1);
+    await setPortTerms(pool, captain, world, { service: 'repair', mode: 'fixed', resource: 'ore', unitT: 1, ally: 'same' });
+    const [low, high] = [randomUUID(), randomUUID()].sort();
+    const target = await s.ship(guest, 'Lark', { id: held === 'payer' ? high : low, category: 'cargo',
+      size: 's', dock: world, hp: 30, crew: 1 });
+    const payer = await s.ship(guest, 'Tern', { id: held === 'payer' ? low : high, category: 'cargo',
+      size: 's', hover: world, cargo: { ore: 1 }, crew: 1 });
+    const board = await portBoard(pool, guest, world);
+    const pay = () => orderPortServices(pool, guest, target, {
+      ref: randomUUID(), bodyId: world, hostId: captain, ally: false, payerId: payer,
+      lines: [{ service: 'repair', price: board.prices.repair, quantity: 1 }],
+    });
+    const pair = () => exchangeTransaction(pool, c => lockHulls(c, [target, payer]));
+    const outcomes = held === 'world' ? await meet(order, pay) : await meet(pair, pay, low, 'ships');
+    expect(outcomes).toEqual(['done', 'done']);
+    expect((await s.row('SELECT cargo FROM ships WHERE id=$1', [payer]))!.cargo).toEqual({});
+    expect(await s.count("SELECT FROM port_receipts WHERE ship_id=$1 AND state='open'", [target])).toBe(1);
+  });
+
+  it('passes a paid midnight while a world order takes the visitor berths', async () => {
+    const guest = await s.player('Guest');
+    await pool.query(`UPDATE buildings SET config='{"landing":"everyone","dwellHours":72}' WHERE body_id=$1 AND key='spaceport'`, [world]);
+    await setPortTerms(pool, captain, world, { service: 'berth', mode: 'fixed', resource: 'ore', unitT: 1, ally: 'same' });
+    const ship = await s.ship(guest, 'Skiff', { category: 'cargo', size: 's', hover: world, crew: 1, cargo: { ore: 2 } });
+    const board = await portBoard(pool, guest, world);
+    await orderPortServices(pool, guest, ship, { ref: randomUUID(), bodyId: world, hostId: captain, ally: false, payerId: ship,
+      lines: [{ service: 'landing', price: board.prices.landing, quantity: 1 },
+        { service: 'berth', price: board.prices.berth, quantity: 2 }] }, s.now);
+    const midnight = await s.edge('port_day', { shipId: ship }, false);
+    expect(await meet(order, () => s.apply(midnight))).toEqual(['done', 'done']);
+    expect((await s.row("SELECT delivered FROM port_receipts WHERE ship_id=$1 AND service='berth'", [ship]))!.delivered).toBe(2);
   });
 });
 

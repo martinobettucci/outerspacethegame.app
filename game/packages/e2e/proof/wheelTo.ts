@@ -8,16 +8,18 @@ export async function wheelTo(target: Locator) {
   // A phone shows the page zoomed out: the window is taller than the glass.
   const middle = (await page.evaluate(() => window.innerHeight)) / 2;
   let settled = false;
-  let nudge = 80;
+  // Large turns first, then small ones: on a phone the panel may show less than two keys.
+  const turns = [80, -80, 30, -60, 30];
   await expect(async () => {
     const box = (await target.boundingBox())!;
     const y = box.y + box.height / 2;
     await page.mouse.move(box.x + box.width / 2, middle);
     if (Math.abs(y - middle) > 60) await page.mouse.wheel(0, Math.max(-240, Math.min(240, y - middle)));
     else if (settled) {
-      // At the middle of the glass and still cut by its panel: small turns, down then up.
-      await page.mouse.wheel(0, nudge);
-      nudge = -nudge;
+      // At the middle of the glass and still cut by its panel: turns both ways.
+      const turn = turns.shift()!;
+      await page.mouse.wheel(0, turn);
+      turns.push(turn);
     } else settled = true;
     await expect(target).toBeInViewport({ ratio: 0.99, timeout: 500 });
   }).toPass({ timeout: 20_000 });

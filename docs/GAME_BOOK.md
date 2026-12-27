@@ -319,8 +319,8 @@ Per-building configuration includes:
 - **Mining/industry:** the **% of current efficiency level** to run at (you
   deliberately run below max — see §10).
 - **Repair shop:** which items you fix, which ships, or friends-only, and at
-  which price. Services are a trade: landing, berths, repair, fuel and
-  provisions can all be sold (EXCHANGE §12, not served, BACKLOG O3.10).
+  which price. A port sells landing, berths, guest parking, repairs, fuel,
+  provisions and air for the crew (EXCHANGE §12).
 - **Marketplace:** which trades are accepted, rates, and **limits (absolute and
   daily)**.
 - **Landing (spaceport):** who may land — **self / friends / neighbours** (a
@@ -518,10 +518,10 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   pure star-fuel: cold, hot or gas. Every world sets its own rate for each type
   and cannot refuse one. This is the way out when a buyer lacks the good that
   the seller asked for. Fuel stays a physical good: it is only extracted or
-  produced, it is carried, and it can be **bought only where a market offers
-  it in a pair**. Paying a toll in fuel is therefore a real choice. Full rule:
-  EXCHANGE §11. Served on eighteen payments of twenty (BACKLOG O3.8): worlds on the
-  way (O2.47) and the services of a port (O3.10) come with their units. The
+  produced, it is carried, and it can be bought from a pair, an offer of
+  hospitality or a port pump. Paying a toll in fuel is therefore a real choice.
+  EXCHANGE §§11–12 cover nineteen payments of twenty. The toll of a world
+  on the way comes with O2.47. The
   limits set per ship are not served (O3.9).
 - **Goods are planet-local.** A building, industry or market operates only on
   resources **physically present on its planet**; a market trades that planet's

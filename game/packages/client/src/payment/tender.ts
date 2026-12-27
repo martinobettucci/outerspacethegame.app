@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/DAT.md §14.106 */
 /**
  * The one preview of a payment in fuel. Every surface asks this hook what a
@@ -84,12 +85,14 @@ export interface FuelTenderState {
   sign: <T>(send: () => Promise<T>) => Promise<T>;
 }
 
-export function useFuelTender({ bodyId, resource, dueT, purse, buying, keptBy, rates }: {
+export function useFuelTender({ bodyId, resource, dueT, purse, buying, keptBy, rates, selection }: {
   bodyId: string; resource: ResourceId; dueT: number; purse?: Purse; buying?: ResourceId;
   /** The ship whose signature the port settles later, without its captain. */
   keptBy?: string;
   /** The rates that a sale keeps, instead of those of the port today. */
   rates?: Record<StarFuel, number>;
+  /** A multi-line review keeps the choice so later lines spend the remainder. */
+  selection?: { fuel?: StarFuel; pick: (fuel: StarFuel) => void };
 }): FuelTenderState {
   const { tonnes, resourceName, lang, exchangeText } = usePortText();
   const words = fuelLabels[lang];
@@ -120,7 +123,8 @@ export function useFuelTender({ bodyId, resource, dueT, purse, buying, keptBy, r
   const terms: FuelTerms | undefined = rates ? { bodyId, rates: { [resource]: rates } as FuelRates } : read;
   const quotes = wanted && purse && terms
     ? quoteFuels({ terms, purse, resource, dueT: price, buying }) : null;
-  const chosen = choice?.resource === resource ? quotes?.find((q) => q.fuel === choice.fuel && !q.buying) : undefined;
+  const fuelChoice = selection ? selection.fuel : choice?.resource === resource ? choice.fuel : undefined;
+  const chosen = quotes?.find((q) => q.fuel === fuelChoice && !q.buying);
   const parts = chosen?.parts;
   const reason = !wanted ? ''
     : !quotes ? here?.failed ? words.unread : words.reading
@@ -138,7 +142,7 @@ export function useFuelTender({ bodyId, resource, dueT, purse, buying, keptBy, r
     leftT: !chosen ? 0 : fromStock ? stockT - parts!.fromHoldT : (tank?.units ?? 0) - parts!.fromTankT,
     failed: !!here?.failed,
     picked: chosen,
-    pick: (fuel) => setChoice({ resource, fuel }),
+    pick: selection?.pick ?? ((fuel) => setChoice({ resource, fuel })),
     reload, reason: purse ? reason : exchangeText.chooseShip,
     goodT: wanted ? inGood.goodT : price,
     fromHold: chosen && parts!.fromHoldT > 0 ? { [chosen.fuel]: parts!.fromHoldT } : {},
