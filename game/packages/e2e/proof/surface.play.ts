@@ -94,9 +94,9 @@ test('Keep the colony supplied, inspect its pier, tilt the camera and recover sa
   const { x, y, tag, plot, insert, unlock, key, button, world, wait, shot, choose, failures } =
     await startColony(page, info);
   await unlock('waterworks');
-  await insert('waterworks', 7, /^1 water/i);
+  await insert('waterworks', 7, /^water/i);
   await unlock('farm');
-  await insert('farm', 5, /^1 food 3/i);
+  await insert('farm', 5, /^cultured meals/i);
   await choose('probe pad');
   await confirmSpend(page);
   await wait(850);

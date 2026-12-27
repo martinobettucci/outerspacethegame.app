@@ -117,7 +117,9 @@ describe('the choice of a food', () => {
   it('leaves out the foods that the farm already grows', async () => {
     screen = await mountScreen((lang) => <RecipePicker key={lang} planet={world()} building="farm" taken={['food_1', 'food_2']} onPick={() => undefined} onCancel={() => undefined} />, () => undefined);
     expect(read('.ls-recipe-option')).toHaveLength(1);
-    expect(read('.ls-recipe-option')[0]).toContain('cultured meals');
+    // @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.150
+    expect(read('.ls-recipe-option__label')).toEqual(['Cultured meals']);
+    expect(read('.ls-recipe-option__hint')[0]).toBe('1 T carbon + 1 T water + 1 T silicon → 1 T cultured meals');
   });
 });
 

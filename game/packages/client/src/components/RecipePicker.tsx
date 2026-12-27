@@ -123,15 +123,16 @@ export function RecipePicker({
   } else {
     for (const r of recipesForBuilding(building)) {
       if (r.extraction || taken.includes(r.id)) continue;
+      // The name of the production, then the tonnes of one batch.
       const ins = Object.entries(r.inputs)
-        .map(([res, q]) => `${q} ${term(lang, res)}`)
+        .map(([res, q]) => `${q} T ${term(lang, res)}`)
         .join(' + ');
       const outs = Object.entries(r.outputs)
-        .map(([res, q]) => `${q} ${term(lang, res)}`)
+        .map(([res, q]) => `${q} T ${term(lang, res)}`)
         .join(' + ');
       options.push({
         recipe: r.id,
-        label: outs,
+        label: Object.keys(r.outputs).map((res) => resourceName(lang, res)).join(' + '),
         hint: `${ins} → ${outs}`,
         inputs: Object.keys(r.inputs),
         outputs: Object.keys(r.outputs),

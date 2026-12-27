@@ -13,12 +13,12 @@ import { confirmSpend, confirmUnlock } from './confirmUnlock';
 const words = {
   en: {
     nav: 'Main', planets: 'Planets', unlock: 'Unlock', place: 'Place', inspect: 'Inspect site', back: 'Return to building',
-    works: 'Progress of the works', raise: /^Level up → /, down: 'Demolish', water: /^1 water/i,
+    works: 'Progress of the works', raise: /^Level up → /, down: 'Demolish', water: /^water/i,
     stages: ['Groundworks', 'Structure', 'Semi-finished'], stands: 'Still standing',
   },
   fr: {
     nav: 'Navigation principale', planets: 'Planètes', unlock: 'Débloquer', place: 'Placer', inspect: 'Inspecter le site', back: 'Retour au bâtiment',
-    works: 'Avancement des travaux', raise: /^Améliorer → /, down: 'Démolir', water: /^1 eau/i,
+    works: 'Avancement des travaux', raise: /^Améliorer → /, down: 'Démolir', water: /^eau/i,
     stages: ['Terrassement', 'Structure', 'Semi-fini'], stands: 'Encore debout',
   },
 };

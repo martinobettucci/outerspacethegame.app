@@ -148,8 +148,8 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
   await card.hover({ position: { x: 16, y: 70 } });
   await wait(340);
   await button('Place', card).click();
-  const recipe = button(/^1 water/i, page.getByRole('dialog')).first();
-  await expect(recipe).toContainText('2 hydrogen + 1 oxygen');
+  const recipe = button(/^water/i, page.getByRole('dialog')).first();
+  await expect(recipe).toContainText('2 T hydrogen + 1 T oxygen');
   await recipe.click();
   const tile = button(/^Tile 2 —/i);
   await tile.waitFor();

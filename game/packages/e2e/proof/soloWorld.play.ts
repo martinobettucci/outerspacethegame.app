@@ -318,7 +318,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
 
   // 5. Waterworks from its card. Unlocking and placing are paid apart.
   await unlock('waterworks');
-  await build('waterworks', 7, /^1 water/i);
+  await build('waterworks', 7, /^water/i);
   await idle();
   await tune(7, 40);
   // 190 adults run every line here, so each mine keeps the crew its line needs.
@@ -379,7 +379,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   // The pressed control is now disabled. Escape must still belong to this window.
   await key('Escape');
   await expect(dna).toHaveCount(0);
-  await build('farm', 5, /^1 cultured meals/i);
+  await build('farm', 5, /^cultured meals/i);
   await build('mine', 9, /Extract carbon/i);
   await build('mine', 10, /Extract silicon/i);
   await shot('food-line');
