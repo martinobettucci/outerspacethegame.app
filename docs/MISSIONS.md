@@ -26,6 +26,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/garrison-ammo-u/MISSION.md` | `garrison-ammo` (O4.25 : la garnison dépense des matières à chaque tir ; O5.26 : un service dit que le personnel en trop n’apporte rien ; Sonnet, car il faut une base et un navigateur) | livrée le 27/12 à 14:08, intégration en cours |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/place-facts-u/MISSION.md` | `place-facts` (O1.83 : relevé de ce que le jeu sait des dômes, des portes, des mondes artificiels et des épaves, pour leurs intérieurs ; lecture seule) | lancée le 27/12 à 14:02, détachée (charge prévue : 1 h 30, 0 $) |
+| `scripts/opencode-sandbox`, DeepSeek 4.1 Flash | `.tmp/claude/energy-facts-u/MISSION.md` | `energy-facts` (O5.30 et O5.31 : relevé de tout ce qu’un nouveau bâtiment touche, pour le champ solaire et la turbine à vent ; lecture seule) | lancée le 27/12 à 14:18, détachée (charge prévue : 20 min, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
