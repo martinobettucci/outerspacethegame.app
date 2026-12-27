@@ -13,7 +13,9 @@ const en = {
     `Older works already wait for this: ${goods}. They are served first, then these start by themselves.`,
   end: (time: string) => `Expected end in ${time}.`,
   noEnd: 'At the present pace nothing brings it back, so no end can be foreseen.',
-  firstHour: (goods: string) => `Not enough for the first hour of the works: ${goods}.`,
+  startsWaiting: (goods: string) =>
+    `The store does not cover the first hour of the works: ${goods}. You can start them now. They wait, then begin by themselves when it arrives.`,
+  waitsFor: (goods: string) => 'Will wait for: ' + goods,
   lacks: (good: string, need: string, have: string) => `${good} (${need} needed, ${have} available)`,
   plate: 'Goods of the works',
   running: 'Under way',
@@ -55,7 +57,9 @@ const fr: typeof en = {
     `Des travaux plus anciens attendent déjà\u00a0: ${goods}. Ils sont servis d’abord, puis ceux-ci partent seuls.`,
   end: (time) => `Fin prévue dans ${time}.`,
   noEnd: 'Au rythme actuel, rien ne le ramène\u00a0: aucune fin n’est prévisible.',
-  firstHour: (goods) => `Pas assez pour la première heure des travaux\u00a0: ${goods}.`,
+  startsWaiting: (goods) =>
+    `Le stock ne couvre pas la première heure des travaux\u00a0: ${goods}. Vous pouvez les lancer maintenant. Ils attendent, puis commencent seuls à l’arrivée de ce qui manque.`,
+  waitsFor: (goods) => 'Attendra\u00a0: ' + goods,
   lacks: (good, need, have) => `${good} (il faut ${need}, ${have} disponibles)`,
   plate: 'Matières des travaux',
   running: 'En cours',

@@ -1,9 +1,10 @@
-/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
-/** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
+/** @spec docs/BACKLOG.md#O5-28 | docs/BACKLOG.md#O5-32 | docs/DESIGN_GUIDE.md §6.0 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
+/** @verifies docs/BACKLOG.md#O5-28 | docs/BACKLOG.md#O5-32 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
 /** A new Sovereign starts more works than the silicon of the store can feed. The
  * review warns and lets the order through. The works stop, the mailbox says it
  * once, then the older works are abandoned: half of what they took comes back
- * and the younger works start again alone. From the home page, mouse and
+ * and the younger works start again alone. A second captain raises a depot
+ * without any light steel: the order is accepted and waits. From the home page, mouse and
  * keyboard only. A game day lasts four minutes (TIME_SCALE=360). */
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test';
 import { planetTechAvailability } from '@atg/shared';
@@ -16,14 +17,16 @@ const words = {
     short: 'The store runs short in', rule: 'Nothing is paid now.', plate: 'Goods of the works', waits: 'Waits for: Silicon',
     abandon: 'Abandon the works', keep: 'Keep the works', back: 'What comes back', done: /^Works abandoned/, list: /^(Active works|Surface watch)$/,
     stats: 'Planet stats', takes: 'Still to take by the works', defense: 'Defense', reports: 'Reports', history: 'Report history',
-    mail: /works stopped/, detail: 'Event detail', kind: 'Colony', waitsFor: 'waits for silicon.', level: 'telescope L1', lacks: 'Not enough for the first hour of the works',
+    mail: /works stopped/, detail: 'Event detail', kind: 'Colony', waitsFor: 'waits for silicon.', level: 'telescope L1',
+    empty: /does not cover the first hour of the works: Light steel .*You can start them now/, will: 'Will wait for: Light steel', steel: 'Waits for: Light steel',
   },
   fr: {
     nav: 'Navigation principale', planets: 'Planètes', unlock: 'Débloquer', place: 'Placer', raise: 'Améliorer → N2', price: 'Pris pendant les travaux',
     short: 'Le stock manque dans', rule: 'Rien n’est payé maintenant.', plate: 'Matières des travaux', waits: 'Attend : Silicium',
     abandon: 'Abandonner les travaux', keep: 'Garder les travaux', back: 'Ce qui revient', done: /^Travaux abandonnés/, list: /^(Chantiers en cours|Veille de surface)$/,
     stats: 'Bilan planétaire', takes: 'Encore à prendre par les travaux', defense: 'Défense', reports: 'Rapports', history: 'Historique des rapports',
-    mail: /travaux arrêtés/, detail: 'Détail de l’événement', kind: 'Colonie', waitsFor: 'silicium', level: 'télescope N1', lacks: 'Pas assez pour la première heure des travaux',
+    mail: /travaux arrêtés/, detail: 'Détail de l’événement', kind: 'Colonie', waitsFor: 'silicium', level: 'télescope N1',
+    empty: /ne couvre pas la première heure des travaux\s: Acier léger .*Vous pouvez les lancer maintenant/, will: 'Attendra : Acier léger', steel: 'Attend : Acier léger',
   },
 };
 /** The telescope stands on the first plot, the workshop on the second. */
@@ -38,7 +41,8 @@ function address(tag: string): string {
   }
 }
 
-async function play(browser: Browser, info: TestInfo, view: (typeof VIEWS)[number], lang: Lang) {
+/** A new captain on the ground of the first world, and the gestures of both journeys. */
+async function land(browser: Browser, info: TestInfo, view: (typeof VIEWS)[number], lang: Lang, email: string) {
   const w = words[lang], errors: string[] = [];
   const context = await browser.newContext({ ...view[1], baseURL: info.project.use.baseURL });
   const page = await context.newPage();
@@ -47,7 +51,7 @@ async function play(browser: Browser, info: TestInfo, view: (typeof VIEWS)[numbe
     await page.waitForTimeout(600);
     await page.screenshot({ path: info.outputPath(`${view[0]}-${lang}-${step}.jpeg`), type: 'jpeg', quality: 92 });
   };
-  const nav = await awaken(page, address(view[0] + lang), lang);
+  const nav = await awaken(page, email, lang);
   const home = nav.getByRole('group', { name: w.planets, exact: true }).getByRole('button').first();
   await home.click();
   await expect(page.getByTestId('planet-canvas').locator('canvas')).toBeVisible({ timeout: 60_000 });
@@ -73,6 +77,37 @@ async function play(browser: Browser, info: TestInfo, view: (typeof VIEWS)[numbe
   };
   const plate = page.getByTestId('works-account');
   const list = page.getByRole('region', { name: w.list });
+  return { w, errors, context, page, shot, nav, home, choose, plot, press, review, fits, plate, list };
+}
+
+/** The order is given while the store holds none of one good. */
+async function emptyStore(browser: Browser, info: TestInfo, view: (typeof VIEWS)[number], lang: Lang) {
+  const { w, errors, context, page, shot, choose, press, review, fits, plate, list } =
+    await land(browser, info, view, lang, `empty-${view[0]}${lang}-${Date.now()}@atg.local`);
+  await choose('depot', w.place);
+  await press(PLOTS[0]);
+  await confirmSpend(page);
+  await press(PLOTS[0]);
+  const raise = page.getByRole('button', { name: w.raise, exact: true });
+  await expect(raise).toBeVisible({ timeout: 120_000 });
+  await raise.click();
+  await expect(review.getByTestId('works-short')).toHaveText(w.empty);
+  await expect(review.getByTestId('works-short-soon')).toContainText(w.will);
+  await expect(review.getByTestId('works-short-soon')).toBeInViewport({ ratio: 1 });
+  await fits('the warning of an empty store');
+  await shot('a-review-empty-store');
+  await confirmSpend(page);
+  await expect(plate).toHaveAttribute('data-state', 'waiting');
+  await expect(plate).toContainText(w.steel);
+  await expect(list).toContainText(w.steel);
+  await shot('b-panel-waits-from-the-start');
+  expect(errors).toEqual([]);
+  await context.close();
+}
+
+async function play(browser: Browser, info: TestInfo, view: (typeof VIEWS)[number], lang: Lang) {
+  const { w, errors, context, page, shot, nav, home, choose, plot, press, review, fits, plate, list } =
+    await land(browser, info, view, lang, address(view[0] + lang));
 
   // 1. A telescope: the store covers it, the review says so.
   await choose('telescope', w.place);
@@ -166,5 +201,9 @@ for (const view of VIEWS) for (const lang of ['en', 'fr'] as const) {
   test(`the works stop, wait, and are given up on the ${view[0]} screen in ${lang}`, async ({ browser }, info) => {
     test.setTimeout(900_000);
     await play(browser, info, view, lang);
+  });
+  test(`an order on an empty store is accepted and waits on the ${view[0]} screen in ${lang}`, async ({ browser }, info) => {
+    test.setTimeout(420_000);
+    await emptyStore(browser, info, view, lang);
   });
 }

@@ -198,7 +198,7 @@ describe('what the player is told before a work starts', () => {
     expect(late.endMs!).toBeGreaterThan(6 * HOUR);
   });
 
-  it('refuses a new work for its first hour only, once the people are served', () => {
+  it('names what keeps a new work waiting from its start, once the people are served', () => {
     const w = newWork({ steel: 24, copper: 6 } as never, 6 * HOUR);
     expect(startShortfall(w, { stock: { steel: 4, copper: 1 }, kept: {} }, DAY)).toEqual([]);
     expect(startShortfall(w, { stock: { steel: 9, copper: 1 }, kept: { steel: 6 } }, DAY)).toEqual([{ good: 'steel', have: 3, need: 4 }]);

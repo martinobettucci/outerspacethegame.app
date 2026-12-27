@@ -78,13 +78,17 @@ describe('LevelUpReview', () => {
     expect(words('.unlock-confirm')).toContain('Améliorer');
   });
 
-  // @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149
-  it('refuses a store without the first hour only, and names what it lacks', async () => {
+  // @verifies docs/BACKLOG.md#O5-28 | docs/BACKLOG.md#O5-32 | docs/DESIGN_SYSTEM_APP.md §14.149
+  it('warns that an empty store makes the works wait, names what it lacks, and still sends the order', async () => {
     const { pay } = await open(world('mine', 1, {}, 0));
-    expect(confirm().getAttribute('aria-disabled')).toBe('true');
-    expect(words('.unlock-answer')).toMatch(/Not enough for the first hour of the works: .* needed, 0 T available/);
+    expect(words('[data-testid=works-short]')).toMatch(/does not cover the first hour of the works: .* needed, 0 T available.*You can start them now/);
+    expect(words('.unlock-answer')).toMatch(/^Will wait for: /);
+    await screen.speak('fr');
+    expect(words('[data-testid=works-short]')).toMatch(/Vous pouvez les lancer maintenant/);
+    expect(words('.unlock-answer')).toMatch(/^Attendra : /);
+    expect(confirm().getAttribute('aria-disabled')).not.toBe('true');
     await screen.press(confirm());
-    expect(pay).not.toHaveBeenCalled();
+    expect(pay).toHaveBeenCalledTimes(1);
   });
 
   it('warns that the store runs short, and still sends the order', async () => {

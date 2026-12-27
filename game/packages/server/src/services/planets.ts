@@ -20,7 +20,7 @@ import { FARM_KEY, farmLines, worldTable, type FoodId, type IndustryRate, type I
 import { fitFarmLine, switchFarmLine } from './farmLines.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
 import { abandonReturns, type PacedWork, type WorkStore } from '@atg/shared';
-import { countdownEnd, dayMs, followWorks, missingFirstHour, startWork, workOf, worksReadings, type WorkReading } from './works.js';
+import { countdownEnd, dayMs, followWorks, startWork, workOf, worksReadings, type WorkReading } from './works.js';
 import { resourceLedger } from './resourceLedger.js';
 import { firedToday } from './garrisonAmmo.js';
 import { orderTransaction } from './orderTransaction.js';
@@ -1231,7 +1231,6 @@ export async function placeBuilding(
       (1 - await postedRoll(client, 'engineer', bodyId, playerId));
     const buildMs = (hours * 3_600_000) / Math.max(timeScale, 1e-9);
     const totalMs = Math.max(1, Math.round(buildMs));
-    await demandFirstHour(client, bodyId, planet.climate, def.placementCost, totalMs, nowMs);
     const { rows: created } = await client.query<{ id: string }>(
       `INSERT INTO buildings (body_id, key, level, tile_index, status, recipe, workforce, config)
        VALUES ($1, $2, 1, $3, 'constructing', $4, $5, $6::jsonb)
@@ -1247,17 +1246,6 @@ export async function placeBuilding(
     await recomputePlanetRates(client, bodyId, nowMs);
     return { buildingId, completesAt: await endOfWorks(client, buildingId) };
   }, worlds.pending);
-}
-
-/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0. The only refusal of
- * a store: it does not cover the first game hour of the work. */
-async function demandFirstHour(
-  client: pg.PoolClient, bodyId: string, climate: Climate, cost: CostBundle, totalMs: number, nowMs: number,
-) {
-  const snap = await loadProductionSnapshot(client, bodyId, nowMs, { forUpdate: true });
-  const missing = snap && missingFirstHour(climate, cost, totalMs, { stocks: snap.stocks, kept: snap.works.kept });
-  if (missing) throw new CommandError('insufficient_resources', notices.missingFirstHour(
-    missing.good, (Math.floor(missing.have * 100) / 100).toFixed(2), (Math.ceil(missing.need * 100) / 100).toFixed(2)));
 }
 
 /** End announced to the player. Null while the works wait for a good. */
@@ -1657,7 +1645,6 @@ export async function levelUpBuilding(
       (1 - await postedRoll(client, 'engineer', bodyId, playerId));
     const buildMs = (hours * 3_600_000) / Math.max(timeScale, 1e-9);
     const totalMs = Math.max(1, Math.round(buildMs));
-    await demandFirstHour(client, bodyId, planet.climate, stepCost, totalMs, nowMs);
     // Montée EN PLACE : la production s'interrompt pendant le chantier
     // [TUNE interp — JOURNAL session 30].
     await client.query(

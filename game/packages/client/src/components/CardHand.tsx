@@ -28,8 +28,6 @@ import {projectData} from '../engineering/projects'
  * états désactivés AVEC raison (jamais un simple grisé muet).
  * L'UI n'est qu'une aide : chaque commande est re-vérifiée serveur.
  */
-import { forecastWorks } from '../unlock/worksForecast';
-import { firstHourText } from '../unlock/WorksPrice';
 import { FirstMineNotice } from './FirstMineNotice';
 import { occupiedLots } from '../scenes/lots';
 import { useId, useMemo, useRef, useState } from 'react';
@@ -140,10 +138,6 @@ export function computeCardStates(planet: PlanetDetail,t = textFor('en'), lang: 
     }
     if (def.usesTile && freeTiles <= 0) {
       return { key, status: 'blocked', unlocked: true, reason: t.planet.noFreeTile, cost: def.placementCost };
-    }
-    const hour = firstHourText(forecastWorks(planet, key, 1), lang);
-    if (hour) {
-      return { key, status: 'blocked', unlocked: true, reason: hour, cost: def.placementCost };
     }
     return { key, status: 'placeable', unlocked: true, cost: def.placementCost };
   });

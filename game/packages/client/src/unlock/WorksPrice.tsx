@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §§14.142, 14.149 | docs/MANUAL_PLAN.md §10.127 */
+/** @spec docs/BACKLOG.md#O5-28 | docs/BACKLOG.md#O5-32 | docs/DESIGN_SYSTEM_APP.md §§14.142, 14.149 | docs/MANUAL_PLAN.md §10.127 */
 import { CircleCheck, Coins, TriangleAlert } from 'lucide-react';
 import type { ResourceId } from '@atg/shared';
 import { ResourceIcon } from '../components/InventoryVisuals';
@@ -13,23 +13,26 @@ import '../styles/works-account.css';
 export const goodsList = (goods: readonly ResourceId[], lang: Language) =>
   goods.map((good) => resourceName(lang, good)).join(', ');
 
-/** Why a new work is refused, or null. Only its first hour can refuse it. */
-export function firstHourText({ short }: Pick<WorksForecast, 'short'>, lang: Language): string | null {
+/** What a new work lacks for its first hour, or null: it is ordered all the same, and waits. */
+export function startsWaitingText({ short }: Pick<WorksForecast, 'short'>, lang: Language): string | null {
   const words = accountLabels[lang];
   if (!short.length) return null;
-  return words.firstHour(short.map(({ good, need, have }) =>
+  return words.startsWaiting(short.map(({ good, need, have }) =>
     words.lacks(resourceName(lang, good), tonnes(Math.ceil(need * 100) / 100, lang), tonnes(have, lang, 'stock'))).join(', '));
 }
 
 /** The warning again, beside the key that orders: a short screen hides the price block. */
-export function ShortSoon({ works: { stop }, lang }: { works: WorksForecast; lang: Language }) {
+export function ShortSoon({ works: { stop, short }, lang }: { works: WorksForecast; lang: Language }) {
   const words = accountLabels[lang], scale = useTimeBasis();
   if (!stop) return null;
   const goods = goodsList(stop.goods, lang);
   return (
     <p className="works-short-soon" data-testid="works-short-soon">
       <TriangleAlert size={15} aria-hidden />
-      <span>{stop.atMs > 0 ? words.runsShort(goods, remainingPair(stop.atMs, scale, lang)) : words.shortSoon(goods)}</span>
+      <span>
+        {short.length ? words.waitsFor(goodsList(short.map((s) => s.good), lang))
+          : stop.atMs > 0 ? words.runsShort(goods, remainingPair(stop.atMs, scale, lang)) : words.shortSoon(goods)}
+      </span>
     </p>
   );
 }
@@ -41,7 +44,7 @@ export function WorksPrice({ works, lines, lang, id }: {
 }) {
   const words = accountLabels[lang], scale = useTimeBasis();
   const time = (ms: number) => remainingPair(ms, scale, lang);
-  const { stop, endMs, short } = works;
+  const { stop, endMs } = works, waits = startsWaitingText(works, lang);
   return (
     <section className="unlock-block" data-wide data-part="spend" id={id}>
       <h3><Coins size={15} aria-hidden /> {words.price}</h3>
@@ -60,17 +63,17 @@ export function WorksPrice({ works, lines, lang, id }: {
           );
         })}
       </ul>
-      {short.length === 0 && (stop ? (
+      {stop ? (
         <p role="note" className="unlock-warning" data-testid="works-short">
           <TriangleAlert size={16} aria-hidden />
           <span>
-            {stop.atMs > 0 ? words.short(goodsList(stop.goods, lang), time(stop.atMs)) : words.shortNow(goodsList(stop.goods, lang))}{' '}
+            {waits ?? (stop.atMs > 0 ? words.short(goodsList(stop.goods, lang), time(stop.atMs)) : words.shortNow(goodsList(stop.goods, lang)))}{' '}
             {endMs === null ? words.noEnd : words.end(time(endMs))}
           </span>
         </p>
       ) : (
         <p className="works-covered" data-testid="works-covered"><CircleCheck size={15} aria-hidden /> {words.covers}</p>
-      ))}
+      )}
       {works.reserve && <p>{words.reserve}</p>}
       <p className="unlock-final">{words.rule}</p>
     </section>

@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
-/** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/SCHEMA.md §139 | docs/DAT.md §14.143 */
+/** @verifies docs/BACKLOG.md#O5-28 | docs/BACKLOG.md#O5-32 | docs/DESIGN_GUIDE.md §6.0 | docs/SCHEMA.md §139 | docs/DAT.md §14.143 */
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import type pg from 'pg';
@@ -106,11 +106,30 @@ describe.each([1, 3600])('paced works at a time scale of %i', (timeScale) => {
     expect(done.staffed_at.getTime()).toBe(completesAt!.getTime());
   });
 
-  it('refuses only a store without the first hour, and keeps the needs of the people out of reach', async () => {
+  it('accepts an order on an empty store, waits, then starts by itself, and keeps the needs of the people out of reach', async () => {
     const s = await colony(timeScale);
-    await expect(s.place(0)).rejects.toMatchObject({ code: 'insufficient_resources' });
-    expect((await pool.query('SELECT 1 FROM buildings WHERE body_id=$1', [s.home])).rowCount).toBe(0);
-    const { worksStore } = await s.seen(s.t0);
+    const { buildingId: id, completesAt } = await s.place(0);
+    expect(completesAt).toBeNull();
+    const reading = (await s.site(id, s.t0)).works!;
+    expect(reading).toMatchObject({ state: 'waiting', doneMs: 0, endsAt: null });
+    expect(reading.waitingFor).toContain(GOOD);
+    for (const taken of Object.values(reading.taken)) expect(taken).toBe(0);
+    const later = Math.round(s.t0 + 5 * s.hour);
+    await s.settle(later);
+    expect(Number((await s.row(id)).done_ms)).toBe(0);
+    expect((await combatReports(pool, s.owner)).filter((r) => r.title.endsWith('works stopped'))).toHaveLength(0);
+    // A second order, given up before anything arrives, returns nothing.
+    const { buildingId: other } = await s.place(1, later);
+    const receipt = await abandonWork(pool, s.owner, s.home, (await s.row(other)).id, { nowMs: later, timeScale });
+    for (const tons of Object.values(receipt.returned)) expect(tons).toBe(0);
+    expect(await s.held(GOOD, later)).toBe(0);
+    // The cargo arrives: nobody orders again.
+    await s.give(PRICE, later);
+    expect(await s.row(id)).toMatchObject({ state: 'running' });
+    const end = Date.parse((await s.site(id, later)).completesAt!);
+    await s.settle(end + 1);
+    expect((await s.site(id, end + 1)).status).toBe('active');
+    const { worksStore } = await s.seen(end + 1);
     expect(worksStore.kept.water).toBeGreaterThan(0);
     expect(worksStore.kept.water).toBeCloseTo(-worksStore.base.water! * WORK_KEPT_DAYS, 0);
   });

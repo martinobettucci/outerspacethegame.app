@@ -13,7 +13,7 @@ import { bill, tonnes } from './unlockCopy';
 import type { MaterialLine } from './unlockBrief';
 import { ReviewDialog, useOrderOnce } from './UnlockReview';
 import type { WorksForecast } from './worksForecast';
-import { firstHourText, ShortSoon, WorksPrice } from './WorksPrice';
+import { ShortSoon, WorksPrice } from './WorksPrice';
 
 /** The lines of a price against the store that pays it. */
 export function spendLines(cost: CostBundle, held: (key: ResourceId) => number): MaterialLine[] {
@@ -126,7 +126,7 @@ export function SpendReview({
   const cost = works?.cost ?? price;
   const lines = cost ? spendLines(cost, held ?? (() => 0)) : [];
   const short = instalments || works ? [] : lines.filter((line) => line.missing > 0);
-  const reason = busy ? null : blocked ?? (works && firstHourText(works, lang))
+  const reason = busy ? null : blocked
     ?? (short.length
       ? copy.missing(short.map((line) => tonnes(line.missing, lang) + ' ' + resourceName(lang, line.key)).join(', '))
       : null);
