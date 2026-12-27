@@ -25,7 +25,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/start-anyway-u/MISSION.md` | `start-anyway` (O5.32 : un chantier démarre quel que soit le stock, code dicté) | lancée le 27/12 à 20:31, détachée (charge prévue : 1 h, 0 $, 2 Go) |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/building-posts-u/MISSION.md` | `building-posts` (O2.51 : un personnage affecté à un bâtiment contre un bonus) | livrée le 27/12 à 22:53, intégration en cours dans `repo3` |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/sun-wind-u/MISSION.md` | `sun-wind` (O5.30, O5.31 : champ solaire et éolienne, règles, trois niveaux, modèles, écrans, Round 59) | lancement le 27/12 à 23:05 (charge prévue : 90 min, 6 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/port-services-u/MISSION.md` | `port-services` (O3.10 : les services d’un port se vendent, migration 146, Round 61) | lancement le 27/12 à 22:55 (charge prévue : 90 min, 5 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/generic-mine-u/MISSION.md` | `generic-mine` (O5.34 : une mine de niveau 3 devient une mine générique, migration 147, Round 62) | lancement le 27/12 à 22:45 (charge prévue : 75 min, 4 % de la semaine Codex, 3 Go) |
@@ -257,6 +256,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `silicon-share` (O5.33) | Codex Astra 6.3, élevé | forfait | 30 min pour 25 prévues | forfait | acceptée telle quelle |
 | 27/12 | `ground-study` (O4.23, étude) | Codex Astra 6.3, persistant | forfait | 1 h 25 pour 3 h prévues | forfait | acceptée : règles et Round 53, le jeu servi reste à écrire |
 | 27/12 | `day-lengths` (O1.99) | Codex Astra 6.3, persistant | forfait | 1 h 15 pour 3 h prévues | forfait | acceptée : seul le choix d’un voisin du parcours `worldSky` changé, deux mondes tirés à la même heure |
+| 27/12 | `building-posts` (O2.51) | Codex Astra 6.3, persistant | forfait | 1 h 15 pour 60 min prévues | forfait | acceptée telle quelle, chapitres renumérotés à la fusion |
 
 ## Preuves du coordinateur
 

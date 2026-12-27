@@ -11913,5 +11913,5 @@ benefit. See DAT §14.155 and SCHEMA §143 for atomic orders and losses.
 The unit suites pass for the shared rules (2,960), server (3,681) and
 client (10,793). The four packages pass type checking, the workspace
 build succeeds and all 91 campaign configuration checks pass. The
-database runs at both speeds and the six played views with a review of
-the pictures remain open.
+database tests pass at both speeds, and the six played views pass with
+their pictures seen. The whole campaign remains open.
