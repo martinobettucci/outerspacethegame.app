@@ -109,6 +109,10 @@ produce.** Scarcity, logistics and diplomacy are the game.
   journal is a text to read, and the chart draws these memories at 25 % of
   opacity. They cannot be selected and never follow what happened since. The
   journal lives with the probe: once the probe is lost, its journal is lost too.
+- **What is made keeps the level of its making** (owner, 2026-12-27). A better
+  probe pad changes only the probes built afterwards. The same holds for every
+  thing that is made: ground units, accessories, parts of a hull. Nothing
+  already made improves by itself.
 
 ---
 
