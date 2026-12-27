@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
@@ -17,7 +18,8 @@ import { Scene } from 'three';
 import { motionSignal } from '../../access/motionSignal';
 import { carryScope,plotScope,scopeClearance,sweepAngle,type LocalScope } from './telescope';
 import type { GalaxyBody, DerelictView, JunkFieldView, ShipView, StargateView } from '../../api';
-import { chartFootprints, chartPanels, nameDiscs, recoveryPlots } from './chartLayout';
+import { chartFootprints, chartPanels, nameDiscs, panelShift, recoveryPlots } from './chartLayout';
+import { followRing, glideStep, type Glide } from './followRing';
 
 import { stationLeaders, prepareChart, frameHeight, interpolatedShip, chartLabels } from './chartLayout';
 import { berth, type Footprint } from './chartTraffic';
@@ -57,12 +59,44 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
   const quiet=motionSignal();
   let course: PlannedCourse | null = null;
   const sensor=()=>scene.getObjectByName('tele-scan-sweep')?.userData.scope as LocalScope | undefined;
+  const ring = followRing(mount);
+  let glide: Glide | null = null,
+    gliding = 0;
+  /** The fix of the followed craft, from the whole fleet: a landed craft has no
+   * marker and can still be tracked. */
+  function followedFix() {
+    const vessel = formation.ordered.find((v) => v.id === active);
+    return vessel && (formation.leaders.get(vessel.id) ?? vessel);
+  }
+  /** Where the craft is drawn. Without a hull on the chart, where it stands. */
+  function craftSpot() {
+    for (const [ship, mark] of marks) if (ship.id === active) return mark;
+    const fix = followedFix();
+    if (!fix) return null;
+    const p = interpolatedShip(fix, Date.now());
+    return { ...rig.project(p.x, p.y), r: 0 };
+  }
+  function stopGlide() {
+    glide = null;
+    cancelAnimationFrame(gliding);
+  }
+  function animateGlide() {
+    cancelAnimationFrame(gliding);
+    gliding = requestAnimationFrame(() => {
+      draw();
+      if (glide) animateGlide();
+    });
+  }
   function draw() {
     const at = Date.now();
-    // The whole fleet: a landed craft has no marker and can still be tracked.
-    const followed = active && tracking && !targeting && !course && formation.ordered.find((v) => v.id === active);
+    const followed = active && tracking && !targeting && !course && followedFix();
     if (followed) {
-      const xy = interpolatedShip(formation.leaders.get(followed.id) ?? followed, at);
+      let xy = interpolatedShip(followed, at);
+      if (glide) {
+        const step = glideStep(glide, xy, performance.now());
+        if (step.done) glide = null;
+        xy = step;
+      }
       rig.focus(xy.x, xy.y);
     }
     last = { x: rig.view.x, z: rig.view.z };
@@ -348,6 +382,8 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
   function changed() {
     if (tracking && !targeting && (rig.view.x !== last.x || rig.view.z !== last.z)) {
       tracking = false;
+      stopGlide();
+      ring.play(false, craftSpot, quiet.matches);
       actions.release();
     }
     draw();
@@ -362,12 +398,8 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     screen.style.width = w + 'px';
     screen.style.height = h + 'px';
     c?.setTransform(ratio, 0, 0, ratio, 0, 0);
-    rig.resize(
-      w,
-      h,
-      Math.min(w / 138, h / frameHeight),
-      targeting ? 0 : active ? 178 : selected ? -162 : 0,
-    );
+    const shift = panelShift(mount, targeting ? null : active ? 'ship' : selected ? 'body' : null);
+    rig.resize(w, h, Math.min(w / 138, h / frameHeight), shift.x, shift.y);
     draw();
   }
   const input = (e: KeyboardEvent) => {
@@ -408,10 +440,24 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     nova: draw,
     scoop: draw,
     select(body: string | null, ship: string | undefined, aim: boolean, lock: boolean) {
+      // Choosing a craft is not a press: only the same craft taken or left shows.
+      const pressed = !!ship && ship === active && lock !== tracking;
+      if (ship !== active) {
+        ring.stop();
+        stopGlide();
+      }
       active = ship;
       selected = body;
       targeting = aim;
       tracking = lock;
+      if (pressed) {
+        stopGlide();
+        if (lock && !quiet.matches) {
+          glide = { x: rig.view.x, y: rig.view.z, since: performance.now() };
+          animateGlide();
+        }
+        ring.play(lock, craftSpot, quiet.matches);
+      }
       if (targeting && !document.querySelector('[aria-modal=true]')) screen.focus({ preventScroll: true });
       resize();
     },
@@ -446,6 +492,8 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     wreckPortrait: (_field: unknown, _canvas: HTMLCanvasElement) => false,
     dispose() {
       detach();
+      stopGlide();
+      ring.dispose();
       watch.disconnect();
       clearInterval(interval);
       quiet.removeEventListener('change',draw);

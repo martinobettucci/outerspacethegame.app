@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
@@ -195,6 +196,39 @@ export function chartPanels(mount: HTMLElement) {
       w: r.width + 12,
       h: r.height + 12,
     }));
+}
+
+/** Centre and width of the part of the chart that the open panels leave free,
+ * in chart pixels. A panel is a column: it takes the side it stands on.
+ * @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 */
+export function freeCentre(width: number, height: number, panels: readonly PanelRect[]) {
+  let left = 0,
+    right = width;
+  for (const panel of panels) {
+    if (panel.x + panel.w / 2 < width / 2) left = Math.max(left, panel.x + panel.w);
+    else right = Math.min(right, panel.x);
+  }
+  // Panels that leave nothing free keep the chart where it is.
+  if (right <= left) [left, right] = [0, width];
+  return { x: (left + right) / 2, y: height / 2, width: right - left };
+}
+
+/** Where the craft or the world of the open panel must be drawn, from the middle
+ * of the chart. The panel is read from its layout box: its entrance animation
+ * must not move the chart.
+ * @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 */
+export function panelShift(mount: HTMLElement, open: 'ship' | 'body' | null) {
+  const panel = open && mount.parentElement?.querySelector<HTMLElement>('.galaxy-panel--' + open);
+  if (!panel || !panel.offsetWidth) return { x: 0, y: 0 };
+  const width = mount.clientWidth,
+    height = mount.clientHeight;
+  const centre = freeCentre(width, height, [{
+    x: panel.offsetLeft - mount.offsetLeft,
+    y: panel.offsetTop - mount.offsetTop,
+    w: panel.offsetWidth,
+    h: panel.offsetHeight,
+  }]);
+  return { x: centre.x - width / 2, y: centre.y - height / 2 };
 }
 
 /** Thin overlapping discs reserve the full width of a name.

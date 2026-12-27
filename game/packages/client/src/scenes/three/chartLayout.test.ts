@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -5,6 +6,7 @@ import { describe, it, expect } from 'vitest';
 import type { ShipView, GalaxyBody } from '../../api';
 import {
   chartFootprints,
+  freeCentre,
   stationLeaders,
   chartLabels,
   frameHeight,
@@ -164,5 +166,32 @@ describe('Close contacts under the helm', () => {
     const [a, b] = chartFootprints(rig, [near, { ...near, id: 'same place' }]);
     expect(a!.r).toBe(1.5);
     expect(b!.r).toBe(a!.r);
+  });
+});
+
+describe('centre of the part of the chart that the open panel leaves free', () => {
+  /** The ship panel stands 15 px from the left edge, the sheet of a world 18 px from the right. */
+  const ship = (w: number) => ({ x: 15, y: 15, w, h: 600 });
+  const sheet = (chart: number) => ({ x: chart - 336, y: 18, w: 318, h: 500 });
+
+  it.each([
+    ['desk', 1290, 900, 374],
+    ['tablet', 1002, 720, 344],
+    ['phone', 1130, 530, 344],
+  ])('lies between the ship panel and the edge of the chart on %s', (_, width, height, panel) => {
+    const free = freeCentre(width, height, [ship(panel)]);
+    expect(free.x).toBe((15 + panel + width) / 2);
+    expect(free.y).toBe(height / 2);
+    expect(free.width).toBe(width - 15 - panel);
+    expect(free.x).toBeGreaterThan(15 + panel);
+  });
+  it('lies left of the sheet of a world', () => {
+    expect(freeCentre(1290, 900, [sheet(1290)])).toEqual({ x: 477, y: 450, width: 954 });
+  });
+  it('is the centre of the chart when no panel is open', () => {
+    expect(freeCentre(1290, 900, [])).toEqual({ x: 645, y: 450, width: 1290 });
+  });
+  it('keeps the centre of the chart when a panel leaves nothing free', () => {
+    expect(freeCentre(360, 640, [{ x: 0, y: 0, w: 360, h: 640 }])).toEqual({ x: 180, y: 320, width: 360 });
   });
 });

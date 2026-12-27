@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
@@ -40,6 +41,17 @@ export function ShipBank({bank:title,children}:{bank:Bank;children:ReactNode}){
     <h3><Icon size={15} aria-hidden />{label}</h3>
     {children}
   </div>;
+}
+
+/** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147
+ * The key says what the chart does with the craft: the word of its state beside
+ * the icon. The spoken name stays the same, the pressed state carries it. */
+export function FollowKey({tracking,toggle}:{tracking:boolean;toggle:()=>void}){
+  const legends = fleetLabels[usePanelLanguage()];
+  return <button type="button" className="chart-close helm-follow" aria-label={legends.trackShip} aria-pressed={tracking}
+    onClick={toggle} title={tracking?legends.trackingDragTheChartTo:legends.centreMapAndFollowShip}>
+    <LocateFixed size={18} aria-hidden/><span className="helm-follow__word">{tracking?legends.following:legends.follow}</span><Indicator on={tracking}/>
+  </button>
 }
 
 interface Props{
@@ -140,10 +152,7 @@ export function ShipInstrument({ship,contacts,fleet,hidden,bank:chosen,chooseBan
           :<small>{aircraft(ship,lang)}</small>}
         <h2>{ship.name}</h2>
       </div>
-      <button type="button" className="chart-close helm-follow" aria-label={legends.trackShip} aria-pressed={tracking}
-        onClick={toggleTracking} title={tracking?legends.trackingDragTheChartTo:legends.centreMapAndFollowShip}>
-        <LocateFixed size={18}/><Indicator on={tracking}/>
-      </button>
+      <FollowKey tracking={tracking} toggle={toggleTracking}/>
       <button type="button" className="chart-close" aria-label={legends.closeShip} onClick={close}><X size={16}/></button>
     </header>
     <div className="helm-signal" data-alert={alert}>

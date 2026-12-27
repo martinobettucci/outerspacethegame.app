@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
@@ -284,6 +285,10 @@ const en = {
   settlers: 'settlers.',
   keepShip: 'Keep ship',
   trackShip: 'Track ship',
+  follow: 'Follow',
+  following: 'Following',
+  chartFollows: (name: string) => `The chart follows ${name}`,
+  chartStays: 'The chart stays here',
   trackingDragTheChartTo: 'Tracking · drag the chart to release',
   centreMapAndFollowShip: 'Centre map and follow ship',
   closeShip: 'Close ship',
@@ -691,6 +696,10 @@ const fr: typeof en = {
   settlers: 'colons.',
   keepShip: 'Garder le vaisseau',
   trackShip: 'Suivre le vaisseau',
+  follow: 'Suivre',
+  following: 'Suivi',
+  chartFollows: (name: string) => `La carte suit ${name}`,
+  chartStays: 'La carte reste ici',
   trackingDragTheChartTo: 'Suivi actif · faites glisser la carte pour arrêter',
   centreMapAndFollowShip: 'Centrer la carte et suivre le vaisseau',
   closeShip: 'Fermer la fiche du vaisseau',

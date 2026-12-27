@@ -2523,6 +2523,9 @@ Owner feedback, 2026-12-27: the target key of the ship panel goes on and off wit
 - **One short sentence on the chart**, for a few seconds and read aloud: « The chart follows Probe » or « The chart stays here ». Dragging the chart stops the following: the same sentence says it.
 - **The craft is really in sight.** The chart is centred on the part that the panel leaves free, not on a point hidden behind it.
 - **The head of the panel.** The picture of the craft never covers its class, and the panel never covers the strip of works in progress.
+- **Only a press shows.** Choosing a craft, or another one, follows it without ring or sentence. A drag or the arrow keys that stop the following open the ring, like the key.
+- **One timing for both views.** The glide takes 650 ms, the ring closes in 700 ms and rests 450 ms, or opens in 650 ms; still, it stays 1.1 s. The sentence stays 4 s. `scenes/three/followRing.ts` holds the figures.
+- **Places.** The sentence stands under the strip of works, in the middle of the free part. The strip moves aside, and narrows if it must, when a panel would reach under it.
 
 ### 14.148 · The gauge of a ship under way (O2.52)
 

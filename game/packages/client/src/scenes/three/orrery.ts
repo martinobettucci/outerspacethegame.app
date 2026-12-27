@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -38,6 +39,7 @@ import {
   interpolatedShip,
   chartFootprints,
   chartPanels,
+  panelShift,
   nameDiscs,
   recoveryPlots,
   chartLabels,
@@ -56,6 +58,7 @@ import { SurfaceLibrary } from './surfaces';
 import { chartStations, type Station } from '../whereabouts';
 import { ORBIT_PERIOD, markDiscs, orbitLane, placeMarks, type Plate, type WorldMark } from './chartOrbit';
 import { createRenderer } from './renderer';
+import { followRing, glideStep, type Glide } from './followRing';
 
 export type ChartPick = {
   x: number;
@@ -175,18 +178,42 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
   let positionsDirty = true;
   let lastCenter = { x: rig.view.x, z: rig.view.z };
   let planned: { course: PlannedCourse; line: ReturnType<typeof courseLine> } | null = null;
+  const ring = followRing(mount);
+  let glide: Glide | null = null;
+  /** The fix of the followed craft, from the whole fleet: a landed craft has no
+   * marker and can still be tracked. */
+  function followed() {
+    const vessel = formation.ordered.find((ship) => ship.id === active);
+    return vessel && (formation.leaders.get(vessel.id) ?? vessel);
+  }
+  /** Where the craft is drawn. Without a hull on the chart, where it stands. */
+  function craftSpot() {
+    const hit = active && markers.get(active)?.hit;
+    if (hit && hit.r) return hit;
+    const course = followed();
+    if (!course) return null;
+    const p = interpolatedShip(course, Date.now());
+    return { ...rig.project(p.x, p.y), r: 0 };
+  }
   function release() {
     if (!tracking || targeting) return;
     tracking = false;
+    glide = null;
+    ring.play(false, craftSpot, pref.matches);
     actions.release();
   }
   function follow() {
     if (!tracking || !active || targeting || planned) return;
-    // The whole fleet: a landed craft has no marker and can still be tracked.
-    const vessel = formation.ordered.find((ship) => ship.id === active);
-    if (!vessel) return;
-    const course = formation.leaders.get(vessel.id) ?? vessel;
+    const course = followed();
+    if (!course) return;
     const p = interpolatedShip(course, Date.now());
+    if (glide) {
+      const step = glideStep(glide, p, performance.now());
+      if (step.done) glide = null;
+      rig.focus(step.x, step.y);
+      layout();
+      return;
+    }
     if (p.x === rig.view.x && p.y === rig.view.z) return;
     // Avoid rebuilding and publishing identical labels at the display
     // refresh rate on long flights. Always align the final resting point.
@@ -259,14 +286,8 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     invalidate();
   }
   function frame(w: number, h: number) {
-    const shift = targeting
-      ? 0
-      : active
-        ? Math.min(206, Math.max(172, window.innerWidth * 0.13))
-        : selected
-          ? -162
-          : 0;
-    rig.resize(w, h, Math.min(w / 138, h / frameHeight), shift, 0);
+    const shift = panelShift(mount, targeting ? null : active ? 'ship' : selected ? 'body' : null);
+    rig.resize(w, h, Math.min(w / 138, h / frameHeight), shift.x, shift.y);
   }
   function resize() {
     const w = mount.clientWidth,
@@ -578,10 +599,20 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     },
     invalidate,
     select(body: string | null, ship: string | undefined, aim: boolean, lock: boolean) {
+      // Choosing a craft is not a press: only the same craft taken or left shows.
+      const pressed = !!ship && ship === active && lock !== tracking;
+      if (ship !== active) {
+        ring.stop();
+        glide = null;
+      }
       tracking = lock;
       selected = body;
       active = ship;
       targeting = aim;
+      if (pressed) {
+        glide = lock && !pref.matches ? { x: rig.view.x, y: rig.view.z, since: performance.now() } : null;
+        ring.play(lock, craftSpot, pref.matches);
+      }
       frame(rig.width, rig.height);
       follow();
       surface.style.cursor = aim ? 'crosshair' : '';
@@ -642,6 +673,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       surface.removeEventListener('keydown', keyboard);
       detach();
       endPassage();
+      ring.dispose();
       planned?.line.dispose();
       for(const effect of remnants)retire(effect)
       clouds.dispose();

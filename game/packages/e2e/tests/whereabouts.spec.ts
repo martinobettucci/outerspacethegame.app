@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §14 */
 /** @verifies docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §§7, 9, 14, 17, 21 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §§5, 10.74 */
@@ -198,6 +199,33 @@ test('whereabouts: ground, orbit, berths, overflow, and a finger on the port', a
   await expect(hand.getByRole('complementary', { name: 'First hauler' })).toBeVisible();
   await context.close();
   expect(errors).toEqual([]);
+});
+
+// A played journey cannot drag with a finger: the drag is sent to the browser.
+test('whereabouts: a finger that drags the chart stops the following, and the chart says it', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
+  const context = await browser.newContext(phone);
+  const page = await context.newPage();
+  await registerSovereign(page, `where-f-${runId}@test.local`, 'Thumb');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Galaxy' }).tap();
+  const mark = page.getByRole('button', { name: /of your craft landed on/ });
+  await expect(mark).toHaveText('2', { timeout: 30_000 });
+  await mark.tap();
+  await page.getByRole('button', { name: /^Command Sovereign anchor/ }).tap();
+  const helm = page.getByRole('complementary', { name: 'Sovereign anchor' });
+  const key = helm.getByRole('button', { name: 'Track ship' });
+  await expect(key).toHaveText('Following');
+  const frame = (await page.getByTestId('galaxy-canvas').boundingBox())!, panel = (await helm.boundingBox())!;
+  const x = (panel.x + panel.width + frame.x + frame.width) / 2, y = frame.y + frame.height * 0.7;
+  const touch = await context.newCDPSession(page);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  for (let step = 1; step <= 6; step++)
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + step * 15, y: y - step * 5 }] });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(key).toHaveText('Follow');
+  await expect(page.locator('.chart-follow-note').getByRole('status')).toHaveText('The chart stays here');
+  await context.close();
 });
 
 test('whereabouts: another Sovereign gets no count and no list of craft', async ({ browser }) => {

@@ -1061,3 +1061,7 @@ Spec: `DESIGN_SYSTEM_APP.md` §14.150. Both languages, every figure read from `@
 - Buildings chapter and the card of the pad, both languages: a world holds one pad, without a plot, and its level sets the probe starts of a rolling game day, read from `PROBE.startsPerDay`.
 - Discovery chapter, « Order a probe »: a world has one pad; a short crew lowers its figure; the table of exact figures gives one line for each level.
 - Say nothing of the pads a world had before, nor of a level the captain has not met beyond the figures of the pad in hand.
+
+## 10.131 — The key that follows a craft (O1.98)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.147. Flight chapter, both languages, in the passage on orders. The chart follows the craft that the captain chooses and the key by its name reads « Following » / « Suivi ». Pressed, the chart stays where it is and the key reads « Follow » / « Suivre ». Pressed again, the chart returns to the craft, in the middle of what the panel leaves free. A ring closes when the following starts and opens when it stops, and a short line says which happened. Dragging the chart or panning with the arrows stops the following. The words are those of the key; no figure and nothing the captain has not met.

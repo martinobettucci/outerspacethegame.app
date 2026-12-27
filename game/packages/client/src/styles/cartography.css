@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.147 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.113 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
@@ -191,6 +192,23 @@
 .galaxy-scene .fleet-operation .ls-operation-timer__label{font-size:9px;color:#99bccc}
 .galaxy-scene .fleet-operation .ls-operation-timer__value{font-size:12px}
 .galaxy-scene .fleet-operations__list{gap:4px}
+/* @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 — an open panel never covers the strip of works:
+   the strip stays in the middle while it fits there, and moves aside only as far as it must. */
+.galaxy-scene:has(.galaxy-panel--ship:not([hidden])) .fleet-operations{
+  --strip:min(clamp(340px,100% - 712px,394px),100% - var(--helm-width) - 39px);
+  width:var(--strip);min-width:0;left:max(50%,var(--helm-width) + 27px + var(--strip) / 2);
+}
+.galaxy-scene:has(:is(.galaxy-panel--body,.recovery-watch):not([hidden])) .fleet-operations{
+  --strip:min(clamp(340px,100% - 712px,394px),100% - 375px);
+  width:var(--strip);min-width:0;left:min(50%,100% - 348px - var(--strip) / 2);
+}
+/* The sentence of a press or of a drag, over the free part of the chart, under the strip. */
+.chart-follow-note{position:absolute;z-index:8;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);pointer-events:none;text-align:center}
+.galaxy-scene:has(.galaxy-panel--ship:not([hidden])) .chart-follow-note{left:calc(50% + (var(--helm-width) + 15px) / 2);max-width:calc(100% - var(--helm-width) - 39px)}
+.chart-follow-note p{margin:0;padding:7px 12px;color:var(--light-blue);background:var(--smoke);border:1px solid #8eafbe58;border-radius:5px;line-height:1.45;overflow-wrap:anywhere}
+.chart-follow-ring{position:absolute;left:0;top:0;border:2px solid #8ff3e6;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px #02101b,inset 0 0 0 1px #02101b,0 0 12px #8df5e5aa}
+.chart-follow-ring[hidden]{display:none}
+@media (forced-colors:active){.chart-follow-ring{border-color:Highlight}.chart-follow-note p{border-color:CanvasText}}
 
 .galaxy-panel .passenger-office {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start;color:#d9ebf6}
 .galaxy-panel .passenger-office>strong,.passenger-coupling,.passenger-list,.passenger-range{

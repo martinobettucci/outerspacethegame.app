@@ -11667,3 +11667,18 @@ phone the header covers the pier at first framing: the journey steps back once t
 pad, as a player would. `crusaderBuild.play.ts` stops before the line changed here: the
 carrier career holds no gas star-fuel ashore for the ferry to load. Not run here: the whole
 integration suite and the whole browser campaign.
+
+## 2026-12-27 — O1.98: the key that follows a craft says what it does
+
+**Problem.** The chart follows a craft from the moment it is chosen, so the first press of the key only let go of a chart that did not move, and the next one put it back where it already was. The panel also hid the middle of the chart, the picture of the craft ran over its class and, on a narrow desk, the panel covered the strip of works.
+
+**Decisions.**
+- **Word and state.** « Follow » / « Following » beside the icon; the spoken name does not change.
+- **One timing.** `followRing.ts` holds the glide and the ring for the two views. A ring is drawn over the canvas, so the 3D chart and the backup chart share it.
+- **Only a press shows.** A choice of craft stays silent. A drag or the arrows that stop the following open the ring too: the same thing happens, so it looks the same.
+- **Free part.** `freeCentre` gives its middle from the chart and the panels laid over it. It replaces the fixed offsets of each view, which did not follow the width of the panel.
+- **Picture.** The image of the head was 85 px wide in a 68 px column. It now takes the column and keeps its proportion.
+- **Strip.** It moves and narrows only as much as the open panel asks.
+- **Proof.** The flight of the probe must outlast the journey, and the home world pays for two probes: the journey sends one far, on a slower clock (TIME_SCALE=300).
+
+**Checked.** `follow-key.play.ts` passed on both views, three screens and two languages; the Crusader in `crusaderBuild.play.ts`; the finger drag in `whereabouts.spec.ts`, since a journey may not send one; 10 745 client tests, types, build, 91 of 91 gestures. Not tried: the tablet itself and the full campaign.

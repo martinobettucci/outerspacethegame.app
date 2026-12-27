@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/DESIGN_SYSTEM_APP.md §14.133 | docs/DAT.md §14.135 | docs/MANUAL_PLAN.md §10.116 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
@@ -152,6 +153,7 @@ import {
 import { api, type ApiError, type DerelictView, type GalaxyBody, type JunkFieldView, type ShipView, type StargateView } from '../api.js';
 import type { PlanetIntel } from '@atg/shared';
 import { readChart, tellChart, type ChartNotice } from './chartNotice';
+import { FollowNote, FOLLOW_NOTE_MS, type FollowChange } from '../components/FollowNote';
 import { routeValue, localFleet } from '../i18n/issuedNames';
 import { textFor } from '../i18n/language';
 import { surveyName } from '../i18n/surveyNames';
@@ -271,6 +273,20 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   useEffect(()=>{
     if(!selectedShip||selectedShip.id!==freeFrom)setFreeFrom(null);
   },[selectedShip?.id,freeFrom]);
+  /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147
+   * A press of the key or a drag says what changed. Choosing a craft says nothing. */
+  const [followChange,setFollowChange]=useState<FollowChange|undefined>();
+  function followCraft(following:boolean){
+    if(!selectedShip)return;
+    setFreeFrom(following?null:selectedShip.id);
+    setFollowChange({following,name:selectedShip.name});
+  }
+  useEffect(()=>setFollowChange(undefined),[selectedShip?.id]);
+  useEffect(()=>{
+    if(!followChange)return;
+    const timer=window.setTimeout(()=>setFollowChange(undefined),FOLLOW_NOTE_MS);
+    return ()=>window.clearTimeout(timer);
+  },[followChange]);
   const [cargoRes, setCargoRes] = useState('ore');
   const [cargoTons, setCargoTons] = useState('1');
   const [markets, setMarkets] = useState<
@@ -714,7 +730,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       else if(what.signal)openSignal(what.signal);
       else closeContact();
     },
-    release:()=>setFreeFrom(selectedShip?.id??null),
+    release:()=>{if(tracking)followCraft(false)},
     title:kind=>kind==='junk'?(lang==='fr'?'Débris':'Debris'):recovery.distressBeacon,
     cancel:closeContact,
     update(next,pose,plots,marks){
@@ -1142,6 +1158,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           {noticeText}
         </p>
       )}
+      <FollowNote lang={panelLang} change={targeting?undefined:followChange}/>
       <BeaconMarks beacons={beacons} lang={lang} selected={targeting?null:beaconId}
         select={(beacon)=>setBeaconId(beacon?.id??null)}
         project={(x,y)=>sceneRef.current?.rig.project(x,y)??null}/>
@@ -1175,7 +1192,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         <ShipInstrument key={selectedShip.id} ship={selectedShip} fleet={ships} contacts={bodies} hidden={!!targeting}
           bank={bank} chooseBank={chooseBank} programme={signedFlight}
           close={closeContact}
-          tracking={tracking} toggleTracking={()=>setFreeFrom(tracking?selectedShip.id:null)}
+          tracking={tracking} toggleTracking={()=>followCraft(!tracking)}
           launch={()=>{
             if(jointFlight(selectedShip)){
               setView({kind:'galaxy',fleet:true,formations:true,shipId:selectedShip.id})

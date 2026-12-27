@@ -2,6 +2,7 @@
 
 ## [Non publié]
 
+- **La touche qui suit un vaisseau dit ce qu’elle fait (O1.98).** Elle affiche « Suivi » ou « Suivre ». À chaque appui, la carte va au vaisseau et un anneau se referme sur lui, ou l’anneau s’ouvre quand on le lâche ; une courte phrase le dit, aussi quand on fait glisser la carte. Le vaisseau suivi se place au milieu de ce que le panneau laisse libre, l’image ne cache plus sa classe et le panneau ne couvre plus la bande des travaux. Aucune migration ; déployer le client.
 - **La Bourse s’entend de nouveau (O1.55, O3.2).** Le défilant à l’ouverture, le téléscripteur d’un ordre, la cloche d’un échange, le chargement et la livraison étaient muets depuis que la Bourse a sa propre station. Fermer ou régler la télévision ne les coupe plus. Aucune migration ; déployer le client.
 - **Un monde n’a plus qu’une rampe de sondes (O5.25).** Son niveau donne 5, 10 ou 15 départs par jour de jeu. Les rampes en trop sont retirées et tout ce qui avait été payé pour elles revient dans la réserve du monde, avec un message au propriétaire. Migration 137 ; déployer l’API, la boucle du jeu et le client ensemble.
 - **Une épave garde ce que ses convertisseurs avaient déjà transformé (O2.52).** La soute, le réservoir et la coque sont comptés à l’instant de la perte, et plus aucune échéance ne court ensuite. Aucune migration ; déployer l’API et la boucle du jeu.

@@ -5,9 +5,11 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
+/* @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 — the chart keeps the works strip and the follow sentence clear of this width. */
+.galaxy-scene{--helm-width:clamp(344px,26vw,412px)}
 .galaxy-scene .galaxy-panel.helm{
   position:absolute;top:15px;left:15px;display:flex;flex-direction:column;align-items:stretch;
-  width:clamp(344px,26vw,412px);overflow:hidden;isolation:isolate;scrollbar-gutter:auto;
+  width:var(--helm-width);overflow:hidden;isolation:isolate;scrollbar-gutter:auto;
   padding:9px!important;gap:7px!important;max-height:calc(100% - 119px)!important;
   --helm-muted:#b8cbd7;
 }
@@ -15,7 +17,7 @@
 .helm .helm-plate:first-child{display:grid;grid-template-columns:74px 1fr auto;
   align-items:center;gap:9px;padding:3px 5px 3px 0;border:0;
   background:linear-gradient(100deg,#134a4f44,#0b141900),var(--smoke)}
-.helm-plate>img{width:85px;height:60px;object-fit:contain;filter:drop-shadow(3px 5px 4px #010811)}
+.helm-plate>img{width:100%;min-width:0;height:60px;object-fit:contain;filter:drop-shadow(3px 5px 4px #010811)}
 .helm-plate>div{min-width:0;padding:4px 0}
 .helm-plate h2{font:500 15px/1.35 var(--font-display);overflow-wrap:anywhere;letter-spacing:.025em}
 .helm-plate small,.helm-signal,.helm-coords,.helm-bank>h3{
@@ -98,8 +100,7 @@
 .helm-bank :is(input,select,button):focus-visible,
 .helm-index button:focus-visible{outline:2px solid #ffe6a6;outline-offset:-2px}
 @media(min-height:910px){
-  .helm .helm-plate:first-child{grid-template-columns:92px 1fr auto}
-  .helm-plate>img{width:96px;height:68px}
+  .helm-plate>img{height:68px}
   .helm-plate h2{font-size:17px}
 }
 
@@ -230,7 +231,8 @@
 .gate-inspection .chart-key{gap:7px;display:flex;align-items:center;justify-content:center;width:100%}
 
 .helm .helm-plate:first-child{grid-template-columns:68px minmax(0,1fr) auto auto;gap:6px}
-.helm .helm-follow{position:relative}
+/* @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 — an icon and a word, as wide as the word. */
+.galaxy-scene .galaxy-panel.helm .helm-follow{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:auto;min-width:66px;padding:2px 6px;font:500 10px/1.2 var(--font-mono);letter-spacing:.04em}
 .helm .helm-follow[aria-pressed=true]{color:var(--light-blue);box-shadow:var(--well);background:var(--smoke)}
 .helm-follow>span:last-child{position:absolute;top:3px;right:3px;width:5px;height:5px}
 

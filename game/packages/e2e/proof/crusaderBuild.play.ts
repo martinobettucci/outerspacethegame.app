@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 */
 /** @verifies docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/VEHICLE_FREIGHT.md | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
@@ -13,6 +14,7 @@ import { openTab } from './shipTabs';
 import { VIEWS, type Lang } from './views';
 import { wheelTo } from './wheelTo';
 import { confirmSpend } from './confirmUnlock';
+import { FOLLOW_WORDS, followKey, headIsClear, press } from './followKey';
 
 const ark = 'Northlight', ferry = 'First hauler', hold = 3;
 const places = crusaderVehicleCapacity();
@@ -251,7 +253,11 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await deliver(/Silicon/i, silicon);
 
   // --- The vehicle and the plan are finished; the probe can be paid -------
-  await command(page, ark);
+  const bridge = await command(page, ark);
+  // The key that follows the Crusader says what it does (O1.98).
+  await headIsClear(page, bridge, 'en');
+  await press(page, bridge, 'en', ark, false, (follow) => follow.click());
+  await press(page, bridge, 'en', ark, true, (follow) => follow.click());
   await openTab(helm(ark), 'Systems');
   await expect(desk).toContainText('0 orders', { timeout: 60_000 });
   await expect(desk.locator('.carrier-ledger')).toContainText('depot plan ×1');
@@ -289,6 +295,8 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
       const hand = view === 'phone' ? 'tap' : 'click';
       await signIn(tab, lang, hand);
       const panel = await command(tab, ark, hand);
+      await expect(followKey(panel, lang)).toHaveText(FOLLOW_WORDS[lang].following);
+      await headIsClear(tab, panel, lang);
       await openTab(panel, 'Systems', { press: hand });
       const bench = colony(tab);
       const parts = {
