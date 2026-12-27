@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 | docs/SCHEMA.md §138 */
 /** @verifies docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { randomUUID } from 'node:crypto';
@@ -17,6 +19,7 @@ import { moveUnitFreight } from '../../src/services/combatStorage.js';
 import { refuelShip, transferCargo, provisionShip } from '../../src/services/ships.js';
 import { runAutoTrade } from '../../src/services/hoverTrade.js';
 import { requireWorldService, worldMode } from '../../src/custody/worldAccess.js';
+import { assignBuildingPost } from '../../src/services/buildingPosts.js';
 import { packSubject, custodyInventory, releaseSubject } from '../../src/custody/deposit.js';
 import { hitWorld, loseHost } from '../../src/custody/incidents.js';
 import { processDueEvents } from '../../src/sim/events.js';
@@ -420,10 +423,13 @@ describe('protected colony counter', () => {
       { kind: 'npc', hostId: actor, subjectId: person.id, requestId: randomUUID() },
       now,
     );
+    const post = await pick("INSERT INTO buildings(body_id,key,tile_index,status) VALUES($1,'depot',0,'active') RETURNING id", w);
+    await expect(assignBuildingPost(pool, actor, w, post.id, person.id, base)).rejects.toMatchObject({ code: 'not_available' });
     const ship = await hauler(beneficiary);
     await prepare();
     await through(due);
     expect(await phase(held.id)).toBe('sealed');
+    await expect(assignBuildingPost(pool, actor, w, post.id, person.id, due)).rejects.toMatchObject({ code: 'not_available' });
     const give = () =>
       releaseSubject(
         pool,

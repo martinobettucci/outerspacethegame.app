@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §10.132 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
@@ -191,7 +192,7 @@ export const codexEn = {
     clinic:
       'Illness is an index that climbs the more you exceed a world’s capacity, and an unmedicated population accumulates that pressure faster. A clinic is a separate defence: each level lowers the illness that actually reaches your citizens. Medical supply controls new pressure; the clinic reduces its lethal effect.',
     extinction:
-      `Before a final departure, check the whole passengers in each age group. When the three age groups together fall below ${people(1, 'en')} residents, a daily census or a final departure releases the world. You lose the colony and its governors die. Buildings, research, supplies and deposits stay for a new expedition. The cabin asks for confirmation before you take the last residents away.`,
+      `Before a final departure, check the whole passengers in each age group. When the three age groups together fall below ${people(1, 'en')} residents, a daily census or a final departure releases the world. You lose the colony. Its governors and the people running its buildings die. Buildings, research, supplies and deposits stay for a new expedition. The cabin asks for confirmation before you take the last residents away.`,
     exactIntro: 'The fixed schedules and rates:',
     exactAges: 'Human age spans (children / actives / seniors), in game-days.',
     exactRation: 'Human and Vess children and seniors each use this share of an active’s survival ration.',
@@ -246,6 +247,12 @@ export const codexEn = {
       'The efficiency curve: the peak is the sweet spot, the right shoulder is the overstaffing choke.',
   },
   buildings: {
+    post: 'Open a finished building. Its post lists the roles it takes. Compare the people in your hand, check the gain, then type the chosen name to confirm. Any people or rarity can serve. A vacancy costs nothing. Look on the character card in Recruitment to find the building again.',
+    postRule: (share: string, top: string, cap: string) =>
+      `Most posts use ${share} of the figure drawn, up to ${top}. More batches still use materials, and a trace mine keeps its fixed yield. Faster work shortens new orders only. For studies, house fees and hails the full draw competes with the other specialists. The best alone counts. Study savings stop at ${cap}.`,
+    postSupply: 'The site must be working. Keep water in stock, plus cells for a Forged or food and breathable air for a Human or Vess. The effect returns with supplies.',
+    postLoss: 'The choice is permanent. You lose the person when demolition starts, when the building is destroyed or when the colony ends. Conquest, sale or gift transfers the post with the world.',
+    postMax: 'At best',
     localOrders:
       'Select an active building and look for Gear fabrication. Each card shows what this site can make, the local materials it needs, its base time and, once the accessory is known, the workshop level it needs. An accessory this world has not learned yet shows Unlock instead of Fabricate. The unlock review opens before anything is paid. A card marked absent from world DNA can never be made here. Any other disabled order names the requirement. Choose Fabricate and follow the order under Fabricating here. Look under Items in store for completed stock shared by all sites on this world.',
     inspection: 'Select a building and open Inspect site on its portrait. Whole site shows the building on its plot. Machinery follows its equipment. Drag or use the arrow keys on the screen to turn and tilt. Use the wheel or + and − to zoom. Home resets the view. Still frame freezes the image while the colony keeps working. Escape returns to your settings without applying them. The wind and waves keep moving when a shift stops. Check the indicator and the production panel for the actual state of the site. If the camera fails, the portrait stays on screen. Select Reconnect to try again. Changing a shift in the development exercise affects the sample alone. The camera also moves your listening position. Machinery brings the equipment closer. Turn the view to follow it in stereo. Still frame keeps the sound live. Adjust Machines in the audio mixer.',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
@@ -13,14 +14,14 @@ import {
   ALL_UNIT_KEYS, efficiency, effectiveMask, governancePrivileges, ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL,
   jobsOptimal, TECH_NODES, UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL,
   UNITS, unitBuildCost, unitStats, TEAM_DAYS, teamWork,
-  type GroundCard, type GroundLine, type UnitKey, type PlanetSize,
+  type Archetype, type GroundCard, type GroundLine, type UnitKey, type PlanetSize,
   term,
 } from '@atg/shared';
 import type pg from 'pg';
 import { enqueue, type GameEvent } from '../sim/events.js';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
-import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
+import { loadProductionSnapshot, recomputePlanetRates, type ProductionSnapshot } from '../sim/rebase.js';
 import { CommandError, governingArchetypes, localResearchPrice, payCost, studyCost, worldLevelCap } from './planets.js';
 import { governanceOf } from './governance.js';
 import { combatMs, type CombatReader, gameHoursMs, isUnderSiege } from './combatRules.js';
@@ -37,8 +38,12 @@ export interface MilitaryWorld {
 
 export async function districtAuthority(c: CombatReader, body: MilitaryWorld) {
   const policies = await governingArchetypes(c, body.id, body.owner_id);
-  const capabilities = governancePrivileges(policies);
   const government = await governanceOf(c, body.id, body.size, body.owner_id);
+  return districtPolicy(policies, government);
+}
+
+export function districtPolicy(policies: Archetype[], government: Awaited<ReturnType<typeof governanceOf>>) {
+  const capabilities = governancePrivileges(policies);
   return {
     military: effectiveMask(policies).has('military_district'),
     interval: capabilities.militaryInterval,
@@ -62,6 +67,7 @@ export async function hasMilitaryAuthority(c: CombatReader, playerId: string): P
 }
 
 type District = {
+  id: string;
   key: 'weapon_foundry' | 'military_district';
   level: 1 | 2 | 3;
   workforce: number;
@@ -73,7 +79,11 @@ type District = {
  * service, mix of the peoples and spare parts of the Forged. Reads only. */
 export async function districtTeam(c: CombatReader, bodyId: string, nowMs: number) {
   const snap = await loadProductionSnapshot(c as pg.PoolClient, bodyId, nowMs);
-  return { nowMs, hands: snap?.hands ?? 1, maintained: snap?.rateInput.maintained ?? 1,
+  return districtTeamOf(snap, nowMs);
+}
+
+export function districtTeamOf(snap: ProductionSnapshot | null, nowMs: number) {
+  return { nowMs, posts: snap?.serviceRates.posts, hands: snap?.hands ?? 1, maintained: snap?.rateInput.maintained ?? 1,
     mix: snap?.rateInput.team ?? { forged: 0, vess: 0 } };
 }
 
@@ -89,7 +99,7 @@ export function districtClock(
   const settled = teamWork(team.mix, Infinity, team.maintained).output;
   // Nobody at work: the bottom of the curve, as for every service (O5.23).
   const rate = authority.military && optimal > 0
-    ? efficiency(staff / optimal) * authority.g * (building.run_pct / 100) * settled
+    ? efficiency(staff / optimal) * authority.g * (building.run_pct / 100) * settled * (1 + (team.posts?.[building.id] ?? 0))
     : 0;
   if (!(rate > 0)) return { optimal, durationMs: null };
   const full = gameHoursMs(hours * authority.interval / rate);

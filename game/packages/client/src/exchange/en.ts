@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -292,7 +293,7 @@ export const exchangeText = {
   denied: 'Blocked technologies',
   tiles: 'Tiles',
   deposits: 'Surveyed deposits',
-  inherited: 'The buyer inherits the installed governors, local stock, buildings, ground reserves and population. Personal and visiting vessels keep their owners.',
+  inherited: 'The buyer inherits the installed governors, local stock, buildings and the people running them, ground reserves and population. Personal and visiting vessels keep their owners.',
   typeWorld: 'Type the world name to confirm',
   foreignCrew: 'Crew stay with the seller. Assign a full crew and wait for a free dock before launching a purchased vessel abroad.',
   unitPickup: 'The unit stays at this port. Embark it on a docked carrier from the garrison.',

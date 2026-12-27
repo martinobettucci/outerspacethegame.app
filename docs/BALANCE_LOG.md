@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # BALANCE_LOG — simulated-campaign findings & applied patches
 
 > Round-based log of the balancing loop: simulated long-run campaigns by
@@ -2772,3 +2773,33 @@ visible part of a day of ore without ever silencing a gun in the middle of an
 assault; a siege that lasts drains the store, which is the point. These are
 simulated stores and single units, not observed colonies: the quantities stay
 [TUNE].
+
+## Round 60. One character per building (O2.51) [TUNE]
+
+Use the weakest new draw (Common, 4 % × 0.5) and the strongest (Legendary,
+20 % × 1.5). Keep 40 % of the draw on the job, so the extra rate is
+0.8 to 12 %. A medium world with one Rare governor has G = 1.06, a large
+one with three Legendary governors G = 1.10. Take a single governor without
+a useful privilege in the first case where the site permits it, otherwise
+the weakest legal one. Take the best legal council in the second. For a
+speciality compare with the lowest and highest eligible personal rolls
+(6 and 30 % for the governors). Full settled crew, free space, ordinary
+inputs, no other modifiers. Each arrow goes from the same council with a
+vacancy to the occupied site.
+
+| Level 1 | Weakest pair | Strongest pair |
+|---|---:|---:|
+| Mine on a deposit, T/day | 10.6 → 10.6848 | 11 → 12.32 |
+| Farm, batches/day | 10.6 → 10.6848 | 11 → 12.32 |
+| Shipyard, small hull, hours | 12 → 11.9048 | 6 → 5.3571 |
+| Military district, hours per unit | 45.2830 → 44.9236 | 32.7273 → 29.2208 |
+| Research centre, bill out of 100 | 84.60 → 84.60 | 56.70 → 56.70 |
+
+G × (1 + P) stops at 1.232, below a quarter extra and far short of the
+next level that doubles batches. On a large world missing a seat even the
+best post only lifts 0.5 to 0.56. A yard keeps at least 0.5 / 1.12 of
+base time and a district 0.75 / 1.232. The post cannot supply a missing
+policy. The study has one scientist's discount. A strong holder with the
+weak governor cuts 84.60 to 63.00. At level 3 the whole bill still floors
+at 50. House fees and hails take one draw too. This rewards a good match
+without a vacancy ever lowering the present rate or charging upkeep.

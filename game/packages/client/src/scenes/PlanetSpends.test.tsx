@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.150 */
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
@@ -5,6 +7,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALL_RESOURCE_IDS, BUILDINGS, EFFICIENCY_MU, GEAR, disassemblyRefund, efficiency, purposeOf } from '@atg/shared';
 import type { PlanetDetail } from '../api';
+import { characterName, postWords } from '../i18n/buildingPosts';
 import { withStore } from '../testkit/fixtures';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
 import { PlanetSpends, type ColonyAsk } from './PlanetSpends';
@@ -38,6 +41,33 @@ const confirm = () => screen.all('.unlock-confirm')[0]!;
 const rows = () => screen.all('.level-table tbody tr').map((row) => row.textContent!.replace(/\s/gu, ' '));
 
 describe('PlanetSpends', () => {
+  it('names the holder of a building before demolition and sends that identity exactly once', async () => {
+    const holderId = 'keeper';
+    await open({ kind: 'demolish', buildingId: 'b', holderId }, world({ holder: { id: holderId } }));
+    const name = characterName(holderId);
+    expect(words('.unlock-review')).toContain(postWords.en.lose(name));
+    await screen.speak('fr');
+    expect(words('.unlock-review')).toContain(postWords.fr.lose(name));
+    await screen.press(confirm());
+    await screen.press(confirm());
+    expect(screen.orders()).toEqual([{ method: 'POST', path: '/planets/home/buildings/b/demolish', body: { holderId } }]);
+  });
+
+  it('stops a demolition reviewed as vacant when a holder appears', async () => {
+    await open({ kind: 'demolish', buildingId: 'b' }, world({ holder: { id: 'later' } }));
+    expect(words('.unlock-answer')).toContain(postWords.en.changed);
+    await screen.press(confirm());
+    expect(screen.orders()).toEqual([]);
+  });
+
+  it('never promises an order at base speed while a foundry is stopped', async () => {
+    await open({ kind: 'fabricate', hostId: 'b', itemKey: 'weapon_l2' },
+      world({ key: 'weapon_foundry', level: 2, runPct: 0, service: { rate: 1 } }));
+    expect(words('.unlock-answer')).toContain('Raise the production rate of the foundry.');
+    await screen.press(confirm());
+    expect(screen.orders()).toHaveLength(0);
+  });
+
   it('shows what a demolition gives back, good by good, with the store afterwards', async () => {
     const { close, accepted } = await open({ kind: 'demolish', buildingId: 'b' });
     expect(rows()).toHaveLength(2);

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
@@ -213,6 +214,7 @@ export interface FarmLineReading {
 }
 
 export interface PlanetBuilding {
+  holder?: import('@atg/shared').BuildingHolder | null;
   condition?:import('@atg/shared').StructureCondition;
   upgradeTo?:number|null;
   id: string;
@@ -238,7 +240,7 @@ export interface PlanetBuilding {
   workforceU: number | null;
   limiting: string | null;
   /** Crew of a building without a recipe, and what it leaves of the service. */
-  service?: { rate: number; present: number; needed: number;
+  service?: { rate: number; effective?: number; articleRate?: number; lineHours?: number; present: number; needed: number;
     /** Forged of this building on standby, and what they lack. */
     standby: number; lacks: ('fuel_cells' | 'water')[] } | null;
   landing: 'self' | 'friends' | 'neighbours' | 'everyone' | null;
@@ -410,6 +412,7 @@ export interface PlanetDetail extends StorageReading {
     privateFree?: { s: number; m: number; l: number };
   };
   triadNudge: boolean | null;
+  bestHails?: number;
   governance: {
     required: number;
     max: number;
@@ -640,10 +643,14 @@ export const api = {
   abandonWork: (planetId: string, workId: string) =>
     call<{ buildingId: string; kind: 'build' | 'level'; returned: import('@atg/shared').ResourceBundle; clearedAt: string | null }>(
       'POST', `/planets/${planetId}/works/${workId}/abandon`),
-  demolish: (planetId: string, buildingId: string) =>
+  assignBuildingPost: (planetId: string, buildingId: string, npcId: string) =>
+    call<{ ok: true; buildingId: string; npcId: string }>(
+      'POST', `/planets/${planetId}/buildings/${buildingId}/post`, { npcId }),
+  demolish: (planetId: string, buildingId: string, holderId?: string | null) =>
     call<{ refunded: Record<string, number>; completesAt: string }>(
       'POST',
       `/planets/${planetId}/buildings/${buildingId}/demolish`,
+      holderId ? { holderId } : undefined,
     ),
   programmes: () => call<{ viewer:string; programmes: import('@atg/shared').FlightRecord[] }>('GET','/ships/programmes'),
   signFlight: (shipId:string,order:import('@atg/shared').FlightProgramme) =>
@@ -956,14 +963,15 @@ export const api = {
     call<{
       npcs: {
         id: string;
-        people: string;
-        role: string;
-        rarity: string;
+        people: import('@atg/shared').People;
+        role: import('@atg/shared').NpcRole;
+        rarity: import('@atg/shared').Rarity;
         gender: Gender;
         face: number;
         statRolls: Record<string, number>;
         boundHostType: string | null;
         boundHostId: string | null;
+        post?: import('@atg/shared').PostAddress;
         accountBoundUntil: string | null;
       }[];
     }>('GET', '/npcs'),
@@ -1039,6 +1047,7 @@ export const api = {
         id: string;
         fromBodyId: string;
         fromBodyName: string;
+        buildHours: number;
         toBodyId: string;
         proposerName: string;
         createdAt: string;

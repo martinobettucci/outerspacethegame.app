@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
@@ -11,6 +12,7 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md §P4 | docs/EXCHANGE.md §1–§6 | docs/GAME_BOOK.md §9/§12/§13 | docs/DESIGN_GUIDE.md §11.1–§11.5 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7–§9/§14 | docs/MANUAL_PLAN.md §5–§6 */
 import { problemText } from '../i18n/problems';
+import { addressOf, characterName, postWords } from '../i18n/buildingPosts';
 import { specialityLabels } from '../i18n/specialityLabels';
 import { SpecialityLines } from '../components/SpecialityLines';
 import { formatWatch } from '../i18n/displayUnits';
@@ -372,15 +374,15 @@ const legends = bridgeLabels[lang];
                     <article key={n.id} className="roster-card">
                       <span aria-hidden="true"><CrewPortrait {...n} size={58} /></span>
                       <div className="roster-card__copy">
-                        <strong>{characterTerm(lang,n.gender,n.role)}</strong>
+                        <strong>{characterName(n.id)} · {characterTerm(lang,n.gender,n.role)}</strong>
                         <span>
                           <span style={{ color: RARITY_COLOR[n.rarity] }}>{characterTerm(lang,n.gender,n.rarity)}</span> ·{' '}
                           {characterTerm(lang,n.gender,n.people)}
                         </span>
                         <SpecialityLines person={n} />
                         <span>
-                          {n.boundHostType
-                            ? `${t.market.recruitBoundHost} ${term(lang,n.boundHostType)}`
+                          {n.post ? postWords[lang].serves + ' · ' + addressOf(lang, n.post)
+                            : n.boundHostType ? `${t.market.recruitBoundHost} ${term(lang,n.boundHostType)}`
                             : t.market.recruitFree}
                           {n.accountBoundUntil
                             ? ` · ${t.market.recruitBoundUntil} ${formatWatch(lang, Date.parse(n.accountBoundUntil), false)}`

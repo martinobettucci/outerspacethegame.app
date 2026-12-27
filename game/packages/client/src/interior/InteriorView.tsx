@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -8,6 +9,9 @@ import {
 import type { FreightDeck } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
 import { useDefenseFeed } from '../combat/useDefense';
+import { CrewPortrait } from '../components/CrewPortrait';
+import { characterName, postEffect, postWords } from '../i18n/buildingPosts';
+import { BUILDING_POSTS } from '@atg/shared';
 import { Analog } from '../components/Hardware';
 import { levelMark } from '../i18n/catalogue';
 import { interiorLabels } from '../i18n/interiorLabels';
@@ -162,7 +166,16 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
             <Fold size={18} aria-hidden />
           </button>
         </header>
-        {plan.notes.length > 0 && <div className="room-notes">
+        {(building.holder || plan.notes.length > 0) && <div className="room-notes">
+          {building.holder && <div className="building-post__person">
+            <CrewPortrait {...building.holder} size={40} />
+            <span>
+              <strong>{postWords[lang].held} · {characterName(building.holder.id)}</strong>
+              {building.status !== 'active' ? postWords[lang].waiting : building.holder.supplied
+                ? postEffect(lang, BUILDING_POSTS[building.key]!.effect, building.holder.bonus)
+                : building.holder.people === 'forged' ? postWords[lang].asleep : postWords[lang].hungry}
+            </span>
+          </div>}
           {plan.notes.map((note) => <p key={note.say}>
             {note.say === 'overflow' ? <>
               {t.overflow(note.hulls.length + note.visitors)}{' '}

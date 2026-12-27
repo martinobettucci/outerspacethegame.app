@@ -1,19 +1,22 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/DESIGN_GUIDE.md §§4.1, 10.3–10.4 | CLAUDE.md §15/§16 */
-/** @verifies docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/DESIGN_GUIDE.md §§4.1, 10.3–10.4 | docs/OVERHAUL.md §O6.1 */
+/** @verifies docs/BACKLOG.md#O2-51 | docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/DESIGN_GUIDE.md §§4.1, 10.3–10.4 | docs/OVERHAUL.md §O6.1 */
 /** The bridge of a captain, from the home page, for the journeys of O4.20.
  * Default: 1440 × 900 in English. ATG_SMALL_VIEW=1: 1152 × 720 in French.
- * ATG_PHONE=1: a phone held sideways, by touch, in English. */
+ * ATG_PHONE=1: a phone held sideways, by touch, in English.
+ * ATG_PROOF_LANG chooses either language on any of the three views. */
 import {
   devices, expect, type Browser, type BrowserContextOptions, type Locator, type Page, type TestInfo,
 } from '@playwright/test';
 import { localRun } from '../localRun';
 import { wheelTo } from './wheelTo';
 
-export const french = process.env.ATG_SMALL_VIEW === '1';
+const small = process.env.ATG_SMALL_VIEW === '1';
+export const french = process.env.ATG_PROOF_LANG ? process.env.ATG_PROOF_LANG === 'fr' : small;
 const touch = process.env.ATG_PHONE === '1';
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 export const screen: BrowserContextOptions = touch ? phone
-  : { viewport: french ? { width: 1152, height: 720 } : { width: 1440, height: 900 } };
+  : { viewport: small ? { width: 1152, height: 720 } : { width: 1440, height: 900 } };
 export const t = <T>(en: T, fr: T) => (french ? fr : en);
 /** The game names these two hulls itself, in the language of the reader. */
 export const hauler = t('First hauler', 'Premier cargo');

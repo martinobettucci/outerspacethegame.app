@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { followWorks } from './works.js';
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §125 | docs/DAT.md §14.106 */
@@ -37,7 +38,7 @@ import { cargoItemIds } from './exchangeManifest.js';
 import { canUseTrade } from './diplomacyAccess.js';
 import { CommandError, governingArchetypes } from './planets.js';
 import { requireOpenQuay } from './quay.js';
-import { quayOpensAt, rateSql } from './serviceRates.js';
+import { postSql, quayOpensAt, rateSql } from './serviceRates.js';
 import { dockedRoll, governingRoll } from './speciality.js';
 
 export type Reader = pg.Pool | pg.PoolClient;
@@ -282,6 +283,8 @@ export async function marketModifiers(c: Reader, bodyId: string, ownerId: string
   const { rows: [districts] } = await c.query(
     `SELECT COALESCE(max(level) FILTER (WHERE key='casino'),0) AS casino,
             COALESCE(max(level) FILTER (WHERE key='commerce_district'),0) AS commerce,
+            (SELECT ${postSql('b','fee')} FROM bodies b WHERE b.id=$1) AS fee,
+            (SELECT ${postSql('b','limits')} FROM bodies b WHERE b.id=$1) AS limits,
             (SELECT ${rateSql('b','commerce_district')} FROM bodies b WHERE b.id=$1) AS commerce_rate,
             (SELECT ${rateSql('b','market')} FROM bodies b WHERE b.id=$1) AS market_rate
      FROM buildings WHERE body_id=$1 AND status='active' AND key IN ('casino','commerce_district')`,
@@ -290,9 +293,10 @@ export async function marketModifiers(c: Reader, bodyId: string, ownerId: string
   const powers = governancePrivileges(await governingArchetypes(c, bodyId, ownerId));
   return {
     dailyMultiplier: exchangeDailyMultiplier(powers.mercantileLimit,
-      Number(districts.commerce) * (districts.commerce_rate ?? 1)) * (districts.market_rate ?? 1),
+      Number(districts.commerce) * (districts.commerce_rate ?? 1)) * (districts.market_rate ?? 1)
+      * (1 + (districts.limits ?? 0)),
     houseBp: exchangeHouseFeeBp(Number(districts.casino),
-      await governingRoll(c, 'merchant', bodyId), await dockedRoll(c, 'merchant', bodyId, trader)),
+      Math.max(districts.fee ?? 0, await governingRoll(c, 'merchant', bodyId)), await dockedRoll(c, 'merchant', bodyId, trader)),
   };
 }
 

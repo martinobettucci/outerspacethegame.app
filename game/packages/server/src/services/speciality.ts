@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.97 */
 /**
  * Who is at work, and with which statistic. The figure always comes from the
@@ -7,6 +8,7 @@
  */
 import { specialityHails, specialityRoll, type NpcRole } from '@atg/shared';
 import type pg from 'pg';
+import { postSql } from './serviceRates.js';
 import { forgedAsleep, type ShipRow } from '../sim/shipDrain.js';
 
 type Db = pg.Pool | pg.PoolClient;
@@ -72,5 +74,9 @@ export async function postedHails(db: Db, playerId: string): Promise<number> {
       WHERE n.bound_host_type='ship' AND n.role='diplomat'`,
     [playerId],
   );
-  return specialityHails(bestRoll('diplomat', [...office.map((r) => r.stat_rolls), ...awakeRolls(aboard)]));
+  const { rows: [district] } = await db.query(
+    `SELECT max(${postSql('b', 'hails')}) AS best FROM bodies b WHERE b.owner_id=$1`, [playerId],
+  );
+  return specialityHails(Math.max(district?.best ?? 0,
+    bestRoll('diplomat', [...office.map((r) => r.stat_rolls), ...awakeRolls(aboard)])));
 }

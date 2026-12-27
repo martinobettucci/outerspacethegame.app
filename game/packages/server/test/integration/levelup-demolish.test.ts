@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Building catalog” and “Card hand”; docs/GAME_BOOK.md §9/§25; docs/DESIGN_GUIDE.md §5.1/§6. */
 /**
@@ -11,6 +13,7 @@ import { randomUUID } from 'node:crypto';
 import { planetTechAvailability } from '@atg/shared';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
+import { assignBuildingPost } from '../../src/services/buildingPosts.js';
 import { registerPlayer } from '../../src/services/players.js';
 import {
   demolishBuilding,
@@ -22,6 +25,7 @@ import { carriedTo, createTestPool, stockRecord, LUCK_PEPPER } from './helpers.j
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
+let keeperId = '';
 let playerId = '';
 let planetId = '';
 
@@ -100,7 +104,14 @@ describe('montée de niveau (GB §18, DG §5.1)', () => {
     });
     mineId = placed.buildingId;
     await activateAll();
+    const { rows: [engineer] } = await pool.query(
+      `INSERT INTO npcs(owner_id,gender,face,people,role,rarity,stat_rolls)
+       VALUES($1,'he',1,'human','engineer','rare','{"industry_bonus":0.18}') RETURNING id`, [playerId]);
+    keeperId = engineer!.id;
+    const free = await oreRate();
+    await assignBuildingPost(pool, playerId, planetId, mineId, keeperId);
     const rateL1 = await oreRate();
+    expect(rateL1).toBeCloseTo(free * 1.072, 6);
     expect(rateL1).toBeGreaterThan(8);
 
     const { newLevel } = await levelUpBuilding(pool, playerId, planetId, mineId, FAST);
@@ -108,12 +119,15 @@ describe('montée de niveau (GB §18, DG §5.1)', () => {
     // No more digging during the works, which take their own ore.
     expect(await oreRate()).toBeLessThan(0);
     expect((await building(mineId)).status).toBe('constructing');
+    const keeper = async () => (await pool.query('SELECT id FROM npcs WHERE building_id=$1', [mineId])).rows[0]?.id;
+    expect(await keeper()).toBe(keeperId);
 
     await activateAll();
     expect((await building(mineId)).status).toBe('active');
     // L2 : workforce optimale = 120 ; on ré-assigne 84 (u = 0,7).
     await setBuildingSettings(pool, playerId, planetId, mineId, { workforce: 84 });
     const rateL2 = await oreRate();
+    expect(await keeper()).toBe(keeperId);
     expect(rateL2).toBeGreaterThan(17); // 20 × E(0,7)=1 × gouvernance G.
     expect(rateL2).toBeGreaterThan(rateL1 * 1.7);
   });
@@ -249,7 +263,8 @@ describe('démolition (DG §6)', () => {
       `SELECT id FROM buildings WHERE body_id = $1 AND key = 'mine'`,
       [planetId],
     );
-    await demolishBuilding(pool, playerId, planetId, mine[0].id, FAST);
+    await demolishBuilding(pool, playerId, planetId, mine[0].id, { ...FAST, holderId: keeperId });
+    expect((await pool.query('SELECT id FROM npcs WHERE id=$1', [keeperId])).rowCount).toBe(0);
     // Décision documentée : un extracteur EN DÉMOLITION ne réserve plus le
     // gisement (il ne produira plus jamais — aucune double extraction
     // possible, le remplaçant peut être lancé sans attendre).

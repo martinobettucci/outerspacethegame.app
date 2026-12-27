@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.153 | docs/MANUAL_PLAN.md §10.132 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
@@ -156,7 +157,7 @@ export const handledResources = (lang: Language, recipe: string) =>
   routeResources(recipe).map((resource) => term(lang, resource)).join(', ');
 
 export function BuildingPanel({
-  site,
+  site, post,
   lang: selectedLanguage, bodyId, refresh,
   storage,
   world,
@@ -196,6 +197,7 @@ export function BuildingPanel({
 }: {
   lang?:'en'|'fr';
   site:SiteReading;
+  post?: import('react').ReactNode;
   bodyId: string;
   refresh: () => Promise<unknown>;
   building: PlanetBuilding;
@@ -539,6 +541,7 @@ export function BuildingPanel({
         </p>
       )}
 
+      {post}
       <ServiceReading building={building} world={world} />
       {!isIndustry&&building.status==='active'&&
         <ServiceShift current={building.workforce} optimal={building.workforceOptimal}

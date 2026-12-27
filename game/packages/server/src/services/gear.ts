@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { followWorks } from './works.js';
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
@@ -45,7 +46,7 @@ import { lockWithCarrier } from './hullLocks.js';
  * l'ancien n'est pas rendu [TUNE-v1 annoncé]).
  */
 import {
-  accessoryNode,
+  accessoryNode, articleRate,
   fitRefusal,
   COLONIZER_ITEM_KEY,
   containersUsedTotal,
@@ -72,7 +73,7 @@ import { assertOffSiege, assertShipFree } from './combatRules.js';
 import { districtAuthority, districtClock, districtTeam } from './combatIndustry.js';
 import { batchProcessRunning } from './conversions.js';
 import { requireOpenQuay } from './quay.js';
-import { serviceRateOf } from './serviceRates.js';
+import { servicesOf } from './serviceRates.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -249,7 +250,8 @@ export async function fabricateGear(
     const nowMs = opts.nowMs ?? Date.now();
     const hostId = host[0].id;
     const privileges = governancePrivileges(await governingArchetypes(client, planetId, playerId));
-    let hours = def.fabricationHours * privileges.industrialDuration / await serviceRateOf(client, planetId, def.fabricator);
+    let hours = def.fabricationHours * privileges.industrialDuration /
+      articleRate(await servicesOf(client, planetId), def.fabricator, hostId);
     if (def.fabricator === 'weapon_foundry') {
       const authority = await districtAuthority(client, planet[0]);
       if (!authority.military) throw new CommandError('mask_denied', notices.militaristGovernmentRequiredWeaponProduction);

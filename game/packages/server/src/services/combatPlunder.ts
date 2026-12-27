@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { burnFreight } from '../bourse/deadlines.js';
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -105,10 +106,10 @@ async function transferHosts(c: pg.PoolClient, hold: Hold) {
   );
   // Host attachments transfer with their existing personal binding and
   // rarity, including visiting crews aboard captured reserve spacecraft.
+  // Building holders move with the title of the world (§143).
   await c.query(
     `UPDATE npcs SET owner_id=$1 WHERE
           (bound_host_type='planet' AND bound_host_id=$2)
-       OR (bound_host_type='building' AND bound_host_id IN (SELECT id FROM buildings WHERE body_id=$2))
        OR (bound_host_type='ship' AND bound_host_id=ANY($3::uuid[]))`, [winner, bodyId, ids],
   );
   await c.query(

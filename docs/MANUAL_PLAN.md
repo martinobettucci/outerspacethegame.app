@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # MANUAL / CODEX — plan & architecture (player-facing help)
 
 > **Status:** living plan (CLAUDE.md §5). This document is the *spec* for the
@@ -1080,3 +1081,17 @@ Spec: `DESIGN_SYSTEM_APP.md` §14.147. Flight chapter, both languages, in the pa
 ## 10.132 — What extra people do (O5.26)
 
 Spec: `DESIGN_SYSTEM_APP.md` §14.153. Passage of the services in the chapter on output, both languages: more workers than recommended add nothing and would be more useful elsewhere; a military line slows with too many people, as an industry does; a building with no delay, range or quantity does not follow its crew. The staff setting of each building says which case it is.
+
+## 10.136 — A permanent post (O2.51)
+
+The building guide names the roles and benefit for each site from the
+shared rules in DESIGN_GUIDE §4.3, including the headquarters without a
+post. Explain the share of the draw, the best speciality, the supply
+condition and an empty post. Follow a character from the hand through
+review to the building and back to the card for the address. Explain
+permanence, loss with the site or the colony, and transfer on conquest,
+sale or gift. Use the same reading in both languages and keep undiscovered
+buildings undisclosed. The demonstration has a held site and a vacancy
+with a candidate on Rysh in the `conquest posts` career. Play both
+languages on the wide bridge, at 1152 and on a phone,
+including the output before and after and the named dismantling warning.

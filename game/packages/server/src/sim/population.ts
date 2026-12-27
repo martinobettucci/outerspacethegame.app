@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.pop; docs/POP_V2_PLAN.md §BA–§BD; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2. */
 /**
@@ -8,7 +9,7 @@
  * les projections de survie (CLAUDE.md §2/§10).
  */
 import {
-  CLINIC_REDUCTION,
+  CLINIC_REDUCTION, siteRate,
   CLOCK_DAYS,
   effectiveIllness,
   efficiency,
@@ -139,8 +140,8 @@ export function populationIndicators(
   const mGrowth = growthModulator(meanEfficiency, shown);
   // @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1. Births and care
   // follow the crews of the residential districts and of the clinics.
-  const natality = (NATALITY_BY_RESIDENTIAL[residentialLevel] ?? 0) * (snap.serviceRates.residential ?? 1);
-  const clinicRate = snap.serviceRates.clinic ?? 1;
+  const natality = (NATALITY_BY_RESIDENTIAL[residentialLevel] ?? 0) * siteRate(snap.serviceRates, 'residential');
+  const clinicRate = siteRate(snap.serviceRates, 'clinic');
   const births = {
     human: natality * human.actives * growthModulator(meanEfficiency, rhos),
     vess: natality * vess.actives * growthModulator(meanEfficiency, vessRhos),

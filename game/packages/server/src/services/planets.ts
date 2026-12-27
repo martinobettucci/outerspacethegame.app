@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 import { readAgeForecast } from '../sim/ageForecast.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
@@ -27,7 +28,7 @@ import { worlds } from '../messages/catalogue.js';
 import { colonyPeoples, type ColonyPeoples } from './mixedColony.js';
 import { notices, type Notice } from '../messages/catalogue.js';
 import { yardExits } from './hullExit.js';
-import { postedRoll } from './speciality.js';
+import { postedHails, postedRoll } from './speciality.js';
 import type { ResourceLedger, YardExits } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 import { demolitionAccount, type DemolitionAccount } from './demolitionAccount.js';
@@ -53,6 +54,10 @@ import {floorCents,crusaderMigrants, siteQuote,type EngineType,type StructureCon
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import { natalEngine, probeQuota, colonyQuote } from './flightIndustry.js';
+import { loseOfficers } from '../observatory/business.js';
+import { districtClock, districtPolicy, districtTeamOf } from './combatIndustry.js';
+import { postHolder } from './buildingPosts.js';
+import { lockGround } from './hullLocks.js';
 import { assertOffSiege } from './combatRules.js';
 import { assertWarehouseClosable, voidExchangeBuilding } from './exchange.js';
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
@@ -69,7 +74,7 @@ import {
   type Archetype,
   BASIC_RESOURCES,
   BUILD_HOURS_BY_LEVEL,
-  type BuildingKey,
+  type BuildingKey, type BuildingHolder, type ServiceKey, siteRate, articleRate,
   BUILDINGS,
   type Climate,
   CLIMATE_CRYSTAL,
@@ -127,7 +132,7 @@ import { closeProductionAt,listWorkOrders } from './workOrders.js';
 // CommandError (liaison vive, usage différé) — sûr en ESM.
 import { governanceOf } from './governance.js';
 import { refreshTracking } from './pursuitWatch.js';
-import { rateSql } from './serviceRates.js';
+import { postSql, rateSql } from './serviceRates.js';
 import {
   loadProductionSnapshot,
   recomputePlanetRates,
@@ -274,6 +279,7 @@ export interface PlanetDetail extends StorageReading {
   }[];
   buildings: {
     id: string;
+    holder: BuildingHolder | null;
     condition: StructureCondition;
     upgradeTo:number|null;
     key: BuildingKey;
@@ -301,7 +307,7 @@ export interface PlanetDetail extends StorageReading {
     workforceU: number | null;
     limiting: string | null;
     /** The crew of a building without a recipe and what it leaves of its service. */
-    service: { rate: number; present: number; needed: number; standby: number; lacks: StandbyLack[] } | null;
+    service: { rate: number; effective: number; articleRate: number; lineHours?: number; present: number; needed: number; standby: number; lacks: StandbyLack[] } | null;
     landing: LandingMode | null;
     dwellHours: number | null;
     reservedForSelf: number | null;
@@ -331,6 +337,7 @@ export interface PlanetDetail extends StorageReading {
     privateFree: { s: number; m: number; l: number };
   };
   /** Gouvernance (GB §11) : exigence, sièges, G, vaisseau parqué. */
+  bestHails?: number;
   governance: {
     required: number;
     max: number;
@@ -411,7 +418,7 @@ export async function planetDetail(
 
     const { rows: buildingRows } = await client.query(
       `SELECT id, key, level, tile_index, status, completes_at, recipe, lines,
-              workforce, run_pct, config,combat_hp,incident_at,abandoned_at,repair_due_at,condition_revision
+              workforce, run_pct, staffed_at, config,combat_hp,incident_at,abandoned_at,repair_due_at,condition_revision
        FROM buildings WHERE body_id = $1 ORDER BY created_at, id`,
       [bodyId],
     );
@@ -431,6 +438,9 @@ export async function planetDetail(
     );
     const archetypes = await governingArchetypes(client, bodyId, playerId);
     const mask = effectiveMask(archetypes);
+    const governance = await governanceOf(client, bodyId, snap.size, playerId);
+    const military = districtPolicy(archetypes, governance);
+    const districtTeam = districtTeamOf(snap, nowMs);
 
     // Docks des spaceports actifs (DG §5.1) : capacité cumulée, coques à
     // quai par taille (les exemptions n'occupent pas), visiteurs, dwell le
@@ -637,7 +647,8 @@ export async function planetDetail(
       yardExits: exits,
       groundUnits: groundUnits.map(({ id, key, level, powered }) => ({ id, key, level, powered })),
       vehicles: { capacity: balances.capacity, stored: balances.stored, privateFree: privateVehicleSpace(balances) },
-      governance: await governanceOf(client, bodyId, snap.size, playerId),
+      ...(buildingRows.some((b) => b.key === 'diplomatic_district') && { bestHails: await postedHails(client, playerId) }),
+      governance,
       deposits: Object.entries(snap.deposits)
         .map(([resource, remaining]) => {
           const rate = snap.rates.depositRates[resource as ResourceId] ?? 0;
@@ -660,6 +671,8 @@ export async function planetDetail(
         .sort((a, b) => a.resource.localeCompare(b.resource)),
       buildings: buildingRows.map((b) => {
         const r = rateByBuilding.get(b.id);
+        const lineMs = b.status === 'active' && (b.key === 'weapon_foundry' || b.key === 'military_district')
+          ? districtClock(b, snap.population, military, districtTeam).durationMs : null;
         const optimal = jobsOptimal(
           b.key,
           b.level as 1 | 2 | 3,
@@ -674,6 +687,7 @@ export async function planetDetail(
           key: b.key,
           level: b.level,
           upgradeTo:b.status==='constructing'?b.config?.upgradeTo??null:null,
+          holder: snap.holders[b.id] ?? null,
           condition: {
             ...siteQuote(b.level,b.combat_hp,b.abandoned_at!==null),
             revision:b.condition_revision,
@@ -703,6 +717,9 @@ export async function planetDetail(
               ? null
               : Math.round(workforceU * 1000) / 1000,
           service: snap.serviceCrews[b.id] ? { ...snap.serviceCrews[b.id]!,
+            ...(lineMs && { lineHours: lineMs * config.TIME_SCALE / 3_600_000 }),
+            articleRate: articleRate(snap.serviceRates, b.key, b.id),
+            effective: siteRate(snap.serviceRates, b.key as ServiceKey, b.id, snap.serviceCrews[b.id]!.rate),
             standby: b.workforce * snap.standby.share, lacks: snap.standby.lacks } : null,
           limiting: r
             ? r.limiting
@@ -945,14 +962,14 @@ import {
 
 export async function localResearchPrice(client: pg.PoolClient | pg.Pool, bodyId: string, archetypes: Archetype[]) {
   const { rows } = await client.query(
-    `SELECT owner_id, (SELECT max(level) FROM buildings
+    `SELECT owner_id, ${postSql('bodies', 'studies')} AS specialist, (SELECT max(level) FROM buildings
         WHERE body_id=$1 AND status='active' AND key='research_center') * ${rateSql('bodies','research_center')} AS centre
        FROM bodies WHERE id=$1`,
     [bodyId],
   );
   const world = rows[0];
   const scientist = world?.owner_id ? await postedRoll(client, 'scientist', bodyId, world.owner_id) : 0;
-  return researchCostFactor(archetypes, Number(world?.centre ?? 0), scientist);
+  return researchCostFactor(archetypes, Number(world?.centre ?? 0), Math.max(scientist, world?.specialist ?? 0));
 }
 
 /** The bundle this world pays for a study. The same figure is shown in the
@@ -1673,10 +1690,11 @@ export async function demolishBuilding(
   playerId: string,
   bodyId: string,
   buildingId: string,
-  opts: { nowMs?: number; timeScale?: number } = {},
+  opts: { nowMs?: number; timeScale?: number; holderId?: string | null } = {},
 ): Promise<{ completesAt: Date; refunded: ResourceBundle }> {
   const timeScale = opts.timeScale ?? 1;
   return orderTransaction(pool, async (client) => {
+    await lockGround(client, { ports: [bodyId] });
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
     const { rows } = await client.query(
       `SELECT id, key, level, status, completes_at, config, repair_due_at FROM buildings
@@ -1689,6 +1707,9 @@ export async function demolishBuilding(
     if (rows[0].repair_due_at) throw new CommandError('not_available', notices.repairsAreProgress);
     if (rows[0].status === 'demolishing') {
       throw new CommandError('not_available', notices.demolitionAlreadyProgress);
+    }
+    if (await postHolder(client, buildingId) !== (opts.holderId?.toLowerCase() ?? null)) {
+      throw new CommandError('not_available', notices.postChanged);
     }
     const def = BUILDINGS[rows[0].key as BuildingKey];
     await assertOffSiege(client, bodyId);
@@ -1738,6 +1759,7 @@ async function bringDown(
      WHERE id = $1`,
     [buildingId, completesAt, completesAt.getTime() - nowMs, worksFrom],
   );
+  await loseOfficers(client, nowMs, 'building', buildingId, 'demolition');
   await closeProductionAt(client, buildingId);
   await enqueue(client, 'demolition_complete', completesAt, { buildingId });
   return completesAt;

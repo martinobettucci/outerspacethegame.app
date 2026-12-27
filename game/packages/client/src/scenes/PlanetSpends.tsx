@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -6,11 +7,12 @@
  * Every order of the colony screen that spends goods or cannot be undone.
  * The screen records what was asked; only the key of the review sends it.
  */
+import { characterName, postWords } from '../i18n/buildingPosts';
 import { Coins } from 'lucide-react';
 import {
   COLONIZER_ITEM_KEY, DEMOLISH_HOURS, disassemblyRefund,
-  GEAR, governancePrivileges, HULLS, ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL, placedFigures, recipeEngine,
-  resolveCost, RETOOL_HOURS, SHIP_BUILD_HOURS, shipBuildCost, STARGATE_BUILD_HOURS, STARGATE_COST,
+  GEAR, governancePrivileges, HULLS, placedFigures, recipeEngine, refusals,
+  resolveCost, RETOOL_HOURS, SHIP_BUILD_HOURS, shipBuildCost, gateBuildHours, STARGATE_COST,
   STARGATE_SPLIT_COST, type BuildingKey, type CostBundle, type EngineType, type HullCategory, type HullSize,
   type ResourceId,
 } from '@atg/shared';
@@ -40,14 +42,14 @@ export type ColonyAsk =
   | { kind: 'levelUp'; buildingId: string }
   | { kind: 'build'; building: BuildingKey; tile: number | null; recipe: string | null }
   | { kind: 'retool'; buildingId: string; recipe: string; /** A line of a farm. */ line?: number }
-  | { kind: 'demolish'; buildingId: string }
+  | { kind: 'demolish'; buildingId: string; holderId?: string }
   /** The work is named, so that a second order never gives up another one. */
   | { kind: 'abandon'; buildingId: string; workId: string }
   | { kind: 'fabricate'; hostId: string; itemKey: string }
   | { kind: 'disassemble'; itemKey: string }
   | { kind: 'hull'; input: HullOrder }
   | { kind: 'gate'; to: string; name: string }
-  | { kind: 'gateAccept'; proposalId: string; from: string }
+  | { kind: 'gateAccept'; proposalId: string; from: string; hours: number }
   | { kind: 'offer'; offerId: string; buyer: string; pay: ResourceId; payT: number; get: ResourceId; getT: number }
   | { kind: 'seed'; hostId: string; input: { slotIndex: number; x: string; y: string; depositX: number; depositY: number } }
   | { kind: 'liquidity'; hostId: string; input: { action: 'add'; slotIndex: number; tonsX: number };
@@ -101,7 +103,7 @@ async function send(planetId: string, ask: ColonyAsk): Promise<ColonyAccepted> {
     case 'levelUp': await api.levelUp(planetId, ask.buildingId); break;
     case 'build': await api.build(planetId, ask.building, ask.tile, ask.recipe); break;
     case 'retool': return { ask, instant: (await api.retoolBuilding(planetId, ask.buildingId, ask.recipe, ask.line)).instant };
-    case 'demolish': return { ask, refunded: (await api.demolish(planetId, ask.buildingId)).refunded };
+    case 'demolish': return { ask, refunded: (await api.demolish(planetId, ask.buildingId, ask.holderId)).refunded };
     case 'abandon': return { ask, refunded: (await api.abandonWork(planetId, ask.workId)).returned };
     case 'fabricate': await api.fabricateItem(planetId, ask.itemKey, ask.hostId); break;
     case 'disassemble': return { ask, refunded: (await api.disassembleItem(planetId, ask.itemKey)).refunded };
@@ -305,7 +307,9 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
       const nothing = Object.keys(account.paid).length === 0;
       return (
         <SpendReview {...common} title={words.demolish(name)} action={words.demolish(name)}
+          refusal={asked.holderId !== building.holder?.id ? postWords[lang].changed : null}
           before={happens([
+            ...(asked.holderId ? [postWords[lang].lose(characterName(asked.holderId))] : []),
             words.stopsNow, building.tileIndex === null ? words.goneAfter : words.plotAfter,
           ])}
         >
@@ -350,16 +354,19 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
       const host = planet.buildings.find((b) => b.id === asked.hostId);
       const cost = asked.itemKey === COLONIZER_ITEM_KEY && planet.colony ? planet.colony.cost
         : def.design ? resolveCost(def.fabricationCost, planet.climate) : def.fabricationCost;
-      const hours = def.fabricator === 'weapon_foundry' && host
-        ? ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL[host.level - 1]!
-        : def.fabricationHours * industrial;
+      const hours = def.fabricator === 'weapon_foundry'
+        ? host?.service?.lineHours
+        : def.fabricationHours * industrial / (host?.service?.articleRate ?? host?.service?.rate ?? 1);
+      const stopped = def.fabricator === 'weapon_foundry' && !hours && (host?.runPct === 0 ? refusals.notices.raiseFoundryProductionRate
+        : refusals.notices.militaristGovernmentRequiredWeaponProduction);
       return (
         <SpendReview {...common} {...spend(cost)} title={order.make(name)} action={order.makeKey}
+          refusal={stopped ? stopped[lang] : null}
           before={<AboutSection kind="gear" itemKey={asked.itemKey}>
             {def.design && <About kind="building" itemKey={def.design} />}
           </AboutSection>}
         >
-          {time(hours, words.fullTeam)}
+          {hours !== undefined && time(hours, host?.service ? undefined : words.fullTeam)}
         </SpendReview>
       );
     }
@@ -392,7 +399,7 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
             {input.engine && <p>{words.hullAbout(term(lang, input.category), input.size.toUpperCase(), tankLabel(lang, input.engine))}</p>}
           </AboutSection>}
         >
-          {time(SHIP_BUILD_HOURS[input.size] * industrial, words.fullTeam)}
+          {time(SHIP_BUILD_HOURS[input.size] * industrial / (yard.service?.effective ?? 1))}
         </SpendReview>
       );
     }
@@ -401,7 +408,8 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
         <SpendReview {...common} cost={resolveCost(STARGATE_COST, planet.climate)} held={held}
           title={words.gate(asked.name)} action={words.gateKey} before={about(words.gateAbout)}
         >
-          {time(STARGATE_BUILD_HOURS * industrial)}
+          {time(gateBuildHours(industrial,
+            planet.buildings.find((b) => b.key === 'stargate_yard' && b.status === 'active')?.service?.effective ?? 1))}
         </SpendReview>
       );
     case 'gateAccept':
@@ -409,7 +417,7 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
         <SpendReview {...common} cost={resolveCost(STARGATE_SPLIT_COST, planet.climate)} held={held}
           title={words.gateFrom(asked.from)} action={words.gateKey} before={about(words.gateShared)}
         >
-          {time(STARGATE_BUILD_HOURS * industrial)}
+          {time(asked.hours)}
         </SpendReview>
       );
     case 'offer':

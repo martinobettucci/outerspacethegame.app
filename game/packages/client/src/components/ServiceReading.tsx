@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** What the crew of a building without a recipe leaves of its service. The
@@ -26,6 +27,7 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
   if (!service) return effect === 'none'
     ? <p className="service-reading" data-idle="true">{legends.serviceFree}</p> : null;
   const { rate, present, needed } = service;
+  const effective = service.effective ?? rate;
   // One reading per line: the game, then the wall clock.
   const hours = (h: number) => (h > 0 ? durationPair(h * 3_600_000, scale, lang).replace(' · ', '\n') : legends.quayOpen);
   const standing = world?.buildings.filter((b) => b.key === building.key && b.status === 'active').length ?? 1;
@@ -36,12 +38,12 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
   const short = rate < 1 - 1e-9 && !manned;
   const limit = world && crewDayLimitT(BASE_STORAGE_ALLOWANCE_T[world.size], rate);
   const rows: [string, string][] =
-    effect === 'range' ? [[legends.scopeRange, formatMetric(lang, telescopeRangePc(building.level, rate), 'pc', 0)]]
+    effect === 'range' ? [[legends.scopeRange, formatMetric(lang, telescopeRangePc(building.level, effective), 'pc', effective === rate ? 0 : 2)]]
     : effect === 'starts' ? [[legends.probeStarts, String(probeStartsPerDay(building.level, rate))]]
     : effect === 'quay' ? HULL_SIZES.map((size) => [legends.quayWait(size.toUpperCase()), hours(quayWaitHours(size, rate))])
-    : effect === 'retrieval' ? HULL_SIZES.map((size) => [legends.hullOut(size.toUpperCase()), hours(SHIP_RETRIEVE_HOURS[size] / rate)])
+    : effect === 'retrieval' ? HULL_SIZES.map((size) => [legends.hullOut(size.toUpperCase()), hours(SHIP_RETRIEVE_HOURS[size] / effective)])
     : building.key === 'market' ? [[legends.pairDay, limit ? formatMetric(lang, limit, 'T', 0) : legends.noCrewLimit]]
-    : effect === 'works' ? [[legends.workTime, '× ' + formatMetric(lang, 1 / rate, '', 2)]]
+    : effect === 'works' ? [[legends.workTime, '× ' + formatMetric(lang, 1 / effective, '', 2)]]
     : [];
   return (
     <section className="service-reading" data-short={short} aria-label={legends.serviceReading}>

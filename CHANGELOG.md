@@ -2,6 +2,9 @@
 
 ## [Non publié]
 
+<!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
+- Vous pouvez confier un bâtiment à un personnage pour de bon. Vous voyez le gain avant de choisir et son nom avant de le perdre en démolissant le bâtiment (O2.51).
+
 - **Chaque monde a sa propre durée du jour (O1.99).** Sur vos mondes, appuyez sur l’heure pour voir l’aube, le coucher du soleil, la durée du jour et la météo des 24 prochaines heures de jeu.
 
 - Quand le stock de silicium est vide, les pièces des Forgés passent en premier, puis les fermes et les autres industries se partagent automatiquement le reste selon leurs besoins (O5.33).

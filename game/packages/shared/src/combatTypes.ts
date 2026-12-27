@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§5, 7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
@@ -249,6 +250,8 @@ export interface GroundVehicle {
   transitionAt: number | null;
   serviceAt: number | null;
   warehouse: boolean;
+  /** Only the owner receives the rate for a unit in a warehouse. */
+  retrievalRate?: number;
   posture: GroundPosture;
   priority: CombatPriority;
   carrierId?: string;

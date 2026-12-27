@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 import { reviewDescent, landingRights } from './combatDescent.js';
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
@@ -28,7 +29,7 @@ import { guards, notices } from '../messages/catalogue.js';
 import { instrumentGrid } from './combatGrid.js';
 import { workingRigs } from './harvest.js';
 import {
-  colonyGraceUntilMs, combatDistance, evalJunkAmount, isLiveJunk, INTEL_TIER_STRATEGIC, shieldDeadlineMs,
+  siteRate, colonyGraceUntilMs, combatDistance, evalJunkAmount, isLiveJunk, INTEL_TIER_STRATEGIC, shieldDeadlineMs,
   type CombatBoard, type CombatOperation, type CombatShip, type DefenseWorld, type GroundWorld,
   type RaidWorld, type ShipContact, type Vec2,
   refusalDetail,
@@ -351,7 +352,12 @@ export async function garrisonWorld(
     capacity: visibleStorage ? balances.capacity : { s: 0, m: 0, l: 0 },
     stored: visibleStorage ? balances.stored : { s: 0, m: 0, l: 0 },
     ...(canInstall ? await groundSlots(c, bodyId) : { slots: 0, occupied: 0, transitions: 0 }),
-    units: units.map((u) => asGroundVehicle(u, playerId, crews.get(u.id))), cards: [], lines: [], structures: [], supplies,
+    units: units.map((u) => ({
+      ...asGroundVehicle(u, playerId, crews.get(u.id)),
+      ...(u.warehouse_id && u.owner_id === playerId && {
+        retrievalRate: siteRate(body.service_rates, 'warehouse', u.warehouse_id),
+      }),
+    })), cards: [], lines: [], structures: [], supplies,
     visitors: canInstall ? await scopedContacts(c, playerId, nowMs, await instruments(c, playerId, nowMs), bodyId) : [],
   };
   // What the store gives each unit. A guest reads it for a unit that guards

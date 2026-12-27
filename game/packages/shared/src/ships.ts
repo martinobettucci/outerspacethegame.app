@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/BALANCE_LOG.md Round 35 | docs/DAT.md §14.90 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -11,6 +12,7 @@
  * 9 coques (Combat/Cargo/Civil × S/M/L) + vaisseau personnel + sonde.
  * Tous les chiffres [TUNE].
  */
+import { POST_MAX } from './buildingPosts.js';
 import { OXYGEN_PER_1000_PER_DAY } from './popv2.js';
 import type { CostBundle } from './resources.js';
 import type { HullCategory, HullSize, StarFuelType } from './types.js';
@@ -484,17 +486,24 @@ export const FUEL_TRANSFER_RADIUS_PC = 1;
 
 export type ProbeLevel = 1 | 2 | 3;
 export interface ProbeQuota {
+  /** Planetary pad only. A carrier has no building post. */
+  materialDiscount?: number;
   built: number;
   capacity: number;
   nextAt: string | null;
   maxLevel: 0 | ProbeLevel;
 }
 
-export function probeBuildCost(level: ProbeLevel): CostBundle {
+export function probeBuildCost(level: ProbeLevel, discount = 0): CostBundle {
   const result: CostBundle = { ...PROBE.buildCost };
   for (const cost of [PROBE.l2Surcost, PROBE.l3Surcost].slice(0, level - 1)) {
     for (const resource of Object.keys(cost) as (keyof CostBundle)[]) {
       result[resource] = (result[resource] ?? 0) + (cost[resource] ?? 0);
+    }
+  }
+  if (Number.isFinite(discount) && discount > 0) {
+    for (const resource of Object.keys(result) as (keyof CostBundle)[]) {
+      result[resource] = Math.ceil(result[resource]! * (1 - Math.min(POST_MAX, discount)) * 100 - 1e-9) / 100;
     }
   }
   return result;

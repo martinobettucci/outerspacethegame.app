@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/DAT.md §14.145 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §4.2 */
 /**
@@ -8,7 +9,7 @@
 import { teamMix, type TeamMix } from './mixedTeams.js';
 import { computeRates, type IndustryState, type RatesInput, type RatesResult } from './production.js';
 import type { Residents, StandbyLack } from './residents.js';
-import { serviceCrews, shortRates, type ServiceCrews, type ServicePost, type ServiceRates } from './serviceCrew.js';
+import { depotPostTonnes, ratesWithPosts, serviceCrews, siteRate, type ServiceCrews, type ServicePost, type ServiceRates } from './serviceCrew.js';
 import { REPAIR_STEEL_T_PER_HP } from './wear.js';
 
 /** What the rule reads and a team does not change. */
@@ -55,18 +56,19 @@ export interface ShiftResult {
 export function settleShift(input: ShiftInput): ShiftResult {
   const { residents, population } = input.world;
   const { actives, assigned, attending, posts } = input;
+  const depotTonnes = input.depotBonusT + depotPostTonnes(input.services);
   const underCrew = (hands: number, maintained: number, mix: TeamMix): ShiftResult['crewed'] => {
     const team = { hands, maintained, mix, population };
     const crews = serviceCrews(input.services, team);
-    const rates = shortRates(crews);
+    const rates = ratesWithPosts(crews, input.services);
     const repairHp = input.repairs.map(({ full, wear, top }) => {
-      const reach = top * (rates.workshop ?? 1);
+      const reach = top * siteRate(rates, 'workshop');
       return full ? Math.min(reach, wear) : reach;
     });
     const steel = (guestsOnly: boolean) => repairHp.reduce(
       (sum, hp, i) => (guestsOnly && !input.repairs[i]!.guest ? sum : sum + hp * REPAIR_STEEL_T_PER_HP), 0);
     return { team, crews, rates, repairHp,
-      storageCapT: input.storageBaseT + input.depotBonusT * (rates.depot ?? 1),
+      storageCapT: input.storageBaseT + depotTonnes * (rates.depot ?? 1),
       repairSteelNeeds: steel(false), repairSteelVisitors: steel(true) };
   };
 

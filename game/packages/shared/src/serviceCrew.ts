@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/BACKLOG.md#O5-25 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /**
  * A building without a recipe follows its staff: full service from the crew the
  * panel recommends, then the bell of the industries, never less than its bottom.
  * Pure rules: the server reads the team of the world once and stores the rates.
  */
+import { BUILDING_POSTS } from './buildingPosts.js';
+import { depotStorageT } from './structures.js';
 import type { BuildingKey } from './buildings.js';
 import { SHIP_RETRIEVE_HOURS } from './docks.js';
 import { EFFICIENCY_MU, efficiency } from './formulas.js';
@@ -35,13 +38,20 @@ export const crewNeeded = (key: BuildingKey, level: 1 | 2 | 3, population: numbe
 export const serviceRate = (present: number, needed: number) =>
   present + 1e-9 >= needed ? 1 : efficiency(EFFICIENCY_MU * Math.max(0, present) / needed);
 
-export interface ServicePost { key: BuildingKey; level: 1 | 2 | 3; workforce: number; staffedDays?: number }
+export interface ServicePost {
+  id?: string;
+  key: BuildingKey;
+  level: 1 | 2 | 3;
+  workforce: number;
+  staffedDays?: number;
+  postBonus?: number;
+}
 export interface ServiceTeam { hands: number; maintained: number; mix: TeamMix; population: number }
 /** One kind of service on a world: workers who count, workers needed, rate. */
 export interface ServiceCrew { present: number; needed: number; rate: number }
 export type ServiceCrews = Partial<Record<ServiceKey, ServiceCrew>>;
-/** Rates below 1 only: a world with enough staff has nothing to store. */
-export type ServiceRates = Partial<Record<ServiceKey, number>>;
+/** Absent service rates mean one. Absent post benefits mean zero. */
+export type ServiceRates = Partial<Record<ServiceKey, number>> & { posts?: Record<string, number> };
 
 /** Active buildings of one kind add their crews and their needs. */
 export function serviceCrews(posts: readonly ServicePost[], team: ServiceTeam): ServiceCrews {
@@ -59,7 +69,56 @@ export function serviceCrews(posts: readonly ServicePost[], team: ServiceTeam): 
 export function shortRates(crews: ServiceCrews): ServiceRates {
   return Object.fromEntries(Object.entries(crews).filter(([, { rate }]) => rate < 1).map(([key, { rate }]) => [key, rate]));
 }
-export const serviceRates = (posts: readonly ServicePost[], team: ServiceTeam) => shortRates(serviceCrews(posts, team));
+/** The crew remains a separate reading. A selected site has its own benefit.
+ * World services take their best holder only. Keep the two figures apart
+ * because a building can also make equipment outside its main activity. */
+export function ratesWithPosts(crews: ServiceCrews, sites: readonly ServicePost[]): ServiceRates {
+  const rates = shortRates(crews);
+  for (const { key, id, postBonus: bonus } of sites) {
+    if (!bonus || !isService(key)) continue;
+    const effect = BUILDING_POSTS[key]?.effect;
+    if (!effect || effect === 'storage') continue;
+    switch (effect) {
+      case 'articles': case 'retrieval': case 'hulls': case 'units': case 'arms':
+        if (id) (rates.posts ??= {})[id] = bonus;
+        break;
+      default: {
+        const posts = (rates.posts ??= {});
+        posts[effect] = Math.max(posts[effect] ?? 0, bonus);
+      }
+    }
+  }
+  return rates;
+}
+
+/** The primary service is shared on these buildings. Prices, trade
+ * limits and hails have their own units, read directly at the point of use. */
+export function pooledEffect(key: ServiceKey) {
+  const effect = BUILDING_POSTS[key]?.effect;
+  switch (effect) {
+    case 'sight': case 'support': case 'care': case 'births': case 'gates':
+    case 'cycles': case 'habitats': case 'repairs': return effect;
+    default: return undefined;
+  }
+}
+
+/** A common service or the job of the selected site. */
+export function siteRate(rates: ServiceRates, key: ServiceKey, id?: string | null, base = 1): number {
+  const post = pooledEffect(key) ?? id;
+  return (rates[key] ?? base) * (1 + (post ? rates.posts?.[post] ?? 0 : 0));
+}
+
+/** A foundry has its own military clock. For ordinary equipment only the
+ * selected port improves its speed. A sight or a birth rate cannot do it. */
+export function articleRate(rates: ServiceRates, key: BuildingKey, id: string): number {
+  if (!isService(key)) return 1;
+  return key === 'spaceport' ? siteRate(rates, key, id) : rates[key] ?? 1;
+}
+
+export const depotPostTonnes = (sites: readonly ServicePost[]) => sites.reduce((sum, site) =>
+  site.key === 'depot' ? sum + depotStorageT(site.level) * (site.postBonus ?? 0) : sum, 0);
+
+export const serviceRates = (posts: readonly ServicePost[], team: ServiceTeam) => ratesWithPosts(serviceCrews(posts, team), posts);
 
 /** The two military lines keep their own clock, one building at a time. This is
  * the share of it that belongs to the crew. */

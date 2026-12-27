@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # ATG — Decision JOURNAL (raw log)
 
 > Append-only, chronological log of raw design decisions as they were made.
@@ -11898,3 +11899,19 @@ with the delivery described in DAT §14.141.
 Both peoples can eat every food and a farm can move work to another line. A choice between parts and cells would ask the player to manage a small daily need. Give the parts first call on arrivals, then use the common proportional share for farms and other industries. Keep the parts date and the missing input visible. The workshop occupies the row alone. Migration 144 removes the preference and keeps the owner change trigger for workshop orders.
 
 Two limits matter. A shortage below the convergence tolerance can take silicon from parts. A chassis on standby takes none, and releasing its share can make cells that wake it. Use the exact silicon debit for maintenance and reconcile service with the share kept for parts when standby leaves silicon unused. The tests cover these limits, a farm with three foods and conservation over 256 seeded worlds. An extra check on 1,000 worlds with varying water and cell supplies found a maximum balance error below 10⁻¹⁵ tonnes per day.
+
+## 2026-12-27 — A character runs a building (O2.51)
+
+A post uses the existing binding for life. The person follows a transferred
+world and dies with the site or the colony. A vacancy is free. The post
+table in DESIGN_GUIDE §4.3 uses the work each building actually does. For
+example a probe starts at once so the pad saves material, and a headquarters
+grants only a right. In Round 60 the best council and holder together raise
+the output of a mine or farm by at most 23.2 %. Existing specialities compete for one
+benefit. See DAT §14.155 and SCHEMA §143 for atomic orders and losses.
+
+The unit suites pass for the shared rules (2,960), server (3,681) and
+client (10,793). The four packages pass type checking, the workspace
+build succeeds and all 91 campaign configuration checks pass. The
+database runs at both speeds and the six played views with a review of
+the pictures remain open.

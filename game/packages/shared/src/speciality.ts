@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.97 */
 /**
  * What the statistic of a character does. One table for the server, which
@@ -38,9 +39,11 @@ export interface SpecialityEffect {
   post: SpecialityPost;
 }
 
-/** The best draw the pods can give. Anything above comes from no pod. */
-export const SPECIALITY_MAX_ROLL =
-  RARITY_BASELINE_BONUS * RARITY_TIER_INDEX.legendary * STAT_ROLL_RANGE[1];
+/** The best draw at the same precision as a pod. A clipped draw cannot
+ * exceed the printed and stored maximum, even by a rounding error. */
+export const SPECIALITY_MAX_ROLL = Number(
+  (RARITY_BASELINE_BONUS * RARITY_TIER_INDEX.legendary * STAT_ROLL_RANGE[1]).toFixed(6),
+);
 
 /** One more hail for each two points of the statistic, one at least. [TUNE] */
 export const SPECIALITY_HAILS_PER_ROLL = 50;
@@ -79,7 +82,7 @@ export function specialityEffects(person: {
   boundHostType?: string | null;
 }): SpecialityEffect[] {
   const roll = specialityRoll(person.role, person.statRolls);
-  if (!roll) return [];
+  if (!roll || person.boundHostType === 'building') return [];
   const seated = person.boundHostType === 'planet';
   const aboard = person.boundHostType === 'ship';
   return EFFECTS[person.role]

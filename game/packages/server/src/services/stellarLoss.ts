@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
@@ -9,7 +10,7 @@ import type pg from 'pg';
 import { destroyShip } from './combatDamage.js';
 /** @spec docs/BACKLOG.md#O6-73 | docs/DAT.md §14.100 */
 import { settleWorldNow } from '../sim/lossSettlement.js';
-import { deaths } from '../observatory/business.js';
+import { loseBuildingStaff } from '../observatory/business.js';
 import { article } from '../observatory/materiel.js';
 import { annihilate } from '../observatory/clocks.js';
 
@@ -67,11 +68,6 @@ export async function evacuateStores(
     [id],
   );
   for (const g of goods) await article(c, at, 'planet:' + g.id, 'destroyed', g.item_key, 1, 'nova');
-  const { rows: staff } = await c.query<{ id: string }>(
-    `DELETE FROM npcs n USING buildings b
-   WHERE b.body_id=$1 AND n.bound_host_type='building' AND n.bound_host_id=b.id RETURNING n.id`,
-    [id],
-  );
-  await deaths(c, at, 'nova', staff);
+  await loseBuildingStaff(c, at, id, 'nova');
   await annihilate(c, id, at);
 }

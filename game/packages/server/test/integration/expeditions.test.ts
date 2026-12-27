@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @verifies docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
@@ -9,6 +11,9 @@ import type { ExpeditionDraft, ExpeditionWing, Objective } from '@atg/shared';
 import { engineTravel, FLEET_REVIEW_MS } from '@atg/shared';
 import { config } from '../../src/config.js';
 import { revokeChart } from '../../src/services/diplomacyCharts.js';
+import { assignBuildingPost } from '../../src/services/buildingPosts.js';
+import { orderTransaction } from '../../src/services/orderTransaction.js';
+import { recomputePlanetRates } from '../../src/sim/rebase.js';
 import { reviewFlight } from '../../src/services/fleetTravel.js';
 import { sendExpedition, stopPursuit } from '../../src/services/expeditions.js';
 import {
@@ -294,6 +299,31 @@ async function prey() {
   return { ...api, scout, right, mark, now, goal, track };
 }
 describe('Paid pursuit under the last scanner', () => {
+  it('stops a pursuit at the instant a borrowed telescope loses the extra range of its holder', async () => {
+    const { s, me, spy, right, now, track, log } = await prey();
+    // The target is 265 pc from the lens. With a full crew its horizon
+    // goes from 260 pc to 274.4 pc, enough to see the target only on duty.
+    const world = await s.planet(spy, { dx: 281 });
+    const telescope = await s.building(world, 'telescope', 1);
+    await s.stock(world, 'water', 10);
+    await s.stock(world, 'food_1', 10);
+    const person = await s.row(
+      `INSERT INTO npcs(owner_id,gender,face,people,role,rarity,stat_rolls)
+       VALUES($1,'she',1,'human','scientist','rare',$2) RETURNING id`, [spy, { intel_bonus: 0.18 }]);
+    await pool.query(`INSERT INTO planet_shares(giver_id,guest_id,body_id,kind,telescope_id)
+      VALUES($1,$2,$3,'telescope',$4)`, [spy, me, world, telescope]);
+    await pool.query('UPDATE ships SET x=$2 WHERE id=$1', [right, s.x + 16]);
+    const seen = async () => (await combatBoard(pool, me, now)).contacts.some((contact) => contact.id === right);
+    expect(await seen()).toBe(false);
+    await assignBuildingPost(pool, spy, world, telescope, person!.id, now);
+    expect(await seen()).toBe(true);
+    const chase = await track();
+    expect(chase.result).toBe('flying');
+    await s.stock(world, 'water', 0);
+    await orderTransaction(pool, (c) => recomputePlanetRates(c, world, now + 1));
+    expect((await log(chase.id))!.outcome).toBe('lost');
+  });
+
   it('loses the chase on revocation of the last borrowed scope even if re-granted before arrival', async () => {
     const { s, me, spy, right, scout, now, track, arrive, muster, read, log } = await prey();
     const site = await s.planet(spy, { dx: 16 });

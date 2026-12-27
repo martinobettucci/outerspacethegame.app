@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # ATG — Across The Galaxies · GAMEBOOK (canonical rules)
 
 > This file is the single source of truth for game rules and architecture
@@ -378,7 +379,7 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   negative, and any production surplus remains ordinary tradable stock.
 - **Extinction strips ownership.** The world reverts to wild **keeping
   its buildings and unlocked knowledge** (a recolonizer's windfall);
-  installed governors die with it (host-fate).
+  its governors and the holders of its building posts die with the colony.
 - **No moral guardrails** on demographic choices (ship away your actives,
   dump your seniors — "no honor"); the counterweight is **observability**:
   good telescopes read a world's deaths and exoduses by category, so a
@@ -452,15 +453,15 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
 - **People decides supplies.** A person has the same needs aboard a ship as in the population of a world. Humans and Vess take food, water and oxygen. Both eat the three foods: preserved food is the best for Humans, cultured meals for Vess, staple rations serve both less well (DESIGN_GUIDE §4.2). Forged take coolant water and fuel cells.
 - **A Forged never starves.** Without cells or coolant it goes on standby, gives no bonus and wakes when supplied. A ship cannot leave with too few active hands. A flight under way goes on.
 - **A character's role is flexible** — a **pilot** can serve either as **ship
-  crew** or as a **governor**. (Roles determine which hosts an NPC can bind to.)
+  crew** or as a **governor**, or run a **spaceport**. Each post accepts its own roles.
 - **Civil pilots** specifically:
   - in a ship's **crew** → **reduce the accident risk of population/settler
     trips** (§19);
   - as a **governor** → enable **safer landing & leaving**, both for you and for
     your planet's visitors.
 - **Binding is permanent and shares the host's fate — with TWO exceptions.**
-  An NPC is installed on a ship, a vehicle, a planet or, once O2.51 is built,
-  a building; never on a resource. If the ship is destroyed, the NPC dies with it. A ship
+  An NPC is installed on a ship, a vehicle, a planet or a building. A resource
+  cannot hold a character. If the ship is destroyed, the NPC dies with it. A ship
   without fuel keeps its crew alive until the rations of its living members run out (§6).
   **Warehouse (canon): while a vehicle is stored there, its crew may
   disembark and return to the player's hand. Founding: the ship that founds
@@ -471,12 +472,15 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   conqueror** — they serve the *world*, not the owner, so they transfer with
   it (exactly as they do when a planet is traded). Permanence is never
   launderable: no event un-binds a living NPC.
-- **A character can run a building** (owner, 2026-12-26; not built yet). One
+- **A character can run a building** (owner, 2026-12-26). One
   post for each building, which accepts only some roles: a spaceport takes an
   engineer or a pilot, never a merchant. The character gives that building a
   bonus drawn from their own statistic. The assignment is permanent, as for a
   governor: the character is lost with the building, demolition included, and
-  passes to the winner of a conquest. Roles and bonuses: BACKLOG O2.51.
+  passes to the winner of a conquest or the recipient of a sale or gift.
+  A dismantling names the person lost before the order. The end of a
+  colony also costs its holders. DESIGN_GUIDE §4.3 gives the roles and
+  effects, including the headquarters that grants only a right.
 - This closes an economic loop: loot boxes (a resource sink) → NPCs → bound to
   assets → lost on destruction → buy more.
 

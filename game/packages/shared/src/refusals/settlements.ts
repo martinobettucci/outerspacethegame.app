@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -341,6 +342,11 @@ export const settlements = {
     'Construisez cette infrastructure sans sélectionner de case.',
   ),
   repairsAreProgress: pair('Repairs are in progress.', 'Réparations en cours.'),
+  postNeedsWorkingSite: pair('Choose a finished building in working order.', 'Choisissez un bâtiment achevé et en état de marche.'),
+  noBuildingPost: pair('This building has no post.', 'Ce bâtiment n’a pas de poste.'),
+  postTaken: pair('Someone already runs this building.', 'Une personne dirige déjà ce bâtiment.'),
+  postRoleRefused: pair('Choose one of the roles listed for this post.', 'Choisissez l’un des métiers indiqués pour ce poste.'),
+  postChanged: pair('The post has changed. Review the demolition again.', 'Le poste a changé. Vérifiez à nouveau la démolition.'),
   buildingNotFound: pair('Building not found.', 'Bâtiment introuvable.'),
   productionBuildingsShipyardsBeRetooled: pair(
     'Only production buildings and shipyards can be retooled.',

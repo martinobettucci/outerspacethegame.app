@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/MANUAL_PLAN.md §10.101 | docs/GAME_BOOK.md §12 */
@@ -46,8 +47,8 @@ export const exchangeEn = {
   specialities: {
     look: 'Every character is she, he or androgynous, and has a face. Both are drawn at recruitment and last for life, even after a sale. They change neither abilities nor price.',
     lead: 'Each card states what the speciality does and the figure drawn for this person. The figure drawn never changes. Two characters of one speciality and one rarity can be far apart, so compare the cards before you assign anyone.',
-    post: 'A character without a post has no effect. Assign the recruit to a ship, or install a governor on a world. A specialist aboard works on your world while the ship is docked there. In orbit or in flight, this work stops.',
-    best: 'On one world or one ship, the best specialist of each kind counts alone. Only pilots add up.',
+    post: 'A character without a post has no effect. Assign the recruit to a ship, a government or a building. A building lists the roles it accepts and shows the gain before you assign someone for good. The card then gives their workplace. A specialist aboard works on your world while the ship is docked there. In orbit or in flight, this work stops.',
+    best: 'For the same effect on a world or ship, only the best specialist counts. Pilots aboard the same ship add up. Each permanent post serves its own building.',
     roles: {
       pilot: (divisor: number, base: string) => `Fewer settlers lost on each flight of the ship. Without a pilot, the base risk of a crossing is ${base}. A pilot takes off the figure drawn divided by ${divisor}, and the card gives the points removed. With enough pilots, nobody is lost to the crossing itself. No effect in office.`,
       engineer: 'Shorter construction and upgrades on the world. The duration is set when you give the order. The ships of the yard keep their own.',

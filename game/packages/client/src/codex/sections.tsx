@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/MANUAL_PLAN.md §§5, 10.128 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -120,6 +121,8 @@ import { ColonyGrant } from '../components/ColonyGrant';
 import { ENGINE_TYPES, HABITAT, INTEL_TIER_STRATEGIC, populationLimit } from '@atg/shared';
 import { engineShift } from '../components/EngineComparison';
 import { tankLabel } from '../i18n/displayUnits';
+import { BUILDING_POSTS, MAX_RESEARCH_DISCOUNT, POST_MAX, POST_SHARE, SPECIALITY_MAX_ROLL, competesForSpeciality, type BuildingKey } from '@atg/shared';
+import { postEffect, postPercent, postRoles, postWords } from '../i18n/buildingPosts';
 import { buildingGuideFr } from './buildingGuideFr';
 import { levelMark, term, titleTerm } from '../i18n/catalogue';
 import { BUILDING_CODEX, CODEX_BUILDING_KEYS } from './codexBuildings.ts';
@@ -418,6 +421,11 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <p>{c.purpose}</p>
       <p>{c.buildings.review}</p>
       <p>{c.buildings.levelReview}</p>
+      <h3>{postWords[lang].title}</h3>
+      <p>{c.buildings.post}</p>
+      <p>{c.buildings.postRule(postPercent(lang, POST_SHARE), postPercent(lang, POST_MAX), postPercent(lang, MAX_RESEARCH_DISCOUNT))}</p>
+      <p>{c.buildings.postSupply}</p>
+      <p className="ls-codex-warn">{c.buildings.postLoss}</p>
       <Passage topic="works" />
       <p>{c.buildings.worksGoods(WORK_START_HOURS, WORK_KEPT_DAYS)}</p>
       <p>{c.buildings.worksStop}</p>
@@ -476,6 +484,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
           <ul className="ls-codex-facts">
             {entries.map((key) => {
               const e = (lang === 'fr' ? buildingGuideFr : BUILDING_CODEX)[key]!;
+              const post = BUILDING_POSTS[key as BuildingKey];
               return (
                 <li className="ls-codex-fact" key={key}>
                   <span>
@@ -483,6 +492,11 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
                     {e.instances === 'single' ? c.buildings.single : c.buildings.multiple}
                     <br />
                     {e.role} {e.note}
+                    <br />
+                    {post ? <>
+                      {postRoles(lang, key as BuildingKey)} · {c.buildings.postMax} · {postEffect(lang, post.effect,
+                        competesForSpeciality(post.effect) ? SPECIALITY_MAX_ROLL : POST_MAX)}
+                    </> : postWords[lang].noPost}
                   </span>
                 </li>
               );

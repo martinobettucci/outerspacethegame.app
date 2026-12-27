@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -35,7 +36,7 @@ import { requireFlightStores } from './lifeSupport.js';
 import {
   gateTollMult,
   ALL_RESOURCE_IDS,
-  STARGATE_BUILD_HOURS,
+  gateBuildHours,
   STARGATE_COST,
   STARGATE_PROPOSAL_TTL_HOURS,
   STARGATE_SPLIT_COST,
@@ -79,6 +80,11 @@ async function lockOwnedShip(
     throw new CommandError('forbidden', notices.doNotCommandShip);
   }
   return ship;
+}
+
+async function hoursAtYard(client: pg.PoolClient, world: string, player: string) {
+  const privilege = await privilegesAt(client, world, player);
+  return gateBuildHours(privilege.industrialDuration, await serviceRateOf(client, world, 'stargate_yard'));
 }
 
 /** Construit un gate entre le monde du yard et un AUTRE monde possédé. */
@@ -148,11 +154,8 @@ export async function buildStargate(
       );
     }
     await payCost(client, yardBodyId, origin.climate, STARGATE_COST, nowMs);
-    const privilege = await privilegesAt(client, yardBodyId, playerId);
-    const pace = await serviceRateOf(client, yardBodyId, 'stargate_yard');
-    const completesAt = new Date(
-      Math.ceil(nowMs + (STARGATE_BUILD_HOURS * privilege.industrialDuration * 3_600_000) / timeScale / pace),
-    );
+    const hours = await hoursAtYard(client, yardBodyId, playerId);
+    const completesAt = new Date(Math.ceil(nowMs + hours * 3_600_000 / timeScale));
     const { rows: created } = await client.query(
       `INSERT INTO stargates (a_body_id, b_body_id, owner_id, status, completes_at, created_at)
        VALUES ($1, $2, $3, 'building', $4, $5) RETURNING id`,
@@ -620,11 +623,8 @@ export async function respondStargateProposal(
     // LES DEUX moitiés, chacune chez soi (cristal résolu par climat).
     await payCost(client, prop.from_body_id, origin.climate, STARGATE_SPLIT_COST, nowMs);
     await payCost(client, prop.to_body_id, dest.climate, STARGATE_SPLIT_COST, nowMs);
-    const privilege = await privilegesAt(client, prop.from_body_id, prop.proposer_id);
-    const pace = await serviceRateOf(client, prop.from_body_id, 'stargate_yard');
-    const completesAt = new Date(
-      Math.ceil(nowMs + (STARGATE_BUILD_HOURS * privilege.industrialDuration * 3_600_000) / timeScale / pace),
-    );
+    const hours = await hoursAtYard(client, prop.from_body_id, prop.proposer_id);
+    const completesAt = new Date(Math.ceil(nowMs + hours * 3_600_000 / timeScale));
     const { rows: created } = await client.query(
       `INSERT INTO stargates (a_body_id, b_body_id, owner_id, status, completes_at, created_at)
        VALUES ($1, $2, $3, 'building', $4, $5) RETURNING id`,
@@ -677,6 +677,7 @@ export async function listStargateProposals(
     id: string;
     fromBodyId: string;
     fromBodyName: string;
+    buildHours: number;
     toBodyId: string;
     proposerName: string;
     createdAt: string;
@@ -692,7 +693,7 @@ export async function listStargateProposals(
   return orderTransaction(pool, async (client) => {
     await expireStaleProposals(client);
     const { rows: incoming } = await client.query(
-      `SELECT p.id, p.from_body_id, fb.name AS from_name, p.to_body_id,
+      `SELECT p.id, p.from_body_id, fb.name AS from_name, p.to_body_id, p.proposer_id,
               pl.display_name AS proposer_name, p.created_at
        FROM stargate_proposals p
        JOIN bodies tb ON tb.id = p.to_body_id
@@ -711,11 +712,19 @@ export async function listStargateProposals(
        LIMIT 20`,
       [playerId],
     );
+    // The host yard pays the time on both consensual and local orders.
+    // Send only the duration to the partner, never the crew or the holder.
+    const buildHours = new Map<string, number>();
+    for (const r of incoming) {
+      if (buildHours.has(r.from_body_id)) continue;
+      buildHours.set(r.from_body_id, await hoursAtYard(client, r.from_body_id, r.proposer_id));
+    }
     return {
       incoming: incoming.map((r) => ({
         id: r.id,
         fromBodyId: r.from_body_id,
         fromBodyName: r.from_name,
+        buildHours: buildHours.get(r.from_body_id)!,
         toBodyId: r.to_body_id,
         proposerName: r.proposer_name,
         createdAt: new Date(r.created_at).toISOString(),

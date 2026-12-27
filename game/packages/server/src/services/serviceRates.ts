@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/SCHEMA.md §126 | docs/DAT.md §14.107 */
-/** Reads the rates written by the computation of a world. Nothing here computes
- * one. The computation records here which quays had opened before it lowers the
- * rate of a port. */
-import { quayWaitHours } from '@atg/shared';
+/** Read the crew and post shares written by the computation of a world.
+ * Queries and single orders apply the same share to the primary service.
+ * A port keeps the quays it has opened before its crew rate falls. */
+import { isService, pooledEffect, quayWaitHours, siteRate, type BuildingEffect, type BuildingKey, type ServiceKey, type ServiceRates } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
@@ -11,12 +12,24 @@ type Db = pg.Pool | pg.PoolClient;
 
 /** The rate of one kind of building inside a query. `body` is the alias of the
  * world. A kind that is not written runs in full. */
-export const rateSql = (body: string, kind: string) => `COALESCE((${body}.service_rates->>'${kind}')::float8,1)`;
+export function rateSql(body: string, kind: ServiceKey) {
+  const crew = `COALESCE((${body}.service_rates->>'${kind}')::float8,1)`;
+  const effect = pooledEffect(kind);
+  return effect ? `(${crew} * (1 + ${postSql(body, effect)}))` : crew;
+}
 
-export async function serviceRateOf(c: Db, bodyId: string, kind: string): Promise<number> {
-  const { rows: [body] } = await c.query(
-    'SELECT COALESCE((service_rates->>$2)::float8,1) AS rate FROM bodies WHERE id=$1', [bodyId, kind]);
-  return body?.rate ?? 1;
+/** The strongest holder of a shared service. Missing means a vacancy. */
+export const postSql = (body: string, effect: BuildingEffect) =>
+  `COALESCE((${body}.service_rates->'posts'->>'${effect}')::float8,0)`;
+
+export async function servicesOf(c: Db, bodyId: string): Promise<ServiceRates> {
+  const { rows: [body] } = await c.query<{ service_rates: ServiceRates }>(
+    'SELECT service_rates FROM bodies WHERE id=$1', [bodyId]);
+  return body?.service_rates ?? {};
+}
+
+export async function serviceRateOf(c: Db, bodyId: string, kind: BuildingKey, site?: string | null): Promise<number> {
+  return isService(kind) ? siteRate(await servicesOf(c, bodyId), kind, site) : 1;
 }
 
 /** The record of a quay already open, inside a query: the instant at which the

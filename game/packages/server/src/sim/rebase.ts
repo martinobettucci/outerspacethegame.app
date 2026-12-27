@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { bringWorks, openWorks, serveSites, writeWorks, type ServedWorks } from '../services/works.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
@@ -28,6 +29,7 @@ import { workingWorld,display } from '../observatory/clocks.js';
  */
 import {
   BASE_STORAGE_ALLOWANCE_T,
+  buildingBonus, buildingPostSupply, postRecoveryDays, type BuildingHolder,
   depotStorageT,
   breathesFromStock,
   type BuildingKey,
@@ -80,6 +82,7 @@ import {
   type RatesInput,
   type RatesResult,
 } from './production.js';
+import { refreshTracking } from '../services/pursuitWatch.js';
 import { keepOpenQuays } from '../services/serviceRates.js';
 import { settleDeathClocks } from './survival.js';
 import { evalShipHull, rebaseShipDrain, evalShipFuel, spentProbe, readCrews, shipRation, hoverFuelDue, survivalOverdue } from './shipDrain.js';
@@ -134,10 +137,14 @@ export interface ProductionSnapshot {
   illness: number;
   popAsOfMs: number | null;
   storageCapT: number;
-  /** Services short of staff, by kind. A kind that is absent runs in full. */
+  /** Only the owner may see the identities. */
+  holders: Record<string, BuildingHolder>;
+  /** Crew rates by kind and the active benefits by service or site. */
   serviceRates: ServiceRates;
   /** Share of the posts that the Forged on standby leave empty, and what they lack. */
   standby: { share: number; lacks: StandbyLack[] };
+  /** The last benefit seen by the owner and the borrowers of a telescope. */
+  formerSight: number;
   /** The port as the world had it written before this computation. */
   formerPort: { rate: number; openQuays: Record<string, number> | undefined };
   /** The crew behind the service of each active building, by its id. */
@@ -185,6 +192,7 @@ function idlePosts(
   rows: { id: string; key: string; level: number; status: string; recipe: string | null; lines: FarmLine[] | null;
     workforce: number; run_pct: number; config: Record<string, unknown> | null; staffed_at: Date | null }[],
   trades: Trades, adults: number, teamDays: (staffedAt: Date | null) => number | undefined,
+  holders: ProductionSnapshot['holders'],
 ): IndustryState[] {
   return rows.flatMap((b) => {
     const perDay = BUILDINGS[b.key as BuildingKey]?.batchesPerDayByLevel;
@@ -194,6 +202,7 @@ function idlePosts(
     const days = b.status === 'constructing' && !b.config?.upgradeTo ? 0 : teamDays(b.staffed_at);
     return [{ buildingId: b.id, key: b.key, level, recipe: b.recipe, lines: b.lines,
       baseBatchesPerDay: perDay[level - 1]! * tradeFactor(b.recipe, trades.active, adults),
+      ...(holders[b.id] && { postBonus: buildingBonus(b.key as BuildingKey, holders[b.id], holders[b.id]!.supplied) }),
       workforce: b.workforce, runPct: b.run_pct,
       ...(days !== undefined && { staffedDays: Math.max(0, days) }) }];
   });
@@ -256,9 +265,11 @@ export async function loadProductionSnapshot(
   }
 
   const { rows: buildingRows } = await client.query(
-    `SELECT id, key, level, status, workforce, run_pct, recipe, lines, config, staffed_at
-     FROM buildings WHERE body_id = $1 ORDER BY created_at, id`,
-    [bodyId],
+    `SELECT b.id,b.key,b.level,b.status,b.workforce,b.run_pct,b.recipe,b.lines,b.config,b.staffed_at,
+            b.combat_hp,b.abandoned_at,n.id AS holder_id,n.people,n.role,n.rarity,n.gender,n.face,n.stat_rolls
+       FROM buildings b LEFT JOIN npcs n ON n.building_id=b.id AND n.owner_id=$2
+      WHERE b.body_id=$1 ORDER BY b.created_at,b.id`,
+    [bodyId, body.owner_id],
   );
 
   // Réserves des pools AMM (marchés ACTIFS) : stock PHYSIQUE de la planète
@@ -404,6 +415,28 @@ export async function loadProductionSnapshot(
   const domesticMs = stopped ? Number(stopped.sealed_ms) : nowMs;
   const kept = keptForPeople(residentNeeds(residents, breathesFromStock(climate), 0));
   const sites = bringWorks(await openWorks(client, bodyId, opts.forUpdate), stockLines, stocks, kept, domesticMs);
+  // No second reading of the stores: use what the works have left at this
+  // instant. Only an active site contributes. Keep the person through a refit.
+  const holders: ProductionSnapshot['holders'] = {};
+  for (const b of buildingRows) {
+    if (!b.holder_id) continue;
+    const person = { role: b.role, statRolls: b.stat_rolls };
+    const supplied = buildingPostSupply(b.people, stocks, breathesFromStock(climate));
+    const working = supplied && !stopped && !body.awaiting_founders && b.status === 'active'
+      && !b.abandoned_at && (b.combat_hp ?? 1) > 0;
+    holders[b.id] = {
+      ...person, id: b.holder_id, people: b.people, rarity: b.rarity, gender: b.gender, face: b.face,
+      supplied, bonus: buildingBonus(b.key, person, working),
+    };
+  }
+  for (const industry of industries) {
+    const holder = holders[industry.buildingId];
+    if (holder) industry.postBonus = holder.bonus;
+  }
+  for (const service of services) {
+    const holder = holders[service.id];
+    if (holder) service.postBonus = holder.bonus;
+  }
   // G — gouvernance (GB §11, DG §4.1, chunk W) : sous l'exigence de
   // gouverneurs, le monde perd la part fixée par sa taille ; le vaisseau
   // personnel du propriétaire À QUAI compte comme un gouverneur temporaire.
@@ -510,8 +543,10 @@ export async function loadProductionSnapshot(
     illness: body.illness ?? 0,
     popAsOfMs: body.pop_as_of ? toMs(body.pop_as_of) : null,
     storageCapT: crewed.storageCapT,
+    holders,
     serviceRates: crewed.rates,
     standby: { share: awake < 1 ? standbyShare(assigned, pyramid.actives, hands) : 0, lacks: awake < 1 ? lacks : [] },
+    formerSight: body.service_rates?.posts?.sight ?? 0,
     formerPort: { rate: body.service_rates?.spaceport ?? 1, openQuays: body.config?.open_quays },
     serviceCrews: Object.fromEntries(services.flatMap((s) => {
       const crew = SERVICE_EFFECTS[s.key as ServiceKey] === 'clock' ? lineCrew(s, crewed.team) : crewed.crews[s.key as ServiceKey];
@@ -541,7 +576,7 @@ export async function loadProductionSnapshot(
     }, null),
     rates,
     shift: stopped ? null : shift,
-    idle: idlePosts(buildingRows, trades, pyramid.actives, teamDays),
+    idle: idlePosts(buildingRows, trades, pyramid.actives, teamDays, holders),
   };
 }
 
@@ -647,6 +682,14 @@ export async function recomputePlanetRates(
     [bodyId],
   );
 
+  // A pursuit is timed against the current sight circles. Re-arm it on
+  // appointment, loss of a supply, recovery and suspension of this post.
+  if (snap.formerSight !== (snap.serviceRates.posts?.sight ?? 0)) {
+    const { rows } = await client.query(
+      `SELECT guest_id AS player FROM planet_shares WHERE body_id=$1 AND kind='telescope'
+       UNION SELECT owner_id FROM bodies WHERE id=$1 ORDER BY player`, [bodyId]);
+    for (const { player } of rows) await refreshTracking(client, player, nowMs);
+  }
   if (snap.sealedMs != null) return snap;
   await settleDeathClocks(client, snap, nowMs);
   let earliestStockEdge: number | null = null;
@@ -663,6 +706,16 @@ export async function recomputePlanetRates(
         earliestStockEdge = at;
       }
     }
+  }
+  // A holder can wake on a delivery or as a dry store starts filling.
+  // Only schedule that edge if the missing supplies can all return.
+  for (const holder of Object.values(snap.holders)) {
+    if (holder.supplied) continue;
+    const days = postRecoveryDays(holder.people, snap.stocks, snap.rates.stockRates, breathesFromStock(snap.climate));
+    if (days === null) continue;
+    // At the threshold the store still counts as empty.
+    const at = nowMs + Math.floor(gameDaysToRealMs(days, config.TIME_SCALE)) + 1;
+    earliestStockEdge = Math.min(earliestStockEdge ?? Infinity, at);
   }
   // Bords à la hausse : le stockage TOTAL franchit un seuil du frein.
   const storageAt = storageReading(snap, nowMs, config.TIME_SCALE).storageNext?.atMs;

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 | docs/SCHEMA.md §079 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -91,6 +92,15 @@ export async function deaths(
     await observe(c, 'personnel', 'death:' + subject.id, now, { kind: 'death', cause });
   }
 }
+/** A ruin may keep the building. Record the people lost before that happens. */
+export async function loseBuildingStaff(c: pg.PoolClient, now: number, world: string, cause: 'nova' | 'extinction') {
+  const { rows } = await c.query<{ id: string }>(
+    'DELETE FROM npcs n USING buildings b WHERE b.body_id=$1 AND n.building_id=b.id RETURNING n.id',
+    [world],
+  );
+  await deaths(c, now, cause, rows);
+}
+
 export async function loseOfficers(
   c: pg.PoolClient,
   now: number,

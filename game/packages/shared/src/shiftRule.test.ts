@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/DAT.md §14.145 */
 /** @verifies docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
 /** The forecast of a team is the rule of the server, run on what Apply will leave. */
@@ -8,6 +10,7 @@ import { jobsOptimal } from './popv2.js';
 import { recipesForBuilding } from './recipes.js';
 import { emptyResidents } from './residents.js';
 import { ALL_RESOURCE_IDS, type ResourceId } from './resources.js';
+import { articleRate, siteRate } from './serviceCrew.js';
 import { draftShift, settleShift, type ShiftInput } from './shiftRule.js';
 
 const plenty = Object.fromEntries(ALL_RESOURCE_IDS.map((r) => [r, 10_000])) as Record<ResourceId, number>;
@@ -37,6 +40,62 @@ const served = (line: IndustryState, input: ShiftInput) => computeRates({
 const industries = ALL_BUILDING_KEYS.filter((k) => BUILDINGS[k].batchesPerDayByLevel)
   .flatMap((key) => recipesForBuilding(key).map((recipe) => ({ key, recipe })));
 const recipeOf = (recipe: { id: string; extraction?: boolean }) => (recipe.extraction ? 'extract:ore' : recipe.id);
+
+describe('A character at work', () => {
+  it.each(industries)('accelerates the batches of $key ($recipe.id) including its forecast, never its yield', ({ key, recipe }) => {
+    const line = post(key, 1, recipeOf(recipe));
+    const input = world([line]);
+    const before = settleShift(input).rates.industries[0]!;
+    expect(before.effBatchesPerDay).toBeGreaterThan(0);
+    const held = { ...line, postBonus: 0.1 };
+    const after = settleShift(world([held])).rates.industries[0]!;
+    expect(after.effBatchesPerDay).toBeCloseTo(before.effBatchesPerDay * 1.1, 10);
+    const draft = draftShift(world([], { assigned: line.workforce }), { buildingId: 'b', workforce: line.workforce, runPct: 100 }, held);
+    expect(settleShift(draft).rates.industries[0]).toEqual(after);
+  });
+
+  it('still consumes the deposit, leaves trace alone, and stops on a pause or exhausted deposit', () => {
+    const mine = { ...post('mine', 1, 'extract:ore'), postBonus: 0.12 };
+    const mineRates = (deposits: { ore?: number }, runPct = 100) =>
+      settleShift(world([{ ...mine, runPct }], {}, { deposits })).rates;
+    const active = mineRates({ ore: 500 });
+    expect(active.depositRates.ore).toBeCloseTo(-active.industries[0]!.effBatchesPerDay);
+    expect(mineRates({}).industries[0]!.effBatchesPerDay).toBe(2);
+    expect(mineRates({ ore: 0 }).industries[0]!.effBatchesPerDay).toBe(0);
+    expect(mineRates({ ore: 500 }, 0).industries[0]!.effBatchesPerDay).toBe(0);
+  });
+
+  it('keeps the range post out of the equipment clock even with a short crew', () => {
+    const input = world([], { services: [{ key: 'obs_station', id: 's', level: 1, workforce: 1, postBonus: 0.12 }] });
+    const { crewed } = settleShift(input);
+    const crew = crewed.crews.obs_station!.rate;
+    expect(crew).toBeLessThan(1);
+    expect(siteRate(crewed.rates, 'obs_station', 's')).toBeCloseTo(crew * 1.12);
+    expect(articleRate(crewed.rates, 'obs_station', 's')).toBe(crew);
+  });
+
+  it('keeps the crew reading, adds only the tonnes of the held depot and charges for extra repairs', () => {
+    const services = (['depot', 'clinic', 'residential', 'telescope', 'obs_station', 'workshop', 'stargate_yard',
+      'artificial_planet_yard', 'terraformer', 'spaceport', 'shipyard', 'warehouse'] as const)
+      .map((key) => ({ key, id: key + '-a', workforce: 10_000, postBonus: 0.1, level: 1 as const }));
+    const input = world([], { storageBaseT: 100, depotBonusT: 800, services: [
+      ...services, { key: 'depot', level: 3, workforce: 10_000 },
+    ], repairs: [{ full: false, wear: 1, top: 10, guest: true }] });
+    const { crewed } = settleShift(input);
+    expect(crewed.storageCapT).toBeCloseTo(920);
+    expect(crewed.repairHp[0]).toBeCloseTo(11);
+    expect(crewed.repairSteelNeeds).toBeGreaterThan(settleShift({ ...input, services: [] }).crewed.repairSteelNeeds);
+    for (const { key } of services) {
+      expect(crewed.crews[key]?.rate).toBe(1);
+      if (['spaceport', 'shipyard', 'warehouse'].includes(key)) {
+        expect(crewed.rates[key] ?? 1).toBe(1);
+        expect(crewed.rates.posts?.[key + '-a']).toBe(0.1);
+      } else if (key !== 'depot') expect(siteRate(crewed.rates, key)).toBeCloseTo(1.1);
+      expect(articleRate(crewed.rates, key, key + '-a')).toBeCloseTo(key === 'spaceport' ? 1.1 : 1);
+      expect(articleRate(crewed.rates, key, key + '-b')).toBe(1);
+    }
+  });
+});
 
 describe('The forecast of a team (§14.140)', () => {
   it('lists every industry of the catalogue', () => {

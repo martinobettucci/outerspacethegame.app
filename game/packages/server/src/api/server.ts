@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { tradeTargets } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DAT.md §14.106 */
@@ -183,6 +184,7 @@ import {
   installGovernor,
   previewGovernance,
 } from '../services/governance.js';
+import { assignBuildingPost } from '../services/buildingPosts.js';
 import {
   listComms,
   listMessages,
@@ -794,11 +796,23 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     }));
   });
 
+  app.post('/planets/:id/buildings/:buildingId/post', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const target = z.object({ id: z.string().uuid(), buildingId: z.string().uuid() }).safeParse(req.params);
+    const hand = governorSchema.strict().safeParse(req.body);
+    if (!target.success || !hand.success) return reply.status(400).send({ error: 'invalid_input' });
+    return wrap(reply, () =>
+      assignBuildingPost(deps.pool, player.id, target.data.id, target.data.buildingId, hand.data.npcId));
+  });
+
   app.post('/planets/:id/buildings/:buildingId/demolish', async (req, reply) => {
     const player = await requirePlayer(req);
     const { id, buildingId } = req.params as { id: string; buildingId: string };
+    const review = z.object({ holderId: z.string().uuid().nullish() }).strict().safeParse(req.body ?? {});
+    if (!review.success) return reply.status(400).send({ error: 'invalid_input' });
     try {
       const r = await demolishBuilding(deps.pool, player.id, id, buildingId, {
+        holderId: review.data.holderId ?? null,
         timeScale: deps.config.TIME_SCALE,
       });
       return { refunded: r.refunded, completesAt: r.completesAt.toISOString() };

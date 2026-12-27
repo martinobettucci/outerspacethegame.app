@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1, 11.2, 11.7 | docs/SCHEMA.md §131 | docs/DAT.md §§14.106, 14.133 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -363,9 +364,8 @@ async function transferWorld(c: pg.PoolClient, sale: Sale, buyer: string, nowMs:
   // The purchased listing has already closed, so it cannot be refunded by this pass.
   await voidExchangeAtPlanet(c, world.id, nowMs, { nextOwner: buyer });
   await c.query(
-    `UPDATE npcs SET owner_id=$2 WHERE owner_id=$3 AND (
-       (bound_host_type='planet' AND bound_host_id=$1) OR
-       (bound_host_type='building' AND bound_host_id IN (SELECT id FROM buildings WHERE body_id=$1)))`,
+    // The change of title transfers building holders (§143).
+    `UPDATE npcs SET owner_id=$2 WHERE owner_id=$3 AND bound_host_type='planet' AND bound_host_id=$1`,
     [world.id, buyer, listing.seller_id],
   );
   await c.query(

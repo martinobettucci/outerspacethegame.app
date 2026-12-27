@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1/§8.1 | docs/FLIGHT.md §2 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
@@ -10,7 +11,7 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
-import { rateSql } from './serviceRates.js';
+import { postSql, rateSql } from './serviceRates.js';
 
 /** Engine of a yard that was never retooled: the chemistry of the nearest star. */
 export async function natalEngine(client: pg.PoolClient, at: { x: number; y: number }): Promise<EngineType> {
@@ -31,6 +32,7 @@ export async function probeQuota(
   const day = Math.max(1, Math.round(GAME_DAY_SECONDS * 1000 / timeScale));
   const { rows: [pads] } = await client.query(
     `SELECT COALESCE(max(level), 0)::int AS max_level,
+            (SELECT ${postSql('b','probes')} FROM bodies b WHERE b.id=$1) AS discount,
             (SELECT ${rateSql('b','probe_pad')} FROM bodies b WHERE b.id=$1) AS rate
        FROM buildings WHERE body_id=$1 AND key='probe_pad' AND status='active'`,
     [bodyId],
@@ -42,7 +44,10 @@ export async function probeQuota(
        ORDER BY built_at`, [bodyId, new Date(nowMs - day)],
   );
   // A world has one pad: its level gives the figure.
-  return dailyLimit(receipts.map(r => r.built_at), probeStartsPerDay(pads.max_level, pads.rate ?? 1), pads.max_level, day);
+  return {
+    ...dailyLimit(receipts.map(r => r.built_at), probeStartsPerDay(pads.max_level, pads.rate ?? 1), pads.max_level, day),
+    ...(pads.max_level && pads.discount ? { materialDiscount: pads.discount } : {}),
+  };
 }
 
 function dailyLimit(receipts: Date[], capacity: number, maxLevel: 0 | ProbeLevel, day: number): ProbeQuota {

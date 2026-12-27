@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.6 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -7,6 +9,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { GEAR, HULLS, efficiency, unitBuildCost } from '@atg/shared';
+import { assignBuildingPost } from '../../src/services/buildingPosts.js';
 import { lockFleets } from '../../src/services/hullLocks.js';
 import { garrisonWorld } from '../../src/services/combatIntel.js';
 import { refreshAllyUnits, storedGroundCount } from '../../src/services/combatGround.js';
@@ -335,6 +338,31 @@ describe('O4 · siege, boarding and control', () => {
     expect((await s.row('SELECT owner_id FROM bodies WHERE id=$1', [bodyId]))?.owner_id).toBe(b);
   });
 
+  it('settles an appointment racing the actual end of an occupation on the same title', async () => {
+    const s = new CombatSite(pool), winner = await s.player(), owner = await s.player();
+    await military(s, winner);
+    const world = await s.planet(owner);
+    await s.planet(owner, { dx: 25 });
+    const shipId = await s.ship(winner, 'Nightfall', { hover: world });
+    const site = await s.building(world, 'depot');
+    const person = (await s.row(`INSERT INTO npcs(owner_id,gender,face,people,role,rarity)
+      VALUES($1,'he',1,'human','engineer','rare') RETURNING id`, [owner]))!.id;
+    await s.order(winner, { action: 'occupy', shipId, bodyId: world });
+    const hold = await s.row('SELECT id FROM combat_operations WHERE actor_id=$1', [shipId]);
+    const end = await s.edge('combat_operation', { id: hold!.id }, false);
+    const [post, conquest] = await Promise.allSettled([
+      assignBuildingPost(pool, owner, world, site, person, end.dueAt.getTime()), s.apply(end),
+    ]);
+    expect(conquest).toMatchObject({ status: 'fulfilled' });
+    expect(await s.row('SELECT owner_id FROM bodies WHERE id=$1', [world])).toEqual({ owner_id: winner });
+    const result = await s.row('SELECT owner_id,building_id FROM npcs WHERE id=$1', [person]);
+    if (post.status === 'fulfilled') expect(result).toEqual({ owner_id: winner, building_id: site });
+    else {
+      expect(post.reason).toMatchObject({ code: 'not_found' });
+      expect(result).toEqual({ owner_id: owner, building_id: null });
+    }
+  });
+
   it('preserves local balances, escorts, escrow refunds, historical grants and binds through occupation', async () => {
     const s = new CombatSite(pool), a = await s.player(), b = await s.player(), ally = await s.player();
     await military(s, a);
@@ -381,6 +409,8 @@ describe('O4 · siege, boarding and control', () => {
       owner_id: a, free_colonizer_granted: true, population: 5000, peoples,
     });
     expect(await s.count('SELECT id FROM npcs WHERE id=ANY($1::uuid[]) AND owner_id=$2', [[governor,merchant],a])).toBe(2);
+    expect(await s.row('SELECT owner_id,building_id FROM npcs WHERE id=$1', [merchant]))
+      .toEqual({ owner_id: a, building_id: market });
     expect(await s.count('SELECT id FROM npcs WHERE bound_host_id=$1 AND owner_id=$2', [captured,a])).toBe(2);
     expect(await s.row('SELECT * FROM ships WHERE id=$1', [captured])).toMatchObject({
       owner_id:a, auto_trade:[], combat_posture:'respond', combat_priority:'focus', combat_retaliate:true, combat_evade:true,

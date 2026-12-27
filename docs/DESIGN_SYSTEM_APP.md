@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # DESIGN SYSTEM EXTENSION — ATG
 
 > **Local twin of [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md)**, the global P2Enjoy
@@ -1982,7 +1983,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 - **One component.** `SpecialityLines` prints the same words on the reveal of a pod, on the roster, in the crew manifest and in the government. A raw statistic name never reaches the screen.
 - **Effect, then place.** First line, 13 px, light blue, tabular figures: the effect with its sign and its figure. Second line, 12 px, secondary text: where it applies. The figure is the applied one, at most two decimals. Settler losses read in points, because they are taken off another percentage. The points are those really removed, a sixth of the draw of a pilot. Hails read as whole numbers.
-- **According to the post.** A free person shows every post they can still take, a member of a crew only what a ship allows, a governor only what the office gives. An office without effect reads « No effect in office ».
+- **According to the post.** A free person shows the possible ship and office effects. A member of a crew shows only the ship effect, a governor only the office effect. A building holder gives the address of the post (§14.159). An office without effect reads « No effect in office ».
 - **The best one counts.** The roster says it once, above the cards, as soon as there are two people. The `?` beside its title opens « Specialities » in the Codex.
 - **Choosing a governor.** Two candidates of one type and rarity differ in the list by the effect written after the people. The chosen one shows the full sentence before the preview, because the office is for ever.
 - **Languages.** Sentences live in `i18n/specialityLabels.ts`, never joined from fragments. Numbers and percent signs follow the language.
@@ -2683,3 +2684,23 @@ In the population of the planet statistics, each people of the world reads its m
 
 English joins the sign to the figure, « 50% ». French puts a no-break space before it, « 50 % ». `percentSign` in `shared/src/vocabulary/terms.ts` writes it.
 
+### 14.159 · Who runs the building (O2.51)
+
+The building panel has a post of its own, separate from the team and the
+level review. Name the roles, the gain and what is missing. Where the
+building only grants a right, say why there is no post. For a vacancy list
+the people in hand who fit it. Each has their portrait, name, role and
+personal effect before selection. Give the figures with and without the
+candidate for a line, a depot, a radius or orbital works. Flag a stronger
+holder. A short stable name follows the person from the hand to the post,
+its review and any loss warning. Open a separate review with the name,
+place, gain, any restriction on its use and the permanent cost. Name the fate on demolition
+and on transfer. Require deliberate confirmation and a way back. A pending
+order cannot be sent twice. A refusal leaves a way back to a fresh reading.
+
+For a held post keep the portrait, name and current effect together, with
+the reason when idle. Show the post in rooms open to visits. On the
+character card name the building and world. A dismantling names exactly
+the person lost before the order. Reuse the bridge controls and focus
+behaviour, also at 1152 and on a phone. Keep the two languages and
+portraits of all three peoples and genders.

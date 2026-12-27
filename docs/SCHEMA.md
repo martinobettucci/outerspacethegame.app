@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # SCHEMA — PostgreSQL authoritative schema (ATG)
 
 > Source of truth for the applied schema: `game/packages/server/migrations/`
@@ -945,7 +946,7 @@ Rollback: stop the server, drop the table and the column. The rates chosen meanw
 
 O5.23, DESIGN_GUIDE §3.4.1, DAT §14.107.
 
-`bodies.service_rates jsonb NOT NULL DEFAULT '{}'`, an object by `bodies_service_rates_object`. One key per kind of building without a recipe that is short of staff, its value from 0.135 up to 1 excluded. A missing key reads 1, so a world with enough staff, a world not computed yet and a star all hold `{}`.
+`bodies.service_rates jsonb NOT NULL DEFAULT '{}'`, an object by `bodies_service_rates_object`. Each service rate different from one has its own key. A missing rate reads 1. See §143 for the effect of permanent posts.
 
 The value is derived. Only the computation of the rates of a world writes it, on the row it already holds. Existing worlds start with `{}` and get their first reading at their next computation, one game day later at the latest. No existing row is rewritten by the migration.
 
@@ -1062,3 +1063,21 @@ Rollback, API and simulation stopped: see the end of the migration. A work under
 ### 142 — Owner of a sale port (O3.12)
 
 `142_sale_port.sql`. `exchange_listings.port_owner_id` identifies the host at opening. Only the owner could open a sale through the listing order, so an older row without this field uses its seller. This also keeps an old stale listing from becoming a consignment. No rate, deposit or closed record is rewritten. A different owner invalidates the sale even if the market still exists.
+
+### 143 — A permanent post in a building (O2.51)
+
+`npcs.building_id` is the stored generated projection of `bound_host_id`
+for `bound_host_type = 'building'` only. A held post requires an owner and
+a host. A unique key allows one person per building. The foreign key to
+`buildings.id` deletes the person with the building, including a cascading
+loss. The two binding fields remain the only writable assignment.
+The trigger `atg_transfer_posts` follows a change between two owners of
+a world. It transfers all holders of that world's buildings in the same
+transaction, with the original host and statistic. Abandonment and dismantling
+delete the person explicitly before a ruin or a clearing plot can survive.
+
+The object in §126 keeps the crew rate under the building key. Its optional
+`posts` object records active fractions by site identifier or by shared
+effect, without names. An absent fraction is zero. Only the relevant
+activity applies the fraction, so its effective rate can exceed one.
+No new durable bonus is stored.

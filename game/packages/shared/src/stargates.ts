@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Stargates”; docs/GAME_BOOK.md §6; docs/DESIGN_GUIDE.md §9.3–§9.4. */
 /**
@@ -34,6 +35,9 @@ export const STARGATE_PROPOSAL_TTL_HOURS = 48;
 /** Durée du chantier (heures de jeu) [TUNE-v1 — non chiffrée par le
  * guide ; le yard limite la CONCURRENCE (1/niveau), pas la durée]. */
 export const STARGATE_BUILD_HOURS = 48;
+/** Both ends take the clock of the yard that makes the gate. */
+export const gateBuildHours = (industrialDuration: number, yardRate: number) =>
+  STARGATE_BUILD_HOURS * industrialDuration / yardRate;
 /** Dispersion maximale de sortie (pc) [TUNE — canon U(0–15)]. */
 export const STARGATE_EXIT_SCATTER_MAX_PC = 15;
 

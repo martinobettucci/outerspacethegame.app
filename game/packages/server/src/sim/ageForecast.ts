@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 import {
   ageResidents, bury, CHASSIS_COST, OVERHAUL_COST, WORKSHOP_CHASSIS_PER_DAY, chassisCapacity,
-  CLOCK_DAYS, CLOCK_FAMILIES, clockDeaths, clockPeoples,
+  CLOCK_DAYS, CLOCK_FAMILIES, siteRate, clockDeaths, clockPeoples,
   emptyResidents, FORECAST_DAYS, hasFullMedicineSupply, hasResidents, headcount, illnessDeathsPerDay,
   illnessDeltaV2, isInColonyGrace, LIVING, normalizeDemographicCounters, overcapDeathsPerDay,
   populationLimit, residentTotals, serviceChassis, settleResidents, UNEMP_GRACE_DAYS, UNEMP_TOLERANCE,
@@ -166,7 +167,7 @@ export function readAgeForecast(snap: ProductionSnapshot, nowMs: number, timeSca
     snap.workforce, snap.hands, snap.unempOverDays, snap.illness, snap.colonizedAtMs, snap.clockDeadlines,
     snap.chassisOrder, materials, rates.forgedAwake, rates.maintained, indicators.localRhos,
     rates.popNeeds, rates.popConsumption, isBreathless(snap), CLOCK_FAMILIES.map(f => isStarving(snap, f)),
-    snap.serviceRates.residential, snap.serviceRates.clinic,
+    siteRate(snap.serviceRates, 'residential'), siteRate(snap.serviceRates, 'clinic'),
     buildings.map(b => [b.key, b.status, b.level, b.workforce])]);
   const hit = recent.get(snap.bodyId);
   if (hit?.key === key) return hit.answer;

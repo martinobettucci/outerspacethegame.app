@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @verifies docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
@@ -5,6 +7,7 @@
 /** @verifies docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @verifies docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
+import { assignBuildingPost } from '../../src/services/buildingPosts.js';
 import {starfallReports} from '../../src/services/stellarReports.js';
 /** @verifies docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -444,6 +447,7 @@ describe('Public sales, sealed custody and title transfer', () => {
     await pool.query('UPDATE npcs SET account_bound_until=NULL WHERE id=$1', [person.id]);
     const listing = await sale(person.id, true);
     expect((await row('SELECT owner_id FROM npcs WHERE id=$1', [person.id])).owner_id).toBeNull();
+    await expect(assignBuildingPost(pool, owner.id, port, store, person.id)).rejects.toMatchObject({ code: 'not_found' });
     await close(listing.id);
     expect((await row('SELECT owner_id FROM npcs WHERE id=$1', [person.id])).owner_id).toBe(owner.id);
     expect((await board(owner)).history.find((l) => l.id === listing.id)?.status).toBe('unsold');
@@ -521,6 +525,12 @@ describe('Public sales, sealed custody and title transfer', () => {
     const lines = [{ recipe: 'food_2', on: false }, { recipe: 'food_1', on: true }];
     const farm = await row(`INSERT INTO buildings(body_id,key,level,status,recipe,lines,tile_index)
       VALUES($1,'farm',2,'active','food_2',$2,9) RETURNING id`, [port, JSON.stringify(lines)]);
+    const keeper = await row(`INSERT INTO npcs(gender,face,owner_id,role,people,rarity)
+      VALUES('he',2,$1,'scientist','human','rare') RETURNING id`, [owner.id]);
+    await assignBuildingPost(pool, owner.id, port, farm.id, keeper.id);
+    await pool.query("UPDATE npcs SET account_bound_until=now()+interval '1 day' WHERE id=$1", [keeper.id]);
+    expect((await asset(port)).blocked).toBeTruthy();
+    await pool.query('UPDATE npcs SET account_bound_until=NULL WHERE id=$1', [keeper.id]);
     const lot = await asset(port);
     expect(lot.planet?.deposits).toEqual(['carbon']);
     expect(lot.planet?.governors).toEqual(['mercantile']);
@@ -548,6 +558,8 @@ describe('Public sales, sealed custody and title transfer', () => {
     // The residents are the same people. The orders of the seller are gone.
     expect(await row('SELECT peoples,chassis_order FROM bodies WHERE id=$1', [port])).toEqual({ peoples, chassis_order: 0 });
     expect((await row('SELECT owner_id FROM npcs WHERE id=$1', [person.id])).owner_id).toBe(first.id);
+    expect(await row('SELECT owner_id,building_id FROM npcs WHERE id=$1', [keeper.id]))
+      .toEqual({ owner_id: first.id, building_id: farm.id });
     expect((await board(first)).selected?.markets[0]?.slots[1]).toBeNull();
     expect((await board(first)).selected?.publicWarehouse).toBe(false);
     expect(await localClaims(owner)).toMatchObject([{ reason: 'proceeds' }]);
@@ -972,6 +984,8 @@ describe('Physical stores inside a supernova',()=>{
    expect(await row('SELECT docked_body_id FROM ships WHERE id=$1',[safe.id])).toMatchObject({docked_body_id:owner.home})
    expect(await row('SELECT status,docked_body_id FROM ships WHERE id=$1',[avatar.id])).toMatchObject({status:'idle',docked_body_id:null})
    expect(await row('SELECT id FROM npcs WHERE id=ANY($1::uuid[])',[people.rows.map(p=>p.id)])).toBeUndefined()
+   expect((await row("SELECT evidence FROM economic_observations WHERE stream='personnel' AND source_key=$1",
+     ['death:' + people.rows[1]!.id])).evidence).toEqual({ kind: 'death', cause: 'nova' })
    expect(await row('SELECT id FROM planet_items WHERE body_id=$1',[port])).toBeUndefined()
    expect((await row("SELECT evidence FROM economic_observations WHERE stream='settlement' AND source_key=$1",[settled.id])).evidence)
      .toEqual({kind:'item',method:'fixed',paid:0.5,resource:'ore'})

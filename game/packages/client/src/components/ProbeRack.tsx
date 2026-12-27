@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
@@ -165,7 +166,7 @@ export function ProbeRack({
           id="probe-first-mine"
           world={planet}
           ships={ships}
-          oreT={probeBuildCost(level).ore ?? 0}
+          oreT={probeBuildCost(level, quota?.materialDiscount).ore ?? 0}
         />
       )}
     />
@@ -208,7 +209,7 @@ export function ProbeBench({
   const [picked, pick] = useState<string>();
   const available = waiting.filter((s) => !s.transfer && !s.anchoredProbeId && !s.followShipId);
   const ready = available.find((s) => s.id === picked) ?? (!picked ? available[0] : undefined);
-  const bill = Object.entries(probeBuildCost(level ?? 1));
+  const bill = Object.entries(probeBuildCost(level ?? 1, quota?.materialDiscount));
   const priceOk = bill.every(([resource, amount]) => stock(resource) >= amount);
   const slot = !!quota && quota.built < quota.capacity;
   // A refusal reaches the review, which stays open and names it.
@@ -281,7 +282,7 @@ export function ProbeBench({
           {stop && <small id="probe-stop">{stop}</small>}
           {reviewing && (
             <SpendReview title={words.probe(levelMark(lang, reviewing))} action={words.probeKey}
-              cost={probeBuildCost(reviewing)} held={stock} pay={() => build(reviewing)}
+              cost={probeBuildCost(reviewing, quota?.materialDiscount)} held={stock} pay={() => build(reviewing)}
               close={() => setReviewing(null)} before={<AboutSection kind="hull" itemKey="probe"><p>{gradeNote(reviewing)}</p></AboutSection>} />
           )}
           {!priceOk && <small>{legends.restockTheHighlightedMaterialsFirst}</small>}

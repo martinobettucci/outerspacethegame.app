@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -6,7 +7,7 @@
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import { readProject, tellProject, type ProjectNotice } from './projectNotice';
-import { formatPeople, formatWatch } from '../i18n/displayUnits';
+import { formatMetric, formatPeople, formatWatch } from '../i18n/displayUnits';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { industryLabels } from '../i18n/industryLabels';
 import { percentSign } from '@atg/shared';
@@ -43,6 +44,7 @@ function Review({ world, site, refresh, scale, close }: { close: () => void } & 
   const lang = usePanelLanguage();
   const legends = industryLabels[lang];
   const [before] = useState(world.quality);
+  const hours = TERRAFORM_HOURS / (site.service?.effective ?? 1);
   const [busy, lock] = useState(false);
   const [error, warn] = useState<ProjectNotice | null>(null);
   const ref = useDialogFocus(() => {
@@ -80,7 +82,7 @@ function Review({ world, site, refresh, scale, close }: { close: () => void } & 
             <small>{world.name} {legends.civicEngineering}</small>
             <h2>{legends.atmosphericCycle}</h2>
           </div>
-          <strong>{TERRAFORM_HOURS} {legends.gameHours}</strong>
+          <strong>{formatMetric(lang, hours, '', 2)} {legends.gameHours}</strong>
         </header>
         <div className="terra-preview">
           <div>
@@ -100,7 +102,7 @@ function Review({ world, site, refresh, scale, close }: { close: () => void } & 
           <span>
             {legends.onlyCapacityChangesResidentsDeposits}
           </span>
-          <span>{asReal((TERRAFORM_HOURS * 3_600_000) / scale, lang)}</span>
+          <span>{asReal((hours * 3_600_000) / scale, lang)}</span>
           {answer && <span role="alert">{readProject(lang, answer)}</span>}
         </div>
         <footer>

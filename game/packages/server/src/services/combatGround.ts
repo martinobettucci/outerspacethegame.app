@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -174,7 +175,7 @@ export async function changeUnit(
     if (slots.occupied + unitStats(unit.unit_key, unit.level).slots > slots.slots) {
       throw new CommandError('not_available', notices.areTooFewGarrisonSlots);
     }
-    if (unit.warehouse_id) hours = UNIT_DEPLOY_MINUTES[unit.size as VehicleSize] / 60 / await serviceRateOf(c, bodyId, 'warehouse');
+    if (unit.warehouse_id) hours = UNIT_DEPLOY_MINUTES[unit.size as VehicleSize] / 60 / await serviceRateOf(c, bodyId, 'warehouse', unit.warehouse_id);
     await c.query(
       "UPDATE ground_units SET status='installing',transition_at=$2 WHERE id=$1",
       [unit.id, new Date(nowMs + gameHoursMs(hours))],

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §11 | docs/FLIGHT.md §7 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -7,7 +9,7 @@ import { hull } from '../testkit/fixtures';
 import { GovernorList, type Officer } from './FoundingGovernors';
 
 const ship = hull({ name: 'Charter' });
-const officer = (id: string, role: string, rarity: string, over: Partial<Officer> = {}): Officer => ({
+const officer = (id: string, role: Officer['role'], rarity: Officer['rarity'], over: Partial<Officer> = {}): Officer => ({
   id, role, rarity, people: 'human', gender: 'she', face: 1, statRolls: {},
   boundHostType: 'ship', boundHostId: ship.id, accountBoundUntil: null, ...over,
 });

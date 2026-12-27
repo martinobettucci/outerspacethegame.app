@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { followWorks } from './works.js';
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
@@ -1198,7 +1199,7 @@ async function assembleProbe(
   if (site.fuelAboard !== undefined && site.fuelAboard < needed - 1e-9) {
     throw new CommandError('insufficient_resources', notices.probeNeedsFuelAboard);
   }
-  for (const [resource, amount] of Object.entries(probeBuildCost(level))) {
+  for (const [resource, amount] of Object.entries(probeBuildCost(level, quota.materialDiscount))) {
     if (await site.draw(resource, amount, true) < amount) {
       throw new CommandError('insufficient_resources', notices.missingFuelResource(resource));
     }
@@ -2616,7 +2617,7 @@ export async function retrieveShip(
     const hours =
       (SHIP_RETRIEVE_HOURS[ship.hull_size as 's' | 'm' | 'l'] ?? 1) *
       retrieveTimeMult(Array.isArray(ship.accessories) ? ship.accessories : []) /
-      await serviceRateOf(client, ship.docked_body_id, 'warehouse');
+      await serviceRateOf(client, ship.docked_body_id, 'warehouse', ship.warehouse_id);
     const readyAt = new Date(nowMs + (hours * 3_600_000) / timeScale);
     await enqueue(client, 'ship_retrieved', readyAt, { shipId: ship.id, bodyId: ship.docked_body_id, ownerId: playerId });
     return { readyAt };
@@ -3036,7 +3037,7 @@ export async function buildShip(
     const cost = shipBuildCost(hull, level);
     const buildHours = SHIP_BUILD_HOURS[hull.size] *
       (await portPrivileges(client, planetId, playerId)).industrialDuration /
-      await serviceRateOf(client, planetId, 'shipyard');
+      await serviceRateOf(client, planetId, 'shipyard', hostId);
     // W7 : une industrie L3 active bascule la commande en USINAGE
     // PARTIEL (20 paliers de 5 %, rien d'avance) — sinon chemin
     // historique (paiement à la commande).
@@ -3149,14 +3150,17 @@ export async function listNpcs(
     statRolls: Record<string, number>;
     boundHostType: string | null;
     boundHostId: string | null;
+    post?: import('@atg/shared').PostAddress;
     accountBoundUntil: string | null;
   }[]
 > {
   const { rows } = await pool.query(
-    `SELECT id, people, role, rarity, gender, face, stat_rolls, bound_host_type, bound_host_id,
-            account_bound_until
-     FROM npcs n WHERE owner_id = $1 AND NOT EXISTS (SELECT 1 FROM custody_receipts r
-     WHERE r.kind='npc' AND r.subject_id=n.id AND r.phase IN ('packing','sealed')) ORDER BY created_at, id`,
+    `SELECT n.id,n.people,n.role,n.rarity,n.gender,n.face,n.stat_rolls,n.bound_host_type,n.bound_host_id,
+            n.account_bound_until,b.key,b.tile_index,w.id AS world,w.name
+       FROM npcs n LEFT JOIN buildings b ON b.id=n.building_id
+       LEFT JOIN bodies w ON w.id=b.body_id AND w.owner_id=$1
+      WHERE n.owner_id=$1 AND NOT EXISTS (SELECT 1 FROM custody_receipts r
+        WHERE r.kind='npc' AND r.subject_id=n.id AND r.phase IN ('packing','sealed')) ORDER BY n.created_at,n.id`,
     [playerId],
   );
   return rows.map((r) => ({
@@ -3169,6 +3173,7 @@ export async function listNpcs(
     statRolls: r.stat_rolls ?? {},
     boundHostType: r.bound_host_type,
     boundHostId: r.bound_host_id,
+    ...(r.world && { post: { world: r.world, name: r.name, key: r.key, tileIndex: r.tile_index } }),
     accountBoundUntil: r.account_bound_until
       ? new Date(r.account_bound_until).toISOString()
       : null,

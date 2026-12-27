@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # DAT — Dossier d'Architecture Technique / Technical Architecture Dossier
 
 > Architecture dossier of ATG (Across The Galaxies). The application lives in
@@ -2079,10 +2080,10 @@ Limit: the picture is taken when the server processes the end of the pulse. Afte
 
 ## 14.97 — One table for the specialities (O2.40)
 
-`shared/src/speciality.ts` says what each statistic does, at which post and with which figure. The server applies the figure, the card prints it. No other file repeats the rule. The pilot is the one case where the figure applied is not the draw: `settlerTripRisk` (`shared/src/colonization.ts`) takes off a sixth of it (`SETTLER_DRAW_DIVISOR`), and the card gives the points that this function removes. The stored key `settler_risk_reduction` keeps the raw draw, so there is no migration.
+`shared/src/speciality.ts` gives the effects of each role on a ship or in office. Building holders use §14.155. The server applies the figure, the card prints it. No other file repeats the rule. The pilot is the one case where the figure applied is not the draw: `settlerTripRisk` (`shared/src/colonization.ts`) takes off a sixth of it (`SETTLER_DRAW_DIVISOR`), and the card gives the points that this function removes. The stored key `settler_risk_reduction` keeps the raw draw, so there is no migration.
 
 - **Reading a draw.** `specialityRoll(role, statRolls)` reads the only key of the role, refuses what is not a number and stays between 0 and the best draw of the pods (30 %).
-- **Who is at work.** `server/src/services/speciality.ts`. `governingRoll` reads the governors of a world. `dockedRoll` reads the crews of the ships of one player docked there. `postedRoll` keeps the best of both. `postedHails` does it over every world of the player. The best holder counts alone. A Forged on standby (§14.90) holds no post and gives no figure, at the docks or at the guns. Every read happens while the order is handled, never from a stored copy.
+- **Who is at work.** `server/src/services/speciality.ts`. `governingRoll` reads the governors of a world. `dockedRoll` reads the crews of the ships of one player docked there. `postedRoll` keeps the best of both. `postedHails` does it over every world of the player. The best holder counts alone. A Forged on standby (§14.90) holds no post and gives no figure, at the docks or at the guns. The order reads these governors and crews directly. For studies, house fees and hails it compares the result with the active service from §14.155.
 
 | Effect | Applied in | When |
 | --- | --- | --- |
@@ -2519,7 +2520,7 @@ Rules: EXCHANGE §11. Tables: SCHEMA §125.
 
 ## 14.107 — Services that follow their staff (O5.23)
 
-**One reading, one place.** `shared/src/serviceCrew.ts` holds the rule of DESIGN_GUIDE §3.4.1: `SERVICE_EFFECTS` names the effect of each of the 21 buildings without a recipe, `serviceCrews` adds the crews and the needs of a world by kind, `shortRates` keeps the kinds under 1. The hands of the peoples, the Forged on standby and the first day of a team come from the reading that the industries and `districtTeam` already use.
+**One reading, one place.** `shared/src/serviceCrew.ts` holds the rule of DESIGN_GUIDE §3.4.1: `SERVICE_EFFECTS` names the effect of each of the 21 buildings without a recipe, `serviceCrews` adds the crews and the needs of a world by kind, `shortRates` keeps the kinds under 1 before the benefits of the permanent posts (§14.155). The hands of the peoples, the Forged on standby and the first day of a team come from the reading that the industries and `districtTeam` already use.
 
 **Written by the computation of the rates.** `recomputePlanetRates` (`sim/rebase.ts`) computes the crews from the snapshot of the world and writes `bodies.service_rates` (SCHEMA §126) on the row that it already holds. No other code writes it and no new lock is taken. Every command that changes a crew, a building or a population already ends with this computation, and `pop_daily` repeats it each game day: a world is never late by more than one game day.
 
@@ -3035,3 +3036,42 @@ Rule: DESIGN_GUIDE §10.1.1, COMBAT §30. `shared/src/ammunition.ts` holds the t
 - **A round caught up late** is dated by its event. It reads the stock at that date, or, when an order has written the store since, the store as that order left it: a written amount is never read back into the past. It charges that amount, never below zero, and the rates are computed again at the later of the two dates, so that no interval of production is counted twice.
 - **What a screen receives.** `GET /combat/world/:id` adds to each unit `ammo` (COMBAT §30): the owner of the world gets every figure, a guest gets the share and the missing material of his own unit only. `GET /combat` adds the same to `battles[].ground`, the viewer's own units.
 - **Receipts, no migration.** A hit fired by a unit carries `ammo: {world, power, spent}` in the report of the owner of the world and of the owner of the unit, and in no other. `GET /planets/:id` sums the receipts of the owner for this world over the last game day and adds `fired` to the entry of each resource of its ledger (§14.111). The report that ends a battle, or the touchdown of a descent, adds the total of the engagement to its sentence for these two readers. A fight that ends because nothing fires says « No gun or ship can fire. » to a reader who is told of a dry battery, and the neutral « No legal target remains in range. » to the others. A report keeps the figures of its day when the table changes.
+
+## 14.155 — A character runs a building (O2.51)
+
+The owner orders a post with the world, building and character identifiers.
+The command transaction takes the world and its port with `lockGround`
+(§14.134), then the site and the character. A missing site, a wrong world
+and a foreign world give the same answer. Recheck access, a working site
+with positive integrity and no abandonment, the vacancy, the role, ownership,
+custody and the free hand under lock. A dead character has no row, a
+traveller has a host, a sale puts the character in escrow. There is no
+release order. The character row and the unique reference in SCHEMA §143
+settle competing orders. The account hold on that person applies to a sale
+of the world as it does to a governor.
+
+At the instant of the order settle the old stock and deposit slopes, then
+publish the new ones from the same instant. `buildingBonus` in shared reads
+the post table of DESIGN_GUIDE §4.3 and the stored role statistic. The
+production snapshot reads holders together with buildings. The same shift
+computes rates and the owner's forecast, including a line under works.
+Supply is tested on loose stocks at a change of rates, with a stock edge at
+exhaustion and on recovery. World services keep crew rates under building
+keys in `bodies.service_rates`. The same derived object holds the active
+shares by site or the best share for each shared effect under `posts`.
+Both `siteRate` and `rateSql` apply the share to the named service. A
+telescope reaches farther without making its equipment faster. Depots add
+their own tonnes before the crew factor. No private identity goes in the
+object. Recompute on changes of post, site, owner and stores. A change in
+the telescope benefit resets the predicted loss of contact for any
+pursuit, including those of a borrower, at that instant.
+
+Only the owner receives the person, the worked site on the character card
+and the figures for a choice. A dismantling echoes the reviewed holder or
+the vacancy and refuses a changed post. The person dies when the work to
+take the building down starts, even though the plot clears later. Fire and
+planet loss record the deaths too. A colony that falls to zero residents
+loses its people in buildings even if the buildings remain. Conquest, gift
+and sale transfer the bindings with the world in the same transaction.
+The change of title between two owners fires the trigger of §143, including
+a transfer for no payment. The game has no separate order to give a world.

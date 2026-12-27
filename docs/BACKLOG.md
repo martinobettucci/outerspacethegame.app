@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # BACKLOG — ATG / Across The Galaxies
 
 > **Index d'exécution des programmes validés en juillet :
@@ -743,34 +744,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O1.69 · The news names the people of a new colony. After O2.39. BROADCAST §§3, 7.1, SCHEMA §074, MANUAL_PLAN §10.1. Owner request, 2026-12-23. The bulletin names the world and its founder only, because no people is recorded. It will carry the mix of the settlers who landed, written with the event and never drawn again. One people is named, several are listed from the largest. An older bulletin keeps its text. Permissions do not change. Both languages, a direct request of an unauthorised reader, played proof. Decided on 2026-12-26: the headcount of each people is stored on the founding event (SCHEMA §128, migration 128), only the ordered names leave the server, equal groups follow Human, Forged, Vess, and an artificial world counts the residents who move there. → DAT §14.109, DESIGN_SYSTEM_APP §14.127, MANUAL_PLAN §10.109. Served; left before `[x]`: the full campaign after integration.
 
 <a id="O2-51"></a>
-- [ ] O2.51 · Assign a character to a building for a bonus. GAME_BOOK §12. Owner idea, 2026-12-26: each building accepts only some characters (spaceport: engineer or pilot, never a merchant). After the interiors (O1.76, O1.59). This replaces « never on a building » in the canon.
-
-  Decided by the coordinator, open to revision: (1) one post for each building, any rarity, any people. The strength is the personal statistic of the character (O2.40), with no second figure. (2) The post is optional: an empty one costs nothing and removes nothing. (3) The bonus runs only while the building works and the character is supplied. (4) It never adds to the same effect given by a governor or a docked ship: the best one counts alone. Existing caps stay. (5) The server refuses a role the building does not accept. The screen names the accepted roles and shows the bonus before the confirmation. (6) The character is seen at work inside the building. (7) Every value is `[TUNE]` until a balance round.
-
-  Owner decision, 2026-12-26: the assignment is permanent, as for a governor. The screen says so before the confirmation. The character is lost if the building is destroyed or demolished, with a warning before a demolition, and passes to the winner of a conquest. They follow the world when it is sold, as its governors do.
-
-  | Building | Roles accepted | Bonus |
-  |---|---|---|
-  | `mine`, `crystal_extractor`, `waterworks`, `smelter`, `refinery`, `fuelcell_plant` | engineer, scientist | output |
-  | `farm` | scientist, engineer | output |
-  | `lab` | scientist | output |
-  | `clinic` | scientist | less illness |
-  | `depot`, `warehouse` | merchant, engineer | room |
-  | `spaceport` | engineer, pilot | engineer: repairs; pilot: landing wear |
-  | `workshop` | engineer, scientist | making time |
-  | `shipyard` | engineer, pilot | building time of hulls |
-  | `weapon_foundry` | engineer, soldier | making time |
-  | `military_district` | soldier, pilot | soldier: ground fire; pilot: making time of vehicles |
-  | `telescope`, `obs_station` | scientist, pilot | range |
-  | `probe_pad` | scientist, pilot | making time of probes |
-  | `research_center` | scientist | unlock cost, within the present cap |
-  | `market`, `commerce_district`, `casino` | merchant, diplomat | house fee collected |
-  | `residential` | diplomat, merchant | room for residents |
-  | `diplomatic_district`, `faction_hq` | diplomat | hails |
-  | `stargate_yard`, `artificial_planet_yard` | engineer, scientist | building time |
-  | `terraformer` | scientist, engineer | working time |
-
-  The table covers the 29 building types of `shared/src/buildings.ts`. First step of the work: check that each effect exists in the simulation, replace one that does nothing, then measure.
+- [~] O2.51 · A character runs a building. GAME_BOOK §12, DESIGN_GUIDE §4.3, BALANCE_LOG Round 60, DAT §14.155, SCHEMA §143, DESIGN_SYSTEM_APP §14.159, MANUAL_PLAN §10.136. The owner requires a permanent choice of a suitable role, lost with the site and transferred with the world. The guide covers every site, including the headquarters without a measurable service. The holder works while supplied. The building, review, room, hand, warning and manual share the same reading. Left before [x] — run the database proofs at both speeds, play the reviews and check the pictures in both languages on the wide bridge, at 1152 and on a phone, then run the campaigns after integration. Future rooms follow O1.59.
 
 <a id="O1-79"></a>
 - [~] O1.79 · Every voice of the game, for every people. Owner request, 2026-12-26. AUDIO_PLAN §§11–12, AUDIO_TAKES, GAME_BIBLE §3, GAME_BOOK §12, DAT §§14.105, 14.130. In the game today, 17 vehicles and links have six spoken lines each and three presenters have three, in English only, with no people. (1) **Done.** The full table is specified in AUDIO_PLAN §12: 15 posts and hulls and six roles for the three peoples and the three genders of O1.68, two automatic links, three presenters, both languages, three takes for each occasion. 1,986 lines, 6.74 $ at most, 7.75 $ with 15 % made again. (2) **Done.** The lines, voices and instructions are in `game/content/voices/`. The Humans are varied and direct, the Forged exact and bound to their covenant, the Vess unhurried and rich. No line reveals something that the player has not discovered, and a receipt never promises a result. (3) **Done.** The owner accepted the trial on 26 December 2026. The 1,986 lines were recorded with `scripts/voice-batch.mjs` the same day. (4) **Done.** One treatment for each people in `effects.json`; the Forged take the robotic level B chosen by the owner (AUDIO_PLAN §12.5). Every file is between −19.6 and −18.9 LUFS and was compared with its text by transcription. To do: a second copy of the originals off this machine. (5) **Served.** The game asks for the voice of the real people and gender of who holds the post, in the language of the interface, and lets a selected character answer (AUDIO_PLAN §12.8). **Order reply** still turns speech off, and a missing file leaves the sound of the machine. Proof: `audio.test.ts` in shared over every line of the table, `recordings.test.ts` in the client, `voices.test.ts` in shared and in server integration. `e2e/tests/voices.spec.ts` in the browser and `checkAudio.mjs` over the whole catalogue pass. Still needed: the listening journeys. (6) **Served.** The credits and the Codex say that the voices are made by AI: the service demands it. The Credits open from the login screen and from Bridge settings, with the licences of the shipped packages (DESIGN_SYSTEM_APP §14.131). Proof: `credits.test.tsx`, `thirdParty.test.ts` and `credits.spec.ts`. Limits: 20 $ over seven days, shared with the images; the service closes on 6 January 2027. Weight to watch: 128 MB for both formats. Proof of the table: `voiceTable.test.ts`. Still needed: played journeys with sound for each people, the full browser campaign and the owner's ear on the series.

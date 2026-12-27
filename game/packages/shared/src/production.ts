@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2/§5.1 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/DAT.md §14.145 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
@@ -49,6 +50,8 @@ export interface IndustryState {
   recipe: string;
   /** Lots/jour de base au niveau (déjà résolu depuis le catalogue). */
   baseBatchesPerDay: number;
+  /** Share of extra batches from the person running this site. */
+  postBonus?: number;
   workforce: number;
   runPct: number; // 0..100
   /** Game days since its staff was last changed. Absent, a settled team. */
@@ -240,6 +243,7 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
     const optimal = jobsOptimal(ind.key, ind.level, input.population);
     const workforceU = optimal > 0 ? ind.workforce / optimal : 0;
     const eWork = efficiency(workforceU);
+    const base = ind.baseBatchesPerDay * (1 + (ind.postBonus ?? 0));
     const runFrac = Math.min(100, Math.max(0, ind.runPct)) / 100;
     const team = ind.workforce > 0
       ? teamWork(input.team ?? { forged: 0, vess: 0 }, ind.staffedDays ?? Infinity, input.maintained ?? 1)
@@ -274,7 +278,7 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
       // jamais d'activité sur un monde sauvage (planetMultiplier = 0).
       const rate = isTrace
         ? TRACE_MINING_T_PER_DAY * runFrac * brake * (input.planetMultiplier > 0 ? 1 : 0)
-        : ind.baseBatchesPerDay * eWork * runFrac * input.planetMultiplier * brake * team.output;
+        : base * eWork * runFrac * input.planetMultiplier * brake * team.output;
       flows.push({
         buildingId: ind.buildingId,
         inputs: {},
@@ -288,7 +292,7 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
     }
 
     const batches =
-      ind.baseBatchesPerDay * eWork * runFrac * input.planetMultiplier * brake * team.output;
+      base * eWork * runFrac * input.planetMultiplier * brake * team.output;
     const lines = ind.key === FARM_KEY ? farmLines({ ...ind, lines: ind.lines ?? null }) : null;
     if (lines) {
       const running = lines.flatMap((line, i) => (lineRuns(line) ? [i] : []));

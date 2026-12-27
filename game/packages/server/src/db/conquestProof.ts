@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O6-83 | docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.1, 11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { plannedEnd } from './finishWorks.js';
@@ -7,10 +8,11 @@ import { plannedEnd } from './finishWorks.js';
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DAT.md §14.88 */
 import type pg from 'pg';
 import {
-  MIN_CREW, isGovernorGrade, specialityEffects, type NpcRole, type Rarity, type ResourceId,
+  MIN_CREW, buildingBonus, isGovernorGrade, settleShift, specialityEffects, type NpcRole, type Rarity, type ResourceId,
 } from '@atg/shared';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
+import { assignBuildingPost } from '../services/buildingPosts.js';
 import { combatBoard } from '../services/combatIntel.js';
 import { fabricateGear, installGear, uninstallGear } from '../services/gear.js';
 import { CommandError, placeBuilding } from '../services/planets.js';
@@ -50,16 +52,17 @@ const day = gameDaysToRealMs(1, scale);
 const days = (n: number) => Math.round(n * day);
 const say = (facts: Record<string, unknown>) => console.info(JSON.stringify(facts));
 
-export const conquestStages = ['occupation', 'raider', 'council'] as const;
+export const conquestStages = ['occupation', 'raider', 'council', 'posts'] as const;
 export type ConquestStage = (typeof conquestStages)[number];
 
-/** Three histories for the journeys of O4.20. Every hull, crew, building and
+/** Histories for the journeys of O4.20 and O2.51. Every hull, crew, building and
  * recruit is paid through the ordinary services. The landing, the boarding,
- * the shots, the recycling and the appointments are left to the players. */
+ * the shots, the recycling and the council appointments are left to the players.
+ * On Rysh the depot has a keeper and the captain can appoint one at the mine. */
 export async function seedConquest(pool: pg.Pool, stage: ConquestStage) {
   if (stage === 'occupation') await seedOccupation(pool);
   else if (stage === 'raider') await seedRaider(pool);
-  else await seedCouncil(pool);
+  else await seedCouncil(pool, stage === 'posts');
 }
 
 type Captain = Pick<IndustryHost, 'playerId' | 'bodyId' | 'nowMs'>;
@@ -331,7 +334,7 @@ async function survey(
 /** A large industrial colony without any governor. Its owner opens pods, ten
  * a day at most, until three engineers can sit and two of them are rare with
  * different construction figures: a player compares those two cards. */
-async function seedCouncil(pool: pg.Pool) {
+async function seedCouncil(pool: pg.Pool, posts: boolean) {
   const end = Date.now();
   const host = await beginLocalCareer(pool, pilot, end, COUNCIL_DAYS, 'returning-local');
   const { story, flagship } = await settleRysh(
@@ -348,6 +351,8 @@ async function seedCouncil(pool: pg.Pool) {
   /** The draw of a pod is not chosen: keep opening until the two cards are there. */
   const cast = async () => {
     const free = await officers();
+    // The new colony grows food. It does not yet make cells for the Forged.
+    if (posts) return free.filter((n) => n.people !== 'forged').length >= 2;
     const figures = free.filter((n) => n.rarity === 'rare').flatMap((n) =>
       specialityEffects({ ...n, role: n.role as NpcRole, rarity: n.rarity as Rarity })
         .map((effect) => effect.value.toFixed(4)));
@@ -376,6 +381,29 @@ async function seedCouncil(pool: pg.Pool) {
   while (end - host.nowMs > days(30)) {
     await campaign(story, { ore: 150 });
     await story.pass(Math.min(days(3), end - host.nowMs));
+  }
+  if (posts) {
+    await story.close((site) => site.key === 'residential' || site.recipe === 'extract:hydrogen');
+    await story.pass(end - host.nowMs);
+    const world = await story.world;
+    const depot = world.buildings.filter((b) => b.key === 'depot' && b.status === 'active')
+      .sort((a, b) => a.tileIndex! - b.tileIndex!)[0]!;
+    const [keeper, recruit] = (await officers()).filter((n) => n.people !== 'forged');
+    await assignBuildingPost(pool, host.playerId, colony.bodyId, depot.id, keeper!.id, end);
+    await story.run(await story.world, { ore: (world.stock.ore?.amount ?? 0) + 40 }, 0.5);
+    const ready = await story.world;
+    const mine = ready.buildings.find((b) => b.recipe === 'extract:ore')!;
+    const shift = ready.shift;
+    if (!shift || !ready.buildings.find((b) => b.id === depot.id)?.holder?.bonus || mine.holder
+      || !(mine.effBatchesPerDay! > 0) || mine.level !== 3) throw Error('Posts are not ready on Rysh.');
+    const gain = buildingBonus(mine.key, { role: 'engineer', statRolls: recruit!.statRolls });
+    const after = settleShift({ ...shift, posts: shift.posts.map((p) =>
+      p.buildingId === mine.id ? { ...p, postBonus: gain } : p) })
+      .rates.industries.find((p) => p.buildingId === mine.id)!.effBatchesPerDay;
+    if (!(Math.round(after * 100) / 100 > mine.effBatchesPerDay!)) throw Error('No visible gain on Rysh.');
+    say({ stage: 'posts', staffed: depot.tileIndex! + 1, vacant: mine.tileIndex! + 1,
+      before: mine.effBatchesPerDay, after, opened });
+    return;
   }
   // Five plots stay free for the visit, where housing may stand. The large
   // mine closes too: with an industry of level 3, a building order is paid

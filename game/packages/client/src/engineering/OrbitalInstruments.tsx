@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
-import { formatWatch } from '../i18n/displayUnits';
+import { formatMetric, formatWatch } from '../i18n/displayUnits';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { industryLabels } from '../i18n/industryLabels';
 import type { Language } from '../i18n/terms';
@@ -155,7 +156,8 @@ export function YardDesk({
   if (!hull) return null;
   const { lines, labels, payable, blocked } = projectData(world, 'artificial_planet_yard', hull, lang);
   const wait = hull.readyAt ? Date.parse(hull.readyAt) - now : null;
-  const live = world.buildings.some((b) => b.id === site && b.status === 'active');
+  const yard = world.buildings.find((b) => b.id === site && b.status === 'active');
+  const live = !!yard;
   const permit = world.tech.maskAllowed.includes('artificial_planet_yard');
   const hint = !live
     ? tellProject('noYard')
@@ -206,7 +208,7 @@ export function YardDesk({
       {help && <p>{help}</p>}
       {wait === null ? (
         <>
-          <p>{HABITAT.buildingDays} {legends.gameDaysOfAssemblyAfter}</p>
+          <p>{formatMetric(lang, HABITAT.buildingDays / (yard?.service?.effective ?? 1), '', 2)} {legends.gameDaysOfAssemblyAfter}</p>
           <button
             type="button"
             className="project-btn"

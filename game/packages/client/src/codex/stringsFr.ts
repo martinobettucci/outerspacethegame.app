@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §10.132 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
@@ -138,7 +139,7 @@ export const codexFr = {
     clinic:
       'L’indice de maladie augmente avec le surpeuplement. Sans médicaments, il progresse plus vite. Les cliniques constituent une deuxième défense. Chaque niveau réduit la maladie qui atteint réellement les habitants. Les médicaments ralentissent l’accumulation et la clinique limite les décès.',
     extinction:
-      `Avant le dernier départ, vérifiez le nombre entier de voyageurs dans chaque classe d’âge. Lorsque les trois groupes d’âge totalisent moins de ${people(1, 'fr')} habitants, le recensement quotidien ou le départ final libère le monde. Vous perdez la colonie et ses gouverneurs meurent. Bâtiments, recherches, provisions et gisements restent sur place pour la prochaine expédition. Une confirmation est demandée avant d’embarquer les derniers habitants.`,
+      `Avant le dernier départ, vérifiez le nombre entier de voyageurs dans chaque classe d’âge. Lorsque les trois groupes d’âge totalisent moins de ${people(1, 'fr')} habitants, le recensement quotidien ou le départ final libère le monde. Vous perdez la colonie. Les gouverneurs et les personnes qui dirigent les bâtiments meurent. Bâtiments, recherches, provisions et gisements restent sur place pour la prochaine expédition. Une confirmation est demandée avant d’embarquer les derniers habitants.`,
     exactIntro: 'Durées et taux fixes',
     exactAges: 'Durée de chaque âge des humains en jours de jeu, dans l’ordre enfants, actifs et seniors.',
     exactRation: 'Part de la ration de survie d’un actif consommée par un enfant ou un senior, chez les humains et les Vess.',
@@ -193,6 +194,12 @@ export const codexFr = {
       'Le sommet de la courbe indique l’effectif le plus efficace. À sa droite, le surnombre freine la production.',
   },
   buildings: {
+    post: 'Ouvrez un bâtiment achevé. Le poste indique les métiers acceptés. Comparez les personnes de votre main, vérifiez le gain, puis tapez le nom choisi pour confirmer. Tous les peuples et toutes les raretés conviennent. Un poste libre ne coûte rien. Dans Recrutement, la fiche du personnage indique où il travaille.',
+    postRule: (share: string, top: string, cap: string) =>
+      `La plupart des postes appliquent ${share} du chiffre tiré, au maximum ${top}. Les lots supplémentaires consomment des matières. L’extraction de traces garde son débit fixe. Seuls les nouveaux ordres profitent d’un travail plus rapide. Pour les études, la commission de la maison et les appels, on compare le tirage entier à celui des autres spécialistes. Seul le meilleur compte. L’économie sur les études est limitée à ${cap}.`,
+    postSupply: 'Le bâtiment doit fonctionner. Gardez de l’eau en réserve, avec des piles pour le peuple forgé ou de la nourriture et de l’air respirable pour les Humains et les Vess. Le gain revient avec les provisions.',
+    postLoss: 'Le choix est définitif. Vous perdez la personne dès le début de la démolition, si le bâtiment est détruit ou si la colonie disparaît. En cas de conquête, de vente ou de don, le poste suit le monde.',
+    postMax: 'Au mieux',
     localOrders:
       'Sélectionnez un bâtiment actif et cherchez Fabrication d’équipement. Chaque fiche indique ce que ce site peut produire, les matériaux locaux, la durée de base et, une fois l’accessoire connu, le niveau d’atelier exigé. Un accessoire que ce monde n’a pas encore appris affiche Débloquer au lieu de Fabriquer. La vérification s’ouvre avant tout paiement. Une fiche marquée absente de l’ADN ne sera jamais fabriquée ici. Tout autre ordre indisponible précise la condition manquante. Choisissez Fabriquer puis suivez la commande sous En fabrication ici. Objets en stock réunit les pièces terminées par tous les sites de ce monde.',
     inspection: 'Sélectionnez un bâtiment et choisissez Inspecter le site sur son portrait. Ensemble montre le bâtiment et son annexe. Machines rapproche la caméra des équipements. Glissez sur l’écran ou utilisez les flèches pour pivoter et incliner la vue. La molette ou les touches + et − règlent le zoom. La touche Début recentre la caméra. Arrêt sur image fige la vue pendant que la colonie continue de travailler. Échap vous ramène à vos réglages sans les appliquer. Le vent et les vagues continuent quand les machines sont à l’arrêt. Consultez le voyant et la fiche de production pour connaître l’état de l’installation. En cas de panne, le portrait reste visible. Choisissez Reconnecter pour relancer la caméra. Dans la salle de démonstration du développement, seule la maquette change d’activité. La caméra déplace aussi le point d’écoute. Machines rapproche les équipements. Tournez la vue pour les suivre en stéréo. L’arrêt sur image conserve le son. Réglez leur volume avec le curseur Machines du mélangeur audio.',

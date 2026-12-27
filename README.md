@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-51 | docs/DAT.md §14.155 -->
 # ATG — Across The Galaxies (« Outerspace, The gamE »)
 
 A space exploration, colony-management and inter-player commerce game by
@@ -548,8 +549,14 @@ asset leaves the development universe.
   | `raider` | 120 | boarding.play.ts | a defenceless hull that changes fleet after two hours |
   | `raider` | 120 | wreck.play.ts | a destroyed hull, its debris and the steel made from them |
   | `council` | 1 | voices.play.ts, specialities.play.ts, characterFaces.play.ts | the same building order with no voice, then one to four; the cards of the recruits and the time of a building before and after one appointment; the gender of a character in the words and the picture of each screen, one copy of the base per view |
+  | `posts` | 1 | buildingPosts.play.ts | a keeper at a depot, a recruit for the ore mine, the change in output, demolition warning and duty on the card |
 
-  Play `occupation` as soon as its preparation ends: the invader carries rations for about four more days of the game. The two other stages keep. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720 and `ATG_PHONE=1` on a phone held sideways. `tests/governor-voices.spec.ts` checks the first voices and the refusal of a stranger on a new account.
+  For `posts`, keep a fresh copy for each appointment. Choose `ATG_PROOF_LANG=en` or
+  `ATG_PROOF_LANG=fr` for each of the three views (wide, `ATG_SMALL_VIEW=1`,
+  `ATG_PHONE=1`). The server integration suite exercises the same orders at
+  `TIME_SCALE=1` and `TIME_SCALE=3600` on separate development databases.
+
+  Play `occupation` as soon as its preparation ends: the invader carries rations for about four more days of the game. The other stages keep. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720 and `ATG_PHONE=1` on a phone held sideways. `tests/governor-voices.spec.ts` checks the first voices and the refusal of a stranger on a new account.
 * Use `proof/access.play.ts` on a new local development universe
   at `TIME_SCALE=1` or `TIME_SCALE=3600`. Use `ATG_SMALL_VIEW=1`
   to follow the device's reduced motion setting. Use

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
@@ -75,8 +76,8 @@ export const exchangeFr = {
   specialities: {
     look: 'Chaque personnage est féminin, masculin ou androgyne, et a son visage. Les deux sont tirés au recrutement et gardés à vie, même après une vente. Ils ne changent ni ses capacités ni son prix.',
     lead: 'Chaque fiche dit ce que fait la spécialité, avec le chiffre tiré pour cette personne. Ce chiffre ne change jamais. Deux personnages de même spécialité et de même rareté peuvent être très différents. Comparez les fiches avant toute affectation.',
-    post: 'Un personnage sans poste n’a aucun effet. Affectez la recrue à un vaisseau ou confiez-lui le gouvernement d’un monde. À bord, un spécialiste travaille pour votre monde tant que le vaisseau y est à quai. En orbite ou en vol, ce travail s’arrête.',
-    best: 'Sur un monde ou à bord, seul le meilleur spécialiste de chaque sorte compte. Seuls les pilotes se cumulent.',
+    post: 'Un personnage sans poste n’a aucun effet. Affectez la recrue à un vaisseau, au gouvernement ou à un bâtiment. Chaque bâtiment indique les métiers acceptés et le gain avant cette affectation définitive. La fiche du personnage indique ensuite son lieu de travail. À bord, un spécialiste travaille pour votre monde tant que le vaisseau y est à quai. En orbite ou en vol, ce travail s’arrête.',
+    best: 'Pour un même effet sur un monde ou à bord, seul le meilleur spécialiste compte. Les pilotes à bord du même vaisseau se cumulent. Chaque poste permanent sert son propre bâtiment.',
     roles: {
       pilot: (divisor: number, base: string) => `Moins de colons perdus à chaque vol du vaisseau. Sans pilote, le risque de base d’une traversée est de ${base}. Un pilote en retire le chiffre tiré divisé par ${divisor}, et la fiche donne les points retirés. Avec assez de pilotes, la traversée elle-même ne fait plus de victime. Aucun effet au gouvernement.`,
       engineer: 'Construction et améliorations plus courtes sur ce monde. La durée est fixée au moment de l’ordre. Les vaisseaux du chantier gardent la leur.',

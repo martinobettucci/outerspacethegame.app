@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
@@ -321,7 +322,7 @@ export const marketFr = {
   tiles: 'Cases',
   deposits: 'Gisements prospectés',
   inherited:
-    'L’acheteur hérite des gouverneurs en poste, des stocks, des bâtiments, des réserves terrestres et de la population. Les vaisseaux personnels et visiteurs gardent leur propriétaire.',
+    'L’acheteur hérite des gouverneurs en poste, des stocks, des bâtiments et des personnes qui les dirigent, des réserves terrestres et de la population. Les vaisseaux personnels et visiteurs gardent leur propriétaire.',
   typeWorld: 'Saisissez le nom du monde pour confirmer',
   foreignCrew:
     'L’équipage reste au vendeur. Pour lancer un vaisseau acheté à l’étranger, affectez un équipage complet et attendez un quai libre.',

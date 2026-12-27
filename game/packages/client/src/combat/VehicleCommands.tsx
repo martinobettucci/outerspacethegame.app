@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -47,7 +48,7 @@ function Deployment({ unit, world, controls }: CommandProps) {
   const {copy, format}=useCombatText();
   const reason = deploymentReason(world, unit, copy);
   const direction = !unit.own ? 'evict' : unit.status === 'stored' ? 'install' : 'withdraw';
-  const hours = unit.warehouse && direction === 'install' ? UNIT_DEPLOY_MINUTES[unit.size]/60 : UNIT_INSTALL_HOURS;
+  const hours = unit.warehouse && direction === 'install' ? UNIT_DEPLOY_MINUTES[unit.size] / 60 / (unit.retrievalRate ?? 1) : UNIT_INSTALL_HOURS;
   const action = direction === 'evict' ? copy.dismissGuest : direction === 'install' ? copy.deploy : copy.withdraw;
   const Icon = direction === 'evict' ? Ban : direction === 'install' ? MoveDown : MoveUp;
   function submit() {

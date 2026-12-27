@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §12 */
 /** @verifies docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
@@ -85,6 +87,12 @@ describe('extinction → monde sauvage → recolonisation (GB §10)', () => {
        RETURNING id`,
       [account.playerId, bodyId],
     );
+    const { rows: keepers } = await pool.query<{ id: string }>(
+      `INSERT INTO npcs(gender,face,owner_id,people,role,rarity,bound_host_type,bound_host_id)
+       SELECT 'he',2,$1,'human','engineer','rare','building',id FROM buildings
+       WHERE body_id=$2 AND key='mine' RETURNING id`, [account.playerId, bodyId],
+    );
+    expect(keepers).toHaveLength(1);
     const { rows: ark } = await pool.query<{ id: string }>(
       `INSERT INTO ships
          (owner_id, hull_category, hull_size, name, x, y, status,
@@ -232,6 +240,8 @@ describe('extinction → monde sauvage → recolonisation (GB §10)', () => {
     const detail = await planetDetail(pool, account.playerId, bodyId);
     expect(detail.buildings.filter(b => b.key === 'spaceport')).toHaveLength(1);
     expect(detail.buildings.filter(b => b.key === 'depot')).toHaveLength(1);
+    expect((await pool.query('SELECT id FROM npcs WHERE id=$1', [keepers[0]!.id])).rowCount).toBe(0);
+    expect(detail.buildings.find((b) => b.key === 'mine')?.holder).toBeNull();
     expect(detail.buildings.find(b=>b.key==='mine')?.condition).toMatchObject({abandoned:true,hp:2478,repairOre:5});
     expect(detail.buildings.find(b=>b.key==='depot')?.condition.abandoned).toBe(false);
     expect(detail.population).toBe(300);

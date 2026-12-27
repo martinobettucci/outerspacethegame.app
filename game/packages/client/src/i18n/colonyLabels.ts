@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.153 | docs/MANUAL_PLAN.md §10.132 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
@@ -113,7 +114,7 @@ const en = {
   children: 'children ·',
   workingAdults: 'working adults ·',
   everyoneWillBoardWithNo:
-    'Everyone will board. With no whole resident left, you lose the colony and its governors die.',
+    'Everyone will board. With no whole resident left, you lose the colony. Its governors and the people running its buildings die.',
   theBuildingsResearchAndSupplies:
     'The buildings, the research and the rest of the stock remain. Another expedition can claim them.',
   thePassengerListChangedCheck: 'The passenger list changed. Check the new census before departure.',
@@ -446,7 +447,7 @@ const fr: typeof en = {
   children: 'enfants ·',
   workingAdults: 'adultes actifs ·',
   everyoneWillBoardWithNo:
-    'Toute la population embarquera. Sans habitant restant, vous perdrez cette colonie et ses gouverneurs mourront.',
+    'Toute la population embarquera. Sans habitant restant, vous perdrez cette colonie. Les gouverneurs et les personnes qui dirigent ses bâtiments mourront.',
   theBuildingsResearchAndSupplies:
     'Les bâtiments, les recherches et le reste du stock demeurent sur place. Une autre expédition pourra les récupérer.',
   thePassengerListChangedCheck:

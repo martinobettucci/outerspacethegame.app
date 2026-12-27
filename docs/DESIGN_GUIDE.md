@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # ACROSS THE GALAXIES — Design Guide (mechanics, formulae, workflows)
 
 > **What this document is.** The complete mechanical specification: every
@@ -743,9 +744,11 @@ is never politics-gated). [TUNE: exact matrix lives in data.]
   −25%); the G +2%/tier term uses rarity tier only, not the roll.
 
 ### 4.2 NPC roles
-Roles: **pilot**, **engineer**, **merchant**, **diplomat**, **soldier**,
-**scientist** — each statistic does one thing where its holder is at work, per §11.4; governor-grade = rarity Rare+, role maps to
-archetype (pilot→Civic, soldier→Militarist, merchant→Mercantile,
+The six roles are **pilot**, **engineer**, **merchant**, **diplomat**,
+**soldier** and **scientist**. The post determines how the statistic
+applies (§4.3 for a building, §11.4 for a ship or an office). Governors
+need at least Rare. Each role maps to an archetype
+(pilot→Civic, soldier→Militarist, merchant→Mercantile,
 scientist→Scientific, engineer→Industrialist, diplomat→Diplomatic) [TUNE].
 **People (human / Forged / Vess) is orthogonal to role: any people can hold
 any role, any rarity, and govern** (canon, GAMEBOOK §12). People decides supplies, with the same needs aboard and on a world. One basis for both, that of a resident: 0.001 T of food and of water a day (BALANCE_LOG Round 35). Tonnes per person and per game day [TUNE], served aboard ships by O2.38 and on worlds by O2.39.
@@ -782,6 +785,65 @@ needed to feed a Vess.
 A mixed crew adds the needs of its members. A Forged without cells or without coolant goes on standby: it draws nothing, gives no bonus and wakes when supplied. The first living member without a ration puts the whole crew in distress (GAME_BOOK §6). A departure needs the minimum crew of the hull, active. A flight under way goes on. The first pilot of any people starts with 200 days of its own needs [TUNE].
 
 Civil pilots: settler-risk minus a sixth of their draw (crew, §3.2) or landing-wear waiver (governor).
+
+### 4.3 A character runs a building (O2.51) [TUNE]
+
+One person per finished building. Every people and every rarity can serve. A
+vacancy leaves the building exactly as it is. This is a permanent choice at
+the cost of the character. They cannot leave, be exchanged or take a second
+post. They die with the site, including a dismantling, or when the colony
+ends. They stay through repairs, changes of line and levels, and follow a
+world conquered, sold or given away.
+
+Read the statistic drawn in the pod. For an engineer it is `industry_bonus`,
+a scientist `intel_bonus`, a pilot `settler_risk_reduction`, a soldier
+`combat_bonus`, a merchant `trade_bonus` and a diplomat `diplomacy_bonus`.
+Call this fraction **S**, from 2 to 30 % on a new draw. A missing statistic
+gives zero. The same six figures serve here, without a new draw or gear slot.
+Equipment fitted to a hull keeps its usual effect on that hull.
+
+**P = 0.4 × S** (0.8 to 12 %). A gain multiplies by 1 + P, so a faster
+job takes its old time divided by 1 + P. A price cut multiplies by 1 − P.
+The three posts marked S compete for an existing speciality at its full
+strength. Take the strongest alone, including the governor and any eligible
+crew at the docks (§11.4). No post grants a seat, a policy or a right.
+Round 60 of BALANCE_LOG sets the limits.
+
+| Building | Who and why | What changes |
+|---|---|---|
+| `mine`, `crystal_extractor` | Engineer or scientist, machinery or geology | Deposit batches +P. Trace mining keeps its fixed yield. |
+| `waterworks`, `smelter`, `refinery`, `fuelcell_plant` | Engineer or scientist, machines or chemistry | Batches +P |
+| `farm` | Scientist or engineer, crops or irrigation | Batches +P before sharing between foods |
+| `lab` | Scientist, medicines | Batches +P |
+| `clinic` | Scientist, treatments | Illness points removed +P |
+| `depot` | Merchant or engineer, storage or shelving | Tonnes added by this depot +P |
+| `warehouse` | Merchant or engineer, handling or lifts | Speed of bringing hulls and ground units out +P |
+| `spaceport` | Engineer or pilot, preparing flight equipment | Speed of making articles +P |
+| `workshop` | Engineer or scientist, hull repairs | Hull repair rate +P with the same steel per point |
+| `shipyard` | Engineer or pilot, assembly or trials | Hull construction speed +P |
+| `weapon_foundry` | Engineer or soldier, weapons | Arms production speed +P |
+| `military_district` | Soldier or pilot, ground vehicles | Unit production speed +P |
+| `telescope` | Scientist or pilot, reading the sky | Extra reach from its level +P |
+| `obs_station` | Scientist or pilot, spotting targets | Support radius +P |
+| `probe_pad` | Scientist or pilot, instruments or trials | Materials for a new probe −P. Fuel and starts unchanged. |
+| `research_center` | Scientist, studies | Study price −S, total discount at most 50 % |
+| `market`, `commerce_district` | Merchant or diplomat, contracts | Daily limits set for trade +P, strongest of the two services only |
+| `casino` | Merchant or diplomat, collecting the house share | House fee earned +S |
+| `residential` | Diplomat or merchant, welcoming families | Birth rate +P |
+| `diplomatic_district` | Diplomat, contacts | Extra hails per day from S, one per two percentage points rounded to the nearest, at least one for a positive draw |
+| `faction_hq` | No post | It grants permission to found a faction. There is no quantity or time to improve. |
+| `stargate_yard`, `artificial_planet_yard` | Engineer or scientist, orbital works | Speed of building gates or artificial worlds +P |
+| `terraformer` | Scientist or engineer, climate works | Speed of a cycle +P |
+
+A bonus follows the site that does the work. On a service shared by the
+world the best active holder alone counts. Depots add their own tonnes first.
+A production line pays for every extra batch, takes it from its deposit
+where applicable, and still obeys its crew, throttle, ingredients and room.
+An order keeps the duration fixed at its start. The post has no wage or
+extra ration bill. It works while the building is active and the colony has
+supplies in its stores. Humans and Vess need water, any of the three foods
+and oxygen where the air cannot be breathed. Forged need water and cells.
+When a supply runs out the benefit stops until the colony has it again.
 
 ### 4.4 Trades of the population [TUNE]
 O2.48. Whole seats by age, rounded like the census. Civilians fill the remainder.
@@ -1528,8 +1590,16 @@ Stop-price buy-now, or sealed max-bid auction (24/48/72 h):
   generation-moment RNG, §1): boost = rarity-tier baseline × **U(0.5, 1.5)**
   per stat [TUNE] — two Rare pilots are never equal; pods gamble on quality
   as well as role/rarity.
-- **What a statistic does [TUNE]** (O2.40). The percentage drawn is applied as it is, except for a pilot, by the best holder at work alone:
-  engineer, building time of the world, new or raised; scientist, unlock cost of the world; diplomat, one more hail per 24 h for each 2 points, at least one, for the whole account; merchant, house fee paid in the pools of the port where their ship is docked, or house fee collected by the world they govern; soldier, battery fire of their ship, or fire of the owner's ground weapons on the world they govern; pilot, risk of the settlers aboard, reduced by a sixth of the percentage drawn (§3.2), where pilots add up. At work on a world: its governor, or a member of the crew of a ship of its owner docked there. A Forged on standby gives nothing.
+- **What a statistic does [TUNE]** (O2.40). A building uses §4.3. On a
+  world, the governor and the crews of the owner's docked ships can work.
+  Only the best eligible specialist counts, except for pilots. A Forged on
+  standby gives nothing.
+  - Engineers shorten building and level works on the world.
+  - Scientists cut the cost of studies on the world.
+  - Diplomats add one hail per 24 h for each two percentage points, at least one, for the account.
+  - Merchants cut the house fee paid at the port where their ship is docked or raise the fee collected by the world they govern.
+  - Soldiers improve the battery fire of their ship or the fire of the owner's ground weapons on the world they govern.
+  - Each pilot reduces the risk for settlers aboard by a sixth of their draw (§3.2).
 - **Pod-sourced NPCs are account-bound for 60 days** (no trade, auction, or
   NFT mint until aged) [TUNE] — recruitment is a sink, not a mint. **Host
   transfers inherit the strictest account-bind of any bound NPC** (no

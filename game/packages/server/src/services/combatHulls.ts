@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
@@ -9,7 +10,7 @@
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§3/§5 | docs/DESIGN_GUIDE.md §6/§8–§10 | docs/MANUAL_PLAN.md §6 */
 import {
-  COMBAT, combatDistance, combatStats, legRate, MIN_CREW,
+  COMBAT, POST_MAX, combatDistance, combatStats, legRate, MIN_CREW,
   type AtmosphericTarget, type BattleFit, type Combatant, type HullSize, type Vec2,
 } from '@atg/shared';
 import { cryoStasisActive, evalShipFuel, evalShipFuelTotal, evalShipHull, forgedAsleep, type ShipRow } from '../sim/shipDrain.js';
@@ -108,7 +109,7 @@ async function supportFor(c: CombatReader, rows: ShipRow[], nowMs: number) {
        WHERE d.key='obs_station' AND d.status='active' AND b.owner_id IS NOT NULL
          AND EXISTS (SELECT 1 FROM points v WHERE (b.x-v.x)^2+(b.y-v.y)^2 <= $3::float8^2)
        GROUP BY b.id`,
-    [points.map((p) => p.x), points.map((p) => p.y), Math.max(...COMBAT.stationRadiiPc)],
+    [points.map((p) => p.x), points.map((p) => p.y), Math.max(...COMBAT.stationRadiiPc) * (1 + POST_MAX)],
   );
   supports.push(...await flagships(c, points, nowMs));
   for (const [i, hull] of needy.entries()) {

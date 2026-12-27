@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
@@ -32,7 +33,8 @@
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { formatPeople, formatWatch } from '../i18n/displayUnits';
-import { characterTerm, nextBerthUpgrade, type Gender } from '@atg/shared';
+import { BuildingPost } from '../components/BuildingPost';
+import { characterTerm, nextBerthUpgrade, isGovernorGrade } from '@atg/shared';
 import { CrewPortrait } from '../components/CrewPortrait';
 import { berthLabels } from '../i18n/berthLabels';
 import '../components/foundingSupplies.css';
@@ -182,6 +184,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     {
       id: string;
       fromBodyName: string;
+      buildHours: number;
       toBodyId: string;
       proposerName: string;
     }[]
@@ -266,22 +269,22 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   }, [planetId, gateRevision]);
 
   useEffect(() => refreshHospitality(), [refreshHospitality]);
-  // Gouvernance (GB §11) : candidats = PNJ non liés de grade gouverneur.
-  const [govCandidates, setGovCandidates] = useState<
-    { id: string; role: string; rarity: string; people: string; gender: Gender; face: number; statRolls: Record<string, number> }[]
-  >([]);
-  const refreshGovCandidates = useCallback(() => {
-    api
-      .npcs()
-      .then((r) => {
-        report({type:'pilot',aboard:r.npcs.some(n=>n.role==='pilot'&&n.boundHostType==='ship'&&!!n.boundHostId)});
-        setGovCandidates(
-          r.npcs.filter((n) => !n.boundHostType && ['rare', 'epic', 'legendary'].includes(n.rarity)),
-        );
-      })
-      .catch(() => setGovCandidates([]));
+  // One reading of the hand. Only the council asks for governor grade.
+  const [hand, setHand] = useState<Awaited<ReturnType<typeof api.npcs>>['npcs'] | null>();
+  const handRead = useRef(0);
+  const govCandidates = (hand ?? []).filter((n) => isGovernorGrade(n.rarity));
+  const refreshHand = useCallback(async () => {
+    const read = ++handRead.current;
+    try {
+      const { npcs } = await api.npcs();
+      if (read !== handRead.current) return;
+      report({type:'pilot',aboard:npcs.some(n=>n.role==='pilot'&&n.boundHostType==='ship'&&!!n.boundHostId)});
+      setHand(npcs.filter((n) => !n.boundHostType && !n.boundHostId));
+    } catch {
+      if (read === handRead.current) setHand(null);
+    }
   }, [report]);
-  useEffect(() => refreshGovCandidates(), [refreshGovCandidates]);
+  useEffect(() => { void refreshHand(); }, [refreshHand]);
   const [govPick, setGovPick] = useState('');
   const [govPreview, setGovPreview] = useState<Awaited<ReturnType<typeof api.previewGovernance>> | null>(
     null,
@@ -756,6 +759,12 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 // PRÉCÉDENT au changement de sélection. Le backend est bien
                 // par bâtiment ; c'était l'UI qui ne suivait pas.
                 key={b.id}
+                post={<BuildingPost world={planet} building={b} hand={hand} refresh={async () => {
+                  setGovPick('');
+                  setGovPreview(null);
+                  setGovConfirm('');
+                  await Promise.all([refreshHand(), refresh()]);
+                }} />}
                 building={b}
                 storage={planet}
                 world={planet}
@@ -903,7 +912,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   await refresh();
                 }}
                 onLevelUp={() => setAsked({ kind: 'levelUp', buildingId: b.id })}
-                onDemolish={() => setAsked({ kind: 'demolish', buildingId: b.id })}
+                onDemolish={() => setAsked({ kind: 'demolish', buildingId: b.id, holderId: b.holder?.id })}
                 onAbandon={(workId) => setAsked({ kind: 'abandon', buildingId: b.id, workId })}
               />
             );
@@ -1167,7 +1176,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                                 setGovPick('');
                                 setGovPreview(null);
                                 setGovConfirm('');
-                                refreshGovCandidates();
+                                void refreshHand();
                                 void refresh();
                               })
                               .catch((err) => setNotice({error:err}))
@@ -1207,7 +1216,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   <button
                     type="button"
                     data-tone="go"
-                    onClick={() => setAsked({ kind: 'gateAccept', proposalId: prop.id, from: prop.fromBodyName })}
+                    onClick={() => setAsked({ kind: 'gateAccept', proposalId: prop.id, from: prop.fromBodyName, hours: prop.buildHours })}
                   >
                     {t.planet.stargateAccept}
                   </button>
