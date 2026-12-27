@@ -34,6 +34,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Gemini | `.tmp/claude/hull-facts-u/MISSION.md` | `hull-facts` (O1.82 à O1.84 : relevé du code pour les 24 intérieurs hors bâtiments, lecture seule) | départ prévu le 27/12 à 9 h, au retour du quota de Gemini ; DeepSeek a encore refusé à 1 h 24 (charge prévue : 40 min, 0 $) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/variants-check-u/MISSION.md` | `variants-check` (O1.94 : essai qui compare le registre des variantes au code ; tâche très simple, même modèle que l’essai des intérieurs) | lancée le 27/12 (charge prévue : 1 h, 0 $) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/two-journeys-u/MISSION.md` | `two-journeys` (O6.83 : trois petites corrections, `helpAtStation`, `crusaderBuild` et `combat-rules`, dictées ligne par ligne ; tâche très simple) ; suivie par la session de l’outillage | part dès la fin de `variants-check`, une seule place pour ce modèle (charge prévue : 10 min, 0 $) |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/player-hands-u/MISSION.md` | `player-hands` (O6.83 : 38 gestes interdits dans les parcours, carrières « gate lost » et `civil` ; Sonnet sur forfait, car il faut une base et un navigateur) ; suivie par la session de l’outillage | prête, part après la publication d’O1.88 à la première place Claude libre (charge prévue : 2 h, 10 % de la fenêtre) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
