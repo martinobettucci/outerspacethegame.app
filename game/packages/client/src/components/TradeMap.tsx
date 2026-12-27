@@ -206,6 +206,9 @@ export function TradeMap({ planet, busy, send }: Props) {
   const planText = !plan ? words.unchanged : plan.people === 0 ? words.nobody
     : words.plan(formatPeople(lang, plan.people), weight(lang, plan.kg / 1000),
       durationPair(plan.days * GAME_DAY_SECONDS * 1000, scale, lang));
+  // An order in force trains too: the wait is told before and after it is sent.
+  const noSteel = (planet.stock?.steel_l?.amount ?? 0) <= 0 && (changed || !!roll.target)
+    && schoolPlan(roll, wanted, adults).people > 0;
   const rows = SPECIALISTS.flatMap((trade) => {
     const pupils = roll.training?.[trade] ?? 0, retired = roll.senior?.[trade] ?? 0;
     const facts = [...(pupils > 0 ? [words.pupils(formatPeople(lang, pupils))] : []),
@@ -273,6 +276,7 @@ export function TradeMap({ planet, busy, send }: Props) {
             onClick={() => { if (changed && !busy) send(() => api.orderTrades(planet.id, wanted)); }}>
             <strong>{words.send}</strong><span>{planText}</span>
           </button>
+          {noSteel && <p className="ls-window-note trade-school__idle" role="status" data-testid="trade-no-steel">{words.noSteel}</p>}
           <button type="button" className="hw-key" data-testid="trade-reset" aria-disabled={!changed}
             onClick={() => { keys.current = null; setHeld(null); setBlocked(false); }}>
             <RotateCcw size={16} aria-hidden /> {words.reset}

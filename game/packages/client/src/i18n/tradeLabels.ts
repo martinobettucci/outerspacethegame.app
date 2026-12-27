@@ -33,6 +33,7 @@ const en = {
   unchanged: 'No change to send',
   nobody: 'Nobody to train',
   plan: (people: string, steel: string, time: string) => `${people} to train · ${steel} light steel · ${time}`,
+  noSteel: 'Training waits for light steel: the store is empty.',
   reset: 'Reset',
   unsent: 'Nothing is sent before Set shares.',
 };
@@ -62,6 +63,7 @@ const fr: typeof en = {
   unchanged: 'Rien à envoyer',
   nobody: 'Personne à former',
   plan: (people, steel, time) => `${people} à former · ${steel} d’acier léger · ${time}`,
+  noSteel: 'La formation attend l’acier léger : la réserve est vide.',
   reset: 'Rétablir',
   unsent: 'Rien ne part avant « Fixer les parts ».',
 };

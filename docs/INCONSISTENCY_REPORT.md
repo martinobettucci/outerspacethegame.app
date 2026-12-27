@@ -67,13 +67,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : lecture de `demolitionAccount.ts` et de la montée de niveau par la mission `purpose-output`, 27 décembre. La fenêtre annonce bien le montant réellement rendu.
 - Issue retenue : à la montée de niveau, partir du prix du catalogue quand aucun paiement n’est enregistré, sauf pour une ruine héritée.
 
-### La carte des métiers ne dit pas que l’acier léger manque
-
-- Status: open
-- Constat : quand le monde n’a pas d’acier léger, l’ordre de formation part et personne n’est formé. L’écran annonce le prix sans dire que la réserve est vide.
-- Mesure : rapport de la mission `trade-star`, 27 décembre ; défaut déjà présent avec les anciens champs.
-- Issue retenue : sous la touche, la réserve d’acier léger et la phrase « La formation attend l’acier léger » quand elle est vide (mission `steel-word`).
-
 ### Le char combiné tire moins fort que le char antiaérien
 
 - Status: open

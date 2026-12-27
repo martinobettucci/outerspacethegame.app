@@ -169,8 +169,8 @@ describe('the peoples in the Codex', () => {
 /** @verifies docs/BACKLOG.md#O2-48 | docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM_APP.md §§14.134, 14.146 */
 describe('the trades of a world', () => {
   const housing = [{ key: 'residential', status: 'active' }];
-  const school = (lang: Lang, roll: Trades = {}, buildings: unknown[] = housing) => panel(lang, { trades: roll },
-    { pyramid: { children: 60, actives: 190, seniors: 60 }, buildings } as unknown as Partial<PlanetDetail>)
+  const school = (lang: Lang, roll: Trades = {}, buildings: unknown[] = housing, stock?: Record<string, { amount: number; ratePerDay: number }>) => panel(lang, { trades: roll },
+    { pyramid: { children: 60, actives: 190, seniors: 60 }, buildings, ...(stock ? { stock } : {}) } as unknown as Partial<PlanetDetail>)
     .split('data-testid="trade-school"')[1]!;
   const handles = (html: string) => html.match(/<[^>]*role="slider"[^>]*>/g)!;
   const corner = (html: string, trade: Trade) => html.split(`data-corner="${trade}"`)[1]!.split('data-corner="')[0]!.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
@@ -221,5 +221,19 @@ describe('the trades of a world', () => {
     expect(school('fr', {}, [{ key: 'residential', status: 'under_construction' }]))
       .toContain('Aucun logement en service : l’ordre l’attend. Personne n’est formé d’ici là.');
     expect(school('en')).not.toContain(waits);
+  });
+
+  it('says that the training waits when the store has no light steel', () => {
+    const noteEn = 'Training waits for light steel: the store is empty.';
+    const noteFr = 'La formation attend l’acier léger : la réserve est vide.';
+    const steel = (amount: number) => ({ steel_l: { amount, ratePerDay: 0 } });
+    // An order in force with people left to train.
+    expect(school('en', mixed)).toContain(noteEn);
+    expect(school('fr', mixed, housing, steel(0))).toContain(noteFr);
+    expect(school('en', mixed, housing, steel(5))).not.toContain(noteEn);
+    // No order: retired specialists alone wait for nothing.
+    expect(school('en', { active: { engineer: 57 }, senior: { engineer: 3 } })).not.toContain(noteEn);
+    // The order is filled.
+    expect(school('en', { active: { engineer: 114 }, target: mixed.target! })).not.toContain(noteEn);
   });
 });
