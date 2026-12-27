@@ -108,3 +108,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : au premier cadrage, l’en-tête passe devant le ponton de la rampe de sondes. Il faut dézoomer pour l’ouvrir.
 - Mesure : parcours `onePad`, vue téléphone, 27 décembre.
 - Issue retenue : le premier cadrage laisse libres les pontons autour de l’île, à toutes les tailles.
+
+### Les cinq sons de la Bourse ne se jouent plus
+
+- Status: open
+- Constat : `audioManager.exchange` ne joue que si le canal réglé est le 4. Depuis O1.55, la Bourse est une station de la passerelle et le canal 4 n’existe plus : seul `Relay.tsx`, la télévision, règle un canal. Le téléscripteur, la cloche, le défilant, le chargement et la livraison restent muets.
+- Mesure : `earMarket.play.ts`, 27 décembre, version c03d25f1. Un ordre signé donne −140 dB, un silence complet, alors que l’essai demande plus de −58 dB. Aucun son non plus à l’ouverture de la Bourse.
+- Issue retenue : la Bourse ouvre et ferme elle-même ses sons, sans numéro de canal. Le défilant se joue à son ouverture. Correction du client par la session du jeu, preuve par `earMarket` (O6.83).
