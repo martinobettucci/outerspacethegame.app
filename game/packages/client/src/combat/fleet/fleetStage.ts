@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
@@ -26,6 +27,7 @@ import type { HullAppearance } from '../../scenes/three/vessels';
 import { createRiftField } from './riftField';
 import { createSalvoTrace, SALVO_DURATION, SALVO_IMPACT } from './salvoTrace';
 import { createHullCinders } from './hullCinders';
+import { fieldSky } from '../fieldSky';
 import { createRenderer } from '../../scenes/three/renderer';
 
 export type Picket = {
@@ -136,16 +138,22 @@ export function fleetStage(
     gone: [],
   };
   let receiptAt = 0;
-  const picture = new Picture(renderer, { exposure: look?.exposure ?? 1.04, bloom: 0.32, samples: 2 }, dirty);
+  // The study of one unit has no range: it keeps its studio light.
+  const heaven = field?.range && field.range !== 'orbit' ? fieldSky(field, field.range) : undefined;
+  const picture = new Picture(renderer, { exposure: look?.exposure ?? 1.04, bloom: 0.32, samples: 2, air: heaven?.air }, dirty);
   const cover = cloudCover(dirty);
   const haze = field && !field.terrain?.plan ? observationCloud(scene, seedOf(field.id)) : null;
-  const world = site?.orbit ? orbitWorld(site.orbit, cover) : null;
+  const world = site?.orbit ? orbitWorld(site.orbit, cover, () => site.rate ?? 1) : null;
   const isCraft = (p: Picket) => !!p.model || p.figure?.kind === 'ship';
   const grounded = range === 'landing' ? roster.filter(isCraft).map((p) => p.id) : [];
   const surface = field
     ? createBattlefield(
         field,
-        dirty,
+        // The relief arrives later, and takes the rain and the snow like the rest.
+        () => {
+          heaven?.dress(scene);
+          dirty();
+        },
         false,
         roster.filter((p) => grounded.includes(p.id)).map((p) => p.wing),
       )
@@ -178,8 +186,12 @@ export function fleetStage(
     light.sun.shadow.camera.updateProjectionMatrix();
     scene.add(surface.root);
   }
-  const surfaces = new SurfaceLibrary(scene, dirty);
+  const surfaces = new SurfaceLibrary(scene, () => {
+    heaven?.dress(scene);
+    dirty();
+  });
   if (surface) surfaces.finish(surface.root);
+  const above = surface && heaven?.over(scene, light, surface.plots);
   surfaces.ready.catch(dirty);
   const actors = new Map<
     string,
@@ -207,7 +219,8 @@ export function fleetStage(
     const pending = frame.shots.some((s) => time(s) < SALVO_IMPACT);
     if (sky) sky.rotation.y = clock * 0.0033;
     belt?.tick(clock, frame.still);
-    surface?.tick(clock, frame.still, rig.camera, light.sun);
+    const weather = above?.(clock, frame.still);
+    surface?.tick(clock, frame.still, rig.camera, light.sun, weather);
     world?.tick(clock, frame.still, rig.camera, canvas.height);
     haze?.tick(clock, frame.still);
     cursor.visible = false;
@@ -419,6 +432,7 @@ export function fleetStage(
     cover.dispose();
     surfaces.dispose();
     picture.dispose();
+    heaven?.air?.dispose();
     release();
   }
   function setRoster(next: readonly Picket[]) {
@@ -501,6 +515,7 @@ export function fleetStage(
         actors.set(id, { side: wing, model: ship, anchor: point, siteRadius, planted, presence });
       });
     }
+    heaven?.dress(scene);
     ready = true;
     resize();
   }

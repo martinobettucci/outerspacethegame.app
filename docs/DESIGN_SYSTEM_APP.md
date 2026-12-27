@@ -1929,8 +1929,8 @@ Same camera family as the rest of the game: orthographic, semi-isometric, real g
 | Field | Camera | Light | Ground |
 |---|---|---|---|
 | Orbit | Yaw 7°, tilt 40°. The limb crosses the upper half, stars above | Hard sun from the back left, planet light under the hulls | The world of the star chart, at 34 % of its brightness there. Its curve follows its size |
-| Hover | Yaw 31°, tilt 41°. The whole colony | High sun, plain day | The terrain of the builder. Ships keep the sky beside the roofs |
-| Landing zone | Yaw 31°, tilt 27°. Closes in on the units of the field | Low warm sun, long shadows | The same terrain. A hull that is down has the scale of the buildings |
+| Hover | Yaw 31°, tilt 41°. The whole colony | The hour and the weather of the world (§14.145) | The terrain of the builder. Ships keep the sky beside the roofs |
+| Landing zone | Yaw 31°, tilt 27°. Closes in on the units of the field | The same hour and weather, with a stronger low light | The same terrain. A hull that is down has the scale of the buildings |
 
 Our side is on the left and the other on the right, for both captains, in orbit and in hover. On the ground, weapons keep their builder seat and landed hulls take the nearest shore of their side.
 
@@ -2471,7 +2471,13 @@ A part keeps clear of its neighbours: none crosses another, whatever the combina
 
 **Readable first.** The darkest night with the worst storm keeps every building, plot and marker readable, with the contrasts of the design system. The interface itself never darkens. Lightning never flashes more than three times a second and has a gentle form. With reduced motion the hour and the weather stay visible, without falling, drifting or flashing things.
 
-**Said in words.** The header of the world gives the local hour and the weather, with an icon and a word.
+**Said in words.** The header of the world gives the local hour and the weather, with an icon and a word. The hour goes by steps of ten minutes. The icon of a clear or cloudy sky shows the sun by day and the moon by night. An artificial world reads « No weather ». The reading is a key: it opens the passage of the Codex that explains it. An abandoned world and a world in winter have it too. Up to 1360 px wide, when the end of the grace is also shown, the way back keeps its arrow only and the climate stands under the name of the world.
+
+**Artificial world.** No air, so no red dusk, no cloud and no fall. By day a hard white sun, by night the light of the stars and the lamps.
+
+**Globe.** The lit side of a globe faces its star. The inhabited place is a fixed point of the ground, and the globe turns so that this point is lit at noon and dark at midnight. The lights of its town gather there and thin out with the distance. The clouds of the weather gather above it, and the town shows through them as a glow. A world without a clock on the screen, such as a world in cold storage, keeps its slow turn.
+
+**Battle.** Hover and landing zone show the hour, the weather and the lamps of the colony. In orbit the ships keep the light of the star, and the world under them turns with its hour.
 
 **No effect on the rules.** The hour and the weather change neither output, nor flight, nor combat. The Codex says so.
 

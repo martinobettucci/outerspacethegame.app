@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -16,6 +17,7 @@ import { useGameClock } from '../hooks/useGameClock';
 import { SurfaceWatch } from './SurfaceWatch';
 import { SleepWork } from './SleepWork';
 import { ColonyBoard } from '../scenes/ColonyBoard';
+import { SkyReading } from '../scenes/SkyReading';
 import type { PlanetDetail } from '../api';
 import type { Lang } from './CustodyCounter';
 import './winterSurface.css';
@@ -112,6 +114,7 @@ export function WinterSurface({
             {world.size.toUpperCase()} · {world.quality} ·{' '}
             {formatPeople(lang, world.population)} {t('residents', 'habitants')}
           </span>
+          <SkyReading planet={world} scale={scale} lang={lang} />
           <button
             type="button"
             className="ls-button"

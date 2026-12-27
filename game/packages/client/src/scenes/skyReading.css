@@ -1,0 +1,23 @@
+/* @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM.md §§3, 7, 9 | docs/DESIGN_SYSTEM_APP.md §14.145 */
+.planet-scene .planet-plaque .sky-reading{
+  display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
+  padding:4px 9px!important;color:#cfe6f2;text-align:left;
+}
+.sky-reading svg{flex-shrink:0;color:var(--light-warm)}
+.sky-reading>span{display:grid;gap:1px;line-height:1.16}
+.sky-reading b{font:600 13px/1.16 var(--font-mono);font-variant-numeric:tabular-nums;color:var(--light-blue);letter-spacing:.03em}
+.sky-reading small{font:500 11px/1.16 var(--font-body);white-space:nowrap;letter-spacing:0}
+.planet-plaque .plaque-name{display:contents}
+/* On a small desk the date of the grace and the reading leave little room. The
+   words of the way back go, and its arrow keeps its name for the pointer and the
+   ear. The climate and the free plots stand under the name of the world. */
+@media (max-width:1360px){
+  .planet-plaque:has(.sky-reading):has(.grace-plaque) .back-caption{display:none}
+  .planet-plaque:has(.sky-reading):has(.grace-plaque)>button:first-of-type{min-width:36px;justify-content:center}
+  .planet-scene .planet-plaque:has(.sky-reading):has(.grace-plaque){padding-block:2px!important}
+  .planet-plaque:has(.sky-reading):has(.grace-plaque) .plaque-name{display:grid;flex:0 0 auto;max-width:24%}
+  .planet-scene .planet-plaque:has(.sky-reading):has(.grace-plaque) h2{max-width:none;font-size:15px!important;line-height:1.1}
+  .planet-scene .planet-plaque:has(.sky-reading):has(.grace-plaque) h2+span{line-height:1.15;white-space:nowrap}
+  .planet-plaque:has(.sky-reading):has(.grace-plaque) .plaque-dot{display:none}
+  .planet-plaque:has(.sky-reading):has(.grace-plaque) .plaque-free{display:block}
+}

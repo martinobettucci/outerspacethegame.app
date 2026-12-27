@@ -9,7 +9,6 @@ import { conditionAt } from '@atg/shared';
 import { disposeTree } from './atelier';
 import { dressCondition, responseHeading } from './dressCondition';
 
-const sun = new Vector3(3, 3, -8);
 const pier = (tileIndex: number | null = 2): PlanetBuilding => ({
   id: 'harbour-' + tileIndex,
   key: 'spaceport',
@@ -42,7 +41,7 @@ const fixture = (seed = 33, climate: Parameters<typeof harbour>[3] = 'temperate'
   const finish = vi.fn();
   const docks = harbour(scene, grid, seed, climate, -0.51, finish);
   const field = reliefField(grid, seed);
-  const step = (t = 0, reduced = false) => docks.tick(t, sun, reduced);
+  const step = (t = 0, reduced = false) => docks.tick(t, 0.4, reduced);
   return { scene, grid, field, docks, finish, step };
 };
 function visible(o: Object3D | undefined) {
@@ -101,7 +100,7 @@ describe('Harbour readings', () => {
     const lights = item(scene, 'city-lamp-lens'),
       wash = item(scene, 'kelvin-wash-content');
     expect(visible(lights) && visible(wash)).toBe(true);
-    docks.tick(4, new Vector3(0, 10, 0), false);
+    docks.tick(4, 0, false);
     expect(visible(lights)).toBe(false);
     for (const reading of [
       {

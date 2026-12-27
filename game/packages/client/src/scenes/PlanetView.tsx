@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13.2 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -121,6 +122,7 @@ import { PlanetStats } from '../components/PlanetStats.tsx';
 import { TechTree } from '../components/TechTree.tsx';
 import { OperationTimer } from '../components/OperationTimer.tsx';
 import { HelpMark } from '../codex/help';
+import { SkyReading } from './SkyReading';
 import { occupiedLots } from './lots';
 import { ResourceInline, ResourceIcon, ResourceStockDeck } from '../components/InventoryVisuals.tsx';
 import '../styles/scenes.css';
@@ -588,12 +590,18 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             <ArrowLeft size={16} aria-hidden />{' '}
             <span className="back-caption">{t.planet.backToGalaxy}</span>
           </button>
-          <h2 title={planet.name}>{planet.name}</h2>
-          <span>
-            {planet.size.toUpperCase()} · {planet.civil?.artificial ? legends.sealed : term(lang,planet.climate)} ·{' '}
-            {planet.quality} · {planet.tiles - usedTiles}{' '}
-            {planet.tiles - usedTiles === 1 ? legends.freeTile : t.planet.tilesFree}
-          </span>
+          <div className="plaque-name">
+            <h2 title={planet.name}>{planet.name}</h2>
+            <span>
+              {planet.size.toUpperCase()} · {planet.civil?.artificial ? legends.sealed : term(lang,planet.climate)} ·{' '}
+              {planet.quality}
+              <span className="plaque-dot"> · </span>
+              <span className="plaque-free">
+                {planet.tiles - usedTiles} {planet.tiles - usedTiles === 1 ? legends.freeTile : t.planet.tilesFree}
+              </span>
+            </span>
+          </div>
+          <SkyReading planet={planet} scale={me?.timeScale ?? 1} lang={lang} />
           {planet.civil?.artificial && planet.orbital && (
             <button
               type="button"

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {makePoisonSky} from './poisonSky'
@@ -12,6 +13,7 @@ import type { GalaxyBody } from '../../api';
 import { seedOf, TAU } from './atelier';
 import { photosphere, corona } from './photosphere';
 import { globeShader } from './globeShader';
+import { globeHour } from './sky/globeHour';
 import { diskShader } from './diskShader';
 
 const shell = /* glsl */ `
@@ -57,6 +59,8 @@ export function celestial<B extends CelestialBody>(
   b: B,
   sun?: GalaxyBody,
   weather?: { map: T.Texture; loaded: { value: boolean } },
+  /** Speed of the game clock. With it the globe turns with the hour of the world. */
+  speed?: () => number,
 ) {
   const root = new T.Group();
   root.position.set(b.x, 0, b.y);
@@ -94,8 +98,10 @@ export function celestial<B extends CelestialBody>(
   const lightDir = new T.Vector3();
   const eyeDir = new T.Vector3();
   const color = b.starFuelType === 'cold' ? 0x71bcff : b.starFuelType === 'hot' ? 0xff7129 : 0xffbd6f;
+  const hour = speed && b.bodyType === 'planet' && !b.annihilated ? globeHour(b, speed) : undefined;
   const uniforms = {
     time,
+    home: { value: hour?.home ?? new T.Vector4() },
     pixelRadius,
     widthPx,
     seed: { value: seed },
@@ -165,7 +171,7 @@ export function celestial<B extends CelestialBody>(
   if (glow) root.add(glow);
   const flares=star&&b.flaring?prominence(seed,b.starFuelType==='hot'||b.starFuelType==='cold'?b.starFuelType:'gas'):null;
   if(flares){flares.root.scale.setScalar(radius);root.add(flares.root);}
-  const inv = new T.Quaternion();
+  const inv = new T.Quaternion(), noon = hour?.noon(key, globe);
   return {
     root,
     radius,
@@ -178,7 +184,8 @@ export function celestial<B extends CelestialBody>(
       time.value = seconds;
       pixelRadius.value = scale * radius;
       glow?.quaternion.copy(camera.quaternion);
-      globe.rotation.y = (seed * TAU + seconds * (star ? 0.013 : 0.012 + 0.025 * axial)) % TAU;
+      if (noon) globe.rotation.y = noon();
+      else globe.rotation.y = (seed * TAU + seconds * (star ? 0.013 : 0.012 + 0.025 * axial)) % TAU;
       inv.copy(globe.quaternion).invert();
       lightDir.copy(key).applyQuaternion(inv);
       eyeDir.set(0, 0, 1).applyQuaternion(camera.quaternion).applyQuaternion(inv);

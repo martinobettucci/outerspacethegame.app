@@ -51,6 +51,8 @@ test('the dome of a bare world opens the four existing windows and survives the 
   page.on('pageerror', (e) => errors.push(e.message));
   const planetId = await registerSovereign(page, pickEmailByDna('e2e-dome-' + Date.now().toString(36), () => true, 0), 'Domekeeper');
   const { population } = await (await page.request.get('/api/planets/' + planetId)).json();
+  // On this fast clock the light of the world changes at each minute (O1.95). Its instant is held.
+  await page.evaluate(() => { (window as unknown as { atgSkyInstant: number }).atgSkyInstant = Date.UTC(2027, 0, 14); });
   await openColony(page);
   await expect(mark(page)).toHaveAttribute('data-look', 'living');
   await expect(mark(page)).toHaveAccessibleName(new RegExp(`^Settlement of .+: ${people(population, 'en')} residents$`));

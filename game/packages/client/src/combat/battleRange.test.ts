@@ -115,7 +115,7 @@ describe('World under a duel', () => {
     expect(orbitGround(at('hover'), board([ship('a', 4)], []), chart)).toBeUndefined();
     expect(localField(duel)).toBeUndefined();
     const ground = orbitGround(duel, board([ship('a', 4)], []), chart);
-    expect(localField(duel, 1, 'orbit', ground)).toEqual({ id: 'Ornev', range: 'orbit', orbit: ground });
+    expect(localField(duel, 1, 'orbit', ground)).toEqual({ id: 'Ornev', range: 'orbit', orbit: ground, rate: 1 });
   });
 });
 

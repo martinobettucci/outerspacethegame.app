@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/BACKLOG.md#O1-75 | docs/DESIGN_SYSTEM_APP.md §14.96, §14.100 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 | docs/ASSET_PIPELINE.md §10.12 */
 import * as T from 'three';
@@ -29,9 +30,10 @@ export function worldPortrait(
   sun: GalaxyBody | undefined,
   eye: T.Quaternion,
   library: Library,
+  speed?: () => number,
 ) {
   return still(renderer, canvas, eye, library.environment, (scene) => {
-    const world = celestial(body, sun, library.weather);
+    const world = celestial(body, sun, library.weather, speed);
     if (body.artificial) library.finish(world.root);
     world.root.position.set(0, 0, 0);
     scene.add(world.root);

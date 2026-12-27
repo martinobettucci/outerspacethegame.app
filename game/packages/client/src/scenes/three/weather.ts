@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 
@@ -80,6 +81,7 @@ uniform vec2 uPixel;   // viewport height, minimum radius (device pixels)
 uniform vec3 uTintA;
 uniform vec3 uTintB;
 uniform vec3 uVeil;
+uniform vec2 uSky;     // share of the particles in the air, light of the sky on them
 
 varying vec2 vUv;
 varying vec3 vLocal;
@@ -238,12 +240,15 @@ void main() {
   float envelope = smoothstep(lag, lag + 0.25, a)
     * (1.0 - smoothstep(0.6 + lag, 0.85 + lag, a));
   float swell = 0.82 + 0.18 * sin(TAU * 24.0 * uTime / LOOP - 0.8 * dot(p.xz, uWind));
-  float alpha = aSpan.z * strength * envelope * swell * smoothstep(0.2, 0.8, w);
+  float turnout = fract(aGroup.x * 7.13);
+  float shown = smoothstep(turnout - 0.04, turnout + 0.08, uSky.x * 1.12 - 0.04);
+  float alpha = aSpan.z * strength * envelope * swell * smoothstep(0.2, 0.8, w) * shown;
 
   c.xyz += off;
   vUv = position.xy;
   vLocal = p + toLocal(off) / (scale * scale);
   vTint = veil ? uVeil : mix(uTintA, uTintB, aSelf.x) * (1.0 + 0.6 * glint);
+  vTint *= mix(uSky.y, 1.0, glow);
   vLook = vec4(alpha, glow, detail, glint);
   vFlow = vec3(kind, age, aGroup.x * 0.37 + aSelf.w * 11.0);
 
@@ -348,6 +353,13 @@ const within = ([min, max]: Range, t: number): number => min + (max - min) * t;
 
 const extent = (value: number): number => (Number.isFinite(value) ? Math.max(0, value) : 0);
 
+type Drifting = {
+  root: T.Group;
+  tick(seconds: number, still: boolean): void;
+  /** Share of the particles in the air, the wind that carries them and the light on them. */
+  set(amount: number, heading: number, light: number, gale?: number): void;
+};
+
 /**
  * Ambient weather around a width x depth colony centred on the origin, y up.
  * `tick` takes absolute elapsed seconds. While `still` is true the clock holds,
@@ -358,7 +370,7 @@ export function weather(
   depth: number,
   seed: number,
   climate: Climate,
-): { root: T.Group; tick(seconds: number, still: boolean): void } {
+): Drifting {
   const recipe = RECIPES[climate];
   const random = randomFrom(seed);
   const halfX = extent(width) / 2;
@@ -421,6 +433,8 @@ export function weather(
 
   const time = { value: 0 };
   const pixel = { value: new T.Vector2(1080, 1) };
+  const wind = new T.Vector2(Math.cos(heading), Math.sin(heading));
+  const sky = new T.Vector2(1, 1);
   const material = new T.ShaderMaterial({
     name: `weather-${climate}`,
     defines: {
@@ -432,7 +446,8 @@ export function weather(
       uTime: time,
       uPixel: pixel,
       uHalf: { value: new T.Vector2(halfX, halfZ) },
-      uWind: { value: new T.Vector2(Math.cos(heading), Math.sin(heading)) },
+      uWind: { value: wind },
+      uSky: { value: sky },
       uTintA: { value: new T.Color(recipe.tintA) },
       uTintB: { value: new T.Color(recipe.tintB) },
       uVeil: { value: new T.Color(recipe.veil) },
@@ -472,6 +487,142 @@ export function weather(
       const step = Math.min(MAX_STEP, Math.max(0, seconds - previous));
       previous = seconds;
       if (!still) time.value = (time.value + step) % LOOP;
+    },
+    set(amount, bearing, light) {
+      sky.set(amount, light);
+      wind.set(Math.cos(bearing), Math.sin(bearing));
+      mesh.visible = amount > 0.01;
+    },
+  };
+}
+
+type Fall = { drops: number; height: number; speed: number; drift: number; length: number; width: number; tint: number; alpha: number; splash: number };
+/** [TUNE] Rain, snow, sand and acid. `speed` and `drift` are in plots a second. */
+const FALLS: Readonly<Record<Climate | 'temperate', Fall>> = {
+  temperate: { drops: 2100, height: 3, speed: 5.2, drift: 2.4, length: 0.23, width: 0.0042, tint: 0xc3daea, alpha: 0.62, splash: 0.34 },
+  poison: { drops: 1800, height: 2.8, speed: 4.1, drift: 2, length: 0.19, width: 0.0047, tint: 0xcfe08a, alpha: 0.6, splash: 0.34 },
+  cold: { drops: 2400, height: 2.4, speed: 0.62, drift: 3.4, length: 0.015, width: 0.0125, tint: 0xf4f9ff, alpha: 0.94, splash: 0 },
+  hot: { drops: 1600, height: 1.1, speed: 0.34, drift: 5, length: 0.17, width: 0.006, tint: 0xf6c88a, alpha: 0.6, splash: 0 },
+};
+const FALL_VERTEX = /* glsl */ `
+attribute vec4 aDrop;  // place x, place z, phase, own pace
+uniform vec4 uFall;    // seconds, fall speed, sideways speed, height
+uniform vec3 uForm;    // length, width, share of splashes
+uniform vec4 uField;   // half width, half depth, margin
+uniform vec2 uWind, uPixel;
+varying vec3 vMark;    // across, along, kind
+varying float vAlpha;
+void main(){
+  float splash=step(aDrop.w,uForm.z);
+  float own=.82+.36*fract(aDrop.w*17.3);
+  // A whole number of falls in the loop, so the wrapped clock is seamless.
+  float falls=max(1.,floor(uFall.y*own/uFall.w*LOOP));
+  float turn=uFall.x/LOOP*falls+aDrop.z, k=floor(turn), a=turn-k;
+  k-=falls*step(falls-.5,k);
+  vec2 home=fract(aDrop.xy+vec2(.6180339,.7548776)*k)*2.-1.;
+  float y=uFall.w*(1.-a);
+  vec3 p=vec3(home.x*(uField.x+uField.z),y,home.y*(uField.y+uField.z));
+  vec3 way=normalize(vec3(uWind.x*uFall.z,-uFall.y*own,uWind.y*uFall.z));
+  p.xz-=uWind*uFall.z/(uFall.y*own)*y;
+  p.xz+=SWAY*vec2(sin(uFall.x*1.1+aDrop.x*40.),cos(uFall.x*.9+aDrop.y*40.));
+  vec4 c; float fade;
+  float scale=length(modelViewMatrix[0].xyz);
+  float px=2./(abs(projectionMatrix[1][1])*uPixel.x);
+  if(splash>.5){
+    // The mark of a drop on the ground: a ring that opens and goes.
+    float r=.012+.042*a;
+    c=modelViewMatrix*vec4(home.x*(uField.x+uField.z*.4)+position.x*r,.017,home.y*(uField.y+uField.z*.4)+position.y*r,1.);
+    fade=(1.-a)*(1.-a)*.7;
+  }else{
+    c=modelViewMatrix*vec4(p,1.);
+    vec3 axis=(modelViewMatrix*vec4(way,0.)).xyz/scale;
+    float shown=length(axis.xy);
+    vec2 along=shown>1e-3?axis.xy/shown:vec2(0.,1.), side=vec2(-along.y,along.x);
+    float width=max(uForm.y*scale,.75*px);
+    c.xy+=side*position.x*width+along*position.y*max(uForm.x*scale*shown*.5,width);
+    fade=smoothstep(0.,.1,a)*(1.-smoothstep(.93,1.,a))*min(1.,uForm.y*scale/width*1.6);
+  }
+  vec2 rim=abs(home)*(uField.xy+uField.z)-uField.xy;
+  fade*=1.-smoothstep(.45*uField.z,uField.z,max(rim.x,rim.y));
+  vMark=vec3(position.xy,splash);
+  vAlpha=fade;
+  gl_Position=projectionMatrix*c;
+}`;
+const FALL_FRAGMENT = /* glsl */ `
+uniform vec3 uTint;
+uniform float uAlpha;
+varying vec3 vMark;
+varying float vAlpha;
+void main(){
+  float d=length(vMark.xy);
+  float shape=vMark.z>.5?smoothstep(.52,.8,d)*(1.-smoothstep(.8,1.,d)):(1.-abs(vMark.x))*(1.-vMark.y*vMark.y);
+  float alpha=shape*vAlpha*uAlpha;
+  if(alpha<.004)discard;
+  gl_FragColor=vec4(uTint*alpha,alpha);
+}`;
+
+/** What falls from the sky or crosses it, over the whole colony: one draw call.
+ * The marks stay thin, so plots and buildings are read through the heaviest. */
+export function downpour(width: number, depth: number, seed: number, climate: Climate | 'temperate'): Drifting {
+  const form = FALLS[climate], margin = 2.6, random = randomFrom(seed + 71);
+  const halfX = extent(width) / 2, halfZ = extent(depth) / 2;
+  const count = Math.min(2 * form.drops, Math.round((form.drops * (halfX + margin) * (halfZ + margin)) / 21));
+  const geometry = new T.InstancedBufferGeometry();
+  geometry.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
+  geometry.setIndex([0, 1, 2, 0, 2, 3]);
+  geometry.setAttribute('aDrop', new T.InstancedBufferAttribute(Float32Array.from({ length: count * 4 }, random), 4));
+  geometry.instanceCount = 0;
+  geometry.boundingSphere = new T.Sphere(new T.Vector3(0, form.height / 2, 0), Math.hypot(halfX, halfZ) + margin + form.height * 2);
+  const fall = new T.Vector4(0, form.speed, 0, form.height), wind = new T.Vector2(1, 0), pixel = new T.Vector2(900, 1);
+  const shape = new T.Vector3(form.length, form.width, form.splash);
+  const tint = new T.Color(), base = new T.Color(form.tint), alpha = { value: form.alpha };
+  const material = new T.ShaderMaterial({
+    name: 'downpour-' + climate,
+    defines: { LOOP: LOOP.toFixed(1), SWAY: climate === 'cold' ? '.05' : '0.' },
+    uniforms: {
+      uFall: { value: fall }, uForm: { value: shape },
+      uField: { value: new T.Vector3(halfX, halfZ, margin) }, uWind: { value: wind }, uPixel: { value: pixel },
+      uTint: { value: tint }, uAlpha: alpha,
+    },
+    vertexShader: FALL_VERTEX,
+    fragmentShader: FALL_FRAGMENT,
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    blending: T.CustomBlending,
+    blendSrc: T.OneFactor,
+    blendDst: T.OneMinusSrcAlphaFactor,
+  });
+  const mesh = new T.Mesh(geometry, material);
+  mesh.name = material.name;
+  mesh.raycast = () => undefined;
+  mesh.visible = false;
+  const viewport = new T.Vector4();
+  mesh.onBeforeRender = (renderer) => {
+    renderer.getCurrentViewport(viewport);
+    pixel.x = Math.max(1, viewport.w);
+    material.uniformsNeedUpdate = true;
+  };
+  const root = new T.Group();
+  root.name = 'downpour';
+  root.add(mesh);
+  let previous = 0;
+  return {
+    root,
+    tick(seconds, still) {
+      if (!Number.isFinite(seconds)) return;
+      const step = Math.min(MAX_STEP, Math.max(0, seconds - previous));
+      previous = seconds;
+      if (!still) fall.x = (fall.x + step) % LOOP;
+    },
+    set(amount, bearing, light, gale = 0) {
+      geometry.instanceCount = Math.ceil(count * Math.min(1, Math.max(0, amount)));
+      mesh.visible = amount > 0.01;
+      wind.set(Math.cos(bearing), Math.sin(bearing));
+      fall.z = form.drift * (0.12 + 0.88 * gale);
+      // Snow driven by a gale leaves a short trail.
+      if (climate === 'cold') shape.x = form.length * (1 + 5 * gale * gale);
+      tint.copy(base).multiplyScalar(0.42 + 0.58 * light);
     },
   };
 }

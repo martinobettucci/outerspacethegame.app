@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
+import { openAir } from './sky/openAir';
 
 type Site = { x: number; y: number; z: number; load: number; hot: boolean };
 
@@ -12,7 +14,8 @@ const STEAM = 0,
 
 const COMMON = /* glsl */ `
 #define TAU 6.2831853
-const vec3 WIND = vec3(.8, 0., -.6);
+uniform vec3 uWind;    // direction on the ground, longer in a gale
+uniform float uLight;  // light of the sky on the smoke
 const vec3 SUN = vec3(.48, .8, .36);
 uniform float uTime;   // fraction of LOOP, 0..1
 varying vec2 vQ;       // quad coordinate, -1..1
@@ -42,12 +45,12 @@ void main() {
                     + .05 * sin(TAU * uTime * 7919. + aSite.z * 11.);
   // Bent-over plume: fast buoyant exit, then the shared wind takes over.
   float rise = .18 + .28 * clamp(load + (h.x - .5) * .24, 0., 1.);
-  float gust = sin(TAU * uTime * 281. - dot(aSite.xz, WIND.xz) * 1.7);
-  float veer = sin(TAU * uTime * 197. + dot(aSite.zx, WIND.xz) * 1.3);
+  float gust = sin(TAU * uTime * 281. - dot(aSite.xz, uWind.xz) * 1.7);
+  float veer = sin(TAU * uTime * 197. + dot(aSite.zx, uWind.xz) * 1.3);
   float ang = TAU * h.y + a * (kind > 1.5 ? 5. : 1.2);
   vec3 off = vec3(0., rise * a * (1.55 - .55 * a), 0.);
-  off += WIND * rise * (.1 * a + (.5 + .12 * gust) * a * a);
-  off += vec3(-WIND.z, 0., WIND.x) * rise * .1 * veer * a * a;
+  off += uWind * rise * (.1 * a + (.5 + .12 * gust) * a * a);
+  off += vec3(-uWind.z, 0., uWind.x) * rise * .1 * veer * a * a;
   off += vec3(cos(ang), 0., sin(ang)) * sqrt(h.z) * (.005 + .05 * a);
 
   float r, opacity, heat = 0.;
@@ -101,7 +104,7 @@ void main() {
   }
   // Treat the quad as a sphere in world axes, so orbiting reveals new sides of each puff.
   vec3 n = vec3(vQ, sqrt(1. - d2)), w = (vec4(n, 0.) * viewMatrix).xyz;
-  vec3 q = (w - WIND * dot(w, WIND) * .55 * a) * 1.55 + vH.xyz * 37. - vec3(0., 1.4 * a, 0.);
+  vec3 q = (w - normalize(uWind) * dot(w, normalize(uWind)) * .55 * a) * 1.55 + vH.xyz * 37. - vec3(0., 1.4 * a, 0.);
   float f1 = noise(q);
   float f2 = mix(.5, noise(q * 2.3 + f1 * 1.4), smoothstep(1., 3., vS.w * .28));
   float f3 = mix(.5, 1. - abs(2. * noise(q * 5.3 + f2 * 2.) - 1.), smoothstep(1., 3., vS.w * .12));
@@ -112,6 +115,7 @@ void main() {
   lit = smoothstep(.12, .95, lit) * mix(.72, 1., smoothstep(0., .25, a));
   vec3 col = vK.x < .5 ? mix(vec3(.36, .43, .54), vec3(.98, .94, .87), lit) + .06 * (1. - dens)
                        : mix(vec3(.055, .05, .05), vec3(.36, .31, .27), lit);
+  col *= uLight;
   col += vec3(3.2, .72, .1) * vS.z * smoothstep(.3, .75, f1);
   gl_FragColor = vec4(col * alpha, alpha);
 }`;
@@ -170,9 +174,11 @@ export function stacks(
   geometry.boundingSphere.radius += 0.8; // tallest, most wind-bent plume
 
   const uTime = { value: 0 },
-    uView = { value: new T.Vector4(0, 0, 1920, 1080) };
+    uView = { value: new T.Vector4(0, 0, 1920, 1080) },
+    uWind = { value: new T.Vector3(0.8, 0, -0.6) },
+    uLight = { value: 1 };
   const material = new T.ShaderMaterial({
-    uniforms: { uTime, uView },
+    uniforms: { uTime, uView, uWind, uLight },
     vertexShader: VERT,
     fragmentShader: FRAG,
     transparent: true,
@@ -188,8 +194,14 @@ export function stacks(
   const mesh = new T.Mesh(geometry, material);
   mesh.name = 'stacks';
   mesh.raycast = () => undefined; // smoke never steals a pick
-  mesh.onBeforeRender = (renderer) => {
+  mesh.onBeforeRender = (renderer, scene) => {
     renderer.getCurrentViewport(uView.value);
+    const open = openAir(scene);
+    if (open) {
+      uWind.value.copy(open.wind);
+      uLight.value = open.light;
+      material.uniformsNeedUpdate = true;
+    }
   };
   root.add(mesh);
   return {

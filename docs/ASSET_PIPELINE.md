@@ -190,8 +190,9 @@ The chart uses the generated greyscale cirrus field as a linear opacity
 input. Sample it on each rotating sphere independently of its crust.
 Blend the field with local weather and projected cloud shadow, continuous
 across the texture boundary. Vary sea level, continental colour, ice,
-storm cover, axial tilt and spin within the visible climate. Keep stable
-geography across reloads. Derive variations from public identity only,
+storm cover and axial tilt within the visible climate. The spin follows the
+hour of the world, and the clouds over its inhabited place follow its weather
+(DESIGN_SYSTEM_APP §14.145). Keep stable geography across reloads. Derive variations from public identity only,
 with no disclosure of hidden resources or ownership. Preserve the
 computable atmosphere during loading and on decoding failure. In the
 chart reserve screen space for each orbital gate and visible ship.

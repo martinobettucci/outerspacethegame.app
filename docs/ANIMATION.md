@@ -12,7 +12,7 @@ backlog. See [OVERHAUL §§O1.1–O1.2 and O6.9](OVERHAUL.md) and
 | Ocean, bays, ice | Water present | Intersecting long swell and ripples, moving specular glints, translucent shallows and foam that follows the shore |
 | Forest | Rooted growth | Wind travels through trees by location. Trunk bends before branch tips, shadows follow foliage |
 | Wildlife | Suitable free terrain | A few tiny indigenous animals graze, look up, amble, gather and change direction. Occasional groups of flying animals glide and flap, with shadows near land. Preserve relative scale and avoid roads, structures and open water for land animals |
-| Hot or toxic ground | Climate | Dust, rising convection, floating spores or glowing mineral motes. No displaced snow or terrestrial animals on a hostile site |
+| Hot or toxic ground | Climate and weather of the hour (§20) | Dust, rising convection, floating spores or glowing mineral motes. No displaced snow or terrestrial animals on a hostile site |
 | Roads | Developed sites | Paved connectors, approaching lights, small local vehicles with braking and turn radii. Respond to employment, production and activity |
 | Mine and refinery | Actual output | Transfer carriage, changing hopper load, working indicators and exhaust at a producing smelter. Machinery rests when a line is starved |
 | Works and demolition | Paid or scheduled job | Crane boom, winch, moving hook, inspection lights and timed lift. Reverse or take equipment away on removal |
@@ -32,7 +32,7 @@ backlog. See [OVERHAUL §§O1.1–O1.2 and O6.9](OVERHAUL.md) and
   Show probe deployment, solar panels, moving dish, link alignment, transfer
   light on a fuel line, then a physical disconnect. Carrier collars follow
   occupancy. Salvage reports follow real wrecks, beacons and salvage equipment.
-* Slow planetary rotation, haze, high cloud, orbital weather, moving star
+* Planetary rotation by the hour of the world (§20), haze, high cloud, orbital weather, moving star
   surface and corona, lensing, telescope sweep, approach cues and real
   deployment stages. Show a flare or field hazard only when authorized.
 
@@ -227,3 +227,15 @@ O1.81. The poses are functions of time (`works/motion.ts`), so a load never jump
 - **Crew**, in the inspection only. Two people kneel at their tools and stand up to guide a load.
 - **Stopped.** A site without payment, without staff or on a sealed world holds its pose. Reduced motion holds every pose.
 - **Change of stage.** A cloud of dust as tall as the building rises for 0.45 s between the eye and the plot, the building changes behind it, and the cloud is gone after 2.2 s. One frame ages it by 0.06 s at most, so the long frame that builds the next stage does not eat the dust. The end of a demolition has its cloud too. With reduced motion the building changes at once, without dust.
+
+## 20. The sky of a world
+
+O1.95. The hour and the weather come from one reading (DAT §14.146). What moves follows its wind, and nothing is drawn at random.
+
+- **Sun and moon.** One light crosses the sky in a game day, then comes back as the moon on the other half of the same path. The two change over when neither gives light. Near the horizon the light keeps a height of 10 degrees, so no shadow is endless.
+- **Passage.** Two weathers share the sky for one game hour. Nothing appears or stops at once: covers, falls, wind and wet ground move together.
+- **Wind.** Speed and heading move the clouds, the mist, what falls, the plants, the smoke and the pennants at the corners of the plots. In a calm the pennants hang.
+- **Fall.** Rain, flakes, sand, acid rain. One instanced mesh and one draw. The heavier the weather, the more of its pieces are shown.
+- **Ground.** Water darkens soil, roads and roofs and lies in small pools. Snow lies on what looks up. Both leave slowly, after the weather.
+- **Lightning.** On real seconds, whatever the speed of the game. At most one strike in five seconds, made of two soft pulses. It lights the masses from one side and never whitens the picture.
+- **Reduced motion.** The hour, the colour, the covers, the wet or white ground and the lamps stay. Nothing falls, drifts, bends or flashes. The dark sky, the wet or white ground and the word of the header say the weather. The picture takes the new hour once a minute, in one still step.

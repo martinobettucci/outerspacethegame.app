@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 (air over a ground) */
 /** @spec docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
+import { airGLSL, type AirPass } from './sky/airPass';
 import { acquisitionLoss, directSignal } from './pictureSignal';
 
 const fullFrame = `varying vec2 coord;
@@ -47,6 +49,9 @@ const develop = `uniform sampler2D image, bloom, zBuffer;
 uniform vec2 pixel;
 uniform float exposure, halation, directFeed, clock, syncLoss, nearClip, farClip, aperture;
 varying vec2 coord;
+#ifdef AIR
+${airGLSL}
+#endif
 float signal(vec2 p){
   vec3 p3=fract(p.xyx*vec3(.1031,.103,.0973));
   p3+=dot(p3,p3.yzx+33.33);
@@ -82,6 +87,9 @@ void main(){
   float loss=syncLoss*signalGain*(1.-smoothstep(.005,.055,abs(band-.46)));
   float tear=signal(vec2(floor(row/4.),floor(clock*26.)))-.5;
   uv.x=clamp(uv.x+.018*loss*tear,0.,1.);
+  #ifdef AIR
+    uv=airBend(uv);
+  #endif
   vec4 c=texture2D(image,uv);
   vec2 fringe=xy*dot(xy,xy)*pixel*.52*signalGain;
   fringe.x+=loss*.003;
@@ -90,7 +98,11 @@ void main(){
     c.b=texture2D(image,uv-fringe).b;
   }
   vec3 b=texture2D(bloom,uv).rgb;
-  vec3 light=max(vec3(0.),c.rgb*contact(uv)+b*halation);
+  vec3 body=c.rgb*contact(uv);
+  #ifdef AIR
+    body=airOver(body,uv);
+  #endif
+  vec3 light=max(vec3(0.),body+b*halation);
   // Additive coronas may have alpha > 1 in an HDR target.
   float alpha=clamp(max(c.a,max(light.r,max(light.g,light.b))*1.13),0.,1.);
   if(alpha<.001) { gl_FragColor=vec4(0.);return; }
@@ -138,6 +150,8 @@ export class Picture {
       bloom?: number;
       contact?: number;
       samples?: number;
+      /** Clouds, mist and dust over a ground, drawn in the last pass. */
+      air?: AirPass;
     } = {},
     private invalidate: () => void = () => {},
   ) {
@@ -179,6 +193,10 @@ export class Picture {
       farClip: 1,
       aperture: opts.contact ?? 1.6,
     });
+    if (opts.air) {
+      this.grade.defines = { AIR: 1 };
+      Object.assign(this.grade.uniforms, opts.air.uniforms);
+    }
     if (!opts.studio) window.addEventListener('atg-picture', this.switch);
   }
   draw(scene: T.Scene, camera: T.OrthographicCamera | T.PerspectiveCamera, now = performance.now()) {
@@ -214,6 +232,7 @@ export class Picture {
     u.directFeed!.value = this.opts.studio || this.direct ? 1 : 0;
     u.clock!.value = this.motion.matches ? 0 : (now % 600000) * 0.001;
     u.syncLoss!.value = acquisitionLoss(now, this.acquired, this.motion.matches || !!this.opts.recorded);
+    this.opts.air?.see(camera);
     this.quad.material = this.grade;
     renderer.setRenderTarget(target);
     this.quad.render(renderer);

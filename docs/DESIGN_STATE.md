@@ -210,6 +210,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Ship bridge | Phosphor, switches, dials and levers | 2026-12-23 | [DESIGN_SYSTEM_APP §14.3](DESIGN_SYSTEM_APP.md#143-compact-bridge-instruments) | partly served, some former windows remain | O1.61, O1.66 |
 | Colour of the bridge | Follows the situation, as console light | 2026-12-23 | [DESIGN_SYSTEM_APP §14.20](DESIGN_SYSTEM_APP.md#1420--action-lighting-and-music) | served in that form | – |
 | Living worlds | Waves, wind, traffic, engines, damage and animals | 2026-12-23 | [ANIMATION §1](ANIMATION.md#1-surface) | served | – |
+| Hour and weather of a world | One clock, a fixed shift and a character per world, drawn from its seed. Colony, battle, globe and header read the same function. No effect on the rules | 2026-12-27 | [DESIGN_SYSTEM_APP §14.145](DESIGN_SYSTEM_APP.md#14145--the-hour-and-the-weather-of-a-world-o195-o196) | served, sounds to do | O1.95, O1.96 |
 | Management by objects | Open the object, see pictures and quantities | 2026-07-23 | [DESIGN_SYSTEM_APP §5.1](DESIGN_SYSTEM_APP.md#51-icon-first-command-deck-owner-directive-2026-07-23) | served | – |
 | Hand of cards | Useful cards only, folded | 2026-07-20 | [DESIGN_SYSTEM_APP §5](DESIGN_SYSTEM_APP.md#5-core-components) | served | – |
 | Ship panel | Real tabs | 2026-12-25 | [DESIGN_SYSTEM_APP §14.5](DESIGN_SYSTEM_APP.md#145-chart-stations) | served, campaign open | O1.63 |

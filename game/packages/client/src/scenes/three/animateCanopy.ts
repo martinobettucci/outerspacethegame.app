@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 // animateCanopy.ts
 import * as T from 'three';
@@ -140,7 +141,7 @@ export function animateCanopy(
   trunks: T.InstancedMesh | undefined,
   seed: number,
   strength: number,
-): { tick(seconds: number, still: boolean): void; dispose(): void } {
+): { tick(seconds: number, still: boolean): void; blow(heading: number, gale: number): void; dispose(): void } {
   if (active.has(crowns) || (trunks && active.has(trunks)))
     throw new Error('animateCanopy: mesh already animated');
   const random = randomFrom(seed);
@@ -176,6 +177,10 @@ export function animateCanopy(
       clock = seconds - offset;
       phase.set(at(OMEGA[0], start[0]), at(OMEGA[1], start[1]), at(OMEGA[2], start[2]));
       flutter.set(at(FLUTTER[0], start[3]), at(FLUTTER[1], start[4]));
+    },
+    /** The wind of the world, 0 to 1. A calm leaves a slow breath, a gale bends the trunks. */
+    blow(heading, gale) {
+      wind.set(Math.cos(heading), Math.sin(heading), Math.min(4, power * (0.35 + 2.1 * gale)));
     },
     dispose() {
       if (disposed) return;

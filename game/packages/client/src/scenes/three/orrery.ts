@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
@@ -277,6 +278,8 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     frame(w, h);
     layout();
   }
+  /** Speed of the game clock, for the hour of each world. */
+  let pace = 1;
   function populate(
     next: GalaxyBody[],
     fleet: ShipView[],
@@ -287,6 +290,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
   ) {
     winching.clear()
     for(const s of fleet)if(s.noxWork)winching.add(s.noxWork.world)
+    pace = scale;
     recovery.update(fleet, dead, scale);
     const changed = bodies !== next;
     const stamp = links.map((g) => [g.id,g.aBodyId,g.bBodyId,gateState(g,Date.now()),g.lostBodyId].join(':')).join();
@@ -307,7 +311,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       const suns = bodies.filter((b) => b.bodyType === 'star');
       hosts.clear();
       worlds = bodies.map((b) => {
-        const w = celestial(b, b.bodyType === 'planet' ? nearestSun(b, suns) : undefined, weather);
+        const w = celestial(b, b.bodyType === 'planet' ? nearestSun(b, suns) : undefined, weather, () => pace);
         if (b.artificial) material.finish(w.root);
         scene.add(w.root);
         hosts.set(b.id, b);
@@ -620,7 +624,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
         weather,
         environment: scene.environment,
         finish: (root) => material.finish(root),
-      });
+      }, () => pace);
     },
     /** @spec docs/BACKLOG.md#O1-75 | docs/DESIGN_SYSTEM_APP.md §14.96 */
     wreckPortrait(field: Parameters<typeof fieldPortrait>[2], canvas: HTMLCanvasElement) {

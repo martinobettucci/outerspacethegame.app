@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.7–§14.8 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** The projected radius determines which octaves are visible. The derivative
@@ -16,6 +17,8 @@ uniform int climate;
 uniform bool settled;
 uniform sampler2D cirrus;
 uniform bool hasCirrus;
+// Direction of the inhabited place on the ground, and the cloud over it. All zero without a clock.
+uniform vec4 home;
 
 const vec3 SUN = vec3(2.42, 2.35, 2.22);
 
@@ -80,6 +83,7 @@ vec4 terrain(vec3 p, float w, out float fine, out vec4 wv) {
 }
 
 float clouds(vec3 p, float w) {
+  float over = home.w * exp(-5.0 * (1.0 - dot(p, home.xyz)));
   p.xz = mat2(gRot.x, gRot.y, -gRot.y, gRot.x) * p.xz;
   vec3 q = p * vec3(2.1, 3.5, 2.1) + gOff.zxy + gMorph;
   vec4 v = noised(q * 0.5 + 5.3);
@@ -98,7 +102,7 @@ float clouds(vec3 p, float w) {
   // Three planes keep the weather continuous through the poles. The
   // mirrored edges, changing latitude and individually seeded shear hide
   // the repeat even when a planet fills the viewport.
-  float low = smoothstep(pCloudThr, pCloudThr + 0.30, s);
+  float low = smoothstep(pCloudThr, pCloudThr + 0.30, s + 0.2 * over);
   if(!hasCirrus) return low;
   vec3 axes = p * p; axes *= axes;
   axes /= dot(axes,vec3(1.0));
@@ -250,6 +254,8 @@ void main() {
   float glint = 12.0 * pow(sat(dot(B, H)), 90.0) * fres;
   surf += direct * glint * softMu(mu0) * (1.0 - land) * (1.0 - ice);
 
+  float town = settled && dot(home.xyz, home.xyz) > 0.5 ? exp(-240.0 * (1.0 - dot(B, home.xyz))) : 0.0;
+  float dark = 1.0 - smoothstep(-0.10, 0.05, mu0);
   if (settled && mu0 < 0.08) {
     float kw = keep(21.0 * w), kd = keep(57.0 * w);
     float web = 0.2, dots = 0.2;
@@ -257,15 +263,19 @@ void main() {
     if (kd > 0.0) dots = mix(0.2, smoothstep(0.12, 0.70, noised(B * 57.0 + gOff.yzx).x), kd);
     float pop = land * (1.0 - pIceBlock * ice)
               * (0.20 + 1.1 * exp(-7.0 * abs(e))) * smoothstep(-0.35, 0.45, wv.x);
-    float night = 1.0 - smoothstep(-0.10, 0.05, mu0);
+    // The lamps thin out away from the inhabited place.
+    if (dot(home.xyz, home.xyz) > 0.5) pop *= mix(0.16, 1.5, exp(-9.0 * (1.0 - dot(B, home.xyz))));
     vec3 lamp = mix(vec3(1.0, 0.56, 0.22), vec3(1.0, 0.84, 0.62), dots);
-    surf += 1.3 * lamp * night * pop * web * (0.25 + 2.2 * dots);
+    surf += 1.3 * lamp * dark * pop * web * (0.25 + 2.2 * dots);
+    surf += 1.5 * lamp * dark * town * (0.45 + 0.8 * web + 0.8 * dots);
   }
 
   float relief = clamp(1.0 - 0.75 * (sh - 0.6 * cl), 0.35, 1.15);
   vec3 cloudRad = cCloud * (SUN * cloudT * softMu(mu0 + 0.04) * relief
                             + SUN * skyFill + nightFill);
   surf = mix(surf, cloudRad, 0.94 * cl);
+  // Under a cover the town still shows, as a glow in the cloud.
+  surf += vec3(1.0, 0.66, 0.34) * (0.42 * dark * town * cl);
 
   float amV = 1.0 / (mv + 0.05);
   float alt = max(r - Rb, 0.0);

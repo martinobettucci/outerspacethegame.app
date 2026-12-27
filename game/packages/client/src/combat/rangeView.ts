@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 */
 import * as T from 'three';
 import { celestial } from '../scenes/three/celestials';
@@ -8,8 +9,9 @@ import type { BattleRange, OrbitGround } from './battleRange';
 import type { OrbitalWeather } from './planetSight';
 
 /** Camera, light and air of each field. Orbit: a raking view along the curve
- * of the world under a hard sun. Hover: the whole colony from above in plain
- * day. Landing: close to the ground, low sun, long shadows. */
+ * of the world under a hard sun. Hover: the whole colony from above. Landing:
+ * close to the ground. Over a known climate the light of these two is the one
+ * of the hour and the weather (`fieldSky`). The values here serve elsewhere. */
 export const RANGE_VIEW = {
   orbit: { yaw: 7, tilt: 40, sun: [-6.4, 4.6, -7.4], sunlight: 5.4, rim: 2.3, fill: 0.62, exposure: 1.04 },
   hover: { yaw: 31, tilt: 41, sun: [3.2, 8.4, -7.4], sunlight: 5.2, rim: 1.7, fill: 1.7, exposure: 1.14 },
@@ -176,7 +178,7 @@ const GROUND_LEVEL = '0.34';
 
 /** The world itself is the ground of an orbital fight. Its curve gives its
  * size, and the ships keep a fixed clearance above the highest point. */
-export function orbitWorld(site: OrbitGround, weather: OrbitalWeather) {
+export function orbitWorld(site: OrbitGround, weather: OrbitalWeather, speed?: () => number) {
   const radius = site.artificial ? 5.6 : site.size === 's' ? 10.5 : site.size === 'l' ? 17 : 13;
   const [sunX, , sunZ] = RANGE_VIEW.orbit.sun;
   const world = celestial(
@@ -184,6 +186,7 @@ export function orbitWorld(site: OrbitGround, weather: OrbitalWeather) {
     // The world and the hulls above it take the light from the same side.
     { x: site.x + sunX, y: site.y + sunZ } as Parameters<typeof celestial>[1],
     site.artificial ? undefined : weather.get(),
+    speed,
   );
   const ratio = radius / world.radius;
   const root = new T.Group();

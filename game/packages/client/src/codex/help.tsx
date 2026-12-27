@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3, §5, §10.75, §10.89 | docs/DESIGN_SYSTEM_APP.md §§14.93/14.105, §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
@@ -36,6 +37,7 @@ export const HELP_TOPICS = {
   conversions: { section: 'gear', en: 'Use active gear', fr: 'Utiliser l’équipement actif' },
   workshops: { section: 'crusader', en: 'Workshops on board', fr: 'Ateliers de bord' },
   hangar: { section: 'crusader', en: 'Plans, vehicles and probes on board', fr: 'Plans, véhicules et sondes à bord' },
+  sky: { section: 'population', en: 'Hour and weather of a world', fr: 'Heure et météo d’un monde' },
   units: { section: 'combat', en: 'Production and deployment', fr: 'Production et déploiement' },
   census: { section: 'exchange', en: 'Census', fr: 'Recensement' },
   recruit: { section: 'exchange', en: 'Recruitment', fr: 'Recrutement' },

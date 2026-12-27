@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/COMBAT.md §26 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
@@ -11,6 +12,7 @@ import { battleRange, weaponRanges, type BattleRange, type OrbitGround } from '.
 import { landingSpots } from './rangeView';
 import { coastline } from '../scenes/three/landscape';
 import { ocean } from '../scenes/three/ocean';
+import type { SkyLook } from '../scenes/three/sky/skyLook';
 import { orbitalPlatform, deckScale } from '../scenes/three/orbitalPlatform';
 import {
   colonyGrid,
@@ -39,7 +41,7 @@ export function localField(
   range = battleRange(battle),
   orbit?: OrbitGround,
 ): BattleField | undefined {
-  if (battle.mode === 'duel') return orbit && { id: orbit.id, range: 'orbit', orbit };
+  if (battle.mode === 'duel') return orbit && { id: orbit.id, range: 'orbit', orbit, rate };
   return {
     id: battle.world?.id ?? 'unknown',
     range,
@@ -223,10 +225,22 @@ export function createBattlefield(
     landing: (i: number) => spots[i] && placed(spots[i]!),
     /** Clear ground before the first row, for the marked firing area. */
     apron: (wing: number) => placed({ x: (2 * wing) / scale, y: 0, z: grid.rows / 2 + 0.45 }),
-    tick(clock: number, still: boolean, camera: T.Camera, sun: T.DirectionalLight) {
+    /** Group of the plots, with the scale of the colony. */
+    plots: globe,
+    tick(
+      clock: number,
+      still: boolean,
+      camera: T.Camera,
+      sun: T.DirectionalLight,
+      sky?: { look: SkyLook; heading: number },
+    ) {
       if (retired) return;
       const t = still ? 0 : clock;
-      town.tick(t, still);
+      town.tick(t, still, sky?.look.lamps ?? 0);
+      if (sky) {
+        water?.weather(sky.look);
+        surface?.sway?.blow(sky.heading, sky.look.gale);
+      }
       surface?.sway?.tick(t, still);
       surface?.herd?.tick(t, still);
       deck?.tick(t, 0.4, 0, still, 0);

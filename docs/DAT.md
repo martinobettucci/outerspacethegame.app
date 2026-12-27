@@ -2816,3 +2816,44 @@ both are part of the shared package.
   Apply; the figures of the trained team are shown below.
 - **No migration, no new write.** An older server serves no `shift`, and the
   new client then shows no forecast.
+
+## 14.146 — The hour and the weather of a world (O1.95)
+
+**One function.** `shared/src/worldSky.ts`: `worldSky(world, instant, speed)` gives the local hour, the direction and height of the sun, the weather and its strength, the wind, the wet and the snow on the ground, and the next change. It takes the identifier, the climate and whether the world is artificial. It is pure. It reads neither a clock, nor the network, nor the base, and draws with the seeded generator of `rng.ts`. So the server gives the same answer as every client, and a change of climate by a terraformer is only a change of input. Nothing travels: the client has the speed of the clock with its account. Nothing is stored, no migration.
+
+- Local hour: the game clock plus a shift of 0 to 24 hours drawn from the identifier.
+- Weather: spells of four game hours whose limits move by 45 minutes at most. Each spell is read from its number alone, without the ones before. Two neighbours share the sky for one hour around their limit.
+- `lightning(id, instant, storm)` runs on real seconds, with one strike at most in five seconds.
+- The tables of frequencies, winds and grounds are [TUNE].
+
+**Client.** `scenes/three/sky/`:
+
+| File | Role |
+|---|---|
+| `skyClock.ts` | The instant shown. Under reduced motion it moves once a minute |
+| `skyLook.ts` | From the reading to the numbers of the picture: light, covers, haze, lamps. Pure, with one table per weather |
+| `sceneSky.ts` | Puts these numbers on the lamps of a scene. Shared by the colony and the battle |
+| `airPass.ts` | Cloud shadows, mist, dust and shimmer, in the last pass, from the depth of the picture. No object and no draw more |
+| `weathering.ts` | Wet and white ground on every lit material, with two numbers for the whole view. A third one limits the gleam of the sun on glass and roofs, by day and under clouds |
+| `siteLamps.ts` | Lamps of a building, by the night and by its output |
+| `globeHour.ts` | Turn of a globe and place of its town |
+
+`weather.ts` (`downpour`) draws what falls in one instanced mesh. `windPennants.ts` adds the pennants of the plots in two draws. `combat/fieldSky.ts` sets the sky of a battle over a world. `SkyReading.tsx` writes the header.
+
+**An instant for tests.** In a development build only, `window.atgSkyInstant` (real milliseconds, or a function that gives them) replaces the clock of the skies. The production build does not hold this code.
+
+**Contrast.** Measured on the picture, at midnight and in the strongest storm of each climate, sixteen plots, 1440 px. For each plot, the light of its brightest twentieth against the median light of the bare ground around. The rule asks for 3:1.
+
+| Climate and weather | Buildings, lowest | Free plots, lowest |
+|---|---|---|
+| Temperate, thunderstorm | 3.42 | 3.72 |
+| Cold, blizzard | 3.86 | 3.82 |
+| Hot, sandstorm | 3.67 | 3.44 |
+| Hot, dry thunder | 3.84 | 3.80 |
+| Poison, electric storm | 3.57 | 3.80 |
+| Poison, acid rain | 3.45 | 3.67 |
+| Artificial, no weather | 3.74 | 3.97 |
+
+The interface keeps its colours at every hour (`e2e/tests/world-sky.spec.ts`).
+
+**Clock of the reader.** The hour comes from the clock of the device, as everywhere else in the colony. A device that is late by a minute shows the sky of four game minutes before. No rule depends on it.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/ANIMATION.md §19 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.82 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
@@ -19,6 +20,13 @@ import { lattice } from './lattice';
 import { reactorHoist } from './reactorHoist';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import { climateProgress, type WorksStage } from '@atg/shared';
+import { airPass } from './sky/airPass';
+import { sceneSky } from './sky/sceneSky';
+import { siteLamps } from './sky/siteLamps';
+import { skyNow, skyWorld } from './sky/skyClock';
+import { weathering } from './sky/weathering';
+import { windPennants } from './windPennants';
+import { cityWindows } from './cityWindows';
 import { weatherTower } from './weatherTower';
 import { scrubCloud } from './scrubCloud';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
@@ -50,7 +58,7 @@ import {
   reliefField,
 } from './planetRelief';
 import { surveySite, utilitySignals, pollen } from './surfaceSignals';
-import { weather } from './weather';
+import { downpour, weather } from './weather';
 import { SurfaceLibrary } from './surfaces';
 import { groundCraft, type PortPlot } from './groundCraft';
 import type { ColonyCraft } from '../colonyCraft';
@@ -87,6 +95,8 @@ type Placed = {
   /** Instant of the next stage of the works. */
   turnsAt: number | null;
   running: boolean;
+  lamps: ReturnType<typeof siteLamps>;
+  load: number;
 };
 /** Nobody is left in a ruin to light a window or a pier. */
 function darken(site: T.Object3D) {
@@ -127,11 +137,16 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   function paint() {
     dirty = true;
   }
-  const picture = new Picture(renderer, { bloom: 0.35, exposure: 0.96, contact: 1.55, samples: 2 }, paint);
-  const library = new SurfaceLibrary(scene, paint);
-  const { sun, rim, fill } = lights(scene, true);
-  sun.color.setHex(sky.sun);
-  sun.intensity = 2.83;
+  const artificial = !!planet.civil?.artificial;
+  const air = artificial ? undefined : airPass(Math.max(w, d));
+  const picture = new Picture(renderer, { bloom: 0.35, exposure: 0.96, contact: 1.55, samples: 2, air }, paint);
+  const ground = weathering();
+  // The library paints its materials again when its plates arrive.
+  const library = new SurfaceLibrary(scene, () => {
+    ground.dress(scene);
+    paint();
+  });
+  const rigged = lights(scene, true), { sun } = rigged;
   sun.shadow.mapSize.set(1536, 1536);
   sun.shadow.bias = -0.00015;
   sun.shadow.normalBias = 0.006;
@@ -144,10 +159,10 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     far: 34,
   });
   sun.shadow.camera.updateProjectionMatrix();
-  rim.color.setHex(sky.ambient);
-  rim.intensity = 1.84;
-  fill.intensity = 0.93;
-  const platform = planet.civil?.artificial ? orbitalPlatform(seed, true) : null;
+  const world = skyWorld(planet);
+  const over = sceneSky(scene, world, rigged, artificial ? { sun: 2.6, rim: 1.61, fill: 0.76, probe: 0.62 } : { sun: 5.3, rim: 1.84, fill: 1.16, probe: 0.76 }, { air });
+  const fog = (scene.fog = new T.Fog(sky.haze));
+  const platform = artificial ? orbitalPlatform(seed, true) : null;
   let demand = 0,
     engines = 0,
     heading = 0;
@@ -155,11 +170,6 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     platform.root.scale.setScalar(uniform);
     scene.add(platform.root);
     library.finish(platform.root);
-    sun.color.setHex(0xffefd7);
-    sun.intensity = 2.1;
-    rim.color.setHex(0x6889cd);
-    rim.intensity = 1.61;
-    fill.intensity = 0.76;
     mount.dataset.surface = 'orbital';
   }
   const water = platform ? null : ocean(climate);
@@ -170,6 +180,10 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       ? pollen(seed)
       : weather(grid.cols, grid.rows, seed, climate);
   if (skyfall) scene.add(skyfall.root);
+  const falling = platform ? null : downpour(grid.cols, grid.rows, seed, climate);
+  if (falling) scene.add(falling.root);
+  const pennants = platform ? null : windPennants(grid.cols, grid.rows);
+  if (pennants) scene.add(pennants.root);
   const traffic = streetLife(scene, grid.sites, seed, (road) => library.finish(road));
   const response=portResponse(scene,grid,seed);
   let alarm=false;
@@ -180,6 +194,12 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   /** Nothing may grow on the dome, a gun pad or an apron, or hide them at rest. */
   const cleared = () => [...garrison.posts(), ...parked.aprons(), plot];
   const docks = water ? harbour(scene, grid, seed, climate, water.sea.position.y, deck=>library.finish(deck)) : null;
+  /** An artificial world has no harbour to carry its street lamps. */
+  const streets = platform ? cityWindows(seed, grid.sites) : null;
+  const loads = grid.sites.map(() => 0);
+  if (streets) scene.add(streets.root);
+  /** Lamps of the places that nobody runs one by one. */
+  let civic: ReturnType<typeof siteLamps>[] = [], awake = 1;
   const sites = grid.sites.map(({ x, z }) => surveySite(x, z));
   for (const s of sites) scene.add(s.frame);
   const structures = new Map<number, Placed>();
@@ -203,6 +223,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     terrain = coastline(grid, climate, seed, scans, plot);
     terrain.clear(cleared());
     scene.add(terrain.scenery);
+    ground.dress(terrain.scenery);
     const depth = reliefField(grid, seed, scans?.ground.sample, plot).height;
     water?.chart(Math.max(grid.cols, grid.rows) + 6.65, depth);
     docks?.coast(depth);
@@ -219,6 +240,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     standby = coastline(grid, climate, seed, undefined, plot);
     standby.clear(cleared());
     scene.add(standby.scenery);
+    ground.dress(standby.scenery);
     paint();
   }, 1200);
   let piers: { x: number; z: number }[] = [];
@@ -233,7 +255,8 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       }),
       dome.root ? { ...rig.project(plot.x, plot.z, 0.1), top: rig.project(plot.x, plot.z, plot.radius * 1.2).y } : null);
     dome.detail(rig.scale);
-    scene.fog = new T.Fog(sky.haze, Number(rig.camera.far) * 0.5 + 2.6, Number(rig.camera.far) * 0.5 + 13);
+    fog.near = Number(rig.camera.far) * 0.5 + 2.6;
+    fog.far = Number(rig.camera.far) * 0.5 + 13;
     paint();
   }
   function resize() {
@@ -326,9 +349,11 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         disposeTree(s.mesh);
         structures.delete(index);
       }
+    loads.fill(0);
     for (const [i, b] of plan) {
       if (b.id === chosen) selected = i;
       const { load } = siteActivity(b, reading);
+      if (i < loads.length) loads[i] = load;
       const works = siteProgress(b, reading, Date.now());
       changing ||= works.turnsAt !== null;
       const cycle = !held && reading.civil?.cycle?.buildingId === b.id ? reading.civil.cycle : null;
@@ -362,6 +387,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         current.building = b;
         current.turnsAt = works.turnsAt;
         current.running = load > 0;
+        current.load = load;
         continue;
       }
       if (current) {
@@ -416,8 +442,12 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       });
       scene.add(mesh);
       library.finish(mesh);
-      structures.set(i, { signature, mesh, step, building: b, accessFace, stage: works.stage, turnsAt: works.turnsAt, running: load > 0 });
+      structures.set(i, { signature, mesh, step, building: b, accessFace, stage: works.stage, turnsAt: works.turnsAt, running: load > 0, lamps: siteLamps(mesh), load });
     }
+    awake = !held && reading.population > 0 ? 1 : 0;
+    if (watched || moved || settled || !civic.length)
+      civic = [dome.root, platform?.root, scene.getObjectByName('harbour')].flatMap((root) => (root ? [siteLamps(root)] : []));
+    ground.dress(scene);
     machinery.reconcile([...structures].flatMap(([i, { mesh, building, stage, running }]): LiveSite[] => {
       if (!mesh.userData.machines) return [];
       mesh.updateMatrixWorld();
@@ -431,30 +461,44 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     if (
       document.hidden ||
       resting ||
-      (!dirty && (movement.matches ? !changing || now - last < 500 : now - last < 1000 / 35))
+      // A calm picture still follows the hour, by one still picture after another.
+      (!dirty && now - last < (movement.matches ? (changing ? 500 : 2000) : 1000 / 35))
     )
       return;
     dirty = false;
     const lapse = Math.min(0.2, (now - last) * 0.001);
     last = now;
     const t = movement.matches ? 0 : now * 0.001;
-    const phase = Math.sin(t * 0.089) * 0.38;
-    sun.position.set(2.4 + 5.7 * Math.sin(phase), 4.6 + 0.34 * Math.sin(phase), -8.42 * Math.cos(phase));
+    const sky = skyNow(world, events.speed(), movement.matches);
+    const look = over.apply(sky, t, movement.matches);
+    const { heading: lee } = sky.wind;
+    renderer.setClearColor(over.haze, 1);
+    fog.color.copy(over.haze);
+    ground.set(look.wet, look.snow, look.cover * look.day);
+    water?.weather(look);
     water?.update(t, rig.camera, sun);
+    skyfall?.set(look.motes, lee, look.ambient);
     skyfall?.tick(t, movement.matches);
+    falling?.set(movement.matches ? 0 : look.fall, lee, look.ambient, look.gale);
+    falling?.tick(t, movement.matches);
+    pennants?.tick(t, movement.matches);
+    streets?.tick(t, loads, look.lamps, movement.matches);
+    for (const site of structures.values()) site.lamps(look.lamps, site.load);
+    for (const lamps of civic) lamps(look.lamps, awake);
     platform?.tick(t, demand, engines, movement.matches, heading);
     traffic.tick(t, movement.matches);
     garrison.tick(t,movement.matches);
     response.tick(t,demand,alarm,movement.matches);
-    docks?.tick(t, sun.position, movement.matches);
+    docks?.tick(t, look.lamps, movement.matches);
     dome.tick(t, movement.matches);
+    (terrain ?? standby)?.sway?.blow(lee, look.gale);
     (terrain ?? standby)?.sway?.tick(t, movement.matches);
     (terrain ?? standby)?.herd?.tick(t, movement.matches);
     const utc = Date.now();
     turnStages(utc, lapse);
     for (const s of structures.values()) s.step(t, utc);
     machinery.tick(t, movement.matches);
-    sites.forEach((site, i) => site.paint(!structures.has(i), i === hover || i === selected, placing, t));
+    sites.forEach((site, i) => site.paint(!structures.has(i), i === hover || i === selected, placing, t, look.lamps));
     picture.draw(scene, rig.camera, now);
   }
   type Spot = { x: number; z: number };
@@ -602,6 +646,8 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       machinery.dispose();
       for (const cloud of dust.values()) cloud.dispose();
       docks?.dispose();
+      streets?.dispose();
+      air?.dispose();
       picture.dispose();
       library.dispose();
       disposeTree(scene);

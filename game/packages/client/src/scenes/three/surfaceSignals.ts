@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 (plot marks at night, pollen in the wind) */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
@@ -46,7 +47,8 @@ export function surveySite(x: number, z: number) {
     new T.LineBasicMaterial({ color: 0xe9ffff, transparent: true, opacity: 0.2, depthWrite: false }),
   );
   frame.add(rail);
-  function paint(free: boolean, focus: boolean, selecting: boolean, clock: number) {
+  /** `night` raises the marks as the ground darkens. */
+  function paint(free: boolean, focus: boolean, selecting: boolean, clock: number, night = 0) {
     const ready = selecting && free;
     plate.material.color.setHex(focus ? (ready ? 0xf9ac23 : 0x42c7e9) : ready ? 0x00b8a7 : 0x00151a);
     plate.material.opacity = focus
@@ -58,9 +60,9 @@ export function surveySite(x: number, z: number) {
           : 0.37;
     white.color
       .setHex(focus ? 0xffbe5b : ready ? 0x50ffe0 : 0xc2ecf6)
-      .multiplyScalar(focus ? 2.45 : ready ? 1.56 : 1);
-    white.opacity = focus || ready ? 1 : free ? 0.62 : 0.25;
-    rail.material.opacity = focus ? 0.96 : ready ? 0.72 : free ? 0.22 : 0.1;
+      .multiplyScalar(focus ? 2.45 : ready ? 1.56 : 1 + 0.4 * night);
+    white.opacity = focus || ready ? 1 : free ? 0.62 + 0.36 * night : 0.25 + 0.25 * night;
+    rail.material.opacity = focus ? 0.96 : ready ? 0.72 : free ? 0.22 + 0.2 * night : 0.1;
   }
   return { frame, paint };
 }
@@ -136,5 +138,14 @@ export function pollen(seed: number) {
     }
     position.needsUpdate = true;
   }
-  return { root: points, tick };
+  return {
+    root: points,
+    tick,
+    /** Share of the grains in the air, the wind that carries them and the light on them. */
+    set(amount: number, heading: number, light: number) {
+      points.material.opacity = 0.39 * amount * light;
+      points.visible = amount > 0.01;
+      points.rotation.y = -heading;
+    },
+  };
 }

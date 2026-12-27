@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 | docs/DAT.md §14.82 */
 import { useEffect, useState } from 'react';
@@ -8,6 +9,7 @@ import { useAppState } from '../state';
 import { term } from '../i18n/catalogue';
 import { settlementLabels } from '../i18n/settlementLabels';
 import { ColonyBoard } from './ColonyBoard';
+import { SkyReading } from './SkyReading';
 import { SignalState } from '../components/SignalState';
 import { hasRuins, type SurfaceWorld } from './settlement';
 
@@ -100,6 +102,7 @@ export function RuinSurface({ bodyId, lang }: { bodyId: string; lang: 'en' | 'fr
           <span>
             {words.surface} · {term(lang, world.climate)}
           </span>
+          <SkyReading planet={world} scale={me?.timeScale ?? 1} lang={lang} />
         </header>
         <p className="ruin-note">{words.layout}</p>
       </div>

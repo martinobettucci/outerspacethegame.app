@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.92 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
-import { Group, MathUtils, type Scene, type Vector3 } from 'three';
+import { Group, type Scene } from 'three';
 import type { PlanetDetail } from '../../api';
 import { Atelier, coat, disposeTree, paint as p, seedOf, TAU } from './atelier';
 import { airCargo, AIR_CARGO } from './airCargo';
@@ -150,12 +151,10 @@ export function harbour(
       seabed = height;
       chart();
     },
-    tick(t: number, sun: Vector3, still: boolean) {
+    /** `night`: how far the lamps are up, from the sky of the world. */
+    tick(t: number, night: number, still: boolean) {
       if (disposed) return;
-      // The key light is always above the horizon. Use its actual
-      // elevation for lamp contrast, without inventing a night cycle.
-      const elevation = sun.y / Math.max(0.001, sun.length());
-      streets.tick(t, loads, 1 - MathUtils.smoothstep(elevation, 0.355, 0.565), still);
+      streets.tick(t, loads, night, still);
       flotilla?.tick(t, demand, still);
       berth?.ship.tick(t, berth.load, still);
     },

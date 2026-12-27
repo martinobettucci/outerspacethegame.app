@@ -1,13 +1,15 @@
+/** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { geology, type Climate } from './planetRelief';
+import type { SkyLook } from './sky/skyLook';
 
 // Each band covers four deep-water gravity waves. Screen derivatives
 // transfer unresolved slope energy to specular variance at distant zooms.
 const waves = `varying vec3 vWorld;
 uniform vec3 toEye, sunDir;
 uniform vec3 deep, sunColor, horizon;
-uniform float clock;
+uniform float clock, gale, rain, skylit, sparkle;
 uniform sampler2D shoals;
 uniform float coastalWidth;
 
@@ -75,7 +77,7 @@ void main() {
     vec4 fE = resolved(EX, EZ, px, py);
 
     vec4 g = sin(phase(p, GX, GZ, GW, t));
-    float gust = 1.0 + 0.25 * (g.x * g.y + g.z * g.w);
+    float gust = (0.7 + 1.15 * gale) * (1.0 + 0.25 * (g.x * g.y + g.z * g.w));
 
     vec4 a = phase(p, AX, AZ, AW, t);
     vec4 sa = sin(a), ca = cos(a);
@@ -110,7 +112,7 @@ void main() {
       * vec4(0.05889, 0.04138, 0.02865, 0.01989);
     slope += vec2(dot(EX, m), dot(EZ, m));
 
-    float variance = 0.0035
+    float variance = 0.0035 + 0.011 * rain
         + 0.5 * (lost(AS, fA) + lost(BS, fB)
         + chop * chop * (lost(CS, fC) + lost(DS, fD) + lost(ES, fE)));
     float sigma = sqrt(variance);
@@ -163,8 +165,13 @@ void main() {
     float s2 = s * s;
     float sunFresnel = 0.02 + 0.98 * s2 * s2 * s;
     float hy2 = hy * hy;
-    color += sunColor * (day * sunFresnel * density
-           / (4.0 * max(nv, 0.2) * hy2 * hy2));
+    // The glitter gathers in moving patches of ruffled water and never burns
+    // out. When the sun and the eye are both high, every wave of the sea sends
+    // the same dash: the glitter then fades to a faint shimmer.
+    float glitter = day * sunFresnel * density / (4.0 * max(nv, 0.2) * hy2 * hy2);
+    glitter *= mix(0.3, 1.0, smoothstep(-0.5, 0.7, g.x * g.y + g.z * g.w));
+    float everywhere = smoothstep(0.84, 0.97, hy);
+    color += sparkle * mix(1.0, 0.1, everywhere) * sunColor * glitter / (1.0 + 5.0 * glitter * max(sunColor.r, sunColor.b));
 
     float along = dot(p, away);
     float path = smoothPositive(along, 160000.0);
@@ -182,7 +189,10 @@ void main() {
       color+=rim*vec3(.93,.083,.012)*grains;
     #else
       color=mix(color,deep*vec3(1.,1.91,1.66)+sky*.12,shallows*.74);
-      color+=vec3(.46,.61,.62)*(.08+.48*grains)*rim;
+      color+=skylit*vec3(.46,.61,.62)*(.08+.48*grains+.3*gale)*rim;
+      // Crests break in thin torn lines, never in patches.
+      float torn=smoothstep(.05,.75,.5*dot(cc,vec4(.7,.5,.4,.3))+.5*g.w);
+      color+=skylit*vec3(.34,.43,.45)*smoothstep(.96,1.34,.5+.28*height+.3*gale)*torn*gale;
     #endif
     gl_FragColor = vec4(max(color, vec3(0.0)), 1.0);
 }`;
@@ -202,6 +212,10 @@ export function ocean(climate: Climate) {
     sunColor: { value: new T.Color(sky.sun).multiplyScalar(3.2) },
     horizon: { value: new T.Color(sky.ambient).multiplyScalar(1.32) },
     clock: { value: 0 },
+    gale: { value: 0.26 },
+    rain: { value: 0 },
+    skylit: { value: 1 },
+    sparkle: { value: 1 },
   };
   const shader = new T.ShaderMaterial({
     defines: climate === 'hot' ? { BASALT: 1 } : {},
@@ -228,9 +242,22 @@ export function ocean(climate: Climate) {
     }
     shoals.needsUpdate = true;
   }
+  const day = { deep: uniforms.deep.value.clone(), horizon: uniforms.horizon.value.clone() };
   return {
     sea,
     chart,
+    /** The light, the wind and the rain of the sky over this sea. */
+    weather(look: SkyLook) {
+      const { light } = look;
+      uniforms.sunColor.value.setRGB(...light.colour).multiplyScalar(1.13 * light.power);
+      uniforms.horizon.value.copy(day.horizon).lerp(new T.Color(...look.haze).multiplyScalar(1.5), Math.min(1, 0.2 + 0.8 * Math.max(1 - look.day, look.twilight))).multiplyScalar(look.ambient ** 0.4);
+      uniforms.deep.value.copy(day.deep).multiplyScalar(0.36 + 0.78 * look.ambient);
+      uniforms.gale.value = look.gale;
+      uniforms.rain.value = look.fall * (climate === 'temperate' || climate === 'poison' ? 1 : 0);
+      uniforms.skylit.value = look.ambient;
+      // A covered sun lights the sea and no longer glitters on it.
+      uniforms.sparkle.value = Math.max(0, 1 - 1.3 * look.cover) ** 2;
+    },
     update: (s: number, camera: T.Camera, sun: T.DirectionalLight) => {
       uniforms.clock.value = s * (climate === 'hot' ? 0.13 : 1);
       camera.getWorldDirection(uniforms.toEye.value).negate();

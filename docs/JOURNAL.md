@@ -11493,3 +11493,24 @@ of the lamp, and the puzzle piece replaces the state glyph.
 
 **Consequence.** The column of the first tier is long: eleven accessories hang
 under the workshop alone.
+
+## 2026-12-27 · Chaque monde a son heure et sa météo (O1.95)
+
+**Problème.** La colonie n’avait ni jour ni nuit : son soleil oscillait à peine. Chaque climat n’avait qu’un seul effet d’air, toujours présent. Les lampes savaient déjà recevoir un facteur de nuit que rien ne leur donnait.
+
+**Décisions, prises avant le code.**
+
+- **L’instant est l’horloge du jeu elle-même.** Les millisecondes réelles multipliées par la vitesse de l’horloge, que le client reçoit déjà avec le compte. Rien de nouveau ne circule, rien n’est gardé. Le décalage d’un monde est tiré de son identifiant par le générateur de `rng.ts`. L’horloge de l’appareil fait foi, comme ailleurs dans la colonie : un appareil en retard d’une minute voit le ciel d’il y a quatre minutes de jeu. Écarté : l’heure envoyée par le serveur, un champ de plus pour une valeur que les deux côtés calculent.
+- **La météo va par périodes.** Le temps local est coupé en périodes d’environ quatre heures de jeu, dont les limites bougent de 45 minutes au plus. Chacune tire son temps dans la table du climat, pesée par le caractère du monde. Deux périodes voisines égales n’en font qu’une, plus longue. Autour d’une limite, les deux temps se partagent le ciel pendant une heure de jeu. Écarté : une chaîne où chaque temps dépend du précédent, car il faudrait rejouer le passé à chaque lecture.
+- **Le climat est une donnée d’entrée, jamais un souvenir.** Après une terraformation, la même période lit l’autre table. Tous ceux qui connaissent le nouveau climat voient le même ciel.
+- **Le sol se souvient par la fonction.** Un sol mouillé ou blanc se déduit des dernières périodes. La pluie sèche en trois heures, la neige tient huit heures.
+- **La brume de chaleur est un temps de jour.** Une période de nuit qui la tire est claire.
+- **Une seule lumière porte le soleil, puis la lune.** Elles se relaient au crépuscule, quand aucune n’éclaire. Une seule carte d’ombres, comme avant.
+- **Les éclairs suivent les secondes réelles.** Le reste suit l’horloge du jeu. Avec une horloge rapide, ils dépasseraient sinon trois éclats par seconde.
+- **La bataille suit l’heure.** Le §14.107 fixait la lumière du vol stationnaire et du terrain d’atterrissage. La caméra suffit à distinguer les deux. En orbite, la lumière reste celle de l’étoile.
+- **Le globe tourne sous son étoile.** Sa face éclairée regarde l’étoile de la carte. Le lieu habité est un point fixe du sol, et le sol tourne pour que ce point ait l’heure de la colonie.
+- **L’instant choisi par un essai** n’est lu que dans une version de développement. La version de production ne contient pas ce code.
+- **La lecture de l’en-tête est aussi la touche d’aide.** Elle ouvre le Codex sur son passage. Écarté : un « ? » de plus à côté d’elle, sur une ligne déjà pleine au téléphone.
+- **Un monde artificiel n’a pas de ciel.** Aucun rouge au couchant, et la seule lumière des étoiles la nuit.
+
+**Défauts trouvés à l’image.** Des moutons blancs en damier sur la mer. À midi, le même tiret de soleil sur chaque vague vue d’en haut : le scintillement se rassemble maintenant en plaques mouvantes, ne sature plus et s’efface quand le soleil et la caméra sont tous deux hauts. Un en-tête monté à 52 px au téléphone, qui couvrait le signe du port : le climat passe sous le nom, en deux lignes, et l’en-tête reste à 48 px. Des bâtiments trop sombres la nuit sous l’orage : les nuages retirent moins de lumière à une nuit déjà noire. Des routes mouillées devenues blanches. Une neige brûlée. Une brume de poison fluorescente. Un soir trop rouge et trop sombre : le soleil bas est d’abord doré, et rouge seulement sur l’horizon. Des taches blanches brûlées sur les verrières et les toits mouillés, quand le soleil passe dans leur reflet : ce reflet a un plafond, plus bas sous les nuages. Il ne joue que de jour. Appliqué aussi la nuit, il effaçait les petits éclats qui dessinent les bâtiments et leur contraste tombait à 2,97.
