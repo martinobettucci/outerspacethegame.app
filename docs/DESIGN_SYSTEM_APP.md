@@ -2666,3 +2666,8 @@ In the population of the planet statistics, each people of the world reads its m
 - The numbers come from the server, from the same functions as the daily census, so that the screen and the next census agree. Deaths from illness, hunger, crowding or unemployment stay where they are and are not mixed with age.
 - Counts follow the display in thousands (§14.5).
 - Codex: the passage on births and ages gives the shares, read from `@atg/shared`.
+
+### 14.155 · The percent sign (O1.101)
+
+English joins the sign to the figure, « 50% ». French puts a no-break space before it, « 50 % ». `percentSign` in `shared/src/vocabulary/terms.ts` writes it.
+
