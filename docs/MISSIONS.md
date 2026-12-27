@@ -27,6 +27,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/garrison-ammo-u/MISSION.md` | `garrison-ammo` (O4.25 : la garnison dépense des matières à chaque tir ; O5.26 : un service dit que le personnel en trop n’apporte rien ; Sonnet, car il faut une base et un navigateur) | lancée le 27/12 à 12:03 (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/follow-key-u/MISSION.md` | `follow-key` (O1.98 : la touche qui suit un vaisseau dit ce qu’elle fait ; Sonnet, car il faut un navigateur et les deux vues de la carte) | lancée le 27/12 à 12:04 (charge prévue : 1 h 15, 7 % de la fenêtre) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/hull-ships-u/MISSION.md` | `hull-ships` (O1.82 : relevé de ce que le jeu sait de chacune des onze coques, pour leurs intérieurs ; lecture seule) | lancée le 27/12 à 11:41, détachée (charge prévue : 2 h, 0 $) |
+| `scripts/opencode-sandbox`, Gemini Flash Lite | `.tmp/claude/desk-sounds-u/MISSION.md` | `desk-sounds` (O1.55 et O3.2 : la Bourse ouvre et ferme elle-même ses cinq sons ; code dicté) | lancée le 27/12 à 13:20, détachée (charge prévue : 5 min, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
