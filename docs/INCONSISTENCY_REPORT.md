@@ -38,3 +38,17 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : à 390 px de large, les écrans Flotte et Défense glissent de côté et une partie du titre ou des touches sort de l’image.
 - Mesure : vu pendant O1.80 le 27 décembre, avec et sans la plaque des animations ; capture `ship-held` au téléphone en français.
 - Issue retenue : chaque bande de l’écran tient dans la largeur, seules les tables longues défilent dans leur cadre.
+
+### Le parcours de la chaîne, en petit format, lit moins de silicium que prévu
+
+- Status: open
+- Constat : `channel.play.ts` attend 30 T de silicium dans le tableau de la télévision, l’écran montre 29,885 T.
+- Mesure : relevé par la mission `motion-choice`, 27 décembre, avec et sans son travail. Cause non cherchée : un stock qui baisse en cours de partie ou un vrai écart.
+- Issue retenue : la campagne O6.83 joue les deux vues ; chercher d’où viennent les 115 kg avant de toucher à l’attente.
+
+### L’essai du cercle radar échoue par moments au téléphone
+
+- Status: open
+- Constat : `tests/radar-ring.spec.ts`, vue « phone », échoue environ une fois sur cinq sur la largeur du cercle pendant le vol.
+- Mesure : relevé par la mission `motion-choice`, 27 décembre, avec et sans son travail. Le même fichier a réussi une fois dans la campagne O6.83.
+- Issue retenue : trouver ce qui change la largeur mesurée, sans élargir la tolérance.
