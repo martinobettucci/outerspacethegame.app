@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -151,7 +152,7 @@ function FlightProfile({ board, ship, contacts, selected, select, controls,groun
         siege={board.worlds.some((w) => w.id === ship.bodyId && w.siege)} />
       : <>
         {panel === 'scope' ? <Scope ship={ship} contacts={contacts} selected={selected} select={select} />
-          : <EncounterStage shot={ground?orbitalEncounter(ship,world):liveEncounter(ship,selected,board.latestSalvo,contacts)} />}
+          : <EncounterStage shot={ground?orbitalEncounter(ship,world,board.timeScale):liveEncounter(ship,selected,board.latestSalvo,contacts)} />}
         <div className="def-head">
           <span className="def-pulse"><Radar size={16} aria-hidden />{format.hull(ship)}</span>
           <span className="def-mono">{ship.category === 'combat' ? postures[ship.posture]

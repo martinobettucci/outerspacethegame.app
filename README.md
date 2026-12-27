@@ -293,17 +293,20 @@ To leave Draxath, look at its ruins and settle it again, use `evacuation watch` 
 
 The ammunition of the garrison has its own demonstration. On a migrated and seeded proof database, `game/packages/e2e/proof/garrisonAmmo.sql` places one turret in service on the starter worlds: `demo@` fires at full power, `lucky-N@` has ore alone and fires at 50 %, `neighbor@` has no ore. `proof/garrisonAmmo.play.ts` reads the three at TIME_SCALE=3600, then plays two battles on a fresh `combat` career at TIME_SCALE=2; `campaign.json` names each view.
 
-Trade, diplomacy, the registry and the sky have six journeys. Use one fresh database per career.
+Trade, diplomacy, the registry and the sky have seven journeys. Use one fresh database per career.
 
 | Preparation | Speed | Journeys |
 |---|---|---|
 | `commerce` | 1440 | `proof/scanSale.play.ts` |
 | `diplomacy court` | 1440 | `proof/factionHail.play.ts` |
 | `diplomacy neighbours` | 4 | `proof/worldSky.play.ts`: three worlds at three hours. It gives no order, so one database serves every size |
+| `weather` | 4 | `proof/weatherBulletin.play.ts` reads the shortest and longest days at 1440 × 900, 1152 × 720 and on a landscape phone in English and French |
 | `regulator` | 3600 | `proof/worldRegulator.play.ts`, one title per fresh database, at once: the sale leaves the window four real minutes later |
 | `sanctuary` (two minutes, up to six on a busy machine) | 1 | `proof/landingClearance.play.ts`, `proof/worldSale.play.ts` |
 
-Every journey changes its database. Copy the prepared one for each run, or prepare it again. The default size is 1440 × 900. Set `ATG_FLOOR_VIEW=1` to play at 1280 × 800.
+For the weather bulletin, prepare `weather` on a fresh local proof database with `TIME_SCALE=4`. Start the journey promptly. The two starter worlds have 10 % and 90 % daylight and read between 07:00 and 08:00 at preparation. The journey saves pictures of the colony, bulletin, strip and manual for each case. The filters `wide sky`, `small sky` and `phone sky` select one size each. The database test `test/integration/weather.test.ts` checks the same readings at the instant of each reply at both test speeds, 1 and 3600.
+
+For journeys that give orders, copy the prepared database for each run, or prepare it again. The default size is 1440 × 900. Set `ATG_FLOOR_VIEW=1` to play at 1280 × 800.
 
 To exercise flight programmes, keep the same development database and
 TIME_SCALE=3600 for each sequence. Start a fresh database for the next

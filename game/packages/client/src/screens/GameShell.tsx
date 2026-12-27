@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -62,6 +63,7 @@ import {
 } from 'lucide-react';
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BridgeLanguage, textFor } from '../i18n/language';
+import { useSkyFeed } from '../scenes/useSkyFeed';
 import { useAppState } from '../state.tsx';
 import { defaultSectionFor } from '../codex/route';
 import { HelpContext, targetFor, type CodexTarget, type HelpTopic } from '../codex/help';
@@ -127,6 +129,7 @@ export function GameShell() {
 function CrewedBridge({me}:{me:Me}) {
   const {manager:audio,snapshot:{mood,prefs}}=useAudio()
   const { view, setView, logout } = useAppState();
+  useSkyFeed(view, me.player.id, me.timeScale);
   const openWorld=(p:Me['planets'][number])=>setView(p.awaitingFounders&&me.localRegistry?{kind:'registry',world:p.id}:p.orbital?{kind:'galaxy',bodyId:p.id}:{kind:'planet',planetId:p.id})
   const school=useFlightSchool(me,setView);
   const [directory, showDirectory]=useState(false)

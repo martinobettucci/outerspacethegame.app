@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §§14.107, 14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 import * as T from 'three';
 import type { lights } from '../scenes/three/atelier';
@@ -33,7 +34,7 @@ export function fieldSky(field: BattleField, range: 'hover' | 'landing') {
       const sky = sceneSky(scene, world, rig, DAYLIGHT[range], { distance: 15, air });
       if (fall) plots.add(fall.root);
       return (seconds: number, still: boolean) => {
-        const now = skyNow(world, field.rate ?? 1, still);
+        const now = skyNow(world, still);
         plots.updateWorldMatrix(true, false);
         frame.copy(plots.matrixWorld).invert();
         const look = sky.apply(now, seconds, still);

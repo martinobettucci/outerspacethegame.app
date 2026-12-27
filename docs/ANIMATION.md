@@ -230,10 +230,10 @@ O1.81. The poses are functions of time (`works/motion.ts`), so a load never jump
 
 ## 20. The sky of a world
 
-O1.95. The hour and the weather come from one reading (DAT §14.146). What moves follows its wind, and nothing is drawn at random.
+O1.95 and O1.99. The server gives one reading of the hour and weather (DAT §14.146). The picture blends consecutive observations of that world. What moves follows its wind, and nothing is drawn at random.
 
-- **Sun and moon.** One light crosses the sky in a game day, then comes back as the moon on the other half of the same path. The two change over when neither gives light. Near the horizon the light keeps a height of 10 degrees, so no shadow is endless.
-- **Passage.** Two weathers share the sky for one game hour. Nothing appears or stops at once: covers, falls, wind and wet ground move together.
+- **Sun and moon.** One light crosses the sky between the dawn and sunset of that world, then comes back as the moon in the remaining hours. The two arcs meet at the same speed. The globe places the town under that same light. The two change over when neither gives light. Near the horizon the light keeps a height of 10 degrees, so no shadow is endless.
+- **Passage.** The weather that ends gives way to the present one over one game hour. Nothing appears or stops at once: covers, falls, wind and wet ground move together.
 - **Wind.** Speed and heading move the clouds, the mist, what falls, the plants, the smoke and the pennants at the corners of the plots. In a calm the pennants hang.
 - **Fall.** Rain, flakes, sand, acid rain. One instanced mesh and one draw. The heavier the weather, the more of its pieces are shown.
 - **Ground.** Water darkens soil, roads and roofs and lies in small pools. Snow lies on what looks up. Both leave slowly, after the weather.

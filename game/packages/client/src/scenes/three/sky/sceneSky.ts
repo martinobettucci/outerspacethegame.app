@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 import * as T from 'three';
-import { lightning, type SkyWorld, type WorldSky } from '@atg/shared';
+import { lightning, type SkyWorld, type SkyPicture } from '@atg/shared';
 import type { lights } from '../atelier';
 import { geology } from '../planetRelief';
 import type { AirPass } from './airPass';
@@ -37,7 +38,7 @@ export function sceneSky(
     },
     /** `seconds` is the clock of the pictures. Under reduced motion it stands
      * still and there is no flash: the hour and the weather stay. */
-    apply(sky: WorldSky, seconds: number, still: boolean) {
+    apply(sky: SkyPicture, seconds: number, still: boolean) {
       look = skyLook(sky, palette, full);
       const { light, rim } = look;
       rig.sun.position.set(light.x, light.y, light.z).multiplyScalar(reach);

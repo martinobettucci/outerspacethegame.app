@@ -1,0 +1,123 @@
+/* @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.95, 14.145, 14.151 */
+.sky-layer {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.sky-bulletin {
+  max-width: 720px;
+  max-height: 100%;
+}
+.sky-bulletin .ls-help-mark[data-help] {
+  width: 44px;
+  height: 44px;
+  color: var(--light-blue);
+}
+.sky-bulletin .hw-window__name small {
+  overflow-wrap: anywhere;
+}
+.sky-bulletin .hw-window__glass {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.sky-bulletin :is(.sky-now, .sky-sun, .sky-forecast__heading),
+.sky-bulletin :is(.sky-now b, .sky-now span, .sky-forecast__heading span) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.sky-bulletin svg { flex: none; }
+.sky-now { justify-content: space-between; }
+.sky-now div { display: grid; }
+.sky-now small { font-size: 12px; color: #bfd1d9; }
+.sky-now strong {
+  font: 650 25px/1.18 var(--font-mono);
+  letter-spacing: 0.03em;
+  color: var(--light-blue);
+  text-shadow: var(--phosphor);
+}
+.sky-now b { font-size: 16px; }
+.sky-now b svg, .sky-sun svg, .sky-crossings svg { color: var(--light-warm); }
+.sky-now span svg { color: var(--light-blue); }
+.sky-crossings { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; }
+.sky-crossings table { border-collapse: collapse; width: 100%; }
+.sky-crossings :is(td, th) { padding: 3px 4px; text-align: center; }
+.sky-crossings th { font-size: 13px; font-weight: 550; }
+.sky-crossings svg { vertical-align: text-bottom; margin-inline-end: 6px; }
+.sky-crossings tbody th { text-align: start; color: #cbdee5; }
+.sky-crossings td, .sky-sun strong, .sky-spells b {
+  font: 600 14px/1.4 var(--font-mono);
+  color: var(--light-warm);
+}
+.sky-bulletin .sky-crossings p {
+  padding: 5px 8px 5px 18px;
+  border-inline-start: 1px solid #718a99;
+  font-size: 13px;
+}
+.sky-crossings p b { display: block; color: var(--light-blue); }
+.sky-sun strong { margin-inline-start: auto; font-size: 16px; }
+.sky-forecast__heading h3 { margin-inline-end: auto; }
+.sky-forecast__heading span { font-size: 12px; color: var(--light-warm); }
+.sky-forecast__heading span:last-child { color: #c2d6ff; }
+.sky-strip__light, .sky-strip__weather { display: flex; }
+.sky-strip__light {
+  overflow: hidden;
+  border-radius: 3px 3px 0 0;
+  box-shadow: var(--well);
+}
+.sky-strip__light span {
+  height: 12px;
+  background: repeating-linear-gradient(120deg, #3c537a 0 4px, #263d62 4px 8px);
+}
+.sky-strip__light span[data-day='true'] {
+  background: linear-gradient(#ffe1a0, #e69b45);
+}
+.sky-strip__weather span {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  overflow: hidden;
+  color: #d7edff;
+  background: #193344;
+  box-shadow: inset 1px 0 #86a2b3;
+}
+.sky-strip__weather span:nth-child(even) { background: #244752; }
+.sky-strip__weather span:last-child { border-inline-end: 1px solid #86a2b3; }
+.sky-strip__times {
+  display: grid;
+  grid-template-columns: 1fr 2fr 2fr 2fr 1fr;
+  margin-top: 5px;
+  color: #c4d9e3;
+  font: 500 12px/1.3 var(--font-mono);
+  text-align: center;
+}
+.sky-strip__times span:first-child { text-align: start; }
+.sky-strip__times span:last-child { text-align: end; }
+.sky-bulletin .sky-spells {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 6px 10px;
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+}
+.sky-spells li { display: flex; gap: 7px; align-items: center; font-size: 13px; }
+.sky-spells b { font-size: 12px; color: var(--light-blue); }
+.sky-spells svg { color: #d7edff; }
+@media (max-width: 600px) {
+  .sky-bulletin .hw-window__header { gap: 6px; padding-inline: 12px; }
+  .sky-bulletin .hw-window__header > svg { display: none; }
+  .sky-bulletin .hw-window__name h2 { font-size: 16px; }
+  .sky-bulletin .hw-window__glass { margin: 0 6px 6px; padding: 6px; }
+  .sky-bulletin .hw-block { padding: 8px; }
+  .sky-crossings { grid-template-columns: minmax(0, 1fr); }
+  .sky-bulletin .sky-crossings p { padding: 4px; border: 0; }
+  .sky-strip__times span:nth-child(even) { display: none; }
+  .sky-strip__times { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-height: 640px) {
+  .sky-bulletin .hw-window__header { padding-block: 6px; }
+  .sky-bulletin .hw-window__glass { gap: 5px; padding: 8px; }
+  .sky-bulletin .hw-block { padding-block: 6px; }
+}

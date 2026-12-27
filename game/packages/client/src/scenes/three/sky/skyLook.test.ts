@@ -1,21 +1,19 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
+/** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @verifies docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.145 | docs/ANIMATION.md §20 */
 import { describe, expect, it } from 'vitest';
-import { SKY_WEATHERS, worldSky, type SkyWeather, type SkyWorld } from '@atg/shared';
+import { SKY_WEATHERS, worldSky, type SkyWeather, type SkySource } from '@atg/shared';
 import { geology } from '../planetRelief';
 import { AIRS, skyLook, type SkyLook } from './skyLook';
 
 const RIG = { sun: 5.3, rim: 1.84, fill: 1.16, probe: 0.76 };
 const MINUTE = 60_000;
 const climates = ['temperate', 'cold', 'hot', 'poison'] as const;
-const sunAt = (hour: number) => {
-  // The path of the sun, read from the shared function on a world without weather.
-  for (let at = 0; at < 1440 * MINUTE; at += MINUTE) {
-    const sky = worldSky({ id: 'path', climate: 'temperate', artificial: true }, at, 1);
-    if (Math.abs(sky.hour - hour) < 0.02) return sky.sun;
-  }
-  throw new Error('no such hour');
-};
+const path: SkySource = { id: 'path', seed: 'private-783', climate: 'temperate', artificial: true };
+const start = worldSky(path, 0, 1);
+const evening = start.daylight.sunsetMinute / 60 - 0.6;
+const sunAt = (hour: number) => worldSky(path, (hour - start.hour) * 60 * MINUTE, 1).sun;
 const at = (hour: number, weather: SkyWeather, climate: (typeof climates)[number] = 'temperate') =>
   skyLook(
     { sun: sunAt(hour), parts: [{ weather, strength: 1 }], wind: { speed: 0.5, heading: 0 }, ground: { wet: 0, snow: 0 } },
@@ -27,7 +25,7 @@ const light = (look: SkyLook) => look.light.power * 0.6 + look.rim.power * 0.3 +
 
 describe('the light of an hour', () => {
   it('goes from a bright noon to a dark night, by way of a red evening', () => {
-    const noon = at(12, 'clear'), dusk = at(17.4, 'clear'), night = at(0, 'clear');
+    const noon = at(12, 'clear'), dusk = at(evening, 'clear'), night = at(0, 'clear');
     expect(light(noon)).toBeGreaterThan(1.2 * light(dusk));
     expect(light(dusk)).toBeGreaterThan(light(night));
     const warmth = ({ light: { colour } }: SkyLook) => colour[0] / colour[2];
@@ -44,7 +42,7 @@ describe('the light of an hour', () => {
   it('hands the sun over to the moon without any light, so no shadow jumps', () => {
     let last: SkyLook | undefined;
     for (let m = 0; m < 1440; m += 2) {
-      const sky = worldSky({ id: 'path', climate: 'temperate', artificial: true }, m * MINUTE, 1);
+      const sky = worldSky(path, m * MINUTE, 1);
       const look = skyLook({ ...sky, parts: [{ weather: 'clear', strength: 1 }] }, geology.temperate, RIG);
       const { x, y, z, power } = look.light;
       expect(Math.hypot(x, y, z)).toBeCloseTo(1, 5);
@@ -59,7 +57,7 @@ describe('the light of an hour', () => {
     }
   });
   it('gives no red sky to a world without air', () => {
-    const look = skyLook({ sun: sunAt(17.4), parts: [], wind: { speed: 0, heading: 0 }, ground: { wet: 0, snow: 0 } }, { sun: 0xffefd7, ambient: 0x6889cd, haze: 0x030916, airless: true }, RIG);
+    const look = skyLook({ sun: sunAt(evening), parts: [], wind: { speed: 0, heading: 0 }, ground: { wet: 0, snow: 0 } }, { sun: 0xffefd7, ambient: 0x6889cd, haze: 0x030916, airless: true }, RIG);
     expect(look.twilight).toBe(0);
     expect(look.light.colour[0] / look.light.colour[2]).toBeLessThan(1.7);
   });
@@ -84,7 +82,7 @@ describe('the weather over it', () => {
     expect(at(12, 'overcast').light.power).toBeLessThan(0.55 * at(12, 'clear').light.power);
   });
   it('passes from one weather to the next without a jump of the picture', () => {
-    const world: SkyWorld = { id: 'passage', climate: 'temperate', artificial: false };
+    const world: SkySource = { id: 'passage', seed: 'test-passage', climate: 'temperate', artificial: false };
     let last: SkyLook | undefined;
     for (let m = 0; m < 6 * 1440; m += 3) {
       const look = skyLook(worldSky(world, m * MINUTE, 1), geology.temperate, RIG);

@@ -1695,6 +1695,7 @@ None since 2026-12-26.
 |---|---|---|
 | Ribbon, rail, audio mixer | Every screen | screens/GameShell.tsx |
 | News receiver | Ribbon > TV | broadcast/Relay.tsx |
+| Weather bulletin | World header > hour and weather | scenes/WeatherBulletin.tsx |
 | Galaxy chart, labels, notices, contact index, probe launch | Rail > Galaxy | scenes/GalaxyMap.tsx |
 | Galaxy without WebGL | Galaxy, no 3D | scenes/GalaxyMap.tsx |
 | Ship panel, every tab, at home, in orbit and at a foreign port | Galaxy > own ship | components/ShipInstrument.tsx |
@@ -2485,7 +2486,7 @@ A part keeps clear of its neighbours: none crosses another, whatever the combina
 
 **Readable first.** The darkest night with the worst storm keeps every building, plot and marker readable, with the contrasts of the design system. The interface itself never darkens. Lightning never flashes more than three times a second and has a gentle form. With reduced motion the hour and the weather stay visible, without falling, drifting or flashing things.
 
-**Said in words.** The header of the world gives the local hour and the weather, with an icon and a word. The hour goes by steps of ten minutes. The icon of a clear or cloudy sky shows the sun by day and the moon by night. An artificial world reads « No weather ». The reading is a key: it opens the passage of the Codex that explains it, then the weather bulletin once O1.99 is served (§14.151). An abandoned world and a world in winter have it too. Up to 1360 px wide, when the end of the grace is also shown, the way back keeps its arrow only and the climate stands under the name of the world.
+**Said in words.** The header of the world gives the local hour and the weather, with an icon and a word. The hour goes by steps of ten minutes. The icon of a clear or cloudy sky shows the sun by day and the moon by night. An artificial world reads « No weather ». The reading opens the weather bulletin (§14.151). A world in winter has it too. On an abandoned world the window gives only the present reading and its Codex key. Up to 1360 px wide, when the end of the grace is also shown, the way back keeps its arrow only and the climate stands under the name of the world.
 
 **Artificial world.** No air, so no red dusk, no cloud and no fall. By day a hard white sun, by night the light of the stars and the lamps.
 
@@ -2597,22 +2598,22 @@ Reference captures: `farmFoods.play.ts` at 1440 × 900, 1152 × 720 and on a pho
 
 ### 14.151 · The length of the day and the weather bulletin (O1.99, O2.53)
 
-Not served. Owner request, 2026-12-27.
+The owner reads the bulletin. Telescope access belongs to O2.53.
 
 **Length of the day.** The seed gives each world its share of daylight, from 10 % to 90 % of the 24-hour game day [TUNE], fixed for ever. Noon stays at 12:00: dawn and sunset stand at the same distance from it. A world of 10 % sees the sun for 2 h 24, a world of 90 % for 21 h 36. The hours, the light of the colony, the lamps, the globe, the battle and the sounds follow it. A world that already exists takes the share of its seed. An artificial world has its share too.
 
-**The key.** The reading of hour and weather in the header of a world opens the bulletin, with mouse, finger or keyboard. The Codex key stands inside the bulletin.
+**The key.** The reading of hour and weather in the header of a world opens the bulletin, with mouse, finger or keyboard. The Codex key stands inside the bulletin. Its close key and Escape return focus to the hour. Closing the Codex first returns focus to its key in the window.
 
 **The bulletin says**, in this order:
 
 1. the local hour, the weather now and the wind, in words;
 2. dawn and sunset, today and tomorrow, in local hours, with the real time left before the next one;
-3. the hours of sun in a day, and what sun, sky and wind give a solar field and a wind turbine once O5.30 and O5.31 are served;
+3. the hours of sun in a day. The output of a solar field and a wind turbine belongs to O5.30 and O5.31.
 4. the weathers of the next 24 game hours, on a strip that also shows night and day.
 
 An artificial world shows its dawn and sunset and the words « No weather ». Every state has words beside its picture. The window fits a phone, and follows the design of the other windows of the bridge.
 
-**Who reads it.** The owner of a world always reads its bulletin. For another world, a telescope of level 2 in service whose range covers it opens the same bulletin from its card on the chart (O2.53). At level 1, or out of range, the card says what is missing: level 2, or range. The shares of a telescope (treaties) count, as for its other readings.
+**Who reads it.** The owner of a world always reads its bulletin. O2.53 reserves the same bulletin on the chart for another world covered by a working telescope of level 2. At level 1, or out of range, the card says what is missing: level 2, or range. The shares of a telescope (treaties) count, as for its other readings.
 
 **The server decides.** The coming weathers and the length of the day of another world are served only to who may read them, and a direct request is refused to the others. The series of the weathers therefore cannot be computed on the player's machine from the public identifier of the world: it needs a secret of the server.
 

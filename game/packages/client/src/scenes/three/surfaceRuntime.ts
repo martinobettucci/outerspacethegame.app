@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/ANIMATION.md §19 | docs/DAT.md §14.142 */
@@ -479,7 +480,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     const lapse = Math.min(0.2, (now - last) * 0.001);
     last = now;
     const t = movement.matches ? 0 : now * 0.001;
-    const sky = skyNow(world, events.speed(), movement.matches);
+    const sky = skyNow(world, movement.matches);
     const look = over.apply(sky, t, movement.matches);
     const { heading: lee } = sky.wind;
     renderer.setClearColor(over.haze, 1);

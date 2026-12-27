@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 */
 /** @spec docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
@@ -77,6 +78,7 @@ if (
     'conquest',
     'sounding',
     'regulator',
+    'weather',
   ].includes(career) ||
   !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
   !/^\/atg_dev_proof_[a-z0-9_]+$/.test(url.pathname) ||

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DESIGN_SYSTEM_APP.md §14.134 | docs/MANUAL_PLAN.md §10.117 */
 
@@ -583,6 +584,10 @@ export const api = {
     call<{ playerId: string }>('POST', '/auth/login', input),
   logout: () => call<{ ok: true }>('POST', '/auth/logout'),
   me: () => call<Me>('GET', '/me'),
+  skies: (viewer: string, id?: string) =>
+    call<import('@atg/shared').SkyObservation>('GET', '/galaxy/sky' + (id ? '?bodyId=' + encodeURIComponent(id) : ''), undefined, viewer),
+  weather: (viewer: string, id: string) =>
+    call<import('@atg/shared').WeatherBulletin>('GET', '/planets/' + encodeURIComponent(id) + '/weather', undefined, viewer),
   galaxy: () =>
     call<{
       bodies: GalaxyBody[];

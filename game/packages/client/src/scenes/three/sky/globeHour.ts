@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 import * as T from 'three';
-import { worldSky, type SkyWorld } from '@atg/shared';
+import { sunRotation, type SkyWorld } from '@atg/shared';
 import { seedOf } from '../atelier';
 import { motionSignal } from '../../../access/motionSignal';
-import { skyInstant } from './skyClock';
+import { latestSky, skyInstant, skyNow } from './skyClock';
 import { AIRS } from './skyLook';
 
 type Body = { id: string; climate?: string | null; artificial?: boolean };
@@ -30,15 +31,23 @@ export function globeHour(body: Body, speed: () => number) {
     home,
     /** `key` points to the star. Gives the turn of the globe about its own axis. */
     noon(key: T.Vector3, globe: T.Object3D) {
+      // In the globe's ZXY order, put the star on its equator. Otherwise
+      // the axial tilt adds a second sunrise offset at the town's latitude.
+      const along = key.clone().applyAxisAngle(new T.Vector3(0, 0, 1), -globe.rotation.z);
+      globe.rotation.x = Math.atan2(-along.y, along.z);
+      if (globe.rotation.x > Math.PI / 2) globe.rotation.x -= Math.PI;
+      if (globe.rotation.x < -Math.PI / 2) globe.rotation.x += Math.PI;
       const axis = new T.Quaternion().setFromEuler(new T.Euler(globe.rotation.x, 0, globe.rotation.z, globe.rotation.order)).invert();
       const star = key.clone().applyQuaternion(axis), under = Math.atan2(star.x, star.z);
-      let read = NaN, turn = 0;
+      let read = NaN, turn = 0, visible = false;
       return () => {
         const rate = Math.max(1e-6, speed()), at = skyInstant(calm.matches);
-        if (!(Math.abs(at - read) * rate < REFRESH_MS)) {
+        const inSight = latestSky(world.id) !== undefined;
+        if (visible !== inSight || !(Math.abs(at - read) * rate < REFRESH_MS)) {
+          visible = inSight;
           read = at;
-          const sky = worldSky(world, at, rate);
-          turn = under - longitude + ((sky.hour - 12) / 24) * TAU;
+          const sky = skyNow(world, calm.matches);
+          turn = under - longitude + sunRotation(sky.sun);
           // A climate nobody has read yet shows no weather of its own.
           const cover = known ? sky.parts.reduce((sum, p) => sum + AIRS[p.weather].cover * p.strength, 0) : 0.26;
           home.w = 1.35 * cover - 0.35;

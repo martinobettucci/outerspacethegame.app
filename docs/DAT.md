@@ -2903,12 +2903,14 @@ both are part of the shared package.
 - **No migration, no new write.** An older server serves no `shift`, and the
   new client then shows no forecast.
 
-## 14.146 — The hour and the weather of a world (O1.95)
+## 14.146 — The hour and the weather of a world (O1.95, O1.99)
 
-**One function.** `shared/src/worldSky.ts`: `worldSky(world, instant, speed)` gives the local hour, the direction and height of the sun, the weather and its strength, the wind, the wet and the snow on the ground, and the next change. It takes the identifier, the climate and whether the world is artificial. It is pure. It reads neither a clock, nor the network, nor the base, and draws with the seeded generator of `rng.ts`. So the server gives the same answer as every client, and a change of climate by a terraformer is only a change of input. Nothing travels: the client has the speed of the clock with its account. Nothing is stored, no migration.
+**One function.** The server calls `worldSky(world, instant, speed)` in `shared/src/worldSky.ts`. It reads the climate, whether the world is artificial and a private seed. The seed is an HMAC-SHA256 of a distinct sky label and the stored body seed, keyed by `UNIVERSE_SEED`. That key stays fixed for the life of the universe. The luck pepper can rotate because the draws it protects are stored. A sky is recomputed, so rotation would change the day of an existing world. No new setting, storage or migration.
 
-- Local hour: the game clock plus a shift of 0 to 24 hours drawn from the identifier.
-- Weather: spells of four game hours whose limits move by 45 minutes at most. Each spell is read from its number alone, without the ones before. Two neighbours share the sky for one hour around their limit.
+- The local clock has a fixed shift. An independent draw gives the minutes from dawn to noon, between 10 and 90 % of half a game day [TUNE]. Sunset follows noon by the same number of minutes. Both arcs meet at the same speed, drawn independently for that world. A current direction alone gives no length. The globe uses that direction to turn the town towards its star.
+- Weather spells last four game hours with limits that move by up to 45 minutes. A spell is read from its number alone. The previous weather fades over the first hour of the present one. Heat haze needs daylight throughout that passage.
+- `GET /galaxy/sky` gives only the present picture for worlds in sight. Sight follows the chart, including direct shares, and covers the terrain of a local combat crew or a deployed garrison watching a battle. A saved report gives no current sight. An optional `bodyId` limits the reading to one world. The server chooses the instant. The hour travels in ten-minute steps, together with the present sun, parts of the sky, wind and ground. No seed, day length, future weather or time of change travels here.
+- `GET /planets/:id/weather` gives the owner the same reading, dawn, sunset, minutes of sun and a strip clipped to the coming game day. `mayReadBulletin` is the one decision for this reading, including the later telescope rule. A foreign, unowned or missing world gives the same refusal. Both readings are private and uncached.
 - `lightning(id, instant, storm)` runs on real seconds, with one strike at most in five seconds.
 - The tables of frequencies, winds and grounds are [TUNE].
 
@@ -2916,7 +2918,7 @@ both are part of the shared package.
 
 | File | Role |
 |---|---|
-| `skyClock.ts` | The instant shown. Under reduced motion it moves once a minute |
+| `skyClock.ts` | Blends the last two observations for the active view. Under reduced motion the picture moves once a minute |
 | `skyLook.ts` | From the reading to the numbers of the picture: light, covers, haze, lamps. Pure, with one table per weather |
 | `sceneSky.ts` | Puts these numbers on the lamps of a scene. Shared by the colony and the battle |
 | `airPass.ts` | Cloud shadows, mist, dust and shimmer, in the last pass, from the depth of the picture. No object and no draw more |
@@ -2924,9 +2926,9 @@ both are part of the shared package.
 | `siteLamps.ts` | Lamps of a building, by the night and by its output |
 | `globeHour.ts` | Turn of a globe and place of its town |
 
-`weather.ts` (`downpour`) draws what falls in one instanced mesh. `windPennants.ts` adds the pennants of the plots in two draws. `combat/fieldSky.ts` sets the sky of a battle over a world. `SkyReading.tsx` writes the header.
+`weather.ts` (`downpour`) draws what falls in one instanced mesh. `windPennants.ts` adds the pennants of the plots in two draws. `combat/fieldSky.ts` sets the sky of a battle over a world. `SkyReading.tsx` writes the header and opens `WeatherBulletin.tsx`. Only the open window holds the private reading.
 
-**An instant for tests.** In a development build only, `window.atgSkyInstant` (real milliseconds, or a function that gives them) replaces the clock of the skies. The production build does not hold this code.
+**Picture tests.** Only a development build accepts a fixed `window.atgSkyInstant` for motion and a synthetic observation in `window.atgSkyPicture` for a named world. Neither input reaches the server. Played journeys use the real observations.
 
 **Contrast.** Measured on the picture, at midnight and in the strongest storm of each climate, sixteen plots, 1440 px. For each plot, the light of its brightest twentieth against the median light of the bare ground around. The rule asks for 3:1.
 
@@ -2953,7 +2955,7 @@ The interface keeps its colours at every hour (`e2e/tests/world-sky.spec.ts`).
 
 The machine was shared, so a difference below half a millisecond says nothing. The phone is its screen size on the same machine, not a real phone.
 
-**Clock of the reader.** The hour comes from the clock of the device, as everywhere else in the colony. A device that is late by a minute shows the sky of four game minutes before. No rule depends on it.
+**Clock of the reader.** The server supplies the local hour. The device measures elapsed time for the blend and the countdown. No rule depends on the picture.
 
 ## 14.150 — The tank of a trip under way (O2.52)
 

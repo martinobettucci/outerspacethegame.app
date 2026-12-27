@@ -1,14 +1,16 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/DAT.md §14.146 */
+/** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/DAT.md §14.146 */
 /** @verifies docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/DAT.md §14.146 */
 import { describe, expect, it } from 'vitest';
 import { GAME_DAY_SECONDS, PRODUCTION_TIME_SCALE } from './constants.js';
-import { lightning, skyCharacter, SKY_WEATHERS, worldSky, type SkyWorld, type WorldSky } from './worldSky.js';
+import { lightning, skyCharacter, SKY_WEATHERS, worldSky, type SkySource, type WorldSky } from './worldSky.js';
 
 const NOW = Date.UTC(2027, 0, 14, 9, 12, 40);
 const HOUR = 3_600_000 / PRODUCTION_TIME_SCALE;
 const climates = ['temperate', 'cold', 'hot', 'poison'] as const;
-const world = (id: string, climate: SkyWorld['climate'] = 'temperate', artificial = false): SkyWorld => ({ id, climate, artificial });
-const sky = (w: SkyWorld, at = NOW) => worldSky(w, at, PRODUCTION_TIME_SCALE);
+const world = (id: string, climate: SkySource['climate'] = 'temperate', artificial = false): SkySource => ({ id, climate, artificial, seed: id });
+const sky = (w: SkySource, at = NOW) => worldSky(w, at, PRODUCTION_TIME_SCALE);
 const apart = (a: number, b: number) => Math.min(Math.abs(a - b), 24 - Math.abs(a - b));
 
 describe('The hour of a world', () => {
@@ -16,7 +18,7 @@ describe('The hour of a world', () => {
     for (const c of climates) {
       const first = sky(world('w-7', c));
       sky(world('another', c), NOW + 5 * HOUR);
-      expect(sky({ artificial: false, climate: c, id: 'w-7' })).toEqual(first);
+      expect(sky({ artificial: false, climate: c, id: 'w-7', seed: 'w-7' })).toEqual(first);
       expect(JSON.parse(JSON.stringify(first))).toEqual(first);
     }
   });
@@ -37,11 +39,12 @@ describe('The hour of a world', () => {
     const slices = Array.from({ length: 8 }, (_, k) => hours.filter((h) => Math.floor(h / 3) === k).length);
     for (const n of slices) expect(n).toBeGreaterThan(90), expect(n).toBeLessThan(165);
   });
-  it('raises the sun at six, at its highest at noon, and sets it at eighteen', () => {
+  it('puts the sun on the horizon at dawn and sunset, and highest at noon', () => {
     const w = world('w-3'), start = NOW - sky(w).hour * HOUR;
     const height = (h: number) => sky(w, start + h * HOUR).sun.height;
-    expect(height(6)).toBeCloseTo(0, 4);
-    expect(height(18)).toBeCloseTo(0, 4);
+    const { dawnMinute, sunsetMinute } = sky(w).daylight;
+    expect(height(dawnMinute / 60)).toBeCloseTo(0, 4);
+    expect(height(sunsetMinute / 60)).toBeCloseTo(0, 4);
     expect(height(12)).toBeGreaterThan(0.8);
     expect(height(0)).toBeCloseTo(-height(12), 4);
     for (let h = 0; h < 24; h += 0.5) {
@@ -115,7 +118,7 @@ describe('The weather of a world', () => {
     const kinds = { clear: 0, windy: 0, wet: 0 };
     const fair = { clear: 0, windy: 0, wet: 0 }, wind = { ...fair }, rain = { ...fair };
     for (let i = 0; i < 1000; i++) {
-      const w = world('world-' + i), kind = skyCharacter(w.id);
+      const w = world('world-' + i), kind = skyCharacter(w.seed);
       kinds[kind]++;
       for (let k = 0; k < 24; k++) {
         const { weather } = sky(w, NOW + k * 9 * HOUR);
@@ -139,7 +142,7 @@ describe('The weather of a world', () => {
   it('keeps heat haze for the day', () => {
     for (let i = 0; i < 300; i++) for (let k = 0; k < 8; k++) {
       const s = sky(world('w' + i, 'hot'), NOW + k * 3 * HOUR);
-      if (s.weather === 'heat_haze') expect(s.hour).toBeGreaterThan(6.9), expect(s.hour).toBeLessThan(17.1);
+      if (s.parts.some((p) => p.weather === 'heat_haze')) expect(s.sun.height).toBeGreaterThan(0);
     }
   });
   it('leaves the ground wet after rain and white after snow, for a while', () => {

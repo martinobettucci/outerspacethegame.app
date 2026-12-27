@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §10.132 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
@@ -116,7 +117,11 @@ export const codexFr = {
     ruins: (level: number) =>
       `Un dôme sombre aux vitres brisées marque un monde libre dont les habitants sont partis ou morts. Avec un relevé de niveau ${level} d’un tel monde, Voir les ruines apparaît sous son rapport sur la carte et montre sa surface. La place des bâtiments est estimée et vous ne pouvez y donner aucun ordre. Quand des gens y vivent de nouveau, le dôme est propre et éclairé.`,
     sky:
-      'Chaque monde a sa propre heure, et son climat a sa propre météo. L’en-tête du monde affiche les deux et l’image les suit. Le soleil traverse le ciel une fois par jour de jeu, puis la lune le remplace. Un temps dure quelques heures de jeu et laisse lentement place au suivant. Tous les Souverains qui regardent ce monde voient le même ciel. La carte tourne le globe à la même heure.',
+      'Sélectionnez l’heure et la météo dans l’en-tête du monde pour ouvrir le bulletin météo. La première ligne indique le temps qu’il fait et la direction du vent. Tous les Souverains qui regardent ce monde voient le même ciel. Le climat détermine les temps possibles. Certains mondes reçoivent plus de pluie ou de vent que d’autres.',
+    daylight: (min: string, max: string, noon: string) =>
+      `Chaque monde a sa propre heure. Le soleil l’éclaire pendant une part fixe de la journée de jeu, de ${min} à ${max}. L’aube et le coucher du soleil sont à égale distance du midi local, à ${noon}. Même un monde artificiel connaît le jour et la nuit, sans météo.`,
+    bulletin: (hours: number) =>
+      `Seul le propriétaire peut lire les prévisions. Sur votre monde, repérez l’aube et le coucher du soleil aujourd’hui et demain, le temps réel avant le prochain de ces événements et la durée du jour. Lisez la bande de gauche à droite pour les ${hours} prochaines heures de jeu. Le doré indique le jour et les rayures bleues la nuit. La liste en dessous donne l’heure locale de chaque changement.`,
     skyRules:
       'L’heure et la météo changent seulement l’image. Aucune production, aucun vol et aucun combat n’en dépend. À la nuit tombée, ce qui travaille est éclairé et ce qui est arrêté reste sombre. Si vous réduisez les animations, l’heure et la météo restent visibles, sans pluie qui tombe, nuages qui passent ni éclairs.',
     lead: `La population se répartit en trois âges. Les enfants deviennent actifs, les actifs deviennent seniors et les seniors finissent par mourir de vieillesse. Seuls les actifs travaillent. Chaque transition suit un calendrier fixe. Consultez la pyramide des âges dans Bilan planétaire, onglet Population. La population se compte en milliers\u00a0: ${people(1, 'fr')} représente mille habitants.`,

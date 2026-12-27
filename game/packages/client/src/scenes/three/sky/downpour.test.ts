@@ -1,11 +1,16 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
+/** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 */
 /** @verifies docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 */
 import { describe, expect, it } from 'vitest';
 import { InstancedBufferGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Scene, ShaderMaterial, BoxGeometry, type WebGLRenderer } from 'three';
-import { lightning, worldSky, type SkyWorld } from '@atg/shared';
+import { lightning, observedSky, worldSky, type SkySource } from '@atg/shared';
+import { fieldSky } from '../../../combat/fieldSky';
 import { lights } from '../atelier';
 import { downpour } from '../weather';
 import { sceneSky } from './sceneSky';
+import { receiveSkies, skyNow } from './skyClock';
+import { lampLevel } from './siteLamps';
 import { weathering } from './weathering';
 
 const drops = (fall: ReturnType<typeof downpour>) => {
@@ -75,7 +80,36 @@ describe('wet and white ground', () => {
 });
 
 describe('the sky on the lamps of a scene', () => {
-  const world: SkyWorld = { id: 'storm', climate: 'temperate', artificial: false };
+  it.each(['hover', 'landing'] as const)('shares the colony light, lamps and wind in %s at the same local hour on opposite days', (range) => {
+    const terrain = { climate: 'temperate', size: 'm', artificial: false } as const;
+    const site = { id: 'public', ...terrain };
+    const surface = new Scene(), battle = new Scene();
+    const colony = sceneSky(surface, site, lights(surface, true), { sun: 5, rim: 2, fill: 1, probe: 0.7 });
+    const field = fieldSky({ id: site.id, terrain, range }, range)!;
+    const view = field.over(battle, lights(battle, true), battle);
+    const levels = [];
+    try {
+      for (const seed of ['private-114', 'private-637']) {
+        const w = { ...site, seed };
+        const atMs = (7 - worldSky(w, 0, 1).hour) * 3_600_000;
+        const frame = observedSky(worldSky(w, atMs, 1));
+        receiveSkies(null);
+        receiveSkies({ atMs, skies: { [site.id]: frame } });
+        const home = colony.apply(skyNow(site), 0, false), { look, heading } = view(0, false);
+        expect(heading).toBe(frame.wind.heading);
+        expect(look.day).toBe(home.day);
+        expect(look.lamps).toBe(home.lamps);
+        expect(look.cover).toBe(home.cover);
+        expect(look.day).toBe(seed === 'private-114' ? 0 : 1);
+        levels.push(lampLevel(1, look.lamps, 1));
+      }
+      expect(levels[0]!).toBeGreaterThan(levels[1]!);
+    } finally {
+      receiveSkies(null);
+    }
+  });
+
+  const world: SkySource = { id: 'storm', seed: 'test-storm', climate: 'temperate', artificial: false };
   const speed = 4;
   /** An instant inside a thunderstorm, on the peak of a flash. */
   const storm = () => {

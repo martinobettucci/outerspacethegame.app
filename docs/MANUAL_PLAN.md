@@ -1037,9 +1037,9 @@ that each accessory has a small key on the chart, under the building that makes
 it, with its state, and that the file of that building lists them too. The gear
 chapter says that the key opens the unlock. Never list the accessories.
 
-## 10.125 — The hour and the weather of a world (O1.95)
+## 10.125 — The hour and the weather of a world (O1.95, O1.99)
 
-Population chapter, both languages, a heading « Hour and weather of a world » / « Heure et météo d’un monde », opened by the reading in the header of the world. One clock for everybody and an hour of its own for each world. The same sky for every captain who looks at it. The climate decides what can come, the character of the world how often. Neither the hour nor the weather changes output, flight or combat. No list of the weathers of a climate that the captain has not met, and no word about the speed of the clock.
+Population chapter, both languages, a heading « Hour and weather of a world » / « Heure et météo d’un monde », opened by the help key in the weather bulletin. The hour in the header opens that window. Read the present weather and wind, today’s and tomorrow’s dawn and sunset, the real time to the next crossing, the hours of sun and the strip of night, daylight and weather for the coming game day. An artificial world has no weather. Only the owner sees the forecast. One clock for everybody and an hour of its own for each world. Explain the fixed share of daylight and noon halfway between dawn and sunset. Figures come from the shared sky rules. The same sky for every captain who looks at it. The climate decides what can come, the character of the world how often. Neither the hour nor the weather changes output, flight or combat. No list of the weathers of a climate that the captain has not met, and no word about the speed of the clock.
 
 ## 10.126 — Fuel during a flight (O2.52)
 

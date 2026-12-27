@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-13 | docs/COMBAT.md §24 | docs/ANIMATION.md §11 | docs/DAT.md §14.53 | docs/DESIGN_SYSTEM_APP.md §14.73 | docs/MANUAL_PLAN.md §10.52 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
@@ -68,7 +69,7 @@ export function surfaceEndpoint(
 
 export const sightRadius = (artificial: boolean) => (artificial ? 1.46 : 1.32);
 
-export function planetSight(site: OrbitalSite, side: -1 | 1, ring: T.Object3D, weather?: OrbitalWeather) {
+export function planetSight(site: OrbitalSite, side: -1 | 1, ring: T.Object3D, weather?: OrbitalWeather, rate?: number) {
   const stand = new T.Group();
   stand.name = 'orbital-target';
   const globe = celestial(
@@ -83,6 +84,7 @@ export function planetSight(site: OrbitalSite, side: -1 | 1, ring: T.Object3D, w
     },
     undefined,
     site.artificial ? undefined : weather?.get(),
+    rate === undefined ? undefined : () => rate,
   );
   const radius = sightRadius(site.artificial);
   const ratio = radius / globe.radius;

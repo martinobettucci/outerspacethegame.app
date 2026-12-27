@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/DAT.md §14.146 */
 import { GAME_DAY_SECONDS } from './constants.js';
-import { seededFloat } from './rng.js';
+import { seededFloat, SeededStream } from './rng.js';
 import type { Climate } from './types.js';
 
 /** What each climate can bring, in the order of its table. */
@@ -18,25 +19,50 @@ export interface SkyWorld {
   climate: Climate;
   artificial: boolean;
 }
+/** Private server input. Never carried by the picture or the bulletin. */
+export interface SkySource extends SkyWorld {
+  seed: string;
+}
 export interface SkyPart {
   weather: SkyWeather;
   /** Presence in the sky now, 0 to 1. */
   strength: number;
 }
-export interface WorldSky {
+export interface SkyPicture {
   /** Local hour, 0 to 24. */
   hour: number;
   /** Unit direction of the sun, y up. `height` is y: 0 on the horizon. */
   sun: { x: number; y: number; z: number; height: number };
   weather: SkyWeather | 'none';
-  strength: number;
   /** Everything in the sky: two weathers during a passage, else one. */
   parts: SkyPart[];
   wind: { speed: number; /** Radians around y, from +x to +z. */ heading: number };
   ground: { wet: number; snow: number };
+}
+export interface WorldSky extends SkyPicture {
+  daylight: Daylight;
+  strength: number;
   /** Real instant of the next change. Null when none is near, or without weather. */
   changesAt: number | null;
   next: SkyWeather | null;
+}
+
+export interface SkyObservation {
+  atMs: number;
+  skies: Record<string, SkyPicture>;
+}
+export interface Daylight {
+  dawnMinute: number;
+  sunsetMinute: number;
+  sunMinutes: number;
+}
+export interface WeatherBulletin {
+  id: string;
+  atMs: number;
+  now: SkyPicture;
+  daylight: Daylight;
+  /** Game minutes after the instant of the reading, contiguous and clipped. */
+  spells: { fromMinute: number; toMinute: number; weather: SkyPicture['weather'] }[];
 }
 
 type Trait = {
@@ -76,12 +102,61 @@ const TRAITS: Readonly<Record<SkyWeather, Trait>> = {
 /** [TUNE] The character multiplies the weathers that suit it, and thins the others. */
 const LEANING = { suited: 3.2, other: 0.7 };
 /** [TUNE] Game hours. */
-const SPELL = 4, WANDER = 0.75, PASSAGE = 0.5, DRYING = 3, MELTING = 8;
+const SPELL = 4, WANDER = 0.75, PASSAGE = 1, DRYING = 3, MELTING = 8;
 /** Spells looked at for the next change. A longer calm has no announced end. */
 const HORIZON = 24;
 /** Tilt of the path of the sun: its height at noon. */
 const NOON = (62 * Math.PI) / 180;
-const DAY = 24;
+const DAY = GAME_DAY_SECONDS / 3600;
+/** [TUNE] A whole number of game minutes on each side of local noon. */
+export const SKY_DAY = {
+  hours: DAY, minutes: DAY * 60, noonMinute: DAY * 30,
+  minPercent: 10, maxPercent: 90, readingMinutes: 10,
+} as const;
+
+/** Wrap at midnight. Conversions from a large epoch at accelerated speeds
+ * can land a few floating-point steps either side of an exact game minute. */
+export function skyLocalMinute(value: number): number {
+  const whole = Math.round(value);
+  const tolerance = 4 * Number.EPSILON * Math.max(SKY_DAY.minutes, Math.abs(value));
+  const minute = Math.abs(value - whole) <= tolerance ? whole : value;
+  return ((minute % SKY_DAY.minutes) + SKY_DAY.minutes) % SKY_DAY.minutes;
+}
+
+/** One convention for the public reading and the header. */
+export function skyReadingHour(hour: number): number {
+  const step = SKY_DAY.readingMinutes;
+  return Math.floor(skyLocalMinute(hour * 60) / step) * step / 60;
+}
+
+export function daylight(seed: string): Daylight {
+  if (!seed) throw new RangeError('A world needs its private sky seed');
+  const { noonMinute, minPercent, maxPercent } = SKY_DAY;
+  const half = new SeededStream(seed, 'sky.daylight').int(
+    Math.ceil(noonMinute * minPercent / 100), Math.floor(noonMinute * maxPercent / 100),
+  );
+  return { dawnMinute: noonMinute - half, sunsetMinute: noonMinute + half, sunMinutes: 2 * half };
+}
+
+function sunAt(minute: number, light: Daylight, seed: string): SkyPicture['sun'] {
+  const { dawnMinute, sunsetMinute, sunMinutes } = light;
+  const day = minute >= dawnMinute && minute < sunsetMinute;
+  const span = day ? sunMinutes : SKY_DAY.minutes - sunMinutes;
+  const elapsed = day ? minute - dawnMinute : minute - sunsetMinute + (minute < dawnMinute ? SKY_DAY.minutes : 0);
+  // A symmetric cubic on each arc. The same independently drawn angular speed
+  // on both sides of the horizon keeps the motion continuous even on a short day.
+  const t = elapsed / span;
+  const slope = (0.6 + 0.4 * seededFloat(seed, 'sky.horizon')) * span / SKY_DAY.minutes;
+  const arc = t + (slope - 1) * t * (1 - t) * (1 - 2 * t);
+  const turn = (day ? arc : 1 + arc) * Math.PI;
+  const up = elapsed === 0 ? 0 : Math.sin(turn), y = up * Math.sin(NOON);
+  return { x: Math.cos(turn), y, z: -up * Math.cos(NOON), height: y };
+}
+
+/** Rotation from local noon, read from the same unit vector as the lamps. */
+export function sunRotation({ x, y, z }: SkyPicture['sun']): number {
+  return Math.atan2(-x, Math.sign(y) * Math.hypot(y, z));
+}
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (from: number, to: number, x: number) => {
@@ -89,18 +164,18 @@ const ease = (from: number, to: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-export function skyCharacter(id: string): SkyCharacter {
-  const draw = seededFloat(id, 'sky.character');
+export function skyCharacter(seed: string): SkyCharacter {
+  const draw = seededFloat(seed, 'sky.character');
   return draw < 0.4 ? 'clear' : draw < 0.7 ? 'windy' : 'wet';
 }
 /** Hours that this world is ahead of the clock of the universe. */
-const shiftOf = (id: string) => seededFloat(id, 'sky.shift') * DAY;
+const shiftOf = (seed: string) => seededFloat(seed, 'sky.shift') * DAY;
 
 type Spell = { weather: SkyWeather; from: number; to: number; strength: number; speed: number; heading: number };
-/** Spells already read. A picture asks for the same few of them each time. */
+/** Spells already read. A bulletin reads the same few spells several times. */
 const known = new Map<string, Spell>();
-function spellOf(world: SkyWorld, n: number): Spell {
-  const key = world.climate + n + '/' + world.id;
+function spellOf(world: SkySource, n: number): Spell {
+  const key = world.climate + n + '/' + world.seed;
   let spell = known.get(key);
   if (!spell) {
     if (known.size > 512) known.clear();
@@ -109,64 +184,68 @@ function spellOf(world: SkyWorld, n: number): Spell {
   return spell;
 }
 /** One spell, read from its number alone: no spell depends on the one before. */
-function readSpell({ id, climate }: SkyWorld, n: number): Spell {
-  const draw = (label: string, at = n) => seededFloat(id, `sky.${label}.${at}`);
+function readSpell({ seed, climate }: SkySource, n: number): Spell {
+  const draw = (label: string, at = n) => seededFloat(seed, `sky.${label}.${at}`);
   const limit = (at: number) => SPELL * at + (draw('limit', at) * 2 - 1) * WANDER;
-  const kind = skyCharacter(id), list = SKY_WEATHERS[climate];
+  const kind = skyCharacter(seed), list = SKY_WEATHERS[climate];
   const weights = list.map((w) => {
     const t = TRAITS[w];
-    return t.often[climate as keyof typeof t.often]! * (t.suits === kind ? LEANING.suited : LEANING.other) * mix(0.75, 1.25, seededFloat(id, 'sky.taste.' + w));
+    return t.often[climate as keyof typeof t.often]! * (t.suits === kind ? LEANING.suited : LEANING.other) * mix(0.75, 1.25, seededFloat(seed, 'sky.taste.' + w));
   });
   let left = draw('weather') * weights.reduce((a, b) => a + b, 0);
   let weather: SkyWeather = list.find((_, i) => (left -= weights[i]!) < 0) ?? list[0];
   const from = limit(n), to = limit(n + 1);
   const start = ((from % DAY) + DAY) % DAY;
-  if (TRAITS[weather].day && (start < 7.5 || start + to - from > 16.5)) weather = 'clear';
+  if (TRAITS[weather].day) {
+    const { dawnMinute, sunsetMinute } = daylight(seed);
+    if (start * 60 < dawnMinute || (start + to - from + PASSAGE) * 60 > sunsetMinute) weather = 'clear';
+  }
   const strength = mix(0.6, 1, draw('strength'));
   return {
     weather, from, to, strength,
     speed: Math.min(1, TRAITS[weather].wind * mix(0.72, 1, strength) + (kind === 'windy' ? 0.08 : 0)),
-    heading: seededFloat(id, 'sky.wind') * 2 * Math.PI + (draw('heading') - 0.5) * 1.3,
+    heading: seededFloat(seed, 'sky.wind') * 2 * Math.PI + (draw('heading') - 0.5) * 1.3,
   };
 }
 
-/** The sky of a world at a real instant. Every client and the server read this
- * and nothing else. Nothing is stored and nothing is drawn on the screen. */
-export function worldSky(world: SkyWorld, atMs: number, timeScale: number): WorldSky {
+/** Complete server reading at a real instant. Only the projections below travel. */
+export function worldSky(world: SkySource, atMs: number, timeScale: number): WorldSky {
   if (!Number.isFinite(atMs)) throw new RangeError('worldSky needs an instant');
   if (!(timeScale > 0) || !Number.isFinite(timeScale)) throw new RangeError('worldSky needs a clock that runs');
   const hourMs = (GAME_DAY_SECONDS * 1000) / DAY / timeScale;
-  const shift = shiftOf(world.id), local = atMs / hourMs + shift;
-  const hour = local - Math.floor(local / DAY) * DAY;
-  const turn = ((hour - 6) / DAY) * 2 * Math.PI;
-  const y = Math.sin(turn) * Math.sin(NOON);
-  const sun = { x: Math.cos(turn), y, z: -Math.sin(turn) * Math.cos(NOON), height: y };
+  const light = daylight(world.seed);
+  const shift = shiftOf(world.seed), local = atMs / hourMs + shift;
+  const minute = skyLocalMinute(local * 60), hour = minute / 60;
+  const sun = sunAt(minute, light, world.seed);
   if (world.artificial)
-    return { hour, sun, weather: 'none', strength: 0, parts: [], wind: { speed: 0, heading: 0 }, ground: { wet: 0, snow: 0 }, changesAt: null, next: null };
+    return { hour, sun, daylight: light, weather: 'none', strength: 0, parts: [], wind: { speed: 0, heading: 0 }, ground: { wet: 0, snow: 0 }, changesAt: null, next: null };
 
+  // Compare in the units of changesAt. Converting that instant back into
+  // local hours can round it into the previous spell at high epoch values.
+  const instant = (limit: number) => (limit - shift) * hourMs;
   let n = Math.floor(local / SPELL);
-  if (local < spellOf(world, n).from) n--;
-  else if (local >= spellOf(world, n).to) n++;
+  const candidate = spellOf(world, n);
+  if (atMs < instant(candidate.from)) n--;
+  else if (atMs >= instant(candidate.to)) n++;
   const now = spellOf(world, n);
-  // Around a limit the two neighbours share the sky.
-  const early = local - now.from < PASSAGE, late = now.to - local < PASSAGE;
-  const other = early ? spellOf(world, n - 1) : late ? spellOf(world, n + 1) : now;
-  const share = early ? ease(-PASSAGE, PASSAGE, local - now.from) : late ? ease(-PASSAGE, PASSAGE, now.to - local) : 1;
+  // Only past and present weather can contribute to the public picture.
+  const other = local - now.from < PASSAGE ? spellOf(world, n - 1) : now;
+  const share = ease(0, PASSAGE, local - now.from);
   const parts: SkyPart[] = other.weather === now.weather
     ? [{ weather: now.weather, strength: mix(other.strength, now.strength, share) }]
     : [{ weather: now.weather, strength: now.strength * share }, { weather: other.weather, strength: other.strength * (1 - share) }];
 
   let wet = 0, snow = 0;
-  for (let k = n - 5; k <= n + 1; k++) {
+  for (let k = n - 5; k <= n; k++) {
     const s = spellOf(world, k), t = TRAITS[s.weather], since = local - s.from, after = local - s.to;
-    wet = Math.max(wet, (t.wet ?? 0) * s.strength * ease(-PASSAGE, 1.2, since) * (1 - ease(0, DRYING, after)));
-    snow = Math.max(snow, (t.snow ?? 0) * s.strength * ease(-PASSAGE, 1.8, since) * (1 - ease(0, MELTING, after)));
+    wet = Math.max(wet, (t.wet ?? 0) * s.strength * ease(0, 1.2, since) * (1 - ease(0, DRYING, after)));
+    snow = Math.max(snow, (t.snow ?? 0) * s.strength * ease(0, 1.8, since) * (1 - ease(0, MELTING, after)));
   }
   let last = now;
   for (let k = 1; k <= HORIZON; k++) {
     const following = spellOf(world, n + k);
     if (following.weather !== now.weather) {
-      return finish((last.to - shift) * hourMs, following.weather);
+      return finish(instant(last.to), following.weather);
     }
     last = following;
   }
@@ -174,11 +253,34 @@ export function worldSky(world: SkyWorld, atMs: number, timeScale: number): Worl
 
   function finish(changesAt: number | null, next: SkyWeather | null): WorldSky {
     return {
-      hour, sun, weather: now.weather, strength: parts[0]!.strength, parts,
+      hour, sun, daylight: light, weather: now.weather, strength: parts[0]!.strength, parts,
       wind: { speed: mix(other.speed, now.speed, share), heading: mix(other.heading, now.heading, share) },
       ground: { wet, snow }, changesAt, next,
     };
   }
+}
+
+/** Explicit allowlist for a present observer. The header only needs ten-minute steps. */
+export function observedSky({ hour, sun, weather, parts, wind, ground }: WorldSky): SkyPicture {
+  return { hour: skyReadingHour(hour), sun, weather, parts, wind, ground };
+}
+
+/** Private reading. A change at the far end of the strip belongs to the next day. */
+export function weatherBulletin(world: SkySource, atMs: number, timeScale: number): WeatherBulletin {
+  const first = worldSky(world, atMs, timeScale);
+  const spells: WeatherBulletin['spells'] = [];
+  const minuteMs = GAME_DAY_SECONDS * 1000 / SKY_DAY.minutes / timeScale;
+  let fromMinute = 0, sky = first;
+  while (fromMinute < SKY_DAY.minutes) {
+    const until = sky.changesAt;
+    const toMinute = until === null ? SKY_DAY.minutes : Math.min(SKY_DAY.minutes, (until - atMs) / minuteMs);
+    if (toMinute <= fromMinute) throw new RangeError('A weather change must advance the clock');
+    spells.push({ fromMinute, toMinute, weather: sky.weather });
+    if (until === null || toMinute === SKY_DAY.minutes) break;
+    fromMinute = toMinute;
+    sky = worldSky(world, until, timeScale);
+  }
+  return { id: world.id, atMs, now: { ...observedSky(first), hour: first.hour }, daylight: first.daylight, spells };
 }
 
 /** Seconds of the wall clock that hold at most one strike. */

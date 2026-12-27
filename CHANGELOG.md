@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Chaque monde a sa propre durée du jour (O1.99).** Sur vos mondes, appuyez sur l’heure pour voir l’aube, le coucher du soleil, la durée du jour et la météo des 24 prochaines heures de jeu.
+
 - **Dans le spatioport et l’entrepôt (O1.78)**, on entend les pas sur le béton et l’acier, les chariots, le treuil, les caisses, les claviers et les murmures au rythme du travail.
 
 - Dans le Bilan planétaire, l’onglet Population montre les changements d’âge de chaque peuple et estime les effectifs des 120 prochains jours de jeu (O1.100).

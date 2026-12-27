@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.104 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/DAT.md §14.85 | docs/SCHEMA.md §114 */
@@ -158,6 +159,21 @@ export interface VisibleBody {
   starFieldPc: number | null;
 }
 
+/** Same current sight for the chart and its skies. $7 optionally narrows it to a body. */
+export const visibleBodyIds = `${sightScopes}, visible AS (
+      SELECT found.id FROM scopes s CROSS JOIN LATERAL (
+        SELECT b.id FROM bodies b WHERE
+        floor(b.x / ${width}) BETWEEN floor((s.x-s.radius)/${width}) AND floor((s.x+s.radius)/${width})
+        AND floor(b.y / ${width}) BETWEEN floor((s.y-s.radius)/${width}) AND floor((s.y+s.radius)/${width})
+        AND (b.x-s.x)^2 + (b.y-s.y)^2 <= s.radius^2
+        AND ($7::uuid IS NULL OR b.id = $7)
+        OFFSET 0
+      ) found
+      UNION SELECT id FROM bodies WHERE owner_id=$1 AND ($7::uuid IS NULL OR id = $7)
+      UNION SELECT body_id FROM active_planet_shares
+        WHERE NOT $6::boolean AND guest_id=$1 AND kind='planet' AND ($7::uuid IS NULL OR body_id = $7)
+    )`;
+
 /**
  * Corps visibles par un joueur. Les champs cachés (stock d'étoile…) ne
  * sortent JAMAIS d'ici ; le détail par paliers vit dans bodyIntel (chunk Q).
@@ -170,19 +186,7 @@ export async function visibleBodies(
   const nowMs = Date.now();
   const { rows } = await pool.query(
     `
-    ${sightScopes}, visible AS (
-      SELECT found.id FROM scopes s CROSS JOIN LATERAL (
-        SELECT b.id FROM bodies b WHERE
-        floor(b.x / ${width}) BETWEEN floor((s.x-s.radius)/${width}) AND floor((s.x+s.radius)/${width})
-        AND floor(b.y / ${width}) BETWEEN floor((s.y-s.radius)/${width}) AND floor((s.y+s.radius)/${width})
-        AND (b.x-s.x)^2 + (b.y-s.y)^2 <= s.radius^2
-        AND ($7::uuid IS NULL OR b.id = $7)
-        OFFSET 0
-      ) found
-      UNION SELECT id FROM bodies WHERE owner_id=$1 AND ($7::uuid IS NULL OR id = $7)
-      UNION SELECT body_id FROM active_planet_shares
-        WHERE NOT $6::boolean AND guest_id=$1 AND kind='planet' AND ($7::uuid IS NULL OR body_id = $7)
-    )
+    ${visibleBodyIds}
     SELECT DISTINCT ON (b.id)
            b.id, b.body_type, b.name, b.x, b.y, b.size, b.climate, b.quality,
            b.awaiting_founders,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §10.132 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
@@ -169,7 +170,11 @@ export const codexEn = {
     ruins: (level: number) =>
       `A dark dome with broken panes marks a free world whose people left or died. With a Level ${level} survey of such a world, Look at the ruins appears under its report on the chart and shows the surface. The places of the buildings are estimated, and you can give no order there. When people live there again, the dome is clean and lit.`,
     sky:
-      'Each world turns at its own hour, and its climate has its own weather. The header of the world shows both, and the picture follows them. The sun crosses the sky once in a game day, then the moon takes its place. A weather lasts a few game hours and gives way slowly to the next. Every Sovereign who looks at this world sees the same sky. The chart turns the globe to the same hour.',
+      'Select the local time and weather in the world header to open the weather bulletin. The first line tells you what the sky looks like now and which way the wind blows. Everyone sees the same sky over the same world. Its climate determines which kinds of weather are possible. Some worlds see more rain or wind than others.',
+    daylight: (min: string, max: string, noon: string) =>
+      `Each world has its own local time and gets sunlight for a fixed share of the game day, from ${min} to ${max}. Dawn and sunset are equally far from local noon at ${noon}. Even an artificial world has days and nights, though it has no weather.`,
+    bulletin: (hours: number) =>
+      `Only the owner can read the forecast. On your world, check today’s and tomorrow’s dawn and sunset, the real time left until the next one and the hours of sun each day. Read the strip from left to right for the next ${hours} game hours. Gold marks daylight and blue stripes mark night. The list below gives the local time each change begins.`,
     skyRules:
       'The hour and the weather change the picture only. No output, flight or battle depends on them. After dark, what works is lit and what is stopped stays dark. If you reduce motion, the hour and the weather stay visible, without falling rain, passing clouds or lightning.',
     lead: `Your people live in three ages — children, actives and seniors — and only actives work. Humans and Vess age on a fixed schedule: children grow into workers, workers become seniors, seniors eventually die of old age. The pyramid is always visible in Planet stats, under Population. Population is counted in thousands: ${people(1, 'en')} stands for one thousand inhabitants.`,

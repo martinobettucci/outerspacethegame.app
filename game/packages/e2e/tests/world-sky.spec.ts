@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §10.125 */
+/** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/DAT.md §14.146 */
 /** @verifies docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 | docs/DAT.md §14.146 */
 /** The header and the picture of a colony at chosen instants: noon, midnight and the worst storm of the night.
  * The instant is chosen with `window.atgSkyInstant`, which only a development build reads. */
 import { devices, expect, test, type Page } from '@playwright/test';
-import { worldSky, type SkyWorld, type WorldSky } from '@atg/shared';
+import { observedSky, worldSky, type SkySource, type WorldSky } from '@atg/shared';
+import { skyHour } from '../../client/src/i18n/skyLabels';
 import { localRun } from '../localRun';
 import { collectClipping } from './clipping';
 import { pickEmailByDna, registerSovereign } from './lib.js';
@@ -22,7 +25,7 @@ async function open(page: Page, name: string) {
   const { timeScale } = await (await page.request.get('/api/me')).json();
   await page.getByRole('navigation', { name: 'Main' }).getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
   await expect(page.locator('[data-surface=geology]')).toBeVisible({ timeout: 60_000 });
-  const world: SkyWorld = { id, climate, artificial: false };
+  const world: SkySource = { id, climate, artificial: false, seed: 'technical-weather' };
   return {
     /** Shows the first instant that suits, and gives its reading. */
     async show(wanted: (sky: WorldSky) => boolean) {
@@ -30,7 +33,12 @@ async function open(page: Page, name: string) {
       for (let i = 0, at = Date.UTC(2027, 0, 14); i < 200_000; i++, at += step) {
         const sky = worldSky(world, at, timeScale);
         if (!wanted(sky)) continue;
-        await page.evaluate((t) => { (window as unknown as { chosen?: number }).chosen = t; }, at);
+        // A synthetic frame only. The API never accepts an instant or a seed from the reader.
+        await page.evaluate(({ at, picture }) => {
+          Object.assign(window, { chosen: at, atgSkyPicture: picture });
+        }, { at, picture: { id, sky: observedSky(sky) } });
+        await expect(reading(page)).toHaveAttribute('data-weather', sky.weather, { timeout: 20_000 });
+        await expect(reading(page).locator('b')).toHaveText(skyHour(sky.hour), { timeout: 20_000 });
         await page.waitForTimeout(2600);
         return sky;
       }
@@ -82,11 +90,15 @@ test('the picture and the header of a colony follow the hour and the weather', a
   expect(await light(page)).toBeGreaterThan(8);
 
   await reading(page).click();
+  const bulletin = page.getByRole('dialog', { name: 'Weather bulletin' });
+  await bulletin.getByRole('button', { name: /^Codex/ }).click();
   const codex = page.getByRole('dialog').filter({ hasText: 'Hour and weather of a world' });
   await expect(codex).toBeVisible();
   await shot('codex');
   await page.keyboard.press('Escape');
   await expect(codex).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(bulletin).toHaveCount(0);
   await expect(reading(page)).toBeFocused();
   expect(errors).toEqual([]);
 });

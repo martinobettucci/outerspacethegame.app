@@ -1,9 +1,29 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.95, 14.145, 14.151 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
-import type { SkyWeather } from '@atg/shared';
+import { SKY_DAY, skyLocalMinute, skyReadingHour, type SkyPicture, type SkyWeather } from '@atg/shared';
 
 type Labels = {
   weather: Record<SkyWeather | 'none', string>;
-  /** Name of the reading in the header, which opens its page of the Codex. */
+  title: string;
+  close: string;
+  localHour: string;
+  today: string;
+  tomorrow: string;
+  dawn: string;
+  sunset: string;
+  next: (event: 'dawn' | 'sunset') => string;
+  day: string;
+  night: string;
+  sunHours: string;
+  forecast: string;
+  now: string;
+  calm: string;
+  wind: readonly string[];
+  directions: readonly string[];
+  loading: string;
+  unavailable: string;
+  retry: string;
+  presentOnly: string;
   reading: (hour: string, weather: string) => string;
   explain: string;
 };
@@ -31,7 +51,27 @@ const en: Labels = {
     electric_storm: 'Electric storm',
   },
   reading: (hour, weather) => `Local hour ${hour}, ${weather}`,
-  explain: 'Hour and weather of this world. Open the Codex.',
+  explain: 'Open the weather bulletin.',
+  title: 'Weather bulletin',
+  close: 'Close the weather bulletin',
+  localHour: 'Local time',
+  today: 'Today',
+  tomorrow: 'Tomorrow',
+  dawn: 'Dawn',
+  sunset: 'Sunset',
+  next: (event) => event === 'dawn' ? 'Dawn in' : 'Sunset in',
+  day: 'Day',
+  night: 'Night',
+  sunHours: 'Hours of sun each day',
+  forecast: `Next ${SKY_DAY.hours} game hours`,
+  now: 'Now',
+  calm: 'Calm wind',
+  wind: ['Light wind', 'Moderate wind', 'Strong wind', 'Gale'],
+  directions: ['to the east', 'to the southeast', 'to the south', 'to the southwest', 'to the west', 'to the northwest', 'to the north', 'to the northeast'],
+  loading: 'Reading the sky…',
+  unavailable: 'Forecast unavailable',
+  retry: 'Try again',
+  presentOnly: 'Only the owner can read the forecast.',
 };
 const fr: Labels = {
   weather: {
@@ -57,13 +97,47 @@ const fr: Labels = {
     electric_storm: 'Orage magnétique',
   },
   reading: (hour, weather) => `Heure locale ${hour}, ${weather}`,
-  explain: 'Heure et météo de ce monde. Ouvrir le Codex.',
+  explain: 'Ouvrir le bulletin météo.',
+  title: 'Bulletin météo',
+  close: 'Fermer le bulletin météo',
+  localHour: 'Heure locale',
+  today: 'Aujourd’hui',
+  tomorrow: 'Demain',
+  dawn: 'Aube',
+  sunset: 'Coucher du soleil',
+  next: (event) => event === 'dawn' ? 'Aube dans' : 'Coucher du soleil dans',
+  day: 'Jour',
+  night: 'Nuit',
+  sunHours: 'Durée du jour',
+  forecast: `Les ${SKY_DAY.hours} prochaines heures de jeu`,
+  now: 'Maintenant',
+  calm: 'Vent calme',
+  wind: ['Vent léger', 'Vent modéré', 'Vent fort', 'Vent violent'],
+  directions: ['vers l’est', 'vers le sud-est', 'vers le sud', 'vers le sud-ouest', 'vers l’ouest', 'vers le nord-ouest', 'vers le nord', 'vers le nord-est'],
+  loading: 'Lecture du ciel…',
+  unavailable: 'Prévisions indisponibles',
+  retry: 'Réessayer',
+  presentOnly: 'Seul le propriétaire peut lire les prévisions.',
 };
 export const skyLabels = { en, fr };
 
 const pad = (n: number) => String(n).padStart(2, '0');
-/** Hour of a world, by steps of ten minutes: a sky, not a stopwatch. */
+/** Local hours wrap at midnight, including the far end of the strip. */
+export function skyMinute(minute: number) {
+  const m = Math.floor(skyLocalMinute(minute));
+  return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+}
+
+/** The header advances in ten-minute steps. */
 export function skyHour(hour: number) {
-  const steps = Math.floor((((hour % 24) + 24) % 24) * 6 + 1e-6) % 144;
-  return `${pad(Math.floor(steps / 6))}:${pad((steps % 6) * 10)}`;
+  return skyMinute(skyReadingHour(hour) * 60);
+}
+
+/** [TUNE] Words for the speed of the air. +x points east and +z south. */
+export function windWords({ speed, heading }: SkyPicture['wind'], lang: 'en' | 'fr') {
+  const words = skyLabels[lang];
+  if (speed < 0.1) return words.calm;
+  const force = speed < 0.3 ? 0 : speed < 0.6 ? 1 : speed < 0.85 ? 2 : 3;
+  const octant = Math.round(heading * 4 / Math.PI);
+  return `${words.wind[force]} ${words.directions[((octant % 8) + 8) % 8]}`;
 }

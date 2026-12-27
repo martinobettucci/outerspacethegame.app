@@ -1,8 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
+/** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 */
 /** @verifies docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 import { describe, it, expect, vi } from 'vitest';
 import * as T from 'three';
-import type { RaidWorld } from '@atg/shared';
+import { observedSky, worldSky, type RaidWorld } from '@atg/shared';
 import { disposeTree } from '../scenes/three/atelier';
+import { receiveSkies } from '../scenes/three/sky/skyClock';
 import { cloudCover } from './planetSight';
 import { surfaceFigure } from './encounter';
 import { assembleActor } from './encounterActors';
@@ -20,6 +23,32 @@ const world: RaidWorld = {
   buildings: [{ id: 'secret', key: 'depot', level: 2 }],
 };
 describe('O4.11 · orbital sights', () => {
+  it('puts the town on the right side of the live target at seven on both extreme days', () => {
+    const camera = new T.OrthographicCamera();
+    const actor = assembleActor({ name: world.name, figure: surfaceFigure(world, 4) }, 1, true);
+    const mesh = actor.stand.children[0]!.children[0] as T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
+    vi.useFakeTimers();
+    try {
+      for (const seed of ['private-114', 'private-637']) {
+        const site = { id: world.id, climate: 'temperate', artificial: false, seed } as const;
+        const atMs = (7 - worldSky(site, 0, 4).hour) * 900_000;
+        vi.setSystemTime(atMs);
+        receiveSkies(null);
+        receiveSkies({ atMs, skies: { [site.id]: observedSky(worldSky(site, atMs, 4)) } }, 4);
+        actor.pose(2, 0, 0, false, false, camera, 600);
+        const light: T.Vector3 = mesh.material.uniforms.lightDir!.value;
+        const home: T.Vector4 = mesh.material.uniforms.home!.value;
+        const up = light.x * home.x + light.y * home.y + light.z * home.z;
+        if (seed === 'private-114') expect(up).toBeLessThan(0);
+        else expect(up).toBeGreaterThan(0);
+      }
+    } finally {
+      receiveSkies(null);
+      vi.useRealTimers();
+      disposeTree(actor.stand);
+    }
+  });
+
   it('passes no building or owner identity to the detailed model and falls back when unknown', () => {
     expect(surfaceFigure()).toEqual({ kind: 'screen' });
     expect(surfaceFigure({ ...world, appearance: undefined })).toEqual({ kind: 'screen' });

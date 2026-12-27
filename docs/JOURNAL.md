@@ -11732,3 +11732,18 @@ visits to both rooms remain open.
 - [The study](MOVEMENTS.md) covers 29 buildings at three levels. The mine has two plans. The placed models have three separate pivots. The front machines in inspection use 20 mechanisms across the catalogue, including the gas well.
 - The water plant comes first. The study separates the two fans from their casings and describes how the bridge lifts its probe before travel. The proposed drives share the activity reading with lights and sound.
 - O1.91 stays open for review and animation. The figures for 40 sites come from the source. Clearance, sound balance and performance still need proof. This step changes no player behaviour.
+
+## 2026-12-27 — Daylight and the weather bulletin (O1.99)
+
+- Each world draws its minutes of sun once by its seed, including existing
+  worlds and artificial ones. Dawn and sunset are equally far from local noon.
+  The two arcs meet at the same speed. The globe, lamps and battle read the
+  direction of the same sun. The rules of production and combat stay unchanged.
+- The server derives the sky from the fixed universe key and the stored body
+  seed. The luck pepper can rotate. The public picture shows a present weather
+  moving in over the previous one. Only the owner reads the hours of sun and
+  the coming game day. An absent world and another captain’s world give the
+  same refusal.
+- The header opens one bridge window. The strip marks night and daylight, and
+  the list names each weather even when its part of the strip is very short.
+  The Codex key is in the window. An abandoned world has only a present reading.

@@ -177,6 +177,13 @@ inventaires et la file de travail lors d'un retour en arrière.
   la garnison annonce sa part de feu. Un retour à la version précédente est
   possible à tout moment : les tirs redeviennent gratuits, les quittances
   écrites dans les rapports restent sans effet.
+- O1.99. Déployer l’API et le client ensemble. Aucune migration ni variable
+  supplémentaire. Au passage au calcul privé, l’heure locale et la météo des
+  mondes existants peuvent changer une fois. Conserver ensuite `UNIVERSE_SEED`
+  pour garder leurs heures, leur durée du jour et leur météo. Vérifier la
+  lecture du bulletin par le propriétaire et le refus identique pour un monde
+  étranger ou absent. Un retour arrière conjoint rétablit le calcul local et
+  retire le bulletin.
 
 ## Services à déployer (au premier déploiement)
 

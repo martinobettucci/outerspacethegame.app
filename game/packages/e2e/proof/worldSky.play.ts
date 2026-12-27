@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §10.125 */
+/** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @verifies docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/MANUAL_PLAN.md §10.125 */
 /** Prepared `diplomacy neighbours` career, at the speed of the game. Three sovereigns look at their own world
- * within the same minutes: three hours, one clock. Each reads the hour in the header, opens the passage of the
- * Codex from it, then finds the world on the star chart. ATG_SMALL_VIEW=1 uses the small desktop in French,
+ * within the same minutes: three hours, one clock. Each reads the hour in the header, opens the bulletin and
+ * its Codex key, then finds the world on the star chart. ATG_SMALL_VIEW=1 uses the small desktop in French,
  * ATG_PHONE=1 a phone held sideways in French, with a finger. */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { localRun } from '../localRun';
@@ -49,12 +51,16 @@ test('Three sovereigns see three hours at the same time', async ({ browser }, pr
     page.on('pageerror', (e) => errors.push(e.message));
     const nav = await visit(page, account);
     const reading = page.locator('button.sky-reading');
+    await expect(reading).toHaveAccessibleName(words.hour, { timeout: 30_000 });
     const [, hour, minute, weather] = (await reading.getAttribute('aria-label'))!.match(words.hour)!;
     seen.push({ minutes: Number(hour) * 60 + Number(minute), weather: weather! });
     expect(await page.locator('.planet-stage').evaluate(collectClipping)).toEqual([]);
     await shot(page, proof, `${i + 1}-colony`);
     if (i === 0) {
       await press(reading);
+      const bulletin = page.getByRole('dialog', { name: fr ? 'Bulletin météo' : 'Weather bulletin' });
+      await expect(bulletin.locator('.sky-sun')).toBeVisible();
+      await press(bulletin.getByRole('button', { name: /^Codex/ }));
       const codex = page.getByRole('dialog').filter({ hasText: words.title });
       await expect(codex).toBeVisible();
       await expect(codex.getByText(words.title, { exact: true }).last()).toBeInViewport();
@@ -62,6 +68,9 @@ test('Three sovereigns see three hours at the same time', async ({ browser }, pr
       await shot(page, proof, '1-codex');
       await page.keyboard.press('Escape');
       await expect(codex).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(bulletin).toHaveCount(0);
+      await expect(reading).toBeFocused();
     }
     await press(nav.getByRole('button', { name: fr ? /^Galaxie/ : /^Galaxy/ }));
     await expect(page.getByTestId('galaxy-canvas').locator('canvas').first()).toBeVisible({ timeout: 30_000 });

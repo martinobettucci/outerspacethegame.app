@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { tradeTargets } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DAT.md §14.106 */
@@ -98,6 +99,7 @@ import {
   resolveSession,
   type SessionPlayer,
 } from '../services/sessions.js';
+import { bulletinFor, presentSkies } from '../services/weather.js';
 import { verifyPassword } from '../services/passwords.js';
 import {
   BASE_SKY_PC,
@@ -559,6 +561,26 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     reply.header('Cache-Control','private, no-store');
     const player = await requirePlayer(req);
     return { circles: await sightCircles(deps.pool, player.id) };
+  });
+
+  app.get('/galaxy/sky', async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    const player = await requirePlayer(req);
+    const viewer = req.headers['x-atg-viewer'];
+    if (viewer !== undefined && viewer !== player.id) return reply.code(403).send({ error: 'session_changed' });
+    const parsed = z.object({ bodyId: z.string().uuid().optional() }).strict().safeParse(req.query);
+    if (!parsed.success) return reply.code(400).send({ error: 'invalid_input' });
+    return presentSkies(deps.pool, player.id, deps.config, parsed.data.bodyId);
+  });
+
+  app.get('/planets/:id/weather', async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    const player = await requirePlayer(req);
+    const viewer = req.headers['x-atg-viewer'];
+    if (viewer !== undefined && viewer !== player.id) return reply.code(403).send({ error: 'session_changed' });
+    const parsed = z.object({ id: z.string().uuid() }).safeParse(req.params);
+    const bulletin = parsed.success ? await bulletinFor(deps.pool, player.id, parsed.data.id, deps.config) : null;
+    return bulletin ?? reply.code(404).send({ error: 'not_found' });
   });
 
   app.get('/galaxy', async (req,reply) => {

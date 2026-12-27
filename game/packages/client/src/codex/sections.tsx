@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/MANUAL_PLAN.md §§5, 10.128 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -102,6 +103,7 @@ import { EfficiencyCurve } from '../components/EfficiencyCurve.tsx';
 import type { CodexSectionId } from './route';
 export type { CodexSectionId } from './route';
 export { defaultSectionFor } from './route';
+import { skyMinute } from '../i18n/skyLabels';
 import { formatPeople } from '../i18n/displayUnits';
 import { useBook } from './language';
 import { Passage } from './help';
@@ -242,6 +244,8 @@ function PopulationBody() {
       <p>{c.population.ruins(INTEL_TIER_STRATEGIC)}</p>
       <Passage topic="sky" />
       <p>{c.population.sky}</p>
+      <p>{c.population.daylight(pct(f.sky.minPercent / 100), pct(f.sky.maxPercent / 100), skyMinute(f.sky.noonMinute))}</p>
+      <p>{c.population.bulletin(f.sky.hours)}</p>
       <p>{c.population.skyRules}</p>
       <AgePyramidDiagram />
       <p className="ls-codex-caption">{c.population.diagramCaption}</p>

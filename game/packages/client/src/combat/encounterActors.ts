@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
@@ -124,7 +125,7 @@ export function assembleActor(
   const flying = f.kind === 'ship';
   const unit = f.kind === 'unit';
   const signal = side === -1 ? alloy.blue : alloy.amber;
-  if (f.kind === 'planet') return planetSight(f.site, side, bearingRing(1.7, signal), weather);
+  if (f.kind === 'planet') return planetSight(f.site, side, bearingRing(1.7, signal), weather, f.rate);
   const online = unit && (f.status === 'installed' || f.status === 'returning') && f.powered;
   const moving = unit && (f.status === 'installing' || f.status === 'returning');
   const inactive = unit && (f.status === 'impounded' || (f.status === 'installed' && !f.powered));
