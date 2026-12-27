@@ -2849,14 +2849,25 @@ both are part of the shared package.
 
 | Climate and weather | Buildings, lowest | Free plots, lowest |
 |---|---|---|
-| Temperate, thunderstorm | 3.42 | 3.72 |
-| Cold, blizzard | 3.86 | 3.82 |
-| Hot, sandstorm | 3.67 | 3.44 |
-| Hot, dry thunder | 3.84 | 3.80 |
-| Poison, electric storm | 3.57 | 3.80 |
-| Poison, acid rain | 3.45 | 3.67 |
-| Artificial, no weather | 3.74 | 3.97 |
+| Temperate, thunderstorm | 3.45 | 3.55 |
+| Cold, blizzard | 3.93 | 4.11 |
+| Hot, sandstorm | 3.45 | 3.40 |
+| Hot, dry thunder | 3.74 | 3.40 |
+| Poison, electric storm | 3.63 | 3.49 |
+| Poison, acid rain | 3.46 | 3.25 |
+| Artificial, no weather | 3.74 | 3.92 |
 
 The interface keeps its colours at every hour (`e2e/tests/world-sky.spec.ts`).
+
+**Picture time.** At eleven in the morning in the heaviest weather of each climate, with the former version and this one drawn in turn. Timer queries read the graphics card, and the call of each picture the processor. The table gives the difference at the tenth percentile, in milliseconds, card then processor. The limit is 1.5.
+
+| Climate and weather | Integrated card, 1440 | Integrated card, phone | Dedicated card, 1440 | Dedicated card, phone |
+|---|---|---|---|---|
+| Temperate, thunderstorm | +0.29, +0.10 | −0.48, +0.40 | +0.76, +0.20 | +0.20, +0.50 |
+| Cold, blizzard | +0.86, +0.10 | −0.30, +0.50 | +0.80, +0.10 | +0.60, +0.60 |
+| Hot, sandstorm | −0.22, +0.30 | −0.02, +0.40 | +0.22, +0.60 | +0.76, +0.10 |
+| Poison, acid rain | +0.69, +0.70 | +0.99, +0.30 | +0.16, +0.90 | +0.57, +1.20 |
+
+The machine was shared, so a difference below half a millisecond says nothing. The phone is its screen size on the same machine, not a real phone.
 
 **Clock of the reader.** The hour comes from the clock of the device, as everywhere else in the colony. A device that is late by a minute shows the sky of four game minutes before. No rule depends on it.
