@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
+/** @verifies docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
@@ -41,6 +43,51 @@ const confirm = () => screen.all('.unlock-confirm')[0]!;
 const rows = () => screen.all('.level-table tbody tr').map((row) => row.textContent!.replace(/\s/gu, ' '));
 
 describe('PlanetSpends', () => {
+  it('switches the open review from a timed stop to the ship’s instant change', async () => {
+    const planet = world({ key: 'mine', recipe: 'extract:ore' });
+    planet.tech.governingArchetypes = ['industrialist'];
+    planet.governance = { ...planet.governance, governors: [], personalShipParked: true };
+    // A captain's local clock may be well ahead of this world.
+    planet.receivedAtMs = Date.now();
+    planet.serverNowMs = planet.receivedAtMs - 60_000;
+    planet.nextInstantRetoolMs = planet.serverNowMs + 1800;
+    await open({ kind: 'retool', buildingId: 'b', recipe: 'extract:carbon' }, planet);
+    const review = () => words('.unlock-review');
+    expect(review()).toContain('18 h in game · 18 h real time');
+    expect(review()).toContain('this building does not work');
+    expect(review()).toMatch(/Next instant change on this world in .* in game · .* real time/);
+    await screen.wait(3000);
+    expect(review()).toContain('At once');
+    expect(review()).toContain('docked personal ship');
+    expect(review()).toContain('24 game hours');
+    expect(review()).not.toMatch(/does not work|cannot be cancelled|18 h/);
+    await screen.speak('fr');
+    expect(review()).toContain('Immédiatement');
+    expect(review()).toContain('vaisseau personnel à quai');
+    expect(review()).not.toContain('ne fonctionne pas');
+    expect(screen.orders()).toEqual([]);
+  });
+
+  it('names the governors and promises no stop to a farm line when free', async () => {
+    const planet = world({ key: 'farm', recipe: 'food_1', lines: [{ recipe: 'food_1', on: true }] });
+    planet.tech.governingArchetypes = ['industrialist'];
+    planet.governance = { ...planet.governance, personalShipParked: false };
+    planet.nextInstantRetoolMs = 0;
+    await open({ kind: 'retool', buildingId: 'b', recipe: 'food_3', line: 0 }, planet);
+    expect(words('.unlock-review')).toContain('Industrialist governors');
+    expect(words('.unlock-review')).not.toMatch(/makes nothing|stands still|personal ship/);
+  });
+
+  it('shows only the shortened yard stop under mixed government', async () => {
+    const planet = world({ key: 'shipyard', recipe: 'engine_cold' });
+    planet.tech.governingArchetypes = ['industrialist', 'scientific'];
+    planet.nextInstantRetoolMs = null;
+    await open({ kind: 'retool', buildingId: 'b', recipe: 'engine_hot' }, planet);
+    expect(words('.unlock-review')).toContain('18 h in game · 18 h real time');
+    expect(words('.unlock-review')).toContain('this building does not work');
+    expect(words('.unlock-review')).not.toMatch(/instant change|At once/);
+  });
+
   it('names the holder of a building before demolition and sends that identity exactly once', async () => {
     const holderId = 'keeper';
     await open({ kind: 'demolish', buildingId: 'b', holderId }, world({ holder: { id: holderId } }));

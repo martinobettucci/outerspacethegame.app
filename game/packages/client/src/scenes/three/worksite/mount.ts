@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 */
 /** @spec docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
 /** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
@@ -112,4 +113,36 @@ export function machineTop(berth: T.Group) {
   const top = equipmentBounds(berth).max.y - deckY;
   berth.visible = shown;
   return top;
+}
+
+/** Zero output can still coast and flash an idle beacon. During a retool
+ * park the mechanism once and cut the inspection lights until restart. */
+export function machineDrive(actor: Actuator, yard: T.Group) {
+  const lamps = new Set<T.MeshBasicMaterial | T.MeshStandardMaterial>();
+  for (const root of [actor.group, yard]) root.traverse(part => {
+    if (!(part instanceof T.Mesh)) return;
+    const material = part.material;
+    if (material instanceof T.MeshStandardMaterial || material instanceof T.MeshBasicMaterial)
+      lamps.add(material);
+  });
+  let restore: (() => void)[] | undefined;
+  return (seconds: number, load: number, reduced: boolean, retooling: boolean) => {
+    if (!retooling) {
+      restore?.forEach(reset => reset());
+      restore = undefined;
+      actor.tick(seconds, load, reduced);
+    } else if (!restore) {
+      actor.tick(seconds, 0, true);
+      restore = [...lamps].map(material => {
+        if (material instanceof T.MeshStandardMaterial) {
+          const lit = material.emissiveIntensity;
+          material.emissiveIntensity = 0;
+          return () => { material.emissiveIntensity = lit; };
+        }
+        const visible = material.visible;
+        material.visible = false;
+        return () => { material.visible = visible; };
+      });
+    }
+  };
 }

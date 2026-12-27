@@ -1,5 +1,15 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
+/** @verifies docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @verifies docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 */
 /** @verifies docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
+import { Mesh, MeshBasicMaterial } from 'three';
+import type { PlanetDetail } from '../../../api';
+import { localIndustry } from '../../../audio/locations';
+import { disposeTree } from '../atelier';
+import { buildStructure } from '../colonyModels';
+import { siteActivity } from '../siteActivity';
+import { siteLamps } from '../sky/siteLamps';
+import { readWorksite } from './site';
 import { it, expect, vi } from 'vitest';
 import { specimen } from '../../../../studies/yard/specimen';
 import { ListeningDesk } from '../../../audio/listeningDesk';
@@ -91,4 +101,32 @@ it('returns the listener to the latest underlying scene without late updates', (
   live.place(site, lens, 9999);
   expect(desk.ambience).toEqual(['warehouse']);
   desk.dispose();
+});
+
+it('a timed retool is silent and still on the ground and at the machine', () => {
+  const { building } = specimen('mine', 'hot', 'extract:ore', 2, 1);
+  building.status = 'retooling';
+  building.completesAt = new Date(5000).toISOString();
+  const world = { population: 350, buildings: [building], tiles: 1 } as PlanetDetail;
+  const site = readWorksite(world, building, 1);
+  expect(siteActivity(building, world).load).toBe(0);
+  expect(site.load).toBe(0);
+  const ground = localIndustry(world, [{ x: 1, y: 1, top: 1 }], 2, 2, building.id, 1000, 1);
+  expect(ground.working).toBe(false);
+  for (const mix of [ground.sources, monitorMix(site, angle(), 1000).points]) {
+    expect(mix.map(source => source.power)).toEqual([0]);
+  }
+});
+
+it('keeps retooling lamps off in inspection and through the night on the surface', () => {
+  const model = buildStructure('mine', 2, 'hot', 'retooling', 'extract:ore');
+  try {
+    const lamps: Mesh[] = [];
+    model.traverse(o => { if (o instanceof Mesh && o.name === 'lamps') lamps.push(o); });
+    expect(lamps.length).toBeGreaterThan(0);
+    const dark = () => lamps.every(lamp => lamp.material instanceof MeshBasicMaterial && lamp.material.color.getHex() === 0);
+    expect(dark()).toBe(true);
+    siteLamps(model)(1, 0);
+    expect(dark()).toBe(true);
+  } finally { disposeTree(model); }
 });

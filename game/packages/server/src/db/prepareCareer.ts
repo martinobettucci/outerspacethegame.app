@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 */
@@ -81,6 +82,7 @@ if (
     'regulator',
     'weather',
     'seam',
+    'retool',
   ].includes(career) ||
   !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
   !/^\/atg_dev_proof_[a-z0-9_]+$/.test(url.pathname) ||

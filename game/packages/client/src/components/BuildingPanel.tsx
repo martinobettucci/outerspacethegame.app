@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §5 */
@@ -529,7 +530,7 @@ export function BuildingPanel({
       {generic && <MineOutputs ledger={world?.ledger} site={building} lang={lang} />}
       {!generic && building.key === 'mine' && building.level === GENERIC_MINE.level && world && onGenericMine &&
         <MineOrder world={world} site={building} lang={lang} ask={onGenericMine} />}
-      {building.recipe && !building.lines && !generic && !converting && (
+      {building.status !== 'retooling' && building.recipe && !building.lines && !generic && !converting && (
         <p className="ls-production-route">
           <span>{legends.productionRoute}</span>
           <span className="ls-production-route__icons" aria-hidden="true">

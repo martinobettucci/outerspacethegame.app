@@ -11934,3 +11934,17 @@ The database orders pass at both speeds and the six played views too. The
 first run refused every order: the test of the old payments in `pacedWorks`
 rebuilds the table of works as it was, so it now gives back what §147 adds.
 Listening in the game remains open.
+
+## 2026-12-28 — O5.36 · The time of a retool
+
+Two mines could each use the same privilege. The world owns the mark so
+that neither demolition nor sale can renew it. Its lock serializes the
+orders. The newest surviving building mark counts without a migration.
+The owner sees the same deadline the order checks. A timed retool has
+an end like construction, but has no construction crew or lights.
+
+Seven failing checks reproduced the defect before the changes. All unit
+suites pass (3,038 shared, 3,712 server and 10,871 client), as do the 91
+configuration checks, the workspace type checks and the build. Both
+integration files compile. Database runs at ×1 and ×3600 and four visits
+at ×900 with picture and sound review remain with the coordinator.

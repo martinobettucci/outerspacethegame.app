@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 | docs/MANUAL_PLAN.md §10.120 */
@@ -181,7 +182,7 @@ export function buildStructure(
   if (status !== 'active')
     model.traverse((m) => {
       if (m instanceof T.Mesh && m.name === 'lamps')
-        m.material.color.setScalar(status === 'idle' ? 0.29 : 1.04);
+        m.material.color.setScalar(status === 'retooling' ? 0 : status === 'idle' ? 0.29 : 1.04);
     });
   if (status !== 'active' && recipe === GENERIC_MINE.recipe) mobile.traverse(part => {
     if (part instanceof T.Mesh && part.name === 'lamps') part.material.color.setScalar(0);

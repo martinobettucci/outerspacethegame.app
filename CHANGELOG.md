@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- Avant de changer la production, vous voyez si le changement est immédiat ou combien de temps le bâtiment s’arrête. Les industriels accordent un changement immédiat par monde toutes les 24 heures de jeu.
+
 - Vous pouvez transformer définitivement une mine de niveau 3 par planète pour obtenir chaque jour 2 T de chacune des 12 matières de base sans épuiser les gisements (O5.34).
 
 - En vol, vos vaisseaux et vos sondes voient les mondes à portée de radar. Un monde quitte la carte quand plus aucun instrument ne le voit.

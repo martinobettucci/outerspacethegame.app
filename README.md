@@ -535,6 +535,10 @@ asset leaves the development universe.
   at normal speed. If a browser run stopped after the seal, the
   same governor can inspect and restart with `ATG_WINTER_RESUME=1`.
   Preserve the original sector speed through every reconnection.
+* For two mines sharing one instant change (O5.36), prepare `retool` on a
+  fresh local career and run `proof/retool.play.ts`, both at `TIME_SCALE=900`.
+  Use one database per visit and choose one with `-g "wide en"`, `-g "wide fr"`,
+  `-g "phone en"` or `-g "phone fr"`. The second mine stops for 72 seconds.
 * For one planet alone, run `proof/soloWorld.play.ts` at `TIME_SCALE=2400`
   on a fresh migrated development database with no prepared players. One
   career goes from registration to the day after a famine deadline, first

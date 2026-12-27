@@ -703,8 +703,9 @@ is never politics-gated). [TUNE: exact matrix lives in data.]
 - **Innate privileges (canon, per archetype) [TUNE values]:**
   - Militarist: unit/weapon production monopoly (§5.1) + conquest ops.
   - Mercantile: innate survival+fuel trading w/ keep-floor (§11.2).
-  - Industrialist *forge world*: **retool 24 h → instant; build & production
-    times −25%**.
+  - Industrialist *forge world*: **one instant retool per world every
+    24 game hours** under industrialists alone. Timed work is shorter
+    (stacking below).
   - Scientific *deep sight*: telescope/probe scans reveal **tech-DNA branches,
     deposits and quality** of scanned planets (**+1 intel tier** on §9.2's
     L1/L2/L3 ladder); scan results are shareable/sellable like telescope
@@ -1042,7 +1043,8 @@ Every amount follows from the start, the pace and the stops, computed in closed 
   tile-free infrastructure), 3 levels, climate-variant art. Level-up in place.
 - **Demolish:** any building → **50% resource refund**, tile freed, 6 h [TUNE].
 - **An ordinary industry makes one output.** Choose its recipe at
-  construction. Changing it takes a 24 h retool [TUNE]. A generic mine
+  construction. Changing it takes a 24 h retool [TUNE] before the
+  reductions and instant change of §4.1. A generic mine
   gives all basic materials together (§3.3) and cannot be retooled.
 - **The farm makes up to one food per level** (owner, 2026-12-27; O5.27). Its
   batches are shared equally between the foods in service, and each consumes
@@ -1259,8 +1261,8 @@ FLIGHT §§2, 9, 12 and 14.
 except probes (multi-fuel, §8.1) and the personal ship (no tank) has an
 `engine_type` **frozen at build**. Default = the natal star's fuel type.
 The shipyard carries an **engine tooling** (industry retool pattern:
-recipe `engine_<type>`, 24 h retool [TUNE], all-Industrialist governance =
-instant; NULL tooling = natal default) and every keel leaves the yard with
+recipe `engine_<type>`, 24 h retool [TUNE] subject to the same reductions and
+world window as every other change in §4.1, NULL tooling = natal default) and every keel leaves the yard with
 its current tooling; laying a keel for another engine requires a yard
 tooled for it. Birth fuel (25 % of tank, §8.1) is drawn in the ENGINE's
 type. **Refuel and ship-to-ship transfers only accept the engine's fuel**;

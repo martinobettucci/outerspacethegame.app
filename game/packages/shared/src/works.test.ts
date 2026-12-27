@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
+/** @verifies docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/DAT.md §14.143 */
 /** @verifies docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 import { describe, expect, it } from 'vitest';
-import { BUILD_HOURS_BY_LEVEL, DEMOLISH_HOURS, RETOOL_HOURS } from './buildings.js';
+import { BUILD_HOURS_BY_LEVEL, DEMOLISH_HOURS, RETOOL_HOURS, nextInstantRetoolMs, INSTANT_RETOOL_WINDOW_HOURS } from './buildings.js';
 import { builtShare, nextStageAt, ruleWorksMs, WORKS_SHARES, worksStage } from './works.js';
 
 const start = Date.parse('2027-01-01T00:00:00Z');
@@ -67,4 +69,12 @@ describe('The stage of the works', () => {
     expect(ruleWorksMs({ status: 'demolishing', level: 3 }, 3600)).toBe((DEMOLISH_HOURS * hour) / 3600);
     expect(ruleWorksMs({ status: 'retooling', level: 3 }, 1)).toBe(RETOOL_HOURS * hour);
   });
+});
+
+it.each([1, 60, 3600])('opens the world window exactly at its boundary at ×%i', scale => {
+  const end = start + INSTANT_RETOOL_WINDOW_HOURS * 3_600_000 / scale;
+  expect(nextInstantRetoolMs(null, scale, 1)).toBe(1);
+  expect(nextInstantRetoolMs(start, scale, end - 1)).toBe(end);
+  expect(nextInstantRetoolMs(start, scale, end)).toBe(end);
+  expect(nextInstantRetoolMs(start, scale, end + 1)).toBe(end + 1);
 });

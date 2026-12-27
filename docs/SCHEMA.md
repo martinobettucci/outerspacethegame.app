@@ -181,8 +181,9 @@ exact command time.
 - `buildings.status` gains `retooling`: production pauses while the new
   recipe (written immediately) awaits `retool_complete`; the rebase only
   counts ACTIVE industries, so no other schema is needed. The
-  Industrialist instant-switch window lives in `buildings.config`
-  (`lastInstantRetoolMs`, 004 pattern).
+  last instant switch belongs to the world (`bodies.config.lastInstantRetoolMs`,
+  real milliseconds since the epoch). A later mark in `buildings.config`
+  counts too and survives removal of that building (DAT §14.157).
 
 ## 014_survival (death clocks & derelict, GB §6 / DG §3.5)
 

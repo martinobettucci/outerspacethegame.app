@@ -319,10 +319,9 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
 14. **Industry retooling & delivery overfill:**
    re-targeting an ACTIVE industry writes the new recipe immediately and
    pauses production (status `retooling`, migration 013) until
-   `retool_complete` at +24 game h [TUNE]; all-Industrialist governance
-   retools INSTANTLY, at most one free switch per 24 h window
-   (`config.lastInstantRetoolMs`) — beyond it the standard retool
-   applies [TUNE-v1 interp]; recipe validation is shared with placement
+   `retool_complete` after 24 game hours [TUNE] times the industrial
+   duration factor, unless the world uses its instant change (§14.157).
+   A farm stops only the line being changed. Validation is shared with placement
    (max-1-extractor-per-deposit, self-excluded). Storage (DG §3.3b):
    deliveries and swaps ALWAYS land (cargo unload, fixed trade, innate
    trade, AMM swap/route, manual accept) — only production halts at cap
@@ -3116,3 +3115,21 @@ no deposit debit or crystal. The same lines feed consumers, stock edges,
 ledger, shift previews and the first ore warning. The idle post forecasts
 the new output during works, while the review excludes the former mine's
 income from the paying store. No independent clock or recipe per material.
+
+### 14.157 — One instant retool per world (O5.36)
+
+The owner's planet detail gives `nextInstantRetoolMs` in real milliseconds
+since the epoch, with the time of the reading. Null means the government
+has no privilege. The owner's personal ship votes only while docked.
+The view and the order use the same rule in shared. Take the latest
+`lastInstantRetoolMs` in the world and its buildings. Add
+`INSTANT_RETOOL_WINDOW_HOURS` at the game clock speed. Return the time
+of reading if the window is open or there is no mark. Equality is free.
+
+Orders lock the world before reading the marks. Only a successful instant
+replacement writes the time on the world. Removing a building preserves
+any later mark there. The world keeps it through a sale. A mine, an
+industry, a change of engines and replacement of a food share the window.
+Filling an empty line needs no such change. Otherwise the stop lasts
+`RETOOL_HOURS` times the industrial duration factor, on that line alone
+for a farm. The stopped equipment produces nothing until the event.

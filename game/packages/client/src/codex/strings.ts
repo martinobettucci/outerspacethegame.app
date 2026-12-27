@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -267,13 +268,13 @@ export const codexEn = {
     retool:
       'Select a building at work, choose Retool, then a recipe. The building starts the new recipe with the same crew and output setting. It must be running, with no repair under way. Two extractors cannot use the same deposit.',
     retoolPause: (hours: number) =>
-      `The change normally takes ${hours} game hours. Until it ends, the building makes nothing and uses no ingredients. You cannot cancel it, and going back to the old recipe takes a second stop.`,
+      `The change normally takes ${hours} game hours. During a timed change, the building makes nothing and uses no ingredients. On a farm, only the food you change stops. You cannot cancel the order. Going back takes another change.`,
     retoolBefore:
-      'Before you confirm, check the stock of what this building supplies. Other buildings may run out during the stop. Its crew counts as out of work until production starts again. The building’s own timer shows the time left.',
+      'Before you confirm, check the stock of what this building supplies. Other buildings may run out during the stop. While the whole building is stopped, its crew counts as out of work. The building’s own timer shows the time left.',
     retoolYard:
       'A shipyard changes its engine tooling the same way. It cannot start a new hull during the stop.',
     retoolGovernment: (hours: number) =>
-      `Industrialist governors shorten the stop. If they alone govern the world, a building changes at once, up to one time every ${hours} game hours. A second change within that time takes the shortened stop.`,
+      `Industrialists shorten the stop. When they alone govern, the whole world shares one instant change every ${hours} game hours. Your personal ship counts while docked. “At once” means no stop. After you use it, even at another building, the review shows how long work stops and when the next instant change is due. Filling an empty farm line never uses it.`,
     press: (hours: number) =>
       `To teach a design elsewhere, select an active spaceport and open Plan press. Choose a building known on this world. Review the materials and print one copy. The port pays the full research bill in its own local materials. Base printing time is ${hours} game hours. Check the manufacturing queue before loading. A printed plan takes one cargo space. It cannot be installed or dismantled.`,
     reader:

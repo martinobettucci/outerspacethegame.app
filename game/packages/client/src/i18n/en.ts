@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md */
@@ -24,7 +25,7 @@
 /** English is the default. The other bridge catalogues satisfy this same contract. */
 /** @spec docs/BACKLOG.md#O1-90 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 import {
-  AUTO_TRADE_MAX_COST_PER_T, FREE_GROUND_BUFFER, PROBE, FUEL_TRANSFER_RADIUS_PC, STORAGE_BRAKE_START, type Archetype,
+  INSTANT_RETOOL_WINDOW_HOURS, AUTO_TRADE_MAX_COST_PER_T, FREE_GROUND_BUFFER, PROBE, FUEL_TRANSFER_RADIUS_PC, STORAGE_BRAKE_START, type Archetype,
 } from '@atg/shared';
 
 export const t = {
@@ -118,7 +119,7 @@ export const t = {
     },
     industrialist: {
       motto: 'The forge never cools.',
-      body: 'A builder-sovereign. Heavy industry, advanced refineries and the artificial-planet yard. Worlds you govern retool instantly and build 25% faster. Casinos stay shut.',
+      body: `A builder-sovereign. Heavy industry, advanced refineries and the artificial-planet yard. Construction takes 25% less time. Under industrialists alone, each world gets one instant change every ${INSTANT_RETOOL_WINDOW_HOURS} game hours. Casinos stay shut.`,
     },
     mercantile: {
       motto: 'Everything has a price.',
@@ -614,8 +615,8 @@ export const t = {
     farmLineAdded: 'The new food is growing.',
     farmLineOn: 'This food is back at work.',
     farmLineOff: 'This food is stopped. The others take its share.',
-    farmLineRefit: 'Retool under way. The other foods keep working.',
-    retoolInstant: 'Forge world: instant retool — production continues.',
+    farmLineRefit: 'Only this food is paused until its timer ends.',
+    retoolInstant: `Forge world · instant retool. Next instant change on this world in ${INSTANT_RETOOL_WINDOW_HOURS} game hours.`,
     triadNudge:
       'No food pair within telescope range — hubs run food/cells + water/cells + fuel/cells (hospitality triad).',
     marketBuys: 'Buys',
