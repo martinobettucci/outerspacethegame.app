@@ -8,7 +8,7 @@
 >
 > This document is the single spec for that layer: contract, generation
 > source, mix policy and acceptance criteria. Backlog units: P0.3-audio,
-> O1.37, O1.45 and O1.78.
+> O1.37, O1.45, O1.78 and O1.96.
 
 ## Catalogue in play
 
@@ -19,8 +19,7 @@ New audio follows Sound and the edit and verification procedure of
 The catalogue consists of 29 buildings, 3 background contexts, 15 selections,
 18 interface and event cues, 6 environments, 22 machines, 12 musical passages
 the Exchange sounds of §11 and the voices of each people, specified in §12
-(1,968 `radio` and 18 `relay` recordings). The rooms play from it and wait for
-28 recordings (§13). The procedural director chooses
+(1,968 `radio` and 18 `relay` recordings). The rooms add 28 recordings (§13). The 16 sky recordings (§8.4) are shipped separately and have no playback yet. The procedural director chooses
 passages and adjusts their transitions according to play (§10). The files in
 `assets/tunes` stay outside the game: no input, playback, build or
 regeneration step uses them.
@@ -118,7 +117,7 @@ game/packages/client/public/audio/
   select/{selectableKey}.{ogg,mp3}          # 15
 ```
 
-**Only the compressed `.ogg`/`.mp3` the game actually loads are kept and tracked**
+**For the initial 47 sounds, only the compressed `.ogg`/`.mp3` are tracked**
 (≈10 MB). Raw WAVs are **not** archived (owner decision 2026-07-24): the
 generation is the regeneration source — re-run `genAudio.mjs` to rebuild any
 clip. The transient `game/scripts/.audio-tmp/` scratch is gitignored.
@@ -303,6 +302,17 @@ A continuous 16 second seamless ambient environmental recording for a premium li
 #### hangar
 
 A continuous 16 second seamless ambient environmental recording for a premium live-action sci-fi strategy game. Inside an enormous enclosed orbital shipyard. A near constant discreet diesel-electric hum with pressurized air and distant hydraulic gantries, a couple of faint loose metal cable taps and cavernous short reflections. Realistic active shipping port, no voice, no alarms. Listened to from a stationary observer. Realistic layered stereo field, natural detail at low volume, subtle motion and convincing sense of distance. Consistent level, no start or ending, no fade, loopable, match start and end. Environmental sound only. No dialogue, no voice, no music and no rhythm.
+
+### 8.4. Sky recordings (O1.96)
+
+`public/audio/sky/` holds 13 stereo loops. Day and night each have a bed for
+temperate, cold, hot and poison worlds. Rain, acid rain, wind, snow wind and
+sand are separate layers. Each 16 s source gives 14 s with the overlap of §8.3.
+The three single thunder strikes run from near to far. See the
+[recording log](ROOM_SKY_TAKES.md) for levels, prompts and cuts.
+
+The client still plays §8.3. Playback of the new files remains in BACKLOG O1.96.
+It follows DESIGN_SYSTEM_APP §14.145 and the nature setting of §14.1.
 
 ## 9. Acoustic perspective and radio responses
 
@@ -746,17 +756,18 @@ it into what the player hears. All of it is machine sound: it follows the
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
-| Crane | The bridge travels, the winch turns | ordered: `room/crane`, `room/hoist` |
-| Forklift, cart | They roll. Faster is louder and higher | ordered: `room/forklift`, `room/cart` |
-| Forks | They rise or come down with their load, and the pallet meets the floor | ordered: `room/forks`, `room/pallet` |
-| Somebody who walks | Each time a foot lands, on concrete or on steel | ordered: `room/step`, `room/tread` |
-| Somebody who carries | The case leaves its stand, the case is set down | ordered: `room/lift`, `room/case` |
-| Desk, two people who talk | While the hands type, while one of them speaks | ordered: `room/keys`, `room/talk` |
+| Crane | The bridge travels, the winch turns | `room/crane`, `room/hoist` |
+| Forklift, cart | They roll. Faster is louder and higher | `room/forklift`, `room/cart` |
+| Forks | They rise or come down with their load, and the pallet meets the floor | `room/forks`, `room/pallet` |
+| Somebody who walks | Each time a foot lands, on concrete or on steel | `room/step`, `room/tread` |
+| Somebody who carries | The case leaves its stand, the case is set down | `room/lift`, `room/case` |
+| Desk, two people who talk | While the hands type, while one of them speaks | `room/keys`, `room/talk` |
 
-An ordered recording does not exist yet. ASSET_PIPELINE §10.17 says what it must
-be. Nothing else plays in its place. The build reads the list of the files, so
-that a pair added under `public/audio/room/` is heard without a change of code,
-and a missing one is never asked for.
+The build finds seven loops and 21 single sounds in `public/audio/room/`.
+Steps and treads each have six takes. Lifts, cases and pallets each have three.
+The short names in the table stand for these numbered takes. See ASSET_PIPELINE
+§10.17 for levels and [the recording log](ROOM_SKY_TAKES.md) for cuts.
+A missing pair stays silent in play and fails the catalogue check.
 
 ### 13.2. Who listens
 
@@ -794,8 +805,8 @@ hum out, and compares left and right with the place of the crane: left when it
 takes its load, right when it sets it down and takes it again, left when it
 brings it back, about 12 dB apart, in both rooms.
 
-Measured on the output, RMS: colony −30 dB, warehouse −37 dB, spaceport −41 dB,
-colony again −30 dB. The crane reaches −14 dB at the peak.
+Reference mix before adding the 28 room recordings, RMS: colony −30 dB, warehouse −37 dB, spaceport −41 dB,
+colony again −30 dB. The crane reaches −14 dB at the peak in that reference. The complete room mix still needs a recorded visit and a listening pass.
 
 ## 14. A working place is heard (O1.90)
 

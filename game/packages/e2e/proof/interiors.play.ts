@@ -312,6 +312,9 @@ test('Hear both rooms, from the colony and back', async ({}, info) => {
     // The crane takes its load on the left, sets it down on the right, takes it again there and brings it back.
     expect(heard.slice(0, 4).map((b) => (b.side > 6 ? 'right' : b.side < -6 ? 'left' : 'middle')), room).toEqual(['left', 'right', 'right', 'left']);
   }
-  // A recording that is still ordered is never asked for.
-  expect(asked.filter((a) => a.startsWith('/audio/room/'))).toEqual([]);
+  // A whole cycle needs both crane drives. The first strike also prepares the boots and loads.
+  for (const id of ['crane', 'hoist', 'step-1', 'tread-1', 'case-1', 'pallet-1']) {
+    expect(asked.some(path => path === '/audio/room/' + id + '.ogg' || path === '/audio/room/' + id + '.mp3'), id).toBe(true);
+  }
+  expect(asked.filter(path => path.startsWith('/audio/sky/'))).toEqual([]);
 });

@@ -3,6 +3,8 @@
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/ASSET_PIPELINE.md §10.17 */
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.3 | docs/DESIGN_SYSTEM_APP.md §14.145 */
+/** @verifies docs/BACKLOG.md#O1-78 | docs/BACKLOG.md#O1-96 | docs/ASSET_PIPELINE.md §10.17 | docs/AUDIO_PLAN.md §8.3/13 */
 /** Decode both shipped formats and check samples, not only file headers.
  * Run from game/ with node scripts/checkAudio.mjs [folder]. Requires ffmpeg.
  * The folder defaults to the shipped audio. Up to eight files decode at once,
@@ -21,12 +23,18 @@ const seen = new Map();
 const failures = [];
 const db = x => Math.round(200 * Math.log10(Math.max(1e-10, x))) / 10;
 const levels = [];
+const sky = [
+  ...['temperate', 'cold', 'hot', 'poison'].flatMap(c => [c + '-day', c + '-night']),
+  'rain', 'acid-rain', 'wind', 'snow-wind', 'sand', 'thunder-1', 'thunder-2', 'thunder-3',
+];
 const catalogue = {bgm: 3, ambience: 29, select: 15, effects: 18, environment: 6, program: 12, machine: 22,
-  radio: 1968, relay: 18, exchange: 15, room: null};
+  radio: 1968, relay: 18, exchange: 15, room: ROOM_FILES.length, sky: sky.length};
 // A voice file bears the identifier of its line, the presenters under relay/.
 const table = readFileSync(new URL('../content/voices/lines.jsonl', import.meta.url), 'utf8')
   .trimEnd().split('\n').map((row) => JSON.parse(row));
 const lines = {
+  room: ROOM_FILES.map(file => file.slice('room/'.length)),
+  sky,
   radio: table.filter((line) => line.occasion !== 'ident').map((line) => line.id),
   relay: table.filter((line) => line.occasion === 'ident').map((line) => line.id),
 };
@@ -73,7 +81,7 @@ async function decodeAll(files) {
 }
 
 const folders = Object.keys(catalogue).map((family) => {
-  const files = existsSync(join(root, family)) || catalogue[family] !== null
+  const files = existsSync(join(root, family))
     ? readdirSync(join(root, family)).filter(name => /\.(ogg|mp3)$/.test(name)) : [];
   return { family, files, names: new Set(files.map(x => x.slice(0, -4))) };
 });
@@ -83,12 +91,7 @@ const measured = await decodeAll(folders.flatMap(({ family, names }) =>
 let cursor = 0;
 for (const [family,count] of Object.entries(catalogue)) {
   const { files, names } = folders.find((folder) => folder.family === family);
-  // The rooms are still being recorded: what is there comes in pairs, under a name that was ordered.
-  if (count === null) for (const id of names) {
-    if (!ROOM_FILES.includes(family + '/' + id)) failures.push(family + '/' + id + ' was never ordered');
-    if (files.filter(f => f.slice(0, -4) === id).length !== 2) failures.push(family + '/' + id + ' needs both codecs');
-  }
-  else if (names.size !== count || files.length !== count*2) failures.push(family + ' expected ' + count + ' pairs');
+  if (names.size !== count || files.length !== count*2) failures.push(family + ' expected ' + count + ' pairs');
   if (lines[family]) {
     const wanted = new Set(lines[family]);
     for (const id of wanted) {
@@ -113,7 +116,8 @@ for (const [family,count] of Object.entries(catalogue)) {
       levels.push({ file, seconds, rms: db(rms), peak: db(peak), overs: bad });
       if (!Number.isFinite(peak) || !Number.isFinite(rms) || db(rms) < -58 ||
           seconds < ({ bgm: 25, ambience: 6, select: 0.1, environment: 13.95, program: 23.95, machine: 7.95,
-            radio: 0.5, relay: 2, exchange: 0.1, room: ROOM_LOOPS.includes(id) ? 7.95 : 0.1 }[family] ?? 0.012)) {
+            radio: 0.5, relay: 2, exchange: 0.1, room: ROOM_LOOPS.includes(id) ? 10 : 0.15,
+            sky: id.startsWith('thunder-') ? 0.1 : 13.95 }[family] ?? 0.012)) {
         failures.push(file + ' silent, invalid or truncated');
       }
       if (bad) failures.push(file + ' full-scale samples ' + bad);
@@ -125,6 +129,7 @@ for (const [family,count] of Object.entries(catalogue)) {
   }
 }
 if (!levels.length) failures.push('No recordings');
-const awaited = ROOM_FILES.filter(f => !existsSync(join(root, f + '.ogg')));
+const awaited = [...ROOM_FILES, ...sky.map(id => 'sky/' + id)].filter(f =>
+  ['ogg', 'mp3'].some(ext => !existsSync(join(root, f + '.' + ext))));
 console.log(JSON.stringify({files: levels.length, failures, awaited, levels}, null, 2));
 process.exitCode = failures.length ? 1 : 0;
