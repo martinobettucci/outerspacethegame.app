@@ -2,6 +2,7 @@
 
 ## [Non publié]
 
+- **Une épave garde ce que ses convertisseurs avaient déjà transformé (O2.52).** La soute, le réservoir et la coque sont comptés à l’instant de la perte, et plus aucune échéance ne court ensuite. Aucune migration ; déployer l’API et la boucle du jeu.
 - **Un vaisseau rangé ressort depuis son onglet Quai (O1.89).** La touche Récupérer, son explication et son délai quittent la Soute. À bord, la ligne des vivres dit maintenant de récupérer le vaisseau avant de charger ses réserves. Le montage d’un équipement reste dans la Soute. Aucune migration ; déployer le client.
 - **La touche qui installe un objet reste visible (O1.85).** Dans la coque ouverte, la fiche d’un objet défile, mais ses touches d’installation et de chargement restent en bas de la fenêtre. Aucune migration ; déployer le client.
 - **À bord d’un Crusader, on commande de nouveau avant de livrer (O2.46).** La fenêtre de confirmation refusait un véhicule, un objet ou une coque dont les matières n’étaient pas encore en réserve. Elle dit maintenant que le vaisseau paie par étapes et que le travail attend ce qui manque.

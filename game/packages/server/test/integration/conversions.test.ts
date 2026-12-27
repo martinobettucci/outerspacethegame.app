@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §12 | docs/DAT.md §14.150 (a wreck settles its converters) */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -18,6 +19,8 @@ import { registerPlayer } from '../../src/services/players.js';
 import { setConversion } from '../../src/services/conversions.js';
 import { fabricateGear } from '../../src/services/gear.js';
 import { moveShip } from '../../src/services/ships.js';
+import { rebaseShipSurvival, shipMaxHp, survivalDeadline } from '../../src/sim/shipDrain.js';
+import { config } from '../../src/config.js';
 import { createTestPool, readyTestHull, studied, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
@@ -250,5 +253,82 @@ describe('W9b — vivarium continu + §10 + enhanced', () => {
     );
     const r = await fabricateGear(pool, owner, starter, 'electrolyzer_enhanced', FAST);
     expect(r.completesAt).toBeTruthy();
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §12 | docs/DAT.md §14.150 */
+describe('a ship lost with its converters running', () => {
+  it('the wreck holds what they had made and used until the loss, and nothing runs on', async () => {
+    const timeScale = config.TIME_SCALE;
+    const hourMs = 3_600_000 / timeScale;
+    const { rows: [made] } = await pool.query<{ id: string }>(
+      `INSERT INTO ships (owner_id, hull_category, hull_size, name, x, y,
+          status, fuel, engine_type, accessories, cargo)
+       VALUES ($1, 'cargo', 'l', 'Athanor',
+          (SELECT x FROM bodies WHERE id = $2),
+          (SELECT y FROM bodies WHERE id = $2),
+          'idle', '{"cold": 100}', 'cold',
+          '["electrolyzer", "fab_bay"]'::jsonb,
+          '{"water": 8, "steel_l": 5}'::jsonb)
+       RETURNING id`,
+      [owner, starter],
+    );
+    const id = made!.id;
+    await readyTestHull(pool, id);
+    const maxHp = shipMaxHp(await ship(id));
+    await pool.query('UPDATE ships SET hull_hp = $2, hull_as_of = now() WHERE id = $1', [id, maxHp / 2]);
+    // The crew has plenty of everything but water.
+    const client = await pool.connect();
+    try {
+      await rebaseShipSurvival(client, await ship(id), Date.now(), {
+        set: { water: 0.01, food_2: 100, oxygen: 100 },
+      });
+    } finally {
+      client.release();
+    }
+    const death = survivalDeadline(await ship(id))!.getTime();
+    // Both converters start two game hours before the loss.
+    const started = death - Math.round(2 * hourMs);
+    for (const [itemKey, runPct] of [['electrolyzer', 10], ['fab_bay', 100]] as const) {
+      await setConversion(pool, owner, id, { itemKey, runPct }, { nowMs: started, timeScale });
+    }
+    const edges = async () => Number((await pool.query(
+      `SELECT count(*) AS n FROM events
+       WHERE processed_at IS NULL AND kind = 'conversion_edge' AND payload->>'shipId' = $1`, [id],
+    )).rows[0].n);
+    expect(await edges()).toBe(2);
+
+    const { rows: [alarm] } = await pool.query(
+      `SELECT id, kind, payload, due_at AS "dueAt" FROM events
+       WHERE processed_at IS NULL AND kind = 'survival_out' AND payload->>'shipId' = $1`, [id],
+    );
+    const tx = await pool.connect();
+    try {
+      await tx.query('BEGIN');
+      await baseHandlers(timeScale).survival_out!(tx, alarm);
+      await tx.query('COMMIT');
+    } catch (error) {
+      await tx.query('ROLLBACK');
+      throw error;
+    } finally {
+      tx.release();
+    }
+
+    const wreck = await ship(id);
+    expect(wreck.status).toBe('derelict');
+    expect(wreck.owner_id).toBeNull();
+    const hours = (new Date(wreck.fuel_as_of).getTime() - started) / hourMs;
+    expect(hours).toBeCloseTo(2, 2);
+    // Electrolyzer at 10 %: 2 T of water and 0.1 u of fuel per hour.
+    // Fabrication bay at 100 %: 0.5 T of steel, 1 u and 1 % of the hull per hour.
+    expect(Object.keys(wreck.cargo).sort()).toEqual(['hydrogen', 'oxygen', 'steel_l', 'water']);
+    expect(wreck.cargo.water).toBeCloseTo(8 - 2 * hours, 6);
+    expect(wreck.cargo.oxygen).toBeCloseTo(2 * hours, 6);
+    expect(wreck.cargo.hydrogen).toBeCloseTo(2 * hours, 6);
+    expect(wreck.cargo.steel_l).toBeCloseTo(5 - 0.5 * hours, 6);
+    expect(Number(wreck.fuel.cold)).toBeCloseTo(100 - 1.1 * hours, 6);
+    expect(Number(wreck.hull_hp)).toBeCloseTo(maxHp * (0.5 + hours / 100), 2);
+    expect(wreck.conversions).toEqual({});
+    expect(await edges()).toBe(0);
   });
 });

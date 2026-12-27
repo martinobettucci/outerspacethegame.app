@@ -2963,6 +2963,8 @@ DESIGN_GUIDE §6.0, FLIGHT §20, SCHEMA §095. A trip burns its fuel along the w
 
 **Orders in flight.** A gift of fuel is refused with `fuelPromisedToTrip`. `converterFuel` gives a system the spare fuel and the place that is really free, which grows as the trip burns. A system that burns fuel is refused at its start with `fuelPromisedNoSpare` when nothing is free.
 
+**A wreck settles its converters.** `leaveWreck` (`sim/guestLedger.ts`) first settles every continuous converter at the instant of the loss, from the hull that the loss found, so the wreck holds what they had made and used. Then it empties `ships.conversions` and removes their `conversion_edge` events. A batch under way gives nothing: its goods were taken at its start. Proof: `conversions.test.ts` (integration, ×1 and ×3600).
+
 **No migration.** The columns keep the form they had. A trip launched by the former version shows its real tank as soon as the new one runs, and lands on the same figure. The API, the worker and the client are deployed together.
 
 **Proofs.** `courseLeg.test.ts` (shared), `tripFuel.test.ts` (integration, ×1 and ×3600), `TripFuel.test.tsx`, `course-turn.spec.ts`, played `trip-fuel.play.ts`.

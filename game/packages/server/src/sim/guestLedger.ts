@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §12 | docs/DAT.md §14.150 (a wreck settles its converters) */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 */
@@ -10,6 +11,7 @@ import { loseOfficers } from '../observatory/business.js';
 import type pg from 'pg';
 import {
   crewOutlook,
+  conversionOf,
   crewSize,
   emptyWatch,
   FOOD_VALUE,
@@ -25,6 +27,8 @@ import {
 } from '@atg/shared';
 import type { Taken } from './aboard.js';
 import { separateHull } from '../services/combatDamage.js';
+import { settleConversion, type ConversionState } from '../services/conversions.js';
+import { config } from '../config.js';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import { shipPosition } from '../services/ships.js';
 import { formation, onStationHp } from './convoy.js';
@@ -54,6 +58,17 @@ export async function leaveWreck(
 ) {
   const shipId = ship.id;
   const nowMs = dead.getTime();
+  // A converter at work has changed the hold, the tank and the hull since its
+  // last settlement. A batch gives nothing: its goods were taken at its start.
+  const running = Object.entries((ship.conversions ?? {}) as Record<string, ConversionState>)
+    .filter(([key, state]) => conversionOf(key)?.mode === 'continuous' && state.runPct > 0);
+  if (running.length) {
+    // A repair starts from the hull that the loss found, which the caller may
+    // not have written in this object. The settlement stops at the maximum.
+    Object.assign(ship, { hull_hp: hp, hull_as_of: dead });
+    for (const [key] of running) await settleConversion(client, ship, key, nowMs, config.TIME_SCALE);
+    hp = ship.hull_hp;
+  }
   // The real quantity of every grade: the trip burned only the way it flew.
   const fuel = evaluatedSlots(ship, nowMs);
   const survival = storeSnapshot(ship, evalShipSurvival(ship, nowMs));
@@ -69,13 +84,13 @@ export async function leaveWreck(
         fuel=$5,fuel_as_of=$2,fuel_rate_u_per_day=0,
         survival=$6,survival_as_of=$2,survival_watch=NULL,
         hull_hp=$7,hull_as_of=$2,hull_wear_hp_per_day=0,hull_kinetic_hp_per_day=0,
-        installing_item=NULL,install_started_at=NULL
+        installing_item=NULL,install_started_at=NULL,conversions='{}'
        WHERE id=$1`,
     [shipId, dead, point.x, point.y, fuel, survival, hp],
   );
   await client.query(
     `DELETE FROM events WHERE processed_at IS NULL AND id<>$2
-       AND kind IN ('survival_low','survival_out','crew_watch','ship_fuel_out','ship_arrival','auto_trade_check','hull_repaired','debris_loss','item_installed','item_uninstalled')
+       AND kind IN ('survival_low','survival_out','crew_watch','ship_fuel_out','ship_arrival','auto_trade_check','hull_repaired','debris_loss','item_installed','item_uninstalled','conversion_edge')
        AND payload->>'shipId'=$1`,
     [shipId, event.id],
   );
