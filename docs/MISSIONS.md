@@ -29,7 +29,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/garrison-ammo-u/MISSION.md` | `garrison-ammo` (O4.25 : la garnison dépense des matières à chaque tir ; O5.26 : un service dit que le personnel en trop n’apporte rien ; Sonnet, car il faut une base et un navigateur) | prête, part après `one-pad` (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/cabin-drift-u/MISSION.md` | `cabin-drift` (O5.21 : la mise en service d’un habitat ne tombe plus pour un habitant de plus) | livrée le 27/12 à 09:32, relue : deux retouches et les essais de base restent à faire |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/berth-key-u/MISSION.md` | `berth-key` (O1.89 : la touche Récupérer d’un vaisseau rangé passe dans l’onglet Quai) | lancée le 27/12 à 09:40, après DeepSeek (refusée) et Gemini (non faite) (charge prévue : 60 min, 0 $) |
-| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/hit-name-u/MISSION.md` | `hit-name` (O1.48 : la ligne du dernier tir nomme un vaisseau comme sa fiche) | lancée le 27/12 à 09:48 ; si DeepSeek la refuse, elle prend Qwen après `berth-key` (charge prévue : 30 min, 0 $) |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/hit-name-u/MISSION.md` | `hit-name` (O1.48 : la ligne du dernier tir nomme un vaisseau comme sa fiche) | lancée le 27/12 à 09:58, DeepSeek l’ayant refusée ; code dicté au mot près (charge prévue : 10 min, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
