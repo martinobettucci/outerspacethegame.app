@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
+/** @spec docs/BACKLOG.md#O1-88 | docs/BACKLOG.md#O2-46 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 import { BULK_M_DISCOUNT, type LevelGain, type LevelRowId } from '@atg/shared';
 
 const bulk = Math.round(BULK_M_DISCOUNT * 100);
@@ -14,6 +14,7 @@ const en = {
   priceLater: 'Paid while the work runs',
   noRefund: 'This payment does not come back.',
   instalments: 'Nothing is due now. This world pays in instalments while the work runs.',
+  shipInstalments: 'Nothing is due now. This ship pays in instalments from its stores while the work runs. If something is missing, the work waits for it.',
   inStore: 'in store',
   afterwards: 'left afterwards',
   short: (amount: string) => amount + ' short',
@@ -88,6 +89,7 @@ const fr: typeof en = {
   priceLater: 'Payé pendant les travaux',
   noRefund: 'Ce paiement n’est pas rendu.',
   instalments: 'Rien n’est dû maintenant. Ce monde paie par étapes pendant les travaux.',
+  shipInstalments: 'Rien n’est dû maintenant. Ce vaisseau paie par étapes, sur ses réserves, pendant le travail. S’il manque quelque chose, le travail l’attend.',
   inStore: 'en stock',
   afterwards: 'restants ensuite',
   short: (amount) => 'il manque ' + amount,

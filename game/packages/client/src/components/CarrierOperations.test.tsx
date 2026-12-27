@@ -116,6 +116,32 @@ describe('What a Crusader can build', () => {
   });
 });
 
+describe('An order aboard before its materials are in the stores', () => {
+  const words = {
+    en: { item: 'Fabricate', vehicle: 'Build vehicle', hull: 'Lay the keel', later: 'Paid while the work runs',
+      ship: 'This ship pays in instalments', now: 'Paid now', short: 'The store is short' },
+    fr: { item: 'Fabriquer', vehicle: 'Construire le véhicule', hull: 'Poser la quille', later: 'Payé pendant les travaux',
+      ship: 'Ce vaisseau paie par étapes', now: 'Payé maintenant', short: 'Le stock ne suffit pas' },
+  };
+  it.each((['en', 'fr'] as const).flatMap((lang) => (['item', 'vehicle', 'hull'] as const).map((what) => [lang, what] as const)))(
+    'can be confirmed and says that the ship pays in steps (%s, %s)', async (lang, what) => {
+      const w = words[lang];
+      screen = await open(ark({ stock: {} }), lang);
+      if (what === 'hull') await screen.type(screen.find('input'), 'Swift');
+      await screen.press(screen.find('button', w[what]));
+      const review = screen.find('[data-testid="spend-review"]').textContent;
+      expect(review).toContain(w.later);
+      expect(review).toContain(w.ship);
+      expect(review).not.toContain(w.now);
+      expect(review).not.toContain(w.short);
+      expect(screen.orders()).toEqual([]);
+      const key = screen.find('.unlock-confirm');
+      expect(key.getAttribute('disabled')).toBeNull();
+      await screen.press(key);
+      expect(screen.orders()).toHaveLength(1);
+    });
+});
+
 describe('The census of a Crusader', () => {
   it.each([['en', 'seniors'], ['fr', 'aînés']] as const)('names the oldest cohort in its own dictionary (%s)', async (lang, word) => {
     screen = await open(ark({ pop: { children: 1000, actives: 10000, seniors: 3000 } }), lang);

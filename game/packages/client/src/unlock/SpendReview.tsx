@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
+/** @spec docs/BACKLOG.md#O1-88 | docs/BACKLOG.md#O2-46 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 import { useId, type ReactNode } from 'react';
 import { CircleCheck, Clock, Coins, Info, TriangleAlert } from 'lucide-react';
 import { ALL_RESOURCE_IDS, type CostBundle, type ResourceId } from '@atg/shared';
@@ -61,7 +61,7 @@ export function TimeBlock({ hours, scale, note }: { hours: number; scale: number
   );
 }
 
-function Price({ lines, lang, instalments, id }: { lines: MaterialLine[]; lang: Language; instalments?: boolean; id: string }) {
+function Price({ lines, lang, instalments, id }: { lines: MaterialLine[]; lang: Language; instalments?: boolean | 'ship'; id: string }) {
   const copy = spendCopy[lang];
   return (
     <ReviewBlock title={instalments ? copy.priceLater : copy.price} icon={<Coins size={15} aria-hidden />} wide id={id} part="spend">
@@ -80,7 +80,7 @@ function Price({ lines, lang, instalments, id }: { lines: MaterialLine[]; lang: 
           </li>
         ))}
       </ul>
-      <p className="unlock-final">{instalments ? copy.instalments : copy.noRefund}</p>
+      <p className="unlock-final">{instalments === 'ship' ? copy.shipInstalments : instalments ? copy.instalments : copy.noRefund}</p>
     </ReviewBlock>
   );
 }
@@ -93,8 +93,9 @@ export interface SpendReviewProps {
   action: string;
   cost?: CostBundle;
   held?: (key: ResourceId) => number;
-  /** Taken in steps while the work runs, so nothing is due now. */
-  instalments?: boolean;
+  /** Taken in steps while the work runs, so nothing is due now.
+   * 'ship' when the stores of a hull pay, and not a world. */
+  instalments?: boolean | 'ship';
   /** Why the order would be refused, known before the payment. */
   refusal?: string | null;
   icon?: ReactNode;

@@ -441,19 +441,19 @@ export function CarrierOperations({
       </button>
       {review && asked === 'item' && (
         <SpendReview {...review} title={order.make(term(lang, item))} action={order.makeKey}
-          cost={resolveCost(def.fabricationCost, CRUSADER.climate)} before={<AboutSection kind="gear" itemKey={item} />}>
+          cost={resolveCost(def.fabricationCost, CRUSADER.climate)} instalments="ship" before={<AboutSection kind="gear" itemKey={item} />}>
           <TimeBlock hours={def.fabricationHours} scale={scale} />
         </SpendReview>
       )}
       {review && asked === 'unit' && (
         <SpendReview {...review} title={order.unit(vehicle.format.variant(unit, level))} action={order.unitKey}
-          cost={unitBuildCost(unit, level)} before={<AboutSection kind="unit" itemKey={unit} level={level} />}>
+          cost={unitBuildCost(unit, level)} instalments="ship" before={<AboutSection kind="unit" itemKey={unit} level={level} />}>
           <TimeBlock hours={CRUSADER_UNIT_HOURS} scale={scale} />
         </SpendReview>
       )}
       {review && asked === 'hull' && (
         <SpendReview {...review} title={order.hull(name.trim())} action={order.hullKey}
-          cost={shipBuildCost(hull, 3)} before={<AboutSection kind="hull" itemKey={`${category}_${size}`} />}>
+          cost={shipBuildCost(hull, 3)} instalments="ship" before={<AboutSection kind="hull" itemKey={`${category}_${size}`} />}>
           <TimeBlock hours={SHIP_BUILD_HOURS[size]} scale={scale} />
         </SpendReview>
       )}
