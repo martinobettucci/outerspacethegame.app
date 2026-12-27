@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 */
@@ -82,7 +83,6 @@ export * from './mixedTeams.js';
 export * from './serviceCrew.js';
 export * from './production.js';
 export * from './shiftRule.js';
-export * from './siliconOrder.js';
 export * from './flight.js';
 export * from './courseLeg.js';
 export * from './trip.js';

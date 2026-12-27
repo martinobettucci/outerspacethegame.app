@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DESIGN_SYSTEM_APP.md §14.134 | docs/MANUAL_PLAN.md §10.117 */
@@ -31,7 +32,7 @@
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 import type { CrusaderWorkshops, Gender, ProbeLevel, UnitKey } from '@atg/shared';
-import type { ChassisHold, OtherPeoples, People, ResidentNeeds, Residents, SiliconLane, WorkshopCrew } from '@atg/shared';
+import type { ChassisHold, OtherPeoples, People, ResidentNeeds, Residents, WorkshopCrew } from '@atg/shared';
 import type { FlightDestination, FlightPayment, FlightTurn, StorageReading, Supplies, SupplyKey, Watch } from '@atg/shared';
 import type { Meals, Plates, WorldTable } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
@@ -340,8 +341,6 @@ export interface PlanetDetail extends StorageReading {
     next: { supply: 'water' | 'food' | 'oxygen' | 'cells' | 'parts'; at: string; now: boolean } | null;
     trades?: import('@atg/shared').Trades;
     workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew };
-    silicon: { order: SiliconLane[]; stockT: number; short: boolean;
-      estimates: { order: SiliconLane[]; parts: number; mealsPerDay: number; cellsPerDay: number }[] } | null;
   };
   /** What the residents eat a day and what each food receives, for the days of
    * real meals of a store (`foodDays`). */
@@ -627,8 +626,6 @@ export const api = {
   orderTrades: (id:string,target:import('@atg/shared').TradeTargets)=>call<{ok:true}>('POST',`/planets/${id}/trades`,target),
   orderChassis: (planetId: string, count: number) =>
     call<{ ok: true }>('POST', `/planets/${planetId}/chassis-order`, { count }),
-  orderSilicon: (planetId: string, order: SiliconLane[]) =>
-    call<{ ok: true }>('POST', `/planets/${planetId}/silicon-order`, { order }),
   levelUp: (planetId: string, buildingId: string) =>
     call<{ newLevel: number; completesAt: string | null }>(
       'POST',

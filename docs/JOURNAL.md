@@ -11738,3 +11738,9 @@ The focused rate and lock checks failed first, then passed, as did the checks of
 - [The study](MOVEMENTS.md) covers 29 buildings at three levels. The mine has two plans. The placed models have three separate pivots. The front machines in inspection use 20 mechanisms across the catalogue, including the gas well.
 - The water plant comes first. The study separates the two fans from their casings and describes how the bridge lifts its probe before travel. The proposed drives share the activity reading with lights and sound.
 - O1.91 stays open for review and animation. The figures for 40 sites come from the source. Clearance, sound balance and performance still need proof. This step changes no player behaviour.
+
+## 2026-12-27 — Sharing silicon (O5.33)
+
+Both peoples can eat every food and a farm can move work to another line. A choice between parts and cells would ask the player to manage a small daily need. Give the parts first call on arrivals, then use the common proportional share for farms and other industries. Keep the parts date and the missing input visible. The workshop occupies the row alone. Migration 144 removes the preference and keeps the owner change trigger for workshop orders.
+
+Two limits matter. A shortage below the convergence tolerance can take silicon from parts. A chassis on standby takes none, and releasing its share can make cells that wake it. Use the exact silicon debit for maintenance and reconcile service with the share kept for parts when standby leaves silicon unused. The tests cover these limits, a farm with three foods and conservation over 256 seeded worlds. An extra check on 1,000 worlds with varying water and cell supplies found a maximum balance error below 10⁻¹⁵ tonnes per day.
