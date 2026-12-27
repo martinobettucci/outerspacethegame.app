@@ -224,6 +224,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Ship panel | Real tabs | 2026-12-25 | [DESIGN_SYSTEM_APP §14.5](DESIGN_SYSTEM_APP.md#145-chart-stations) | served, campaign open | O1.63 |
 | Resources of a world | Planet stats in three tabs, Resources first. Every source and every use, from the calculation of the simulation, for the owner only | 2026-12-26 | [DESIGN_SYSTEM_APP §14.129](DESIGN_SYSTEM_APP.md#14129--what-makes-and-what-uses-each-resource-o177) | in the code, not deployed | O1.77 |
 | Radar | Drawn and moving for the selected ship | 2026-12-25 | [DESIGN_SYSTEM_APP §14.97](DESIGN_SYSTEM_APP.md#1497--radar-of-the-selected-ship) | served, proof open | O1.65 |
+| Sight of a hull | What a radar covers is on the chart, stopped or in flight, for every hull | 2026-12-27 | [GAME_BOOK §4](GAME_BOOK.md#4-discovery-telescopes--fog-of-war) | specified | O1.102 |
 | Where units are | Landed, docked and stored units leave the chart | 2026-12-25 | [GAME_BOOK §17](GAME_BOOK.md#17-rendering) | served, proof open | O1.57 |
 | Phone | The whole bridge, scaled | 2026-12-25 | [DESIGN_SYSTEM_APP §7](DESIGN_SYSTEM_APP.md#7-platforms--responsive) | served, proof open | O6.46 |
 | Languages | One per screen, French or English | 2026-12-24 | [DESIGN_SYSTEM_APP §14.54](DESIGN_SYSTEM_APP.md#1454-language-through-a-change-of-station) | partly served | O1.52, O1.62 |
