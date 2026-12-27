@@ -241,10 +241,10 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await toColony();
   await move(/Gas/i, hold, false);
   ashore = false;
+  await deliver(/Gas/i, gas - hold);
   await deliver(/Light steel/i, steel);
   await deliver(/\bOre\b/i, ore);
   await deliver(/Silicon/i, silicon);
-  await deliver(/Gas/i, gas - hold);
 
   // --- The vehicle and the plan are finished; the probe can be paid -------
   await command(page, ark);

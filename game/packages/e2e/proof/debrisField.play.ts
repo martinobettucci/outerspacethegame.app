@@ -112,7 +112,7 @@ for (const [name, lang, email, use] of [
         await expect(card).toHaveCount(0);
         await page.waitForTimeout(400);
         const mark = (await page.getByRole('img', { name: w.signal + code, exact: true }).boundingBox())!;
-        const chart = page.getByLabel(/^Interactive galaxy map/).first();
+        const chart = page.getByLabel(/^(Interactive galaxy map|Carte interactive de la galaxie)/).first();
         const frame = (await chart.boundingBox())!;
         const position = { x: mark.x + mark.width / 2 - frame.x, y: mark.y + mark.height / 2 - frame.y };
         await (finger ? chart.tap({ position }) : chart.click({ position }));

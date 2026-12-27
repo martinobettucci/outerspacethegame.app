@@ -52,7 +52,7 @@ test('Make room at Rysh, build two markets, quote both trades and land at Kepler
   }
   await shot('04-access');
   const station = page.getByRole('region', { name: 'Building settings' });
-  for (const n of [19, 18]) {
+  for (const n of [20, 18]) {
     const tile = plot(n);
     if (await button(new RegExp('Tile ' + n + ' — depot L3', 'i')).count()) {
       await focus(tile);

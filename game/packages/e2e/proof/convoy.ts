@@ -7,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §§10/11 | docs/AUDIO_TAKES.md | docs/BROADCAST.md §7 */
 /** @verifies docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §§10/11 | docs/AUDIO_TAKES.md | docs/BROADCAST.md §7 */
 import type { Recording } from './studio';
+import { BOURSE_MAX_SHARE_PCT } from '@atg/shared';
 import { expect, type Browser, type Page, type TestInfo } from '@playwright/test';
 import {
   aboard,
@@ -121,7 +122,10 @@ export async function runConvoy(
     await lever.press('Home');
     await expect(lever).toHaveValue('0');
     await lever.press('End');
-    await lever.press('ArrowLeft');
+    await expect(lever).toHaveValue(String(BOURSE_MAX_SHARE_PCT));
+    for (let i = 0; i < (BOURSE_MAX_SHARE_PCT - 49); i++) {
+      await lever.press('ArrowLeft');
+    }
     await expect(lever).toHaveValue('49');
     await shot(guest, proof, '03-share');
     await button(dialog(guest), 'Review').click();

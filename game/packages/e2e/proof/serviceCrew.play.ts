@@ -196,6 +196,12 @@ for (const [name, lang, use] of [
       await press(load);
       await expect(helm).toContainText(/2[.,]0\s*T/);
       await shot('11-freight-aboard');
+      // The six views share one world: each gives its tonne back.
+      const unload = button(say('Unload', 'Décharger'), helm);
+      await reveal(page, unload);
+      await press(unload);
+      await expect(helm).toContainText(/1[.,]0\s*T/);
+      await expect(helm).not.toContainText(/2[.,]0\s*T/);
       expect(faults).toEqual([]);
     });
   });
