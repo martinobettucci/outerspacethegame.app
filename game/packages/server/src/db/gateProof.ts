@@ -24,6 +24,7 @@ import {
   harvestYieldPerDay,
 } from '@atg/shared';
 import { fitCollector } from './flareProof.js';
+import { lostGateWorld } from './lostGateWorld.js';
 import { buildStargate } from '../services/stargates.js';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
@@ -55,7 +56,8 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
   const shortPier = stage === 'short-pier';
   const convoy = stage === 'supply';
   const end = Date.now();
-  const history=radio?{...gatePlayer,email:'exchange-176@atg.local',displayName:'Portmaster'}:gatePlayer
+  const history=radio?{...gatePlayer,email:'exchange-176@atg.local',displayName:'Portmaster'}
+    :lost?{...gatePlayer,email:lostGateWorld().email}:gatePlayer
   // At normal speed the industrial history itself covers the crew's
   // eligibility period. No extra age is needed for this new account.
   if (lost && config.TIME_SCALE !== 1) throw Error('Use TIME_SCALE=1 for gate lost.');
@@ -78,7 +80,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     : undefined;
   if (lost) {
     if (!far) throw Error('A temperate neighbour is required.');
-    await prepareGateSun(pool, gatePlayer.email, far.id);
+    await prepareGateSun(pool, history.email, far.id);
   }
   try {
     const initial = await story.world;
@@ -564,7 +566,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
  * 20 pc climate field. Keep both worlds and the actual nova rules intact. */
 export async function prepareGateSun(pool: pg.Pool, email: string, far: string) {
   const url = new URL(pool.options.connectionString ?? config.DATABASE_URL);
-  const proof = !config.ATG_TEST_ENDPOINTS && email === gatePlayer.email &&
+  const proof = !config.ATG_TEST_ENDPOINTS && email === lostGateWorld().email &&
     /^\/atg_dev_proof_gatelost_[0-9]+$/.test(url.pathname);
   const technical = /^e2e-gatelost-[a-z0-9-]+@test\.local$/.test(email) &&
     /^\/atg_dev_e2e_[a-z0-9_]+$/.test(url.pathname);

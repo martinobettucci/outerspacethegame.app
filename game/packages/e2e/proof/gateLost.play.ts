@@ -6,8 +6,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { STARGATE_EXIT_SCATTER_MAX_PC } from '@atg/shared';
 import { openTab } from './shipTabs';
+import { lostGateWorld } from '../../server/src/db/lostGateWorld';
 
 // prepareCareer.ts gate lost, TIME_SCALE=1. Each visit consumes its sun.
+// The career chooses its founding world: the names come from the same draw.
+const { email, home, far: beyond, star: sunName } = lostGateWorld();
 const small = process.env.ATG_SMALL_VIEW === '1';
 const viewport = small ? { width: 1152, height: 720 } : { width: 1440, height: 900 };
 test.use({
@@ -71,20 +74,20 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   await page.goto('/');
   await page.getByLabel('E-mail', { exact: true }).click();
   await page.keyboard.press('Control+a');
-  await page.keyboard.type('jump-17936@atg.local');
+  await page.keyboard.type(email);
   await page.keyboard.press('Tab');
   await page.keyboard.type('OrbitStage-47');
   await page.keyboard.press('Enter');
-  await expect(button(/Ormir/, nav)).toBeVisible({ timeout: 16_000 });
-  await expect(button(/Draliv/, nav)).toBeVisible();
+  await expect(button(new RegExp(home), nav)).toBeVisible({ timeout: 16_000 });
+  await expect(button(new RegExp(beyond), nav)).toBeVisible();
 
   // Confirm the star is on the chart and record our colony before it is lost.
   await waitForSurvey();
-  await expect(index).toContainText('Drarux Minor', { timeout: 16_000 });
-  const star = button('Inspect Drarux Minor');
+  await expect(index).toContainText(sunName, { timeout: 16_000 });
+  const star = button('Inspect ' + sunName);
   await expect(star).toBeVisible({ timeout: 16_000 });
-  await choose('Draliv');
-  const far = helm('Draliv');
+  await choose(beyond);
+  const far = helm(beyond);
   await expect(far.getByText('Your world', { exact: true })).toBeVisible();
   const origin = await position(far.locator('dd').filter({ hasText: /\d+ · \d+ pc/ }));
   await shot('01-colony');
@@ -100,7 +103,7 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   };
   await choose('Daybreak');
   await openTab(traveller, 'Berth');
-  const link = button('Traverse gate → Draliv · No toll', passage);
+  const link = button(`Traverse gate → ${beyond} · No toll`, passage);
   await readGate(link);
   await expect(passage).toContainText('Passage online');
   await expect(passage.locator('.gate-scatter')).toHaveCount(0);
@@ -129,10 +132,10 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   const collector = helm('First hauler');
   await openTab(collector, 'Systems');
   const meter = collector.getByRole('region', { name: 'Stellar collector' });
-  const deploy = button(/^Harvest Drarux Minor/, meter);
+  const deploy = button(new RegExp('^Harvest ' + sunName), meter);
   await deploy.hover();
   await expect(meter).toContainText('STANDBY');
-  await expect(meter).toContainText('Drarux Minor · 5.00 pc');
+  await expect(meter).toContainText(`${sunName} · 5.00 pc`);
   await expect(meter).toContainText('FLARE');
   await expect(meter.getByText('Leave the blast radius to survive.')).toBeInViewport();
   await shot('03-flare');
@@ -140,11 +143,11 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   await expect(meter).toContainText('INTAKE', { timeout: 15_000 });
   await expect(button('Stop harvest', meter)).toBeEnabled();
   await shot('04-harvest');
-  await expect(page.getByRole('status')).toContainText('Starfall · Drarux Minor', { timeout: 60_000 });
+  await expect(page.getByRole('status')).toContainText(`Starfall · ${sunName}`, { timeout: 60_000 });
   await shot('05-starfall');
   await expect(star).toHaveCount(0);
-  await expect(button(/Draliv/, nav)).toHaveCount(0);
-  await expect(button(/Ormir/, nav)).toBeVisible();
+  await expect(button(new RegExp(beyond), nav)).toHaveCount(0);
+  await expect(button(new RegExp(home), nav)).toBeVisible();
 
   await page.keyboard.press('d');
   await button('Reports').click();
@@ -160,26 +163,26 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   await choose('Daybreak');
   await expect(index).not.toContainText('First hauler');
   await expect(traveller.getByText('docked', { exact: true })).toBeVisible();
-  await expect(traveller.locator('.helm-signal')).toContainText('Ormir');
+  await expect(traveller.locator('.helm-signal')).toContainText(home);
   await openTab(traveller, 'Berth');
   const exit = button(
-    'Traverse gate → Open space near Draliv · No toll · Far world lost, no gate back',
+    `Traverse gate → Open space near ${beyond} · No toll · Far world lost, no gate back`,
     passage,
   );
   await readGate(exit);
   await expect(passage).toContainText('One-way exit · far world lost');
-  await expect(exit.getByText('Open space near Draliv', { exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(exit.getByText(`Open space near ${beyond}`, { exact: true })).toBeInViewport({ ratio: 1 });
   await expect(exit.getByText('Far world lost · no gate back', { exact: true })).toBeInViewport({
     ratio: 1,
   });
   await shot('07-one-way');
   await inspect('07b-single-ring', true);
-  const scope = passage.getByText('Inspect scatter · Open space near Draliv', { exact: true });
+  const scope = passage.getByText(`Inspect scatter · Open space near ${beyond}`, { exact: true });
   await scope.click();
   const screen = passage.getByRole('region', { name: 'One-way jump' });
   await expect(screen).toContainText('No return gate at the far end');
-  await expect(screen).toContainText('Ormir');
-  await expect(screen).toContainText('Draliv');
+  await expect(screen).toContainText(home);
+  await expect(screen).toContainText(beyond);
   await expect(screen).toContainText(String(STARGATE_EXIT_SCATTER_MAX_PC));
   await screen.hover();
   await page.mouse.wheel(0, 130);
@@ -203,9 +206,9 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   // Use the ordinary course preview as a rangefinder, without launching.
   // The target and helm round to hundredths, the colony card to whole pc.
   await button('Send ship', traveller).click();
-  await choose('Draliv', page.getByLabel('Choose destination'));
+  await choose(beyond, page.getByLabel('Choose destination'));
   const review = page.getByRole('dialog', { name: 'Review course' });
-  await expect(review).toContainText('Draliv');
+  await expect(review).toContainText(beyond);
   const target = await position(review.locator('dd').filter({ hasText: /\d+\.\d+ · \d+\.\d+ pc/ }));
   expect(Math.abs(target.x - origin.x)).toBeLessThanOrEqual(0.51);
   expect(Math.abs(target.y - origin.y)).toBeLessThanOrEqual(0.51);
@@ -220,6 +223,6 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   await button('Cancel course · Esc').click();
   await expect(traveller.getByText('idle', { exact: true })).toBeVisible();
   await expect(traveller.getByText('Deep space', { exact: true })).toBeVisible();
-  console.info(JSON.stringify({ colony: 'Draliv', target, landed, displayedPc: distance }));
+  console.info(JSON.stringify({ colony: beyond, target, landed, displayedPc: distance }));
   expect(errors).toEqual([]);
 });

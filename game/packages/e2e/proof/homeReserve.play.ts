@@ -2,8 +2,10 @@
 /** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 import { HOME_RESERVE_WARNING_DAYS } from '@atg/shared';
 import { expect as check, test, type Browser, type Locator, type Page } from '@playwright/test';
+import { enter } from './channelSteps';
 import { reveal } from './reach';
 import { openTab } from './shipTabs';
+import { pickOption } from './pickOption';
 
 // The first scene is long to draw on a busy machine.
 const expect = check.configure({ timeout: 40_000 });
@@ -129,7 +131,7 @@ test('A captain reads what a founding departure leaves at home, alone or with a 
     await expect(pick).toHaveAttribute('aria-busy', 'false');
     if (!(await pick.getByRole('button', { name: /Homestead/ }).count())) {
       await button(desk, w.create).first().click();
-      await desk.getByLabel(w.name).fill('Homestead');
+      await enter(desk.getByLabel(w.name), 'Homestead');
       const members = desk.locator('.wing-edit button.wing-checkbox');
       const member = members.filter({ hasText: 'First Passage' });
       if ((await member.getAttribute('aria-pressed')) !== 'true') await member.click();
@@ -142,7 +144,7 @@ test('A captain reads what a founding departure leaves at home, alone or with a 
     await pick.getByRole('button', { name: /Homestead/ }).click();
     await button(desk, w.orbit).click();
     const charted = desk.getByLabel(w.body);
-    await charted.selectOption({ label: (await charted.locator('option').filter({ hasText: planet }).first().textContent())! });
+    await pickOption(charted, (await charted.locator('option').filter({ hasText: planet }).first().getAttribute('value'))!);
     await button(desk, w.review).click();
     const note = desk.getByRole('note');
     await expect(note.locator('strong')).toHaveText(w.low);
@@ -184,7 +186,7 @@ test('A captain reads what a founding departure leaves at home, alone or with a 
   const codex = async (lang: Lang) => {
     await button(navOf(page), 'Codex').click();
     const book = page.getByRole('dialog', { name: 'Codex' });
-    await book.getByRole('searchbox').fill(lang === 'en' ? 'settlement' : 'navette');
+    await enter(book.getByRole('searchbox'), lang === 'en' ? 'settlement' : 'navette');
     await book.getByRole('option', { name: lang === 'en' ? /Flight & settlement/ : /Tour de contrôle/ }).click();
     const text = book.getByRole('article').getByText(lang === 'en' ? /only a warning, and you can still launch/ : /un avertissement, le départ reste possible/);
     await expect(text).toBeVisible();

@@ -8,6 +8,7 @@ import { devices, expect, test, type Page, type TestInfo } from '@playwright/tes
 import { collectClipping } from '../tests/clipping';
 import { aboard, button, key, shot } from './channelSteps';
 import { wheelTo } from './wheelTo';
+import { tabTo } from './tabTo';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 test.use(
@@ -132,7 +133,7 @@ test('A lowered offer says the price, the odds and one sentence, and the title k
   await read('07-recu-fr');
   await speak(page, 'en');
   await wheelTo(arm);
-  await arm.focus();
+  await tabTo(arm);
   await key(page, 'Space');
   await expect(arm).toBeChecked();
   await read('08-armed-en');
@@ -215,7 +216,7 @@ test('A docket keeps its percentage, then the whole offers say nothing of deposi
   await read('17-recu-entier-fr');
   await speak(page, 'en');
   await wheelTo(arm);
-  await arm.focus();
+  await tabTo(arm);
   await key(page, 'Space');
   await expect(arm).toBeChecked();
   await wheelTo(button(page, 'Confirm fictional purchase'));

@@ -3,13 +3,14 @@
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import { expect, type Page, type TestInfo } from '@playwright/test';
+import { tabTo } from './tabTo';
 export async function printMine(page: Page, info: TestInfo, twins = false) {
   await page.keyboard.press('p');
   const board = page.getByRole('group', { name: 'Planet surface tiles' });
   const port = board.getByRole('button', { name: /Tile .*spaceport/i }).first();
   await expect(port).toBeAttached({ timeout: 15000 });
   // From the keyboard: the mark of the ships in the warehouse can lie over the middle of the port.
-  await port.focus();
+  await tabTo(port);
   await page.keyboard.press('Enter');
   const press = page.locator('.design-press');
   const select = press.getByRole('combobox', { name: 'Building plan' });

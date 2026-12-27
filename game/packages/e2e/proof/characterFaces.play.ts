@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 | docs/BROADCAST.md §7.1 */
+/** @spec docs/BACKLOG.md#O6-83 */
 /** @verifies docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 | docs/BROADCAST.md §7.1 */
 /** Career `conquest council`, TIME_SCALE=1, one copy of the base per view.
  * Every person comes out of a paid pod. A captain logs in from the home page,
@@ -94,7 +95,9 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
     const pays = page.getByLabel(/^Pay with/);
     const names = await pays.locator('option').allInnerTexts();
     await pays.press('Home');
-    for (let i = 0; i < names.findIndex((n) => /^lithium/i.test(n)); i++) await pays.press('ArrowDown');
+    // The three views may share one base. Draxath holds uranium for three pods
+    // in a row; its lithium pays for two only.
+    for (let i = 0; i < names.findIndex((n) => /^uranium/i.test(n)); i++) await pays.press('ArrowDown');
     await pays.press('Enter');
     await reach(button(/^Open pod/));
     await expect(cards).toHaveCount(before + 1, { timeout: 25_000 });

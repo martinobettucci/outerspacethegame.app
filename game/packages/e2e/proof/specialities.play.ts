@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-83 | docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @verifies docs/BACKLOG.md#O1-68 | docs/DESIGN_SYSTEM_APP.md §14.120 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.1, 6, 11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §§6, 10.97 | docs/DAT.md §14.97 */
 /** @verifies docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.1, 6, 11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §§6, 10.97 | docs/DAT.md §14.97 */
@@ -8,6 +9,7 @@
  * run and the phone seat the strongest one of the same rarity. */
 import { expect, test, type Locator } from '@playwright/test';
 import { BUILD_HOURS_BY_LEVEL, governancePrivileges, type Archetype } from '@atg/shared';
+import { confirmSpend } from './confirmUnlock';
 import { board, command, hauler, reach, screen, t } from './conquestBridge';
 import { openTab } from './shipTabs';
 import { wheelTo } from './wheelTo';
@@ -100,6 +102,8 @@ test('Read the cards, open a pod, seat an engineer and find the figure in the bu
     const before = await read();
     const ordered = Date.now();
     await plot.press('Enter');
+    // The review of the payment opens before the order (O1.88).
+    await confirmSpend(page, 'keyboard');
     const added = async () => [...new Set((await read()).filter((d) => !before.includes(d)))];
     await expect.poll(async () => (await added()).length, { timeout: 20_000 }).toBe(1);
     const hours = ((await added())[0]! - ordered) / 3_600_000;

@@ -3,19 +3,28 @@ import type pg from 'pg';
 import { describe, it, expect, vi } from 'vitest';
 import { prepareGateSun } from '../../src/db/gateProof.js';
 import { gatePlayer } from '../../src/db/proofIndustry.js';
+import { lostGateWorld } from '../../src/db/lostGateWorld.js';
+import { planetTechAvailability } from '@atg/shared';
 
 const played = 'postgres://localhost/atg_dev_proof_gatelost_15';
 const technical = 'postgres://127.0.0.1/atg_dev_e2e_loop';
 const tag = 'e2e-gatelost-edge-2@test.local';
-const { email } = gatePlayer;
+const { email, home, far, star } = lostGateWorld();
 function probe(connectionString: string, rowCount = 1) {
   const query = vi.fn().mockResolvedValue({ rowCount });
   return { query, pool: { options: { connectionString }, query } as unknown as pg.Pool };
 }
 
 describe('Newborn late-life pocket guard', () => {
+  it('founds the career on a world whose workshop and yard are deep enough', () => {
+    const depth = planetTechAvailability('atg-dev-universe-0001:starter:' + email).maxLevel;
+    expect(depth.get('workshop')).toBeGreaterThanOrEqual(2);
+    expect(depth.get('shipyard')).toBe(3);
+    expect([email, home, far, star]).toEqual(['jump-98749@atg.local', 'Thovom', 'Sador', 'Thotam Alpha']);
+  });
   it.each([
     [technical, email],
+    [played, gatePlayer.email],
     [played, tag],
     [technical, 'e2e-gatelost-normal@host.example'],
     [technical, 'e2e-abc@test.local'],

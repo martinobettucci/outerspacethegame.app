@@ -5,6 +5,8 @@
  * its sheet is read as well (ATG_OLD_PLAN=1). */
 import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 import { speak, type Lang } from '../tests/frenchTour';
+import { tabTo } from './tabTo';
+import { wheelTo } from './wheelTo';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const words = {
@@ -38,10 +40,14 @@ async function printPlan(page: Page) {
   const port = page.getByRole('button', { name: /^Tile .*spaceport/i }).first();
   // The surface places its keys once the scene is drawn, later on a busy machine.
   await expect(port).toBeAttached({ timeout: 90_000 });
-  await port.focus();
+  await tabTo(port);
   await page.keyboard.press('Enter');
   const press = page.locator('.design-press');
-  await press.getByRole('combobox', { name: 'Building plan' }).selectOption('plan_mine');
+  const plan = press.getByRole('combobox', { name: 'Building plan' });
+  await plan.click();
+  await page.keyboard.type('Mine');
+  await page.keyboard.press('Enter');
+  await expect(plan).toHaveValue('plan_mine');
   const stock = page.locator('.ls-building-panel .cmd-fabrication-balance').first();
   const before = await plans(stock);
   await button(page, 'Review print').click();
@@ -91,9 +97,12 @@ const own = async (p: Page, lang: Lang) => {
 /** The bar that holds the order never covers the share. */
 const readable = async (p: Page) => {
   const said = p.locator('.ccx-review li').first();
-  await said.scrollIntoViewIfNeeded();
-  const [line, bar] = [await said.boundingBox(), await p.locator('.ccx-review .ccx-actions').boundingBox()];
-  expect(line!.y + line!.height).toBeLessThanOrEqual(bar!.y);
+  await wheelTo(said);
+  // The wheel turns a moment after the call: read once the panel has stopped.
+  await expect(async () => {
+    const [line, bar] = [await said.boundingBox(), await p.locator('.ccx-review .ccx-actions').boundingBox()];
+    expect(line!.y + line!.height).toBeLessThanOrEqual(bar!.y);
+  }).toPass({ timeout: 5_000 });
 };
 /** The terms are read in full before the order, at each size and language. */
 const terms = async (p: Page, lang: Lang, frame: string) => {
@@ -116,7 +125,7 @@ const french = async (p: Page, size: string) => {
       if ((await sheet(p).innerText()).match(words.fr.old)) break;
     }
     await expect(sheet(p)).toContainText(words.fr.old);
-    await sheet(p).getByText('Non consigné', { exact: false }).first().scrollIntoViewIfNeeded();
+    await wheelTo(sheet(p).getByText('Non consigné', { exact: false }).first());
     await shot(p, `07-not-recorded-${size}-fr`);
     await button(p, words.fr.review).click();
     await readable(p);
@@ -124,12 +133,12 @@ const french = async (p: Page, size: string) => {
     await button(p, words.fr.back).click();
   }
   await own(p, 'fr');
-  await sheet(p).getByText('Fabricant', { exact: true }).scrollIntoViewIfNeeded();
+  await wheelTo(sheet(p).getByText('Fabricant', { exact: true }));
   await shot(p, `09-maker-you-${size}-fr`);
   await button(p, words.fr.planet).click();
   const desk = p.locator('.winter-maker');
   await expect(desk).toContainText(words.fr.nobody);
-  await desk.scrollIntoViewIfNeeded();
+  await wheelTo(desk.getByText(words.fr.nobody));
   await shot(p, `10-planet-${size}-fr`);
   await button(p, words.fr.receipts).click();
   await expect(p.locator('.custody-archive')).toContainText(words.fr.named);
@@ -194,7 +203,7 @@ test('Export the same plan twice and read who made it before each order', async 
   // The Codex of this screen says the same.
   await page.locator('.magazine-room').getByRole('button', { name: 'Codex', exact: true }).click();
   const book = page.getByText('A holding that came back can go under seal again.', { exact: false });
-  await book.scrollIntoViewIfNeeded();
+  await wheelTo(book);
   await expect(page.getByText(/asks for the maker\s5% of each resale/)).toBeVisible();
   await shot(page, '06-codex-1440-en');
   await page.keyboard.press('Escape');
@@ -216,7 +225,7 @@ test('Read both receipts in French, on a small screen and on a phone', async ({ 
   await login(pocket);
   await open(pocket, 'en');
   await own(pocket, 'en');
-  await sheet(pocket).getByText('Maker', { exact: true }).scrollIntoViewIfNeeded();
+  await wheelTo(sheet(pocket).getByText('Maker', { exact: true }));
   await shot(pocket, '12-maker-you-phone-en');
   await button(pocket, words.en.receipts).click();
   await expect(pocket.locator('.custody-archive')).toContainText(words.en.named);

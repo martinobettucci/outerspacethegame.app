@@ -147,6 +147,17 @@ test('Invest materials, earn a permanent grade and preserve it on reconnection',
   await expect(button('Review cycle', control)).toBeVisible({ timeout: 35500 });
   await expect(control).toContainText('20,400k → 26,400k');
   await shot('09-machine');
+  // A work lasts 24 game hours divided by the service of the machine (DESIGN_GUIDE
+  // §3.4.1): the captain gives it the recommended crew before the cycle.
+  const shift = page.locator('.ls-building-panel details.service-shift');
+  await shift.locator('summary').click();
+  await button(/^(Target|Fit) /, shift).click();
+  // Nothing to apply when the machine already holds every free adult: the
+  // announced time below is then longer.
+  const apply = button('Apply shift', shift);
+  if (await apply.isEnabled()) await apply.click();
+  await expect(apply).toBeDisabled();
+  await shot('09b-crew');
   await button('Review cycle', control).click();
   const check = page.getByRole('dialog', { name: 'Review atmospheric cycle' });
   await expect(check).toContainText('Grade D → C');
@@ -162,6 +173,12 @@ test('Invest materials, earn a permanent grade and preserve it on reconnection',
   await key('Enter');
   await expect(control).toContainText('Atmospheric cycle');
   await expect(button('Locate', control)).toBeFocused();
+  // The wall time the screen announces: longer when the world lacks adults.
+  const timer = control.locator('.ls-operation-timer__value > span:last-child');
+  await expect(timer).toHaveText(/\d\d:\d\d:\d\d/);
+  const [, days = '0', hours, minutes, seconds] = /(?:(\d+)d )?(\d\d):(\d\d):(\d\d)/.exec(await timer.innerText())!;
+  const announced = (((Number(days) * 24 + Number(hours)) * 60 + Number(minutes)) * 60 + Number(seconds)) * 1000;
+  test.setTimeout(185_000 + announced);
   await key('Enter');
   await page.mouse.move(2, 2);
   await wait(2950);
@@ -173,7 +190,9 @@ test('Invest materials, earn a permanent grade and preserve it on reconnection',
   await expect(control).toContainText('Atmospheric cycle');
   await wait(1500);
   await shot('13-recovered');
-  await expect(control).toContainText('Permanent improvement recorded', { timeout: 44000 });
+  await expect(control).toContainText('Permanent improvement recorded', {
+    timeout: Math.max(44000, announced + 20_000),
+  });
   const elapsed = Date.now() - start;
   expect(elapsed).toBeGreaterThanOrEqual((24 * 3600000) / Number(process.env.TIME_SCALE) - 200);
   await expect(control).toContainText('Grade C');

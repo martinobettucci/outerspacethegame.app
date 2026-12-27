@@ -9,6 +9,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { LANGUAGES, VIEWS, type Lang } from './views';
 import { openTab } from './shipTabs';
+import { wheelTo } from './wheelTo';
 
 const words = {
   en: {
@@ -139,9 +140,9 @@ async function visit(page: Page, view: (typeof VIEWS)[number][0], lang: Lang, fa
   await expect(desk).toContainText(w.drive);
   await expect(desk).toContainText(w.borrow);
   await expect(desk).toContainText(w.from);
-  await plates.last().scrollIntoViewIfNeeded();
+  await wheelTo(plates.last());
   await shot(far ? '1-supplies' : '0-supplies');
-  await desk.getByRole('application').scrollIntoViewIfNeeded();
+  await wheelTo(desk.getByRole('application'));
   await button(w.all, desk)[hand]();
   await page.waitForTimeout(700);
   if (far) {

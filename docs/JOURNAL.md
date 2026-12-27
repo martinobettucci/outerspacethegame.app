@@ -11563,3 +11563,14 @@ An inspection takes its proximity from the focus of its camera to the power 0.6:
 **The other consumables of a trip.** Food, water, air, cells and silicon of the crew already run on a continuous clock, in closed form (`evalShipSurvival`). The people carried by a Crusader draw from its stores at a daily count. Systems that run in flight are paid by the time elapsed. Nothing else is taken at the launch for the trip.
 
 **Checked.** Units at any moment and at the arrival, integration at ×1 and ×3600 for each kind of trip, a played flight with three readings of the gauge at three sizes and in both languages.
+
+## 2026-12-27 — Player gestures in every journey, and four careers (O6.83)
+
+- **The check was red.** 38 gestures used the page's own calls instead of a hand. They follow the helpers already in place (`tabTo`, `wheelTo`, `enter`). One helper is new, `pickOption`: it counts the arrow keys first, because a click may open the list and the checked option then changes only at Enter. The number of worlds is read on the rail, no longer asked to the server.
+- **`gate lost`.** The world of the former account stops the workshop at level 1, which is its tech DNA. The rule stays. `lostGateWorld.ts` picks the account for its world, and the preparation and the journey read the same draw.
+- **`conquest council`.** A founding seats for ever every governor-grade person aboard. A rare engineer drawn before the departure took a seat. The career now keeps its officers ashore, and opens pods until two rare engineers have different figures.
+- **`salvage`.** The career ended with 85 T of light steel for 90 T of orders. It produces up to 100 T by ordinary work.
+- **`flight`.** The missing tonne was not reproduced in three preparations: 239 T for 235.
+- **`civil`.** This world has no free adult. The journey applies the shift only when it changes something, then waits for the time that the screen announces.
+
+**Checked.** Gestures 91 of 91, types, 3,652 server unit tests, three preparations of `salvage` in a row, and the played journeys on copies of the prepared bases. `gateLost` passed two times out of three: the first run read the Defense page while a busy machine was still loading it.

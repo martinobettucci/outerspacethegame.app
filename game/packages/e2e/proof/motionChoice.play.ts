@@ -80,7 +80,9 @@ test('A player whose device asks for less motion starts the picture, keeps it an
   await expect(page.getByRole('navigation').first()).toBeVisible({ timeout: 25_000 });
   if (french) {
     await page.getByRole('button', { name: 'Bridge settings', exact: true }).click();
-    await page.getByRole('radio', { name: 'Français', exact: true }).check();
+    const frenchKey = page.getByRole('radio', { name: 'Français', exact: true });
+    await frenchKey.click();
+    await expect(frenchKey).toBeChecked();
     await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).click();
   }
 
@@ -114,7 +116,9 @@ test('A player whose device asks for less motion starts the picture, keeps it an
   await bridge().click();
   const choices = page.getByRole('dialog').getByRole('group', { name: words.legend, exact: true });
   await expect(choices.getByRole('radio')).toHaveCount(3);
-  await choices.getByRole('radio', { name: words.reduce, exact: true }).check();
+  const reduceKey = choices.getByRole('radio', { name: words.reduce, exact: true });
+  await reduceKey.click();
+  await expect(reduceKey).toBeChecked();
   await expect(root).toHaveAttribute('data-motion', 'reduce');
   await wait(400);
   await shot(page, proof, '03-settings');
