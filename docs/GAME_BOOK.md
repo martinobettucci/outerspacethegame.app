@@ -957,8 +957,8 @@ Fuel-type travel effects: DESIGN_GUIDE §8.3.
 - **Refined** (fungible, industry-combined): **steel** (light, heavy), **water**
   (normal, heavy), **food** (×3 types), **medicine** (×3 types).
 - **Fuel cells** (fungible) — the **universal refined resource / "spice"**:
-  refined from crystals in a **refinery**, or made from sunlight in a **solar
-  field** (O5.30, not served), usable for anything, the de-facto
+  refined from crystals in a **refinery**. A **solar field** (O5.30, not served)
+  or a **wind turbine** (O5.31, not served) makes a few, only to help out; usable for anything, the de-facto
   **reserve** of the no-currency economy (§13).
 - **Derived items** (non-fungible, per-unit, rare, §8): scarce crafted
   items/accessories (e.g. beam lasers) — a few at a time.
@@ -979,8 +979,9 @@ yields: DESIGN_GUIDE §6.
 - **Buildings / districts:** space station, spaceport, casino, business &
   commerce district, diplomatic district, military district, research center,
   industrial district / factories, **faction HQ** (§23), **refinery**
-  (crystals → fuel cells), **solar field** (sunlight → fuel cells, by the hours
-  of sun of the world; O5.30, not served), mines, workshop, marketplace. Buildings exist in
+  (crystals → fuel cells), **solar field** and **wind turbine** (a few fuel
+  cells from the sun and the wind of the world, one of each per world; O5.30 and
+  O5.31, not served), mines, workshop, marketplace. Buildings exist in
   **3 levels — basic / normal / advanced** (level = building stats, §18), each
   with **climate-adaptation** art per planet type.
 - **Ground units** (planet defense, 6 types, DESIGN_GUIDE §10.1): light
