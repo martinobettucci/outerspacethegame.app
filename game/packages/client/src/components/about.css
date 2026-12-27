@@ -69,3 +69,14 @@
 .about-more > .about {
   padding-block: 4px;
 }
+/* A construction card has a fixed height: its sentence and its price both stay whole. */
+.planet-scene .ls-card-dock[data-fan='true'] {
+  --card-width: 320px;
+}
+.planet-scene .ls-card-body {
+  gap: 4px;
+  padding: 0;
+}
+.ls-card-body .purpose-line {
+  line-height: 1.25;
+}

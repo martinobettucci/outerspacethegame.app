@@ -31,7 +31,7 @@ const buildings: Record<BuildingKey, Sentence> = {
   },
   farm: {
     en: 'Grows food from carbon, water and one other material, so your people can eat.',
-    fr: 'Produit des vivres avec du carbone, de l’eau et une autre matière, pour nourrir vos habitants.',
+    fr: 'Produit des vivres pour vos habitants, avec de l’eau, du carbone et une autre matière.',
   },
   waterworks: {
     en: 'Makes water for your people, your farms and your crews.',
@@ -63,7 +63,7 @@ const buildings: Record<BuildingKey, Sentence> = {
   },
   market: {
     en: 'Lets you trade goods with the ships that visit this world.',
-    fr: 'Permet d’échanger des marchandises avec les vaisseaux qui visitent ce monde.',
+    fr: 'Échange des marchandises avec les vaisseaux qui visitent ce monde.',
   },
   residential: {
     en: 'Gives homes where children are born, so your population grows.',
