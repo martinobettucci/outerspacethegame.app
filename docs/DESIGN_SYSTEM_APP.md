@@ -2649,3 +2649,20 @@ the staff control and its note:
   fewer or with more, it makes less. »
 
 Reference captures: `garrisonAmmo.play.ts`, the staff setting of a telescope.
+
+### 14.154 · How many people pass from one age to the next (O1.100)
+
+Not served. Owner request, 2026-12-27. The rule does not change (DESIGN_GUIDE §3.2-v2 a, §4.2).
+
+In the population of the planet statistics, each people of the world reads its movements of a game day, with the numbers of people and not the shares alone:
+
+| People | Movements shown |
+|---|---|
+| Humans | born; children who become adults (1 in 20); adults who become seniors (1 in 60); seniors who die of age (1 in 30) |
+| Vess | born; children who become adults (1 in 40); adults who become seniors (1 in 100); seniors who die of age (1 in 30) |
+| Forged | built; in service who wear out (1 in 100 with all their spare parts, 1 in 50 with none, none on standby); worn ones overhauled |
+
+- A people with nobody here has no line. Zero is written, never hidden: « 0 born » is the news of a world without housing.
+- The numbers come from the server, from the same functions as the daily census, so that the screen and the next census agree. Deaths from illness, hunger, crowding or unemployment stay where they are and are not mixed with age.
+- Counts follow the display in thousands (§14.5).
+- Codex: the passage on births and ages gives the shares, read from `@atg/shared`.
