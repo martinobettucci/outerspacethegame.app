@@ -5,6 +5,7 @@
  * wide desk, the small desk and a phone held sideways, in both languages.
  * TIME_SCALE=600 keeps the three sites open long enough to read them. */
 import { devices, expect, test, type Browser, type Page, type TestInfo } from '@playwright/test';
+import { confirmSpend } from './confirmUnlock';
 import { tabTo } from './tabTo';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
@@ -57,6 +58,7 @@ async function play(browser: Browser, info: TestInfo, view: (typeof views)[numbe
     // By keyboard: the placement hint can lie over a plot on a short view.
     await tabTo(spot);
     await page.keyboard.press('Enter');
+    await confirmSpend(page, 'keyboard');
     await expect(spot).toHaveAttribute('data-occupied', 'true', { timeout: 20_000 });
   };
   await place('mine', 2, /ore|minerai/i);

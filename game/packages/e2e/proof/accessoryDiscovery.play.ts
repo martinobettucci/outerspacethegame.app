@@ -9,7 +9,7 @@ import { devices, expect, test, type Locator, type Page, type TestInfo } from '@
 import { term, titleTerm } from '@atg/shared';
 import { collectClipping } from '../tests/clipping';
 import { bridgeOrders } from './bridgeOrders';
-import { confirmUnlock } from './confirmUnlock';
+import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { tabTo } from './tabTo';
 import { wheelTo } from './wheelTo';
 
@@ -125,6 +125,7 @@ async function career(page: Page, info: TestInfo, { hand, site, item, from }: Vi
     await reach(make);
     await shot('fr-8-known');
     await press(make);
+    await confirmSpend(page, hand);
     await expect(shop.locator('.cmd-fabrication-balance').first()).toContainText(term('fr', item), { timeout: 60_000, ignoreCase: true });
     await expect(make).toBeVisible();
     await shot('fr-9-made');

@@ -11,6 +11,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { boardHelpers, registerSovereign, revealCard, shot } from './lib.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 const email = `e2e-cardreg-${runId}@test.local`;
@@ -96,6 +97,7 @@ test('AO + telescope : tranche accessible, pose sur tuile et plafond max 1 visib
   };
   const planetId = me.planets[0]!.id;
   await page.mouse.click(tile0[0], tile0[1]);
+  await confirmSpend(page);
   await expect.poll(() => board.hasBuilding('telescope'), { timeout: 40_000 }).toBe(true);
   const detail = (await page.request
     .get(`/api/planets/${planetId}`)

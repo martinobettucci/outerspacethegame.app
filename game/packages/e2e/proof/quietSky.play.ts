@@ -5,6 +5,7 @@
 // Register the first pilot in a freshly migrated development universe.
 // The standard populated demonstration intentionally has real neighbours.
 import { expect, test, type Locator } from '@playwright/test';
+import { confirmSpend } from './confirmUnlock';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -105,6 +106,7 @@ test('Follow Sector watch alone by keyboard without earning a foreign signal', a
   await expect(tile).toBeInViewport();
   await shot('03-parcel');
   await key('Enter');
+  await confirmSpend(page, 'keyboard');
   const placed = button(/^Tile 3 — telescope L/i);
   await expect(placed).toHaveAttribute('data-occupied', 'true', { timeout: 45000 });
   await open();

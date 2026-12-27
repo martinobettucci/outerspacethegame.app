@@ -19,10 +19,16 @@ export async function confirmUnlock(page: Page, press: 'mouse' | 'keyboard' = 'm
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142
  * Reads the review that opens before every spending, then presses the key that
  * pays. */
-export async function confirmSpend(page: Page) {
+export async function confirmSpend(page: Page, press: 'mouse' | 'keyboard' = 'mouse') {
   const review = page.getByTestId('spend-review');
   const pay = review.locator('.unlock-confirm');
   await expect(pay).toHaveAttribute('aria-disabled', 'false');
-  await pay.click();
+  if (press === 'mouse') await pay.click();
+  else {
+    // The window opens on its cancel key.
+    for (let i = 0; i < 6 && !(await pay.and(page.locator(':focus')).count()); i++) await page.keyboard.press('Tab');
+    await expect(pay).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
   await expect(review).toHaveCount(0, { timeout: 15_000 });
 }

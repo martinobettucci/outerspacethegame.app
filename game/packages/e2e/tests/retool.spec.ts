@@ -47,10 +47,10 @@ test('retool : instantané Industrialist, puis fenêtre occupée → 24 h minut�
   const [tileX, tileY] = board.tilePx(0);
   await expect(async () => {
     await page.mouse.click(tileX, tileY);
-    await expect(page.getByRole('status')).toContainText('Construction started.', {
-      timeout: 2_000,
-    });
+    await expect(page.getByTestId('spend-review')).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 40_000 });
+  await confirmSpend(page);
+  await expect(page.getByRole('status')).toContainText('Construction started.');
   await expect
     .poll(
       async () => {
