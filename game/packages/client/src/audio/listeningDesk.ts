@@ -1,11 +1,13 @@
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/ASSET_PIPELINE.md §10.17 */
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 import {
   AMBIENCE_MAX_VOICES,
   isActorSound,
   isSiteSound,
   machineSources,
+  loopTrim,
   type MachineSound,
   type ActorSound,
   type BuildingKey,
@@ -29,7 +31,23 @@ export interface Actor {
   actor: ActorSound;
   voice?: Voice | null;
 }
-type Frame = { points: readonly Emission[]; zoom: number; priority: number };
+type Frame = { points: readonly Emission[]; zoom: number; priority: number; inspecting: boolean };
+/** The voices of one view as they are played, and how close the closest is. */
+export function hearing(
+  points: readonly Emission[],
+  zoom: number,
+  incumbents: ReadonlySet<string>,
+  inspecting: boolean,
+) {
+  const sources = points.map((p) => ({ ...p, trim: loopTrim(p.clip) }));
+  const index = new Map(sources.map((e) => [e.id, e]));
+  const listen = inspecting ? 'inspect' : 'near';
+  const voices = aimMix(sources, zoom, incumbents, AMBIENCE_MAX_VOICES, listen).map((v) => {
+    const point = index.get(v.id)!;
+    return { ...v, cutoff: Math.min(v.cutoff, point.ceiling ?? Infinity), clip: point.clip, rate: point.rate ?? 1 };
+  });
+  return { voices, near: voices.reduce((most, v) => Math.max(most, v.near), 0) };
+}
 /** Scenes submit independent layers. The selected ship or a live action
  * close-up can cover a wide chart. An old cleanup only releases its own view. */
 export class ListeningDesk {
@@ -40,7 +58,12 @@ export class ListeningDesk {
   private live = false;
   private actors = new Map<object, ReadonlyMap<string, Actor>>();
   ambience: BuildingKey[] = [];
-  constructor(private changed: () => void) {}
+  private close = 0;
+  /** `nearby` tells how close the closest working thing is heard, 0 to 1. */
+  constructor(
+    private changed: () => void,
+    private nearby: (near: number) => void = () => {},
+  ) {}
   attach(ctx: AudioContext, bus: AudioNode, library: SoundLibrary) {
     this.stage = new LocalStage(
       ctx,
@@ -50,8 +73,8 @@ export class ListeningDesk {
       () => this.render(),
     );
   }
-  field(owner: object, points: readonly Emission[], zoom: number, priority = 0) {
-    const value = { points, zoom, priority };
+  field(owner: object, points: readonly Emission[], zoom: number, priority = 0, inspecting = false) {
+    const value = { points, zoom, priority, inspecting };
     this.frames.set(owner, value);
     this.focus();
   }
@@ -98,20 +121,22 @@ export class ListeningDesk {
     if (!play) {
       this.currents.clear();
       this.stage?.stop();
+      this.tell(0);
     } else this.render();
   }
   private render() {
     if (!this.live || !this.stage) return;
     const list = this.active?.points ?? [];
-    const index = new Map(list.map((e) => [e.id, e]));
-    const voices = aimMix(list, this.active?.zoom ?? 1, this.currents, AMBIENCE_MAX_VOICES);
+    const { voices, near } = hearing(list, this.active?.zoom ?? 1, this.currents, !!this.active?.inspecting);
     this.currents = new Set(voices.map((v) => v.id));
-    this.stage.update(
-      voices.map((v) => {
-        const point = index.get(v.id)!;
-        return { ...v, cutoff: Math.min(v.cutoff, point.ceiling ?? Infinity), clip: point.clip, rate: point.rate ?? 1 };
-      }),
-    );
+    // A thing that has stopped winds down; one that only left the picture fades.
+    this.stage.update(voices, new Set(list.filter((p) => p.power <= 0).map((p) => p.id)));
+    this.tell(near);
+  }
+  private tell(near: number) {
+    if (Math.abs(near - this.close) < 0.01) return;
+    this.close = near;
+    this.nearby(near);
   }
   dispose() {
     this.stage?.dispose();
@@ -121,6 +146,7 @@ export class ListeningDesk {
     this.active = undefined;
     this.live = false;
     this.ambience = [];
+    this.close = 0;
   }
 }
 

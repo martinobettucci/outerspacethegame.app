@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §5/14 | docs/DESIGN_SYSTEM_APP.md §13/14.143 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
@@ -49,6 +50,7 @@ import {
   type SelectableKey,
   type ListeningSpace,
   ENVIRONMENT_TRIM,
+  NEARNESS,
   environmentSources,
 } from '@atg/shared';
 
@@ -66,6 +68,8 @@ export interface AudioSnapshot {
   ambience: BuildingKey[];
   lastSelection: SelectableKey | null;
   ready: boolean; // AudioContext resumed after a user gesture
+  /** What the player cannot hear: everything, the machines, the ambiences or both. */
+  silent: 'all' | 'machines' | 'ambience' | 'both' | null;
 }
 
 function getAudioContextCtor(): AudioContextCtor | null {
@@ -170,13 +174,18 @@ export class AudioManager {
   private duckEnd = 0;
   private speechEnd = 0;
   private responseBus?: GainNode;
+  private natureStep?: GainNode;
+  private thingsBus?: GainNode;
   private urgentUntil = 0;
   private disposed = false;
   private mood: Mood = 'idle';
-  readonly listener = new ListeningDesk(() => {
-    this.syncBackground();
-    this.emit();
-  });
+  readonly listener = new ListeningDesk(
+    () => {
+      this.syncBackground();
+      this.emit();
+    },
+    (near) => this.stepBack(near),
+  );
   readonly action = new ActionState((cue) => {
     this.syncScore();
     if (this.mood !== cue.mood) {
@@ -210,6 +219,8 @@ export class AudioManager {
         master: clamp01(parsed.master ?? base.master),
         music: clamp01(parsed.music ?? base.music),
         ambience: clamp01(parsed.ambience ?? base.ambience),
+        // @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §5: machines were heard on the ambience.
+        machines: clamp01(parsed.machines ?? parsed.ambience ?? base.machines),
         sfx: clamp01(parsed.sfx ?? base.sfx),
         muted: Boolean(parsed.muted ?? base.muted),
         lighting: parsed.lighting !== false,
@@ -237,7 +248,14 @@ export class AudioManager {
       mood: this.mood,
       lastSelection: this.lastSelection,
       ready: this.ctx?.state === 'running',
+      silent: this.silent(),
     };
+  }
+
+  private silent(): AudioSnapshot['silent'] {
+    if (!this.ctxCtor || this.prefs.muted || !this.prefs.master) return 'all';
+    const machines = !this.prefs.machines, ambience = !this.prefs.ambience;
+    return machines && ambience ? 'both' : machines ? 'machines' : ambience ? 'ambience' : null;
   }
 
   subscribe(fn: (s: AudioSnapshot) => void): () => void {
@@ -275,7 +293,7 @@ export class AudioManager {
     }
     if (this.bgm && !this.bgmVoice && this.audible('music')) this.startBgm(this.bgm);
     this.syncBackground();
-    this.listener.enable(this.audible('ambience'));
+    this.listener.enable(this.audible('machines'));
     this.syncScore();
     this.emit();
   }
@@ -299,7 +317,7 @@ export class AudioManager {
       meter.fftSize = this.meterBlock.length;
       splitter.connect(meter, i, 0);
     });
-    for (const bus of ['music', 'ambience', 'sfx'] as const) {
+    for (const bus of ['music', 'ambience', 'machines', 'sfx'] as const) {
       const g = ctx.createGain();
       if (bus === 'sfx') g.connect(this.master);
       else {
@@ -321,7 +339,12 @@ export class AudioManager {
     this.transmissions = new Transmissions(ctx, this.buses.sfx!, this.library, this.seed, (seconds) =>
       this.speaking(seconds),
     );
-    this.listener.attach(ctx, this.buses.ambience!, this.library);
+    // Nature steps back under a near working thing; the faders stay the player's.
+    this.natureStep = ctx.createGain();
+    this.natureStep.connect(this.buses.ambience!);
+    this.thingsBus = ctx.createGain();
+    this.thingsBus.connect(this.buses.machines!);
+    this.listener.attach(ctx, this.buses.machines!, this.library);
     this.score = new Score(ctx, music, this.library, this.seed, (v, s) => {
       if (this.bed) this.ramp(this.bed, v, s * 1000);
     });
@@ -333,9 +356,9 @@ export class AudioManager {
   /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13
    * A short sound of a thing in the room that the player looks at. */
   roomHit(hit: RoomHit, how: Struck) {
-    if (!this.ctx || !this.library || !this.responseBus || !this.audible('sfx') || this.ctx.currentTime < this.urgentUntil) return;
+    if (!this.ctx || !this.library || !this.thingsBus || !this.audible('machines') || this.ctx.currentTime < this.urgentUntil) return;
     if (!this.things) {
-      this.things = new RoomRack(this.ctx, this.responseBus, this.library, this.seed);
+      this.things = new RoomRack(this.ctx, this.thingsBus, this.library, this.seed);
       this.things.prime();
     }
     void this.things.play(hit, how);
@@ -348,12 +371,14 @@ export class AudioManager {
    * Closing the set releases its attenuation even before a long ident ends. */
   private speaking(seconds: number) {
     if (!this.ctx || !this.responseBus) return;
-    const gain = this.responseBus.gain;
     const now = this.ctx.currentTime;
     this.speechEnd = now + seconds;
-    gain.cancelScheduledValues(now);
-    if (seconds > 0) gain.setTargetAtTime(0.42, now, 0.012);
-    gain.setTargetAtTime(1, this.speechEnd, 0.08);
+    for (const node of [this.responseBus, this.thingsBus]) {
+      if (!node) continue;
+      node.gain.cancelScheduledValues(now);
+      if (seconds > 0) node.gain.setTargetAtTime(0.42, now, 0.012);
+      node.gain.setTargetAtTime(1, this.speechEnd, 0.08);
+    }
     this.duck(0, false);
   }
 
@@ -455,16 +480,17 @@ export class AudioManager {
     this.master.gain.value = this.prefs.muted ? 0 : this.prefs.master;
     this.buses.music && (this.buses.music.gain.value = this.prefs.music);
     this.buses.ambience && (this.buses.ambience.gain.value = this.prefs.ambience);
+    this.buses.machines && (this.buses.machines.gain.value = this.prefs.machines);
     this.buses.sfx && (this.buses.sfx.gain.value = this.prefs.sfx);
     if (!this.audible('sfx')) {
       this.rack?.stop();
       this.tuneToken++;
       this.tuning?.stop();
-      this.things?.stop();
       this.transmissions?.stop();
       this.responses?.stop();
     }
-    this.listener.enable(this.audible('ambience'));
+    if (!this.audible('machines')) this.things?.stop();
+    this.listener.enable(this.audible('machines'));
     if (!this.audible('ambience')) {
       this.stopVoice(this.roomVoice);
       this.roomVoice = null;
@@ -574,9 +600,15 @@ export class AudioManager {
 
   private syncBackground() {
     if (!this.room || !this.ctx || !this.buses.ambience || !this.audible('ambience')) return;
-    this.roomVoice ??= this.makeVoice(environmentSources(this.room), this.buses.ambience, true, 0);
+    this.roomVoice ??= this.makeVoice(environmentSources(this.room), this.natureStep ?? this.buses.ambience, true, 0);
     const level = ENVIRONMENT_TRIM[this.room] / Math.sqrt(1 + 0.22 * this.listener.ambience.length);
     if (this.roomVoice) this.ramp(this.roomVoice.gain, level, AUDIO_CROSSFADE_MS);
+  }
+
+  /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.1 */
+  private stepBack(near: number) {
+    if (!this.ctx || !this.natureStep) return;
+    this.natureStep.gain.setTargetAtTime(1 - (1 - NEARNESS.nature) * near, this.ctx.currentTime, 0.5);
   }
 
   /** Readable state for low-fidelity renderers without camera positions. */
@@ -634,6 +666,8 @@ export class AudioManager {
     this.tuneToken++;
     this.transmissions?.stop();
     this.responseBus?.disconnect();
+    this.natureStep?.disconnect();
+    this.thingsBus?.disconnect();
     this.tuning?.dispose();
     this.things?.stop();
     this.rack?.dispose();

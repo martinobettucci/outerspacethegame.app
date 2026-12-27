@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.1 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 // aimMix.ts
 
 export interface LocalSound {
@@ -9,20 +10,25 @@ export interface LocalSound {
   /** Nominal linear source volume, 0..1. */
   readonly power: number;
   readonly selected: boolean;
+  /** Brings the recording to the common loudness of the loops, once lifted. */
+  readonly trim?: number;
 }
 
 export type Voice = {
   /** Copied from the source. */
   id: string;
-  /** Linear amplitude. The sum of gain² over all voices never exceeds 1. */
+  /** Linear amplitude. Before the lift of a near thing, the sum of gain² over
+   * all voices never exceeds 1; the master limiter holds what the lift adds. */
   gain: number;
   /** Equal-power pan position, negative is left. */
   pan: number;
   /** Low-pass cutoff in Hz. */
   cutoff: number;
+  /** How close this thing is heard: 0 part of the city, 1 in full lift. */
+  near: number;
 };
 
-import { AMBIENCE_MAX_VOICES as MAX_VOICES } from '@atg/shared';
+import { AMBIENCE_MAX_VOICES as MAX_VOICES, NEARNESS } from '@atg/shared';
 
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 4;
@@ -51,6 +57,7 @@ const OPEN_CUTOFF_HZ = 20_000;
 const CUTOFF_EXPONENT = 0.8;
 
 interface Candidate extends Voice {
+  readonly lift: number;
   readonly rank: number;
 }
 
@@ -75,6 +82,12 @@ function edgeFade(x: number, y: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/** The share of the lift that a proximity earns. */
+function nearness(proximity: number): number {
+  const t = clamp((proximity - NEARNESS.from) / (NEARNESS.full - NEARNESS.from), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
 /** Total order over audible output, so input order can never affect the result. */
 function compareCandidates(a: Candidate, b: Candidate): number {
   if (a.rank !== b.rank) return b.rank - a.rank;
@@ -91,12 +104,17 @@ function compareCandidates(a: Candidate, b: Candidate): number {
  *
  * Every source entry is its own emitter. Entries are never merged, even when
  * they share a position or an id.
+ *
+ * Without `listen` this is the plain law of the camera. `near` lifts a working
+ * thing that one comes close to; `inspect` is a view that looks at one thing,
+ * heard close whatever its camera shows.
  */
 export function aimMix(
   sources: readonly LocalSound[],
   zoom: number,
   incumbents: ReadonlySet<string>,
   cap: number,
+  listen: 'plain' | 'near' | 'inspect' = 'plain',
 ): Array<Voice> {
   const limit = voiceLimit(cap);
   if (limit === 0) return [];
@@ -106,24 +124,33 @@ export function aimMix(
   const reach = WIDE_REACH * (NEAR_REACH / WIDE_REACH) ** near;
 
   const candidates: Candidate[] = [];
-  for (const { id, x, y, power, selected } of sources) {
+  for (const { id, x, y, power, selected, trim = 1 } of sources) {
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(power)) continue;
 
     const fade = edgeFade(x, y);
     if (fade === 0) continue;
 
     const radius = Math.hypot(x, y) / reach;
-    const proximity = focusLevel / (1 + radius * radius);
+    const proximity = listen === 'inspect' ? Math.sqrt(focusLevel) : focusLevel / (1 + radius * radius);
     const boost = selected ? SELECTED_BOOST : 1;
     const gain = clamp(power, 0, 1) * NEAR_GAIN * proximity * fade * boost;
     if (gain < AUDIBLE_FLOOR) continue;
+
+    // Close to a working thing, its activity counts for less and its recording
+    // is brought forward.
+    const t = listen === 'plain' ? 0 : (listen === 'inspect' ? 1 : nearness(proximity)) * fade;
+    const activity = clamp(power, 0, 1);
+    const full = ((NEARNESS.floor + (1 - NEARNESS.floor) * activity) / activity) * NEARNESS.lift * trim;
+    const lift = 1 + t * (full - 1);
 
     candidates.push({
       id,
       gain,
       pan: MAX_PAN * x + 0, // + 0 turns -0 into 0
       cutoff: OPEN_CUTOFF_HZ * proximity ** CUTOFF_EXPONENT,
-      rank: incumbents.has(id) ? gain * INCUMBENT_BONUS : gain,
+      near: t,
+      lift,
+      rank: gain * lift * (incumbents.has(id) ? INCUMBENT_BONUS : 1),
     });
   }
 
@@ -133,5 +160,5 @@ export function aimMix(
   const energy = active.reduce((sum, voice) => sum + voice.gain * voice.gain, 0);
   const scale = energy > 1 ? 1 / Math.sqrt(energy) : 1;
 
-  return active.map(({ id, gain, pan, cutoff }) => ({ id, gain: gain * scale, pan, cutoff }));
+  return active.map(({ id, gain, pan, cutoff, near, lift }) => ({ id, gain: gain * scale * lift, pan, cutoff, near }));
 }

@@ -101,13 +101,16 @@ describe('The heard scene follows the public view', () => {
     expect(job('starved').sources.some((s) => s.power > 0)).toBe(false);
     expect(job('running').sources.map((s) => s.clip)).toEqual(['telescope', 'building']);
   });
-  it('drops hidden or stored ships, preserves the monitor and drops the handover jets', () => {
+  // @verifies docs/BACKLOG.md#O1-90 | docs/DESIGN_SYSTEM_APP.md §14.143
+  it('drops hidden or stored ships, keeps the monitor of a docked one and drops the handover jets', () => {
     const listen = (status: string, monitor = false) =>
       engineNoise({ ...ship, status, followShipId: 'host' }, pose(), { x: 0, y: 0 }, false, monitor);
-    for (const status of ['docked', 'stranded', 'warehoused']) {
-      expect(listen(status)).toHaveLength(0);
-      expect(listen(status, true)[0]?.clip).toBe('cargo_s');
-    }
+    for (const status of ['docked', 'stranded', 'warehoused']) expect(listen(status)).toHaveLength(0);
+    expect(listen('docked', true)[0]).toMatchObject({ clip: 'cargo_s' });
+    expect(listen('docked', true)[0]!.power).toBeGreaterThan(0);
+    // Dark and silent: the monitor keeps the voice at zero, so that it winds down.
+    for (const status of ['stranded', 'warehoused'])
+      expect(listen(status, true)).toMatchObject([{ clip: 'cargo_s', power: 0 }]);
     expect(hullSound({ ...ship, hullCategory: 'probe' })).toBe('probe');
     expect(hullSound({ ...ship, hullCategory: 'unknown' })).toBeUndefined();
     const burn = (state: Partial<Burn>) =>

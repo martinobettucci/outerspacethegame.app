@@ -21,6 +21,7 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P7 “Accessibility pass + i18n”; CLAUDE.md §23. */
 /** English is the default. The other bridge catalogues satisfy this same contract. */
+/** @spec docs/BACKLOG.md#O1-90 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 import {
   AUTO_TRADE_MAX_COST_PER_T, FREE_GROUND_BUFFER, PROBE, FUEL_TRANSFER_RADIUS_PC, STORAGE_BRAKE_START, type Archetype,
 } from '@atg/shared';
@@ -156,7 +157,10 @@ export const t = {
     master: 'Master',
     music: 'Music',
     ambience: 'Ambience',
+    machines: 'Machines',
     sfx: 'Effects',
+    /** Beside the sound key: what cannot be heard. */
+    silent: { all: 'Sound off', machines: 'Machines off', ambience: 'Ambience off', both: 'Machines and ambience off' },
     hint: 'Zoom in to hear a site. Turn the camera to move it across the stereo field. The score follows work, trade and battle.',
   },
   galaxy: {

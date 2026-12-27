@@ -230,6 +230,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 |---|---|---|---|---|---|
 | Sounds and replies | One per building and unit, placed in space | 2026-12-23 | [AUDIO_PLAN §9](AUDIO_PLAN.md#9-acoustic-perspective-and-radio-responses) | served | – |
 | Voices of each people | Who speaks, words, voices, effects and playback; replaces the English series of O1.37; 1,986 lines, 7.75 $ at most | 2026-12-26 | [AUDIO_PLAN §12](AUDIO_PLAN.md#12-every-voice-for-every-people) | played by the client, recordings being made | O1.79 |
+| Sound of what works | Nature and machines on separate faders; close to a thing that works, its loop is over the score and nature; zero activity is silent | 2026-12-27 | [AUDIO_PLAN §14](AUDIO_PLAN.md#14-a-working-place-is-heard-o190) | served, proof open | O1.90 |
 | Music | Follows building, trade and war | 2026-12-23 | [AUDIO_PLAN §10](AUDIO_PLAN.md#10-procedural-score-and-variation) | served | – |
 | News set | Real events, one presenter per people, three keys | 2026-12-25 | [BROADCAST §7.4](BROADCAST.md#74-the-destination-of-each-preset) | served, proof open | O1.55 |
 | People of a new colony in the news | The mix of the settlers who landed, written with the event; names only, largest first; older reports unchanged | 2026-12-26 | [BROADCAST §7.1](BROADCAST.md#71-live-read) | served, proof open | O1.69 |

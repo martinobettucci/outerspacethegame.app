@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 */
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
@@ -15,7 +16,7 @@ import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { nameCanvas } from '../i18n/canvasNames';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { useAudio } from '../audio/useAudio';
-import { localIndustry } from '../audio/locations';
+import { berthedNoise, garrisonNoise, localIndustry } from '../audio/locations';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
@@ -80,6 +81,8 @@ export function ColonyBoard(props: BoardProps) {
   const activeGuard=posts.some(p=>p.id===station)?station:posts[0]?.id;
   const lang=usePanelLanguage(),fr=lang==='fr';
   const [parked,setParked]=useState<ProjectedPost[]>([]);
+  // Where the hulls stand, not clamped under the header: what the ear places.
+  const [moored,setMoored]=useState<ProjectedPost[]>([]);
   const [sign,openSign]=useState<string|null>(null);
   const words=whereLabels[lang];
   const [dome,setDome]=useState<Projected|null>(null);
@@ -138,7 +141,8 @@ export function ColonyBoard(props: BoardProps) {
             if (occupied) inspect(occupied.id);
             else if (card && index >= 0 && index < planet.tiles) place(index);
           },
-          view: (pins, p,guards,aprons,settlement) => {
+          view: (pins, p,guards,aprons,settlement,hulls=[]) => {
+            setMoored(hulls);
             setDome(settlement);
             setParked(aprons);
             setFrame(prev=>prev.width===host.clientWidth&&prev.height===host.clientHeight?prev:{width:host.clientWidth,height:host.clientHeight});
@@ -189,9 +193,14 @@ export function ColonyBoard(props: BoardProps) {
       Date.now(),
       props.scale,
     );
+    // @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2
+    sources.push(
+      ...garrisonNoise(planet.groundUnits ?? [], posts, layer.clientWidth, layer.clientHeight),
+      ...berthedNoise(craft ? [...craft.ground, ...craft.docked] : [], moored, layer.clientWidth, layer.clientHeight),
+    );
     manager.listener.field(layer, sources, pose.zoom * 1.38);
     manager.action.visible(layer, working ? 'work' : null);
-  }, [manager, planet, pose, positions, selected, props.scale]);
+  }, [manager, planet, pose, positions, posts, moored, craft, selected, props.scale]);
   useEffect(() => {
     const layer = mount.current;
     return () => {

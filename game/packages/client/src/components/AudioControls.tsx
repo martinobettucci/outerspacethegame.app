@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §5/14 | docs/DESIGN_SYSTEM_APP.md §13/14.143 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { Receiver } from '../audio/Receiver';
@@ -8,7 +9,7 @@ import { Analog, Indicator } from './Hardware';
  * §5 (mute + per-bus sliders, keyboard-accessible, persisted); docs/DESIGN_SYSTEM_APP.md
  * §13 Audio + §6/§8 (interactive states, accessibility) + §9 (Lucide, no emoji).
  * Compact mixer in the GameShell ribbon: a mute toggle that opens a popover of
- * master/music/ambience/sfx sliders. Levels are read from the live AudioManager
+ * master/music/ambience/machines/sfx sliders. Levels are read from the live AudioManager
  * snapshot (anti-drift with @atg/shared defaults).
  */
 import { useEffect, useId, useRef, useState } from 'react';
@@ -23,6 +24,7 @@ export function AudioControls() {
     { bus: 'master', label: t.audio.master },
     { bus: 'music', label: t.audio.music },
     { bus: 'ambience', label: t.audio.ambience },
+    { bus: 'machines', label: t.audio.machines },
     { bus: 'sfx', label: t.audio.sfx },
   ];
   const { manager, snapshot } = useAudio();
@@ -53,6 +55,9 @@ export function AudioControls() {
 
   return (
     <div className="ls-audio" ref={rootRef}>
+      <span className="ls-audio__off" role="status" data-testid="audio-silent">
+        {snapshot.silent && t.audio.silent[snapshot.silent]}
+      </span>
       <button
         type="button"
         className="ls-audio__toggle"

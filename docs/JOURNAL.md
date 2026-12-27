@@ -11514,3 +11514,29 @@ under the workshop alone.
 - **Un monde artificiel n’a pas de ciel.** Aucun rouge au couchant, et la seule lumière des étoiles la nuit.
 
 **Défauts trouvés à l’image.** Des moutons blancs en damier sur la mer. À midi, le même tiret de soleil sur chaque vague vue d’en haut : le scintillement se rassemble maintenant en plaques mouvantes, ne sature plus et s’efface quand le soleil et la caméra sont tous deux hauts. Un en-tête monté à 52 px au téléphone, qui couvrait le signe du port : le climat passe sous le nom, en deux lignes, et l’en-tête reste à 48 px. Des bâtiments trop sombres la nuit sous l’orage : les nuages retirent moins de lumière à une nuit déjà noire. Des routes mouillées devenues blanches. Une neige brûlée. Une brume de poison fluorescente. Un soir trop rouge et trop sombre : le soleil bas est d’abord doré, et rouge seulement sur l’horizon. Des taches blanches brûlées sur les verrières et les toits mouillés, quand le soleil passe dans leur reflet : ce reflet a un plafond, plus bas sous les nuages. Il ne joue que de jour. Appliqué aussi la nuit, il effaçait les petits éclats qui dessinent les bâtiments et leur contraste tombait à 2,97.
+
+## 2026-12-27 — O1.90: a working place is heard when one comes close
+
+**Problem.** The owner hears no loop near the buildings, the hulls or the garrison.
+
+**Measured before any change**, in the played game, default settings, on a temperate colony with eight kinds of buildings (`proof/nearSound.play.ts`, root mean square at the output, faders applied): from the usual distance, music −30 dB, machines −34 dB, nature −47 dB. From far −37 dB of machines. Close to a depot −32 dB, at the closest −32 dB, still under the music (−31 dB).
+
+**Causes.**
+- Music, not nature, covers the machines on that world. Nature is the louder only where its recording is stronger or the colony nearly empty; it shared their slider all the same.
+- The loops are not of one strength: 17 dB separate the quietest building from the loudest (commerce district against diplomatic district).
+- The mix never gives a voice more than 0.7 of its recording, and the machines fader is at one half.
+- The colony submits its buildings only. The garrison and the hulls drawn there have no sound at all, and the Defense watch only its single inspected unit.
+- A working building without output keeps a tenth of its power, and every other source stops in two hundredths of a second.
+- The monitor of a stored or stranded hull hums, which the owner’s rule of 27 December refuses.
+
+**Decisions.**
+- **Two buses.** `machines` beside `ambience`, its default equal to it. A stored profile gives its ambience level to both, as the owner asked. Everything of the listening desk and the short sounds of the rooms go to `machines`; they keep their trims, so the strikes of a room are heard at the machines level instead of the effects level.
+- **Nearness lifts the voice, nothing else changes.** Above the nearness of the middle of a room, a voice is raised progressively to a level measured against the score, and its recording is brought to a common loudness. From far, and inside the rooms, the mix is as before. Refused: a higher fader by default, which the stored profiles would not receive; ducking the score on approach, since DESIGN_SYSTEM_APP §14.19 keeps the score stable.
+- **Low output stays audible from close.** Near, the range of the activity is narrowed (0.6 to 1), so that a slow line is still heard over the score. Zero stays zero.
+- **An inspection is close by definition**: the site monitor, the hull monitor and the single unit profile are lifted whatever their camera shows.
+- **Nature is quieter by default** (about −5 dB on the four climates) and steps back to 35 % while a working thing is close. Bridge and hangar keep their level and step back with it.
+- **Zero activity is silent after a slow-down** of about a second and a half. A thing that only leaves the picture fades as before. A stored or stranded hull is silent in its monitor too; a hull at the dock still hums there.
+- **The garrison on watch and the hulls drawn on the colony are heard**, from where they stand. An unpowered unit is silent.
+- **The screen says it** near the sound key: the whole sound off, or one of the two families at zero.
+
+**Levels** are in `shared/src/audio.ts`, marked `[TUNE]`; AUDIO_PLAN §14 gives them with their measurement. They are chosen by measurement and arithmetic, not yet by ear.

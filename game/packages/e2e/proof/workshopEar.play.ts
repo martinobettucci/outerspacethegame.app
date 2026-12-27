@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @verifies docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 import { test, expect } from '@playwright/test';
@@ -14,9 +15,9 @@ test('Listen across the service yard, turn, approach and leave the monitor', asy
     const map = page.getByTestId('planet-canvas');
     await expect(map).toHaveAttribute('data-surface', 'geology', { timeout: 35000 });
     await button(page, 'Audio mixer').click();
-    for (const bus of ['music', 'sfx', 'ambience']) {
+    for (const bus of ['music', 'sfx', 'ambience', 'machines']) {
       await page.getByTestId('audio-slider-' + bus).click();
-      await press(bus === 'ambience' ? 'End' : 'Home');
+      await press(bus === 'ambience' || bus === 'machines' ? 'End' : 'Home');
     }
     await press('Escape');
     await pause(1800);

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.1–14.2 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 export type Heard = {
   id: string;
   clip: string;
@@ -15,6 +16,10 @@ const MAX_CLIPS = 32; // tracked decode requests
 const LEAD = 0.02; // s; schedule ahead of the render thread
 const GLIDE = 0.04; // s; time constant for parameter morphs
 const FADE = 0.02; // s; time constant for retirement
+const SPIN = 0.4; // s; time constant of a machine that stops
+const SPIN_TAIL = 4 * SPIN; // s; about -35 dB under its level when the source stops
+const SPIN_RATE = 0.6; // share of its speed that a stopping machine falls to
+const MAX_GAIN = 6; // a near voice is lifted above unity; the master limiter holds it
 const TAIL = 12 * FADE; // s; e^-12 is about -104 dB when the source stops
 const MARGIN = 0.03; // s; safety distance around a scheduled stop
 const RETRY = 2; // s of audio time before retrying a failed clip
@@ -110,7 +115,7 @@ export class LocalStage {
   }
 
   /** Declares the full audible set. Voices are only ever started from here. */
-  update(heard: readonly Heard[]): void {
+  update(heard: readonly Heard[], stopped?: ReadonlySet<string>): void {
     if (this.disposed) return;
     if (this.ctx.state === 'closed') {
       this.stop();
@@ -131,7 +136,11 @@ export class LocalStage {
       const strip = this.find(h, at) ?? this.spawn(h, now, at);
       if (strip) this.steer(strip, h, at);
     }
-    for (const s of this.strips) if (s.tick !== this.tick) this.retire(s, at);
+    for (const s of this.strips) {
+      if (s.tick === this.tick) continue;
+      if (stopped?.has(s.id)) this.windDown(s, at);
+      else this.retire(s, at);
+    }
     this.prune(now);
   }
 
@@ -204,7 +213,7 @@ export class LocalStage {
       s.stopAt = FOREVER;
       source.stop(FOREVER); // the last stop() call wins, so this revokes the retirement
     }
-    s.level = glide(s.gain.gain, s.level, clamp(h.gain, 0, 1), 1e-5, at);
+    s.level = glide(s.gain.gain, s.level, clamp(h.gain, 0, MAX_GAIN), 1e-5, at);
     s.side = glide(s.pan.pan, s.side, panOf(h), 1e-4, at);
     s.cutoff = glide(s.filter.frequency, s.cutoff, clamp(h.cutoff, 20, this.maxCutoff), 0.5, at);
     const rate = rateOf(h);
@@ -221,6 +230,19 @@ export class LocalStage {
     s.level = 0;
     s.stopAt = at + TAIL;
     s.gain.gain.setTargetAtTime(0, at, FADE);
+    s.source.stop(s.stopAt);
+  }
+
+  /** The thing itself has stopped: it slows and dies instead of being cut. */
+  private windDown(s: Strip, at: number): void {
+    if (!s.source || !s.clock || s.stopAt !== FOREVER) return;
+    seek(s.clock, at);
+    s.clock.target *= SPIN_RATE;
+    this.remember(s.clock);
+    s.level = 0;
+    s.stopAt = at + SPIN_TAIL;
+    s.gain.gain.setTargetAtTime(0, at, SPIN);
+    s.source.playbackRate.setTargetAtTime(s.clock.target, at, SPIN);
     s.source.stop(s.stopAt);
   }
 

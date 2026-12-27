@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/ANIMATION.md §19 | docs/DAT.md §14.142 */
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.82 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -83,6 +84,7 @@ type Events = {
     posts: ProjectedPost[],
     craft: ProjectedPost[],
     dome: Projected | null,
+    moored: ProjectedPost[],
   ) => void;
 };
 type Placed = {
@@ -253,7 +255,11 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         // A craft hidden behind the planet header keeps its marker just below it.
         return { id: a.id, x, y: y > 0 ? Math.max(headerFloor, y) : y };
       }),
-      dome.root ? { ...rig.project(plot.x, plot.z, 0.1), top: rig.project(plot.x, plot.z, plot.radius * 1.2).y } : null);
+      dome.root ? { ...rig.project(plot.x, plot.z, 0.1), top: rig.project(plot.x, plot.z, plot.radius * 1.2).y } : null,
+      parked.moored().map((m) => {
+        const { x, y } = rig.project(m.x, m.z, m.y);
+        return { id: m.id, x, y };
+      }));
     dome.detail(rig.scale);
     fog.near = Number(rig.camera.far) * 0.5 + 2.6;
     fog.far = Number(rig.camera.far) * 0.5 + 13;

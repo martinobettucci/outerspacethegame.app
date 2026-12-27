@@ -75,6 +75,8 @@ describe('audio mix model', () => {
     expect(AUDIO_BUS_DEFAULTS.master).toBe(1);
     expect(AUDIO_BUS_DEFAULTS.music).toBeLessThan(AUDIO_BUS_DEFAULTS.ambience);
     expect(AUDIO_BUS_DEFAULTS.music).toBeLessThan(AUDIO_BUS_DEFAULTS.sfx);
+    // @verifies docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14
+    expect(AUDIO_BUS_DEFAULTS.machines).toBe(AUDIO_BUS_DEFAULTS.ambience);
     expect(defaultAudioPrefs().muted).toBe(false);
   });
 

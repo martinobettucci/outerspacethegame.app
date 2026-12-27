@@ -600,10 +600,13 @@ UX and follows the same intentionality rule as the visuals — diegetic,
 industrial, space-station texture, never generic stock loops.
 
 - **Mix buses & default levels (the "background volume"):** `master` 1.0 ·
-  `music` **0.35** (BGM sits low, under gameplay) · `ambience` 0.50 · `sfx`
-  0.70. Rendered live from `@atg/shared` `AUDIO_BUS_DEFAULTS` — never hardcode.
+  `music` **0.35** (BGM sits low, under gameplay) · `ambience` 0.50 (nature and
+  air) · `machines` 0.50 (everything that works) · `sfx` 0.70. Rendered live
+  from `@atg/shared` `AUDIO_BUS_DEFAULTS` — never hardcode.
 - **Music** follows the local situation, from the score of AUDIO_PLAN §10.
-- **Building ambience** follows individual sources on the surface. See §14.19.
+- **Machines** follow individual sources. See §14.19 and AUDIO_PLAN §14.
+- **Sound off:** a short line beside the sound key, in the amber of a notice,
+  says that the whole sound is off or which family is at zero. The mixer panel never leaves the screen: on a low one it scrolls.
 - **Selection stinger** is a one-shot on `sfx`; a new selection interrupts the
   previous (StarCraft feel).
 - **Controls:** compact `AudioControls` in the `GameShell` ribbon — Lucide

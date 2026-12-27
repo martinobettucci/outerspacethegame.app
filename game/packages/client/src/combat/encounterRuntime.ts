@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
@@ -5,6 +6,7 @@ import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import type { ListeningDesk, Emission } from '../audio/listeningDesk';
 import { project, hullSound } from '../audio/locations';
+import { UNIT_WATCH } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 import { ownViewport } from '../scenes/three/viewport';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
@@ -175,10 +177,11 @@ export function createEncounterStage(
           if (!clip) return;
           const p = stand.position;
           const point = project(rig.project(p.x, p.z, p.y), rig.width, rig.height);
-          const power = actor.kind === 'unit' && !actor.powered ? 0.22 : 0.6;
+          const power = actor.kind === 'unit' ? (actor.powered ? UNIT_WATCH : 0) : 0.6;
           points.push({ ...point, clip, power, selected: i === 0, id: 'scope' + i });
         });
-      listener?.field(canvas, points, rig.view.zoom * 2, 9);
+      // One actor alone is being inspected.
+      listener?.field(canvas, points, rig.view.zoom * 2, 9, !current.right);
       picture.draw(scene, rig.camera);
     } catch {
       abort();

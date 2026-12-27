@@ -239,7 +239,7 @@ export const codexEn = {
   buildings: {
     localOrders:
       'Select an active building and look for Gear fabrication. Each card shows what this site can make, the local materials it needs, its base time and, once the accessory is known, the workshop level it needs. An accessory this world has not learned yet shows Unlock instead of Fabricate. The unlock review opens before anything is paid. A card marked absent from world DNA can never be made here. Any other disabled order names the requirement. Choose Fabricate and follow the order under Fabricating here. Look under Items in store for completed stock shared by all sites on this world.',
-    inspection: 'Select a building and open Inspect site on its portrait. Whole site shows the building on its plot. Machinery follows its equipment. Drag or use the arrow keys on the screen to turn and tilt. Use the wheel or + and − to zoom. Home resets the view. Still frame freezes the image while the colony keeps working. Escape returns to your settings without applying them. The wind and waves keep moving when a shift stops. Check the indicator and the production panel for the actual state of the site. If the camera fails, the portrait stays on screen. Select Reconnect to try again. Changing a shift in the development exercise affects the sample alone. The camera also moves your listening position. Machinery brings the equipment closer. Turn the view to follow it in stereo. Still frame keeps the sound live. Adjust Ambience in the audio mixer.',
+    inspection: 'Select a building and open Inspect site on its portrait. Whole site shows the building on its plot. Machinery follows its equipment. Drag or use the arrow keys on the screen to turn and tilt. Use the wheel or + and − to zoom. Home resets the view. Still frame freezes the image while the colony keeps working. Escape returns to your settings without applying them. The wind and waves keep moving when a shift stops. Check the indicator and the production panel for the actual state of the site. If the camera fails, the portrait stays on screen. Select Reconnect to try again. Changing a shift in the development exercise affects the sample alone. The camera also moves your listening position. Machinery brings the equipment closer. Turn the view to follow it in stereo. Still frame keeps the sound live. Adjust Machines in the audio mixer.',
     stages: (structure: number, semi: number) =>
       `A building rises in four stages, on its plot and in the inspection. First the groundworks: the plot is dug and the footings are laid. The frame stands from ${structure} % of the works, then the walls, the roof and the large equipment from ${semi} %. The finished building comes with the end of the works. A new level rises on the building that already stands. A demolition goes through the stages backwards. A change of recipe builds nothing, so the building stays whole. Works paid by instalments advance with each payment. On a sealed world the works wait. The panel of the building names the stage and says when the next one begins.`,
     berths:
@@ -518,7 +518,8 @@ export const codexEn = {
     editions:
       'Only confirmed events within your current coverage appear. Both gate endpoints must be visible. A projected opening needs confirmation. Check tolls and entry permissions on the chart before you leave. A new colony is announced with the peoples of the settlers who landed, the largest group first. Later events on that world do not change the report. A governor appointment is private to the ruling Sovereign. Access changes can withdraw an item even on hold.',
     field:
-      'Ambience follows the camera. Centre a site and zoom in to hear its machinery. Pan or turn to move it between your speakers. Idle equipment is quieter. Crews, drive nozzles, repairs and a burning site each have a separate sound. The two needles show actual left and right output.',
+      // @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10
+      'The sound follows the camera. From far you hear the place as a whole. Centre a working building, a hull or a post of the garrison and zoom in: its machinery comes forward over the music, and nature steps back. Pan or turn to move it between your speakers. A building with no activity, an unpowered unit and a stored hull are silent. Machinery winds down when it stops. Crews, drive nozzles, repairs and a burning site each have a separate sound. The two needles show actual left and right output.',
     score:
       'The music develops with work in progress, trade and live combat. A quiet passage follows battle. The mixer names the current situation even with the music fader down. Action lights changes the illumination of the console. Switch it off to keep the usual colours.',
     reply:
@@ -534,11 +535,11 @@ export const codexEn = {
     signal:
       'The CRT key switches the glass displays between phosphor and direct picture. Both keep the controls sharp. While motion is reduced, ambient movement and interference stop. The signal choice stays on this device.',
     title: 'Audio',
-    lead: 'The mixer lives in the top bar. Click the speaker to mute or unmute everything at once; open the panel beside it to balance four independent channels, each keyboard-reachable.',
+    lead: 'The mixer lives in the top bar. Click the speaker to mute or unmute everything at once; open the panel beside it to balance five independent channels, each keyboard-reachable. When all the sound, Machines or Ambience is off, a short line beside the speaker says so.',
     sounds:
-      'The effects fader controls switches, acknowledgements, unit and vessel selection, hails, engines, cannon reports and impacts. A soft click means a control moved. A separate response means the order was accepted or refused. Check the on-screen response for its outcome.',
+      'The effects fader controls switches, acknowledgements, unit and vessel selection, hails, thrust bursts, cannon reports and impacts. A soft click means a control moved. A separate response means the order was accepted or refused. Check the on-screen response for its outcome.',
     buses:
-      'Master scales the whole mix. Music is the score behind each screen — kept deliberately low so it never covers the action. Ambience carries the flight deck or hangar sound. On a planet the climate recedes as an active installation comes forward. Effects are the short confirmations, like the sound a ship makes the instant you select it.',
+      'Master scales the whole mix. Music is the score behind each screen — kept deliberately low so it never covers the action. Ambience carries nature and the air of the flight deck or hangar. Machines carries what works: buildings, hulls, units and the short sounds of a room. Effects are the short confirmations, like the sound a ship makes the instant you select it.',
     autoplay:
       'Sound waits for you: nothing plays until your first click or keypress, so a freshly opened tab stays silent until you act.',
     persistence:
@@ -547,6 +548,7 @@ export const codexEn = {
     exactMaster: 'Master',
     exactMusic: 'Music (background level)',
     exactAmbience: 'Ambience',
+    exactMachines: 'Machines',
     exactSfx: 'Effects',
   },
   crusader: {

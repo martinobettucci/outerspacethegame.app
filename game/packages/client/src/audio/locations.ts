@@ -3,13 +3,44 @@
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import { winchProgress } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
-import { conditionAt, isActorSound, type ActorSound } from '@atg/shared';
+import { conditionAt, isActorSound, UNIT_WATCH, type ActorSound, type UnitKey } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import type { SurfaceWorld } from '../scenes/settlement';
 import { siteActivity } from '../scenes/three/siteActivity';
 import type { Projected } from '../scenes/three/surfaceRuntime';
 import type { Burn } from '../scenes/three/burn';
 import type { Emission } from './listeningDesk';
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2 | docs/DESIGN_SYSTEM_APP.md §14.143 */
+type Placed = { id: string; x: number; y: number };
+const STILL: Burn = {
+  heat: 0, thrust: 0, brake: 0, rise: 0, roll: 0, pitch: 0, surge: 0, yaw: 0, phase: 'hover',
+};
+/** The units of the garrison, each at its post. An unpowered one is silent. */
+export function garrisonNoise(
+  units: readonly { id: string; key: UnitKey; powered: boolean }[],
+  posts: readonly Placed[],
+  width: number,
+  height: number,
+): Emission[] {
+  return posts.flatMap((post) => {
+    const unit = units.find((u) => u.id === post.id);
+    if (!unit) return [];
+    const power = unit.powered ? UNIT_WATCH : 0;
+    return [{ ...project(post, width, height), id: unit.id, clip: unit.key, power, selected: false }];
+  });
+}
+/** The hulls that stand on the colony, on the ground and at its berths. */
+export function berthedNoise(
+  ships: readonly Machine[],
+  places: readonly Placed[],
+  width: number,
+  height: number,
+): Emission[] {
+  return places.flatMap((place) => {
+    const ship = ships.find((s) => s.id === place.id);
+    return ship ? engineNoise(ship, STILL, project(place, width, height), false) : [];
+  });
+}
 
 export function project(p: { x: number; y: number }, w: number, h: number) {
   return { x: (p.x * 2) / Math.max(1, w) - 1, y: (p.y * 2) / Math.max(1, h) - 1 };
@@ -40,7 +71,8 @@ export function siteVoices(
     ...at,
     id: b.id,
     clip: b.key,
-    power: open ? (0.1 + 0.78 * duty) * (1 - 0.66 * (health?.severity ?? 0)) : 0,
+    // No activity, no sound (AUDIO_PLAN §14.2).
+    power: open && duty > 0 ? (0.1 + 0.78 * duty) * (1 - 0.66 * (health?.severity ?? 0)) : 0,
     rate: 0.86 + 0.16 * duty,
   });
   if (health?.hot)
@@ -118,10 +150,12 @@ export function engineNoise(
         ship.status === 'stranded'))
   )
     return [];
+  // Stored or stranded, the hull is dark: its monitor lets the loop wind down.
+  const dark = ship.status === 'warehoused' || ship.status === 'stranded';
   const level = monitor ? 0.49 : ship.status === 'docked' ? 0.16 : 0.29;
   const origin = { ...pos, selected };
   const sources: Emission[] = [
-    { ...origin, id: ship.id, clip, power: level + 0.4 * burn.heat, rate: 0.9 + burn.heat * 0.2 },
+    { ...origin, id: ship.id, clip, power: dark ? 0 : level + 0.4 * burn.heat, rate: 0.9 + burn.heat * 0.2 },
   ];
   if (ship.noxWork && ship.status === 'hovering') {
     const progress = winchProgress(ship.noxWork, at);

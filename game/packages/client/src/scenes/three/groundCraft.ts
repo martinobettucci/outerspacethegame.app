@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §§14, 17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
@@ -98,13 +99,16 @@ export function groundCraft(
 ) {
   let root: T.Group | undefined,
     signature = '',
-    aprons: Apron[] = [];
+    aprons: Apron[] = [],
+    moored: (Point & { id: string; y: number })[] = [];
   function clear() {
     if (root) disposeTree(root);
     root = undefined;
   }
   return {
     aprons: () => aprons,
+    /** Where each hull of the player stands: what is heard of it starts there. */
+    moored: () => moored,
     /** Returns true when a place moved and the overlay has to follow. */
     reconcile(
       craft: ColonyCraft | null,
@@ -128,6 +132,11 @@ export function groundCraft(
       if (key === signature) return false;
       signature = key;
       aprons = next;
+      moored = [
+        ...next.map(({ id, x, z }) => ({ id, x, z, y: APRON_DECK })),
+        ...berthed.flatMap(({ plot, spot, guest }) =>
+          hulls.has(guest.id) ? [{ id: guest.id, x: plot.x + spot.x, z: plot.z + spot.z, y: BERTH_DECK }] : []),
+      ];
       clear();
       if (!next.length && !berthed.length) return true;
       root = new T.Group();
@@ -190,6 +199,7 @@ export function groundCraft(
     dispose() {
       clear();
       aprons = [];
+      moored = [];
       signature = '';
     },
   };

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { test, expect } from '@playwright/test';
@@ -35,6 +36,7 @@ test('Hear one surface station across the camera and follow the music into trade
     await control('music', 'Home');
     await control('sfx', 'Home');
     await control('ambience', 'End');
+    await control('machines', 'End');
     await press('Escape');
     await wait(2100);
     await sample('shore', 3200);
@@ -93,6 +95,7 @@ test('Hear one surface station across the camera and follow the music into trade
     await drag(cx, cy);
     await button('Audio mixer').click();
     await control('ambience', 'Home');
+    await control('machines', 'Home');
     await wait(550);
     const zeros = await sample('zero faders', 800);
     await control('sfx', 'End');
@@ -127,6 +130,7 @@ test('Hear one surface station across the camera and follow the music into trade
     const resumed = await sample('back on', 2400);
     await button('Audio mixer').click();
     await control('ambience', 'End');
+    await control('machines', 'End');
     await control('sfx', 'End');
     await press('Escape');
     await sample('burst', 6100, async () => {

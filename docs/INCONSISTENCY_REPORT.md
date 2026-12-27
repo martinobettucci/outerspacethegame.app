@@ -67,13 +67,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : lecture de `demolitionAccount.ts` et de la montée de niveau par la mission `purpose-output`, 27 décembre. La fenêtre annonce bien le montant réellement rendu.
 - Issue retenue : à la montée de niveau, partir du prix du catalogue quand aucun paiement n’est enregistré, sauf pour une ruine héritée.
 
-### L’essai du son de la cour technique entend le mauvais côté
-
-- Status: open
-- Constat : `workshopEar.play.ts` attend un son plus fort à droite. Il le mesure plus fort à gauche.
-- Mesure : campagne O6.83 du 27 décembre, 4,2 dB de trop à gauche ; déjà rouge avant O1.81.
-- Issue retenue : `sound-near` (O1.90) le rejoue et dit si le défaut vient du jeu ou du réglage de l’essai.
-
 ### La carte des métiers ne dit pas que l’acier léger manque
 
 - Status: open

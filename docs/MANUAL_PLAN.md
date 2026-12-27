@@ -206,7 +206,9 @@ of an empty or filtered list without revealing undiscovered content.
 
 Explain the moving sound field, an installation's activity and the
 meaning of the radio's acceptance signal. Cover the speech switch,
-effects, ambience and mute using the real sound controls. See AUDIO_PLAN §9.
+effects, ambience, machines and mute using the real sound controls, what one
+hears from far and close to a thing that works, the silence of what stands
+still and the line beside the sound key. See AUDIO_PLAN §§9 and 14.
 
 Explain the music director, radio priority and optional action lighting,
 including how to retain normal phosphor colours. See AUDIO_PLAN §10.

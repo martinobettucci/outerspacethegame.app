@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 import type { ListeningDesk } from '../../../audio/listeningDesk';
 import { project, siteVoices } from '../../../audio/locations';
@@ -57,7 +58,7 @@ export function sitePickup(desk: ListeningDesk, token: object) {
       if (last === key) return;
       last = key;
       const mix = monitorMix(site, lens, ms);
-      desk.field(token, mix.points, mix.zoom, 15);
+      desk.field(token, mix.points, mix.zoom, 15, true);
     },
     release() {
       if (!closed) desk.clear(token);

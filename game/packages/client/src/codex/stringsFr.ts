@@ -53,6 +53,7 @@
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10 */
 import type { CodexStrings } from './strings';
 import { exchangeFr } from './exchangeFr';
 import { combatFr } from './combatFr';
@@ -185,7 +186,7 @@ export const codexFr = {
   buildings: {
     localOrders:
       'Sélectionnez un bâtiment actif et cherchez Fabrication d’équipement. Chaque fiche indique ce que ce site peut produire, les matériaux locaux, la durée de base et, une fois l’accessoire connu, le niveau d’atelier exigé. Un accessoire que ce monde n’a pas encore appris affiche Débloquer au lieu de Fabriquer. La vérification s’ouvre avant tout paiement. Une fiche marquée absente de l’ADN ne sera jamais fabriquée ici. Tout autre ordre indisponible précise la condition manquante. Choisissez Fabriquer puis suivez la commande sous En fabrication ici. Objets en stock réunit les pièces terminées par tous les sites de ce monde.',
-    inspection: 'Sélectionnez un bâtiment et choisissez Inspecter le site sur son portrait. Ensemble montre le bâtiment et son annexe. Machines rapproche la caméra des équipements. Glissez sur l’écran ou utilisez les flèches pour pivoter et incliner la vue. La molette ou les touches + et − règlent le zoom. La touche Début recentre la caméra. Arrêt sur image fige la vue pendant que la colonie continue de travailler. Échap vous ramène à vos réglages sans les appliquer. Le vent et les vagues continuent quand les machines sont à l’arrêt. Consultez le voyant et la fiche de production pour connaître l’état de l’installation. En cas de panne, le portrait reste visible. Choisissez Reconnecter pour relancer la caméra. Dans la salle de démonstration du développement, seule la maquette change d’activité. La caméra déplace aussi le point d’écoute. Machines rapproche les équipements. Tournez la vue pour les suivre en stéréo. L’arrêt sur image conserve le son. Réglez les ambiances dans le mélangeur audio.',
+    inspection: 'Sélectionnez un bâtiment et choisissez Inspecter le site sur son portrait. Ensemble montre le bâtiment et son annexe. Machines rapproche la caméra des équipements. Glissez sur l’écran ou utilisez les flèches pour pivoter et incliner la vue. La molette ou les touches + et − règlent le zoom. La touche Début recentre la caméra. Arrêt sur image fige la vue pendant que la colonie continue de travailler. Échap vous ramène à vos réglages sans les appliquer. Le vent et les vagues continuent quand les machines sont à l’arrêt. Consultez le voyant et la fiche de production pour connaître l’état de l’installation. En cas de panne, le portrait reste visible. Choisissez Reconnecter pour relancer la caméra. Dans la salle de démonstration du développement, seule la maquette change d’activité. La caméra déplace aussi le point d’écoute. Machines rapproche les équipements. Tournez la vue pour les suivre en stéréo. L’arrêt sur image conserve le son. Réglez leur volume avec le curseur Machines du mélangeur audio.',
     stages: (structure: number, semi: number) =>
       `Un bâtiment monte en quatre étapes, sur sa parcelle et dans l’inspection. D’abord le terrassement : la parcelle est creusée et les fondations sont coulées. L’ossature se dresse à ${structure} % des travaux, puis les murs, le toit et les gros équipements à ${semi} %. Le bâtiment terminé arrive avec la fin des travaux. Un nouveau niveau s’élève sur le bâtiment déjà debout. Une démolition suit les étapes à l’envers. Un changement de recette ne construit rien : le bâtiment reste entier. Des travaux payés par tranches avancent à chaque paiement. Sur un monde scellé, les travaux attendent. La fiche du bâtiment nomme l’étape et dit quand commence la suivante.`,
     berths:
@@ -465,7 +466,7 @@ export const codexFr = {
     editions:
       'Seuls les événements confirmés dans votre champ de vision apparaissent. Pour une porte, vous devez voir les deux extrémités. Une ouverture prévue attend encore confirmation. Avant le départ, consultez la carte pour vérifier le péage et les autorisations. L’annonce d’une nouvelle colonie nomme les peuples des colons débarqués, le plus grand groupe en premier. La suite de la vie de ce monde ne change pas ce bulletin. Seul le souverain concerné connaît la nomination d’un gouverneur. Un changement de droits peut retirer un bulletin même en pause.',
     field:
-      'L’ambiance suit la caméra. Centrez une installation et rapprochez-vous pour mieux entendre ses machines. Déplacez ou tournez la vue pour déplacer le son entre les haut-parleurs. Les machines au repos sont plus discrètes. Équipages, tuyères, réparations et incendies ont chacun leur signature sonore. Les deux aiguilles mesurent les sorties gauche et droite.',
+      'Le son suit la caméra. De loin, vous entendez le lieu dans son ensemble. Centrez un bâtiment qui travaille, un vaisseau ou un poste de la garnison et rapprochez-vous : ses machines passent devant la musique et la nature s’efface. Déplacez ou tournez la vue pour déplacer le son entre les haut-parleurs. Un bâtiment sans activité, une unité non alimentée et un vaisseau entreposé sont silencieux. Une machine qui s’arrête ralentit avant de se taire. Équipages, tuyères, réparations et incendies ont chacun leur signature sonore. Les deux aiguilles mesurent les sorties gauche et droite.',
     score:
       'La musique évolue avec les travaux, le commerce et les combats. Un passage calme suit la bataille. Le mélangeur affiche la situation même si le volume musical est à zéro. L’éclairage d’action adapte la couleur de la console. Coupez-le pour conserver les couleurs habituelles.',
     reply:
@@ -481,11 +482,11 @@ export const codexFr = {
     signal:
       'La touche CRT alterne entre écran au phosphore et image directe. Les commandes restent nettes dans les deux modes. Quand les animations sont réduites, l’ambiance et les interférences s’arrêtent. Le réglage du signal reste sur cet appareil.',
     title: 'Son',
-    lead: 'Le mélangeur se trouve dans le bandeau supérieur. Le haut-parleur coupe ou rétablit tout le son. Ouvrez le panneau voisin pour équilibrer quatre voies indépendantes accessibles au clavier.',
+    lead: 'Le mélangeur se trouve dans le bandeau supérieur. Le haut-parleur coupe ou rétablit tout le son. Ouvrez le panneau voisin pour équilibrer cinq voies indépendantes accessibles au clavier. Quand tout le son, les machines ou l’ambiance sont coupés, une courte ligne près du haut-parleur le signale.',
     sounds:
-      'Le curseur des effets règle les interrupteurs, les réponses, la sélection d’unités et de vaisseaux, les appels, les moteurs, les canons et les impacts. Un léger déclic indique un mouvement de commande. Une réponse distincte indique que l’ordre a été accepté ou refusé. Lisez le résultat à l’écran.',
+      'Le curseur des effets règle les interrupteurs, les réponses, la sélection d’unités et de vaisseaux, les appels, les poussées, les canons et les impacts. Un léger déclic indique un mouvement de commande. Une réponse distincte indique que l’ordre a été accepté ou refusé. Lisez le résultat à l’écran.',
     buses:
-      'Le volume général agit sur l’ensemble du son. La musique reste volontairement discrète pour laisser entendre l’action. L’ambiance restitue la passerelle ou le hangar. Sur une planète, le climat s’efface à l’approche d’une installation active. Les effets comprennent les confirmations brèves, comme le son émis à la sélection d’un vaisseau.',
+      'Le volume général agit sur l’ensemble du son. La musique reste volontairement discrète pour laisser entendre l’action. L’ambiance restitue la nature et l’air de la passerelle ou du hangar. La voie Machines porte tout ce qui travaille : bâtiments, vaisseaux, unités et les bruits brefs d’une salle. Les effets comprennent les confirmations brèves, comme le son émis à la sélection d’un vaisseau.',
     autoplay:
       'Le son démarre après votre premier clic ou votre première touche. Un nouvel onglet reste donc silencieux jusqu’à votre première action.',
     persistence:
@@ -494,6 +495,7 @@ export const codexFr = {
     exactMaster: 'Volume général',
     exactMusic: 'Musique de fond',
     exactAmbience: 'Ambiance',
+    exactMachines: 'Machines',
     exactSfx: 'Effets',
   },
   crusader: {

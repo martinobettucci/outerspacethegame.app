@@ -732,6 +732,7 @@ function CrusaderBody() {
   );
 }
 
+// @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10
 function AudioBody() {
   const { c } = useBook();
   // Live from @atg/shared (anti-drift, MANUAL_PLAN §2/§6.11) — never hardcoded.
@@ -765,6 +766,7 @@ function AudioBody() {
           <Fact label={c.audio.exactMaster} value={lvl(AUDIO_BUS_DEFAULTS.master)} />
           <Fact label={c.audio.exactMusic} value={lvl(AUDIO_BUS_DEFAULTS.music)} />
           <Fact label={c.audio.exactAmbience} value={lvl(AUDIO_BUS_DEFAULTS.ambience)} />
+          <Fact label={c.audio.exactMachines} value={lvl(AUDIO_BUS_DEFAULTS.machines)} />
           <Fact label={c.audio.exactSfx} value={lvl(AUDIO_BUS_DEFAULTS.sfx)} />
         </ul>
       </ExactRule>

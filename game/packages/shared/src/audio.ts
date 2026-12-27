@@ -11,6 +11,7 @@
  * and the ambience summing law all live here — never hardcoded in the client,
  * and rendered live by the Codex (docs/MANUAL_PLAN.md §6.11).
  */
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 import { ALL_BUILDING_KEYS, type BuildingKey } from './buildings.js';
 import { ALL_UNIT_KEYS, type UnitKey } from './units.js';
 import { ALL_HULL_KEYS, HULLS } from './ships.js';
@@ -52,7 +53,10 @@ export const VIEW_BGM: Record<ViewKind, BgmContext> = {
 export const AUDIO_BUS_DEFAULTS = {
   master: 1,
   music: 0.35,
+  /** Nature and the air of a place. */
   ambience: 0.5,
+  /** Everything that works, near the player or inside a room. */
+  machines: 0.5,
   sfx: 0.7,
 } as const;
 export type AudioBus = keyof typeof AUDIO_BUS_DEFAULTS;
@@ -63,6 +67,7 @@ export interface AudioPrefs {
   master: number;
   music: number;
   ambience: number;
+  machines: number;
   sfx: number;
   muted: boolean;
   responses: boolean;
@@ -74,6 +79,7 @@ export function defaultAudioPrefs(): AudioPrefs {
     master: AUDIO_BUS_DEFAULTS.master,
     music: AUDIO_BUS_DEFAULTS.music,
     ambience: AUDIO_BUS_DEFAULTS.ambience,
+    machines: AUDIO_BUS_DEFAULTS.machines,
     sfx: AUDIO_BUS_DEFAULTS.sfx,
     muted: false,
     responses: true,
@@ -150,10 +156,10 @@ export const effectSources = (key: EffectKey) => sources('effects', key);
 
 export type ListeningSpace = import('./types.js').Climate | 'bridge' | 'hangar';
 export const ENVIRONMENT_TRIM: Record<ListeningSpace, number> = {
-  temperate: 0.58,
-  cold: 0.56,
-  hot: 0.56,
-  poison: 0.54,
+  temperate: 0.32, // [TUNE]
+  cold: 0.31, // [TUNE]
+  hot: 0.33, // [TUNE]
+  poison: 0.3, // [TUNE]
   bridge: 0.32,
   hangar: 0.42,
 };
@@ -177,6 +183,88 @@ export function ambienceVoiceGain(distinctCount: number): number {
 export type ActorSound = BuildingKey | SelectableKey | 'personal' | 'probe';
 export type DriveSound = 'fire' | 'repair' | 'building' | 'coast' | 'hot';
 export type MachineSound = ActorSound | DriveSound | RoomLoop;
+/** How a working thing comes forward when one is close to it (AUDIO_PLAN §14.1). */
+export const NEARNESS = {
+  /** Proximity of a voice where its lift starts, just over the middle of a room. [TUNE] */
+  from: 0.56,
+  /** Proximity where the lift is complete. [TUNE] */
+  full: 0.92,
+  /** Gain of a voice in full lift. [TUNE] */
+  lift: 3.2,
+  /** Level of the least activity when close; full activity is 1. [TUNE] */
+  floor: 0.7,
+  /** Share of nature that remains when something works close. [TUNE] */
+  nature: 0.35,
+} as const;
+/** Power of a powered unit on watch. [TUNE] */
+export const UNIT_WATCH = 0.6;
+/** Integrated loudness (LUFS) and peak (dBFS) of each shipped loop, read with
+ * ffmpeg. A new or replaced recording takes a new line here. */
+export const LOOP_LOUDNESS: Readonly<
+  Record<BuildingKey | SelectableKey | 'personal' | 'probe' | DriveSound, readonly [number, number]>
+> = {
+  artificial_planet_yard: [-24.5, -10.3],
+  casino: [-22.9, -4.6],
+  clinic: [-23.2, -10.3],
+  commerce_district: [-28.9, -13.4],
+  crystal_extractor: [-25.6, -6.5],
+  depot: [-23.2, -6.4],
+  diplomatic_district: [-24.3, -1.4],
+  faction_hq: [-23.9, -10.5],
+  farm: [-21.2, -10.4],
+  fuelcell_plant: [-21.3, -9.6],
+  lab: [-26.1, -11.9],
+  market: [-24.0, -7.4],
+  military_district: [-23.6, -10.4],
+  mine: [-21.2, -5.6],
+  obs_station: [-27.7, -13.4],
+  probe_pad: [-22.8, -7.2],
+  refinery: [-27.6, -14.6],
+  research_center: [-24.0, -8.3],
+  residential: [-22.7, -10.5],
+  shipyard: [-20.8, -5.2],
+  smelter: [-23.5, -7.6],
+  spaceport: [-20.9, -9.1],
+  stargate_yard: [-25.6, -8.7],
+  telescope: [-23.4, -8.9],
+  terraformer: [-25.2, -9.5],
+  warehouse: [-21.4, -3.2],
+  waterworks: [-22.0, -12.7],
+  weapon_foundry: [-22.2, -3.0],
+  workshop: [-21.6, -10.1],
+  building: [-18.9, -1.7],
+  cannon: [-18.1, -3.8],
+  cargo_l: [-17.8, -3.5],
+  cargo_m: [-19.4, -3.7],
+  cargo_s: [-20.3, -2.0],
+  civil_l: [-18.0, -3.6],
+  civil_m: [-17.9, -4.4],
+  civil_s: [-18.0, -5.2],
+  coast: [-18.4, -7.1],
+  combat_l: [-18.1, -3.6],
+  combat_m: [-18.3, -3.2],
+  combat_s: [-17.8, -5.1],
+  fire: [-17.9, -3.5],
+  hot: [-18.2, -5.2],
+  personal: [-20.9, -2.5],
+  probe: [-25.9, -2.6],
+  repair: [-18.7, -2.2],
+  tank_antiair: [-22.2, -2.5],
+  tank_combined: [-17.9, -5.5],
+  tank_ground: [-18.1, -2.0],
+  turret_heavy: [-21.6, -1.9],
+  turret_light: [-26.6, -2.5],
+};
+/** Common loudness of the loops of near things, in LUFS. [TUNE] */
+export const LOOP_REFERENCE = -21.5;
+/** Highest peak that a trimmed loop reaches, in dBFS. [TUNE] */
+export const LOOP_PEAK = 1;
+/** Linear gain that brings a loop to the common loudness, held by its peak. */
+export function loopTrim(id: MachineSound): number {
+  if (isRoomLoop(id)) return 1;
+  const [loudness, peak] = LOOP_LOUDNESS[id];
+  return 10 ** (Math.min(LOOP_REFERENCE - loudness, LOOP_PEAK - peak) / 20);
+}
 export const MACHINE_LOOPS: readonly (SelectableKey | 'personal' | 'probe' | DriveSound)[] = [
   ...ALL_SELECTABLE_KEYS,
   'personal',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 */
 /** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
@@ -31,7 +32,7 @@ test('Receive only confirmed coverage and operate an isolated television', async
     await expect(tv).toHaveCount(0);
     await pause(1200);
     await button('Audio mixer').click();
-    for (const bus of ['music', 'ambience']) {
+    for (const bus of ['music', 'ambience', 'machines']) {
       await page.getByTestId('audio-slider-' + bus).click();
       await key('Home');
     }
@@ -153,6 +154,7 @@ test('Receive only confirmed coverage and operate an isolated television', async
     for (const [bus, value] of [
       ['music', 35],
       ['ambience', 50],
+      ['machines', 50],
     ] as const) {
       await page.getByTestId('audio-slider-' + bus).click();
       await key('Home');

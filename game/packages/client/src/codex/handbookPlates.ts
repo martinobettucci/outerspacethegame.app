@@ -11,6 +11,7 @@
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
+/** @spec docs/BACKLOG.md#O1-90 | docs/DESIGN_SYSTEM_APP.md §14.143 | docs/MANUAL_PLAN.md §10 */
 /**
  * Bilingual topical index of the in-game manual.
  *
@@ -425,6 +426,7 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
         'spatialization',
         'spatial audio',
         'ambience',
+        'machines',
       ],
     },
     fr: {
@@ -439,6 +441,7 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
         'spatialisation',
         'audio spatial',
         'ambiance',
+        'machines',
       ],
     },
   },

@@ -14,6 +14,7 @@
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-90 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 import {
   AUTO_TRADE_MAX_COST_PER_T, FREE_GROUND_BUFFER, PROBE, FUEL_TRANSFER_RADIUS_PC, STORAGE_BRAKE_START, type Archetype,
 } from '@atg/shared';
@@ -151,7 +152,9 @@ export const fr = {
     master: 'Général',
     music: 'Musique',
     ambience: 'Ambiance',
+    machines: 'Machines',
     sfx: 'Effets',
+    silent: { all: 'Son coupé', machines: 'Machines coupées', ambience: 'Ambiance coupée', both: 'Machines et ambiance coupées' },
     hint: 'Zoomez pour entendre un site. Tournez la caméra pour déplacer le son dans le champ stéréo. La musique suit les travaux, les échanges et les combats.',
   },
   galaxy: {

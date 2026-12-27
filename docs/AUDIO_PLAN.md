@@ -127,9 +127,11 @@ clip. The transient `game/scripts/.audio-tmp/` scratch is gitignored.
 
 Web Audio graph: `source → voiceGain → busGain → masterGain → destination`.
 
-- **Four buses:** `master`, `music`, `ambience`, `sfx`.
+- **Five buses:** `master`, `music`, `ambience` (nature and the air of a
+  place), `machines` (buildings, hulls, garrison, works, emergencies and the
+  sounds of the rooms), `sfx`.
 - **Background volume:** `music` bus defaults to **0.35** (low, under gameplay);
-  `ambience` 0.50; `sfx` 0.70; `master` 1.0. These are the "background volume"
+  `ambience` 0.50; `machines` 0.50; `sfx` 0.70; `master` 1.0. These are the "background volume"
   the owner asked for — BGM never competes with SFX.
 - **Ambience summing:** individual sources per installation, at most eight
   dominant local voices (§9.1).
@@ -145,7 +147,12 @@ Web Audio graph: `source → voiceGain → busGain → masterGain → destinatio
   it and starts the current context's BGM. No sound is forced before a gesture.
 - **Controls (UI):** a compact control in the `GameShell` ribbon — Lucide
   `Volume2` / `VolumeX` mute toggle + per-bus sliders (master/music/ambience/
-  sfx). Keyboard-accessible, focus-visible, labelled (CLAUDE.md §22).
+  machines/sfx). Keyboard-accessible, focus-visible, labelled (CLAUDE.md §22).
+  Beside the key, a line says when the sound is off: muted, the general level at
+  zero or no audio device («Sound off»), or one of `ambience` and `machines` at
+  zero.
+- **An earlier setting is kept:** a stored profile without `machines` takes its
+  `ambience` level for both.
 - **Persistence (CLAUDE.md §11):** volumes + mute are an **explicit user
   setting** (dragging a slider / clicking mute = explicit action, category 3),
   persisted in `localStorage` under `atg.audio`. No consent modal is required
@@ -316,13 +323,14 @@ Nearby sound regains treble, distant motion falls away. Use the same rule
 for piers, vessels on the chart and units framed in Defense. Never use a
 hidden entity, hidden plant state or an unobserved event as a cue.
 
-A stopped machine has a quiet standby state. Active industry follows
+A stopped machine is silent, after a short slow-down. Active industry follows
 effective output, service activity follows staffing and paid work follows
 its actual state. A derelict site without workers cannot sound like a
 busy mill. Hear a fire while it burns, a repair crew only while deployed.
 Give each ground family and hull its own loop. Account for a working
-engine, deceleration and idle. Inactive stored equipment has no live
-drive on the chart. The bay can monitor the selected machine at rest.
+engine, deceleration and idle. Stored, stranded and abandoned equipment
+is silent, on the chart and in its monitor. The bay can monitor the
+selected machine at the dock.
 Never sustain thrust after a ship changes state or leaves the scene.
 Climate, bridge, score and interface remain independent of positioning.
 
@@ -724,7 +732,8 @@ O1.78. Every sound of a room comes from a thing on the screen. Its movement
 starts it and stops it, and its place gives left and right, near and far. The
 room uses the engine of §§8–9: the same buses, volumes, mute and voice limit.
 `sideview/chorus.ts` names what sounds and where, `sideview/microphone.ts` turns
-it into what the player hears.
+it into what the player hears. All of it is machine sound: it follows the
+`machines` slider, short sounds included.
 
 ### 13.1. What sounds
 
@@ -784,3 +793,64 @@ brings it back, about 12 dB apart, in both rooms.
 
 Measured on the output, RMS: colony −30 dB, warehouse −37 dB, spaceport −41 dB,
 colony again −30 dB. The crane reaches −14 dB at the peak.
+
+## 14. A working place is heard (O1.90)
+
+Rule: DESIGN_SYSTEM_APP §14.143. From far, one hears the city. Close to one
+thing that works, its loop is clearly heard above the score and nature at the
+default levels.
+
+### 14.1. Nearness
+
+The mix of §9 gives each voice a proximity between 0 and 1, from the zoom and
+the distance to the middle of the picture. Above `from`, the voice is lifted
+progressively, in full at `full`. The value of `from` is just over the
+proximity of the middle of a room, so that rooms keep their mix. An inspection
+(site monitor, hull monitor, single unit profile) is lifted whatever its camera
+shows; its proximity is the square root of the focus of that camera, so that the closer
+shot is still the louder one. A lifted voice also has its recording brought to a common loudness, and
+the range of its activity narrowed, so that a slow line is still heard.
+
+| Value `[TUNE]` | Meaning |
+|---|---|
+| `NEARNESS.from` 0.56, `full` 0.92 | proximity where the lift starts and is complete |
+| `NEARNESS.lift` 3.2 (+10 dB) | gain of a voice in full lift |
+| `NEARNESS.floor` 0.7 | level of the least activity when close; full activity is 1; zero is silent |
+| `NEARNESS.nature` 0.35 (−9 dB) | what remains of the environment when something works close |
+| `ENVIRONMENT_TRIM` climates 0.30 to 0.33 | nature, about 5 dB under its former level |
+| `LOOP_REFERENCE` −21.5 LUFS, `LOOP_PEAK` +1 dBFS | common loudness of the loops, limited by their peak |
+| `UNIT_WATCH` 0.6 | power of a powered unit on watch |
+
+A voice in full lift goes above unity; the stage holds it under a gain of 6 and
+the master limiter holds the sum. The energy budget of §9 is applied before the
+lift.
+
+`LOOP_LOUDNESS` keeps the integrated loudness and the peak of each shipped loop,
+read with `ffmpeg -i <file>.ogg -af ebur128` and `astats`. A new or replaced
+recording takes a new line there.
+
+### 14.2. What sounds, and where
+
+| Thing | Recording | Submitted by |
+|---|---|---|
+| 29 buildings | `ambience/<building>` | colony, site monitor, room |
+| 9 hulls, personal ship, probe | `machine/<hull>` | chart, hull monitor, colony (hulls drawn on the ground and at berths), rooms, unit and hull profile |
+| 6 ground units | `machine/<unit>` | colony (posts of the garrison), unit profile, replayed encounter of Defense |
+| Crusader | `machine/civil_l`, the recording of the large civil hull | as a hull |
+| Gate, artificial world, settlement dome | none | not heard: their recordings are not made |
+| Fire, repair, construction, thrust, braking | `machine/fire`, `repair`, `building`, `hot`, `coast` | colony, monitor, chart |
+
+A thing whose activity is zero is silent: an idle or closed building, an
+unpowered unit, a stored or stranded hull. Its loop slows and dies in about a
+second and a half. A sound that only leaves the picture fades at once, as
+before.
+
+### 14.3. Evidence
+
+`client/src/audio/nearSound.test.ts` computes, for every building, hull and
+unit, the level near and far from the loudness of its recording, against the
+score and nature; it also proves the silence at zero, the voice limit and the
+separate faders. `proof/nearSound.play.ts` measures the same families at the
+output of the browser. It compares families with the ear weighting of loudness
+measurement (a high shelf at 1.7 kHz, a high-pass at 38 Hz) and prints the plain
+levels beside it: the score carries far more low energy than the loops.

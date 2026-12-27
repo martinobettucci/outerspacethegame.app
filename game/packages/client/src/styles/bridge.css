@@ -120,6 +120,9 @@
 .ls-ribbon .ls-audio {border:0;gap:3px}
 .ls-ribbon .ls-audio__more {padding:0}
 .ls-ribbon .ls-audio__toggle[aria-pressed=true] {color:#ffb079}
+/* @spec docs/BACKLOG.md#O1-90 | docs/DESIGN_SYSTEM_APP.md §13/14.143: what cannot be heard. */
+.ls-ribbon .ls-audio__off {align-self:center;max-width:11ch;color:#ffb079;font-size:11px;line-height:1.2;text-align:right}
+.ls-ribbon .ls-audio__off:empty {position:absolute;width:0;overflow:hidden}
 .ls-ribbon :is(.ls-audio__toggle,.ls-audio__more,.ls-ribbon__logout,.atg-signal,.dip-indicator,.sim-clock):hover {
   filter:brightness(1.28);
 }
@@ -396,8 +399,8 @@
 .ls-shell .ls-ribbon .atg-signal[aria-pressed=true] {color:var(--light-warm)}
 .ls-shell .ls-ribbon .ls-audio__toggle {display:flex;align-items:center;gap:6px;padding:0 5px}
 .ls-audio__panel {
-  width:360px;max-width:90vw;
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;
+  width:440px;max-width:90vw;max-height:calc(100dvh - 80px);overflow-y:auto;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;
   background:var(--bezel);border:1px solid #070f16;border-radius:7px;
   box-shadow:inset 1px 1px #d5faff45,inset -2px -2px #04080c,0 12px 26px #0009;
   padding:12px;

@@ -196,6 +196,43 @@ describe('LocalStage', () => {
     expect(ctx.sources).toHaveLength(1);
   });
 
+  // @verifies docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2
+  it('lets a stopped machine slow down and die instead of cutting it', async () => {
+    const { ctx, stage, bring } = rig();
+    await bring(machine('a'));
+    ctx.advance(0.5);
+    stage.update([], new Set(['a']));
+    const source = nth(ctx.sources, 0);
+    const gain = nth(ctx.gains, 0).gain;
+    expect(source.stopAt - ctx.currentTime).toBeGreaterThan(1.2);
+    expect(gain.at(ctx.currentTime + 0.3)).toBeGreaterThan(0.2);
+    expect(gain.at(source.stopAt)).toBeLessThan(0.02);
+    expect(source.playbackRate.at(ctx.currentTime + 1)).toBeLessThan(0.7);
+    ctx.advance(2);
+    expect(source.ended).toBe(true);
+  });
+
+  it('gives its speed back to a machine that starts again while it winds down', async () => {
+    const { ctx, stage, bring } = rig();
+    await bring(machine('a'));
+    ctx.advance(0.5);
+    stage.update([], new Set(['a']));
+    ctx.advance(0.4);
+    stage.update([machine('a')]);
+    ctx.advance(3);
+    const source = nth(ctx.sources, 0);
+    expect(ctx.sources).toHaveLength(1);
+    expect(source.ended).toBe(false);
+    expect(source.playbackRate.at(ctx.currentTime)).toBeCloseTo(1, 3);
+    expect(nth(ctx.gains, 0).gain.at(ctx.currentTime)).toBeCloseTo(0.8, 3);
+  });
+
+  it('holds a lifted voice above unity', async () => {
+    const { ctx, bring } = rig();
+    await bring(machine('a', { gain: 2.4 }));
+    expect(nth(ctx.gains, 0).gain.at(2)).toBeCloseTo(2.4, 3);
+  });
+
   it('revives a fading voice without a jump in gain or pan', async () => {
     const { ctx, stage, bring } = rig();
     await bring(machine('a', { pan: -1 }));
@@ -310,17 +347,18 @@ describe('LocalStage', () => {
     expect(ctx.sources).toHaveLength(1);
   });
 
+  // A near voice goes above unity, up to the ceiling of AUDIO_PLAN §14.1.
   it('skips non-finite and duplicate entries and clamps ranges', async () => {
     const { ctx, resolve, bring } = rig();
     await bring(
       machine('bad', { gain: NaN }),
       machine('worse', { rate: Infinity }),
-      machine('ok', { pan: 9, gain: 9, cutoff: 1e9, rate: 99 }),
+      machine('ok', { pan: 9, gain: 90, cutoff: 1e9, rate: 99 }),
       machine('ok', { clip: 'duplicate' }),
     );
     expect(resolve.mock.calls.map((c) => c[0])).toEqual(['ok.wav']);
     expect(nth(ctx.pans, 0).pan.at(1)).toBe(1);
-    expect(nth(ctx.gains, 0).gain.at(2)).toBeCloseTo(1, 6);
+    expect(nth(ctx.gains, 0).gain.at(2)).toBeCloseTo(6, 6);
     expect(nth(ctx.filters, 0).frequency.at(1)).toBe(20000);
     expect(nth(ctx.sources, 0).playbackRate.at(1)).toBe(4);
   });
