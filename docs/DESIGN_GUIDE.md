@@ -733,7 +733,8 @@ is never politics-gated). [TUNE: exact matrix lives in data.]
   base × {1, 1.6, 2.0} [TUNE]. Per archetype: Militarist production interval
   ×0.85/×0.75 (a rate, NOT extra queues);
   Industrialist −25/−40/−50% on **durations only (build/retool/queue), never
-  batches/day**, instant retool ≤ 1 switch/24 h; Civic illness decay
+  batches/day**, instant retool ≤ 1 switch/24 h **for the whole world**
+  (2026-12-27, any building counts), the others at the normal duration; Civic illness decay
   ×2/×2.5/×3, settler risk ÷2/÷3/÷4; Mercantile daily limits +0/50/100%;
   Diplomatic +10 pings & +2 share slots per extra; Scientific **intel bonus
   hard-capped at +1 tier** (extras give unlock −5% each, inside the −50%
