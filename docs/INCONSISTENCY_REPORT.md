@@ -74,13 +74,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : 27 décembre, 1 échec, puis 55 reprises du fichier sans échec, dont 12 en même temps. Cause inconnue.
 - Issue retenue : garder l’essai tel quel. Au prochain échec, relever les entrées et la version de Node, puis chercher la cause.
 
-### Récupérer un vaisseau trop grand pour le port dit d’attendre un quai
-
-- Status: open
-- Constat : un port de niveau 1 n’a que deux quais S. Un vaisseau M rangé là ne pourra jamais ressortir, mais la touche Récupérer reste active et le refus dit d’attendre un quai libre.
-- Mesure : parcours `longwatch`, 27 décembre, Aldebaran sur Ormir ; `retrieveShip` (`server/src/services/ships.ts`) et `checkBerth` (`diplomacyPorts.ts`).
-- Issue retenue : le refus et l’onglet Quai disent la taille du quai qui manque et le niveau de port qui l’apporte. La touche est inactive avec ce motif, comme la touche Warehouse sans port.
-
 ### L’avance de l’écope est acquise même si l’étoile disparaît
 
 - Status: open
