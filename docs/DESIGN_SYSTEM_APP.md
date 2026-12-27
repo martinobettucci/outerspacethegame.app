@@ -2327,6 +2327,10 @@ The review of a level up shows, in this order: what the building is for (§14.13
 
 Missing goods or a refusal are named before the payment. Cancel, the close key and Escape pay nothing. Only the key that names the price pays, once, even after a double click. The focus opens on Cancel, never on the key that pays.
 
+**Dismantling a building.** The key opens the same review instead of « Click again to confirm ». It shows a table of goods: what was really paid for this building since the start (placement and every level paid), what comes back, which is half of it, and what the store holds afterwards. It says that the goods come back at once, that the unlock of the technology is not part of it, that the plot is free after 6 hours and that the building stops at once. It also names what is lost with the building: its governor, works in progress. A building that nobody paid for (ruin, colony kit) says « nothing comes back » and why. The amounts are those of the server, computed by the function that pays them, never a second calculation in the screen. The message after the order repeats the goods received.
+
+**Recycling an accessory** follows the same review, with half of its fabrication cost, good by good.
+
 ### 14.143 · What works moves and is heard (O1.90 to O1.93)
 
 One reading drives the machines, the lights and the sound of a thing: its real activity as served by the server. They never disagree.
