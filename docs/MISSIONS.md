@@ -25,6 +25,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/start-anyway-u/MISSION.md` | `start-anyway` (O5.32 : un chantier démarre quel que soit le stock, code dicté) | lancée le 27/12 à 20:31, détachée (charge prévue : 1 h, 0 $, 2 Go) |
+| `scripts/opencode-sandbox`, Qwen 3.6 ou Gemini Flash Lite | `.tmp/claude/played-fixes-13-u/MISSION.md` | `played-fixes-13` (O6.83 : `harbour` fait glisser la vue depuis un endroit sans repère, code dicté ; reçoit aussi les corrections de la tranche 19) | session de l'outillage ; à lancer sur Qwen après `start-anyway`, sinon sur Gemini le 28/12 à 9:00 (charge prévue : 5 min, 0 $, 1 Go) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
