@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
@@ -105,6 +106,14 @@ export const RETOOL_HOURS = 24;
  * (DG §4.1) — au-delà de la fenêtre, le retool standard s'applique
  * [TUNE-v1 interp]. */
 export const INSTANT_RETOOL_WINDOW_HOURS = 24;
+
+/** Earliest real millisecond at which this world can change a building
+ * immediately. Only an all-industrialist government has a window. */
+export function nextInstantRetoolMs(lastMs: number | null, timeScale: number, nowMs: number): number {
+  if (lastMs === null) return nowMs;
+  const windowMs = Math.ceil(INSTANT_RETOOL_WINDOW_HOURS * 3_600_000 / timeScale);
+  return Math.max(nowMs, lastMs + windowMs);
+}
 
 const half = (b: CostBundle): CostBundle =>
   Object.fromEntries(

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
+/** @verifies docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Industry”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §3.3/§5.1/§6. */
 /**
  * Intégration retool (DG §5.1 « re-targeting = 24 h retool » ; §4.1
@@ -6,11 +8,16 @@
  * instantané et sa fenêtre, gisement pris par un autre, refus directs
  * (CLAUDE.md §10).
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { INSTANT_RETOOL_WINDOW_HOURS, projectPlanetIntel, RETOOL_HOURS } from '@atg/shared';
+import { config } from '../../src/config.js';
+import { readPlanetFull } from '../../src/services/planetReading.js';
+import { landShip, undockShip } from '../../src/services/ships.js';
+import { orderTransaction } from '../../src/services/orderTransaction.js';
+import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { registerPlayer } from '../../src/services/players.js';
-import { planetDetail, retoolBuilding } from '../../src/services/planets.js';
+import { demolishBuilding, planetDetail, retoolBuilding } from '../../src/services/planets.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { createTestPool, LUCK_PEPPER } from './helpers.js';
@@ -128,16 +135,18 @@ describe('chemin instantané Industrialist (≤ 1 switch/24 h)', () => {
     let b = await building(mine);
     expect(b.status).toBe('active');
     expect(b.recipe).toBe('extract:silicon');
-    expect(Number(b.config.lastInstantRetoolMs)).toBe(t0);
+    expect(b.config.lastInstantRetoolMs).toBeUndefined();
+    expect((await planetDetail(pool, indus, indusStarter, t0)).nextInstantRetoolMs)
+      .toBe(t0 + INSTANT_RETOOL_WINDOW_HOURS * 3600e3 / config.TIME_SCALE);
 
     // 23 h plus tard : la fenêtre est occupée → retool STANDARD.
     const r2 = await retoolBuilding(pool, indus, indusStarter, mine, 'extract:carbon', {
-      nowMs: t0 + 23 * 3600e3,
+      nowMs: t0 + 23 * 3600e3 / config.TIME_SCALE,
     });
     expect(r2.instant).toBe(false);
     b = await building(mine);
     expect(b.status).toBe('retooling');
-    // Remise active pour la suite (l'événement réel est à +24 h).
+    // Remise active pour isoler le contrôle de la fenêtre du monde.
     await pool.query(
       `UPDATE buildings SET status = 'active', completes_at = NULL WHERE id = $1`,
       [mine],
@@ -150,7 +159,7 @@ describe('chemin instantané Industrialist (≤ 1 switch/24 h)', () => {
 
     // 25 h après le premier switch : fenêtre libre → instantané à nouveau.
     const r3 = await retoolBuilding(pool, indus, indusStarter, mine, 'extract:hydrogen', {
-      nowMs: t0 + 25 * 3600e3,
+      nowMs: t0 + 25 * 3600e3 / config.TIME_SCALE,
     });
     expect(r3.instant).toBe(true);
   });
@@ -193,5 +202,130 @@ describe('refus directs (§10) et gisements', () => {
     await expect(
       retoolBuilding(pool, indus, indusStarter, other, 'extract:hydrogen'),
     ).rejects.toMatchObject({ code: 'deposit_taken' });
+  });
+});
+
+const defaultScale = config.TIME_SCALE;
+describe.each([1, 3600])('one privilege for the whole world at ×%i', timeScale => {
+  const hour = 3_600_000 / timeScale;
+  const windowMs = INSTANT_RETOOL_WINDOW_HOURS * hour;
+  const duration = RETOOL_HOURS * 0.75 * hour;
+  let owner: string, home: string, first: string, second: string;
+  const view = (nowMs: number) => planetDetail(pool, owner, home, nowMs);
+  const change = (buildingId: string, recipe: string, nowMs: number) =>
+    retoolBuilding(pool, owner, home, buildingId, recipe, { nowMs, timeScale });
+
+  // Run only this building's queued event. Other careers in the file
+  // have their own clocks and may be days apart.
+  const finish = (buildingId: string, kind: 'demolition_complete' | 'retool_complete') =>
+    orderTransaction(pool, async client => {
+      const { rows: [event] } = await client.query(
+        `UPDATE events SET processed_at = due_at
+         WHERE payload->>'buildingId'=$1 AND kind=$2 AND processed_at IS NULL
+         RETURNING id, payload, due_at`, [buildingId, kind]);
+      await baseHandlers(timeScale)[kind]!(client, {
+        kind, id: event.id, payload: event.payload, dueAt: event.due_at,
+      });
+    });
+
+  beforeEach(async () => {
+    Object.assign(config, { TIME_SCALE: timeScale });
+    const seed = randomUUID();
+    const player = await registerPlayer(pool, {
+      email: seed + '@test.local', displayName: 'Forge' + seed.slice(0, 6), politics: 'industrialist',
+      password: 'Test-flight-47', universeSeed: seed, luckPepper: LUCK_PEPPER,
+    });
+    owner = player.playerId;
+    home = player.spawn.starterPlanetId;
+    first = await newMine(home, 0, 'extract:ore');
+    second = await newMine(home, 1, 'extract:carbon');
+  });
+  afterEach(() => { Object.assign(config, { TIME_SCALE: defaultScale }); });
+
+  it('stops the second mine until delivery, even after the first is gone, then reopens exactly', async () => {
+    const now = Date.now(), opens = now + windowMs;
+    expect((await view(now)).nextInstantRetoolMs).toBe(now);
+    expect(await change(first, 'extract:silicon', now)).toEqual({ instant: true, completesAt: null });
+    expect((await view(now)).nextInstantRetoolMs).toBe(opens);
+    const stop = await change(second, 'extract:lithium', now + 1);
+    const end = now + 1 + duration;
+    expect(stop).toEqual({ instant: false, completesAt: new Date(end) });
+    await demolishBuilding(pool, owner, home, first, { nowMs: now + 2, timeScale });
+    await finish(first, 'demolition_complete');
+    const stopped = await view(end - 1);
+    expect(stopped.buildings.some(b => b.id === first)).toBe(false);
+    expect(stopped.nextInstantRetoolMs).toBe(opens);
+    expect(stopped.buildings.find(b => b.id === second)).toMatchObject({
+      status: 'retooling', completesAt: new Date(end).toISOString(), effBatchesPerDay: null,
+    });
+    expect(stopped.shift!.posts.some(p => p.buildingId === second)).toBe(false);
+    expect(stopped.idle.some(p => p.buildingId === second)).toBe(false);
+    expect(stopped.stock.lithium?.ratePerDay ?? 0).toBe(0);
+    await finish(second, 'retool_complete');
+    expect((await view(end)).buildings.find(b => b.id === second)?.effBatchesPerDay).toBeGreaterThan(0);
+    expect((await view(opens - 1)).nextInstantRetoolMs).toBe(opens);
+    expect((await change(second, 'extract:ore', opens)).instant).toBe(true);
+    expect((await view(opens)).nextInstantRetoolMs).toBe(opens + windowMs);
+  });
+
+  it('serializes competing orders and keeps the reading private', async () => {
+    const now = Date.now();
+    const orders = await Promise.all([
+      change(first, 'extract:silicon', now), change(second, 'extract:lithium', now),
+    ]);
+    expect(orders.filter(o => o.instant)).toHaveLength(1);
+    expect(orders.find(o => !o.instant)?.completesAt?.getTime()).toBe(now + duration);
+    expect((await view(now)).nextInstantRetoolMs).toBe(now + windowMs);
+    await expect(planetDetail(pool, merc, home, now)).rejects.toMatchObject({ code: 'forbidden' });
+    const { rows: [world] } = await pool.query('SELECT * FROM bodies WHERE id=$1', [home]);
+    const full = await readPlanetFull(pool, world, now, 4);
+    for (const tier of [1, 2, 3, 4] as const) {
+      const reading = projectPlanetIntel(tier, full);
+      expect(reading.id).toBe(home);
+      expect(JSON.stringify(reading)).not.toMatch(/lastInstantRetoolMs|nextInstantRetoolMs/);
+    }
+  });
+
+  it('honours the latest old mine mark even after its demolition', async () => {
+    const now = Date.now();
+    await pool.query(`UPDATE bodies SET config=config || jsonb_build_object('lastInstantRetoolMs',$2::bigint)
+      WHERE id=$1`, [home, now - 2 * hour]);
+    for (const [id, at] of [[first, now], [second, now - hour]]) {
+      await pool.query(`UPDATE buildings SET config=config || jsonb_build_object('lastInstantRetoolMs',$2::bigint)
+        WHERE id=$1`, [id, at]);
+    }
+    expect((await view(now)).nextInstantRetoolMs).toBe(now + windowMs);
+    const gone = await demolishBuilding(pool, owner, home, first, { nowMs: now, timeScale });
+    await finish(first, 'demolition_complete');
+    const at = gone.completesAt.getTime();
+    expect((await view(at)).nextInstantRetoolMs).toBe(now + windowMs);
+    expect((await change(second, 'extract:silicon', at)).instant).toBe(false);
+  });
+
+  it('follows a departing and returning ship and denies instant changes to a mixed government', async () => {
+    const { rows: [ship] } = await pool.query(
+      "SELECT id FROM ships WHERE owner_id=$1 AND hull_category='personal'", [owner]);
+    const now = Date.now();
+    expect((await change(first, 'extract:silicon', now)).instant).toBe(true);
+    await undockShip(pool, owner, ship.id);
+    expect((await view(Date.now())).nextInstantRetoolMs).toBeNull();
+    await landShip(pool, owner, ship.id, { timeScale });
+    expect((await view(Date.now())).nextInstantRetoolMs).toBe(now + windowMs);
+    await pool.query(`INSERT INTO npcs (gender, face, owner_id, people, role, rarity, stat_rolls, bound_host_type, bound_host_id)
+      VALUES ('she', 1, $1, 'human', 'scientist', 'rare', '{}', 'planet', $2)`, [owner, home]);
+    const open = now + windowMs;
+    expect((await view(open)).nextInstantRetoolMs).toBeNull();
+    expect((await change(second, 'extract:lithium', open)).completesAt?.getTime()).toBe(open + duration);
+  });
+
+  it('shares a farm replacement with the yard, but fitting an empty line is free', async () => {
+    const { rows: [farm, yard] } = await pool.query(
+      `INSERT INTO buildings(body_id,key,level,tile_index,status,recipe)
+       VALUES ($1,'farm',2,2,'active','food_1'), ($1,'shipyard',1,3,'active','engine_hot') RETURNING id`, [home]);
+    const now = Date.now();
+    expect((await retoolBuilding(pool, owner, home, farm.id, 'food_2', { nowMs: now, timeScale, line: 1 })).instant).toBe(true);
+    expect((await view(now)).nextInstantRetoolMs).toBe(now);
+    expect((await change(farm.id, 'food_3', now)).instant).toBe(true);
+    expect((await change(yard.id, 'engine_cold', now)).completesAt?.getTime()).toBe(now + duration);
   });
 });

@@ -437,8 +437,9 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   - **Militarist** — the war monopoly: unit & weapon production, conquest ops.
   - **Mercantile** — innate trading of survival resources + fuel with a
     keep-for-self floor (the merchant-planet exception).
-  - **Industrialist** — *forge world*: industry retooling is instant and
-    build/production times are reduced.
+  - **Industrialist** — *forge world*: industrialists governing alone can change
+    one building at once every 24 game hours across the whole world. A
+    docked personal ship counts. They shorten timed changes and construction.
   - **Scientific** — *deep sight*: its telescopes & probes reveal scanned
     planets' tech-DNA, deposits and quality (+1 intel tier) — intel becomes a
     sellable good, shareable like telescopes.

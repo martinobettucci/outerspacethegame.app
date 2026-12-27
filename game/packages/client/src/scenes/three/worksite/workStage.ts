@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
@@ -36,7 +37,7 @@ import { siteLamps } from '../sky/siteLamps';
 import { SurfaceLibrary } from '../surfaces';
 import { ownViewport } from '../viewport';
 import { equipment, type Actuator } from './equipment';
-import { deckY, dockMachine, houseX, equipmentBounds, machineTop, rigX } from './mount';
+import { machineDrive, deckY, dockMachine, houseX, equipmentBounds, machineTop, rigX } from './mount';
 import { serviceYard } from './serviceYard';
 import { equipped, houseSignature, mechanismFor, progressOf, type SiteReading } from './site';
 import { WorkLens, type LensKey, type WorkAngle } from './workLens';
@@ -274,7 +275,9 @@ export async function inspectWorksite(
     const sea = orbital ? null : ocean(climate);
     if (sea) scene.add(sea.sea);
     if (platform) scene.add(platform.root);
-    scene.add(serviceYard(climate), berth);
+    const yard = serviceYard(climate);
+    const drive = machineDrive(actor, yard);
+    scene.add(yard, berth);
     picture = new Picture(
       renderer,
       { bloom: 0.28, contact: 1.33, exposure: 1.03, samples: 2 },
@@ -312,7 +315,7 @@ export async function inspectWorksite(
         actor!.serve?.(cropsOf(frame.site.building) ?? []);
         const weather = frame.site.worldId && (lamps || actor!.group.userData.skyMachine)
           ? skyNow({ id: frame.site.worldId, climate, artificial: orbital }, still) : undefined;
-        actor!.tick(seconds, load, still, weather);
+        drive(seconds, load, still, frame.site.building.status === 'retooling', weather);
         turnPage(still ? Date.now() : heldTime, Math.min(0.1, seconds - elapsed), still);
         elapsed = seconds;
         signal(seconds, weather, still, load);

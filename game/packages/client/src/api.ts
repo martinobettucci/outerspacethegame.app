@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -319,6 +320,10 @@ export interface AmmSlotRaw {
 export interface PlanetDetail extends StorageReading {
   /** Available only with the full owner detail. */
   power?: import('@atg/shared').PowerSummary;
+  nextInstantRetoolMs: number | null;
+  serverNowMs: number;
+  /** Local clock at receipt, to count down from the server reading. */
+  receivedAtMs?: number;
   hibernation?:{mode:'packing'|'sealed';orderedMs:number;dueMs:number;sealedMs:number|null;calendar: {total:number;nextMs:number|null;groups:{key:'people'|'sites'|'factory'|'defence'|'world'|'other';count:number;nextMs:number}[]}};
   foundingStock?:{water:number;foods:import('@atg/shared').FoodStock;oxygen:number;orbitOxygen:number};
   awaitingFounders?:boolean;
@@ -614,7 +619,11 @@ export const api = {
     }>('GET', '/galaxy'),
   /** @spec docs/BACKLOG.md#O5-21 | docs/DAT.md §14.104 */
   sight: () => call<{ circles: import('@atg/shared').SightCircle[] }>('GET', '/galaxy/sight'),
-  planet: (id: string, viewer?: string) => call<PlanetDetail>('GET', `/planets/${id}`, undefined, viewer),
+  planet: async (id: string, viewer?: string) => {
+    const planet = await call<PlanetDetail>('GET', `/planets/${id}`, undefined, viewer);
+    planet.receivedAtMs = Date.now();
+    return planet;
+  },
   orbitalDelivery:(world:string,payload:import('@atg/shared').OrbitalContribution)=>
    call<import('@atg/shared').HabitatProject>('POST','/planets/'+world+'/orbital-delivery',payload),
   orbitalLaunch:(world:string,payload:import('@atg/shared').HabitatLaunch)=>

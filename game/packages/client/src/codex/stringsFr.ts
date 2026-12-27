@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -225,13 +226,13 @@ export const codexFr = {
     retool:
       'Sélectionnez un bâtiment en activité, choisissez Changer d’outillage, puis une recette. Le bâtiment reprend avec la nouvelle recette, le même personnel et la même cadence. Il doit fonctionner et ne pas être en réparation. Deux extracteurs ne peuvent pas exploiter le même gisement.',
     retoolPause: (hours: number) =>
-      `Le changement prend normalement ${hours} heures de jeu. Jusqu’à la fin, le bâtiment ne produit rien et ne consomme aucun ingrédient. Vous ne pouvez pas l’annuler. Revenir à l’ancienne recette demande un second arrêt.`,
+      `Le changement prend normalement ${hours} heures de jeu. Pendant un changement minuté, le bâtiment ne produit rien et ne consomme aucun ingrédient. À la ferme, seule la production remplacée s’arrête. Vous ne pouvez pas annuler l’ordre. Revenir à l’ancienne recette demande un autre changement.`,
     retoolBefore:
-      'Avant de confirmer, vérifiez le stock de ce que ce bâtiment fournit. D’autres bâtiments peuvent en manquer pendant l’arrêt. Son personnel compte comme sans emploi jusqu’à la reprise. Le minuteur du bâtiment indique le temps restant.',
+      'Avant de confirmer, vérifiez le stock de ce que ce bâtiment fournit. D’autres bâtiments peuvent en manquer pendant l’arrêt. Pendant un arrêt complet, son personnel compte comme sans emploi. Le minuteur du bâtiment indique le temps restant.',
     retoolYard:
       'Un chantier naval change ses moteurs de la même façon. Il ne peut pas commencer de nouvelle coque pendant l’arrêt.',
     retoolGovernment: (hours: number) =>
-      `Les gouverneurs industriels raccourcissent l’arrêt. S’ils sont seuls à gouverner le monde, un bâtiment change aussitôt de recette, au plus une fois toutes les ${hours} heures de jeu. Un second changement dans ce délai demande l’arrêt raccourci.`,
+      `Les industriels raccourcissent l’arrêt. Quand ils gouvernent seuls, tous les bâtiments du monde se partagent un changement immédiat toutes les ${hours} heures de jeu. Votre vaisseau personnel compte tant qu’il est à quai. « Immédiatement » signifie sans arrêt. Une fois ce privilège utilisé, même ailleurs sur ce monde, vous voyez la durée de l’arrêt et le délai avant le prochain changement immédiat. Ajouter une nourriture sur une ligne libre ne consomme pas ce privilège.`,
     press: (hours: number) =>
       `Pour transmettre une technologie, choisissez un spatioport actif puis Presse à plans. Sélectionnez un bâtiment connu de ce monde. Vérifiez les matériaux et imprimez un exemplaire. Le port paie tout le coût de recherche en matériaux locaux. L’impression prend normalement ${hours} heures de jeu. Consultez la file de fabrication avant le chargement. Un plan imprimé occupe une place en soute. Vous ne pouvez ni l’installer ni le démonter.`,
     reader:

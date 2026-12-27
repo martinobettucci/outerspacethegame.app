@@ -1,6 +1,8 @@
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 import { leaveParking } from './portLedger.js';
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { keepRetoolMark } from './retool.js';
 import { takenBy } from './demolitionAccount.js';
 import { workOf } from './works.js';
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
@@ -202,6 +204,7 @@ export async function destroyBuilding(c: pg.PoolClient, id: string, point: Vec2,
   // Its works are read at the instant of the loss.
   if (building.status === 'constructing') await settleWorld(c, building.body_id, nowMs);
   const work = await workOf(c, id);
+  await keepRetoolMark(c, building.body_id, building.config?.lastInstantRetoolMs);
   await c.query('DELETE FROM buildings WHERE id=$1', [id]);
   for(const w of watchers)await refreshTracking(c,w.player,nowMs)
   if(building.key==='warehouse'){await display(c,building.body_id,nowMs);await stored(c,nowMs,{world:building.body_id})}

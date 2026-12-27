@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -18,7 +19,7 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 import {
-  AUTO_TRADE_MAX_COST_PER_T, FREE_GROUND_BUFFER, PROBE, FUEL_TRANSFER_RADIUS_PC, STORAGE_BRAKE_START, type Archetype,
+  INSTANT_RETOOL_WINDOW_HOURS, AUTO_TRADE_MAX_COST_PER_T, FREE_GROUND_BUFFER, PROBE, FUEL_TRANSFER_RADIUS_PC, STORAGE_BRAKE_START, type Archetype,
 } from '@atg/shared';
 import type { TextCatalogue } from './en';
 import { routeValue } from './issuedNames';
@@ -114,7 +115,7 @@ export const fr = {
     },
     industrialist: {
       motto: 'La forge ne refroidit jamais.',
-      body: 'Dirigez l’industrie lourde, les raffineries avancées et le chantier planétaire. Les mondes que vous gouvernez changent instantanément d’outillage et construisent 25 % plus vite. Les casinos restent fermés.',
+      body: `Dirigez l’industrie lourde, les raffineries avancées et le chantier planétaire. La construction prend 25 % de temps en moins. Quand les industriels gouvernent seuls, chaque monde a droit à un changement immédiat toutes les ${INSTANT_RETOOL_WINDOW_HOURS} heures de jeu. Les casinos restent fermés.`,
     },
     mercantile: {
       motto: 'Tout a un prix.',
@@ -611,8 +612,8 @@ export const fr = {
     farmLineAdded: 'La nouvelle nourriture pousse.',
     farmLineOn: 'Cette nourriture est de nouveau en service.',
     farmLineOff: 'Cette nourriture est arrêtée. Les autres prennent sa part.',
-    farmLineRefit: 'Réoutillage en cours. Les autres nourritures continuent.',
-    retoolInstant: 'Monde-forge. Changement d’outillage immédiat sans arrêt de production.',
+    farmLineRefit: 'Seule cette production s’arrête jusqu’à la fin du minuteur.',
+    retoolInstant: `Changement d’outillage immédiat. Prochain changement immédiat sur ce monde dans ${INSTANT_RETOOL_WINDOW_HOURS} heures de jeu.`,
     triadNudge:
       'Aucun échange de nourriture à portée de télescope. Les comptoirs proposent nourriture, eau et carburant contre des piles.',
     marketBuys: 'Achète',

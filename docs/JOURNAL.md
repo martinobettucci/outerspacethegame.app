@@ -11954,3 +11954,17 @@ The complete opening with 4 T of ore on both placements takes 67 T. Its margin w
 The build, the four package type checks and 91 configuration checks pass. The unit runs give 2,939 shared, 3,679 server and 10,838 client passes. Ten server cases that run deployment or database programs stay outside this run. The sound check covers 4,304 files with none missing. The six catalogue portraits and two plan reliefs use the actual meshes. Inspection of their offline renders caught frost hiding the glass on the cold world.
 
 With a fixed population and an in-memory queue, 48 eight-day runs at ×1 and ×3600 cover 2,304 weather deadlines. Prompt and delayed work leave identical stocks. Rounding each deadline to a millisecond changes the forecast by less than 0.000037 cells per run. Migration 145, stock comparisons in the database, the four prepared worlds and the journey in both languages on three screens await a live run. The moving parts, pictures and loops still need review in play. O1.59 covers the two interiors.
+
+## 2026-12-28 — O5.36 · The time of a retool
+
+Two mines could each use the same privilege. The world owns the mark so
+that neither demolition nor sale can renew it. Its lock serializes the
+orders. The newest surviving building mark counts without a migration.
+The owner sees the same deadline the order checks. A timed retool has
+an end like construction, but has no construction crew or lights.
+
+Seven failing checks reproduced the defect before the changes. All unit
+suites pass (3,038 shared, 3,712 server and 10,871 client), as do the 91
+configuration checks, the workspace type checks and the build. Both
+integration files compile. Database runs at ×1 and ×3600 and four visits
+at ×900 with picture and sound review remain with the coordinator.

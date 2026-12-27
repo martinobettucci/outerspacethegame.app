@@ -313,10 +313,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   with a violet `Retool` button (active buildings only) that reopens the
   same RecipePicker used at placement; during the swap the panel shows a
   warning `Retooling · <recipe>` OperationTimer and the status pill
-  reads `retooling`; notices distinguish the Industrialist instant path
-  ("Forge world: instant retool") from the pause ("production paused
-  until the timer ends"). Shipyard engine tooling uses the same instant
-  notice and its own notice for the pause.
+  reads `retooling`. The review and notices follow §14.161.
 - **Manual channel** — three surfaces. Warehouse
   building panel: "Warehouse visibility" select (Private — hidden
   reserve / Public — browsable dockside) with an explanatory subtitle
@@ -2399,7 +2396,7 @@ A building that a world holds once says « one per planet » beside its price, b
 
 As soon as the staff or the rate moves, the panel shows, beside the slider, the present value and the forecast: the goods produced per day, the goods and fuel consumed per day, and the difference. The figures follow the slider without a request to the server and without a delay.
 
-The forecast counts everything the server counts: level, staff, efficiency, rate, bonuses, and the deposit or the inputs that would run short, named in words. When the building does not work, the panel says why and what it would give once it works. Before a change, the same place shows the present output, so the figure is never missing. Apply gives exactly the figure that was announced.
+The forecast counts everything the server counts: level, staff, efficiency, rate, bonuses, and the deposit or the inputs that would run short, named in words. When the building does not work, the panel says why and what it would give once it works. During a timed retool the stop and its remaining time replace the forecast (§14.161). Before a change, the same place shows the present output, so the figure is never missing. Apply gives exactly the figure that was announced.
 
 ### 14.141 · Accessories in the technology constellation (O1.87)
 
@@ -2585,7 +2582,7 @@ The countdown of the works is shown only while they run. A stopped work has no c
 - whom it feeds best;
 - Stop or Start, and Change. Change is absent on a farm that already grows the three foods.
 
-A free line is one key, « Add a food », with « Starts at once ». Nothing is paid and it can be undone, so no review opens. Change goes through the review of a retool (§14.142): it costs time, and the review names the line that stops and says that the others keep working. A line that the level does not open yet is a dashed row with the level that opens it, up to the highest level this world knows. The rule of the equal shares is written once, from level 2.
+A free line is one key, « Add a food », with « Starts at once ». Nothing is paid and it can be undone, so no review opens. Change goes through the review of a retool (§14.142): when it takes time, the review names the line that stops and says that the others keep working. A line that the level does not open yet is a dashed row with the level that opens it, up to the highest level this world knows. The rule of the equal shares is written once, from level 2.
 
 **What each people is eating.** The card of the Humans and of the Vess (§14.117) ends with « Eats each day »: the foods of the day, in the order of the table, with their mass and their value for this people, then the real meals received out of the real meals needed. Under 99.5 % the line takes the danger tone.
 
@@ -2742,3 +2739,15 @@ portraits of all three peoples and genders.
 Use the existing port and ship controls. Put the posted tariff within reach before landing, in the berth controls and for a stored hull. The owner reaches the counter from the world or its access settings. Both parties can also open it from the trading port. Claims keeps personal receipts together even when the ship changes hands. The owner edits one line at a time, sees the proposal and can return to it. Name the asked good, the unit, the ally choice (same, half or free), the reserve by good and what the service took and brought in over the last 30 game days. A gift is a named choice, never the result of an empty field. A visitor reads prices and personal receipts only.
 
 One review (§14.142) combines the landing and the chosen stay. Name the ship, what it receives, quantity, paid days or points, and the paying ship. A different ship of the same captain on site may pay. Show the payment in goods and the §14.124 fuel control for any shortfall, with nothing selected. Show what leaves and what stays aboard, including the tank. Show the repair ceiling and where the unused share goes. Use a single amber signature, Cancel first for the keyboard and Escape to leave. A changed price gives the current bill for another decision. A refusal stays with the action. The receipt names the actual payment and delivery and any return. Keep the port's private floor and the origin of its prices off the visitor's screen.
+
+## 14.161 — The time of a retool (O5.36)
+
+The review gives the old and new work. When the privilege is ready it
+reads “At once”, names the industrialist governors or the docked personal
+ship or both, and gives the interval before another instant change on
+that world. It mentions no stop. Otherwise show the actual stop and its
+duration. When the privilege is spent, count down to its return in game
+and real time. Update the open review with the clock and the government.
+The notice reports the result of the order. The panel names the stopped
+work and shows the remaining time. Its equipment stays still, dark and
+silent both on the ground and in inspection. Other farm lines can run.

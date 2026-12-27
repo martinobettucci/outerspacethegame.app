@@ -710,7 +710,7 @@ In Flight & settlement explain the three looks on the chart, the mark on a world
 
 ## 10.75 — Help at the station
 
-In both languages the Buildings chapter explains how to change what a running building makes: the conditions, the length of the stop read from `RETOOL_HOURS`, what stops during it, that it cannot be cancelled, that returning costs a second stop, that the crew counts as out of work, that a shipyard changes its engine tooling the same way, and what Industrialist governors change. The Market chapter has one headed part per tab, in tab order. The three Auctions tabs share one part. A part describes only the control beside its `?`. Do not name what the player has not reached. The Crusader part stays hidden until the player owns one.
+In both languages the Buildings chapter explains how to change what a running building makes: the conditions, the length of the stop read from `RETOOL_HOURS`, what stops during it, that it cannot be cancelled, that returning requires another change, that the crew counts as out of work, that a shipyard changes its engine tooling the same way, and what Industrialist governors change. The Market chapter has one headed part per tab, in tab order. The three Auctions tabs share one part. A part describes only the control beside its `?`. Do not name what the player has not reached. The Crusader part stays hidden until the player owns one.
 
 | `?` beside | Part |
 |---|---|
@@ -1062,7 +1062,7 @@ Buildings chapter, both languages, a heading « Goods of the works » / « Mati�
 Spec: `DESIGN_SYSTEM_APP.md` §14.150. Both languages, every figure read from `@atg/shared`.
 
 - **Population chapter, « Who eats what ».** Humans and Vess eat the three foods, but a food is not worth the same for both. The table of the values, read from `FOOD_VALUE`. A real meal is what a tonne of the best food of a people gives; at 75 % a tonne lasts three quarters of the time. The order at the table: its best food first, then staple rations, shared by what each people still lacks, then what the other people leaves. Reserves are counted in days of real meals, all foods together. The Forged do not eat.
-- **Building chapter, under the farm, « The foods of a farm ».** One food by level, side by side. The foods at work share the batches in equal parts and each uses its own resources. A food without its resource stands still, the others take its share, and it resumes by itself. A new line starts at once and costs nothing; a change is a retool that stops that line only. Any line can be stopped and started.
+- **Building chapter, under the farm, « The foods of a farm ».** One food by level, side by side. The foods at work share the batches in equal parts and each uses its own resources. A food without its resource stands still, the others take its share, and it resumes by itself. A new line starts at once and costs nothing; a timed change stops that line only (§10.138). Any line can be stopped and started.
 - The question mark of the panel opens the second passage, that of the cards of the peoples the first.
 - Say the system, not a plan: no advice on the food to choose, and no word on where a resource is found.
 
@@ -1118,3 +1118,11 @@ figures in both languages and keep this paragraph out of earlier discoveries.
 ## 10.133 — Services of a port (O3.10)
 
 Trade and flight, both languages, DESIGN_SYSTEM_APP §14.156. Show where to read prices before landing and where to post them. Explain a day begun, ordinary eviction, collection, alliance, private reserve, explicit gifts, earnings and use. Explain that an owner's automatic repairs and a visitor's prepaid work differ. Give the way to find the return in Claims. Show how a pilot of another people receives water, meals, cells and air before taking out a bought hull. With an empty hold, sign a fuel maximum only after reading the return fuel. With a dry tank, a second ship can pay, or bring supplies and carry a stored hull away. Read every figure from the shared rules. Give no terms of the fair value.
+
+## 10.138 — Changing production (O5.36)
+
+The Buildings passage `retool` explains both readings of the review,
+the single privilege shared across the world, the vote of the docked
+personal ship and the wait for the next instant change. Give both the
+normal duration and the window from shared. Explain the stopped output
+and the exception for the other foods of a farm.

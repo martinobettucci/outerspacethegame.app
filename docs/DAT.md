@@ -319,10 +319,9 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
 14. **Industry retooling & delivery overfill:**
    re-targeting an ACTIVE industry writes the new recipe immediately and
    pauses production (status `retooling`, migration 013) until
-   `retool_complete` at +24 game h [TUNE]; all-Industrialist governance
-   retools INSTANTLY, at most one free switch per 24 h window
-   (`config.lastInstantRetoolMs`) — beyond it the standard retool
-   applies [TUNE-v1 interp]; recipe validation is shared with placement
+   `retool_complete` after 24 game hours [TUNE] times the industrial
+   duration factor, unless the world uses its instant change (§14.157).
+   A farm stops only the line being changed. Validation is shared with placement
    (max-1-extractor-per-deposit, self-excluded). Storage (DG §3.3b):
    deliveries and swaps ALWAYS land (cargo unload, fixed trade, innate
    trade, AMM swap/route, manual accept) — only production halts at cap
@@ -3136,3 +3135,21 @@ EXCHANGE §§11–12, DIPLOMACY §4, DESIGN_GUIDE §8.7, SCHEMA §146.
 **Finite work.** A visitor never joins the owner's automatic repair flow. Under the port lock put the available light steel, then heavy steel, up to the order in a separate workshop bin. This prevents a second spender taking steel already promised, and a production tick consuming a refundable advance. Stop at the last point the bin can serve, even in the middle of an order. Neither unearned payment nor unworked steel is spendable. Both count once towards storage and census. Work follows the best staffed workshop, with gross points consumed alongside wear. Cap the lazy hull calculation at the exact end of funded work, even before a late event. Settle the elapsed part at the old rate before changing rate. On completion, full hull, exhausted steel, departure, loss of right, war, shutdown or transfer, release the earned part into free stock, return unused steel to that world and put unused payment in the payer's Claims at this port. Claims stay local and work even when the tank or hold has filled. If an earned fraction or unused steel is too small to increase a large free stock, a separate parcel in Claims preserves it for the host. No future payment is automatic and no debt can block an exit. A change of title settles before plunder and erases the previous prices and reserves.
 
 **Cutover.** Migration 146 settles the previous free repair through the cutover instant with the running game scale, then rebases each affected port. There is no retrospective bill, new advance or automatic foreign work. Visits and retrievals in progress keep their deadlines. The reverse operation requires settled advances.
+
+### 14.157 — One instant retool per world (O5.36)
+
+The owner's planet detail gives `nextInstantRetoolMs` in real milliseconds
+since the epoch, with the time of the reading. Null means the government
+has no privilege. The owner's personal ship votes only while docked.
+The view and the order use the same rule in shared. Take the latest
+`lastInstantRetoolMs` in the world and its buildings. Add
+`INSTANT_RETOOL_WINDOW_HOURS` at the game clock speed. Return the time
+of reading if the window is open or there is no mark. Equality is free.
+
+Orders lock the world before reading the marks. Only a successful instant
+replacement writes the time on the world. Removing a building preserves
+any later mark there. The world keeps it through a sale. A mine, an
+industry, a change of engines and replacement of a food share the window.
+Filling an empty line needs no such change. Otherwise the stop lasts
+`RETOOL_HOURS` times the industrial duration factor, on that line alone
+for a farm. The stopped equipment produces nothing until the event.

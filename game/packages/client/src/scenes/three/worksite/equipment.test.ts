@@ -1,15 +1,17 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
+/** @verifies docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @verifies docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 */
 /** @verifies docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 /** @verifies docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @verifies docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import * as T from 'three';
 import { BUILDINGS } from '@atg/shared';
 import { specimen } from '../../../../studies/yard/specimen';
 import { mechanismFor, mechanisms, equipped, productionMotion, houseSignature, siteSignature, type Mechanism } from './site';
 import { equipment } from './equipment';
-import { deckY, dockMachine, equipmentBounds, machineTop, rigX, yardWidth } from './mount';
+import { machineDrive, deckY, dockMachine, equipmentBounds, machineTop, rigX, yardWidth } from './mount';
 import { serviceYard } from './serviceYard';
 import { WorkLens } from './workLens';
 import { disposeTree } from '../atelier';
@@ -189,4 +191,24 @@ describe('Visible machines keep the authored motion, lamps and masks', () => {
       actor.dispose();
       expect(freed.size).toBe(materials.size);
     });
+});
+
+it('cuts even the idle beacon during a retool and restores it on restart', async () => {
+  const actor = (await equipment.oreConveyor())(12);
+  const yard = serviceYard('hot');
+  const drive = machineDrive(actor, yard);
+  const beacon = actor.group.getObjectByName('ore-beacon') as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
+  const lamp = yard.getObjectByName('lamps') as T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>;
+  try {
+    drive(0, 1, false, false);
+    const tick = vi.spyOn(actor, 'tick');
+    drive(1, 0, false, true);
+    drive(3, 0, false, true);
+    expect(tick).toHaveBeenCalledTimes(1);
+    expect(beacon.material.emissiveIntensity).toBe(0);
+    expect(lamp.material.visible).toBe(false);
+    drive(4, 1, false, false);
+    expect(beacon.material.emissiveIntensity).toBeGreaterThan(0);
+    expect(lamp.material.visible).toBe(true);
+  } finally { actor.dispose(); disposeTree(yard); }
 });

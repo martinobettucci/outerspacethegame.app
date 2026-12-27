@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -208,11 +209,11 @@ function idlePosts(
 ): IndustryState[] {
   return rows.flatMap((b) => {
     const perDay = BUILDINGS[b.key as BuildingKey]?.batchesPerDayByLevel;
-    if ((b.status !== 'constructing' && b.status !== 'retooling') || !perDay || !b.recipe) return [];
+    if (b.status !== 'constructing' || !perDay || !b.recipe) return [];
     const level = Number(b.config?.upgradeTo ?? b.level) as 1 | 2 | 3;
     // Its first works still go on: nobody has settled yet.
     const recipe = b.config?.genericMine ? GENERIC_MINE.recipe : b.recipe;
-    const days = b.status === 'constructing' && !b.config?.upgradeTo && !b.config?.genericMine ? 0 : teamDays(b.staffed_at);
+    const days = !b.config?.upgradeTo && !b.config?.genericMine ? 0 : teamDays(b.staffed_at);
     return [{ buildingId: b.id, key: b.key, level, recipe, lines: b.lines,
       baseBatchesPerDay: perDay[level - 1]! * tradeFactor(recipe, trades.active, adults),
       ...(holders[b.id] && { postBonus: buildingBonus(b.key as BuildingKey, holders[b.id], holders[b.id]!.supplied) }),

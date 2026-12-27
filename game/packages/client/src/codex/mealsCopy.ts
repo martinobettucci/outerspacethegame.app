@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§5.1 | docs/MANUAL_PLAN.md §§5, 10.128 | docs/DESIGN_SYSTEM_APP.md §14.150 */
 import { FOOD_VALUE } from '@atg/shared';
 import type { L } from '../i18n/displayUnits';
@@ -21,7 +22,7 @@ export const mealsCopy: Record<L, {
     farm: [
       'A farm grows one food at level 1, and one more at each level. The foods at work share its batches in equal parts, and each uses its own resources. The panel shows for each what goes in, what comes out, what is missing and whom it feeds best.',
       'When a resource runs out, the food that needs it stands still and the others take its share at once. It takes its share back when the resource returns. Stop and Start do the same by hand, for one food at a time, and take effect at once.',
-      'Add a food fills a free place and starts at once. Change replaces a food: that one alone stops for the time of a retool, while the others keep working. The same food cannot take two places. A farm that loses a level loses its last food.',
+      'Add a food fills a free place and starts at once. Change replaces a food. If the change takes time, only that food stops while the others keep working. The same food cannot take two places. A farm that loses a level loses its last food.',
     ],
     foodsByLevel: 'Foods of a farm, by level',
   },
@@ -36,7 +37,7 @@ export const mealsCopy: Record<L, {
     farm: [
       'Une ferme cultive une nourriture au niveau 1, puis une de plus à chaque niveau. Les nourritures en service se partagent ses lots à parts égales, et chacune utilise ses propres ressources. Le panneau montre pour chacune ce qui entre, ce qui sort, ce qui manque et qui elle nourrit le mieux.',
       'Quand une ressource s’épuise, la nourriture qui en a besoin s’arrête et les autres prennent aussitôt sa part. Elle la reprend quand la ressource revient. Arrêter et Démarrer font de même à la main, pour une nourriture à la fois, avec un effet immédiat.',
-      'Ajouter une nourriture occupe une place libre et démarre aussitôt. Changer remplace une nourriture : elle seule s’arrête le temps d’un réoutillage, et les autres continuent. La même nourriture ne prend pas deux places. Une ferme qui perd un niveau perd sa dernière nourriture.',
+      'Ajouter une nourriture occupe une place libre et démarre aussitôt. Changer remplace une nourriture. Si le changement prend du temps, elle seule s’arrête et les autres continuent. La même nourriture ne prend pas deux places. Une ferme qui perd un niveau perd sa dernière nourriture.',
     ],
     foodsByLevel: 'Nourritures d’une ferme, selon le niveau',
   },

@@ -2,9 +2,12 @@
 
 ## [Non publié]
 
+- Avant de changer la production, vous voyez si le changement est immédiat ou combien de temps le bâtiment s’arrête. Les industriels accordent un changement immédiat par monde toutes les 24 heures de jeu.
+
 - **Un chantier se lance même si le stock ne suffit pas (O5.32).** Le jeu ne refuse plus une construction ou une amélioration faute de matières. Il prévient de ce qui manque, le chantier attend sans rien prendre, puis commence seul à l’arrivée de la marchandise.
 - **Services du port (O3.10).** Vous fixez les prix et les réserves de votre monde. En visite, vous voyez le prix avant de vous poser, achetez de quoi repartir et retrouvez dans « Retraits » le paiement des jours non entamés et des réparations non effectuées.
 - Sur chaque monde, vous pouvez poser un champ solaire et, s’il y a du vent, une éolienne pour produire quelques piles sans personnel ni cristaux. Le bulletin météo indique ce qu’ils produiront (O5.30, O5.31).
+
 
 - Vous pouvez transformer définitivement une mine de niveau 3 par planète pour obtenir chaque jour 2 T de chacune des 12 matières de base sans épuiser les gisements (O5.34).
 

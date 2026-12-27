@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
@@ -9,7 +10,7 @@
  * The screen records what was asked; only the key of the review sends it.
  */
 import { characterName, postWords } from '../i18n/buildingPosts';
-import { Coins } from 'lucide-react';
+import { Coins, Clock } from 'lucide-react';
 import {
   COLONIZER_ITEM_KEY, DEMOLISH_HOURS, disassemblyRefund,
   GEAR, governancePrivileges, HULLS, placedFigures, recipeEngine, refusals,
@@ -21,7 +22,9 @@ import { api, type PlanetDetail } from '../api';
 import { accountLabels } from '../i18n/accountLabels';
 import { levelMark, recipeName, term } from '../i18n/catalogue';
 import { tankLabel } from '../i18n/displayUnits';
-import { durationPair } from '../hooks/durations';
+import { useGameClock } from '../hooks/useGameClock';
+import { retoolWords } from '../i18n/retool';
+import { durationPair, remainingPair } from '../hooks/durations';
 import { useLanguage } from '../i18n/session';
 import { resourceName, type Language } from '../i18n/terms';
 import { About, AboutSection } from '../components/About';
@@ -127,13 +130,6 @@ const copy = {
     build: (name: string) => 'Build ' + name,
     buildHere: 'Build',
     makes: (recipe: string) => 'It will make: ' + recipe + '.',
-    retool: (name: string) => 'Retool ' + name,
-    retoolTo: (recipe: string) => 'Retool to ' + recipe,
-    from: (before: string, after: string) => `It goes from ${before} to ${after}.`,
-    retoolStops: 'Until the retool ends, this building does not work. The retool cannot be cancelled.',
-    lineStops: 'Until the retool ends, this food stands still. The other foods of the farm keep working and take its share. The retool cannot be cancelled.',
-    lineStopsAlone: 'Until the retool ends, the farm makes nothing: this is the only food at work. The retool cannot be cancelled.',
-    instant: 'Your government may do it at once, if it has not done so recently.',
     demolish: (name: string) => 'Demolish ' + name,
     comesBack: 'What comes back',
     good: 'Good',
@@ -175,13 +171,6 @@ const copy = {
     build: (name: string) => 'Construire\u00a0: ' + name,
     buildHere: 'Construire',
     makes: (recipe: string) => 'Production choisie\u00a0: ' + recipe + '.',
-    retool: (name: string) => 'Réoutiller\u00a0: ' + name,
-    retoolTo: (recipe: string) => 'Réoutiller vers ' + recipe,
-    from: (before: string, after: string) => `La production passe de ${before} à ${after}.`,
-    retoolStops: 'Jusqu’à la fin du réoutillage, le bâtiment ne fonctionne pas. Le réoutillage ne s’annule pas.',
-    lineStops: 'Jusqu’à la fin du réoutillage, cette nourriture s’arrête. Les autres nourritures de la ferme continuent et prennent sa part. Le réoutillage ne s’annule pas.',
-    lineStopsAlone: 'Jusqu’à la fin du réoutillage, la ferme ne produit rien\u00a0: c’est la seule nourriture en service. Le réoutillage ne s’annule pas.',
-    instant: 'Votre gouvernement peut le faire immédiatement, s’il ne l’a pas fait récemment.',
     demolish: (name: string) => 'Démolir\u00a0: ' + name,
     comesBack: 'Ce qui revient',
     good: 'Matière',
@@ -223,6 +212,53 @@ const copy = {
 
 const list = (bundle: Partial<Record<ResourceId, number>>, lang: Language) =>
   Object.entries(bundle).map(([id, t]) => tonnes(t!, lang) + ' ' + resourceName(lang, id as ResourceId)).join(', ');
+
+/** Only this review needs the live clock. Keep it open across a new reading. */
+function RetoolReview({ planet, building, asked, scale, industrial, close, pay }: {
+  planet: PlanetDetail;
+  building: PlanetDetail['buildings'][number];
+  asked: Extract<ColonyAsk, { kind: 'retool' }>;
+  scale: number;
+  industrial: number;
+  close: () => void;
+  pay: () => Promise<void>;
+}) {
+  const lang = useLanguage();
+  const clock = useGameClock();
+  const words = retoolWords[lang];
+  const engine = recipeEngine(asked.recipe);
+  const next = planet.nextInstantRetoolMs;
+  const now = planet.receivedAtMs == null ? clock
+    : planet.serverNowMs + Math.max(0, clock - planet.receivedAtMs);
+  const instant = next != null && next <= now;
+  const source = !planet.governance?.personalShipParked ? words.governors
+    : planet.governance.governors.length ? words.both : words.ship;
+  const line = asked.line === undefined ? undefined : building.lines?.[asked.line];
+  const others = building.lines?.some((other) => other !== line && other.on && !other.readyAt);
+  const label = (recipe: string | null) => {
+    const type = recipeEngine(recipe);
+    return type ? tankLabel(lang, type) : recipe ? recipeName(lang, recipe) : '—';
+  };
+  const effects = [words.from(label(line ? line.recipe : building.recipe), label(asked.recipe))];
+  if (!instant) effects.push(!line ? words.retoolStops : others ? words.lineStops : words.lineStopsAlone);
+  return (
+    <SpendReview where={planet.name} close={close} pay={pay}
+      title={words.retool(term(lang, building.key) + ' ' + levelMark(lang, building.level))}
+      action={words.retoolTo(engine ? tankLabel(lang, engine) : recipeName(lang, asked.recipe))}
+      before={<HappensBlock lines={effects} />}
+    >
+      {instant ? (
+        <ReviewBlock title={spendCopy[lang].duration} icon={<Clock size={15} aria-hidden />} wide>
+          <p role="status">{words.now}</p>
+          <p>{words.privilege(source)}</p>
+        </ReviewBlock>
+      ) : (
+        <TimeBlock hours={RETOOL_HOURS * industrial} scale={scale}
+          note={next == null ? undefined : words.next(remainingPair(next - now, scale, lang))} />
+      )}
+    </SpendReview>
+  );
+}
 
 export function PlanetSpends({ planet, asked, instalments, scale, close, accepted }: {
   planet: PlanetDetail;
@@ -286,27 +322,9 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
         </SpendReview>
       );
     }
-    case 'retool': {
-      if (!building) return null;
-      const engine = recipeEngine(asked.recipe);
-      const line = asked.line === undefined ? undefined : building.lines?.[asked.line];
-      const others = building.lines?.some((other) => other !== line && other.on && !other.readyAt);
-      const label = (recipe: string | null) => {
-        const type = recipeEngine(recipe);
-        return type ? tankLabel(lang, type) : recipe ? recipeName(lang, recipe) : '—';
-      };
-      return (
-        <SpendReview {...common}
-          title={words.retool(term(lang, building.key) + ' ' + levelMark(lang, building.level))}
-          action={words.retoolTo(engine ? tankLabel(lang, engine) : recipeName(lang, asked.recipe))}
-          before={happens([words.from(label(line ? line.recipe : building.recipe), label(asked.recipe)),
-            !line ? words.retoolStops : others ? words.lineStops : words.lineStopsAlone])}
-        >
-          {time(RETOOL_HOURS * industrial,
-            governancePrivileges(planet.tech.governingArchetypes).instantRetool ? words.instant : undefined)}
-        </SpendReview>
-      );
-    }
+    case 'retool':
+      return building ? <RetoolReview planet={planet} building={building} asked={asked}
+        scale={scale} industrial={industrial} close={close} pay={pay} /> : null;
     case 'demolish': {
       if (!building) return null;
       const account = building.demolition ?? { paid: {}, returns: {} };

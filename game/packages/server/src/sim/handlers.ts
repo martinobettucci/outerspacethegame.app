@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 import { armAutoTradeOnHover } from '../services/hoverTrade.js';
@@ -6,6 +7,7 @@ import { leaveParking, portDay } from '../services/portLedger.js';
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { keepRetoolMark } from '../services/retool.js';
 import { advanceTrades, censusTrades, splitTrades, type Trades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -777,10 +779,11 @@ export const demolitionComplete: EventHandler = async (client, event) => {
   const buildingId = String(event.payload.buildingId ?? '');
   if (!buildingId) return;
   const { rows: target } = await client.query(
-    "SELECT body_id,key FROM buildings WHERE id=$1 AND status='demolishing' FOR UPDATE",
+    "SELECT body_id,key,config FROM buildings WHERE id=$1 AND status='demolishing' FOR UPDATE",
     [buildingId],
   );
   if (!target[0] || await deferSiegeEvent(client, event, target[0].body_id)) return;
+  await keepRetoolMark(client, target[0].body_id, target[0].config?.lastInstantRetoolMs);
   if (['warehouse','market'].includes(target[0].key)) {
     await voidExchangeBuilding(client, buildingId, event.dueAt.getTime());
   }

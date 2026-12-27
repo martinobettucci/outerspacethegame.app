@@ -253,6 +253,8 @@ valeurs, l’univers naît avec les inscriptions des joueurs. `pnpm runDev` et
 - Registre d’un Crusader (O1.77) : aucune migration, aucune variable. Déployer l’API et le client ensemble.
 - Étapes des travaux (O1.81) : aucune migration, aucune variable. Déployer l’API, le worker et le client ensemble. Les chantiers déjà ouverts prennent la durée de la règle. Avec une ancienne API, le nouveau client montre un chantier semi-fini. Un retour arrière laisse les clés `worksMs` et `worksFrom` dans `buildings.config`, que l’ancien code ignore.
 
+- Réoutillage (O5.36). Livrer ensemble API, client et traitement des événements. Aucune migration ni variable. Vérifier deux mines du même monde. Un retour arrière ignore la marque du monde et permet de réutiliser le privilège.
+
 ## Risques connus
 
 - `UNIVERSE_SEED` de production doit être unique et secret avant le premier
