@@ -76,7 +76,7 @@ test('Switch between an active engagement and both captains without an extra sho
     await expect(pilot.getByRole('navigation', { name: 'Combats en cours' })).toBeVisible({
       timeout: 13000,
     });
-    await expect(pilot.locator('.fw-bank.own')).toContainText('First hauler');
+    await expect(pilot.locator('.fw-bank.own')).toContainText('Premier cargo');
     await shot(pilot, proof, 'defender');
     await inspect(pilot);
     await expect(pilot.locator('.fw-tuner time').filter({ hasText: 'ÉCHÉANCE' })).toBeVisible();
@@ -93,7 +93,7 @@ test('Switch between an active engagement and both captains without an extra sho
     await button(page, 'Still').click();
     await expect(button(page, 'Still')).toHaveAttribute('aria-pressed', 'true');
     await shot(page, proof, 'returned');
-    await expect(pilot.locator('.fw-log')).toContainText('First hauler', { timeout: 14000 });
+    await expect(pilot.locator('.fw-log')).toContainText('Premier cargo', { timeout: 14000 });
     await shot(pilot, proof, 'hull');
     await expect(page.getByText('No active battles')).toBeVisible({ timeout: 195000 });
     await expect(pilot.getByText('Aucun combat en cours')).toBeVisible({ timeout: 12000 });

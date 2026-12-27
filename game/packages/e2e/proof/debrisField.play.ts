@@ -92,7 +92,7 @@ for (const [name, lang, email, use] of [
       /** Pick a contact with the arrow keys alone, and give its short code. */
       const find = async (tonnes: number) => {
         const lines = await index.getByRole('option').allInnerTexts();
-        const mass = (line: string) => (w.debris.test(line) ? Number(/([\d.]+) T/.exec(line)?.[1]) : Infinity);
+        const mass = (line: string) => (w.debris.test(line) ? Number(/([\d.,]+) T/.exec(line)?.[1]?.replace(',', '.')) : Infinity);
         const at = lines.findIndex((line) => mass(line) <= tonnes && mass(line) > tonnes * 0.55);
         expect(at, lines.join('\n')).toBeGreaterThan(0);
         // Picking the current entry again changes nothing, so the card closes first.
