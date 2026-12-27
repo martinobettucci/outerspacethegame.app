@@ -4,6 +4,7 @@
 import { devices, expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { wheelTo } from './wheelTo';
 import { openTab } from './shipTabs';
+import { confirmSpend } from './confirmUnlock';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const words = {
@@ -206,7 +207,7 @@ test('leave Draxath, look at its ruins and settle it again', async ({ page }, in
   await expect(settle).toBeVisible({ timeout: 20_000 });
   await wheelTo(settle);
   await settle.click();
-  await button('Confirm establishment', cabin).click();
+  await confirmSpend(page);
   await shot('7-establishing');
   await expect(home).toBeVisible({ timeout: 400_000 });
   await home.click();

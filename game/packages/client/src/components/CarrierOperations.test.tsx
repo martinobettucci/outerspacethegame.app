@@ -31,7 +31,7 @@ const sent: string[] = [];
 const open = (ship: ShipView, lang: 'en' | 'fr' = 'en', fleet: ShipView[] = []) => {
   sent.length = 0;
   return mountScreen(() => (
-    <CarrierOperations ship={ship} fleet={[ship, ...fleet]} openHull={() => {}} choose={() => {}}
+    <CarrierOperations ship={ship} fleet={[ship, ...fleet]} openHull={() => {}} choose={() => {}} scale={1}
       sendProbe={(id) => sent.push(id)} feedback={() => {}} refresh={async () => {}} />
   ), () => ({ body: { ok: true, orderId: 'o', probeId: 'p1' } }), lang);
 };

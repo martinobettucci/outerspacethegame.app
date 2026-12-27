@@ -6,6 +6,7 @@
 import { expect, test } from '@playwright/test';
 import { ENGINE_TRAVEL, ENGINE_TYPES, HULLS, type EngineType } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, selectFleetShip } from './lib.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 interface ShipReading { id: string; name: string; x: number; y: number; status: string; engineType: EngineType; hullCategory: string }
 
@@ -59,6 +60,7 @@ test('Yard and course review show the engine effects the server applies', async 
   const other = ENGINE_TYPES.find((type) => type !== natal)!;
   await yard.getByLabel('Retool engines').selectOption(other);
   await yard.getByRole('button', { name: 'Retool engines' }).click();
+  await confirmSpend(page);
   await expect.poll(state, { timeout: 60_000 }).toBe(`active:engine_${other}`);
   await board.openPanel(board.tilePx(0), /shipyard · L1/);
   await expect(row(other)).toHaveAttribute('aria-current', 'true');

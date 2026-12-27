@@ -1,0 +1,86 @@
+/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/GEAR_CATALOG.md §§1–6 | docs/MANUAL_PLAN.md §10.121 */
+/** Fitting and removing an accessory, on every screen that orders one. */
+import { Coins } from 'lucide-react';
+import { disassemblyRefund, GEAR, gearNote, UNINSTALL_HOURS, type ResourceId } from '@atg/shared';
+import { term } from '../i18n/catalogue';
+import { useLanguage } from '../i18n/session';
+import { resourceName, type Language } from '../i18n/terms';
+import { AboutBlock, HappensBlock, SpendReview, TimeBlock } from './SpendReview';
+import { tonnes } from './unlockCopy';
+
+const copy = {
+  en: {
+    install: (item: string) => 'Fit ' + item,
+    installKey: 'Fit',
+    copy: (ship: string) => `One copy leaves the store and is fitted to ${ship}, which cannot leave until the work ends.`,
+    remove: (item: string) => 'Remove ' + item,
+    stays: (ship: string) => `${ship} cannot leave until the work ends.`,
+    again: 'Fitting it again takes the materials of the installation once more.',
+    full: (list: string) => `If the store is full when the work ends, the accessory is recycled instead of stored: ${list} come back.`,
+    reading: 'Reading the store…',
+  },
+  fr: {
+    install: (item: string) => 'Installer\u00a0: ' + item,
+    installKey: 'Installer',
+    copy: (ship: string) => `Un exemplaire quitte le stock et se monte sur ${ship}, qui ne peut pas partir avant la fin des travaux.`,
+    remove: (item: string) => 'Retirer\u00a0: ' + item,
+    stays: (ship: string) => `${ship} ne peut pas partir avant la fin des travaux.`,
+    again: 'Le remonter coûtera de nouveau les matières de l’installation.',
+    full: (list: string) => `Si le stock est plein à la fin des travaux, l’accessoire est recyclé au lieu d’être rangé\u00a0: ${list} reviennent.`,
+    reading: 'Lecture du stock…',
+  },
+} as const;
+
+const goods = (bundle: Record<string, number>, lang: Language) => Object.entries(bundle)
+  .map(([id, t]) => tonnes(t, lang) + ' ' + resourceName(lang, id as ResourceId)).join(', ');
+
+export interface FittingProps {
+  itemKey: string;
+  shipName: string;
+  scale: number;
+  pay: () => Promise<void>;
+  close: () => void;
+}
+
+export function InstallReview({ itemKey, shipName, where, held, note, scale, pay, close }: FittingProps & {
+  /** Store that pays the installation. */
+  where?: string;
+  /** Undefined until that store has been read. */
+  held: ((resource: ResourceId) => number) | undefined;
+  /** What the work consumes besides the copy. */
+  note?: string | null;
+}) {
+  const lang = useLanguage();
+  const words = copy[lang];
+  const def = GEAR[itemKey];
+  if (!def) return null;
+  return (
+    <SpendReview where={where} title={words.install(term(lang, itemKey))} action={words.installKey}
+      cost={def.installCost} held={held ?? (() => 0)} refusal={held ? null : words.reading} pay={pay} close={close}
+      icon={<Coins size={22} aria-hidden />}
+      before={<>
+        <AboutBlock text={gearNote(lang, itemKey)} />
+        <HappensBlock lines={[words.copy(shipName), ...(note ? [note] : [])]} />
+      </>}
+    >
+      <TimeBlock hours={def.installHours} scale={scale} />
+    </SpendReview>
+  );
+}
+
+export function RemovalReview({ itemKey, shipName, scale, pay, close }: FittingProps) {
+  const lang = useLanguage();
+  const words = copy[lang];
+  const def = GEAR[itemKey];
+  if (!def) return null;
+  const name = term(lang, itemKey);
+  return (
+    <SpendReview title={words.remove(name)} action={words.remove(name)} pay={pay} close={close}
+      before={<HappensBlock lines={[
+        words.stays(shipName), words.again, words.full(goods(disassemblyRefund(def), lang)),
+      ]} />}
+    >
+      <TimeBlock hours={UNINSTALL_HOURS} scale={scale} />
+    </SpendReview>
+  );
+}

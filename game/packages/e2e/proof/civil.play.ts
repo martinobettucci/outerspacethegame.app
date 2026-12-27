@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 /** @verifies docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { confirmSpend } from './confirmUnlock';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -139,6 +140,7 @@ test('Invest materials, earn a permanent grade and preserve it on reconnection',
     await shot('07-build');
     await button('Place', hand).click();
     await pressTile(button(/Tile \d+ — build terraformer/i).first());
+    await confirmSpend(page);
     await button('Inspect terraformer constructing').click();
     await shot('08-site');
   }

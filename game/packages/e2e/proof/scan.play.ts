@@ -11,6 +11,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { LANGUAGES, VIEWS, wheelIn, type Lang } from './views';
 import { openTab } from './shipTabs';
+import { confirmSpend } from './confirmUnlock';
 
 test.use({ actionTimeout: 60_000 });
 expect.configure({ timeout: 30_000 });
@@ -102,6 +103,7 @@ test('a deep scan is a dated picture', async ({ browser }, info) => {
       await wheelIn(helm.locator('.helm-scroll'), start);
       await shot(page, `${tag}-2-start`);
       await start.click();
+      await confirmSpend(page);
       // Twelve game hours, then the server's next tick.
       await expect(start).toHaveCount(0, { timeout: 30_000 });
       await expect(start).toHaveCount(1, { timeout: 120_000 });

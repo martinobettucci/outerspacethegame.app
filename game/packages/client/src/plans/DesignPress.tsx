@@ -295,7 +295,7 @@ export function ReviewPanel({
           aria-disabled={sending || (stale && !findDesign(designs, order.design.key))}
           onClick={stale ? onReviewAgain : onConfirm}
         >
-          {stale ? copy.reviewAgain : copy.print}
+          {stale ? copy.reviewAgain : recipe ? `${copy.print} · ${recipe}` : copy.print}
         </button>
         <button type="button" className="design-press__button" aria-disabled={sending} onClick={onCancel}>
           {copy.cancel}

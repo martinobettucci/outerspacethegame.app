@@ -66,3 +66,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : la fiche d’un bâtiment en travaux s’ouvre très bas au téléphone. Il faut la faire défiler pour lire le nom de l’étape.
 - Mesure : captures de la mission `build-stages` en français, 27 décembre.
 - Issue retenue : le nom de l’étape se lit dès l’ouverture de la fiche, sans défiler.
+
+### Un bâtiment ancien ne rend que ses derniers niveaux à la démolition
+
+- Status: open
+- Constat : un bâtiment posé avant l’enregistrement des paiements (`investedPaid`), puis amélioré, ne garde que le prix du niveau payé ensuite. Sa démolition rend la moitié de ce niveau et rien de la construction. DESIGN_GUIDE §6 promet la moitié de tout ce que le propriétaire a payé.
+- Mesure : lecture de `demolitionAccount.ts` et de la montée de niveau par la mission `purpose-output`, 27 décembre. La fenêtre annonce bien le montant réellement rendu.
+- Issue retenue : à la montée de niveau, partir du prix du catalogue quand aucun paiement n’est enregistré, sauf pour une ruine héritée.

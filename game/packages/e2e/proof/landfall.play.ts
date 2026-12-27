@@ -11,7 +11,7 @@ const printed = process.env.ATG_PRINT_PLAN === '1';
 /** @verifies docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { expect, test, type Locator } from '@playwright/test';
-import { confirmUnlock } from './confirmUnlock';
+import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { openTab } from './shipTabs';
 
 const convoy = process.env.ATG_CONVOY === '1';
@@ -360,6 +360,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     };
     await pressTile();
+    await confirmSpend(page);
     await expect(tile).toHaveAttribute('data-occupied', 'true', { timeout: 14000 });
     await shot('14-mine');
     await button('Log out').click();

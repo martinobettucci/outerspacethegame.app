@@ -11,6 +11,7 @@ import { collectClipping } from '../tests/clipping';
 import { aboard, button, key } from './channelSteps';
 import { wheelTo } from './wheelTo';
 import { openTab } from './shipTabs';
+import { confirmSpend } from './confirmUnlock';
 
 /** Which prepared career this database holds: commerce, combat or carrier. */
 const career = process.env.ATG_HELP_CAREER ?? 'commerce';
@@ -170,6 +171,7 @@ test('Read about a recipe change, start it and follow the stop', async ({ page }
   await shot('22-recipes');
   await consult(page, list, 'retool');
   await list.locator('.ls-recipe-option').nth(heavy ? 0 : 1).click();
+  await confirmSpend(page);
   await expect(list).toHaveCount(0);
   await expect(station).toContainText(say('Production is stopped until this timer ends.', 'La production est arrêtée jusqu’à la fin de ce minuteur.'));
   // The line speaks of the timer, so the timer stays whole above it.
@@ -263,6 +265,7 @@ test('Lay a keel, then consult the workshops of the new Crusader', async ({ page
   await key(page, 'Control+a');
   await page.keyboard.type('Northlight');
   await button(yard, say('Lay the keel', 'Poser la quille')).click();
+  await confirmSpend(page);
   await expect(yard).toContainText('Northlight');
   await key(page, 'Escape');
   await button(rail, say('Fleet', 'Flotte')).click();

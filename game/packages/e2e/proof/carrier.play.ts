@@ -5,6 +5,7 @@
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openTab } from './shipTabs';
+import { confirmSpend } from './confirmUnlock';
 
 test.use({ viewport: { width: 1500, height: 900 } });
 
@@ -120,6 +121,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await enter('Ship name', host);
   await shot('02-quote');
   await button('Lay the keel', yard).click();
+  await confirmSpend(page);
   await expect(yard).toContainText(/Under construction|Northlight/);
   await wait(4900);
   await shot('03-keel');
@@ -159,6 +161,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await wait(350);
   await shot('07-stores');
   await button('Fabricate', mobile).click();
+  await confirmSpend(page);
   await expect(mobile).toContainText('Awaiting stock', { timeout: 15500 });
   await expect(mobile).toContainText('0/20');
   await shot('08-starved');
@@ -207,6 +210,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   });
   await shot('12-overhaul');
   await button('Install aboard', port).click();
+  await confirmSpend(page);
   await expect(notice).toContainText('Crusader order accepted');
   await expect(button('Leave Crusader', port)).toBeDisabled();
   await expect(button('Leave Crusader', port)).toBeEnabled({ timeout: 23500 });

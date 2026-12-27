@@ -11,6 +11,7 @@ import { crusaderVehicleCapacity, PROBE, probeBuildCost, GEAR, unitBuildCost } f
 import { openTab } from './shipTabs';
 import { VIEWS, type Lang } from './views';
 import { wheelTo } from './wheelTo';
+import { confirmSpend } from './confirmUnlock';
 
 const ark = 'Northlight', ferry = 'First hauler', hold = 3;
 const places = crusaderVehicleCapacity();
@@ -161,6 +162,7 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await expect(apply).toHaveAttribute('data-preview', 'false');
   await button('Retool', station).click();
   await button(/Extract silicon/, page.getByRole('dialog', { name: /^Choose what this industry will mint/ })).click();
+  await confirmSpend(page);
   await wait(600);
   await key('Escape');
   await tile(/Tile \d+ — shipyard L3/i);
@@ -174,6 +176,7 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   }
   await write(page.getByLabel('Ship name', { exact: true }), ark);
   await button('Lay the keel', yard).click();
+  await confirmSpend(page);
   await expect(yard).toContainText(/Under construction|Northlight/);
   await key('Escape');
   await command(page, ferry);
@@ -206,9 +209,11 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await choose(desk.getByRole('combobox', { name: 'Ground vehicle', exact: true }), 'Light turret', 'turret_light');
   const rooms = desk.getByRole('group', { name: 'Places taken or on order' });
   await button('Build vehicle', desk).click();
+  await confirmSpend(page);
   await expect(rooms).toContainText(`S · 1/${places.s}`, { timeout: 15_000 });
   await choose(desk.getByRole('combobox', { name: 'Fabricate aboard (auto work-order)' }), 'depot plan', 'plan_depot');
   await button('Fabricate', desk).click();
+  await confirmSpend(page);
   await expect(desk).toContainText('2 orders', { timeout: 15_000 });
   await expect(desk).toContainText('Awaiting stock', { timeout: 15_000 });
   await wheelTo(desk.getByText('2 orders'));
@@ -252,6 +257,7 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await expect(button('Build probe', rack)).toBeEnabled();
   await wheelTo(button('Build probe', rack));
   await button('Build probe', rack).click();
+  await confirmSpend(page);
   await expect(rack).toContainText('1 beside the ship · 1 ready');
   await expect(rack).toContainText(`${PROBE.buildCapPerDayPerPad - 1} / ${PROBE.buildCapPerDayPerPad}`);
   await shot('04-probe-born');

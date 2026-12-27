@@ -117,7 +117,7 @@ describe('Fitting desk', () => {
     const host = { id: 'host', status: 'idle',
       crusader: { docks: { s: 0, m: 1, l: 0 }, items: { cargo_l2: 1 } } } as unknown as ShipView;
     const html = renderToStaticMarkup(
-      <CarrierBerth ship={guest} fleet={[guest, host]} bodies={[]} openHull={() => {}}
+      <CarrierBerth ship={guest} fleet={[guest, host]} bodies={[]} scale={1} openHull={() => {}}
         refresh={async () => {}} feedback={() => {}} />,
     );
     expect(html).toContain('consumes the mounted cargo L1');

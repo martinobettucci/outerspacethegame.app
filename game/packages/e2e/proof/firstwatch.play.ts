@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @verifies docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 import { expect, test, type Locator } from '@playwright/test';
+import { confirmSpend } from './confirmUnlock';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -118,6 +119,7 @@ test('Two captains use the lesson tuner, build their own telescope and return', 
   await expect(button('Cancel placement')).toBeVisible();
   const box = (await tile.boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await confirmSpend(page);
   await expect(tile).toHaveAttribute('data-occupied', 'true', { timeout: 14000 });
   await key('h');
   await expect(school).toContainText('Construction is under way');

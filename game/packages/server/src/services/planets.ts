@@ -20,6 +20,8 @@ import { notices, type Notice } from '../messages/catalogue.js';
 import { yardExits } from './hullExit.js';
 import { postedRoll } from './speciality.js';
 import type { ResourceLedger, YardExits } from '@atg/shared';
+/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
+import { demolitionAccount, readInvestedPaid, type DemolitionAccount } from './demolitionAccount.js';
 import { requireWorldService,worldTimetable } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import {assertUnreservedStore} from '../custody/mobileGuard.js';
@@ -66,7 +68,6 @@ import {
   colonyGraceUntilMs,
   type CostBundle,
   DEMOLISH_HOURS,
-  DEMOLISH_REFUND_RATIO,
   DOCK_DWELL_HOURS_DEFAULT,
   DOCK_DWELL_HOURS_MAX,
   DOCK_DWELL_HOURS_MIN,
@@ -248,6 +249,8 @@ export interface PlanetDetail extends StorageReading {
     runPct: number;
     effBatchesPerDay: number | null;
     workforceOptimal: number;
+    /** What was paid for the building and what a demolition would give back. */
+    demolition: DemolitionAccount;
     workforceU: number | null;
     limiting: string | null;
     /** The crew of a building without a recipe and what it leaves of its service. */
@@ -305,6 +308,8 @@ export interface PlanetDetail extends StorageReading {
     maskAllowed: TechNodeKey[];
     governingArchetypes: Archetype[];
     researchCostFactor: number;
+    /** Share of the catalogue hours that works last on this world. */
+    worksFactor: number;
   };
 }
 
@@ -627,6 +632,8 @@ export async function planetDetail(
           runPct: b.run_pct,
           effBatchesPerDay: r ? Math.round(r.effBatchesPerDay * 100) / 100 : null,
           workforceOptimal: Math.round(optimal * 10) / 10,
+          // The owner reads what was paid and what would come back (§14.142).
+          demolition: demolitionAccount(body.climate as Climate, b.key as BuildingKey, b.level, b.config),
           workforceU:
             workforceU === null
               ? null
@@ -674,6 +681,8 @@ export async function planetDetail(
         maskAllowed: [...mask],
         governingArchetypes: archetypes,
         researchCostFactor,
+        worksFactor: governancePrivileges(archetypes).industrialDuration *
+          (1 - await postedRoll(client, 'engineer', bodyId, playerId)),
       },
     };
     await client.query('COMMIT');
@@ -1454,18 +1463,10 @@ export async function setBuildingSettings(
 async function creditBundle(
   client: pg.PoolClient,
   bodyId: string,
-  climate: Climate,
-  bundle: CostBundle,
-  ratio: number,
+  credited: ResourceBundle,
   nowMs: number,
 ): Promise<ResourceBundle> {
-  const resolved = resolveCost(bundle, climate);
-  const credited: ResourceBundle = {};
-  for (const [resource, amount] of Object.entries(resolved)) {
-    if (!amount) continue;
-    const credit = Math.floor(amount * ratio * 100) / 100;
-    if (credit <= 0) continue;
-    credited[resource as ResourceId] = credit;
+  for (const [resource, credit] of Object.entries(credited)) {
     const { rows } = await client.query(
       `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
        WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
@@ -1494,19 +1495,6 @@ async function creditBundle(
   return credited;
 }
 
-/** Coût total investi dans une instance (placement + montées de niveau). */
-function investedCost(def: (typeof BUILDINGS)[BuildingKey], level: number): CostBundle {
-  const out: CostBundle = { ...def.placementCost };
-  for (let l = 2; l <= level; l++) {
-    const step = def.levelUpCost[l - 2]!;
-    for (const [res, qty] of Object.entries(step)) {
-      out[res as keyof CostBundle] =
-        ((out[res as keyof CostBundle] as number | undefined) ?? 0) + (qty as number);
-    }
-  }
-  return out;
-}
-
 /** Somme de deux paniers de coûts (immuable). */
 function addBundles(a: CostBundle, b: CostBundle): CostBundle {
   const out: CostBundle = { ...a };
@@ -1515,17 +1503,6 @@ function addBundles(a: CostBundle, b: CostBundle): CostBundle {
       ((out[res as keyof CostBundle] as number | undefined) ?? 0) + (qty as number);
   }
   return out;
-}
-
-/**
- * Investissement RÉELLEMENT payé par le propriétaire, lu depuis
- * buildings.config.investedPaid (PATCH 10-4). Absent (bâtiments d'avant le
- * patch) → panier vide : la démolition ne rembourse rien, ce qui est le
- * comportement voulu pour les ruines héritées et le kit de colonisation.
- */
-function readInvestedPaid(config: unknown): CostBundle {
-  const paid = (config as { investedPaid?: CostBundle } | null)?.investedPaid;
-  return paid && typeof paid === 'object' ? (paid as CostBundle) : {};
 }
 
 /**
@@ -1698,15 +1675,10 @@ export async function demolishBuilding(
     // d'avant le patch (config sans investedPaid), pour ne pas léser un
     // propriétaire légitime — un bâtiment posé via placeBuilding porte
     // toujours investedPaid, donc ce repli ne touche pas les ruines.
-    const paid = rows[0].config?.investedPaid
-      ? readInvestedPaid(rows[0].config)
-      : investedCost(def, rows[0].level);
     const refunded = await creditBundle(
       client,
       bodyId,
-      planet.climate,
-      paid,
-      DEMOLISH_REFUND_RATIO,
+      demolitionAccount(planet.climate, def.key, rows[0].level, rows[0].config).returns,
       nowMs,
     );
     const completesAt = new Date(

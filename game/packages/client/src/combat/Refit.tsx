@@ -14,6 +14,10 @@ import { useCombatText } from './copy';
 
 import { Deadline, Inactive, State, UnitArt, UnitName } from './Instruments';
 import type { Controls } from './useDefense';
+/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
+import { useState } from 'react';
+import { useWorldReading } from '../hooks/useOreOutlook';
+import { InstallReview, RemovalReview } from '../unlock/FittingReview';
 
 export function gearKeys(upgrades: InstalledUpgrades): string[] {
   return Object.entries(upgrades).map(([slot, level]) => slot + '_l' + String(level));
@@ -33,12 +37,26 @@ export function GearLabel({ itemKey, count, installed = false }: {
 export function Refit({ ship, controls, siege, scale=1 }: { ship:CombatShip; controls:Controls; siege:boolean; scale?:number }) {
   const {copy, format}=useCombatText();
   const lang=useLanguage();
+  /** Fitting order under review. Only its review sends it. */
+  const [fitting, setFitting] = useState<{ action: 'install' | 'remove'; key: string } | null>(null);
+  const store = useWorldReading(fitting?.action === 'install' ? ship.refit?.bodyId : null);
   const large = ship.category === 'combat' && ship.size === 'l';
   const inventory = ship.refit?.items.filter(({key}) => !!GEAR[key] && !GEAR[key]!.freightOnly);
   const upgrades = gearKeys(ship.upgrades);
   const lock = ship.engagement || ship.occupied ? copy.orderLocked : ship.anchored ? copy.anchored
     : siege ? copy.siegeHint : null;
+  const order = async (action: 'install' | 'remove', key: string) => {
+    const refused = await controls.send({ action, shipId: ship.id, key });
+    if (refused) throw refused.refusal;
+  };
+  const fitted = fitting && GEAR[fitting.key];
+  const replaced = fitted && fitted.kind === 'upgrade' && fitted.slot !== 'accessory' && ship.upgrades[fitted.slot];
   return <section className="def-stack" aria-label={copy.setup}>
+    {fitting?.action === 'remove' && <RemovalReview itemKey={fitting.key} shipName={ship.name} scale={scale}
+      pay={() => order('remove', fitting.key)} close={() => setFitting(null)} />}
+    {fitting?.action === 'install' && <InstallReview itemKey={fitting.key} shipName={ship.name} where={ship.refit?.name}
+      held={store && ((resource) => store.stock[resource]?.amount ?? 0)} note={replaced ? copy.gearLoss : null}
+      scale={scale} pay={() => order('install', fitting.key)} close={() => setFitting(null)} />}
     {ship.installing && <div className="def-hold">
       <Wrench size={17} aria-hidden />
       <strong>{copy.refitting}</strong>
@@ -55,9 +73,7 @@ export function Refit({ ship, controls, siege, scale=1 }: { ship:CombatShip; con
         <GearLabel itemKey={key} installed />
         {ship.refit && <button className="def-btn" type="button" disabled={controls.busy || !!lock}
           aria-label={format.focusAction(copy.remove,format.titleCase(key))}
-          onClick={() => controls.confirm({ heading: copy.remove, target: format.titleCase(key) + ' · ' + ship.name,
-            detail: format.duration(UNINSTALL_HOURS,scale) + ' ' + copy.removeHint,
-            order: { action: 'remove', shipId: ship.id, key } })}>
+          onClick={() => setFitting({ action: 'remove', key })}>
           <X size={15} aria-hidden />{copy.remove}
         </button>}
       </div>
@@ -79,9 +95,7 @@ export function Refit({ ship, controls, siege, scale=1 }: { ship:CombatShip; con
               <GearLabel itemKey={key} count={count} />
               <button type="button" className="def-btn" disabled={controls.busy || !!lock || !!reason}
                 aria-label={format.focusAction(copy.install,format.titleCase(key))}
-                onClick={() => controls.confirm({ heading: copy.install, target: format.titleCase(key) + ' · ' + ship.name,
-                  detail: format.duration(def.installHours,scale) + ' ' + (upgrade ? copy.gearLoss : copy.refitHint),
-                  order: { action: 'install', shipId: ship.id, key } })}>
+                onClick={() => setFitting({ action: 'install', key })}>
                 <Plus size={16} aria-hidden />{copy.install}
               </button>
             </div>

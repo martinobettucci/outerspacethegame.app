@@ -6,6 +6,7 @@ import { expect, test } from '@playwright/test';
 import { bridgeOrders } from './bridgeOrders';
 import { wheelTo } from './wheelTo';
 import { openTab } from './shipTabs';
+import { confirmSpend } from './confirmUnlock';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -48,13 +49,16 @@ test('Order at the warehouse and yard, inspect both extensions, fit and remove t
   await open(/Tile .*warehouse/i);
   await expect(button('Fabricate cargo netting enhanced', shop)).toBeDisabled();
   await button('Fabricate cargo netting', shop).click();
+  await confirmSpend(page);
   await expect(shop).toContainText('Fabricating');
   await shot('01-warehouse');
   await key('Escape');
   await open(/Tile .*shipyard/i);
   await button('Fabricate cargo L1', shop).click();
+  await confirmSpend(page);
   await expect(shop).toContainText('Fabricating');
   await button('Fabricate cargo L2', shop).click();
+  await confirmSpend(page);
   await expect(shop).toContainText('cargo L2');
   await shot('02-shipyard');
   await key('Escape');
@@ -108,6 +112,7 @@ test('Order at the warehouse and yard, inspect both extensions, fit and remove t
     await shot('0' + (level * 2 + 1) + '-preview');
     await button('Show fitted hull', deck).click();
     await button('Install in cargo bay', deck).click();
+    await confirmSpend(page);
     await capacity(boxes);
     await expect(button(grade, installed)).toBeVisible();
     await shot('0' + (level * 2 + 2) + '-installed');
@@ -150,7 +155,7 @@ test('Order at the warehouse and yard, inspect both extensions, fit and remove t
   await expect(deck).toContainText('After removal · 9 → 3 containers');
   await button('Remove from hull', deck).click();
   await shot('07-removal');
-  await button('Confirm removal', deck).click();
+  await confirmSpend(page);
   await capacity(3);
   await expect(rack).toContainText('3/3 containers');
   await expect(button(/cargo l2/i, reserve)).toBeVisible();

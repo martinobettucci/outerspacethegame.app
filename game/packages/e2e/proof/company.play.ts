@@ -10,6 +10,7 @@ import { expect as expected, test, type Browser, type Locator, type Page } from 
 import { LANGUAGES, VIEWS, type Lang } from './views';
 import { wheelTo } from './wheelTo';
 import { openTab } from './shipTabs';
+import { confirmSpend } from './confirmUnlock';
 
 // The workstation is shared: a loaded machine draws the chart slowly.
 const expect = expected.configure({ timeout: 30_000 });
@@ -128,6 +129,7 @@ test('a flying colony leaves with its orbit', async ({ browser }, info) => {
   }
   await enter('Ship name', HOST);
   await button('Lay the keel', yard).click();
+  await confirmSpend(page);
   await expect(yard).toContainText(/Under construction|Northlight/);
   await page.keyboard.press('Escape');
 

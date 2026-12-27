@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §7/§8 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 import { expect, test } from '@playwright/test';
+import { confirmSpend } from './confirmUnlock';
 
 const compact=process.env.ATG_SMALL_VIEW==='1';
 test.use({viewport:compact?{width:1280,height:800}:{width:1600,height:900},contextOptions:{reducedMotion:compact?'reduce':'no-preference'}});
@@ -120,6 +121,7 @@ test('Battalion takes command at Velix and follows a real engagement', async ({ 
   await shot('05-district-limit');
   await assembly.getByRole('button', { name: 'Light turret · L1' }).click();
   await assembly.getByRole('button', { name: 'Queue unit' }).click();
+  await confirmSpend(page);
   await expect(defense.getByText('Unit added to the production line.')).toBeVisible();
   await expect(garrison.getByRole('timer', { name: /Delivery/ })).toBeVisible();
   await shot('06-paid-queue');

@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.94 | docs/MANUAL_PLAN.md §§5, 10.76 */
-import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Hammer, KeyRound, LockOpen, MapPin, TriangleAlert, Wallet, X } from 'lucide-react';
 import type { TechNodeKey } from '@atg/shared';
@@ -18,7 +19,123 @@ import './unlock.css';
 
 type Held = 'inStore' | 'afterwards' | 'delivered';
 
-function Materials({ lines, lang, held }: { lines: readonly MaterialLine[]; lang: Language; held: Held }) {
+/** One order, sent once: a second press, a second click or a late close does nothing. */
+export function useOrderOnce(pay: () => Promise<void>, close: () => void) {
+  const sent = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [refusal, setRefusal] = useState<{ error: unknown } | null>(null);
+  const dismiss = () => {
+    if (!sent.current) close();
+  };
+  const confirm = async (event: MouseEvent<HTMLButtonElement>, ready: boolean) => {
+    // The second half of the click that opened this window is not consent.
+    if (!ready || sent.current || event.detail > 1) return;
+    sent.current = true;
+    setBusy(true);
+    setRefusal(null);
+    try {
+      await pay();
+    } catch (error) {
+      sent.current = false;
+      setBusy(false);
+      setRefusal({ error });
+      return;
+    }
+    close();
+  };
+  return { sent, busy, refusal, dismiss, confirm };
+}
+
+export interface ReviewDialogProps {
+  testId: string;
+  order: ReturnType<typeof useOrderOnce>;
+  eyebrow: string;
+  title: string;
+  icon: ReactNode;
+  closeLabel: string;
+  cancelLabel: string;
+  /** Element that states what the key does. */
+  describedBy?: string;
+  /** Whether the key that pays can send the order. */
+  ready: boolean;
+  action: ReactNode;
+  /** Why the key cannot pay, or what moved since the window opened. */
+  answer?: ReactNode;
+  children: ReactNode;
+}
+
+/** The one window of an order that spends goods or cannot be undone. */
+export function ReviewDialog({
+  testId, order, eyebrow, title, icon, closeLabel, cancelLabel, describedBy, ready, action, answer, children,
+}: ReviewDialogProps) {
+  const id = useId();
+  const cancel = useRef<HTMLButtonElement>(null);
+  const { busy, dismiss, confirm } = order;
+  useOwnerFocus();
+  const dialog = useDialogFocus(dismiss);
+  // The focus opens on Cancel, never on the key that pays.
+  useEffect(() => cancel.current?.focus(), []);
+
+  return createPortal(
+    <div className="unlock-layer" data-testid={testId}>
+      <div
+        ref={dialog}
+        className="unlock-review"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={id + '-title'}
+        aria-describedby={describedBy}
+        aria-busy={busy}
+        tabIndex={-1}
+        // The key that opened this window, held down, neither closes nor pays.
+        onKeyDown={(event) => {
+          if (event.repeat && event.key === 'Enter') event.preventDefault();
+        }}
+      >
+        <header>
+          {icon}
+          <div>
+            <small>{eyebrow}</small>
+            <h2 id={id + '-title'}>{title}</h2>
+          </div>
+          <button type="button" className="unlock-close" aria-label={closeLabel} disabled={busy} onClick={dismiss}>
+            <X size={18} aria-hidden />
+          </button>
+        </header>
+
+        <div className="unlock-body" tabIndex={0} role="group" aria-labelledby={id + '-title'}>
+          {children}
+        </div>
+
+        <footer>
+          <div className="unlock-answer" aria-live="polite">{answer}</div>
+          <button
+            ref={cancel}
+            type="button"
+            className="unlock-cancel"
+            disabled={busy}
+            // A double click on the key that opened the window does not close it.
+            onClick={(event) => event.detail > 1 || dismiss()}
+          >
+            {cancelLabel}
+          </button>
+          <button
+            type="button"
+            className="unlock-confirm"
+            aria-disabled={!ready}
+            data-ready={ready || undefined}
+            onClick={(event) => void confirm(event, ready)}
+          >
+            {action}
+          </button>
+        </footer>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+export function Materials({ lines, lang, held }: { lines: readonly MaterialLine[]; lang: Language; held: Held }) {
   const copy = unlockCopy[lang];
   return (
     <ul className="unlock-bill">
@@ -117,9 +234,8 @@ export function UnlockReview({ world, node, title, withPlan = false, pay, close 
   const lang = useLanguage();
   const copy = unlockCopy[lang];
   const id = useId();
-  const sent = useRef(false);
-  const [busy, setBusy] = useState(false);
-  const [refusal, setRefusal] = useState<{ error: unknown } | null>(null);
+  const order = useOrderOnce(pay, close);
+  const { busy, refusal, sent } = order;
 
   const brief = world && unlockBrief(world, node, withPlan ? 'plan' : 'materials');
   const terms = brief && termsOf(brief);
@@ -131,120 +247,63 @@ export function UnlockReview({ world, node, title, withPlan = false, pay, close 
     if (sent.current || !terms) return;
     if (agreed.current && agreed.current !== terms) setMoved(true);
     agreed.current = terms;
-  }, [terms]);
-
-  const dismiss = () => {
-    if (!sent.current) close();
-  };
-  useOwnerFocus();
-  const dialog = useDialogFocus(dismiss);
-  // Rest on the window, not on a key: a held Enter must neither pay nor close.
-  useEffect(() => dialog.current?.focus(), [dialog]);
+  }, [terms, sent]);
 
   const name = title ?? nodeName(lang, node);
   const reason = brief && !busy ? refusalReason(brief, lang) : null;
   const ready = !!brief && !busy && !reason;
   const price = brief && (brief.plans === null ? bill(brief.price, lang) : copy.onePlan);
 
-  const confirm = async (event: MouseEvent<HTMLButtonElement>) => {
-    // The second half of the click that opened this window is not consent.
-    if (!ready || sent.current || event.detail > 1) return;
-    sent.current = true;
-    setBusy(true);
-    setRefusal(null);
-    try {
-      await pay();
-    } catch (error) {
-      sent.current = false;
-      setBusy(false);
-      setRefusal({ error });
-      return;
-    }
-    close();
-  };
-
-  return createPortal(
-    <div className="unlock-layer" data-testid="unlock-review">
-      <div
-        ref={dialog}
-        className="unlock-review"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={id + '-title'}
-        aria-describedby={id + '-paid'}
-        aria-busy={busy}
-        tabIndex={-1}
-      >
-        <header>
-          <LockOpen size={22} aria-hidden />
-          <div>
-            <small>
-              {copy.eyebrow}
-              {world && ' · ' + world.name}
-            </small>
-            <h2 id={id + '-title'}>{copy.dialog(name)}</h2>
-          </div>
-          <button type="button" className="unlock-close" aria-label={copy.close} disabled={busy} onClick={dismiss}>
-            <X size={18} aria-hidden />
-          </button>
-        </header>
-
-        <div className="unlock-body" tabIndex={0} role="group" aria-labelledby={id + '-title'}>
-          {brief ? (
-            <>
-              <section className="unlock-block" data-part="price" id={id + '-paid'}>
-                <h3>
-                  <Wallet size={15} aria-hidden /> {copy.paid}
-                </h3>
-                {brief.plans === null ? (
-                  <Materials lines={brief.price} lang={lang} held="inStore" />
-                ) : (
-                  <p className="unlock-plan">
-                    <strong>{copy.plan}</strong> <small>{copy.planLeft(Math.max(0, brief.plans - 1))}</small>
-                  </p>
-                )}
-                <p className="unlock-final">{brief.plans === null ? copy.paidNote : copy.planNote}</p>
-              </section>
-              <UnlockOutcome brief={brief} name={name} world={world.name} lang={lang} />
-              {!reason && brief.plans === null && (
-                <FirstMineNotice
-                  world={world}
-                  node={node}
-                  oreT={brief.price.find((line) => line.key === 'ore')?.need ?? 0}
-                />
-              )}
-            </>
-          ) : (
-            <p role="status">{copy.reading}</p>
+  return (
+    <ReviewDialog
+      testId="unlock-review"
+      order={order}
+      eyebrow={copy.eyebrow + (world ? ' · ' + world.name : '')}
+      title={copy.dialog(name)}
+      icon={<LockOpen size={22} aria-hidden />}
+      closeLabel={copy.close}
+      cancelLabel={copy.cancel}
+      describedBy={id + '-paid'}
+      ready={ready}
+      answer={refusal && !brief?.known ? (
+        <p role="alert">{problemText(refusal.error, lang, true)}</p>
+      ) : reason ? (
+        <p>{reason}</p>
+      ) : moved && !busy ? (
+        <p>{copy.moved}</p>
+      ) : null}
+      action={<>
+        {brief?.known && !busy ? <Check size={16} aria-hidden /> : <LockOpen size={16} aria-hidden />}
+        <span>{busy ? copy.busy : price ? copy.action(name, price) : copy.dialog(name)}</span>
+      </>}
+    >
+      {brief ? (
+        <>
+          <section className="unlock-block" data-part="price" id={id + '-paid'}>
+            <h3>
+              <Wallet size={15} aria-hidden /> {copy.paid}
+            </h3>
+            {brief.plans === null ? (
+              <Materials lines={brief.price} lang={lang} held="inStore" />
+            ) : (
+              <p className="unlock-plan">
+                <strong>{copy.plan}</strong> <small>{copy.planLeft(Math.max(0, brief.plans - 1))}</small>
+              </p>
+            )}
+            <p className="unlock-final">{brief.plans === null ? copy.paidNote : copy.planNote}</p>
+          </section>
+          <UnlockOutcome brief={brief} name={name} world={world.name} lang={lang} />
+          {!reason && brief.plans === null && (
+            <FirstMineNotice
+              world={world}
+              node={node}
+              oreT={brief.price.find((line) => line.key === 'ore')?.need ?? 0}
+            />
           )}
-        </div>
-
-        <footer>
-          <div className="unlock-answer" aria-live="polite">
-            {refusal && !brief?.known ? (
-              <p role="alert">{problemText(refusal.error, lang, true)}</p>
-            ) : reason ? (
-              <p>{reason}</p>
-            ) : moved && !busy ? (
-              <p>{copy.moved}</p>
-            ) : null}
-          </div>
-          <button type="button" className="unlock-cancel" disabled={busy} onClick={dismiss}>
-            {copy.cancel}
-          </button>
-          <button
-            type="button"
-            className="unlock-confirm"
-            aria-disabled={!ready}
-            data-ready={ready || undefined}
-            onClick={(event) => void confirm(event)}
-          >
-            {brief?.known && !busy ? <Check size={16} aria-hidden /> : <LockOpen size={16} aria-hidden />}
-            <span>{busy ? copy.busy : price ? copy.action(name, price) : copy.dialog(name)}</span>
-          </button>
-        </footer>
-      </div>
-    </div>,
-    document.body,
+        </>
+      ) : (
+        <p role="status">{copy.reading}</p>
+      )}
+    </ReviewDialog>
   );
 }

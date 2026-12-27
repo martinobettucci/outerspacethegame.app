@@ -8,7 +8,7 @@
 /** @verifies docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** A new Sovereign spends the ore of the first mine, reads the notice in both languages, then builds the mine. */
 import { expect, test } from '@playwright/test';
-import { confirmUnlock } from './confirmUnlock';
+import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { openCard } from '../tests/lib';
 
 test('A new Sovereign keeps enough ore for the first mine', async ({ page }, info) => {
@@ -47,6 +47,7 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
   const settle = async (site: RegExp) => {
     const label = (await free.first().getAttribute('aria-label'))!;
     await free.first().press('Enter');
+    await confirmSpend(page);
     const tile = page.getByRole('button', { name: new RegExp('^' + label.split(' — ')[0] + ' — ') });
     await expect(tile).not.toHaveAccessibleName(/— build /, { timeout: 15_000 });
     await expect(tile).toHaveAccessibleName(site, { timeout: 15_000 });
@@ -73,6 +74,7 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
     const pad = card(/^probe pad/);
     await openCard(pad);
     await pad.getByRole('button', { name: 'Place', exact: true }).click();
+    await confirmSpend(page);
     await expect(stock).not.toHaveText(reading, { timeout: 15_000 });
   }
   let placed = 0;

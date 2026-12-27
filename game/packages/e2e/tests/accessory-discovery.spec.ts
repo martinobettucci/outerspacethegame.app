@@ -4,6 +4,7 @@
 import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 import { TECH_NODES, accessoryNode, term, titleTerm, type TechNodeKey } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, raiseWorkshop, registerSovereign, shot } from './lib.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const run = Date.now().toString(36);
 const ITEM = 'repair_cassette';
@@ -106,6 +107,7 @@ test('the workshop asks for one unlock, then makes the accessory', async ({ page
 
   const make = shop.getByRole('button', { name: 'Fabricate ' + name, exact: true });
   await make.click();
+  await confirmSpend(page);
   await expect(page.getByRole('status').filter({ hasText: 'Fabrication started' })).toBeVisible();
   await expect
     .poll(async () => {

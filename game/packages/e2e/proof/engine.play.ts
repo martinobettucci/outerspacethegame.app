@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
 import { wheelTo } from './wheelTo';
+import { confirmSpend } from './confirmUnlock';
 
 /** Prepared `flight` career. Only the rendered controls, mouse and keyboard. */
 test('Compare engines at the yard, retool it, lay a keel and read the effect before launch', async ({ page }, info) => {
@@ -54,6 +55,7 @@ test('Compare engines at the yard, retool it, lay a keel and read the effect bef
   await key('Enter');
   await expect(list).toHaveValue(other);
   await button('Retool engines', yard).click();
+  await confirmSpend(page);
   await shot('02-retooling');
   await expect(async () => {
     if (!(await table.isVisible())) await openYard();
@@ -64,6 +66,7 @@ test('Compare engines at the yard, retool it, lay a keel and read the effect bef
   await shot('03-new-tooling');
   await enter('Ship name', 'Comparand');
   await button('Lay the keel', yard).click();
+  await confirmSpend(page);
   await expect(yard).toContainText(/Under construction|Comparand/);
   await shot('04-keel');
   await key('Escape');

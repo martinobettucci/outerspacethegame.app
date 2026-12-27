@@ -3,7 +3,7 @@
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @verifies docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 import { expect, test, type Locator } from '@playwright/test';
-import { confirmUnlock } from './confirmUnlock';
+import { confirmSpend, confirmUnlock } from './confirmUnlock';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -83,6 +83,7 @@ test('Earn a first watch through seven live observations on two new accounts', a
     if (recipe) await button(recipe, page.getByRole('dialog')).first().click();
     await tag(i).waitFor();
     await plot(i);
+    await confirmSpend(page);
     await expect(tag(i)).toHaveAttribute('data-occupied', 'true', { timeout: 8500 });
   };
   const unlock = async (name: string) => {
@@ -101,6 +102,7 @@ test('Earn a first watch through seven live observations on two new accounts', a
   await unlock('farm');
   await insert('farm', 5, /^1 food 3/i);
   await choose('probe pad');
+  await confirmSpend(page);
   await wait(850);
   await shot('building');
   await expect(page.getByLabel('Active works')).toHaveCount(0, { timeout: 65000 });
@@ -163,6 +165,7 @@ test('Earn a first watch through seven live observations on two new accounts', a
   await button('Probe level 1', rack).click();
   await expect(button('Build probe', rack)).toBeEnabled();
   await button('Build probe', rack).click();
+  await confirmSpend(page);
   await expect(rack).toContainText('1 hovering');
   await shot('04-launchpad');
   await room().click();

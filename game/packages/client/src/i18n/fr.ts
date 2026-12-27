@@ -164,7 +164,6 @@ export const fr = {
     buildProbe: 'Construire une sonde',
     probesHovering: 'en vol stationnaire',
     probeBuilt: 'Sonde prête. Elle reste en orbite ici jusqu’à son départ.',
-    probeBuildFailed: 'Construction de la sonde refusée',
     probeHint:
       'Cliquez sur la carte ou déplacez-la et appuyez sur Entrée. La sonde explorera cette région.',
     inTransit: 'en transit',
@@ -469,8 +468,6 @@ export const fr = {
     levelUpStarted: 'Travaux d’amélioration lancés.',
     maxLevelReached: 'Niveau maximal',
     demolish: 'Démolir',
-    demolishConfirm: 'Confirmer d’un second clic. Remboursement de 50 %.',
-    demolishStarted: 'Démolition lancée. Remboursement de 50 % effectué.',
     statsPage: 'Bilan planétaire',
     statsLedgerKicker: 'Registre d’activité planétaire',
     statsLedgerHint: 'Réserves vitales, puis ressources, population et travail, actualisés par la simulation.',

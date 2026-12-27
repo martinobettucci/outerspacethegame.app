@@ -1,0 +1,97 @@
+/** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
+import { describe, expect, it } from 'vitest';
+import { ALL_BUILDING_KEYS, BUILDING_HP_BY_LEVEL, BUILDINGS } from './buildings.js';
+import { spaceportDocks } from './docks.js';
+import { EFFICIENCY_MU, efficiency } from './formulas.js';
+import { GEAR } from './items.js';
+import { telescopeRangePc } from './radar.js';
+import { crewNeeded } from './serviceCrew.js';
+import { levelChanges, type LevelContext } from './levels.js';
+
+const world: LevelContext = { population: 2_000, tiles: 6, otherDistrictLevels: 0 };
+const row = (key: Parameters<typeof levelChanges>[0], from: 1 | 2, id: string, context = world) =>
+  levelChanges(key, from, context).rows.find((line) => line.id === id);
+
+describe('levelChanges', () => {
+  it('reads both level changes of every building and lists only what changes', () => {
+    expect(ALL_BUILDING_KEYS).toHaveLength(29);
+    for (const key of ALL_BUILDING_KEYS) {
+      for (const from of [1, 2] as const) {
+        const reading = levelChanges(key, from, world);
+        expect(reading.rows.length, `${key} ${from}`).toBeGreaterThan(0);
+        for (const line of reading.rows) expect(line.from, `${key} ${from} ${line.id}`).not.toEqual(line.to);
+        expect(row(key, from, 'armour')).toEqual({
+          id: 'armour',
+          from: { kind: 'count', n: BUILDING_HP_BY_LEVEL[from - 1] },
+          to: { kind: 'count', n: BUILDING_HP_BY_LEVEL[from] },
+        });
+        expect(new Set(reading.rows.map((line) => line.id)).size).toBe(reading.rows.length);
+      }
+    }
+  });
+
+  it('gives an industry its batches from the catalogue and says that it needs more staff', () => {
+    for (const key of ALL_BUILDING_KEYS.filter((k) => BUILDINGS[k].batchesPerDayByLevel)) {
+      for (const from of [1, 2] as const) {
+        const batches = BUILDINGS[key].batchesPerDayByLevel!;
+        expect(row(key, from, 'batches')?.to).toEqual({ kind: 'count', n: batches[from] });
+        expect(row(key, from, 'crew')?.to).toEqual({ kind: 'count', n: crewNeeded(key, (from + 1) as 2 | 3, 2_000) });
+        expect(levelChanges(key, from, world).needsStaff).toBe(true);
+      }
+    }
+  });
+
+  it('shows what the chosen recipe takes and gives in a day at the recommended staff', () => {
+    const made = row('smelter', 1, 'made', { ...world, recipe: 'steel_l' });
+    const used = row('smelter', 1, 'used', { ...world, recipe: 'steel_l' });
+    expect(efficiency(EFFICIENCY_MU)).toBe(1);
+    expect(made?.to).toEqual({ kind: 'flows', flows: { steel_l: 20 } });
+    expect(used?.to).toEqual({ kind: 'flows', flows: { ore: 40, carbon: 20 } });
+    expect(row('mine', 2, 'made', { ...world, recipe: 'extract:ore' })?.to)
+      .toEqual({ kind: 'flows', flows: { ore: 40 } });
+  });
+
+  it('gives a service the recommended crew and the reading of its own rule', () => {
+    expect(row('telescope', 1, 'crew')?.to).toEqual({ kind: 'count', n: crewNeeded('telescope', 2, 2_000) });
+    expect(row('telescope', 1, 'range')).toEqual({
+      id: 'range',
+      from: { kind: 'pc', n: telescopeRangePc(1) },
+      to: { kind: 'pc', n: telescopeRangePc(2) },
+    });
+    expect(row('depot', 2, 'storage')?.to).toEqual({ kind: 'tonnes', t: 600 });
+    expect(row('spaceport', 1, 'docks')?.to).toEqual({ kind: 'docks', ...spaceportDocks(2) });
+    expect(row('warehouse', 1, 'places')?.to).toEqual({ kind: 'rooms', s: 12, m: 8, l: 4, items: 100 });
+    expect(row('clinic', 1, 'epidemic')?.to).toEqual({ kind: 'percent', p: 20 });
+    expect(row('research_center', 2, 'discount')?.to).toEqual({ kind: 'percent', p: 30 });
+    expect(row('military_district', 1, 'garrison')?.to).toEqual({ kind: 'count', n: 24 });
+    expect(row('casino', 1, 'houseFee')?.from).toEqual({ kind: 'percent', p: 5 });
+    expect(row('stargate_yard', 1, 'lines')?.to).toEqual({ kind: 'count', n: 2 });
+  });
+
+  it('names the accessories that the new level of a maker allows', () => {
+    for (const key of ['workshop', 'lab'] as const) {
+      for (const from of [1, 2] as const) {
+        const items = Object.values(GEAR)
+          .filter((def) => !def.design && def.fabricator === key && (def.fabricatorMinLevel ?? 1) === from + 1)
+          .map((def) => def.key);
+        const gain = levelChanges(key, from, world).gains.find((g) => g.id === 'makes');
+        expect(gain?.id === 'makes' ? gain.items : []).toEqual(items);
+      }
+    }
+  });
+
+  it('names the abilities that only one level opens', () => {
+    const gains = (key: Parameters<typeof levelChanges>[0], from: 1 | 2) =>
+      levelChanges(key, from, world).gains.map((g) => g.id);
+    expect(gains('mine', 2)).toContain('instalments');
+    expect(gains('mine', 1)).not.toContain('instalments');
+    expect(gains('market', 1)).toEqual(expect.arrayContaining(['pools', 'auctions']));
+    expect(gains('shipyard', 1)).toContain('bulkM');
+    expect(gains('shipyard', 2)).toContain('hullL');
+    expect(gains('probe_pad', 1)).toContain('probeSight');
+    expect(gains('probe_pad', 2)).toContain('probeTanker');
+    expect(gains('telescope', 2)).toContain('scanReports');
+    expect(gains('diplomatic_district', 2)).toContain('sanctuary');
+    expect(gains('telescope', 1)).toContain('readingDeeper');
+  });
+});

@@ -226,9 +226,6 @@ function messages(french: boolean) {
     gearLoss: french
       ? 'L’amélioration existante sera remplacée définitivement.'
       : 'This replaces the previous upgrade permanently.',
-    removeHint: french
-      ? 'Si les réserves sont pleines à la fin des travaux, l’accessoire sera démonté et partiellement remboursé.'
-      : 'If stores fill before completion, the accessory is dismantled for a partial refund.',
     flight: french ? 'Cap' : 'Heading',
     destination: french ? 'Destination estimée' : 'Estimated destination',
     noHeading: french ? 'À l’arrêt' : 'At rest',

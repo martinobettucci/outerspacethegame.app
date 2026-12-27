@@ -11,6 +11,7 @@ import { boardHelpers, pickEmailByDna, registerSovereign, revealCard, selectFlee
 import { collectClipping } from './clipping.js';
 import { codex, expectRound, helpMark, readsPart, visit } from './helpMark.js';
 import { openTab } from '../proof/shipTabs.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -34,6 +35,7 @@ test('production: every ? opens its part, before and during the stop', async ({ 
   await picker.getByRole('button', { name: /Extract ore/ }).click();
   await expect(async () => {
     if (!(await board.hasBuilding('mine'))) await board.activateTile(board.tilePx(0));
+    await confirmSpend(page);
     expect(await board.hasBuilding('mine')).toBe(true);
   }).toPass({ timeout: 40_000 });
   await expect
@@ -60,6 +62,7 @@ test('production: every ? opens its part, before and during the stop', async ({ 
   await visit(page, mark('Change what a building makes', recipes), 'Change what a building makes');
   await expect(recipes).toBeVisible();
   await recipes.getByRole('button', { name: /Extract carbon/ }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('production paused until the timer ends');
   await board.openPanel(board.tilePx(0), /mine · L1/);
   await expect(panel.getByText('Production is stopped until this timer ends.')).toBeVisible();

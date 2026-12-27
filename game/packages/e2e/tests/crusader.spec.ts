@@ -13,6 +13,7 @@
 import { expect, test } from '@playwright/test';
 import { pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -51,6 +52,7 @@ test('Crusader : panneau de bord, fabrication, amarrage, installation, quille', 
     .getByRole('combobox', { name: 'Fabricate aboard (auto work-order)' })
     .selectOption('cargo_netting');
   await cruSection.getByRole('button', { name: 'Fabricate' }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Crusader order accepted');
   // Usinage d'office : 24 h-jeu @ ×7200 ≈ 12 s — l'item entre en balance.
   await expect
@@ -97,6 +99,7 @@ test('Crusader : panneau de bord, fabrication, amarrage, installation, quille', 
     .getByRole('combobox', { name: 'Install from Crusader hold' })
     .selectOption('cargo_netting');
   await haulerPanel.getByRole('button', { name: 'Install aboard' }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Crusader order accepted');
   await expect
     .poll(
@@ -122,6 +125,7 @@ test('Crusader : panneau de bord, fabrication, amarrage, installation, quille', 
   await openTab(arkPanel, 'Systems');
   await arkPanel.getByLabel('Ship name').fill('Dinghy');
   await arkPanel.getByRole('button', { name: 'Lay the keel' }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Crusader order accepted');
   await expect
     .poll(

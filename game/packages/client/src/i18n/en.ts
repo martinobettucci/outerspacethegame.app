@@ -169,7 +169,6 @@ export const t = {
     buildProbe: 'Build probe',
     probesHovering: 'hovering',
     probeBuilt: 'Probe built — it hovers over this world until sent.',
-    probeBuildFailed: 'Probe build refused',
     probeHint:
       'Click anywhere, or pan the map and press Enter: the probe will sail there and open your sky.',
     inTransit: 'in transit',
@@ -473,8 +472,6 @@ export const t = {
     levelUpStarted: 'Level-up construction started.',
     maxLevelReached: 'Max level',
     demolish: 'Demolish',
-    demolishConfirm: 'Click again to confirm (50% refund)',
-    demolishStarted: 'Demolition started — 50% refunded.',
     statsPage: 'Planet stats',
     statsLedgerKicker: 'Planetary operations ledger',
     statsLedgerHint: 'Vital reserves, then resources, population and work, updated by the simulation.',

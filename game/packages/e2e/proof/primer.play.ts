@@ -4,6 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { wheelTo } from './wheelTo';
 import { openTab } from './shipTabs';
+import { confirmSpend } from './confirmUnlock';
 
 /** Prepared `primer` career. Only the rendered controls, mouse and keyboard. */
 test('Charge the primer, read a two-speed trip, launch, turn on the way and dock', async ({ page }, info) => {
@@ -38,6 +39,7 @@ test('Charge the primer, read a two-speed trip, launch, turn on the way and dock
   await enter(/Duration \(game-hours\) jump_primer/, '8');
   await shot('01-charge');
   await button('Start process (inputs consumed, hull held)').click();
+  await confirmSpend(page);
   await expect(gear).toContainText(/Process/);
   await shot('02-charging');
   const left = gear.getByText(/Jump boost left/);

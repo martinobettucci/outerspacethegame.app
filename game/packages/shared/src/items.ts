@@ -366,6 +366,14 @@ export const UNINSTALL_HOURS = 6;
  *  [TUNE-v1 interp annoncée] */
 export const DISASSEMBLE_REFUND_FRACTION = 0.5;
 
+/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142
+ * What one recycled copy puts back in the store. The review shown before the
+ * order and the credit of the server both read it here. */
+export function disassemblyRefund(def: Pick<GearDef, 'fabricationCost'>): Record<string, number> {
+  return Object.fromEntries(Object.entries(def.fabricationCost)
+    .map(([good, tons]) => [good, (tons as number) * DISASSEMBLE_REFUND_FRACTION]));
+}
+
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §8 | docs/DESIGN_GUIDE.md §6 */
 export function planetItemCapacity(warehouseLevels: number[]): number {
   return FREE_GROUND_BUFFER.items + itemCapacity(warehouseLevels);

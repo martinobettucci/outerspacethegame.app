@@ -1,0 +1,383 @@
+/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
+/**
+ * Every order of the colony screen that spends goods or cannot be undone.
+ * The screen records what was asked; only the key of the review sends it.
+ */
+import { Coins } from 'lucide-react';
+import {
+  BUILD_HOURS_BY_LEVEL, BUILDINGS, COLONIZER_ITEM_KEY, DEMOLISH_HOURS, disassemblyRefund,
+  GEAR, gearNote, governancePrivileges, HULLS, ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL, purposeOf, recipeEngine,
+  resolveCost, RETOOL_HOURS, SHIP_BUILD_HOURS, shipBuildCost, STARGATE_BUILD_HOURS, STARGATE_COST,
+  STARGATE_SPLIT_COST, type BuildingKey, type CostBundle, type EngineType, type HullCategory, type HullSize,
+  type ResourceId,
+} from '@atg/shared';
+import { api, type PlanetDetail } from '../api';
+import { levelMark, recipeName, term } from '../i18n/catalogue';
+import { tankLabel } from '../i18n/displayUnits';
+import { useLanguage } from '../i18n/session';
+import { resourceName, type Language } from '../i18n/terms';
+import { LevelUpReview } from '../unlock/LevelUpReview';
+import { spendCopy } from '../unlock/spendCopy';
+import { AboutBlock, HappensBlock, ReviewBlock, SpendReview, TimeBlock } from '../unlock/SpendReview';
+import { tonnes } from '../unlock/unlockCopy';
+
+export interface HullOrder {
+  yardId: string;
+  category: HullCategory;
+  size: HullSize;
+  name: string;
+  engine?: EngineType;
+}
+
+export type ColonyAsk =
+  | { kind: 'levelUp'; buildingId: string }
+  | { kind: 'build'; building: BuildingKey; tile: number | null; recipe: string | null }
+  | { kind: 'retool'; buildingId: string; recipe: string }
+  | { kind: 'demolish'; buildingId: string }
+  | { kind: 'fabricate'; hostId: string; itemKey: string }
+  | { kind: 'disassemble'; itemKey: string }
+  | { kind: 'hull'; input: HullOrder }
+  | { kind: 'gate'; to: string; name: string }
+  | { kind: 'gateAccept'; proposalId: string; from: string }
+  | { kind: 'offer'; offerId: string; buyer: string; pay: ResourceId; payT: number; get: ResourceId; getT: number }
+  | { kind: 'seed'; hostId: string; input: { slotIndex: number; x: string; y: string; depositX: number; depositY: number } }
+  | { kind: 'liquidity'; hostId: string; input: { action: 'add'; slotIndex: number; tonsX: number };
+      pair: [ResourceId, ResourceId]; ratio: number };
+
+/** What the screen does once the server has accepted an order. */
+export interface ColonyAccepted {
+  ask: ColonyAsk;
+  /** A retool that the government did at once. */
+  instant?: boolean;
+  /** Goods the server put back in the store. */
+  refunded?: Partial<Record<ResourceId, number>>;
+}
+
+/** Each good that went in, what comes back and what the store holds then. */
+function RefundTable({ paid, paidTitle, back, held, lang }: {
+  paid: Partial<Record<ResourceId, number>>;
+  paidTitle?: string;
+  back: Partial<Record<ResourceId, number>>;
+  held: (resource: ResourceId) => number;
+  lang: Language;
+}) {
+  const words = copy[lang];
+  return (
+    <table className="level-table">
+      <thead>
+        <tr>
+          <th scope="col">{words.good}</th>
+          <th scope="col">{paidTitle ?? words.paid}</th>
+          <th scope="col">{words.returned}</th>
+          <th scope="col">{words.after}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {(Object.keys(paid) as ResourceId[]).map((good) => (
+          <tr key={good}>
+            <th scope="row">{resourceName(lang, good)}</th>
+            <td>{tonnes(paid[good]!, lang)}</td>
+            <td>{tonnes(back[good] ?? 0, lang)}</td>
+            <td>{tonnes(held(good) + (back[good] ?? 0), lang, 'stock')}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** Sends the order of an asked action. Refusals reach the window. */
+async function send(planetId: string, ask: ColonyAsk): Promise<ColonyAccepted> {
+  switch (ask.kind) {
+    case 'levelUp': await api.levelUp(planetId, ask.buildingId); break;
+    case 'build': await api.build(planetId, ask.building, ask.tile, ask.recipe); break;
+    case 'retool': return { ask, instant: (await api.retoolBuilding(planetId, ask.buildingId, ask.recipe)).instant };
+    case 'demolish': return { ask, refunded: (await api.demolish(planetId, ask.buildingId)).refunded };
+    case 'fabricate': await api.fabricateItem(planetId, ask.itemKey, ask.hostId); break;
+    case 'disassemble': return { ask, refunded: (await api.disassembleItem(planetId, ask.itemKey)).refunded };
+    case 'hull': await api.buildShip(planetId, ask.input); break;
+    case 'gate': await api.buildStargate(planetId, ask.to); break;
+    case 'gateAccept': await api.respondStargateProposal(ask.proposalId, true); break;
+    case 'offer': await api.respondManualOffer(ask.offerId, 'accept'); break;
+    case 'seed': await api.seedAmmPool(planetId, ask.hostId, ask.input); break;
+    case 'liquidity': await api.ammLiquidity(planetId, ask.hostId, ask.input); break;
+  }
+  return { ask };
+}
+
+const copy = {
+  en: {
+    build: (name: string) => 'Build ' + name,
+    buildHere: 'Build',
+    makes: (recipe: string) => 'It will make: ' + recipe + '.',
+    retool: (name: string) => 'Retool ' + name,
+    retoolTo: (recipe: string) => 'Retool to ' + recipe,
+    from: (before: string, after: string) => `It goes from ${before} to ${after}.`,
+    retoolStops: 'Until the retool ends, this building does not work. The retool cannot be cancelled.',
+    instant: 'Your government may do it at once, if it has not done so recently.',
+    demolish: (name: string) => 'Demolish ' + name,
+    comesBack: 'What comes back',
+    good: 'Good',
+    paid: 'Paid',
+    cost: 'Cost',
+    returned: 'Comes back',
+    after: 'In store after',
+    stopsNow: 'The building stops at once. It cannot be brought back.',
+    plotAfter: 'Its plot is free after 6 hours.',
+    goneAfter: 'It is taken down after 6 hours.',
+    atOnce: 'The goods come back to the store at once.',
+    notUnlock: 'The unlock of its technology is not part of it.',
+    nothing: 'Nothing comes back.',
+    nobodyPaid: 'Nobody paid for this building: it was found in place or came with the colony kit.',
+    noStepPaid: 'No instalment has been paid for it yet.',
+    lostTitle: 'Lost with the building',
+    worksLost: 'Work under way in it, with what was already paid for that work.',
+    closes: 'Its stored places and open trades are closed.',
+    plan: (name: string) => 'Printed plan: ' + name,
+    fullTeam: 'With a full team. A short team takes longer.',
+    disassemble: (name: string) => 'Disassemble ' + name,
+    disassembleKey: 'Disassemble',
+    lost: 'One copy is destroyed. It cannot be brought back.',
+    hullAbout: (kind: string, size: string, engine: string) => `${kind} ${size} with a ${engine} engine. The engine is fixed once built.`,
+    gate: (name: string) => 'Stargate to ' + name,
+    gateKey: 'Open the gate',
+    gateAbout: 'A permanent passage between the two worlds. It cannot be taken down.',
+    gateShared: 'Both worlds pay their half. A permanent passage that cannot be taken down.',
+    gateFrom: (name: string) => 'Stargate with ' + name,
+    offer: (name: string) => 'Offer from ' + name,
+    offerKey: 'Accept',
+    offerAbout: (got: string) => 'You receive ' + got + '.',
+    seed: 'New trade pool',
+    seedKey: 'Put in the pool',
+    add: 'Add to the pool',
+    addKey: 'Add to the pool',
+    poolAbout: 'These goods leave the store. You can take your share back later, at the price of that moment.',
+  },
+  fr: {
+    build: (name: string) => 'Construire\u00a0: ' + name,
+    buildHere: 'Construire',
+    makes: (recipe: string) => 'Production choisie\u00a0: ' + recipe + '.',
+    retool: (name: string) => 'Réoutiller\u00a0: ' + name,
+    retoolTo: (recipe: string) => 'Réoutiller vers ' + recipe,
+    from: (before: string, after: string) => `La production passe de ${before} à ${after}.`,
+    retoolStops: 'Jusqu’à la fin du réoutillage, le bâtiment ne fonctionne pas. Le réoutillage ne s’annule pas.',
+    instant: 'Votre gouvernement peut le faire immédiatement, s’il ne l’a pas fait récemment.',
+    demolish: (name: string) => 'Démolir\u00a0: ' + name,
+    comesBack: 'Ce qui revient',
+    good: 'Matière',
+    paid: 'Payé',
+    cost: 'Coût',
+    returned: 'Rendu',
+    after: 'Stock après',
+    stopsNow: 'Le bâtiment s’arrête immédiatement. Il ne se récupère pas.',
+    plotAfter: 'Sa parcelle est libre au bout de 6 heures.',
+    goneAfter: 'Il est démonté au bout de 6 heures.',
+    atOnce: 'Les matières reviennent immédiatement au stock.',
+    notUnlock: 'Le déblocage de sa technologie n’en fait pas partie.',
+    nothing: 'Rien ne revient.',
+    nobodyPaid: 'Personne n’a payé ce bâtiment\u00a0: il était déjà là ou venait du kit de colonie.',
+    noStepPaid: 'Aucun acompte n’a encore été payé pour lui.',
+    lostTitle: 'Perdu avec le bâtiment',
+    worksLost: 'Les travaux en cours dedans, avec ce qui était déjà payé pour eux.',
+    closes: 'Ses places de garde et ses échanges ouverts sont fermés.',
+    plan: (name: string) => 'Plan imprimé\u00a0: ' + name,
+    fullTeam: 'Avec une équipe complète. Une équipe réduite met plus longtemps.',
+    disassemble: (name: string) => 'Démonter\u00a0: ' + name,
+    disassembleKey: 'Démonter',
+    lost: 'Un exemplaire est détruit. Il ne se récupère pas.',
+    hullAbout: (kind: string, size: string, engine: string) => `${kind} ${size}, moteur ${engine}. Le moteur est fixé à la construction.`,
+    gate: (name: string) => 'Porte stellaire vers ' + name,
+    gateKey: 'Ouvrir la porte',
+    gateAbout: 'Un passage permanent entre les deux mondes. Il ne se démonte pas.',
+    gateShared: 'Chaque monde paie sa moitié. Un passage permanent qui ne se démonte pas.',
+    gateFrom: (name: string) => 'Porte stellaire avec ' + name,
+    offer: (name: string) => 'Offre de ' + name,
+    offerKey: 'Accepter',
+    offerAbout: (got: string) => 'Vous recevez ' + got + '.',
+    seed: 'Nouvelle réserve d’échange',
+    seedKey: 'Déposer dans la réserve',
+    add: 'Ajouter à la réserve',
+    addKey: 'Ajouter à la réserve',
+    poolAbout: 'Ces marchandises quittent le stock. Votre part se retire plus tard, au prix du moment.',
+  },
+} as const;
+
+const list = (bundle: Partial<Record<ResourceId, number>>, lang: Language) =>
+  Object.entries(bundle).map(([id, t]) => tonnes(t!, lang) + ' ' + resourceName(lang, id as ResourceId)).join(', ');
+
+export function PlanetSpends({ planet, asked, instalments, scale, close, accepted }: {
+  planet: PlanetDetail;
+  asked: ColonyAsk;
+  /** The world has a line that pays constructions in steps. */
+  instalments?: boolean;
+  scale: number;
+  close: () => void;
+  accepted: (result: ColonyAccepted) => Promise<void> | void;
+}) {
+  const lang = useLanguage();
+  const words = copy[lang];
+  const order = spendCopy[lang].order;
+  const pay = async () => accepted(await send(planet.id, asked));
+  const held = (resource: ResourceId) => planet.stock[resource]?.amount ?? 0;
+  const building = 'buildingId' in asked ? planet.buildings.find((b) => b.id === asked.buildingId) : undefined;
+  const industrial = governancePrivileges(planet.tech.governingArchetypes).industrialDuration;
+  const about = (text: string) => <AboutBlock text={text} />;
+  const happens = (lines: string[], title?: string) => <HappensBlock lines={lines} title={title} />;
+  const time = (hours: number, note?: string) => <TimeBlock hours={hours} scale={scale} note={note} />;
+  const common = { where: planet.name, pay, close };
+  const spend = (cost: CostBundle) => ({ cost, held, instalments });
+
+  switch (asked.kind) {
+    case 'levelUp':
+      return <LevelUpReview world={planet} buildingId={asked.buildingId} instalments={instalments} scale={scale}
+        pay={pay} close={close} />;
+    case 'build': {
+      const def = BUILDINGS[asked.building];
+      const name = term(lang, asked.building);
+      return (
+        <SpendReview {...common} {...spend(resolveCost(def.placementCost, planet.climate))}
+          title={words.build(name)} action={words.buildHere}
+          before={about(purposeOf('building', asked.building, lang)
+            + (asked.recipe ? ' ' + words.makes(recipeName(lang, asked.recipe)) : ''))}
+        >
+          {time(BUILD_HOURS_BY_LEVEL[0] * (planet.tech.worksFactor ?? industrial))}
+        </SpendReview>
+      );
+    }
+    case 'retool': {
+      if (!building) return null;
+      const engine = recipeEngine(asked.recipe);
+      const label = (recipe: string | null) => {
+        const type = recipeEngine(recipe);
+        return type ? tankLabel(lang, type) : recipe ? recipeName(lang, recipe) : '—';
+      };
+      return (
+        <SpendReview {...common}
+          title={words.retool(term(lang, building.key) + ' ' + levelMark(lang, building.level))}
+          action={words.retoolTo(engine ? tankLabel(lang, engine) : recipeName(lang, asked.recipe))}
+          before={happens([words.from(label(building.recipe), label(asked.recipe)), words.retoolStops])}
+        >
+          {time(RETOOL_HOURS * industrial,
+            governancePrivileges(planet.tech.governingArchetypes).instantRetool ? words.instant : undefined)}
+        </SpendReview>
+      );
+    }
+    case 'demolish': {
+      if (!building) return null;
+      const account = building.demolition ?? { paid: {}, returns: {} };
+      const name = term(lang, building.key);
+      const nothing = Object.keys(account.paid).length === 0;
+      const steps = building.status === 'constructing' || building.upgradeTo != null;
+      return (
+        <SpendReview {...common} title={words.demolish(name)} action={words.demolish(name)}
+          before={happens([
+            words.stopsNow, building.tileIndex === null ? words.goneAfter : words.plotAfter,
+          ])}
+        >
+          <ReviewBlock title={words.comesBack} icon={<Coins size={15} aria-hidden />} wide part="refund">
+            {nothing
+              ? <p><b>{words.nothing}</b> {steps ? words.noStepPaid : words.nobodyPaid}</p>
+              : <RefundTable paid={account.paid} back={account.returns} held={held} lang={lang} />}
+            {!nothing && <p>{words.atOnce} {words.notUnlock}</p>}
+          </ReviewBlock>
+          {happens([
+            words.worksLost,
+            ...(building.key === 'warehouse' || building.key === 'market' ? [words.closes] : []),
+          ], words.lostTitle)}
+          {time(DEMOLISH_HOURS)}
+        </SpendReview>
+      );
+    }
+    case 'fabricate': {
+      const def = GEAR[asked.itemKey];
+      if (!def) return null;
+      const name = def.design ? words.plan(term(lang, def.design)) : term(lang, asked.itemKey);
+      const host = planet.buildings.find((b) => b.id === asked.hostId);
+      const cost = asked.itemKey === COLONIZER_ITEM_KEY && planet.colony ? planet.colony.cost
+        : def.design ? resolveCost(def.fabricationCost, planet.climate) : def.fabricationCost;
+      const hours = def.fabricator === 'weapon_foundry' && host
+        ? ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL[host.level - 1]!
+        : def.fabricationHours * industrial;
+      return (
+        <SpendReview {...common} {...spend(cost)} title={order.make(name)} action={order.makeKey}
+          before={def.design ? undefined : about(gearNote(lang, asked.itemKey))}
+        >
+          {time(hours, words.fullTeam)}
+        </SpendReview>
+      );
+    }
+    case 'disassemble': {
+      const def = GEAR[asked.itemKey];
+      if (!def) return null;
+      const name = term(lang, asked.itemKey);
+      return (
+        <SpendReview {...common} title={words.disassemble(name)} action={words.disassemble(name)}
+          before={happens([words.lost])}
+        >
+          <ReviewBlock title={words.comesBack} icon={<Coins size={15} aria-hidden />} wide part="refund">
+            <RefundTable paid={def.fabricationCost as Partial<Record<ResourceId, number>>} paidTitle={words.cost}
+              back={disassemblyRefund(def)} held={held} lang={lang} />
+            <p>{words.atOnce}</p>
+          </ReviewBlock>
+        </SpendReview>
+      );
+    }
+    case 'hull': {
+      const { input } = asked;
+      const yard = planet.buildings.find((b) => b.id === input.yardId);
+      if (!yard) return null;
+      const hull = HULLS[`${input.category}_${input.size}`];
+      const name = input.name.trim() || term(lang, input.category) + ' ' + input.size.toUpperCase();
+      return (
+        <SpendReview {...common} {...spend(shipBuildCost(hull, yard.level as 1 | 2 | 3))}
+          title={order.hull(name)} action={order.hullKey}
+          before={input.engine
+            ? about(words.hullAbout(term(lang, input.category), input.size.toUpperCase(), tankLabel(lang, input.engine)))
+            : undefined}
+        >
+          {time(SHIP_BUILD_HOURS[input.size] * industrial, words.fullTeam)}
+        </SpendReview>
+      );
+    }
+    case 'gate':
+      return (
+        <SpendReview {...common} cost={resolveCost(STARGATE_COST, planet.climate)} held={held}
+          title={words.gate(asked.name)} action={words.gateKey} before={about(words.gateAbout)}
+        >
+          {time(STARGATE_BUILD_HOURS * industrial)}
+        </SpendReview>
+      );
+    case 'gateAccept':
+      return (
+        <SpendReview {...common} cost={resolveCost(STARGATE_SPLIT_COST, planet.climate)} held={held}
+          title={words.gateFrom(asked.from)} action={words.gateKey} before={about(words.gateShared)}
+        >
+          {time(STARGATE_BUILD_HOURS * industrial)}
+        </SpendReview>
+      );
+    case 'offer':
+      return (
+        <SpendReview {...common} cost={{ [asked.pay]: asked.payT }} held={held}
+          title={words.offer(asked.buyer)} action={words.offerKey}
+          before={about(words.offerAbout(list({ [asked.get]: asked.getT }, lang)))}
+        />
+      );
+    case 'seed': {
+      const { x, y, depositX, depositY } = asked.input;
+      return (
+        <SpendReview {...common} cost={{ [x]: depositX, [y]: depositY }} held={held}
+          title={words.seed} action={words.seedKey} before={about(words.poolAbout)}
+        />
+      );
+    }
+    case 'liquidity': {
+      const [x, y] = asked.pair;
+      const t = asked.input.tonsX;
+      return (
+        <SpendReview {...common} cost={{ [x]: t, [y]: Math.round(t * asked.ratio * 100) / 100 }} held={held}
+          title={words.add} action={words.addKey} before={about(words.poolAbout)}
+        />
+      );
+    }
+  }
+}

@@ -110,6 +110,7 @@ for (const [name, lang, use] of [
       await expect(routing).toHaveCount(0);
       const free = page.getByRole('button', { name: say(/^Tile \d+ — build /, /^Case \d+ — construire /) }).first();
       await free.press('Enter');
+      await press(page.getByTestId('spend-review').locator('.unlock-confirm'));
 
       const stats = async (label: string) => {
         const opener = button(say('Planet stats', 'Bilan planétaire'));

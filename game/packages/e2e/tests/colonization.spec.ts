@@ -5,7 +5,7 @@
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/DESIGN_SYSTEM_APP.md §14.127 | docs/MANUAL_PLAN.md §10.109 */
-import { confirmUnlock } from '../proof/confirmUnlock';
+import { confirmSpend, confirmUnlock } from '../proof/confirmUnlock';
 import { takeColonizer,transportCrew } from './lib.js'
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Settlers & colonization”; docs/GAME_BOOK.md §12/§19; docs/DESIGN_GUIDE.md §3.2-v2/§12. */
@@ -125,6 +125,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   // Workshop → L2 (le terraform core exige un atelier de niveau 2).
   await openPanel(TILE.c, /workshop · L1/);
   await panel.getByRole('button', { name: /Level up/ }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Level-up construction started.');
   await openPanel(TILE.c, /workshop · L2/);
 
@@ -154,6 +155,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await yard.getByLabel('Ship name').fill(arkName);
   await expect(async () => {
     await yard.getByRole('button', { name: 'Lay the keel' }).click();
+    await confirmSpend(page);
     await expect(page.getByRole('status')).toContainText('Keel laid', {
       timeout: 2_000,
     });
@@ -330,8 +332,9 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await shot(page, 'col-03-hovering-wild');
   const held = ((await (await page.request.get('/api/me')).json()) as { planets: unknown[] }).planets.length;
   await arkPanel.getByRole('button', { name: 'Colonize', exact: true }).click();
-  await expect(arkPanel.getByTestId('founding-governor')).toHaveCount(governors.length);
-  await arkPanel.getByTestId('founding-governor').scrollIntoViewIfNeeded();
+  const founding = page.getByTestId('spend-review');
+  await expect(founding.getByTestId('founding-governor')).toHaveCount(governors.length);
+  await founding.getByTestId('founding-governor').scrollIntoViewIfNeeded();
   await shot(page, 'col-03b-founding-governors');
   await page.getByRole('button',{name:'Confirm establishment'}).click()
   await expect(page.getByText(/Establishing colony/).first()).toBeVisible()

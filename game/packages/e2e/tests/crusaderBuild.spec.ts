@@ -10,6 +10,7 @@ import { crusaderVehicleCapacity, PROBE } from '@atg/shared';
 import { E2E_PASSWORD, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { helpMark, readsPart } from './helpMark.js';
 import { openTab } from '../proof/shipTabs.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
@@ -64,6 +65,7 @@ test('Crusader: plans, ground vehicles and probes are built aboard', async ({ pa
   await articles.scrollIntoViewIfNeeded();
   await shot(page, 'crb-01-plan-bill');
   await desk.getByRole('button', { name: 'Fabricate' }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Crusader order accepted');
   await expect.poll(async () => (await ark()).crusader!.items.plan_depot ?? 0, { timeout: 60_000 }).toBe(1);
 
@@ -75,6 +77,7 @@ test('Crusader: plans, ground vehicles and probes are built aboard', async ({ pa
   await build.scrollIntoViewIfNeeded();
   await shot(page, 'crb-02-vehicle-bill');
   await build.click();
+  await confirmSpend(page);
   await expect(rooms).toContainText(`M · 1/${places.m}`);
   await expect.poll(async () => (await ark()).crusader!.vehicles.length, { timeout: 60_000 }).toBe(1);
   await expect(desk).toContainText('Open the hold of a docked ship to load a vehicle.', { timeout: 15_000 });
@@ -128,6 +131,7 @@ test('Crusader: plans, ground vehicles and probes are built aboard', async ({ pa
   await rack.getByRole('button', { name: 'Probe level 1' }).click();
   for (let n = 1; n <= PROBE.buildCapPerDayPerPad; n++) {
     await rack.getByRole('button', { name: 'Build probe' }).click();
+    await confirmSpend(page);
     await expect.poll(async () => (await ark()).crusader!.probes.built).toBe(n);
     await expect(rack).toContainText(`${PROBE.buildCapPerDayPerPad - n} / ${PROBE.buildCapPerDayPerPad}`);
     if (n === 1) {

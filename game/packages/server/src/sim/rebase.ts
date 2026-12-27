@@ -24,6 +24,7 @@ import { workingWorld,display } from '../observatory/clocks.js';
  */
 import {
   BASE_STORAGE_ALLOWANCE_T,
+  depotStorageT,
   breathesFromStock,
   type BuildingKey,
   BUILDINGS,
@@ -326,7 +327,7 @@ export async function loadProductionSnapshot(
   const industries: IndustryState[] = [];
   for (const b of buildingRows) {
     if (b.key === 'depot' && b.status === 'active') {
-      depotBonus += [200, 400, 600][b.level - 1] ?? 0;
+      depotBonus += depotStorageT(b.level);
     }
     const def = BUILDINGS[b.key as BuildingKey];
     if (

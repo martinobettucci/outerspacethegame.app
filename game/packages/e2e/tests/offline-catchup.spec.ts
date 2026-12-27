@@ -15,6 +15,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { boardHelpers, E2E_PASSWORD, pickEmailByDna, registerSovereign, openCard, shot } from './lib.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -68,6 +69,7 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
   const [t0x, t0y] = board.tilePx(0);
   await expect(async () => {
     await page.mouse.click(t0x, t0y);
+    await confirmSpend(page);
     await expect(page.getByRole('status')).toContainText('Construction started.', {
       timeout: 2_000,
     });
@@ -105,6 +107,7 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
   await yard.getByLabel('Ship name').fill(keelName);
   await expect(async () => {
     await yard.getByRole('button', { name: 'Lay the keel' }).click();
+    await confirmSpend(page);
     await expect(page.getByRole('status')).toContainText('Keel laid', {
       timeout: 2_000,
     });

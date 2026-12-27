@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { test, expect } from '@playwright/test';
 import { studio } from './studio';
+import { confirmSpend } from './confirmUnlock';
 test('Hear one surface station across the camera and follow the music into trade', async ({}, info) => {
   await studio(info.outputPath('signal'), async (page, capture) => {
     const button = (name: string) => page.getByRole('button', { name, exact: true });
@@ -47,6 +48,7 @@ test('Hear one surface station across the camera and follow the music into trade
     const rect = await marker.boundingBox();
     if (!rect) throw Error('Missing ground target');
     await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    await confirmSpend(page);
     const dish = page.getByRole('button', { name: /Tile 1 — telescope L1/i });
     await dish.waitFor();
     await button('Audio mixer').click();

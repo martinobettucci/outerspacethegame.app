@@ -13,6 +13,7 @@ import { term } from '@atg/shared';
 import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -69,6 +70,7 @@ test('route ore→water via cells (double frais) + nudge triade', async ({
     .toBe('active');
   await board.openPanel(board.tilePx(0), /market · L1/);
   await board.panel.getByRole('button', { name: 'Level up → L2' }).click();
+  await confirmSpend(page);
   await expect
     .poll(
       async () => {
@@ -97,6 +99,7 @@ test('route ore→water via cells (double frais) + nudge triade', async ({
     await amm.getByLabel('Deposit X (T)').fill(dx);
     await amm.getByLabel('Deposit Y (T)').fill(dy);
     await amm.getByRole('button', { name: 'Seed pool' }).click();
+    await confirmSpend(page);
     await expect(page.getByRole('status')).toContainText('Pool seeded');
     await expect(
       amm.getByTestId('amm-pool-line').filter({
@@ -138,6 +141,7 @@ test('route ore→water via cells (double frais) + nudge triade', async ({
   await offers.getByLabel('Route to', { exact: true }).selectOption('water');
   await offers.getByLabel('Route T', { exact: true }).fill('3');
   await offers.getByRole('button', { name: 'Route', exact: true }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('via fuel cells');
   await expect(page.getByRole('status')).toContainText('fee charged 2 times');
   await openTab(page, 'Hold');
@@ -170,6 +174,7 @@ test('route ore→water via cells (double frais) + nudge triade', async ({
   await amm.getByLabel('Deposit X (T)').fill('20');
   await amm.getByLabel('Deposit Y (T)').fill('20');
   await amm.getByRole('button', { name: 'Seed pool' }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Pool seeded');
   await expect(amm.getByTestId('triad-nudge')).not.toBeVisible();
   await shot(page, 'route-03-triad-satisfied');

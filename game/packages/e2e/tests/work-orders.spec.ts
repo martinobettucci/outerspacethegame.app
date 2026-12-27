@@ -13,6 +13,7 @@
 import { expect, test } from '@playwright/test';
 import { BUILDINGS } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, revealCard, shot } from './lib.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -69,6 +70,7 @@ test('usinage partiel : rien d\'avance, paliers visibles, l\'item naît', async 
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: /Extract ore/ }).click();
   await board.activateTile(board.tilePx(0))
+  await confirmSpend(page);
   await expect.poll(()=>board.hasBuilding('mine'),{timeout:40_000}).toBe(true)
   const buildingState = async (key: string) => {
     const d = (await page.request

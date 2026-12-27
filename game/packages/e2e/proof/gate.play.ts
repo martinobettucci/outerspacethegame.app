@@ -13,6 +13,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { tabTo } from './tabTo';
 import { people } from '@atg/shared';
 import { openTab } from './shipTabs';
+import { confirmSpend } from './confirmUnlock';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -94,6 +95,7 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   await button('Place', card).click();
   const free = button(/Tile \d+ — build stargate yard/i).first();
   await pressTile(free);
+  await confirmSpend(page);
   await button('Inspect stargate yard constructing').click();
   await expect(routes).toContainText('Routing controls come online when this yard is active.');
   await expect(page.getByRole('progressbar', { name: 'Payments made' }).first()).toBeVisible();
@@ -113,6 +115,7 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   await expect(destination.locator('option:checked')).toHaveText('Draliv');
   await shot('05-destination');
   await button('Build gate', routes).click();
+  await confirmSpend(page);
   await expect(scope).toContainText('Assembling frame');
   await button('Inspect gate', scope).click();
   await wait(3000);

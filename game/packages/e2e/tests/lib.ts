@@ -16,7 +16,7 @@
  * et poses vérifiées par l'ÉTAT de l'API — jamais par une notice.
  */
 import { expect, type Locator, type Page } from '@playwright/test';
-import { confirmUnlock } from '../proof/confirmUnlock';
+import { confirmSpend, confirmUnlock } from '../proof/confirmUnlock';
 import { BUILDINGS, GEAR, PEOPLES, planetTechAvailability, SeededStream, TECH_NODES, term, type People } from '@atg/shared';
 import { createHmac } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
@@ -316,6 +316,7 @@ export async function boardHelpers(
           await btn.click().catch(() => undefined);
         }
         await activateTile(tile);
+        await confirmSpend(page);
         await page.waitForTimeout(400);
       }
       expect(await hasBuilding(key, count)).toBe(true);
@@ -475,6 +476,7 @@ export async function raiseWorkshop(page: Page, planetId: string, tileIndex: num
   const board = await boardHelpers(page, planetId);
   await board.openPanel(board.tilePx(tileIndex), /workshop · L1/);
   await board.panel.getByRole('button', { name: 'Level up → L2', exact: true }).click();
+  await confirmSpend(page);
   await expect.poll(async () => {
     const d = (await page.request.get(`/api/planets/${planetId}`).then((r) => r.json())) as {
       buildings: { key: string; level: number; status: string }[];

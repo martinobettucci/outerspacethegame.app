@@ -48,6 +48,7 @@ test('Pick another construction spine with the pointer after using the keyboard 
     }
     await expect(place).toBeFocused();
     await key('Enter');
+    await page.getByTestId('spend-review').locator('.unlock-confirm').press('Enter');
     await expect(place).toHaveAccessibleName(new RegExp('^' + label + ' — .*' + site, 'i'), {
       timeout: 17000,
     });

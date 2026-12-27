@@ -39,6 +39,8 @@ import { formatPeople, formatWatch } from '../i18n/displayUnits';
 import { BoostLeft } from '../components/PrimerBoost';
 import { SignalState } from '../components/SignalState';
 import type { HullSize } from '@atg/shared';
+/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
+import { ChartSpends, type ProcessInput, type ShipAsk, type ShipDone } from './ChartSpends';
 import { AlliedVault } from '../diplomacy/AlliedVault';
 import { berthLabels } from '../i18n/berthLabels';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -290,6 +292,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     { itemKey: string; count: number }[]
   >([]);
   const [installSel, setInstallSel] = useState('');
+  /** Order under review. A first press only asks; see ChartSpends. */
+  const [shipAsk, setShipAsk] = useState<ShipAsk | null>(null);
   const fittings=installGearList.filter(({itemKey})=>GEAR[itemKey]&&!GEAR[itemKey].freightOnly)
   const selectedFitting = fittings.some((item) => item.itemKey === installSel) ? GEAR[installSel] : null;
   const fitWarning = selectedShip && selectedFitting ? fittingAdvice(selectedShip, selectedFitting, panelLang) : null;
@@ -491,6 +495,49 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         );
       })
       .catch(() => undefined);
+
+  const sendProcess = async (input: ProcessInput, line: 'convApplied' | 'controlled') => {
+    if (!selectedShip) return;
+    try {
+      await api.setConversion(selectedShip.id, input);
+      setNotice(line === 'controlled' ? tellChart('controlled',input.itemKey) : tellChart('line','convApplied'));
+      await refreshShips();
+    } catch (error) {
+      setNotice(line === 'controlled' ? tellChart('controlRefused',error) : tellChart('refused','convRefused',error));
+    }
+  };
+  /** A batch takes its goods at the start and loses them when stopped: both
+   * ask first. Waking a sleeping crew and a continuous rate are settings. */
+  const orderProcess = (input: ProcessInput, line: 'convApplied' | 'controlled') => {
+    const def = conversionOf(input.itemKey);
+    const running = !!selectedShip?.conversions[input.itemKey]?.processEndsAtMs;
+    if (!selectedShip || def?.mode !== 'batch' || (running && def.stasis)) return void sendProcess(input, line);
+    setShipAsk({ kind: 'process', shipId: selectedShip.id, input, stop: running, line });
+  };
+  /** What the chart shows once the server has taken a reviewed order. */
+  const spent = async (result: ShipDone) => {
+    switch (result.kind) {
+      case 'install': setNotice(tellChart('fitting',result.itemKey)); break;
+      case 'uninstall': setNotice(tellChart('removing',result.itemKey)); break;
+      case 'process':
+        setNotice(result.line === 'controlled' ? tellChart('controlled',result.itemKey) : tellChart('line','convApplied'));
+        break;
+      case 'dump':
+        setNotice(tellChart('line', result.sunk ? 'dumpedSunk' : 'dumped'));
+        setDumpRes('');
+        reloadPositions((n) => n + 1);
+        break;
+      case 'trade': setNotice(tellChart('traded', result.answer)); break;
+      case 'pool': setNotice(tellChart('pooled', result.answer)); break;
+      case 'route':
+        setNotice(tellChart('routed', { ...result.answer, legs: result.answer.legs.length }));
+        break;
+    }
+    await refreshShips();
+    const dock = selectedShip?.dockedBodyId;
+    if (dock && ['trade','pool','route'].includes(result.kind))
+      await api.markets(dock).then((r) => setMarkets(r.markets)).catch(() => undefined);
+  };
 
   const [course,setCourse]=useState<CourseTarget|null>(null);
   const cradleId = targeting?.kind === 'probe' ? targeting.cradleId : undefined;
@@ -1389,7 +1436,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               );
             })()}
           <CarrierBerth key={selectedShip.id} ship={selectedShip} fleet={ships} bodies={bodies}
-            openHull={()=>setOpenHullId(selectedShip.id)} refresh={refreshShips} feedback={setNotice} />
+            openHull={()=>setOpenHullId(selectedShip.id)} refresh={refreshShips} feedback={setNotice} scale={me?.timeScale??1} />
           <GatePassage fleet={ships} key={'passage-'+selectedShip.id} ship={selectedShip} gates={stargates}
             bodies={bodies} onNotice={setNotice} onPassed={(from,to) => {sceneRef.current?.transit(from,to);setFreeFrom(null);void refreshShips();}} />
           </ShipBank>
@@ -1517,23 +1564,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     />
                     <button
                       type="button"
-                      onClick={() =>
-                        api
-                          .dump(
-                            selectedShip.id,
-                            dumpRes || Object.keys(selectedShip.cargo)[0]!,
-                            Number(dumpTons),
-                          )
-                          .then((r) => {
-                            setNotice(tellChart('line', r.sunk ? 'dumpedSunk' : 'dumped'));
-                            setDumpRes('');
-                            reloadPositions(n => n + 1);
-                            void refreshShips();
-                          })
-                          .catch((err: ApiError) =>
-                            setNotice(tellChart('refused','dumpRefused',err)),
-                          )
-                      }
+                      onClick={() => setShipAsk({ kind: 'dump', shipId: selectedShip.id,
+                        resource: dumpRes || Object.keys(selectedShip.cargo)[0]!, tons: Number(dumpTons) })}
                       className="chart-key"
 >
                       {t.galaxy.dump}
@@ -1660,17 +1692,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     <button
                       type="button"
                       disabled={!!fitWarning || !selectedFitting}
-                      onClick={() =>
-                        api
-                          .installItem(selectedShip.id, installSel)
-                          .then(() => {
-                            setNotice(tellChart('line','gearInstallStarted'));
-                            void refreshShips();
-                          })
-                          .catch((err: ApiError) =>
-                            setNotice(tellChart('refused','gearInstallRefused',err)),
-                          )
-                      }
+                      onClick={() => setShipAsk({ kind: 'install', shipId: selectedShip.id, itemKey: installSel })}
                       className="chart-key gx-start"
 >
                       {t.galaxy.gearInstall}
@@ -1931,26 +1953,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                           />
                           <button
                             type="button"
-                            onClick={() =>
-                              api
-                                .ammTrade(m.buildingId, {
-                                  slotIndex: s.slotIndex,
-                                  shipId: selectedShip.id,
-                                  give,
-                                  giveT: Number(tradeT),
-                                })
-                                .then((r) => {
-                                  setNotice(tellChart('pooled',r));
-                                  void refreshShips();
-                                  void api
-                                    .markets(selectedShip.dockedBodyId!)
-                                    .then((rr) => setMarkets(rr.markets))
-                                    .catch(() => undefined);
-                                })
-                                .catch((err: ApiError) =>
-                                  setNotice(tellChart('refused','marketRefused',err)),
-                                )
-                            }
+                            onClick={() => setShipAsk({ kind: 'pool', shipId: selectedShip.id,
+                              buildingId: m.buildingId, slotIndex: s.slotIndex, give, giveT: Number(tradeT),
+                              get: give === s.x ? s.y : s.x,
+                              pool: { rIn: give === s.x ? s.rx : s.ry, rOut: give === s.x ? s.ry : s.rx,
+                                lpBp: s.lpFeeBp, houseBp: s.houseFeeBp } })}
                             className="chart-key chart-key--hot"
 >
                             {t.galaxy.ammTrade}
@@ -1982,25 +1989,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       />
                       <button
                         type="button"
-                        onClick={() =>
-                          api
-                            .trade(m.buildingId, {
-                              slotIndex: s.slotIndex,
-                              shipId: selectedShip.id,
-                              giveT: Number(tradeT),
-                            })
-                            .then((r) => {
-                              setNotice(tellChart('traded',r));
-                              void refreshShips();
-                              void api
-                                .markets(selectedShip.dockedBodyId!)
-                                .then((rr) => setMarkets(rr.markets))
-                                .catch(() => undefined);
-                            })
-                            .catch((err: ApiError) =>
-                              setNotice(tellChart('refused','marketRefused',err)),
-                            )
-                        }
+                        onClick={() => setShipAsk({ kind: 'trade', shipId: selectedShip.id,
+                          buildingId: m.buildingId, slotIndex: s.slotIndex, give: s.give, get: s.get,
+                          rate: s.rate, giveT: Number(tradeT) })}
                         className="chart-key chart-key--hot"
 >
                         {t.galaxy.marketTrade}
@@ -2053,26 +2044,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     />
                     <button
                       type="button"
-                      onClick={() =>
-                        api
-                          .ammRoute(selectedShip.dockedBodyId!, {
-                            shipId: selectedShip.id,
-                            give: routeGive,
-                            get: routeGet,
-                            giveT: Number(tradeT),
-                          })
-                          .then((r) => {
-                            setNotice(tellChart('routed',{...r,legs:r.legs.length}));
-                            void refreshShips();
-                            void api
-                              .markets(selectedShip.dockedBodyId!)
-                              .then((rr) => setMarkets(rr.markets))
-                              .catch(() => undefined);
-                          })
-                          .catch((err: ApiError) =>
-                            setNotice(tellChart('refused','marketRefused',err)),
-                          )
-                      }
+                      onClick={() => setShipAsk({ kind: 'route', shipId: selectedShip.id,
+                        bodyId: selectedShip.dockedBodyId!, give: routeGive, get: routeGet, giveT: Number(tradeT) })}
                       className="chart-key chart-key--hot"
 >
                       {t.galaxy.routeGo}
@@ -2306,8 +2279,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   <button
                     type="button"
                     onClick={() =>
-                      api
-                        .setConversion(selectedShip.id, {
+                      orderProcess({
                           itemKey: a,
                           runPct:
                             def.mode === 'batch'
@@ -2326,14 +2298,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                           !state?.processEndsAtMs
                             ? { target: convTgt[a] }
                             : {}),
-                        })
-                        .then(() => {
-                          setNotice(tellChart('line','convApplied'));
-                          void refreshShips();
-                        })
-                        .catch((err: ApiError) =>
-                          setNotice(tellChart('refused','convRefused',err)),
-                        )
+                        }, 'convApplied')
                     }
                     className="chart-key gx-start"
 >
@@ -2350,6 +2315,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             })}
           {selectedShip.crusader&&<CarrierOperations ship={selectedShip} fleet={ships} feedback={setNotice}
             refresh={refreshShips} openHull={()=>setOpenHullId(selectedShip.id)} refitWorld={refitWorld?.name}
+            scale={me?.timeScale??1}
             sendProbe={shipId=>{
               setTargeting({kind:'probe',shipId});
               setNotice(tellChart('line','probeHint'));
@@ -2418,24 +2384,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             carrier={servicing}
             formationLeader={ships.find(s=>s.id===selectedShip.followShipId)}
             onClose={() => setOpenHullId(null)}
-            onInstall={async (itemKey) => {
-              try {
-                await api.installItem(selectedShip.id, itemKey);
-                setNotice(tellChart('fitting',itemKey));
-                await refreshShips();
-              } catch (err) {
-                setNotice(tellChart('fitRefused',err));
-              }
-            }}
-            onUninstall={async (itemKey) => {
-              try {
-                await api.uninstallItem(selectedShip.id, itemKey);
-                setNotice(tellChart('removing',itemKey));
-                await refreshShips();
-              } catch (err) {
-                setNotice(tellChart('removeRefused',err));
-              }
-            }}
+            onInstall={(itemKey) => setShipAsk({ kind: 'install', shipId: selectedShip.id, itemKey })}
+            onUninstall={(itemKey) => setShipAsk({ kind: 'uninstall', shipId: selectedShip.id, itemKey })}
             onLoadItem={async (itemKey) => {
               try {
                 await api.itemCargoMove(selectedShip.id, itemKey, 'load');
@@ -2459,15 +2409,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               await api.transferCargo(selectedShip.id,{resource,tons,direction,carrierId:servicing?.id});
               await refreshShips();
             }}
-            onSetConversion={async (input) => {
-              try {
-                await api.setConversion(selectedShip.id, input);
-                setNotice(tellChart('controlled',input.itemKey));
-                await refreshShips();
-              } catch (err) {
-                setNotice(tellChart('controlRefused',err));
-              }
-            }}
+            onSetConversion={(input) => orderProcess(input, 'controlled')}
           />
         )}
         </>
@@ -2736,6 +2678,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           )}
         </aside>
       )}
+      {shipAsk && <ChartSpends asked={shipAsk} ships={ships} world={gearSource ?? undefined}
+        scale={me?.timeScale ?? 1} close={() => setShipAsk(null)} done={spent} />}
     </div>
   );
 }

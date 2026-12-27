@@ -1,7 +1,7 @@
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
-import { confirmUnlock } from '../proof/confirmUnlock';
+import { confirmSpend, confirmUnlock } from '../proof/confirmUnlock';
 import { boardHelpers, ensurePort, pickEmailByDna, registerSovereign } from './lib.js';
 
 test('Warehouse orders use the visible site and require its own level', async ({ page }, info) => {
@@ -57,6 +57,7 @@ test('Warehouse orders use the visible site and require its own level', async ({
   await page.screenshot({ path: info.outputPath('warehouse.png') });
   const sent = page.waitForRequest((req) => req.method() === 'POST' && req.url().endsWith(url));
   await order.click();
+  await confirmSpend(page);
   expect((await sent).postDataJSON()).toEqual({ hostId, itemKey: 'cargo_netting' });
   const inventory = async () => (await page.request.get(url)).json();
   await expect.poll(async () => (await inventory()).fabricating).toContainEqual(
@@ -93,6 +94,7 @@ test('Warehouse orders use the visible site and require its own level', async ({
     .toBeGreaterThanOrEqual(12);
   await page.screenshot({ path: info.outputPath('preview.png') });
   await install.click();
+  await confirmSpend(page);
   await expect.poll(async () => (await hauler()).containers, { timeout: 40_000 }).toBe(base + 1);
   expect((await hauler()).accessories).toContain('cargo_netting');
   expect((await inventory()).items).toEqual([]);

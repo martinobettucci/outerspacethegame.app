@@ -11,6 +11,7 @@ import { expect, test } from '@playwright/test';
 import { installRigViaPipeline, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { helpMark, visit } from './helpMark.js';
 import { openTab } from '../proof/shipTabs.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -142,6 +143,7 @@ test('W9e batch UI : hull_patch_kit — intrants à l\'activation, procédé aff
   await section
     .getByRole('button', { name: 'Start process (inputs consumed, hull held)' })
     .click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Active gear engaged');
   // Intrants consommés À L'ACTIVATION : 1 T d'acier sortie de soute.
   await expect
@@ -220,6 +222,7 @@ test('W9e jump_primer UI : durée de charge choisie, boost armé au terme', asyn
   await section
     .getByRole('button', { name: 'Start process (inputs consumed, hull held)' })
     .click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Active gear engaged');
   // Au terme de la charge : le BOOST est armé (72 h-jeu).
   await expect

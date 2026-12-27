@@ -6,6 +6,7 @@ import { expect, test } from '@playwright/test';
 import { localRun } from '../localRun';
 import { collectClipping } from '../tests/clipping';
 import { aboard, button, key, shot } from './channelSteps';
+import { confirmSpend } from './confirmUnlock';
 
 const fr = process.env.ATG_SMALL_VIEW === '1';
 const radar = process.env.ATG_VIEW_OFF === '1';
@@ -46,6 +47,7 @@ test('Build a turret, find it on the ground and open its station from there', as
   await b(t('Production', 'Production')).click();
   await cockpit.locator('.def-machine').filter({ hasText: t('Light turret', 'Tourelle légère') }).click();
   await b(t('Queue unit', 'Lancer la production')).click();
+  await confirmSpend(page);
   await shot(page, proof, '02-ordered');
   await b(t('Reserves', 'Réserves')).click();
   const deploy = b(t2(/^Deploy ·/, /^Déployer ·/));

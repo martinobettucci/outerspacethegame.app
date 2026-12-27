@@ -8,6 +8,7 @@ import { devices, expect, test, type Browser, type Page, type TestInfo } from '@
 import { openTab } from './shipTabs';
 import { tabTo } from './tabTo';
 import { wheelTo } from './wheelTo';
+import { confirmSpend } from './confirmUnlock';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const desk = { width: 1440, height: 900 };
@@ -145,7 +146,7 @@ test('a stored hauler comes out although its world has lost its only port', asyn
   const site = page.getByRole('region', { name: 'Building settings' });
   await wheelTo(site.getByRole('button', { name: 'Demolish', exact: true }));
   await site.getByRole('button', { name: 'Demolish', exact: true }).click();
-  await site.getByRole('button', { name: /Click again to confirm/ }).click();
+  await confirmSpend(page);
   await expect(port).toHaveCount(0, { timeout: 120_000 });
   await shot('2-port-gone');
 

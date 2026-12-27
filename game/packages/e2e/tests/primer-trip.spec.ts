@@ -7,6 +7,7 @@ import { expect, test } from '@playwright/test';
 import { CONVERSIONS, legProgress, type BatchDef, type FlightPayment } from '@atg/shared';
 import { installRigViaPipeline, registerSovereign, selectFleetShip } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 interface FlightView {
   id: string; x: number; y: number; hullCategory: string;
@@ -37,6 +38,7 @@ test('A primer boost ends on the way, in the review, on the chart and at arrival
   await openTab(page, 'Systems');
   await gear.getByLabel(/Duration \(game-hours\)/).fill('24');
   await gear.getByRole('button', { name: 'Start process (inputs consumed, hull held)' }).click();
+  await confirmSpend(page);
   await expect(gear.getByText(/Jump boost left/)).toBeVisible({ timeout: 90_000 });
   const until = (await read()).conversions.jump_primer!.boostUntilMs!;
   const left = await gear.getByText(/Jump boost left/).innerText();

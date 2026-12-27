@@ -47,7 +47,7 @@ import {
   fitRefusal,
   COLONIZER_ITEM_KEY,
   containersUsedTotal,
-  DISASSEMBLE_REFUND_FRACTION,
+  disassemblyRefund,
   afterGearRemoval,
   GEAR,
   governancePrivileges,
@@ -829,10 +829,8 @@ export async function disassembleGear(
     }
     await article(client,nowMs,'scrap:'+taken[0].id,'dismantled',itemKey,1,'recycled')
     await recomputePlanetRates(client, planetId, nowMs);
-    const refunded: Record<string, number> = {};
-    for (const [resource, amount] of Object.entries(def.fabricationCost)) {
-      const back = (amount as number) * DISASSEMBLE_REFUND_FRACTION;
-      refunded[resource] = back;
+    const refunded = disassemblyRefund(def);
+    for (const [resource, back] of Object.entries(refunded)) {
       await client.query(
         `INSERT INTO planet_stock (body_id, resource, amount_t, as_of)
          VALUES ($1, $2, $3, to_timestamp($4 / 1000.0))

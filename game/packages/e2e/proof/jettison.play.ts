@@ -4,6 +4,7 @@
 /** @verifies docs/BACKLOG.md#O2-16 | docs/BACKLOG.md#O6-29 | docs/BACKLOG.md §P3 “Space junk” | docs/FLIGHT.md §8/10/12/15 | docs/GAME_BOOK.md §12/22 | docs/DESIGN_SYSTEM_APP.md §5/14.31 | docs/MANUAL_PLAN.md §10.7/10.9 */
 import { expect, test, type Locator } from '@playwright/test';
 import { openTab } from './shipTabs';
+import { confirmSpend } from './confirmUnlock';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -109,11 +110,13 @@ test('Respect the starter exclusion zone and identify the debris left by a parti
   await input(quantity, '0.5');
   expected = '403 (Forbidden)';
   await dump.click();
-  await expect(notice).toContainText('Dump refused');
-  await expect(notice).toContainText(
+  const order = page.getByTestId('spend-review');
+  await order.locator('.unlock-confirm').click();
+  await expect(order.getByRole('alert')).toContainText(
     'Protected area. No dumping within 50 pc of a founding planet while it is its Sovereign’s only world.',
   );
   await expect.poll(() => refused).toBe(2);
+  await order.locator('.unlock-cancel').click();
   expected = '';
   await expect(hold).toContainText('ore · 1.0 T');
   await expect(index.getByRole('option', { name: /^Debris ·/ })).toHaveCount(0);
@@ -184,6 +187,7 @@ test('Respect the starter exclusion zone and identify the debris left by a parti
   await shot('06-half-aboard');
   await openTab(deck, 'Systems');
   await expect(hazard).toBeInViewport();
+  await confirmSpend(page);
   await shot('07-hazard');
 
   const inspect = async () => {

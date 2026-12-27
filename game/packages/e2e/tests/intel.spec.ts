@@ -12,6 +12,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -137,6 +138,7 @@ test('intel : la lunette monte, le monde sauvage se révèle palier par palier',
     await surface.panel
       .getByRole('button', { name: new RegExp(`Level up → L${target}`) })
       .click();
+      await confirmSpend(page);
     await expect(page.getByRole('status')).toContainText(
       'Level-up construction started.',
     );

@@ -1,10 +1,12 @@
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
-import type { Gender } from '@atg/shared';
+import type { Gender, ResourceId } from '@atg/shared';
 import { term } from '../i18n/catalogue';
 import { governorNamed } from '../i18n/characterWords';
 import { textFor } from '../i18n/language';
 import { problemText } from '../i18n/problems';
+import { resourceName } from '../i18n/terms';
+import { tonnes } from '../unlock/unlockCopy';
 
 type PlanetText = ReturnType<typeof textFor>['planet'];
 type Field = { [K in keyof PlanetText]: PlanetText[K] extends string ? K : never }[keyof PlanetText];
@@ -16,7 +18,9 @@ export type SiteNotice =
   | 'research'
   | 'needOre'
   | { governor: Gender | undefined }
-  | { disassembled: string }
+  /** Goods received, as the server credited them. */
+  | { disassembled: string; back?: Partial<Record<ResourceId, number>> }
+  | { demolished: Partial<Record<ResourceId, number>> }
   | { paidOre: number }
   | { error: unknown; lead?: Field | 'dismantle' };
 
@@ -43,10 +47,18 @@ export function describeNotice(lang: 'en' | 'fr', entry: SiteNotice): string {
         ? 'Équipe de réparation en route · ' + ore + ' T de minerai'
         : 'Repair crew dispatched · ' + ore + ' T ore';
     }
+    const goods = (back: Partial<Record<ResourceId, number>>) => Object.entries(back)
+      .map(([id, tons]) => tonnes(tons!, lang) + ' ' + resourceName(lang, id as ResourceId)).join(', ');
+    if ('demolished' in entry) {
+      const list = goods(entry.demolished);
+      if (fr) return 'Démolition lancée. ' + (list ? 'Rendu au stock\u00a0: ' + list + '.' : 'Rien n’a été rendu.');
+      return 'Demolition started. ' + (list ? 'Back in store: ' + list + '.' : 'Nothing came back.');
+    }
     const name = term(lang, entry.disassembled);
+    const list = goods(entry.back ?? {});
     return fr
-      ? `Démontage terminé (${name}). Matériaux récupérés et remis en stock.`
-      : `Disassembled ${name} — recovered matter returned to stock.`;
+      ? `Démontage terminé (${name}). ${list ? 'Rendu au stock\u00a0: ' + list + '.' : 'Rien n’a été rendu.'}`
+      : `Disassembled ${name}. ${list ? 'Back in store: ' + list + '.' : 'Nothing came back.'}`;
   }
   switch (entry) {
     case 'needOre':

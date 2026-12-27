@@ -11,7 +11,7 @@
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { COLONY_SEED_STOCK } from '@atg/shared';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { confirmUnlock } from './confirmUnlock';
+import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { reveal } from './reach';
 import { openTab } from './shipTabs';
 
@@ -107,6 +107,7 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await enter('Ship name', 'Calyptra');
   await shot('04-keel');
   await button('Lay the keel', assay).click();
+  await confirmSpend(page);
   await expect(assay).toContainText(/Under construction|Calyptra/);
   await shot('05-build');
   await key('Escape');
@@ -217,12 +218,13 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await expect(settlers).toContainText('Required at arrival');
   await expect(settlers).toContainText('They become the first stock of the colony.');
   await button('Colonize', settlers).click();
-  await expect(settlers).toContainText('This consumes the ship');
+  const founding = page.getByTestId('spend-review');
+  await expect(founding).toContainText('This consumes the ship');
   await shot('14-settle');
-  await button('Keep ship', settlers).click();
+  await button('Keep ship', founding).click();
   await expect(button('Confirm establishment')).toHaveCount(0);
   await button('Colonize', settlers).click();
-  await button('Confirm establishment', settlers).click();
+  await confirmSpend(page);
   await expect(settlers).toContainText('Establishing colony');
   await shot('15-establishing');
   const colony = button(new RegExp(planet, 'i'), nav);

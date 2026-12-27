@@ -197,6 +197,8 @@ export interface PlanetBuilding {
   runPct: number;
   effBatchesPerDay: number | null;
   workforceOptimal: number;
+  /** What was paid and what a demolition would give back, from the server. */
+  demolition?: { paid: import('@atg/shared').ResourceBundle; returns: import('@atg/shared').ResourceBundle };
   workforceU: number | null;
   limiting: string | null;
   /** Crew of a building without a recipe, and what it leaves of the service. */
@@ -389,6 +391,7 @@ export interface PlanetDetail extends StorageReading {
     maskAllowed: TechNodeKey[];
     governingArchetypes: Archetype[];
     researchCostFactor?: number;
+    worksFactor?: number;
   };
 }
 

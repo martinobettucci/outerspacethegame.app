@@ -15,6 +15,7 @@ import { expect, test } from '@playwright/test';
 import { boardHelpers, E2E_PASSWORD, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { helpMark, visit } from './helpMark.js';
 import { openTab } from '../proof/shipTabs.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -173,6 +174,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
     .then((r) => r.json())
     .then((d: { stock: Record<string, { amount: number }> }) => Number(d.stock.water?.amount ?? 0));
   await inbox.getByRole('button', { name: /^Accept/ }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Offer accepted');
   await expect(inbox).not.toBeVisible();
   // Vérité backend côté vendeur : l'eau du paiement est au stock.

@@ -47,9 +47,11 @@ import {WinterSurface,HoldWatch} from '../custody/WinterSurface'
 import { YardDesk } from '../engineering/OrbitalInstruments';
 import { OrbitalNavigator } from '../engineering/OrbitalNavigator';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
-import { isProgramme, type Programme, type TechNodeKey } from '@atg/shared';
+import { isProgramme, recipeEngine, type Programme, type ResourceId, type TechNodeKey } from '@atg/shared';
 import { ResearchDelivery } from '../engineering/ResearchDelivery';
 import { UnlockReview } from '../unlock/UnlockReview';
+/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
+import { PlanetSpends, type ColonyAccepted, type ColonyAsk } from './PlanetSpends';
 import { Atmosphere } from '../engineering/Atmosphere';
 import '../styles/engineering.css';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
@@ -208,6 +210,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const [techOpen, setTechOpen] = useState(false);
   /** Unlock under review. Only the confirmed review sends the order. */
   const [unlocking, setUnlocking] = useState<TechNodeKey | null>(null);
+  /** Order under review. A first press only asks; see PlanetSpends. */
+  const [asked, setAsked] = useState<ColonyAsk | null>(null);
   const [hospSell, setHospSell] = useState('water');
   const [hospWant, setHospWant] = useState('ore');
   const [hospPrice, setHospPrice] = useState('2');
@@ -318,7 +322,6 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   }, [refreshGear]);
   const selectedCardRef = useRef<{ building: BuildingKey; recipe: string | null } | null>(null);
   selectedCardRef.current = selectedCard;
-  const ordering = useRef(false);
 
   usePendingOrder(selectedCard?'placement':null);
   const [shifts]=useState(()=>new ShiftReadings());
@@ -382,6 +385,31 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     await refresh();
   };
 
+  /** What the screen shows once the server has taken a reviewed order. */
+  const accepted = async ({ ask, instant, refunded }: ColonyAccepted) => {
+    switch (ask.kind) {
+      case 'levelUp': setNotice('levelUpStarted'); break;
+      case 'build': setNotice('buildSuccess'); setSelectedCard(null); break;
+      case 'retool':
+        setNotice(instant ? 'retoolInstant' : recipeEngine(ask.recipe) ? 'yardRetoolStarted' : 'retoolStarted');
+        break;
+      case 'demolish': setNotice({demolished:refunded??{}}); setSelectedBuildingId(null); break;
+      case 'fabricate': setNotice('gearStarted'); refreshGear(); break;
+      case 'disassemble': setNotice({disassembled:ask.itemKey, back:refunded}); refreshGear(); break;
+      case 'hull': setNotice('yardStarted'); refreshShipBuilds(); break;
+      case 'gate': setNotice('stargateBuilt'); refreshGates((i) => i + 1); break;
+      case 'gateAccept':
+        setNotice('stargateAccepted');
+        refreshGates((i) => i + 1);
+        setGateProposals((current) => current.filter((x) => x.id !== ask.proposalId));
+        break;
+      case 'offer': setNotice('manualOfferAccepted'); refreshManualInbox(); break;
+      case 'seed': setNotice('ammSeeded'); break;
+      case 'liquidity': setNotice('ammLiquidityApplied'); break;
+    }
+    await refresh();
+  };
+
   useEffect(() => {
     void readWorld();
     const interval = setInterval(() => void readWorld(), 4_000);
@@ -433,25 +461,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     return () => clearTimeout(edge);
   }, [nextRepair, refresh]);
 
-  const placeAt = useCallback(
-    async (tileIndex: number) => {
-      const card = selectedCardRef.current;
-      if (!card || ordering.current) return;
-      ordering.current = true;
-      try {
-        await api.build(planetId, card.building, tileIndex, card.recipe);
-        setNotice('buildSuccess');
-        setSelectedCard(null);
-        await refresh();
-      } catch (err) {
-        const e = err as ApiError;
-        setNotice({error:e});
-      } finally {
-        ordering.current = false;
-      }
-    },
-    [planetId, refresh],
-  );
+  const placeAt = useCallback((tileIndex: number) => {
+    const card = selectedCardRef.current;
+    if (card) setAsked({ kind: 'build', building: card.building, tile: tileIndex, recipe: card.recipe });
+  }, []);
 
   useEffect(() => {
     if (!notice) return;
@@ -771,16 +784,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   gates,
                   bodyName: (id) => gateBodyNames[id] ?? myPlanets.find((pl) => pl.id === id)?.name ?? '…',
                   onBuild: (destId) =>
-                    void api
-                      .buildStargate(planetId, destId)
-                      .then(() => {
-                        setNotice('stargateBuilt');
-                        refreshGates((i) => i + 1);
-                        void refresh();
-                      })
-                      .catch((err: ApiError) =>
-                        setNotice({error:err,lead:'stargateBuildRefused'}),
-                      ),
+                    setAsked({ kind: 'gate', to: destId,
+                      name: myPlanets.find((pl) => pl.id === destId)?.name ?? gateBodyNames[destId] ?? '…' }),
                   foreignPlanets,
                   onPropose: (destId) =>
                     void api
@@ -828,16 +833,16 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                     setNotice({error:err});
                   }
                 }}
-                onSeedAmm={async (input) => {
-                  try {
-                    await api.seedAmmPool(planetId, b.id, input);
-                    setNotice('ammSeeded');
-                    await refresh();
-                  } catch (err) {
-                    setNotice({error:err});
-                  }
-                }}
+                onSeedAmm={(input) => setAsked({ kind: 'seed', hostId: b.id, input })}
                 onAmmLiquidity={async (input) => {
+                  if (input.action === 'add') {
+                    // Adding spends; the review names both goods.
+                    const slot = b.marketSlots?.[input.slotIndex];
+                    if (slot && 'mode' in slot && slot.mode === 'amm')
+                      setAsked({ kind: 'liquidity', hostId: b.id, input,
+                        pair: [slot.pool.x as ResourceId, slot.pool.y as ResourceId], ratio: slot.pool.ry / slot.pool.rx });
+                    return;
+                  }
                   try {
                     await api.ammLiquidity(planetId, b.id, input);
                     setNotice('ammLiquidityApplied');
@@ -848,53 +853,14 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 }}
                 shipBuilds={shipBuilds.filter((ticket) => !ticket.hostId || ticket.hostId === b.id)}
                 gearInventory={gearInventory}
-                onFabricate={async (itemKey) => {
-                  try {
-                    await api.fabricateItem(planetId, itemKey, b.id);
-                    setNotice('gearStarted');
-                    refreshGear();
-                    await refresh();
-                  } catch (err) {
-                    setNotice(
-                      {error:err,lead:'gearRefused'},
-                    );
-                  }
-                }}
+                onFabricate={(itemKey) => setAsked({ kind: 'fabricate', hostId: b.id, itemKey })}
                 onStudy={setUnlocking}
-                onDisassemble={async (itemKey) => {
-                  try {
-                    await api.disassembleItem(planetId, itemKey);
-                    setNotice(
-                      {disassembled:itemKey},
-                    );
-                    refreshGear();
-                    await refresh();
-                  } catch (err) {
-                    setNotice({error:err,lead:'dismantle'});
-                  }
-                }}
-                onBuildShip={async (input) => {
-                  try {
-                    await api.buildShip(planetId, input);
-                    setNotice('yardStarted');
-                    refreshShipBuilds();
-                    await refresh();
-                  } catch (err) {
-                    setNotice({error:err});
-                  }
-                }}
+                onDisassemble={(itemKey) => setAsked({ kind: 'disassemble', itemKey })}
+                onBuildShip={(input) => setAsked({ kind: 'hull', input })}
                 onRetool={() => setRetoolFor({ buildingId: b.id, key: b.key })}
-                onRetoolRecipe={async (recipe) => {
-                  // W2 : rééquipage moteur du chantier naval (patron
-                  // industrie, recipe engine_<type>).
-                  try {
-                    const r = await api.retoolBuilding(planetId, b.id, recipe);
-                    setNotice(r.instant ? 'retoolInstant' : 'yardRetoolStarted');
-                    await refresh();
-                  } catch (err) {
-                    setNotice({error:err});
-                  }
-                }}
+                // W2 : rééquipage moteur du chantier naval (patron
+                // industrie, recipe engine_<type>).
+                onRetoolRecipe={(recipe) => setAsked({ kind: 'retool', buildingId: b.id, recipe })}
                 scale={me?.timeScale ?? 1}
                 ore={planet.stock.ore?.amount ?? 0}
                 repairBlocked={!!planet.repairBlocked}
@@ -913,25 +879,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   }
                   await refresh();
                 }}
-                onLevelUp={async () => {
-                  try {
-                    await api.levelUp(planetId, b.id);
-                    setNotice('levelUpStarted');
-                    await refresh();
-                  } catch (err) {
-                    setNotice({error:err});
-                  }
-                }}
-                onDemolish={async () => {
-                  try {
-                    await api.demolish(planetId, b.id);
-                    setNotice('demolishStarted');
-                    setSelectedBuildingId(null);
-                    await refresh();
-                  } catch (err) {
-                    setNotice({error:err});
-                  }
-                }}
+                onLevelUp={() => setAsked({ kind: 'levelUp', buildingId: b.id })}
+                onDemolish={() => setAsked({ kind: 'demolish', buildingId: b.id })}
               />
             );
           })()}
@@ -1025,15 +974,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         data-tone="go"
                         aria-label={`${t.planet.levelUp} ${term(lang,b.key)}`}
                         aria-describedby={b.id + '-first-mine'}
-                        onClick={async () => {
-                          try {
-                            await api.levelUp(planetId, b.id);
-                            setNotice('levelUpStarted');
-                            await refresh();
-                          } catch (err) {
-                            setNotice({error:err});
-                          }
-                        }}
+                        onClick={() => setAsked({ kind: 'levelUp', buildingId: b.id })}
                       >
                         {t.planet.levelUp} → {levelMark(lang, b.level + 1)}
                       </button>
@@ -1242,18 +1183,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   <button
                     type="button"
                     data-tone="go"
-                    onClick={() =>
-                      void api
-                        .respondStargateProposal(prop.id, true)
-                        .then(() => {
-                          setNotice('stargateAccepted');
-                          refreshGates((i) => i + 1);
-                          setGateProposals((current) => current.filter((x) => x.id !== prop.id));
-                        })
-                        .catch((err: ApiError) =>
-                          setNotice({error:err,lead:'stargateRespondRefused'}),
-                        )
-                    }
+                    onClick={() => setAsked({ kind: 'gateAccept', proposalId: prop.id, from: prop.fromBodyName })}
                   >
                     {t.planet.stargateAccept}
                   </button>
@@ -1307,16 +1237,9 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                       aria-describedby={o.id + '-first-mine'}
                       data-tone="go"
                       aria-label={`${t.planet.manualOfferAccept} ${term(lang, o.getResource)}`}
-                      onClick={() =>
-                        api
-                          .respondManualOffer(o.id, 'accept')
-                          .then(() => {
-                            setNotice('manualOfferAccepted');
-                            refreshManualInbox();
-                            void refresh();
-                          })
-                          .catch((err) => setNotice({error:err}))
-                      }
+                      onClick={() => setAsked({ kind: 'offer', offerId: o.id, buyer: o.buyerName ?? '?',
+                        pay: o.getResource as ResourceId, payT: o.getTons,
+                        get: o.giveResource as ResourceId, getT: o.giveTons })}
                     >
                       {t.planet.manualOfferAccept}
                     </button>
@@ -1465,13 +1388,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           } else if (!BUILDINGS[action.building].usesTile) {
             // Infrastructure sans tuile : construction immédiate, pas de
             // sélection de tuile (le serveur refuse un tileIndex ici).
-            try {
-              await api.build(planetId, action.building, null, null);
-              setNotice('buildSuccess');
-              await refresh();
-            } catch (err) {
-              setNotice({error:err});
-            }
+            setAsked({ kind: 'build', building: action.building, tile: null, recipe: null });
           } else {
             setSelectedCard({ building: action.building, recipe: null });
           }
@@ -1544,6 +1461,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           close={() => setUnlocking(null)}
         />
       )}
+      {asked && (
+        <PlanetSpends planet={planet} asked={asked} instalments={partial} scale={me?.timeScale ?? 1}
+          close={() => setAsked(null)} accepted={accepted} />
+      )}
       {project && (
         <ResearchDelivery
           world={planet}
@@ -1574,16 +1495,9 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           planet={planet}
           building={retoolFor.key}
           retool
-          onPick={async (recipe) => {
-            const target = retoolFor;
+          onPick={(recipe) => {
+            setAsked({ kind: 'retool', buildingId: retoolFor.buildingId, recipe });
             setRetoolFor(null);
-            try {
-              const r = await api.retoolBuilding(planetId, target.buildingId, recipe);
-              setNotice(r.instant ? 'retoolInstant' : 'retoolStarted');
-              await refresh();
-            } catch (err) {
-              setNotice({error:err});
-            }
           }}
           onCancel={() => setRetoolFor(null)}
         />

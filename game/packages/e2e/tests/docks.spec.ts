@@ -14,6 +14,7 @@
 import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -103,6 +104,7 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
     await yard.getByLabel('Ship name').fill(name);
     await expect(async () => {
       await yard.getByRole('button', { name: 'Lay the keel' }).click();
+      await confirmSpend(page);
       await expect(page.getByRole('status').and(page.locator('.planet-notice'))).toContainText(
         'Keel laid',
         {
@@ -193,6 +195,7 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
   await rail.getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
   await openPanel(tilePx(0), /spaceport · L1/);
   await panel.getByRole('button', { name: 'Level up → L2' }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status').and(page.locator('.planet-notice'))).toContainText('Level-up');
   await expect
     .poll(

@@ -12,6 +12,7 @@
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openTab } from './shipTabs';
+import { confirmSpend } from './confirmUnlock';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -68,6 +69,7 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
   await card.hover({ position: { x: 16, y: 70 } });
   await wait(320);
   await button('Place', card).click();
+  await confirmSpend(page);
   await page.mouse.move(2, 2);
   await expect(pad).toBeAttached({ timeout: 26000 });
   await expect(page.getByLabel('Active works')).toHaveCount(0, { timeout: 50000 });
@@ -75,6 +77,7 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
   await shot('01-pier');
   for (const n of [2, 3]) {
     await button('Level up → L' + n, station).click();
+    await confirmSpend(page);
     await expect(pad).toHaveAccessibleName(new RegExp(' L' + n), { timeout: 85000 });
     await expect(station.locator('.ls-status-pill').first()).toHaveText('active', { timeout: 126000 });
     await shot('02-level-' + n);
@@ -86,6 +89,7 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
     await button('Probe level ' + n, rack).click();
     await expect(button('Build probe', rack)).toBeEnabled();
     await button('Build probe', rack).click();
+    await confirmSpend(page);
     await expect(rack).toContainText(n + ' hovering');
   }
   await expect(rack).toContainText('2 / 5 slots');

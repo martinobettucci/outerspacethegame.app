@@ -314,7 +314,6 @@ export function BuildingPanel({
   const noticeId=useId();
   const [workforce, setWorkforce] = useSavedDraft(building.workforce);
   const [runPct, setRunPct] = useSavedDraft(building.runPct);
-  const [confirmDemolish, setConfirmDemolish] = useState(false);
   const [warehouseOpen, setWarehouseOpen] = useState(false);
   const panel=useRef<HTMLElement>(null);
   const order=interior?.request;
@@ -1482,15 +1481,11 @@ export function BuildingPanel({
         <button
           type="button"
           className="ls-button ls-button--danger"
-          data-confirm={confirmDemolish ? 'true' : 'false'}
-          onClick={() => {
-            if (confirmDemolish) onDemolish();
-            else setConfirmDemolish(true);
-          }}
+          onClick={onDemolish}
           disabled={building.status === 'demolishing'||!!building.condition?.repairDueAt}
         >
           <Trash2 size={13} aria-hidden />
-          {confirmDemolish ? t.planet.demolishConfirm : t.planet.demolish}
+          {t.planet.demolish}
         </button>
       </div>
     </section>

@@ -12,7 +12,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { boardHelpers, ensurePort, pickEmailByDna, raiseWorkshop, registerSovereign, shot } from './lib.js';
-import { confirmUnlock } from '../proof/confirmUnlock';
+import { confirmSpend, confirmUnlock } from '../proof/confirmUnlock';
 import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
@@ -88,6 +88,7 @@ test('items : fabriqué au workshop, entreposé, installé sur coque entreposée
   await confirmUnlock(page);
   await gearSection.getByRole('button',{name:'Fabricate advanced refueling system',exact:true})
     .click();
+    await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Fabrication started');
   await expect
     .poll(
@@ -142,6 +143,7 @@ test('items : fabriqué au workshop, entreposé, installé sur coque entreposée
     .selectOption('advanced_refueling_system');
   await shot(page, 'gr-02-install-menu');
   await haulerPanel.getByRole('button', { name: 'Install item' }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Installation started');
 
   // 4. Fin d'installation : accessoire monté, item consommé.

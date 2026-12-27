@@ -13,6 +13,7 @@ import { expect, test } from '@playwright/test';
 import { ammQuote, AMM_FEE_LP_BP, AMM_FEE_HOUSE_BP } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -75,6 +76,7 @@ test('AMM L2 : seed = prix initial, swap à quai, retrait libère', async ({
     .toBe('active');
   await board.openPanel(board.tilePx(0), /market · L1/);
   await board.panel.getByRole('button', { name: 'Level up → L2' }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Level-up');
   await expect
     .poll(
@@ -104,6 +106,7 @@ test('AMM L2 : seed = prix initial, swap à quai, retrait libère', async ({
   );
   await shot(page, 'amm-01-seed-form');
   await amm.getByRole('button', { name: 'Seed pool' }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Pool seeded');
   await expect(amm.getByTestId('amm-pool-line')).toContainText(
     'ore ⇄ water · 60/30 T · spot 0.5 · 25+25 bp',
@@ -142,6 +145,7 @@ test('AMM L2 : seed = prix initial, swap à quai, retrait libère', async ({
   await offers.getByLabel('Give leg ore water').selectOption('ore');
   await offers.getByLabel('Swap ore water').fill('3');
   await offers.getByRole('button', { name: 'Swap' }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('spot');
   await openTab(page, 'Hold');
   await expect(

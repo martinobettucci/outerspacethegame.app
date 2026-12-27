@@ -14,6 +14,7 @@ import { takeColonizer,transportCrew } from './lib.js'
 import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -219,6 +220,7 @@ test('stargate : chantier au yard, traversée instantanée dispersée', async ({
     .getByLabel('Destination (your worlds)')
     .selectOption({ label: wild.name });
   await gateSection.getByRole('button', { name: 'Build gate' }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText(
     'Gate under construction — the network grows.',
   );

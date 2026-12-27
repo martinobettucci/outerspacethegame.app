@@ -7,6 +7,7 @@ import {localRun} from '../localRun';
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { confirmSpend } from './confirmUnlock';
 
 test.use({ launchOptions: { executablePath:localRun('played').executablePath, args: ['--disable-webgl'] }, viewport: { width: 1280, height: 800 } });
 
@@ -58,6 +59,7 @@ test('With GPU disabled retain manual flight, surface commands and re-entry', as
   await wait(300);
   await button('Place', dish).click();
   await button(/^Tile 1 · Build telescope/i).click();
+  await confirmSpend(page);
   await expect(button(/^Tile 1 · telescope/i)).toBeVisible();
   await button(/^Tile 1 · telescope/i).click();
   await expect(button('Demolish')).toBeVisible();

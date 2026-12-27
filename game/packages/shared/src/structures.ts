@@ -16,6 +16,9 @@ export type StructureCondition = {
   repairOre: number;
 };
 
+/** Tonnes that one depot adds to the storage of its world. [TUNE] DG §3.3b */
+export const depotStorageT = (level: number): number => [200, 400, 600][level - 1] ?? 0;
+
 export function armourAt(level: number): number {
   const max = BUILDING_HP_BY_LEVEL[level - 1];
   if (!max) throw new RangeError('Invalid building level');

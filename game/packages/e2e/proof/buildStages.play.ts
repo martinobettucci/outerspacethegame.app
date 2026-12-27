@@ -8,17 +8,17 @@
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test';
 import { planetTechAvailability } from '@atg/shared';
 import { awaken, VIEWS, type Lang } from './views';
-import { confirmUnlock } from './confirmUnlock';
+import { confirmSpend, confirmUnlock } from './confirmUnlock';
 
 const words = {
   en: {
     nav: 'Main', planets: 'Planets', unlock: 'Unlock', place: 'Place', inspect: 'Inspect site', back: 'Return to building',
-    works: 'Progress of the works', raise: /^Level up → /, down: 'Demolish', sure: /^Click again to confirm/, water: /^1 water/i,
+    works: 'Progress of the works', raise: /^Level up → /, down: 'Demolish', water: /^1 water/i,
     stages: ['Groundworks', 'Structure', 'Semi-finished'], stands: 'Still standing',
   },
   fr: {
     nav: 'Navigation principale', planets: 'Planètes', unlock: 'Débloquer', place: 'Placer', inspect: 'Inspecter le site', back: 'Retour au bâtiment',
-    works: 'Avancement des travaux', raise: /^Améliorer → /, down: 'Démolir', sure: /^Confirmer d’un second clic/, water: /^1 eau/i,
+    works: 'Avancement des travaux', raise: /^Améliorer → /, down: 'Démolir', water: /^1 eau/i,
     stages: ['Terrassement', 'Structure', 'Semi-fini'], stands: 'Encore debout',
   },
 };
@@ -61,6 +61,7 @@ async function site(page: Page, info: TestInfo, name: string, lang: Lang) {
   await page.getByRole('dialog').getByRole('button', { name: w.water }).first().click();
   await plot.waitFor();
   await press();
+  await confirmSpend(page);
   await expect(plot).toHaveAttribute('data-occupied', 'true', { timeout: 20_000 });
 
   const works = page.getByRole('region', { name: w.works });
@@ -121,6 +122,7 @@ test('a waterworks rises on its plot and under the eye of the inspection, grows 
 
   // The second level grows on a building that stays.
   await page.getByRole('button', { name: s.w.raise }).click();
+  await confirmSpend(page);
   for (const [n, step] of ['grounds', 'structure', 'semi'].entries()) {
     await s.stage(n, 180_000);
     await page.waitForTimeout(2500);
@@ -136,10 +138,9 @@ test('a waterworks rises on its plot and under the eye of the inspection, grows 
 
   // The demolition walks the same stages backwards.
   await page.getByRole('button', { name: s.w.down, exact: true }).click();
-  await page.getByRole('button', { name: s.w.sure }).click();
+  await confirmSpend(page);
   // The order closes the settings. The plot opens them again.
   await expect(s.monitor).toHaveCount(0);
-  await expect(page.getByRole('button', { name: s.w.sure })).toHaveCount(0);
   await s.press();
   await expect(s.works).toContainText(s.w.stands, { timeout: 20_000 });
   for (const n of [2, 1, 0]) {

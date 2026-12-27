@@ -11,6 +11,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -81,6 +82,7 @@ test('moteurs typés : outillage natal, retool moteur, quille au nouveau type', 
   //    chantier passe en retooling puis s'éveille outillé engine_<other>.
   await yard.getByLabel('Retool engines').selectOption(other);
   await yard.getByRole('button', { name: 'Retool engines' }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Yard retooling');
   await expect
     .poll(async () => {
@@ -118,6 +120,7 @@ test('moteurs typés : outillage natal, retool moteur, quille au nouveau type', 
   await yard.getByLabel('Ship name').fill(shipName);
   await expect(async () => {
     await yard.getByRole('button', { name: 'Lay the keel' }).click();
+    await confirmSpend(page);
     await expect(page.getByRole('status')).toContainText('Keel laid', {
       timeout: 2_000,
     });
@@ -164,6 +167,7 @@ test('an all-Industrialist yard changes its engines at once and says so', async 
   for (const [engine, notice] of [[first!, 'instant retool'], [second!, 'Yard retooling']] as const) {
     await yard.getByLabel('Retool engines').selectOption(engine);
     await yard.getByRole('button', { name: 'Retool engines' }).click();
+    await confirmSpend(page);
     await expect(page.getByRole('status')).toContainText(notice);
     expect((await site())?.recipe).toBe(`engine_${engine}`);
   }

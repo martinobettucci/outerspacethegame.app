@@ -6,6 +6,7 @@
 import { devices, expect, test, type Page } from '@playwright/test';
 import { boardHelpers, E2E_PASSWORD, openCard, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 type Fleet = { ships: { id: string; name: string; status: string }[] };
@@ -91,6 +92,7 @@ test('whereabouts: ground, orbit, berths, overflow, and a finger on the port', a
     await yard.getByLabel('Size').selectOption(hull);
     await yard.getByLabel('Ship name').fill(name);
     await yard.getByRole('button', { name: 'Lay the keel' }).click();
+    await confirmSpend(page);
     await expect
       .poll(async () => (await fleetOf(page)).ships.find((s) => s.name === name)?.status ?? 'absent', { timeout: 60_000 })
       .toBe('docked');

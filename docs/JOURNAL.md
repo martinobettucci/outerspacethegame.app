@@ -11373,3 +11373,37 @@ la proposition est dans BALANCE_LOG, à trancher par le responsable.
 **Défauts trouvés à l’image.** Un tas de terre au-dessus de sa tranchée. Une lueur de soudure suspendue au-dessus d’un terrain nu : elle suit maintenant la dernière charge posée. Une flèche de grue hors du cadre au niveau 2. Des noms d’étape coupés en deux dans une fiche étroite, remplacés par quatre barres. Une vue « Machines » vide tant que la machine était en caisses. L’image d’attente de l’inspection, une photo du bâtiment fini, devant un chantier ouvert : elle donne maintenant le nom de l’étape. Une poussière éteinte par l’image même qui reconstruit le bâtiment : elle vieillit maintenant d’un pas borné et monte à la hauteur du bâtiment.
 
 **Mesures.** Seize parcelles, seize bâtiments. Au premier essai, une colonie en terrassement demandait 371 appels de dessin contre 330 une fois finie : la cabane, la vitre et le lest de la grue apportaient trois matières de plus par parcelle. Le petit matériel porte maintenant les deux matières que le chantier a déjà, et la colonie en travaux passe sous la colonie finie. Reste 1,5 % de triangles en plus au semi-fini d’un changement de niveau, où l’ancien bâtiment et son chantier sont là ensemble. Accepté : moins d’appels de dessin, et enlever plus de barres viderait la charpente.
+
+## 2026-12-27 · O1.88: a spending asks first
+
+**Problem.** A level up left on the first click, a demolition said « 50 % »
+without saying of what, and other orders spent goods the same way.
+
+**Decisions.**
+
+- One dialog. `ReviewDialog` and `useOrderOnce` come out of `UnlockReview`;
+  `SpendReview` is built on them. No second confirmation component.
+- The focus opens on Cancel. The key that pays is never focused first.
+- The two-press confirmations of demolition, dismantling, removal and founding
+  disappear: the review replaces them.
+- A form that already ends with its own key naming the price counts as a
+  review (exchange and bourse desks, repair, unlock, combat orders). The plan
+  press keeps its own review panel; its key now names the price.
+- Standing settings ask nothing: team, rate, continuous conversion, trade
+  school shares, automatic orders, market slot, gate toll, chassis order.
+  Nothing is taken when they are set. A proposal or an offer of the player
+  holds no goods, so it leaves at once. Moving cargo, fuel or settlers is
+  undone by the opposite move.
+- Demolition: the owner is served `demolition: { paid, returns }`, computed by
+  `demolitionAccount`, the function that credits the goods. The screen never
+  computes it. Recycling uses `disassemblyRefund` on both sides. Rule and
+  figures are unchanged.
+- No governor is named as lost: a governor is bound to the world, not to a
+  building, and no order binds a character to a building.
+
+**Seen, not changed.** A building raised before `config.investedPaid` existed
+records only the level paid afterwards: a later demolition returns half of the
+level and nothing of the placement (`server/src/services/demolitionAccount.ts`,
+`readInvestedPaid` and `demolitionAccount`). The review shows what the server
+will pay, so it does not mislead, but the rule of DESIGN_GUIDE §6 is not kept
+for such a building.

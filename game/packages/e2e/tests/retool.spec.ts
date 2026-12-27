@@ -11,6 +11,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, revealCard, shot } from './lib.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -69,6 +70,7 @@ test('retool : instantané Industrialist, puis fenêtre occupée → 24 h minut�
   await board.panel.getByRole('button', { name: 'Retool', exact: true }).click();
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: /Extract silicon/ }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('instant retool');
   await board.openPanel(board.tilePx(0), /mine · L1/);
   await expect(board.panel.getByText(/Extracting silicon/)).toBeVisible();
@@ -79,6 +81,7 @@ test('retool : instantané Industrialist, puis fenêtre occupée → 24 h minut�
   await board.panel.getByRole('button', { name: 'Retool', exact: true }).click();
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: /Extract carbon/ }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('production paused');
   await expect
     .poll(async () => {

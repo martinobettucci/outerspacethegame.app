@@ -15,6 +15,7 @@
 import { expect, test } from '@playwright/test';
 import { boardHelpers, installRigViaPipeline, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -83,6 +84,7 @@ test('salvage : le cimetière est un marché — épave réclamée en 2 h', asyn
     .toBe('active,active,active');
   await board.openPanel(board.tilePx(0), /workshop · L1/);
   await board.panel.getByRole('button', { name: /Level up → L2/ }).click();
+  await confirmSpend(page);
   await expect
     .poll(
       async () => {
@@ -108,6 +110,7 @@ test('salvage : le cimetière est un marché — épave réclamée en 2 h', asyn
   await yard.getByLabel('Ship name').fill(victimName);
   await expect(async () => {
     await yard.getByRole('button', { name: 'Lay the keel' }).click();
+    await confirmSpend(page);
     await expect(page.getByRole('status')).toContainText('Keel laid', {
       timeout: 2_000,
     });

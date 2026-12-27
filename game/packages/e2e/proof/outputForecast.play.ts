@@ -6,6 +6,7 @@ import { expect, test } from '@playwright/test';
 import { bridgeOrders } from './bridgeOrders';
 import { wheelTo } from './wheelTo';
 import { openTab } from './shipTabs';
+import { confirmSpend } from './confirmUnlock';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -29,6 +30,7 @@ test('Read the lost output, enlarge the hold and run the same order without loss
     await expect(tile).toBeVisible({ timeout: 45_000 });
     await tile.press('Enter');
     await button('Fabricate ' + item, shop).click();
+    await confirmSpend(page);
     await expect(shop).toContainText('Fabricating here');
     await key('Escape');
   }
@@ -70,6 +72,7 @@ test('Read the lost output, enlarge the hold and run the same order without loss
     await expect(button(name, reserve)).toBeVisible({ timeout: 130_000 });
     await button(name, reserve).click();
     await button(/^Install in /, deck).click();
+    await confirmSpend(page);
     await expect(button(name, installed)).toBeVisible({ timeout: 45_000 });
   };
   const forecast = deck.locator('.cmd-output-forecast');
@@ -82,7 +85,7 @@ test('Read the lost output, enlarge the hold and run the same order without loss
   await park();
   await button(/metamorphic hull/i, installed).click();
   await button('Remove from hull', deck).click();
-  await button('Confirm removal', deck).click();
+  await confirmSpend(page);
   await expect(button(/metamorphic hull/i, installed)).toHaveCount(0, { timeout: 45_000 });
   await fit(/electrolyzer/i);
   await retrieve();

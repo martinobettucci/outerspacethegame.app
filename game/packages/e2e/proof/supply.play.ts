@@ -5,6 +5,7 @@
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openTab } from './shipTabs';
+import { confirmSpend } from './confirmUnlock';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -86,6 +87,7 @@ test('Two new Sovereigns fuel a real round trip with a split orbital purchase', 
     await site.waitFor();
     const tile = (await site.boundingBox())!;
     await page.mouse.click(tile.x + tile.width / 2, tile.y + tile.height / 2);
+    await confirmSpend(page);
     await expect(site).toHaveAttribute('data-occupied', 'true', { timeout: 10_000 });
     await expect(page.getByLabel('Active works')).toHaveCount(0, { timeout: 32_000 });
     await wait(700);

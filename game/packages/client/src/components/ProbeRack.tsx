@@ -9,6 +9,9 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
+import { AboutBlock, SpendReview } from '../unlock/SpendReview';
+import { spendCopy } from '../unlock/spendCopy';
 import { resourceName } from '../i18n/terms';
 import { levelMark } from '../i18n/catalogue';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
@@ -197,6 +200,7 @@ export function ProbeBench({
   const t = useText();
   const [choice, setLevel] = useState<ProbeLevel>();
   const [busy, setBusy] = useState(false);
+  const [reviewing, setReviewing] = useState<ProbeLevel | null>(null);
   const maxLevel = quota?.maxLevel ?? 0;
   const level = choice && choice <= maxLevel ? choice : maxLevel || undefined;
   const [picked, pick] = useState<string>();
@@ -205,19 +209,20 @@ export function ProbeBench({
   const bill = Object.entries(probeBuildCost(level ?? 1));
   const priceOk = bill.every(([resource, amount]) => stock(resource) >= amount);
   const slot = !!quota && quota.built < quota.capacity;
-  async function build() {
-    if (!level || busy) return;
+  // A refusal reaches the review, which stays open and names it.
+  async function build(grade: ProbeLevel) {
     setBusy(true);
     try {
-      pick(await order(level));
+      pick(await order(grade));
       await refresh();
-    } catch (error) {
-      feedback(tellChart('refused', 'probeBuildFailed', error));
     } finally {
       setBusy(false);
       settled?.();
     }
   }
+  const gradeNote = (grade: ProbeLevel) =>
+    grade === 1 ? legends.scout : grade === 2 ? legends.orbitalTelescope : legends.telescopeFuelLine;
+  const words = spendCopy[lang].order;
   return (
     <section aria-label={legends.surveyOperations} className="probe-rack">
       <header>
@@ -251,9 +256,7 @@ export function ProbeBench({
               </button>
             ))}
           </div>
-          <small>
-            {level === 1 ? legends.scout : level === 2 ? legends.orbitalTelescope : legends.telescopeFuelLine}
-          </small>
+          <small>{gradeNote(level ?? 3)}</small>
           <div className="probe-cost">
             {bill.map(([resource, amount]) => (
               <span key={resource} data-low={stock(resource) < amount}>
@@ -268,11 +271,16 @@ export function ProbeBench({
             type="button"
             aria-describedby={stop ? 'probe-stop' : 'probe-first-mine'}
             disabled={busy || !slot || !priceOk || !level || !!stop}
-            onClick={build}
+            onClick={() => setReviewing(level ?? null)}
           >
             <Satellite size={16} /> {t.galaxy.buildProbe}
           </button>
           {stop && <small id="probe-stop">{stop}</small>}
+          {reviewing && (
+            <SpendReview title={words.probe(levelMark(lang, reviewing))} action={words.probeKey}
+              cost={probeBuildCost(reviewing)} held={stock} pay={() => build(reviewing)}
+              close={() => setReviewing(null)} before={<AboutBlock text={gradeNote(reviewing)} />} />
+          )}
           {!priceOk && <small>{legends.restockTheHighlightedMaterialsFirst}</small>}
         </>
       ))}

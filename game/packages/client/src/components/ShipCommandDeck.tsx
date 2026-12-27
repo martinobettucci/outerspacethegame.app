@@ -122,7 +122,6 @@ export function ShipCommandDeck({
   const vf = freightLabels[lang];
   const dialogRef = useDialogFocus(() => {
     if (preview) setPreview(false);
-    else if (confirmRemove) setConfirmRemove(false);
     else if (selection) {
       // The focused slider or command is unmounted with the dossier.
       // Return to the object that opened it, keeping Escape inside the hull.
@@ -187,7 +186,6 @@ export function ShipCommandDeck({
     if (!present) {
       setSelection(null);
       setPreview(false);
-      setConfirmRemove(false);
       if (dossier.current?.contains(document.activeElement) || document.activeElement === document.body)
         cargoRack.current?.focus({ preventScroll: true });
     }
@@ -195,7 +193,6 @@ export function ShipCommandDeck({
   useLayoutEffect(() => {
     if (dossier.current) dossier.current.scrollTop = 0;
   }, [selectedKind, selectedKey]);
-  const [confirmRemove, setConfirmRemove] = useState(false);
   const [runPct, setRunPct] = useState<Record<string, number>>({});
   const [reverse, setReverse] = useState<Record<string, boolean>>({});
   const [hours, setHours] = useState<Record<string, number>>({});
@@ -226,7 +223,6 @@ export function ShipCommandDeck({
       opener.current = document.activeElement;
     setPreview(false);
     setSelection(next);
-    setConfirmRemove(false);
   };
 
   return createPortal(
@@ -752,28 +748,16 @@ export function ShipCommandDeck({
                       <p>{legends.afterRemoval} · {ship.containers} → {removal.containers} {legends.containers}</p>
                     )}
                     {removal?.reason && <p className="cmd-gear-unavailable">{removal.reason}</p>}
-                    {removal && confirmRemove && !removal.reason && (
-                      <p>{legends.recycledIfFull}</p>
-                    )}
                     {removal && (
                       <button
                         type="button"
                         disabled={!!removal.reason}
                         className="ls-button ls-button--danger ls-button--block"
-                        data-confirm={confirmRemove ? 'true' : 'false'}
-                        onClick={() => {
-                          if (!confirmRemove) {
-                            setConfirmRemove(true);
-                            return;
-                          }
-                          Promise.resolve(onUninstall(selection.key)).then(() => {
-                            setConfirmRemove(false);
-                            setSelection(null);
-                          });
-                        }}
+                        // The review of the chart says what a removal loses.
+                        onClick={() => void onUninstall(selection.key)}
                       >
                         <Trash2 size={14} aria-hidden />
-                        {confirmRemove ? legends.confirmRemoval : legends.removeFromHull}
+                        {legends.removeFromHull}
                       </button>
                     )}
                   </>

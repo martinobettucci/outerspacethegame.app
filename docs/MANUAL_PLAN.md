@@ -995,3 +995,14 @@ both languages. No list of hulls, sites or destinations to discover.
 ## 10.120 — A building being built (O1.81)
 
 Buildings chapter, after the inspection, both languages. The four stages and the share of the works at which each begins, read from `WORKS_SHARES`. A new level rises on the building that stands, a demolition goes backwards, a change of recipe shows no works, works paid by instalments advance with the payments, a sealed world stands still. Where to read the stage. Nothing about buildings that the world cannot build yet.
+
+## 10.121 — The review before a spending (O1.88)
+
+Buildings chapter. One review opens before any order that spends goods or
+cannot be undone, and standing settings are not orders. Level up: purpose,
+present level beside the next one, price with the store before and after,
+duration, what stops meanwhile. Demolish: each good paid, what comes back
+and the store afterwards, what is lost, and why a building nobody paid for
+returns nothing. Share and hours read from `DEMOLISH_REFUND_RATIO` and
+`DEMOLISH_HOURS`. Both languages. No mention of an order that the reader has
+not met.

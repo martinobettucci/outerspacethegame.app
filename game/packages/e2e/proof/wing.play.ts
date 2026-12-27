@@ -3,6 +3,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { bridgeOrders } from './bridgeOrders';
 import { openTab } from './shipTabs';
+import { confirmSpend } from './confirmUnlock';
 const compact = process.env.ATG_SMALL_VIEW === '1';
 test.use({
   viewport: compact ? { width: 1152, height: 720 } : { width: 1366, height: 840 },
@@ -45,6 +46,7 @@ test('Launch Warden, staff and provision her, transfer fuel and protect a mercha
   await input(page.getByLabel('Ship name', { exact: true }), shipName);
   await shot('01-quote');
   await button('Lay the keel', yard).click();
+  await confirmSpend(page);
   await expect(yard).toContainText(/Under construction|Warden/);
   await shot('02-order');
   await key('Escape');

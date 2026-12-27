@@ -10,6 +10,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { boardHelpers, registerSovereign, revealCard, shot } from './lib.ts';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 test('premiers pas : mine posable sans unlock, bandeau guidant puis dissous', async ({
   page,
@@ -65,6 +66,7 @@ test('premiers pas : mine posable sans unlock, bandeau guidant puis dissous', as
   const [tileX, tileY] = board.tilePx(0);
   await expect(async () => {
     await page.mouse.click(tileX, tileY);
+    await confirmSpend(page);
     expect(await board.hasBuilding('mine')).toBe(true);
   }).toPass({ timeout: 40_000 });
   await shot(page, 'onb-02-mine-placed');

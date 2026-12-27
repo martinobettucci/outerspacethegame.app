@@ -10,6 +10,9 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
+import { AboutBlock, SpendReview, TimeBlock } from '../unlock/SpendReview';
+import { spendCopy } from '../unlock/spendCopy';
 import { PeopleMix } from './ColonyPeoples';
 import { levelMark, slotName, term } from '../i18n/catalogue';
 import { combatText } from '../combat/copy';
@@ -37,6 +40,8 @@ import {
   type EngineType,
   FOOD_RESOURCES,
   ALL_GEAR_KEYS,
+  gearNote,
+  type ResourceId,
   GEAR,
   CRUSADER,
   crusaderDocks,
@@ -75,6 +80,7 @@ type Props = {
   choose: (s: ShipView) => void;
   sendProbe: (id: string) => void;
   refitWorld?: string;
+  scale: number;
   feedback: (note: ChartNotice) => void;
   refresh: () => Promise<unknown>;
 };
@@ -86,6 +92,7 @@ export function CarrierOperations({
   choose,
   sendProbe,
   refitWorld,
+  scale,
   feedback,
   refresh,
 }: Props) {
@@ -100,6 +107,8 @@ export function CarrierOperations({
   const [unit, setUnit] = useState<UnitKey>('turret_light');
   const [grade, setGrade] = useState(1);
   const [pending, setPending] = useState(false);
+  /** Workshop order under review. Only its review sends it. */
+  const [asked, setAsked] = useState<'item' | 'hull' | 'unit' | null>(null);
   const c = ship.crusader;
   if (!c) return null;
   const pop = c.pop && countResidents(c.pop);
@@ -119,8 +128,8 @@ export function CarrierOperations({
   const roomFor = c.vehiclePlaces[UNITS[unit].size] < places[UNITS[unit].size];
   const moving = !!ship.followShipId || !['idle', 'hovering'].includes(ship.status);
   const fuelAboard = FUEL_ORDER_DEFAULT.reduce((sum, type) => sum + (c.stock['fuel_' + type] ?? 0), 0);
+  // A refusal reaches the review, which stays open and names it.
   async function submit(job: 'item' | 'hull' | 'unit') {
-    if (pending) return;
     setPending(true);
     try {
       if (job === 'item') await api.fabricateAboard(ship.id, item);
@@ -131,12 +140,15 @@ export function CarrierOperations({
       }
       feedback(tellChart('line', 'cruApplied'));
       await refresh();
-    } catch (error) {
-      feedback(tellChart('refused', 'cruRefused', error));
     } finally {
       setPending(false);
     }
   }
+  const order = spendCopy[lang].order;
+  const aboard = (resource: ResourceId) => c.stock[resource] ?? 0;
+  const review = asked && {
+    where: ship.name, held: aboard, pay: () => submit(asked), close: () => setAsked(null),
+  };
   return (
     <section aria-label={label.cruTitle} className="mobile-port">
       <strong>
@@ -273,7 +285,7 @@ export function CarrierOperations({
           <ResourceCost cost={resolveCost(def.fabricationCost, CRUSADER.climate)} size={20} />
         </span>
       </div>
-      <button type="button" className="chart-key" disabled={pending} onClick={() => submit('item')}>
+      <button type="button" className="chart-key" disabled={pending} onClick={() => setAsked('item')}>
         {label.cruFabricateDo}
       </button>
       <strong>
@@ -325,7 +337,7 @@ export function CarrierOperations({
           <ResourceCost cost={unitBuildCost(unit, level)} size={20} />
         </span>
       </div>
-      <button type="button" className="chart-key" disabled={pending || !roomFor} onClick={() => submit('unit')}>
+      <button type="button" className="chart-key" disabled={pending || !roomFor} onClick={() => setAsked('unit')}>
         {legends.buildVehicle}
       </button>
       {!roomFor && <small>{legends.noPlaceOfThisSize}</small>}
@@ -419,10 +431,28 @@ export function CarrierOperations({
         type="button"
         className="chart-key"
         disabled={pending || name.trim().length < 2}
-        onClick={() => submit('hull')}
+        onClick={() => setAsked('hull')}
       >
         {label.cruBuildDo}
       </button>
+      {review && asked === 'item' && (
+        <SpendReview {...review} title={order.make(term(lang, item))} action={order.makeKey}
+          cost={resolveCost(def.fabricationCost, CRUSADER.climate)} before={<AboutBlock text={gearNote(lang, item)} />}>
+          <TimeBlock hours={def.fabricationHours} scale={scale} />
+        </SpendReview>
+      )}
+      {review && asked === 'unit' && (
+        <SpendReview {...review} title={order.unit(vehicle.format.variant(unit, level))} action={order.unitKey}
+          cost={unitBuildCost(unit, level)}>
+          <TimeBlock hours={CRUSADER_UNIT_HOURS} scale={scale} />
+        </SpendReview>
+      )}
+      {review && asked === 'hull' && (
+        <SpendReview {...review} title={order.hull(name.trim())} action={order.hullKey}
+          cost={shipBuildCost(hull, 3)}>
+          <TimeBlock hours={SHIP_BUILD_HOURS[size]} scale={scale} />
+        </SpendReview>
+      )}
     </section>
   );
 }

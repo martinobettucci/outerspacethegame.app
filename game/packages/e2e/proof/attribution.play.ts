@@ -3,6 +3,7 @@
 import { expect, test } from '@playwright/test';
 import { bridgeOrders } from './bridgeOrders.js';
 import { openTab } from './shipTabs';
+import { confirmSpend } from './confirmUnlock';
 
 /** Use prepareCareer.ts salvage on a fresh development database.
  * The clock at ×1200 leaves six seconds to withdraw the first claim.
@@ -34,6 +35,7 @@ test('Read the dump record, add a second name, withdraw a claim and recover the 
   await key('Enter');
   const station = page.getByRole('region', { name: 'Building settings' });
   await button('Level up → L3', station).click();
+  await confirmSpend(page);
   await expect(button(/^Tile .*telescope L3/i)).toBeVisible({ timeout: 300_000 });
   await expect(station.locator('.ls-status-pill').first()).toHaveText('active', { timeout: 120_000 });
   await shot('00-upgraded');
@@ -71,6 +73,7 @@ test('Read the dump record, add a second name, withdraw a claim and recover the 
   await expect(claim).toBeVisible({ timeout: 380_000 });
   await openTab(helm, 'Hold');
   await button('Dump', helm).click();
+  await confirmSpend(page);
   await expect(notice).toContainText('Cargo jettisoned');
   await openTab(helm, 'Systems');
   await expect(helm).toContainText('Outbound');

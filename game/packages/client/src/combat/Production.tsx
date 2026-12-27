@@ -20,6 +20,10 @@ import { useWorldReading } from '../hooks/useOreOutlook';
 import { UnlockReview } from '../unlock/UnlockReview';
 import { FirstMineNotice } from '../components/FirstMineNotice';
 import { useCombatText, english } from './copy';
+/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
+import { ReviewBlock, SpendReview } from '../unlock/SpendReview';
+import { spendCopy } from '../unlock/spendCopy';
+import { useLanguage } from '../i18n/session';
 
 import { Deadline, Inactive, Readout, UnitArt, UnitName } from './Instruments';
 import { UnitProfile } from './UnitProfile';
@@ -118,6 +122,9 @@ export function ProductionOrder({ world, variant, district, choose, controls }: 
   const { key, level } = variant;
   const card = world.cards.find((c) => c.key === key);
   const [reviewing, setReviewing] = useState<UnitKey | null>(null);
+  /** Unit order under review. Only its review sends it. */
+  const [building, setBuilding] = useState<number | null>(null);
+  const lang = useLanguage();
   // An open review keeps its reading, even once the unit is known.
   const surface = useWorldReading(reviewing || (card && !card.unlocked) ? world.id : null);
   if (!card) return <Inactive reason={copy.noTech} />;
@@ -130,8 +137,12 @@ export function ProductionOrder({ world, variant, district, choose, controls }: 
   function submit() {
     if (!card || reason) return;
     if (!card.unlocked) return setReviewing(key);
-    if (district) void controls.send({ action: 'unit_build', bodyId: world.id, districtId: district.id, key, level });
+    if (district) setBuilding(level);
   }
+  const payBuild = async (grade: number) => {
+    const refused = await controls.send({ action: 'unit_build', bodyId: world.id, districtId: district!.id, key, level: grade });
+    if (refused) throw refused.refusal;
+  };
   const payUnlock = async (unit: UnitKey) => {
     const refused = await controls.send({ action: 'unit_unlock', bodyId: world.id, key: unit });
     if (refused) throw refused.refusal;
@@ -139,6 +150,13 @@ export function ProductionOrder({ world, variant, district, choose, controls }: 
   return <section className="def-lane def-right" aria-label={copy.assembly}>
     {reviewing && <UnlockReview world={surface} node={`unit_${reviewing}`} title={unitNames[reviewing]}
       pay={() => payUnlock(reviewing)} close={() => setReviewing(null)} />}
+    {building && district && <SpendReview where={world.name} title={spendCopy[lang].order.unit(format.variant(key, building))}
+      action={spendCopy[lang].order.unitKey} cost={unitBuildCost(key, building)}
+      held={(resource) => world.supplies[resource] ?? 0} pay={() => payBuild(building)} close={() => setBuilding(null)}>
+      {district.durationMs ? <ReviewBlock title={spendCopy[lang].duration} icon={<Clock3 size={15} aria-hidden />}>
+        <p>{format.lineTime(district.durationMs, world.timeScale)}</p>
+      </ReviewBlock> : null}
+    </SpendReview>}
     <UnitProfile kind={key} level={level} />
     <div role="group" aria-label={copy.levelSelect} className="def-pills def-toggle">
       {Array.from({ length: UNITS[key].levels }, (_, i) => i+1).map((mark) =>

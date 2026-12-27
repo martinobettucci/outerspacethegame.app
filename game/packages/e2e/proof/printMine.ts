@@ -29,7 +29,7 @@ export async function printMine(page: Page, info: TestInfo, twins = false) {
   await review.click();
   await press.getByRole('button', { name: 'Cancel', exact: true }).click();
   await review.click();
-  const send = press.getByRole('button', { name: 'Print one plan', exact: true });
+  const send = press.getByRole('button', { name: /^Print one plan( ·.*)?$/ });
   await send.hover();
   await shot('00-review');
   await send.click();

@@ -19,6 +19,7 @@ import {
   shot,
 } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -74,6 +75,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   await yard.getByLabel('Ship name').fill(tenderName);
   await expect(async () => {
     await yard.getByRole('button', { name: 'Lay the keel' }).click();
+    await confirmSpend(page);
     await expect(page.getByRole('status')).toContainText('Keel laid', {
       timeout: 2_000,
     });

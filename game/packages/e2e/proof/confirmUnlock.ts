@@ -15,3 +15,14 @@ export async function confirmUnlock(page: Page, press: 'mouse' | 'keyboard' = 'm
   }
   await expect(review).toHaveCount(0, { timeout: 15_000 });
 }
+
+/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142
+ * Reads the review that opens before every spending, then presses the key that
+ * pays. */
+export async function confirmSpend(page: Page) {
+  const review = page.getByTestId('spend-review');
+  const pay = review.locator('.unlock-confirm');
+  await expect(pay).toHaveAttribute('aria-disabled', 'false');
+  await pay.click();
+  await expect(review).toHaveCount(0, { timeout: 15_000 });
+}

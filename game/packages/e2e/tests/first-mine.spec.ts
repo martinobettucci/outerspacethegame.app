@@ -10,7 +10,7 @@
  * figure. Every order comes from the interface.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { confirmUnlock } from '../proof/confirmUnlock';
+import { confirmSpend, confirmUnlock } from '../proof/confirmUnlock';
 import { BUILDINGS, probeBuildCost, TECH_NODES, term } from '@atg/shared';
 import { boardHelpers, openCard, pickEmailByDna, registerSovereign, revealCard, selectFleetShip, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
@@ -102,11 +102,13 @@ test('spending the ore of the first mine is announced and stays possible', async
     await openCard(card(/^depot/));
     await card(/^depot/).getByRole('button', { name: 'Place' }).click();
     await pressTile(page, tile);
+    await confirmSpend(page);
     await expect.poll(depotCount).toBe(before + 1);
   };
   await board.placeCard('telescope', board.tilePx(0));
   await revealCard(card(/^probe pad/));
   await card(/^probe pad/).getByRole('button', { name: 'Place' }).click();
+  await confirmSpend(page);
   await expect.poll(() => board.hasBuilding('probe_pad')).toBe(true);
   for (let i = 1; i <= depots; i++) await placeDepot(i);
   await expect.poll(() => ore(page, planetId)).toBeCloseTo(left, 3);
@@ -205,6 +207,7 @@ test('an ore mine under way leaves the notice nothing to say', async ({ page }) 
   await mine.getByRole('button', { name: 'Place' }).click();
   await page.getByRole('dialog', { name: RECIPES }).getByRole('button', { name: /Extract ore/ }).click();
   await pressTile(page, depots);
+  await confirmSpend(page);
   await expect.poll(() => ore(page, planetId)).toBeCloseTo(left - MINE_T, 3);
   // The next depot leaves 2 T. Without the mine under way, it would be announced.
   const depot = hand.getByRole('article').filter({ hasText: /^depot/ }).first();
@@ -375,6 +378,7 @@ test('the building panel, the infrastructure row and the probe rack say the same
   }
   await page.setViewportSize({ width: 1440, height: 900 });
   await upgradeButton.click();
+  await confirmSpend(page);
   await expect.poll(() => ore(page, planetId)).toBeCloseTo(left - upgrade.ore!, 3);
 
   // 3. The probe rack, from the galaxy chart.

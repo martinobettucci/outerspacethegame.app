@@ -19,6 +19,7 @@ import {
   shot,
 } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -156,6 +157,7 @@ test('consentement 50/50 : proposer, accepter, traverser co-payeur', async ({
     }).stock;
   const before = await bobStock();
   await inbox.getByRole('button', { name: 'Accept & pay half' }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText(
     'Gate accepted — both halves paid, construction begins.',
   );

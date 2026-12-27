@@ -15,6 +15,7 @@ import {evalJunkAmount} from '@atg/shared'
 import { expect, test } from '@playwright/test';
 import { boardHelpers, installRigViaPipeline, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
@@ -67,6 +68,7 @@ test('junk : larguer crée le champ, collecter le résorbe', async ({ page }) =>
     .toBe('active');
   await board.openPanel(board.tilePx(0), /workshop · L1/);
   await board.panel.getByRole('button', { name: /Level up → L2/ }).click();
+  await confirmSpend(page);
   await expect
     .poll(
       async () => {
@@ -134,6 +136,7 @@ test('junk : larguer crée le champ, collecter le résorbe', async ({ page }) =>
   const {timeScale}=await page.request.get('/api/me').then(r=>r.json())
   const beforeDump=Date.now()
   await haulerPanel.getByRole('button', { name: 'Dump' }).click();
+  await confirmSpend(page);
   const afterDump=Date.now()
   await expect(page.getByRole('status')).toContainText(
     'Cargo jettisoned — a junk field spreads here.',

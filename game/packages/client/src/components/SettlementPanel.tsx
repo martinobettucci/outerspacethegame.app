@@ -10,6 +10,8 @@
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 import { FoundingGovernors } from './FoundingGovernors';
+/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
+import { HappensBlock, SpendReview } from '../unlock/SpendReview';
 import { LastSupplies, SupplyTable, pantryOf } from './FoundingSupplies';
 import { berthLabels } from '../i18n/berthLabels';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
@@ -29,7 +31,7 @@ import { leftBehind } from './residents';
 import { useAppState } from '../state';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Flag, Users, PackagePlus } from 'lucide-react';
 import {
   apportionResidents,
@@ -145,7 +147,6 @@ export function SettlementPanel({
   const [draft, setDraft] = useState<Draft | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
-  const founding = useRef<HTMLButtonElement>(null);
   const port = ship.status === 'docked' && bodies.find((b) => b.owned && b.id === ship.dockedBodyId);
   const berth = port ? port.id : undefined;
   const under = ship.status === 'hovering' ? bodies.find((b) => b.id === ship.hoverBodyId) : undefined;
@@ -226,9 +227,6 @@ export function SettlementPanel({
   useEffect(() => {
     if (!ready || !wild) setConfirm(false);
   }, [ready, wild]);
-  useEffect(() => {
-    if (confirm) founding.current?.focus();
-  }, [confirm]);
 
   async function command(order: () => Promise<unknown>, success: ChartNotice, clear = false) {
     if (busy) return;
@@ -512,25 +510,15 @@ export function SettlementPanel({
                   {formatPeople(language, ship.settlers)} / {formatPeople(language, COLONY_MIN_SETTLERS)}
                 </strong>
               </div>
-              {confirm && (
-                <p data-alert>
-                  {legends.establishOn} {under.name} {legends.in} {COLONY_ESTABLISH_HOURS} {legends.gameHoursThisConsumesThe}
-                </p>
-              )}
-              {confirm && under.size && <FoundingGovernors world={under.name} size={under.size} ships={[ship]} />}
               <button
                 type="button"
-                ref={founding}
                 disabled={busy || !ready}
                 className="chart-key chart-key--hot"
-                onClick={() =>
-                  confirm
-                    ? void command(() => api.colonize(ship.id), tellChart('line', 'colonizeStarted'))
-                    : setConfirm(true)
-                }
+                aria-haspopup="dialog"
+                onClick={() => setConfirm(true)}
               >
                 <Flag aria-hidden size={15} />
-                {confirm ? legends.confirmEstablishment : t.galaxy.colonize}
+                {t.galaxy.colonize}
               </button>
               {!ready && (
                 <small>
@@ -538,17 +526,20 @@ export function SettlementPanel({
                 </small>
               )}
               {confirm && (
-                <button
-                  type="button"
-                  className="chart-key"
-                  disabled={busy}
-                  onClick={() => {
-                    setConfirm(false);
-                    founding.current?.focus();
+                <SpendReview title={`${legends.establishOn} ${under.name}`} action={legends.confirmEstablishment}
+                  cancelLabel={legends.keepShip} icon={<Flag size={22} aria-hidden />}
+                  before={<HappensBlock lines={[
+                    `${legends.establishOn} ${under.name} ${legends.in} ${COLONY_ESTABLISH_HOURS} ${legends.gameHoursThisConsumesThe}`,
+                  ]} />}
+                  pay={async () => {
+                    await api.colonize(ship.id);
+                    feedback(tellChart('line', 'colonizeStarted'));
+                    await refresh();
                   }}
+                  close={() => setConfirm(false)}
                 >
-                  {legends.keepShip}
-                </button>
+                  {under.size && <FoundingGovernors world={under.name} size={under.size} ships={[ship]} />}
+                </SpendReview>
               )}
             </>
           )}

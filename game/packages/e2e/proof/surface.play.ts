@@ -7,7 +7,7 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
-import { confirmUnlock } from './confirmUnlock';
+import { confirmSpend, confirmUnlock } from './confirmUnlock';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -71,6 +71,7 @@ async function startColony(page: Page, info: TestInfo) {
     if (recipe) await button(recipe, page.getByRole('dialog')).first().click();
     await tag(i).waitFor();
     await plot(i);
+    await confirmSpend(page);
     await expect(tag(i)).toHaveAttribute('data-occupied', 'true', { timeout: 8500 });
   };
   const unlock = async (name: string) => {
@@ -97,6 +98,7 @@ test('Keep the colony supplied, inspect its pier, tilt the camera and recover sa
   await unlock('farm');
   await insert('farm', 5, /^1 food 3/i);
   await choose('probe pad');
+  await confirmSpend(page);
   await wait(850);
   await shot('building');
   await expect(page.getByLabel('Active works')).toHaveCount(0, { timeout: 65000 });
@@ -203,6 +205,7 @@ test('Level, retool, cancel a demolition, confirm and settle on the vacated parc
   const promote = async (i: number) => {
     await plot(i);
     await button('Level up → L2', station).click();
+    await confirmSpend(page);
     await expect(
       station
         .getByText('Level up · L2', { exact: false })
@@ -220,18 +223,19 @@ test('Level, retool, cancel a demolition, confirm and settle on the vacated parc
   await plot(2);
   await button('Retool', station).click();
   await button(/Extract lithium/i, page.getByRole('dialog')).click();
+  await confirmSpend(page);
   await expect(station).toContainText('Extracting lithium');
   await wait(1400);
   await shot('lithium');
   await key('Escape');
   await plot(6);
   await button('Demolish', station).click();
-  await expect(button(/Click again to confirm/, station)).toBeVisible();
+  await expect(page.getByTestId('spend-review')).toContainText('Comes back');
   await shot('confirm');
   await key('Escape');
   await plot(6);
   await button('Demolish', station).click();
-  await button(/Click again to confirm/, station).click();
+  await confirmSpend(page);
   await expect(station).toHaveCount(0);
   await shot('down');
   await expect(tag(6)).toHaveCount(0, { timeout: 65000 });

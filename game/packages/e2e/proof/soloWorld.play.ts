@@ -139,6 +139,8 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
       await button(action, card(name)).click();
     }
   }
+  /** The review of a spending, answered with the same hand. */
+  const pay = () => hand.press(page.getByTestId('spend-review').locator('.unlock-confirm'));
   async function pick(name: string, recipe?: RegExp) {
     await play(name, 'Place');
     if (recipe) await hand.press(button(recipe, page.getByRole('dialog')).first());
@@ -146,6 +148,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   async function build(name: string, n: number, recipe?: RegExp) {
     await pick(name, recipe);
     await plot(tile(n));
+    await pay();
     await expect(notice).toHaveText('Construction started.');
     await expect(tile(n)).toHaveAttribute('data-occupied', 'true');
   }
@@ -273,6 +276,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await expect(notice).toHaveText('Construction started.');
   expect(await capacity()).toBe(before);
   await play('probe pad', 'Place');
+  await pay();
   await expect(notice).toHaveText('Construction started.');
   await shot('works');
   await idle();
@@ -330,6 +334,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await expect(rack).toContainText('5 / 5 slots');
   await hand.press(button('Probe level 1', rack));
   await hand.press(button('Build probe', rack));
+  await pay();
   await expect(rack).toContainText('1 hovering');
   await expect(rack).toContainText('4 / 5 slots');
   const wild = (

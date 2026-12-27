@@ -1,0 +1,150 @@
+/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
+import { useId, type ReactNode } from 'react';
+import { CircleCheck, Clock, Coins, Info, TriangleAlert } from 'lucide-react';
+import { ALL_RESOURCE_IDS, type CostBundle, type ResourceId } from '@atg/shared';
+import { ResourceIcon } from '../components/InventoryVisuals';
+import { durationPair } from '../hooks/durations';
+import { problemText } from '../i18n/problems';
+import { useLanguage } from '../i18n/session';
+import { resourceName, type Language } from '../i18n/terms';
+import { spendCopy } from './spendCopy';
+import { bill, tonnes } from './unlockCopy';
+import type { MaterialLine } from './unlockBrief';
+import { ReviewDialog, useOrderOnce } from './UnlockReview';
+
+/** The lines of a price against the store that pays it. */
+export function spendLines(cost: CostBundle, held: (key: ResourceId) => number): MaterialLine[] {
+  return ALL_RESOURCE_IDS.flatMap((key) => {
+    const need = (cost as Partial<Record<ResourceId, number>>)[key] ?? 0;
+    if (!(need > 0)) return [];
+    const have = held(key);
+    return [{ key, need, held: have, missing: Math.max(0, Math.round((need - have) * 100) / 100) }];
+  });
+}
+
+/** One titled part of a review. A wide part takes the whole row. */
+export function ReviewBlock({ title, icon, wide, id, part, children }: {
+  title: string; icon?: ReactNode; wide?: boolean; id?: string; part?: string; children: ReactNode;
+}) {
+  return (
+    <section className="unlock-block" data-wide={wide || undefined} data-part={part} id={id}>
+      <h3>{icon} {title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/** What the thing is for, before its price (§14.139). */
+export function AboutBlock({ text }: { text: string }) {
+  const lang = useLanguage();
+  return <ReviewBlock title={spendCopy[lang].about} icon={<Info size={15} aria-hidden />} wide><p>{text}</p></ReviewBlock>;
+}
+
+/** What the order does besides taking goods. */
+export function HappensBlock({ lines, title }: { lines: string[]; title?: string }) {
+  const lang = useLanguage();
+  return (
+    <ReviewBlock title={title ?? spendCopy[lang].happens} icon={<TriangleAlert size={15} aria-hidden />} wide>
+      {lines.map((line) => <p key={line}>{line}</p>)}
+    </ReviewBlock>
+  );
+}
+
+/** Game hours, shown with the time they take on the clock. */
+export function TimeBlock({ hours, scale, note }: { hours: number; scale: number; note?: string }) {
+  const lang = useLanguage();
+  return (
+    <ReviewBlock title={spendCopy[lang].duration} icon={<Clock size={15} aria-hidden />}>
+      <p>{durationPair(hours * 3_600_000, scale, lang)}</p>
+      {note && <p>{note}</p>}
+    </ReviewBlock>
+  );
+}
+
+function Price({ lines, lang, instalments, id }: { lines: MaterialLine[]; lang: Language; instalments?: boolean; id: string }) {
+  const copy = spendCopy[lang];
+  return (
+    <ReviewBlock title={instalments ? copy.priceLater : copy.price} icon={<Coins size={15} aria-hidden />} wide id={id} part="spend">
+      <ul className="unlock-bill">
+        {lines.map((line) => (
+          <li key={line.key} data-short={(!instalments && line.missing > 0) || undefined}>
+            <ResourceIcon resource={line.key} size={26} decorative />
+            <span>{resourceName(lang, line.key)}</span>
+            <strong>{tonnes(line.need, lang)}</strong>
+            <small>
+              {tonnes(line.held, lang, 'stock')} {copy.inStore}
+              {instalments ? null : line.missing > 0
+                ? <b> · {copy.short(tonnes(line.missing, lang))}</b>
+                : <> · {tonnes(line.held - line.need, lang, 'stock')} {copy.afterwards}</>}
+            </small>
+          </li>
+        ))}
+      </ul>
+      <p className="unlock-final">{instalments ? copy.instalments : copy.noRefund}</p>
+    </ReviewBlock>
+  );
+}
+
+export interface SpendReviewProps {
+  /** Place or hull whose store pays. */
+  where?: string;
+  title: string;
+  /** Verb phrase of the key. The price follows it. */
+  action: string;
+  cost?: CostBundle;
+  held?: (key: ResourceId) => number;
+  /** Taken in steps while the work runs, so nothing is due now. */
+  instalments?: boolean;
+  /** Why the order would be refused, known before the payment. */
+  refusal?: string | null;
+  icon?: ReactNode;
+  /** Words of the key that gives up, when they say more than « Cancel ». */
+  cancelLabel?: string;
+  /** Parts shown before the price, then after it. */
+  before?: ReactNode;
+  children?: ReactNode;
+  /** Sends the order. Resolves once it is accepted and throws when refused. */
+  pay: () => Promise<void>;
+  close: () => void;
+}
+
+/** The review of any spending, or of any step that cannot be undone. */
+export function SpendReview({
+  where, title, action, cost, held, instalments, refusal: blocked, icon, cancelLabel, before, children, pay, close,
+}: SpendReviewProps) {
+  const lang = useLanguage();
+  const copy = spendCopy[lang];
+  const id = useId();
+  const order = useOrderOnce(pay, close);
+  const { busy, refusal } = order;
+  const lines = cost ? spendLines(cost, held ?? (() => 0)) : [];
+  const short = instalments ? [] : lines.filter((line) => line.missing > 0);
+  const reason = busy ? null : blocked
+    ?? (short.length
+      ? copy.missing(short.map((line) => tonnes(line.missing, lang) + ' ' + resourceName(lang, line.key)).join(', '))
+      : null);
+  const ready = !busy && !reason;
+
+  return (
+    <ReviewDialog
+      testId="spend-review"
+      order={order}
+      eyebrow={(cost ? copy.eyebrow : copy.confirmEyebrow) + (where ? ' · ' + where : '')}
+      title={title}
+      icon={icon ?? (cost ? <Coins size={22} aria-hidden /> : <TriangleAlert size={22} aria-hidden />)}
+      closeLabel={copy.close}
+      cancelLabel={cancelLabel ?? copy.cancel}
+      describedBy={cost ? id + '-paid' : undefined}
+      ready={ready}
+      answer={refusal ? <p role="alert">{problemText(refusal.error, lang, true)}</p> : reason ? <p>{reason}</p> : null}
+      action={<>
+        {cost ? <Coins size={16} aria-hidden /> : <CircleCheck size={16} aria-hidden />}
+        <span>{busy ? copy.busy : lines.length ? action + ' · ' + bill(lines, lang) : action}</span>
+      </>}
+    >
+      {before}
+      {lines.length > 0 && <Price lines={lines} lang={lang} instalments={instalments} id={id + '-paid'} />}
+      {children}
+    </ReviewDialog>
+  );
+}

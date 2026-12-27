@@ -3,7 +3,7 @@
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 import { expect, test, type Locator } from '@playwright/test';
-import { confirmUnlock } from './confirmUnlock';
+import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { bridgeOrders } from './bridgeOrders';
 import { openTab } from './shipTabs';
 const compact = process.env.ATG_SMALL_VIEW === '1';
@@ -60,13 +60,14 @@ test('Make room at Rysh, build two markets, quote both trades and land at Kepler
       await expect(station).toBeVisible();
       await button('Demolish', station).click();
       await shot('05-return-' + n);
-      await button(/Click again to confirm/, station).click();
+      await confirmSpend(page);
       await expect(tile).toHaveCount(0, { timeout: 35000 });
     }
     if (!(await tile.count())) {
       await choose('market');
       await focus(tile);
       await key('Enter');
+      await confirmSpend(page);
       await expect(tile).toHaveAttribute('data-occupied', 'true', { timeout: 9500 });
       await shot('06-order-' + n);
     }

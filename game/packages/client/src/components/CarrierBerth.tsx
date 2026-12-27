@@ -15,6 +15,8 @@ import { api, type ApiError, type ShipView, type GalaxyBody } from '../api';
 import { useText } from '../i18n/language';
 import { ItemIcon } from './InventoryVisuals';
 import { fittingAdvice, replacementNotice } from './fittingAdvice';
+/** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
+import { InstallReview } from '../unlock/FittingReview';
 
 export function CarrierBerth({
   ship,
@@ -23,6 +25,7 @@ export function CarrierBerth({
   openHull,
   refresh,
   feedback,
+  scale,
 }: {
   ship: ShipView;
   fleet: ShipView[];
@@ -30,6 +33,7 @@ export function CarrierBerth({
   openHull: () => void;
   refresh: () => Promise<unknown>;
   feedback: (message: ChartNotice) => void;
+  scale: number;
 }) {
   const lang=usePanelLanguage();
   const legends = fleetLabels[lang];
@@ -37,6 +41,7 @@ export function CarrierBerth({
   const [chosen, selectHost] = useState('');
   const [item, selectItem] = useState('');
   const [pending, setPending] = useState(false);
+  const [fitting, setFitting] = useState<string | null>(null);
   if (ship.crusader || ['probe', 'personal'].includes(ship.hullCategory) || !ship.hullSize) return null;
   const aboard = !!ship.followShipId;
   const docked = aboard && ship.status === 'docked';
@@ -171,10 +176,21 @@ export function CarrierBerth({
               <button
                 type="button"
                 disabled={pending || !!blocked}
-                onClick={() => void run(() => api.installItem(ship.id, key))}
+                onClick={() => setFitting(key)}
               >
                 {label.cruInstallDo}
               </button>
+              {fitting && (
+                <InstallReview itemKey={fitting} shipName={ship.name} where={host.name}
+                  held={(resource) => host.crusader!.stock[resource] ?? 0}
+                  note={replacementNotice(ship, GEAR[fitting], lang)} scale={scale}
+                  pay={async () => {
+                    await api.installItem(ship.id, fitting);
+                    feedback(tellChart('line', 'cruApplied'));
+                    await refresh();
+                  }}
+                  close={() => setFitting(null)} />
+              )}
             </>
           )}
         </>

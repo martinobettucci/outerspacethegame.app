@@ -8,7 +8,7 @@
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @verifies docs/BACKLOG.md#O1-36 | docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Stats planète” | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §10/18 | docs/DESIGN_SYSTEM_APP.md §5/8/14.50 | docs/MANUAL_PLAN.md §2–7/10.28 */
 import { expect, test, type Locator } from '@playwright/test';
-import { confirmUnlock } from './confirmUnlock';
+import { confirmSpend, confirmUnlock } from './confirmUnlock';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -159,6 +159,7 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   };
   await plot();
+  await confirmSpend(page);
   await expect(tile).toHaveAttribute('data-occupied', 'true', { timeout: 45000 });
   await expect(page.getByLabel('Active works')).toHaveCount(0, { timeout: 330000 });
   await plot();

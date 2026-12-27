@@ -20,7 +20,7 @@ import { localRun } from '../localRun';
  * Captures JPEG à chaque étape + vidéo webm (config).
  */
 import { expect, test, type Page } from '@playwright/test';
-import { confirmUnlock } from '../proof/confirmUnlock';
+import { confirmSpend, confirmUnlock } from '../proof/confirmUnlock';
 import { mkdirSync } from 'node:fs';
 import {
   boardHelpers,
@@ -172,6 +172,7 @@ test('unlock depot → pose sur une tuile → chantier visible → persistance',
   const canvas = page.getByTestId('planet-canvas');
   const box = (await canvas.boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2 - 20);
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Construction started.');
   await page.waitForTimeout(900); // sprite du chantier
   await shot(page, '07-building-constructing');
@@ -224,6 +225,7 @@ test('boucle colonie : mine + recette → production réelle → réglages du b�
   const canvas = page.getByTestId('planet-canvas');
   const box = (await canvas.boundingBox())!;
   await page.mouse.click(box.x + box.width / 2 + 74, box.y + box.height / 2 + 17);
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Construction started.');
 
   // Chantier 3 s (TIME_SCALE) + tick worker 0,5 s + polling UI 4 s.
@@ -285,6 +287,7 @@ test('niveaux & démolition : mine L1→L2, page stats, démolition remboursée'
   const tileX = box.x + box.width / 2;
   const tileY = box.y + box.height / 2 - 20;
   await page.mouse.click(tileX, tileY);
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Construction started.');
 
   // Attend l'activation (3 s + tick 0,5 s + polling 4 s) via le panneau.
@@ -296,6 +299,7 @@ test('niveaux & démolition : mine L1→L2, page stats, démolition remboursée'
 
   // Montée de niveau L1 → L2.
   await panel.getByRole('button', { name: /Level up/ }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText(
     'Level-up construction started.',
   );
@@ -325,16 +329,15 @@ test('niveaux & démolition : mine L1→L2, page stats, démolition remboursée'
   await shot(page, '14-planet-stats');
   await stats.getByRole('button', { name: 'Close' }).click();
 
-  // Démolition : confirmation en deux temps, remboursement 50 %.
+  // Démolition : la revue dit ce qui revient, remboursement 50 %.
   await page.mouse.click(tileX, tileY);
   await panel.getByRole('button', { name: 'Demolish' }).click();
-  await expect(
-    panel.getByRole('button', { name: /Click again to confirm/ }),
-  ).toBeVisible();
+  const demolition = page.getByTestId('spend-review');
+  await expect(demolition).toContainText('Comes back');
   await shot(page, '15-demolish-confirm');
-  await panel.getByRole('button', { name: /Click again to confirm/ }).click();
+  await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText(
-    'Demolition started — 50% refunded.',
+    'Demolition started. Back in store:',
   );
   await shot(page, '16-demolition');
 });
@@ -665,6 +668,7 @@ test('marché L1 taux fixe : poster une offre → échanger à quai (GB §9/§13
         await placeBtn.click();
       }
       await page.mouse.click(tileX, tileY);
+      await confirmSpend(page);
       await expect(page.getByRole('status')).toContainText(
         'Construction started.',
         { timeout: 2_500 },
@@ -738,6 +742,7 @@ test('marché L1 taux fixe : poster une offre → échanger à quai (GB §9/§13
   await shot(page, '31-market-offers-docked');
   await offers.getByLabel(/Trade ore/).fill('1');
   await offers.getByRole('button', { name: 'Trade', exact: true }).click();
+  await confirmSpend(page);
   await expect(page.locator('.galaxy-notice')).toContainText('Trade settled — goods moved.');
   await openTab(page, 'Hold');
   await expect(hold.getByText(/water · 0\.5 T/)).toBeVisible();
@@ -924,6 +929,7 @@ test('chantier naval : poser la quille → le vaisseau rejoint la flotte (GB §1
         await placeBtn.click();
       }
       await page.mouse.click(tileX, tileY);
+      await confirmSpend(page);
       await expect(page.getByRole('status')).toContainText(
         'Construction started.',
         { timeout: 2_500 },
@@ -968,6 +974,7 @@ test('chantier naval : poser la quille → le vaisseau rejoint la flotte (GB §1
   await shot(page, '36-shipyard-form');
   await expect(async () => {
     await yard.getByRole('button', { name: 'Lay the keel' }).click();
+    await confirmSpend(page);
     await expect(page.getByRole('status')).toContainText(
       'Keel laid — the yard is at work.',
       { timeout: 2_000 },

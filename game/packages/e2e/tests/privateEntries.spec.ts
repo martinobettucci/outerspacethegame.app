@@ -3,6 +3,7 @@
 import { expect, test } from '@playwright/test';
 import { FREE_GROUND_BUFFER, WAREHOUSE_L1_CAPACITY, type ExchangeBoard } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, raiseWorkshop, registerSovereign } from './lib.js';
+import { confirmSpend } from '../proof/confirmUnlock';
 
 test('a public-only warehouse cannot take a paid delivery, reopening private space releases it once', async ({ page }, proof) => {
   test.setTimeout(240_000);
@@ -69,6 +70,7 @@ test('a public-only warehouse cannot take a paid delivery, reopening private spa
   await expect(gear).toContainText(`Private places free · ${WAREHOUSE_L1_CAPACITY.items}`, { timeout: 12_000 });
   await expect(button).toBeEnabled();
   await button.click();
+  await confirmSpend(page);
   await expect(page.getByRole('status').filter({ hasText: 'Fabrication started' })).toBeVisible();
   await open();
   await expect(gear).toContainText('Waiting for private space', { timeout: 48_000 });

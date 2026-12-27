@@ -89,7 +89,6 @@ export function WarehouseModal({
   function selectVehicle(key: string) {
     if (document.activeElement instanceof HTMLElement) opener.current = document.activeElement;
     setSelectedItem(null);
-    setConfirmTrash(false);
     pick(key);
   }
   useLayoutEffect(() => {
@@ -98,15 +97,13 @@ export function WarehouseModal({
     if (dossier.current) dossier.current.scrollTop = 0;
   }, [picked, !!vehicle, !!freight.value]);
   const dialogRef = useDialogFocus(()=>{
-    if(confirmTrash)setConfirmTrash(false);
-    else if(picked)closeVehicle();
+    if(picked)closeVehicle();
     else if(selectedItem)setSelectedItem(null);
     else onClose();
   });
   const [selectedItem, setSelectedItem] = useState<string | null>(
     first?.item ?? (first?.vehicle ? null : items[0]?.itemKey ?? null),
   );
-  const [confirmTrash, setConfirmTrash] = useState(false);
   const used = items.reduce((sum, item) => sum + item.count, 0);
   const held=items.find(item=>item.itemKey===selectedItem);
   const selected = selectedItem && held ? GEAR[selectedItem] : null;
@@ -171,7 +168,6 @@ export function WarehouseModal({
                             onSelect={() => {
                               pick(null);
                               setSelectedItem(item.itemKey);
-                              setConfirmTrash(false);
                             }}
                           />
                         ))}
@@ -293,20 +289,10 @@ export function WarehouseModal({
                   <button
                     type="button"
                     className="ls-button ls-button--danger ls-button--block"
-                    data-confirm={confirmTrash ? 'true' : 'false'}
-                    onClick={() => {
-                      if (!confirmTrash) {
-                        setConfirmTrash(true);
-                        return;
-                      }
-                      Promise.resolve(onDisassemble(selectedItem)).then(() => {
-                        setConfirmTrash(false);
-                        setSelectedItem(null);
-                      });
-                    }}
+                    onClick={() => void onDisassemble(selectedItem)}
                   >
                     <Trash2 size={14} aria-hidden />
-                    {confirmTrash ? legends.confirmDisassembly : legends.disassembleSelectedItem}
+                    {legends.disassembleSelectedItem}
                   </button>
                 )}
               </>
