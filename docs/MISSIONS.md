@@ -28,6 +28,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/one-pad-u/MISSION.md` | `one-pad` (O5.25 : une aire à sondes par planète, quota selon le niveau, migration 137 qui retire et rembourse les autres ; Sonnet, car il faut une base et un navigateur) | prête, part à la place Claude suivante (charge prévue : 1 h 30, 8 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/garrison-ammo-u/MISSION.md` | `garrison-ammo` (O4.25 : la garnison dépense des matières à chaque tir ; O5.26 : un service dit que le personnel en trop n’apporte rien ; Sonnet, car il faut une base et un navigateur) | prête, part après `one-pad` (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/berth-key-u/MISSION.md` | `berth-key` (O1.89 : la touche Récupérer d’un vaisseau rangé passe dans l’onglet Quai) | lancée le 27/12 à 09:40, après DeepSeek (refusée) et Gemini (non faite) (charge prévue : 60 min, 0 $) |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/sheet-key-u/MISSION.md` | `sheet-key` (O1.85 : les touches de la fiche d’un objet restent visibles) | lancée le 27/12 à 10:55, texte dicté mot pour mot (charge prévue : 5 min, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
