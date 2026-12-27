@@ -276,6 +276,11 @@ apart from a founding expedition (§12).
   **every time the inputs are available** (throttled by its efficiency %). To
   produce three different outputs you need **three industries** = three tiles —
   another reason large planets matter for diversity (§18).
+- **Everything is paid as it is used** (owner, 2026-12-27). A trip burns its
+  fuel along the way, a construction takes its goods as it progresses. A
+  missing good stops the works, which start again when it is there. Works can
+  be abandoned: as for a demolition, half of what was taken comes back. What
+  has no duration is paid at once (DESIGN_GUIDE §6.0, not served yet).
 - **The farm is the exception: it can make several foods at once** (owner,
   2026-12-27). One food at level 1, two at level 2, three at level 3, each
   consuming its own resources. A food whose resources are missing stops alone.

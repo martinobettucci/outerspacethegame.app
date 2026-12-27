@@ -935,6 +935,23 @@ sprite contract in `docs/ASSET_PIPELINE.md`.
 
 ## 6. Buildings & industry
 
+### 6.0 Everything is paid as it is used (owner, 2026-12-27; O5.28, O5.29, O2.52)
+
+Not served yet: until O5.28 is published, the construction workflow below takes the whole price at the placement.
+
+A thing that lasts takes its goods all along, never at the signature. It holds for the fuel of a trip, a construction, a level, a ship, a unit, a probe, an item, a repair, a refit, a retool, a training, and for whatever is added later.
+
+- **At the pace of the work.** Half of the works done, half of the price taken. No good is set aside: the store shows what is really there, and the screen shows what the works will still take.
+- **Starting asks for no full store.** The review names the total, the daily take, what the store covers and when it runs short. Missing goods are a warning, no longer a refusal. A new work still needs what its first game hour takes.
+- **A missing good stops the work.** It keeps its progress, takes nothing, and says which good it waits for. It starts again by itself when the good is there. Its end moves by the time lost. The player is told once when it stops.
+- **Several works on one store.** The oldest is served first, the others with what is left. Food, water, air and the reserves already protected for people come before any work.
+- **Abandoning is like demolishing.** Any work can be given up. Half of what it has really taken comes back, and nothing for what it had not taken yet. An abandoned construction frees its plot after the demolition time. An abandoned level gives the building back at its former level, at work again.
+- **A trip burns its fuel along the way.** The tank goes down with the distance. A launch is still refused when the tank does not cover the trip: a crew is not sent to be lost. A trip that is cut, diverted or lost keeps in the tank what it had not burned. Fuel lost on the way for another reason leaves the ship adrift where it runs dry.
+- **What has no duration is still paid at once:** a technology, a purchase, a toll, a gift.
+- **Works already paid** when the rule arrives count as fully debited: they finish without paying twice, and give back half of the share already done plus everything not used yet.
+
+Every amount follows from the start, the pace and the stops, computed in closed form (§1): the same result whether the server looks every minute or after a long absence.
+
 - All buildings: **exactly 1 tile** (canon; only `probe_pad` remains exempt as
   tile-free infrastructure), 3 levels, climate-variant art. Level-up in place.
 - **Demolish:** any building → **50% resource refund**, tile freed, 6 h [TUNE].
