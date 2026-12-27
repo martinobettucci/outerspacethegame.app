@@ -251,6 +251,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `guard-facts` (O1.84) | Qwen 3.6 | OpenCode | 29 min | 0 $ | acceptée avec réserves : chiffres, états et modèles justes ; paiement du carburant pris pour une réparation, unités du modèle prises pour des parsecs |
 | 27/12 | `percent-sign-2` (O1.101) | Qwen 3.6 | OpenCode | 1 h 57 pour 1 h prévue | 0 $ | retouchée : dix « $ » laissés dans le texte des écrans, une fonction existante recopiée, six fichiers sautés, pas de test ni de rapport ; vingt fichiers à la fois, c’est trop pour ce modèle |
 | 27/12 | `population-ages` (O1.100) | Codex, Astra 6.3 élevé | forfait | 15 min pour 2 h prévues | 2 % de la semaine environ | acceptée telle quelle : recensement et prévision sur la même fonction, essais de base et parcours verts au premier passage |
+| 27/12 | `sound-orders` (O1.78, O1.96) | Codex Astra 6.3, élevé | forfait | 25 min pour 2 h prévues | forfait | acceptée, visite jouée des deux salles réussie |
 | 27/12 | `movement-study` (O1.91) | Codex Astra 6.3, élevé | forfait | 35 min pour 40 prévues | forfait | acceptée : 29 fiches, aucune image ni son vérifié |
 
 ## Preuves du coordinateur
