@@ -21,6 +21,9 @@ const names = new Map([...Object.keys(BUILDINGS), ...ALL_RESOURCE_IDS].map((key)
 const catalogue = (name: string) => names.get(name) ?? name;
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const model = (words: string, level: string) => system(words) + equipmentLevel(' L' + level);
+const removedPads = (n: string) => plural(n, 'rampe de sondes en trop retirée', 'rampes de sondes en trop retirées');
+/** « carbon 35 T » read as « carbone 35 T ». */
+const goodsLine = (line: string) => line.replace(/^(.+) (\S+) T$/u, (_, name: string, tonnes: string) => `${catalogue(name)} ${decimal(tonnes)} T`);
 const named = (en: string, fr: string): Reading => [new RegExp(`^${en} · (.+)$`, 'u'), (name) => `${fr} · ${name}`];
 const exact = (en: string, fr: string): Reading => [
   new RegExp('^' + en.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&') + '$', 'u'), () => fr,
@@ -28,6 +31,8 @@ const exact = (en: string, fr: string): Reading => [
 
 const titles: readonly Reading[] = [
   exact('Touchdown', 'Au sol'),
+  // @spec docs/BACKLOG.md#O5-25 | docs/SCHEMA.md §137
+  [/^(.+) · one probe pad per planet$/u, (world) => `${world} · une seule rampe de sondes par planète`],
   named('Intercept', 'Interception'),
   named('Siege', 'Siège'),
   named('Ground fire', 'Tir au sol'),
@@ -57,6 +62,11 @@ const titles: readonly Reading[] = [
 ];
 
 const details: readonly Reading[] = [
+  // @spec docs/BACKLOG.md#O5-25 | docs/SCHEMA.md §137
+  [/^(\d+) extra probe pads? removed\. Returned to this world’s store: (.+)\.$/u, (n, goods) =>
+    `${removedPads(n!)}. Rendu à la réserve de ce monde : ${goods!.split(', ').map(goodsLine).join(', ')}.`],
+  [/^(\d+) extra probe pads? removed\. Nothing had been paid for (?:it|them), so nothing is returned\.$/u, (n) =>
+    `${removedPads(n!)}. Rien n’avait été payé pour ${n === '1' ? 'elle' : 'elles'} : rien n’est rendu.`],
   // @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143
   [/^(.+) waits for (.+)\.$/u, (site, goods) =>
     `${capital(catalogue(site!.charAt(0).toLowerCase() + site!.slice(1)))} attend : ${goods!.split(', ').map(catalogue).join(', ')}.`],

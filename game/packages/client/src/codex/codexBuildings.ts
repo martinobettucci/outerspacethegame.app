@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
-import { TERRAFORM_HOURS, TERRAFORM_CORES } from '@atg/shared'
+import { TERRAFORM_HOURS, TERRAFORM_CORES, PROBE } from '@atg/shared'
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
 /**
  * Codex — catalogue des TYPES de bâtiments (décision responsable
@@ -31,8 +31,9 @@ export const BUILDING_CODEX: Record<string, CodexBuildingEntry> = {
   },
   probe_pad: {
     role: 'Builds crewless solar-sail probes that hover here until you send them to scout.',
-    instances: 'multiple',
-    note: 'Each pad adds daily probe production capacity (no tile needed).',
+    instances: 'single',
+    // @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1
+    note: `One per planet, no tile needed. Its level sets the probe starts of a day: ${PROBE.startsPerDay.pad.join(', ')} with a full crew.`,
   },
   depot: {
     role: 'Fungible storage: raises the tonnage cap of this world.',

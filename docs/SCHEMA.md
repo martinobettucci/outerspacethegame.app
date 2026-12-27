@@ -997,6 +997,27 @@ load; docking, storage and custody keep it under the same owner. For rollback
 unload first, stop writers and use the drops in the migration. If a probe
 cannot be unloaded, restore the pre-deployment backup.
 
+### 137 — One probe pad per planet
+
+O5.25, GAME_BOOK §18, DESIGN_GUIDE §3.4.1. `137_one_probe_pad.sql`. Partial unique
+index `buildings_one_probe_pad_per_body` on `buildings(body_id)` for `probe_pad`
+outside a demolition. On each world the pad of the highest level stays, then the one
+in service, then the oldest, then the smallest id; a pad under demolition is neither
+ranked nor touched. The others leave with their open work, their pending end of works
+or repair, and any order of stages placed on them. What a removed pad was making is
+made at the kept one.
+
+What was paid comes back to the store of the world, above its capacity if needed:
+`config.investedPaid` (the price table when a pad has no record, as for a demolition),
+the share taken by an open work (all of it when prepaid) and the ore of an emergency
+repair under way. A record that says nothing was paid gives nothing. The owner gets
+one `combat_reports` row of kind `ground` for each world.
+
+`removed_probe_pads` keeps each removed row, its work stopped at the instant of
+removal, its pending events and what came back. The statements at the end of the file
+undo the migration. The file runs before or after 138 and 139, and twice without
+paying twice. Proofs: `test/integration/onePad.test.ts`.
+
 ### 138 — Foods aboard and lines of a farm
 
 O5.27, DESIGN_GUIDE §4.2/§5.1, DAT §§14.90, 14.98. `138_farm_foods.sql`.

@@ -19,7 +19,7 @@ import { telescopeRangePc } from './radar.js';
 import { FARM_KEY, farmLineLimit, lineRuns, type FarmLine } from './farmLines.js';
 import { RECIPES, type RecipeId } from './recipes.js';
 import type { ResourceId } from './resources.js';
-import { crewNeeded, isService, SERVICE_EFFECTS } from './serviceCrew.js';
+import { crewNeeded, isService, probeStartsPerDay, SERVICE_EFFECTS } from './serviceCrew.js';
 import { buildableSizes, BULK_M_DISCOUNT } from './ships.js';
 import { depotStorageT } from './structures.js';
 import {
@@ -46,7 +46,7 @@ export type LevelValue =
 export type LevelRowId =
   | 'armour' | 'crew' | 'batches' | 'made' | 'used' | 'range' | 'storage' | 'docks'
   | 'places' | 'repair' | 'chassis' | 'slots' | 'fee' | 'births' | 'epidemic' | 'radius'
-  | 'discount' | 'unitHours' | 'itemHours' | 'garrison' | 'unitGrade' | 'probeLevel'
+  | 'discount' | 'unitHours' | 'itemHours' | 'garrison' | 'unitGrade' | 'probeStarts' | 'probeLevel'
   | 'pings' | 'shares' | 'houseFee' | 'dailyLimit' | 'lines' | 'foods';
 
 /** Something a level opens and the level before does not have. */
@@ -123,6 +123,8 @@ function figures(key: BuildingKey, level: BuildingLevel, context: LevelContext):
       rows.range = { kind: 'pc', n: telescopeRangePc(level) };
       break;
     case 'probe_pad':
+      // @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1
+      rows.probeStarts = count(probeStartsPerDay(level, 1));
       rows.probeLevel = count(level);
       break;
     case 'depot':

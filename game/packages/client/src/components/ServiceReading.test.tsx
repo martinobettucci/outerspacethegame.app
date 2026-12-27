@@ -46,6 +46,13 @@ describe('the reading of a building without a recipe', () => {
     expect(read(site('spaceport', 0.5))).toContain('1 h 00 min in game'.slice(0, 3));
   });
 
+  // @verifies docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1
+  it('reads the probe starts from the level of the one pad', () => {
+    const starts = (level: number, rate: number) => /<dd>(\d+)<\/dd>/u.exec(read(site('probe_pad', rate, { level })))?.[1];
+    expect([1, 2, 3].map((level) => starts(level, 1))).toEqual(['5', '10', '15']);
+    expect([1, 2, 3].map((level) => starts(level, 0.5))).toEqual(['3', '5', '8']);
+  });
+
   it('a full crew is at 100 %, without a warning, a wait or a limit', () => {
     for (const key of KEYS.filter((k) => SERVICE_EFFECTS[k] !== 'none')) {
       const html = read(site(key, 1));

@@ -16,7 +16,7 @@ import { readWorksite } from '../scenes/three/worksite/site';
 import { fittingAdvice, removalAdvice, replacementNotice } from './fittingAdvice';
 
 function panel(key: BuildingKey, level = 3, status: PlanetBuilding['status'] = 'active',
-  fabricating: ItemTicket[] = [], lang: 'en' | 'fr' = 'en', privateFree = 50) {
+  fabricating: ItemTicket[] = [], lang: 'en' | 'fr' = 'en', privateFree = 50, probes?: PlanetDetail['probes']) {
   const building: PlanetBuilding = {
     key, id: key, level, status, tileIndex: 0, workforce: 0, runPct: 0, recipe: null, completesAt: null,
     effBatchesPerDay: null, workforceOptimal: 0, workforceU: null, limiting: null, landing: null,
@@ -31,13 +31,23 @@ function panel(key: BuildingKey, level = 3, status: PlanetBuilding['status'] = '
       gearInventory={{ items: [], capacity: 50, privateFree, fabricating }}
       storage={{ storageUsedT: 0, storageCapT: 100, storagePooledT: 0, storageU: 0, storageNext: null }}
       workforceAssignable={0} workforceAssigned={0} maxLevelBySeed={3} onApply={idle}
-      onLocate={idle} onRepair={async () => {}} onLevelUp={idle} onDemolish={idle} onClose={idle}
+      onLocate={idle} onRepair={async () => {}} onLevelUp={idle} onDemolish={idle} onClose={idle} probes={probes}
       colony={{ researched: true, issued: false, stored: 0, port: true, cost: {} }} onFabricate={idle}
       printDesk={key === 'spaceport' &&
         <SpaceportPress planet={planet} lang={lang} printing={false} order={async () => {}} />}
     /></LanguageScope>,
   );
 }
+
+// @verifies docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1
+it('gives the quota of the pad’s level and of the next one, from the shared table', () => {
+  const read = (level: number, lang: 'en' | 'fr' = 'en') => /data-probe-levels="true">([^<]*)</u.exec(
+    panel('probe_pad', level, 'active', [], lang, 50, { built: 0, capacity: 5, maxLevel: level as 1 | 2 | 3, nextAt: null }))?.[1];
+  expect(read(1)).toBe('Level 1: 5 starts a game day, full staff. Level 2: 10.');
+  expect(read(2)).toBe('Level 2: 10 starts a game day, full staff. Level 3: 15.');
+  expect(read(3)).toBe('Level 3: 15 starts a game day, full staff.');
+  expect(read(2, 'fr')).toBe('Niveau 2 : 10 départs par jour de jeu, équipe complète. Niveau 3 : 15.');
+});
 
 describe('Local fabrication orders', () => {
   const byName = new Map(Object.keys(GEAR).map((key) => [term('en', key), key]));

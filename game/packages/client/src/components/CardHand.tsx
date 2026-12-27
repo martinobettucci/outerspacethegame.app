@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-25 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -36,6 +37,7 @@ import { Hammer, FlaskConical, TriangleAlert } from 'lucide-react';
 import {
   BUILDINGS,resolveCost,CLIMATE_CRYSTAL,type ResourceId,
   discountedUnlockCost,
+  refusals,
   TECH_NODES,
   type BuildingKey,
   type CostBundle,
@@ -131,7 +133,8 @@ export function computeCardStates(planet: PlanetDetail,t = textFor('en'), lang: 
         key,
         status: 'blocked',
         unlocked: true,
-        reason: `max ${def.maxInstances}`,
+        // @spec docs/BACKLOG.md#O5-25 — the words of the server's refusal.
+        reason: refusals.notices.buildingCap(def.maxInstances)[lang],
         cost: def.placementCost,
       };
     }
@@ -239,6 +242,8 @@ export function CardHand({
         const def = BUILDINGS[card.key];
         const isSelected = selectedCard === card.key;
         const bill = !card.unlocked && isProgramme(card.key) ? projectData(planet,card.key,undefined,lang) : null;
+        // @spec docs/BACKLOG.md#O5-25 — said before the click. A full world has the refusal instead.
+        const single = def.maxInstances === 1 && !planet.buildings.some((b) => b.key === card.key);
         return (
           <article
             key={card.key}
@@ -292,7 +297,10 @@ export function CardHand({
                  <span>{k==='cores'&&bill.need[k]===1?legends.colonizer:bill.labels[k]}</span>
                  <b>{bill.need[k]===0?legends.paid:bill.need[k]+(k==='cores'?'':' T')}</b>
                 </div>)}
-              </div>:<div className="ls-card-costs">{costChips(resolveCost(card.cost,planet.climate),lang)}</div>}
+                {single&&<div><span className="ls-card-single">{legends.onePerPlanet}</span></div>}
+              </div>:<div className="ls-card-costs">{costChips(resolveCost(card.cost,planet.climate),lang)}
+                {single&&<span className="ls-card-single">{legends.onePerPlanet}</span>}
+              </div>}
             </div>
 
             <div className="ls-card-viewport" aria-hidden="true">

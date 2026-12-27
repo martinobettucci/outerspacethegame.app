@@ -6,7 +6,7 @@ import { EFFICIENCY_MU, efficiency } from './formulas.js';
 import { GEAR } from './items.js';
 import { telescopeRangePc } from './radar.js';
 import { crewNeeded } from './serviceCrew.js';
-import { levelChanges, type LevelContext } from './levels.js';
+import { levelChanges, placedFigures, type LevelContext } from './levels.js';
 
 const world: LevelContext = { population: 2_000, tiles: 6, otherDistrictLevels: 0 };
 const row = (key: Parameters<typeof levelChanges>[0], from: 1 | 2, id: string, context = world) =>
@@ -91,6 +91,15 @@ describe('levelChanges', () => {
         expect(gain?.id === 'makes' ? gain.items : []).toEqual(items);
       }
     }
+  });
+
+  /** @verifies docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 */
+  it('gives the quota of the probe pad at the present level and at the next one', () => {
+    for (const [from, now, next] of [[1, 5, 10], [2, 10, 15]] as const)
+      expect(row('probe_pad', from, 'probeStarts')).toEqual({
+        id: 'probeStarts', from: { kind: 'count', n: now }, to: { kind: 'count', n: next },
+      });
+    expect(placedFigures('probe_pad', world)).toContainEqual({ id: 'probeStarts', value: { kind: 'count', n: 5 } });
   });
 
   it('names the abilities that only one level opens', () => {

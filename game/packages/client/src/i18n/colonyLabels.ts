@@ -47,6 +47,8 @@ const en = {
   rollingProbeQuota: 'Rolling probe quota',
   availableLevel: 'Available level',
   lastGameDay: '· last game day',
+  probeLevelStarts: (level: number, starts: readonly number[]) => `Level ${level}: ${starts[level - 1]} starts a game day, full staff.`
+    + (starts[level] ? ` Level ${level + 1}: ${starts[level]}.` : ''),
   openGarrison: 'Open garrison',
   openOrbitalChart: 'Open orbital chart',
   productionRoute: 'Production route',
@@ -212,6 +214,7 @@ const en = {
   researchContributions: 'Research contributions',
   chooseTheMaterialsToSpend: 'Choose the materials to spend now. You can pay in stages.',
   climateLimit: 'Climate limit',
+  onePerPlanet: 'One per planet',
   noFurtherImprovementOnThis: 'No further improvement on this world.',
   capability: 'Capability',
   protocolTitle: 'Protocol',
@@ -370,6 +373,8 @@ const fr: typeof en = {
   rollingProbeQuota: 'Quota glissant de sondes',
   availableLevel: 'Niveau disponible',
   lastGameDay: '· dernier jour de jeu',
+  probeLevelStarts: (level, starts) => `Niveau ${level} : ${starts[level - 1]} départs par jour de jeu, équipe complète.`
+    + (starts[level] ? ` Niveau ${level + 1} : ${starts[level]}.` : ''),
   openGarrison: 'Ouvrir la garnison',
   openOrbitalChart: 'Ouvrir la carte orbitale',
   productionRoute: 'Filière de production',
@@ -541,6 +546,7 @@ const fr: typeof en = {
   chooseTheMaterialsToSpend:
     'Choisissez les matériaux à dépenser maintenant. Vous pouvez payer en plusieurs fois.',
   climateLimit: 'Limite climatique',
+  onePerPlanet: 'Un seul par planète',
   noFurtherImprovementOnThis: 'Aucune amélioration supplémentaire sur ce monde.',
   capability: 'Capacité',
   protocolTitle: 'Protocole',

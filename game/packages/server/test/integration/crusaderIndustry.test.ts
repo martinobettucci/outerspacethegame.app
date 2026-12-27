@@ -121,7 +121,7 @@ describe('probes aboard a Crusader', () => {
 
   it('stops at the daily limit of one level 3 pad, even for simultaneous requests, and reopens a day later', async () => {
     const at = await ark({ ...stores, fuel_cold: 200 });
-    const limit = PROBE.buildCapPerDayPerPad;
+    const limit = PROBE.startsPerDay.crusader;
     const before = Date.now();
     const answers = await Promise.all(Array.from({ length: limit + 2 },
       () => post(captain, `/ships/${at.id}/probes`, { level: 1 })));

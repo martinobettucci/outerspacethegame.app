@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
-import { TERRAFORM_HOURS, TERRAFORM_CORES } from '@atg/shared';
+import { TERRAFORM_HOURS, TERRAFORM_CORES, PROBE } from '@atg/shared';
 import type { CodexBuildingEntry } from './codexBuildings';
 export const buildingGuideFr: Record<string, CodexBuildingEntry> = {
   telescope: {
@@ -9,8 +9,9 @@ export const buildingGuideFr: Record<string, CodexBuildingEntry> = {
   },
   probe_pad: {
     role: 'Construit des sondes à voile solaire sans équipage. Elles restent en vol stationnaire jusqu’à leur départ en exploration.',
-    instances: 'multiple',
-    note: 'Chaque rampe augmente la production quotidienne de sondes sans occuper de case.',
+    instances: 'single',
+    // @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1
+    note: `Une seule par planète, sans case. Son niveau fixe les départs de sondes d’une journée : ${PROBE.startsPerDay.pad.join(', ')} avec un équipage complet.`,
   },
   depot: {
     role: 'Augmente la capacité de stockage des ressources en tonnes.',

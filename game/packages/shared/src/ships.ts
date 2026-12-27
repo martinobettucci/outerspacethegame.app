@@ -175,7 +175,10 @@ export const PROBE = {
   /** Surcoût du niveau 2 (télescope de bord). [TUNE-v1 interp] */
   l2Surcost: { ore: 20, silicon: 10 } as CostBundle,
   speedPcPerDay: 120,
-  buildCapPerDayPerPad: 5,
+  /** Probe starts in a rolling game day, with a full crew. A world has one pad
+   * and its level gives the figure; a Crusader keeps its own.
+   * @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 [TUNE] */
+  startsPerDay: { pad: [5, 10, 15], crusader: 5 },
   /**
    * Sondes v3 (décisions responsable 2026-07-20) : carburant RÉEL.
    * tank 70 u × 0,05 u/pc = 1 400 pc ≥ 1 386 exigés (aller-retour du

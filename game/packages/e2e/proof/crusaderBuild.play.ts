@@ -265,7 +265,7 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await button('Build probe', rack).click();
   await confirmSpend(page);
   await expect(rack).toContainText('1 beside the ship · 1 ready');
-  await expect(rack).toContainText(`${PROBE.buildCapPerDayPerPad - 1} / ${PROBE.buildCapPerDayPerPad}`);
+  await expect(rack).toContainText(`${PROBE.startsPerDay.crusader - 1} / ${PROBE.startsPerDay.crusader}`);
   await shot('04-probe-born');
 
   // --- The probe leaves on its own tank -----------------------------------

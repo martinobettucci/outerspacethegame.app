@@ -7,7 +7,7 @@
  * Preuves dans un seul parcours cohérent : deck replié à tranche 64 px,
  * dépliage pointeur + focus, télescope placé sur une vraie tuile et ouvert
  * dans le panneau bâtiment standard, puis carte DÉVERROUILLÉE conservée avec
- * « max 1 ». Le serveur refuse aussi directement une deuxième instance.
+ * « One per planet ». Le serveur refuse aussi directement une deuxième instance.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { boardHelpers, registerSovereign, revealCard, shot } from './lib.js';
@@ -26,7 +26,7 @@ async function openStarter(page: Page): Promise<void> {
   await expect(page.getByTestId('planet-canvas')).toBeVisible();
 }
 
-test('AO + telescope : tranche accessible, pose sur tuile et plafond max 1 visible', async ({
+test('AO + telescope : tranche accessible, pose sur tuile et plafond d’un seul par planète visible', async ({
   page,
 }) => {
   await registerSovereign(page, email, 'CardReg');
@@ -110,11 +110,11 @@ test('AO + telescope : tranche accessible, pose sur tuile et plafond max 1 visib
   await expect(board.panel).toContainText('Surface unit / telescope');
   await shot(page, 'ao-02-telescope-on-tile-panel');
 
-  // CŒUR DE LA RÉGRESSION : max 1 atteint, la carte ne disparaît PAS.
+  // CŒUR DE LA RÉGRESSION : un seul par planète atteint, la carte ne disparaît PAS.
   await expect(teleCard).toBeVisible();
   await expect(teleCard).toHaveAttribute('data-blocked', 'true');
   await teleCard.hover({ position: { x: 16, y: 120 } });
-  await expect(teleCard.locator('.ls-card-blocked')).toContainText('max 1');
+  await expect(teleCard.locator('.ls-card-blocked')).toContainText('One per planet: this world already has it.');
   await expect(teleCard.getByRole('button', { name: 'Place' })).toHaveCount(0);
   await shot(page, 'ao-03-telescope-max-one-visible');
 

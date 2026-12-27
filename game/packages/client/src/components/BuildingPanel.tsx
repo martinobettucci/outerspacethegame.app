@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -92,6 +93,7 @@ import {
   type StorageReading,
   PEOPLE_UNIT,
   beyondWorld,
+  PROBE,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDocks } from '../api.js';
 import {resourceName,type Language} from '../i18n/terms';
@@ -472,6 +474,7 @@ export function BuildingPanel({
       {building.key==='spaceport'&&<ColonyGrant quote={colony}/>}
       {building.key==='probe_pad'&&probes&&<section className="colony-grant" aria-label={legends.probeAssembly}>
         <strong>{legends.rollingProbeQuota} <b>{probes.built} / {probes.capacity}</b></strong>
+        <p data-probe-levels="true">{legends.probeLevelStarts(building.level,PROBE.startsPerDay.pad)}</p>
         <p>{legends.availableLevel} {probes.maxLevel} {legends.lastGameDay}</p>
         {probes.nextAt&&<OperationTimer label={lang==='fr'?'Prochaine disponibilité':'Next opening'} completesAt={probes.nextAt} compact/>}
       </section>}

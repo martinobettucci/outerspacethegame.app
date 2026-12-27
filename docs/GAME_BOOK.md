@@ -712,7 +712,8 @@ The engine of specialization, progression and production-balancing.
   - **tile cost** — **always exactly one tile** per building, the probe pad
     excepted (DESIGN_GUIDE §6), so large planets
     are valuable for *diversity* of discovery, not just quantity. A planet has
-    one probe pad at most (owner, 2026-12-27, to be served by O5.25).
+    one probe pad at most, and its level sets how many probes start there in a
+    game day: 5, 10 or 15 [TUNE] (owner, 2026-12-27).
 - **Per-planet seed → availability mask.** Each planet's seed deterministically
   (a) selects *which branches exist* on that planet — some are **never**
   available — and (b) caps *how deep* you can go per branch. Availability is a

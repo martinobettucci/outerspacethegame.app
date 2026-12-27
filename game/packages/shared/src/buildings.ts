@@ -24,6 +24,7 @@
  * L2 = 3 × placement, L3 = 6 × placement (ratio du ladder depot).
  */
 import type { CostBundle } from './resources.js';
+import { PROBE } from './ships.js';
 import type { Archetype } from './types.js';
 
 export type BuildingKey =
@@ -147,7 +148,9 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: null,
     usesTile: false,
     unlockCost: { ore: 15, carbon: 10 },
-    effects: 'builds probes, daily quota per active pad, no tile',
+    // @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1/§6
+    maxInstances: 1,
+    effects: `builds probes, ${PROBE.startsPerDay.pad.join('/')} starts a day by level; one per planet; no tile`,
   }),
   depot: def({
     key: 'depot',

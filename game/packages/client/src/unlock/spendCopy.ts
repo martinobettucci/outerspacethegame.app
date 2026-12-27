@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/BACKLOG.md#O2-46 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 import { BULK_M_DISCOUNT, type LevelGain, type LevelRowId } from '@atg/shared';
@@ -48,7 +49,7 @@ const en = {
     chassis: 'Forged chassis a day', slots: 'Trade slots', fee: 'Fee kept by the pool', births: 'Birth rate',
     epidemic: 'Illness held back', radius: 'Support radius', discount: 'Discount on studies',
     unitHours: 'Hours to train a unit', itemHours: 'Hours to make a weapon', garrison: 'Garrison places',
-    unitGrade: 'Highest unit grade', probeLevel: 'Highest probe grade', pings: 'Hails a day',
+    unitGrade: 'Highest unit grade', probeLevel: 'Highest probe grade', probeStarts: 'Probe starts a day, full staff', pings: 'Hails a day',
     shares: 'Shares at once', houseFee: 'Larger house fee', dailyLimit: 'Larger daily trade limit',
     lines: 'Stargates built at once', foods: 'Foods side by side',
   } satisfies Record<LevelRowId, string>,
@@ -124,7 +125,7 @@ const fr: typeof en = {
     fee: 'Frais gardés par la réserve', births: 'Natalité', epidemic: 'Maladie contenue', radius: 'Rayon d’appui',
     discount: 'Remise sur les études', unitHours: 'Heures pour former une unité',
     itemHours: 'Heures pour fabriquer une arme', garrison: 'Places de garnison', unitGrade: 'Grade d’unité maximal',
-    probeLevel: 'Grade de sonde maximal', pings: 'Appels par jour', shares: 'Partages en même temps',
+    probeLevel: 'Grade de sonde maximal', probeStarts: 'Départs de sondes par jour, équipe complète', pings: 'Appels par jour', shares: 'Partages en même temps',
     houseFee: 'Commission en plus', dailyLimit: 'Limite d’échange quotidienne en plus',
     lines: 'Portes construites en même temps', foods: 'Nourritures côte à côte',
   },

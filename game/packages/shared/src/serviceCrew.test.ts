@@ -100,9 +100,17 @@ describe('a service follows its staff', () => {
     expect(dailyCapT({ dailyLimitT: 800, crewLimitT: 125 }, 0.1)).toBeCloseTo(80, 9);
   });
 
+  /** @verifies docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 */
+  it('gives the one pad of a world 5, 10 or 15 starts a day by its level, times the crew, at least one', () => {
+    expect(BUILDINGS.probe_pad.maxInstances).toBe(1);
+    expect(([1, 2, 3] as const).map((level) => probeStartsPerDay(level, 1))).toEqual([5, 10, 15]);
+    expect(([1, 2, 3] as const).map((level) => probeStartsPerDay(level, 0.5))).toEqual([3, 5, 8]);
+    expect(([1, 2, 3] as const).map((level) => probeStartsPerDay(level, SERVICE_FLOOR))).toEqual(
+      [5, 10, 15].map((n) => Math.max(1, Math.round(n * SERVICE_FLOOR))));
+    expect(probeStartsPerDay(3, 0.01)).toBe(1);
+  });
+
   it('keeps one probe start and the naked eye with nobody', () => {
-    expect(probeStartsPerDay(1, 1)).toBe(5);
-    expect(probeStartsPerDay(2, 1)).toBe(10);
     expect(probeStartsPerDay(1, SERVICE_FLOOR)).toBe(1);
     expect(probeStartsPerDay(0, 1)).toBe(0);
     expect(telescopeRangePc(1)).toBe(260);

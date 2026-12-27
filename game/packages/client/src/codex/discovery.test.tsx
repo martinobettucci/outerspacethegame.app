@@ -55,7 +55,7 @@ describe('discovery reads its figures from the shared rules', () => {
       expect(table.get(copy.exact.telescope(level))).toBe(String(shared.telescopeRangePc(level)));
     expect(table.get(copy.exact.ship)).toBe(String(shared.SHIP_SCAN_PC));
     expect(table.get(copy.exact.probe)).toBe(String(shared.PROBE_SCAN_PC));
-    expect(table.get(copy.exact.pads)).toBe(String(shared.PROBE.buildCapPerDayPerPad));
+    for (const [i, starts] of shared.PROBE.startsPerDay.pad.entries()) expect(table.get(copy.exact.pads(i + 1))).toBe(String(starts));
     for (const text of [
       copy.telescope(shared.BASE_SKY_PC, shared.TELESCOPE_SCOPE_PC_PER_LEVEL),
       copy.deep(shared.PROBE_SCAN_PC),

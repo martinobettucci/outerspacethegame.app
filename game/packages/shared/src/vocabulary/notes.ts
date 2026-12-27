@@ -3,7 +3,7 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/GEAR_CATALOG.md §4–6 | docs/DESIGN_GUIDE.md §5.1/§8.2/§10.1 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 import { BUILDINGS, type BuildingKey } from '../buildings.js';
 import { GEAR } from '../items.js';
-import { UPGRADE_EFFECTS } from '../ships.js';
+import { PROBE, UPGRADE_EFFECTS } from '../ships.js';
 import { UNITS, type UnitKey } from '../units.js';
 import type { Language } from './terms.js';
 
@@ -84,7 +84,8 @@ const planNoteFr =
 
 const buildingEffectsFr: Record<BuildingKey, string> = {
   telescope: 'portée +200 pc par niveau. 1 seul par monde, exactement 1 case',
-  probe_pad: 'construit des sondes, quota quotidien par rampe active, sans case',
+  // @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1
+  probe_pad: `construit des sondes, ${PROBE.startsPerDay.pad.join('/')} départs par jour selon le niveau, une seule par planète, sans case`,
   depot: '+200/400/600 T de stockage en vrac',
   warehouse:
     'réserve de véhicules et d’objets. N1 = 2 L / 4 M / 6 S véhicules + 50 objets. N2 ×2, N3 ×3. Stationnement allié réglable. Le contenu ne consomme rien',

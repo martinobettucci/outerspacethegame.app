@@ -11643,3 +11643,27 @@ An inspection takes its proximity from the focus of its camera to the power 0.6:
 **Found on the way.** The demonstration careers grew cultured meals only, for a population of Humans in majority: their reserves are larger, and the longest histories last up to fifty days more. The expedition that waits in port for `homeReserve.play.ts` waits until day 62 instead of 70, because its residents now empty the pantry sooner. Their military line also held too many hands for its best output. Two older checks were already red and are repaired because this unit needs them: `checkStarterParity.mjs` counted water without the coolant of the Forged, and `soloWorld.play.ts` did not know the review before a payment (O1.88).
 
 **Joined with the paced works (O5.28).** `keptForPeople` keeps, of each food, what feeds everyone for three days if it is the only one left, at its value for each people. The former floor of silicon goes: no Vess eats silicon any more. The migration test now plays 138 on a base that already has 139, the order of the bases that follow the branch. `createTestPool` stops a query after 50 seconds, so a frozen test fails alone. Why the registration of `spawn-full-sky.test.ts` once took more than ten seconds on a busy machine is not known; it did not happen again.
+
+## 2026-12-27 — O5.25: one probe pad per planet
+
+**Problem.** A second pad brought nothing but five more probes a day, with no limit and no plot (owner decision, 2026-12-27: BACKLOG O5.25).
+
+**Decisions.**
+- **The rule is the one of the telescope.** `probe_pad` has `maxInstances: 1`, and a partial unique index backs it. The index leaves out a pad under demolition, so that the migration can leave such a pad alone. The quota follows the level (`PROBE.startsPerDay`), times the crew rate, at least one. The Crusader keeps its own figure in the same table: tuning level 1 does not change it.
+- **Keep rule of migration 137.** Highest level, then in service, then oldest, then smallest id. A pad already under demolition is not ranked and not touched: half of it came back when the player ordered it, and it leaves by itself. Keeping it could leave a world with no pad.
+- **What comes back.** For each removed pad: `investedPaid`, or the price table for a pad older than that record, as demolition reads it; then what its open work has taken up to the instant of the migration; then the ore of an emergency repair under way, which would never be done. A ruin and a founding record nothing and give nothing back.
+- **The store.** The tonnes are added to the row of the store. A `stock_edge` event dated at the migration makes the worker bring the world to that instant and compute its rates again, so the takes of a removed work are counted to the same instant on both sides.
+- **Orders hosted by a removed pad** (the probe cradle is made there) move to the kept pad. Demolition would drop them with what they had cost, but nobody ordered this removal.
+- **Cards and refusals.** Every building that is single says « one per planet » on its card and in its refusal, not the pad alone: they follow the same rule.
+- **Message.** One per world, in the mailbox, to the owner, in English with its French reading. A world without owner keeps the goods in its store and tells nobody.
+- **Way back.** The removed rows, their works and their pending events are kept in `removed_probe_pads`. The statements are at the end of the migration.
+- **Both orders of the migrations.** A fresh base runs 137 before 138 and 139, a base of the branch runs it after them. It reads `works` only when the table exists. Before 139, `investedPaid` already holds everything paid, the finished stages of a machining order included.
+
+**Checks.** Unit suites: shared 2,850, server 3,670, client 10,727, all passing. Integration,
+touched files only, one at a time: 88 of 88 with the 13 of `onePad.test.ts`. Types, build,
+`test:config` (91 of 91) and the campaign table check pass. Played on the desk, the small
+screen and the phone, in English and French: `survey.play.ts` and `onePad.play.ts`. On a
+phone the header covers the pier at first framing: the journey steps back once to open the
+pad, as a player would. `crusaderBuild.play.ts` stops before the line changed here: the
+carrier career holds no gas star-fuel ashore for the ferry to load. Not run here: the whole
+integration suite and the whole browser campaign.

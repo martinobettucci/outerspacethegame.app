@@ -16,7 +16,10 @@ import { describe, expect, it } from 'vitest';
 import { BUILDINGS, type BuildingKey } from '@atg/shared';
 import type { PlanetDetail } from '../api.js';
 import { withStore } from '../testkit/fixtures';
-import { computeCardStates, firstFreight } from './CardHand.tsx';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { LanguageScope } from '../i18n/session';
+import { textFor } from '../i18n/language';
+import { CardHand, computeCardStates, firstFreight } from './CardHand.tsx';
 
 /** Planète minimale : on ne renseigne que ce que lit computeCardStates. */
 function planet(over: {
@@ -142,10 +145,33 @@ describe('computeCardStates — blocages POST-unlock à tuile', () => {
     expect(maxed).toMatchObject({
       status: 'blocked',
       unlocked: true,
-      reason: 'max 1',
+      reason: 'One per planet: this world already has it.',
     });
     expect(inHand(maxed)).toBe(true);
   });
+});
+
+// @verifies docs/BACKLOG.md#O5-25 | docs/GAME_BOOK.md §18
+it('refuses a second probe pad in words, in both languages', () => {
+  const full = planet({ available: ['probe_pad'], unlocked: ['probe_pad'], maskAllowed: ['probe_pad'],
+    stock: { ore: 999, carbon: 999 }, buildings: [{ key: 'probe_pad', tileIndex: null }] });
+  const reason = (lang: 'en' | 'fr') => computeCardStates(full, textFor(lang), lang).find((c) => c.key === 'probe_pad')!.reason;
+  expect(reason('en')).toBe('One per planet: this world already has it.');
+  expect(reason('fr')).toBe('Un seul par planète : ce monde l’a déjà.');
+});
+
+// @verifies docs/BACKLOG.md#O5-25 | docs/DESIGN_SYSTEM_APP.md §14.139
+it('says « one per planet » on the card before the click, on a single building only', () => {
+  const world = planet({ available: ['probe_pad', 'mine'], unlocked: ['probe_pad', 'mine'], maskAllowed: ['probe_pad', 'mine'],
+    stock: { ore: 999, carbon: 999, silicon: 999 } });
+  Object.assign(world, { deposits: [] });
+  for (const [lang, words] of [['en', 'One per planet'], ['fr', 'Un seul par planète']] as const) {
+    const page = renderToStaticMarkup(<LanguageScope lang={lang}><CardHand lang={lang} planet={world} selectedCard={null}
+      onAction={() => {}} onResearch={() => {}} onFleet={() => {}} /></LanguageScope>);
+    const card = (key: string) => new RegExp(`data-plan="${key}".*?</article>`, 'su').exec(page)![0];
+    expect(card('probe_pad')).toContain(`class="ls-card-single">${words}<`);
+    expect(card('mine')).not.toContain('ls-card-single');
+  }
 });
 
 // @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149

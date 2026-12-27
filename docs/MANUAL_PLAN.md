@@ -1055,3 +1055,9 @@ Spec: `DESIGN_SYSTEM_APP.md` §14.150. Both languages, every figure read from `@
 - **Building chapter, under the farm, « The foods of a farm ».** One food by level, side by side. The foods at work share the batches in equal parts and each uses its own resources. A food without its resource stands still, the others take its share, and it resumes by itself. A new line starts at once and costs nothing; a change is a retool that stops that line only. Any line can be stopped and started.
 - The question mark of the panel opens the second passage, that of the cards of the peoples the first.
 - Say the system, not a plan: no advice on the food to choose, and no word on where a resource is found.
+
+## 10.129 — One probe pad per planet (O5.25)
+
+- Buildings chapter and the card of the pad, both languages: a world holds one pad, without a plot, and its level sets the probe starts of a rolling game day, read from `PROBE.startsPerDay`.
+- Discovery chapter, « Order a probe »: a world has one pad; a short crew lowers its figure; the table of exact figures gives one line for each level.
+- Say nothing of the pads a world had before, nor of a level the captain has not met beyond the figures of the pad in hand.

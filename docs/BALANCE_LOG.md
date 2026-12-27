@@ -2354,6 +2354,34 @@ The working pad can still build five per game day at full rate and launch
 them directly. The cradle makes none, restores no fuel and must return to
 a pad to reload. Not measured: actual routes and losses in hostile space.
 
+## Round 54. One probe pad per planet, its level sets the starts [TUNE]
+
+O5.25, 2026-12-27. A world has one pad. Full crew: 5, 10 and 15 starts a game day at
+levels 1, 2 and 3.
+
+**Does any scripted course need more than 5 starts a day?** No. The starting round
+and its stress control buy one probe; the campaign round follows the starting round;
+the works round places a pad and buys no probe; the saturated career sends five
+scouts, exactly the level 1 figure; the orbital career sends one. None changes.
+
+**Price of the higher quotas**, before (one more level 1 pad each five starts) and
+after (one level higher). Goods for the pad alone; a probe still costs 15 T of ore and
+10 T of silicon, so ten more probes a day cost 150 T and 100 T, far above any pad.
+
+| Starts a day | | Ore, carbon (T) | Recommended staff, 400 / 4,000 people | Base works, hours |
+| --- | --- | ---: | ---: | --- |
+| 5 | before and after | 8, 5 | 10 / 14 | 6 |
+| 10 | before: two pads | 16, 10 | 20 / 28 | 6, side by side |
+| | after: level 2 | 32, 20 | 25 / 35 | 6 then 24 |
+| 15 | before: three pads | 24, 15 | 30 / 42 | 6, side by side |
+| | after: level 3 | 80, 50 | 52 / 74 | 6, 24 then 72 |
+
+The DNA of no world caps the pad below level 3 (50,000 generated worlds), so 15 a day
+stays within reach everywhere. Above 15 a world now needs another world or a Crusader,
+which keeps 5 a day. One real cost appears: a pad under level works starts no probe,
+like any building under works, and there is no second pad to carry the day meanwhile:
+24 base hours for level 2, 72 for level 3.
+
 ## Round 57. Ten days with constructions paid as they progress [TUNE]
 
 O5.28, DESIGN_GUIDE §6.0. Question: what do the first ten days of a new world become when a construction takes its goods along the way instead of at the order? `shared/src/balance/worksRound.ts`, the shared rules only, hour by hour, 64 starting worlds of three peoples for each speciality (seeds `balance-round-v1`, the first ones whose plans allow the list). Each speciality follows one list of ten or eleven works on its way to its own buildings, which ten days cannot reach. Unlocks are paid at once in both cases. The initial supply is the one of the game.

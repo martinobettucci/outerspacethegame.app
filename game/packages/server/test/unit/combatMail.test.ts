@@ -96,6 +96,20 @@ describe('French reading of the combat mailbox', () => {
       .toMatch(/^1 monde perdu dans une supernova\./u);
   });
 
+  /** @verifies docs/BACKLOG.md#O5-25 | docs/SCHEMA.md §137. Migration 137 writes
+   * its report in SQL: the scan above cannot see it. */
+  it('reads the report on removed probe pads, with French names and marks', () => {
+    expect(frenchReport({ title: 'Rysh · one probe pad per planet',
+      detail: '2 extra probe pads removed. Returned to this world’s store: carbon 7.5 T, ore 1256 T.' })).toEqual({
+      title: 'Rysh · une seule rampe de sondes par planète',
+      detail: '2 rampes de sondes en trop retirées. Rendu à la réserve de ce monde : carbone 7,5 T, minerai 1\u202f256 T.',
+    });
+    expect(detail('1 extra probe pad removed. Nothing had been paid for it, so nothing is returned.'))
+      .toBe('1 rampe de sondes en trop retirée. Rien n’avait été payé pour elle : rien n’est rendu.');
+    expect(detail('3 extra probe pads removed. Nothing had been paid for them, so nothing is returned.'))
+      .toBe('3 rampes de sondes en trop retirées. Rien n’avait été payé pour elles : rien n’est rendu.');
+  });
+
   it('translates a battery or a building, never a hull with the same name', () => {
     const shot = (from: 'ship' | 'unit'): CombatHit => ({ source: 'cannon L2', target: 'Defense screen', damage: 3, replay: {
       from: from === 'ship' ? { kind: 'ship', category: 'combat', size: 's' } : { kind: 'unit', key: 'cannon', level: 2 },

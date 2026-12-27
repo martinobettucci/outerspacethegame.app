@@ -186,8 +186,10 @@ export const details = {
     pair(`Choose a valid recipe for ${word(building)}.`, `Choisissez une recette valide pour ${label(building)}.`),
   unknownBuilding: (building: Argument) =>
     pair(`Unknown building (${word(building)}).`, `Bâtiment inconnu (${label(building)}).`),
-  buildingCap: (limit: Argument) =>
-    pair(
+  // @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §6
+  buildingCap: (limit: Argument) => Number(limit) === 1
+    ? pair('One per planet: this world already has it.', 'Un seul par planète : ce monde l’a déjà.')
+    : pair(
       `Building limit reached (${limit} on this planet).`,
       `Limite de bâtiments atteinte (${decimal(limit)} sur cette planète).`,
     ),

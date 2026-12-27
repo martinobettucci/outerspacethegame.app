@@ -39,7 +39,8 @@ fuel with current load and the overlap with crew endurance. A camera
 gesture cannot issue a flight. Wrecks, debris and a choice of eligible
 gates remain explorable with pointer or keyboard.
 
-Keep the five builds per pad per day as a production limit, independent
+Keep the starts of a rolling day as a production limit (one pad per planet, 5, 10
+or 15 by level [TUNE]; five for the pad of a Crusader), independent
 of a probe's subsequent fate. Record the producing world or Crusader at construction.
 Anchor transfers preserve the fuel contract of DESIGN_GUIDE §8.1. Rebase local workshop,
 hover and survival clocks at departure, arrival, depletion, rescue and

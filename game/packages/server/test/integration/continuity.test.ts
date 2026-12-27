@@ -286,14 +286,14 @@ describe('Relief and probe production',()=>{
     const before=await one("SELECT amount_t FROM planet_stock WHERE body_id=$1 AND resource='ore'",[world]);
     expect(Number(before.amount_t)).toBeCloseTo(1000-probeBuildCost(2).ore!,1);
     await pool.query('DELETE FROM ships WHERE id=$1',[first.probeId]);
-    for (let i=1;i<PROBE.buildCapPerDayPerPad-1;i++) await buy(now+i);
+    for (let i=1;i<PROBE.startsPerDay.pad[1]-1;i++) await buy(now+i);
     const orders=await Promise.allSettled([buy(now+10),buy(now+10)]);
     expect(orders.filter(o=>o.status==='fulfilled')).toHaveLength(1);
-    // The later timestamp got the lock first. An earlier requester is still the sixth.
+    // The later timestamp got the lock first. An earlier requester is still one too many.
     await expect(buy(now+9)).rejects.toThrow(/probe slots/);
     expect((await buildProbe(pool,rival,other,{...fast,nowMs:now+10})).level).toBe(2);
     expect(await inspect(c=>probeQuota(c,world,now+10,fast.timeScale))).toMatchObject({
-      built:PROBE.buildCapPerDayPerPad,capacity:PROBE.buildCapPerDayPerPad,
+      built:PROBE.startsPerDay.pad[1],capacity:PROBE.startsPerDay.pad[1],
       nextAt:new Date(now+day).toISOString(),
     });
     await expect(buy(now+day-1)).rejects.toThrow(/probe slots/);

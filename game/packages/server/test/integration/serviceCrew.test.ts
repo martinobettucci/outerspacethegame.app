@@ -78,7 +78,7 @@ describe('a full crew', () => {
     const c = await pool.connect();
     try {
       expect((await instruments(c, w.player, w.s.now)).find((x) => x.level === 2)!.radius).toBe(telescopeRangePc(2));
-      expect((await probeQuota(c, w.body, w.s.now)).capacity).toBe(PROBE.buildCapPerDayPerPad);
+      expect((await probeQuota(c, w.body, w.s.now)).capacity).toBe(PROBE.startsPerDay.pad[0]);
     } finally { c.release(); }
     expect((await fleet(pool, w.player, w.s.now))[0]!.quayOpensAt).toBeUndefined();
     await transferCargo(pool, w.player, hull, { resource: 'food_1', tons: 1, direction: 'unload' }, { nowMs: w.s.now });
@@ -116,7 +116,7 @@ describe('a short crew', () => {
       expect(radius).toBeCloseTo(telescopeRangePc(2, rates.telescope), 6);
       expect(radius).toBeLessThan(telescopeRangePc(2));
       expect((await probeQuota(c, w.body, w.s.now)).capacity)
-        .toBe(Math.round(PROBE.buildCapPerDayPerPad * rates.probe_pad!));
+        .toBe(Math.round(PROBE.startsPerDay.pad[0] * rates.probe_pad!));
     } finally { c.release(); }
     const hull = await w.s.ship(w.player, 'Stored', { category: 'cargo', size: 's', dock: w.body, status: 'warehoused' });
     const out = await retrieveShip(pool, w.player, hull, { nowMs: w.s.now, timeScale: config.TIME_SCALE });

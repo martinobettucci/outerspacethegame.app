@@ -218,7 +218,7 @@ export const CODEX_FACTS = {
     probe: PROBE_SCAN_PC,
     probeTelescope: hullRadar({ hullCategory: 'probe', probeLevel: PROBE_TELESCOPE_LEVEL }).radiusPc,
     scienceBonus: DEEP_SIGHT_BONUS_TIERS,
-    padSlots: PROBE.buildCapPerDayPerPad,
+    padStarts: PROBE.startsPerDay.pad,
   },
   governance: {
     seats: GOVERNORS_REQUIRED,
@@ -292,7 +292,7 @@ export const CODEX_FACTS = {
   crusaderItemCap: itemCapacity(CRUSADER.infra.warehouses as unknown as number[]),
   crusaderVehicleCap: crusaderVehicleCapacity(),
   crusaderUnitHours: CRUSADER_UNIT_HOURS,
-  crusaderProbesPerDay: CRUSADER.infra.probePads.length * PROBE.buildCapPerDayPerPad,
+  crusaderProbesPerDay: PROBE.startsPerDay.crusader,
   crusaderProbeFuel: PROBE.tankU * BUILD_FUEL_FRACTION,
 } as const;
 

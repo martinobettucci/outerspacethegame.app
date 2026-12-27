@@ -64,7 +64,7 @@ async function ready(part = 'probe_cradle') {
 describe('probe cradle', () => {
   it('takes a finished probe and flies once from a new stop after all starts are spent', async () => {
     const { s, id, probeId, build, url, load, launch, read } = await ready();
-    for (let i = 1; i < PROBE.buildCapPerDayPerPad; i++) expect((await build()).status).toBe(200);
+    for (let i = 1; i < PROBE.startsPerDay.crusader; i++) expect((await build()).status).toBe(200);
     expect((await post(captain, url, load)).status).toBe(200);
     expect((await build()).status).toBe(409);
     expect(await s.row('SELECT * FROM ships WHERE id=$1', [probeId])).toBeUndefined();
@@ -75,7 +75,7 @@ describe('probe cradle', () => {
     const answers = await Promise.all([post(captain, url, launch), post(captain, url, launch)]);
     expect(answers.map(a => a.status).sort()).toEqual([200, 409]);
     expect(await s.count(`SELECT 1 FROM events WHERE kind='ship_arrival' AND payload->>'shipId'=$1`, [probeId])).toBe(1);
-    expect(await s.count('SELECT 1 FROM probe_builds WHERE ship_id=$1', [id])).toBe(PROBE.buildCapPerDayPerPad);
+    expect(await s.count('SELECT 1 FROM probe_builds WHERE ship_id=$1', [id])).toBe(PROBE.startsPerDay.crusader);
     expect((await read())!.cradled_probes).toEqual([]);
   });
 

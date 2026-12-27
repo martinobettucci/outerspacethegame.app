@@ -4,7 +4,8 @@
  * la politique d'instances VALIDÉE (responsable 2026-07-20, JOURNAL).
  */
 import { describe, expect, it } from 'vitest';
-import { ALL_BUILDING_KEYS, BUILDINGS, type BuildingKey } from '@atg/shared';
+import { ALL_BUILDING_KEYS, BUILDINGS, PROBE, type BuildingKey } from '@atg/shared';
+import { buildingGuideFr } from './buildingGuideFr';
 import { BUILDING_CODEX, CODEX_BUILDING_KEYS } from './codexBuildings.ts';
 
 describe('Codex bâtiments', () => {
@@ -16,6 +17,14 @@ describe('Codex bâtiments', () => {
     }
     for (const key of CODEX_BUILDING_KEYS) {
       expect(ALL_BUILDING_KEYS as readonly string[], key).toContain(key);
+    }
+  });
+
+  // @verifies docs/BACKLOG.md#O5-25 | docs/MANUAL_PLAN.md §5
+  it('the probe pad page gives one per planet and the starts of each level, both languages', () => {
+    for (const [book, words] of [[BUILDING_CODEX, 'One per planet'], [buildingGuideFr, 'Une seule par planète']] as const) {
+      expect(book.probe_pad!.note).toContain(words);
+      expect(book.probe_pad!.note).toContain(PROBE.startsPerDay.pad.join(', '));
     }
   });
 
@@ -33,6 +42,7 @@ describe('Codex bâtiments', () => {
         'faction_hq',
         'lab',
         'obs_station',
+        'probe_pad', // O5.25
         'research_center',
         'residential',
         'stargate_yard',

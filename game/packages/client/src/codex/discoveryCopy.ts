@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/DAT.md §14.85 | docs/MANUAL_PLAN.md §10.85 */
 /** Words of the discovery chapter. Every number arrives from the shared rules. */
@@ -31,14 +32,14 @@ export const discoveryCopy = {
       'The circle travels with the ship. It charts the worlds inside it and shows how close another ship must come to be detected. A ship in flight charts no new world until it stops. Only a probe with a telescope charts on the way. A ship docked aboard a carrier shows no circle: the carrier watches for other ships. Dashed circles are different: they show the limits of fuel and supplies. If you reduce motion, the beam rests and the circle stays.',
     signals: 'The Defense & conquest chapter explains what a ship contact tells you. To hail a world or a ship you can see, turn to Comms & diplomacy.',
     probes: (range: number) =>
-      `Select your colony on the chart and order a probe. The telescope and tanker designs carry a level 1 telescope that sees ${range} pc, in flight too. Each active pad adds production capacity over the last game day. Losing a probe does not refund its place. The pad level controls which designs you can build. Open Fleet to inspect the scout, telescope or tanker. Look for the telescopic mirror, the high-gain dish and, on the tanker, the jointed fuel boom and twin tanks. Set the order of its reserves before you leave. Hovering also consumes fuel.`,
+      `Select your colony on the chart and order a probe. The telescope and tanker designs carry a level 1 telescope that sees ${range} pc, in flight too. A world has one pad. Its level sets how many probes it starts over the last game day, and a short crew lowers that figure. Losing a probe does not refund its place. The pad level controls which designs you can build. Open Fleet to inspect the scout, telescope or tanker. Look for the telescopic mirror, the high-gain dish and, on the tanker, the jointed fuel boom and twin tanks. Set the order of its reserves before you leave. Hovering also consumes fuel.`,
     exact: {
       intro: 'Ranges and orders:',
       colony: 'Colony without telescope, pc',
       telescope: (level: number) => `Telescope level ${level}, pc`,
       ship: 'Ship radar, pc',
       probe: 'Simple probe radar, pc',
-      pads: 'Probe orders per active pad per rolling game day',
+      pads: (level: number) => `Probe orders per rolling game day, pad level ${level}, full crew`,
     },
   },
   fr: {
@@ -70,14 +71,14 @@ export const discoveryCopy = {
       'Le cercle suit le vaisseau. Il relève les mondes qu’il contient et montre à quelle distance un autre vaisseau est détecté. Un vaisseau en vol ne découvre aucun nouveau monde avant de s’arrêter. Seule une sonde équipée d’un télescope en découvre en chemin. Un vaisseau amarré à bord d’un porteur n’affiche pas de cercle : le porteur guette les autres vaisseaux. Les cercles en pointillés sont différents : ils montrent les limites du carburant et des vivres. Si vous réduisez les animations, le faisceau s’arrête et le cercle reste.',
     signals: 'Le chapitre Poste de défense explique ce qu’un contact vous apprend d’un vaisseau. Pour appeler un monde ou un appareil visible, voyez le chapitre Salon des ambassades.',
     probes: (range: number) =>
-      `Pour observer de plus près, sélectionnez la colonie sur la carte et commandez une sonde. Les modèles télescope et ravitailleur portent un télescope de niveau 1 qui voit à ${range} pc, même en vol. Chaque rampe active augmente la capacité de production sur le dernier jour de jeu. Une perte de sonde ne restitue pas son quota. Le niveau de la rampe détermine les modèles constructibles. Dans Flotte, inspectez l’éclaireur, le télescope ou le ravitailleur. Repérez le miroir, la parabole à haut gain et, sur le ravitailleur, la perche articulée et les deux réservoirs. Réglez la priorité des réserves avant le départ. Le vol stationnaire consomme aussi du carburant.`,
+      `Pour observer de plus près, sélectionnez la colonie sur la carte et commandez une sonde. Les modèles télescope et ravitailleur portent un télescope de niveau 1 qui voit à ${range} pc, même en vol. Un monde a une seule rampe. Son niveau fixe le nombre de sondes qu’elle lance sur le dernier jour de jeu, et un équipage réduit abaisse ce nombre. Une perte de sonde ne restitue pas son quota. Le niveau de la rampe détermine les modèles constructibles. Dans Flotte, inspectez l’éclaireur, le télescope ou le ravitailleur. Repérez le miroir, la parabole à haut gain et, sur le ravitailleur, la perche articulée et les deux réservoirs. Réglez la priorité des réserves avant le départ. Le vol stationnaire consomme aussi du carburant.`,
     exact: {
       intro: 'Portées et commandes :',
       colony: 'Colonie sans télescope, pc',
       telescope: (level: number) => `Télescope de niveau ${level}, pc`,
       ship: 'Radar de bord, pc',
       probe: 'Radar d’une sonde simple, pc',
-      pads: 'Commandes de sondes par rampe active sur le dernier jour de jeu',
+      pads: (level: number) => `Commandes de sondes sur le dernier jour de jeu, rampe de niveau ${level}, équipage complet`,
     },
   },
 } as const;

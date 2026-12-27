@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1/§8.1 | docs/FLIGHT.md §2 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import {
-  COLONIZER_ITEM_KEY, CRUSADER, GAME_DAY_SECONDS, colonizerCost, probeStartsPerDay, type ProbeLevel,
+  COLONIZER_ITEM_KEY, CRUSADER, GAME_DAY_SECONDS, PROBE, colonizerCost, probeStartsPerDay, type ProbeLevel,
   type EngineType, type ProbeQuota, type ResourceBundle,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -29,7 +30,7 @@ export async function probeQuota(
 ): Promise<ProbeQuota> {
   const day = Math.max(1, Math.round(GAME_DAY_SECONDS * 1000 / timeScale));
   const { rows: [pads] } = await client.query(
-    `SELECT count(*)::int AS n, COALESCE(max(level), 0)::int AS max_level,
+    `SELECT COALESCE(max(level), 0)::int AS max_level,
             (SELECT ${rateSql('b','probe_pad')} FROM bodies b WHERE b.id=$1) AS rate
        FROM buildings WHERE body_id=$1 AND key='probe_pad' AND status='active'`,
     [bodyId],
@@ -40,7 +41,8 @@ export async function probeQuota(
     `SELECT built_at FROM probe_builds WHERE body_id=$1 AND built_at > $2
        ORDER BY built_at`, [bodyId, new Date(nowMs - day)],
   );
-  return dailyLimit(receipts.map(r => r.built_at), probeStartsPerDay(pads.n, pads.rate ?? 1), pads.max_level, day);
+  // A world has one pad: its level gives the figure.
+  return dailyLimit(receipts.map(r => r.built_at), probeStartsPerDay(pads.max_level, pads.rate ?? 1), pads.max_level, day);
 }
 
 function dailyLimit(receipts: Date[], capacity: number, maxLevel: 0 | ProbeLevel, day: number): ProbeQuota {
@@ -63,7 +65,7 @@ export async function carrierProbeQuotas(
   );
   const pads = CRUSADER.infra.probePads;
   return new Map(carriers.map(id => [id, dailyLimit(
-    rows.filter(r => r.ship_id === id).map(r => r.built_at), probeStartsPerDay(pads.length, 1), Math.max(...pads) as ProbeLevel, day,
+    rows.filter(r => r.ship_id === id).map(r => r.built_at), PROBE.startsPerDay.crusader, Math.max(...pads) as ProbeLevel, day,
   )]));
 }
 

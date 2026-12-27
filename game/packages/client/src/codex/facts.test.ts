@@ -185,7 +185,7 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
     expect(f.probe).toBe(PROBE_SCAN_PC);
     expect(f.probeTelescope).toBe(shared.telescopeRangePc(1));
     expect(f.scienceBonus).toBe(shared.DEEP_SIGHT_BONUS_TIERS);
-    expect(f.padSlots).toBe(PROBE.buildCapPerDayPerPad);
+    expect(f.padStarts).toEqual(PROBE.startsPerDay.pad);
   });
 
   it('governance: seats, output and grades (O1.53)', () => {
@@ -233,7 +233,7 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
     );
     expect(CODEX_FACTS.crusaderVehicleCap).toEqual(crusaderVehicleCapacity());
     expect(CODEX_FACTS.crusaderUnitHours).toBe(CRUSADER_UNIT_HOURS);
-    expect(CODEX_FACTS.crusaderProbesPerDay).toBe(PROBE.buildCapPerDayPerPad);
+    expect(CODEX_FACTS.crusaderProbesPerDay).toBe(PROBE.startsPerDay.crusader);
     expect(CODEX_FACTS.crusaderProbeFuel).toBe(PROBE.tankU * BUILD_FUEL_FRACTION);
   });
 });

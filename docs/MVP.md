@@ -131,7 +131,7 @@ Check the output, the lesson record and the food balance separately.
 - **Rule** — GB §§4, 6–7, DG §§5.1, 8.1 and [FLIGHT §§2, 8, 13](FLIGHT.md).
   An active Telescope extends `BASE_SKY_PC` by
   `TELESCOPE_SCOPE_PC_PER_LEVEL` per level. The pad takes no tile.
-  `probeBuildCost` and `PROBE.buildCapPerDayPerPad` govern orders. Each new
+  `probeBuildCost` and `PROBE.startsPerDay` govern orders. Each new
   probe draws fuel from local stores up to `PROBE.tankU × BUILD_FUEL_FRACTION`.
   First survey requires a hovering probe and a matching
   `INTEL_TIER_DEEP_SIGHT` reading on a live, locally visible planet outside

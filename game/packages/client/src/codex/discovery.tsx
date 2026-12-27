@@ -19,7 +19,8 @@ export function DiscoveryBody() {
     ...f.telescopes.map(({ level, range }): [string, number] => [text.exact.telescope(level), range]),
     [text.exact.ship, f.ship],
     [text.exact.probe, f.probe],
-    [text.exact.pads, f.padSlots],
+    // @spec docs/BACKLOG.md#O5-25
+    ...f.padStarts.map((starts, i): [string, number] => [text.exact.pads(i + 1), starts]),
   ];
   return (
     <>

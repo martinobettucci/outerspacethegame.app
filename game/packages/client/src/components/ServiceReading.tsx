@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** What the crew of a building without a recipe leaves of its service. The
  * server gives the crew and the rate; the rules shared with it give the figures. */
@@ -36,7 +37,7 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
   const limit = world && crewDayLimitT(BASE_STORAGE_ALLOWANCE_T[world.size], rate);
   const rows: [string, string][] =
     effect === 'range' ? [[legends.scopeRange, formatMetric(lang, telescopeRangePc(building.level, rate), 'pc', 0)]]
-    : effect === 'starts' ? [[legends.probeStarts, String(probeStartsPerDay(standing, rate))]]
+    : effect === 'starts' ? [[legends.probeStarts, String(probeStartsPerDay(building.level, rate))]]
     : effect === 'quay' ? HULL_SIZES.map((size) => [legends.quayWait(size.toUpperCase()), hours(quayWaitHours(size, rate))])
     : effect === 'retrieval' ? HULL_SIZES.map((size) => [legends.hullOut(size.toUpperCase()), hours(SHIP_RETRIEVE_HOURS[size] / rate)])
     : building.key === 'market' ? [[legends.pairDay, limit ? formatMetric(lang, limit, 'T', 0) : legends.noCrewLimit]]

@@ -2389,6 +2389,8 @@ One source per thing, shared by every screen. A list shows the short sentence un
 
 In the building bar, a card keeps its height and is 320 px wide, so that its sentence holds in three lines above its price, in both languages. A sentence that takes a fourth line is shortened, never cut.
 
+A building that a world holds once says « one per planet » beside its price, before the click (O5.25). Once the world has it, the card keeps its place in the bar and its key is replaced by the server’s refusal in words: « One per planet: this world already has it. ». The words are a limit, not a price: they have no well around them.
+
 **The keys of an item stay in sight.** In the open hull, the sheet of an item can be taller than the window. Its text scrolls. The containers after fitting, the warnings, the preview and the keys that install it or load it stay together at the bottom edge (`cmd-dossier__keys`). Under 480 px high, they scroll with the sheet, which they would otherwise fill.
 
 ### 14.140 · The forecast of a production setting (O1.86)

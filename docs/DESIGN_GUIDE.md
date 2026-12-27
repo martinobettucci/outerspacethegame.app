@@ -605,7 +605,7 @@ rate    = 1                                        if present ≥ needed
 | Warehouse | retrieval of a hull, deployment of ground units: time × 1/rate. Never its capacity | 7.4 times longer |
 | Depot | the storage it adds before production brakes × rate. Nothing stored is lost, a delivery may still overfill | base storage + 13.5% of the depots |
 | Telescope | the range it adds to the naked eye × rate, for its owner and for those it is shared with | level 1: 87 pc instead of 260 |
-| Probe pad | probes started in a day × rate, at least one. One pad per planet, 5, 10 or 15 a day by level [TUNE] (owner, 2026-12-27, to be served by O5.25; until then 5 per pad, without limit) | 1 a day |
+| Probe pad | probes started in a day × rate, at least one. One pad per planet, 5, 10 or 15 a day by level [TUNE] | 1 a day |
 | Workshop | hull repair a day × rate; articles 1/rate. Chassis already follow their crew | 13.5% |
 | Residential | births it brings × rate | 13.5% |
 | Clinic | illness it removes × rate | 13.5% |
@@ -818,7 +818,8 @@ settlers and mints colonizers (§12). Higher spaceport levels stay maskable.
 **T0 (universal, tile rule noted explicitly)**
 - `telescope` — none — 20 ore, 10 silicon — **+200 pc scope/level, max 1
   instance per planet** [TUNE]; **occupies exactly one tile**
-- `probe_pad` — none — 15 ore, 10 carbon — builds probes; **no tile**
+- `probe_pad` — none — 15 ore, 10 carbon — builds probes; **max 1 instance per
+  planet**, its level sets the starts of a day (§3.4.1); **no tile**
 - `depot` — none — 10 ore — +200 T storage/level
 - `mine_basic` — none — 15 ore — extracts basic deposits
 
@@ -880,7 +881,7 @@ carry that accessory in its DNA; a study already paid stays listed.
 | Building | Tier | Politics | Effect L1 → L2 → L3 |
 |---|---|---|---|
 | telescope | T0 | — | scope +200 pc/level; **max 1 instance; exactly 1 tile** |
-| probe_pad | T0 | — | builds probes, five starts/day per active pad across grades (§8.1-v3), no tile |
+| probe_pad | T0 | — | builds probes, 5/10/15 starts/day by level across grades (§8.1-v3); **max 1 instance**, no tile |
 | depot | T0 | — | +200/400/600 T **fungible** storage (caps = gameplay: see §3.3b) |
 | warehouse | T1 | — | vehicle+item reserve: **L1 = 2 L / 4 M / 6 S vehicles + 50 items**; L2 ×2, L3 ×3 [TUNE]; allied parking configurable per warehouse; contents consume NOTHING |
 | mine | T0 | — | basic extraction 10/20/40 T/day |
@@ -1116,7 +1117,9 @@ pumps the receiver-engine's fuel at **20 u/game-hour** [TUNE], settled at
 the edge (cancel = pro-rata); probe→probe forbidden; 1 anchored probe per
 receiver (2 with the advanced-refueling accessory); anchored pair =
 valid target, attack 0. No cargo, no survival clock, no hijack
-value. Each active pad permits five starts per rolling game day. Orders
+value. The pad of a world permits 5, 10 or 15 starts per rolling game day by
+level, times the crew rate, at least one (§3.4.1); the pad of a Crusader
+permits five. Orders
 issued by that world or that ship occupy its quota even if their probes have
 left the system or been lost. A probe built by a Crusader is born idle beside
 it, on its own tank, filled to 25 % at most with the fuel type of the ship,

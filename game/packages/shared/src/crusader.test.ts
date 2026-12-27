@@ -68,6 +68,7 @@ describe('O2.46 — workshops aboard', () => {
   it('works like the best district and pad of a world', () => {
     expect(CRUSADER_UNIT_HOURS).toBe(Math.min(...UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL));
     expect(CRUSADER.infra.probePads).toEqual([3]);
-    expect(CRUSADER.infra.probePads.length * PROBE.buildCapPerDayPerPad).toBe(5);
+    // Its own figure of the table: its level 3 pad does not follow a world's (O5.25).
+    expect(PROBE.startsPerDay.crusader).toBe(5);
   });
 });

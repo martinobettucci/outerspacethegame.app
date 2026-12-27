@@ -129,11 +129,11 @@ test('Crusader: plans, ground vehicles and probes are built aboard', async ({ pa
   await openTab(panel, 'Systems');
   const rack = desk.locator('.probe-rack');
   await rack.getByRole('button', { name: 'Probe level 1' }).click();
-  for (let n = 1; n <= PROBE.buildCapPerDayPerPad; n++) {
+  for (let n = 1; n <= PROBE.startsPerDay.crusader; n++) {
     await rack.getByRole('button', { name: 'Build probe' }).click();
     await confirmSpend(page);
     await expect.poll(async () => (await ark()).crusader!.probes.built).toBe(n);
-    await expect(rack).toContainText(`${PROBE.buildCapPerDayPerPad - n} / ${PROBE.buildCapPerDayPerPad}`);
+    await expect(rack).toContainText(`${PROBE.startsPerDay.crusader - n} / ${PROBE.startsPerDay.crusader}`);
     if (n === 1) {
       await expect(rack).toContainText('1 beside the ship');
       await rack.scrollIntoViewIfNeeded();
@@ -144,7 +144,7 @@ test('Crusader: plans, ground vehicles and probes are built aboard', async ({ pa
   await shot(page, 'crb-08-probe-limit');
   expect((await order('/probes', { level: 1 })).status()).toBe(409);
   const born = (await fleet(page)).filter((s) => s.hullCategory === 'probe');
-  expect(born).toHaveLength(PROBE.buildCapPerDayPerPad);
+  expect(born).toHaveLength(PROBE.startsPerDay.crusader);
   const { x, y } = await ark();
   for (const probe of born) expect([probe.x, probe.y, probe.status, probe.followShipId]).toEqual([x, y, 'idle', null]);
   await rack.getByRole('button', { name: 'Send probe' }).click();

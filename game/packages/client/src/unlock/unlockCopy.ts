@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-25 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.94 | docs/MANUAL_PLAN.md §§5, 10.76 */
 import { localeFor, technologySubject, titleTerm, type TechNodeKey } from '@atg/shared';
@@ -75,7 +76,7 @@ const en = {
     port: 'It needs an active spaceport.',
     deposit: 'This world has no free crystal deposit for it.',
     surface: 'It cannot stand on the surface of this world.',
-    max: 'This world already has all it can hold.',
+    max: 'One per planet: this world already has it.',
   } satisfies Record<Wait, string>,
   known: 'Already unlocked on this world. There is nothing to pay.',
   poor: 'This world cannot pay for the unlock yet.',
@@ -150,7 +151,7 @@ const fr: typeof en = {
     port: 'Il faut un spatioport actif.',
     deposit: 'Ce monde n’a pas de gisement de cristaux libre.',
     surface: 'La surface de ce monde ne peut pas le recevoir.',
-    max: 'Ce monde en a déjà le maximum.',
+    max: 'Un seul par planète : ce monde l’a déjà.',
   },
   known: 'Déjà débloqué sur ce monde. Il n’y a rien à payer.',
   poor: 'Ce monde ne peut pas encore payer le déblocage.',
