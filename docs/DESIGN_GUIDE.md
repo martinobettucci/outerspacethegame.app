@@ -748,9 +748,10 @@ any role, any rarity, and govern** (canon, GAMEBOOK §12). People decides suppli
 
 A ration weighs the need of the people divided by this value: 0.001 T of
 preserved food, 0.00133 T of staple rations or 0.002 T of cultured meals for a
-Human. The 75 % and the two fine foods come from the owner. The 50 % is a
-decision of the project: the fine food of the other people is the last choice,
-so staple rations stay the reserve of both.
+Human. The 75 % and the two fine foods come from the owner, who also accepted the
+50 %: the fine food of the other people is the last choice, so staple rations
+stay the reserve of both. The first supplies of a new world keep their
+quantities: the start is a little harder, and the farms make up for it.
 
 Each people eats its own fine food first, then the staple rations, then what
 the other people leaves of its fine food. When the staple rations do not cover
