@@ -17,7 +17,7 @@ import { openPod, podPricing } from '../services/pods.js';
 import { assignCrew, buildShip, moveShip, provisionShip, refuelShip, undockShip, warehouseShip, fleet, listNpcs } from '../services/ships.js';
 import { combatCommand } from '../services/combatOrders.js';
 import { combatBoard, garrisonWorld } from '../services/combatIntel.js';
-import { beginLocalCareer, Settlement, takeTurns, careers, type IndustryHost, LOCAL_CAREER_PASSWORD } from './proofIndustry.js';
+import { beginLocalCareer, Settlement, takeTurns, careers, raised, MEDIUM_BERTH, type IndustryHost, LOCAL_CAREER_PASSWORD } from './proofIndustry.js';
 
 export async function dualCareer(pool:pg.Pool,end:number,defended=false,survey=false) {
   const local=await beginLocalCareer(pool,careers.combat,end,345,'returning-local');
@@ -34,11 +34,9 @@ export async function dualCareer(pool:pg.Pool,end:number,defended=false,survey=f
   console.info(JSON.stringify({pc,starts:initial.map(p=>[p.name,p.climate,p.size,p.tiles,p.tech.maxLevel.shipyard,p.tech.maxLevel.telescope])}));
   if(pc>225)throw Error('Choose a closer pair or add a fuel stop.');
   await takeTurns(local,captains.map((c,id)=>({host:c,play:async(host:IndustryHost)=>{
-    // A medium hull only leaves the yard into a medium berth, so the captain
-    // who lays it raises the port first.
     const flagship=id===(defended?1:0);
     const plan=new Settlement(pool,host,id===0||defended?'combat':'flight',end,undefined,
-      flagship?careers.combat.facilities.map(([key,level,recipe])=>[key,key==='spaceport'?2:survey&&key==='telescope'?3:level,recipe]):undefined);
+      flagship?raised(careers.combat.facilities,{...MEDIUM_BERTH,...(survey&&{telescope:3})}):undefined);
     await plan.mark('registered');
     await plan.start();
     await plan.finance();

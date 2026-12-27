@@ -45,7 +45,11 @@ export async function seedCivil(pool: pg.Pool) {
     console.info(JSON.stringify({ day: story.age, delivery, remaining: await due() }));
   };
   const stock = async () => (await story.world).stock;
-  const housing = async (low = 300, high = 552) => {
+  // The heavy foundry asks for more hands than the works before it: the mayor
+  // then keeps a larger town, within what its stores feed.
+  let town = { low: 300, high: 552 };
+  const housing = async () => {
+    const { low, high } = town;
     const w = await story.world;
     const housed = w.buildings.some((b) => b.key === 'residential');
     if (housed && w.population > high) await story.close((b) => b.key === 'residential');
@@ -154,6 +158,7 @@ export async function seedCivil(pool: pg.Pool) {
     const smelter = (await story.world).buildings.find((b) => b.key === 'smelter')!;
     const order = await retoolBuilding(pool, playerId, bodyId, smelter.id, 'steel_h', story.opts);
     if (order.completesAt) await host.tick(+order.completesAt);
+    town = { low: 450, high: 700 };
     while ((await due()).steel > 100) {
       const n = Math.min(450, (await due()).steel - 100);
       await stockpile('steel_h', n, 46);

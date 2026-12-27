@@ -44,7 +44,7 @@ test('spawn : monde natal vivant, pyramide 350, grâce, ADN, flotte de naissance
   // varies with the world and is not asserted.
   const count = page.locator('[data-desk="population"] strong.insp-reading');
   await expect(count).toBeVisible();
-  const raw = (await count.innerText()).split('/')[0];
+  const raw = (await count.innerText()).split('/')[0]!;
   const living = parseInt(raw.replace(/[^0-9]/g, ''), 10);
   expect(Math.abs(living - STARTER_POP)).toBeLessThanOrEqual(STARTER_POP * 0.03);
   // Grâce de colonie affichée avec une échéance.

@@ -143,7 +143,7 @@ test('Invest materials, earn a permanent grade and preserve it on reconnection',
     await shot('08-site');
   }
   await expect(button('Review cycle', control)).toBeVisible({ timeout: 35500 });
-  await expect(control).toContainText('20,400 → 26,400');
+  await expect(control).toContainText('20,400k → 26,400k');
   await shot('09-machine');
   await button('Review cycle', control).click();
   const check = page.getByRole('dialog', { name: 'Review atmospheric cycle' });
@@ -175,13 +175,13 @@ test('Invest materials, earn a permanent grade and preserve it on reconnection',
   const elapsed = Date.now() - start;
   expect(elapsed).toBeGreaterThanOrEqual((24 * 3600000) / Number(process.env.TIME_SCALE) - 200);
   await expect(control).toContainText('Grade C');
-  await expect(control).toContainText('26,400');
+  await expect(control).toContainText('26,400k');
   await expect(button('Review cycle', control)).toHaveCount(0);
   await shot('14-complete');
   await resume();
   await pressTile(existing);
   await expect(control).toContainText('Grade C');
-  await expect(control).toContainText('26,400');
+  await expect(control).toContainText('26,400k');
   await expect(control).toContainText('Permanent improvement recorded');
   await expect(button('Review cycle', control)).toHaveCount(0);
   await wait(900);

@@ -25,7 +25,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | reprise le 26/12 à 23 h 50 : première partie livrée et acceptée, report sur la version publiée (`REPRISE.md`, même session, charge prévue : 1 h, 8 % de la fenêtre) |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/careers-u/MISSION.md` | `careers` (registre : cinq carrières de démonstration à réparer, dont la campagne O6.83 a besoin ; Sonnet sur forfait, car il faut une base et un navigateur) | départ prévu le 26/12 à 20 h 01, au renouvellement de la fenêtre (charge prévue : 2 h 30, 10 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/build-stages-u/MISSION.md` | `build-stages` (O1.81 : quatre étapes de construction pour les 29 bâtiments, sur la planète et en grand ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 3 h, 20 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/purpose-output-u/MISSION.md` | `purpose-output` (O1.85 à O1.88 : d’abord la confirmation avant dépense, livrée à part ; puis l’utilité avant le prix sur chaque écran, textes compris, la production prévue par les réglages, les accessoires dans la constellation ; Sonnet, car il faut une base et un navigateur) | prête, part à la première place Claude libérée, avant les prochains intérieurs (charge prévue : 4 h, 24 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/sound-near-u/MISSION.md` | `sound-near` (O1.90 : réglages séparés de la nature et des machines, la nature s’efface de près, niveaux mesurés pour bâtiments, coques et garnison ; Sonnet, car il faut le jeu et un navigateur) | prête, part à la deuxième place Claude libérée (charge prévue : 1 h 30, 8 % de la fenêtre) |
@@ -194,6 +193,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `fuel-rest` (O3.8) | Sonnet | forfait | 2 h 50 | forfait | acceptée ; un essai à remettre dans l’ordre des verrous et une ligne de campagne ajoutée |
 | 26/12 | `purpose-texts` (O1.85) | DeepSeek | OpenCode | 1 min | 0 $ | refusée : limite gratuite atteinte à 23 h 56, textes repris par `purpose-output` |
 | 27/12 | `played-sweep` (O6.83) | Codex, Astra 6.3 moyen | OpenCode, crédit OpenAI | 4 min pour 40 prévues | 3,60 $ | acceptée telle quelle, sept essais accordés aux écrans ; preuve par la campagne à venir |
+| 27/12 | `careers` (O6.83) | Sonnet | forfait | 4 h 35 pour 2 h 30 prévues | forfait | acceptée telle quelle ; sept préparations réparées, équipage, transporteur et porte rejoués à l’intégration |
 
 ## Preuves du coordinateur
 

@@ -8,7 +8,9 @@
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DAT.md §14.107 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { tabTo } from './tabTo';
 import { people } from '@atg/shared';
 import { openTab } from './shipTabs';
 
@@ -41,7 +43,10 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
     .catch((e) => {
       throw failures.length ? new Error(failures.join(' / ')) : e;
     });
-  test.setTimeout(185_000);
+  // The gate takes up to 250 real seconds at ×3600, not 48: the yard shares the
+  // crew of the works with a level-3 shipyard, and this small world cannot man
+  // both (O5.23).
+  test.setTimeout(420_000);
   await enter('E-mail', 'jump-17936@atg.local');
   await key('Tab');
   await page.keyboard.type('OrbitStage-47');
@@ -50,16 +55,11 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   await expect(button(/Draliv/, nav)).toBeVisible();
   await button(/Ormir/, nav).click();
   await page.getByTestId('planet-canvas').locator('canvas').waitFor();
+  // The surface keys come after every reading of the world sheet: more stops
+  // than a short loop of Tab, but none of them holds the focus.
   const pressTile = async (tile: Locator) => {
-    await expect(tile).toBeAttached();
-    for (let i = 0; i < 90; i++) {
-      if (await tile.and(page.locator(':focus')).count()) {
-        await key('Enter');
-        return;
-      }
-      await key('Tab');
-    }
-    throw new Error('Surface cannot be reached by keyboard');
+    await tabTo(tile);
+    await key('Enter');
   };
   const scope = page.getByRole('region', { name: 'Gate inspection' });
   const yard = button(/Tile \d+ — stargate yard L1/i);
@@ -138,10 +138,10 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   await expect(tv).toContainText('Colony established');
   await key('ArrowUp');
   await expect(tv).toContainText('Gate under construction');
-  await expect(scope).toContainText('Charging coils', { timeout: 85000 });
+  await expect(scope).toContainText('Charging coils', { timeout: 190_000 });
   await wait(2000);
   await shot('07-charge');
-  await expect(scope).toContainText('Passage online', { timeout: 40000 });
+  await expect(scope).toContainText('Passage online', { timeout: 90_000 });
   await wait(1750);
   await expect(tv).not.toContainText('Gate under construction', { timeout: 12000 });
   await expect(button('Resume bulletin', tv)).toBeVisible();

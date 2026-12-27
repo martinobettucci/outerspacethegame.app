@@ -59,8 +59,11 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
   // At normal speed the industrial history itself covers the crew's
   // eligibility period. No extra age is needed for this new account.
   if (lost && config.TIME_SCALE !== 1) throw Error('Use TIME_SCALE=1 for gate lost.');
+  // The radio history hires a large crew before it builds and fits its freighter.
+  // The pods are a draw: the hiring ends up to a month later from one run to the
+  // next, which seven hundred days did not always hold.
   const host = await beginLocalCareer(
-    pool, history, end, radio ? 700 : mobile ? 660 : lost ? 960 : 920, lost ? 'fresh' : 'returning-local',
+    pool, history, end, radio ? 760 : mobile ? 660 : lost ? 960 : 920, lost ? 'fresh' : 'returning-local',
   );
   const { playerId, bodyId } = host;
   // The crews breathe part of the bottled oxygen. An expedition that founds a
@@ -182,11 +185,15 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
       ['mine', 1, 'extract:uranium'],
     );
     await story.mark('four trace mines');
+    // The convoy also pays a large berth, a warehouse and a large hauler within
+    // the same history. Its mayor keeps a larger town, so that the foundry stays
+    // staffed beside the depots (O5.23) and residents remain for the colony.
+    const town = convoy ? { low: 480, high: 720 } : { low: 375, high: 642 };
     const shiftHousing = async () => {
       const world = await story.world;
       const housed = world.buildings.some((b) => b.key === 'residential');
-      if (housed && world.population > 642) await story.close((b) => b.key === 'residential');
-      if (!housed && world.population < 375) await story.build(['residential']);
+      if (housed && world.population > town.high) await story.close((b) => b.key === 'residential');
+      if (!housed && world.population < town.low) await story.build(['residential']);
     };
     const heavy = async (target: number) => {
       let shift = 0;
@@ -215,7 +222,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
       if (!transport) throw Error('Missing starting shuttle.');
       for (let i = 0; i < MIN_CREW.l; i++) {
         // Hiring lasts long enough to empty a world without homes.
-        if ((await story.world).population < 375) await shiftHousing();
+        if ((await story.world).population < town.low) await shiftHousing();
         const price = (await podPricing(pool)).prices.ore;
         if (!Number.isFinite(price)) throw Error('No price for native ore.');
         await story.produce({ ore: Math.ceil(price) + 60 });

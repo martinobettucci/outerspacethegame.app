@@ -5,6 +5,7 @@
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+/** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DAT.md §14.88 */
 import type pg from 'pg';
 import {
   BUILDINGS,
@@ -190,38 +191,62 @@ export async function settleRysh(parent: Settlement, beforeLaunch?: (truckId: st
     const flight = await moveShip(pool, playerId, shipId, { bodyId: dest }, parent.opts);
     await host.tick(+flight.arrivesAt);
     await landShip(pool, playerId, shipId, parent.opts);
+    return flight;
+  };
+  const freight = async (shipId: string, direction: 'load' | 'unload', resource: string, tons: number) => {
+    await awaitQuay(pool, host, shipId);
+    await transferCargo(pool, playerId, shipId, { direction, resource, tons }, parent.opts);
   };
   await trip(flagship.id, target.id);
+  let leg = 0;
   for (let i = 0; i < 3; i++) {
     if (!beforeLaunch) await refuelShip(pool, playerId, truck.id, parent.opts);
     if (i) await trip(truck.id, bodyId);
-    await awaitQuay(pool, host, truck.id);
-    await transferCargo(
-      pool,
-      playerId,
-      truck.id,
-      { direction: 'load', resource: 'ore', tons: 3 },
-      parent.opts,
-    );
-    await trip(truck.id, target.id);
-    await awaitQuay(pool, host, truck.id);
-    await transferCargo(
-      pool,
-      playerId,
-      truck.id,
-      { direction: 'unload', resource: 'ore', tons: 3 },
-      parent.opts,
-    );
+    await freight(truck.id, 'load', 'ore', 3);
+    leg = (await trip(truck.id, target.id)).fuelBurned;
+    await freight(truck.id, 'unload', 'ore', 3);
   }
   await story.mark('mine landed');
   await story.build(['mine', 1, 'extract:ore']);
   await story.mark('mine established');
+  await bringMeals(story, parent, truck.id, leg, async (run) => {
+    // Three holds: two of one good and one of the other, turn about.
+    const load: [string, number][] = [['food_3', run % 2 ? 1 : 2], ['water', run % 2 ? 2 : 1]];
+    await trip(truck.id, bodyId);
+    for (const [resource, tons] of load) await freight(truck.id, 'load', resource, tons);
+    await trip(truck.id, target.id);
+    for (const [resource, tons] of load) await freight(truck.id, 'unload', resource, tons);
+  });
   return { story, truck: truck.id, flagship: flagship.id };
+}
+
+/** A party of this size eats its founding stores in under a month (O6.49: 12 T
+ * of meals and of water), before a farm can open. The hauler brings more from
+ * home while the gas in its tank and on the new world covers the way there and
+ * back: home has none left after the departures. */
+async function bringMeals(
+  colony: Settlement, home: Settlement, truckId: string, leg: number,
+  roundTrip: (run: number) => Promise<void>,
+) {
+  const { pool, host } = home;
+  let run = 0;
+  for (; run < 2; run++) {
+    const truck = (await fleet(pool, host.playerId, host.nowMs)).find((v) => v.id === truckId)!;
+    const tank = truck.fuel[truck.fuelType] ?? 0;
+    const local = (await colony.world).stock['fuel_' + truck.fuelType]?.amount ?? 0;
+    if (tank + local < 2 * leg) break;
+    if (tank < 2 * leg && local > 0.01) await refuelShip(pool, host.playerId, truckId, home.opts);
+    await roundTrip(run);
+  }
+  await colony.mark('meals brought, ' + run + ' runs');
 }
 
 export async function seedOrbital(pool: pg.Pool, standing = false) {
   const end = Date.now();
-  const host = await beginLocalCareer(pool, pilot, end, 8000, 'returning-local');
+  // Ten thousand days, not eight thousand: the depots that hold the bills now
+  // ask for their crews (O5.23). On a town of some 800 residents they take near
+  // 180 of its hands, so each hull delivery of 1 230 T lasts about 390 days.
+  const host = await beginLocalCareer(pool, pilot, end, 10_000, 'returning-local');
   const parent = new Settlement(pool, host, 'gate', end, 'Draxath');
   let story = parent;
   try {
@@ -238,17 +263,23 @@ async function develop(s: Settlement, standing: boolean) {
   await expansion(s, standing);
 }
 
-/** From a single mine to a colony that feeds itself. */
+/** From a single mine to a colony that feeds itself. The farm comes first: the
+ * meals brought from home do not last until the whole industry stands. */
 export async function harvestRysh(s: Settlement) {
-  await s.produce({ ore: 64 });
+  await s.produce({ ore: 32 });
   await s.build(
     ['mine', 1, 'extract:carbon'],
     ['mine', 1, 'extract:hydrogen'],
     ['mine', 1, 'extract:oxygen'],
-    ['mine', 1, 'extract:uranium'],
-    ['mine', 1, 'extract:lithium'],
     ['mine', 1, 'extract:silicon'],
   );
+  // The research and the plot of the two food works.
+  await s.produce({ ore: 23, hydrogen: 16, carbon: 23 });
+  await s.build(['waterworks', 1, 'water'], ['farm', 1, 'food_3']);
+  await s.produce({ water: 30, food_3: 25 });
+  await s.mark('first meals');
+  await s.produce({ ore: 64 });
+  await s.build(['mine', 1, 'extract:uranium'], ['mine', 1, 'extract:lithium']);
   await s.produce({
     ore: 135,
     carbon: 92,
@@ -259,7 +290,7 @@ export async function harvestRysh(s: Settlement) {
     silicon: 50,
   });
   await s.mark('mine industry');
-  await s.build(['waterworks', 1, 'water'], ['farm', 1, 'food_3'], ['smelter', 1, 'steel_l']);
+  await s.build(['smelter', 1, 'steel_l']);
   await s.build(['residential']);
   await s.upgrade((b) => b.recipe === 'extract:ore');
   await s.produce({ ore: 20, water: 53 });
@@ -295,11 +326,14 @@ export async function campaign(s: Settlement, goals: ResourceBundle, maxTurns = 
       throw Error('Storage / survival ' + w.storageUsedT + ' ' + JSON.stringify(w.clockDeadlines));
     const housed = w.buildings.some((b) => b.key === 'residential');
     if (w.population < 80) throw Error('No demographic recovery');
-    if (housed && w.population > 760) {
+    // A laden warehouse needs every depot hand (O5.23). The mayor then keeps a
+    // larger town, so that the lines are still staffed beside the depots.
+    const town = w.storageUsedT > 2400 ? { low: 640, high: 900 } : { low: 485, high: 760 };
+    if (housed && w.population > town.high) {
       await s.close((b) => b.key === 'residential');
       continue;
     }
-    if (!housed && w.population < 485) {
+    if (!housed && w.population < town.low) {
       if ((w.stock.ore?.amount ?? 0) >= 12 && (w.stock.carbon?.amount ?? 0) >= 12) {
         await s.build(['residential']);
         continue;
@@ -329,7 +363,11 @@ export async function campaign(s: Settlement, goals: ResourceBundle, maxTurns = 
     const order: ResourceBundle = {};
     for (const [k, n] of Object.entries(book)) {
       if ((w.stock[k]?.amount ?? 0) >= enough(k, n)) continue;
-      order[k as keyof ResourceBundle] = n + (k === 'steel_h' ? 2 : 3);
+      // Heavy steel is ordered a shift at a time, what the foundry can turn in
+      // the longest one: a player does not mine the uranium of the whole order
+      // into the room the steel will need.
+      order[k as keyof ResourceBundle] = k === 'steel_h'
+        ? Math.min(n + 2, (w.stock.steel_h?.amount ?? 0) + 120) : n + 3;
     }
     // Split the harvest to avoid tying up the last drinking water.
     if ((w.stock.water?.amount ?? 0) < 40 && (w.stock.food_3?.amount ?? 0) > 27) delete order.food_3;

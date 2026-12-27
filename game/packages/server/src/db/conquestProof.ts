@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BALANCE_LOG.md Round 46 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §§9, 11, 22 | docs/DESIGN_GUIDE.md §§4.1, 10.3–10.4 | docs/OVERHAUL.md §O6.1 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DAT.md §14.88 */
 import type pg from 'pg';
 import { MIN_CREW, isGovernorGrade, type Rarity, type ResourceId } from '@atg/shared';
 import { config } from '../config.js';
@@ -34,6 +35,8 @@ import {
   beginLocalCareer,
   careers,
   takeTurns,
+  raised,
+  MEDIUM_BERTH,
   type IndustryHost,
 } from './proofIndustry.js';
 
@@ -178,7 +181,8 @@ async function armBattalion(
     get nowMs() { return clock.nowMs; }, tick,
     detail: () => planetDetail(pool, guest.playerId, guest.spawn.starterPlanetId, clock.nowMs),
   };
-  const story = new Settlement(pool, host, 'combat', end - days(CAMPAIGN_DAYS), 'Velix');
+  const story = new Settlement(pool, host, 'combat', end - days(CAMPAIGN_DAYS), 'Velix',
+    raised(careers.combat.facilities, MEDIUM_BERTH));
   await story.mark('registered');
   await story.start();
   await story.finance();
@@ -352,7 +356,8 @@ async function seedCouncil(pool: pg.Pool) {
   }
   await story.close((site) => site.recipe === 'extract:aluminium');
   say({ opened, engineers: await engineers(), age: Math.round(story.age) });
-  while (end - host.nowMs > days(8)) {
+  // Stop the shifts early enough for the demolitions that close the history.
+  while (end - host.nowMs > days(30)) {
     await campaign(story, { ore: 150 });
     await story.pass(Math.min(days(3), end - host.nowMs));
   }

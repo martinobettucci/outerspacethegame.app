@@ -11295,3 +11295,17 @@ biens d’un autre. C’est déjà la règle de la Bourse, et elle se défait sa
 - Reading: a script compares every expected text of the 166 played files and their helpers with the labels, the server messages and the seed. It raised 279 doubtful texts; most are names or figures made at run time. The ship tabs, the tabs of Planet stats and the help lists were then searched by hand.
 - Corrected: `helpAtStation` (the reading of the service adds one help mark, DESIGN_SYSTEM_APP §14.125), `crusaderBuild` (new words of the refusal), `company`, `settlementDome`, `scan` and `debrisField` (the tab is opened before its order), `bridgeWindows` (the French name of the spaceport). No expectation was removed or widened.
 - Not proven: none of the seven has been played since. The campaign plays them next. `longwatch` is treated with O1.89.
+
+## 2026-12-26 · O6.83 : les carrières de démonstration se préparent de nouveau
+
+Première préparation des 66 variantes à l’état de départ : sept s’arrêtaient. Les corrections gardent les commandes du joueur ; aucun stock, équipage ou bâtiment n’est écrit à la main.
+
+- **Vivres de Rysh** (station orbitale, conseil et occupation de conquête). Les 12 T de repas et d’eau d’une fondation (O6.49) nourrissent 490 colons moins d’un mois, avant que la ferme puisse ouvrir. Le cargo rapporte des vivres en deux voyages au plus, tant que le carburant de son réservoir et du nouveau monde couvre l’aller et le retour ; puis la ferme et la station d’eau passent en premier.
+- **Station orbitale, fin d’histoire.** Un entrepôt chargé demande tous les bras des dépôts (O5.23) : la petite ville n’en laissait plus aux lignes et la colonie mourait. Le maire garde une ville plus grande quand le stock dépasse 2 400 T, et commande l’acier lourd par tranche de 120 T, ce qu’une fonderie de niveau 2 coule en six jours, au lieu de miner l’uranium de toute la commande. L’histoire passe de 8 000 à 10 000 jours : chaque livraison de coque de 1 230 T dure environ 390 jours.
+- **Civile et porte ravitaillement.** Ville plus grande pendant la fonderie (450 à 700 habitants, puis 480 à 720 pour le convoi), sans allonger ces histoires.
+- **Occupation.** La coque neuve du militariste a besoin d’un quai moyen (O2.37) : son port spatial est au niveau 2, comme celui du vaisseau amiral des carrières de dégâts.
+- **Conseil.** Les services de la colonie s’arrêtent 30 jours avant la fin, et non 8 : les démolitions finales n’y tenaient pas toujours.
+- **Réserves à quelques kilos près** (hors registre). Le relevé de dégâts finissait parfois à 109,98 T de cellules sur 110, et la soute de vol à 234,89 T d’acier sur 235, déjà sur la base de départ. La cagnotte commune prévoit 5 T d’acier et 5 T de cellules de plus.
+- **Nox radio** (hors registre). Le recrutement du grand équipage dure jusqu’à un mois de plus selon le tirage : 760 jours au lieu de 700.
+- **Preuve `gate`.** Le focus n’est pas piégé : il avance à travers toute la page, qui compte plus de 90 arrêts avant les cases. La preuve prend l’aide partagée `tabTo`. La porte s’assemble aussi plus lentement que ses attentes : le chantier partage l’équipe d’un chantier naval de niveau 3 que ce petit monde ne peut pas doter ; les attentes suivent.
+- **Preuve `civil`.** Trois attentes suivent l’unité « k » que l’écran donne désormais aux populations.

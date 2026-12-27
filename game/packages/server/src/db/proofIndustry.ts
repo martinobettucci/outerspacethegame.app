@@ -89,6 +89,13 @@ export const careers: Record<Profile, Career> = {
   },
 };
 export const gatePlayer = careers.gate;
+/** The sites of a career, some raised to a higher level. */
+export const raised = (facilities: Facility[], levels: Partial<Record<BuildingKey, number>>): Facility[] =>
+  facilities.map(([key, level, recipe]) => [key, levels[key] ?? level, recipe]);
+/** A medium hull only leaves the yard into a medium berth (O2.37), so the
+ * captain who lays one raises the port first. Without it the new hull goes to a
+ * private place, where it takes neither crew supplies nor fuel. */
+export const MEDIUM_BERTH = { spaceport: 2 } as const;
 export const LOCAL_CAREER_PASSWORD = 'OrbitStage-47';
 
 export interface IndustryHost extends RegisterResult {
@@ -496,8 +503,10 @@ export class Settlement {
     const {reserve}=careers[this.career], facilities=this.facilities;
     const budget = { ...reserve };
     // Allow room for rebuilding the residential block, seasonal duties
-    // and the usual rounding on a paid delivery to the last 0.01 T.
-    add(budget, { ore: 45, carbon: 35, silicon: 15 });
+    // and the usual rounding on a paid delivery to the last 0.01 T. Without
+    // the few tonnes of steel and cells a reserve can end short by some kilos:
+    // a last refit costs steel, and Forged residents eat cells while they wait.
+    add(budget, { ore: 45, carbon: 35, silicon: 15, steel_l: 5, fuel_cells: 5 });
     const learn: TechNodeKey[] = [];
     for (const [key, level = 1] of facilities) {
       const item = BUILDINGS[key];
@@ -567,7 +576,9 @@ export class Settlement {
       (site) => site.key === key && site.status === 'active' && site.level >= level));
     if (missing.length || !enough(final, reserve) || Object.keys(final.clockDeadlines).length ||
         (facilities === careers.flight.facilities && final.population < 350)) {
-      throw new Error(`Incomplete ${this.career} career. Missing sites ${JSON.stringify(missing)}, reserve target ${JSON.stringify(reserve)}, population ${Math.floor(final.population)}.`);
+      const short = Object.fromEntries(Object.entries(reserve)
+        .filter(([key, n]) => amount(final, key) < n).map(([key]) => [key, amount(final, key)]));
+      throw new Error(`Incomplete ${this.career} career. Missing sites ${JSON.stringify(missing)}, reserve target ${JSON.stringify(reserve)}, short ${JSON.stringify(short)}, clocks ${JSON.stringify(final.clockDeadlines)}, population ${Math.floor(final.population)}.`);
     }
     await this.mark('open to players');
   }
