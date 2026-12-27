@@ -7,7 +7,7 @@
  * the vehicle home. The same desk is then read on the other screens.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { crusaderVehicleCapacity, PROBE, probeBuildCost, GEAR, unitBuildCost } from '@atg/shared';
+import { crusaderVehicleCapacity, PROBE, probeBuildCost, GEAR, unitBuildCost, BUILD_FUEL_FRACTION } from '@atg/shared';
 import { openTab } from './shipTabs';
 import { VIEWS, type Lang } from './views';
 import { wheelTo } from './wheelTo';
@@ -18,6 +18,7 @@ const places = crusaderVehicleCapacity();
 const steel = unitBuildCost('turret_light', 1).steel_l!;
 const ore = GEAR.plan_depot!.fabricationCost.ore! + probeBuildCost(1).ore!;
 const silicon = probeBuildCost(1).silicon!;
+const gas = Math.ceil(PROBE.tankU * BUILD_FUEL_FRACTION);
 const button = (name: string | RegExp, root: Page | Locator) =>
   root.getByRole('button', { name, exact: typeof name === 'string' });
 const colony = (page: Page) => page.getByRole('region', { name: /^(Crusader — flying colony|Crusader — colonie volante)$/ });
@@ -243,6 +244,7 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await deliver(/Light steel/i, steel);
   await deliver(/\bOre\b/i, ore);
   await deliver(/Silicon/i, silicon);
+  await deliver(/Gas/i, gas - hold);
 
   // --- The vehicle and the plan are finished; the probe can be paid -------
   await command(page, ark);

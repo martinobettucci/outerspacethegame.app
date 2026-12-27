@@ -194,8 +194,8 @@ test('Read about a recipe change, start it and follow the stop', async ({ page }
   await expect(station).toHaveCount(0);
   const others: [string, string, HelpTopic[]][] = [
     ['8 — ', 'workshop', ['service', 'shift', 'gear']],
-    ['7 — ', 'warehouse', ['service', 'shift', 'warehouse', 'gear']],
-    ['6 — ', 'spaceport', ['service', 'shift', 'gear', 'press']],
+    ['7 — ', 'warehouse', ['interior', 'service', 'shift', 'warehouse', 'gear']],
+    ['6 — ', 'spaceport', ['interior', 'service', 'shift', 'gear', 'press']],
     ['12 — ', 'market', ['service', 'shift', 'pairs', 'pairs']],
   ];
   for (const [tile, name, topics] of others) {
