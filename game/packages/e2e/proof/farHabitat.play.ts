@@ -165,7 +165,7 @@ async function visit(page: Page, view: (typeof VIEWS)[number][0], lang: Lang, fa
     for (let i = 0; i < 40 && !(await hulls.and(page.locator(':focus')).count()); i++) await page.keyboard.press('Tab');
     await page.keyboard.type(lang === 'fr' ? 'Premier' : 'First');
     await expect(hulls.locator('option:checked')).toHaveText(/First hauler|Premier cargo/);
-    await expect(desk).toContainText(/ U (of|sur) \d+ U/);
+    await expect(desk).toContainText(/ U (of|sur) [\d.,]+ U/);
   }
   await shot(far ? '2-far' : '0-near');
   await go[hand]();

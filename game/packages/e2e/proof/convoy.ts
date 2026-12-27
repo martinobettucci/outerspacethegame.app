@@ -167,7 +167,8 @@ export async function runConvoy(
     await reserve.press('ArrowDown');
     await button(tv(guest), 'Read receipt').click();
     await expect(dialog(guest)).toContainText('This lock exceeds your share cap.');
-    await expect(dialog(guest)).toContainText('Shortfall · 5.1 T Silicon');
+    // The cap is a share of the silicon left in store, which varies with the career.
+    await expect(dialog(guest)).toContainText(/Shortfall · [\d.]+ T Silicon/);
     await expect(button(dialog(guest), 'Sign order')).toHaveCount(0);
     await expect(button(dialog(guest), 'Get a new receipt')).toBeEnabled();
     await shot(guest, proof, '08-refusal');
