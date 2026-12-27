@@ -1,6 +1,9 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 # CHANGELOG
 
 ## [Non publié]
+
+- Dans le panneau du dépôt, choisissez « Entrer » pour voir les stocks et la place libre. Sélectionnez une cuve pour examiner son contenu. Les autres bâtiments indiquent si leur intérieur est encore fermé.
 
 - En vol, vos vaisseaux et vos sondes voient les mondes à portée de radar. Un monde quitte la carte quand plus aucun instrument ne le voit.
 

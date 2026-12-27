@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/ANIMATION.md §18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/ANIMATION.md §18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 */
 /** @verifies docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §§8, 18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { describe, expect, it } from 'vitest';
@@ -5,6 +7,7 @@ import { crewShown } from '../../../interior/roomPlan';
 import { moor, portShift, type Door, type Reach } from './portCrew';
 import { dice, Round, tasks, type Stop } from './rounds';
 import { BELLY, berthsOf, HULL_METRES } from './sidePlan';
+import { depotShift } from './depotCrew';
 import { storeShift } from './storeCrew';
 import { Traffic, type Shift } from './traffic';
 
@@ -52,6 +55,15 @@ const doors = (level: number, taken: readonly number[]) => new Map<number, Door>
 }));
 
 describe('people of a room give way', () => {
+  const depots = [1, 2, 3].flatMap((level) => ['a', 'b'].map((seed) => [level, seed] as const));
+  it.each(depots)('depot of level %i, building %s: the weighing line stays clear for twelve minutes', (level, seed) => {
+    const hands = crewShown(6, level), shift = depotShift(level, seed);
+    const { contacts, longest, travelled, yard } = watch(shift, hands, 12);
+    expect(yard.people).toHaveLength(hands);
+    expect(contacts.slice(0, 5)).toEqual([]);
+    expect(longest).toBeLessThan(45);
+    expect(travelled.filter((d) => d > 20).length).toBeGreaterThan(hands / 2);
+  }, 60_000);
   const stores = [1, 2, 3].flatMap((level) => ['a', 'b'].map((seed) => [level, seed, level !== 2] as const));
   it.each(stores)('warehouse of level %i, building %s: nobody touches anybody, a machine or a load', (level, seed, stocked) => {
     const { contacts, longest, travelled } = watch(storeShift(level, stocked, seed), crewShown(6, level), 12);

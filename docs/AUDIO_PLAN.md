@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 # AUDIO PLAN — music, ambience & selection SFX (player-facing sound)
 
 > Owner request (2026-07-24): the game has a **generated audio layer** —
@@ -741,7 +742,7 @@ At the present quality, both formats of a line weigh about 25 KB for each second
 
 ## 13. The rooms seen from the side
 
-O1.78. Every sound of a room comes from a thing on the screen. Its movement
+O1.59, O1.78. Every sound of a room comes from a thing on the screen. Its movement
 starts it and stops it, and its place gives left and right, near and far. The
 room uses the engine of §§8–9: the same buses, volumes, mute and voice limit.
 `sideview/chorus.ts` names what sounds and where, `sideview/microphone.ts` turns
@@ -752,11 +753,12 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
 | Crane | The bridge travels, the winch turns | `room/crane`, `room/hoist` |
+| Weighing gantry (O1.59) | The winch winds, the head locks and releases, the lot rests on the rollers | `room/hoist`, `exchange/load-1`, `delivery-1`, `load-3` |
 | Forklift, cart | They roll. Faster is louder and higher | `room/forklift`, `room/cart` |
 | Forks | They rise or come down with their load, and the pallet meets the floor | `room/forks`, `room/pallet` |
 | Somebody who walks | Each time a foot lands, on concrete or on steel | `room/step`, `room/tread` |
@@ -803,7 +805,12 @@ at the landing, the absent thing, the limits and the silence on leaving.
 `interiors.play.ts` records the sound of a visit with the picture, takes the low
 hum out, and compares left and right with the place of the crane: left when it
 takes its load, right when it sets it down and takes it again, left when it
-brings it back, about 12 dB apart, in both rooms.
+brings it back, about 12 dB apart, in the port and warehouse.
+`depotRoom.play.ts` records the wide French visit on Rysh with the music down.
+It measures both channels on either side of the weighing gantry, checks the
+recordings of the building and hoist, and keeps the visit with its stereo sound.
+The depot scene test checks the side and height of each strike at the lock,
+landing and release.
 
 Reference mix before adding the 28 room recordings, RMS: colony −30 dB, warehouse −37 dB, spaceport −41 dB,
 colony again −30 dB. The crane reaches −14 dB at the peak in that reference. The complete room mix still needs a recorded visit and a listening pass.

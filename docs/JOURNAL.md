@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # ATG — Decision JOURNAL (raw log)
 
@@ -11917,3 +11918,9 @@ their pictures seen. The whole campaign remains open.
 ### 2026-12-27 · O1.102 · La vue en vol
 
 Le cercle et la fiche suivent la position du vol, y compris les changements de vitesse. Filtrer les sondes par niveau ou conserver la position du départ ferait mentir le cercle. La carte garde la sélection tant qu’un instrument couvre le monde et annonce sa perte. Pour la génération, les index de combat excluent le vaisseau personnel. La recherche porte donc sur les trajets de toutes les coques possédées, puis sur la distance réelle. Les relevés datés gardent leurs conditions.
+
+## 2026-12-28 — O1.59 · The door of the depot
+
+The owner looks for the entrance on a world that has neither a port nor a warehouse. The depot opens first. A building without a room says so at the same place. The water plant follows. The model gives the loading gantry and the rising transfer tiers. Behind them, one sight glass per bulk good and one scale show the private world stock, including the place occupied by market pools. This is the same stock at every depot. A closed weighing round samples goods without inventing production or a sale. The visitor reaches the existing inspection, storage, crew and level controls. DESIGN_SYSTEM_APP §14.115, DAT §14.96, ANIMATION §18 and AUDIO_PLAN §13.
+
+The nine ten-minute checks cover every level empty, half full and full. No contact, slide or jump is reported. The full third level has 224 parts and 284,794 triangles. Each resource has a target in the ten layouts checked by projection. A tablet or phone can put the keeper on a second row, so the camera takes the measured height of the plate into account. The French notice fits the narrow panel. Browser timing, pictures, the private readings at both clock speeds and the sound of the filmed visit on Rysh await the campaign. The geared rollers and the settling click still need recordings.

@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_GUIDE.md §3.3b */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_GUIDE.md §3.3b */
 /** @spec docs/BACKLOG.md#O1-58 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
 /** @verifies docs/BACKLOG.md#O1-58 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
+import { BASE_STORAGE_ALLOWANCE_T, depotStorageT, type AmmSlot } from '@atg/shared';
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -13,7 +16,7 @@ let pool: pg.Pool;
 beforeAll(async () => { pool = await createTestPool(); });
 afterAll(async () => { await pool.end(); });
 
-it('sends the inside of a port and of a private warehouse to its owner alone', async () => {
+it('sends the inside of a port, a private warehouse and two depots to their owner alone', async () => {
   const app = await buildServer({ pool, config: { ...config, UNIVERSE_SEED: randomUUID() } });
   try {
     const join = async (displayName: string) => {
@@ -26,6 +29,17 @@ it('sends the inside of a port and of a private warehouse to its owner alone', a
     const owner = await join('Keeper'), guest = await join('Docked guest'), stranger = await join('Stranger');
     const s = new CombatSite(pool), world = await s.planet(owner.id);
     const port = await s.building(world, 'spaceport', 3), store = await s.building(world, 'warehouse', 2);
+    const small = await s.building(world, 'depot', 1), large = await s.building(world, 'depot', 2);
+    // Gold has no flow. The clock cannot change either reading while the captain visits.
+    await s.stock(world, 'gold', 123.5);
+    const market = await s.building(world, 'market', 2);
+    const reserve: AmmSlot = {
+      mode: 'amm', pool: { x: 'gold', y: 'steel_h', rx: 60, ry: 40, seededAtMs: s.now },
+      whitelist: [], dailyLimitT: 0, absoluteLimitT: 0,
+    };
+    await pool.query('UPDATE buildings SET config=$2 WHERE id=$1', [
+      market, { slots: [reserve] },
+    ]);
     await setBuildingSettings(pool, owner.id, world, store, { visibility: 'private' }, s.now);
     const berthed = await s.ship(owner.id, 'Quiet Berth', { dock: world, category: 'cargo', size: 's' });
     const kept = await s.ship(owner.id, 'Hidden Hull', { dock: world, category: 'civil', size: 'm', status: 'warehoused' });
@@ -35,9 +49,21 @@ it('sends the inside of a port and of a private warehouse to its owner alone', a
 
     // Everything that a room is built from.
     const readings = ['', '/items', '/vehicles'].map((part) => '/planets/' + world + part);
-    const secrets = [berthed, kept, unit, port, store, 'Quiet Berth', 'Hidden Hull', 'tank_ground', 'armor_l3', 'visibility', 'privateFree'];
+    const secrets = [small, large, 'storageUsedT', 'storagePooledT', 'storageCapT', '123.5',
+      berthed, kept, unit, port, store, 'Quiet Berth', 'Hidden Hull', 'tank_ground', 'armor_l3', 'visibility', 'privateFree'];
     const own = await Promise.all(readings.map((url) => app.inject({ method: 'GET', url, headers: owner.headers })));
     expect(own.map((r) => r.statusCode)).toEqual([200, 200, 200]);
+    const detail = own[0]!.json();
+    expect(detail.buildings).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: small, key: 'depot', level: 1 }),
+      expect.objectContaining({ id: large, key: 'depot', level: 2 }),
+    ]));
+    expect(detail.stock.gold.amount).toBe(123.5);
+    expect(detail.storagePooledT).toBe(100);
+    expect(detail.storageUsedT).toBe(223.5);
+    const crew = detail.buildings.find((b: { id: string }) => b.id === small).service;
+    expect(crew.present).toBeGreaterThan(0);
+    expect(detail.storageCapT).toBeCloseTo(BASE_STORAGE_ALLOWANCE_T.m + (depotStorageT(1) + depotStorageT(2)) * crew.rate);
     const seen = own.map((r) => r.body).join();
     for (const word of [kept, unit, port, store, 'Hidden Hull', 'tank_ground', 'armor_l3', 'visibility', 'privateFree'])
       expect(seen, word).toContain(word);

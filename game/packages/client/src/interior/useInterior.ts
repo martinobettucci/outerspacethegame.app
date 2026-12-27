@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { useEffect, useMemo, useState } from 'react';
 import type { Desk } from './roomPlan';
@@ -67,6 +68,8 @@ const places: Record<Exclude<Desk, 'store'>, string> = {
   landing: '[data-room-desk=landing]',
   press: '[data-room-desk=press]',
   shift: '.service-shift',
+  scale: '.storage-curve',
+  level: '[data-room-desk=level]:enabled',
 };
 /** Brings the section that already holds these controls under the eyes. */
 export function showDesk(panel: HTMLElement | null, desk: Exclude<Desk, 'store'>) {
@@ -74,8 +77,8 @@ export function showDesk(panel: HTMLElement | null, desk: Exclude<Desk, 'store'>
   if (!section) return false;
   if (section instanceof HTMLDetailsElement) section.open = true;
   section.scrollIntoView({ block: 'start', behavior: 'instant' });
-  section
-    .querySelector<HTMLElement>('summary, select, input:not(:disabled), button:not(:disabled)')
-    ?.focus({ preventScroll: true });
+  const control = section.matches('button, [tabindex]') ? section
+    : section.querySelector<HTMLElement>('summary, select, input:not(:disabled), button:not(:disabled)');
+  control?.focus({ preventScroll: true });
   return true;
 }

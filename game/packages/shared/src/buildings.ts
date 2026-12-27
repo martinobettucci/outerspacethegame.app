@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
@@ -26,6 +27,11 @@
 import type { CostBundle } from './resources.js';
 import { PROBE } from './ships.js';
 import type { Archetype } from './types.js';
+
+// A full shift in a cutaway. The drawing and the handbook share this scale.
+export const ROOM_CREW_STEPS = 6;
+export const roomCrewSize = (steps: number, level: number) => steps * (Math.min(3, Math.max(1, level)) + 1);
+export const MAX_ROOM_CREW = roomCrewSize(ROOM_CREW_STEPS, 3);
 
 export type BuildingKey =
   | 'telescope'

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.153 | docs/MANUAL_PLAN.md §10.132 */
@@ -471,7 +472,7 @@ export function BuildingPanel({
         </button>
       </header>
 
-      {interior&&<RoomKey interior={interior}/>}
+      <RoomKey interior={interior} />
       {building.condition&&<BuildingCondition key={building.condition.revision} site={building.condition}
         building={building} scale={scale} ore={ore} blocked={repairBlocked} onRepair={onRepair} onLocate={onLocate}
         notice={<FirstMineNotice world={world} oreT={building.condition.repairOre}/>}/>}
@@ -1504,6 +1505,7 @@ export function BuildingPanel({
         <button
           type="button"
           className="ls-button ls-button--violet"
+          data-room-desk="level"
           aria-describedby="level-first-mine"
           onClick={onLevelUp}
           disabled={!canLevelUp}

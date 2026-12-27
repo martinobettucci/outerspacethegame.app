@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/DAT.md §14.155 -->
 # ATG — Across The Galaxies (« Outerspace, The gamE »)
 
@@ -535,7 +536,7 @@ asset leaves the development universe.
   `proof/unitPrice.play.ts` at `TIME_SCALE=1`. The run spends steel, so use
   a new database each time. `ATG_SMALL_VIEW=1` uses 1280 × 800.
 * For ground units on the colony, prepare `damage battery` on a new `atg_dev_proof_damage_*` database and run `proof/groundView.play.ts`, both at `TIME_SCALE=3600`, within a few minutes. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720. `ATG_VIEW_OFF=1` plays without 3D. Use one database for each run. `tests/ground-view.spec.ts` needs its own `atg_dev_e2e_*` database, otherwise it is skipped.
-* For the inside of the port and of the warehouse, prepare `commerce` at `TIME_SCALE=600` on a new `atg_dev_proof_*` database and run `proof/interiors.play.ts` at the same scale within 25 minutes. Later, the visiting hull has left. For both rooms at level 3, prepare `commerce rooms` on another database and add `ATG_PROOF_ROOMS=1`. Its test « Hear both rooms » records what the speakers play and needs PulseAudio with `parec`. To play ten minutes of every room and measure its volumes, run `ROOM_SECONDS=600 pnpm --filter @atg/client exec vitest run src/scenes/three/sideview/roomCheck.store.test.ts` and the same with `roomCheck.port.test.ts`.
+* For the inside of the port and of the warehouse, prepare `commerce` at `TIME_SCALE=600` on a new `atg_dev_proof_*` database and run `proof/interiors.play.ts` at the same scale within 25 minutes. Later, the visiting hull has left. For both rooms at level 3, prepare `commerce rooms` on another database and add `ATG_PROOF_ROOMS=1`. Its test « Hear both rooms » records what the speakers play and needs PulseAudio with `parec`. To play ten minutes of every room and measure its volumes, run `ROOM_SECONDS=600 pnpm --filter @atg/client exec vitest run src/scenes/three/sideview/roomCheck.store.test.ts` and the same with `roomCheck.port.test.ts` and `roomCheck.depot.test.ts`.
 * For the three battlefields, prepare `damage battery` at `TIME_SCALE=3` on a new `atg_dev_proof_damage_*` database. Give each test of `proof/battlefields.play.ts` its own copy of that database and choose it with `-g "orbit: "`, `-g "hover: "` or `-g "landing: "`. The landing also needs the fixture of DAT §14.91. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720, `ATG_PHONE=1` on a phone.
 * For conquest and salvage, prepare a stage of the `conquest` career on its own `atg_dev_proof_conquest_*` database, for example `prepareCareer.ts conquest raider`. Play one spec per copy of that database, always at the preparation scale:
   Run `proof/company.play.ts` on another fresh `carrier` career at
@@ -549,6 +550,7 @@ asset leaves the development universe.
   | `raider` | 120 | boarding.play.ts | a defenceless hull that changes fleet after two hours |
   | `raider` | 120 | wreck.play.ts | a destroyed hull, its debris and the steel made from them |
   | `council` | 1 | voices.play.ts, specialities.play.ts, characterFaces.play.ts | the same building order with no voice, then one to four; the cards of the recruits and the time of a building before and after one appointment; the gender of a character in the words and the picture of each screen, one copy of the base per view |
+  | `posts` | 1 | depotRoom.play.ts | visit the two depots on Rysh, inspect a tank and find the crew and storage controls. If the first depot is idle, visit it at rest and assign the available crew before recording. Use a fresh copy for each language and view. The wide French visit uses the sound setup of the other rooms and writes `depot.mp4` with stereo sound. |
   | `posts` | 1 | buildingPosts.play.ts | a keeper at a depot, a recruit for the ore mine, the change in output, demolition warning and duty on the card |
 
   For `posts`, keep a fresh copy for each appointment. Choose `ATG_PROOF_LANG=en` or

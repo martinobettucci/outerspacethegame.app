@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/ANIMATION.md §18 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 | docs/ANIMATION.md §18 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { describe, expect, it } from 'vitest';
 import { report, watchRoom } from './roomCheck';
@@ -12,7 +14,8 @@ export const cases = [1, 2, 3].flatMap((level) => [[0, 0], [0.5, 1], [1, 0], ...
 
 export function checkRooms(key: keyof typeof rooms) {
   describe(`${key}: nothing goes through anything, slides, jumps or appears`, () => {
-    it.each(cases)('level $level, $fill full, hulls turned by $turn', ({ level, fill, turn }) => {
+    const readings = key === 'depot' ? cases.filter(({ fill, turn }) => fill !== 1 || !turn) : cases;
+    it.each(readings)(key === 'depot' ? 'level $level, $fill full' : 'level $level, $fill full, hulls turned by $turn', ({ level, fill, turn }) => {
       const { findings, people, still } = watchRoom(rooms[key].build, sampleRoom(key, level, fill, { turn }), { seconds: LONG || (fill === 1 && turn === 0 ? 78 : 24), dt: LONG ? 0.1 : 0.15 });
       expect(report(findings)).toEqual([]);
       // The check saw a room, not an empty box.

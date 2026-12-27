@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import * as T from 'three';
 import { motionSignal } from '../../../access/motionSignal';
@@ -20,7 +21,45 @@ export interface Stage { matter: Matter; library: SurfaceLibrary; wardrobe: Ward
 /** The game serves no local hour: the name of the building decides, once and for all. */
 export const evening = (id: string) => [...id].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 2 === 0;
 /** Where an object of the plan is: the boxes that a pointer finds, and the points where its sign may hang. */
-export interface Mark { boxes: T.Box3[]; pins: T.Vector3[]; /** Of two objects in one place, the closer in meaning wins. */ behind?: number }
+export interface Mark {
+  boxes: T.Box3[]; pins: T.Vector3[];
+  /** Of two objects in one place, the closer in meaning wins. */
+  behind?: number;
+  /** A particular instrument, sometimes high on a much larger body. */
+  aimAtPin?: boolean;
+}
+
+/** Keep an instrument clear of the keys when the panel folds away. The
+ * keyboard must reach the same part as a finger, even on a tall vessel. */
+export function bringMark(view: SideView, mark: Mark, at: T.Vector3, top = 0) {
+  const box = mark.boxes[0];
+  view.bring(at.x, box && !mark.aimAtPin ? (box.min.y + box.max.y) / 2 : at.y);
+  if (!mark.aimAtPin) return;
+  const s = view.shot(), k = s.distance / (s.distance - at.z), metres = s.tall / (view.h * k);
+  // A wrapped plate can cover the upper row. At a fixed zoom the point's
+  // height on screen varies linearly with the lift of the camera.
+  const row = ({ eye, middle }: Shot) => view.h * (0.5 - (eye + (at.y - eye) * k - middle) / s.tall);
+  const y = row(s);
+  if (y < top && view.lift < 1) {
+    const ceiling = row(view.shot({ x: view.x, zoom: view.zoom, lift: 1 }));
+    if (ceiling > y) view.lift += (1 - view.lift) * Math.min(1, (top - y) / (ceiling - y));
+  }
+  if (view.aside && view.w / 2 + (at.x - s.x) / metres > view.w - view.aside - 24) {
+    view.x = at.x + metres * view.aside / 2;
+    view.settle();
+  }
+}
+
+export function pickMark(marks: ReadonlyMap<string, Mark>, ray: T.Ray, hit = new T.Vector3()) {
+  let best = Infinity, found: string | null = null;
+  for (const [id, { boxes, behind = 0 }] of marks) for (const box of boxes) {
+    if (!ray.intersectBox(box, hit)) continue;
+    const d = hit.distanceTo(ray.origin) + behind;
+    if (d < best) { best = d; found = id; }
+  }
+  return found;
+}
+
 /** What is known of a room before anything is built: its size and the first place of the camera, on a wide and on a narrow screen. */
 export interface Place { room: Room; start: number; narrow?: number }
 export interface Scene {
@@ -28,6 +67,8 @@ export interface Scene {
   shafts: Shaft[]; pools: T.Vector3[]; glows: { at: T.Vector3; color: number; power: number }[]; openings: Opening[];
   /** What sounds in the room, renewed by each `tick`. */
   heard?: Heard;
+  /** Read live instruments without resetting the camera or the work in progress. */
+  read?(plan: RoomPlan): boolean;
   /** `dt` is zero while nothing may move. `seen` tells which part of the room is in the picture. */
   tick(dt: number, seen: (x: number) => boolean): void;
 }
@@ -53,10 +94,10 @@ export interface StageEvents {
   lost: () => void;
 }
 
-/** Every fact that the picture shows. The same facts never rebuild a model. */
+/** Only facts that change a model. The sight glasses and scale update in place. */
 export const contentSignature = (plan: RoomPlan) =>
   JSON.stringify([plan.id, plan.key, plan.level, plan.active, plan.crew, plan.folk, plan.climate, plan.objects], (key, value) =>
-    key === 'action' ? undefined : key === 'ship' && value ? [value.id, hullSignature(value)] : value,
+    key === 'action' || (plan.key === 'depot' && key === 'amount') ? undefined : key === 'ship' && value ? [value.id, hullSignature(value)] : value,
   );
 
 /** Light of the empty walls, then the time that the lamps take to come up, in ms. */
@@ -247,13 +288,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   const ray = new T.Raycaster(), hit = new T.Vector3(), spot = new T.Vector3();
   function find(x: number, y: number) {
     ray.setFromCamera(new T.Vector2((x / view.w) * 2 - 1, 1 - (y / view.h) * 2), camera);
-    let best = Infinity, found: string | null = null;
-    for (const [id, { boxes, behind = 0 }] of made.marks) for (const box of boxes) {
-      if (!ray.ray.intersectBox(box, hit)) continue;
-      const d = hit.distanceTo(ray.ray.origin) + behind;
-      if (d < best) { best = d; found = id; }
-    }
-    return found;
+    return pickMark(made.marks, ray.ray, hit);
   }
   /** Of all the places of a sign, the one nearest to the middle of the picture. */
   const pinOf = (m: Mark) => m.pins.reduce((a, b) => (Math.abs(b.x - eye.x) < Math.abs(a.x - eye.x) ? b : a));
@@ -503,7 +538,11 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   /** The room as the last reading tells it. */
   function follow() {
     const state = contentSignature(plan);
-    if (drawn !== 'room' || state === signature) return;
+    if (drawn !== 'room') return;
+    if (state === signature) {
+      if (made.read?.(plan)) repaint();
+      return;
+    }
     signature = state;
     stage.climate = plan.climate;
     const before = root;
@@ -528,11 +567,10 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     fit: resize,
     aim,
     /** Keyboard focus: the object is marked and brought into the picture. */
-    focus(id: string) {
+    focus(id: string, top = 0) {
       const m = made.marks.get(id);
       if (!m) return;
-      const at = pinOf(m), box = m.boxes[0];
-      view.bring(at.x, box ? (box.min.y + box.max.y) / 2 : at.y);
+      bringMark(view, m, pinOf(m), top);
       aim(id);
       repaint();
     },

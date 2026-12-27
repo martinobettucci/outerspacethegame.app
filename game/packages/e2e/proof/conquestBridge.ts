@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/AUDIO_PLAN.md §13 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/DESIGN_GUIDE.md §§4.1, 10.3–10.4 | CLAUDE.md §15/§16 */
 /** @verifies docs/BACKLOG.md#O2-51 | docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/DESIGN_GUIDE.md §§4.1, 10.3–10.4 | docs/OVERHAUL.md §O6.1 */
@@ -33,7 +35,7 @@ export interface Bridge {
 }
 
 /** Type the address and the password on the home page, then choose the language in the settings. */
-export async function board(page: Page, info: TestInfo, address: string, errors: string[]): Promise<Bridge> {
+export async function board(page: Page, info: TestInfo, address: string, errors: string[], atHome = false): Promise<Bridge> {
   page.on('pageerror', (e) => errors.push(address + ' ' + e.message));
   page.on('console', (m) => {
     if (m.type() === 'error' && !m.text().includes('401 (Unauthorized)')) errors.push(address + ' ' + m.text());
@@ -46,7 +48,8 @@ export async function board(page: Page, info: TestInfo, address: string, errors:
     if (touch) await target.tap();
     else await target.click();
   };
-  await page.goto('/');
+  // The recorder has already opened the home page.
+  if (!atHome) await page.goto('/');
   await press(page.getByLabel('E-mail', { exact: true }));
   await page.keyboard.type(address + '@atg.local');
   await page.keyboard.press('Tab');

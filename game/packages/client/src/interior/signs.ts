@@ -1,9 +1,14 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.115 */
-import type { Language } from '../i18n/terms';
+import { resourceName, type Language } from '../i18n/terms';
+import { formatTonnes } from '../access/bridgeCopy';
 import { combatText } from '../combat/copy';
 import { titleTerm } from '../i18n/catalogue';
 import { interiorLabels } from '../i18n/interiorLabels';
 import type { RoomObject, RoomPlan } from './roomPlan';
+
+const mass = (lang: Language, tonnes: number) => tonnes > 0 && tonnes < 0.001
+  ? '< ' + formatTonnes(lang, 0.001) : formatTonnes(lang, tonnes);
 
 /** Complete name of an object, for the tag and for a screen reader. */
 export function objectName(o: RoomObject, lang: Language): string {
@@ -15,6 +20,8 @@ export function objectName(o: RoomObject, lang: Language): string {
     }
     case 'desk':
       return t.desks[o.desk];
+    case 'bulk':
+      return `${resourceName(lang, o.resource)} · ${mass(lang, o.amount)}`;
     case 'bank':
       return o.size === 'items' ? t.itemBank(o.stored, o.capacity) : t.bank(o.size.toUpperCase(), o.stored, o.capacity);
     case 'vehicle':
@@ -44,6 +51,10 @@ export function roomLine(plan: RoomPlan, lang: Language) {
     const berths = plan.objects.filter((o) => o.kind === 'berth');
     return t.berthsTaken(berths.filter((o) => o.kind === 'berth' && o.hull).length, berths.length);
   }
+  if (plan.storage) {
+    const { used, cap, free } = plan.storage;
+    return used > cap ? t.excess(mass(lang, used - cap)) : t.free(mass(lang, free));
+  }
   const count = (items: boolean) =>
     plan.objects.reduce((n, o) => n + (o.kind === 'bank' && (o.size === 'items') === items ? o.stored : 0), 0);
   return t.storeLine(count(false), count(true));
@@ -57,10 +68,12 @@ export interface Sign {
 }
 /** Signs stand above their object. When two of them meet, the further one steps
  * aside if less than half its width is enough. If not, it moves up. */
-export function settleSigns(signs: readonly Sign[], height: number, top: number, width: number): Map<string, { x: number; y: number }> {
+export function settleSigns(signs: readonly Sign[], height: number, top: number, width: number,
+  corner?: { x: number; y: number }): Map<string, { x: number; y: number }> {
   const placed: Sign[] = [];
   for (const sign of [...signs].sort((a, b) => b.y - a.y || (a.id < b.id ? -1 : 1))) {
-    const at = { ...sign, x: Math.min(width - sign.width / 2 - 4, Math.max(sign.width / 2 + 4, sign.x)) };
+    const edge = Math.max(22, sign.width / 2 + 4);
+    const at = { ...sign, x: Math.min(width - edge, Math.max(edge, sign.x)) };
     const hit = () => placed.find((p) => Math.abs(p.x - at.x) < (p.width + at.width) / 2 + 3 && Math.abs(p.y - at.y) < height + 3);
     const beside = hit();
     if (beside) {
@@ -70,6 +83,8 @@ export function settleSigns(signs: readonly Sign[], height: number, top: number,
     }
     for (let other = hit(); other; other = hit()) at.y = other.y - height - 3;
     at.y = Math.max(top, at.y);
+    // A desk behind the camera controls comes back with a slide or Tab.
+    if (corner && at.x + edge > corner.x && at.y + 22 > corner.y) continue;
     placed.push(at);
   }
   return new Map(placed.map(({ id, x, y }) => [id, { x, y }]));

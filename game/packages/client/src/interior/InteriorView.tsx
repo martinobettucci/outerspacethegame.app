@@ -1,14 +1,16 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Anchor, ArrowLeft, Boxes, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, FileText, Focus, Minus, PackageOpen, PanelRightClose, PanelRightOpen, Plus, Rocket, Tractor,
-  UsersRound, Warehouse, type LucideIcon,
+  ChevronsUp, Scale, Cylinder, UsersRound, Warehouse, type LucideIcon,
 } from 'lucide-react';
-import type { FreightDeck } from '@atg/shared';
+import type { FreightDeck, ResourceId } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
 import { useDefenseFeed } from '../combat/useDefense';
+import { StockMonitor } from '../components/InventoryVisuals';
 import { CrewPortrait } from '../components/CrewPortrait';
 import { characterName, postEffect, postWords } from '../i18n/buildingPosts';
 import { BUILDING_POSTS } from '@atg/shared';
@@ -27,10 +29,11 @@ import { useRoomSound } from './useRoomSound';
 import '../styles/interior.css';
 import { routeValue } from '../i18n/issuedNames';
 
-const deskIcons: Record<Desk, LucideIcon> = { landing: Anchor, press: FileText, shift: UsersRound, store: Warehouse };
+const deskIcons: Record<Desk, LucideIcon> = { landing: Anchor, press: FileText, shift: UsersRound, store: Warehouse, scale: Scale, level: ChevronsUp };
 function SignIcon({ o }: { o: RoomObject }) {
   const Icon = o.kind === 'desk' ? deskIcons[o.desk]
     : o.kind === 'berth' ? (o.hull ? Rocket : Anchor)
+    : o.kind === 'bulk' ? Cylinder
     : o.kind === 'arrivals' ? PackageOpen
     : o.kind === 'bank' && o.size !== 'items' ? Tractor : Boxes;
   return <Icon size={13} aria-hidden />;
@@ -42,7 +45,7 @@ const signWidth = (text: string) => (text ? 32 + text.length * 7.4 : 30);
 
 export function InteriorView({ building, planet, craft, gear, room, site, command }: {
   building: PlanetBuilding;
-  planet: Pick<PlanetDetail, 'id' | 'name' | 'buildings' | 'vehicles' | 'climate' | 'peoples'>;
+  planet: PlanetDetail;
   craft: ColonyCraft | null;
   gear: RoomState['gear'];
   room: ReturnType<typeof useInterior>;
@@ -67,12 +70,14 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const [view, setView] = useState<{ pins: Pin[]; pose: StagePose } | null>(null);
   const [aimed, aim] = useState<string | null>(null);
   const [error, setError] = useState(false), [cycle, restart] = useState(0), [walls, setWalls] = useState(false);
+  const [good, inspect] = useState<ResourceId | null>(null);
   const act = (id: string) => {
     const action = plan.objects.find((o) => o.id === id)?.action;
     if (action?.open === 'ship') command(action.ship);
+    else if (action?.open === 'stock') inspect(action.resource);
     else if (action) room.order(action.desk, action.item, action.vehicle);
   };
-  const keys = useRef<HTMLDivElement>(null);
+  const keys = useRef<HTMLDivElement>(null), plate = useRef<HTMLElement>(null);
   const latest = useRef({ plan, act, leave: room.leave, folded: room.folded });
   latest.current = { plan, act, leave: room.leave, folded: room.folded };
 
@@ -136,14 +141,39 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const width = mount.current?.clientWidth ?? 0, height = mount.current?.clientHeight ?? 0;
   const pins = new Map((view?.pins ?? []).map((p) => [p.id, p]));
   const inFrame = (p: Pin) => p.x > 0 && p.x < width && p.y > 0 && p.y < height;
+  // The keeper and the shared reading can make the depot plate wrap.
+  // Leave the full reach of each key below it and outside the camera.
+  const top = plan.key === 'depot' ? (plate.current?.offsetHeight ?? 52) + 32 : SIGN.top;
+  const corner = room.folded && plan.key === 'depot' && keys.current
+    ? { x: width - keys.current.offsetWidth, y: height - keys.current.offsetHeight } : undefined;
   const settled = settleSigns(
     plan.objects.flatMap((o) => {
       const text = signText(o, lang), pin = pins.get(o.id);
       return text === null || !pin || !inFrame(pin) ? [] : [{ id: o.id, x: pin.x, y: pin.y - 20, width: signWidth(text) }];
     }),
-    SIGN.height, SIGN.top, width,
+    SIGN.height, top, width, corner,
   );
   const target = plan.objects.find((o) => o.id === aimed), spot = target && (settled.get(target.id) ?? pins.get(target.id));
+  const tagBottom = spot && (spot.y - 18 < top + 30 ? spot.y + 46 : spot.y - 18);
+  const tagRight = corner && tagBottom && tagBottom > corner.y ? corner.x : width;
+  const notes = (building.holder || plan.notes.length > 0) && <div className="room-notes">
+    {building.holder && <div className="building-post__person">
+      <CrewPortrait {...building.holder} size={40} />
+      <span>
+        <strong>{postWords[lang].held} · {characterName(building.holder.id)}</strong>
+        {building.status !== 'active' ? postWords[lang].waiting : building.holder.supplied
+          ? postEffect(lang, BUILDING_POSTS[building.key]!.effect, building.holder.bonus)
+          : building.holder.people === 'forged' ? postWords[lang].asleep : postWords[lang].hungry}
+      </span>
+    </div>}
+    {plan.notes.map((note) => <p key={note.say}>
+      {note.say === 'overflow' ? <>
+        {t.overflow(note.hulls.length + note.visitors)}{' '}
+        {note.hulls.map((ship) => <button type="button" key={ship.id} onClick={() => command(ship)}>{ship.name}</button>)}
+        {note.visitors > 0 && t.visitors(note.visitors)}
+      </> : note.say === 'sale' ? t.sale(note.count) : note.say === 'beyond' ? t.beyond(note.vehicles, note.articles) : t[note.say]}
+    </p>)}
+  </div>;
   const Fold = room.folded ? PanelRightOpen : PanelRightClose;
   const zoom = (value: number) => live.current?.zoom(value);
   return (
@@ -152,38 +182,22 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
         data-wait={!error && !view && !walls} aria-label={name}>
         <div className="room-canvas" ref={mount} data-testid="interior-canvas" hidden={error} />
         {!error && !view && <p className="room-loading" role="status"><span>{walls ? t.filling : t.loading}</span></p>}
-        <header className="room-plate">
-          <button type="button" ref={back} className="room-key" onClick={room.leave}>
+        <header ref={plate} className="room-plate">
+          <button type="button" ref={back} className="room-key" aria-label={t.leave} onClick={room.leave}>
             <ArrowLeft size={16} aria-hidden /><span>{t.leave}</span>
           </button>
           <div>
             <h2>{name}</h2>
             <p>{levelMark(lang, plan.level)} · {roomLine(plan, lang)}</p>
           </div>
+          {plan.key === 'depot' && notes}
           <button type="button" className="room-key room-fold" aria-pressed={!room.folded}
             aria-label={room.folded ? t.unfold : t.fold} title={room.folded ? t.unfold : t.fold}
             onClick={() => room.fold(!room.folded)}>
             <Fold size={18} aria-hidden />
           </button>
         </header>
-        {(building.holder || plan.notes.length > 0) && <div className="room-notes">
-          {building.holder && <div className="building-post__person">
-            <CrewPortrait {...building.holder} size={40} />
-            <span>
-              <strong>{postWords[lang].held} · {characterName(building.holder.id)}</strong>
-              {building.status !== 'active' ? postWords[lang].waiting : building.holder.supplied
-                ? postEffect(lang, BUILDING_POSTS[building.key]!.effect, building.holder.bonus)
-                : building.holder.people === 'forged' ? postWords[lang].asleep : postWords[lang].hungry}
-            </span>
-          </div>}
-          {plan.notes.map((note) => <p key={note.say}>
-            {note.say === 'overflow' ? <>
-              {t.overflow(note.hulls.length + note.visitors)}{' '}
-              {note.hulls.map((ship) => <button type="button" key={ship.id} onClick={() => command(ship)}>{ship.name}</button>)}
-              {note.visitors > 0 && t.visitors(note.visitors)}
-            </> : note.say === 'sale' ? t.sale(note.count) : note.say === 'beyond' ? t.beyond(note.vehicles, note.articles) : t[note.say]}
-          </p>)}
-        </div>}
+        {plan.key !== 'depot' && notes}
         {error ? <div className="room-list">
           <p role="alert">{t.offline}</p>
           <button type="button" className="room-key" onClick={() => { setView(null); setError(false); restart((n) => n + 1); }}>{t.retry}</button>
@@ -200,7 +214,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
             return <button type="button" key={o.id} className="room-sign" aria-label={label}
               data-shown={!!sign} data-taken={o.kind === 'berth' ? !!o.hull : undefined}
               style={{ left: at.x, top: at.y }}
-              onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) live.current?.focus(o.id); }}
+              onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) live.current?.focus(o.id, top); }}
               onBlur={() => live.current?.aim(null)}
               onPointerEnter={() => live.current?.aim(o.id)}
               onPointerLeave={() => live.current?.aim(null)}
@@ -209,10 +223,13 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
             </button>;
           })}
           {target && spot && <span className="room-tag" aria-hidden
-            style={{ left: Math.min(width - 130, Math.max(130, spot.x)), /* Under its sign when the plate leaves no room above. */ top: spot.y - 18 < SIGN.top + 30 ? spot.y + 46 : spot.y - 18 }}>
+            style={{ left: Math.min(tagRight - 130, Math.max(130, spot.x)), top: tagBottom }}>
             {objectName(target, lang)}
           </span>}
         </div>}
+        {good && <Suspense fallback={<p role="status" className="room-loading"><span>{t.openingStock}</span></p>}>
+          <StockMonitor world={planet} selected={good} select={inspect} close={() => inspect(null)} />
+        </Suspense>}
       </section>
       {!error && view && <div ref={keys} className="surface-console room-console" role="group" aria-label={t.opticsControls}>
         <span className="surface-code">{t.optics}</span>

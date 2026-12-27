@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # DESIGN SYSTEM EXTENSION — ATG
 
@@ -1719,7 +1720,7 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, 26 building types | Planet > click a building | components/BuildingPanel.tsx |
 | Plan press and its review | Spaceport or workshop > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport and the warehouse, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse and depot, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service shift, site inspection, stock monitor | Building panel; stock cell | components/BuildingPanel.tsx, StockMonitor.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
 | Atmospheric cycle review | Terraformer > Review cycle | engineering/Atmosphere.tsx |
@@ -1999,10 +2000,11 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 - On a surface with active works, the placement hint and the notice start to
   the right of the works list. Neither covers the other.
 
-## 14.115 — Inside a building, seen from the side (O1.58, O1.76, O1.78)
+## 14.115 — Inside a building, seen from the side (O1.58, O1.59, O1.76, O1.78)
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
+- **Way in (O1.59).** A standing depot, warehouse or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, one quiet line takes that place and says that the inside does not open yet. It has no action or focus.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them.
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
 - **Camera.** It faces the room, 34° wide, almost level. It slides along the room and comes closer. Closer, it also rises to the roof and comes back to the floor. It never turns. The first view is set on a person: at the back of the lane somebody measures at least 62 px, and a ninth of the height of the picture when the width allows five of them. The end of the zoom shows the whole height.
@@ -2016,6 +2018,10 @@ The inside of a building is a room cut open and seen from the side. This is the 
 - **Never.** No invented content: a place without identity is covered, an empty bay is empty, a building without crew is still.
 
 **Rules of scale.** Metres everywhere. A person is 1.78 m. The object keeps the size it has beside a person: a small hull is 13.5 m long, a medium one 19 m, a large one 26 m, a freight container 6.1 m, a shelf 2.14 m high. The roof stands just above the tallest thing that the room holds at its level, and not higher: 11.6 m in the warehouse; 10, 12.2 and 14.6 m in the port. A level adds length to the right. Nothing that was there moves.
+
+**Depot (O1.59).** Through the loading door one sees the sky of this world. In the lane a gantry weighs a sealed lot on a roller conveyor. Tall hoppers, dry bins and pressure tanks stand behind it. Each good has a permanent place, including the empty ones. Their sight glasses compare the available tonnes on the same scale. The largest reaches the share of the store taken by available goods. The scale at dispatch shows the ready stock and market pools separately, with the free space above them. The heading gives the free mass in words, or the excess over capacity. Several standing depots show one stock and a note says so.
+
+The first hall is 39.2 m long and 16.8 m deep. Each level adds 11.2 m on the right. Roofs stand at 9.6, 11.2 and 13.8 m. The dispatch office, transfer tiers, lattice tower and armoured canopy follow the surface model. Aim at a vessel to read the good and available mass. Select it to inspect this good. The scale and loading line lead to the storage curve, the duty board to the crew and the level plate to the level key when available. They never give an order. The operator and the hoist stop with the shift. Empty stores still need the watch but have no load. A closed site keeps the goods under the door lights.
 
 **Rules of light.** One slanted key light with shadows, one cold light on the edges from behind, a low sky light. Warm hanging lamps over the lane, white and cool ones in the back, daylight through the far doors. Screens and small lamps say what works. Out of service, all go out except the red lamps of the doors; the contents stay in the dark.
 

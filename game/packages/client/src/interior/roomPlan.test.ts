@@ -1,13 +1,15 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 */
 /** @verifies docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §§14.77, 14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
-import { roomCapacity, type FreightVehicle } from '@atg/shared';
+import { MAX_ROOM_CREW, roomCapacity, type FreightVehicle } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
 import type { ShipView } from '../api';
 import { colonyCraft } from '../scenes/colonyCraft';
 import { portBerths } from '../scenes/berthPlan';
 import { contentSignature } from '../scenes/three/sideview/stage';
 import {
-  crewCount, crewShown, folkOf, hasInterior, MAX_CREW, roomPlan, type RoomObject, type RoomState,
+  crewCount, crewShown, folkOf, hasInterior, roomPlan, type RoomObject, type RoomState,
 } from './roomPlan';
 import { objectName, roomLine, settleSigns, signText } from './signs';
 
@@ -34,11 +36,14 @@ function store(state: Partial<RoomState> = {}, stored = { s: 0, m: 0, l: 0 }, ov
 }
 
 describe('the way in', () => {
-  it('opens a standing port or warehouse, and nothing else', () => {
+  it('opens the standing port, warehouse and depot, including during an upgrade', () => {
     expect(hasInterior(site('spaceport'))).toBe(true);
     expect(hasInterior(site('warehouse', { status: 'constructing', upgradeTo: 3 }))).toBe(true);
     expect(hasInterior(site('warehouse', { status: 'constructing' }))).toBe(false);
-    expect(hasInterior(site('depot'))).toBe(false);
+    expect(hasInterior(site('depot'))).toBe(true);
+    expect(hasInterior(site('depot', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
+    expect(hasInterior(site('depot', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('waterworks'))).toBe(false);
   });
 });
 
@@ -126,7 +131,7 @@ describe('shared parts of a room', () => {
   it('shows people in proportion to the crew, none without service', () => {
     const at = (workforce: number, status = 'active') => crewCount(site('spaceport', { workforce, status }));
     expect([at(0), at(1), at(50), at(100), at(400), at(100, 'constructing')]).toEqual([0, 1, 3, 6, 6, 0]);
-    expect([crewShown(0, 3), crewShown(1, 1), crewShown(6, 1), crewShown(6, 3)]).toEqual([0, 2, 12, MAX_CREW]);
+    expect([crewShown(0, 3), crewShown(1, 1), crewShown(6, 1), crewShown(6, 3)]).toEqual([0, 2, 12, MAX_ROOM_CREW]);
   });
   it('hires the peoples of the world, to the nearest eighth', () => {
     const adults = (n: number) => ({ children: 0, actives: n, seniors: 0 });
