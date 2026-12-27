@@ -29,7 +29,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/berth-key-u/MISSION.md` | `berth-key` (O1.89 : la touche Récupérer d’un vaisseau rangé passe dans l’onglet Quai) | livrée le 27/12 à 11:33 (2 h 04 réelles, coupée avant son rapport) ; retouchée, parcours en cours de contrôle |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/wreck-converter-u/MISSION.md` | `wreck-converter` (registre : une épave solde ses convertisseurs) | lancée le 27/12 à 11:43 (charge prévue : 25 min, 3 % de la fenêtre) ; Sonnet, car DeepSeek refuse (11:19 et 11:42) et la tâche est trop délicate pour Gemini |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/hull-ships-u/MISSION.md` | `hull-ships` (O1.82 : relevé de ce que le jeu sait de chacune des onze coques, pour leurs intérieurs ; lecture seule) | lancée le 27/12 à 11:41, détachée (charge prévue : 2 h, 0 $) |
-| `scripts/opencode-sandbox`, Gemini Flash Lite | `.tmp/claude/played-fixes-6-u/MISSION.md` | `played-fixes-6` (O6.83 : dans `crusaderBuild`, la navette fait son plein après la livraison du gaz) | lancée le 27/12 à 11:50 (charge prévue : 2 minutes, gratuit, 1 Go, aucun essai) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -220,6 +219,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `played-fixes-3` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | 1 min environ pour 5 prévues | 0 $ | acceptée telle quelle, code dicté au mot près ; preuve par la campagne |
 | 27/12 | `played-fixes-4` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | 2 min au plus pour 5 prévues | 0 $ | acceptée telle quelle, code dicté au mot près ; carrière `primer` préparée jusqu’au bout, parcours à rejouer |
 | 27/12 | `played-fixes-5` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | 1 min environ pour 2 prévues | 0 $ | acceptée telle quelle, code dicté au mot près ; parcours à rejouer |
+| 27/12 | `played-fixes-6` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | 1 min environ pour 2 prévues | 0 $ | acceptée telle quelle, code dicté au mot près ; parcours à rejouer |
 | 27/12 | `cabin-drift` (O5.21) | Qwen 3.6 | OpenCode | 1 h 40 | 0 $ | acceptée, retouchée : un effectif inventé dans un essai, une vérification supprimée, une propriété d’essai dans le jeu |
 | 27/12 | `old-refund` (O5.28) | Gemini 3.5 Flash Lite | OpenCode | 3 min | 0 $ | acceptée, retouchée : une accolade en trop dans un essai, code dicté au mot près |
 | 27/12 | `sheet-key` (O1.85) | Gemini 3.5 Flash Lite | OpenCode | 4 min | 0 $ | retouchée : texte dicté bien appliqué ; ma dictée cachait un avertissement, regroupé avec les touches |

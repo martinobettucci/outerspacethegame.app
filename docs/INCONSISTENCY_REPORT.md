@@ -98,6 +98,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 ### Le parcours `crusaderBuild` manque de gaz avant la sonde
 
 - Status: open
-- Constat : la navette livre l’acier, le minerai et le silicium avant le gaz de la sonde. Chaque départ refait son plein sur Ormir, qui n’en produit pas. À la dernière livraison, il n’en reste plus.
-- Mesure : `crusaderBuild.play.ts:247`, 27 décembre. Gaz d’Ormir 0,00 T, navette 59,9 T, Northlight 83,9 T. Même arrêt et mêmes chiffres sans O2.52, donc le carburant débité en route n’y est pour rien.
-- Issue retenue : le parcours livre tout le gaz en premier, puis les autres matériaux. Si la réserve de la carrière `carrier` ne suffit pas, elle est relevée (O6.83).
+- Constat : la navette fait son plein (60 u) avant la sortie du Crusader, qui prend alors tout le gaz restant d’Ormir comme premier plein. Ormir n’en produit pas. Il n’en reste plus pour la sonde.
+- Mesure : 27 décembre. Dotation de départ : 150 u. Gaz d’Ormir 0,00 T, navette 59,9 T, Northlight 83,9 T. Même arrêt et mêmes chiffres sans O2.52, donc le carburant débité en route n’y est pour rien.
+- Issue retenue : la navette fait son plein après la livraison du gaz ; elle n’en a pas besoin entre Ormir et son orbite. La réserve de la carrière `carrier` ne change pas. Corrigé, à rejouer (O6.83).

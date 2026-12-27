@@ -11608,7 +11608,7 @@ An inspection takes its proximity from the focus of its camera to the power 0.6:
 ## 2026-12-27 — Fifteen journey files follow the screen (O6.83)
 
 - **Stale expectations.** The Bourse share goes to 100 %, the course sheet takes the focus itself, a level 2 hold reads « conteneurs ×3, cargos seulement », the Codex row reads « Hail window », the chart has a French name, and the planet yard of Rysh takes a place that changes with the career: `marketplace` reads on the screen which depots it replaces.
-- **Shared worlds.** `serviceCrew` gives its tonne back after each view. `crusaderBuild` delivers all its gas first, because each departure of the ferry fills its tank at Ormir.
+- **Shared worlds.** `serviceCrew` gives its tonne back after each view. `crusaderBuild` delivers all its gas first, and its ferry fills its tank only afterwards: the new Crusader draws its first tank from the same store.
 - **Waiting.** `characterFaces` waits for the answer of the server before it reads the new recruit. `gateLost` gives the reports 20 s. In the backup display, `raid` selects the repaired tile with the pointer the second time: the repair lasts less than a minute, and the keyboard is proved the first time.
 - **The wheel.** `wheelTo` stopped when a control stood at the middle of the glass and was still cut by its panel. It now makes small turns, down then up. This helper serves many journeys.
 
