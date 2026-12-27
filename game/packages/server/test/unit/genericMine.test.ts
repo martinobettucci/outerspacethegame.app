@@ -89,7 +89,7 @@ describe('a permanent mine', () => {
       if (sql.includes('FROM buildings')) return [{ id: 'mine', key: 'mine', level: 3, status: 'constructing',
         recipe: 'extract:ore', run_pct: 100, workforce: 175, config: { genericMine: true }, staffed_at: epoch }];
       if (sql.includes('FROM works')) return account;
-      if (/FROM (sleeping_worlds|ships|npcs)/.test(sql)) return [];
+      if (/FROM (sleeping_worlds|ships|npcs|port_receipts)/.test(sql)) return [];
       throw Error('Unexpected query ' + sql);
     };
     const reader = { query: async (sql: string) => ({ rows: rows(sql) }) } as unknown as pg.PoolClient;

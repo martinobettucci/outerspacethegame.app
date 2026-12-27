@@ -27,6 +27,8 @@ it('applies and reverses 146 with a working visitor, preserves the stay and refu
   const c = await pool.connect();
   try {
     await c.query('BEGIN');
+    // The setup below writes the hull: hold its world first, as every path does.
+    await c.query('SELECT id FROM bodies WHERE id=$1 FOR UPDATE', [world]);
     await c.query(down);
     const exists = async () => (await c.query("SELECT to_regclass('port_receipts') AS name")).rows[0].name;
     expect(await exists()).toBeNull();
