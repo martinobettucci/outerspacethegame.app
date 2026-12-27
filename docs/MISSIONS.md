@@ -26,6 +26,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/place-facts-u/MISSION.md` | `place-facts` (O1.83 : relevé de ce que le jeu sait des dômes, des portes, des mondes artificiels et des épaves, pour leurs intérieurs ; lecture seule) | lancée le 27/12 à 14:02, détachée (charge prévue : 1 h 30, 0 $) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/energy-facts-u/MISSION.md` | `energy-facts` (O5.30 et O5.31 : relevé de tout ce qu’un nouveau bâtiment touche, pour le champ solaire et la turbine à vent ; lecture seule) | à lancer dès que Qwen a fini `place-facts` (charge prévue : 2 h, 0 $) ; refusée par DeepSeek à 14 h 18 |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/unit-notes-u/MISSION.md` | `unit-notes` (registre : fiches des unités de garnison en toutes lettres, deux langues) | lancée le 27/12 à 14:32, détachée (charge prévue : 5 min, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
