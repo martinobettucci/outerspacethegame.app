@@ -5,9 +5,11 @@ import * as T from 'three';
  * the roofs and the craft. The same few numbers move them all. The gleam of the
  * sun on a pane or a wet roof has a ceiling, lower under the clouds: the sun
  * crosses every angle in a day and would burn a white hole in the picture. At
- * night the small gleams of the roofs stay, they draw the buildings. */
-export function weathering() {
-  const uniforms = { skyWet: { value: 0 }, skySnow: { value: 0 }, skyChill: { value: new T.Color(0.74, 0.83, 0.93) }, skyGleam: { value: 1.5 } };
+ * night the small gleams of the roofs stay, they draw the buildings.
+ * `noise` is the cloud field of the air pass: its patches of several sizes come
+ * from one reading a pixel, for every material and every overlap. */
+export function weathering(noise: T.IUniform<T.Texture | null> = { value: null }) {
+  const uniforms = { skyNoise: noise, skyWet: { value: 0 }, skySnow: { value: 0 }, skyChill: { value: new T.Color(0.74, 0.83, 0.93) }, skyGleam: { value: 1.5 } };
   const hooks = new WeakSet<object>(), keys = new WeakSet<object>();
   function dress(root: T.Object3D) {
     root.traverse((o) => {
@@ -30,14 +32,11 @@ export function weathering() {
               skyAt=instanceMatrix*skyAt;
             #endif
             vSkyAt=(modelMatrix*skyAt).xyz;`);
-          shader.fragmentShader = `varying vec3 vSkyAt;uniform float skyWet,skySnow;uniform vec3 skyChill;
-            float skyBit(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-            float skyRough(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-              return mix(mix(skyBit(i),skyBit(i+vec2(1.,0.)),f.x),mix(skyBit(i+vec2(0.,1.)),skyBit(i+1.),f.x),f.y);}
+          shader.fragmentShader = `varying vec3 vSkyAt;uniform float skyWet,skySnow;uniform vec3 skyChill;uniform sampler2D skyNoise;
             ` + shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
             if(skyWet+skySnow>.004){
-              float up=dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));
-              float patchy=.62*skyRough(vSkyAt.xz*3.1)+.38*skyRough(vSkyAt.xz*11.);
+              float up=dot(normal,viewMatrix[1].xyz);
+              float patchy=clamp(.5+1.25*(texture2D(skyNoise,vSkyAt.xz*.78).r-.5),0.,1.);
               float pool=skyWet*smoothstep(.55,.93,up)*smoothstep(.66-.18*skyWet,.8-.14*skyWet,patchy);
               diffuseColor.rgb*=1.-skyWet*(.26+.26*smoothstep(.1,.8,up));
               roughnessFactor=mix(max(min(.46,roughnessFactor),roughnessFactor*(1.-.3*skyWet)),.34,pool);

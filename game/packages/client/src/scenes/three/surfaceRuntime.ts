@@ -142,7 +142,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   const artificial = !!planet.civil?.artificial;
   const air = artificial ? undefined : airPass(Math.max(w, d));
   const picture = new Picture(renderer, { bloom: 0.35, exposure: 0.96, contact: 1.55, samples: 2, air }, paint);
-  const ground = weathering();
+  const ground = weathering(air?.uniforms.airNoise);
   // The library paints its materials again when its plates arrive.
   const library = new SurfaceLibrary(scene, () => {
     ground.dress(scene);

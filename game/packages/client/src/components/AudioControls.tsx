@@ -55,7 +55,7 @@ export function AudioControls() {
 
   return (
     <div className="ls-audio" ref={rootRef}>
-      <span className="ls-audio__off" role="status" data-testid="audio-silent">
+      <span className="ls-audio__off" aria-live="polite" data-testid="audio-silent">
         {snapshot.silent && t.audio.silent[snapshot.silent]}
       </span>
       <button

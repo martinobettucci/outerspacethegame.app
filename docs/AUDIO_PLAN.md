@@ -804,16 +804,21 @@ default levels.
 
 The mix of §9 gives each voice a proximity between 0 and 1, from the zoom and
 the distance to the middle of the picture. Above `from`, the voice is lifted
-progressively, in full at `full`. The value of `from` is just over the
+progressively, in full at `full`. For the lift, the distance counts `spread`
+times less than for the level: a thing a fifth of the width aside, fully zoomed
+in, is still close. The value of `from` is just over the
 proximity of the middle of a room, so that rooms keep their mix. An inspection
 (site monitor, hull monitor, single unit profile) is lifted whatever its camera
-shows; its proximity is the square root of the focus of that camera, so that the closer
-shot is still the louder one. A lifted voice also has its recording brought to a common loudness, and
+shows; its proximity is the focus of that camera to the power `inspect`, so that
+the closer shot is still plainly the louder one. A lifted voice also has its recording brought to a common loudness, and
 the range of its activity narrowed, so that a slow line is still heard.
 
 | Value `[TUNE]` | Meaning |
 |---|---|
 | `NEARNESS.from` 0.56, `full` 0.92 | proximity where the lift starts and is complete |
+| `NEARNESS.spread` 2 | how much farther from the middle the lift reaches |
+| `NEARNESS.inspect` 0.6 | power of the focus in an inspection; the two shots of a site monitor stand 2.9 dB apart before the limiter, and the whole view stays over the score |
+| hull monitor: camera zoom × 2.7 | its single shot; the quietest hull, the probe, stays over the score |
 | `NEARNESS.lift` 3.2 (+10 dB) | gain of a voice in full lift |
 | `NEARNESS.floor` 0.7 | level of the least activity when close; full activity is 1; zero is silent |
 | `NEARNESS.nature` 0.35 (−9 dB) | what remains of the environment when something works close |

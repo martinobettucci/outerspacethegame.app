@@ -295,7 +295,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
         manager.listener.field(
           layer,
           engineNoise(record.current, flight, { x: -Math.cos(yaw) * 0.29, y: 0 }, true, true),
-          zoom * 2.15,
+          zoom * 2.7,
           10,
           true,
         );

@@ -24,7 +24,7 @@ export function fieldSky(field: BattleField, range: 'hover' | 'landing') {
   const frame = new T.Matrix4();
   const air = artificial ? undefined : airPass(Math.max(grid.cols, grid.rows) / 2, frame);
   const fall = artificial ? undefined : downpour(grid.cols, grid.rows, seedOf(field.id), climate);
-  const ground = weathering();
+  const ground = weathering(air?.uniforms.airNoise);
   return {
     air,
     dress: ground.dress,

@@ -195,6 +195,12 @@ export const NEARNESS = {
   floor: 0.7,
   /** Share of nature that remains when something works close. [TUNE] */
   nature: 0.35,
+  /** The lift reaches this many times farther from the middle than the plain
+   * falloff of the level. [TUNE] */
+  spread: 2,
+  /** Power of the focus of an inspecting camera that gives its proximity: under
+   * 1, the whole view is already close and the closer shot is louder. [TUNE] */
+  inspect: 0.6,
 } as const;
 /** Power of a powered unit on watch. [TUNE] */
 export const UNIT_WATCH = 0.6;

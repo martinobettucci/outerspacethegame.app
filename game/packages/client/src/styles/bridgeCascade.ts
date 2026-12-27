@@ -107,4 +107,5 @@ import '../bourse/OfferSlip.css';
 import '../bourse/AgreementReceipt.css';
 import '../components/resourceLedger.css';
 import '../components/about.css';
+import '../scenes/skyReading.css';
 import '../components/shiftForecast.css';

@@ -103,6 +103,27 @@ describe('A working place is heard when one comes close', () => {
     }
   });
 
+  it('close but beside the middle, it is still heard over nature, on its side', () => {
+    // A fifth of the width aside, as a player leaves a building after a slide.
+    for (const side of [-0.44, 0.44]) {
+      const point = { ...site('telescope', HALF), x: side };
+      const beside = heard(point, NEAR);
+      expect(beside.level).toBeGreaterThan(nature(beside.near) + 4);
+      expect(Math.sign(hearing([point], NEAR, new Set(), false).voices[0]!.pan)).toBe(Math.sign(side));
+    }
+    // Near the edge it is part of the city again.
+    expect(heard({ ...site('telescope', HALF), x: 0.85 }, NEAR).near).toBe(0);
+  });
+
+  it('the closer shot of an inspection is plainly the louder one', () => {
+    // The two shots of a site monitor. The master limiter and the moment of the
+    // loop take up to 1 dB of this step at the output.
+    const point = site('spaceport', HALF);
+    const whole = heard(point, 1.55, true).level;
+    expect(heard(point, 3.88, true).level - whole).toBeGreaterThan(2.8);
+    expect(whole).toBeGreaterThan(score + 2.5);
+  });
+
   it('a slow line is still heard from close, over the score', () => {
     for (const key of ALL_BUILDING_KEYS) expect(heard(site(key, 0.2), NEAR).level, key).toBeGreaterThan(score);
   });
@@ -115,7 +136,7 @@ describe('A working place is heard when one comes close', () => {
         clearly(point, key + ' ' + status);
         expect(heard(point, FAR).level, key + ' from far').toBeLessThan(heard(point, NEAR).level - 12);
       }
-      clearly(hull(key, 'docked', true)!, key + ' monitor', 2.15, true);
+      clearly(hull(key, 'docked', true)!, key + ' monitor', 2.7, true);
     }
     for (const key of ALL_UNIT_KEYS) {
       clearly(unit(key, true), key);

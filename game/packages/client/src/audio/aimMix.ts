@@ -131,14 +131,15 @@ export function aimMix(
     if (fade === 0) continue;
 
     const radius = Math.hypot(x, y) / reach;
-    const proximity = listen === 'inspect' ? Math.sqrt(focusLevel) : focusLevel / (1 + radius * radius);
+    const proximity = listen === 'inspect' ? focusLevel ** NEARNESS.inspect : focusLevel / (1 + radius * radius);
     const boost = selected ? SELECTED_BOOST : 1;
     const gain = clamp(power, 0, 1) * NEAR_GAIN * proximity * fade * boost;
     if (gain < AUDIBLE_FLOOR) continue;
 
     // Close to a working thing, its activity counts for less and its recording
     // is brought forward.
-    const t = listen === 'plain' ? 0 : (listen === 'inspect' ? 1 : nearness(proximity)) * fade;
+    const lifted = listen === 'inspect' ? 1 : nearness(focusLevel / (1 + (radius / NEARNESS.spread) ** 2));
+    const t = listen === 'plain' ? 0 : lifted * fade;
     const activity = clamp(power, 0, 1);
     const full = ((NEARNESS.floor + (1 - NEARNESS.floor) * activity) / activity) * NEARNESS.lift * trim;
     const lift = 1 + t * (full - 1);

@@ -11532,7 +11532,7 @@ under the workshop alone.
 **Decisions.**
 - **Two buses.** `machines` beside `ambience`, its default equal to it. A stored profile gives its ambience level to both, as the owner asked. Everything of the listening desk and the short sounds of the rooms go to `machines`; they keep their trims, so the strikes of a room are heard at the machines level instead of the effects level.
 - **Nearness lifts the voice, nothing else changes.** Above the nearness of the middle of a room, a voice is raised progressively to a level measured against the score, and its recording is brought to a common loudness. From far, and inside the rooms, the mix is as before. Refused: a higher fader by default, which the stored profiles would not receive; ducking the score on approach, since DESIGN_SYSTEM_APP §14.19 keeps the score stable.
-- **Low output stays audible from close.** Near, the range of the activity is narrowed (0.6 to 1), so that a slow line is still heard over the score. Zero stays zero.
+- **Low output stays audible from close.** Near, the range of the activity is narrowed (0.7 to 1), so that a slow line is still heard over the score. Zero stays zero.
 - **An inspection is close by definition**: the site monitor, the hull monitor and the single unit profile are lifted whatever their camera shows.
 - **Nature is quieter by default** (about −5 dB on the four climates) and steps back to 35 % while a working thing is close. Bridge and hangar keep their level and step back with it.
 - **Zero activity is silent after a slow-down** of about a second and a half. A thing that only leaves the picture fades as before. A stored or stranded hull is silent in its monitor too; a hull at the dock still hums there.
@@ -11540,3 +11540,7 @@ under the workshop alone.
 - **The screen says it** near the sound key: the whole sound off, or one of the two families at zero.
 
 **Levels** are in `shared/src/audio.ts`, marked `[TUNE]`; AUDIO_PLAN §14 gives them with their measurement. They are chosen by measurement and arithmetic, not yet by ear.
+
+**Found by the older stereo journeys.** `proof/workshopEar.play.ts` was red before this unit: the temperate recording of nature leans from −5.3 to +2.0 dB between its sides, and the yard voice lay about 12 dB under it. It passes with the separate bus and the lift, its expected figures unchanged. `proof/stereo.play.ts` then showed that, fully zoomed in, a building a fifth of the width aside was not lifted at all. The lift therefore reaches twice farther from the middle than the level falloff (`NEARNESS.spread`). Refused: lifting on the zoom alone, which would bring forward everything in the picture.
+
+An inspection takes its proximity from the focus of its camera to the power 0.6: the square root left only 2.4 dB between the two shots of a site monitor, too little once the limiter has acted, and 0.75 put the whole view under the score. The hull monitor, which has a single shot, counts its zoom 2.7 times so that the probe stays over the score.

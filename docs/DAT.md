@@ -2837,7 +2837,7 @@ both are part of the shared package.
 | `skyLook.ts` | From the reading to the numbers of the picture: light, covers, haze, lamps. Pure, with one table per weather |
 | `sceneSky.ts` | Puts these numbers on the lamps of a scene. Shared by the colony and the battle |
 | `airPass.ts` | Cloud shadows, mist, dust and shimmer, in the last pass, from the depth of the picture. No object and no draw more |
-| `weathering.ts` | Wet and white ground on every lit material, with two numbers for the whole view. A third one limits the gleam of the sun on glass and roofs, by day and under clouds |
+| `weathering.ts` | Wet and white ground on every lit material, with two numbers for the whole view. A third one limits the gleam of the sun on glass and roofs, by day and under clouds. The patches come from one reading of the cloud field of `airPass.ts` |
 | `siteLamps.ts` | Lamps of a building, by the night and by its output |
 | `globeHour.ts` | Turn of a globe and place of its town |
 
