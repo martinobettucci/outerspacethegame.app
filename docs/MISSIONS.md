@@ -30,6 +30,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/berth-key-u/MISSION.md` | `berth-key` (O1.89 : la touche Récupérer d’un vaisseau rangé passe dans l’onglet Quai) | livrée le 27/12 à 11:33 (2 h 04 réelles, coupée avant son rapport) ; retouchée, parcours en cours de contrôle |
 | `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/wreck-converter-u/MISSION.md` | `wreck-converter` (registre : une épave solde ses convertisseurs) | relancée le 27/12 à 11:52, après un refus de DeepSeek à 11:19 (charge prévue : 25 min, 0 $ ; sinon voie suivante) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/hull-ships-u/MISSION.md` | `hull-ships` (O1.82 : relevé de ce que le jeu sait de chacune des onze coques, pour leurs intérieurs ; lecture seule) | lancée le 27/12 à 11:52, détachée (charge prévue : 2 h, 0 $) |
+| `scripts/opencode-sandbox`, Gemini Flash Lite | `.tmp/claude/played-fixes-5-u/MISSION.md` | `played-fixes-5` (O6.83 : `marketplace` lit à l’écran les deux dépôts à remplacer) | lancée le 27/12 à 11:42 (charge prévue : 2 minutes, gratuit, 1 Go, aucun essai) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
