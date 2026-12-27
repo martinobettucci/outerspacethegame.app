@@ -859,9 +859,15 @@ All classes meet in active housing: an existing neighbourhood needs no new indus
 At the daily count, graduate yesterday's class, release excess specialists to civilian
 work and enrol up to 5% of adults (floor, at least one if possible), in table order,
 against whole percentage targets totalling 100. No order means keep existing skills.
-Each seat costs 1 kg light steel up front and leaves one post vacant across the shifts
-for one game day. No credit. Losing the last school at a count cancels the class
-without refund. A revised order applies next count. Numbers [TUNE].
+A pupil leaves one post vacant across the shifts for one game day and lives at the
+training centre: one extra daily ration on top of the ordinary one, 1 kg [TUNE] of what
+their people live on (§4.2), food for Humans and Vess, cells for the Forged (owner,
+2026-12-28; O2.54). Pupils are shared between peoples like the adults. The ration is
+taken along the day (§6.0), never in advance. Residents are served first and the
+death clocks never count the extra ration. When it is missing the course waits, keeps
+its progress and starts again by itself. Until O2.54 is published the game still takes
+1 kg of light steel when the class opens. Losing the last school at a count cancels the
+class without refund. A revised order applies next count. Numbers [TUNE].
 
 | Trade | Effect per share of active adults [TUNE] |
 |---|---|
@@ -879,7 +885,7 @@ effect here (COMBAT §29, O4.23).
   without practising it.
 - A trade is a bonus, never a key: a building always runs with civilians. No
   existing world may stop because of this rule.
-- Training takes time and a job left empty. It costs supplies, no new resource.
+- Training takes time, a job left empty and food. No new resource, never a material.
 - Trades cross peoples (O2.39): every people can learn every trade.
 - Settlers and landing parties leave with their trades and keep them.
 - One reading on the planet screen: numbers per trade, training under way, one
