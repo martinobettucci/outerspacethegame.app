@@ -11738,3 +11738,142 @@ The focused rate and lock checks failed first, then passed, as did the checks of
 - [The study](MOVEMENTS.md) covers 29 buildings at three levels. The mine has two plans. The placed models have three separate pivots. The front machines in inspection use 20 mechanisms across the catalogue, including the gas well.
 - The water plant comes first. The study separates the two fans from their casings and describes how the bridge lifts its probe before travel. The proposed drives share the activity reading with lights and sound.
 - O1.91 stays open for review and animation. The figures for 40 sites come from the source. Clearance, sound balance and performance still need proof. This step changes no player behaviour.
+
+## 2026-12-27 — One title for the landing and the ground (O4.23)
+
+The served M reserves the landing but carries neither cargo nor passengers.
+Use a linked Civil and its actual hold and passenger limits. Keep the existing
+settler risk and the two independent census rolls. Drawing a trained soldier
+by the usual proportional settler split would spend the wrong trade. Count
+only whole adults of each people and keep the habitat launch reserve.
+
+The thresholds include exactly 51%. Freeze the completed sites and their
+recommended crews at touchdown so cheap works cannot move the goal. Use
+linked emplacements because a turret has no building row. Fill posts in
+priority order. Compare soldiers simultaneously each hour, with local
+fortification, opposing engineers, medical care and officials. Use fractional
+loss carry and a bounded three-day operation [TUNE] so tiny attacks cannot
+stop the same workplace indefinitely. Charge survivors to the population
+where they actually land even if they lose.
+
+The 24-hour reservation runs alongside the ground clock. A separate award
+would bypass the owner's majority and the absent defender's night. Keep
+the former clearance requirement for an initially empty site. Preserve
+claims and the ordinary plunder fraction even with a merchant. Test the
+criteria of Round 53 before connecting anything to a career.
+
+## 2026-12-27 — Pace and cost of the same force (O4.23)
+
+The three-day trial strands two full containers even where they can make
+progress. Keep five days [TUNE], a quarter of the site per unopposed full
+crew per hour [TUNE], and a quarter of cover per armed site [TUNE]. In
+2,048 new draws the same exchange at 72, 96 and 120 hours gives 780, 871
+and 921 titles. Avoid favouring the attacker with more soldiers or knowledge
+of the cheapest sites. Keep the two independent draws and blind priorities.
+
+Use a separate pair of working colonies to put a price on a landing. Three
+level-three mines, one level-two quay and one level-two housing block use
+600 adults. Drawing 120 scales each shift to an integer, so neither the
+fractional credit of a live colony nor a second staffing rule is needed.
+Measure lost ore days against the same fully supplied mine shifts, then
+measure the time to replace the adults and skills with and without housing.
+Keep this controlled comparison separate from the vote on varied worlds.
+
+## 2026-12-27 — Tests of the limits (O4.23)
+
+Compare the same three sites with seventeen open works and then with
+seventeen standing depots [TUNE], on a world with twenty plots. Keep all
+cases, including ties between mixes on the same ladder of defenders. Measure
+both the protection of a new owner and the first exposed colony without
+inventing defenders. Carry stores, residents, trades and voyage fractions
+through successive small attempts. Price hull damage even when a rich
+captain can replace a ship at every landing. Try the reserve again at each
+load. An empty shift costs output even with an unlimited fleet.
+
+## 2026-12-27 — One real contingent and a reason to take engineers (O4.23)
+
+Two adults can otherwise win the converted quay and depot once all the
+owner's protections expire. Require at least one small container's worth
+on the first outward manifest [TUNE], on every size. Use this same public
+test on every destination. A larger minimum on larger hulls would penalise
+a mixed cargo for no reason. Honour smaller relief loads only on an existing
+operation. Deaths in transit do not undo a valid commitment.
+
+An extra five points of cover per level [TUNE] lets the same 96 soldiers
+and 24 medics tie for first on all three fronts of the coarse trade grid.
+At fifteen points [TUNE], a high-level site rewards engineers even in
+whole fifths of a party. Keep the standing choices, equal numbers and
+unchanged thresholds. Measure both grids and repeat on unseen worlds.
+
+## 2026-12-27 — A bare site is still a hold (O4.23)
+
+Returning no battle at an empty site would leave the next service to
+remember the absent owner's floor on a second code path. Keep a hold in
+the same timeline. Require positive clearance evidence at its award edge.
+Destroying the last building of an existing fight cannot select this path.
+Store no second body of defenders on a site without a post.
+
+## 2026-12-27 — A clear approach is not a prepared column (O4.23)
+
+An empty sky admits an unprepared carrier by §29.2. With no further
+difference on the ground, 605 out of 1,024 unprepared orders take a
+populated colony with no powered gun. Do not narrow the target to screened
+worlds or change the served approach. Test a single small contingent at a
+time on an unsecured route [TUNE]. Others guard the exit and replace losses.
+Set the frontage once from the lead carrier's own preparation. A small
+relief ship cannot change it. No query about defending residents, hidden
+batteries or the number of sites enters the rule.
+
+## 2026-12-27 — Guard the exit in pairs (O4.23)
+
+On the first 1,024 clear approaches a small contingent at once gives 85
+titles. On 2,048 other worlds it gives 221, above the ceiling. Keep the
+same initial commitment. In the first small contingent one covers each
+advance without armour or diversion, so only half, rounded down, can
+contest the posts at once [TUNE]. Count guards among survivors. Count
+their jobs as vacant like those of everyone else who left.
+
+## 2026-12-27 — Sample legal workplaces (O4.23)
+
+A draw with replacement can give a world five housing blocks. Remove a
+kind from the draw once it reaches its catalogue limit and bound the
+number of working seams. Keep the same draw count so the two populations,
+the guns and the integrity of the transport are unchanged. Reprice the
+trials on those worlds before retaining figures.
+
+## 2026-12-27 — Count the empty shifts until replacements arrive (O4.23)
+
+An order can end at sea in a day while the unfilled jobs persist for
+weeks. Also price the following return to the original adult and specialist
+counts. Measure it separately, starting with the rolls at closure. Fill
+housing, then the quay, then the three mines each day. Compare actual daily
+extraction with the original daily rate, including people in class. An
+assault that fails ashore leaves the local jobs to both surviving parties.
+Report the loss of title separately, without inventing a day of recovery
+for the former owner.
+
+## 2026-12-27 — One place in the rotation and a living first party (O4.23)
+
+An arrival during a raid can inherit an existing firing order. Put a gun
+that fires behind every earlier activation. Keep the same order as §29.2
+when all are fresh. A reinforcement requires a living first contingent.
+A party without a surviving soldier cannot use an arrival in the first
+hour to reopen the operation. Leave the late carrier in orbit. These two
+cases protect the same rules as later hours and prevent a second shot or
+a second chance through a change in event order.
+
+## 2026-12-27 — Ground study under equal commitments (O4.23)
+
+Round 53 uses only draws within catalogue limits. The exploratory samples
+above stay outside those totals. Of 2,048 prepared orders, 882 take title.
+A fresh series gives 876. Neither series has an unprepared title through
+a powered screen or a standing loss before hour 36. Keep the 120-hour
+limit [TUNE]. At 96 hours the second series falls below 40%.
+
+The workspace builds and passes type checks. All 2,939 shared tests and
+91 configuration checks pass. The 40 study tests take 5.92 seconds together.
+A separate check of 10,000 fractional censuses reconciles 881,561 adults
+across the five trades and three peoples after imposed losses. These are
+offline checks.
+Orders, storage, private reports and proof in a running career remain
+with the delivery described in DAT §14.141.

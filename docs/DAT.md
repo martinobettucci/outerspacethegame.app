@@ -2784,6 +2784,57 @@ The entry screen reads no refusal: after a refused registration it prints its ow
 
 **Tests.** `orderRetry.test.ts`: a real deadlock between two connections, then the order succeeds once over HTTP; a trigger which always refuses, per code and per family; an ordinary refusal and a lost connection run once. `orderTransaction.test.ts`: the bounds and the static rule. No migration, no screen change.
 
+## 14.141 — Taking a world by the ground (O4.23, next delivery)
+
+**State.** Only shared rules and Round 53 exist. Reserve one target and
+occupier in `combat_operations`. The combat M has no cargo or passenger
+space. Link its captain's Civil carriers. Today `combatDescent` hits the M.
+To put passengers at risk, apply each Civil's plan, damage and destruction
+to that carrier. Store origins, owners, war start, version, manifests, trip
+remainders, preparation, descent step, rotation, touchdown, next hour,
+floor, expiry, live and standing orders. Keep the census's separate people
+and trade totals per side, deaths, site IDs, limits, control, casualty
+remainders, downtime, reopening, arrivals and outcome. Turrets are units
+without votes. Link powered units privately at touchdown by stable ID,
+cycling through standing sites.
+
+**Orders.** Review and confirm loading or return at home, choose trades,
+priorities and standing leaflet answer, force a landing, redirect, relieve
+either side or withdraw. Lock worlds and hulls together (§14.134), then
+units, operation and stores. Check ownership, whole seats, capacity, 25
+adults on first departure [TUNE], home reserve, crew, fuel and rights.
+Only live operations admit smaller reinforcements. Refuse duplicates,
+stale versions and illegal orders without spending. Debit and feed once.
+Exclude posted adults from work, classes and further loading. Use
+`survivingShifts` and `settleShift` for the origin's forecast and debit.
+
+**Sight.** Each side sees its commitments, vacancies, costs, losses and
+instructions. Priorities use known contacts. Ignore missing targets
+privately. Reviews add only existing survey and witnessed cover. Never
+query hidden defences for admission. Give indistinguishable states the
+same reply, shape, clock and reason. Protect hidden IDs, counts, majority
+denominator, odds, presence, orders, stock, forecasts and deadlines.
+Recheck sight for each hit and replay (§§14.138, 14.151).
+
+**Events.** Reject a pending truce at entry. Declare war on acceptance.
+A proposal alone cannot interrupt it. Check authority, protections, last
+world, war generation, title and docked M through award. Lock, deduplicate
+and replay due hours in order. Keep the siege and orbital vetoes of
+`combatOperations` through first descent. With posts ashore, raids continue
+on one shared firing rotation. Resolve paid fire and destruction before
+arrivals, calls, pressure and simultaneous casualties. Require a living
+first soldier and §29.2 for each carrier. Late ships stay in orbit.
+Pursuit requires fresh sight and its own order.
+
+**Settlement.** The 24-hour event from commitment becomes a checkpoint.
+A separate award bypasses the majority and the absent defender's night.
+Count 36 hours from touchdown, 24 only with a live defence order there.
+Only an initially bare site keeps the full §5 clearance veto at award.
+Settle survivors once. Call `conquer` once on a legal win. Keep §5 claims
+and governors even with a merchant. Peace, lost rights or withdrawal
+cancel without refunds. O4.24 freezes attacks, arrivals and clocks once.
+Resume without catch-up fire on refusal. Acceptance checks rights and floor.
+
 ## 14.142 — The stages of the works (O1.81)
 
 **Rule.** `shared/src/works.ts` is the only place that reads the progress of a building: `builtShare` from the start and the end of the works, `worksStage` from `WORKS_SHARES`, `nextStageAt` for the next change. The planet, the inspection and the words all ask it. The full model waits for the word of the server: between the end of the clock and that word the site stays semi-finished.

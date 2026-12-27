@@ -2354,6 +2354,224 @@ The working pad can still build five per game day at full rate and launch
 them directly. The cradle makes none, restores no fuel and must return to
 a pad to reload. Not measured: actual routes and losses in hostile space.
 
+## Round 53. Taking a world by the ground (O4.23) [TUNE]
+
+**Criteria set before the first run.** Count titles per order, including
+turned-back and destroyed transports. At equal committed adult counts,
+at most 10% without preparation and 40–60% with good preparation. Compare
+one hero at a time on the same worlds, at most 15 percentage points either
+way. A legendary officer cannot prepare a descent. No transfer before 36
+whole game hours after the first landing against a standing order, even
+with overwhelming reinforcements. Test the live protection gates separately.
+
+- Pair the same defended colony with cheap finished depots and with works
+  in progress. Finished sites must remain conquerable. Work must add no vote.
+- Try to send every adult, then to circumvent the reserve with many hulls.
+  Measure the vacant posts, lost production and time to replace the adults.
+- Compare pure and mixed parties against different defences. Reject a single
+  winner across all theatres, including ties. Charge both sides for losses.
+- A protected new world must refuse every attempt. Also measure an exposed
+  young colony, separately from the account shield.
+- Split a force over small repeated landings. Track the same population,
+  ammunition, route remainder, dead and survivors. No progress may survive
+  a failed assault. A force cannot wear down the defence for free.
+- Measure both outcomes in people and equivalent days of local production,
+  with the assumptions and any unobserved recovery time stated explicitly.
+
+**Experiment design [TUNE].** Pair one Civil M carrying two full containers
+with the same number of defending adults before trip loss. Use the Round 51
+two-gun screen, paid shots, half to full fitted integrity. Good means armour
+II and a diversion, also try each alone. Draw both mixes independently,
+without a hero. The first ground trial uses up to ten points of control an
+hour per full soldier crew, 4% losses per effective enemy soldier per hour,
+up to 65% saved by medics, and 55% cover from a linked battery plus 10%
+per additional building level. Its support limit is one quarter of a crew,
+its delay cap 50%, its deadline 72 hours. Compare after the full hold.
+Repeat with fresh seeds. Separate clear and stronger approaches,
+reinforcements and abuse controls from parity.
+
+**Reproduction.** After building shared, call `groundStudy(2048, '53')`
+in `dist/balance/groundRound.js`. Repeat separately with `'53-holdout'`.
+One process per run, five-minute ceiling. The tests under `src/balance`
+use a short prefix and a coarser trade grid. Counts include the entire
+order even when the carrier turns or breaks up. All experiment settings
+and retained coefficients are [TUNE].
+
+Each order has its own `SeededStream` label `ground:i`. Cycle S, M, L.
+Draw one to 8, 12 or 20 finished workplaces, respecting catalogue limits.
+Levels I, II, III have weights 70, 25, 5. Use half the F population limit
+at most, otherwise 1,100 plus 110 per site. The same 120 adults on each
+side means equal commitment before the voyage. Soldiers take 5 to 16 of
+20 equal shares. In shuffled order, each of engineer, medic and official
+takes a uniform whole number of the remaining shares. The rest are civilians.
+Draw independently for each side. The attacker has no knowledge of the
+other order. Alternate a present defence putting armed sites first with
+a standing defence in shuffled order. Start a fresh route. Six people die
+in transit without a pilot.
+
+At contact use the Round 51 upper and lower draws at level I, zero range,
+no governor, available responders, established stores from Round 58 and
+no orbital interruption. One paid shot at most per band. The Civil M has
+its own HP, sampled at the same fraction in every paired comparison. Armour
+is II, diversion is a qualifying personal replay. No outside raid is priced.
+
+| Per 2,048 orders, seed 53 | Turned | Wrecked | Repelled ashore | Titles | Title rate |
+|---|---:|---:|---:|---:|---:|
+| Neither | 2,048 | 0 | 0 | 0 | 0% |
+| Armour | 0 | 1,423 | 314 | 311 | 15.19% |
+| Diversion | 0 | 1,422 | 294 | 332 | 16.21% |
+| Both | 0 | 339 | 827 | 882 | 43.07% |
+| No gun, neither | 0 | 0 | 1,986 | 62 | 3.03% |
+| No gun, both | 0 | 0 | 836 | 1,212 | 59.18% |
+| Light turret I, both | 0 | 0 | 933 | 1,115 | 54.44% |
+| Heavy turret and anti-air II, both | 0 | 2,006 | 18 | 24 | 1.17% |
+
+**Pace and response.** With both preparations, 1,709 carriers land
+(83.45%). Of these, 882 take title. The title rate per order is 43.07%
+(95% Wilson interval 40.94–45.22%). The first exchange gives 363 titles
+(17.72%). Keep 25 points of control per full crew, 25% gun cover
+and 15% per extra level, 5% casualties per effective enemy soldier, support
+at one eighth, medical saving up to 65% and delay up to 30% (§29.3).
+At this pace 72, 96 and 120 hours yield 753, 831 and 882 titles. Keep 120
+to let slower fights finish, cap stalemates and release idle works. An
+unprepared carrier still lands under a clear sky. Unlimited posting gives
+1,212 titles there. A front of 25 gives 208 (10.16%). Keep 12, including
+the guards on taken posts. The rest replace losses.
+
+The paired results by size are 257/683, 295/683 and 330/682. One or two
+buildings give 82/348, larger rosters 800/1,700. The all-sites rule makes
+small holdings tougher. Keep both owner thresholds inclusive. A live defence
+gives 445/1,024 titles, first hour 24. A standing order gives 437/1,024,
+first hour 36. No early title. Even 10,000 soldiers joined by 20,000
+more and a later live command cannot take one mine before hour 36.
+A separate settlement at 24 would cut this protection short.
+
+Send 60 more at hour 12, or mobilise 60 more locally. Each extra carrier
+pays its own passage and descent with the store left after the first one.
+All 1,709 launched reinforcements land. Attacker alone, defender alone and
+both together give 1,354, 438 and 888 titles (66.11%, 21.39%, 43.36%).
+No wave restarts the hold.
+
+**One legendary crew member.** Compare all six classes separately on the
+same orders, including the pilot's maximum ordinary trip roll. With both
+preparations the pilot, engineer, soldier and scientist give 954, 885,
+890 and 928 titles. Merchant and diplomat stay at 882. No officer lands
+through a powered screen unprepared. Across both, either alone, neither
+and the clear unprepared approach, the greatest absolute change is 3.52
+points. Reject stacked grades and automatic preparation. The best member
+per class gives at most 5% on that class's own task. No merchant exception
+to §5. A leaflet is a separate choice, outside the calculation.
+
+**Independent check.** On `53-holdout` another 2,048 orders give 0
+unprepared titles through a screen, 43 without one (2.10%) and 876 with
+both preparations against the pair (42.77%, 95% Wilson interval
+40.65–44.93%). The largest hero change is 69 titles (3.37 points).
+The earliest standing loss is hour 36. A 96-hour
+cut would give 817 (39.89%). One or two sites give 84/351. These rates
+depend on the distribution of sizes, crews and defences.
+
+**Limits and counterexamples.**
+
+- On twenty plots, add seventeen level-I depots to a mine, quay and depot.
+  Before and during works the same 770/2,048 fall. No battle state changes.
+  With all depots already finished 1,164 fall (56.84%). Count finished
+  sites even when cheap. Reject a growing denominator during a fight.
+- A rich fleet cannot take all 600 working adults in one load or by
+  repeated draws. After sending 599 the source has 501 residents with
+  one adult. Keep the habitat reserve and that adult on each debit. The
+  floor alone is weak. After just 480 departures, 480 posts stand vacant,
+  extraction falls 72.22%, adults recover on day 82 and skills on day 84
+  in the supplied reference economy. Those 84 days cost 35.76 days of
+  extraction. Do not leave a second workforce at home.
+- Test all 1,001 compositions in tenths of a 120-person party. On each
+  front use the same ladder of 12 to 144 local soldiers in steps of 12,
+  one mine, full carrier HP and both preparations. Include every tie.
+  No composition leads all three. For an open level-I mine five parties win all 12,
+  including 96 soldiers, 12 medics and 12 civilians. With a light turret
+  only 96 soldiers, 12 engineers and 12 medics do. On an armed level-III
+  mine four tie at 9, including 60 soldiers, 24 engineers and 36 medics.
+  All soldiers give 9, 7 and 6. All civilians give zero. With only 5%
+  extra cover per level the coarser 126 parties in fifths leave one common
+  leader (96 soldiers and 24 medics). At 15% neither grid has one.
+- Six protected cases, zero admitted. Test last world, missing or active
+  starter bond, shield at the radius, and grace one millisecond short at
+  both clock speeds. No age guess substitutes for those rights. Test the
+  exposed case separately. After protection a converted port and depot,
+  200 adults, no gun and no local soldier can fall to two people without
+  a minimum. Require 25 departing even with a larger hull. An unprepared
+  order now needs 25 to take the empty defence at hour 36. With 20 local
+  soldiers it takes 25 at hour 62. With 40 it takes 72 at hour 95.
+  The lapse of protection still matters.
+- On one armed mine against 60 soldiers, keep the same stock, residents,
+  survivors and route fraction. Supply a fresh fully prepared M each time.
+  A lone adult cannot start an operation. Out of 120 sent, six die in
+  transit in every split below. No failed control carries over. Resetting
+  voyage fractions on each wave of 30 would miss two deaths. Four minimum
+  loads of 25 leave 20 at home below the minimum for a fifth attempt.
+  All 100 die, five in transit and 95 ashore. The defenders lose 24.
+
+| Loads | Ground dead, attackers / locals | Joined | Damage to hulls | Ore consumed (t) | Ground hours | Title |
+|---|---:|---:|---:|---:|---:|---|
+| 4 × 30 | 114 / 38 | 0 | 367.2 | 3.2 | 72 | No |
+| 3 × 40 | 93 / 60 | 21 | 275.4 | 2.4 | 82 | Yes |
+| 2 × 60 | 74 / 60 | 40 | 183.6 | 1.6 | 70 | Yes |
+| 1 × 120 | 55 / 48 | 59 | 91.8 | 0.8 | 37 | Yes |
+
+**Price on two working worlds.** Use a separate comparison so that a day
+always buys the same basket. Each medium world has 1,100 residents, 600
+working adults and five sites. Three level-III mines work ore, carbon and
+silicon. A level-II quay and housing take the other 75 posts. Each mine
+has 175. These are catalogue crews. Sending 120 leaves exactly 140 on each
+mine, 40 on the quay and 20 in housing. The defending call costs the same
+120 posts only on a living landing. `settleShift` applies the actual
+teams, skills and production curve. Mean daily extraction at home drops
+from 122.151 to 112.380 tonnes. Do not equate 20% fewer hands with 20%
+less output.
+
+One day of output is the original day's gross extraction on that side.
+Freeze other census movements during the order. Allow one game day for
+each outward or return trip. Charge vacancies through closure, each idle
+mine at full loss, and only the crew shortfall on its working hours.
+Use the same 2,048 draws with both preparations, plus the paired unprepared
+turns. These five-site outcomes have their own denominator. Figures below
+are means. Dead count residents, including passage. Each pair of day
+columns gives the loss during the order and then during replacement.
+
+| Outcome | Orders | Attack dead | Local dead | Joined ashore | Home days | Later at home | Local days | Later locally |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Taken | 885 | 35.66 | 49.07 | 84.34 | 0.257 | 2.800 | 1.516 | Title lost |
+| Repelled | 824 | 98.16 | 48.15 | 21.84 | 0.447 | 2.794 | 2.420 | 0.212 |
+| Wreck | 339 | 120 | 0 | 0 | 0.080 | 2.802 | 0 | 0 |
+| Both failure modes | 1,163 | 104.53 | 34.11 | 15.47 | 0.340 | 2.796 | 1.714 | 0.150 |
+| Turned | 2,048 | 11 | 0 | 0 | 0.160 | 0.022 | 0 | 0 |
+
+A wreck also costs its three crew. On a turn 109 return home. A successful
+attack costs the defence 1.116 tonnes of shot ore and passes 63.971 tonnes
+of the remaining ore to the occupier, with §5 claims on the rest. The new
+owner loses a further 0.133 mine days reopening captured sites. Shot ore
+averages 1.144 tonnes across prepared failures. Keep it separate from
+production. The price excludes ship replacement, diversion, fuel, other
+materials and any future income from ownership.
+
+At closure start a daily replacement clock. Fill housing, quay and mines
+in that order. Use settled shifts, neutral governance, full deliveries,
+regular exports and maintained chassis. Imported food and water give no
+local growth credit. Apply ageing, wear, post-age births, census and the
+real school, including class attendance and light steel. No migration,
+new chassis, disease or unemployment deaths in this comparison. Stop at
+the original count of adults and at least the original count in each
+speciality. Charge the net difference from a full original day's extraction
+each day. This measures a staffed economy under fixed conditions. It does
+not predict the future of a specific colony.
+
+After a capture the source reaches 600 adults in 25.68 game days and its
+specialists in 28.23, spending 197.91 kg of light steel. Prepared failures
+give 25.65 and 28.22 days, 192.94 kg. All reach both counts inside 90 days.
+In the first reference pair, vary housing alone. Levels I, II and III
+give 41/45, 25/28 and 20/22 days to adults/skills. Without housing neither
+count returns in 90 days. The deficit in those 90 days is already 30.90
+days of extraction. A bare world needs another source of workers.
+
 ## Round 54. One probe pad per planet, its level sets the starts [TUNE]
 
 O5.25, 2026-12-27. A world has one pad. Full crew: 5, 10 and 15 starts a game day at

@@ -125,6 +125,10 @@ export type {
   BourseOfferReceipt, BourseFuelQuote, BoursePaidLine,
 } from './bourseWire.js';
 export * from './combat.js';
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.141 */
+export * from './groundParty.js';
+export * from './groundLanding.js';
+export * from './groundAssault.js';
 export * from './descent.js';
 export * from './fleetVolley.js';
 export * from './expeditions.js';

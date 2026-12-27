@@ -179,7 +179,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Ground of a battle | Both sides see the attacked world and its buildings | 2026-12-24 | [COMBAT §26](COMBAT.md#26-the-colony-on-the-battlefield) | served | – |
 | One field per range | Orbit, hover and landing each have their own | 2026-12-24 | [COMBAT §25](COMBAT.md#25-planetary-battlefield) | built, full campaign left | O4.22 |
 | Contested landing | Allowed after preparation, helped by a hero | 2026-12-25 | [COMBAT §29](COMBAT.md#29-taking-a-world-by-the-ground) | served, Round 51 | O4.21 |
-| Taking a world by the ground | Inhabitants with trades occupy the buildings, 51 % of them take the world | 2026-12-25 | [COMBAT §29](COMBAT.md#29-taking-a-world-by-the-ground) | specified, numbers to study | O4.23, O4.24 |
+| Taking a world by the ground | Both populations fight by trade. Take 51% of a site and 51% of sites, all on one or two. Standing orders and a 36-hour floor protect an absent defender. Survivors join the colony | 2026-12-27 | [COMBAT §29](COMBAT.md#29-taking-a-world-by-the-ground), [DAT §14.141](DAT.md#14141--taking-a-world-by-the-ground-o423-next-delivery) | shared study measured in [Round 53](BALANCE_LOG.md#round-53-taking-a-world-by-the-ground-o423-tune), unserved. Leaflet specified | O4.23, O4.24 |
 | Trades of the population | Civilians, engineers, medics, officials, soldiers | 2026-12-25 | [DESIGN_GUIDE §4.4](DESIGN_GUIDE.md#44-trades-of-the-population-tune) | implemented, Round 50; full campaign pending | O2.48 |
 | Setting the trades | A radial map: one handle per trade, rungs of 5 %, the five shares always make 100 % | 2026-12-27 | [DESIGN_SYSTEM_APP §14.146](DESIGN_SYSTEM_APP.md) | built, played; full campaign left | O1.97 |
 
