@@ -602,7 +602,7 @@ rate    = 1                                        if present ≥ needed
 | Warehouse | retrieval of a hull, deployment of ground units: time × 1/rate. Never its capacity | 7.4 times longer |
 | Depot | the storage it adds before production brakes × rate. Nothing stored is lost, a delivery may still overfill | base storage + 13.5% of the depots |
 | Telescope | the range it adds to the naked eye × rate, for its owner and for those it is shared with | level 1: 87 pc instead of 260 |
-| Probe pad | probes started in a day × rate, at least one | 1 a day |
+| Probe pad | probes started in a day × rate, at least one. One pad per planet, 5, 10 or 15 a day by level [TUNE] (owner, 2026-12-27, to be served by O5.25; until then 5 per pad, without limit) | 1 a day |
 | Workshop | hull repair a day × rate; articles 1/rate. Chassis already follow their crew | 13.5% |
 | Residential | births it brings × rate | 13.5% |
 | Clinic | illness it removes × rate | 13.5% |

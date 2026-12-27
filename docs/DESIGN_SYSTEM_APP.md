@@ -2356,3 +2356,19 @@ The sound settings have two separate sliders: **Ambience**, for nature and the a
 A closed device or a muted bus stays silent, and the screen says that the sound is off.
 
 With reduced motion (§14.137) the machines hold, and the lights and the sound still tell that the place works.
+
+### 14.144 · Every level and every fitted part is seen (O1.94)
+
+What the player pays for is visible. A level, an upgrade or an accessory changes the model wherever it appears, and first of all in the large view that is opened, turned and explored. The placed model and the large one tell the same truth.
+
+- **Building levels.** The machine of the large view grows with the building: a new part, a second line, a bigger tool, never only a larger size or another colour. Each level keeps what the former one had. Someone who sees level 1 and level 3 side by side names the higher one without reading.
+- **Two buildings do not show the same machine.** The recipe also shows: what goes in and what comes out are the real goods.
+- **Upgrades and accessories.** Each has its own shape, which suggests its use, at its own place on the hull. The object seen in the store is the one seen on the hull. When several slots take the same part, as many are seen.
+- **Enhanced grade.** It adds a working part to the standard shape, beyond the brass bars and the lamp.
+- **Animation.** The added part takes part in the movement (§14.143): a second pump runs, a winch turns, a dish tracks. At rest it stops with the rest.
+- **Removing or losing a part** removes it from the model at once.
+- **Naming.** In the large view, choosing a part gives its name and its purpose (§14.139), with mouse, finger and keyboard.
+
+A part keeps clear of its neighbours: none crosses another, whatever the combination. Far away, on the chart, a simple shape is enough.
+
+`docs/VARIANTS.md` lists every possibility with its state in each view. A variant is « seen » only when its pictures have been compared side by side with those of its neighbours.

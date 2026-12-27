@@ -1,0 +1,172 @@
+# Register of the visible variants (O1.94)
+
+BACKLOG O1.94, DESIGN_SYSTEM_APP §14.144. Every level and every part that can be fitted, and whether the player sees it. Movements belong to `docs/MOVEMENTS.md` (O1.91 to O1.93), interiors to `docs/INTERIORS.md`.
+
+Two views count:
+
+- **Placed**: the model on the colony, on the chart, at the dock or in a battle.
+- **Large**: the model that is opened, turned and explored.
+
+| State | Meaning |
+|---|---|
+| to do | the variant changes nothing in that view |
+| shared | something is drawn, but another variant looks the same |
+| own | the variant has its own shape in the code, not yet judged on pictures |
+| seen | own shape, judged on pictures side by side, with its animation |
+
+The states below come from reading the code on 2026-12-27. None is « seen » yet. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit.
+
+## Buildings: 29 types, three levels, 87 variants
+
+The large view shows the building at its level behind, and one machine in front. That machine is what the player explores. It is chosen by the type of building only: it is the same at the three levels, and several buildings share one. Its speed follows the output, not the level.
+
+| Building | Recipes that must differ | Placed, L1 to L3 | Machine of the large view | Shared with | Machine, L1 | Machine, L2 | Machine, L3 |
+|---|---|---|---|---|---|---|---|
+| telescope | — | own | Tracking array | — | own | to do | to do |
+| probe pad | — | own | Probe cradle | — | own | to do | to do |
+| depot | — | own | Reserve tanks | waterworks | shared | to do | to do |
+| warehouse | — | own | Freight apron | spaceport | shared | to do | to do |
+| mine | each mined resource | own | Crushing line (cryogenic traps for the three gases) | crystal extractor | shared | to do | to do |
+| farm | staple rations, preserved food, cultured meals | own | Hydroponic beds | — | own | to do | to do |
+| waterworks | water, heavy water | own | Reserve tanks | depot | shared | to do | to do |
+| smelter | light steel, heavy steel | own | Pressure vessels | refinery | shared | to do | to do |
+| crystal extractor | each crystal | own | Crushing line | mine | shared | to do | to do |
+| refinery | fuel cells from Ignis crystal, fuel cells from Glace crystal, fuel cells from Virid crystal, fuel cells from Nox crystal | own | Pressure vessels | smelter | shared | to do | to do |
+| fuel cell plant | fuel cells from Ignis crystal, fuel cells from Glace crystal, fuel cells from Virid crystal, fuel cells from Nox crystal | own | Plasma loop | — | own | to do | to do |
+| spaceport | — | own | Freight apron | warehouse | shared | to do | to do |
+| workshop | — | own | Assembly line | — | own | to do | to do |
+| market | — | own | Customs barrier | commerce district | shared | to do | to do |
+| residential | — | own | Passenger lift | casino | shared | to do | to do |
+| lab | field medicine, clinical medicine, advanced medicine | own | Vacuum chamber | research center | shared | to do | to do |
+| clinic | — | own | Medical transfer | — | own | to do | to do |
+| OBS station | — | own | Radio link | diplomatic district, faction HQ | shared | to do | to do |
+| shipyard | — | own | Gantry crane | stargate yard | shared | to do | to do |
+| military district | — | own | Flight trainer | — | own | to do | to do |
+| weapon foundry | — | own | Defence turret | — | own | to do | to do |
+| research center | — | own | Vacuum chamber | lab | shared | to do | to do |
+| diplomatic district | — | own | Radio link | OBS station, faction HQ | shared | to do | to do |
+| casino | — | own | Passenger lift | residential | shared | to do | to do |
+| commerce district | — | own | Customs barrier | market | shared | to do | to do |
+| faction HQ | — | own | Radio link | OBS station, diplomatic district | shared | to do | to do |
+| stargate yard | — | own | Gantry crane | shipyard | shared | to do | to do |
+| terraformer | — | own | Air intake | — | own | to do | to do |
+| artificial planet yard | — | own | Solar collectors | — | own | to do | to do |
+
+## Hulls: nine, with their slots
+
+| Hull | Engine | Armour | Fuel | Radar | Weapon | Accessory | Cargo | Bare hull |
+|---|---|---|---|---|---|---|---|---|
+| fighter | 1 | 1 | 2 | 0 | 1 | 1 | 0 | own |
+| medium combat hull | 2 | 2 | 2 | 2 | 1 | 1 | 0 | own |
+| large combat hull | 2 | 4 | 4 | 4 | 4 | 4 | 4 | own |
+| small cargo hull | 2 | 2 | 2 | 0 | 0 | 1 | 1 | own |
+| medium cargo hull | 2 | 2 | 2 | 0 | 0 | 1 | 4 | own |
+| large cargo hull | 2 | 2 | 4 | 0 | 0 | 2 | 16 | own |
+| small civil hull | 2 | 1 | 2 | 0 | 0 | 1 | 1 | own |
+| medium civil hull | 2 | 2 | 2 | 0 | 0 | 1 | 2 | own |
+| large civil hull | 2 | 2 | 4 | 0 | 0 | 2 | 4 | own |
+
+| Other vessel | Variants | State |
+|---|---|---|
+| Personal ship | one | own |
+| Probe | level 1, 2, 3 | own |
+| Crusader | large combat hull, docking collars by size | own, collars follow the docks |
+
+## Upgrades: 12
+
+On combat and civil hulls they come from `outfitting.ts`, on cargo hulls from `freighters.ts`. An upgrade is drawn once per grade: the number of slots of the hull is not shown.
+
+| Upgrade | Hulls that take it | Placed and large |
+|---|---|---|
+| cargo L1 | large combat hull, small cargo hull, medium cargo hull, large cargo hull, small civil hull, medium civil hull, large civil hull | own on cargo hulls, to do on large combat hull, small civil hull, medium civil hull, large civil hull |
+| cargo L2 | large combat hull, small cargo hull, medium cargo hull, large cargo hull, small civil hull, medium civil hull, large civil hull | own on cargo hulls, to do on large combat hull, small civil hull, medium civil hull, large civil hull |
+| engine L2 | fighter, medium combat hull, large combat hull, small cargo hull, medium cargo hull, large cargo hull, small civil hull, medium civil hull, large civil hull | own |
+| engine L3 | fighter, medium combat hull, large combat hull, small cargo hull, medium cargo hull, large cargo hull, small civil hull, medium civil hull, large civil hull | own |
+| armor L2 | fighter, medium combat hull, large combat hull, small cargo hull, medium cargo hull, large cargo hull, small civil hull, medium civil hull, large civil hull | own |
+| armor L3 | fighter, medium combat hull, large combat hull, small cargo hull, medium cargo hull, large cargo hull, small civil hull, medium civil hull, large civil hull | own |
+| fuel L2 | fighter, medium combat hull, large combat hull, small cargo hull, medium cargo hull, large cargo hull, small civil hull, medium civil hull, large civil hull | own |
+| fuel L3 | fighter, medium combat hull, large combat hull, small cargo hull, medium cargo hull, large cargo hull, small civil hull, medium civil hull, large civil hull | own |
+| OBS L2 | medium combat hull, large combat hull | own |
+| OBS L3 | medium combat hull, large combat hull | own |
+| weapon L2 | fighter, medium combat hull, large combat hull | own |
+| weapon L3 | fighter, medium combat hull, large combat hull | own |
+
+## Accessories: 90, of which 41 enhanced
+
+In the store, the 90 accessories and the 12 upgrades each have their own model (`buildGear` in `props.ts`, 102 different geometries, measured on 2026-12-27, not yet judged on pictures). The hull does not use them: it draws a family shape. The table below is about the hull.
+
+The shape is the one drawn on the hull. The enhanced grade only adds two brass bars and another lamp, except the probe cradle and the beacon, which gain a part. Placed far away, an accessory is a plain box: its shape appears in the fine model only.
+
+| Accessory | Slot | Shape on the hull | Variants with that shape | Standard | Enhanced |
+|---|---|---|---|---|---|
+| beacon transponder | OBS | beacon | 1 | own | own |
+| advanced refueling system | accessory | canisters | 20 | shared | none in the catalogue |
+| apothecary still | accessory | canisters | 20 | shared | shared |
+| arc furnace | accessory | canisters | 20 | shared | shared |
+| berth module | cargo | canisters | 20 | shared | shared |
+| bilge purifier | accessory | canisters | 20 | shared | shared |
+| cell decompressor | accessory | canisters | 20 | shared | shared |
+| colonizer | cargo | canisters | 20 | shared | none in the catalogue |
+| cryo larder | accessory | canisters | 20 | shared | shared |
+| cryo stasis pod | accessory | canisters | 20 | shared | shared |
+| electrolysis vat | accessory | canisters | 20 | shared | shared |
+| electrolyzer | accessory | canisters | 20 | shared | shared |
+| electrolyzer L2 | accessory | canisters | 20 | shared | shared |
+| fab bay | accessory | canisters | 20 | shared | shared |
+| hull patch kit | accessory | canisters | 20 | shared | shared |
+| hydroponic run | accessory | canisters | 20 | shared | shared |
+| med synth | accessory | canisters | 20 | shared | shared |
+| repair cassette | accessory | canisters | 20 | shared | none in the catalogue |
+| salvo router | accessory | canisters | 20 | shared | none in the catalogue |
+| smelting run | accessory | canisters | 20 | shared | shared |
+| vivarium | accessory | canisters | 20 | shared | shared |
+| cell cracker | fuel | coiled tube | 2 | shared | shared |
+| heat recycler | fuel | coiled tube | 2 | shared | shared |
+| course optimizer | engine | coiled tube, lit | 5 | shared | shared |
+| escape thrusters | engine | coiled tube, lit | 5 | shared | shared |
+| gravity sling | engine | coiled tube, lit | 5 | shared | shared |
+| jump primer | engine | coiled tube, lit | 5 | shared | shared |
+| trim vanes | engine | coiled tube, lit | 5 | shared | shared |
+| metamorphic hull | accessory | collar plates | 1 | own | none in the catalogue |
+| probe cradle | cargo | cradle | 1 | own | own |
+| gyro stabilizers | accessory | gyroscope | 1 | own | own |
+| deep scan pulse | OBS | mast and dish | 5 | shared | shared |
+| haggler matrix | accessory | mast and dish | 5 | shared | shared |
+| signal mirror | OBS | mast and dish | 5 | shared | shared |
+| stargate caller | accessory | mast and dish | 5 | shared | shared |
+| survey suite | OBS | mast and dish | 5 | shared | shared |
+| solar sails | fuel | sails | 1 | own | own |
+| ballast shielding | armor | slats | 3 | shared | shared |
+| cargo netting | cargo | slats | 3 | shared | shared |
+| flare dampers | armor | slats | 3 | shared | shared |
+| claim rig | accessory | small crane | 9 | shared | none in the catalogue |
+| docking clamps | accessory | small crane | 9 | shared | shared |
+| harvest rig | accessory | small crane | 9 | shared | none in the catalogue |
+| junk collector | accessory | small crane | 9 | shared | none in the catalogue |
+| kedge winch | accessory | small crane | 9 | shared | shared |
+| mooring winch | accessory | small crane | 9 | shared | shared |
+| ore hopper | cargo | small crane | 9 | shared | shared |
+| ram scoop | fuel | small crane | 9 | shared | shared |
+| salvage grapnel | accessory | small crane | 9 | shared | shared |
+
+## Printed plans: 27
+
+A plan is carried, never fitted: it is a token with the sign of its building in the store and in the hold. telescope, probe pad, depot, warehouse, mine, farm, waterworks, smelter, crystal extractor, refinery, fuel cell plant, spaceport, workshop, market, residential, lab, clinic, OBS station, shipyard, military district, weapon foundry, research center, diplomatic district, casino, commerce district, faction HQ, stargate yard. State: own.
+
+## Combat units: 6 types, three levels
+
+| Unit | Placed, L1 to L3 | Large, L1 to L3 |
+|---|---|---|
+| light turret | own | own |
+| heavy turret | own | own |
+| orbital cannon | own | own |
+| ground tank | own | own |
+| anti-air tank | own | own |
+| combined tank | own | own |
+
+## Counts
+
+| Family | Variants | Own in the large view | Shared | To do |
+|---|---|---|---|---|
+| Machines of the buildings | 87 | 10 | 19 | 58 |
+| Accessories | 90 | 9 | 81 | 0 |
