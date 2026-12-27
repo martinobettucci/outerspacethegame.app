@@ -29,6 +29,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/sun-wind-u/MISSION.md` | `sun-wind` (O5.30, O5.31 : champ solaire et éolienne, règles, trois niveaux, modèles, écrans, Round 59) | lancement le 27/12 à 23:05 (charge prévue : 90 min, 6 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/port-services-u/MISSION.md` | `port-services` (O3.10 : les services d’un port se vendent, migration 146, Round 61) | lancement le 27/12 à 22:55 (charge prévue : 90 min, 5 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/generic-mine-u/MISSION.md` | `generic-mine` (O5.34 : une mine de niveau 3 devient une mine générique, migration 147, Round 62) | lancement le 27/12 à 22:45 (charge prévue : 75 min, 4 % de la semaine Codex, 3 Go) |
+| `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/flying-radar-u/MISSION.md` | `flying-radar` (O1.102 : le radar d’une coque en vol montre ce qu’il couvre) | lancement le 27/12 à 23:23, avant la fin des essais de building-posts : défaut vu en jeu par le responsable (charge prévue : 25 min, 1 % de la semaine Codex, 2 Go) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 

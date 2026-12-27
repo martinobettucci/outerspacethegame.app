@@ -94,6 +94,9 @@ produce.** Scarcity, logistics and diplomacy are the game.
 - A player can **ping any planet within scope**.
 - New zones/planets are discovered by traveling there or by sending a **probe**
   to map the void. Exploration requires the right equipment/capacity.
+- **The radar of every hull counts as sight** (O1.102). What its circle covers is
+  on the chart, whether the hull is stopped or in flight, and leaves the chart
+  once the circle has passed, unless another instrument still sees it.
 
 ---
 
