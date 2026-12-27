@@ -52,25 +52,25 @@ test('Make room at Rysh, build two markets, quote both trades and land at Kepler
   }
   await shot('04-access');
   const station = page.getByRole('region', { name: 'Building settings' });
-  for (const n of [20, 18]) {
+  // The planet yard takes a place that changes with the career. Each market
+  // replaces the last depot of the city, read on the screen.
+  for (let placed = 0; placed < 2; placed++) {
+    const name = (await button(/^Tile \d+ — depot L3/i).last().getAttribute('aria-label'))!;
+    const n = Number(/\d+/.exec(name)![0]);
     const tile = plot(n);
-    if (await button(new RegExp('Tile ' + n + ' — depot L3', 'i')).count()) {
-      await focus(tile);
-      await key('Enter');
-      await expect(station).toBeVisible();
-      await button('Demolish', station).click();
-      await shot('05-return-' + n);
-      await confirmSpend(page);
-      await expect(tile).toHaveCount(0, { timeout: 35000 });
-    }
-    if (!(await tile.count())) {
-      await choose('market');
-      await focus(tile);
-      await key('Enter');
-      await confirmSpend(page);
-      await expect(tile).toHaveAttribute('data-occupied', 'true', { timeout: 9500 });
-      await shot('06-order-' + n);
-    }
+    await focus(tile);
+    await key('Enter');
+    await expect(station).toBeVisible();
+    await button('Demolish', station).click();
+    await shot('05-return-' + n);
+    await confirmSpend(page);
+    await expect(tile).toHaveCount(0, { timeout: 35000 });
+    await choose('market');
+    await focus(tile);
+    await key('Enter');
+    await confirmSpend(page);
+    await expect(tile).toHaveAttribute('data-occupied', 'true', { timeout: 9500 });
+    await shot('06-order-' + n);
   }
   await expect(page.getByLabel('Active works')).toHaveCount(0, { timeout: 59000 });
   await expect(button(/^Tile \d+ — market L1/i)).toHaveCount(2);

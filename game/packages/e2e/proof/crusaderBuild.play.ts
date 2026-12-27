@@ -137,7 +137,9 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
     await closeHold();
   };
 
-  // --- The ferry takes star-fuel first: the keel fills its tank from it ---
+  // --- The ferry takes star-fuel first. The new hull draws its first tank
+  // from the same store, so the ferry fills its own tank only once the gas of
+  // the probe is aboard. It needs none between Ormir and its orbit. ---
   await command(page, ferry);
   await move(/Gas/i, hold, true);
 
@@ -181,10 +183,6 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await confirmSpend(page);
   await expect(yard).toContainText(/Under construction|Northlight/);
   await key('Escape');
-  await command(page, ferry);
-  await openTab(helm(ferry), 'Berth');
-  await button('Refuel', helm(ferry)).click();
-  await expect(notice).toContainText('Tank refueled.');
 
   // --- Crew and provisions, as every new Crusader -------------------------
   await button('Fleet', nav).click();
@@ -243,6 +241,11 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await move(/Gas/i, hold, false);
   ashore = false;
   await deliver(/Gas/i, gas - hold);
+  await toShore();
+  ashore = true;
+  await openTab(helm(ferry), 'Berth');
+  await button('Refuel', helm(ferry)).click();
+  await expect(notice).toContainText('Tank refueled.');
   await deliver(/Light steel/i, steel);
   await deliver(/\bOre\b/i, ore);
   await deliver(/Silicon/i, silicon);
