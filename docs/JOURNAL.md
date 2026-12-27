@@ -11604,3 +11604,12 @@ An inspection takes its proximity from the focus of its camera to the power 0.6:
 **The demonstrations wait like a player** (`db/finishWorks.ts`). A site that misses a good ends later than announced, so they read its end again instead of trusting the one given at the order. The probe pad of `evacuation watch` was used before its end, and the gate store missed 0.58 T of silicon at the second harvest: its reserve goes from 220 to 230 T.
 
 **Integration.** Merged after O2.52. Units: shared 2802, server 3658, client 10695. Database: the whole suite was played at ×3600, 1 671 cases. Four tests did not know the new rule at that speed and were corrected: the residents eat while a hull is built (`crusader`), a reading of the store ignored the speed (`spendReview`), and the smelter of a yard turns ore into steel while a ship waits (`machining`). One file froze once on its 100 000 worlds (`spawn-full-sky`) and held the 18 files after it; the 19 files then passed together, and this one passed six more times. Browser 10 of 10, played proof 6 of 6 on a computer and a phone, in English and French.
+
+## 2026-12-27 — Fifteen journey files follow the screen (O6.83)
+
+- **Stale expectations.** The Bourse share goes to 100 %, the course sheet takes the focus itself, a level 2 hold reads « conteneurs ×3, cargos seulement », the Codex row reads « Hail window », the chart has a French name, and tile 19 of Rysh carries the planet yard.
+- **Shared worlds.** `serviceCrew` gives its tonne back after each view. `crusaderBuild` delivers all its gas first, because each departure of the ferry fills its tank at Ormir.
+- **Waiting.** `characterFaces` waits for the answer of the server before it reads the new recruit. `gateLost` gives the reports 20 s. In the backup display, `raid` selects the repaired tile with the pointer the second time: the repair lasts less than a minute, and the keyboard is proved the first time.
+- **The wheel.** `wheelTo` stopped when a control stood at the middle of the glass and was still cut by its panel. It now makes small turns, down then up. This helper serves many journeys.
+
+**Checked.** Types, 91 of 91 gestures, table of the campaign without error. None of these journeys is replayed yet: the campaign plays them next.
