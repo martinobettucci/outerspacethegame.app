@@ -11619,7 +11619,7 @@ An inspection takes its proximity from the focus of its camera to the power 0.6:
 - **`primer`.** The world of its captain limits the workshop to level 1, and the flight plan needs level 2, so the preparation stopped. `primerWorld()` picks the first address whose world teaches the jump primer and allows every level of the plan. The preparation, the journey and the unit test read the same draw. Raising the limit of the old world was set aside: the limit is a rule of the game.
 - **`farHabitat`.** The career pays the last part of the hull two game days before it opens. At ×60 that is 48 real minutes, and the journey started with 27 minutes left. The campaign now prepares it at ×3600 and waits one minute.
 
-**Checked.** Types, 26 unit tests, 91 of 91 gestures, table of the campaign without error. The `primer` career was prepared to its end on an empty local database, in 33 seconds. Neither journey is replayed yet: the campaign plays them next.
+**Checked.** Types, 26 unit tests, 91 of 91 gestures, table of the campaign without error. The `primer` career was prepared to its end on an empty local database, in 33 seconds. First replay on 27 December: both start from the right state and go further. `primer` then missed the confirmation of its French order, and `farHabitat` refused a decimal comma in the fuel reading. Both are corrected and wait for their next replay, with `freight`, whose missing silicon depends on the store.
 
 ## 2026-12-27 — O5.27: three foods that both peoples eat, and a farm that makes several
 
