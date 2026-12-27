@@ -11738,3 +11738,9 @@ The focused rate and lock checks failed first, then passed, as did the checks of
 - [The study](MOVEMENTS.md) covers 29 buildings at three levels. The mine has two plans. The placed models have three separate pivots. The front machines in inspection use 20 mechanisms across the catalogue, including the gas well.
 - The water plant comes first. The study separates the two fans from their casings and describes how the bridge lifts its probe before travel. The proposed drives share the activity reading with lights and sound.
 - O1.91 stays open for review and animation. The figures for 40 sites come from the source. Clearance, sound balance and performance still need proof. This step changes no player behaviour.
+
+## 2026-12-27 — Port services (O3.10)
+
+EXCHANGE §12, DAT §14.152. A signature covers landing and the stay. A day begun belongs to the host. A prepaid workshop order sets aside the steel on hand and stops when it runs out. The unused share returns in kind through Claims, so a full ship can still leave. A second ship on site can pay for the needs of a newly crewed hull before deployment. Ally reduction is half [TUNE]. The port keeps the vital floor of works even without a setting. Prices and receipts follow the same payment path as a sale.
+
+Local checks pass for all four package types, the shared, server and client builds, 17,421 unit tests and 91 configuration tests. The two clocks cover the stop at the last funded point, the two steels, an overdue parking day and the rolling account. Round 61 gives a break-even point of 126 calls in 30 days at fair replacement prices without freight. Verification of migration 146, database integration at both speeds, crossed orders and six played views of `commerce services` remains open.

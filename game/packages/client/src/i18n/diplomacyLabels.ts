@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/DESIGN_SYSTEM_APP.md §14.124 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -236,7 +237,7 @@ const en = {
   acceptGuests: 'Accept guests',
   guestServices: 'Guest services',
   workshopRepairs: 'Workshop repairs',
-  yourStockFundsRepairsFor: 'Your stock funds repairs for eligible docked ships.',
+  yourStockFundsRepairsFor: 'Your ships use your steel automatically. Visitors order repairs at your posted price.',
   anActiveWorkshopIsNeeded: 'An active workshop is needed before repairs begin.',
   saveGuestServices: 'Save guest services',
   sanctuaryActiveEveryVisitingCombat:
@@ -691,7 +692,7 @@ const fr: typeof en = {
   acceptGuests: 'Accueillir les visiteurs',
   guestServices: 'Services aux visiteurs',
   workshopRepairs: 'Réparations en atelier',
-  yourStockFundsRepairsFor: 'Votre stock finance les réparations des vaisseaux admissibles à quai.',
+  yourStockFundsRepairsFor: 'Vos vaisseaux utilisent automatiquement votre acier. Les visiteurs commandent les réparations au tarif affiché.',
   anActiveWorkshopIsNeeded: 'Un atelier actif est nécessaire pour lancer les réparations.',
   saveGuestServices: 'Enregistrer les services',
   sanctuaryActiveEveryVisitingCombat:

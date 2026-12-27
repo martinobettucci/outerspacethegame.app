@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -147,8 +148,8 @@ export async function canUseTrade(
     || (await privilegesAt(db, bodyId, rule.ownerId)).neutralGround;
 }
 
-/** A policy change must cut off both an installed garrison's orders and
- * the host's automatic repair subsidy at the same physical instant. */
+/** Settle a loss of workshop permission at the same instant as a change
+ * to the orders of an installed garrison. */
 export async function refreshDiplomaticRights(
   client: pg.PoolClient, players: string[], nowMs = Date.now(),
 ) {

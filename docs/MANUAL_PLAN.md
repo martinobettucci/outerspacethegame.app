@@ -1080,3 +1080,7 @@ Spec: `DESIGN_SYSTEM_APP.md` §14.147. Flight chapter, both languages, in the pa
 ## 10.132 — What extra people do (O5.26)
 
 Spec: `DESIGN_SYSTEM_APP.md` §14.153. Passage of the services in the chapter on output, both languages: more workers than recommended add nothing and would be more useful elsewhere; a military line slows with too many people, as an industry does; a building with no delay, range or quantity does not follow its crew. The staff setting of each building says which case it is.
+
+## 10.133 — Services of a port (O3.10)
+
+Trade and flight, both languages, DESIGN_SYSTEM_APP §14.156. Show where to read prices before landing and where to post them. Explain a day begun, ordinary eviction, collection, alliance, private reserve, explicit gifts, earnings and use. Explain that an owner's automatic repairs and a visitor's prepaid work differ. Give the way to find the return in Claims. Show how a pilot of another people receives water, meals, cells and air before taking out a bought hull. With an empty hold, sign a fuel maximum only after reading the return fuel. With a dry tank, a second ship can pay, or bring supplies and carry a stored hull away. Read every figure from the shared rules. Give no terms of the fair value.

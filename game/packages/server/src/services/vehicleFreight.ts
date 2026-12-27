@@ -1,3 +1,8 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+import type { PortOrder } from '@atg/shared';
+import { recomputePlanetRates } from '../sim/rebase.js';
+import { leaveParking } from './portLedger.js';
+import { collectVisit } from './portSale.js';
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/VEHICLE_FREIGHT.md | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
@@ -209,7 +214,7 @@ async function landHull(
   );
   if (!packed) throw missing();
   await c.query(
-    `UPDATE ships s SET status='warehoused',freight_ship_id=NULL,freight_orders=NULL,owner_id=$2,
+    `UPDATE ships s SET status='warehoused',port_collection=false,freight_ship_id=NULL,freight_orders=NULL,owner_id=$2,
        docked_body_id=b.id,warehouse_id=$4,x=b.x,y=b.y
      FROM bodies b WHERE b.id=$3 AND s.id=$1 AND s.status='cargo'`, [hull, player, body, berth.warehouse],
   );
@@ -257,15 +262,15 @@ async function lockWorldBerth(c: pg.PoolClient, player: string, shipId: string, 
 /** Caller owns the transaction. Serialize room claims at the port, then
  * hold claims at the carrier. Inspect commitments AFTER the last lock. */
 export async function moveVehicleFreight(
-  c: pg.PoolClient, player: string, shipId: string, order: FreightOrder, at = Date.now(),
+  c: pg.PoolClient, player: string, shipId: string, order: FreightOrder, at = Date.now(), sale?: PortOrder,
 ) {
   const { vehicleId, kind, direction } = order;
   const bodyId = order.bodyId ?? null;
   await lockGround(c, {
-    worlds: [bodyId],
+    worlds: [bodyId], port: kind === 'ship' && !!bodyId,
     hulls: async () => (await c.query<{ id: string }>(
       'SELECT id FROM ships WHERE id=ANY($1::uuid[]) AND (owner_id=$2 OR freight_ship_id=$3)',
-      [[shipId, order.carrierId, kind === 'ship' ? vehicleId : null].filter(Boolean), player, shipId],
+      [[shipId, sale?.payerId, order.carrierId, kind === 'ship' ? vehicleId : null].filter(Boolean), player, shipId],
     )).rows.map((hull) => hull.id),
   });
   const berth = order.carrierId
@@ -316,6 +321,10 @@ export async function moveVehicleFreight(
              'retaliate',combat_retaliate,'evade',combat_evade,'tactic',combat_tactic),docked_at=NULL,warehouse_id=NULL,hover_body_id=NULL,cargo='{}' WHERE id=$1`, [vehicle.id, ship.id],
       );
       await transition(c, 'storage', vehicle.id, at, { active: false });
+      if (bodyId && world && !world.port.own) {
+        await leaveParking(c, vehicle.id, at);
+        await recomputePlanetRates(c, bodyId, at);
+      }
     }
   } else if (!world) {
     await c.query("UPDATE ground_units SET status='stored',ship_id=$2 WHERE id=$1", [vehicle.id, colony!.id]);
@@ -328,7 +337,10 @@ export async function moveVehicleFreight(
         [vehicle.id, bodyId, room.id],
       );
     } else {
+      if (!world.port.own || sale) await collectVisit(c, ship, world.port.id,
+        await visitorRule(c, world.port.id, player), 'parking', at, sale);
       await landHull(c, vehicle.id, player, world.port.id, at, { warehouse: room.id, guest: !world.port.own });
+      if (sale) await recomputePlanetRates(c, world.port.id, at);
     }
   }
 }

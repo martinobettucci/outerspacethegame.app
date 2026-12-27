@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.3, 11.7 | docs/DESIGN_GUIDE.md §3.5 | docs/GAME_BOOK.md §7, §13 | docs/DAT.md §14.106 */
 /**
  * The only place where a price asked in a good is paid. A ship pays through
@@ -114,7 +115,11 @@ export async function settlePayment(c: pg.PoolClient, order: {
   const received = bundle(resource, parts, fuel);
   if (fuel && parts.fuelT > 0) {
     if (parts.fromHoldT) changeCargo(ship, fuel, -parts.fromHoldT);
-    if (parts.fromTankT) await setTankBalance(c, ship, nowMs, tank.units - parts.fromTankT);
+    if (parts.fromTankT) {
+      const remaining = tank.units - parts.fromTankT;
+      if (remaining === tank.units) unavailable(notices.chooseDifferentAmount);
+      await setTankBalance(c, ship, nowMs, remaining);
+    }
     await observe(c, 'fuel_payment', null, nowMs, {
       world: order.bodyId, ship: ship.id, payer: ship.owner_id, channel: order.channel,
       resource, due: dueT, replaced: parts.replacedT, fuel,

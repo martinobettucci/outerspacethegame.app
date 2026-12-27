@@ -1,3 +1,8 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+import { type PortOrder, occupiesDock } from '@atg/shared';
+import { visitorRule } from './diplomacyAccess.js';
+import { collectVisit } from './portSale.js';
+import { costsAtPort } from './portPrices.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { followWorks } from './works.js';
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
@@ -189,6 +194,8 @@ export interface ShipView {
   waitingForBerth?: boolean;
   /** Docked on a world without an active spaceport: storage is refused. */
   withoutPort?: boolean;
+  portCollection?: boolean;
+  hasPortReceipts?: boolean;
   /** Règles d'auto-trade du survol (GB §7). */
   autoTrade: { resource: string; belowT: number; buyT: number }[];
   /** W6c-b1 : items en soute (un conteneur chacun). */
@@ -391,6 +398,7 @@ export async function fleet(
                    THEN trunc((e.payload->>'landedAtMs')::numeric) = extract(epoch FROM s.docked_at)*1000
                    ELSE false END) AS visit_check_at,
       (SELECT name FROM bodies WHERE id=s.docked_body_id AND body_type='planet' AND s.status IN ('warehoused','docked')) AS berth_name,
+      EXISTS(SELECT FROM port_receipts WHERE player_id=s.owner_id AND (ship_id=s.id OR payer_id=s.id)) AS has_port_receipts,
       (SELECT ${rateSql('q','spaceport')} FROM bodies q WHERE q.id=s.docked_body_id) AS quay_rate,
       (SELECT ${openBerthSql('q','s.id')} FROM bodies q WHERE q.id=s.docked_body_id) AS quay_berth,
       (s.status='docked' AND s.docked_body_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM buildings
@@ -502,6 +510,8 @@ export async function fleet(
       status: r.status,
       ...(r.berth_name?{berthName:r.berth_name}:{}),
       ...(r.berth_without_port && { withoutPort: true }),
+      ...(r.port_collection && { portCollection: true }),
+      ...(r.has_port_receipts && { hasPortReceipts: true }),
       ...(r.visit_check_at ? { visitCheckAt: new Date(r.visit_check_at).toISOString() } : {}),
       ...(opensAt !== null && { quayOpensAt: new Date(opensAt).toISOString() }),
       ...(r.custody?{custody:r.custody}:{}),
@@ -2025,7 +2035,7 @@ export async function landOnClient(
   client: pg.PoolClient,
   playerId: string,
   shipId: string,
-  opts: { nowMs?: number; timeScale?: number } = {},
+  opts: { nowMs?: number; timeScale?: number; sale?: PortOrder } = {},
 ): Promise<{ bodyId: string }> {
   const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
@@ -2063,7 +2073,7 @@ export async function landOnClient(
     throw new CommandError('not_available', notices.hoverOverPlanetLanding);
   }
   await requirePortMovement(client, ship, nowMs);
-  await completeLanding(client, ship, body.id, nowMs, timeScale);
+  await completeLanding(client, ship, body.id, nowMs, timeScale, opts.sale);
   return { bodyId: body.id };
 }
 
@@ -2091,8 +2101,8 @@ export async function undockShip(
     const { rows: over } = await client.query(
       `SELECT owner_id FROM bodies WHERE id = $1`, [ship.docked_body_id],
     );
-    // The host no longer pays for dockside repairs. At home the same
-    // rebase chooses whether hover fuel comes from local stock or tanks.
+    // Close any prepaid repair and stay. At home the same rebase
+    // chooses whether hover fuel comes from local stock or tanks.
     if (over[0]?.owner_id) await recomputePlanetRates(client, ship.docked_body_id, nowMs);
     if (over[0]?.owner_id !== playerId) {
       await requireFlightStores(client,ship,nowMs);
@@ -2110,8 +2120,8 @@ export async function undockShip(
 
 /**
  * Ravitaillement depuis un monde POSSÉDÉ (GB §13) — à quai, en survol ou
- * échoué au-dessus. v1 : jamais depuis le monde d'autrui (le commerce de
- * carburant passe par le marché/l'hospitalité). Un échoué ravitaillé
+ * échoué au-dessus. À l’étranger, le pilote achète du carburant à la
+ * pompe du port, au marché ou par hospitalité. Un échoué ravitaillé
  * repasse en survol. Verrou corps AVANT vaisseau (convention anti-deadlock,
  * DAT §8).
  */
@@ -2538,7 +2548,13 @@ export async function warehouseShip(
   shipId: string,
   opts: { nowMs?: number; warehouseId?: string } = {},
 ): Promise<{ bodyId: string; crewReleased: number }> {
-  return orderTransaction(pool, async (client) => {
+  return orderTransaction(pool, client => warehouseOnClient(client, playerId, shipId, opts));
+}
+
+export async function warehouseOnClient(
+  client: pg.PoolClient, playerId: string, shipId: string,
+  opts: { nowMs?: number; warehouseId?: string; sale?: PortOrder },
+) {
     const nowMs = opts.nowMs ?? Date.now();
     const ship = await lockStationedShip(client, playerId, shipId);
     // W8 : le CRUSADER ne s'entrepose pas (il ne touche jamais le sol).
@@ -2555,6 +2571,8 @@ export async function warehouseShip(
     const { warehouseId, guest } = await selectWarehouse(
       client, ship.docked_body_id, playerId, ship.hull_size, opts.warehouseId,
     );
+    if (guest || opts.sale) await collectVisit(client, ship, ship.docked_body_id,
+      await visitorRule(client, ship.docked_body_id, playerId), 'parking', nowMs, opts.sale);
     // Libération d'équipage — le SEUL point de sortie du lien (GB §12).
     const { rows: released } = await client.query(
       `UPDATE npcs SET bound_host_type = NULL, bound_host_id = NULL
@@ -2564,14 +2582,13 @@ export async function warehouseShip(
     );
     await client.query(
       `UPDATE ships SET status='warehoused', docked_at=NULL,
-         warehouse_id=$2, guest_parked=$3 WHERE id=$1`,
+         warehouse_id=$2, guest_parked=$3, port_collection=false WHERE id=$1`,
       [shipId, warehouseId, guest],
     );
     await stored(client,nowMs,{vessel:shipId})
     await rebaseShipDrain(client, { ...ship, status: 'warehoused' }, nowMs, 'none');
     await recomputePlanetRates(client, ship.docked_body_id, nowMs);
     return { bodyId: ship.docked_body_id, crewReleased: released.length };
-  });
 }
 
 /**
@@ -2610,15 +2627,19 @@ export async function retrieveShip(
     }
     await requireVesselAccess(client, playerId, ship);
     const berth = await checkBerth(client, ship.docked_body_id, ship, true);
-    if (!berth.visitor.owner) await requireLaunchCrew(client, ship, nowMs);
-    else await requireWorldService(client,ship.docked_body_id,'civilLanding',true);
+    const toOrbit = !berth.visitor.owner && occupiesDock(ship.hull_category, ship.hull_size) &&
+      await costsAtPort(client, ship.docked_body_id, berth.visitor.ally, ['berth']);
+    if (!berth.visitor.owner) {
+      await requireLaunchCrew(client, ship, nowMs);
+      if (toOrbit) await requireFlightStores(client, ship, nowMs);
+    } else await requireWorldService(client,ship.docked_body_id,'civilLanding',true);
     // W9d mooring_winch : redéploiement accéléré [TUNE].
     const hours =
       (SHIP_RETRIEVE_HOURS[ship.hull_size as 's' | 'm' | 'l'] ?? 1) *
       retrieveTimeMult(Array.isArray(ship.accessories) ? ship.accessories : []) /
       await serviceRateOf(client, ship.docked_body_id, 'warehouse');
     const readyAt = new Date(nowMs + (hours * 3_600_000) / timeScale);
-    await enqueue(client, 'ship_retrieved', readyAt, { shipId: ship.id, bodyId: ship.docked_body_id, ownerId: playerId });
+    await enqueue(client, 'ship_retrieved', readyAt, { shipId: ship.id, bodyId: ship.docked_body_id, ownerId: playerId, toOrbit });
     return { readyAt };
   });
 }
@@ -2713,6 +2734,8 @@ export async function relocateShipForTest(
     if (over[0]?.owner_id === ship.owner_id) {
       await recomputePlanetRates(client, bodyId, nowMs);
     }
+    if (ship.docked_body_id && ship.docked_body_id !== bodyId)
+      await recomputePlanetRates(client, ship.docked_body_id, nowMs);
     // Survol étranger : l'auto-trade s'arme comme aux vraies entrées.
     await armAutoTradeOnHover(client, shipId, nowMs);
   });

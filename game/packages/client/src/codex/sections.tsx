@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/MANUAL_PLAN.md §§5, 10.128 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -108,6 +109,7 @@ import { Passage } from './help';
 import { CODEX_FACTS } from './facts.ts';
 import { mealsCopy } from './mealsCopy';
 import { peoplesCopy } from './peoplesCopy';
+import { portCopy } from './portCopy';
 import { mealWords } from '../i18n/mealWords';
 import { foodShare } from '../components/FoodValue';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
@@ -505,6 +507,8 @@ function FlightBody() {
       <p>{copy.order}</p>
       <h3>{copy.tabsTitle}</h3>
       <p>{copy.tabs}</p>
+      <Passage topic="portServices" />
+      {portCopy(lang).map((text, i) => <p key={i}>{text}</p>)}
       <h3>{copy.engineTitle}</h3>
       <p>{copy.engine}</p>
       <ul>

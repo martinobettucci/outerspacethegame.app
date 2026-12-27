@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Migrations framework”; docs/SCHEMA.md §Conventions; CLAUDE.md §24. */
 /**
  * Migrateur SQL minimal et explicite (CLAUDE.md §24) : applique dans l'ordre
@@ -16,6 +17,23 @@ const MIGRATIONS_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '../../migrations',
 );
+
+/** @spec docs/SCHEMA.md §146. Runs in the migration transaction. */
+export async function settleLegacyPorts(client: pg.PoolClient, at: number) {
+  // A rate is in game days. SQL alone cannot know which clock runs
+  // this universe. Settle both sides of the old rate together.
+  const { rows } = await client.query<{ id: string }>(
+    `SELECT DISTINCT b.id FROM bodies b JOIN ships s ON s.docked_body_id=b.id
+     WHERE s.status='docked' AND s.owner_id IS DISTINCT FROM b.owner_id
+       AND s.hull_repair_hp_per_day>0 ORDER BY b.id`,
+  );
+  if (rows.length) {
+    const { lockGround } = await import('../services/hullLocks.js');
+    const { recomputePlanetRates } = await import('../sim/rebase.js');
+    await lockGround(client, { ports: rows.map(r => r.id) });
+    for (const { id } of rows) await recomputePlanetRates(client, id, at);
+  }
+}
 
 export async function runMigrations(
   pool: pg.Pool,
@@ -46,6 +64,7 @@ export async function runMigrations(
         await client.query('BEGIN');
         try {
           await client.query(sql);
+          if (file === '146_port_services.sql') await settleLegacyPorts(client, Date.now());
           await client.query(
             'INSERT INTO schema_migrations (name) VALUES ($1)',
             [file],

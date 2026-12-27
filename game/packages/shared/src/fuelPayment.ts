@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.7 | docs/GAME_BOOK.md §13 | docs/DESIGN_GUIDE.md §3.5, §11.2 | docs/DAT.md §14.106 */
 /**
  * One payment, wherever it is made: the asked good first, then one type of
@@ -16,6 +17,10 @@ export const FUEL_RATE_MIN = 0.001;
 export const FUEL_RATE_MAX = 1000;
 /** A quantity below this is a rounding residue, as in the holds and the tolls. */
 const RESIDUE_T = 1e-9;
+
+/** A rounding difference can never cover the whole price of a small supply
+ * or its conversion into fuel. Keep the existing absolute limit too. */
+const covers = (held: number, due: number) => due - held <= Math.min(RESIDUE_T, due * 1e-9);
 
 export type FuelRates = Record<ResourceId, Record<StarFuel, number>>;
 
@@ -66,7 +71,7 @@ export function splitPayment(input: {
   const { resource, dueT, fuel, cargo } = input;
   const good = Math.max(0, Number(cargo[resource] ?? 0));
   const same = resource === fuel;
-  const covered = good + RESIDUE_T >= dueT;
+  const covered = covers(good, dueT);
   const goodT = covered ? Math.min(good, dueT) : good;
   const replacedT = covered ? 0 : dueT - goodT;
   const fuelT = replacedT * (same ? 1 : input.rate);
@@ -76,7 +81,7 @@ export function splitPayment(input: {
   const rest = fuelT - fromHoldT;
   const fromTankT = Math.min(free, rest);
   const shortT = rest - fromTankT;
-  return { goodT, replacedT, fuelT, fromHoldT, fromTankT, shortT: shortT <= RESIDUE_T ? 0 : shortT };
+  return { goodT, replacedT, fuelT, fromHoldT, fromTankT, shortT: covers(fromHoldT + fromTankT, fuelT) ? 0 : shortT };
 }
 
 /** Fuel of an unattended payment: a type that the hold covers alone, the
@@ -95,7 +100,7 @@ export function unattendedFuel(input: {
       tankT: input.tank.fuel === fuel ? input.tank.units : 0,
     }),
   }));
-  const carried = offers.filter(({ parts }) => parts.fromHoldT + RESIDUE_T >= parts.fuelT)
+  const carried = offers.filter(({ parts }) => covers(parts.fromHoldT, parts.fuelT))
     .sort((a, b) => a.parts.fuelT - b.parts.fuelT);
   return carried[0] ?? offers.find(({ fuel, parts }) => fuel === input.tank.fuel && !parts.shortT) ?? null;
 }

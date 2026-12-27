@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+import { retireCounter } from './portLedger.js';
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1, 11.2, 11.7 | docs/SCHEMA.md §131 | docs/DAT.md §§14.106, 14.133 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
@@ -317,6 +319,7 @@ export async function voidExchangeAtPlanet(
   c: pg.PoolClient, bodyId: string, nowMs: number,
   options: { annihilated?: boolean; nextOwner?: string; plunder?:boolean; blast?: ReadonlySet<string> } = {},
 ) {
+  await retireCounter(c, bodyId, nowMs);
   await retireBourseWorld(c, bodyId, nowMs, options.annihilated, options.blast);
   const { rows } = await c.query(
     `SELECT * FROM exchange_listings WHERE status='open' AND

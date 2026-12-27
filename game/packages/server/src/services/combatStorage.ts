@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -42,6 +43,7 @@ export async function groundBalances(c: CombatReader, bodyId: string) {
     `SELECT warehouse_id,size,count(*)::int AS n FROM (
          SELECT warehouse_id,size FROM ground_units WHERE body_id=$1 AND status IN ('stored','installing','returning')
          UNION ALL SELECT warehouse_id,hull_size FROM ships WHERE docked_body_id=$1 AND status='warehoused'
+           AND NOT port_collection
        ) reserved WHERE size IN ('s','m','l') GROUP BY warehouse_id,size`, [bodyId],
   );
   const stored: Balances = { s: 0, m: 0, l: 0 };

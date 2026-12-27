@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { followWorks } from './works.js';
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §125 | docs/DAT.md §14.106 */
@@ -250,12 +251,27 @@ export async function moveStock(
   c: pg.PoolClient, bodyId: string, delta: ResourceBundle, nowMs: number,
 ): Promise<void> {
   await followWorks(c, bodyId, nowMs);
+  await postStock(c, bodyId, delta, nowMs);
+  await recomputePlanetRates(c, bodyId, nowMs);
+}
+
+/** Inside an existing rebase, or several movements followed by one rebase
+ * under the same world lock. No recursive computation of the port. */
+export async function postStock(
+  c: pg.PoolClient, bodyId: string, delta: ResourceBundle, nowMs: number, creditOwner?: string,
+): Promise<void> {
   const stock = await readStock(c, bodyId, nowMs, true);
   for (const [resource, tonnes] of Object.entries(delta)) {
     if (!isExchangeResource(resource) || !Number.isFinite(tonnes)) unavailable(notices.invalidAmount);
     const before = stock[resource] ?? 0;
     const after = before + tonnes;
     if (after < 0) insufficient(notices.portInsufficientStockOrder);
+    // A very short interval can earn less than the next representable
+    // stock balance. Keep it as a separate parcel, never block an exit.
+    if (creditOwner && tonnes > 0 && after === before) {
+      await grantExchangeClaim(c, bodyId, creditOwner, { resource, tons: tonnes }, 'port_earning', nowMs);
+      continue;
+    }
     if (!Number.isFinite(after) || (tonnes !== 0 && after === before)) unavailable(notices.chooseDifferentAmount);
     await c.query(
       `INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES ($1,$2,$3,$4)
@@ -263,7 +279,6 @@ export async function moveStock(
       [bodyId, resource, after, new Date(nowMs)],
     );
   }
-  await recomputePlanetRates(c, bodyId, nowMs);
 }
 
 /** Manual offers and pickups use the same private space as other incoming gear. */

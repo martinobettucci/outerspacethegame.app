@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -9,6 +10,7 @@ import type { ExchangeClaim, ExchangeParcel, ExchangePort, ExchangePosition, Exc
 import { Balance, ChoiceBar, Details, Empty, Form, Heading, Parcel, Quantity } from './controls';
 import { percentSign } from '@atg/shared';
 import { useLanguage } from '../i18n/session';
+import { PortKey } from '../port/PortServices';
 import { usePortText } from './portText';
 import type { HelpTopic } from '../codex/help';
 import { QuayWait } from '../components/QuayWait';
@@ -144,6 +146,7 @@ export function Claims({ panel, topic }: { panel: ClaimPanel; topic: HelpTopic }
     { id: 'collect', title: t.toCollect, icon: PackageCheck, count: parcels.length },
     { id: 'positions', title: t.positions, icon: Coins, count: holdings.length },
   ]}>
+    {panel === 'collect' && <PortKey />}
     {panel === 'collect' && (!parcels.length
       ? <Empty icon={PackageCheck} title={t.noClaims} message={t.noClaimsHelp}>
           <button type="button" className="ex-action" onClick={() => sales('history')}>{t.receipts}</button>

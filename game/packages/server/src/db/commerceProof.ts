@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { plannedEnd } from './finishWorks.js';
 /** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 (both rooms at level 3) */
@@ -107,4 +108,5 @@ export async function seedCommerce(pool: pg.Pool, sealed=false, rooms=false) {
   }
   const elapsedDays = (host.nowMs - host.registeredAtMs) / gameDaysToRealMs(1, timeScale);
   console.log(`[commerce] ${destination.name} · Portmaster / Outbound · ${elapsedDays.toFixed(2)} game days · ${flight.distancePc.toFixed(1)} pc · ${flight.fuelBurned.toFixed(2)} u`);
+  return { host, guest };
 }

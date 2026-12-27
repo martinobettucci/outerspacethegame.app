@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 */
@@ -159,3 +160,4 @@ export * from './trades.js';
 export * from './worldSky.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 export * from './pacedWorks.js';
+export * from './portServices.js';

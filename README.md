@@ -439,6 +439,14 @@ asset leaves the development universe.
   `proof/repeatExport.play.ts` at the same rate. Two packings last
   two game days each. `ATG_OLD_PLAN=1` also reads a mine plan printed
   before migration 123, when the warehouse holds one.
+* For O3.10, prepare `commerce services` at `TIME_SCALE=1`. Portmaster
+  (`exchange-176`) posts prices and keeps steel. Outbound (`freight-87`)
+  arrives with ore, hot fuel and a Forged pilot. Drifter (`drifter-61`)
+  cannot afford landing. Run `proof/portServices.play.ts` on a fresh copy
+  per view and language. The two captains change a price during review,
+  buy a berth, supplies and work, leave early and read the returns.
+  Use the wide view, `ATG_SMALL_VIEW=1` and `ATG_PHONE_VIEW=1`, each
+  in English and with `ATG_PROOF_LANG=fr`.
 * To pay prices in star-fuel, prepare `commerce fuel` at `TIME_SCALE=1`
   and run `proof/fuelPayment.play.ts`: the owner sets a rate, then a
   captain pays a pair, hospitality, a sale and a gate toll with the tank.

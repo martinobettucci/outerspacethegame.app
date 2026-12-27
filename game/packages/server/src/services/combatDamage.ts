@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+import { leaveParking } from './portLedger.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { takenBy } from './demolitionAccount.js';
 import { workOf } from './works.js';
@@ -164,7 +166,10 @@ export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, 
   );
   // Freight, participants, holds, manual offers and onboard work orders
   // share this hull's lifetime through their DELETE CASCADE foreign keys.
-  if(ship.status==='warehoused')await transition(c,'storage',ship.id,nowMs,{active:false})
+  if (ship.status === 'warehoused') {
+    await leaveParking(c, ship.id, nowMs);
+    await transition(c,'storage',ship.id,nowMs,{active:false});
+  }
   if (ship.status === 'derelict') await releaseWreck(c, ship.id);
   await c.query('DELETE FROM ships WHERE id=$1', [ship.id]);
   await refreshTracking(c,ship.owner_id,nowMs);

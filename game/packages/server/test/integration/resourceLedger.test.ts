@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+/** @verifies docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/GAME_BOOK.md §§9–11 */
 /**
  * The breakdown of every resource on a real world: buildings, the three peoples,
- * ships above, repairs of the owner and of a visitor, a garrison and the Forged
+ * ships above, repairs of the owner beside an unsigned visitor, a garrison and the Forged
  * workshop. Its lines add up to the rate that the simulation wrote, also when a
  * stock runs out, and what is said to be taken once a day is what the day takes.
  */
@@ -77,8 +79,9 @@ describe('the resource breakdown of a world', () => {
     const { s, captain, world } = await busyWorld();
     const detail = await agrees(captain, world, s.now);
     const sources = Object.values(detail.ledger).flatMap((entry) => [...entry!.made, ...entry!.used].map((l) => 'people' in l.source ? `${l.source.kind}:${l.source.people}` : l.source.kind));
-    for (const wanted of ['building', 'people:human', 'people:forged', 'people:vess', 'hoverCrew:human', 'hoverFuel', 'repair', 'repairVisitor'])
+    for (const wanted of ['building', 'people:human', 'people:forged', 'people:vess', 'hoverCrew:human', 'hoverFuel', 'repair'])
       expect(sources, wanted).toContain(wanted);
+    expect(sources).not.toContain('repairVisitor');
     // Every line of a building names one that stands here.
     const standing = new Set(detail.buildings.map((b) => b.id));
     for (const entry of Object.values(detail.ledger))

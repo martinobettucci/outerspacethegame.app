@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.111 */
@@ -219,7 +220,7 @@ export const t = {
     retrieveRefused: 'Redeployment refused',
     retrieving: 'Redeploying',
     warehousedHint:
-      'Zero upkeep in the vehicle warehouse. Crew was released on entry; redeploying takes 1/3/6 h by size and needs a free dock, except on a world with no spaceport.',
+      'The crew leaves on storage. A host may charge for parking. Redeployment takes 1, 3 or 6 h by size and needs a free dock where there is a spaceport. If a berth would cost you, pack for flight first. You go straight into orbit.',
     fuelTitle: 'Fuel',
     fuelPerDay: 'u/day',
     fuelServedByPlanet: 'loitering paid by the planet below',

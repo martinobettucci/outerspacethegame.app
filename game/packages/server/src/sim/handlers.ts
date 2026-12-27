@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+import { armAutoTradeOnHover } from '../services/hoverTrade.js';
+import { leaveParking, portDay } from '../services/portLedger.js';
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
@@ -1767,8 +1770,23 @@ async function finishRetrieval(client: pg.PoolClient, event: GameEvent, timeScal
     return;
   }
   const nowMs = event.dueAt.getTime();
+  await leaveParking(client, shipId, nowMs);
+  // A launch already reserved the physical berth during deployment. A
+  // captain who never signed for a stay cannot be billed for leaving.
+  if (event.payload.toOrbit && bodies[0].owner_id !== ship.owner_id) {
+    const { rows: [launched] } = await client.query(
+      `UPDATE ships SET status='hovering',hover_body_id=docked_body_id,docked_body_id=NULL,
+       docked_at=NULL,port_collection=false WHERE id=$1 RETURNING *`, [shipId]);
+    await transition(client, 'storage', shipId, nowMs, { active: false });
+    await rebaseShipDrain(client, launched!, nowMs, 'tank');
+    if (bodies[0].owner_id) await recomputePlanetRates(client, String(bodyId), nowMs);
+    await armAutoTradeOnHover(client, shipId, nowMs);
+    const { contactAtRest } = await import('../services/combatWatch.js');
+    await contactAtRest(client, shipId, nowMs);
+    return;
+  }
   const { rows: docked } = await client.query(
-    "UPDATE ships SET status='docked', docked_at=$2 WHERE id=$1 RETURNING *", [shipId, event.dueAt],
+    "UPDATE ships SET status='docked', docked_at=$2,port_collection=false WHERE id=$1 RETURNING *", [shipId, event.dueAt],
   );
   await transition(client,'storage',shipId,nowMs,{active:false})
   await rebaseShipDrain(client, docked[0], nowMs, 'none');
@@ -2002,21 +2020,23 @@ export const starSupernova: EventHandler = async (client, event) => {
 };
 
 /**
- * hull_repaired { shipId } — la coque atteint ses HP max : l'atelier
- * cesse de facturer l'acier. Rebase pessimiste de la coque (plein ⇒
- * taux 0) puis recompute du monde (le besoin d'acier tombe). Idempotent.
+ * A full hull or the last prepaid point stops the workshop. An intervening
+ * rebase can already have replaced this event and started another job.
  */
 export const hullRepaired: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   if (!shipId) return;
   await lockFleets(client, [shipId]);
   const { rows } = await client.query(
-    `SELECT * FROM ships WHERE id = $1 AND status = 'docked' FOR UPDATE`,
-    [shipId],
+    `SELECT * FROM ships WHERE id=$1 AND status='docked'
+       AND EXISTS (SELECT FROM events WHERE id=$2 AND kind='hull_repaired' AND processed_at IS NULL
+                     AND due_at=$3 AND payload->>'shipId'=($1::uuid)::text)
+     FOR UPDATE`,
+    [shipId, event.id, event.dueAt],
   );
   const ship = rows[0];
-  if (!ship) return;
   const nowMs = event.dueAt.getTime();
+  if (!ship || (ship.hull_as_of && nowMs < new Date(ship.hull_as_of).getTime())) return;
   await rebaseShipDrain(client, ship, nowMs, 'none');
   if (ship.docked_body_id) {
     await recomputePlanetRates(client, ship.docked_body_id, nowMs);
@@ -2139,6 +2159,7 @@ export function baseHandlers(timeScale = 1): Record<string, EventHandler> {
     ship_fuel_out: shipFuelOut,
     colony_established: colonyEstablished,
     dock_eviction: dockEviction,
+    port_day: portDay,
     retool_complete: retoolComplete,
     fuel_transfer_complete: fuelTransferComplete,
     shield_morph_complete: shieldMorphComplete,

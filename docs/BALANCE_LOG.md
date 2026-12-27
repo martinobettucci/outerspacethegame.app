@@ -2554,3 +2554,52 @@ visible part of a day of ore without ever silencing a gun in the middle of an
 assault; a siege that lasts drains the store, which is the point. These are
 simulated stores and single units, not observed colonies: the quantities stay
 [TUNE].
+
+## Round 61. What a port without ore can earn (O3.10) [TUNE]
+
+`shared/src/balance/portRound.ts` takes the server's actual prices and payment
+rates. From `game` after the shared build, run
+`pnpm --filter @atg/server exec vitest run test/unit/portRound.test.ts --minWorkers=1 --maxWorkers=4`.
+The two clocks, ×1 and ×3600, agree for four censuses with 283 T of ore,
+228 T of carbon and 0, 240, 2,400 or 24,000 T of hot fuel. The following
+figures use the 240 T case of Round 47.
+
+**What “live on services” means here.** Over 30 days the port buys back every
+tonne delivered or worked and feeds 700 active humans on a breathable world
+(21 T each of water and human food). It extracts nothing. One staffed level
+one workshop works on one small cargo hull at a time. At this population
+`crewNeeded` gives 28 for that workshop, 21 each for a port and a market,
+14 for a warehouse and 7 for a depot, all level one. These 91 posts fit
+within the 700 adults. The balance assumes the other adults are employed
+elsewhere on the world, with no income from their work credited here. A call takes five hours,
+20 points in light steel, 10 T of hot fuel and 14 days of water, air and human
+food for one pilot. The host earns only the price of light work. All prices
+and replacement costs below are in tonnes of cold fuel. The freight surcharge
+applies to the entire incoming cargo, including meals for the residents.
+
+| Calls | Freight | Berth per day begun | Receipts | Delivered cost including residents | Net |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 0 % | Free | 0 | 42 | −42 |
+| 120 | 0 % | Free | 440.4048 | 442.3680 | −1.9632 |
+| 144 | 0 % | Free | 528.48576 | 522.4416 | +6.04416 |
+| 120 | 5 % | Free | 440.4048 | 464.4864 | −24.0816 |
+| 120 | 15 % | Free | 440.4048 | 508.7232 | −68.3184 |
+| 120 | 15 % | 0.6 | 512.4048 | 508.7232 | +3.6816 |
+| 120, all half price | 0 % | Free | 220.2024 | 442.3680 | −222.1656 |
+
+**Result.** Each 3.3364 T of inputs earns 3.67004 T. The default 10 % on
+cost holds before freight (9.09 % of sales). It takes 126 calls to cover
+the residents at fair value, with room for 144 in an uninterrupted month.
+At four calls a day the port imports 240 T of light steel, 1,200 T of hot
+fuel and 22.68 T of water among other supplies. A paid berth can cover the
+difference. Keep the default [TUNE]. This tests an existing port with stock,
+space, available suppliers and customers. It assumes no construction,
+financing, disruption or population growth. Demand is unmeasured.
+
+**The return flight.** A bought small cargo hull with an empty hold and one
+Forged pilot takes 0.0021 T of water and 0.00175 T of cells for seven days.
+Paying from 20 T of hot fuel uses 0.0326095 T and leaves a reach of
+79.869562 pc, enough for a 72 pc return in clear space. With an empty tank
+too, reach is zero. Another ship of the captain at this port spends
+2.864235 T of cold fuel on those stores and 20 T at the pump, for a reach
+of 80 pc. No credit or free fuel is assumed.

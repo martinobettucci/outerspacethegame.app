@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Services du port (O3.10).** Vous fixez les prix et les réserves de votre monde. En visite, vous voyez le prix avant de vous poser, achetez de quoi repartir et retrouvez dans « Retraits » le paiement des jours non entamés et des réparations non effectuées.
+
 - **Ventes (O3.12).** Avant de signer, vous voyez les taux de carburant et leur origine. Si le vendeur ne possède pas le port, le jeu applique la juste valeur. Sous pli fermé, les taux restent ceux de l’ouverture.
 
 - **Dans le spatioport et l’entrepôt (O1.78)**, on entend les pas sur le béton et l’acier, les chariots, le treuil, les caisses, les claviers et les murmures au rythme du travail.

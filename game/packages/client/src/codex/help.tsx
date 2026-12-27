@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/MANUAL_PLAN.md §§5, 10.128 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
@@ -32,6 +33,7 @@ export const HELP_TOPICS = {
   farm: { section: 'buildings', en: 'The foods of a farm', fr: 'Les nourritures d’une ferme' },
   retool: { section: 'buildings', en: 'Change what a building makes', fr: 'Changer la production d’un bâtiment' },
   press: { section: 'buildings', en: 'Print and use building plans', fr: 'Imprimer et utiliser un plan' },
+  portServices: { section: 'flight', en: 'Port services', fr: 'Services du port' },
   hull: { section: 'flight', en: 'Order a ship', fr: 'Commander un vaisseau' },
   telescope: { section: 'discovery', en: 'What a telescope sees', fr: 'La vue d’un télescope' },
   levels: { section: 'discovery', en: 'Levels of knowledge', fr: 'Niveaux de connaissance' },

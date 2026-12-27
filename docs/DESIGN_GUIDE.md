@@ -1238,8 +1238,12 @@ DOCKED on the planet; costs steel proportional to HP restored, payable in
 **light OR heavy steel**: light first at
 0.1 T/HP, heavy covers any shortfall at 0.05 T/HP [TUNE]; policy:
 whom to serve (canon). At a port that wears hulls, a full hull is held at
-full. The workshop repairs exactly the wear, at the same steel price. Today the host pays this steel, even for a visitor. The
-visitor will pay the host (EXCHANGE §12, BACKLOG O3.10). The Crusader never
+full for its owner. The workshop repairs exactly the wear at the same steel price.
+A visitor signs a finite number of points in advance (EXCHANGE §12). The
+workshop sets aside only steel available above the reserve, light first.
+It spends steel per point worked, even when wear offsets part of the gain.
+At the end of the work, on departure or when steel or permission runs out,
+any unworked part comes back in the goods paid, in Claims. The Crusader never
 docks: its repair path is the
 **fab_bay** active accessory (GEAR_CATALOG §2).
 
@@ -1458,7 +1462,8 @@ Landing rights gate access. Fixed-rate re-pricing ≤ 1/min [TUNE].
 ### 11.2 AMM & liquidity (the no-currency answer)
 - **Star-fuel is accepted in payment everywhere**, at the rate of each world,
   with a proposed fair value (EXCHANGE §11, state by payment in §11.7). It is
-  sold only as a pair of a market.
+  sold through a market pair, an offer of hospitality or a posted pump
+  to a compatible tank (EXCHANGE §12).
 - **Pool = one market trade SLOT = ONE pair** (canon — slots = market
   level, L1/L2/L3 = 1/2/3; pairs are physical). Reserves x, y, constant
   product.

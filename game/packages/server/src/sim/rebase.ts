@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+import { heldAtPort, settlePort, timeWorkshop } from '../services/portLedger.js';
+import { items } from '../services/portAccounting.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { bringWorks, openWorks, serveSites, writeWorks, type ServedWorks } from '../services/works.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
@@ -168,6 +171,8 @@ export interface ProductionSnapshot {
   repairShips: (Record<string, unknown> & {
     id: string;
     repairHpPerDay: number;
+    portHpPerDay: number;
+    portUntilMs: number | null;
   })[];
   /** Game days before a short service gains from a team that has settled. */
   serviceSettles: number | null;
@@ -211,7 +216,7 @@ export async function loadProductionSnapshot(
   client: pg.PoolClient,
   bodyId: string,
   nowMs: number,
-  opts: { forUpdate?: boolean } = {},
+  opts: { forUpdate?: boolean; settleServices?: boolean } = {},
 ): Promise<ProductionSnapshot | null> {
   const lock = opts.forUpdate ? ' FOR UPDATE' : '';
   const { rows: bodyRows } = await client.query(
@@ -229,6 +234,9 @@ export async function loadProductionSnapshot(
   const { rows: [stopped] } = await client.query(
     'SELECT sealed_ms FROM sleeping_worlds WHERE body_id=$1', [bodyId],
   );
+  // Only a full rebase changes the previous rate. A preview, even a
+  // locked one, must leave the order and its original clock together.
+  const jobs = opts.settleServices ? await settlePort(client, bodyId, nowMs) : undefined;
   const { rows: stockRows } = await client.query(
     `SELECT resource, amount_t, rate_t_per_day, as_of FROM planet_stock
      WHERE body_id = $1${lock}`,
@@ -269,6 +277,14 @@ export async function loadProductionSnapshot(
   // — elles comptent dans le cap de stockage (DG §3.3b) et le census.
   const pooled: Partial<Record<ResourceId, number>> = {};
   let pooledT = 0;
+  const advances = await client.query(
+    "SELECT * FROM port_receipts WHERE body_id=$1 AND state='open'", [bodyId]);
+  for (const receipt of advances.rows) {
+    for (const [resource, tonnes] of items(heldAtPort(receipt, nowMs))) {
+      pooled[resource] = (pooled[resource] ?? 0) + tonnes;
+      pooledT += tonnes;
+    }
+  }
   for (const b of buildingRows) {
     if (b.key !== 'market' || b.status !== 'active') continue;
     const slots = Array.isArray(b.config?.slots) ? b.config.slots : [];
@@ -298,7 +314,7 @@ export async function loadProductionSnapshot(
       `SELECT id FROM ships
        WHERE (hover_body_id=$1 AND owner_id=$2 AND status='hovering')
           OR (docked_body_id=$1 AND status='docked'
-              AND ($3::int > 0 OR hull_wear_hp_per_day > 0 OR hull_repair_hp_per_day > 0))
+              AND ($3::int > 0 OR hull_wear_hp_per_day > 0 OR hull_repair_hp_per_day > 0 OR port_repair_until_ms IS NOT NULL))
        ORDER BY id FOR UPDATE`, [bodyId, body.owner_id, bestWorkshop]);
   }
   if (body.owner_id) {
@@ -324,31 +340,28 @@ export async function loadProductionSnapshot(
   }
 
   // @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §8.7.
-  // The host pays steel for every permitted repair, at its best active
-  // workshop. Revocation and shutdown stop billing and settle accrued HP.
+  // Only the owner draws automatic steel. A visitor works from the
+  // finite bin funded at signature, at the same staffed workshop rate.
   const repairs: { ship: { id: string } & Record<string, unknown>; full: boolean; wear: number; top: number }[] = [];
   if (body.owner_id) {
     const { rows: dockedRows } = await client.query(
       `SELECT * FROM ships
        WHERE docked_body_id=$1 AND status='docked'
-         AND ($2::int > 0 OR hull_wear_hp_per_day > 0 OR hull_repair_hp_per_day > 0)
+         AND ($2::int > 0 OR hull_wear_hp_per_day > 0 OR hull_repair_hp_per_day > 0 OR port_repair_until_ms IS NOT NULL)
        ORDER BY id${lock}`,
       [bodyId, bestWorkshop],
     );
-    const guests = dockedRows.map((r) => r.owner_id).filter((id) => id && id !== body.owner_id);
-    const rules = guests.length
-      ? await (await import('../services/diplomacyAccess.js')).visitorRules(client, bodyId, guests)
-      : null;
     for (const r of dockedRows) {
       const { hp, maxHp, net } = evalShipHull(r, nowMs);
       if (maxHp <= 0) continue;
-      const allowed = r.owner_id === body.owner_id || rules?.get(r.owner_id)?.canRepair;
+      const allowed = r.owner_id === body.owner_id;
       // @spec docs/BACKLOG.md#O4-20 | docs/DESIGN_GUIDE.md §8.7. A full hull in a
       // place that wears it is held at full, for the steel of that wear alone.
       const full = hp >= maxHp - 1e-9;
       const wear = Math.max(0, Number(r.hull_repair_hp_per_day ?? 0) - net);
       const top = allowed && bestWorkshop > 0 ? repairHpPerDay(maxHp, bestWorkshop) : 0;
-      if ((full ? Math.min(top, wear) : top) <= 0 && Number(r.hull_wear_hp_per_day) <= 0 && !(r.hull_repair_hp_per_day > 0)) continue;
+      if (r.port_repair_until_ms == null && !jobs?.has(r.id) && (full ? Math.min(top, wear) : top) <= 0 &&
+          Number(r.hull_wear_hp_per_day) <= 0 && !(r.hull_repair_hp_per_day > 0)) continue;
       repairs.push({ ship: r, full, wear, top });
     }
   }
@@ -478,8 +491,13 @@ export async function loadProductionSnapshot(
     attending: tradeTotal(trades.training),
   };
   const { rates: live, rateInput, crewed, workforce, hands, awake, lacks } = settleShift(shift);
-  const repairShips: ProductionSnapshot['repairShips'] = repairs.map(({ ship }, i) =>
-    ({ ...ship, repairHpPerDay: crewed.repairHp[i]! }));
+  const repairShips: ProductionSnapshot['repairShips'] = [];
+  for (const [i, { ship }] of repairs.entries()) {
+    const job = jobs?.get(ship.id);
+    const rate = job ? repairHpPerDay(evalShipHull(ship, nowMs).maxHp, bestWorkshop) * (crewed.rates.workshop ?? 1) : 0;
+    const until = job ? await timeWorkshop(client, job, rate) : null;
+    repairShips.push({ ...ship, repairHpPerDay: crewed.repairHp[i]!, portHpPerDay: rate, portUntilMs: until });
+  }
 
   const rates: RatesResult = !stopped ? live : {
     storageU: live.storageU, stockRates: {}, flows: [], depositRates: {}, industries: [],
@@ -562,7 +580,7 @@ export async function recomputePlanetRates(
   nowMs: number,
 ): Promise<ProductionSnapshot | null> {
   const snap = await loadProductionSnapshot(client, bodyId, nowMs, {
-    forUpdate: true,
+    forUpdate: true, settleServices: true,
   });
   if (!snap) return null;
 
@@ -640,7 +658,8 @@ export async function recomputePlanetRates(
     snap.rates.repairSteelConsumption >= repairNeedTotal - 1e-9;
   for (const r of snap.repairShips) {
     await rebaseShipDrain(client, r, nowMs, 'none', {
-      repairHpPerDay: snap.sealedMs == null && repairServed ? r.repairHpPerDay : 0,
+      repairHpPerDay: r.portHpPerDay || (snap.sealedMs == null && repairServed ? r.repairHpPerDay : 0),
+      portUntilMs: r.portUntilMs,
     });
   }
 

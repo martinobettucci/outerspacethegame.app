@@ -1,10 +1,13 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
+/** @verifies docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @verifies docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§6/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §2/§3/§5/§6/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentProps, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { INSTANT_RETOOL_WINDOW_HOURS, RETOOL_HOURS, type ExchangeBoard } from '@atg/shared';
+import { INSTANT_RETOOL_WINDOW_HOURS, PORT_MARGIN, PORT_MAX_DAYS, PORT_READING_DAYS, PORT_REDUCTION,
+  RETOOL_HOURS, WORK_KEPT_DAYS, type ExchangeBoard } from '@atg/shared';
 import type { View } from '../state';
 import type { Language } from '../i18n/terms';
 import { t as en } from '../i18n/en';
@@ -59,6 +62,16 @@ describe('each topic leads to one titled part of its chapter', () => {
       expect(plain(parts[0]![3]!)).toBe(HELP_TOPICS[topic][lang]);
       expect(parts[0]![4]).toBe('<p');
     });
+
+  it.each(LANGS)('explains port orders, the return and the bought hull in %s', lang => {
+    const { pct, count } = bookFor(lang);
+    const flight = plain(chapter('flight', lang).split('data-passage="portServices"')[1]!.split('<h3')[0]!);
+    for (const n of [pct(PORT_MARGIN), pct(PORT_REDUCTION), count(PORT_MAX_DAYS), count(PORT_READING_DAYS), count(WORK_KEPT_DAYS)])
+      expect(flight).toContain(n);
+    for (const detail of lang === 'fr' ? ['Retraits', 'Forgé', 'réservoir', 'jour entamé', 'acier', 'en orbite']
+      : ['Claims', 'Forged', 'tank', 'day begun', 'steel', 'into orbit']) expect(flight).toContain(detail);
+    expect(plain(chapter('exchange', lang))).toContain(HELP_TOPICS.portServices[lang]);
+  });
 
   it('follows the order of the Market tabs', () => {
     const order = [...chapter('exchange', 'en').matchAll(/data-passage="(\w+)"/g)].map((m) => m[1]);
