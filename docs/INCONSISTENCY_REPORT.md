@@ -136,3 +136,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : le parcours attend l’alerte sur la nourriture, qui commence sous 14 jours de réserve. La carrière laisse environ 93 jours. Plus loin, la flotte et le vaisseau seul n’annoncent pas les mêmes repas de culture.
 - Mesure : `homeReserve.play.ts:228`, 27 décembre. Réserve de 11,13 T sur Nuvon ; repas de culture 2,26 T avec la flotte, 1,40 T pour le vaisseau seul, cause non cherchée.
 - Issue retenue : traité avec les trois nourritures (O5.27), qui changent ces réserves.
+
+### Un essai de base figé bloque tous ceux qui suivent
+
+- Status: open
+- Constat : l’essai aux 100 000 mondes de `spawn-full-sky.test.ts` a dépassé ses 60 secondes. Sa requête a gardé ses verrous, et les 18 fichiers suivants n’ont pas pu vider leur base.
+- Mesure : part 4 de la suite de base à ×3600, 27 décembre, pendant une campagne du navigateur. Les trois inscriptions avaient réussi, la dernière en plus de 10 secondes. Rejoué sept fois ensuite, le fichier passe à chaque fois.
+- Issue retenue : `createTestPool` borne la durée d’une requête, pour qu’un essai figé échoue seul ; puis mesurer cette inscription sur une machine chargée.
