@@ -26,6 +26,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/garrison-ammo-u/MISSION.md` | `garrison-ammo` (O4.25 : la garnison dépense des matières à chaque tir ; O5.26 : un service dit que le personnel en trop n’apporte rien ; Sonnet, car il faut une base et un navigateur) | lancée le 27/12 à 12:03 (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/hull-ships-u/MISSION.md` | `hull-ships` (O1.82 : relevé de ce que le jeu sait de chacune des onze coques, pour leurs intérieurs ; lecture seule) | lancée le 27/12 à 11:41, détachée (charge prévue : 2 h, 0 $) |
+| `scripts/opencode-sandbox`, Gemini Flash Lite | `.tmp/claude/world-reports-u/MISSION.md` | `world-reports` (O5.25 et O5.28 : les rapports d’un monde sans combat portent l’étiquette « Colonie », migration 140 ; code dicté) | lancée le 27/12 à 13:45, détachée (charge prévue : 5 min, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
