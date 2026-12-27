@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -10,6 +11,8 @@ import { build as buildGasWell } from './architecture/gasworks';
 import { build as buildFarm } from './architecture/farm';
 import { cropMark, type Crop } from './crops';
 import { architecture, drives } from './architecture';
+import * as solar from './architecture/solarField';
+import * as wind from './architecture/windTurbine';
 import type { BuildingKey, UnitKey, WorksStage } from '@atg/shared';
 import { parkedMachines, planOf, siteOf, type Plan } from './works/stages';
 import { Survey } from './works/survey';
@@ -116,6 +119,8 @@ export function surveyed(key: BuildingKey, level: number, recipe?: string | null
   if (!plan) {
     const kit = new Survey(16, 3.55);
     layPlan(key, level, recipe, kit, kit, crops);
+    if (key === 'solar_field') solar.parked(level, kit);
+    if (key === 'wind_turbine') wind.parked(level, kit);
     plans.set(id, (plan = planOf(kit.pieces)));
   }
   return plan;
@@ -169,6 +174,13 @@ export function buildStructure(
   const pivot: XYZ = [0, key === 'stargate_yard' ? 0.5 : 0, 0];
   shelter(a, climate);
   const model = a.finish(key + '-L' + level);
+  if (key === 'solar_field' || key === 'wind_turbine') {
+    model.userData.skyMachine = true;
+    const drive = key === 'solar_field' ? solar : wind;
+    const joint = drive.assembly(level, rotor);
+    if (key === 'solar_field' && status !== 'active') joint.quaternion.identity();
+    model.add(joint);
+  }
   const mobile = rotor.finish('pivot');
   if (mobile.children.length) {
     for (const part of mobile.children) part.position.y -= pivot[1];

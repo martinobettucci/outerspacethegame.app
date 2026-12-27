@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import type { BuildingKey } from '@atg/shared';
 import type { Atelier } from '../atelier';
+import { build as solarField } from './solarField';
+import { build as windTurbine } from './windTurbine';
 import { build as residential } from './residential';
 import { build as smelter } from './smelter';
 import { build as obsStation } from './obsStation';
@@ -36,6 +39,8 @@ import {
 
 type Plan = (level: number, a: Atelier) => void;
 export const architecture: Record<BuildingKey, Plan> = {
+  solar_field: solarField,
+  wind_turbine: windTurbine,
   residential,
   smelter,
   obs_station: obsStation,

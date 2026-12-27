@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
 /**
  * Codex bâtiments — exhaustivité (règle de complétude) et cohérence de
@@ -12,6 +14,7 @@ describe('Codex bâtiments', () => {
   it('EXHAUSTIF : chaque type du catalogue a son entrée (et aucune orpheline)', () => {
     for (const key of ALL_BUILDING_KEYS) {
       expect(BUILDING_CODEX[key], key).toBeDefined();
+      expect(buildingGuideFr[key]?.instances, key).toBe(BUILDING_CODEX[key]?.instances);
       expect(BUILDING_CODEX[key]!.role.length, key).toBeGreaterThan(10);
       expect(BUILDING_CODEX[key]!.note.length, key).toBeGreaterThan(5);
     }
@@ -46,6 +49,8 @@ describe('Codex bâtiments', () => {
         'research_center',
         'residential',
         'stargate_yard',
+        'solar_field',
+        'wind_turbine',
         'telescope',
         'terraformer',
         'workshop',

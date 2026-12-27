@@ -2914,3 +2914,68 @@ Paying from 20 T of hot fuel uses 0.0326095 T and leaves a reach of
 too, reach is zero. Another ship of the captain at this port spends
 2.864235 T of cold fuel on those stores and 20 T at the pump, for a reach
 of 80 pc. No credit or free fuel is assumed.
+
+## Round 59. Sun and wind on a new world (O5.30, O5.31) [TUNE]
+
+After building shared, run `node game/packages/shared/src/balance/runRounds.mjs energy`. Starting at 2027-01-01 00:00 UTC, each reading covers 30 game days. For each of the four climates take the first 300 seeds `round-59/<climate>/<i>`, from zero, with at least six hours of daylight. Also take the first 100 at each of 10, 25 and 90 percent from that stream. These groups can overlap. Poison is a weather control only, with no buildable plots. The draw, wind and exact limits come from `worldSky`. A day is the sum of the clipped spells weighted by their duration. Wind uses the target of each spell, even if its name repeats. Each building works throughout, with room in store.
+
+Each cell column gives **mean / lowest single day** in fuel cells per game day. The last column divides the pair mean by the upkeep of a deployed unit. The low of the pair is measured together.
+
+| Climate | Daylight % | Level | Solar | Wind | Pair | Units |
+|---|---:|---:|---:|---:|---:|---:|
+| All | ≥25 | 1 | 0.1741 / 0.0375 | 0.0774 / 0.0118 | 0.2515 / 0.1118 | 1.26 |
+| All | ≥25 | 2 | 0.2437 / 0.0525 | 0.1084 / 0.0165 | 0.3521 / 0.1565 | 1.76 |
+| All | ≥25 | 3 | 0.2925 / 0.0630 | 0.1301 / 0.0198 | 0.4226 / 0.1878 | 2.11 |
+| Temperate | 10 | 1 | 0.0718 / 0.0221 | 0.0666 / 0.0179 | 0.1383 / 0.0579 | 0.69 |
+| Temperate | 10 | 2 | 0.1005 / 0.0309 | 0.0932 / 0.0251 | 0.1937 / 0.0811 | 0.97 |
+| Temperate | 10 | 3 | 0.1205 / 0.0371 | 0.1119 / 0.0301 | 0.2324 / 0.0973 | 1.16 |
+| Temperate | 25 | 1 | 0.1750 / 0.0651 | 0.0696 / 0.0169 | 0.2446 / 0.1214 | 1.22 |
+| Temperate | 25 | 2 | 0.2450 / 0.0912 | 0.0975 / 0.0237 | 0.3424 / 0.1700 | 1.71 |
+| Temperate | 25 | 3 | 0.2940 / 0.1094 | 0.1170 / 0.0285 | 0.4109 / 0.2040 | 2.05 |
+| Temperate | 90 | 1 | 0.1762 / 0.0690 | 0.0725 / 0.0208 | 0.2487 / 0.1230 | 1.24 |
+| Temperate | 90 | 2 | 0.2467 / 0.0966 | 0.1015 / 0.0291 | 0.3481 / 0.1722 | 1.74 |
+| Temperate | 90 | 3 | 0.2960 / 0.1160 | 0.1217 / 0.0350 | 0.4177 / 0.2067 | 2.09 |
+| Cold | 10 | 1 | 0.0705 / 0.0244 | 0.0760 / 0.0161 | 0.1466 / 0.0598 | 0.73 |
+| Cold | 10 | 2 | 0.0988 / 0.0342 | 0.1064 / 0.0226 | 0.2052 / 0.0837 | 1.03 |
+| Cold | 10 | 3 | 0.1185 / 0.0411 | 0.1277 / 0.0271 | 0.2462 / 0.1004 | 1.23 |
+| Cold | 25 | 1 | 0.1771 / 0.0597 | 0.0829 / 0.0155 | 0.2600 / 0.1218 | 1.30 |
+| Cold | 25 | 2 | 0.2480 / 0.0836 | 0.1161 / 0.0216 | 0.3640 / 0.1705 | 1.82 |
+| Cold | 25 | 3 | 0.2975 / 0.1003 | 0.1393 / 0.0260 | 0.4368 / 0.2047 | 2.18 |
+| Cold | 90 | 1 | 0.1769 / 0.0375 | 0.0774 / 0.0163 | 0.2543 / 0.1184 | 1.27 |
+| Cold | 90 | 2 | 0.2476 / 0.0525 | 0.1084 / 0.0228 | 0.3560 / 0.1658 | 1.78 |
+| Cold | 90 | 3 | 0.2971 / 0.0630 | 0.1300 / 0.0274 | 0.4271 / 0.1990 | 2.14 |
+| Hot | 10 | 1 | 0.0717 / 0.0150 | 0.0896 / 0.0274 | 0.1613 / 0.1187 | 0.81 |
+| Hot | 10 | 2 | 0.1003 / 0.0210 | 0.1254 / 0.0384 | 0.2258 / 0.1661 | 1.13 |
+| Hot | 10 | 3 | 0.1204 / 0.0252 | 0.1505 / 0.0460 | 0.2709 / 0.1993 | 1.35 |
+| Hot | 25 | 1 | 0.1801 / 0.0375 | 0.0897 / 0.0277 | 0.2698 / 0.1489 | 1.35 |
+| Hot | 25 | 2 | 0.2521 / 0.0525 | 0.1256 / 0.0388 | 0.3777 / 0.2084 | 1.89 |
+| Hot | 25 | 3 | 0.3025 / 0.0630 | 0.1507 / 0.0466 | 0.4532 / 0.2501 | 2.27 |
+| Hot | 90 | 1 | 0.1798 / 0.0375 | 0.0854 / 0.0188 | 0.2652 / 0.1577 | 1.33 |
+| Hot | 90 | 2 | 0.2517 / 0.0525 | 0.1196 / 0.0264 | 0.3713 / 0.2208 | 1.86 |
+| Hot | 90 | 3 | 0.3020 / 0.0630 | 0.1436 / 0.0316 | 0.4456 / 0.2649 | 2.23 |
+| Poison | 10 | 1 | 0.0687 / 0.0163 | 0.0731 / 0.0155 | 0.1418 / 0.0847 | 0.71 |
+| Poison | 10 | 2 | 0.0962 / 0.0228 | 0.1024 / 0.0217 | 0.1986 / 0.1186 | 0.99 |
+| Poison | 10 | 3 | 0.1155 / 0.0273 | 0.1228 / 0.0261 | 0.2383 / 0.1423 | 1.19 |
+| Poison | 25 | 1 | 0.1705 / 0.0522 | 0.0747 / 0.0166 | 0.2453 / 0.1508 | 1.23 |
+| Poison | 25 | 2 | 0.2388 / 0.0730 | 0.1046 / 0.0233 | 0.3434 / 0.2111 | 1.72 |
+| Poison | 25 | 3 | 0.2865 / 0.0876 | 0.1255 / 0.0279 | 0.4120 / 0.2533 | 2.06 |
+| Poison | 90 | 1 | 0.1710 / 0.0461 | 0.0739 / 0.0142 | 0.2448 / 0.1517 | 1.22 |
+| Poison | 90 | 2 | 0.2394 / 0.0646 | 0.1034 / 0.0199 | 0.3428 / 0.2124 | 1.71 |
+| Poison | 90 | 3 | 0.2872 / 0.0775 | 0.1241 / 0.0239 | 0.4113 / 0.2549 | 2.06 |
+
+**Checks.** One, two and three installed units take 0.2, 0.4 and 0.6 cells a day. Across the 1,200 worlds at or above the sunlight threshold the pair covers 1.26, 1.76 and 2.11 units by level. At level 3 their thirty-day means range from 0.2915 to 0.5682. A short day or a poor sky can support fewer. A single day can give more.
+
+The same production rule runs a trace mine without an ore deposit (2 T/day) and a level 1 refinery with 35 workers, silicon and temperate crystals (40 cells/day). The level 3 pair averages 0.42256 cells/day, 1.06 % of that refinery and 21.13 % of the mine by mass. There is no exchange rate here.
+
+**Independent check.** Run `node game/packages/shared/src/balance/runRounds.mjs energy check`. The two further samples take the first 3,000 worlds per climate from `check-59/<climate>/<i>` and the first 5,000 of windy character per climate from `wind-59/<climate>/<i>`, with at least six hours of sun. They start on 1 March and 1 May 2027 at midnight UTC respectively. Each figure below is the **highest thirty-day mean of a level 3 pair** in that selection. The eight seeds with those means are also unit tests.
+
+| Climate | March, all characters | May, windy only |
+|---|---:|---:|
+| Temperate | 0.57285 | 0.57701 |
+| Cold | 0.56565 | 0.57319 |
+| Hot | 0.54790 | 0.54941 |
+| Poison | 0.58333 | 0.59646 |
+
+Only the last peak changes. At 0.45, the best world across the original daylight groups gives 0.61036. At 0.44, six of the 12,000 independent worlds and 44 of the 20,000 windy worlds still exceed 0.6. Even 0.43 would give 0.61066 on the strongest windy world. The common peak of 0.42 leaves all the sampled means within the bound. The highest supports 2.98 units. The limit applies to these long averages. It does not clip the power of a particular spell.
+
+**Price.** At placement, second and third levels the field takes 4/12/24 T of ore and 2/6/12 T of silicon. The turbine takes 3/9/18 T of ore and 1/3/6 T of carbon. The whole opening needs 66 ore, 7 silicon, 29 carbon and 16 hydrogen. Neither uses cells or advanced goods. Both placements together leave the opening within the starter margin of 1.5 times its bill, including the other basic sites and studying and placing the farm and waterworks.

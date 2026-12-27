@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/ASSET_PIPELINE.md §10.17 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
@@ -232,6 +233,8 @@ export const LOOP_LOUDNESS: Readonly<
   smelter: [-23.5, -7.6],
   spaceport: [-20.9, -9.1],
   stargate_yard: [-25.6, -8.7],
+  solar_field: [-23.1, -5.7],
+  wind_turbine: [-23.2, -4.9],
   telescope: [-23.4, -8.9],
   terraformer: [-25.2, -9.5],
   warehouse: [-21.4, -3.2],

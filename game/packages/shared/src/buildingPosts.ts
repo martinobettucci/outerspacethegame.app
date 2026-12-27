@@ -33,6 +33,8 @@ export const BUILDING_POSTS = {
   residential: post('births', 'diplomat', 'merchant'),
   diplomatic_district: post('hails', 'diplomat'),
   faction_hq: null,
+  // Both run with nobody on site: a holder would have nothing to improve.
+  solar_field: null, wind_turbine: null,
   stargate_yard: post('gates', 'engineer', 'scientist'),
   artificial_planet_yard: post('habitats', 'engineer', 'scientist'),
   terraformer: post('cycles', 'scientist', 'engineer'),

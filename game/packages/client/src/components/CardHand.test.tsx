@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @verifies docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @verifies docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
@@ -13,7 +15,7 @@
  * Test de module pur (pas de DOM) : le client n'a que vitest.
  */
 import { describe, expect, it } from 'vitest';
-import { BUILDINGS, type BuildingKey } from '@atg/shared';
+import { BUILDINGS, powerSummary, type BuildingKey } from '@atg/shared';
 import type { PlanetDetail } from '../api.js';
 import { withStore } from '../testkit/fixtures';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -274,4 +276,29 @@ describe('First freight on a bare settlement', () => {
     );
     expect(offer?.entries.map((e) => e.key)).toEqual(['ore', 'steel_l', 'crystal_cold']);
   });
+});
+
+it.each(['en', 'fr'] as const)('shows both automatic sites with the limit and a reading before placement in %s', lang => {
+  const keys: BuildingKey[] = ['solar_field', 'wind_turbine'];
+  const world = planet({ available: keys, unlocked: keys, maskAllowed: keys, stock: { ore: 100, carbon: 50, silicon: 25 } });
+  Object.assign(world, { deposits: [], power: powerSummary({
+    day: [{ fromMinute: 0, toMinute: 1440, sunMinutes: 144, weather: 'clear', windSpeed: .25 }],
+    placementStop: null, sites: [],
+  }) });
+  const html = renderToStaticMarkup(<LanguageScope lang={lang}><CardHand planet={world} lang={lang}
+    onResearch={() => {}} onAction={() => {}} onFleet={() => {}} selectedCard={null} /></LanguageScope>);
+  for (const key of keys) {
+    expect(html).toContain('data-preview-power="' + key + '"');
+    // Keyboard and touch readers hear the yield on the order itself.
+    const preview = new RegExp('id="([^"]+-yield-' + key + ')"').exec(html)?.[1];
+    expect(preview).toBeTruthy();
+    expect(html).toMatch(new RegExp('aria-describedby="[^"]*' + preview + '"'));
+    world.buildings.push({ key, tileIndex: world.buildings.length } as PlanetDetail['buildings'][number]);
+    expect(computeCardStates(world, textFor(lang), lang).find(c => c.key === key)).toMatchObject({
+      status: 'blocked', unlocked: true,
+    });
+  }
+  expect(html.match(/ls-card-single/g)).toHaveLength(2);
+  expect(html).toContain(lang === 'fr' ? '0,063' : '0.063');
+  expect(html).toContain(lang === 'fr' ? '0,1' : '0.1');
 });

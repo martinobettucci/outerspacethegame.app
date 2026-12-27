@@ -28,8 +28,10 @@ Colour, normal and height maps: §10.3. Emitters and light: §10.1.
 ## 4. Folder & file naming (the swap contract)
 
 Asset keys are lowercase snake_case and match the `docs/DESIGN_GUIDE.md`
-identifiers. A shared test checks that every building key also has its file in
-the archive `assets/game/buildings/`.
+identifiers. The live catalogue test checks every portrait under
+`game/packages/client/public/generated/models/`, including each level of
+the solar field and the turbine and the relief on each of their plans.
+The shared archive test checks the telescope maps in `assets/game/buildings/`.
 
 ## 5. Stub images (archive of July)
 
@@ -72,7 +74,7 @@ AUDIO_PLAN §§8–11.
 - **Layout:** shipped under `game/packages/client/public/audio/{bgm,ambience,
   select}/`. The id↔building/unit/context mapping is `@atg/shared/audio.ts`
   (anti-drift), not the filenames alone. No raw WAV is kept.
-- **Enumerable coverage:** one loop per `BuildingKey` (29), one stinger per
+- **Enumerable coverage:** one loop per `BuildingKey` (31), one stinger per
   unit/hull (15), three BGM contexts — verified by a shared completeness test.
 
 ## 10. Live geometry (O1)

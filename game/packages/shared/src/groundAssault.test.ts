@@ -11,6 +11,7 @@ import {
 import { combineParties, emptyParty, joinColony, partySize, rollSize, type GroundParty } from './groundParty.js';
 import { residentsOf, residentTotals } from './residents.js';
 import { crewNeeded } from './serviceCrew.js';
+import { isGenerator } from './skyPower.js';
 import { tradeCounts } from './trades.js';
 
 const soldiers = (count: number) => tradeCounts({ soldier: count }, count);
@@ -39,13 +40,15 @@ it('includes exactly 51 percent twice, requires every site on one or two and nev
   }
 });
 
-it('counts standing sites once, uses every catalogue crew limit, ignores works and ruins', () => {
+it('counts standing sites once, uses every catalogue crew limit, ignores works, ruins and unattended sites', () => {
   const absent: GroundSite[] = [{ ...mine, status: 'constructing' }, { ...mine, id: 'r', abandoned: true },
     { ...mine, id: 'd', hp: 0 }];
   expect(beginGround({ prepared: true, colony, party: party(1), sites: absent, standing }).posts).toEqual([]);
   const sites = ALL_BUILDING_KEYS.map((key) => ({ ...mine, key, id: key }));
   const state = start({ sites: [...sites, ...absent] });
-  expect(state.posts).toHaveLength(ALL_BUILDING_KEYS.length);
+  const crewed = ALL_BUILDING_KEYS.filter((key) => !isGenerator(key));
+  expect(crewed).toHaveLength(ALL_BUILDING_KEYS.length - 2);
+  expect(state.posts.map((post) => post.key).sort()).toEqual([...crewed].sort());
   for (const post of state.posts) expect(post.limit).toBe(crewNeeded(post.key, post.level, 495));
   expect(() => start({ sites: [mine, mine] })).toThrow(RangeError);
   const ruined = advanceGround(start(), 60, [{ hour: 5, destroyed: ['m'] }]);

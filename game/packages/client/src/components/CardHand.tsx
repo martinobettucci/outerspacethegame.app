@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -30,11 +31,13 @@ import {projectData} from '../engineering/projects'
  */
 import { forecastWorks } from '../unlock/worksForecast';
 import { firstHourText } from '../unlock/WorksPrice';
+import { GeneratorCard } from './GeneratorReadings';
 import { FirstMineNotice } from './FirstMineNotice';
 import { occupiedLots } from '../scenes/lots';
 import { useId, useMemo, useRef, useState } from 'react';
 import { Hammer, FlaskConical, TriangleAlert } from 'lucide-react';
 import {
+  isGenerator,
   BUILDINGS,resolveCost,CLIMATE_CRYSTAL,type ResourceId,
   discountedUnlockCost,
   refusals,
@@ -97,6 +100,8 @@ export function computeCardStates(planet: PlanetDetail,t = textFor('en'), lang: 
     const def = BUILDINGS[key];
     const node = TECH_NODES[key];
     const unlockCost = discountedUnlockCost(def.unlockCost, planet.tech.researchCostFactor);
+    if (key === 'wind_turbine' && !acceptsSurface(planet, key))
+      return { key, status: 'blocked', unlocked: unlocked.has(key), reason: refusals.notices.turbineNeedsWind[lang], cost: def.placementCost };
     if (!available.has(key)) {
       return { key, status: 'blocked', unlocked: false, reason: t.planet.notInDna, cost: unlockCost };
     }
@@ -244,6 +249,8 @@ export function CardHand({
         const bill = !card.unlocked && isProgramme(card.key) ? projectData(planet,card.key,undefined,lang) : null;
         // @spec docs/BACKLOG.md#O5-25 — said before the click. A full world has the refusal instead.
         const single = def.maxInstances === 1 && !planet.buildings.some((b) => b.key === card.key);
+        const previewId = single && isGenerator(card.key) && planet.power ? noticeId + '-yield-' + card.key : undefined;
+        const description = [noticeId + card.key, previewId].filter(Boolean).join(' ');
         return (
           <article
             key={card.key}
@@ -330,11 +337,13 @@ export function CardHand({
                   node={card.unlocked ? undefined : card.key}
                 />
               )}
+              {single && isGenerator(card.key) && planet.power &&
+                <GeneratorCard id={previewId} kind={card.key} power={planet.power} lang={lang} />}
               {card.status === 'unlockable' && (
                 <button
                   type="button"
                   className="ls-button ls-button--violet ls-button--block"
-                  aria-describedby={noticeId + card.key}
+                  aria-describedby={description}
                   onClick={() => onAction({ kind: 'unlock', node: card.key })}
                 >
                   <FlaskConical size={12} aria-hidden /> {isProgramme(card.key)?legends.reviewFunding:t.planet.unlockFirst}
@@ -350,7 +359,7 @@ export function CardHand({
                     onAction({ kind: 'select-place', building: card.key })
                   }
                   aria-pressed={isSelected}
-                  aria-describedby={noticeId + card.key}
+                  aria-describedby={description}
                 >
                   <Hammer size={12} aria-hidden /> {t.planet.place}
                 </button>

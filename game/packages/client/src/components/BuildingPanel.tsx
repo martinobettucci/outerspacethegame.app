@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.153 | docs/MANUAL_PLAN.md §10.132 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
@@ -41,6 +42,7 @@ import { FirstMineNotice } from './FirstMineNotice';
 import {YardReadout,type LaunchWorld} from './YardReadout';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
 import {ServiceShift,serviceRule,shiftBudget} from './ServiceShift';
+import { GeneratorPanel } from './GeneratorReadings';
 import { ServiceReading } from './ServiceReading';
 import { HelpMark } from '../codex/help';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
@@ -74,6 +76,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  isGenerator,
   accessoryNode,
   percentSign,
   technologySubject,
@@ -402,6 +405,7 @@ export function BuildingPanel({
     .sort((a, b) => Number(a.study?.learnable === false) - Number(b.study?.learnable === false));
   const localOrders = gearInventory?.fabricating.filter((item) => item.hostId === building.id) ?? [];
   const isIndustry = !!def.batchesPerDayByLevel;
+  const generator = world?.power?.sites.find(s => s.buildingId === building.id);
   const {limit:crewLimit}=shiftBudget(building.workforce,workforceAssigned,workforceAssignable);
   const illegalShift=!Number.isSafeInteger(workforce)||workforce<0||workforce>crewLimit;
   const applyKey=useRefusedKey(illegalShift,workforce);
@@ -552,8 +556,10 @@ export function BuildingPanel({
       )}
 
       {post}
-      <ServiceReading building={building} world={world} />
-      {!isIndustry&&building.status==='active'&&
+      {generator && <GeneratorPanel site={generator} lang={lang}
+        onRun={building.status === 'active' ? pct => onApply({ runPct: pct }) : undefined} />}
+      {!isGenerator(building.key) && <ServiceReading building={building} world={world} />}
+      {!isIndustry && !isGenerator(building.key) && building.status==='active'&&
         <ServiceShift current={building.workforce} optimal={building.workforceOptimal}
          rule={serviceRule(building.key)} pooled={(building.service?.standby??0)>=.05
            ||(world?.buildings.filter(b=>b.key===building.key&&b.status==='active').length??1)>1}

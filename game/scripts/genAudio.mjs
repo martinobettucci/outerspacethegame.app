@@ -7,7 +7,7 @@
  * Only the compressed ogg/mp3 the game loads are kept; raw WAVs are transient
  * (owner decision 2026-07-24) — regenerate via fal, no committed archive.
  *
- * Generates the whole audio layer: 3 BGM beds + 29 per-building ambience loops
+ * Generates the whole audio layer: 3 BGM beds + 31 per-building ambience loops
  * + 15 per-unit selection stingers. The id↔building/unit/context mapping is the
  * shared manifest (@atg/shared/audio.ts); THIS script owns generation-time
  * prompts + durations only.
@@ -20,6 +20,7 @@
  *   node game/scripts/genAudio.mjs --force         # regenerate even if present
  *   node game/scripts/genAudio.mjs --concurrency 4
  */
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -58,6 +59,8 @@ const BGM = {
 };
 
 const AMBIENCE = {
+  solar_field: `${A}: close solar inverter, steady transformer hum, quiet tracker motor and soft cooling vanes`,
+  wind_turbine: `${A}: close turbine bearing, slow blade passes, soft gearbox whirr and controlled wind over the rotor`,
   mine: `${A}: deep rock drilling, ore crusher rumble, conveyor belts, pneumatic hammers`,
   smelter: `${A}: roaring blast furnace, molten metal hiss, heavy forge, radiant heat`,
   refinery: `${A}: chemical refinery hum, bubbling vats, hissing pipes, pressure valves`,

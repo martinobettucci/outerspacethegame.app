@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2/§5.1 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/DAT.md §14.145 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
@@ -27,6 +28,7 @@
  * - la satisfaction de la population est évaluée à la matérialisation
  *   quotidienne (pas d'intégrale intra-jour).
  */
+import { generatorOutput, powerStop, type Generation } from './skyPower.js';
 import { efficiency, POP_NEEDS_PER_1000_PER_DAY, storageBrake, TRACE_MINING_T_PER_DAY } from './formulas.js';
 import { GENERIC_MINE } from './genericMine.js';
 import { hostMenus, NEED_RESOURCE, TABLE_ORDER, type Watch } from './crewSupplies.js';
@@ -91,6 +93,8 @@ export interface IndustryRate {
 }
 
 export interface RatesInput {
+  /** Sites with no recipe or posts. Current reading only. */
+  generation?: Generation;
   /** An orbital platform has neither ore nor trace extraction. */
   artificial?:boolean;
   /** Gouvernance G ; 0 est le verrou explicite d'un monde sauvage. */
@@ -532,6 +536,16 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
   // The rates keep the order of the buildings that were given.
   const order = new Map(input.industries.map((ind, i) => [ind.buildingId, i]));
   industries.sort((a, b) => order.get(a.buildingId)! - order.get(b.buildingId)!);
+
+  // The Forged can use these arrivals even with an empty store. Keep the
+  // source when stopped so the owner can still account for the building.
+  if (input.generation) {
+    for (const { buildingId, key, level, stop } of input.generation.sites) {
+      const held = powerStop(stop, input.planetMultiplier > 0, storageU);
+      post('fuel_cells', generatorOutput[key](level, input.generation.sky, held), true,
+        only({ kind: 'building', id: buildingId }));
+    }
+  }
 
   // Consommations de la population : puise si stock > 0 OU arrivage suffisant.
   const consumeFamily = (

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 (plot marks at night, pollen in the wind) */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -7,6 +8,8 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { separatorDrive } from './architecture/genericMine';
+import type { SkyPicture } from '@atg/shared';
+import { skyDrive } from './architecture/skyDrive';
 import type { Machines } from './works/stages';
 import { halo, randomFrom, seedOf, TAU } from './atelier';
 
@@ -81,6 +84,7 @@ export function utilitySignals(model: T.Group, b: {id:string;status:string}, wor
   const base = (seedOf(b.id) % 1388) * 0.005;
   const motor = model.getObjectByName('pivot');
   const separator = motor?.userData.separator ? separatorDrive(motor, seedOf(b.id)) : null;
+  const drive = model.userData.skyMachine ? skyDrive(model) : undefined;
   // Welding under the crane, where the last load was laid. Bare ground has none.
   const site = model.userData.machines as Machines | undefined, joint = site?.crane;
   const hub =
@@ -95,16 +99,23 @@ export function utilitySignals(model: T.Group, b: {id:string;status:string}, wor
   const atlas = halo(0xffdea6, 0.68, 0.44);
   atlas.position.set(0, 0.092, 0.402);
   model.add(atlas);
-  return (time: number, load = active ? 1 : 0, still = false) => {
+  if (drive && !active) pulse.visible = atlas.visible = false;
+  return (time: number, sky?: SkyPicture, still = false, load = working ? 1 : 0) => {
+    // A brake holds the bearings. Keep the rig and update its lights in place.
+    const live = drive ? b.status === 'active' && load > 0 : active;
+    if (drive) {
+      pulse.visible = atlas.visible = live;
+      if (sky) drive(time, sky, live ? load : 0, still);
+    }
     const t = time + base;
     if (separator) separator(time, active ? load : 0, still);
     else if (motor)
       motor.rotation[motor.userData.axis as 'z' | 'y'] = active ? motor.userData.angularSpeed * t : 0;
-    pulse.material.opacity = working ? 0.075 + 0.45 * Math.max(0, Math.sin(t * 2.7)) ** 7 : 0.025;
+    pulse.material.opacity = drive && still ? .19 : working || drive ? 0.075 + 0.45 * Math.max(0, Math.sin(t * 2.7)) ** 7 : 0.025;
     if (hub && joint) hub.material.opacity = 0.7 * Math.max(0, Math.sin(t * 1.7)) ** 3;
     else if (hub)
       hub.position.set(0.401, 0.235 + 0.45 * (0.5 + 0.5 * Math.sin(5.1 * t)), 0.401 * Math.sin(t * 3));
-    atlas.material.opacity = active ? 0.28 + 0.13 * Math.cos(t * 2.2) : 0.035;
+    atlas.material.opacity = drive && still ? .28 : live ? 0.28 + 0.13 * Math.cos(t * 2.2) : 0.035;
   };
 }
 

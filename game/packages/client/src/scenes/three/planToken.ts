@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /**
  * Punched building-plan cassette: a procedural catalogue miniature.
@@ -11,6 +12,7 @@
  *    switch a large volume, giving 36 different elevations;
  *  - motif: `index % 6` sets the symmetry order, `floor(index / 6)` the style.
  */
+import type { GeneratorKey } from '@atg/shared';
 import {
   BoxGeometry,
   BufferAttribute,
@@ -673,6 +675,38 @@ const greenhouse: Sculptor = (kit, row, waterTower) => {
   }
 };
 
+// The punch and registration marks keep the series number. The drawing
+// above them identifies the tracker or the turbine even at card size.
+const generators: Record<GeneratorKey, (kit: ReliefKit) => void> = {
+  solar_field(kit) {
+    kit.column(0, GROUND, .037, .019, .155);
+    kit.hoop(0, .057, .034, .016);
+    kit.block(0, .16, .296, .022, .051);
+    for (const x of [-.087, .087]) {
+      kit.bar(.2 * x, .054, x, .15, .012, .032);
+      kit.block(x, .103, .134, .143, .075);
+      for (let row = 0; row < 3; row++)
+        kit.panes(3, x, .115 + row * .042, .03, .033, .04, .077);
+    }
+    kit.knob(0, .174, .017, .085);
+  },
+  wind_turbine(kit) {
+    kit.column(0, GROUND, .026, .012, .15);
+    kit.hoop(0, .055, .026, .013);
+    for (let k = 0; k < 3; k++) {
+      const angle = k * 2 * Math.PI / 3 + .28;
+      const at = (out: number, across: number): Point => [
+        out * Math.cos(angle) - across * Math.sin(angle),
+        .158 + out * Math.sin(angle) + across * Math.cos(angle),
+      ];
+      kit.profile([at(0, -.009), at(.06, -.021), at(.134, -.017), at(.134, -.006),
+        at(.047, .019), at(0, .007)], .068, .002);
+    }
+    kit.wheel(0, .158, .031, .006, .071);
+    kit.knob(0, .158, .026, .09);
+  },
+};
+
 const SCULPTORS: Readonly<Record<PlanFamily, Sculptor>> = {
   habitat,
   headframe,
@@ -943,7 +977,7 @@ function createMaterials() {
  * @param index plan number, integer from 0 to 35 (RangeError otherwise)
  * @param tier  finite number, rounded and clamped to 0..5 registration stripes
  */
-export function makePlanToken(index: number, tier: number): Group {
+export function makePlanToken(index: number, tier: number, generator?: GeneratorKey): Group {
   const code = decodePlan(index, tier);
 
   const steel = new Batch();
@@ -964,7 +998,8 @@ export function makePlanToken(index: number, tier: number): Group {
   addPunchRow(brass, pins, traces, code);
 
   relief.block(0, 0, 0.35, GROUND, 0.13);
-  SCULPTORS[code.family](relief, ...code.options);
+  if (generator) generators[generator](relief);
+  else SCULPTORS[code.family](relief, ...code.options);
 
   const materials = createMaterials();
   const card = new Group();

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -178,7 +179,7 @@ export const codexEn = {
     bulletin: (hours: number) =>
       `Only the owner can read the forecast. On your world, check today’s and tomorrow’s dawn and sunset, the real time left until the next one and the hours of sun each day. Read the strip from left to right for the next ${hours} game hours. Gold marks daylight and blue stripes mark night. The list below gives the local time each change begins.`,
     skyRules:
-      'The hour and the weather change the picture only. No output, flight or battle depends on them. After dark, what works is lit and what is stopped stays dark. If you reduce motion, the hour and the weather stay visible, without falling rain, passing clouds or lightning.',
+      'When you have a solar field or a wind turbine, each line also shows how many fuel cells it would make per day in those conditions. A new wind can change the rate under the same sky. The weather leaves other industries, flights and battles unchanged. After dark, what works is lit and what is stopped stays dark. If you reduce motion, the hour and the weather stay visible, without falling rain, passing clouds or lightning.',
     lead: `Your people live in three ages — children, actives and seniors — and only actives work. Humans and Vess age on a fixed schedule: children grow into workers, workers become seniors, seniors eventually die of old age. The pyramid is always visible in Planet stats, under Population. Population is counted in thousands: ${people(1, 'en')} stands for one thousand inhabitants.`,
     consumers:
       'Children and seniors produce nothing but still consume. Among humans and Vess, their ration of meals, water and hostile-climate oxygen is smaller than an active’s, but their medicine burden is higher. Plan every supply family around the whole pyramid, not just the workforce.',
@@ -236,7 +237,7 @@ export const codexEn = {
     exactBrake: 'Storage allows full output up to and including this fill level.',
     exactCheck: 'Next storage check and the output multiplier there.',
     services:
-      'A building without a recipe follows its crew too. With the recommended crew it gives its full service. More workers add nothing there and would be more useful elsewhere. Below that, it slows down along the same curve. Two cases differ: a military line slows with too many people, as an industry does, and a house with no delay, range or quantity of its own does not follow its crew at all. The staff setting of each building says which case it is. The world counts together the crews of its buildings of one kind. The peoples at work, Forged on standby and the first day of a new team count as they do in industry. When Forged of a building are on standby, its reading says how many, and whether they lack fuel cells, water or both.',
+      'The solar field and the wind turbine work alone. In a service building the crew matters even without a recipe. With the recommended crew it gives its full service. More workers add nothing there and would be more useful elsewhere. Below that, it slows down along the same curve. Two cases differ: a military line slows with too many people, as an industry does, and a house with no delay, range or quantity of its own does not follow its crew at all. The staff setting of each building says which case it is. The world counts together the crews of its buildings of one kind. The peoples at work, Forged on standby and the first day of a new team count as they do in industry. When Forged of a building are on standby, its reading says how many, and whether they lack fuel cells, water or both.',
     servicesEffect:
       'Service shows what the crew gives, then the figures it changes: the range of a telescope, the probe starts of a day, the room of a depot, the wait at a port, the time of the works, the limits of a market, the births or the care. Casinos and faction headquarters do not depend on it.',
     servicesPort:
@@ -254,6 +255,16 @@ export const codexEn = {
     postSupply: 'The site must be working. Keep water in stock, plus cells for a Forged or food and breathable air for a Human or Vess. The effect returns with supplies.',
     postLoss: 'The choice is permanent. You lose the person when demolition starts, when the building is destroyed or when the colony ends. Conquest, sale or gift transfers the post with the world.',
     postMax: 'At best',
+    powerIntro: 'Out of crystals? Place a solar field and a wind turbine. Each takes a plot, needs no workers or recipe and is limited to one per world. These are basic designs on your starting world and on worlds you settle. The study price applies where you still have to learn the design.',
+    powerSun: (hours: number, open: string, light: string, covered: string, storm: string) =>
+      `The field uses the whole day’s sunlight, even at night. From ${hours} game hours of sun it reaches full power. Half that time gives half as much. Then apply the sky. A clear sky gives ${open}, light cloud ${light}, rain ${covered} and a storm ${storm}. An artificial world counts as clear.`,
+    powerWind: 'The turbine gives the share of full power shown by the wind. A storm can drive it almost to full power while the field loses most of its light. An artificial world has no wind, so you cannot build a turbine there.',
+    powerUse: (cost: string) =>
+      `Before placing, compare the present daily rate with the average over the coming game day. One deployed unit needs ${cost} cells per day. Units shows how much of that upkeep the average can cover. A store carries good hours into bad ones. A larger garrison needs a refinery and crystals.`,
+    powerStop: 'Open the building to compare levels, stop it or start it again. A full store, works or a sealed world stop production. The bulletin holds the current settings and storage conditions fixed. Planet stats shows each source in the fuel cell ledger.',
+    powerPeak: 'Full output in cells per game day, for either building',
+    powerStudy: 'Study',
+    powerPrice: 'Minerals in tonnes',
     localOrders:
       'Select an active building and look for Gear fabrication. Each card shows what this site can make, the local materials it needs, its base time and, once the accessory is known, the workshop level it needs. An accessory this world has not learned yet shows Unlock instead of Fabricate. The unlock review opens before anything is paid. A card marked absent from world DNA can never be made here. Any other disabled order names the requirement. Choose Fabricate and follow the order under Fabricating here. Look under Items in store for completed stock shared by all sites on this world.',
     inspection: 'Select a building and open Inspect site on its portrait. Whole site shows the building on its plot. Machinery follows its equipment. Drag or use the arrow keys on the screen to turn and tilt. Use the wheel or + and − to zoom. Home resets the view. Still frame freezes the image while the colony keeps working. Escape returns to your settings without applying them. The wind and waves keep moving when a shift stops. Check the indicator and the production panel for the actual state of the site. If the camera fails, the portrait stays on screen. Select Reconnect to try again. Changing a shift in the development exercise affects the sample alone. The camera also moves your listening position. Machinery brings the equipment closer. Turn the view to follow it in stereo. Still frame keeps the sound live. Adjust Machines in the audio mixer.',

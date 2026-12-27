@@ -14,7 +14,7 @@ const keys = Object.keys(BUILDINGS) as BuildingKey[];
 describe('a permanent post', () => {
   it('covers the catalogue exactly, including the one right without a quantity', () => {
     expect(Object.keys(BUILDING_POSTS).sort()).toEqual([...keys].sort());
-    expect(keys.filter((k) => BUILDING_POSTS[k] === null)).toEqual(['faction_hq']);
+    expect(keys.filter((k) => BUILDING_POSTS[k] === null)).toEqual(['faction_hq', 'solar_field', 'wind_turbine']);
     expect(BUILDING_POSTS.spaceport?.roles).toEqual(['engineer', 'pilot']);
   });
 

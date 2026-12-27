@@ -1,8 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 */
 import { describe, expect, it } from 'vitest';
 import { ALL_BUILDING_KEYS, BUILDINGS } from './buildings.js';
 import { BASE_STORAGE_ALLOWANCE_T, efficiency } from './formulas.js';
+import { isGenerator } from './skyPower.js';
 import { jobsOptimal } from './popv2.js';
 import { dailyCapT, remainingInputs, type ExchangePair } from './exchange.js';
 import { SHIP_RETRIEVE_HOURS } from './docks.js';
@@ -16,8 +19,8 @@ const post = (key: ServicePost['key'], workforce: number, level: 1 | 2 | 3 = 1):
 const settled = { hands: 1, maintained: 1, mix: { forged: 0, vess: 0 }, population: 1500 };
 
 describe('a service follows its staff', () => {
-  it('names an effect for each building without a recipe, and for no other', () => {
-    const services = ALL_BUILDING_KEYS.filter((key) => !BUILDINGS[key].batchesPerDayByLevel);
+  it('names an effect for each staffed building without a recipe, and for no other', () => {
+    const services = ALL_BUILDING_KEYS.filter((key) => !isGenerator(key) && !BUILDINGS[key].batchesPerDayByLevel);
     expect(services).toHaveLength(21);
     expect(Object.keys(SERVICE_EFFECTS).sort()).toEqual([...services].sort());
     expect(ALL_BUILDING_KEYS.filter(isService).sort()).toEqual([...services].sort());

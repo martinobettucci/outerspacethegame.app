@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P1 “Deterministic sim core” and §P2 “Pocket luck”; docs/GAME_BOOK.md §15/§19; docs/DESIGN_GUIDE.md §1/§2.2b. */
 /**
  * Unit — pocket luck & mondes bonus (DG §2.2b, directive responsable
@@ -187,9 +189,11 @@ describe('RUIN_POOL — prédicat de catalogue + plafond de tier (PATCH 10-3)', 
         'clinic',
         'depot',
         'obs_station',
+        'solar_field',
         'spaceport',
         'telescope',
         'warehouse',
+        'wind_turbine',
         'workshop',
       ].sort(),
     );

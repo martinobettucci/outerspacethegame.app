@@ -1,11 +1,16 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
-import { TECH_NODES, technologySubject, type BuildingKey, type TechNodeKey, type UnitKey } from '@atg/shared';
+import { refusals, TECH_NODES, technologySubject, type BuildingKey, type TechNodeKey, type UnitKey } from '@atg/shared';
 import { buildingEffect, gearNote, titleTerm, unitNote } from './catalogue';
 import type { Language } from './terms';
 
 const en = {
   states: {
+    'no-wind': {
+      short: 'No wind', title: 'No wind on this world',
+      description: refusals.notices.turbineNeedsWind.en, action: 'No wind',
+    },
     unlocked: {
       short: 'Unlocked',
       title: 'Permanent Knowledge',
@@ -54,6 +59,10 @@ const en = {
 
 const fr: typeof en = {
   states: {
+    'no-wind': {
+      short: 'Sans vent', title: 'Pas de vent sur ce monde',
+      description: refusals.notices.turbineNeedsWind.fr, action: 'Sans vent',
+    },
     unlocked: {
       short: 'Débloqué',
       title: 'Savoir permanent',

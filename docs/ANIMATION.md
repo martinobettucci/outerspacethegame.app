@@ -233,6 +233,7 @@ O1.81. The poses are functions of time (`works/motion.ts`), so a load never jump
 O1.95 and O1.99. The server gives one reading of the hour and weather (DAT §14.146). The picture blends consecutive observations of that world. What moves follows its wind, and nothing is drawn at random.
 
 - **Sun and moon.** One light crosses the sky between the dawn and sunset of that world, then comes back as the moon in the remaining hours. The two arcs meet at the same speed. The globe places the town under that same light. The two change over when neither gives light. Near the horizon the light keeps a height of 10 degrees, so no shadow is endless.
+- **Generators.** The panels track the local sun. At night or in a storm they lie flat. The rotor faces into the wind and turns with the visible speed, with its blades feathered in a storm. Both views use the same drive. At zero output the machine holds still with dark lamps. Reduced motion holds the joints and retains the operating lights. MOVEMENTS §§30–31 give the axes and travel.
 - **Passage.** The weather that ends gives way to the present one over one game hour. Nothing appears or stops at once: covers, falls, wind and wet ground move together.
 - **Wind.** Speed and heading move the clouds, the mist, what falls, the plants, the smoke and the pennants at the corners of the plots. In a calm the pennants hang.
 - **Fall.** Rain, flakes, sand, acid rain. One instanced mesh and one draw. The heavier the weather, the more of its pieces are shown.

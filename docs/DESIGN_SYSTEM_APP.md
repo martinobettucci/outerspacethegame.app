@@ -2495,7 +2495,7 @@ A part keeps clear of its neighbours: none crosses another, whatever the combina
 
 **Battle.** Hover and landing zone show the hour, the weather and the lamps of the colony. In orbit the ships keep the light of the star, and the world under them turns with its hour.
 
-**Effect on the rules.** The hour and the weather change neither flight, nor combat, nor the output of a building. Two will follow them once served: the solar field (O5.30, hours of sun and sky) and the wind turbine (O5.31, wind), DESIGN_GUIDE §§6.1–6.3.
+**Effect on the rules.** The length of the day and the weather set the output of the solar field (O5.30). Wind sets the output of the turbine (O5.31), DESIGN_GUIDE §§6.1–6.3. Flight, combat and all other buildings keep their rules.
 
 **Sound.** The ambience follows the same reading: day and night of each climate, rain, wind, snow, dust and storm by their strength, thunder after the lightning. The passage from one to the next is a slow fade. It stays on the ambience setting, apart from the machines (O1.90), and steps back near a working building.
 
@@ -2609,7 +2609,7 @@ The owner reads the bulletin. Telescope access belongs to O2.53.
 
 1. the local hour, the weather now and the wind, in words;
 2. dawn and sunset, today and tomorrow, in local hours, with the real time left before the next one;
-3. the hours of sun in a day. The output of a solar field and a wind turbine belongs to O5.30 and O5.31.
+3. the hours of sun in a day,
 4. the weathers of the next 24 game hours, on a strip that also shows night and day.
 
 An artificial world shows its dawn and sunset and the words « No weather ». Every state has words beside its picture. The window fits a phone, and follows the design of the other windows of the bridge.
@@ -2617,6 +2617,12 @@ An artificial world shows its dawn and sunset and the words « No weather ». Ev
 **Who reads it.** The owner of a world always reads its bulletin. O2.53 reserves the same bulletin on the chart for another world covered by a working telescope of level 2. At level 1, or out of range, the card says what is missing: level 2, or range. The shares of a telescope (treaties) count, as for its other readings.
 
 **The server decides.** The coming weathers and the length of the day of another world are served only to who may read them, and a direct request is refused to the others. The series of the weathers therefore cannot be computed on the player's machine from the public identifier of the world: it needs a secret of the server.
+
+#### 14.151.1 · The two readings in fuel cells (O5.30, O5.31)
+
+The placement card keeps its name, purpose, price, limit and order. Beside the order, show the present daily rate, the average over the coming game day and the equivalent upkeep in deployed units. The order also reads these figures aloud through its accessible description. The site gives these figures for this level and the next, together with the hours of sun and the share left by the sky, or the share of wind. The only order on the machine is stop or start. An upgrade and dismantling keep their ordinary keys.
+
+In the bulletin, show the daily rate of each machine on that world beside the weather. Show wind speed as a share of the maximum beside the turbine. Split a period when the wind changes even under the same sky. The forecast holds today's settings and room in store fixed. It belongs to the owner alone. The stock ledger names each machine. The planet statistics give the rate in cells, with no staff or efficiency to set. An artificial world explains the missing wind in the technology chart.
 
 ### 14.152 · Ammunition of the garrison (O4.25)
 

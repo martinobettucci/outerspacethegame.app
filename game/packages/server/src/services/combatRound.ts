@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
@@ -22,10 +23,12 @@ import { openingSalvo } from '../observatory/materiel.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/MANUAL_PLAN.md §6 */
 import {
+  isGenerator,
   COMBAT, ammunition, combatDistance, escapeRound, groundFire, simultaneousVolley, unitStats,
   type CombatHit, type Combatant, type FireOrder, type Vec2,
 } from '@atg/shared';
 import type pg from 'pg';
+import { recomputePlanetRates } from '../sim/rebase.js';
 import type { GameEvent } from '../sim/events.js';
 import { witness } from './fleetRadar.js';
 import { damageHull, destroyBuilding, destroyShip, destroyUnit } from './combatDamage.js';
@@ -378,10 +381,14 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
       if (impact.hp > 0) {
         if (ship) await damageHull(c, ship.id, impact.hp, when);
         else if (unit) await c.query('UPDATE ground_units SET hp=$2 WHERE id=$1', [impact.id, impact.hp]);
-        else await c.query(
-          `UPDATE buildings SET combat_hp=$2,incident_at=$3,condition_revision=condition_revision+1,
-           repair_due_at=NULL WHERE id=$1`, [impact.id, impact.hp,new Date(when)],
-        );
+        else {
+          const { rows: [hit] } = await c.query(
+            `UPDATE buildings SET combat_hp=$2,incident_at=$3,condition_revision=condition_revision+1,
+             repair_due_at=NULL WHERE id=$1 RETURNING key, body_id`, [impact.id, impact.hp, new Date(when)],
+          );
+          // An interrupted repair no longer holds the generator offline.
+          if (hit && isGenerator(hit.key)) await recomputePlanetRates(c, hit.body_id, when);
+        }
         continue;
       }
       destroyed.add(impact.id);

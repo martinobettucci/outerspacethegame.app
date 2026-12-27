@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
@@ -20,6 +22,7 @@ import { localRun } from '../localRun';
  * Captures JPEG à chaque étape + vidéo webm (config).
  */
 import { expect, test, type Page } from '@playwright/test';
+import { ALL_BUILDING_KEYS } from '@atg/shared';
 import { confirmSpend, confirmUnlock } from '../proof/confirmUnlock';
 import { mkdirSync } from 'node:fs';
 import {
@@ -123,7 +126,7 @@ test('vue planète : stats, courbe d\'efficacité, main filtrée et blocages exp
   await expect(hand.getByRole('article').first()).toBeVisible();
   const cardCount = await hand.getByRole('article').count();
   expect(cardCount).toBeGreaterThan(0);
-  expect(cardCount).toBeLessThan(29); // strictement moins que le catalogue
+  expect(cardCount).toBeLessThan(ALL_BUILDING_KEYS.length);
   // Chaque carte visible porte SOIT une action (Place/Unlock), SOIT — si elle
   // est déverrouillée mais bloquée — sa raison visible ; jamais rien de muet.
   const actionButtons = await hand

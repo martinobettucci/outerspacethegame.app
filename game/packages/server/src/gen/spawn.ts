@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §2.2/§3.2-v2 l/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
@@ -24,7 +25,7 @@
  *    au bord de l'univers, qui garde toujours une place (O6.44).
  * 2. starter tempéré, D–F, ≥ 10 tuiles, gisements garantis (rolls.ts).
  * 3. stock de départ ×U(1.0, 1.3) + 150 u de fuel du type de l'étoile,
- *    et savoir T0 pré-débloqué (telescope/probe_pad/depot/mine — GB §19
+ *    et savoir T0 pré-débloqué (telescope/probe_pad/depot/mine/solar_field/wind_turbine — GB §19
  *    « starter knowledge », la pose reste payante).
  * 4. pop 350 à la pyramide stationnaire, vaisseau personnel docké,
  *    Cargo-S, 1 pilote commun.

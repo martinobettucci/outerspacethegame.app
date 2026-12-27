@@ -200,8 +200,8 @@ stands outside the DNA cannot be raised, so only its standing level counts. An
 accessory already studied stays listed, though its level is still asked.
 
 **The cost.** A study costs twice the materials of one standard copy [TUNE],
-less the research discounts. This is the ratio of the buildings: of the 29, 28
-ask for 1.8 to 2.0 times the price of one building, the depot for once.
+less the research discounts. For 30 of the 31 buildings, study costs 1.8 to
+2.0 times the placement price. For the depot the two prices are equal.
 
 **What one study gives.** The accessory and its enhanced grade, which still
 needs a host of level 3. `electrolyzer_l2` is another machine: it has its own

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -44,8 +46,8 @@ describe('complétude des catalogues (GB §24/§25, DG §5.1/§8.1/§10.1)', () 
     expect(ALL_RESOURCE_IDS).toHaveLength(31);
   });
 
-  it('29 bâtiments, tous avec coûts, niveaux et effets', () => {
-    expect(ALL_BUILDING_KEYS).toHaveLength(29);
+  it('31 bâtiments, tous avec coûts, niveaux et effets', () => {
+    expect(ALL_BUILDING_KEYS).toHaveLength(31);
     for (const key of ALL_BUILDING_KEYS) {
       const def = BUILDINGS[key];
       expect(Object.keys(def.unlockCost).length, key).toBeGreaterThan(0);
@@ -122,9 +124,9 @@ describe('complétude des catalogues (GB §24/§25, DG §5.1/§8.1/§10.1)', () 
 });
 
 describe('arbre technologique (GB §18, DG §5)', () => {
-  it('82 nœuds : 29 bâtiments + 6 cartes-unités + colony_program + 46 accessoires', () => {
+  it('84 nœuds : 31 bâtiments + 6 cartes-unités + colony_program + 46 accessoires', () => {
     const kinds = ALL_TECH_KEYS.map((key) => TECH_NODES[key].kind);
-    expect(kinds.filter((kind) => kind === 'building')).toHaveLength(29);
+    expect(kinds.filter((kind) => kind === 'building')).toHaveLength(31);
     expect(kinds.filter((kind) => kind === 'unit_card')).toHaveLength(6);
     expect(kinds.filter((kind) => kind === 'program')).toHaveLength(1);
     expect(kinds.filter((kind) => kind === 'accessory')).toHaveLength(46);
@@ -153,7 +155,7 @@ describe('arbre technologique (GB §18, DG §5)', () => {
     for (const key of ALL_TECH_KEYS) visit(key);
   });
 
-  it('le set jamais-masqué est exactement {telescope, probe_pad, depot, mine, colony_program, spaceport}', () => {
+  it('le set jamais-masqué est exactement {telescope, probe_pad, depot, mine, colony_program, spaceport, solar_field, wind_turbine}', () => {
     // Réforme colonisation anti-soft-lock (2026-07-24, GB §19.3) : le spaceport
     // rejoint l'ensemble jamais-masqué (tout monde possédable pose un spaceport
     // L1 : embarque les settlers ET fabrique le colonisateur).
@@ -163,8 +165,10 @@ describe('arbre technologique (GB §18, DG §5)', () => {
       'depot',
       'mine',
       'probe_pad',
+      'solar_field',
       'spaceport',
       'telescope',
+      'wind_turbine',
     ]);
   });
 
@@ -188,7 +192,7 @@ describe('arbre technologique (GB §18, DG §5)', () => {
     const a = planetTechAvailability('planet-seed-123');
     const b = planetTechAvailability('planet-seed-123');
     expect([...a.available].sort()).toEqual([...b.available].sort());
-    for (const k of ['telescope', 'probe_pad', 'depot', 'mine', 'colony_program'] as const) {
+    for (const k of ['telescope', 'probe_pad', 'depot', 'mine', 'solar_field', 'wind_turbine', 'colony_program'] as const) {
       expect(a.available.has(k), k).toBe(true);
       expect(a.maxLevel.get(k), k).toBe(3);
     }

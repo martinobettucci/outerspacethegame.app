@@ -1,0 +1,48 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @spec docs/DESIGN_SYSTEM_APP.md §14.151.1 | docs/MANUAL_PLAN.md §10.125.1 */
+/* The warning about the first mine still has the full row. */
+.planet-scene .ls-card-action-zone:has(.sky-yield) {
+  grid-template-columns: minmax(0, 1fr) 118px;
+  column-gap: 6px;
+}
+.sky-yield {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 2px;
+  border-radius: 4px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #c9dce6;
+  font-variant-numeric: tabular-nums;
+}
+.sky-yield div + div { border-inline-start: 1px solid #405065; }
+.sky-yield dd { margin: 0; color: var(--light-warm); font: 600 12px/1.35 var(--font-mono); }
+.sky-machine { display: grid; min-width: 0; gap: 8px; color: #d3e2ef; font-size: 13px; }
+.sky-machine p, .sky-machine small { margin: 0; line-height: 1.45; }
+.sky-machine small { font-size: 12px; color: #bfcedd; }
+.sky-machine strong[role=status] { color: #ffcd8b; }
+.sky-machine .sky-output { border-collapse: collapse; width: 100%; font-size: 12px; }
+.sky-machine .sky-output :is(td, th) { padding: 6px 3px; text-align: end; border-bottom: 1px solid #49647d80; }
+.sky-machine .sky-output th { color: #b8dcee; font-weight: 500; }
+.sky-machine .sky-output th:first-child { text-align: start; overflow-wrap: anywhere; }
+.sky-machine .sky-output td { font: 600 13px var(--font-mono); color: var(--light-warm); }
+.sky-machine .ls-button { min-height: 44px; }
+.sky-bulletin .sky-spells li:has(.sky-spell-rate) {
+  flex-wrap: wrap;
+  align-content: start;
+  background: var(--smoke);
+  border-radius: 4px;
+  box-shadow: var(--well);
+  padding: 8px;
+}
+.sky-spell-rate { flex-basis: 100%; }
+.sky-spell-rate > div { display: flex; gap: 5px; align-items: center; padding-block: 2px; font-size: 12px; }
+.sky-spells .sky-spell-rate b { margin-inline-start: auto; color: var(--light-warm); }
+.sky-spell-rate small { display: block; color: #b8dcee; font-size: 11px; }
+.sky-spell-rate svg { flex: none; }

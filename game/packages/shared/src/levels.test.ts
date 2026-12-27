@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 import { describe, expect, it } from 'vitest';
 import { ALL_BUILDING_KEYS, BUILDING_HP_BY_LEVEL, BUILDINGS } from './buildings.js';
@@ -14,7 +16,7 @@ const row = (key: Parameters<typeof levelChanges>[0], from: 1 | 2, id: string, c
 
 describe('levelChanges', () => {
   it('reads both level changes of every building and lists only what changes', () => {
-    expect(ALL_BUILDING_KEYS).toHaveLength(29);
+    expect(ALL_BUILDING_KEYS).toHaveLength(31);
     for (const key of ALL_BUILDING_KEYS) {
       for (const from of [1, 2] as const) {
         const reading = levelChanges(key, from, world);

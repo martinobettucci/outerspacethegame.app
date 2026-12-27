@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/BACKLOG.md#O2-46 | docs/DESIGN_SYSTEM_APP.md §14.142 */
@@ -43,7 +44,7 @@ const en = {
     capped: (mark: string) => `This world cannot take this building to ${mark}.`,
   },
   rows: {
-    armour: 'Armour (hit points)', crew: 'Recommended staff', batches: 'Batches a day, full staff',
+    peakCells: 'Fuel cells a day at full output', armour: 'Armour (hit points)', crew: 'Recommended staff', batches: 'Batches a day, full staff',
     made: 'Made a day, full staff', used: 'Used a day, full staff', range: 'Sky seen', storage: 'Added storage',
     docks: 'Quays S / M / L', places: 'Rooms S / M / L · items', repair: 'Hull repaired a day',
     chassis: 'Forged chassis a day', slots: 'Trade slots', fee: 'Fee kept by the pool', births: 'Birth rate',
@@ -118,7 +119,7 @@ const fr: typeof en = {
     capped: (mark) => `Ce monde ne permet pas de porter ce bâtiment à ${mark}.`,
   },
   rows: {
-    armour: 'Blindage (points de vie)', crew: 'Équipe conseillée', batches: 'Lots par jour, équipe complète',
+    peakCells: 'Piles par jour à pleine puissance', armour: 'Blindage (points de vie)', crew: 'Équipe conseillée', batches: 'Lots par jour, équipe complète',
     made: 'Produit par jour, équipe complète', used: 'Consommé par jour, équipe complète', range: 'Ciel visible',
     storage: 'Stockage ajouté', docks: 'Quais S / M / L', places: 'Places S / M / L · objets',
     repair: 'Coque réparée par jour', chassis: 'Châssis de Forgés par jour', slots: 'Cases d’échange',

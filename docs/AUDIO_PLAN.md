@@ -16,7 +16,7 @@ The client uses the public catalogue in `game/packages/client/public/audio/`.
 Its files are used directly, with no external generation step at startup.
 New audio follows Sound and the edit and verification procedure of
 §§10.4–10.5. One Ogg and one MP3 for the same recording count as one sound.
-The catalogue consists of 29 buildings, 3 background contexts, 15 selections,
+The catalogue consists of 31 buildings, 3 background contexts, 15 selections,
 18 interface and event cues, 6 environments, 22 machines, 12 musical passages
 the Exchange sounds of §11 and the voices of each people, specified in §12
 (1,968 `radio` and 18 `relay` recordings). The rooms add 28 recordings (§13). The 16 sky recordings (§8.4) are shipped separately and have no playback yet. The procedural director chooses
@@ -31,15 +31,15 @@ Three audio families, every member of each set covered:
 | Family | Members | Loop? | Bus | Trigger |
 | --- | --- | --- | --- | --- |
 | **BGM** | 3 contexts: `menu`, `galaxy`, `planet` | yes | `music` | active screen |
-| **Building ambience** | **29** — one per `BuildingKey` | yes | `ambience` | building present on the planet ground |
+| **Building ambience** | **31** — one per `BuildingKey` | yes | `machines` | working building on the ground or in its monitor |
 | **Selection stinger** | **15** — 6 `UnitKey` + 9 hull keys | no (one-shot) | `sfx` | unit / ship / hull selected |
 
-- **BuildingKey (29):** telescope, probe_pad, depot, warehouse, mine, farm,
+- **BuildingKey (31):** telescope, probe_pad, depot, warehouse, mine, farm,
   waterworks, smelter, crystal_extractor, refinery, fuelcell_plant, spaceport,
   workshop, market, residential, lab, clinic, obs_station, shipyard,
   military_district, weapon_foundry, research_center, diplomatic_district,
   casino, commerce_district, faction_hq, stargate_yard, terraformer,
-  artificial_planet_yard.
+  artificial_planet_yard, solar_field, wind_turbine.
 - **UnitKey (6):** turret_light, turret_heavy, cannon, tank_ground,
   tank_antiair, tank_combined.
 - **Hull keys (9):** combat_s, combat_m, combat_l, cargo_s, cargo_m, cargo_l,
@@ -87,7 +87,7 @@ reviewed gap). The Codex renders volumes/contexts **live** from this module.
   repo-root `.env` (never committed — same secret discipline as `OPENAI_KEY`
   for images, CLAUDE.md §3). Stereo WAV @44.1 kHz, `seconds_total` controls
   length.
-- **Script:** `game/scripts/genAudio.mjs` — a manifest of all 47 prompts,
+- **Script:** `game/scripts/genAudio.mjs` — a manifest of all 49 prompts,
   submits to the queue, polls, downloads WAV, post-processes with ffmpeg,
   writes the shipped `.ogg`/`.mp3` and discards the WAV. Idempotent (`--only <id>`,
   `--force`), same shape as `genSoil.mjs` / `genUiTextures.mjs`.
@@ -113,11 +113,11 @@ Layout:
 ```
 game/packages/client/public/audio/
   bgm/{menu,galaxy,planet}.{ogg,mp3}
-  ambience/{buildingKey}.{ogg,mp3}          # 29
+  ambience/{buildingKey}.{ogg,mp3}          # 31
   select/{selectableKey}.{ogg,mp3}          # 15
 ```
 
-**For the initial 47 sounds, only the compressed `.ogg`/`.mp3` are tracked**
+**For the 49 sounds of §0, only the compressed `.ogg`/`.mp3` are tracked**
 (≈10 MB). Raw WAVs are **not** archived (owner decision 2026-07-24): the
 generation is the regeneration source — re-run `genAudio.mjs` to rebuild any
 clip. The transient `game/scripts/.audio-tmp/` scratch is gitignored.
@@ -170,7 +170,7 @@ of speech and the Exchange sounds in §11 and the voices of every people in §12
 
 ## 8. Bridge and encounter sound
 
-O1, owner request of 2026-12-23. The bridge keeps the 47 clips of §0, their
+O1, owner request of 2026-12-23. The bridge keeps the 49 clips of §0, their
 three music beds and the reactive industrial ambience. Every hull and ground
 selection triggers across Fleet, Defense and the chart, including a distinct
 survey and Sovereign cue. Use original sound design for
@@ -325,13 +325,22 @@ recede. Keep the listener in the same world as the camera.
 ### 9.1 Listening model
 
 One location per installation.
-Keep the 29 unique recordings.
+Keep the 31 unique recordings.
 Never collapse two independent smelters to the same point. Use rendered
 projection for panning and the camera's focus, zoom and tilt to determine
 distance. A turn of the camera carries the source across the stereo field.
 Nearby sound regains treble, distant motion falls away. Use the same rule
 for piers, vessels on the chart and units framed in Defense. Never use a
 hidden entity, hidden plant state or an unobserved event as a cue.
+
+The solar field has a quiet inverter and short adjusting movements of its drive.
+The turbine has a rolling bearing and the passing of each blade. Their loops
+follow delivered power without a crew. The field stores energy across the
+day, so its converter can be heard while the tracker rests at night.
+Both recordings run for 11.25 seconds in mono at 44.1 kHz. A 1.25 second
+overlap closes the loop. The solar recording measures −23.1 LUFS and
+−5.7 dBFS peak in Ogg, −23.0 and −5.8 in MP3. The wind recording measures
+−23.2 LUFS and −4.9 dBFS peak in both formats.
 
 A stopped machine is silent, after a short slow-down. Active industry follows
 effective output, service activity follows staffing and paid work follows
@@ -852,7 +861,7 @@ recording takes a new line there.
 
 | Thing | Recording | Submitted by |
 |---|---|---|
-| 29 buildings | `ambience/<building>` | colony, site monitor, room |
+| 31 buildings | `ambience/<building>` | colony, site monitor, room |
 | Generic mine (O5.34) | `ambience/mine` at a lower pitch with the lighter `ambience/workshop` drive, one local mix at the separator | colony and site monitor |
 | 9 hulls, personal ship, probe | `machine/<hull>` | chart, hull monitor, colony (hulls drawn on the ground and at berths), rooms, unit and hull profile |
 | 6 ground units | `machine/<unit>` | colony (posts of the garrison), unit profile, replayed encounter of Defense |

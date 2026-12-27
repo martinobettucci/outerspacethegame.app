@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 MVP and §P7 “User manual + onboarding”; docs/GAME_BOOK.md §19; docs/DESIGN_GUIDE.md §17; CLAUDE.md §15/§16. */
@@ -43,7 +45,7 @@ test('premiers pas : mine posable sans unlock, bandeau guidant puis dissous', as
   const detail = (await page.request
     .get(`/api/planets/${planetId}`)
     .then((r) => r.json())) as { tech: { unlocked: string[] } };
-  for (const key of ['telescope', 'probe_pad', 'depot', 'mine']) {
+  for (const key of ['telescope', 'probe_pad', 'depot', 'mine', 'solar_field', 'wind_turbine']) {
     expect(detail.tech.unlocked, key).toContain(key);
   }
   expect(detail.tech.unlocked).not.toContain('colony_program');

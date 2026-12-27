@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 import { PopulationAges } from './PopulationAges';
 /** @spec docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §§14.129, 14.150 */
@@ -27,7 +28,9 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { clockPeoples, DINERS, efficiency, LIVING, people, PEOPLES, percentSign, type People } from '@atg/shared';
+import { GeneratorStats } from './GeneratorReadings';
+import { powerNumber, powerLabels } from '../i18n/powerLabels';
+import { isGenerator, clockPeoples, DINERS, efficiency, LIVING, people, PEOPLES, percentSign, type People } from '@atg/shared';
 import { createPortal } from 'react-dom';
 import type { PlanetDetail } from '../api.js';
 import { colonyLabels } from '../i18n/colonyLabels';
@@ -171,8 +174,14 @@ export function PlanetStats({
   const forecasts = Object.values(planet.survivalForecasts).filter(
     (entry): entry is Forecast => entry !== null,
   );
+  const powerRate = (id: string) => {
+    const source = planet.power?.sites.find(s => s.buildingId === id);
+    if (!source) return '—';
+    return powerNumber(source.reading.now, lang) + ' ' + powerLabels[lang].unit;
+  };
   const resources = (
     <>
+      {planet.power && <GeneratorStats power={planet.power} lang={lang} />}
       <ResourceLedger world={planet} lang={lang} />
       <StorageCurve storage={planet} lang={lang} />
     </>
@@ -356,8 +365,8 @@ export function PlanetStats({
                   </span>
                 </td>
                 <td className="ls-data-table__number">
-                  {formatPeople(lang, building.workforce)} /{' '}
-                  {formatPeople(lang, building.workforceOptimal)}
+                  {isGenerator(building.key) ? powerLabels[lang].alone :
+                    formatPeople(lang, building.workforce) + ' / ' + formatPeople(lang, building.workforceOptimal)}
                 </td>
                 <td className="ls-data-table__number">
                   {building.workforceU !== null
@@ -370,7 +379,7 @@ export function PlanetStats({
                     : '—'}
                 </td>
                 <td className="ls-data-table__number">
-                  {building.effBatchesPerDay !== null
+                  {isGenerator(building.key) ? powerRate(building.id) : building.effBatchesPerDay !== null
                     ? `${NUMBER.format(building.effBatchesPerDay)}${t.planet.perDay}`
                     : t.planet.statsService}
                 </td>
