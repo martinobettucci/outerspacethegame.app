@@ -37,6 +37,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/player-hands-u/MISSION.md` | `player-hands` (O6.83 : 38 gestes interdits dans les parcours, carrières « gate lost », `civil`, `salvage`, `flight` et « conquest council » ; Sonnet sur forfait, car il faut une base et un navigateur) ; suivie par la session de l’outillage | prête, part après la publication d’O1.88 à la première place Claude libre (charge prévue : 4 h, 20 % de la fenêtre) |
 | `scripts/opencode-sandbox`, Gemini | `.tmp/claude/played-fixes-u/MISSION.md` | `played-fixes` (O6.83 : accorder `battles`, `pickup` et `channel` à l’écran) ; suivie par la session de l’outillage | prête, part au retour du quota de Gemini, le 27/12 à 9 h (charge prévue : 20 min, 0 $) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/full-names-u/MISSION.md` | `full-names` (O1.68 : les deux listes du panneau d’hospitalité l’une sous l’autre, noms français entiers ; une règle de style et son essai, tâche très simple) | prête, part dès la fin de `two-journeys`, une seule place pour ce modèle (charge prévue : 15 min, 0 $) |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/steel-word-u/MISSION.md` | `steel-word` (O1.97 : la carte des métiers dit que la formation attend l’acier léger quand la réserve est vide ; une phrase, un essai, deux lignes du Codex, tâche très simple) | lancée le 27/12 à 3 h 58 (charge prévue : 15 min, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
