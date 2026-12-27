@@ -25,7 +25,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/played-fixes-8-u/MISSION.md` | `played-fixes-8` (O6.83 : sept parcours et la carrière `sanctuary` accordés au jeu, code dicté) | session de l'outillage ; lancée le 27/12 à 17:07 (charge prévue : 10 min, 0 $, 1 Go) ; Gemini est au quota du jour |
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/guard-facts-u/MISSION.md` | `guard-facts` (O1.84 : relevé de ce que le jeu sait de la garnison, des tourelles, du canon et des chars, pour leurs intérieurs ; lecture seule) | à lancer dès que Qwen a fini `played-fixes-8` (outillage, juste après le signe « % ») (charge prévue : 1 h, 0 $) |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/guard-facts-u/MISSION.md` | `guard-facts` (O1.84 : relevé de ce que le jeu sait de la garnison, des tourelles, du canon et des chars, pour leurs intérieurs ; lecture seule) | lancée le 27/12 à 17:23, détachée (charge prévue : 1 h, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
