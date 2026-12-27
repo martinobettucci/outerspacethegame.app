@@ -107,6 +107,8 @@ test('Order at the warehouse and yard, inspect both extensions, fit and remove t
     // The sheet is taller than the window: its keys stay in sight without a scroll.
     // @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139
     await expect(button('Install in cargo bay', deck)).toBeInViewport({ ratio: 0.95 });
+    await expect(button('Preview on hull', deck)).toBeInViewport({ ratio: 0.95 });
+    if (level === 2) await expect(deck.getByText(/consumes the mounted/)).toBeInViewport({ ratio: 0.95 });
     await shot('0' + (level * 2 + 1) + '-sheet');
     await button('Preview on hull', deck).click();
     await expect(deck).toContainText(`After fitting · ${boxes - 3} → ${boxes} containers`);

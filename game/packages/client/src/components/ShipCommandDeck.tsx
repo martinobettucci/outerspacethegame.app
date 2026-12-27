@@ -694,43 +694,43 @@ export function ShipCommandDeck({
                           <small>{mayFit ? legends.installationMatter : legends.freightObject}</small>
                           {mayFit && <ResourceCost cost={selectedDefinition.installCost} size={21} />}
                         </div>
-                        {blocked && <p className="cmd-gear-unavailable">{blocked}</p>}
-                        {projected !== null && projected !== ship.containers && (
-                          <p>{legends.afterFitting} · {ship.containers} → {projected} {legends.containers}</p>
-                        )}
-                        {replacement && <p className="cmd-gear-unavailable">{replacement}</p>}
-                        {fitting && !blocked && (
-                          <button
-                            className="ls-button ls-button--block"
-                            type="button"
-                            aria-pressed={!!trial}
-                            onClick={() => {
-                              // The reserve can sit many cargo rows below the ship.
-                              if (!trial && workbench.current) workbench.current.scrollTop = 0;
-                              setPreview(!trial);
-                            }}
-                          >
-                            {trial ? legends.showFittedHull : legends.previewOnHull}
-                          </button>
-                        )}
                         <div className="cmd-dossier__keys">
-                        <button
-                          disabled={!!blocked}
-                          type="button"
-                          className="ls-button ls-button--accent ls-button--block"
-                          onClick={() => (mayFit ? onInstall(selection.key) : onLoadItem(selection.key))}
-                        >
-                          {mayFit ? `${legends.installIn} ${slotName(lang, selectedDefinition.slot)} ${legends.bay}` : legends.loadIntoCargoBox}
-                        </button>
-                        {guest && (
+                          {blocked && <p className="cmd-gear-unavailable">{blocked}</p>}
+                          {projected !== null && projected !== ship.containers && (
+                            <p>{legends.afterFitting} · {ship.containers} → {projected} {legends.containers}</p>
+                          )}
+                          {replacement && <p className="cmd-gear-unavailable">{replacement}</p>}
+                          {fitting && !blocked && (
+                            <button
+                              className="ls-button ls-button--block"
+                              type="button"
+                              aria-pressed={!!trial}
+                              onClick={() => {
+                                // The reserve can sit many cargo rows below the ship.
+                                if (!trial && workbench.current) workbench.current.scrollTop = 0;
+                                setPreview(!trial);
+                              }}
+                            >
+                              {trial ? legends.showFittedHull : legends.previewOnHull}
+                            </button>
+                          )}
                           <button
+                            disabled={!!blocked}
                             type="button"
-                            className="ls-button ls-button--block"
-                            onClick={() => onLoadItem(selection.key)}
+                            className="ls-button ls-button--accent ls-button--block"
+                            onClick={() => (mayFit ? onInstall(selection.key) : onLoadItem(selection.key))}
                           >
-                            {legends.loadIntoCargoBox}
+                            {mayFit ? `${legends.installIn} ${slotName(lang, selectedDefinition.slot)} ${legends.bay}` : legends.loadIntoCargoBox}
                           </button>
-                        )}
+                          {guest && (
+                            <button
+                              type="button"
+                              className="ls-button ls-button--block"
+                              onClick={() => onLoadItem(selection.key)}
+                            >
+                              {legends.loadIntoCargoBox}
+                            </button>
+                          )}
                         </div>
                       </>
                     )}
