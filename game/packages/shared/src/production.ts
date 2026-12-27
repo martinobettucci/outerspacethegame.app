@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2/§5.1 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/DAT.md §14.145 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
@@ -37,7 +38,6 @@ import {
 } from './residents.js';
 import type { FlowSource, ResourceFlow } from './resourceLedger.js';
 import { MEDICINE_RESOURCES, type ResourceId } from './resources.js';
-import { shareSilicon, SILICON_LANES, type SiliconOrder } from './siliconOrder.js';
 import type { People } from './types.js';
 import { REPAIR_STEEL_H_T_PER_HP, REPAIR_STEEL_T_PER_HP } from './wear.js';
 
@@ -98,8 +98,6 @@ export interface RatesInput {
   team?: TeamMix;
   /** Share of the spare parts the Forged receive, for the work of their teams. */
   maintained?: number;
-  /** Who receives silicon first when the arrivals are short. */
-  siliconOrder?: SiliconOrder;
   /** v2 : la population respire l'oxygène AU STOCK (climat hostile). */
   breathesOxygen?: boolean;
   /** Cap de stockage total (franchise + dépôts). */
@@ -202,6 +200,31 @@ export function splitShares(amount: number, whom: readonly { source: FlowSource;
 
 /** Calcule tous les débits — fonction PURE. */
 export function computeRates(input: RatesInput): RatesResult {
+  // @spec docs/BACKLOG.md#O5-33 | docs/DAT.md §14.98
+  // Chassis on standby take no parts. Only revisit a dry store if some
+  // silicon was left unused. Releasing it can make cells and wake chassis.
+  let rates = ratesForService(input, 1);
+  if (rates.forgedAwake === 1 || (input.stocks.silicon ?? 0) > EMPTY ||
+      (rates.stockRates.silicon ?? 0) <= EMPTY) return rates;
+
+  // First try the actual share in service. If it changes, bisect the range
+  // and keep the side that leaves enough silicon for those in service.
+  let low = 0, high = 1, share = rates.forgedAwake;
+  for (let i = 0; i < 48; i++) {
+    const trial = ratesForService(input, share);
+    if (trial.forgedAwake <= share) {
+      rates = trial;
+      if (share - trial.forgedAwake < 1e-12) break;
+      high = share;
+    } else {
+      low = share;
+    }
+    share = (low + high) / 2;
+  }
+  return rates;
+}
+
+function ratesForService(input: RatesInput, inService: number): RatesResult {
   // Les réserves AMM comptent dans le cap (DG §3.3b) : elles occupent le
   // stockage physique sans être dépensables par la production.
   const totalStock = storedTonnes(input);
@@ -356,30 +379,27 @@ export function computeRates(input: RatesInput): RatesResult {
           demand[r as ResourceId] = (demand[r as ResourceId] ?? 0) + (q as number);
         }
       }
-      // Silicon goes by the order of the owner, not in equal parts.
-      const meals = farmed.silicon ?? 0;
-      const lanes = { parts: popNeeds.parts, meals: Math.min(meals, popNeeds.meals.vess), fleet: 0 };
-      lanes.fleet = (demand.silicon ?? 0) - lanes.meals;
-      const silicon = shareSilicon(inflow.silicon ?? 0, lanes, input.siliconOrder ?? SILICON_LANES);
-      const industry = lanes.fleet > EMPTY ? silicon.fleet / lanes.fleet : 1;
-      const cultivated = meals > EMPTY ? (silicon.meals + (meals - lanes.meals) * industry) / meals : 1;
-      const share = (res: ResourceId, farm: boolean) => {
-        if (inStock(res)) return 1; // stock à puiser
-        if (res === 'silicon') return farm ? cultivated : industry;
+      // @spec docs/BACKLOG.md#O5-33 | docs/DAT.md §14.98
+      // Only the remainder is available to industry. The actual debit for
+      // parts is posted once, by serveResidents, after the buildings.
+      if (!inStock('silicon') && popNeeds.parts > 0)
+        inflow.silicon = Math.max(0, (inflow.silicon ?? 0) - popNeeds.parts * inService);
+      const share = (res: ResourceId) => {
+        if (inStock(res)) return 1;
         const total = demand[res] ?? 0;
-        return total > EMPTY ? (inflow[res] ?? 0) / total : 0;
+        return total > EMPTY ? Math.min(1, Math.max(0, (inflow[res] ?? 0) / total)) : 0;
       };
-      given = (res) => Math.min(1, Math.max(0, share(res, true)));
+      given = share;
       let changed = false;
       for (const f of flows) {
         let allowed = 1;
         for (const [r, q] of Object.entries(f.inputs)) {
-          if ((q as number) > EMPTY) allowed = Math.min(allowed, share(r as ResourceId, false));
+          if ((q as number) > EMPTY) allowed = Math.min(allowed, share(r as ResourceId));
         }
         const current = frac.get(f.buildingId)!;
-        const next = Math.min(1, Math.max(0, allowed));
-        if (Math.abs(next - current) > 1e-6) {
-          frac.set(f.buildingId, Math.min(current, next));
+        // Even a shortfall below the convergence tolerance belongs to the parts.
+        if (allowed < current && (current - allowed > 1e-6 || f.inputs.silicon)) {
+          frac.set(f.buildingId, allowed);
           changed = true;
         }
       }
@@ -525,7 +545,13 @@ export function computeRates(input: RatesInput): RatesResult {
   const table = serveResidents(popNeeds, { offer,
     draw: (resource, tonnes, eater) => consumeFamily([resource], tonnes, (res) =>
       (eater === 'living' ? eaters(res === 'oxygen' ? 'oxygen' : 'water') : only({ kind: 'people', people: eater }))),
-    parts: (perDay) => consumeFamily(['silicon'], perDay, () => only({ kind: 'people', people: 'forged' })) });
+    // The served fraction uses this exact debit, even for a trickle below EMPTY.
+    parts: (perDay) => {
+      const tonnes = offer('silicon', perDay);
+      if (tonnes > 0) post('silicon', tonnes, false, only({ kind: 'people', people: 'forged' }));
+      return tonnes;
+    },
+  });
   const popConsumption: ResidentNeeds = {
     meals: table.meals,
     food: table.food,

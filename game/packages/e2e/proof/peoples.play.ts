@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
+/** @verifies docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
@@ -5,7 +7,7 @@
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §§5/10.98 */
 /**
  * A new captain reads who lives on the first world, what each people needs, what
- * runs out next and why no Forged can be built yet, ranks the uses of silicon,
+ * runs out next and why no Forged can be built yet,
  * then finds the rules in the Codex. From the home page, with the mouse, the wheel
  * and the keyboard only, or a finger on a phone. Both languages.
  */
@@ -20,11 +22,11 @@ const views = {
 };
 const WORDS = {
   en: { nav: 'Main', population: 'Population', stats: 'Planet stats', mix: 'Residents by people', people: ['Humans', 'Forged', 'Vess'],
-    hold: 'Build a workshop.', order: 'Order', up: 'Move up · Farms of cultured meals', apply: 'Apply this order',
-    first: 'Farms of cultured meals', draft: 'New order', chapter: 'Population', heading: 'Three peoples', next: 'Next shortage' },
+    hold: 'Build a workshop.', order: 'Order', chapter: 'Population', heading: 'Three peoples', next: 'Next shortage',
+    sharing: 'Farms and other industries share the rest in proportion to their needs.' },
   fr: { nav: 'Navigation principale', population: 'Population', stats: 'Bilan planétaire', mix: 'Habitants par peuple', people: ['Humains', 'Forgés', 'Vess'],
-    hold: 'Construisez un atelier.', order: 'Commander', up: 'Monter · Pièces des Forgés', apply: 'Appliquer cet ordre',
-    first: 'Pièces des Forgés', draft: 'Nouvel ordre', chapter: 'Anneau d’habitation', heading: 'Trois peuples', next: 'Prochaine pénurie' },
+    hold: 'Construisez un atelier.', order: 'Commander', chapter: 'Anneau d’habitation', heading: 'Trois peuples', next: 'Prochaine pénurie',
+    sharing: 'Les fermes et les autres industries se partagent le reste en proportion de leurs besoins.' },
 } as const;
 
 /** Long pages take wide turns of the wheel before the last small ones. */
@@ -87,7 +89,7 @@ async function live(page: Page, info: TestInfo, view: keyof typeof views) {
     for (const [i, name] of words.people.entries()) await expect(mix.getByRole('listitem').nth(i)).toContainText(name);
     await shot(`${lang}-1-colony`);
 
-    // The stats page: each people, the next shortage, the workshop, the silicon.
+    // The stats page: each people, the next shortage and the workshop.
     await press(button(words.stats));
     const page1 = page.getByRole('dialog', { name: words.stats });
     const residents = page1.getByRole('tab', { name: 'Population' });
@@ -97,7 +99,7 @@ async function live(page: Page, info: TestInfo, view: keyof typeof views) {
     await expect(ages).toContainText(lang === 'fr' ? 'Décès de vieillesse' : 'Deaths from old age');
     await expect(ages).toContainText(lang === 'fr' ? 'Révisés' : 'Overhauled');
     await wheelFar(ages.locator('dl').first());
-    await shot(`${lang}-daily`);
+    await shot(`${lang}-2-daily`);
     const groups = ages.locator('.ages-chart');
     await expect(groups).toHaveCount(3);
     if (finger) {
@@ -129,37 +131,26 @@ async function live(page: Page, info: TestInfo, view: keyof typeof views) {
     await wheelTo(key);
     await expect(key).toBeInViewport({ ratio: 0.99 });
     expect(await ages.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-    await shot(`${lang}-ages-open`);
+    await shot(`${lang}-3-ages-open`);
     const cards = page1.locator('[data-people]');
     await expect(cards).toHaveCount(3);
     await wheelFar(cards.first());
-    await shot(`${lang}-2-peoples`);
+    await shot(`${lang}-4-peoples`);
     const next = page1.getByTestId('next-shortage');
     await expect(next).toContainText(words.next);
     await wheelTo(next);
-    await shot(`${lang}-3-shortage`);
+    await shot(`${lang}-5-shortage`);
     const workshop = page1.getByTestId('forged-workshop');
     await wheelTo(workshop.getByText(words.hold));
     await expect(button(words.order, workshop)).toBeDisabled();
-    const silicon = page1.getByTestId('silicon-order');
-    const up = button(words.up, silicon);
-    await wheelTo(up);
-    await press(up);
-    await expect(silicon.getByRole('columnheader', { name: words.draft })).toBeVisible();
-    await wheelTo(silicon.getByRole('table'));
-    await shot(`${lang}-4-silicon-draft`);
-    const apply = button(words.apply, silicon);
-    await wheelTo(apply);
-    await press(apply);
-    await expect(apply).toBeDisabled({ timeout: 15_000 });
-    await expect(silicon.getByRole('listitem').first()).toContainText(words.first);
-    await page.keyboard.press('Escape');
-    // The order is kept by the world, not by the page.
-    await press(button(words.stats));
-    await press(residents);
-    await expect(silicon.getByRole('listitem').first()).toContainText(words.first);
-    await wheelFar(silicon.getByRole('listitem').first());
-    await shot(`${lang}-5-silicon-kept`);
+    await expect(page1.getByTestId('silicon-order')).toHaveCount(0);
+    const block = page1.getByTestId('colony-peoples');
+    await expect(block.locator(':scope > [data-testid="forged-workshop"]')).toHaveCount(1);
+    const row = (await block.boundingBox())!, card = (await workshop.boundingBox())!;
+    expect(Math.abs(card.x - row.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(card.width - row.width)).toBeLessThanOrEqual(1);
+    expect(await workshop.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await shot(`${lang}-6-workshop`);
     await page.keyboard.press('Escape');
 
     // The same rules in the Codex.
@@ -170,12 +161,13 @@ async function live(page: Page, info: TestInfo, view: keyof typeof views) {
     await expect(heading).toBeVisible();
     await wheelFar(heading);
     await expect(reader).toContainText(lang === 'fr' ? 'Les nouveau-nés' : 'Newborns');
-    await shot(`${lang}-6-codex`);
+    await expect(reader).toContainText(words.sharing);
+    await shot(`${lang}-7-codex`);
     const exact = reader.getByText(lang === 'en' ? 'Exact rule & formula' : 'Règle et formule exactes').first();
     await wheelFar(exact);
     await press(exact);
     await wheelFar(reader.getByText(lang === 'en' ? 'One overhaul' : 'Une révision', { exact: true }));
-    await shot(`${lang}-7-codex-figures`);
+    await shot(`${lang}-8-codex-figures`);
     await page.keyboard.press('Escape');
   }
   expect(errors).toEqual([]);

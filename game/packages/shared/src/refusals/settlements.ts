@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -99,7 +100,6 @@ export const settlements = {
     'Forged are built in a workshop. Build one here first.',
     'Les Forgés sont construits dans un atelier. Construisez-en un ici d’abord.',
   ),
-  siliconUses: pair('Put each use of silicon in the order once.', 'Classez chaque usage du silicium une seule fois.'),
   tooFewOfPeople: pair(
     'Too few people of one of the peoples in an age group. Review who travels.',
     'Trop peu de personnes de l’un des peuples dans une tranche d’âge. Revoyez qui voyage.',

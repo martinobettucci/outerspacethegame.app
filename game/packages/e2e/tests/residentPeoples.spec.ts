@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
+/** @verifies docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §§5/10.98 */
 /**
  * The peoples of a colony at ×7200: three peoples from the first minute, a workshop
- * that builds Forged from the stock, and the order of silicon. Only the materials
- * are granted. The same orders are refused to another captain by direct request.
+ * that builds Forged from the stock. Only the materials are granted. Another
+ * captain cannot order chassis by direct request.
  */
 import { expect, test } from '@playwright/test';
 import type { Residents } from '@atg/shared';
@@ -14,12 +16,11 @@ const runId = Date.now().toString(36);
 interface Detail {
   population: number;
   pyramid: Record<'children' | 'actives' | 'seniors', number>;
-  peoples: { counts: Residents; workshop: { capacity: number; order: number; hold: string | null; crew: { state: string; crew: number; best: number } };
-    silicon: { order: string[]; estimates: unknown[] } | null };
+  peoples: { counts: Residents; workshop: { capacity: number; order: number; hold: string | null; crew: { state: string; crew: number; best: number } } };
 }
 const heads = (p: { children: number; actives: number; seniors: number }) => p.children + p.actives + p.seniors;
 
-test('the peoples of a colony, their workshop and their silicon', async ({ page, browser }) => {
+test('the peoples of a colony and their workshop', async ({ page, browser }) => {
   test.setTimeout(240_000);
   const email = pickEmailByDna(`e2e-peoples-${runId}`, (av) => av.available.has('workshop'), 0);
   const planetId = await registerSovereign(page, email, 'Mixed Hands');
@@ -49,6 +50,8 @@ test('the peoples of a colony, their workshop and their silicon', async ({ page,
   await residents.click();
   const peoples = stats.getByTestId('colony-peoples'), desk = stats.getByTestId('forged-workshop');
   await expect(peoples.locator('[data-people]')).toHaveCount(3);
+  await expect(stats.getByTestId('silicon-order')).toHaveCount(0);
+  expect(first.peoples).not.toHaveProperty('silicon');
   await expect(desk).toContainText('Build a workshop.');
   await expect(desk.getByRole('button', { name: 'Order', exact: true })).toBeDisabled();
   await shot(page, 'peoples-01-no-workshop');
@@ -61,7 +64,12 @@ test('the peoples of a colony, their workshop and their silicon', async ({ page,
   // The crew placed by default is the best one: the panel has nothing to say about it.
   expect((await read()).peoples.workshop).toMatchObject({ capacity: 4, crew: { state: 'best', crew: 28, best: 28 } });
   await expect(desk).not.toContainText('works best');
-  await desk.getByRole('spinbutton', { name: /Forged to build/ }).fill('6');
+  await expect(peoples.locator(':scope > [data-testid="forged-workshop"]')).toHaveCount(1);
+  expect(Math.abs((await desk.boundingBox())!.width - (await peoples.boundingBox())!.width)).toBeLessThanOrEqual(1);
+  await desk.getByRole('spinbutton', { name: /Forged to build/ }).click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('6');
+  await shot(page, 'peoples-02-workshop');
   const before = heads((await read()).peoples.counts.forged);
   await desk.getByRole('button', { name: 'Order', exact: true }).click();
   // Days pass: the Forged join the colony and the order empties itself.
@@ -86,26 +94,14 @@ test('the peoples of a colony, their workshop and their silicon', async ({ page,
   await expect(desk).toContainText('0.541k');
   await shot(page, 'peoples-03-crew-too-large');
 
-  // The order of silicon: an estimate first, then the order.
-  const silicon = stats.getByTestId('silicon-order');
-  await silicon.getByRole('button', { name: 'Move up · Farms of cultured meals' }).click();
-  await expect(silicon.getByRole('columnheader', { name: 'New order' })).toBeVisible();
-  expect((await read()).peoples.silicon!.order).toEqual(['parts', 'meals', 'fleet']);
-  await shot(page, 'peoples-02-silicon-draft');
-  await silicon.getByRole('button', { name: 'Apply this order' }).click();
-  await expect.poll(async () => (await read()).peoples.silicon!.order).toEqual(['meals', 'parts', 'fleet']);
-  await expect(silicon.getByRole('columnheader', { name: 'New order' })).toHaveCount(0);
-
   // Another captain, by direct request, with a real session.
   const other = await browser.newPage();
   await registerSovereign(other, `e2e-peoples-other-${runId}@test.local`, 'Stranger');
-  for (const [path, data] of [['silicon-order', { order: ['fleet', 'meals', 'parts'] }], ['chassis-order', { count: 3 }]] as const)
-    expect((await other.request.post(`/api/planets/${planetId}/${path}`, { data })).status()).toBe(403);
+  const url = `/api/planets/${planetId}/chassis-order`;
+  expect((await other.request.post(url, { data: { count: 3 } })).status()).toBe(403);
   await other.close();
-  for (const [path, data] of [['silicon-order', { order: ['fleet', 'fleet', 'parts'] }], ['chassis-order', { count: -1 }],
-    ['chassis-order', { count: 1.5 }]] as const)
-    expect((await page.request.post(`/api/planets/${planetId}/${path}`, { data })).status()).toBe(400);
-  expect((await read()).peoples.silicon!.order).toEqual(['meals', 'parts', 'fleet']);
+  for (const count of [-1, 1.5])
+    expect((await page.request.post(url, { data: { count } })).status()).toBe(400);
 });
 
 /** @verifies docs/BACKLOG.md#O2-48 | docs/DESIGN_SYSTEM_APP.md §14.134 */

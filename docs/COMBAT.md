@@ -558,17 +558,32 @@ Make three short alternative objectives available on a viable experimental landi
 
 ## 29. Taking a world by the ground
 
-O4.21, O4.23 and O4.24. Owner decisions, 2026-12-25. Only §29.2 is served.
-Everything marked [PROPOSED] comes from the agent, waits for the study and may
-change. Until it is served, §§3 and 5 hold.
+Only the descent (§29.2, O4.21) is served. O4.23 is an offline study. The
+leaflet belongs to O4.24. The two thresholds, the trades of both populations,
+the absent owner's protections and the fate of the survivors are owner rules.
+All other new quantities in this section are [TUNE].
 
 ### 29.1. The landing party
 
-A container of a transport carries people taken from a world of the attacker,
-chosen by trade (DESIGN_GUIDE §4.4). They leave its population. A small
-container holds 25 people, a medium 60, a large 150 [PROPOSED]. They eat and
-breathe like any passenger. The population that stays must still work: the
-order shows the jobs left empty.
+A combat M holds the corridor. Its hold has no cargo space. A Civil transport
+of the same captain brings the party from an owned world. Each free container
+of a Civil S, M or L carries respectively 25, 60 or 150 adults [TUNE]. Count
+fitted containers less goods, items and weighted vehicles. Also enforce the
+fitted passenger ceiling less existing passengers. Both limits apply at once.
+The first outward manifest must fill at least a small container (25 adults
+[TUNE]) even on a larger transport. Only relief for an open operation can
+leave with fewer. Enforce this before trip losses, on the same terms for
+every target. The Civil uses the corridor in place of a berth at the
+attacked world. No other visitor gains a landing right.
+
+Choose whole adults by trade (DESIGN_GUIDE §4.4). Peoples and trades are
+separate rolls. Take the peoples by largest remainder among whole available
+adults of each people. Leave every fraction at home. A pupil travels as a
+civilian and loses the lesson if no civilian outside class can fill the seat.
+Keep the same home reserve as a habitat launch, including a working adult.
+Reduce shifts on departure. Show the empty jobs and lost output. The party
+uses ordinary passenger needs and the route's accumulated trip risk (§3.2 of
+the guide). Apply losses once, to both rolls. A refusal moves nobody.
 
 ### 29.2. The descent
 
@@ -603,72 +618,117 @@ still-held hull to hover, no refund or reversal of damage.
 
 ### 29.3. The occupation
 
-Every game hour [PROPOSED], in each contested building:
+O4.23 uses the reserved M and resolves §29.2 against the actual loaded Civil.
+The Civil's own damage, armour, crew and cover decide its survival. A turn
+back leaves the survivors aboard. A wreck loses everyone still aboard. An
+additional transport runs its own descent. There is only one firing turn
+per side per round, including during a raid. A gun that fires goes behind
+all previous activations in the rotation.
 
-- soldiers of the attacker raise the occupation, those of the defender lower
-  it, in proportion to their numbers and with a limit per building;
-- engineers of the attacker reduce the effect of the defences, those of the
-  defender restore it;
-- medics on each side reduce the dead of their own side;
-- officials of the defender slow the fall of a building. Those of the attacker
-  make a taken building work again sooner;
-- civilians do not fight. They may be wounded.
+At the first living landing, list standing, completed buildings, including
+a stopped workplace. Omit works, ruins and empty plots. Freeze their identities
+and recommended crews (`crewNeeded` at the local population) for the fight.
+A new construction cannot move the goal. Remove a destroyed site before
+counting. A turret is a separate unit. At landing, sort the powered units and
+standing sites by stable ID. Link successive units privately to successive
+sites, cycling if needed. None adds a vote. Losing a site silences its
+fire against this attack until recapture. A fight with no sites left
+fails. A world without any eligible building at the outset uses the
+cleared hold of §5.
+Require a fresh confirmation of clearance at its award edge. A missing
+check fails the hold. It never counts zero out of zero as a majority.
 
-Above 51 % the building is taken. It works for nobody while it is contested.
-A taken turret stops firing at the attacker. When 51 % of the buildings are
-taken, the world falls. Buildings under construction and ruins do not count. On
-a world of one or two buildings all must be taken [PROPOSED]. The war between
-air and ground continues during the whole operation.
+A clear sky still lets an unprepared transport land. With neither armour
+II nor diversion the lead party must guard the exit in pairs. Only half
+a small container, rounded down (12 adults [TUNE]), can be posted across
+the whole front at once. Select these places by trade like any posting.
+The rest replace losses. A hero or a later landing cannot widen the exit.
+A prepared party has the whole surviving force available.
 
-**An absent defender** has two protections (owner, 2026-12-25). The population
-defends by itself, following standing instructions chosen in advance: buildings
-to hold first, trades to engage, answer to a leaflet. And a world cannot fall
-less than 36 game hours after the first landing, nine real hours in production,
-whatever the forces. The buildings can fall before.
+The first party must have a living soldier at touchdown. Otherwise the
+attack fails before the first reinforcement can land. At each whole
+game hour from touchdown, admit the arrivals of that edge.
+Both sides post their surviving adults in priority order, then by stable
+site ID. Each post takes up to its recommended crew **per side**, shared
+by trade in proportion to the free adults. One soldier can guard a taken
+site without opposing soldiers. Reassign only at an edge. A standing order
+selects the defending trades, the buildings to hold first and the answer to
+a leaflet. Silence leaves this order in force. A civilian has no attack and
+can die when posted. Resolve pressure and deaths from the same opening crews.
 
-The world passes to the attacker under the rules of title of §5. The survivors
-of the party join the surviving population, with their trade and their people.
+Use the following exchange [TUNE]. Support reaches its limit at one eighth
+of a full crew. An armed site screens 25% of attacking soldiers, plus 15%
+per level above the first on any site. The engineers left in excess of
+defending engineers remove cover in proportion to support. A held site
+loses its gun cover. Subtract defending soldiers from effective attacking
+soldiers. A difference of a full crew moves control by 25 percentage points
+per hour, in either direction. Defending officials slow positive advances
+by up to 30%. Clamp control between zero and full.
+
+Each effective enemy soldier inflicts 0.05 losses per hour. Medics cut
+losses on their side by up to 65%. Round pressure and losses to the nearest
+ten-thousandth at each site. Keep fractional casualties there per side.
+Apportion whole deaths among the exposed trades and then among their
+peoples by largest remainder. Reopening takes six hours after title less
+up to five whole hours for the officials present at capture.
+
+A site at **51% or more** is taken and can be won back. Both threshold
+tests include equality. A site with an attacking soldier or any
+occupation at the opening of the hour works for neither side. A failed
+assault releases the works and clears all control before the next order.
+At least **51% of the eligible buildings** must be held together, rounding
+the required count up. One or two buildings require all. Never round
+the observed share.
+
+The hold of §5 runs concurrently. Its deadline cannot grant a second title.
+A live defence order at touchdown sets the earliest transfer to 24 game
+hours after landing. Otherwise title cannot pass before **36 whole game
+hours after touchdown**, even on an empty site. A later command,
+reinforcement or reconnect cannot
+shorten that floor. Recheck the majority at the edge that can award title.
+The attack ends if it has no soldier or fails to hold a majority by hour 120
+[TUNE]. At the limit check a legal win first. The siege and orbital checks
+of §29.2 apply through the first descent. Once the posts are in play,
+raids and relief fight on. The M must survive and stay docked.
+
+The title and division of goods follow §5. Everybody still alive ashore
+joins the local population once, on either outcome, with people and trades.
+Overcrowding follows DESIGN_GUIDE §3.2-v2. It never discards arrivals.
 
 ### 29.4. Heroes
 
-A hero aboard strengthens the party. No hero is ever required.
-
-| Class | Effect [PROPOSED] |
-|---|---|
-| Soldier | faster occupation |
-| Engineer | stronger reduction of the defences |
-| Pilot | fewer losses during the descent |
-| Scientist | times landing-zone fire (§29.2) |
-| Merchant | the party keeps more of the stock found, and buys supplies on the spot |
-| Diplomat | can offer a surrender (§29.5) |
-
-The boost grows with the grade and is capped: a legendary hero must not
-replace a preparation.
+Only the best awake, owned specialist of a class applies, by rarity. Pilot
+and scientist use §29.2. A soldier speeds positive advances. An engineer
+raises the effective count of attacking engineers before defenders offset
+them. Each boost is 1% per grade up to 5% [TUNE]. No hero creates soldiers
+or prepares a descent. A merchant respects the claims and division
+of §5. A diplomat may send the leaflet under §29.5. No hero is required.
 
 ### 29.5. The battle leaflet
 
-A diplomat hero sends terms to the defender. For one game day nobody can
-attack, land, reinforce or launch a weapon in that battle [PROPOSED]. The
-defender accepts, refuses or answers with terms. No answer is a refusal, unless
-the owner of the world left a standing instruction. One leaflet per operation:
-a truce must not be a way to gain time. An accepted surrender transfers the
-world without further dead, and lets the defender leave with one ship
-[PROPOSED].
+O4.24 is a separate order, unserved and outside Round 53. One diplomat
+may offer surrender once per operation. During the decision day [TUNE]
+neither side may attack, land, reinforce or fire. The defender can accept,
+refuse or counter. Use the standing answer on expiry, refusal by default.
+An accepted surrender spares further losses and lets one ship leave [TUNE].
+The same protections and absent-owner floor apply.
 
 ### 29.6. What stays forbidden
 
-A last world, a sanctuary, a founding world under its bond, a truce, and
-everything that §1 protects. War must be declared.
+No last world, bonded starter, colony in grace, sanctuary, shielded owner or
+truce. Require military authority, war and a living occupier. Recheck at
+settlement. Keep the two rolls, the priorities, the denominator and the
+effect of hidden batteries private. See DAT §14.141 for the order contract.
 
 ### 29.7. Study before serving
 
-Simulated campaign over size of the world, number of buildings, trades,
-defences, preparation, heroes and presence of the defender. Targets [PROPOSED]:
-without preparation at most 1 assault in 10 succeeds, with a good one about
-half, between equal forces. A hero moves the result by at most 15 points. An
-absent defender keeps the world for one real night (§29.3).
-Check that cheap buildings raised in haste do not make a world untakable, and
-that a rich player does not empty a world of its people at no cost.
+Round 53 in BALANCE_LOG measures titles per order, including lost carriers.
+On its two samples of 2,048 equal commitments [TUNE], the basic pair of
+guns stops all unprepared orders. With armour II and a personal diversion,
+43.07% and 42.77% take title. On clear approaches without preparation,
+3.03% and 2.10% do. These figures describe the study. They are never a
+forecast for a player. Only the shared calculation is available. The career
+retains §§3–5.
 
 ## 30. Ammunition of the garrison
 

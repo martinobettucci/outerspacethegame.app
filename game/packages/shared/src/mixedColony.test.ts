@@ -1,12 +1,16 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
+/** @verifies docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O2-39 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/OVERHAUL.md §O6.19 | docs/DESIGN_GUIDE.md §4.2 | docs/BALANCE_LOG.md Round 39 | docs/DAT.md §14.98 */
 import { describe, expect, it } from 'vitest';
-import { CHASSIS_COST, chassisCapacity, OVERHAUL_COST, serviceChassis, WEAR_PER_DAY, wearChassis, workshopDay } from './chassis.js';
+import { CHASSIS_COST, CHASSIS_PARTS_T, chassisCapacity, OVERHAUL_COST, serviceChassis, WEAR_PER_DAY, wearChassis, workshopDay } from './chassis.js';
 import { NEW_TEAM_LOSS, nextTeamDay, teamMix, teamWork } from './mixedTeams.js';
 import { jobsOptimal } from './popv2.js';
 import { emptyResidents, residentTotals, type Residents } from './residents.js';
-import { isSiliconOrder, shareSilicon, SILICON_ORDERS } from './siliconOrder.js';
+import { efficiency } from './formulas.js';
+import { computeRates, type IndustryState } from './production.js';
+import { SeededStream } from './rng.js';
 
 const mix = (): Residents => ({
   human: { children: 40, actives: 120, seniors: 60 },
@@ -74,18 +78,108 @@ describe('teams', () => {
   });
 });
 
-describe('silicon', () => {
-  it('serves the first use entirely, then the next, and invents nothing', () => {
-    const needs = { parts: 2, meals: 3, fleet: 10 };
-    expect(shareSilicon(4, needs, ['parts', 'meals', 'fleet'])).toEqual({ parts: 2, meals: 2, fleet: 0 });
-    expect(shareSilicon(4, needs, ['fleet', 'parts', 'meals'])).toEqual({ parts: 0, meals: 0, fleet: 4 });
-    expect(shareSilicon(-1, needs, ['fleet', 'parts', 'meals'])).toEqual({ parts: 0, meals: 0, fleet: 0 });
-    expect(shareSilicon(99, needs, ['fleet', 'parts', 'meals'])).toEqual(needs);
+describe('silicon sharing at an empty store', () => {
+  const industry = (key: string, recipe: string, batches: number): IndustryState => ({
+    buildingId: key, key, recipe, level: 1, baseBatchesPerDay: batches / efficiency(0), workforce: 0, runPct: 100,
   });
-  it('knows the six orders and refuses any other list', () => {
-    expect(new Set(SILICON_ORDERS.map(String)).size).toBe(6);
-    expect(SILICON_ORDERS.every(isSiliconOrder)).toBe(true);
-    for (const bad of [null, [], ['parts', 'parts', 'fleet'], ['parts', 'meals'], ['parts', 'meals', 'fleet', 'fleet'], ['a', 'b', 'c']])
-      expect(isSiliconOrder(bad)).toBe(false);
+  const world = (arrivals: number, forged = 1000, farm = 2, cells = 5, several = false, storedCells = 100) => {
+    const residents = emptyResidents();
+    residents.forged.actives = forged;
+    residents.vess.actives = 1000;
+    const field = industry('farm', 'food_3', farm);
+    if (several) {
+      field.level = 3;
+      field.lines = [{ recipe: 'food_3', on: true }, { recipe: 'food_1', on: true }, { recipe: 'food_2', on: true }];
+    }
+    return computeRates({
+      residents, population: forged + 1000, planetMultiplier: 1, storageCapT: 1e6,
+      stocks: { water: 100, carbon: 100, fuel_cells: storedCells, crystal_hot: 100, phosphor: 100, sulfur: 100 },
+      deposits: { silicon: 1e6 },
+      industries: [industry('mine', 'extract:silicon', arrivals), field, industry('refinery', 'cells_from_hot', cells)],
+    });
+  };
+
+  it('serves parts first and gives the farm and cell plant the same fraction of their requests', () => {
+    const r = world(1000 * CHASSIS_PARTS_T + 3.5);
+    expect(r.maintained).toBeCloseTo(1, 12);
+    expect(r.popConsumption.parts).toBeCloseTo(r.popNeeds.parts, 12);
+    expect(r.industries[1]!.effBatchesPerDay).toBeCloseTo(1, 12);
+    expect(r.industries[2]!.effBatchesPerDay).toBeCloseTo(2.5, 12);
+    expect(r.industries[2]!.limiting).toBe('input:silicon');
+  });
+
+  it('keeps the full parts allowance even when the industry shortage is below one part per million', () => {
+    const r = world(1000 * CHASSIS_PARTS_T + 7 - 1e-6);
+    expect(r.maintained).toBeCloseTo(1, 12);
+    expect(r.stockRates.silicon).toBeCloseTo(0, 12);
+  });
+
+  it('gives every arrival to parts when even those run short', () => {
+    const r = world(250 * CHASSIS_PARTS_T);
+    expect(r.maintained).toBeCloseTo(0.25, 12);
+    expect(r.popConsumption.parts).toBeCloseTo(250 * CHASSIS_PARTS_T, 12);
+    expect(r.industries.slice(1).map((i) => i.effBatchesPerDay)).toEqual([0, 0]);
+    expect(r.stockRates.silicon).toBeCloseTo(0, 12);
+  });
+
+  it('credits even a trickle below the usual flow tolerance to the parts exactly once', () => {
+    const r = world(5e-10);
+    expect(r.popConsumption.parts).toBeCloseTo(5e-10, 15);
+    expect(r.maintained).toBeCloseTo(5e-10 / r.popNeeds.parts, 15);
+    expect(r.stockRates.silicon).toBeCloseTo(0, 15);
+  });
+
+  it('shares all arrivals proportionally without Forged, even when Vess live here', () => {
+    const r = world(3.5, 0);
+    expect(r.popConsumption.parts).toBe(0);
+    expect(r.maintained).toBe(1);
+    expect(r.industries[1]!.effBatchesPerDay).toBeCloseTo(1, 12);
+    expect(r.industries[2]!.effBatchesPerDay).toBeCloseTo(2.5, 12);
+  });
+
+  it('lets the other two foods take over when just the cultured line lacks silicon', () => {
+    const r = world(1000 * CHASSIS_PARTS_T + 2, 1000, 6, 2, true);
+    const farm = r.industries[1]!;
+    expect(farm.lines![0]!.limiting).toBe('input:silicon');
+    for (const [i, expected] of [1, 2.5, 2.5].entries())
+      expect(farm.lines![i]!.effBatchesPerDay).toBeCloseTo(expected, 12);
+    expect(farm.effBatchesPerDay).toBeCloseTo(6, 12);
+    expect(r.industries[2]!.effBatchesPerDay).toBeCloseTo(1, 12);
+    expect(r.stockRates.silicon).toBeCloseTo(0, 12);
+  });
+
+  it('leaves no parts idle while the Forged are on standby', () => {
+    const r = world(1, 1000, 2, 0, false, 0);
+    expect(r.forgedAwake).toBe(0);
+    expect(r.popConsumption.parts).toBe(0);
+    expect(r.industries[1]!.effBatchesPerDay).toBeCloseTo(1, 12);
+    expect(r.stockRates.silicon).toBeCloseTo(0, 12);
+  });
+
+  it('supplies just the chassis that the cell plant can keep in service', () => {
+    const r = world(0.2, 1000, 2, 2, false, 0);
+    expect(r.forgedAwake).toBeGreaterThan(0);
+    expect(r.forgedAwake).toBeLessThan(1);
+    expect(r.maintained).toBeCloseTo(1, 9);
+    expect(r.popConsumption.parts).toBeCloseTo(r.popNeeds.parts * r.forgedAwake, 9);
+    expect(r.industries[1]!.effBatchesPerDay).toBeCloseTo(r.industries[2]!.effBatchesPerDay, 9);
+    expect(r.stockRates.silicon).toBeCloseTo(0, 9);
+  });
+
+  it('accounts for every tonne in parts, batches or the store over seeded worlds', () => {
+    const random = new SeededStream('O5.33', 'silicon');
+    for (let i = 0; i < 256; i++) {
+      const forged = random.int(0, 5000), farm = random.uniform(0, 8), cells = random.uniform(0, 12);
+      const need = forged * CHASSIS_PARTS_T, arrivals = random.uniform(0, 1.5 * (need + farm + cells));
+      const r = world(arrivals, forged, farm, cells);
+      const parts = Math.min(need, arrivals), fraction = Math.min(1, (arrivals - parts) / (farm + cells));
+      expect(r.popConsumption.parts).toBeCloseTo(parts, 10);
+      expect(r.maintained).toBeCloseTo(need ? parts / need : 1, 10);
+      expect(r.industries[1]!.effBatchesPerDay).toBeCloseTo(farm * fraction, 10);
+      expect(r.industries[2]!.effBatchesPerDay).toBeCloseTo(cells * fraction, 10);
+      const used = r.flows.filter((f) => f.resource === 'silicon' && !f.made).reduce((sum, f) => sum + f.tPerDay, 0);
+      expect(used).toBeCloseTo(parts + (farm + cells) * fraction, 10);
+      expect(used + r.stockRates.silicon!).toBeCloseTo(arrivals, 10);
+    }
   });
 });

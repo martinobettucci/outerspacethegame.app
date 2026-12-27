@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
+/** @verifies docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.98 */
 import { describe, expect, it } from 'vitest';
 import { BUILDINGS } from './buildings.js';
@@ -125,7 +127,7 @@ describe('a farm at work', () => {
     const [row] = run({ carbon: 9, water: 9, sulfur: 9 }, [site(2, [on('food_1'), on('food_2')], { runPct: 0 })]).industries;
     expect(row!.lines!.map((line) => line.limiting)).toEqual(['input:phosphor', 'paused']);
   });
-  it('serves the cultured meals of the Vess in the silicon order of the owner', () => {
+  it('feeds the Vess what a farm can grow from the silicon arriving today', () => {
     const vess = { children: 0, actives: 1000, seniors: 0 }, none = { children: 0, actives: 0, seniors: 0 };
     const world = { population: 1000, residents: { human: none, forged: none, vess }, deposits: { silicon: 1e6 } };
     const rates = run({ carbon: 50, water: 50 }, [mine('silicon', 0.5), site(1, [on('food_3')])], world);

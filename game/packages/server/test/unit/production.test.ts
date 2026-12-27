@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
+/** @verifies docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2/§5.1 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Industry”/“Efficiency engine” and §P2.pop; docs/GAME_BOOK.md §9/§10; docs/DESIGN_GUIDE.md §3.2-v2/§3.3/§3.4/§6. */
@@ -8,7 +10,6 @@ import { emptyResidents,
   hasFullMedicineSupply,
   TRACE_MINING_T_PER_DAY,
 } from '@atg/shared';
-import type { SiliconLane } from '@atg/shared';
 import { computeRates, type IndustryState, type RatesInput } from '../../src/sim/production.js';
 
 const base = (over: Partial<RatesInput> = {}): RatesInput => ({
@@ -228,8 +229,8 @@ describe('computeRates — silicon, parts and teams (O2.39)', () => {
   // Arrivals of silicon, a farm for the Vess and a cell plant share one shortage.
   const plant = (id: string, key: string, recipe: string, perDay: number): IndustryState =>
     ({ buildingId: id, key, level: 1, recipe, baseBatchesPerDay: perDay, workforce: 0, runPct: 100 });
-  const dry = (siliconOrder: readonly SiliconLane[], arrivals: number, silicon = 0) => computeRates(base({
-    population: 3000, residents: colony, siliconOrder,
+  const dry = (arrivals: number, silicon = 0) => computeRates(base({
+    population: 3000, residents: colony,
     stocks: { carbon: 100, water: 100, crystal_hot: 100, food_1: 100, fuel_cells: 100, silicon },
     deposits: { silicon: 1e6 },
     industries: [plant('mine', 'mine', 'extract:silicon', arrivals / efficiency(0)),
@@ -237,24 +238,19 @@ describe('computeRates — silicon, parts and teams (O2.39)', () => {
   }));
   const batches = (r: ReturnType<typeof computeRates>, id: string) => r.industries.find((i) => i.buildingId === id)!.effBatchesPerDay;
 
-  it('serves the uses in the order of the owner once only arrivals are left', () => {
-    // Needs a day: parts 0.4, meals of the Vess 0.8, then 1.2 of meals to sell and 5 of cells.
-    const parts = dry(['parts', 'meals', 'fleet'], 1.2);
-    expect(parts.maintained).toBeCloseTo(1, 6);
-    expect(batches(parts, 'farm')).toBeCloseTo(0.8, 6);
-    expect(batches(parts, 'cells')).toBeCloseTo(0, 6);
-    expect(parts.stockRates.silicon ?? 0).toBeCloseTo(0, 6);
-    const fleet = dry(['fleet', 'meals', 'parts'], 1.2);
-    expect(fleet.maintained).toBeCloseTo(0, 6);
-    expect(batches(fleet, 'cells')).toBeGreaterThan(0.7);
-    // Whatever the order, the Vess live on the staple rations of the store.
-    for (const r of [parts, fleet, dry(['fleet', 'parts', 'meals'], 0.1)])
-      expect(r.popConsumption.meals.vess).toBeCloseTo(r.popNeeds.meals.vess, 6);
-    expect(fleet.stockRates.silicon ?? 0).toBeGreaterThanOrEqual(-1e-9);
+  it('shares the remainder after parts and feeds the Vess even when silicon runs out', () => {
+    const r = dry(1.2);
+    expect(r.maintained).toBeCloseTo(1, 9);
+    const fraction = (1.2 - r.popNeeds.parts) / (2 + 5);
+    expect(batches(r, 'farm')).toBeCloseTo(2 * fraction, 9);
+    expect(batches(r, 'cells')).toBeCloseTo(5 * fraction, 9);
+    expect(r.stockRates.silicon).toBeCloseTo(0, 9);
+    for (const result of [r, dry(0.1)])
+      expect(result.popConsumption.meals.vess).toBeCloseTo(result.popNeeds.meals.vess, 9);
   });
 
   it('keeps no silicon aside for the meals of the Vess', () => {
-    const crumb = dry(['parts', 'meals', 'fleet'], 0, 0.01), none = dry(['parts', 'meals', 'fleet'], 0);
+    const crumb = dry(0, 0.01), none = dry(0);
     expect(batches(crumb, 'cells')).toBeCloseTo(5, 6);
     expect(batches(none, 'cells')).toBe(0);
     expect(none.industries.find((i) => i.buildingId === 'cells')!.limiting).toBe('input:silicon');
@@ -264,7 +260,7 @@ describe('computeRates — silicon, parts and teams (O2.39)', () => {
 
   it('shares silicon between industries as before on a world of humans', () => {
     const r = computeRates(base({ population: 100, stocks: { carbon: 100, water: 100, crystal_hot: 100, food_1: 100 },
-      deposits: { silicon: 1e6 }, siliconOrder: ['parts', 'meals', 'fleet'],
+      deposits: { silicon: 1e6 },
       industries: [plant('mine', 'mine', 'extract:silicon', 3.5 / efficiency(0)),
         plant('farm', 'farm', 'food_3', 2 / efficiency(0)), plant('cells', 'refinery', 'cells_from_hot', 5 / efficiency(0))] }));
     expect(batches(r, 'farm')).toBeCloseTo(1, 6);
