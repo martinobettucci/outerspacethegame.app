@@ -2489,3 +2489,13 @@ Five ladders leave the centre, one per trade, civilians at the top. Each has its
 - **Finger, mouse, keyboard.** Each handle takes the finger over 44 pixels at least, even when several meet at the centre: the direction of the gesture then chooses the ladder. Touching a rung sends the handle there. Dragging does not scroll the page. Each handle is a slider for the keyboard: arrows by 5 %, Home and End, its new value read aloud. On a narrow phone the figures stay beside their corner.
 
 The same page gives no raw symbol to the player: « Ē / M_eff » and « M_life / M_growth » become words with their effect on births.
+
+### 14.147 · The key that follows a craft says what it does (O1.98)
+
+Owner feedback, 2026-12-27: the target key of the ship panel goes on and off with no visible effect. The chart follows a craft from the moment it is chosen, and a craft crosses the screen in hours. Nothing moves when the key is pressed, and its meaning is only in a tooltip.
+
+- **Words.** The key shows its icon and a word: « Follow » when the chart is free, « Following » when it is held. The same in French, « Suivre » and « Suivi ». Its spoken name stays « Track ship ».
+- **Each press is seen.** On: the chart glides to the craft and a ring closes on it once. Off: the ring opens once and fades. With reduced motion, the ring appears and disappears without moving.
+- **One short sentence on the chart**, for a few seconds and read aloud: « The chart follows Probe » or « The chart stays here ». Dragging the chart stops the following: the same sentence says it.
+- **The craft is really in sight.** The chart is centred on the part that the panel leaves free, not on a point hidden behind it.
+- **The head of the panel.** The picture of the craft never covers its class, and the panel never covers the strip of works in progress.
