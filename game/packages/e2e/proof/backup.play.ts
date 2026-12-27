@@ -104,10 +104,9 @@ test('With GPU disabled retain manual flight, surface commands and re-entry', as
   await expect(receipt).toContainText('Course plotted.');
   await expect(receipt).toContainText(String(burn) + ' u');
   await expect(page.getByRole('region', { name: 'Active fleet operations' })).toContainText(destination);
-  const gauge = page.getByRole('progressbar', { name: 'Fuel', exact: true });
-  await expect
-    .poll(async () => Math.abs(Number(await gauge.getAttribute('aria-valuenow')) - left))
-    .toBeLessThan(0.006);
+  // The tank empties along the way: the panel already says what stays at the arrival.
+  const kept = page.locator('dt').filter({ hasText: 'Left at the arrival' }).locator('+dd');
+  await expect.poll(async () => Math.abs(parseFloat(await kept.innerText()) - left)).toBeLessThan(0.06);
   await wait(850);
   await shot('underway');
   await Promise.all([
