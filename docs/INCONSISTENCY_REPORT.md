@@ -80,3 +80,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : sur la carte, la glace au sol d’un monde chaud ou froid sort en blanc pur, sans relief, et ses limites sont nettes et droites. On la prend pour des nuages.
 - Mesure : mission `world-sky`, 27 décembre, même monde chaud et même cadrage : 7,67 % du disque en blanc brûlé à midi avant la météo, 7,80 % après. Le défaut est donc antérieur.
 - Issue retenue : dans `globeShader.ts`, élargir le seuil de `ice` et assombrir `cSnow` sous l’étoile, puis comparer les quatre climats sur la vraie carte. À confier à Opus, avec un prochain travail d’image.
+
+### Le stock affiché perd parfois un centième de tonne
+
+- Status: open
+- Constat : un monde qui garde 0,51 T affiche 0,50 T. La lecture arrondit vers le bas sans marge, et une soustraction en virgule flottante laisse 0,50999… Le joueur voit donc un stock baisser de 8,99 T pour un prix annoncé et débité de 8,98 T.
+- Mesure : `combat-rules.spec.ts` échoue sur cet écart avec un débit nul par jour. Par le calcul, un prix de 8,98 T retiré de 3 100 stocks (9 à 40 T) donne l’écart 791 fois. Une marge d’un millionième de centième le supprime dans tous les cas. Lieux : `planets.ts:508` et `:602`, `planetReading.ts:88`, `demolitionAccount.ts:45`.
+- Issue retenue : une seule fonction d’arrondi dans `@atg/shared`, avec la marge, employée aux quatre endroits. `discountedUnlockCost` a déjà une telle marge. L’essai reste strict, il prouvera la correction.
