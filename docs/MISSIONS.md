@@ -26,7 +26,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/place-facts-u/MISSION.md` | `place-facts` (O1.83 : relevé de ce que le jeu sait des dômes, des portes, des mondes artificiels et des épaves, pour leurs intérieurs ; lecture seule) | lancée le 27/12 à 14:02, détachée (charge prévue : 1 h 30, 0 $) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/energy-facts-u/MISSION.md` | `energy-facts` (O5.30 et O5.31 : relevé de tout ce qu’un nouveau bâtiment touche, pour le champ solaire et la turbine à vent ; lecture seule) | à lancer dès que Qwen a fini `place-facts` (charge prévue : 2 h, 0 $) ; refusée par DeepSeek à 14 h 18 |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/unit-notes-u/MISSION.md` | `unit-notes` (registre : fiches des unités de garnison en toutes lettres, deux langues) | lancée le 27/12 à 14:32, détachée (charge prévue : 5 min, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -233,6 +232,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `hull-ships` (O1.82, relevé) | Qwen 3.6 | OpenCode, gratuit | environ 2 h 10 | 0 $ | acceptée avec corrections (`hull-ships-u/CHECKED.md`) : quantités justes, chapitre « ce que voient les autres » faux, états du vaisseau incomplets |
 | 27/12 | `energy-facts` (O5.30, O5.31) | DeepSeek | OpenCode | 1 min | 0 $ | refusée : limite gratuite encore atteinte à 14 h 18, relevé remis à Qwen |
 | 27/12 | `garrison-ammo` (O4.25, O5.26) | Sonnet | forfait | 2 h 05 | environ 12 % d’une fenêtre de 5 h | acceptée telle quelle, chapitres renumérotés à la fusion ; sept vues rejouées par le lanceur de campagne |
+| 27/12 | `unit-notes` (registre, O1.85) | Gemini 3.5 Flash Lite | OpenCode | 2 min | 0 $ | acceptée telle quelle, textes dictés mot pour mot ; six captures rejouées |
 
 ## Preuves du coordinateur
 
