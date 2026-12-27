@@ -582,6 +582,9 @@ files, prompts and cuts in AUDIO_TAKES.md.
 - The Exchange has three takes each of ticker, bell, teletype, sealed loading
   and vault delivery. Loading and delivery play only on a confirmed parcel
   movement, never on a click.
+- The Exchange is a bridge station and owns these sounds. Opening it plays the
+  ticker, closing it stops them, and no television channel is involved. Folding
+  or retuning the television leaves them alone.
 - New speech sits between −19.6 and −18.5 LUFS with peaks under −4.8 dBTP.
   `scripts/checkAudio.mjs` decodes the whole catalogue and fails on a missing
   pair, a duplicate, a clipped sample, an incomplete family or a voice file

@@ -2,6 +2,7 @@
 
 ## [Non publié]
 
+- **La Bourse s’entend de nouveau (O1.55, O3.2).** Le défilant à l’ouverture, le téléscripteur d’un ordre, la cloche d’un échange, le chargement et la livraison étaient muets depuis que la Bourse a sa propre station. Fermer ou régler la télévision ne les coupe plus. Aucune migration ; déployer le client.
 - **Un monde n’a plus qu’une rampe de sondes (O5.25).** Son niveau donne 5, 10 ou 15 départs par jour de jeu. Les rampes en trop sont retirées et tout ce qui avait été payé pour elles revient dans la réserve du monde, avec un message au propriétaire. Migration 137 ; déployer l’API, la boucle du jeu et le client ensemble.
 - **Une épave garde ce que ses convertisseurs avaient déjà transformé (O2.52).** La soute, le réservoir et la coque sont comptés à l’instant de la perte, et plus aucune échéance ne court ensuite. Aucune migration ; déployer l’API et la boucle du jeu.
 - **Un vaisseau rangé ressort depuis son onglet Quai (O1.89).** La touche Récupérer, son explication et son délai quittent la Soute. À bord, la ligne des vivres dit maintenant de récupérer le vaisseau avant de charger ses réserves. Le montage d’un équipement reste dans la Soute. Aucune migration ; déployer le client.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-55 | docs/AUDIO_PLAN.md §11 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §5/14 | docs/DESIGN_SYSTEM_APP.md §13/14.143 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 */
@@ -109,7 +110,7 @@ export class AudioManager {
   private rack: EffectRack | null = null;
   private tuning?: EffectRack;
   private things?: RoomRack;
-  private channel: number | null = null;
+  private trading = false;
   private tuneToken = 0;
   private transmissions?: Transmissions;
   private language: VoiceLanguage = 'en';
@@ -121,7 +122,6 @@ export class AudioManager {
       this.tuneToken++;
       this.tuning?.stop();
       this.transmissions?.stop('set');
-      this.channel = key ? channel ?? null : null;
     }
     if (!key || !this.audible('sfx')) return;
     if (channel !== undefined && (!this.ctx || this.ctx.state === 'suspended')) {
@@ -142,16 +142,26 @@ export class AudioManager {
     ) return;
     this.tuning ??= new EffectRack(this.ctx, this.buses.sfx, this.seed);
     void this.tuning.play(key, 0.16);
-    if (channel === 4) this.exchange('ticker');
-    else if (channel !== undefined && isNewsChannel(channel)) {
+    if (channel !== undefined && isNewsChannel(channel)) {
       void this.transmissions?.play({ family: 'relay', channel, language: this.language });
     }
   }
 
-  /** Channel four actions only. Load and delivery require a settled server receipt. */
+  /** The Exchange station owns its sounds from its opening to its closing. */
+  openExchange() {
+    this.trading = true;
+    this.exchange('ticker');
+  }
+
+  closeExchange() {
+    this.trading = false;
+    this.transmissions?.stop('desk');
+  }
+
+  /** Silent once the station is closed. Load and delivery require a settled server receipt. */
   exchange(effect: ExchangeCue) {
     if (
-      this.channel !== 4 || !Object.hasOwn(EXCHANGE_CUES, effect) ||
+      !this.trading || !Object.hasOwn(EXCHANGE_CUES, effect) ||
       !this.ctx || !this.audible('sfx') || this.ctx.currentTime < this.urgentUntil
     ) return;
     void this.transmissions?.play({ family: 'exchange', effect });
