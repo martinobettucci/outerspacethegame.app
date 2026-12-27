@@ -11407,3 +11407,9 @@ level and nothing of the placement (`server/src/services/demolitionAccount.ts`,
 `readInvestedPaid` and `demolitionAccount`). The review shows what the server
 will pay, so it does not mislead, but the rule of DESIGN_GUIDE §6 is not kept
 for such a building.
+
+### 2026-12-27 · O6.83 · The silicon of Drarim
+
+- Problem: `channel.play.ts` expects 30 T of silicon and the screen shows 29.885 T.
+- Measure: in the throwaway database of the campaign, Drarim has 27.13 active Forged and its silicon falls by 10.85 kg a day. `CHASSIS_PARTS_T` takes 0.4 kg a day from each active Forged: 27.13 × 0.4 is 10.85. The Vess take none while cultured meals last.
+- Decision: the rule is right and the journey is wrong. It will compare the depot with the stock that the world shows at the same moment. The entry leaves the inconsistency register.
