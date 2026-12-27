@@ -10,6 +10,7 @@ import {
 import { RARITY_TIER_INDEX } from './pods.js';
 import { headcount, residentTotals } from './residents.js';
 import { crewNeeded } from './serviceCrew.js';
+import { isGenerator } from './skyPower.js';
 import { tradeCounts, tradeTotal, TRADES, type TradeTargets } from './trades.js';
 import type { NpcRole, Rarity } from './types.js';
 
@@ -126,7 +127,10 @@ export function groundTurn({ limit, level, armed, attack, defence, heroes }: Con
   };
 }
 
-const standingSite = (s: GroundSite) => s.status === 'active' && !s.abandoned && (s.hp ?? 1) > 0;
+// Nobody works at a solar field or a wind turbine (DESIGN_GUIDE §6.3): there is
+// no post to hold there and no gun to silence. The site follows the world.
+const standingSite = (s: GroundSite) =>
+  s.status === 'active' && !s.abandoned && (s.hp ?? 1) > 0 && !isGenerator(s.key);
 
 /** Neither the order of a query nor an extra unfinished building changes the
  * control point of an emplacement. Store this map once, at touchdown. */

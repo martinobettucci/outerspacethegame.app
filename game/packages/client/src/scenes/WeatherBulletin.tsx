@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.95, 14.145, 14.151 | docs/DAT.md §14.146 | docs/MANUAL_PLAN.md §10.125 */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CloudSun, Moon, Sun, Sunrise, Sunset, Wind, X } from 'lucide-react';
 import { SKY_DAY, skyLocalMinute, type Daylight, type SkyPicture, type WeatherBulletin as Bulletin } from '@atg/shared';
 import { api, type Me } from '../api';
+import { SpellOutput } from '../components/GeneratorReadings';
+import { powerLabels } from '../i18n/powerLabels';
 import { HelpMark } from '../codex/help';
 import { useDialogFocus } from '../components/useDialogFocus';
 import { durationPair } from '../hooks/durations';
@@ -53,7 +56,8 @@ function Present({ sky, lang, minute = sky.hour * 60 }: { sky: SkyPicture; lang:
 function Forecast({ bulletin, lang }: { bulletin: Bulletin; lang: Lang }) {
   const { now, daylight, spells } = bulletin;
   const start = now.hour * 60, words = skyLabels[lang], light = lightStrip(daylight, start);
-  const periods = spells.map((spell) => {
+  const power = bulletin.power;
+  const periods = (power?.day ?? spells).map((spell) => {
     const lit = nextHorizon(daylight, start + spell.fromMinute).event === 'sunset';
     return { ...spell, Icon: weatherIcon(spell.weather, lit) };
   });
@@ -80,12 +84,14 @@ function Forecast({ bulletin, lang }: { bulletin: Bulletin; lang: Lang }) {
           {[0, 1, 2, 3, 4].map((step) => <span key={step}>{skyMinute(start + day * step / 4)}</span>)}
         </div>
       </div>
+      {power && <small>{powerLabels[lang].forecast}</small>}
       <ol className="sky-spells">
         {periods.map(({ fromMinute, weather, Icon }, i) => (
           <li key={i}>
             <Icon size={16} aria-hidden />
             <b>{i ? skyMinute(start + fromMinute) : words.now}</b>
             <span>{words.weather[weather]}</span>
+            {power && <SpellOutput period={power.day[i]!} power={power} lang={lang} />}
           </li>
         ))}
       </ol>

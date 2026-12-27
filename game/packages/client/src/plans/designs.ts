@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import { titleTerm } from '../i18n/catalogue';
@@ -44,7 +45,7 @@ export function localBill(planet: PlanetDetail, cost: CostBundle, lang: PlanLang
   }));
 }
 export function acceptsSurface(p: Pick<PlanetDetail, 'civil'>, k: BuildingKey) {
-  return !p.civil?.artificial || !['mine', 'crystal_extractor', 'terraformer'].includes(k);
+  return !p.civil?.artificial || !['mine', 'crystal_extractor', 'terraformer', 'wind_turbine'].includes(k);
 }
 export function currentPlan(p: PlanetDetail, k: TechNodeKey, lang: PlanLanguage = 'en') {
   const key = PLAN_DESIGNS.find((key) => key === k);

@@ -2,12 +2,15 @@
 
 ## [Non publié]
 
+- Sur chaque monde, vous pouvez poser un champ solaire et, s’il y a du vent, une éolienne pour produire quelques piles sans personnel ni cristaux. Le bulletin météo indique ce qu’ils produiront (O5.30, O5.31).
+
 - Vous pouvez transformer définitivement une mine de niveau 3 par planète pour obtenir chaque jour 2 T de chacune des 12 matières de base sans épuiser les gisements (O5.34).
 
 - En vol, vos vaisseaux et vos sondes voient les mondes à portée de radar. Un monde quitte la carte quand plus aucun instrument ne le voit.
 
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 - Vous pouvez confier un bâtiment à un personnage pour de bon. Vous voyez le gain avant de choisir et son nom avant de le perdre en démolissant le bâtiment (O2.51).
+
 
 - **Chaque monde a sa propre durée du jour (O1.99).** Sur vos mondes, appuyez sur l’heure pour voir l’aube, le coucher du soleil, la durée du jour et la météo des 24 prochaines heures de jeu.
 

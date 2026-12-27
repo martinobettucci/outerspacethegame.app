@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -61,6 +62,7 @@ import { supplyName } from '../watch/crewReserves';
 import { massOf } from '../watch/supplyScale';
 import { asGame, durationPair, useTimeBasis } from '../hooks/durations';
 import {
+  type CostBundle, type ResourceId,
   ABANDON_RETURN, DEMOLISH_HOURS, DEMOLISH_REFUND_RATIO, GOVERNORS_MAX, PLAN_PRINT_HOURS, WAREHOUSE_LEVEL_MULT, WORK_KEPT_DAYS, WORK_START_HOURS,
 } from '@atg/shared';
 import { MAX_CREW } from '../interior/roomPlan';
@@ -105,6 +107,7 @@ import { EfficiencyCurve } from '../components/EfficiencyCurve.tsx';
 import type { CodexSectionId } from './route';
 export type { CodexSectionId } from './route';
 export { defaultSectionFor } from './route';
+import { powerNumber } from '../i18n/powerLabels';
 import { skyMinute } from '../i18n/skyLabels';
 import { formatPeople } from '../i18n/displayUnits';
 import { useBook } from './language';
@@ -407,6 +410,37 @@ function OrbitalManual({ yard }: { yard: boolean }) {
   );
 }
 
+function PowerGuide() {
+  const { c, lang, pct } = useBook();
+  const copy = c.buildings;
+  const { prices, hours, levels, cover } = CODEX_FACTS.power;
+  const minerals = (bill: CostBundle) => Object.entries(bill).map(([res, n]) =>
+    powerNumber(n!, lang) + ' ' + resourceName(lang, res as ResourceId)).join(' · ');
+  return (
+    <>
+      <Passage topic="power" />
+      <p>{copy.powerIntro}</p>
+      <p>{copy.powerSun(hours, pct(cover.clear), pct(cover.high_cloud), pct(cover.rain), pct(cover.thunderstorm))}</p>
+      <p>{copy.powerWind}</p>
+      <p>{copy.powerUse(powerNumber(CODEX_FACTS.unitUpkeep, lang))}</p>
+      <p>{copy.powerStop}</p>
+      <h4>{copy.powerPeak}</h4>
+      <ul className="ls-codex-facts">
+        {levels.map((rate, i) => <Fact key={i} label={levelMark(lang, i + 1)} value={powerNumber(rate, lang)} />)}
+      </ul>
+      {prices.map(({ key, study, works }) => (
+        <div key={key}>
+          <h4>{titleTerm(lang, key)} · {copy.powerPrice}</h4>
+          <ul className="ls-codex-facts">
+            <Fact label={copy.powerStudy} value={minerals(study)} />
+            {works.map((cost, i) => <Fact key={i} label={levelMark(lang, i + 1)} value={minerals(cost)} />)}
+          </ul>
+        </div>
+      ))}
+    </>
+  );
+}
+
 function BuildingsBody({ planetId }: CodexBodyContext) {
   const { c, lang, extra } = useBook();
   const [available, setAvailable] = useState<
@@ -448,7 +482,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       ? CODEX_BUILDING_KEYS.filter(
           (k) =>
             available.keys.includes(k) &&
-            (!available.habitat || !['mine', 'crystal_extractor', 'terraformer'].includes(k)),
+            (!available.habitat || !['mine', 'crystal_extractor', 'terraformer', 'wind_turbine'].includes(k)),
         )
       : [];
   return (
@@ -476,6 +510,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <p className="ls-codex-warn">{c.buildings.retoolBefore}</p>
       <p>{c.buildings.retoolYard}</p>
       <p>{c.buildings.retoolGovernment(CODEX_FACTS.instantRetoolHours)}</p>
+      <PowerGuide />
       <Passage topic="farm" />
       {mealsCopy[lang].farm.map((text) => <p key={text}>{text}</p>)}
       <ul className="ls-codex-facts">

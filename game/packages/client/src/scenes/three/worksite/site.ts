@@ -1,9 +1,11 @@
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
-import { GENERIC_MINE, type BuildingKey } from '@atg/shared';
+import { GENERIC_MINE, isGenerator, type BuildingKey, type PowerSiteSummary } from '@atg/shared';
+import { powerMachines } from '../../../i18n/powerLabels';
 import type { PlanetBuilding, PlanetDetail } from '../../../api';
 import { cropMark, cropsOf } from '../crops';
 import { mineWords } from '../../../i18n/genericMine';
@@ -22,6 +24,7 @@ export const mechanismLabels = {
   defenseTrack: ['Defence turret', 'Tourelle de défense'],
   supplySilo: ['Reserve tanks', 'Réservoirs'],
   sunRack: ['Solar collectors', 'Capteurs solaires'],
+  ...powerMachines,
   medTransfer: ['Medical transfer', 'Transfert médical'],
   vacuumBench: ['Vacuum chamber', 'Chambre à vide'],
   deuteriumLoop: ['Plasma loop', 'Anneau de plasma'],
@@ -61,6 +64,8 @@ export const mechanisms = {
   faction_hq: 'microwaveField',
   casino: 'civicLift',
   telescope: 'sweepArray',
+  solar_field: 'sunTracker',
+  wind_turbine: 'windRotor',
   commerce_district: 'customsArch',
   stargate_yard: 'yardTrolley',
   artificial_planet_yard: 'sunRack',
@@ -74,10 +79,12 @@ export function mechanismFor(site: Pick<PlanetBuilding, 'key' | 'recipe' | 'work
 }
 
 export interface SiteReading {
+  worldId?: string;
   name: string;
   climate: PlanetDetail['climate'];
   orbital: boolean;
   building: PlanetBuilding;
+  power?: PowerSiteSummary;
   load: number;
   works?: number;
   staffed: boolean;
@@ -103,9 +110,11 @@ export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: numb
   const frozenAt = lock?.mode === 'sealed' ? (lock.sealedMs ?? lock.dueMs) : null;
   return {
     name: world.name,
+    worldId: world.id,
     climate: world.climate,
     orbital: !!world.civil?.artificial,
     building: b,
+    power: world.power?.sites.find(site => site.buildingId === b.id),
     load: productionMotion(b, activity.load),
     ...(activity.use === 'works' ? { works: activity.load } : {}),
     staffed: world.population > 0 && frozenAt === null,
@@ -125,7 +134,7 @@ export function progressOf({ building, frozenAt }: SiteReading, nowMs: number) {
 // not replace its geometry or recenter the pilot's camera. Works that turn a
 // page, end or begin change the building on its plot and nothing around it.
 export function siteSignature({ building: b, climate, orbital }: SiteReading) {
-  return JSON.stringify([b.id, b.key, plantRecipe(b), climate, orbital, cropsOf(b)?.map((crop) => crop.food)]);
+  return JSON.stringify([b.id, b.key, isGenerator(b.key) ? b.level : null, plantRecipe(b), climate, orbital, cropsOf(b)?.map((crop) => crop.food)]);
 }
 /** The machine of the yard is large equipment: it comes at the semi-finished
  * stage of the first works and leaves with the same stage of a demolition. */
@@ -136,5 +145,5 @@ export function equipped(site: SiteReading, nowMs: number) {
 /** What the building itself shows. */
 export function houseSignature(site: SiteReading, nowMs: number) {
   const { building: b, frozenAt, staffed, load } = site, { stage, goal } = progressOf(site, nowMs);
-  return JSON.stringify([b.level, b.status, stage, goal, b.condition?.revision, b.condition?.repairDueAt, frozenAt, staffed, load > 0, cropMark(cropsOf(b))]);
+  return JSON.stringify([b.level, b.status, stage, goal, b.condition?.revision, b.condition?.repairDueAt, frozenAt, staffed, isGenerator(b.key) || load > 0, cropMark(cropsOf(b))]);
 }

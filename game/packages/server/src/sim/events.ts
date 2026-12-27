@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
@@ -80,6 +81,7 @@ export type EventKind =
   | 'demolition_complete'
   | 'pop_daily'
   | 'stock_edge'
+  | 'sky_change'
   | 'deposit_dry'
   | 'ship_arrival'
   | 'fleet_instruction'

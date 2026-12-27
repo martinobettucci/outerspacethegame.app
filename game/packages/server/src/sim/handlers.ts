@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
@@ -2113,6 +2114,7 @@ export function baseHandlers(timeScale = 1): Record<string, EventHandler> {
     construction_complete: constructionComplete,
     demolition_complete: demolitionComplete,
     stock_edge: stockEdge,
+    sky_change: stockEdge,
     pop_clock: popClock,
     deposit_dry: depositDry,
     pop_daily: popDaily,

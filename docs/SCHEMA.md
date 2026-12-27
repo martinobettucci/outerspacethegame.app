@@ -1100,3 +1100,11 @@ No backfill. Apply before enabling orders. Roll back with writers stopped
 only while no such building or receipt exists. After use, keep the schema
 and compatible code or restore the pre-migration backup together. The
 former concession of a finished mine may already belong to another mine.
+
+### 145 — Solar field and wind turbine (O5.30, O5.31)
+
+`145_sky_power.sql`. The two rows of `generator_catalogue` give the mineral prices for each design (`key`) as JSON objects in tonnes. The columns `study`, `level_1`, `level_2` and `level_3` match the shared building rules. The view is read-only. Orders take their prices from the same shared rules as other buildings.
+
+The partial unique index `buildings_one_generator_of_each_kind` on `(body_id, key)` holds through demolition. The constraint `generator_site` requires a plot, zero workforce, no recipe or farm lines and a run setting of 0 or 100. Settled natural worlds with the four opening designs receive the two designs in `tech_unlocks`. No machine or stock is created. The ordinary `events` table carries `sky_change` with a body id (DAT §14.146.1).
+
+Before use, remove the constraint, index and view as described in the migration. Keep the granted knowledge. After orders, restore the matching database and code together.

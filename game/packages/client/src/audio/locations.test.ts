@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @verifies docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { describe, it, expect } from 'vitest';
 import {
-  BUILDINGS,
+  BUILDINGS, GENERATOR_KEYS, powerSummary, type PowerStop,
   isActorSound,
   ALL_ACTOR_SOUNDS,
   MACHINE_LOOPS,
@@ -42,8 +44,8 @@ const ship = { id: 'crane', hullCategory: 'cargo', hullSize: 's', status: 'hover
 describe('The heard scene follows the public view', () => {
   it('resolves a unique pair of files for every building, ground unit, drive state and ship', () => {
     const clips = [...Object.keys(BUILDINGS), ...MACHINE_LOOPS];
-    expect(ALL_ACTOR_SOUNDS.size).toBe(46);
-    expect(clips).toHaveLength(51);
+    expect(ALL_ACTOR_SOUNDS.size).toBe(48);
+    expect(clips).toHaveLength(53);
     const paths = new Set<string>();
     const add = (pair: string[]) => {
       expect(pair.map((p) => p.slice(-3)).sort()).toEqual(['mp3', 'ogg']);
@@ -62,8 +64,21 @@ describe('The heard scene follows the public view', () => {
     for (const m of ['trade', 'battle', 'work', 'release'] as const)
       for (let i = 0; i < PROGRAM_COUNT; i++) add(programSources(m, i));
     expect(() => programSources('work', PROGRAM_COUNT)).toThrow();
-    expect(paths.size).toBe(126);
+    expect(paths.size).toBe(130);
   });
+  it.each(GENERATOR_KEYS)('hears %s in proportion to power and stops when the store fills', key => {
+    const site = { key, workforce: 0, workforceOptimal: 0, workforceU: 0, runPct: 100 };
+    const read = (fraction: number, stop: PowerStop) => locate(world(site, {
+      power: powerSummary({ placementStop: null, sites: [{ buildingId: 'one', key, level: 1, stop }],
+        day: [{ sunMinutes: 360 * fraction, windSpeed: fraction, weather: 'clear', fromMinute: 0, toMinute: 1440 }] }),
+    })).sources[0]!;
+    expect(read(.5, null)).toMatchObject({ clip: key, id: 'one' });
+    expect(read(.5, null).power).toBeGreaterThan(0);
+    expect(read(.5, null).power).toBeLessThan(read(1, null).power);
+    expect(read(1, 'storage_full').power).toBe(0);
+    expect(read(1, 'stopped').power).toBe(0);
+  });
+
   it('keeps two installations of one type as two voices, using the received shift', () => {
     const p = world();
     const first = p.buildings[0]!;

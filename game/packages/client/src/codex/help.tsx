@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/MANUAL_PLAN.md §§5, 10.128 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
@@ -27,6 +28,7 @@ import type { CodexSectionId } from './route';
 export const HELP_TOPICS = {
   shift: { section: 'efficiency', en: 'Staff and output', fr: 'Personnel et cadence' },
   service: { section: 'efficiency', en: 'Services and their crew', fr: 'Les services et leur équipe' },
+  power: { section: 'buildings', en: 'Fuel cells from sun and wind', fr: 'Des piles grâce au soleil et au vent' },
   works: { section: 'buildings', en: 'Goods of the works', fr: 'Matières des travaux' },
   foods: { section: 'population', en: 'Who eats what', fr: 'Qui mange quoi' },
   farm: { section: 'buildings', en: 'The foods of a farm', fr: 'Les nourritures d’une ferme' },

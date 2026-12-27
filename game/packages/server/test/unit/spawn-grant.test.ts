@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P1 “Seed contract” and §P2 “Starter spawn”; docs/GAME_BOOK.md §19/§22; docs/DESIGN_GUIDE.md §2.2. */
 /**
  * Invariant anti-softlock du démarrage (GB §19 « starter knowledge »,
  * décision responsable 2026-07-19) : la dotation de départ doit couvrir
- * l'OUVERTURE COMPLÈTE avec marge — pose des quatre savoirs de départ
- * (telescope, probe_pad, depot, mine) PLUS unlock + pose de la chaîne de
+ * l'OUVERTURE COMPLÈTE avec marge — pose des six savoirs de départ
+ * (telescope, probe_pad, depot, mine, solar_field, wind_turbine) PLUS unlock + pose de la chaîne de
  * survie (farm, waterworks) — même au roll de dotation minimal (×1.0).
  * Si un [TUNE] futur casse cette marge, ce test casse AVANT le joueur.
  */

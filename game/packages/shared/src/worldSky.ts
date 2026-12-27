@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/DAT.md §14.146 */
 import { GAME_DAY_SECONDS } from './constants.js';
@@ -40,6 +41,11 @@ export interface SkyPicture {
   ground: { wet: number; snow: number };
 }
 export interface WorldSky extends SkyPicture {
+  /** @spec docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §6.2
+   * Steady wind of this spell, before the picture eases across the boundary.
+   * Another wind can follow even under the same weather name. Server only. */
+  spellWind: number;
+  spellEndsAt: number | null;
   daylight: Daylight;
   strength: number;
   /** Real instant of the next change. Null when none is near, or without weather. */
@@ -57,6 +63,8 @@ export interface Daylight {
   sunMinutes: number;
 }
 export interface WeatherBulletin {
+  /** Installed machines and unmerged winds. Sent only to the owner. */
+  power?: import('./skyPower.js').PowerForecast;
   id: string;
   atMs: number;
   now: SkyPicture;
@@ -218,7 +226,7 @@ export function worldSky(world: SkySource, atMs: number, timeScale: number): Wor
   const minute = skyLocalMinute(local * 60), hour = minute / 60;
   const sun = sunAt(minute, light, world.seed);
   if (world.artificial)
-    return { hour, sun, daylight: light, weather: 'none', strength: 0, parts: [], wind: { speed: 0, heading: 0 }, ground: { wet: 0, snow: 0 }, changesAt: null, next: null };
+    return { hour, sun, daylight: light, weather: 'none', spellWind: 0, spellEndsAt: null, strength: 0, parts: [], wind: { speed: 0, heading: 0 }, ground: { wet: 0, snow: 0 }, changesAt: null, next: null };
 
   // Compare in the units of changesAt. Converting that instant back into
   // local hours can round it into the previous spell at high epoch values.
@@ -253,7 +261,8 @@ export function worldSky(world: SkySource, atMs: number, timeScale: number): Wor
 
   function finish(changesAt: number | null, next: SkyWeather | null): WorldSky {
     return {
-      hour, sun, daylight: light, weather: now.weather, strength: parts[0]!.strength, parts,
+      hour, sun, daylight: light, spellWind: now.speed, spellEndsAt: instant(now.to),
+      weather: now.weather, strength: parts[0]!.strength, parts,
       wind: { speed: mix(other.speed, now.speed, share), heading: mix(other.heading, now.heading, share) },
       ground: { wet, snow }, changesAt, next,
     };

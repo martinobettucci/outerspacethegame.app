@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @verifies docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 import { execFileSync } from 'node:child_process';
@@ -73,6 +75,8 @@ describe('checkAudio.mjs on a folder', () => {
     const { status, report } = check();
     expect(status).not.toBe(0);
     expect(report.failures).toContain('ambience/broken.ogg cannot be decoded');
+    expect(report.failures).toContain('ambience/solar_field.ogg missing');
+    expect(report.failures).toContain('ambience/wind_turbine.mp3 missing');
   }, 60_000);
 
   it('reports the files in the order of the catalogue, whatever the decoding order', () => {

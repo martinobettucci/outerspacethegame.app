@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -183,6 +184,7 @@ function canPay(planet: PlanetDetail, node: TechNodeKey): boolean {
 }
 
 function nodeState(planet: PlanetDetail, key: TechNodeKey): TechState {
+  if (key === 'wind_turbine' && !acceptsSurface(planet, key)) return 'no-wind';
   if (!planet.tech.available.includes(key)) return 'dna-absent';
   if (planet.tech.unlocked.includes(key)) return 'unlocked';
   if (!planet.tech.maskAllowed.includes(key)) return 'governance-blocked';
@@ -359,7 +361,7 @@ export function TechTree({
                 <span>{legends.t0RootsT5Singularities}</span>
               </div>
               <ul className="tech-tree-legend" aria-label={legends.technologyStates}>
-                {(Object.keys(stateCopy) as TechState[]).map((state) => (
+                {(Object.keys(stateCopy) as TechState[]).filter(s => s !== 'no-wind' || planet.civil?.artificial).map((state) => (
                   <li key={state} data-state={state}>
                     <StateGlyph state={state} />
                     {stateCopy[state].short}

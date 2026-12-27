@@ -52,7 +52,7 @@ describe('The generic mine in the settlement and at the machine', () => {
     expect(offer(2, 'hot')).toEqual([]);
     expect(offer(3, 'orbital')).toEqual([]);
     expect(offer(3, 'hot')).toEqual([{ key: 'mine', recipe, design: 'generic-mine' }]);
-    expect(new Set(yardModels(3, 'hot').map(mechanismFor)).size).toBe(21);
+    expect(new Set(yardModels(3, 'hot').map(mechanismFor)).size).toBe(23);
   });
   it('changes the actual plan from the start, even with a gas concession still held', () => {
     expect(mechanismFor(construction.building)).toBe('traceSeparator');
@@ -94,18 +94,18 @@ describe('The generic mine in the settlement and at the machine', () => {
     const model = buildStructure('mine', level, 'temperate', 'active', recipe);
     const step = utilitySignals(model, mine, true);
     const pivot = model.getObjectByName('pivot')!;
-    step(0, 1);
+    step(0, undefined, false, 1);
     const start = pivot.rotation.y;
-    step(0.1, 1);
+    step(0.1, undefined, false, 1);
     const full = pivot.rotation.y;
     expect(full).toBeGreaterThan(start);
     expect(light(pivot)).toBeGreaterThan(0);
-    step(0.2, 0.5);
+    step(0.2, undefined, false, 0.5);
     expect(pivot.rotation.y - full).toBeCloseTo((full - start) / 2);
     const frozen = pivot.rotation.y;
-    step(0.3, 0.5, true);
+    step(0.3, undefined, true, 0.5);
     expect(pivot.rotation.y).toBe(frozen);
-    step(0.4, 0);
+    step(0.4, undefined, false, 0);
     expect(pivot.rotation.y).toBe(frozen);
     expect(light(pivot)).toBe(0);
     disposeTree(model);

@@ -11934,3 +11934,17 @@ The database orders pass at both speeds and the six played views too. The
 first run refused every order: the test of the old payments in `pacedWorks`
 rebuilds the table of works as it was, so it now gives back what §147 adds.
 Listening in the game remains open.
+
+## 2026-12-27 — A small supply of cells (O5.30, O5.31)
+
+The first measurement is Round 59, followed by the shared rule, the worker, the instruments, the two machines and their sounds, then the careers and proofs. Two independent, single-plot buildings join the basic knowledge of a starter and a founding. The new nodes go after the existing draws so that no world's other studies change. The bill follows the ordinary placement and level ratios. Both complete buildings together cost 70 T of ore, 20 of silicon and 10 of carbon. The smallest starter grant covers them and a first mine without a cell.
+
+The clock of a rate is the boundary of the spell, including a change of wind under the same weather name. The wind shown in motion eases over the first hour. Using that transition as a rate on each read would let the time of a query alter tomorrow's store. Each spell therefore supplies its own steady wind from the same draw. The bulletin and the next day on the card use these intervals, cut to the day. SKY_DAY and the local sun decide the look. Night parks the panels without breaking the daily rule. Interior rooms stay with O1.59.
+
+With 0.45 cells per day the best thirty-day mean in the daylight bands is 0.61036, above the upkeep of three units. A trial at 0.44 cleared those bands but exceeded the cap on six of 12,000 fresh worlds in March and 44 of 20,000 windy worlds in May. The high winds alone would put 0.43 over the bound. Round 59 sets the third level at 0.42 for both buildings, the nearest hundredth that holds across the samples. One tonne of carbon on placement lets the starter keep its opening margin. Two would require 45 T on a grant as low as 44 T.
+
+The complete opening with 4 T of ore on both placements takes 67 T. Its margin would require 100.5 T from a stock of 100 T. The turbine takes 3 T, leaving the full bill at 66 T and its margin at 99 T.
+
+The build, the four package type checks and 91 configuration checks pass. The unit runs give 2,939 shared, 3,679 server and 10,838 client passes. Ten server cases that run deployment or database programs stay outside this run. The sound check covers 4,304 files with none missing. The six catalogue portraits and two plan reliefs use the actual meshes. Inspection of their offline renders caught frost hiding the glass on the cold world.
+
+With a fixed population and an in-memory queue, 48 eight-day runs at ×1 and ×3600 cover 2,304 weather deadlines. Prompt and delayed work leave identical stocks. Rounding each deadline to a millisecond changes the forecast by less than 0.000037 cells per run. Migration 145, stock comparisons in the database, the four prepared worlds and the journey in both languages on three screens await a live run. The moving parts, pictures and loops still need review in play. O1.59 covers the two interiors.

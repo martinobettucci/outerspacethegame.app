@@ -1,8 +1,19 @@
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { TERRAFORM_HOURS, TERRAFORM_CORES, PROBE } from '@atg/shared';
 import type { CodexBuildingEntry } from './codexBuildings';
 export const buildingGuideFr: Record<string, CodexBuildingEntry> = {
+  solar_field: {
+    role: 'Produit des piles grâce au soleil, même la nuit. Les nuages et les tempêtes réduisent la production.',
+    instances: 'single',
+    note: 'Un seul par planète, sur une case. Aucun personnel ni cristal nécessaire.',
+  },
+  wind_turbine: {
+    role: 'Plus le vent souffle, plus elle produit de piles. Une tempête peut compenser le manque de soleil.',
+    instances: 'single',
+    note: 'Une seule par planète dotée d’une météo, sur une case. Aucun personnel ni cristal nécessaire.',
+  },
   telescope: {
     role: 'Étend à chaque niveau la distance à laquelle ce monde voit les autres planètes et peut les observer.',
     instances: 'single',

@@ -139,7 +139,7 @@ the initial stock.
    It must stay clearly below the §3.3b storage brake (0.7 × 800 T on a small
    starter), so that a colony never starts braked.
    The starter planet also begins with the **T0 never-gated set pre-unlocked
-   as knowledge** — telescope, probe pad, depot, mine — placement still paid
+   as knowledge** — telescope, probe pad, depot, mine, solar field and wind turbine — placement still paid
    (GB §19 « starter knowledge »).
 4. Starting population: **350** [TUNE], distributed
    on the stable pyramid (≈ 18/55/27). The starter is intentionally born
@@ -220,13 +220,13 @@ order (stream stability): starter count, then wild count. Thresholds [TUNE]:
    catalogue predicate {usesTile, politics-free at every level, non-industry}
    **further restricted to tier ≤ 2** (a tier-4 `stargate_yard` must never
    spawn as rubble). The set: `{telescope, depot, warehouse, spaceport,
-   workshop, clinic, obs_station}`. Levels: **L3 with P = 0.15 + 0.45·ρ_eff,
+   workshop, clinic, obs_station, solar_field, wind_turbine}`. Levels: **L3 with P = 0.15 + 0.45·ρ_eff,
    L2 0.30, else L1** [TUNE]; rows born `status = 'active'`, `workforce = 0`,
    `config.investedPaid = {}` (nothing was paid — see §6 demolition),
    `tile_index` from **2 upward** (tiles 0/1 stay free for the §12.3
    colonization kit, whose inserts are ON CONFLICT-safe). Unowned worlds
    produce nothing (extinction rule): the ruins are **inert until settled,
-   then inherited** by the colonizer.
+   then inherited** by the colonizer. An abandoned field or turbine stays dark until repaired.
 7. **Leftover supply:** 2–5 resources drawn from basics + food/water, each
    `ρ_eff × U(40, 200)` T [TUNE] in planet stock; the §3.3b storage brake
    governs any post-landing overflow.
@@ -346,7 +346,7 @@ modulated):
   `1 ≤ ρ < 1.5 → 1.0`; `ρ ≥ 1.5 → 1.15` per resource, product capped at
   1.5 [TUNE].
 
-#### e) Employment — every building employs
+#### e) Employment — staffed buildings and the two automatic sites
 ```
 jobsOptimal(building) = baseJobs(type) × levelMult × popScale
 levelMult = 1 / 2.4 / 5        (L1/L2/L3 — higher levels absorb more
@@ -371,7 +371,8 @@ worlds from losing jobs, so the shift bites beyond 2 000 people only.
 | military_district | 60 | weapon_foundry | 60 | research_center | 50 |
 | diplomatic_district | 40 | casino | 50 | commerce_district | 50 |
 | faction_hq | 40 | stargate_yard | 80 | terraformer | 60 |
-| artificial_planet_yard | 100 | clinic | 30 | | |
+| artificial_planet_yard | 100 | clinic | 30 | solar_field | 0 |
+| wind_turbine | 0 | | | | |
 
 The optimum of an industry is 50 at level 1 and `popScale = 1`.
 
@@ -565,11 +566,12 @@ E(u) = max(0.12, exp( −(u−μ)² / (2σ(u)²) ))
 ```
 
 `u` is the **domain utilization** relevant to the unit:
-- Every building: `u = workforceAssigned / jobsOptimal`, with
+- Every staffed building: `u = workforceAssigned / jobsOptimal`, with
   `jobsOptimal = baseJobs[type] × levelMult(1/2.4/5) ×
   clamp(√(P/2000), 1, 2)` [TUNE]. Assignable workforce is the ACTIVES cohort.
-  Industry has a 50/120/250 optimum at `popScale = 1`; all 29
-  building types participate in employment and Ē.
+  Industry has a 50/120/250 optimum at `popScale = 1`; 29 of the 31
+  building types participate in employment and Ē. The solar field and the
+  wind turbine have no posts (§§6.1–6.3).
 - Storage acts through the one-sided brake of §3.3b. Markets and depots use the
   same staffing curve as every other building.
 - There is **no planet-wide `E_planet` multiplier**. Effective production is
@@ -586,7 +588,7 @@ flows and projected survival-loss alarms.
 #### 3.4.1 Services without a recipe (O5.23)
 
 Owner decision, 2026-12-25: a service slows down when people are missing and
-never stops. 21 of the 29 buildings have no recipe. Their rate is
+never stops. 21 of the 31 buildings are services without a recipe. The two automatic generators use §§6.1–6.3. The rate of a service is
 
 ```
 needed  = floor(0.7 × jobsOptimal)                 # the crew the panel recommends
@@ -835,6 +837,7 @@ Round 60 of BALANCE_LOG sets the limits.
 | `residential` | Diplomat or merchant, welcoming families | Birth rate +P |
 | `diplomatic_district` | Diplomat, contacts | Extra hails per day from S, one per two percentage points rounded to the nearest, at least one for a positive draw |
 | `faction_hq` | No post | It grants permission to found a faction. There is no quantity or time to improve. |
+| `solar_field`, `wind_turbine` | No post | They run with nobody on site and follow the sky (§6.3). |
 | `stargate_yard`, `artificial_planet_yard` | Engineer or scientist, orbital works | Speed of building gates or artificial worlds +P |
 | `terraformer` | Scientist or engineer, climate works | Speed of a cycle +P |
 
@@ -890,7 +893,7 @@ effect here (COMBAT §29, O4.23).
 ## 5. Tech tree (v0 content)
 
 Structure per canon §18. **Placement cost = 50% of unlock cost** unless stated
-[TUNE]. Telescope, probe_pad, depot, mine_basic, **colony_program**, and the
+[TUNE]. Telescope, probe_pad, depot, mine_basic, solar_field, wind_turbine, **colony_program**, and the
 **base spaceport (`spaceport_S`)** are **never seed-masked**: free expansion must
 never be seed-locked, and the spaceport is the structure that both embarks
 settlers and mints colonizers (§12). Higher spaceport levels stay maskable.
@@ -902,6 +905,8 @@ settlers and mints colonizers (§12). Higher spaceport levels stay maskable.
   planet**, its level sets the starts of a day (§3.4.1); **no tile**
 - `depot` — none — 10 ore — +200 T storage/level
 - `mine_basic` — none — 15 ore — extracts basic deposits
+- `solar_field` — none — 8 ore, 4 silicon — one plot, one per world (§6.1)
+- `wind_turbine` — none — 6 ore, 2 carbon — one plot, one per world with weather (§6.2)
 
 **T1 (common mask)**
 - `spaceport_S` — depot — 40 ore, 20 steelL — small docks ×2; **never
@@ -962,6 +967,8 @@ carry that accessory in its DNA; a study already paid stays listed.
 |---|---|---|---|
 | telescope | T0 | — | scope +200 pc/level; **max 1 instance; exactly 1 tile** |
 | probe_pad | T0 | — | builds probes, 5/10/15 starts/day by level across grades (§8.1-v3); **max 1 instance**, no tile |
+| solar_field | T0 | — | fuel cells by daylight and sky (§6.1), no crew, one per world |
+| wind_turbine | T0 | — | fuel cells by wind (§6.2), no crew, one per world with weather |
 | depot | T0 | — | +200/400/600 T **fungible** storage (caps = gameplay: see §3.3b) |
 | warehouse | T1 | — | vehicle+item reserve: **L1 = 2 L / 4 M / 6 S vehicles + 50 items**; L2 ×2, L3 ×3 [TUNE]; allied parking configurable per warehouse; contents consume NOTHING |
 | mine | T0 | — | basic extraction 10/20/40 T/day |
@@ -1149,12 +1156,12 @@ Every amount follows from the start, the pace and the stops, computed in closed 
 - **Ground units**: no tiles (garrison slots — §10.1), upkeep 0.2 cells/day
   [TUNE]. **Building HP: 1 500/3 000/6 000 by level.**
 
-### 6.1 Solar field (O5.30, not served)
+### 6.1 Solar field (O5.30)
 
 Owner decisions, 2026-12-27. A building that makes a few fuel cells from sunlight, without crystal. It helps out: it is to energy what trace mining (§3.3) is to minerals, never an industry.
 
 - **Output** = level output × sun × sky. Fixed otherwise: no crew, no efficiency curve, no recipe.
-- **Level output** at 100 %: 0.25, 0.35 and 0.45 cells a game day at levels 1, 2 and 3 [TUNE].
+- **Level output** at 100 %: 0.25, 0.35 and 0.42 cells a game day at levels 1, 2 and 3 [TUNE].
 - **Sun:** `min(1, hours of sun in a day / 6)`, in game hours. The hours of sun are those of the world (DESIGN_SYSTEM_APP §14.151): 10 % of daylight gives 2.4 h and 40 %; 25 % and more gives 100 %. The value is that of the whole day, so the output does not stop each night.
 - **Sky,** by the weather of the moment [TUNE]:
 
@@ -1168,9 +1175,9 @@ Owner decisions, 2026-12-27. A building that makes a few fuel cells from sunligh
 - **One per world**, as the telescope and the probe pad. Two would let a player replace the refinery by a row of panels.
 - An artificial world has no weather: its sky counts 100 %.
 
-### 6.2 Wind turbine (O5.31, not served)
+### 6.2 Wind turbine (O5.31)
 
-Same role and same level outputs as the solar field: 0.25, 0.35 and 0.45 cells a game day at 100 % [TUNE]. One per world, no crew.
+Same role and same level outputs as the solar field: 0.25, 0.35 and 0.42 cells a game day at 100 % [TUNE]. One per world, no crew.
 
 - **Output** = level output × speed of the wind, from 0 to 1, as `worldSky` gives it for the weather of the moment. A sandstorm or a blizzard gives nearly 100 %, the wind about 70 %, a clear sky about 10 %.
 - The two complete each other: a storm lowers the solar field and drives the turbine.
@@ -1179,9 +1186,11 @@ Same role and same level outputs as the solar field: 0.25, 0.35 and 0.45 cells a
 ### 6.3 Bounds of the two
 
 - **Garrison.** A deployed unit uses 0.2 cells a day. The two buildings together feed the daily upkeep of two to three units on a level 3 pair, and no more: a larger garrison needs crystals. At level 1 the pair feeds a little more than one, which steadies the start of the game. The bound is on the average output, because the store carries the good hours over to the bad ones.
-- **Measured on `worldSky`**, 300 worlds of each climate over 30 game days, 6 hours of sun or more: sky and wind together give 1.0 time the level output on an ordinary world, 0.7 on a poor one and 1.3 on a good one. The pair so feeds 1.2 units at level 1, 1.7 at level 2 and 2.2 at level 3, from 1.6 to 2.9 by the world. A world with few hours of sun gets less.
+- **Measured on `worldSky`**, 300 worlds of each climate over 30 game days, 6 hours of sun or more: sky and wind together give 1.0 time the level output on an ordinary world, 0.7 on a poor one and 1.3 on a good one. In Round 59 the pair feeds 1.26 units at level 1, 1.76 at level 2 and 2.11 at level 3, from 1.46 to 2.84 by the world at level 3. The best thirty-day average in the independent wind test supports 2.98 units. A world with few hours of sun gets less.
 - **Crystals.** The two together make on average about 1 % of the cells of a level 1 refinery with its crew and its crystals. The balance round checks it.
-- **Price.** In minerals only, low, without fuel cells: a world out of cells can always build them [TUNE].
+- **Price [TUNE].** Both are basic knowledge (T0, no prerequisite, never masked or capped) so a world out of cells can make some. Each takes a plot. The solar field costs 4 T of ore and 2 T of silicon. The turbine costs 3 T of ore and 1 T of carbon. Study where needed costs twice the placement price, the second level three times and the third six times. This follows the ordinary ladder and leaves ore for a mine even if a starter builds both to the top.
+- **Reading.** The rate uses the wind of the current spell, including a change of speed under the same sky. The picture alone eases into it. Between these boundaries a second reading leaves the rate unchanged. Weight each interval of the coming game day by its duration for the average, with levels and operating conditions held fixed. Divide by the daily upkeep of one deployed unit for the equivalent number of units. This is a forecast, not an assignment.
+- **Stops.** Only a working site on an inhabited, unsealed world with room in store produces. No staff, governor, team, production slider or recipe changes its yield. A full store stops it. The daily share of daylight keeps counting at night.
 - **Rate.** The output changes with the weather. The worker brings the world to the instant of each change and computes its rates again, for the worlds that hold one of the two only.
 - **Shown.** Before the placement, the card gives the output now, the average over a day and the number of units it can keep. Once built, the panel says what raises or lowers it now, and the weather bulletin says it for each of the coming weathers.
 

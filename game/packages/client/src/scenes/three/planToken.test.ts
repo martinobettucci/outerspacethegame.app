@@ -1,7 +1,12 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import { type BufferGeometry, Group, type Material, Mesh, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { MAX_TIER, PLAN_COUNT, PUNCH_SITES, RELIEF_FIELD, decodePlan, makePlanToken } from './planToken';
+
+import { GENERATOR_KEYS, PLAN_DESIGNS } from '@atg/shared';
+import { buildGear } from './props';
 
 const PLANS = Array.from({ length: PLAN_COUNT }, (_, index) => index);
 
@@ -232,6 +237,23 @@ describe('makePlanToken', () => {
       silhouette(partNamed(makePlanToken(index, 1), 'relief').geometry, RELIEF_FIELD),
     );
     // 24 of 1,920 cells: more than a mast or an edge, i.e. a visible volume.
+    expect(lookalikes(masks, 24)).toEqual([]);
+  });
+
+  it('keeps the punched code and gives both generators their own recognisable elevation', () => {
+    const masks = PLANS.map(index => silhouette(partNamed(makePlanToken(index, 1), 'relief').geometry, RELIEF_FIELD));
+    for (const key of GENERATOR_KEYS) {
+      const token = buildGear('plan_' + key);
+      expect(token.userData.planToken).toEqual(decodePlan(PLAN_DESIGNS.indexOf(key), 0));
+      const { geometry } = partNamed(token, 'relief');
+      geometry.computeBoundingBox();
+      const bounds = geometry.boundingBox!;
+      expect(bounds.min.y).toBeGreaterThanOrEqual(RELIEF_FIELD.bottom - .002);
+      expect(bounds.max.y).toBeLessThanOrEqual(RELIEF_FIELD.bottom + RELIEF_FIELD.height + .002);
+      expect(bounds.min.x).toBeGreaterThanOrEqual(RELIEF_FIELD.left - .002);
+      expect(bounds.max.x).toBeLessThanOrEqual(RELIEF_FIELD.left + RELIEF_FIELD.width + .002);
+      masks.push(silhouette(geometry, RELIEF_FIELD));
+    }
     expect(lookalikes(masks, 24)).toEqual([]);
   });
 

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.145 | docs/DAT.md §14.146 */
 import * as T from 'three';
 
@@ -13,14 +14,15 @@ export function lampLevel(base: number, night: number, activity: number) {
 export function siteLamps(root: T.Object3D) {
   const lit: { colour: T.Color; base: number }[] = [];
   root.traverse((o) => {
-    if (o instanceof T.Mesh && o.userData.skin === 'lamp' && o.material instanceof T.MeshBasicMaterial)
+    if (o instanceof T.Mesh && (o.userData.skin === 'lamp' || (root.userData.skyMachine && o.name === 'lamps')) && o.material instanceof T.MeshBasicMaterial)
       lit.push({ colour: o.material.color, base: o.material.color.r });
   });
-  let shown = -1;
+  let shown = -1, lastActivity = -1;
   return (night: number, activity: number) => {
     const level = night * 2 + activity;
-    if (Math.abs(level - shown) < 0.004) return;
+    if (Math.abs(level - shown) < 0.004 && activity === lastActivity) return;
+    lastActivity = activity;
     shown = level;
-    for (const { colour, base } of lit) colour.setScalar(lampLevel(base, night, activity));
+    for (const { colour, base } of lit) colour.setScalar(root.userData.skyMachine && activity <= 0 ? 0 : lampLevel(base, night, activity));
   };
 }

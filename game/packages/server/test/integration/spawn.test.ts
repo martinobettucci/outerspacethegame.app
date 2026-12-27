@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P1 “Seed contract” and §P2 “Starter spawn”; docs/GAME_BOOK.md §19/§22; docs/DESIGN_GUIDE.md §2.2. */
@@ -131,7 +133,7 @@ describe('spawn starter — garanties DG §2.2', () => {
     expect(stock[`fuel_${star.star_fuel_type}`]).toBe(150);
   });
 
-  it('savoir de départ (GB §19) : telescope/probe_pad/depot/mine débloqués, colony_program non', async () => {
+  it('savoir de départ (GB §19) : telescope/probe_pad/depot/mine/solar_field/wind_turbine débloqués, colony_program non', async () => {
     const { rows } = await pool.query(
       'SELECT node_key FROM tech_unlocks WHERE body_id = $1',
       [first.spawn.starterPlanetId],

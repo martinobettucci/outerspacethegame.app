@@ -626,7 +626,9 @@ per side per round, including during a raid. A gun that fires goes behind
 all previous activations in the rotation.
 
 At the first living landing, list standing, completed buildings, including
-a stopped workplace. Omit works, ruins and empty plots. Freeze their identities
+a stopped workplace. Omit works, ruins and empty plots. Also omit the
+solar field and the wind turbine, which nobody runs: they follow the world.
+Freeze the identities of the listed sites
 and recommended crews (`crewNeeded` at the local population) for the fight.
 A new construction cannot move the goal. Remove a destroyed site before
 counting. A turret is a separate unit. At landing, sort the powered units and
