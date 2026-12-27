@@ -25,9 +25,11 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/farm-foods-u/MISSION.md` | `farm-foods` (O5.27 : trois nourritures de valeur inégale mangées par Humains et Vess, ferme à une, deux puis trois productions, migration 138, équilibrage Round 56 ; Opus, car la règle traverse la simulation, les équipages, la Bourse et l’équilibrage) | livrée le 27/12 à 10:20 (3 h 12 réelles) ; intégration sur la version publiée en cours |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/one-pad-u/MISSION.md` | `one-pad` (O5.25 : une aire à sondes par planète, quota selon le niveau, migration 137 qui retire et rembourse les autres ; Sonnet, car il faut une base et un navigateur) | prête, part à la place Claude suivante (charge prévue : 1 h 30, 8 % de la fenêtre) |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/one-pad-u/MISSION.md` | `one-pad` (O5.25 : une aire à sondes par planète, quota selon le niveau, migration 137 qui retire et rembourse les autres ; Sonnet, car il faut une base et un navigateur) | lancée le 27/12 à 11:45, sur la version qui porte déjà O5.27 (charge prévue : 1 h 30, 8 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/garrison-ammo-u/MISSION.md` | `garrison-ammo` (O4.25 : la garnison dépense des matières à chaque tir ; O5.26 : un service dit que le personnel en trop n’apporte rien ; Sonnet, car il faut une base et un navigateur) | prête, part après `one-pad` (charge prévue : 2 h, 12 % de la fenêtre) |
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/berth-key-u/MISSION.md` | `berth-key` (O1.89 : la touche Récupérer d’un vaisseau rangé passe dans l’onglet Quai) | lancée le 27/12 à 09:40, après DeepSeek (refusée) et Gemini (non faite) (charge prévue : 60 min, 0 $) |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/berth-key-u/MISSION.md` | `berth-key` (O1.89 : la touche Récupérer d’un vaisseau rangé passe dans l’onglet Quai) | livrée le 27/12 à 11:33 (2 h 04 réelles, coupée avant son rapport) ; retouchée, parcours en cours de contrôle |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/wreck-converter-u/MISSION.md` | `wreck-converter` (registre : une épave solde ses convertisseurs) | lancée le 27/12 à 11:56 (charge prévue : 25 min, 3 % de la fenêtre) ; Sonnet, car DeepSeek refuse (11:19 et 11:53) et la tâche est trop délicate pour Gemini |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/hull-ships-u/MISSION.md` | `hull-ships` (O1.82 : relevé de ce que le jeu sait de chacune des onze coques, pour leurs intérieurs ; lecture seule) | lancée le 27/12 à 11:52, détachée (charge prévue : 2 h, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -217,8 +219,11 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `hit-name` (O1.48) | Gemini 3.5 Flash Lite | OpenCode | 4 min | 0 $ | acceptée telle quelle : code dicté au mot près |
 | 27/12 | `played-fixes-3` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | 1 min environ pour 5 prévues | 0 $ | acceptée telle quelle, code dicté au mot près ; preuve par la campagne |
 | 27/12 | `played-fixes-4` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | 2 min au plus pour 5 prévues | 0 $ | acceptée telle quelle, code dicté au mot près ; carrière `primer` préparée jusqu’au bout, parcours à rejouer |
+| 27/12 | `played-fixes-5` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | 1 min environ pour 2 prévues | 0 $ | acceptée telle quelle, code dicté au mot près ; parcours à rejouer |
 | 27/12 | `cabin-drift` (O5.21) | Qwen 3.6 | OpenCode | 1 h 40 | 0 $ | acceptée, retouchée : un effectif inventé dans un essai, une vérification supprimée, une propriété d’essai dans le jeu |
 | 27/12 | `old-refund` (O5.28) | Gemini 3.5 Flash Lite | OpenCode | 3 min | 0 $ | acceptée, retouchée : une accolade en trop dans un essai, code dicté au mot près |
+| 27/12 | `sheet-key` (O1.85) | Gemini 3.5 Flash Lite | OpenCode | 4 min | 0 $ | retouchée : texte dicté bien appliqué ; ma dictée cachait un avertissement, regroupé avec les touches |
+| 27/12 | `recipe-words` (O5.27) | Gemini 3.5 Flash Lite | OpenCode | 4 min | 0 $ | retouchée : un commentaire remplacé à tort, une attente de parcours à accorder |
 
 ## Preuves du coordinateur
 
