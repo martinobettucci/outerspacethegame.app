@@ -30,8 +30,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/sound-near-u/MISSION.md` | `sound-near` (O1.90 : réglages séparés de la nature et des machines, la nature s’efface de près, niveaux mesurés pour bâtiments, coques et garnison ; Sonnet, car il faut le jeu et un navigateur) | prête, part à la deuxième place Claude libérée (charge prévue : 1 h 30, 8 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/one-pad-u/MISSION.md` | `one-pad` (O5.25 : une aire à sondes par planète, quota selon le niveau, migration 137 qui retire et rembourse les autres ; Sonnet, car il faut une base et un navigateur) | prête, part à la place Claude suivante (charge prévue : 1 h 30, 8 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/garrison-ammo-u/MISSION.md` | `garrison-ammo` (O4.25 : la garnison dépense des matières à chaque tir ; O5.26 : un service dit que le personnel en trop n’apporte rien ; Sonnet, car il faut une base et un navigateur) | prête, part après `one-pad` (charge prévue : 2 h, 12 % de la fenêtre) |
-| `scripts/opencode-sandbox`, Gemini | `.tmp/claude/hull-facts-u/MISSION.md` | `hull-facts` (O1.82 à O1.84 : relevé du code pour les 24 intérieurs hors bâtiments, lecture seule ; Gemini, DeepSeek ayant refusé à 23 h 47) | départ prévu le 27/12 à 9 h, au retour du quota de Gemini |
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/interiors-check-u/MISSION.md` | `interiors-check` (O1.59 : essai qui compare le registre des intérieurs au code ; tâche très simple) | lancée le 26/12 (charge prévue : 30 min, 0 $) |
+| `scripts/opencode-sandbox`, DeepSeek, sinon Gemini à 9 h | `.tmp/claude/hull-facts-u/MISSION.md` | `hull-facts` (O1.82 à O1.84 : relevé du code pour les 24 intérieurs hors bâtiments, lecture seule) | lancée le 27/12 avec DeepSeek pour vérifier son retour (charge prévue : 40 min, 0 $) ; s’il refuse, Gemini à 9 h |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/variants-check-u/MISSION.md` | `variants-check` (O1.94 : essai qui compare le registre des variantes au code ; tâche très simple, même modèle que l’essai des intérieurs) | lancée le 27/12 (charge prévue : 1 h, 0 $) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/motion-choice-u/MISSION.md` | `motion-choice` (O1.80 : le joueur décide si les images bougent ; Sonnet sur forfait, car il faut un navigateur et la limite de DeepSeek et Gemini est atteinte) | lancée le 26/12 (charge prévue : 1 h, 6 % de la fenêtre) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -197,6 +197,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `played-sweep` (O6.83) | Codex, Astra 6.3 moyen | OpenCode, crédit OpenAI | 4 min pour 40 prévues | 3,60 $ | acceptée telle quelle, sept essais accordés aux écrans ; preuve par la campagne à venir |
 | 27/12 | `careers` (O6.83) | Sonnet | forfait | 4 h 35 pour 2 h 30 prévues | forfait | acceptée telle quelle ; sept préparations réparées, équipage, transporteur et porte rejoués à l’intégration |
 | 27/12 | `pad-facts` (O5.25) | DeepSeek | OpenCode | 1 min | 0 $ | refusée : limite gratuite encore atteinte à 1 h 06, relevé repris par `one-pad` |
+| 27/12 | `interiors-check` (O1.59) | Qwen 3.6 | OpenCode | 1 h 30 pour 30 min prévues | 0 $ | retouchée : l’essai passait si la phrase du décompte disparaissait, lecture des lignes réécrite plus court ; prouvé en échec puis en succès |
 
 ## Preuves du coordinateur
 
