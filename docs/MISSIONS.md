@@ -24,7 +24,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/mine-moves-u/MISSION.md` | `mine-moves` (O1.91, deux bâtiments suivants : la mine et la ferme en mouvement, même moteur que la station de pompage) | livrée le 28/12 à 06:46, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-desk-u/MISSION.md` | `ground-desk` (O4.23, seconde partie : commander un assaut au sol et sa défense depuis les écrans) | lancée le 28/12 à 07:25 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/machine-sounds-u/MISSION.md` | `machine-sounds` (O1.90 et O1.91, un son propre à chaque machine en mouvement, base : la mine et la ferme pas encore publiées, 015ba442) | lancée le 28/12 à 07:42 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/phone-fit-u/MISSION.md` | `phone-fit` (O6.90, sept défauts du registre : largeur au téléphone, aide, étape du chantier, premier cadrage, munitions, noms de moteur, décimales) | lancée le 28/12 à 07:55 |
@@ -278,6 +277,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `paced-rest` (O5.29) | Astra 6.3, persistant | forfait Codex | 125 min en deux fois (coupée à 05:13, reprise) | environ 8 % de la semaine | retouchée : annonce des portails, clés de la carte, essais voisins et carrières |
 | 28/12 | `ground-serve` (O4.23, partie servie) | Astra 6.3, persistant | forfait Codex | 103 min | environ 8 % de la semaine | retouchée : traversée de la carrière au sol, essais d’alerte, deux textes des rapports |
 | 28/12 | `crusader-deck` (O1.70) | Astra 6.3, persistant | forfait Codex | 121 min | forfait | retouchée : touche de caméra perdue, bande des ponts sur téléphone, compte des travaux payés |
+| 28/12 | `mine-moves` (O1.91, O1.94) | Astra 6.3, persistant | forfait Codex | 95 min | forfait | retouchée : sélecteur du parcours, capitale du badge de chantier |
 
 ## Preuves du coordinateur
 
