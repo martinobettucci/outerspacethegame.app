@@ -1,19 +1,22 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM_APP.md §§14.95, 14.146 | docs/DESIGN_GUIDE.md §4.4 | docs/MANUAL_PLAN.md §10.117 */
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { GAME_DAY_SECONDS, SCHOOL, SPECIALISTS, TRADES, tradeCounts, type Trade, type TradeTargets } from '@atg/shared';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import {
+  GAME_DAY_SECONDS, SCHOOL, SPECIALISTS, TRADES, schoolPlan, tradeCounts, tradeGoal, tradeSeats, tradeTotal, type Trade, type TradeTargets,
+} from '@atg/shared';
 import { HeartPulse, Landmark, Pickaxe, RotateCcw, Shield, Users, type LucideIcon } from 'lucide-react';
 import { api, type PlanetDetail } from '../api';
 import { durationPair, useTimeBasis } from '../hooks/durations';
-import { formatPeople, weight } from '../i18n/displayUnits';
+import { formatPeople } from '../i18n/displayUnits';
 import { useLanguage } from '../i18n/session';
 import { percentText, tradeLabels } from '../i18n/tradeLabels';
-import { RUNG, handleShare, ladderVector, moveTrade, pickLadder, presentShares, schoolPlan, stepShare, tradeGain } from './tradeMix';
+import { RUNG, handleShare, ladderVector, moveTrade, pickLadder, presentShares, stepShare, tradeGain } from './tradeMix';
+import { SchoolReview } from './SchoolReview';
 import './tradeMap.css';
 
 const ICONS: Record<Trade, LucideIcon> = { civilian: Users, engineer: Pickaxe, medic: HeartPulse, official: Landmark, soldier: Shield };
 /** The civilian and the two upper corners carry their figures above the tip. */
 const ABOVE: readonly Trade[] = ['civilian', 'engineer', 'soldier'];
-const LABEL_HEIGHT = 80;
 const LABEL_GAP = 18;
 /** Half the side of a handle: its 44 px hit area. */
 const REACH = 22;
@@ -54,17 +57,22 @@ export function TradeMap({ planet, busy, send }: Props) {
   const wanted = held?.over === over ? held.mix : inForce;
   const changed = !same(wanted, inForce);
   const housed = planet.buildings.some((building) => building.key === 'residential' && building.status === 'active');
+  // Quote a future school when drawing an order. An existing class with
+  // no school can only keep drawing supplies until the next count.
+  const losing = !housed && tradeTotal(roll.training) > 0;
 
   const stage = useRef<HTMLDivElement>(null);
   const handles = useRef<Partial<Record<Trade, HTMLDivElement | null>>>({});
   const gesture = useRef<Gesture | null>(null);
   const keys = useRef<{ trade: Trade; start: TradeTargets } | null>(null);
 
-  const label = Math.min(128, Math.floor(width / 3));
+  const label = Math.min(148, Math.floor((width - 8) / 3));
+  const labelHeight = label < 100 ? 156 : label < 136 ? 132 : 106;
   // Never taller than the glass of a small desk: a ladder is dragged from end to end without scrolling.
-  const radius = Math.max(60, Math.min(160, (width - label) / 1.91));
-  const centre = { x: width / 2, y: LABEL_HEIGHT + LABEL_GAP + radius };
-  const height = Math.ceil(centre.y + radius * 0.81 + LABEL_GAP + LABEL_HEIGHT);
+  const available = 486 - 2 * (labelHeight + LABEL_GAP);
+  const radius = Math.max(60, Math.min(Math.floor(available / 1.81), (width - label) / 1.91));
+  const centre = { x: width / 2, y: labelHeight + LABEL_GAP + radius };
+  const height = Math.ceil(centre.y + radius * 0.81 + LABEL_GAP + labelHeight);
   const at = (trade: Trade, share: number): Point => {
     const along = ladderVector(trade);
     return { x: centre.x + along.x * radius * share / 100, y: centre.y + along.y * radius * share / 100 };
@@ -185,15 +193,28 @@ export function TradeMap({ planet, busy, send }: Props) {
     move(keys.current.start, trade, share);
   };
 
-  const gainText = (trade: Trade, share: number) => {
+  // Whole percentages keep the five handles on their rungs. A real seat
+  // must still be visible on a world where it would round to zero.
+  const today = (trade: Trade) => {
+    const seats = tradeSeats(adults), heads = counts[trade], share = present[trade];
+    if (!heads || heads >= seats || (share > 0 && share < 100)) return percentText(lang, share);
+    const value = 100 * heads / seats;
+    const digits = Math.max(1, 1 - Math.floor(Math.log10(100 * Math.min(heads, seats - heads) / seats)));
+    return percentText(lang, value, digits);
+  };
+  const gainText = (trade: Trade, heads: number) => {
     if (trade === 'civilian') return words.everyJob;
-    const gain = Math.round(tradeGain(trade, share) * 1000) / 10;
-    return gain > 0 ? words.gain(words.works[trade], percentText(lang, gain, Number.isInteger(gain) ? 0 : 1))
-      : words.noGain(words.works[trade]);
+    const gain = tradeGain(trade, heads, adults) * 100;
+    if (gain <= 0) return words.noGain(words.works[trade]);
+    const digits = gain < 0.05 ? Math.ceil(-Math.log10(gain)) : Math.round(gain * 10) % 10 ? 1 : 0;
+    return words.gain(words.works[trade], percentText(lang, gain, digits));
   };
   const corners = (trade: Trade) => {
     const tip = at(trade, 100), above = ABOVE.includes(trade);
-    return { left: Math.min(width - label / 2, Math.max(label / 2, tip.x)), top: tip.y + (above ? -LABEL_GAP : LABEL_GAP),
+    const space = above ? label + 4 : label / 2 + 3;
+    const x = trade === 'civilian' ? centre.x
+      : centre.x + Math.sign(tip.x - centre.x) * Math.max(Math.abs(tip.x - centre.x), space);
+    return { left: Math.min(width - label / 2, Math.max(label / 2, x)), top: tip.y + (above ? -LABEL_GAP : LABEL_GAP),
       width: label, transform: above ? 'translate(-50%, -100%)' : 'translate(-50%, 0)' };
   };
   const shape = (mix: TradeTargets) => TRADES.map((trade) => { const point = at(trade, mix[trade]); return `${point.x},${point.y}`; }).join(' ');
@@ -202,13 +223,18 @@ export function TradeMap({ planet, busy, send }: Props) {
     return { x1: point.x - along.y * half, y1: point.y + along.x * half, x2: point.x + along.y * half, y2: point.y - along.x * half };
   };
 
-  const plan = changed ? schoolPlan(roll, wanted, adults) : null;
-  const planText = !plan ? words.unchanged : plan.people === 0 ? words.nobody
-    : words.plan(formatPeople(lang, plan.people), weight(lang, plan.kg / 1000),
-      durationPair(plan.days * GAME_DAY_SECONDS * 1000, scale, lang));
-  // An order in force trains too: the wait is told before and after it is sent.
-  const noSteel = (planet.stock?.steel_l?.amount ?? 0) <= 0 && (changed || !!roll.target)
-    && schoolPlan(roll, wanted, adults).people > 0;
+  const { school } = planet.peoples;
+  const residents = planet.shift?.world.residents ?? planet.peoples.counts;
+  const untilCount = school ? school.nextCountMs - school.asOfMs : 0;
+  const accepted = useMemo(() => roll.target && (school?.plan ??
+    schoolPlan(roll, roll.target, residents, planet.worksStore, untilCount, { housed: !losing, shift: planet.shift })),
+  [roll, school, residents, planet.worksStore, planet.shift, untilCount, losing]);
+  const draft = useMemo(() => changed
+    ? schoolPlan(roll, wanted, residents, planet.worksStore, untilCount, { housed: !losing, shift: planet.shift }) : null,
+  [changed, roll, wanted, residents, planet.worksStore, planet.shift, untilCount, losing]);
+  const planText = !draft ? words.unchanged : draft.people === 0 ? words.nobody
+    : words.plan(formatPeople(lang, draft.people), durationPair(draft.days * GAME_DAY_SECONDS * 1000, scale, lang));
+  const later = (trade: Trade) => gainText(trade, tradeGoal(adults, wanted[trade]));
   const rows = SPECIALISTS.flatMap((trade) => {
     const pupils = roll.training?.[trade] ?? 0, retired = roll.senior?.[trade] ?? 0;
     const facts = [...(pupils > 0 ? [words.pupils(formatPeople(lang, pupils))] : []),
@@ -219,8 +245,8 @@ export function TradeMap({ planet, busy, send }: Props) {
   return (
     <article className="hw-block trade-school" data-testid="trade-school">
       <h4>{words.title}</h4>
-      <p className="ls-window-note">{words.facts(SCHOOL.days, formatPeople(lang, 1), weight(lang, SCHOOL.kg / 1000))}</p>
-      {!housed && <p className="ls-window-note trade-school__idle" role="status">{words.unhoused}</p>}
+      <p className="ls-window-note">{words.facts(durationPair(SCHOOL.days * GAME_DAY_SECONDS * 1000, scale, lang))}</p>
+      {!housed && <p className="ls-window-note trade-school__idle" role="status">{losing ? words.lastSchool : words.unhoused}</p>}
       <div className="trade-map">
         <div className="trade-map__glass">
           <div className="trade-map__stage" ref={stage} style={{ height }}
@@ -244,9 +270,13 @@ export function TradeMap({ planet, busy, send }: Props) {
             {TRADES.map((trade) => (
               <div key={trade} className="trade-map__corner" data-corner={trade} style={corners(trade)}>
                 <strong>{words.names[trade]}</strong>
-                <b>{percentText(lang, wanted[trade])}</b>
-                <span>{words.now(percentText(lang, present[trade]), formatPeople(lang, counts[trade]))}</span>
-                <span className="trade-map__gain">{gainText(trade, wanted[trade])}</span>
+                <b data-fine={today(trade).length > 5 || undefined}>{today(trade)}</b>
+                <span>{words.today} · {formatPeople(lang, counts[trade])}</span>
+                <span className="trade-map__gain">{gainText(trade, counts[trade])}</span>
+                {(accepted || draft) && <span className="trade-map__future">
+                  {words.once} {percentText(lang, wanted[trade])}
+                  {trade !== 'civilian' && <span>{later(trade)}</span>}
+                </span>}
               </div>
             ))}
             {TRADES.map((trade) => {
@@ -256,7 +286,8 @@ export function TradeMap({ planet, busy, send }: Props) {
                   className="trade-map__handle" data-trade={trade} data-home={wanted[trade] === 0 || undefined}
                   style={{ left: point.x, top: point.y }}
                   aria-label={`${words.names[trade]} · ${words.wanted}`} aria-valuemin={0} aria-valuemax={100}
-                  aria-valuenow={wanted[trade]} aria-valuetext={words.spoken(words.names[trade], share, gainText(trade, wanted[trade]))}
+                  aria-valuenow={wanted[trade]} aria-valuetext={words.spoken(words.names[trade], today(trade),
+                    gainText(trade, counts[trade]), share, later(trade))}
                   onKeyDown={key(trade)} onBlur={() => { keys.current = null; }}>
                   <span><Icon size={13} aria-hidden /></span>
                 </div>
@@ -271,17 +302,18 @@ export function TradeMap({ planet, busy, send }: Props) {
             <li data-key="mark">{words.mark(percentText(lang, SCHOOL.saturationPct))}</li>
           </ul>
           <p className="ls-window-note">{words.how}</p>
+          {accepted && <SchoolReview planet={planet} plan={accepted} housed={housed} draft={false} compact={changed} />}
+          {rows.length > 0 && <ul className="trade-map__rows">{rows}</ul>}
+          {draft && <SchoolReview planet={planet} plan={draft} housed={housed} draft />}
           <p className="trade-map__status" role="status">{blocked ? words.raiseFirst : changed ? words.unsent : ''}</p>
           <button type="button" className="hw-key trade-map__send" data-testid="trade-send" aria-disabled={!changed || busy}
             onClick={() => { if (changed && !busy) send(() => api.orderTrades(planet.id, wanted)); }}>
             <strong>{words.send}</strong><span>{planText}</span>
           </button>
-          {noSteel && <p className="ls-window-note trade-school__idle" role="status" data-testid="trade-no-steel">{words.noSteel}</p>}
           <button type="button" className="hw-key" data-testid="trade-reset" aria-disabled={!changed}
             onClick={() => { keys.current = null; setHeld(null); setBlocked(false); }}>
             <RotateCcw size={16} aria-hidden /> {words.reset}
           </button>
-          {rows.length > 0 && <ul className="trade-map__rows">{rows}</ul>}
         </div>
       </div>
     </article>

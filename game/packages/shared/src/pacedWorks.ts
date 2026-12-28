@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
 /**
  * What lasts takes its goods as it progresses. The one rule for every work that
@@ -40,16 +41,31 @@ export interface PacedWork {
   waitingFor: ResourceId[];
   /** Paid in full before this rule: it takes nothing more. */
   prepaid?: boolean;
+  /** A class can change foods. Each menu prices a full course in grams,
+   * in the order of the common table. The other works have one fixed price. */
+  menus?: Tonnes[];
+  /** At the last menu change, whole grams already taken and the numerator
+   * of the fraction begun for each good (denominator totalMs). */
+  bill?: { atMs: number; taken: Tonnes; rest: Tonnes };
 }
 
-/** The store the works share. `base` is its net flow without any work. */
-export interface WorkStore { stock: Tonnes; base: Tonnes; kept: Tonnes }
+/** The store the works share. The difference made by absent hands is
+ * counted only while the lesson actually runs. Both flows exclude works. */
+export interface WorkStore {
+  stock: Tonnes;
+  base: Tonnes;
+  kept: Tonnes;
+  study?: Tonnes;
+}
 
 export interface WorkTurn { atMs: number; id: string; turn: 'stopped' | 'started' | 'finished'; goods: ResourceId[] }
 
 const GRAMS = 1e6;
 /** A tenth of a gram: what floating point may lose along the way. */
 const EPS = 1e-7;
+// A repeated test of the very same edge after many additions must compare
+// the same way. This is a ten-millionth of a gram.
+const ROUND = 1e-13;
 const goodsOf = (w: PacedWork) => Object.keys(w.price).filter((r) => w.price[r as ResourceId]! > 0) as ResourceId[];
 export const workDone = (w: PacedWork) => w.doneMs >= w.totalMs;
 const leftMs = (w: PacedWork) => w.totalMs - w.doneMs;
@@ -59,25 +75,46 @@ export const toGrams = (bundle: ResourceBundle): Tonnes =>
 export const toTonnes = (grams: Tonnes): ResourceBundle =>
   Object.fromEntries(Object.entries(grams).map(([r, g]) => [r, (g ?? 0) / GRAMS]));
 
+/** Foods absent from today's menu can come back before the next reading. */
+export const workGoods = (w: PacedWork) => w.menus
+  ? [...new Set([...w.menus, w.price, w.bill?.rest ?? {}].flatMap(b => Object.keys(b) as ResourceId[]))]
+  : goodsOf(w);
+
+/** Numerator of the grams earned since the last change of price. */
+function accrued(w: PacedWork, r: ResourceId, doneMs: number) {
+  const span = Math.max(0, Math.min(w.totalMs, doneMs) - (w.bill?.atMs ?? 0));
+  return BigInt(w.price[r] ?? 0) * BigInt(span) + BigInt(w.bill?.rest[r] ?? 0);
+}
+
 /** Grams used once `doneMs` of the work are done. The product passes what a
  * double holds exactly. */
 export function usedGrams(w: PacedWork, doneMs = w.doneMs): Tonnes {
-  const done = BigInt(Math.min(w.totalMs, Math.max(0, doneMs)));
-  return Object.fromEntries(goodsOf(w).map((r) =>
-    [r, w.totalMs > 0 ? Number((BigInt(w.price[r]!) * done) / BigInt(w.totalMs)) : w.price[r]!]));
+  const used = { ...w.bill?.taken };
+  for (const r of goodsOf(w)) used[r] = (used[r] ?? 0) +
+    (w.totalMs > 0 ? Number(accrued(w, r, doneMs) / BigInt(w.totalMs)) : w.price[r]!);
+  return used;
 }
-/** Grams of the price the work has not used yet. */
+/** Grams left if the present menu lasts. */
 export function unusedGrams(w: PacedWork): Tonnes {
-  const used = usedGrams(w);
-  return Object.fromEntries(goodsOf(w).map((r) => [r, w.price[r]! - used[r]!]));
+  const used = usedGrams(w), final = usedGrams(w, w.totalMs);
+  return Object.fromEntries(goodsOf(w).map((r) => [r, final[r]! - used[r]!]));
 }
 
-/** Part of a gram that the progress has reached and not taken yet, in tonnes. A
- * forecast counts it, or its instants would depend on when somebody looked. */
+/** Part of a gram that the progress has reached and not taken yet, in tonnes. */
 export function begunGram(w: PacedWork, r: ResourceId): number {
-  const price = w.price[r];
-  if (!price || w.prepaid || workDone(w)) return 0;
-  return Number((BigInt(price) * BigInt(w.doneMs)) % BigInt(w.totalMs)) / w.totalMs / GRAMS;
+  if (w.prepaid || w.totalMs <= 0 || (!w.price[r] && !w.bill?.rest[r])) return 0;
+  return Number(accrued(w, r, w.doneMs) % BigInt(w.totalMs)) / w.totalMs / GRAMS;
+}
+
+const sameMenu = (w: PacedWork, price: Tonnes) =>
+  Object.keys(price).length === Object.keys(w.price).length && goodsOf(w).every(r => w.price[r] === price[r]);
+
+function changeMenu(w: PacedWork, price: Tonnes): PacedWork {
+  if (sameMenu(w, price)) return w;
+  if (!w.doneMs) return { ...w, price };
+  const rest = { ...w.bill?.rest };
+  for (const r of goodsOf(w)) rest[r] = Number(accrued(w, r, w.doneMs) % BigInt(w.totalMs));
+  return { ...w, price, bill: { atMs: w.doneMs, taken: usedGrams(w), rest } };
 }
 
 /** Tonnes the work takes in a game day while it runs. `dayMs` is the real length
@@ -117,40 +154,127 @@ export function keptForPeople(needs: ResidentNeeds): Tonnes {
   return Object.fromEntries(Object.entries(kept).filter(([, t]) => t! > 0));
 }
 
+type Mark = { good: ResourceId; missing: number };
+type WaitingClass = { work: PacedWork; needs: Tonnes; marks: Mark[] };
+
+/** When the class can run, the whole queue must use the output of the
+ * smaller shift. Otherwise everyone keeps working, including the pupils.
+ * The harvest of the full shift fills the gap found with the smaller one. */
+export function serveWorks(works: readonly PacedWork[], { stock, base, kept, study }: WorkStore, dayMs: number) {
+  const school = study ? works.findIndex(w => w.menus && !workDone(w) && w.state !== 'held') : -1;
+  if (!study || school < 0)
+    return serveShift(works, { stock, base, kept }, dayMs);
+  const reduced = { ...base };
+  for (const [good, change] of Object.entries(study) as [ResourceId, number][])
+    reduced[good] = (base[good] ?? 0) + change;
+  const decide = (queue: readonly PacedWork[]) => {
+    const lesson = serveShift(queue, { stock, base: reduced, kept }, dayMs);
+    return lesson.studying ? lesson : serveShift(queue, { stock, base, kept }, dayMs, lesson.waiting);
+  };
+  const first = decide(works);
+  // An older site may start on the full shift. From that instant it
+  // needs the shorter running reserve, including in the admission check.
+  // The sites before the school do not depend on any younger decision.
+  const changed = !first.studying && first.works.some((w, i) => i < school && w.state !== works[i]!.state);
+  return changed ? decide(first.works) : first;
+}
+
 /** Decides, oldest first, which works the store can follow now. `works` are in
  * the order of their start. Nothing moves: only states and flows are answered. */
-export function serveWorks(works: readonly PacedWork[], { stock, base, kept }: WorkStore, dayMs: number) {
+function serveShift(works: readonly PacedWork[], { stock, base, kept }: WorkStore, dayMs: number, waiting?: WaitingClass) {
+  // A last tenth of a gram must not make an empty menu preferable.
+  const menuGoods = new Set(works.filter(w => w.menus).flatMap(workGoods));
+  const tolerance = (r: ResourceId) => menuGoods.has(r) ? ROUND : EPS;
   const net: Tonnes = {}, longest: Tonnes = {}, reserved: Tonnes = {}, floor: Tonnes = {};
   const flow = (r: ResourceId) => net[r] ?? (base[r] ?? 0) / dayMs;
   const begun: Tonnes = {};
-  for (const w of works) for (const r of goodsOf(w)) begun[r] = (begun[r] ?? 0) + begunGram(w, r);
+  for (const w of works) if (!workDone(w)) for (const r of workGoods(w)) begun[r] = (begun[r] ?? 0) + begunGram(w, r);
   const room = (r: ResourceId) => (stock[r] ?? 0) - begun[r]! - (kept[r] ?? 0) - (reserved[r] ?? 0);
   // Two milliseconds at least: an instant is read at whole milliseconds.
   const stop = Math.max(2, (WORK_STOP_MINUTES / 1440) * dayMs), start = Math.max(4, (WORK_START_HOURS / 24) * dayMs);
   const awaited = new Set<ResourceId>();
   /** Levels at which a waiting work changes, read at the flows of the end. */
-  const marks: { good: ResourceId; missing: number }[] = [];
-  let nextMs = Infinity;
-  const served = works.map((w): PacedWork => {
+  const marks: Mark[] = [];
+  // While a class waits, an older work can lose its claim at the yield
+  // of the smaller shift. That frees another good for a different menu.
+  const earlier: Mark[] = [];
+  // In the last hour the price of changing to a better food falls with
+  // the remaining course. This can make a change possible even at zero flow.
+  const changes: { good: ResourceId; short: number; perMs: number }[] = [];
+  let nextMs = Infinity, studying = false;
+  const served = works.map(function serve(w): PacedWork {
+    const markStart = marks.length, changeStart = changes.length;
+    const stopped = (): PacedWork => {
+      // As soon as this work stops it needs the restart hour. Younger
+      // orders must see that same reservation even before the next reading.
+      marks.length = markStart;
+      changes.length = changeStart;
+      return serve({ ...w, state: 'waiting' });
+    };
     if (workDone(w) || w.state === 'held') return w;
+    if (w.menus && waiting) {
+      // Protect the same restart hour from younger orders, even if the
+      // hands at their posts could have fed the class immediately.
+      for (const r of goodsOf(waiting.work)) {
+        if (waiting.work.waitingFor.includes(r)) awaited.add(r);
+        else reserved[r] = (reserved[r] ?? 0) + waiting.needs[r]!;
+      }
+      marks.push(...waiting.marks);
+      return waiting.work;
+    }
+    const required = (r: ResourceId, grams: number, running: boolean) => {
+      const lasts = running ? Math.min(stop, Math.max(longest[r] ?? 0, leftMs(w)))
+        : longest[r] ? start : Math.min(start, leftMs(w));
+      return Math.max(0, grams / GRAMS / w.totalMs - flow(r)) * lasts;
+    };
+    if (w.menus?.length && !w.prepaid) {
+      // Try the same table with successively fewer foods. Keep watching
+      // unavailable better foods even if everybody can eat something else.
+      // Cells cost the same on every menu and are checked with the whole bill.
+      const better: typeof changes = [];
+      let choice: Tonnes | undefined;
+      for (const menu of w.menus) {
+        const running = w.state === 'running' && sameMenu(w, menu);
+        let fits = true;
+        for (const good of FOODS) {
+          if (!menu[good]) continue;
+          const missing = required(good, menu[good]!, running) - room(good);
+          if (missing > tolerance(good) && !awaited.has(good)) {
+            marks.push({ good, missing });
+            if (!longest[good] && !running) {
+              const perMs = Math.max(0, menu[good]! / GRAMS / w.totalMs - flow(good));
+              better.push({ good, perMs, short: perMs * leftMs(w) - room(good) });
+            }
+          }
+          if (missing > tolerance(good) || awaited.has(good)) fits = false;
+        }
+        if (fits) { choice = menu; break; }
+      }
+      if (!choice && w.state === 'running') return stopped();
+      w = changeMenu(w, choice ?? w.menus[0]!);
+      changes.push(...better);
+    }
     const goods = w.prepaid ? [] : goodsOf(w);
     const short: ResourceId[] = [], needs: Tonnes = {}, own: typeof marks = [];
     for (const r of goods) {
-      const lasts = w.state === 'running' ? Math.min(stop, Math.max(longest[r] ?? 0, leftMs(w)))
-        : longest[r] ? start : Math.min(start, leftMs(w));
-      const need = needs[r] = Math.max(0, w.price[r]! / GRAMS / w.totalMs - flow(r)) * lasts;
+      const need = needs[r] = required(r, w.price[r]!, w.state === 'running');
       if (awaited.has(r)) { short.push(r); continue; }
       own.push({ good: r, missing: need - room(r) });
-      if (room(r) + EPS < need) short.push(r);
+      if (room(r) + tolerance(r) < need) short.push(r);
     }
     if (short.length) {
+      if (w.state === 'running' && goods.some(r => menuGoods.has(r))) return stopped();
       // What it lacks goes to nobody younger, and neither does the start it
       // already has of its other goods. Otherwise it would never start again.
       for (const r of goods) if (!short.includes(r)) reserved[r] = (reserved[r] ?? 0) + needs[r]!;
       for (const r of short) awaited.add(r);
       marks.push(...own);
-      return { ...w, state: 'waiting', waitingFor: short };
+      const work: PacedWork = { ...w, state: 'waiting', waitingFor: short };
+      if (w.menus) waiting = { work, needs, marks: [...marks, ...earlier] };
+      return work;
     }
+    if (w.menus) studying = true;
+    else if (menuGoods.size && !studying) earlier.push(...own);
     for (const r of goods) {
       net[r] = flow(r) - w.price[r]! / GRAMS / w.totalMs;
       longest[r] = Math.max(longest[r] ?? 0, leftMs(w));
@@ -162,18 +286,26 @@ export function serveWorks(works: readonly PacedWork[], { stock, base, kept }: W
   const at = (ms: number) => { nextMs = Math.min(nextMs, Math.max(1, Math.ceil(ms - 1e-3))); };
   for (const r of Object.keys(longest) as ResourceId[]) {
     if (!(flow(r) < 0)) continue;
-    const empty = (floor[r]! + EPS) / -flow(r);
+    // Use the very same boundary as the admission check. Even a fraction
+    // of a gram takes time to pass when production almost matches the use.
+    const empty = (floor[r]! + tolerance(r)) / -flow(r);
     // A work that ends before the store does never stops for it.
-    if (empty < longest[r]!) at(empty - stop);
+    if (floor[r]! + tolerance(r) < -flow(r) * longest[r]!) at(empty - stop);
+  }
+  if (studying) {
+    for (const { good, short, perMs } of changes) {
+      const gain = flow(good) + perMs;
+      if (gain > 0 && short > tolerance(good)) at(short / gain);
+    }
   }
   for (const { good, missing } of marks) {
-    if (missing > EPS && flow(good) > 0) at(missing / flow(good));
-    if (missing <= EPS && flow(good) < 0) at((EPS - missing) / -flow(good) + 1);
+    if (missing > tolerance(good) && flow(good) > 0) at(missing / flow(good));
+    if (missing <= tolerance(good) && flow(good) < 0) at(Math.floor((tolerance(good) - missing) / -flow(good)) + 1);
   }
   const rates: Tonnes = {};
   for (const r of Object.keys(net) as ResourceId[]) rates[r] = net[r]! * dayMs;
   return {
-    works: served,
+    works: served, studying, waiting,
     /** Net flow of each good a running work takes, works included, in tonnes a day. */
     rates,
     /** Real milliseconds before the next change. Null when nothing is due. */
@@ -186,9 +318,9 @@ export function serveWorks(works: readonly PacedWork[], { stock, base, kept }: W
 export function advanceWorks(works: readonly PacedWork[], store: WorkStore, spanMs: number, dayMs: number) {
   const stock = { ...store.stock };
   const turns: WorkTurn[] = [];
-  let now = [...works], at = 0;
+  let now = [...works], at = 0, studyMs = 0;
   for (;;) {
-    const { works: served, nextMs } = serveWorks(now, { ...store, stock }, dayMs);
+    const { works: served, nextMs, studying } = serveWorks(now, { ...store, stock }, dayMs);
     served.forEach((w, i) => {
       if (w.state === now[i]!.state) return;
       turns.push({ atMs: at, id: w.id, turn: w.state === 'running' ? 'started' : 'stopped', goods: w.waitingFor });
@@ -207,11 +339,15 @@ export function advanceWorks(works: readonly PacedWork[], store: WorkStore, span
       if (workDone(after)) turns.push({ atMs: at + step, id: w.id, turn: 'finished', goods: [] });
       return after;
     });
-    for (const r of new Set([...Object.keys(store.base), ...Object.keys(taken)]) as Set<ResourceId>)
-      stock[r] = Math.max(0, (stock[r] ?? 0) + ((store.base[r] ?? 0) * step) / dayMs - (taken[r] ?? 0) / GRAMS);
+    if (studying) studyMs += step;
+    const shift = studying ? store.study : undefined;
+    for (const r of new Set([...Object.keys(store.base), ...Object.keys(shift ?? {}), ...Object.keys(taken)]) as Set<ResourceId>) {
+      const rate = (store.base[r] ?? 0) + (shift?.[r] ?? 0);
+      stock[r] = Math.max(0, (stock[r] ?? 0) + (rate * step) / dayMs - (taken[r] ?? 0) / GRAMS);
+    }
     at += step;
   }
-  return { works: now, stock, turns };
+  return { works: now, stock, turns, studyMs };
 }
 
 export interface WorkOutlook {

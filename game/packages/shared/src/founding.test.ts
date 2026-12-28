@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
+/** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/BALANCE_LOG.md Round 43 */
 /** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/BALANCE_LOG.md Round 43 */
@@ -115,6 +117,17 @@ describe('what a launch leaves at home', () => {
       food_2: line(food! + 4, -0.5), water: line(water!, -1), oxygen: line(oxygen! + days, -1),
     } }, { expeditions: 1 });
     expect(short).toEqual([{ key: 'food', left: 4, days: 8 }, { key: 'water', left: 0, days: 0 }]);
+  });
+
+  it('counts a finite school bill once and keeps the ordinary reserve when a cargo leaves', () => {
+    const training = { charged: { food_2: 1 }, kept: { food_2: 3 }, cellsPerDay: 0 };
+    const after = (left: number) => homeAfterLaunch({
+      breathes: false, table: { needs: { human: 1, vess: 0 }, arrivals: {}, training },
+      stock: { food_2: line(food! + left, -2), water: line(water! + days, -1), oxygen: line(oxygen! + days, -1) },
+    }, { expeditions: 1 });
+    expect(after(15)).toEqual([]);
+    expect(after(14)).toEqual([{ key: 'food', left: 14, days: 13 }]);
+    expect(after(3)).toEqual([{ key: 'food', left: 3, days: 3 }]);
   });
 
   it('counts every expedition of the departure', () => {

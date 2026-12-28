@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 */
@@ -8,6 +9,7 @@ import type { People } from './types.js';
 export type FlowSource =
   | { kind: 'building'; id: string }
   | { kind: 'people'; people: People }
+  | { kind: 'training' }
   /** Ships of the owner above the world: their fuel, then their crews. */
   | { kind: 'hoverFuel' }
   | { kind: 'hoverCrew'; people: People }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§5, 29 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/BALANCE_LOG.md Round 53 */
 import { BUILDINGS } from '../buildings.js';
 import { wearChassis } from '../chassis.js';
@@ -12,7 +13,10 @@ import { SeededStream } from '../rng.js';
 import { crewNeeded } from '../serviceCrew.js';
 import { settleShift } from '../shiftRule.js';
 import { MIN_CREW } from '../ships.js';
-import { advanceTrades, censusTrades, SPECIALISTS, tradeCounts, tradeFactor, tradeTotal } from '../trades.js';
+import { GAME_DAY_SECONDS } from '../constants.js';
+import { advanceSchool } from '../school.js';
+import { advanceWorks, usedGrams, type PacedWork } from '../pacedWorks.js';
+import { censusTrades, SPECIALISTS, tradeCounts, tradeFactor, tradeTotal } from '../trades.js';
 import { AMMO_WORLDS } from './ammunitionRound.js';
 import { assault, district, screened, theatre, type Assault, type Theatre } from './groundScenario.js';
 
@@ -79,13 +83,15 @@ export function recover(before: GroundColony, after: GroundColony, housing: Hous
     target.civilian -= target[k];
   }
   let residents = after.residents, trades = { ...after.trades, target };
-  let adults: number | null = null, steelKg = 0;
+  let adults: number | null = null, rationKg = 0;
+  let course: PacedWork | undefined;
+  const dayMs = GAME_DAY_SECONDS * 1000;
   for (let d = 0; d <= horizon; d++) {
     const census = residentTotals(residents);
     if (census.actives + 1e-9 >= goal) {
       adults ??= d;
       if (SPECIALISTS.every(k => (trades.active?.[k] ?? 0) >= (before.trades.active?.[k] ?? 0))) {
-        return { adults, skills: d, steelKg, lostDays };
+        return { adults, skills: d, rationKg, lostDays };
       }
     }
     if (d === horizon) break;
@@ -111,17 +117,24 @@ export function recover(before: GroundColony, after: GroundColony, housing: Hous
     const settled = settleResidents(next);
     residents = settled.residents;
     const rolls = censusTrades(trades, census, settled.pyramid, retired);
-    const lesson = advanceTrades(rolls, settled.pyramid.actives, Infinity, housing > 0, 1);
-    trades = { ...lesson.state, target };
-    steelKg += lesson.kg;
+    // Imported food and cells are ample here. Charge a class only during
+    // the day its members actually miss, before enrolling the next one.
+    if (course) {
+      const imports = { food_2: 100, food_3: 100, fuel_cells: 100 };
+      course = advanceWorks([course], { stock: imports, base: {}, kept: {} }, dayMs, dayMs).works[0]!;
+      rationKg += Object.values(usedGrams(course)).reduce((sum, grams) => sum + grams, 0) / 1000;
+    }
+    const lesson = advanceSchool(rolls, residents, housing > 0, dayMs, course);
+    trades = { ...lesson.trades, target };
+    course = lesson.work;
   }
-  return { adults, skills: null, steelKg, lostDays };
+  return { adults, skills: null, rationKg, lostDays };
 }
 
 function bill() {
   return { n: 0, hours: 0, attackDead: 0, crewLost: 0, defenceDead: 0, joined: 0, returned: 0,
     attackDays: 0, defenceDays: 0, restartDays: 0, oreShot: 0, orePassed: 0,
-    homeRecovery: 0, localRecovery: 0, before: 0, after: 0, lostJobs: 0, adultDays: 0, skillDays: 0, steelKg: 0, censored: 0 };
+    homeRecovery: 0, localRecovery: 0, before: 0, after: 0, lostJobs: 0, adultDays: 0, skillDays: 0, rationKg: 0, censored: 0 };
 }
 
 function price(b: ReturnType<typeof bill>, t: Theatre, run: Assault) {
@@ -141,7 +154,7 @@ function price(b: ReturnType<typeof bill>, t: Theatre, run: Assault) {
   else {
     b.adultDays += recovery.adults;
     b.skillDays += recovery.skills;
-    b.steelKg += recovery.steelKg;
+    b.rationKg += recovery.rationKg;
     b.homeRecovery += recovery.lostDays;
   }
   // One flight day each way for a turn. A wreck is priced through the loss.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3/§4.2/§12 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/BALANCE_LOG.md Round 43 | docs/DAT.md §14.88 */
@@ -9,6 +10,7 @@ import { PEOPLE_NEEDS } from './crewSupplies.js';
 import { weightedHeads } from './popv2.js';
 import { emptyResidents, rations, residentTotals, type Residents } from './residents.js';
 import type { ResourceBundle, ResourceId } from './resources.js';
+import { afterSchool, type SchoolUse } from './school.js';
 import { PEOPLES } from './types.js';
 
 /** Stores of a founding group, in tonnes for a group of humans. The food is in
@@ -174,7 +176,7 @@ export interface HomeReserves {
   /** The residents breathe from the stock, not from the sky. */
   breathes: boolean;
   /** What the residents eat a day and what each food receives (`worldTable`). */
-  table: { needs: Meals; arrivals: FoodStock; guests?: Meals };
+  table: { needs: Meals; arrivals: FoodStock; guests?: Meals; training?: SchoolUse };
 }
 /** What one departure takes: the passengers of each expedition, then fuel by
  * type. A count of expeditions stands for groups of humans. */
@@ -211,12 +213,15 @@ export function homeAfterLaunch({ stock, breathes, table }: HomeReserves, { expe
     if (key === 'food') {
       const meals = mealsOf(table.needs);
       const kept: FoodStock = Object.fromEntries(FOODS.map((food) => [food, rest(food)]));
-      const days = meals > 0 ? mealDays(kept, table.needs, table.arrivals, table.guests) : Infinity;
+      const days = meals > 0 ? mealDays(afterSchool(kept, table.training), table.needs, table.arrivals, table.guests) : Infinity;
       if (days < HOME_RESERVE_WARNING_DAYS) low.push({ key, left: mealDays(kept, table.needs) * meals, days });
       continue;
     }
     const source = LINE_SOURCE[key];
-    const left = rest(source), days = stockRunway(left, stock[source]?.ratePerDay ?? 0);
+    const left = rest(source);
+    const cells = key === 'cells' ? table.training : undefined;
+    const days = stockRunway(cells ? afterSchool({ fuel_cells: left }, cells).fuel_cells! : left,
+      (stock[source]?.ratePerDay ?? 0) + (cells?.cellsPerDay ?? 0));
     if (days !== null && days < HOME_RESERVE_WARNING_DAYS) low.push({ key, left, days });
   }
   for (const [fuelType, taken] of Object.entries(fuel)) {

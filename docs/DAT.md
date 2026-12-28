@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # DAT — Dossier d'Architecture Technique / Technical Architecture Dossier
@@ -2697,7 +2698,7 @@ An order which the database cancels runs again (§14.140), so `lockOrder.test.ts
 
 `GET /planets/:id` adds `peoples.trades` for the owner: specialist counts by `active`, `senior` and `training` (a subset of civilians), with optional `target`. Missing rolls and entries mean zero. Subtract specialists from the rounded age totals for civilians. `POST /planets/:id/trades` accepts exactly `civilian`, `engineer`, `medic`, `official`, `soldier` in the body as integer percentages totalling 100; 400 invalid, 403 foreign, 409 packing or sealed. It returns `{ok:true}`. A new order supersedes the old one at the next count.
 
-`shared/src/trades.ts` apportions fixed-size rolls and settles any whole number of counts with a constant census, steel budget and school in one operation. `pop_daily` is already a boundary for age, deaths and stock: reconcile rolls, then spend light steel left after chassis. No new timer. Rates between counts are lazy as before. `rebase.ts` shares absences over assigned posts and adjusts normal batches before the existing input and stock limits. The lesson fee is a discrete payment, not a continuous rate. Boarding, journeys and founding move both rolls with the age manifest, independently of people. No lessons on mobile worlds. See SCHEMA §133.
+`shared/src/trades.ts` apportions fixed-size rolls. At `pop_daily`, reconcile the rolls, graduate a completed class, release excess specialists and enrol the next class (§14.159). `rebase.ts` shares absences over assigned posts and adjusts normal batches before the existing input and stock limits. Boarding, journeys and founding move both rolls with the age manifest, independently of people. No lessons on mobile worlds. See SCHEMA §133.
 
 ## 14.137 — The version played on the local network (O6.87)
 
@@ -2872,7 +2873,7 @@ The last line holds 1.5 % more triangles than the finished level 2, in 5 % fewer
 
 ## 14.143 — Works are paid as they progress (O5.28)
 
-**Rule.** `shared/src/pacedWorks.ts` is the only place that knows how a work is paid (DESIGN_GUIDE §6.0). It is pure and closed. Constructions, levels and mine conversions (§14.153) use it. O5.29 brings every other work to it. Nobody writes a second one. The fuel of a trip follows the distance instead (§14.150).
+**Rule.** `shared/src/pacedWorks.ts` is the only place that knows how a work is paid (DESIGN_GUIDE §6.0). It is pure and closed. Constructions, levels, mine conversions (§14.153) and courses (§14.159) use it. O5.29 brings every other work to it. Nobody writes a second one. The fuel of a trip follows the distance instead (§14.150).
 
 - Progress is a whole number of real milliseconds, a price a whole number of grams. What is taken is `floor(price × done ÷ length)`, so it depends on the progress alone and never on how often somebody looked.
 - `serveWorks` decides, oldest first, who can go on. A running work needs one minute of its goods in the store, a stopped or new one needs an hour of them (or the rest of its price if less), at the flows of the moment. Without that gap a work would stop and start at each gram. It also gives the next instant when something changes: an end, a good that runs short, a good that is back.
@@ -2923,7 +2924,7 @@ The end is confirmed by the row, not by the clock of the event: a `construction_
 
 Under §6.0 each of them takes at the pace of its work, stops on a missing good, and gives back half when it is given up. The fuel of a trip follows the distance and never stops halfway.
 
-Already in order: a retool and the removal of a gear take nothing; trades, chassis, garrison, hull repairs and continuous processes take day by day or at a rate; a shot of the garrison takes its ammunition as it fires (§14.151); a probe is ready at once; a technology, a pod, a toll and a purchase have no duration; first supplies only change place.
+Already in order: a retool and the removal of a gear take nothing; a class takes meals and cells as it advances (§14.159), chassis and garrison take day by day, hull repairs and continuous processes take at a rate; a shot of the garrison takes its ammunition as it fires (§14.151); a probe is ready at once; a technology, a pod, a toll and a purchase have no duration; first supplies only change place.
 
 **What the screens read.** The detail of a world serves the open works in order (`worksStore.queue`) with the store they can use, and each building serves the reading of its own work: price, taken, daily take, goods waited for, next stop, expected end, what an abandon gives back. `completesAt` of a building under works comes from that same reading, so the countdown stops with the works even when the worker is late. The client forecasts a new order with the same `outlook`, in `client/src/unlock/worksForecast.ts`: the open works first, then the new one. For a level, it leaves out what the raised building makes and uses, since it stops. The note of the first ore mine (`shared/src/firstMine.ts`) subtracts what the open works still take.
 
@@ -3220,3 +3221,45 @@ closed reading is never rebuilt from today's subject. Reading the journal
 is a private, uncached operation. The only live comparison for a closed
 entry is whether to suppress a duplicate mark. It grants no visibility,
 target, port, share, message or contact right.
+
+## 14.159 — Rations for a class (O2.54)
+
+The order in §14.136 accepts an empty store. Only the active roll earns a gain.
+A class has one clock. Its seats are shared by largest remainder over the adult
+census, irrespective of trade. Apply `residentNeeds` to those adults alone and
+keep the real meals and cells. `SCHOOL.kg` scales the ordinary Human ration.
+The meal table of §14.98 gives the alternatives in order of preference, with
+each people's own fine food first, then the staple, then the other fine food.
+
+The class joins the queue of §14.143 at enrolment. Each possible menu is a whole
+price in grams. A change of menu keeps elapsed time and the fraction of a gram
+already begun for each good. A complete menu must fit after the ordinary needs,
+the protected stores and the older works. If no menu fits, the class waits for
+food, cells or both. The next stock edge covers a change of menu, a stop, a
+restart or the end of the course. The world settles late readings by those same
+changes. A waiting or completed class leaves no post empty. A pupil studying
+still holds a job. Only ordinary rations enter illness, relief and death clocks.
+
+Try the whole queue at the output of the shifts without the pupils. If the
+class must wait, the full shifts work towards the stock needed to resume.
+Every older work can change that threshold. Keep the difference in output
+and in extraction on the class clock so a late reading can restore each
+post for the exact time spent waiting or finished, including the deposits.
+
+`bodies.config.school` holds the work alongside the rolls of §133, including
+its start, progress, state, menu and next change. The daily count writes the
+new class and its clock together. Pupils without this clock are already paid
+and graduate at the next count in active housing. A paused world holds the
+clock. Loss of the last school at the count cancels the class. A change of
+owner drops order and class, preserving the rolls. Extinction clears both.
+There is no new column, migration or periodic event.
+
+The private planet detail gives the time of the next count and the class in
+the queue of `worksStore`. The review uses this queue, the unrounded stock,
+the adult mix and present flows. It follows the counts to the requested shares
+at a fixed census. A replacement order takes effect at the count. Only pupils
+who keep the same trade in the same class keep their progress. The review
+gives the first shortage and the bill at current menus, assuming replenishment
+for any shortfall. `training` is a distinct use in the
+resource ledger. A forecast counts the finite draw, never an endless drain.
+The ordinary table adds the teaching flow back when it reconstructs the harvest.

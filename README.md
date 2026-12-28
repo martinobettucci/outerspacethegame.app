@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/DAT.md §14.155 -->
 # ATG — Across The Galaxies (« Outerspace, The gamE »)
@@ -298,6 +299,17 @@ operate the rendered game using the keyboard and mouse. The historical
 preparation is separate from the input-only playthrough.
 
 To leave Draxath, look at its ruins and settle it again, use `evacuation watch` with `TIME_SCALE=1440` on a new database whose name starts with `atg_dev_proof_orbital_`. Run `proof/settlementDome.play.ts` right after the preparation, with `ATG_DESERTED=1`. The last departure waits for a census without a partial resident, which comes every few minutes at this speed. Without `ATG_DESERTED`, the same file plays the journeys on a world without buildings, on any migrated proof database.
+
+For the school (O2.54), play `proof/tradeMap.play.ts` at
+`TIME_SCALE=3600`. The visits selected by `--grep "a captain sets the trades"`
+register their own accounts. For each of the six visits selected by
+`--grep "empty store wide en"` and its variants (`wide`, `small`, `phone`
+and `en`, `fr`), migrate and seed a fresh local proof database, then apply
+`proof/tradeSchool.sql` before play. The demo world has housing and an empty
+pantry. The docked hauler carries 3 T of staple rations. The captain sets the
+shares, checks two daily counts, unloads the cargo and watches a class earn
+its first gain. A game day lasts 24 seconds. The campaign prepares each
+visit separately. Run the database cases at both `TIME_SCALE=1` and `3600`.
 
 For the generic mine (O5.34), use `prepareCareer.ts seam` at
 `TIME_SCALE=3600` on a fresh proof database in the usual local universe.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -23,8 +24,8 @@ import { readAgeForecast } from '../sim/ageForecast.js';
 import { FARM_KEY, farmLines, worldTable, type FoodId, type IndustryRate, type IndustryState, type ShiftInput, type WorldTable } from '@atg/shared';
 import { fitFarmLine, switchFarmLine } from './farmLines.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
-import { abandonReturns, type PacedWork, type WorkStore } from '@atg/shared';
-import { countdownEnd, dayMs, followWorks, startWork, workOf, worksReadings, type WorkReading } from './works.js';
+import { abandonReturns, type SchoolStore } from '@atg/shared';
+import { countdownEnd, followWorks, startWork, workOf, worksReadings, worksStore, type WorkReading } from './works.js';
 import { resourceLedger } from './resourceLedger.js';
 import { firedToday } from './garrisonAmmo.js';
 import { keepRetoolMark, worldRetoolMs } from './retool.js';
@@ -146,6 +147,7 @@ import {
 } from '../sim/rebase.js';
 import {
   populationIndicators,
+  schoolReading, schoolUse,
   survivalForecasts,
   type PopulationIndicators,
   type SurvivalFamily,
@@ -279,7 +281,7 @@ export interface PlanetDetail extends StorageReading {
   idle: IndustryState[];
   /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. What the review of a new
    * work needs to forecast it with the rule of the server. */
-  worksStore: WorkStore & { queue: PacedWork[]; dayMs: number };
+  worksStore: SchoolStore;
   deposits: {
     resource: string;
     remainingT: number;
@@ -424,7 +426,8 @@ export async function planetDetail(
       calendar:await worldTimetable(client,seal.id)}:undefined
     const demographics = populationIndicators(snap);
     if (snap.sealedMs != null) demographics.meanEfficiency = 0;
-    const survival = survivalForecasts(snap, nowMs, config.TIME_SCALE);
+    const school = schoolReading(snap, nowMs);
+    const survival = survivalForecasts(snap, nowMs, config.TIME_SCALE, school);
 
     const { rows: buildingRows } = await client.query(
       `SELECT id, key, level, tile_index, status, completes_at, recipe, lines,
@@ -617,8 +620,8 @@ export async function planetDetail(
         actives: tradeSeats(snap.pyramid.actives),
         seniors: tradeSeats(snap.pyramid.seniors),
       },
-      peoples: colonyPeoples(snap, survival, cap, nowMs),
-      table: worldTable(snap.rates),
+      peoples: colonyPeoples(snap, survival, cap, nowMs, school),
+      table: { ...worldTable(snap.rates), training: schoolUse(snap, school) },
       clockDeadlines: snap.clockDeadlines,
       popCap: cap,
       illness: snap.illness,
@@ -638,11 +641,7 @@ export async function planetDetail(
       shift: snap.shift,
       power,
       idle: snap.idle,
-      worksStore: {
-        stock: snap.stocks, base: snap.works.base, kept: snap.works.kept, dayMs: dayMs(),
-        queue: snap.works.works.map(({ id, price, totalMs, doneMs, state, waitingFor, prepaid }) =>
-          ({ id, price, totalMs, doneMs, state, waitingFor, prepaid })),
-      },
+      worksStore: worksStore(snap.works, snap.stocks),
       colonizedAt: body.colonized_at
         ? new Date(body.colonized_at).toISOString()
         : null,

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
+/** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 import { FORECAST_DAYS } from '@atg/shared';
@@ -87,6 +89,18 @@ const alert = (html: string, tone: string) =>
 const TRIANGLE = /lucide-(?:triangle-alert|alert-triangle)/;
 
 describe('planet ledger', () => {
+  it.each(['en', 'fr'] as const)('shows the remaining supplies counted in the forecast separately from daily rates (%s)', lang => {
+    const training = { charged: { food_2: 0.00225, fuel_cells: 0.000125 }, cellsPerDay: 0.00025, kept: {} };
+    const html = ledger(lang, { table: { training } });
+    const line = html.split('data-testid="school-forecast"')[1]?.split('</p>')[0]?.replace(/<[^>]+>/g, '');
+    expect(line).toMatch(lang === 'fr'
+      ? /Formation.*prévisions.*Conserves.*2,25 kg.*Piles.*125 g/
+      : /Training.*forecast.*Preserved food.*2.25 kg.*Fuel cells.*125 g/);
+    expect(line).not.toContain('250 g');
+    expect(ledger(lang, { table: { training: { ...training, charged: {} } } })).not.toContain('school-forecast');
+    expect(ledger(lang)).not.toContain('school-forecast');
+  });
+
   it('keeps the warning triangle for a reserve that runs out', () => {
     const html = ledger('en');
     expect(alert(html, 'success')).toContain('Stable');

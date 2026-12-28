@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /* @spec docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM.md §§4–9 | docs/DESIGN_SYSTEM_APP.md §§14.95, 14.146 */
 .trade-school{min-width:0;overflow-wrap:anywhere}
 .trade-school .trade-school__idle{color:var(--light-warm)}
@@ -12,10 +13,13 @@
 .trade-map__mark{stroke:#eef5f3;stroke-width:3;stroke-linecap:round}
 .trade-map__wanted{fill:none;stroke:var(--light-warm);stroke-width:2.5;stroke-linejoin:round}
 .trade-map__hub{fill:#24333c;stroke:#8fb4c4}
-.trade-map__corner{position:absolute;display:grid;justify-items:center;text-align:center;pointer-events:none;font:12px/1.3 var(--font-body);color:#b9cfd4}
+.trade-map__corner{position:absolute;display:grid;justify-items:center;text-align:center;pointer-events:none;font:12px/1.18 var(--font-body);color:#c0d2d8}
 .trade-map__corner strong{font-size:13px;color:#eef5f3}
-.trade-map__corner b{font:700 22px/1.15 var(--font-mono);color:var(--light-warm);text-shadow:var(--phosphor-amber)}
-.trade-map__corner .trade-map__gain{color:var(--light-blue)}
+.trade-map__corner b{font:700 22px/1.15 var(--font-mono);color:var(--light-blue)}
+.trade-map__corner b[data-fine]{font-size:16px}
+.trade-map__corner .trade-map__gain{color:var(--light-blue);font-weight:700}
+.trade-map__future{margin-top:3px;color:var(--light-warm)}
+.trade-map__future>span{display:block}
 .trade-map__handle{position:absolute;display:grid;place-items:center;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;touch-action:none;cursor:grab}
 .trade-map__handle>span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--cap);box-shadow:var(--raised),0 0 0 2px var(--light-warm),0 2px 5px #000a;color:#fff1d4}
 /* At the centre the handles share one hub: no single icon stands for all of them. */
@@ -40,3 +44,17 @@
 .trade-map__send:not([aria-disabled=true]){background:linear-gradient(#ffdda1,#e8a65a);color:#302216}
 .trade-map__side .hw-key[aria-disabled=true]{opacity:.6;cursor:default}
 .trade-map__rows{margin:0;padding:0;list-style:none;font-size:13px;color:#c0d2d8}
+
+.trade-review{display:grid;min-width:0;gap:6px;padding:10px 12px;border-radius:6px;background:var(--lines),var(--smoke);box-shadow:var(--well);color:#c0d2d8;font:13px/1.35 var(--font-body)}
+.trade-review__title{font-weight:700;color:#eef5f3}
+.trade-review__state{color:var(--light-blue);font-size:15px;font-weight:700}
+.trade-review__state[data-wait]{color:var(--light-warm)}
+.trade-review__state span{display:block;font-size:13px}
+.trade-review__goods{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0}
+.trade-review__goods>div{flex:1 1 11rem;min-width:0;border-top:1px solid #8fb4c447;padding-top:5px}
+.trade-review__goods dt{display:flex;align-items:center;gap:6px;color:#eef5f3}
+.trade-review__goods dd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;margin:0;font-size:12px}
+.trade-review__goods strong{color:var(--light-blue);font-family:var(--font-mono)}
+.trade-forecast{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0}
+.trade-forecast>span{display:inline-flex;align-items:center;gap:5px}
+.trade-forecast b{color:var(--light-blue);font-family:var(--font-mono)}

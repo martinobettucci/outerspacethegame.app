@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # ACROSS THE GALAXIES — Design Guide (mechanics, formulae, workflows)
 
@@ -860,7 +861,7 @@ journeys take proportional shares within each age by largest remainder. A pupil 
 as a civilian. Sale and conquest preserve both rolls but cancel orders and classes.
 
 All classes meet in active housing: an existing neighbourhood needs no new industry.
-At the daily count, graduate yesterday's class, release excess specialists to civilian
+At the daily count, graduate the class if its course is complete, release excess specialists to civilian
 work and enrol up to 5% of adults (floor, at least one if possible), in table order,
 against whole percentage targets totalling 100. No order means keep existing skills.
 A pupil leaves one post vacant across the shifts for one game day and lives at the
@@ -869,9 +870,11 @@ their people live on (§4.2), food for Humans and Vess, cells for the Forged (ow
 2026-12-28; O2.54). Pupils are shared between peoples like the adults. The ration is
 taken along the day (§6.0), never in advance. Residents are served first and the
 death clocks never count the extra ration. When it is missing the course waits, keeps
-its progress and starts again by itself. Until O2.54 is published the game still takes
-1 kg of light steel when the class opens. Losing the last school at a count cancels the
-class without refund. A revised order applies next count. Numbers [TUNE].
+its progress and starts again by itself. The pupils keep their posts while waiting.
+Pupils in class count as employed. One class moves together. Without all the
+meals and cells it needs, it takes nothing. There is no extra drink, air or coolant.
+Losing the last school at a count cancels the class without refund. A revised
+order applies next count. Numbers [TUNE], measured in Round 70.
 
 | Trade | Effect per share of active adults [TUNE] |
 |---|---|
@@ -1035,7 +1038,7 @@ sprite contract in `docs/ASSET_PIPELINE.md`.
 
 ### 6.0 Everything is paid as it is used (owner, 2026-12-27; O5.28, O5.29, O2.52)
 
-Constructions and levels (O5.28) and trips (O2.52, FLIGHT §20) follow this rule. Until O5.29 is published, the other works still take their goods as DAT §14.143 lists them.
+Constructions and levels (O5.28), courses (O2.54, §4.4) and trips (O2.52, FLIGHT §20) follow this rule. Until O5.29 is published, the other works still take their goods as DAT §14.143 lists them.
 
 A thing that lasts takes its goods all along, never at the signature. It holds for the fuel of a trip, a construction, a level, a ship, a unit, a probe, an item, a repair, a refit, a retool, a training, and for whatever is added later.
 

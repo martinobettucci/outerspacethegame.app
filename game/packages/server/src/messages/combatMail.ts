@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
-import { ALL_UNIT_KEYS, BUILDINGS, decimal, equipmentLevel, factLabel as label, ALL_RESOURCE_IDS, term, type CombatHit } from '@atg/shared';
+import { ALL_UNIT_KEYS, BUILDINGS, decimal, isFood, type ResourceId, equipmentLevel, factLabel as label, ALL_RESOURCE_IDS, term, type CombatHit } from '@atg/shared';
 import { guards } from './catalogue.js';
 
 /** The mailbox stores one English wording, also for reports written long ago.
@@ -62,7 +63,16 @@ const titles: readonly Reading[] = [
   exact('Starfall', 'Supernova'),
 ];
 
+export function schoolStop(world: string, goods: ResourceId[]) {
+  const food = goods.some(isFood), cells = goods.includes('fuel_cells');
+  return { title: world + ' · works stopped', detail: food && cells ? 'Training waits for food and fuel cells.'
+    : food ? 'Training waits for food.' : 'Training waits for fuel cells.' };
+}
+
 const details: readonly Reading[] = [
+  exact('Training waits for food and fuel cells.', 'La formation attend des vivres et des piles à combustible.'),
+  exact('Training waits for food.', 'La formation attend des vivres.'),
+  exact('Training waits for fuel cells.', 'La formation attend des piles à combustible.'),
   // @spec docs/BACKLOG.md#O5-25 | docs/SCHEMA.md §137
   [/^(\d+) extra probe pads? removed\. Returned to this world’s store: (.+)\.$/u, (n, goods) =>
     `${removedPads(n!)}. Rendu à la réserve de ce monde : ${goods!.split(', ').map(goodsLine).join(', ')}.`],

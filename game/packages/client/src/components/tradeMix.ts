@@ -1,12 +1,13 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM_APP.md §14.146 | docs/DESIGN_GUIDE.md §4.4 */
 /**
  * The five shares of the radial map, without any picture: what one handle does
  * to the four others, where a gesture leaves it, and what the map announces.
  * The rule of the game stays in `@atg/shared`; nothing here writes it again.
  */
-import { advanceTrades, SCHOOL, SPECIALISTS, TRADES, tradeFactor, type Trade, type TradeTargets, type Trades } from '@atg/shared';
+import { TRADE_RUNG, SPECIALISTS, TRADES, tradeFactor, type Trade, type TradeTargets } from '@atg/shared';
 
-export const RUNG = 5;
+export const RUNG = TRADE_RUNG;
 const clamp = (share: number) => Math.min(100, Math.max(0, share));
 const nearest = (share: number) => clamp(Math.round(share / RUNG) * RUNG);
 
@@ -85,17 +86,5 @@ export function presentShares(counts: TradeTargets): TradeTargets {
 
 /** A recipe of each batch family, so that the gain comes from `tradeFactor`. */
 const FAMILY = { engineer: 'extract:ore', medic: 'food_1', official: 'steel_l', soldier: 'cells_1' } as const;
-export const tradeGain = (trade: Trade, share: number): number =>
-  trade === 'civilian' ? 0 : tradeFactor(FAMILY[trade], { [trade]: share }, 100) - 1;
-
-/** What the order will cost, read from the daily count itself: who enters a
- * class, the light steel paid for them, and the game days until the last class
- * is over. Steel and a school are assumed: without them the order waits. */
-export function schoolPlan(roll: Trades, target: TradeTargets, adults: number) {
-  const state = { ...roll, target };
-  const after = (days: number) => advanceTrades(state, adults, Number.MAX_SAFE_INTEGER, true, days).kg;
-  const kg = after(Number.MAX_SAFE_INTEGER);
-  let classes = 0;
-  while (kg && after(++classes) < kg);
-  return { people: kg / SCHOOL.kg, kg, days: classes * SCHOOL.days };
-}
+export const tradeGain = (trade: Trade, heads: number, adults = 100): number =>
+  trade === 'civilian' ? 0 : tradeFactor(FAMILY[trade], { [trade]: heads }, adults) - 1;

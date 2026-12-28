@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
+/** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @verifies docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM_APP.md §14.146 | docs/DESIGN_GUIDE.md §4.4 */
 import { describe, expect, it } from 'vitest';
-import { advanceTrades, SPECIALISTS, TRADES, tradeTargets, type Trade, type TradeTargets, type Trades } from '@atg/shared';
-import { handleShare, ladderVector, moveTrade, pickLadder, presentShares, schoolPlan, stepShare, tradeGain } from './tradeMix';
+import { advanceTrades, emptyResidents, schoolPlan, SPECIALISTS, TRADES, tradeTargets, type Trade, type TradeTargets, type Trades } from '@atg/shared';
+import { handleShare, ladderVector, moveTrade, pickLadder, presentShares, stepShare, tradeGain } from './tradeMix';
 
 const mix = (civilian: number, engineer = 0, medic = 0, official = 0, soldier = 0): TradeTargets =>
   ({ civilian, engineer, medic, official, soldier });
@@ -170,13 +172,19 @@ describe('what the map says', () => {
     for (const [roll, target, adults] of cases) {
       let state: Trades = { ...roll, target }, classes = 0, people = 0;
       for (let day = 0; day < 200; day++) {
-        const count = advanceTrades(state, adults, 1e9, true, 1);
-        if (!count.kg) break;
-        state = count.state; classes++; people += count.kg;
+        state = advanceTrades(state, adults, true, true).trades;
+        const pupils = Object.values(state.training ?? {}).reduce((a, b) => a + b, 0);
+        if (!pupils) break;
+        classes++;
+        people += pupils;
       }
-      expect(schoolPlan(roll, target, adults), JSON.stringify([roll, target, adults]))
-        .toEqual({ people, kg: people, days: classes });
+      const residents = emptyResidents();
+      residents.human.actives = adults;
+      const store = { stock: { food_2: 100 }, kept: {}, base: {}, queue: [], dayMs: 86400000 };
+      const plan = schoolPlan(roll, target, residents, store, 0);
+      expect(plan.total.food_2 ?? 0).toBeCloseTo(people / 1000, 6);
+      expect(plan.days).toBe(classes);
     }
-    expect(schoolPlan({}, mix(60, 30, 10), 190)).toEqual({ people: 76, kg: 76, days: 9 });
+    expect(tradeGain('engineer', 1, 3)).toBeCloseTo(1 / 18);
   });
 });

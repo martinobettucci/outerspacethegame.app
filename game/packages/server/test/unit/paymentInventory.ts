@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
+/** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
 /** @verifies docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 */
 /**
@@ -37,7 +39,7 @@ export const PAYMENTS: Record<string, Payment> = {
   'services/ships.ts#dispatchFlight': { when: 'daily', takes: 'the fuel of the trip as it flies (O2.52); the port only fills the tank' },
   'services/combatGround.ts#payGroundService': { when: 'daily', takes: 'the upkeep of the garrison' },
   'services/garrisonAmmo.ts#chargeShot': { when: 'once', takes: 'the ammunition of one shot of the garrison, as it fires' },
-  'sim/handlers.ts#popDaily': { when: 'daily', takes: 'chassis serviced and lessons given that day' },
+  'sim/handlers.ts#popDaily': { when: 'daily', takes: 'chassis serviced that day. Classes draw continuously through planet rates' },
   'sim/handlers.ts#crusaderDaily': { when: 'daily', takes: 'the needs of the people aboard' },
   'services/conversions.ts#settleConversion': { when: 'daily', takes: 'a continuous process, as it runs; the products of a batch' },
   'services/nox.ts#record': { when: 'daily', takes: 'the metal of a Nox repair, as it runs' },

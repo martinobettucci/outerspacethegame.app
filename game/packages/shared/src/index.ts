@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
@@ -168,6 +169,7 @@ export * from './resourceLedger.js';
 export * from './probeCradle.js';
 export * from './transponder.js';
 export * from './trades.js';
+export * from './school.js';
 export * from './worldSky.js';
 export * from './skyPower.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */

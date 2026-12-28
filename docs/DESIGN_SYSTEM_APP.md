@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # DESIGN SYSTEM EXTENSION — ATG
@@ -2293,7 +2294,7 @@ Reference captures: `fuelExchange.play.ts`, at 1440 × 900, 1152 × 720 and the 
 
 ## 14.134 — Trades (O2.48)
 
-Planet stats → Population, after the colony orders of §14.117. One block: the facts of the training (where, for how long, at what cost in light steel), then the radial map of §14.146. Working adults, retired specialists and current pupils are counted in thousands. Pupils still count as civilians. No individual assignments.
+Planet stats → Population, after the colony orders of §14.117. One block: the facts of the training (where, for how long and what each pupil takes, §14.163), then the radial map of §14.146. Working adults, retired specialists and current pupils are counted in thousands. Pupils still count as civilians. No individual assignments.
 
 ## 14.135 — Landing risk (O4.21)
 
@@ -2504,17 +2505,17 @@ Five ladders leave the centre, one per trade, civilians at the top. Each has its
 - **Always 100 %.** The other handles move at once, under the player's eyes. Raising a trade takes from the civilians first, then from the other trades in proportion to their share. Lowering it gives back to the civilians. Raising the civilians takes from the trades in proportion, lowering them gives to the trades already chosen in proportion. When no trade is chosen, the civilian handle does not go down and says to raise a trade first.
 - **Steps of 5 %**, whatever the gesture. There is no invalid state and no total to check. Shares that do not fall on a step are rounded by largest remainder, in the order civilians, engineers, medics, officials, soldiers.
 - **A drag can be undone by going back.** It is computed from the shares at its start: returning to the first rung gives back the first mix. On the keyboard, the presses on one handle make one gesture until the focus leaves it.
-- **At each corner:** the name, the wanted share in large figures, the present share, and what it gives, computed by the rule (« mining +5 % »). The rung of 60 % is marked: the gain is at its maximum there.
+- **At each corner:** the name, the present share in large figures and its actual gain, then the wanted share and what it gives once trained (§14.163). The rung of 60 % is marked: the gain is at its maximum there.
 - **Two shapes.** The filled one is the population today, the outline is what is wanted. The player sees the way left to go.
 - **An older order** that is not a multiple of 5 stays as it is until a handle is moved. Brought back within half a step of its starting place, the handle gives the order back. **Without an order**, the handles stand on the shares of today, because the skills are kept.
-- **Confirming.** Nothing leaves before « Set shares ». The key says how many people will be trained, the light steel and the days, in game and real time (§14.56). It is the amber key and it waits for a change. A reset key restores the order in force. Without housing, the panel says that the order waits for it. With no light steel in the store and people left to train, it says that the training waits for the steel, before the order is sent and while it is in force.
+- **Confirming.** Nothing leaves before « Set shares ». The key gives the number to train and the course time in game and real time (§14.56). It is the amber key and it waits for a change. A reset key restores the order in force. Without housing, the panel says that the order waits for it. A short store gives a visible warning before and after the order (§14.163).
 - **Under the map**, one line per trade gives the pupils and the retired specialists, only when there are some.
 - **The hardware.** The ladders are grooves in the smoked glass of the block, today in the blue of the instruments, the wanted shape in amber. Handles at the centre show a plain hub, so that no single icon stands for all of them. The glass of the map is at most 640 px wide; its legend and keys stand beside it, or below it on a narrow panel. The drawing is never taller than the glass of a desk of 720 px, so that a ladder is dragged from end to end without scrolling. A press farther than 8 px from the middle of a handle is a touch on the rung under it, even where the handles crowd near the centre; nearer, it is on the handle and moves nothing.
 - **Finger, mouse, keyboard.** Each handle takes the finger over 44 pixels at least, even when several meet at the centre: the direction of the gesture then chooses the ladder. Touching a rung sends the handle there. Dragging does not scroll the page. Each handle is a slider for the keyboard: arrows by 5 %, Home and End, its new value read aloud. On a narrow phone the figures stay beside their corner.
 
 The same page gives no raw symbol to the player: « Ē / M_eff » and « M_life / M_growth » become words with their effect on births, as a signed percentage, and « unchanged » instead of zero. The clinic without a reduction says so, never « −0 % ».
 
-**What is real stands first** (owner, 2026-12-28; O2.54, specified, not served yet).
+**What is real stands first** (owner, 2026-12-28, O2.54).
 The large figure of a corner is the share of today, with the gain the world has
 now. The wanted share stands below, smaller, with « once trained » before its
 gain. An order in force has a visible state above its key: waiting and for what,
@@ -2774,3 +2775,23 @@ entry in a destination list. A press reaches the live chart beneath.
 Live contacts take precedence regardless of which instrument sees them.
 Closing the journal, starting a course choice or changing selection or
 captain clears the overlay, including any late reply.
+
+### 14.163 · The class and its rations (O2.54)
+
+In Population, the filled shape and the large blue figure at each corner give
+the present share. Its gain comes from the actual seats. The smaller amber
+line reads « Once trained » with the target and its gain. A slider speaks of
+the target. An accepted target never lights up the current gain.
+
+Above Set shares, a status in words gives the count already trained out of the
+specialists wanted. It names the wait for housing, the next count, food, cells
+or both, or gives the class and its progress. It remains after sending and
+reopening. A draft has its own review. Show the extra daily take and remaining
+total by good, the time the store covers and the first shortfall at present
+flows. Allow the order even on an empty store. Use the same weights, resource
+icons and paired times as the other works. If housing goes out of service,
+keep the current progress visible and warn of the loss at the next count.
+The Resources tab names Training separately from each people's meals.
+Under the supply forecasts, a separate line gives the remaining quantities
+included in their dates. Omit it when the school can take nothing.
+Keep the gestures and hardware of §14.146 in both languages and all three views.

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
+/** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @verifies docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -28,9 +30,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   AUCTION_HOURS, REPRICE_MIN_INTERVAL_MS, FREE_GROUND_BUFFER, planetItemCapacity, type ExchangeAsset, type ExchangeClaim,
 } from '@atg/shared';
-import { starSupernova, itemInstalled, itemUninstalled } from '../../src/sim/handlers.js';
+import { popDaily, starSupernova, itemInstalled, itemUninstalled } from '../../src/sim/handlers.js';
 import { installGear, loadItemCargo, unloadItemCargo, uninstallGear } from '../../src/services/gear.js';
 import { buildServer } from '../../src/api/server.js';
+import { orderTrades } from '../../src/services/mixedColony.js';
+import { planetDetail } from '../../src/services/planets.js';
 import { gameDaysToRealMs } from '../../src/sim/lazy.js';
 import { config, loadConfig } from '../../src/config.js';
 import {
@@ -534,6 +538,30 @@ describe('Public sales, sealed custody and title transfer', () => {
         config: { investedPaid: { ore: 128, carbon: 24, silicon: 24 } },
       });
     } finally { config.TIME_SCALE = deployed; }
+  });
+
+  it('transfers qualified specialists on a sale and ends the seller’s class and its flow', async () => {
+    await pool.query(`INSERT INTO buildings(body_id,key,level,status,tile_index,workforce)
+      VALUES($1,'residential',1,'active',8,0)`, [port]);
+    await pool.query(`INSERT INTO planet_stock(body_id,resource,amount_t,as_of)
+      VALUES($1,'water',20,now()), ($1,'food_2',20,now())`, [port]);
+    await pool.query(`UPDATE bodies SET trades='{"active":{"engineer":3}}' WHERE id=$1`, [port]);
+    const target = { civilian: 0, engineer: 100, medic: 0, official: 0, soldier: 0 };
+    await orderTrades(pool, owner.id, port, target);
+    await exchangeTransaction(pool, c => popDaily(c, { kind: 'pop_daily', payload: { bodyId: port },
+      id: '0', dueAt: new Date() } as never));
+    const before = await planetDetail(pool, owner.id, port);
+    expect(before.peoples.trades.active!.engineer).toBeGreaterThan(0);
+    expect(before.peoples.trades.training!.engineer).toBeGreaterThan(0);
+    expect(before.ledger.food_2!.used.some(line => line.source.kind === 'training')).toBe(true);
+    await buy(first, (await sale(port)).id);
+    const sold = await planetDetail(pool, first.id, port);
+    expect(sold.peoples.trades.active).toEqual(before.peoples.trades.active);
+    expect(sold.peoples.trades.training).toBeUndefined();
+    expect(sold.peoples.trades.target).toBeUndefined();
+    expect(sold.ledger.food_2!.used.some(line => line.source.kind === 'training')).toBe(false);
+    expect((await row('SELECT config FROM bodies WHERE id=$1', [port])).config?.school).toBeUndefined();
+    await expect(orderTrades(pool, owner.id, port, target)).rejects.toMatchObject({ code: 'forbidden' });
   });
 
   it('requires the world name, blocks starter sales, discloses the mask and transfers governors with population', async () => {

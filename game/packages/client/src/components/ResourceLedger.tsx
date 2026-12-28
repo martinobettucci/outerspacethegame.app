@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
@@ -8,7 +9,7 @@
  * server; this screen only rounds them together.
  */
 import { useId, useMemo, useState } from 'react';
-import { Sun, Wind, ChevronDown, Crosshair, Factory, Fuel, Hammer, HelpCircle, Package, Shield, Users, Wrench, type LucideIcon } from 'lucide-react';
+import { Sun, Wind, ChevronDown, Crosshair, Factory, Fuel, GraduationCap, Hammer, HelpCircle, Package, Shield, Users, Wrench, type LucideIcon } from 'lucide-react';
 import { GENERIC_MINE } from '@atg/shared';
 import { siteName } from '../i18n/genericMine';
 import type { DailyTake, MachiningOrder, ResourceId, UnitKey } from '@atg/shared';
@@ -69,6 +70,7 @@ function describe(lang: Lang, resource: ResourceId, line: PrintedLine, buildings
       const site = buildings.find((b) => b.id === source.id);
       return { icon: Hammer, name: site ? accountLabels[lang].ledger(worksName(site, lang)) : words.other };
     }
+    case 'training': return { icon: GraduationCap, name: words.training };
     case 'people': {
       const use = source.people === 'forged' ? { silicon: words.parts, water: words.coolant }[resource as 'silicon'] : undefined;
       return { icon: PEOPLE_ICONS[source.people], name: names[source.people] + (use ? ` · ${use}` : '') };

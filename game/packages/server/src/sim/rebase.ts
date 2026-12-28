@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -7,10 +8,11 @@ import { heldAtPort, settlePort, timeWorkshop } from '../services/portLedger.js'
 import { items } from '../services/portAccounting.js';
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
-import { bringWorks, finishSite, openWorks, serveSites, writeWorks, type ServedWorks, type SiteWork } from '../services/works.js';
+import { bringWorks, dayMs, finishSite, openWorks, serveSites, workQueue, writeWorks,
+  type SchoolClock, type ServedWorks, type SiteWork } from '../services/works.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
-import { GENERIC_MINE, tradeFactor, tradeTotal, type Trades } from '@atg/shared';
+import { GENERIC_MINE, schoolWork, tradeFactor, tradeTotal, workDone, type Trades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 */
@@ -131,8 +133,10 @@ export interface ProductionSnapshot {
   hands: number;
   /** What `rates` was computed from, for the estimates of the owner. */
   rateInput: RatesInput;
-  /** Chassis the owner still wants built. */
   trades: Trades;
+  /** Former clock to discard if the last pupil has left. */
+  hadSchool?: boolean;
+  /** Chassis the owner still wants built. */
   chassisOrder: number;
   /** Échéances FIXES des horloges de mort en cours (ISO), par famille. */
   clockDeadlines: Partial<Record<ClockFamily, string>>;
@@ -235,13 +239,15 @@ function afterDelivery(
     lines[r] = line;
     stocks[r] = evalLazy(line, nowMs, config.TIME_SCALE, { min: 0 });
   }
+  const veins: Partial<Record<ResourceId, LazyQuantity>> = {};
   for (const r of Object.keys(paid.deposits) as ResourceId[]) {
     const line = { amount: paid.deposits[r]!, ratePerDay: paid.rates.depositRates[r] ?? 0, asOfMs: at };
+    veins[r] = line;
     deposits[r] = evalLazy(line, nowMs, config.TIME_SCALE, { min: 0 });
   }
   const turnAtMs = paid.works.nextMs === null ? null : at + paid.works.nextMs;
-  const open = paid.works.works.map(w => ({ ...w, turnAtMs }));
-  return bringWorks(open, lines, stocks, paid.works.kept, nowMs);
+  const open = workQueue(paid.works.works, paid.works.school).map(w => ({ ...w, turnAtMs }));
+  return bringWorks(open, lines, stocks, paid.works.kept, nowMs, { lines: veins, amounts: deposits });
 }
 
 /**
@@ -292,14 +298,12 @@ export async function loadProductionSnapshot(
     [bodyId],
   );
   const deposits: Partial<Record<ResourceId, number>> = {};
+  const veins: Partial<Record<ResourceId, LazyQuantity>> = {};
   const depositInitial: Partial<Record<ResourceId, number>> = {};
   for (const r of depositRows) {
-    deposits[r.resource as ResourceId] = evalLazy(
-      { amount: r.amount_t, ratePerDay: r.rate_t_per_day, asOfMs: toMs(r.as_of) },
-      nowMs,
-      config.TIME_SCALE,
-      { min: 0 },
-    );
+    const line = { amount: r.amount_t, ratePerDay: r.rate_t_per_day, asOfMs: toMs(r.as_of) };
+    veins[r.resource as ResourceId] = line;
+    deposits[r.resource as ResourceId] = evalLazy(line, nowMs, config.TIME_SCALE, { min: 0 });
     depositInitial[r.resource as ResourceId] = r.initial_t;
   }
 
@@ -423,9 +427,13 @@ export async function loadProductionSnapshot(
   // instant first: they have their part in the store that the rates read.
   const domesticMs = stopped ? Number(stopped.sealed_ms) : nowMs;
   const kept = keptForPeople(residentNeeds(residents, breathesFromStock(climate), 0));
-  let sites = bringWorks(await openWorks(client, bodyId, opts.forUpdate), stockLines, stocks, kept, domesticMs);
+  const trades: Trades = body.trades ?? {};
+  const old: SchoolClock | undefined = body.config?.school;
+  const queue = workQueue(await openWorks(client, bodyId, opts.forUpdate),
+    old && { ...old, wasRunning: old.state === 'running' });
+  let sites = bringWorks(queue, stockLines, stocks, kept, domesticMs, { lines: veins, amounts: deposits });
   const deliveredMine = !stopped
-    ? sites.find(w => w.kind === 'generic' && w.paidAtMs !== undefined) : undefined;
+    ? sites.find((w): w is SiteWork => w.kind === 'generic' && w.paidAtMs !== undefined) : undefined;
   if (deliveredMine?.paidAtMs !== undefined) {
     // Update the in-memory rows only. Even a GET just ahead of the event
     // sees the new post, and its former recipe no longer holds a deposit.
@@ -531,8 +539,14 @@ export async function loadProductionSnapshot(
   // physique ; G ne vaut que pour un monde habité/administré.
   const planetMultiplier = body.owner_id && !body.awaiting_founders ? governance.g : 0;
 
-  const trades: Trades = body.trades ?? {};
-  const assignedHands = buildingRows.reduce((sum,b)=>sum+Number(b.workforce??0),0);
+  // Settling comes before a possible departure or transfer of title. The
+  // former class has paid up to this instant, never for the following one.
+  const pupils = tradeTotal(trades.training);
+  const course = sites.find((w): w is SchoolClock => w.kind === 'school');
+  if (course) {
+    if (!pupils || !body.owner_id) sites = sites.filter(w => w !== course);
+    else if (!workDone(course)) Object.assign(course, schoolWork(residents, pupils, dayMs(), course));
+  }
   const skilled = industries.map(b=>({...b, baseBatchesPerDay:b.baseBatchesPerDay *
     tradeFactor(b.recipe,trades.active,pyramid.actives)}));
   // What the rule reads. The owner is served it too: the panel of a team
@@ -542,6 +556,7 @@ export async function loadProductionSnapshot(
     { id: body.id, seed: body.seed, climate, artificial }, buildingRows,
     stopped ? 'sealed' : planetMultiplier > 0 ? null : 'stopped', domesticMs, config,
   );
+  const open = !stopped && !!body.owner_id && !body.awaiting_founders;
   const shift: ShiftInput = {
     world: {
       ...(generation && { generation }),
@@ -569,9 +584,15 @@ export async function loadProductionSnapshot(
     depotBonusT: depotBonus,
     actives: pyramid.actives,
     assigned,
-    attending: tradeTotal(trades.training),
+    attending: open && !course ? pupils : 0, // A class without a clock has already paid.
   };
-  const { rates: live, rateInput, crewed, workforce, hands, awake, lacks } = settleShift(shift);
+  const normal = settleShift(shift);
+  const lesson = open && pupils && course && !workDone(course)
+    ? settleShift({ ...shift, attending: pupils }) : undefined;
+  const works = serveSites(sites, stocks, kept, normal.rates, open, lesson?.rates);
+  const attending = lesson && works.school?.state === 'running' ? lesson : undefined;
+  if (attending) shift.attending = pupils;
+  const { rates: live, rateInput, crewed, workforce, hands, awake, lacks } = attending ?? normal;
   const repairShips: ProductionSnapshot['repairShips'] = [];
   for (const [i, { ship }] of repairs.entries()) {
     const job = jobs?.get(ship.id);
@@ -588,9 +609,8 @@ export async function loadProductionSnapshot(
     hoverConsumption: {}, hoverSurvivalConsumption: { food:0, water:0, oxygen:0 },
     hoverFed: [], repairSteelConsumption: 0,
   };
-  const works = serveSites(sites, stocks, kept, rates, !stopped && !!body.owner_id && !body.awaiting_founders);
   return {
-    works, deliveredMine, nextSkyMs,
+    works, deliveredMine, nextSkyMs, hadSchool: !!old,
     ...(stopped ? {sealedMs:Number(stopped.sealed_ms)} : {}),
     bodyId,
     ownerId: body.owner_id,
@@ -708,7 +728,7 @@ export async function recomputePlanetRates(
 
   const delivery = snap.deliveredMine;
   const served = delivery ? { ...snap.works, works: [...snap.works.works, delivery] } : snap.works;
-  await writeWorks(client, { bodyId, ownerId: snap.ownerId, sealed: snap.sealedMs != null }, served, domesticMs);
+  await writeWorks(client, { bodyId, ownerId: snap.ownerId, sealed: snap.sealedMs != null, hadSchool: snap.hadSchool }, served, domesticMs);
   if (delivery && !await finishSite(client, delivery.buildingId, new Date(delivery.paidAtMs!)))
     throw new Error('The paid mine could not be delivered.');
 

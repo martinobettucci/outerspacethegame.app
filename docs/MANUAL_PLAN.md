@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # MANUAL / CODEX — plan & architecture (player-facing help)
@@ -988,7 +989,7 @@ Chapter Flying colony, both languages, chapter closed to a captain without a Cru
 
 ## 10.117 — Trades (O2.48)
 
-In the Population chapter, `peoplesCopy` explains both rolls, the radial map that sets the targets (its ladders, gestures, steps, two shapes, Set shares and Reset), who can learn, the missing post and classroom, cancellation, supplies, the four batch families, extra ingredients and travel in both languages. `SCHOOL` supplies the live figures. No assault or undiscovered site.
+In the Population chapter, `peoplesCopy` explains both rolls, the radial map that sets the targets (its ladders, gestures, steps, two shapes, Set shares and Reset), who can learn, the missing post and classroom, cancellation, supplies, the four batch families, extra ingredients and travel in both languages. `SCHOOL` and the shared ration table supply the live figures (§10.140). No assault or undiscovered site.
 
 ## 10.118 — Under fire (O4.21)
 
@@ -1136,3 +1137,13 @@ marks cannot be hailed or used to plot a course, and how to see the place
 again. A second visit replaces the reading. Storage and a cradle suspend
 the watch. A sale passes the book on. Loss, including an empty tank, takes
 the book with the probe. Read opacity from the shared rule.
+
+## 10.140 — What the school takes (O2.54)
+
+In both languages the Population chapter explains how to read today's share
+and gain before the target, how to check the daily and total bill, cover and
+shortage, and how to recognise progress and graduation. Show the extra ration
+for each people from the shared rule. Explain food choices, ordinary residents
+and protected reserves first, the missing post, an order accepted without
+supplies, automatic resumption, no gain while waiting, and loss of the school.
+Use the same live steps, durations, rates, units and food names as the desk.
