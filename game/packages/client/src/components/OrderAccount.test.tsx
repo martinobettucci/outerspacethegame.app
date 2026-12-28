@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
+/** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 import { ChartSpends } from '../scenes/ChartSpends';
@@ -64,7 +66,8 @@ describe.each(['fr', 'en'] as const)('controls for an accepted order in %s', lan
     expect(screen.focused()).toBe(screen.all('.unlock-cancel')[0]);
     expect(screen.orders()).toHaveLength(2);
     const refund = screen.all('[data-part=refund]')[0]!.textContent;
-    expect(refund).toContain(lang === 'fr' ? '0,500001' : '0.500001');
+    expect(refund).toContain(lang === 'fr' ? '0,5\u00a0T' : '0.5\u00a0T');
+    expect(refund).not.toMatch(/[.,]\d{4}/);
     expect(refund).toContain(lang === 'fr' ? '0,25' : '0.25');
     await screen.press(screen.all('.unlock-confirm')[0]!);
     expect(screen.orders()[2]!.path).toContain(path + 'abandon');

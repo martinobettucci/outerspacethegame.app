@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.110, 14.112 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
@@ -705,8 +706,20 @@
 .surface-craft{grid-column:1/-1}
 
 /** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
-/* The first note stays beside the dome, which stands at the foreground corner. */
-.planet-scene .planet-placement-hint[role=note]{max-width:330px}
+/* Let the sentence wrap above the picture. The canvas and all its
+   projected signs keep exactly the same origin. */
+.planet-scene:has(> .planet-first-steps) {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.planet-first-steps {
+  margin: 0;
+  padding: 5px 12px;
+  color: var(--light-warm);
+  background: var(--smoke);
+  box-shadow: var(--well);
+  border-left: 3px solid currentColor;
+  font: 500 12px/1.4 var(--font-body);
+}
 .planet-emplacements.planet-settlement{z-index:4}
 .settlement-mark{
   position:absolute;transform:translate(-50%,-100%);display:grid;place-items:center;width:28px;height:20px;min-height:0;padding:0;

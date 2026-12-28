@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -446,6 +447,13 @@ function Theater({
   const enabled = !controls.busy && now < battle.nextAt && !!battle.ready;
   return (
     <>
+      {gun?.ammo && (
+        <div className="fw-fire">
+          <ScanLine size={17} aria-hidden />
+          <strong>{focus?.title}</strong>
+          <AmmoLine kind={gun.key} ammo={gun.ammo} />
+        </div>
+      )}
       <div className="fw-field">
         {bank(own, true)}
         <div
@@ -583,9 +591,10 @@ function Theater({
         />
       ) : (
         <div className="fw-observe">
-          <ScanLine size={17} />
-          <strong>{focus?.title ?? modeName(battle.mode, fr)}</strong>
-          {gun?.ammo && <AmmoLine kind={gun.key} ammo={gun.ammo} />}
+          {!gun?.ammo && <>
+            <ScanLine size={17} />
+            <strong>{focus?.title ?? modeName(battle.mode, fr)}</strong>
+          </>}
           <span>
             {ground
               ? t(

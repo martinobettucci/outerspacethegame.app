@@ -1,10 +1,15 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
+/** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @verifies docs/BACKLOG.md#O1-57 | docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §§14.92, 14.99 */
 import { describe, expect, it } from 'vitest';
 import { signPlace } from './signPlace';
+import { placeBeacons, siteCodes } from './workBeacons';
 import { PlanCamera } from './three/orbit';
+import { moorings, pierAt, pierDeck } from './three/parcelLayout';
+import { deckScale } from './three/orbitalPlatform';
 import { colonyGrid } from './three/planetRelief';
-import { domeLift, settlementPlot } from './three/settlementPlot';
-import { initialScale } from './three/surfaceRuntime';
+import { settlementPlot } from './three/settlementPlot';
+import { frameColony, parcelMast, pierMast } from './three/surfaceFrame';
 
 /** Picture left to the ground: the bridge takes its rail and ribbon, the
  * colony its side panel and card rack (surface.css, bridge.css). */
@@ -28,11 +33,12 @@ const screens = [
 const tiles = Array.from({ length: 24 }, (_, i) => i + 1);
 
 /** The view at rest, as `createSurface` frames it on natural ground. */
-function resting(count: number, width: number, height: number) {
-  const grid = colonyGrid(count), plot = settlementPlot(grid);
-  const rig = new PlanCamera({ minTilt: 22, maxTilt: 74 });
-  rig.resize(width, height, initialScale, 0, -20 - domeLift(plot, height / 2 + 20, initialScale * rig.home.zoom));
-  return { grid, plot, rig };
+function resting(count: number, width: number, height: number, header = 62, berths = 0, artificial = false) {
+  const grid = colonyGrid(count), plot = settlementPlot(grid, artificial);
+  const piers = moorings(grid, artificial, berths);
+  const rig = new PlanCamera({ minTilt: 22, maxTilt: 74, zoom: artificial ? .77 / deckScale(grid.cols, grid.rows) : 1 });
+  frameColony(rig, grid, plot, piers, width, height, header);
+  return { grid, plot, rig, piers };
 }
 /** Whether any of the parcel, from its ground to its roof, reaches `inside`
  * pixels into the picture. */
@@ -78,4 +84,96 @@ describe('the port of the first parcel on a phone held sideways', () => {
       expect(rig.project(plot.x + plot.reach * Math.SQRT1_2, plot.z + plot.reach * Math.SQRT1_2).y).toBeLessThanOrEqual(height - taller);
     }
   });
+});
+
+describe.each([
+  { name: '390 × 844 touch, header in its own row', width: 309, height: 253, header: 0 },
+  { name: 'phone held sideways, with First steps', ...phone(863, 360), header: 65 },
+  { name: 'small desk', ...bridge(1152, 720), header: 64 },
+  { name: 'wide desk', ...bridge(1440, 900), header: 62 },
+  { name: 'wide French rail, tall heading', width: 713, height: 262, header: 82 },
+])('outer piers at rest · $name', ({ width, height, header }) => {
+  it('leaves the selected waterworks and its number in the picture with the help present', () => {
+    const h = height - (header && header < 82 ? 28 : 0);
+    for (const count of [10, 11, 12]) {
+      const { grid, rig } = resting(count, width, h, header);
+      const positions = grid.sites.map(({ x, z }) => ({
+        ...rig.project(x, z), top: rig.project(x, z, parcelMast).y,
+      }));
+      const site = { id: 'waterworks', tileIndex: 6, status: 'constructing' as const,
+        completesAt: '2031-12-01T04:11:23.000Z' };
+      const plots = new Map([[site.tileIndex, site]]);
+      const mark = positions[site.tileIndex]!;
+      const frame = { width, height: h, header };
+      for (const selected of [null, site.id]) {
+        const labels = placeBeacons(positions, plots, siteCodes([site]), selected, -1, [], frame);
+        expect(labels).toMatchObject([{ code: '07', x: Math.round(mark.x), y: Math.round(mark.top) }]);
+        expect(labels[0]!.y - 13).toBeGreaterThanOrEqual(header);
+        expect(mark.y + 14).toBeLessThanOrEqual(h);
+      }
+    }
+  });
+
+  it.each([false, true])('fits the tops, whole targets and dome, including a partial row (orbital %s)', (orbital) => {
+    const h = height - (header && header < 82 ? 28 : 0);
+    for (const count of tiles) {
+      for (const berths of [1, 4]) {
+        const { grid, plot, rig, piers } = resting(count, width, h, header, berths, orbital);
+        const why = count + ' parcels, ' + berths + ' piers';
+        for (const p of piers) {
+          const deck = rig.project(p.x, p.z, pierDeck);
+          expect(rig.project(p.x, p.z, pierMast).y, why).toBeGreaterThan(header);
+          expect(deck.x, why).toBeGreaterThanOrEqual(27);
+          expect(deck.x, why).toBeLessThanOrEqual(width - 27);
+          expect(deck.y, why).toBeGreaterThanOrEqual(header + 14);
+          expect(deck.y, why).toBeLessThanOrEqual(h - 14);
+          // As in the picker, first check the plot at ground level.
+          const below = rig.ground(Math.round(deck.x), Math.round(deck.y));
+          expect(grid.site(below.x, below.z), why).toBe(-1);
+          const hit = rig.ground(deck.x, deck.y, pierDeck);
+          expect(pierAt(piers, hit), why).toBe(piers.indexOf(p));
+          expect(hit.x).toBeCloseTo(p.x);
+          expect(hit.z).toBeCloseTo(p.z);
+        }
+        expect(rig.project(plot.x, plot.z).y + plot.reach * rig.scale / 2, why).toBeLessThan(h);
+        for (const [i, p] of grid.sites.entries()) {
+          const at = rig.project(p.x, p.z);
+          expect(at.y, why).toBeGreaterThan(header);
+          const hit = rig.ground(at.x, at.y);
+          expect(grid.site(hit.x, hit.z)).toBe(i);
+        }
+      }
+    }
+  });
+});
+
+it.each(['mouse', 'touch'])('picks the projected deck with a %s after the frame changes', (pointerType) => {
+  const { rig, grid, plot, piers } = resting(12, 309, 253, 0, 4);
+  const surface = Object.assign(new EventTarget(), {
+    getBoundingClientRect: () => ({ left: 75.5, top: 118 }),
+    focus() {}, setPointerCapture() {}, hasPointerCapture: () => false,
+  });
+  const picks: number[] = [];
+  const detach = rig.attach(surface as unknown as HTMLElement, () => {}, {
+    select(x, y) {
+      const ground = rig.ground(x, y);
+      if (grid.site(ground.x, ground.z) < 0) picks.push(pierAt(piers, rig.ground(x, y, pierDeck)));
+    },
+  });
+  for (const [width, height, header] of [[309, 253, 0], [768, 262, 65], [940, 620, 62]] as const) {
+    frameColony(rig, grid, plot, piers, width, height, header);
+    for (const [i, pier] of piers.entries()) {
+      const centre = rig.project(pier.x, pier.z, pierDeck);
+      const event = { pointerType, pointerId: 7, isPrimary: true, button: 0, shiftKey: false,
+        clientX: Math.round(centre.x + 75.5), clientY: Math.round(centre.y + 118) };
+      for (const type of ['pointerdown', 'pointerup']) surface.dispatchEvent(Object.assign(new Event(type), event));
+      expect(picks.pop()).toBe(i);
+    }
+  }
+  detach();
+  rig.set({ x: .3, z: -.1, yaw: 91, zoom: 1.8 });
+  const moved = { ...rig.view };
+  frameColony(rig, grid, plot, piers, 780, 320, 71);
+  expect(rig.view).toEqual(moved);
+  expect(pierAt(piers, { x: 0, z: 0 })).toBe(-1);
 });

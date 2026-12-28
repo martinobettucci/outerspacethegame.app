@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 
@@ -15,6 +16,7 @@
 
 ## [Non publié]
 
+- Sur petit écran, la Flotte et la Défense tiennent en largeur. Vous voyez les pontons, l’étape du chantier et les munitions dès l’ouverture. Les moteurs portent leur nom et les comptes des travaux indiquent les quantités inférieures à un kilo.
 - Depuis la Flotte ou les commandes de votre Crusader, vous pouvez parcourir ses ponts en 3D, voir les vaisseaux amarrés et lancer une fabrication, même en vol.
 - Dans Défense, les alertes et les rapports vous signalent un débarquement, les bâtiments pris ou repris et le sort de votre planète.
 

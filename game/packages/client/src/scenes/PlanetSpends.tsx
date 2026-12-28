@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
@@ -23,7 +24,7 @@ import {
   type ResourceId,
 } from '@atg/shared';
 import { api, type PlanetDetail } from '../api';
-import { accountLabels } from '../i18n/accountLabels';
+import { accountLabels, workMass } from '../i18n/accountLabels';
 import { levelMark, recipeName, term } from '../i18n/catalogue';
 import { tankLabel } from '../i18n/displayUnits';
 import { useGameClock } from '../hooks/useGameClock';
@@ -75,7 +76,8 @@ export interface ColonyAccepted {
 }
 
 /** Each good that went in, what comes back and what the store holds then. */
-function RefundTable({ paid, paidTitle, back, held, lang }: {
+function RefundTable({ paid, paidTitle, back, held, lang, format = workMass }: {
+  format?: (value: number, lang: Language, side?: 'stock') => string;
   paid: Partial<Record<ResourceId, number>>;
   paidTitle?: string;
   back: Partial<Record<ResourceId, number>>;
@@ -97,9 +99,9 @@ function RefundTable({ paid, paidTitle, back, held, lang }: {
         {(Object.keys(paid) as ResourceId[]).map((good) => (
           <tr key={good}>
             <th scope="row">{resourceName(lang, good)}</th>
-            <td>{tonnes(paid[good]!, lang)}</td>
-            <td>{tonnes(back[good] ?? 0, lang)}</td>
-            <td>{tonnes(held(good) + (back[good] ?? 0), lang, 'stock')}</td>
+            <td>{format(paid[good]!, lang)}</td>
+            <td>{format(back[good] ?? 0, lang)}</td>
+            <td>{format(held(good) + (back[good] ?? 0), lang, 'stock')}</td>
           </tr>
         ))}
       </tbody>
@@ -406,7 +408,7 @@ export function PlanetSpends({ planet, asked, scale, close, accepted }: {
           before={happens([words.lost])}
         >
           <ReviewBlock title={words.comesBack} icon={<Coins size={15} aria-hidden />} wide part="refund">
-            <RefundTable paid={def.fabricationCost as Partial<Record<ResourceId, number>>} paidTitle={words.cost}
+            <RefundTable format={tonnes} paid={def.fabricationCost as Partial<Record<ResourceId, number>>} paidTitle={words.cost}
               back={disassemblyRefund(def)} held={held} lang={lang} />
             <p>{words.atOnce}</p>
           </ReviewBlock>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DESIGN_GUIDE.md §10.1.1 | docs/DAT.md §14.151 | docs/MANUAL_PLAN.md §10.130 */
@@ -16,7 +17,7 @@
  * by the renderer so the text can remain stable through tuning changes. */
 export const combatCopy = {
   title: 'Defense & conquest',
-  lead: 'Open Defense to see who is close enough to act. Contacts is your live watch, Garrison handles each world’s weapons and Reports follows every engagement.',
+  lead: 'Open Defense to see who is close enough to act. Use Contacts to follow nearby ships, Battles for a live engagement, Garrison for a world’s weapons and Reports for past exchanges. On a narrow screen, scroll down from the choices to the selected unit. You can scroll a long damage table sideways in its frame.',
   contacts: 'Select a ship, then a trace on the Scope or a name in the list. Repeated selections cycle ships at the same position. Widen the plot to bring a distant contact into view. The highlighted inner circle marks your actual weapons range.',
   theater: 'Encounter shows the selected pair at a useful viewing distance. Read the range in parsecs or use Scope for actual separation. Drag to pan and Shift-drag to turn and tilt. With the camera focused, use the arrows to pan, Q and E to rotate, Page Up and Page Down to tilt, plus and minus to zoom and Home to reset. Expand encounter opens a larger view. Escape returns to the instruments.',
   replay: 'In Reports, open a volley and select the camera beside a hit. Replay salvo shows that exchange, including return fire and losses. The impact flash marks a recorded hit. Check the damage table for the exact result. Unknown targets use simple markers. Pause animation freezes the picture while orders continue. The deployment and order panels show both game time and the real wait.',
@@ -71,7 +72,7 @@ export const combatCopy = {
   armor: 'Mitigation per armor upgrade',
   ammoTitle: 'Ammunition',
   ammo: (half: string, more: string) => `A garrison unit fires with materials from the stores of the world. Each shot takes ore, and ore alone gives ${half} of the fire power. With the unit’s second material in store, the shot gives ${more}. With its third, full power. A shot takes the better of the two, never both. Without ore the unit does not fire: its turn goes to the next gun, and a manual order to it is refused. The host pays, also for the unit of an ally. Fuel cells still keep the unit in service.`,
-  ammoRead: 'In Garrison, select a unit to read its fire now, the shots left and the material that raises it. Battle reports give the tonnes of each shot. The resources of the world show what the garrison fired in the last game day. An ally reads the share of power and the missing material of their own unit, never the stock of the host.',
+  ammoRead: 'In Battles, choose a gun and read its ammunition above the battle map. The wheel zooms the map. To scroll the watch, move the pointer off the map. In Garrison, select a unit to read its fire now, the shots left and the material that raises it. Battle reports give the tonnes of each shot. The resources of the world show what the garrison fired in the last game day. An ally reads the share of power and the missing material of their own unit, never the stock of the host.',
   ammoShots: 'One shot at level 1. A higher level takes more, by the multiplier above.',
   ammoRow: (ore: string, mid: string, full: string, other: string, share: string) => `ore ${ore} · ${mid} ${other} (${share}) or ${full} ${other} (full)`,
   shot: 'Each hit',

@@ -1,6 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /* @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 .works-account {
+  container: account / inline-size;
+  min-width: 0;
+  overflow-wrap: anywhere;
   --works-lamp: var(--light-blue);
   position: relative;
   display: grid;
@@ -100,10 +104,9 @@
 .order-account .ls-button { min-width: 0; min-height: 44px; white-space: normal; }
 .work-row > button[data-order] { overflow-wrap: anywhere; min-height: 44px; }
 .works-still[data-state='short'] { color: var(--light-warm); }
-.order-account .works-account li > strong { overflow-wrap: anywhere; }
-@container (max-width: 340px) {
-  .order-account .works-account li { grid-template-columns: 24px minmax(0, 1fr); }
-  .order-account .works-account li > strong { grid-column: 2; text-align: left; }
+@container account (max-width: 340px) {
+  .works-account li { grid-template-columns: 24px minmax(0, 1fr); }
+  .works-account li > strong { grid-column: 2; text-align: left; }
 }
 .order-quote { display: grid; min-width: 0; gap: 8px; overflow-wrap: anywhere; container-type: inline-size; }
 .order-quote .unlock-block { margin: 0; min-width: 0; }

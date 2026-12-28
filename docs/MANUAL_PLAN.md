@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 -->
@@ -1234,3 +1235,13 @@ adults, relief, a site lost and won back, the fate of survivors and reopening.
 Reports and the alarm use the bridge language. Show a site name only when
 visible. Never turn an alert into a count of the eligible sites or a reading
 of the other commander's order. Controls for the new orders follow separately.
+
+## 10.150 — Reading the first view (O6.90)
+
+In Fleet explain where to read the engine and how to reach the next band
+on a narrow screen. In Defense locate the state of fire and explain the
+wheel over the map. At the colony locate First steps, explain how Tab
+reaches a plot after choosing a plan below the picture, and point out
+the probe pier and the stage and progress on opening a building. Explain
+how to read small amounts in the accounts of works, including the decks
+in their own chapter. Keep restricted places behind their usual access.

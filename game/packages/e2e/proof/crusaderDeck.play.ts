@@ -1,10 +1,13 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
+/** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @verifies docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** Fresh carrier decks at TIME_SCALE=300 for every language and viewport.
  * The journey spends from the shuttle's delivery and leaves the home world. */
 import { expect as expected, test, type Locator, type Page } from '@playwright/test';
 import { confirmSpend } from './confirmUnlock';
-import { VIEWS } from './views';
+import { VIEWS, wheelIn } from './views';
+import { wholeHeading, workAmounts } from './phoneReadings';
 
 const [view, screen] = VIEWS[process.env.ATG_PHONE === '1' ? 2 : process.env.ATG_SMALL_VIEW === '1' ? 1 : 0];
 const fr = process.env.ATG_PROOF_LANG === 'fr';
@@ -139,6 +142,11 @@ test('visit the upper decks, order an article and watch the departure', async ({
   for (const id of ['armor', 'drive', 'fittings', 'hulls', 'probes', 'vehicles', 'stores', 'escorts', 'orders', 'docks']) {
     await use(area(id));
     await seen(id);
+    if (id === 'stores') {
+      const ledger = paper.getByTestId('net-production');
+      await wholeHeading(ledger, paper.locator('.upper-scroll'), fr);
+      await shot('04-ledger');
+    }
     await inspect('04-' + id);
   }
   const guest = paper.locator('[data-thing^="guest-"]');
@@ -170,6 +178,9 @@ test('visit the upper decks, order an article and watch the departure', async ({
   // The order opens its own account, with what the stores gave and its controls.
   await expect(paper.locator('.order-account')).toHaveCount(1);
   await expect(paper.locator('.order-account').getByTestId('work-toggle')).toBeVisible();
+  const account = paper.getByTestId('works-account');
+  await workAmounts(account, fr);
+  await wheelIn(paper.locator('.upper-scroll'), account.locator('li > strong').first());
   await shot('06-order');
   await use(paper.locator('.upper-workshop'));
   await seen('article');
