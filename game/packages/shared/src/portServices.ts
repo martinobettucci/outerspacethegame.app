@@ -1,11 +1,14 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/BALANCE_LOG.md Round 66 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** Public units and signed terms of the service counter. Only the server
  * knows which prices are proposed and how to arrive at them. */
+import { KG_PER_TONNE } from './portMass.js';
+export { KG_PER_TONNE, portMass } from './portMass.js';
 import { EXCHANGE_MAX_T } from './exchange.js';
-import { splitPayment, STAR_FUELS, type FuelSignature, type StarFuel } from './fuelPayment.js';
+import { isStarFuel, splitPayment, STAR_FUELS, type FuelSignature, type StarFuel } from './fuelPayment.js';
 import type { ResourceBundle, ResourceId } from './resources.js';
 
-export const PORT_MARGIN = 0.1; // [TUNE]
+export const PORT_MARGIN = 0.19; // [TUNE]
 export const PORT_REDUCTION = 0.5; // [TUNE]
 export const PORT_READING_DAYS = 30;
 export const PORT_RECEIPTS_PER_PAGE = 50;
@@ -22,6 +25,20 @@ export type PortRates = Record<StarFuel, number>;
 
 export function isPortSupply(key: string): key is PortSupply {
   return (PORT_SUPPLIES as readonly string[]).includes(key);
+}
+
+export const PORT_PROVISION_KG = 100;
+
+/** Fuel fills the drive by unit. Everything else on the supply shelf
+ * is chosen by mass, including air and the cells for a Forged crew. */
+export function isPortProvision(service: string) {
+  return isPortSupply(service) && !isStarFuel(service);
+}
+
+/** Kilograms quoted for one stored tonne of price. Only a price uses
+ * this basis. A quantity, reserve or payment always uses the whole mass. */
+export function portPriceBasis(service: PortService) {
+  return isPortProvision(service) ? PORT_PROVISION_KG : KG_PER_TONNE;
 }
 
 export interface PortPrice {

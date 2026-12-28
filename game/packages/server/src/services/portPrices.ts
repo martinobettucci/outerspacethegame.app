@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/BALANCE_LOG.md Rounds 64–66 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** Each world has one counter. Neither the origin of a price nor the
  * balances backing an offer cross the public side of the counter. */
@@ -19,22 +20,23 @@ import { visibleBodies } from './world.js';
 
 type Management = NonNullable<PortBoard['management']>;
 
-function proposal(service: PortService, fair: FuelRates): PortPrice {
+function proposal(service: PortService, fair: FuelRates, margin: number): PortPrice {
   const resource = service === 'fuel_cold' ? 'fuel_hot' : 'fuel_cold';
-  const cost = (rate: number, tons: number) => Number((rate * tons * (1 + PORT_MARGIN)).toPrecision(8));
+  const cost = (rate: number, tons: number) => Number((rate * tons * (1 + margin)).toPrecision(8));
   if (service === 'repair') return { resource,
     unitT: cost(fair.steel_l[resource], REPAIR_STEEL_T_PER_HP),
     heavyT: cost(fair.steel_h[resource], REPAIR_STEEL_H_T_PER_HP) };
   return { resource, unitT: isPortSupply(service) ? cost(fair[service][resource], 1) : 0 };
 }
 
-export function postedPrices(fair: FuelRates, settings: Row[], ally: boolean) {
+/** The balance rounds replay earlier margins here. Live orders always use the shared rule. */
+export function postedPrices(fair: FuelRates, settings: Row[], ally: boolean, margin = PORT_MARGIN) {
   const prices = {} as PortBoard['prices'];
   const proposed = {} as Management['proposed'];
   const rules = {} as Management['settings'];
   for (const service of PORT_SERVICES) {
     const row = settings.find(r => r.service === service);
-    const normal = proposed[service] = proposal(service, fair);
+    const normal = proposed[service] = proposal(service, fair, margin);
     const price = row?.mode === 'fixed' ? { resource: row.resource, unitT: Number(row.unit_t) }
       : row?.mode === 'gift' ? { resource: normal.resource, unitT: 0 } : normal;
     const choice = row?.ally ?? 'same';

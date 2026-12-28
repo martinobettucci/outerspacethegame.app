@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # MANUAL / CODEX — plan & architecture (player-facing help)
 
@@ -1118,3 +1119,14 @@ figures in both languages and keep this paragraph out of earlier discoveries.
 ## 10.133 — Services of a port (O3.10)
 
 Trade and flight, both languages, DESIGN_SYSTEM_APP §14.156. Show where to read prices before landing and where to post them. Explain a day begun, ordinary eviction, collection, alliance, private reserve, explicit gifts, earnings and use. Explain that an owner's automatic repairs and a visitor's prepaid work differ. Give the way to find the return in Claims. Show how a pilot of another people receives water, meals, cells and air before taking out a bought hull. With an empty hold, sign a fuel maximum only after reading the return fuel. With a dry tank, a second ship can pay, or bring supplies and carry a stored hull away. Read every figure from the shared rules. Give no terms of the fair value.
+
+## 10.139 — Kilograms at the port (O3.13)
+
+In Flight, at Port services, explain how to enter a price or reserve,
+use a decimal comma or point and buy a few kilograms. Link to it from
+the trading chapter.
+Name the goods sold by 100 kg and the services sold by landing, day
+begun, hull point or tank unit. Explain how to compare the price with
+the total paid, including a partial order, where kilograms turn to
+tonnes and why an existing price keeps its value. Use the common rules
+for all figures in both languages. Keep the way a proposal is found private.

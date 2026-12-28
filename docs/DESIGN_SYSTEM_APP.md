@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # DESIGN SYSTEM EXTENSION — ATG
 
@@ -2742,3 +2743,22 @@ portraits of all three peoples and genders.
 Use the existing port and ship controls. Put the posted tariff within reach before landing, in the berth controls and for a stored hull. The owner reaches the counter from the world or its access settings. Both parties can also open it from the trading port. Claims keeps personal receipts together even when the ship changes hands. The owner edits one line at a time, sees the proposal and can return to it. Name the asked good, the unit, the ally choice (same, half or free), the reserve by good and what the service took and brought in over the last 30 game days. A gift is a named choice, never the result of an empty field. A visitor reads prices and personal receipts only.
 
 One review (§14.142) combines the landing and the chosen stay. Name the ship, what it receives, quantity, paid days or points, and the paying ship. A different ship of the same captain on site may pay. Show the payment in goods and the §14.124 fuel control for any shortfall, with nothing selected. Show what leaves and what stays aboard, including the tank. Show the repair ceiling and where the unused share goes. Use a single amber signature, Cancel first for the keyboard and Escape to leave. A changed price gives the current bill for another decision. A refusal stays with the action. The receipt names the actual payment and delivery and any return. Keep the port's private floor and the origin of its prices off the visitor's screen.
+
+### 14.162 · Kilograms at the counter (O3.13)
+
+Put the price basis beside every offer, including the owner's proposal,
+ally preview, confirmation and receipt. Say what one price buys in both
+languages. Provisions include food, water, cells and air. The price buys
+100 kg. The other prices buy one tank unit, one hull point, one landing,
+or one day begun at the quay or in parking.
+
+Label the price, reserve and provision fields in kg even above a tonne.
+Accept a comma or point and a whole number or up to three decimal places.
+Keep a previous exact price when reopened. Explain an invalid entry by
+the field. The maximum a captain can enter fits the room left aboard.
+Read a mass in kg below one tonne and in T from one tonne, using the
+common formatter. A positive charge stays visible down to a fraction of
+a gram. Use the same reading for payment, a shortfall even after signing,
+the balance left, returns and the host's last 30 days. A quantity delivered and a sum paid always show
+the whole amount for that order. Keep the names, units and confirmation
+legible on a phone and reachable by keyboard (§14.156).

@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
+/** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
-import { tankLabel } from './displayUnits';
+import { tankLabel, weight } from './displayUnits';
 import { describe, expect, it } from 'vitest';
 
 import { formatDuration, formatMetric, formatPeople, formatWatch } from './displayUnits.js';
@@ -302,4 +304,17 @@ describe('formatPeople', () => {
     expect(formatPeople('en', 0.4)).toBe('0');
     expect(formatPeople('en', Number.NaN)).toBe(DASH);
   });
+});
+
+it('keeps a signed counter mass visible at the gram, at one tonne and below a gram', () => {
+  expect(weight('en', 0, 'trade')).toBe('0' + N + 'kg');
+  expect(weight('en', 0.999999, 'trade')).toBe('999.999' + N + 'kg');
+  expect(weight('fr', 1, 'trade')).toBe('1' + N + 'T');
+  expect(weight('fr', 1.000001, 'trade')).toBe('1,000001' + N + 'T');
+  expect(weight('fr', 1e-6, 'trade')).toBe('0,001' + N + 'kg');
+  expect(weight('en', 0.1 * 0.025, 'trade')).toBe('2.5' + N + 'kg');
+  expect(weight('en', 1e-12, 'trade')).toBe('0.000000001' + N + 'kg');
+  expect(weight('en', 5e-16, 'trade')).toBe('0.0000000000005' + N + 'kg');
+  expect(weight('fr', NaN, 'trade')).toBe(DASH);
+  expect(weight('en', Infinity, 'trade')).toBe(DASH);
 });

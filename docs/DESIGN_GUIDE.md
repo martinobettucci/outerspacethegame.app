@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # ACROSS THE GALAXIES — Design Guide (mechanics, formulae, workflows)
 
@@ -1632,7 +1633,9 @@ Stop-price buy-now, or sealed max-bid auction (24/48/72 h):
 
 ### 11.5 Global supply census
 4×/day aggregation over planet stocks + cargo + pools + escrow → per-resource
-totals; drives pod pricing; published in-game ("market census").
+totals. The market census publishes those totals and sets pod prices.
+The server also uses the last snapshot for the common proposal of
+EXCHANGE §11.5. The proposal carries no census or calculation.
 **Publication = GLOBAL totals only — per-planet/per-warehouse breakdowns are
 never published**; private-warehouse contents count in server-side value
 computations (plunder, bonds) but are never enumerated to other players.

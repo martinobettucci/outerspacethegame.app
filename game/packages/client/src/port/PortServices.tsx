@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -15,7 +16,7 @@ import '../styles/station-windows.css';
 import './port.css';
 
 function Receipts({ rows, fleet }: { rows: PortReceipt[]; fleet: ShipView[] }) {
-  const { t, date, serviceName, quantity, parcel, price, material } = useCounter();
+  const { t, date, serviceName, quantity, parcel, price, each, material } = useCounter();
   const identity = (id: string) => {
     const ship = fleet.find(other => other.id === id);
     return ship ? shipName(ship) : '#' + id.slice(0, 6);
@@ -32,7 +33,7 @@ function Receipts({ rows, fleet }: { rows: PortReceipt[]; fleet: ShipView[] }) {
         <dl>
           <div><dt>{t.receivedBy}</dt><dd>{identity(r.shipId)}</dd></div>
           {r.payerId !== r.shipId && <div><dt>{t.payer}</dt><dd>{identity(r.payerId)}</dd></div>}
-          <div><dt>{t.cost}</dt><dd>{price(r.line.price)}</dd></div>
+          <div><dt>{t.cost}</dt><dd>{price(r.line.service, r.line.price)} · {each(r.line.service)}</dd></div>
           <div><dt>{t.line}</dt><dd>{quantity(r.line.service, r.line.quantity)}</dd></div>
           <div><dt>{t.complete}</dt><dd>{quantity(r.line.service, r.delivered)}</dd></div>
           <div><dt>{t.paid}</dt><dd>{parcel(r.paid, t.free)}</dd></div>

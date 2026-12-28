@@ -1,7 +1,9 @@
+<!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 # CHANGELOG
 
 ## [Non publié]
 
+- Au port, vous entrez les prix et les réserves en kilos, au gramme près. Les provisions se vendent au poids, avec un prix pour 100 kg. Les tarifs proposés pour les fournitures et les réparations incluent une marge de 19 %. Vos prix restent inchangés (O3.13).
 - **Un chantier se lance même si le stock ne suffit pas (O5.32).** Le jeu ne refuse plus une construction ou une amélioration faute de matières. Il prévient de ce qui manque, le chantier attend sans rien prendre, puis commence seul à l’arrivée de la marchandise.
 - **Services du port (O3.10).** Vous fixez les prix et les réserves de votre monde. En visite, vous voyez le prix avant de vous poser, achetez de quoi repartir et retrouvez dans « Retraits » le paiement des jours non entamés et des réparations non effectuées.
 - Sur chaque monde, vous pouvez poser un champ solaire et, s’il y a du vent, une éolienne pour produire quelques piles sans personnel ni cristaux. Le bulletin météo indique ce qu’ils produiront (O5.30, O5.31).

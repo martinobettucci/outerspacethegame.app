@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/DAT.md §14.155 -->
 # ATG — Across The Galaxies (« Outerspace, The gamE »)
 
@@ -459,11 +460,13 @@ asset leaves the development universe.
   `proof/repeatExport.play.ts` at the same rate. Two packings last
   two game days each. `ATG_OLD_PLAN=1` also reads a mine plan printed
   before migration 123, when the warehouse holds one.
-* For O3.10, prepare `commerce services` at `TIME_SCALE=1`. Portmaster
+* For O3.10 and O3.13, prepare `commerce services` at `TIME_SCALE=1`. Portmaster
   (`exchange-176`) posts prices and keeps steel. Outbound (`freight-87`)
   arrives with ore, hot fuel and a Forged pilot. Drifter (`drifter-61`)
   cannot afford landing. Run `proof/portServices.play.ts` on a fresh copy
-  per view and language. The two captains change a price during review,
+  per view and language. Set a price of 2.5 kg of ore per 100 kg of
+  water. The visitor orders 2 kg and pays 0.0125 kg of hot fuel at
+  the chosen rate. The two captains change a landing price during review,
   buy a berth, supplies and work, leave early and read the returns.
   Use the wide view, `ATG_SMALL_VIEW=1` and `ATG_PHONE_VIEW=1`, each
   in English and with `ATG_PROOF_LANG=fr`.

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # BALANCE_LOG — simulated-campaign findings & applied patches
 
@@ -2873,7 +2874,9 @@ rates. From `game` after the shared build, run
 `pnpm --filter @atg/server exec vitest run test/unit/portRound.test.ts --minWorkers=1 --maxWorkers=4`.
 The two clocks, ×1 and ×3600, agree for four censuses with 283 T of ore,
 228 T of carbon and 0, 240, 2,400 or 24,000 T of hot fuel. The following
-figures use the 240 T case of Round 47.
+figures use the 240 T case of Round 47 as a control with the census
+alone and a 10 % markup. Round 66 gives the current prices for this
+same test.
 
 **What “live on services” means here.** Over 30 days the port buys back every
 tonne delivered or worked and feeds 700 active humans on a breathable world
@@ -2898,12 +2901,12 @@ applies to the entire incoming cargo, including meals for the residents.
 | 120 | 15 % | 0.6 | 512.4048 | 508.7232 | +3.6816 |
 | 120, all half price | 0 % | Free | 220.2024 | 442.3680 | −222.1656 |
 
-**Result.** Each 3.3364 T of inputs earns 3.67004 T. The default 10 % on
+**Result.** Each 3.3364 T of inputs earns 3.67004 T. The trial's 10 % on
 cost holds before freight (9.09 % of sales). It takes 126 calls to cover
 the residents at fair value, with room for 144 in an uninterrupted month.
 At four calls a day the port imports 240 T of light steel, 1,200 T of hot
 fuel and 22.68 T of water among other supplies. A paid berth can cover the
-difference. Keep the default [TUNE]. This tests an existing port with stock,
+difference. This tests an existing port with stock,
 space, available suppliers and customers. It assumes no construction,
 financing, disruption or population growth. Demand is unmeasured.
 
@@ -2979,3 +2982,180 @@ The same production rule runs a trace mine without an ore deposit (2 T/day) and 
 Only the last peak changes. At 0.45, the best world across the original daylight groups gives 0.61036. At 0.44, six of the 12,000 independent worlds and 44 of the 20,000 windy worlds still exceed 0.6. Even 0.43 would give 0.61066 on the strongest windy world. The common peak of 0.42 leaves all the sampled means within the bound. The highest supports 2.98 units. The limit applies to these long averages. It does not clip the power of a particular spell.
 
 **Price.** At placement, second and third levels the field takes 4/12/24 T of ore and 2/6/12 T of silicon. The turbine takes 3/9/18 T of ore and 1/3/6 T of carbon. The whole opening needs 66 ore, 7 silicon, 29 carbon and 16 hydrogen. Neither uses cells or advanced goods. Both placements together leave the opening within the starter margin of 1.5 times its bill, including the other basic sites and studying and placing the farm and waterworks.
+
+## Round 64. One reference per good and an ordinary load (O3.13) [TUNE]
+
+Build the shared package, then run `server/test/unit/portPriceRound.test.ts`
+and `server/test/unit/portRound.test.ts` together.
+The measurement in `shared/src/balance/portPriceRound.ts` takes the server's
+quotes. The private calculation lives in `server/src/services/fairValue.ts`.
+All the following are deterministic trials. No customer demand was sampled.
+
+**Criteria before tuning.** A full small cargo must keep a profit after
+one normal call and the way home. Removing or hoarding one good must
+move no proposed rate by more than a factor of two, including rounding.
+A captain budgeting twice the last proposal can then cover the new one.
+The host must recover the cost of the goods used plus the stated markup
+in the asked good. Repeat Round 61 on the same workshop and population.
+
+**Unit of work.** Count one working day of a person, on land or aboard.
+Use the level one jobs at the opening population, the whole crew nearest
+the efficiency peak, the actual batches per day and the efficiency curve.
+Use deposits, no bonuses, no shortage and room in store. Follow every
+recipe through its inputs and output quantity, using the least work among
+eligible lines. Charge only the final consignment for carriage. A small
+hauler covers one day of nominal range (24 pc) full, comes back empty
+and splits the time and propellant over three tonnes. One pilot, hot
+engine, no upgrade. The same distance to the collecting point, both legs
+empty, safe harvest less idle burn and a full tank on the way back give
+the net energy cost. Count no fictitious factory power bill. For Nox
+include the winch, hovering and replacing light steel for unshielded wear.
+For salvage divide one scoop interval by what fits. This is a marginal
+cost with plant and fittings in place. It excludes capital, acquisition of
+crew, travel hazards outside the winch, scarcity of deposits and profit.
+
+| Goods measured from the rules | Working days per delivered tonne |
+| --- | ---: |
+| All twelve mine goods | 4.790326 |
+| Hot, cold and temperate crystals | 5.665326 |
+| Nox | 2.946116 |
+| Light steel, water | 15.290326 |
+| Heavy steel | 18.790326 |
+| Heavy water | 22.290326 |
+| All three foods | 25.790326 |
+| All three medicines | 21.590326 |
+| Cells | 2.798024 |
+| All three star fuels | 0.115812 |
+| Junk | 1.623659 |
+
+**Trip.** The captain has an agreed barter of five parts water for four
+parts preserved food at a nearby port. This is an ordinary processed
+cargo available from the opening stock. Count each parcel at the same
+day's proposal in cold fuel. For a full S at equal market shares it is
+3 T out and 2.4 T back. A partial container occupies a whole space.
+Use the actual loaded speed and burn both ways, minimum human crew, one
+landing, one day alongside, the outgoing burn replaced at the pump, enough
+food, water and air for both legs, one point of light work and the return
+burn valued at home. No toll, wait or market fee for this direct bargain.
+A second ship of the captain, of the same size, pays at the pump from
+its cold tank. Test the solo return separately, without the pump. The
+trade is an assumption, so no profit is promised for an arbitrary offer,
+distance or empty hold.
+
+A young census has three minimum starter grants, one per star type, with
+the midpoint mix of peoples. An old control has 100 T of every good.
+Empty and hoarded replace its cold fuel with zero or a billion tonnes.
+For the attack repeat with each of the 31 goods in turn, changing that
+world alone. The huge inventory tests a limit beyond a normal warehouse.
+This gives 2,883 pairs of rounded rates and 62 full S voyages per setting.
+Each setting also runs the four censuses on all nine holds. With the
+census alone and 10 % markup the old S loses 19.61660. Oxygen goes from
+8 to 0.001 cold units per tonne, a factor of 8,000.
+
+## Round 65. How far one world can move a price (O3.13) [TUNE]
+
+Use the geometric mean of the working-day ratio and the inverse basket
+price ratio. Before the first census the latter is one. Keep two
+significant digits and the rate limits. At 10 % markup the first three
+trials let the basket move freely. Then cap its cost at ten times the
+basket floor and repeat. These are maximum factors over the 2,883 pairs.
+
+| Weight on the work | Free basket | First cap | Full S profit at equal shares |
+| ---: | ---: | ---: | ---: |
+| 50 % | 846.15385 | 3.33333 | −17.18572 |
+| 70 % | 57 | 2.06250 | −9.92163 |
+| 90 % | 3.88889 | 1.30435 | +40.61044 |
+
+Even 90 % alone fails. With the first cap, emptying water leaves the
+full S at −16.43777. Round 61 also needs 256 calls where only 144 fit.
+Keep an ordinary market reading intact and limit each tail instead.
+Clip each basket price between half and twice the base basket. The
+market ratio is now between one quarter and four. At 90 % on work the
+largest possible factor between two unrounded quotes is
+`16 ^ 0.1`. Two significant digits cost at most a factor of
+`1.05 / 0.95` across the endpoints. Their product is below 1.46.
+Clipping to the legal interval can only narrow it.
+
+## Round 66. Both ends of the voyage (O3.13) [TUNE]
+
+**Host.** With the symmetric limits and 90 % on the work, Round 61 at
+240 T hot fuel needs 254 calls at 10 % markup, 150 at 17 % and 141 at
+18 %. At 18 % the full month still loses 149.07821 when one world
+hoards light steel. The least whole percentage covering all 62 stress
+months is 19 % (threshold 18.62669 %). This gives at worst 142 calls
+to break even and +88.80634 at 144. In the 240 T case the thresholds
+are 134 calls and +345.99034. At 120 calls the month loses 450.17472.
+At 15 % freight the old 0.6 berth still leaves −4,185.58152.
+The Forged pilot spends 0.2638944 and reaches 78.9444224 pc. With a
+dry tank the escort spends 22.611904 for 80 pc. Both clocks are tested.
+
+**Repeat with 19 %.** Net profit of the full S after the call and return,
+in cold fuel. The last column changes every good in turn. Only the last
+row passes both the movement and profit tests.
+
+| Work | Maximum factor | Young | Old | Empty | Hoarded | Lowest of 62 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 50 % | 2.04082 | −5.76548 | −18.10091 | −12.91784 | −27.21456 | −33.11464 |
+| 70 % | 1.58333 | +10.05384 | −11.02794 | −7.72567 | −12.85455 | −32.04716 |
+| 90 % | 1.20000 | +53.15369 | +39.02402 | +32.04319 | +42.29180 | +15.05147 |
+
+**The bill.** Amount and share of the outgoing load at equal shares.
+Landing, one day at the quay and the alternative of parking are each
+zero on every hull. The pump replaces the outgoing burn. A dash means
+there is no load against which to measure a share.
+
+| Hold | Pump | Provisions | One point | Call | Net after return |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S full | 10.71 (4.41 %) | 0.627 (0.26 %) | 9.639 (3.97 %) | 20.976 | +39.024 |
+| S half | 9.52 (7.84 %) | 0.592 (0.49 %) | 9.639 (7.93 %) | 19.751 | +6.749 |
+| S empty | 7.14 (—) | 0.533 (—) | 9.639 (—) | 17.312 | −23.312 |
+| M full | 21.42 (4.41 %) | 2.472 (0.51 %) | 9.639 (1.98 %) | 33.531 | +87.469 |
+| M half | 17.85 (7.35 %) | 2.305 (0.95 %) | 9.639 (3.97 %) | 29.794 | +24.206 |
+| M empty | 14.28 (—) | 2.132 (—) | 9.639 (—) | 26.051 | −38.051 |
+| L full | 53.55 (2.75 %) | 11.866 (0.61 %) | 9.639 (0.50 %) | 75.055 | +434.445 |
+| L half | 44.625 (4.59 %) | 10.988 (1.13 %) | 9.639 (0.99 %) | 65.252 | +174.498 |
+| L empty | 35.7 (—) | 10.232 (—) | 9.639 (—) | 55.571 | −85.571 |
+
+For the old S, holding the return cargo in the same three containers,
+the break-even exchange is 0.69994 T of food per tonne of water. The
+trial takes 0.8 T. Below the threshold the bargain loses money.
+
+The poor port has the hot starter grant, a working workshop and quay
+and the resident floor. It cannot deliver preserved food or repair.
+On the full S it takes 10.98012 for 9.22699 supplied. The rich port
+also holds 100 T each of preserved food and light steel. It takes
+20.97598 for 17.62687. Both keep 19 % on the goods supplied in the
+posted currency. Owner discounts, chosen conversion rates and freight
+can consume it. A solo S skipping the pump pays the other services from
+its hot tank and comes home with 31.73402 units. Charge every unit spent
+or burned at home value. Profit is +40.73402. Across the 62 changes the
+solo S keeps at least 30.70742 units on return and +16.76147 profit.
+In the variant with a second S on site the largest refill bill is 11.781.
+
+**Paying in another fuel.** Reprice each material in every other accepted
+fuel, except the fuel being sold, for the same 62 changes. The port
+converts the posted charge at one rounded rate. It can replace the material
+at another. The 1,178 comparisons give 12.92857 % to 28.28200 % over the
+cost of the material in that second fuel. In the least favourable case a
+world hoards cold fuel and the repair in heavy steel is paid in hot fuel.
+The posted 19 % is exact in the asked good. All other payments at the
+proposed rates still cover replacement. Even assigning the least profitable
+fuel to each line leaves the weakest full month at +88.80634. Three and
+four significant digits narrow the spread to 18.23500–19.56754 % and
+18.94937–19.07160 %, with +66.80342 and +72.57847 at worst. Keep the two
+digits of EXCHANGE §11.7. Neither extra precision nor a new conversion
+rule is needed for these bounds.
+
+**Fixed charge.** A landing of 1,500 kg of ore on every hull would take
+43.5 cold units, leaving −4.476, +43.969 and +390.945 on the three full
+holds. Keep free landing as proposed. A host could ask 1,000 kg instead,
+leaving +10.024 on the full S in that case. No new rule by hull size.
+
+**First trip.** The first S draws 60 of 150 units at home and keeps its
+200 days of stores. Cross all three pilots, drives and fills at 150 and
+240 pc. Of 54 departures, 36 reach the neighbour. A second S with the
+right payment fuel can fill 18 back to the top. A hot S full at 150 pc
+has 3.75 left. Filling costs 66.9375, above that payer's tank. Taking
+only enough to return empty costs 40.1625. At 240 pc even the empty hot
+S arrives dry and needs 71.4 to return. A matching fuel cannot buy
+itself and an unreachable port makes no sale. No change to flight.

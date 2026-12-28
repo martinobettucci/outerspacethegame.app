@@ -1,15 +1,16 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Anchor, ArrowDownToLine, ClipboardList, PackageOpen, Pencil, ShieldCheck, Warehouse, Wrench } from 'lucide-react';
 import {
-  ALL_RESOURCE_IDS, EXCHANGE_MAX_T, isPortSupply, PORT_MATERIALS, PORT_READING_DAYS, PORT_SERVICES,
+  ALL_RESOURCE_IDS, EXCHANGE_MAX_T, EXCHANGE_MIN_T, isPortSupply, KG_PER_TONNE, portPriceBasis, PORT_MATERIALS, PORT_READING_DAYS, PORT_SERVICES,
   portPriceFor, validExchangeQuantity, WORK_KEPT_DAYS, type AllyPrice, type PortBoard, type PortMaterial,
   type PortService, type PortSetting,
 } from '@atg/shared';
 import type { ShipView } from '../api';
 import { ResourceIcon } from '../components/InventoryVisuals';
-import { routeValue } from '../i18n/issuedNames';
-import { available, chosenFood, decimal, linesFor, shipName, useCounter, type Choice } from './counter';
+import { kgText, storedKg } from './kilograms';
+import { available, chosenFood, linesFor, shipName, useCounter, type Choice } from './counter';
 
 type Owned = PortBoard & { management: NonNullable<PortBoard['management']> };
 type Editor = { board: Owned; save: (input: PortSetting) => void; busy: boolean };
@@ -21,14 +22,17 @@ function Badge({ service }: { service: PortService }) {
 }
 
 function ServiceEditor({ board, busy, save, service, close }: Editor & { service: PortService; close: () => void }) {
-  const { t, lang, each, price, serviceName, resourceName } = useCounter();
+  const { t, lang, each, price, serviceName, resourceName, number } = useCounter();
+  const help = useId();
   const first = board.management.settings[service];
   const [mode, change] = useState(first.mode);
   const [ally, grant] = useState(first.ally);
   const posted = board.prices[service], proposed = board.management.proposed[service];
   const [resource, ask] = useState(posted.resource);
-  const [input, write] = useState(posted.unitT ? routeValue(posted.unitT, lang) : '');
-  const unitT = decimal(input);
+  const [input, write] = useState(() => posted.unitT ? kgText(posted.unitT, lang, service) : '');
+  const unchangedGood = first.mode === 'fixed' && resource === posted.resource;
+  const unitT = storedKg(input, service, unchangedGood ? posted.unitT : undefined);
+  const legacy = unitT === posted.unitT && Number.isNaN(storedKg(input, service));
   const valid = mode !== 'fixed' || validExchangeQuantity(unitT);
   const base = mode === 'default' ? proposed : { resource, unitT: mode === 'gift' ? 0 : unitT };
   const submit = () => {
@@ -37,7 +41,7 @@ function ServiceEditor({ board, busy, save, service, close }: Editor & { service
   };
   return <section className="hw-block">
     <h3 className="hw-block__title"><Badge service={service} />{serviceName(service)} · {each(service)}</h3>
-    <p>{t.proposal} · {price(proposed)}</p>
+    <p>{t.proposal} · {price(service, proposed)}</p>
     <fieldset className="port-form" disabled={busy}>
       <label>{t.mode}
         <select className="port-mode" value={mode} onChange={e => change(e.target.value as typeof mode)}>
@@ -56,16 +60,20 @@ function ServiceEditor({ board, busy, save, service, close }: Editor & { service
               <option key={key} value={key}>{resourceName(key)}</option>)}
           </select>
         </label>
-        <label>{t.charge}
+        <label>{t.charge} · {each(service)}
           <input className="port-charge" inputMode="decimal" autoComplete="off" value={input}
-            onChange={e => write(e.target.value)} />
+            aria-invalid={!valid} aria-describedby={help} onChange={e => write(e.target.value)} />
         </label>
       </>}
     </fieldset>
-    {valid ? <dl>
-      <div><dt>{t.tariff}</dt><dd>{price(base)}</dd></div>
-      <div><dt>{t.allies}</dt><dd>{price(portPriceFor(base, ally, 'ally'))}</dd></div>
-    </dl> : <p className="port-note">{t.positive}</p>}
+    {mode === 'fixed' && <p id={help} className={valid ? undefined : 'port-note'}>
+      {unitT > EXCHANGE_MAX_T ? t.range(number(EXCHANGE_MIN_T * KG_PER_TONNE), number(EXCHANGE_MAX_T * portPriceBasis(service)))
+        : !valid ? t.positive + ' ' + t.gram : legacy ? t.legacy : t.gram}
+    </p>}
+    {valid && <dl>
+      <div><dt>{t.tariff}</dt><dd>{price(service, base)} · {each(service)}</dd></div>
+      <div><dt>{t.allies}</dt><dd>{price(service, portPriceFor(base, ally, 'ally'))} · {each(service)}</dd></div>
+    </dl>}
     <div className="port-actions">
       <button type="button" className="hw-key" disabled={busy} onClick={close}>{t.cancel}</button>
       <button type="button" className="hw-key port-save" disabled={busy || !valid} onClick={submit}>
@@ -76,11 +84,12 @@ function ServiceEditor({ board, busy, save, service, close }: Editor & { service
 }
 
 function Floor({ board, save, busy }: Editor) {
-  const { t, lang, number, tonnes, resourceName } = useCounter();
+  const { t, lang, number, mass, resourceName } = useCounter();
+  const help = useId();
   const [reserve, pick] = useState<PortMaterial>('steel_l');
-  const previous = (key: PortMaterial) => routeValue(board.management.reserves[key] ?? 0, lang);
+  const previous = (key: PortMaterial) => kgText(board.management.reserves[key] ?? 0, lang);
   const [value, write] = useState(() => previous(reserve));
-  const tons = decimal(value);
+  const tons = storedKg(value, undefined, board.management.reserves[reserve]);
   const valid = tons >= 0 && tons <= EXCHANGE_MAX_T;
   return <section className="hw-block">
     <h3 className="hw-block__title"><ShieldCheck size={18} aria-hidden />{t.keep}</h3>
@@ -93,16 +102,18 @@ function Floor({ board, save, busy }: Editor) {
           write(previous(key));
         }}>
           {PORT_MATERIALS.map(key => <option key={key} value={key}>
-            {resourceName(key)} · {tonnes(board.management.reserves[key] ?? 0)}
+            {resourceName(key)} · {mass(board.management.reserves[key] ?? 0)}
           </option>)}
         </select>
       </label>
       <label>{t.minimum}
         <input className="port-floor" inputMode="decimal" autoComplete="off" value={value}
-          onChange={e => write(e.target.value)} />
+          aria-invalid={!valid} aria-describedby={help} onChange={e => write(e.target.value)} />
       </label>
     </fieldset>
-    {!valid && <p className="port-note">{t.range(number(0), number(EXCHANGE_MAX_T))}</p>}
+    <p id={help} className={valid ? undefined : 'port-note'}>
+      {!valid && t.range(number(0), number(EXCHANGE_MAX_T * KG_PER_TONNE))} {t.gram}
+    </p>
     <button type="button" className="hw-key port-save" disabled={busy || !valid}
       onClick={() => save({ reserve, tons })}>{busy ? t.saving : t.save}</button>
   </section>;
@@ -157,7 +168,7 @@ export function Tariff({ board, ship, order }: {
         <Badge service={key} />
         <div>
           <h4>{serviceName(key)} <small>· {each(key)}</small></h4>
-          <strong>{price(shown)}</strong>
+          <strong>{price(key, shown)}</strong>
           {rule && <small>{t.allies} · {t[rule.ally]} · {t[rule.mode]}</small>}
         </div>
         {(rule || canBuy) && <button className="hw-key" type="button" onClick={() => order(key)}

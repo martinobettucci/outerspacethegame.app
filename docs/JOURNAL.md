@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # ATG — Decision JOURNAL (raw log)
 
@@ -11954,3 +11955,43 @@ The complete opening with 4 T of ore on both placements takes 67 T. Its margin w
 The build, the four package type checks and 91 configuration checks pass. The unit runs give 2,939 shared, 3,679 server and 10,838 client passes. Ten server cases that run deployment or database programs stay outside this run. The sound check covers 4,304 files with none missing. The six catalogue portraits and two plan reliefs use the actual meshes. Inspection of their offline renders caught frost hiding the glass on the cold world.
 
 With a fixed population and an in-memory queue, 48 eight-day runs at ×1 and ×3600 cover 2,304 weather deadlines. Prompt and delayed work leave identical stocks. Rounding each deadline to a millisecond changes the forecast by less than 0.000037 cells per run. Migration 145, stock comparisons in the database, the four prepared worlds and the journey in both languages on three screens await a live run. The moving parts, pictures and loops still need review in play. O1.59 covers the two interiors.
+
+## 2026-12-28 — A price for a small load (O3.13)
+
+The owner wants to type a few kilograms and compare the offer with the
+cost of carrying a load. Use one field in kilograms and a price for
+100 kg of provisions. An order for a smaller amount pays its share.
+Keeping storage and signatures in tonnes protects existing prices,
+open repairs and receipts. Do not change the unit of a hull point,
+tank unit, landing or day begun.
+
+Measure the cost in working days from the live rules, then compare
+the three weights before choosing one. Keep the calculation on the
+server. A single world must never double a quote, even across opposite
+extremes. That leaves a captain able to budget at most twice a previous
+offer. Test the ordinary loaded trip with payment for stocks, the way
+back and a point of work. Check empty holds, a newcomer and scarce stock
+separately. A host's voluntary price can always dissuade a visitor.
+The game imposes no new price by hull size.
+
+Rounds 64–66 select 90 % on work and a symmetric limit on the market
+basket. At 70 % a loaded small hauler still loses 11.03 on the ordinary
+exchange. Retain the traffic test of Round 61. At 18 % a full workshop
+can lose 149.08 over the month when one world hoards light steel.
+Choose 19 % on supplies and steel, the first whole percentage that
+covers this case as well. Keep movement free by default. Fixed prices
+and signed advances keep their terms. See BALANCE_LOG for the limits of
+the trial and the case against a flat landing charge.
+
+Review and refusal now agree even when the tank runs short by less than
+a gram. A missing 0.05 g reads as 0.00005 kg. A sweep of 452,052 field
+conversions preserves the last gram in both languages, including the
+switch to tonnes and the largest price on each of the thirteen lines.
+
+Types and build pass. The local suites pass 3,073 shared tests, 3,766
+server tests and 10,949 client tests. Ten cases that start deployment
+programs or attempt a database connection are excluded. The build
+checks the modules entering the client. A separate scan finds none of
+the private names or eleven distinct raw costs in the 5,097 files.
+All 91 campaign configuration checks pass. The database trials at ×1
+and ×3600 and the six played journeys with picture review remain open.

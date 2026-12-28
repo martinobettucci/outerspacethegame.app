@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
+/** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @verifies docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/BOURSE.md §§3, 5 */
 import { randomUUID } from 'node:crypto';
@@ -12,6 +14,7 @@ import { destroyShip } from '../../src/services/combatDamage.js';
 import { exchangeTransaction } from '../../src/services/exchangeBase.js';
 import { proposedRates } from '../../src/services/fuelRates.js';
 import { BourseSite, exchangeLab, world, type Trader } from './bourseFixtures.js';
+import { publicPrices } from '../pricePrivacy.js';
 
 let lab: Awaited<ReturnType<typeof exchangeLab>>;
 let s: BourseSite;
@@ -34,7 +37,10 @@ const taken = (lines: BoursePaidLine[] | undefined, resource: string) => {
   const found = line(lines, resource);
   return found.principalMt + found.bondMt;
 };
-const cost = (quote: BourseFuelQuote | undefined, fuel: StarFuel) => quote!.costs.find((c) => c.resource === fuel)!;
+const cost = (quote: BourseFuelQuote | undefined, fuel: StarFuel) => {
+  publicPrices({ body: JSON.stringify(quote) });
+  return quote!.costs.find((c) => c.resource === fuel)!;
+};
 const signed = (quote: BourseFuelQuote | undefined, resource: StarFuel) => ({ resource, maxT: t(cost(quote, resource).mT) });
 const trips = async (player: string, resource: string) => (await lab.pool.query(
   `SELECT coalesce(sum(owed_mt),0)::int AS owed, coalesce(sum(bond_mt),0)::int AS bond
@@ -118,7 +124,8 @@ describe.each([1, 3600])('Fuel on the Exchange at ×%i', (scale) => {
     const { owner, visitor } = s;
     await s.stock(visitor.home, 'carbon', 0.6);
     await s.sign(owner, resting());
-    const fuel = { resource: 'fuel_cold', maxT: 10 };
+    // Sign enough to check the empty depot, even when the quote goes up.
+    const fuel = { resource: 'fuel_cold', maxT: 100 };
     const rest = await s.sign(visitor, { ...immediate(), hours: 24, fuel });
     expect(rest.receipt).toMatchObject({ ok: false, refusal: 'fuel_immediate_only' });
     await s.post(visitor, 'order', { ...immediate(), fuel: { resource: 'ore', maxT: 10 } }, 400);
@@ -147,7 +154,9 @@ describe.each([1, 3600])('Fuel on the Exchange at ×%i', (scale) => {
     const buys = (get: string, mT: number) => ({
       bodyId: s.place, give: 'ore', get, mT, price: 1_000_000, hours: 0, depot: world(visitor.home),
     });
-    for (const [good, mT] of [['fuel_cold', 5000], ['carbon', 500]] as const) {
+    // Half the world stock must cover the ore for both lots and their bonds.
+    await s.stock(visitor.home, 'ore', 60);
+    for (const [good, mT] of [['fuel_cold', 20_000], ['carbon', 500]] as const) {
       await s.sign(owner, sells(good, mT));
       expect((await s.sign(visitor, buys(good, mT))).receipt.ok).toBe(true);
     }
@@ -262,9 +271,10 @@ describe.each([1, 3600])('Fuel on the Exchange at ×%i', (scale) => {
     expect(await premiumRow(ref.optionId)).toMatchObject([{ resource: 'fuel_hot', fuel: null, fuel_mt: null }]);
   });
 
+  const rewardStock = 30;
   async function shipment() {
     await s.cross();
-    await fuelled(s.visitor, 10);
+    await fuelled(s.visitor, rewardStock);
     await s.stock(s.visitor.home, 'carbon', 0.4);
     return (await s.shipment(s.visitor)).id;
   }
@@ -291,12 +301,12 @@ describe.each([1, 3600])('Fuel on the Exchange at ×%i', (scale) => {
     const asked = await s.post<BourseOfferReceipt>(visitor, 'offer/preview', offered(tripId));
     expect(asked).toMatchObject({ ok: false, refusal: 'insufficient_stock', missingMt: 303 });
     // A reward has no bond: the fuel is the missing part at the rate.
-    expect(cost(asked.fuel, 'fuel_cold')).toMatchObject({ mT: rules.bourseFuelMt(303, rate), roomMt: 5000 });
+    expect(cost(asked.fuel, 'fuel_cold')).toMatchObject({ mT: rules.bourseFuelMt(303, rate), roomMt: rewardStock * 1000 / 2 });
     await s.post(visitor, 'offer', offered(tripId), 409);
     const low = { resource: 'fuel_cold', maxT: t(cost(asked.fuel, 'fuel_cold').mT - 1) };
     await s.post(visitor, 'offer', { ...offered(tripId), fuel: low }, 409);
     await s.post(pilot, 'offer/preview', offered(tripId), 404);
-    await expectHeld(0.4, 10);
+    await expectHeld(0.4, rewardStock);
 
     const { fuelMt, fuel } = await offer(tripId);
     const preview = await s.post<BourseOfferReceipt>(visitor, 'offer/preview', offered(tripId), 409);
@@ -304,10 +314,10 @@ describe.each([1, 3600])('Fuel on the Exchange at ×%i', (scale) => {
     expect(await s.shipment(visitor)).toMatchObject({
       reward: { resource: 'carbon', mT: 200 }, rewardFuel: { resource: 'fuel_cold', mT: fuelMt },
     });
-    await expectHeld(0.2, 10 - t(fuelMt));
+    await expectHeld(0.2, rewardStock - t(fuelMt));
     await s.post(visitor, 'unoffer', { tripId });
     await s.post(visitor, 'unoffer', { tripId }, 409);
-    await expectHeld(0.4, 10);
+    await expectHeld(0.4, rewardStock);
 
     await s.post(visitor, 'offer', { ...offered(tripId), fuel });
     await s.stop(pilot, place);
@@ -320,7 +330,7 @@ describe.each([1, 3600])('Fuel on the Exchange at ×%i', (scale) => {
       [part.tripId])).toEqual({ good: 80, fuel: share });
     expect(await s.row('SELECT reward_mt::int AS good,reward_fuel_mt::int AS fuel FROM bourse_trips WHERE id=$1',
       [tripId])).toEqual({ good: 120, fuel: fuelMt - share });
-    await expectHeld(0.2, 10 - t(fuelMt));
+    await expectHeld(0.2, rewardStock - t(fuelMt));
     await s.stop(pilot, place);
     await s.post(pilot, 'deliver', { tripId: part.tripId });
     await s.post(pilot, 'deliver', { tripId: part.tripId }, 404);
@@ -328,7 +338,7 @@ describe.each([1, 3600])('Fuel on the Exchange at ×%i', (scale) => {
     expect(await s.claims(pilot, place, 'fuel_cold', 'bourse_freight')).toBeCloseTo(t(share), 9);
     // The sender takes back what was not loaded, to the kilogram.
     await s.post(visitor, 'unoffer', { tripId });
-    await expectHeld(0.32, 10 - t(share));
+    await expectHeld(0.32, rewardStock - t(share));
   });
 
   it('returns both parts of a reward when its convoy burns', async () => {
@@ -346,7 +356,7 @@ describe.each([1, 3600])('Fuel on the Exchange at ×%i', (scale) => {
       await destroyShip(c, hull, point, Date.now());
     });
     await s.check();
-    await expectHeld(0.4, 10);
+    await expectHeld(0.4, rewardStock);
     expect(await s.shipment(visitor)).toMatchObject({ reward: null });
     expect((await s.shipment(visitor)).rewardFuel).toBeUndefined();
   });
@@ -363,7 +373,7 @@ describe.each([1, 3600])('Fuel on the Exchange at ×%i', (scale) => {
     await conquest();
     await s.check();
     expect((await s.shipment(visitor)).reward).toBeNull();
-    for (const [resource, total] of [['carbon', 0.4], ['fuel_cold', 10]] as const) {
+    for (const [resource, total] of [['carbon', 0.4], ['fuel_cold', rewardStock]] as const) {
       expect(await tons(visitor.home, resource) + await s.claims(visitor, visitor.home, resource, 'plunder'))
         .toBeCloseTo(total, 6);
     }
