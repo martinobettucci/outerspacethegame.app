@@ -382,6 +382,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-81"></a>
 - [x] O6.81 · A filter for the robotic voice of the Forged. Serves O1.79. DAT §14.130. `finish` of `scripts/voice-batch.mjs` accepts `afftfilt`, with a closed grammar for its expressions. Proof: a test that accepts the two real settings and one that refuses each expression outside the grammar.
 
+<a id="O6-90"></a>
+- [ ] O6.90 · Phone screens and short labels. Seven entries of INCONSISTENCY_REPORT, each closed by its own proof: Fleet and Defense stay inside the width of a phone; the first-steps sentence leaves the chosen plot free on the three sizes; the stage of a work is read as soon as its sheet opens; the first framing of a colony leaves the piers clear of the header; the state of fire stands in the first visible part of a watch; engine names come from the catalogue in both languages; the narrow resource reading keeps its headings whole and three decimals at most. DAT §14.171, DESIGN_SYSTEM_APP §14.172, MANUAL_PLAN §10.150. Mission `phone-fit`.
+
 <a id="O6-89"></a>
 - [x] O6.89 · The reading of the places is the same from a clone. Reported by the game session, 2026-12-28. DAT §14.75. Measured at 00:48: from `.tmp/claude/integration/repo2`, `scripts/ventilation.mjs` counted no Codex agent and two deliveries to integrate; from the root, four agents and none. It read the register and the mission folders of the clone. A script under `.tmp/` now reads those of the project that holds it. Money was right: its registers are in the user's folder. Proof on 2026-12-28: 59 tests, one of which runs the script from a copy and fails on the former code; the suites of the dashboard, the missions, the purse and the media; the same reading from a clone and from the root.
 
