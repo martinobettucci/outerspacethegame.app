@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/SCHEMA.md §164 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
@@ -103,10 +104,12 @@ export async function openWorks(client: pg.PoolClient, bodyId: string, forUpdate
 }
 
 export function workRow(r: pg.QueryResultRow): SiteWork {
+  const signed: SignedPace | undefined = r.kind === 'build' || r.kind === 'level'
+    ? r.terms ?? priorTerms(r.target ?? 1, Number(r.total_ms)) : undefined;
   return {
-    ...((r.kind === 'build' || r.kind === 'level') && {
+    ...(signed && {
       workers: r.workers ?? 0, requestedWorkers: r.requested_workers ?? 0, learned: r.learned ?? [],
-      signed: r.terms ?? priorTerms(r.target ?? 1, Number(r.total_ms)),
+      signed, noCrewMs: noCrewMs(signed, r.learned ?? []),
     }),
     ...(r.progress_step && { step: r.progress_step }),
     // A ship can leave or be lost. Its lazy hull repair and the steel
@@ -129,6 +132,11 @@ export function workRow(r: pg.QueryResultRow): SiteWork {
   };
 }
 
+/** What the whole site would take with no workers, the pace at which a start
+ * is measured. The trade saving needs workers, so no census enters here. */
+const noCrewMs = ({ level, industry, engineer, dayMs: day }: SignedPace, learned: readonly string[]) =>
+  constructionPace(level, constructionTerms(industry, engineer, 0, 0, learned), 0, day).totalMs;
+
 /** Older sites know their original quote but not its separate terms. */
 function priorTerms(level: WorkLevel, totalMs: number): SignedPace {
   const day = dayMs();
@@ -138,7 +146,8 @@ function priorTerms(level: WorkLevel, totalMs: number): SignedPace {
 
 /** Called *after* settling the old lines. Buildings have first claim. Waiting
  * sites keep their workers. If there are fewer adults now, the oldest crews
- * keep their places first. Only the player's order can increase a crew. */
+ * keep their places first. Only the player's order can increase a crew. A
+ * suspended site holds nobody and remembers the crew that was ordered. */
 export function paceSites(
   works: readonly WorldWork[], local: { available: number; engineers: number; adults: number },
 ): WorldWork[] {
@@ -147,14 +156,14 @@ export function paceSites(
     if (w.kind === 'school') return w;
     const signed = w.signed;
     if (!signed || w.kind === 'generic') return w;
-    const released = workDone(w) || w.state === 'suspended';
+    const done = workDone(w), released = done || w.state === 'suspended';
     const workers = released ? 0 : Math.min(w.workers ?? 0, left);
     left -= workers;
     const { level, industry, engineer, agreed } = signed;
     const terms = constructionTerms(industry, engineer, local.engineers, local.adults, w.learned ?? []);
     if (agreed) terms.agreed = true;
-    const current = { ...w, workers, terms };
-    if (released) return { ...current, requestedWorkers: 0 };
+    const current = { ...w, workers, terms, noCrewMs: noCrewMs(signed, w.learned ?? []) };
+    if (released) return done ? { ...current, requestedWorkers: 0 } : current;
     return changePace(current, constructionPace(level, terms, workers, signed.dayMs).totalMs);
   });
 }
@@ -240,8 +249,8 @@ export interface ServedWorks {
 /** The same unrounded store and queue for every review. */
 export function worksStore(served: ServedWorks, stock: Goods): SchoolStore {
   return { stock, base: served.base, kept: served.kept, study: served.school?.study, dayMs: dayMs(),
-    queue: workQueue(served.works, served.school).map(({ id, price, totalMs, doneMs, step, state, waitingFor, prepaid, menus, bill, portFloor, line, blocked, limitMs }) =>
-      ({ id, price, totalMs, doneMs, step, state, waitingFor, prepaid, menus, bill, portFloor, line, blocked, limitMs })) };
+    queue: workQueue(served.works, served.school).map(({ id, price, totalMs, noCrewMs, doneMs, step, state, waitingFor, prepaid, menus, bill, portFloor, line, blocked, limitMs }) =>
+      ({ id, price, totalMs, noCrewMs, doneMs, step, state, waitingFor, prepaid, menus, bill, portFloor, line, blocked, limitMs })) };
 }
 
 type ShiftRates = { stockRates: Goods; flows: ResourceFlow[]; depositRates?: Goods };
@@ -441,6 +450,8 @@ export interface WorkReading {
   /** Taken in a game day while the work runs. */
   perDay: ResourceBundle;
   waitingFor: ResourceId[];
+  /** While it waits: what the store needs of each lacking good to start. */
+  toStart?: ResourceBundle;
   /** Next stop at the present flows, with the goods that will be missing. */
   stop: { at: string; goods: ResourceId[] } | null;
   /** End at the present flows, stops included. Null when a good never comes. */
@@ -484,6 +495,7 @@ export function workReading(w: SiteWork, nowMs: number, { endMs, stop }: WorkOut
       : addBundles(toTonnes(w.price), w.order?.payload.prior ?? {}),
     taken: addBundles(toTonnes(w.prepaid ? w.price : usedGrams(w)), w.order?.payload.prior ?? {}),
     perDay: w.prepaid ? {} : workPerDay(w, dayMs()), waitingFor: w.waitingFor,
+    ...(w.state === 'waiting' && w.toStart && { toStart: w.toStart }),
     stop: stop && { at: new Date(nowMs + stop.atMs).toISOString(), goods: stop.goods },
     endsAt: awaiting || endMs === null ? null : new Date(nowMs + endMs).toISOString(),
     returns: workReturn(w),

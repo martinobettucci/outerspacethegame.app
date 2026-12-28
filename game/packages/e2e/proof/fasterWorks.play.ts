@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
+/** @verifies docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM_APP.md §14.158 */
 /** Fresh crews career, ×1. One language and view per visit. A separate
  * recording compares the same machine before, during and after a pause. */
 import { expect as check, test, type Locator, type Page } from '@playwright/test';
@@ -146,6 +147,9 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(panel.getByRole('timer')).toHaveCount(0);
       await expect(dial).toHaveCount(0);
       await expect(account).not.toContainText(/an hour|a day|par jour|par heure/);
+      // The crew was called back first: nobody returns.
+      await expect(account).toContainText(say('No workers or goods are used.', 'aucune matière prise.'));
+      await expect(account).not.toContainText(/return when you resume|reviennent à la reprise/);
       const paid = await account.locator('li strong').allTextContents();
       const stage = await panel.locator('.site-stage strong').innerText();
       await wheelTo(account.locator('.works-account__state'));
@@ -231,12 +235,30 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(toggle).toHaveAccessibleName(resume);
       await expect(toggle).toBeFocused();
       await expect(account).toContainText(say('building stays closed', 'bâtiment reste fermé'));
+      // The suspended site holds nobody and says who comes back.
+      const crew = WORK_CREWS[1] + 'k';
+      await expect(account).toContainText(say(crew + ' workers return when you resume.', crew + ' ouvriers reviennent à la reprise.'));
+      await expect(account).not.toContainText(/Only |Il reste /);
       await shot('09-level-suspended');
       await close();
       const warehouseRow = rows.filter({ hasText: /warehouse|entrepôt/i });
       await expect(warehouseRow).toContainText(stopped);
       await press(warehouseRow.getByTestId('work-toggle'));
       await expect(warehouseRow.getByTestId('work-toggle')).toHaveAccessibleName(new RegExp('^' + stop));
+      // The crew of the order is back on the site, without choosing it again.
+      await press(warehouseRow.locator('[data-work-site]'));
+      await expect(account).toHaveAttribute('data-state', 'running');
+      await expect(dial).toHaveValue(String(WORK_CREWS[1]));
+      await expect(account).toContainText(say(crew + ' adults on site.', crew + ' adultes sur place.'));
+      await wheelTo(account.locator('.works-account__state'));
+      await shot('09-level-resumed');
+      // Call them back so that the next order finds enough free adults.
+      await wheelTo(dial);
+      await reach(page, dial);
+      await page.keyboard.press('Home');
+      await press(button(panel, say('Call the workers back', 'Rappeler les ouvriers')));
+      await expect(account).not.toContainText(crew);
+      await close();
 
       // Place another depot on an empty plot. The slider remains a draft until the signed order.
       const card = page.locator('.ls-card-dock article[data-plan="depot"]');

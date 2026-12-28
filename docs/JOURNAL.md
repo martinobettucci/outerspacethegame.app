@@ -12952,3 +12952,45 @@ pass. The catalogue decodes 4,408 files with none missing. The saved-world
 checks cover both views at either clock speed. The visit measures each
 factory through a cycle long enough for the team on duty. Running the
 service checks and visits, reviewing the films and listening remain open.
+
+## 2026-12-28 — A crew never delays a start, resuming brings it back (O5.42)
+
+Seen in play at x60: a spaceport ordered with 20 workers waited for ore,
+started once suspended and resumed, and had lost its crew. The amount
+needed to start was one hour at the pace of the crew, and a site released
+by a suspension forgot the number asked.
+
+**Start.** The amount is now one hour at the pace without workers, carried
+on the paced work so that the server, the review and the panel agree. The
+stop threshold is unchanged. A pure run of ten game days, level 1
+spaceport, ore alone, with a store that refills at a steady rate, counted
+the turns between running and waiting. Pace without workers: 80 T of ore
+a day. Pace with 20 workers: 114.3 T.
+
+| Production, T/day | 0.8 | 20 | 40 | 72 | 79 | 80 | 114 |
+|---|---|---|---|---|---|---|---|
+| Before, no crew | 4 | 122 | 244 | 439 | 482 | 1 | 1 |
+| Before, 20 workers | 2 | 84 | 170 | 307 | 337 | 341 | 487 |
+| After, no crew | 4 | 122 | 244 | 439 | 482 | 1 | 1 |
+| After, 20 workers | 4 | 134 | 321 | 1295 | 1421 | 1439 | 2051 |
+
+With the new amount alone, a crewed work fed at 80 T a day or more turned
+every few milliseconds and the run ran out of memory. A crewed work
+therefore also needs what it takes beyond production in 15 game minutes at
+its own pace. Kept out: 2 minutes (up to 28,609 turns) and 10 minutes (up
+to 3,191). 30 minutes halves the worst case but raises the amount from
+about 57 % of the pace without workers, against 86 % at 15 minutes.
+
+**Crew.** The number asked stays on a suspended work and resume posts it,
+or as many as are free. The number is not replaced by what is left after
+deaths: the player asked for it. Today the crews of running works go with a
+world that changes hands, and a suspended work has none. A new owner must
+not get a crew from an order of the former one, so a trigger clears the
+number on any change of title. The constraint of migration 154 refused a
+number on a suspended work: migration 164 was needed.
+
+**Screens.** The panel says the amount needed to start and the crew that
+returns. The work list and the ledger keep the names of the goods.
+
+Database tests, migration 164 and the played visit are written and wait for
+a database and a browser.

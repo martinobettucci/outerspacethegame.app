@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
+/** @verifies docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/DAT.md §14.143 | docs/MANUAL_PLAN.md §10.127 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -88,6 +89,38 @@ describe('the goods of a work under way', () => {
     expect(html).toContain('33% built');
     expect(html).not.toContain('role="timer"');
     expect(line(work({ state: 'held' }), 'fr')).toContain('À l’arrêt avec ce monde');
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O5-42 | docs/DESIGN_SYSTEM_APP.md §14.158 */
+describe.each(['en', 'fr'] as const)('the start and the crew of works in %s', lang => {
+  const plain = (reading: WorkReading) => show(reading, lang).replace(/<[^>]*>/g, ' ');
+  const count = (text: string, part: RegExp) => text.match(part)?.length ?? 0;
+
+  it('says how much of a lacking good starts the work, and nothing more', () => {
+    const waiting = work({ state: 'waiting', waitingFor: ['ore'], toStart: { ore: 0.8 }, endsAt: null });
+    const line = lang === 'fr' ? 'Attend : Minerai, 0,8 T pour démarrer' : 'Waits for: Ore, 0.8 T needed to start';
+    expect(show(waiting, lang)).toContain(line);
+    // Once on the screen and once for the reader: no second sentence.
+    expect(count(plain(waiting), /0[.,]8 T/g)).toBe(2);
+    const two = work({ state: 'waiting', waitingFor: ['ore', 'silicon'], toStart: { ore: 2.5 }, endsAt: null });
+    expect(show(two, lang)).toContain(lang === 'fr' ? '2,5 T pour démarrer; Silicium' : '2.5 T needed to start; Silicon');
+    // A list row keeps the goods alone: the panel beside it has the figure.
+    const row = renderToStaticMarkup(<StillWorks works={waiting} label="A" lang={lang} />);
+    expect(row).not.toMatch(/0[.,]8/);
+  });
+
+  it('tells a suspended work who comes back, never who is missing', () => {
+    const paused = work({ state: 'suspended', perDay: {}, endsAt: null, workers: 0, requestedWorkers: 20 });
+    const text = plain(paused);
+    expect(text).toContain(lang === 'fr'
+      ? 'Aucun ouvrier mobilisé, aucune matière prise. 20k ouvriers reviennent à la reprise.'
+      : 'No workers or goods are used. 20k workers return when you resume.');
+    expect(count(text, /20k/g)).toBe(1);
+    expect(text).not.toContain(lang === 'fr' ? 'Il reste' : 'Only 0k');
+    const alone = plain({ ...paused, requestedWorkers: 0 });
+    expect(alone).toContain(lang === 'fr' ? 'aucune matière prise.' : 'No workers or goods are used.');
+    expect(alone).not.toMatch(lang === 'fr' ? /reviennent/ : /return when/);
   });
 });
 

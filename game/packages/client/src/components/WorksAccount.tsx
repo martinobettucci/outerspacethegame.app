@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -54,6 +55,17 @@ export function takenNow(w: WorkReading, good: ResourceId, doneMs: number) {
   return Math.min(price, Math.max(w.taken[good] ?? 0, now));
 }
 
+/** On the panel of a work, each lacking good says what starts it. A good that
+ * an older work claims while the store holds enough keeps its name alone. */
+function toStartLabel(w: WorkReading, lang: Language) {
+  const figured = w.waitingFor.filter(good => w.toStart?.[good]);
+  if (!figured.length) return waitLabel(w, lang);
+  const words = accountLabels[lang];
+  const line = words.toStart(figured.map(good =>
+    `${resourceName(lang, good)}, ${workMass(w.toStart![good]!, lang, 'price')}`).join('; '));
+  return [line, ...w.waitingFor.filter(good => !w.toStart![good]).map(good => resourceName(lang, good))].join('; ');
+}
+
 function waitLabel(w: WorkReading, lang: Language) {
   const words = orderWords[lang];
   if (w.kind === 'port') return words.waitSteel;
@@ -70,10 +82,11 @@ export function WorksAccount({ works: w, lang }: { works: WorkReading; lang: Lan
   const time = (at: string) => remainingPair(Math.max(0, Date.parse(at) - now), basis, lang);
   const crew = crewWords[lang], posted = w.workers ?? 0;
   const wanted = w.requestedWorkers ?? 0;
-  const loss = wanted > posted ? crew.fewer(formatPeople(lang, posted), formatPeople(lang, wanted)) : '';
+  // A suspended work holds nobody: its crew is not missing.
+  const loss = face !== 'suspended' && wanted > posted ? crew.fewer(formatPeople(lang, posted), formatPeople(lang, wanted)) : '';
   const state = {
     suspended: crew.suspended, running: words.running, prepaid: words.prepaid, held: words.held,
-    waiting: waitLabel(w, lang),
+    waiting: toStartLabel(w, lang),
     short: w.stop ? words.runsShort(goodsList(w.stop.goods, lang), time(w.stop.at)) : '',
   }[face];
   return (
@@ -83,7 +96,7 @@ export function WorksAccount({ works: w, lang }: { works: WorkReading; lang: Lan
         <Icon size={15} aria-hidden />
         <span>
           <strong>{state}</strong>
-          {face === 'suspended' && <small>{crew.paused} {w.kind === 'level' && crew.level}</small>}
+          {face === 'suspended' && <small>{crew.paused(wanted ? formatPeople(lang, wanted) : '')} {w.kind === 'level' && crew.level}</small>}
           {loss ? (
             <small className="crew-dial__limit">{loss}</small>
           ) : posted > 0 && <small>{crew.posted(formatPeople(lang, posted))}</small>}

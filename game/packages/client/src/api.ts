@@ -243,6 +243,9 @@ export interface WorkReading extends WorkClock {
   taken: import('@atg/shared').ResourceBundle;
   perDay: import('@atg/shared').ResourceBundle;
   waitingFor: import('@atg/shared').ResourceId[];
+  /** @spec docs/BACKLOG.md#O5-42 | docs/DAT.md §14.190. While it waits: what
+   * the store needs of each lacking good to start. */
+  toStart?: import('@atg/shared').ResourceBundle;
   stop: { at: string; goods: import('@atg/shared').ResourceId[] } | null;
   endsAt: string | null;
   returns: import('@atg/shared').ResourceBundle;

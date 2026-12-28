@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/SCHEMA.md §164 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 
@@ -40,6 +41,7 @@
 
 ## [Non publié]
 
+- Les ouvriers ne retardent plus le démarrage d’un chantier, et la reprise après une suspension les ramène (O5.42).
 - Development clock (O6.91): Fleet, Defense and the ground operations open again when the clock can be set from Time.
 - Une station de pompage très abîmée qui produit encore un filet d’eau affiche « moins de 1 % du plein rythme » au lieu de 0 % (O1.59).
 

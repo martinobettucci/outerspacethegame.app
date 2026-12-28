@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
+/** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
@@ -1888,6 +1889,13 @@ export async function commandWork(
       await client.query('UPDATE works SET workers=$2, requested_workers=$2 WHERE id=$1', [id, order.workers]);
     } else {
       await switchOrder(client, w, order.action === 'suspend');
+      // The crew that was ordered comes back, or as many as are free.
+      if (order.action === 'resume' && w.state === 'suspended' && w.signed) {
+        const spare = spareHands(snap);
+        const workers = Math.min(w.requestedWorkers ?? 0, spare, WORK_CREWS[w.signed.level - 1]!);
+        checkCrew(w.signed.level, workers, spare);
+        await client.query('UPDATE works SET workers=$2 WHERE id=$1', [id, workers]);
+      }
     }
     const after = await recomputePlanetRates(client, bodyId, nowMs);
     const next = after!.works.works.find(site => site.id === id)!;

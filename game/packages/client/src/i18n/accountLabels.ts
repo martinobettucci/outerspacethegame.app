@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
 import { KG_PER_TONNE, localeFor, type Language } from '@atg/shared';
@@ -44,6 +45,7 @@ const en = {
   plate: 'Goods of the works',
   running: 'Under way',
   waiting: (goods: string) => 'Waits for: ' + goods,
+  toStart: (amounts: string) => `Waits for: ${amounts} needed to start`,
   waitingHint: 'The works start again by themselves when it comes back.',
   shortSoon: (goods: string) => 'Will run short: ' + goods,
   runsShort: (goods: string, time: string) => `Runs short in ${time}: ${goods}`,
@@ -88,6 +90,7 @@ const fr: typeof en = {
   plate: 'Matières des travaux',
   running: 'En cours',
   waiting: (goods) => 'Attend\u00a0: ' + goods,
+  toStart: (amounts) => `Attend\u00a0: ${amounts} pour démarrer`,
   waitingHint: 'Les travaux repartent seuls à son retour.',
   shortSoon: (goods) => 'Va manquer\u00a0: ' + goods,
   runsShort: (goods, time) => `Manque dans ${time}\u00a0: ${goods}`,

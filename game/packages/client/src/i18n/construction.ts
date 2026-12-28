@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 import { PREFABRICATION, PREFABRICATION_SAVING } from '@atg/shared';
 import { percentText } from './tradeLabels';
@@ -36,7 +37,7 @@ const en = {
   suspend: 'Suspend works',
   resume: 'Resume works',
   suspended: 'Suspended by you',
-  paused: 'No workers or goods are used. Only your order resumes the works, with no crew.',
+  paused: (back: string) => 'No workers or goods are used.' + (back && ` ${back} workers return when you resume.`),
   level: 'The building stays closed even if you suspend the works.',
   working: 'Adults on works',
   waitingCount: 'Of whom waiting for goods',
@@ -75,7 +76,7 @@ const fr: typeof en = {
   suspend: 'Suspendre les travaux',
   resume: 'Reprendre les travaux',
   suspended: 'Suspendu par vous',
-  paused: 'Aucun ouvrier mobilisé, aucune matière prise. Le chantier attend votre ordre pour reprendre, sans équipe.',
+  paused: back => 'Aucun ouvrier mobilisé, aucune matière prise.' + (back && ` ${back} ouvriers reviennent à la reprise.`),
   level: 'Le bâtiment reste fermé même si vous suspendez les travaux.',
   working: 'Adultes sur les chantiers',
   waitingCount: 'Dont en attente de matières',
@@ -93,24 +94,24 @@ export const studySaving = (lang: Language, key: string) =>
 
 const guideEn = {
   people: (gain: string, limit: string) =>
-    `Before you build or raise a level, move the slider to send free adults. A full crew saves ${gain} of the time. The review shows game time and your real wait. Each saving applies in turn, down to ${limit} of the normal duration. The same price comes out faster, so check the daily take and the first hour before you order.`,
+    `Before you build or raise a level, move the slider to send free adults. A full crew saves ${gain} of the time. The review shows game time and your real wait. Each saving applies in turn, down to ${limit} of the normal duration. The same price comes out faster, so check the daily take before you order. A larger crew does not raise what the works need to start, except by a little when your production almost covers them.`,
   crew: 'Full crew by target level',
   trade: (gain: string, share: string) =>
     `Engineers by trade are adults trained on this world. With a full crew they save up to another ${gain} when they make up ${share} of working-age adults. A smaller crew gets less help. Without a crew there is no trade saving. An engineer posted as a character has a separate effect agreed when the works begin.`,
   study: 'Each study takes effect on this world at once, even on works under way. Each line gives the total time saved by that research.',
   edit: `Population shows who is free, on site or waiting for goods. Workers cannot hold another job. They stay on site during a shortage. Open the building, move the slider and press “${en.apply}”. At zero, press “${en.recall}”. If adults leave, work goes on with fewer hands. Send replacements yourself. The crew is free when the work ends.`,
   stop: `In the works list or the building panel, press “${en.suspend}” next to abandon. The site goes dark and quiet. Its crew is free. The building stays closed, with no end date. Progress and payments stand. Nothing more leaves the store and nothing comes back. A delivery cannot restart this work.`,
-  resume: `Only “${en.resume}” restarts the work. It returns without a crew and waits if goods are missing. You can also abandon while suspended.`,
+  resume: `Only “${en.resume}” restarts the work. Its crew comes back, or as many adults as are free. It waits if goods are missing. You can also abandon while suspended.`,
 };
 const guideFr: typeof guideEn = {
   people: (gain, limit) =>
-    `Avant de construire ou de monter de niveau, déplacez le curseur pour envoyer des adultes libres. Une équipe complète réduit la durée de ${gain}. Le récapitulatif indique le temps en jeu et l’attente réelle. Les réductions se suivent, jusqu’à un minimum de ${limit} de la durée normale. Les mêmes matières partent plus vite. Vérifiez la quantité par jour et la première heure avant de confirmer.`,
+    `Avant de construire ou de monter de niveau, déplacez le curseur pour envoyer des adultes libres. Une équipe complète réduit la durée de ${gain}. Le récapitulatif indique le temps en jeu et l’attente réelle. Les réductions se suivent, jusqu’à un minimum de ${limit} de la durée normale. Les mêmes matières partent plus vite. Vérifiez la quantité par jour avant de confirmer. Une équipe plus grande n’augmente pas ce qu’il faut pour démarrer, sauf d’un peu quand votre production suffit presque aux travaux.`,
   crew: 'Équipe complète selon le niveau visé',
   trade: (gain, share) =>
     `Les ingénieurs de métier sont des adultes formés sur ce monde. Avec une équipe complète, ils font gagner jusqu’à ${gain} de plus quand ils représentent ${share} des adultes en âge de travailler. Une équipe réduite en profite moins. Sans ouvriers, ce gain disparaît. Le personnage spécialiste en poste apporte un gain distinct, fixé au départ du chantier.`,
   study: 'Chaque étude agit aussitôt sur ce monde, même sur les travaux en cours. Chaque ligne donne le gain total de cette recherche.',
   edit: `Population distingue les adultes libres, sur les chantiers et en attente de matières. Les ouvriers n’occupent aucun autre poste. Ils restent sur place en cas de pénurie. Ouvrez le bâtiment, déplacez le curseur et choisissez « ${fr.apply} ». À zéro, choisissez « ${fr.recall} ». Si des adultes partent, le chantier continue à effectif réduit. À vous d’envoyer des renforts. Les ouvriers sont libres à la fin des travaux.`,
   stop: `Dans la liste des travaux ou sur la fiche du bâtiment, choisissez « ${fr.suspend} » à côté de l’abandon. Le chantier s’éteint et se tait. Les ouvriers sont libres. Le bâtiment reste fermé, sans date de fin. Vous gardez l’avancement et les paiements acquis. Le chantier ne prend ni ne rend rien. Une livraison ne le relance pas.`,
-  resume: `Seule la touche « ${fr.resume} » relance le chantier. Il reprend sans équipe et attend si les matières manquent. Vous pouvez aussi abandonner les travaux suspendus.`,
+  resume: `Seule la touche « ${fr.resume} » relance le chantier. Son équipe revient, ou autant d’adultes qu’il y en a de libres. Il attend si les matières manquent. Vous pouvez aussi abandonner les travaux suspendus.`,
 };
 export const constructionGuide = { en: guideEn, fr: guideFr };

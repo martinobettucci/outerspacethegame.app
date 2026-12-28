@@ -2580,7 +2580,7 @@ DESIGN_GUIDE §6.0, FLIGHT §20. The fuel gauge of a ship in flight falls with t
 
 A construction and a level take their goods while they are built (DESIGN_GUIDE §6.0). The screens answer four questions with the same words: how much was taken, how much is still to take, what is waited for, when it ends. Every amount and every instant is computed by the shared rule or served; the screen never makes its own sum.
 
-**The review.** The price block is titled « Taken while it is built ». Each good has its total, what goes each day (also each hour for works shorter than a day), and what the store holds above the reserve of the residents. One sentence under it says what the store covers at the present flows: the whole work, or how long before it runs short and of what. Running short is an amber strip with an icon, read as a note, never a refusal: « The store runs short of ore in 14 hours. The works will stop, then start again by themselves when it comes back. » When the end is later than the plain duration, the same strip gives the expected end; when a good never comes, it says that no end can be foreseen. The same warning stands in short beside the key that orders, « Runs short in 14 hours: Ore », because a phone hides the price block under the fold. The line above the title says « Before you confirm », since nothing is paid yet. When the store does not cover the first hour, the same strip says it (O5.32), with each missing good, what it needs and what is available: the works can be ordered now, wait, then begin by themselves. Beside the key: « Will wait for: Light steel ». The key stays open, and so does the card of the building. The forecast counts the works already open, because the oldest is served first.
+**The review.** The price block is titled « Taken while it is built ». Each good has its total, what goes each day (also each hour for works shorter than a day), and what the store holds above the reserve of the residents. One sentence under it says what the store covers at the present flows: the whole work, or how long before it runs short and of what. Running short is an amber strip with an icon, read as a note, never a refusal: « The store runs short of ore in 14 hours. The works will stop, then start again by themselves when it comes back. » When the end is later than the plain duration, the same strip gives the expected end; when a good never comes, it says that no end can be foreseen. The same warning stands in short beside the key that orders, « Runs short in 14 hours: Ore », because a phone hides the price block under the fold. The line above the title says « Before you confirm », since nothing is paid yet. When the store does not cover the first hour at the pace without workers (O5.42), the same strip says it (O5.32), with each missing good, what it needs and what is available: the works can be ordered now, wait, then begin by themselves. Beside the key: « Will wait for: Light steel ». The key stays open, and so does the card of the building. The forecast counts the works already open, because the oldest is served first.
 
 **The panel of the building.** Under the state and the stage, one plate « Goods of the works »: a line per good with its icon, « 12 T of 30 T », the daily take, and a bar. Above the lines, one state:
 
@@ -2855,6 +2855,14 @@ amounts. Remove every date, active take, work light, movement and machine
 sound. A level keeps the building closed. Resume with an empty store
 shows the ordinary amber wait. A sealed world and a manual suspension
 have distinct wording. The current language also applies to refusals.
+
+A suspended site says once that it uses no workers or goods, then how many
+workers return on resume, or nothing when it had none (O5.42). The line
+about fewer workers than asked belongs to a work that is not suspended. A
+waiting work says on the panel how much of each missing good it needs to
+start: « Waits for: ore, 0.8 T needed to start ». The figure is live and
+the same as in the review. No other sentence is added. The work list and
+the ledger name the goods alone.
 
 ### 14.163 · The class and its rations (O2.54)
 
