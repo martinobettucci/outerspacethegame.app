@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.3, 11.7 | docs/DESIGN_GUIDE.md §3.5 | docs/GAME_BOOK.md §7, §13 | docs/DAT.md §14.106 */
 /**
@@ -73,6 +74,8 @@ export async function settlePayment(c: pg.PoolClient, order: {
   spendable?: ResourceBundle;
   /** Refusal when the asked good is short and no fuel was signed. */
   lacking?: Notice;
+  /** Some counters display the exact shortfall, even below one gram. */
+  fuelShort?: (missingT: number, fuel: StarFuel) => Notice;
   /** Rates that the order keeps, when they are not those of the day. */
   rates?: Record<StarFuel, number>;
 }): Promise<Payment> {
@@ -101,7 +104,8 @@ export async function settlePayment(c: pg.PoolClient, order: {
       fuel = signed.resource;
       if (fuel === order.buying) unavailable(notices.fuelBuysItself);
       parts = signedParts({ resource, dueT, cargo, tank, rates, signed });
-      if (parts.shortT) insufficient(notices.fuelShort(Math.max(0.001, tonnes(parts.shortT)), fuel));
+      if (parts.shortT) insufficient(order.fuelShort?.(parts.shortT, fuel) ??
+        notices.fuelShort(Math.max(0.001, tonnes(parts.shortT)), fuel));
     } else if ('unattended' in tender) {
       const { reserveT, accepts, lacking } = tender.unattended;
       const choice = unattendedFuel({ resource, dueT, rates, cargo, tank, reserveT, buying: order.buying });

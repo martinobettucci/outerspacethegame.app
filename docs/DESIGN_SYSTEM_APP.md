@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
+<!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # DESIGN SYSTEM EXTENSION — ATG
 
@@ -2780,3 +2781,22 @@ entry in a destination list. A press reaches the live chart beneath.
 Live contacts take precedence regardless of which instrument sees them.
 Closing the journal, starting a course choice or changing selection or
 captain clears the overlay, including any late reply.
+
+### 14.162 · Kilograms at the counter (O3.13)
+
+Put the price basis beside every offer, including the owner's proposal,
+ally preview, confirmation and receipt. Say what one price buys in both
+languages. Provisions include food, water, cells and air. The price buys
+100 kg. The other prices buy one tank unit, one hull point, one landing,
+or one day begun at the quay or in parking.
+
+Label the price, reserve and provision fields in kg even above a tonne.
+Accept a comma or point and a whole number or up to three decimal places.
+Keep a previous exact price when reopened. Explain an invalid entry by
+the field. The maximum a captain can enter fits the room left aboard.
+Read a mass in kg below one tonne and in T from one tonne, using the
+common formatter. A positive charge stays visible down to a fraction of
+a gram. Use the same reading for payment, a shortfall even after signing,
+the balance left, returns and the host's last 30 days. A quantity delivered and a sum paid always show
+the whole amount for that order. Keep the names, units and confirmation
+legible on a phone and reachable by keyboard (§14.156).

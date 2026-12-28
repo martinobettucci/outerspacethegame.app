@@ -1,11 +1,14 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 import {
-  dwellMult, EXCHANGE_MIN_T, FINE_FOOD, isPortSupply, isStarFuel, occupiesDock, PORT_MAX_DAYS,
+  dwellMult, EXCHANGE_MIN_T, FINE_FOOD, isPortSupply, isStarFuel, KG_PER_TONNE, occupiesDock,
+  PORT_MAX_DAYS, PORT_PROVISION_KG, portPriceBasis,
   reserveGauge, STAPLE_FOOD, type FoodId, type PortBoard, type PortLine, type PortPrice, type PortService,
   type PortTill, type ResourceBundle, type ResourceId, type StarFuel,
 } from '@atg/shared';
 import type { ShipView } from '../api';
 import { usePortText } from '../exchange/portText';
+import { weight } from '../i18n/displayUnits';
 import { portServices } from '../i18n/portServices';
 import { purseOf } from '../payment/tender';
 
@@ -71,21 +74,22 @@ export function linesFor(board: PortBoard, ship: ShipView, key: Choice, amount: 
 
 export function useCounter() {
   const words = usePortText();
-  const { number, tonnes, lang, resourceName } = words;
+  const { number, lang, resourceName } = words;
+  const mass = (tons: number) => weight(lang, tons, 'trade');
   const t = portServices[lang];
   const serviceName = (key: PortService) => isPortSupply(key) ? resourceName(key) : t.service[key];
   const each = (key: PortService) => key === 'landing' ? t.perVisit : key === 'repair' ? t.perPoint
-    : isStarFuel(key) ? t.perUnit : isPortSupply(key) ? t.perTonne : t.perDay;
-  const material = (key: ResourceId, n: number) => tonnes(n) + ' ' + resourceName(key);
+    : isStarFuel(key) ? t.perUnit : isPortSupply(key) ? t.perBatch(number(PORT_PROVISION_KG)) : t.perDay;
+  const material = (key: ResourceId, n: number) => mass(n) + ' ' + resourceName(key);
   const parcel = (cargo: ResourceBundle, empty = '—') => Object.entries(cargo)
     .filter(([, n]) => n > 0).map(([k, n]) => material(k as ResourceId, n)).join(' + ') || empty;
-  const price = (p: PortPrice) => p.heavyT != null && p.heavyT !== p.unitT
+  const price = (key: PortService, p: PortPrice) => p.heavyT != null && p.heavyT !== p.unitT
     ? t.light + ' · ' + material(p.resource, p.unitT) + ' / ' + t.heavy + ' · ' + material(p.resource, p.heavyT)
-    : p.unitT ? material(p.resource, p.unitT) : t.free;
+    : p.unitT ? material(p.resource, p.unitT * (portPriceBasis(key) / KG_PER_TONNE)) : t.free;
   const quantity = (key: PortService, n: number) => key === 'landing' ? number(n) :
-    isStarFuel(key) ? number(n) + ' ' + t.fuelUnit : isPortSupply(key) ? tonnes(n) :
+    isStarFuel(key) ? number(n) + ' ' + t.fuelUnit : isPortSupply(key) ? mass(n) :
     number(n) + ' ' + (key === 'repair' ? t.hp : t.day);
-  return { ...words, t, serviceName, each, material, parcel, price, quantity };
+  return { ...words, t, mass, serviceName, each, material, parcel, price, quantity };
 }
 
 export type FuelChoices = Partial<Record<PortService, StarFuel>>;

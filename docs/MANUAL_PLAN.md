@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
+<!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # MANUAL / CODEX — plan & architecture (player-facing help)
 
@@ -1137,3 +1138,14 @@ marks cannot be hailed or used to plot a course, and how to see the place
 again. A second visit replaces the reading. Storage and a cradle suspend
 the watch. A sale passes the book on. Loss, including an empty tank, takes
 the book with the probe. Read opacity from the shared rule.
+
+## 10.139 — Kilograms at the port (O3.13)
+
+In Flight, at Port services, explain how to enter a price or reserve,
+use a decimal comma or point and buy a few kilograms. Link to it from
+the trading chapter.
+Name the goods sold by 100 kg and the services sold by landing, day
+begun, hull point or tank unit. Explain how to compare the price with
+the total paid, including a partial order, where kilograms turn to
+tonnes and why an existing price keeps its value. Use the common rules
+for all figures in both languages. Keep the way a proposal is found private.

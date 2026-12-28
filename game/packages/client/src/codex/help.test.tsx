@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
+/** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @verifies docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @verifies docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
@@ -6,7 +8,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentProps, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { INSTANT_RETOOL_WINDOW_HOURS, PORT_MARGIN, PORT_MAX_DAYS, PORT_READING_DAYS, PORT_REDUCTION,
+import { EXCHANGE_MIN_T, INSTANT_RETOOL_WINDOW_HOURS, KG_PER_TONNE, PORT_PROVISION_KG, PORT_MARGIN, PORT_MAX_DAYS, PORT_READING_DAYS, PORT_REDUCTION,
   RETOOL_HOURS, WORK_KEPT_DAYS, type ExchangeBoard } from '@atg/shared';
 import type { View } from '../state';
 import type { Language } from '../i18n/terms';
@@ -66,6 +68,10 @@ describe('each topic leads to one titled part of its chapter', () => {
   it.each(LANGS)('explains port orders, the return and the bought hull in %s', lang => {
     const { pct, count } = bookFor(lang);
     const flight = plain(chapter('flight', lang).split('data-passage="portServices"')[1]!.split('<h3')[0]!);
+    expect(flight).toContain(count(EXCHANGE_MIN_T * KG_PER_TONNE) + ' kg');
+    expect(flight).toContain(count(PORT_PROVISION_KG) + ' kg');
+    expect(flight).toContain(count(KG_PER_TONNE) + ' kg');
+    expect(flight).not.toMatch(/census|recensement|geometric|géométrique|referenceDays|work_weight/i);
     for (const n of [pct(PORT_MARGIN), pct(PORT_REDUCTION), count(PORT_MAX_DAYS), count(PORT_READING_DAYS), count(WORK_KEPT_DAYS)])
       expect(flight).toContain(n);
     for (const detail of lang === 'fr' ? ['Retraits', 'Forgé', 'réservoir', 'jour entamé', 'acier', 'en orbite']

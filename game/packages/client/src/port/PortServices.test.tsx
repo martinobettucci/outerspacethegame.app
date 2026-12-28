@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
+/** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @verifies docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 import { afterEach, describe, expect, it } from 'vitest';
-import { PORT_SERVICES, type PortBoard, type PortOrder, type PortReceipt } from '@atg/shared';
+import { portLineDue, PORT_SERVICES, type PortBoard, type PortOrder, type PortReceipt } from '@atg/shared';
 import { hull } from '../testkit/fixtures';
 import { mountScreen, type LiveScreen, type Request } from '../testkit/liveScreen';
 import { PortKey } from './PortServices';
@@ -33,7 +35,7 @@ function stand(response: PortBoard, ships = [visitor]) {
       return { body: order.lines.map((line, i): PortReceipt => ({
         id: 'ticket-' + i, ref: order.ref, bodyId: response.bodyId, port: response.name, payerId: order.payerId,
         shipId: ships[0]!.id, line, at: '2026-12-27T00:00:00Z', state: 'done',
-        paid: { ore: line.price.unitT }, fromTankT: 0, delivered: line.quantity, returned: {},
+        paid: { ore: portLineDue(line) }, fromTankT: 0, delivered: line.quantity, returned: {},
       })) };
     }
   };
@@ -73,12 +75,15 @@ describe.each(['en', 'fr'] as const)('service counter in %s', lang => {
     await view.press(view.find('button', t.open));
     await view.press(view.find('.port-reading-key'));
     expect(view.find('.port-owner').textContent).toContain(t.reading);
-    expect(view.find('.port-owner').textContent).toContain(lang === 'fr' ? '0,5 T' : '0.5 T');
+    expect(view.find('.port-owner').textContent).toMatch(/500\s*kg/);
     await view.press(view.find('.port-reserves-key'));
     const amount = view.find('.port-floor');
+    expect(amount.value).toBe('4500');
+    await view.type(amount, '1.9999');
+    expect(view.find('.port-save').disabled).toBe(true);
     await view.type(amount, lang === 'fr' ? '3,5' : '3.5');
     await view.press(view.find('.port-save'));
-    expect(view.orders()[0]!.body).toEqual({ reserve: 'steel_l', tons: 3.5 });
+    expect(view.orders()[0]!.body).toEqual({ reserve: 'steel_l', tons: 0.0035 });
     await view.press(view.find('.port-prices-key'));
     await view.press(view.find('[data-port-line="repair"] button'));
     await view.type(view.find('.port-charge'), '');
@@ -88,7 +93,7 @@ describe.each(['en', 'fr'] as const)('service counter in %s', lang => {
     await view.type(view.find('.port-charge'), lang === 'fr' ? '2,5' : '2.5');
     await view.type(view.find('.port-ally'), 'half');
     await view.press(view.find('.port-save'));
-    expect(view.orders()[1]!.body).toEqual({ service: 'repair', mode: 'fixed', resource: 'ore', unitT: 2.5, ally: 'half' });
+    expect(view.orders()[1]!.body).toEqual({ service: 'repair', mode: 'fixed', resource: 'ore', unitT: 0.0025, ally: 'half' });
   });
 });
 
@@ -106,7 +111,7 @@ it('stays on a fresh bill after a refusal without spending again or keeping the 
   await view.press(view.find('button', 'Land'));
   await view.press(view.find('button', names.en.sign));
   expect(view.find('alert').textContent).toMatch(/changed/i);
-  expect(view.find('.port-review').textContent).toContain('4 T');
+  expect(view.find('.port-review').textContent).toMatch(/4\sT/);
   expect(view.find('button', names.en.sign).disabled).toBe(true);
   await view.press(view.find('button', names.en.cancel));
   expect(view.orders()).toHaveLength(1);
@@ -142,7 +147,7 @@ it('keeps the original counter name on a private receipt when the ship is gone',
   }, 'en');
   await view.press(view.find('button', 'Port receipts'));
   expect(view.find('.port-receipts').textContent).toContain('Havre');
-  expect(view.find('.port-receipts').textContent).toContain('2 T');
+  expect(view.find('.port-receipts').textContent).toMatch(/2\sT/);
 });
 
 it('can read again when the first landing check fails, without placing an order', async () => {
@@ -156,7 +161,7 @@ it('can read again when the first landing check fails, without placing an order'
   }, 'en');
   await view.press(view.find('button', names.en.open));
   await view.press(view.find('button', 'Read again'));
-  expect(view.find('.port-review').textContent).toContain('2 T');
+  expect(view.find('.port-review').textContent).toMatch(/2\sT/);
   expect(view.orders()).toHaveLength(0);
 });
 
@@ -175,9 +180,110 @@ it('names what really left the hold and the tank and shows the signed price on a
   await view.press(view.find('button', 'Port receipts'));
   const detail = (label: string) => view.all('.port-receipts dl > div')
     .find(el => el.querySelector('dt')?.textContent === label)?.querySelector('dd')?.textContent;
-  expect(detail('Price')).toContain('2 T');
-  expect(detail('From the hold')).toMatch(/3 T .*1 T .*cold/i);
-  expect(detail('From the tank')).toMatch(/5 T .*cold/i);
-  expect(detail('In Claims')).toMatch(/1 T .*2 T .*cold/i);
-  expect(detail('Paid')).toMatch(/3 T .*6 T .*cold/i);
+  expect(detail('Price')).toMatch(/2\sT/);
+  expect(detail('From the hold')).toMatch(/3\sT .*1\sT .*cold/i);
+  expect(detail('From the tank')).toMatch(/5\sT .*cold/i);
+  expect(detail('In Claims')).toMatch(/1\sT .*2\sT .*cold/i);
+  expect(detail('Paid')).toMatch(/3\sT .*6\sT .*cold/i);
+});
+
+describe.each(['en', 'fr'] as const)('kilograms at the counter in %s', lang => {
+  const t = names[lang];
+  const water = { ...board, prices: { ...board.prices, water: { resource: 'ore' as const, unitT: 0.025 } } };
+  const ship = hull({ dockedBodyId: 'site', status: 'docked', cargo: { ore: 1 },
+    survival: { ...visitor.survival, water: 0.1459999 } });
+  const decimal = (n: string) => lang === 'fr' ? n.replace('.', ',') : n;
+  const text = (node: { textContent: string | null }) => node.textContent!.replace(/\s/g, ' ');
+
+  it('scales a provision price only once, including proposal and half price', async () => {
+    const view = screen = await mountScreen(<PortKey bodyId="site" />, stand(own), lang);
+    await view.press(view.find('button', t.open));
+    expect(text(view.find('[data-port-line="water"]'))).toContain('100 kg');
+    await view.press(view.find('[data-port-line="water"] button'));
+    expect(view.find('.port-charge').value).toBe('100');
+    await view.type(view.find('.port-charge'), '0.0001');
+    expect(view.find('.port-charge').getAttribute('aria-invalid')).toBe('true');
+    expect(view.find('.port-save').disabled).toBe(true);
+    await view.type(view.find('.port-charge'), lang === 'fr' ? '2.501' : '2,501');
+    await view.type(view.find('.port-ally'), 'half');
+    expect(text(view.find('.port-owner'))).toContain(decimal('2.501') + ' kg');
+    expect(text(view.find('.port-owner'))).toContain(decimal('1.2505') + ' kg');
+    await view.press(view.find('.port-save'));
+    expect(view.orders()[0]!.body).toEqual({ service: 'water', mode: 'fixed', resource: 'ore', unitT: 0.02501, ally: 'half' });
+  });
+
+  it('keeps a legacy gram per tonne when changing the ally terms', async () => {
+    const previous = { ...own, prices: { ...prices, water: { ...prices.water, unitT: 1e-6 } } };
+    const view = screen = await mountScreen(<PortKey bodyId="site" />, stand(previous), lang);
+    await view.press(view.find('button', t.open));
+    await view.press(view.find('[data-port-line="water"] button'));
+    expect(view.find('.port-charge').value).toBe(decimal('0.0001'));
+    await view.type(view.find('.port-ally'), 'half');
+    await view.press(view.find('.port-save'));
+    expect(view.orders()[0]!.body).toMatchObject({ service: 'water', ally: 'half', unitT: 1e-6 });
+  });
+
+  it('requires a whole gram when the owner changes the payment good on an old price', async () => {
+    const previous = { ...own, prices: { ...prices, water: { ...prices.water, unitT: 1e-6 } } };
+    const view = screen = await mountScreen(<PortKey bodyId="site" />, stand(previous), lang);
+    await view.press(view.find('button', t.open));
+    await view.press(view.find('[data-port-line="water"] button'));
+    await view.type(view.find('.port-resource'), 'carbon');
+    expect(view.find('.port-save').disabled).toBe(true);
+    await view.type(view.find('.port-charge'), decimal('0.001'));
+    await view.press(view.find('.port-save'));
+    expect(view.orders()[0]!.body).toMatchObject({ service: 'water', resource: 'carbon', unitT: 0.00001 });
+  });
+
+  it('keeps fuel in tank units while quoting and charging kilograms per unit', async () => {
+    const pump = { ...board, prices: { ...prices, fuel_cold: { resource: 'ore' as const, unitT: 0.0025 } } };
+    const view = screen = await mountScreen(<PortKey bodyId="site" shipId={ship.id} />, stand(pump, [ship]), lang);
+    await view.press(view.find('button', t.open));
+    expect(text(view.find('[data-port-line="fuel_cold"]'))).toContain(decimal('2.5') + ' kg');
+    await view.press(view.find('[data-port-line="fuel_cold"] button'));
+    await view.type(view.find('.port-amount'), '2');
+    expect(text(view.find('.port-payment'))).toContain('2 u');
+    expect(text(view.find('.port-payment'))).toContain('5 kg');
+    expect(text(view.find('.port-left'))).toContain('12 u');
+    await view.press(view.find('button', t.sign));
+    expect(view.orders()[0]!.body).toMatchObject({ lines: [{ service: 'fuel_cold', quantity: 2, price: pump.prices.fuel_cold }] });
+    expect(text(view.find('.port-receipts'))).toContain('2 u');
+    expect(text(view.find('.port-receipts'))).toContain('5 kg');
+  });
+
+  it('sends four kilograms, shows the full charge and reuses the quoted basis on the receipt', async () => {
+    const view = screen = await mountScreen(<PortKey bodyId="site" shipId={ship.id} />, stand(water, [ship]), lang);
+    await view.press(view.find('button', t.open));
+    const offer = text(view.find('[data-port-line="water"]'));
+    expect(offer).toContain(decimal('2.5') + ' kg');
+    expect(offer).toContain('100 kg');
+    await view.press(view.find('[data-port-line="water"] button'));
+    const field = view.find('.port-amount');
+    await view.type(field, '4,001');
+    expect(view.find('button', t.sign).disabled).toBe(true);
+    await view.type(field, '3.0001');
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    await view.press(view.find('.port-number button'));
+    expect(field.value).toBe('4');
+    expect(text(view.find('.port-payment'))).toContain(decimal('0.1') + ' kg');
+    expect(text(view.find('.port-left'))).toContain(decimal('999.9') + ' kg');
+    expect(view.orders()).toHaveLength(0);
+    await view.press(view.find('button', t.sign));
+    expect(view.orders()[0]!.body).toMatchObject({ lines: [{ service: 'water', quantity: 0.004, price: water.prices.water }] });
+    for (const n of ['100', '2.5', '4', '0.1']) expect(text(view.find('.port-receipts'))).toContain(decimal(n) + ' kg');
+  });
+
+  it('uses the same mass for a gram order, missing good, chosen fuel and signed maximum', async () => {
+    const poor = { ...ship, cargo: {} };
+    const view = screen = await mountScreen(<PortKey bodyId="site" shipId={poor.id} />, stand(water, [poor]), lang);
+    await view.press(view.find('button', t.open));
+    await view.press(view.find('[data-port-line="water"] button'));
+    await view.type(view.find('.port-amount'), lang === 'fr' ? '0.001' : '0,001');
+    await chooseFuel(view, 0);
+    expect(text(view.find('.fuel-tender'))).toContain(decimal('0.000025') + ' kg');
+    expect(text(view.find('.port-payment'))).toContain(decimal('0.00005') + ' kg');
+    await view.press(view.find('button', t.sign));
+    expect(view.orders()[0]!.body).toMatchObject({ lines: [{ service: 'water', quantity: 1e-6,
+      fuel: { resource: 'fuel_cold', maxT: 5e-8 } }] });
+  });
 });

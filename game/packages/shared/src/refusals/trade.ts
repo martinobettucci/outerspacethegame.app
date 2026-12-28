@@ -1,10 +1,17 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/MANUAL_PLAN.md §10.106 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+import { portMass } from '../portMass.js';
 import { beyond, decimal, label, ofResource, pair, word, type Argument } from './facts.js';
 
 export const trade = {
+  portFuelShort: (tons: number, fuel: Argument) =>
+    pair(
+      `The hold and the tank are short of ${portMass('en', tons)} of ${word(fuel)}.`,
+      `Il manque ${portMass('fr', tons)} ${ofResource(fuel)} en soute et au réservoir.`,
+    ),
   portReview: pair(
     'Read the prices under Port services and sign before ordering.',
     'Consultez les prix dans Services du port et signez avant de commander.',

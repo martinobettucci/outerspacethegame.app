@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
+/** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @verifies docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 import { randomUUID } from 'node:crypto';
@@ -29,6 +31,7 @@ import { recomputePlanetRates } from '../../src/sim/rebase.js';
 import { evalShipFuel, evalShipHull } from '../../src/sim/shipDrain.js';
 import { CombatSite } from './combatFixtures.js';
 import { createTestPool } from './helpers.js';
+import { publicPrices } from '../pricePrivacy.js';
 
 let pool: pg.Pool;
 beforeAll(async () => { pool = await createTestPool(); });
@@ -50,7 +53,7 @@ async function port(options: {
   const host = options.host ?? await s.player('Host'), visitor = options.visitor ?? await s.player('Guest');
   const world = await s.planet(host);
   await pool.query("UPDATE players SET created_at=$2 WHERE id=ANY($1::uuid[])",
-    [[host, visitor], new Date(at - 365 * day)]);
+    [[host, visitor], new Date(at - 365 * 86_400_000 / config.TIME_SCALE)]);
   const dock = await s.building(world, 'spaceport', 3);
   const store = await s.building(world, 'warehouse', 2);
   const shop = await s.building(world, 'workshop');
@@ -92,6 +95,84 @@ async function port(options: {
 }
 
 describe('one counter on either game clock', () => {
+  it.each([1, 3600])('settles four kilograms against a price for a hundred at ×%i', async speed => {
+    const original = config.TIME_SCALE;
+    try {
+      config.TIME_SCALE = speed;
+      const p = await port();
+      await pool.query(`UPDATE ships SET survival='{"food_2":0.001,"water":0.001,"oxygen":0.001}' WHERE id=$1`, [p.ship]);
+      const old = await p.price('landing', 0.000001);
+      expect(old.prices.landing.unitT).toBe(0.000001);
+      const oldBill = await p.quote(['water', 0.004]);
+      // The wire and storage keep tonnes per tonne. 2.5 kg for 100 kg.
+      const fixed = await p.price('water', 0.025);
+      expect(fixed.prices.landing.unitT).toBe(0.000001);
+      expect(fixed.prices.water).toEqual({ resource: 'ore', unitT: 0.025 });
+      await expect(p.sign(oldBill)).rejects.toMatchObject({ current: { prices: { water: fixed.prices.water } } });
+      const order = await p.quote(['water', 0.004]);
+      await setPortTerms(pool, p.host, p.world, { reserve: 'water', tons: 99.997 });
+      await expect(p.sign(order)).rejects.toMatchObject({ refusal: notices.portKeep });
+      expect(await p.receipts()).toEqual([]);
+      expect(await p.held('water')).toBe(100);
+      const kept = await setPortTerms(pool, p.host, p.world, { reserve: 'water', tons: 99.995 });
+      expect(kept.management!.reserves.water).toBe(99.995);
+      const rows = await p.sign(order);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ line: order.lines[0], delivered: 0.004, state: 'done' });
+      expect(rows[0]!.paid.ore).toBeCloseTo(0.0001, 12);
+      expect(await p.held('water')).toBeCloseTo(99.996, 10);
+      expect(await p.held('ore')).toBeCloseTo(0.0001, 12);
+      const hull = await p.hull();
+      expect(hull.cargo.ore).toBeCloseTo(2.9999, 10);
+      expect(hull.survival.water).toBeCloseTo(0.005, 10);
+      await p.price('water', 1);
+      expect(await p.receipts()).toEqual(rows);
+      const reading = await p.reading();
+      expect(reading.water!.earned.ore).toBeCloseTo(0.0001, 12);
+      expect(reading.water!.used.water).toBeCloseTo(0.004, 12);
+      expect((await p.reading(p.at + 86_400_000 * PORT_READING_DAYS / speed + 1)).water).toBeUndefined();
+      for (const value of [fixed, kept, order, rows, reading]) publicPrices({ body: JSON.stringify(value) });
+    } finally {
+      config.TIME_SCALE = original;
+    }
+  });
+
+  it.each([1, 3600])('settles a gram without rounding the signed fuel payment at ×%i', async speed => {
+    const original = config.TIME_SCALE;
+    try {
+      config.TIME_SCALE = speed;
+      const p = await port({ cargo: {} });
+      await pool.query(`UPDATE ships SET survival='{"food_2":0.001,"water":0.001,"oxygen":0.001}' WHERE id=$1`, [p.ship]);
+      await p.price('water', 0.025);
+      await setFuelRates(pool, p.host, p.world, { resource: 'ore', rates: { fuel_cold: 2, fuel_hot: 2 } }, p.at);
+      const tiny = await p.quote(['water', 0.000001]);
+      const line = tiny.lines[0]!;
+      line.rate = 2;
+      line.fuel = { resource: 'fuel_hot', maxT: 5e-8 };
+      await expect(p.sign(tiny)).rejects.toMatchObject({ refusal: {
+        key: 'notices.portFuelShort', en: expect.stringContaining('0.00005\u00a0kg'),
+        fr: expect.stringContaining('0,00005\u00a0kg'),
+      } });
+      line.fuel = { resource: 'fuel_cold', maxT: 4e-8 };
+      await expect(p.sign(tiny)).rejects.toMatchObject({ refusal: notices.fuelCostChanged });
+      expect(await p.held('water')).toBe(100);
+      expect(await p.receipts()).toHaveLength(0);
+      const before = evalShipFuel(await p.hull(), p.at).units;
+      line.fuel.maxT = 5e-8;
+      const [receipt] = await p.sign(tiny);
+      expect(receipt!.fromTankT).toBeCloseTo(5e-8, 14);
+      expect(receipt!.paid.fuel_cold).toBeCloseTo(5e-8, 14);
+      expect(before - evalShipFuel(await p.hull(), p.at).units).toBeCloseTo(5e-8, 12);
+      expect(await p.held('fuel_cold')).toBeCloseTo(5 + 5e-8, 12);
+      expect(await p.held('water')).toBeCloseTo(100 - 1e-6, 12);
+      expect((await p.reading()).water!.earned.fuel_cold).toBeCloseTo(5e-8, 14);
+      await expect(p.sign(tiny)).rejects.toMatchObject({ refusal: notices.portDuplicate });
+      expect(await p.receipts()).toEqual([receipt]);
+    } finally {
+      config.TIME_SCALE = original;
+    }
+  });
+
   it('keeps the posted board public and the two accounts private, including on direct requests', async () => {
     const app: FastifyInstance = await buildServer({ pool, config: { ...config, UNIVERSE_SEED: randomUUID() } });
     try {
@@ -107,8 +188,8 @@ describe('one counter on either game clock', () => {
       const p = await port({ host: a.id, visitor: b.id, hover: true, ally: true });
       const world = '/bodies/' + p.world + '/port-services', hull = '/ships/' + p.ship;
       const post = (who: typeof a, url: string, payload: object) =>
-        app.inject({ method: 'POST', url, headers: who.headers, payload });
-      const get = (who: typeof a, url: string) => app.inject({ method: 'GET', url, headers: who.headers });
+        app.inject({ method: 'POST', url, headers: who.headers, payload }).then(publicPrices);
+      const get = (who: typeof a, url: string) => app.inject({ method: 'GET', url, headers: who.headers }).then(publicPrices);
       expect((await app.inject({ method: 'GET', url: world })).statusCode).toBe(401);
       const term = { service: 'landing', mode: 'fixed', resource: 'ore', unitT: 2, ally: 'same' };
       expect((await post(b, world, term)).statusCode).toBeGreaterThanOrEqual(400);

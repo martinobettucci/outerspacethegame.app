@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
+/** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.3, 11.7 | docs/DAT.md §14.106 | docs/MANUAL_PLAN.md §10.106 */
 /** The port of the commerce career, opened for the proof of payment in fuel.
@@ -5,6 +7,7 @@
  * orders of the owner. No fuel rate is set here: the owner does it on screen.
  * The gate alone is inserted. Its yard and its cost have their own career. */
 import type pg from 'pg';
+import { HULLS } from '@atg/shared';
 import { config } from '../config.js';
 import { optionCommand } from '../bourse/options.js';
 import { placeOrder } from '../bourse/orders.js';
@@ -53,6 +56,13 @@ export async function openFuelPort(pool: pg.Pool) {
   console.log(JSON.stringify({ port: port.body, pair, sale: kit.key }));
 }
 
+/** The hauler arrives almost empty. The captain has filled it before buying. */
+async function fullTank(pool: pg.Pool, captain: string) {
+  await pool.query(
+    `UPDATE ships SET fuel=jsonb_build_object('hot',$2::numeric)
+      WHERE owner_id=$1 AND hull_category='cargo' AND hull_size='s'`, [captain, HULLS.cargo_s.tankU]);
+}
+
 /**
  * The same port on the Exchange, for the last payments of O3.8: a sealed sale
  * in place of the pair, a resting order and two rights written by the owner,
@@ -79,11 +89,9 @@ export async function openFuelExchange(pool: pg.Pool) {
   await exchangeTransaction(pool, (c) => recordSale(c, { id: host.body, owner_id: host.id }, seller.id,
     { kind: 'item', id: randomUUID(), key: winch.key, name: winch.name, warehouseId: winch.warehouseId },
     { marketId: market.id, slotIndex: 0, resource: 'ore', reserveT: 4, bond: winch.bond, hours: 72 }, Date.now()));
-  // The hauler spent its tank on the way in. A captain about to buy has filled it.
-  await pool.query(
-    `UPDATE ships SET fuel=jsonb_build_object('hot',$2::numeric)
-      WHERE owner_id=$1 AND hull_category='cargo'`, [captain.id, 70]);
-  for (const [resource, tons] of [['carbon', 0.6], ['fuel_cold', 40], ['fuel_hot', 40]] as const) {
+  await fullTank(pool, captain.id);
+  // Four purchases, each short by up to one tonne, with bonds and the depot share.
+  for (const [resource, tons] of [['carbon', 0.6], ['fuel_cold', 400], ['fuel_hot', 400]] as const) {
     await pool.query(
       `INSERT INTO planet_stock(body_id,resource,amount_t,rate_t_per_day,as_of) VALUES($1,$2,$3,0,now())
        ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=$3,rate_t_per_day=0,as_of=now()`,
@@ -123,12 +131,13 @@ export async function openFuelCouncil(pool: pg.Pool) {
     `SELECT p.email,p.id,b.id AS body FROM players p JOIN bodies b ON b.owner_id=p.id
       WHERE p.email IN ('exchange-176@atg.local','freight-87@atg.local','gate-41@atg.local')`)).rows.map((r) => [r.email.split('-')[0], r]));
   const host = seats.exchange, peers = [seats.freight.id, seats.gate.id] as string[];
+  await fullTank(pool, seats.freight.id);
   await pool.query(
     `INSERT INTO channels(player_a,player_b) SELECT LEAST($1::uuid,p),GREATEST($1::uuid,p) FROM unnest($2::uuid[]) p`, [host.id, peers]);
   await pool.query("UPDATE buildings SET key='faction_hq',recipe=NULL WHERE body_id=$1 AND key='smelter'", [host.body]);
   await pool.query(
-    `INSERT INTO planet_stock(body_id,resource,amount_t,rate_t_per_day,as_of) VALUES($1,'fuel_cold',100,0,now())
-     ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=100`, [host.body]);
+    `INSERT INTO planet_stock(body_id,resource,amount_t,rate_t_per_day,as_of) VALUES($1,'fuel_cold',12000,0,now())
+     ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=excluded.amount_t`, [host.body]);
   const { id } = await proposeFaction(pool, host.id, host.body, {
     name: 'Harbour League', tag: 'HARB', crest: 'orbit', charter: 'Safe berths for every crew.',
   });

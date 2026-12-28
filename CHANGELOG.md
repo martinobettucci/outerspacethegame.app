@@ -1,7 +1,12 @@
+<!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
+
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
+
 # CHANGELOG
 
 ## [Non publié]
+
+- Au port, vous entrez les prix et les réserves en kilos, au gramme près. Les provisions se vendent au poids, avec un prix pour 100 kg. Les tarifs proposés pour les fournitures et les réparations incluent une marge de 19 %. Vos prix restent inchangés (O3.13).
 
 - Dans le panneau du dépôt, choisissez « Entrer » pour voir les stocks et la place libre. Sélectionnez une cuve pour examiner son contenu. Les autres bâtiments indiquent si leur intérieur est encore fermé.
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->

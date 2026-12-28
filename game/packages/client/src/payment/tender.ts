@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/DAT.md §14.106 */
 /**
@@ -57,6 +58,8 @@ export function quoteFuels(input: {
 type Reading = { at: string; terms?: FuelTerms; failed?: unknown };
 
 export interface FuelTenderState {
+  /** The service counter reads small masses in kilograms. */
+  mass?: (tons: number) => string;
   resource: ResourceId;
   /** Tonnes of the asked good that the hold lacks. Zero: nothing to show. */
   shortT: number;
@@ -85,7 +88,8 @@ export interface FuelTenderState {
   sign: <T>(send: () => Promise<T>) => Promise<T>;
 }
 
-export function useFuelTender({ bodyId, resource, dueT, purse, buying, keptBy, rates, selection }: {
+export function useFuelTender({ bodyId, resource, dueT, purse, buying, keptBy, rates, selection, mass }: {
+  mass?: FuelTenderState['mass'];
   bodyId: string; resource: ResourceId; dueT: number; purse?: Purse; buying?: ResourceId;
   /** The ship whose signature the port settles later, without its captain. */
   keptBy?: string;
@@ -129,7 +133,8 @@ export function useFuelTender({ bodyId, resource, dueT, purse, buying, keptBy, r
   const reason = !wanted ? ''
     : !quotes ? here?.failed ? words.unread : words.reading
       : !chosen ? words.choose
-        : parts!.shortT > 0 ? (fromStock ? words.stockLacks : words.lacks)(tonnes(Number(parts!.shortT.toPrecision(4))), resourceName(chosen.fuel)) : '';
+        : parts!.shortT > 0 ? (fromStock ? words.stockLacks : words.lacks)(
+          mass ? mass(parts!.shortT) : tonnes(Number(parts!.shortT.toPrecision(4))), resourceName(chosen.fuel)) : '';
   const held = Number(cargo[resource] ?? 0);
   const fuelHeld = chosen
     ? (chosen.fuel === resource ? 0 : Number(cargo[chosen.fuel] ?? 0))
@@ -138,7 +143,7 @@ export function useFuelTender({ bodyId, resource, dueT, purse, buying, keptBy, r
   const stockT = chosen ? Number(cargo[chosen.fuel] ?? 0) : 0;
   const mostT = !parts ? 0 : fromStock ? Math.max(parts.fuelT, Math.min(stockT, parts.fuelT * (1 + STOCK_DRIFT))) : parts.fuelT;
   return {
-    resource, shortT, quotes, fromStock, keptT: terms?.reserveT,
+    resource, shortT, quotes, fromStock, mass, keptT: terms?.reserveT,
     leftT: !chosen ? 0 : fromStock ? stockT - parts!.fromHoldT : (tank?.units ?? 0) - parts!.fromTankT,
     failed: !!here?.failed,
     picked: chosen,
