@@ -24,10 +24,10 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/water-room-u/MISSION.md` | `water-room` (O1.59, intérieur de la station de pompage) | livrée à 20 h 16 (lumières à l’arrêt), à intégrer |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/artificial-land-u/MISSION.md` | `artificial-land` (O5.40, terre artificielle et plans étrangers) | livrée, à intégrer |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/exchange-table-u/MISSION.md` | `exchange-table` (O3.16, la table d’échange entre deux capitaines) | livrée à 20 h 19, à intégrer |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/meeting-attack-u/MISSION.md` | `meeting-attack` (O3.17, attaquer l’autre flotte à une rencontre), base e4bd8521 (table d’échange à publier) | en cours, lancée le 28/12 à 21 h 12, prévue 75 min |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/meeting-attack-u/MISSION.md` | `meeting-attack` (O3.17, attaquer l’autre flotte à une rencontre), base e4bd8521 (table d’échange à publier) | livrée le 28/12 à 21 h 58, à intégrer : base et visites à jouer |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/near-sound-u/MISSION.md` | `near-sound` (O1.91 et O1.59, le four s’entend sur la carte, l’ardoise du dépôt) ; pas de gratuit : mesures et essais à lancer dans une copie du dépôt | en cours, lancée le 28/12 à 21 h 56, prévue 35 min |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -309,6 +309,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `factory-sounds` (O1.90, O1.91, O1.59) | Astra 6.3 élevé | forfait Codex (son) | 26 min | forfait | acceptée, une lecture hors de son dossier relevée |
 | 28/12 | `oc-follow-name` (O1.98) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 5 min | 0 | acceptée sans retouche |
 | 28/12 | `oc-low-pace` (O1.59) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 3 min | 0 | acceptée sans retouche |
+| 28/12 | `water-room` (O1.59) | Opus 5.6 | forfait Claude | 61 min, puis reprise de 152 min | forfait | acceptée, visite retouchée à l’intégration |
 
 ## Preuves du coordinateur
 
