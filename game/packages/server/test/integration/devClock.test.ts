@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 */
 /** @verifies docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
+import { readdir, readFile } from 'node:fs/promises';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -137,6 +138,26 @@ it('refuses a direct order even with a valid cookie and a deployed switch', asyn
   }
   expect((await read(api, cookie)).devClock).toMatchObject({ speed: base, revision: 1 });
 });
+
+// A screen opened under the dial reads its page like any other screen. Every
+// reading of the API is found in the source, so a new one is covered at once.
+it('answers every reading of the API under the dial', async () => {
+  const { owner, body, cookie } = await fresh();
+  const { rows: [ship] } = await pool.query('SELECT id FROM ships WHERE owner_id=$1 LIMIT 1', [owner]);
+  const folder = new URL('../../src/api/', import.meta.url);
+  const sources = await Promise.all((await readdir(folder)).filter(f => f.endsWith('.ts'))
+    .map(f => readFile(new URL(f, folder), 'utf8')));
+  const paths = [...new Set(sources.flatMap(s =>
+    [...s.matchAll(/app\s*\.get(?:<[^(]*>)?\(\s*['"`]([^'"`]+)/g)].map(m => m[1]!)))].sort();
+  expect(paths).toEqual(expect.arrayContaining(['/combat', '/combat/ground', '/fleets', '/galaxy']));
+  const broken: string[] = [];
+  for (const path of paths) {
+    const url = path.replace(/:(\w+)/g, (_, name: string) => /ship/i.test(name) ? ship!.id : body);
+    const reply = await api.inject({ method: 'GET', url, headers: { cookie } });
+    if (reply.statusCode >= 500) broken.push(`${path} ${reply.statusCode} ${reply.body.slice(0, 80)}`);
+  }
+  expect(broken).toEqual([]);
+}, 120_000);
 
 async function play(changing: boolean) {
   const { owner, body, cookie } = await fresh();

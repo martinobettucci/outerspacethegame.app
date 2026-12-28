@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-93 | docs/DAT.md §14.1 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
@@ -270,6 +271,18 @@ export async function bestCrew(pool: pg.Pool, owner: IndustryHost, key: Building
   if (!site) throw new Error(`No active ${key}.`);
   await setBuildingSettings(pool, owner.playerId, owner.bodyId, site.id,
     { workforce: Math.min(site.workforce, Math.round(.7 * site.workforceOptimal)) }, owner.nowMs);
+}
+
+/** Follow a ship until it is there. A course that passes a world is written
+ * again at that world, and its last leg can end after the date first announced. */
+export async function awaitArrival(pool: pg.Pool, owner: IndustryHost, shipId: string) {
+  for (let leg = 0; leg < 60; leg++) {
+    const { rows: [ship] } = await pool.query<{ arrives_at: Date }>(
+      "SELECT arrives_at FROM ships WHERE id=$1 AND status='transit'", [shipId]);
+    if (!ship) return;
+    await owner.tick(Math.max(owner.nowMs, ship.arrives_at.getTime()));
+  }
+  throw new Error('The ship never reaches its destination.');
 }
 
 /** Wait at the quay until the port has prepared it. */

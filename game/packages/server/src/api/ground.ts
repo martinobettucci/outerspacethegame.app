@@ -6,7 +6,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { z } from 'zod';
 import { guards } from '../messages/catalogue.js';
-import { combatTransaction } from '../services/combatRules.js';
+import { snapshotRead } from '../services/orderTransaction.js';
 import { groundCommand } from '../services/groundCommands.js';
 import { groundDesk, groundReadings } from '../services/groundReadings.js';
 import { invalidInput } from './problem.js';
@@ -46,10 +46,7 @@ export function registerGround(app: FastifyInstance, pool: pg.Pool,
     return player;
   }
   function read<T>(work: (c: pg.PoolClient) => Promise<T>) {
-    return combatTransaction(pool,async c => {
-      await c.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
-      return work(c);
-    });
+    return snapshotRead(pool,work);
   }
   app.get('/combat/ground',async (req,reply) => {
     const player = await viewer(req,reply);

@@ -64,13 +64,13 @@ export async function rolledBack(client: pg.PoolClient, error: unknown) {
 /** La transaction d'un ordre : ouverte, validée ou annulée, et rejouée tout entière quand
  * la base l'arrête. */
 export function orderTransaction<T>(
-  pool: pg.Pool, work: (c: pg.PoolClient) => Promise<T>, refusal?: Notice,
+  pool: pg.Pool, work: (c: pg.PoolClient) => Promise<T>, refusal?: Notice, begin = 'BEGIN',
 ): Promise<T> {
   return retryStopped(async () => {
     const { client, release } = await checkout(pool);
     let broken = false;
     try {
-      await client.query('BEGIN');
+      await client.query(begin);
       const instant = currentClock();
       if (instant) await chartInstant(client, instant.nowMs);
       const result = await work(client);
@@ -84,4 +84,10 @@ export function orderTransaction<T>(
       release(broken);
     }
   }, refusal);
+}
+
+/** Une lecture entière sur une seule image de la base. L'isolement se choisit à
+ * l'ouverture : l'instant de l'horloge réglable est déjà une requête. */
+export function snapshotRead<T>(pool: pg.Pool, read: (c: pg.PoolClient) => Promise<T>): Promise<T> {
+  return orderTransaction(pool, read, undefined, 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
 }

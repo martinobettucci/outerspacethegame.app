@@ -7,6 +7,7 @@
 import { expect as assertion, test, type Locator } from '@playwright/test';
 import { ARTIFICIAL_LAND, term } from '@atg/shared';
 import { aboard, button } from './channelSteps';
+import { plan } from './phoneReadings';
 import { LANGUAGES, VIEWS, wheelIn } from './views';
 import { tabTo } from './tabTo';
 import { wheelTo } from './wheelTo';
@@ -19,7 +20,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
     test.setTimeout(480_000);
     const phone = view === 'phone';
     const context = await browser.newContext({
-      ...(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: false } : options),
+      ...options,
       baseURL: info.project.use.baseURL,
     });
     const page = await context.newPage();
@@ -65,10 +66,10 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
     const card = (design: string) => page.locator(`.ls-card-dock article[data-plan="${design}"]`);
     const placeKey = (design: string) => button(card(design), say('Place', 'Placer'));
     const raise = async (design: string) => {
-      const face = card(design);
-      if (view === 'small') await tabTo(face);
-      else await press(face.locator('.ls-card-spine'));
-      await press(placeKey(design));
+      if (view === 'small') {
+        await tabTo(card(design));
+        await press(placeKey(design));
+      } else await plan(page, phone, design, 'placeable');
     };
     const tiles = page.getByRole('group', { name: say('Planet surface tiles', 'Cases de la planète') });
     const panel = page.getByRole('region', { name: /^(Building settings|Réglages du bâtiment)$/ });
