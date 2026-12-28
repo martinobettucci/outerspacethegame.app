@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§29–30 | docs/DAT.md §14.166 | docs/BALANCE_LOG.md Rounds 80–82 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/BALANCE_LOG.md Rounds 71–73 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
@@ -3459,3 +3460,79 @@ Give a workshop 200 T of light steel, 50 T of temperate crystal and 50 T of gold
 In order, a depot level, a rig fitting, a small cargo hull and a level one light turret at a 48 h district. Give them one tonne of light steel, 30 T of ore and 10 T of cells. After three hours only the depot has taken anything. It used 993,055 g of steel at ×1 and 993,333 g at ×3600. The difference is the last whole real millisecond at the one-minute stop. Used plus left is 1,000,000 g each time. Bring 69 T of steel. All four finish within the next 48 hours and nothing remains, to the gram. Put the hull first instead and all four wait without drawing a gram, since the first hour of the hull needs more than a tonne.
 
 Keep the priority and reserves of §6.0. Starting a cheap order ahead of a starved elder would keep the elder waiting. Suspending it explicitly is the way to give the next work its turn. The reproducible cases are in `balance/otherWorks.test.ts`. These measurements use stable flows, without weather, deliveries other than those named or changes of government.
+
+## Round 80. The same orders through the server (O4.23) [TUNE]
+
+**Question.** Does paying the crossing, individual shots and the final
+division through the server functions change Round 53? Keep its two samples,
+its 120 adults per side, the two gun draws, HP, orders, armour, diversion,
+priorities and stores. Keep failures in the denominator. The acceptance band
+is 40–60% for the prepared pair, at most 10% unprepared. Compare every
+prepared result and final hour with the study.
+
+**Reproduction for Rounds 80–82.** Run the server test
+`test/balance/groundCampaign.test.ts` explicitly. Each label, `53` and
+`53-holdout`, supplies 2,048 theatres. The test reuses the generators from
+Round 53, calls the server load and passenger bill, steps the Civil through
+the firing rotation and paid approach, opens the front, posts the adults
+and settles the rolls. The shot receipts plus the quantities retained and
+returned must balance each stock line in kilograms. Close each age of each
+people and each adult trade, including the home port, local reserve, deaths
+and people still aboard. The regular unit suite uses 512 other orders,
+reloading state, repeating hours and comparing them with a single advance.
+These are calculation tests. The database, contemporary changes in production,
+player decisions and the cost of obtaining diversion are outside the sample.
+
+| Orders per sample | Titles 53 | Titles 53-holdout |
+|---|---:|---:|
+| Pair, neither preparation | 0 | 0 |
+| Pair, armour II | 311 | 312 |
+| Pair, diversion | 332 | 296 |
+| Pair, both | 882 | 876 |
+| Clear, neither | 62 | 43 |
+| Clear, both | 1,212 | 1,167 |
+| Light turret I, both | 1,115 | 1,088 |
+| Heavy turret and anti-air II, both | 24 | 25 |
+| Both, attacking relief | 1,354 | 1,346 |
+| Both, defending relief | 438 | 449 |
+| Both, relief on both sides | 888 | 876 |
+
+There are zero differences in 4,096 paired prepared outcomes and final
+hours. The pair fires 4,096 times per sample under diversion. Wrecks account
+for 339 and 326 orders, repulses on land for 827 and 846. Title rates
+are 43.07% and 42.77%. Without preparation under clear skies they are
+3.03% and 2.10%. A single legendary pilot gives the largest change with
+both preparations, +72 and +69 titles, within the 15-point limit. A new
+sample changes the draws, while the same draws reproduce Round 53.
+Keep its settings.
+
+## Round 81. A standing defence (O4.23) [TUNE]
+
+Give the same standing call of 120 adults in every theatre with both
+preparations. Use the shuffled building order of Round 53. Leave it in
+force through the entire fight. The standing half of the original
+alternation loses 437 and 427 of 1,024 worlds. On the full two samples
+the attackers take 904 and 894 of 2,048 (44.14% and 43.65%). The first
+transfer is at hour 36 in each. Mean transfer times among victories are
+48.38 and 48.66 game hours after touchdown. The protection comes from the
+clock of the first landing. There is no test of online presence.
+
+## Round 82. The owner answers (O4.23) [TUNE]
+
+Repeat Round 81 on the same worlds. A live answer makes the same call but
+puts the linked sites first. For a late answer change only that priority
+at hour one, with no second call. This isolates the clock difference between
+the two replies. In the original live half the attackers take 445 and 449
+of 1,024 worlds.
+
+| Full paired samples | Titles 53 | Titles 53-holdout | First possible loss observed | Mean hours on wins |
+|---|---:|---:|---:|---:|
+| Answer by touchdown | 859 (41.94%) | 854 (41.70%) | 24 | 42.01 / 41.08 |
+| Answer at hour one | 858 (41.89%) | 852 (41.60%) | 36 | 48.36 / 47.61 |
+
+Compared with the standing defence, an immediate reply changes the winner
+in 407 and 400 fights, with a net saving of 45 and 40 worlds for defenders.
+It also permits earlier defeats. When priorities agree but the longer floor
+remains, one and two victories respectively disappear. A site can be won
+back between those edges. This is a result for these orders and draws.
+Neither the opportunity to answer nor a later connection guarantees a win.

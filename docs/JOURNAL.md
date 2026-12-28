@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
 <!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
 
@@ -12262,3 +12263,24 @@ The inventory in DAT §14.164 identifies the orders on worlds and ships. Rounds 
 The port takes steel above its private floor as the visitor's hull recovers. The receipt holds the agreed payment and returns the unearned share to the buyer. A boosted winch takes fuel from the active tank after station keeping. A fitting holds the original copy until installation or withdrawal.
 
 The three unit suites pass 18,149 checks, including the inventory and the six balance cases. The database replay at both speeds and the six visits in the two languages still require execution and inspection.
+
+## 2026-12-28 — Ground operations (O4.23)
+
+The server uses the measured rules of COMBAT §29. The party travels on
+the Civil as a marked part of the passenger roll. The M reserves the
+corridor. Its deadline cannot award a second title. The live census supplies
+each call and receives survivors once. The commanders see separate orders
+and alerts. DAT §14.166 and SCHEMA §155 define this part. Command screens
+and surrender remain separate.
+
+<!-- @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/BALANCE_LOG.md Rounds 53, 80–82 | docs/DAT.md §14.166 -->
+The calculation matches the winner and final hour of all 4,096 prepared
+orders in Round 53. The separate 512-seed sample checks the two rolls,
+each stock line, repeated hours and catch-up. The edge tests cover hours
+24, 36 and 120. The unit suites pass for shared (3,132), server (3,915)
+and client (11,102). All 91 campaign configuration checks pass.
+
+Database checks at both clock speeds, the paid career and inspection of
+the two bridges remain pending. The four integration files cover orders,
+private requests, rights and the worker. Use the ground stage of the
+conquest career for the played visit described in the README.

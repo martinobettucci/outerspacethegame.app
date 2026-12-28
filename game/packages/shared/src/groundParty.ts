@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29.1 | docs/DESIGN_GUIDE.md §§3.2, 4.4 | docs/DAT.md §14.141 */
 import { settlerLosses, settlerTripRisk } from './colonization.js';
 import { crewNeeds, crewSize, emptyWatch, type Watch } from './crewSupplies.js';
@@ -23,6 +24,8 @@ export interface LandingTransport {
   cargo?: Record<string, number>;
   items?: readonly string[];
   vehicles?: readonly VehicleSize[];
+  /** A served hold already weighs vehicle freight and sealed parcels. */
+  vehicleContainers?: number;
   accessories?: readonly string[];
 }
 export interface GroundColony { residents: Residents; trades: Trades }
@@ -39,7 +42,8 @@ export function landingCapacity(fit: LandingTransport): number {
   const hull = HULLS[fit.hull];
   if (hull.category !== 'civil') return 0;
   const gear = fit.accessories ?? [];
-  const vehicles = (fit.vehicles ?? []).reduce((n, size) => n + VEHICLE_CARGO_CONTAINERS[size], 0);
+  const vehicles = (fit.vehicles ?? []).reduce((n, size) => n + VEHICLE_CARGO_CONTAINERS[size],
+    whole(fit.vehicleContainers ?? 0));
   const used = containersUsedTotal(fit.cargo ?? {}, fit.items, vehicles);
   const space = fittedContainers(hull, gear, undefined) - whole(used);
   const berths = Math.floor((hull.pax ?? 0) * paxMult(gear)) - whole(fit.passengers ?? 0);
@@ -158,8 +162,8 @@ export function partyLosses(party: GroundParty, losses: TradeTargets) {
 }
 
 /** The caller owns the route remainder, shared with ordinary passengers. */
-export function crossWithParty(party: GroundParty, pilotDraws: number[], carry: number) {
+export function crossWithParty(party: GroundParty, pilotDraws: number[], carry: number, localRisk = 1) {
   if (!Number.isFinite(carry) || carry < 0 || carry >= 1) throw new RangeError('Invalid trip remainder');
-  const { deaths, carryOut } = settlerLosses(partySize(party), settlerTripRisk(pilotDraws), carry);
+  const { deaths, carryOut } = settlerLosses(partySize(party), settlerTripRisk(pilotDraws) * localRisk, carry);
   return { ...partyLosses(party, shareRoll(party.trades, deaths)), carry: carryOut };
 }

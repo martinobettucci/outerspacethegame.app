@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
@@ -227,6 +228,8 @@ export interface CombatBoard {
   worlds: DefenseWorld[];
   targets: RaidWorld[];
   operations: CombatOperation[];
+  /** The reader's most recent ground receipt. It carries no shared command state. */
+  groundAlert?: CombatReport;
   battles?: CombatWatch[];
   latestSalvo?: CombatReport;
   dumping: Array<Vec2 & { ownerName: string }>;

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -2789,13 +2790,11 @@ The entry screen reads no refusal: after a refused registration it prints its ow
 
 **Tests.** `orderRetry.test.ts`: a real deadlock between two connections, then the order succeeds once over HTTP; a trigger which always refuses, per code and per family; an ordinary refusal and a lost connection run once. `orderTransaction.test.ts`: the bounds and the static rule. No migration, no screen change.
 
-## 14.141 — Taking a world by the ground (O4.23, next delivery)
+## 14.141 — Taking a world by the ground (O4.23)
 
-**State.** Only shared rules and Round 53 exist. Reserve one target and
+**State.** The service (§14.166) and study share one calculation. Reserve one target and
 occupier in `combat_operations`. The combat M has no cargo or passenger
-space. Link its captain's Civil carriers. Today `combatDescent` hits the M.
-To put passengers at risk, apply each Civil's plan, damage and destruction
-to that carrier. Store origins, owners, war start, version, manifests, trip
+space. Link its captain's Civil carriers. An ordinary descent hits the M. A party's descent applies the Civil's plan, damage and destruction to that carrier. Store origins, owners, war start, version, manifests, trip
 remainders, preparation, descent step, rotation, touchdown, next hour,
 floor, expiry, live and standing orders. Keep the census's separate people
 and trade totals per side, deaths, site IDs, limits, control, casualty
@@ -2832,12 +2831,12 @@ first soldier and §29.2 for each carrier. Late ships stay in orbit.
 Pursuit requires fresh sight and its own order.
 
 **Settlement.** The 24-hour event from commitment becomes a checkpoint.
-A separate award bypasses the majority and the absent defender's night.
+It can never award title on its own.
 Count 36 hours from touchdown, 24 only with a live defence order there.
 Only an initially bare site keeps the full §5 clearance veto at award.
 Settle survivors once. Call `conquer` once on a legal win. Keep §5 claims
 and governors even with a merchant. Peace, lost rights or withdrawal
-cancel without refunds. O4.24 freezes attacks, arrivals and clocks once.
+cancel without refunds. The separate O4.24 specification freezes attacks, arrivals and clocks once.
 Resume without catch-up fire on refusal. Acceptance checks rights and floor.
 
 ## 14.142 — The stages of the works (O1.81)
@@ -3543,3 +3542,117 @@ The same stock already serves construction, levels and mine conversions (§§14.
 **Queue and delivery.** The store has one age order, by start and sequence. A single district, foundry, level three production line or mobile factory also serves one job at a time. An idle job behind another claims nothing. Finished goods waiting for room have no flow. An available line can take over if an auxiliary factory disappears. Only loss of the producer itself destroys the order. A dated event can deliver only the same work at the same announced instant, under the store lock, after its progress has reached the price. A late alarm cannot deliver twice. Course points and module fittings use intermediate limits of this clock. No point can move before its cells have been earned. The colony store, cargo hold and engine tank are distinct. A boosted winch below one fuel unit draws the agreed remainder of the active tank in whole grams. Idle or hover use comes first. The same work waits if that use exhausts its fuel, and a transfer can restart it. Return half the spent fuel to the tank on abandon, with any excess after a refill kept as the same fuel in the hold. A dry winch keeps the existing rescue distance. A settlement takes its indivisible colonizer and hull only on delivery. They are the expedition itself. Anchored pumping transfers fuel, without consuming it as a price. Readings project the same queue on their actual quantities. Store movements settle the elapsed part before moving goods and serve the queue again afterwards.
 
 **Continuity.** Migration 154 leaves already paid dates and effects alone. It converts outstanding workshop instalments to the price and the exact paid fraction on the common clock. A part of a habitat already paid reduces the new bill. A completed share never generates another charge. The order and its receipt belong to the owning world or ship, including on a repeated abandon request.
+
+## 14.166 — Ground operations (O4.23)
+
+**Boundary.** The rules are COMBAT §29 and the order contract is §14.141.
+The same shared functions load, apportion, charge a trip, resolve each paid
+descent shot, assign posts, advance absolute hours and return survivors in
+the study and the service. An ordinary Force landing keeps its own path.
+The Civil remains over the world. The docked combat M alone holds the corridor.
+
+**Private orders.** Authenticated `GET /combat/ground` reads one consistent
+snapshot of the captain's carriers, settings and operations. A world or
+operation belonging to neither side is absent even for a guest commander.
+`GET /combat/ground/:operationId` returns the same private `GroundReading`
+for a single operation. The desk includes open fronts and the last twenty
+outcomes. Both routes use private, non-cacheable responses. On the attacking
+side only, `actorId` identifies the M and each landing identifies its Civil.
+Match those IDs with the same captain's ships in `GET /combat` for current
+status, HP, mitigation, fuel and crew. No hull list is sent to the defender.
+
+`POST /combat/ground/orders` takes the following strict `GroundRequest`
+objects. IDs are UUIDs. A roll gives non-negative whole counts for
+`civilian`, `soldier`, `engineer`, `medic` and `official`. A priority list
+has distinct site IDs. Instructions contain a `call` roll, `priority` and
+`leaflet` (`accept` or `refuse`). A version starts at zero.
+
+| action | Required fields besides action | Result |
+| --- | --- | --- |
+| `review` | `draft` with `kind`, `shipId`, `bodyId` and either `trades` (load, optional `operationId`) or `partyId` (return) | `PartyReview` including `reviewId` |
+| `confirm` | `shipId`, `reviewId` | accepted, with `partyId` on load |
+| `land` | `bodyId`, `shipId`, `partyId`, `actorId` (M), `priority` | accepted with `operationId` |
+| `relieve` | `operationId`, `version`, `shipId`, `partyId` | accepted |
+| `priorities` | `operationId`, `version`, `priority` | accepted |
+| `withdraw` | `operationId`, `version` | accepted |
+| `standing` | `bodyId`, `version`, `instructions` | accepted |
+| `defend` | `operationId`, `version`, `instructions` | accepted |
+
+HTTP 200 returns the review or `{accepted:true}` with the indicated ID.
+Malformed requests return 400, an inaccessible operation 404, a stale
+order or a failed condition 409. A mismatched viewer returns 403.
+A loaded, free Civil hovering over a world shows its own descent plan
+and a list of contacts for the initial priority. The list needs a current
+strategic survey and is empty without one. A review of `load` or `return` gives the manifest, space, daily needs, shifts and output
+at home. A single-use confirmation is bound to the captain, ship, dock
+and census. Returning an intact party to an owned port is always possible
+without a war. Use the ordinary flight order between loading and descent.
+A first party is free to choose its target then. Smaller parties name an
+open operation when loaded and cannot open another.
+
+`land` commits a named manifest, a world and the M. `relieve` sends
+another Civil to an open attack. The defender reinforces from the local
+reserve through `defend`. `priorities` redirects the next posting. `withdraw`
+ends the operation. `standing` replaces instructions on an owned world.
+`defend` answers a particular attack. Before touchdown it sets the first
+call and the shorter floor. After touchdown it calls additional residents
+for the next hour. A later order replaces a pending call. Neither a read
+nor a standing order counts as a live answer. Each side signs against its
+own revision. Replies never advertise a change of the other side's orders.
+An old order, a closed hour awaiting the worker or a repeated confirmation
+refuses the whole transaction. A pending truce bars entry. A proposal alone
+cannot end an existing war. Store the exact start of the war and compare
+again under the sovereign locks. No leaflet order exists.
+
+**Travel.** A marked subset of the existing passenger manifest takes whole
+containers in the same counter as vehicle freight. Ordinary transfers and
+founding cannot split it. A crossing uses the one origin/destination carry,
+including local benefits and the awake pilots. Bill the party and the other
+passengers in sequence. Only the party's people add to the watch for rations.
+They never fill a crew post. A turn leaves the survivors aboard. A wreck
+leaves none. On a change of captain any surviving passengers lose the old
+orders. The home port and a defensive call use the same census, pupils,
+construction crews and remainder as ordinary departures (§§14.154, 14.159).
+
+**Edges.** Use the timeline's due instant and §14.134. Take worlds,
+hulls and their dependants before the units, operation and stores. The
+committed Civil flies one step per combat round. The garrison has one
+activation per round across raids and descents with a shared last turn for
+each gun. A lost site silences its linked guns against this assault. Keep
+the first snapshot of sites and crew limits. Newly built sites stay out.
+An hour re-reads the live reserve and any destroyed positions. Store the
+new battle without copying yesterday's census back into the world. Identify
+each edge by its operation, due instant and step or absolute hour. Each
+successful transaction schedules only the next edge. A delayed worker
+therefore interleaves travel, casualties, production and daily counts in
+the same order as an uninterrupted one. A due descent precedes posting at
+the same instant. The old occupation deadline has no power to award title.
+
+**End.** Recheck the docked M, ownership, military authority, war and all
+protections. Only an initially empty front requires fresh orbital and
+surface clearance at award. Keep the final rolls and the result even
+after the hold is gone. Add both surviving rolls ashore, including waiting
+arrivals, to the current reserve once. A legal win uses `conquer` for all
+claims and the change of owner. Sites held on transfer reopen at their
+own due instants. A closed building keeps its stock and its reserved jobs.
+Its status excludes it from active services, including school and care
+forecasts, and from production. At a contested residential block an
+unfinished class keeps its paid progress and takes no further ration.
+It can resume on release. The normal census cancels it if there is
+still no school at the count (§14.159). A failed operation releases its own stops
+immediately. A stale reopening cannot release a newer occupation.
+
+Do not abandon a world voluntarily with people still posted. If the
+ordinary census would go extinct, end the fight and check the same hazard
+against the reunited rolls before declaring the colony lost. The destruction
+of the whole site closes the operation in the destruction transaction.
+Count everyone ashore, including waiting relief. The ship rules decide
+the fate of passengers who have yet to land. An old hour cannot repopulate
+a ruin.
+
+**Sight.** Each reader gets only their own people, trades, losses, orders
+and current contacts. A strategic survey can name a building. Unknown
+priorities vanish silently. The mailbox stores the projection at the edge,
+including the existing per-reader salvo receipts. No private link, opposing
+roll, eligible count, unobserved stock, presence or award clock goes to
+the other side. The alert uses the same localized receipt.

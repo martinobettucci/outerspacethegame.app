@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
+import { crossPassengers, savePassengers } from '../services/groundTravel.js';
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
@@ -113,7 +115,6 @@ import { onExchangeClose, voidExchangeAtPlanet, voidExchangeBuilding } from '../
  * (at-least-once) et ne manipule que l'état passé par sa transaction.
  */
 import {
-  allocateSettlerDeaths,
   afterDeparture,ageResidents,apportionPeoples,bury,CLOCK_FAMILIES,clockPeoples,LIVING,
   wearChassis,
   otherPeoples,peopleCounts,residentsOf,residentTotals,settleResidents,
@@ -142,16 +143,13 @@ import {
   SHIELD_KINDS,
   normalizeDemographicCounters,
   overcapDeathsPerDay,
-  settlerLosses,
   settlerManifestTotal,
-  settlerTripRisk,
   UNEMP_GRACE_DAYS,
   UNEMP_TOLERANCE,
   unemploymentDeathsPerDay,
   unemploymentRate,
   type DemographicCounters,
   type Pyramid,
-  type SettlerManifest,
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -767,12 +765,20 @@ export const popDaily: EventHandler = async (client, event) => {
   const bodyId = String(event.payload.bodyId ?? '');
   if (!bodyId) return;
   const nowMs = event.dueAt.getTime();
-  const snap = await recomputePlanetRates(client, bodyId, nowMs);
+  let snap = await recomputePlanetRates(client, bodyId, nowMs);
   if (!snap || !snap.ownerId || snap.awaitingFounders || snap.sealedMs != null) return;
 
   const { illnessDecay } = await localPrivileges(client, bodyId, snap.ownerId);
-  const { census, counters, retired, shop, newIllness, unempOverDays, extinct, last } =
-    populationDay(snap, nowMs, config.TIME_SCALE, illnessDecay);
+  let day = populationDay(snap, nowMs, config.TIME_SCALE, illnessDecay);
+  if (day.extinct) {
+    const { rejoinBeforeExtinction } = await import('../services/groundSettlement.js');
+    if (await rejoinBeforeExtinction(client,bodyId,nowMs)) {
+      snap = await recomputePlanetRates(client,bodyId,nowMs);
+      if (!snap?.ownerId) return;
+      day = populationDay(snap, nowMs, config.TIME_SCALE, illnessDecay);
+    }
+  }
+  const { census, counters, retired, shop, newIllness, unempOverDays, extinct, last } = day;
   if (shop.overhauled + shop.built > 0) {
     for (const [resource, tons] of Object.entries(shop.bill)) {
       await client.query(
@@ -883,36 +889,14 @@ async function billPassengers(client:pg.PoolClient,ship:pg.QueryResultRow,nowMs:
          RETURNING loss_carry`,
         [ship.settlers_origin_body_id, ship.dest_body_id],
       );
-      const { deaths, carryOut } = settlerLosses(
-        ship.settlers,
-        settlerTripRisk(reductions) *
-          (await localPrivileges(client, ship.settlers_origin_body_id)).settlerRisk *
-          (await localPrivileges(client, ship.dest_body_id)).settlerRisk,
-        Number(routes[0].loss_carry),
-      );
-      if (deaths > 0) {
-        const manifest: SettlerManifest = {
-          children: Number(ship.settlers_children ?? 0),
-          actives: Number(ship.settlers_actives ?? ship.settlers),
-          seniors: Number(ship.settlers_seniors ?? 0),
-        };
-        const lost = allocateSettlerDeaths(manifest, deaths);
-        if (settlerManifestTotal(lost) !== deaths) {
-          throw new Error('Invariant BD : ventilation du péage settlers incohérente');
-        }
-        // The dead keep their people too: the shares aboard, class by class.
-        const aboard = residentsOf(manifest, ship.settlers_peoples);
-        const left = afterDeparture(aboard, apportionPeoples(aboard, lost));
-        await client.query(
-          `UPDATE ships
-              SET settlers = settlers - $2,
-                  settlers_children = settlers_children - $3,
-                  settlers_actives = settlers_actives - $4,
-                  settlers_seniors = settlers_seniors - $5,
-                  settlers_peoples = $6, settlers_trades = $7
-            WHERE id = $1`,
-          [shipId, deaths, lost.children, lost.actives, lost.seniors, otherPeoples(left), splitTrades(ship.settlers_trades,manifest,lost).left],
-        );
+      const localRisk = (await localPrivileges(client, ship.settlers_origin_body_id)).settlerRisk *
+        (await localPrivileges(client, ship.dest_body_id)).settlerRisk;
+      const { lost, passengers, carry: carryOut } = crossPassengers(ship, reductions, Number(routes[0].loss_carry), localRisk);
+      if (settlerManifestTotal(lost) > 0) {
+        if (ship.settlers - passengers.settlers !== settlerManifestTotal(lost))
+          throw new Error('Passenger rolls disagree at arrival');
+        await savePassengers(client, shipId, ship.settlers_origin_body_id, passengers);
+        Object.assign(ship, passengers);
 
         // Les morts de voyage racontent la responsabilité du monde qui a
         // envoyé la cohorte, même si ce monde est devenu sauvage depuis.

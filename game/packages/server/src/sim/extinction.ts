@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -55,7 +56,7 @@ export async function extinguishPlanet(
   }
 
   await voidExchangeAtPlanet(client, snap.bodyId, nowMs);
-  await abandonGround(client, snap.bodyId, nowMs, false);
+  counters.deaths.actives += await abandonGround(client, snap.bodyId, nowMs, false);
   await loseBuildingStaff(client, nowMs, snap.bodyId, 'extinction');
   const governors=await loseOfficers(client,nowMs,'planet',snap.bodyId,'extinction');
   await client.query(

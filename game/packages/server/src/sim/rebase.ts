@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
@@ -15,7 +16,7 @@ import { bringWorks, dayMs, finishSite, openWorks, paceSites, serveSites, workQu
   type SchoolClock, type ServedWorks, type SiteWork } from '../services/works.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
-import { GENERIC_MINE, schoolWork, tradeFactor, tradeTotal, workDone, type Trades } from '@atg/shared';
+import { GENERIC_MINE, schoolWork, tradeFactor, tradeTotal, workDone, type PacedWork, type Trades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 */
@@ -206,6 +207,14 @@ export interface ProductionSnapshot {
 
 const toMs = (d: Date | string) => new Date(d).getTime();
 
+/** Old rations and teaching are already settled at the change of control.
+ * Until the next count the same pupils may resume at the same place. */
+export function schoolDuringOccupation(lesson: PacedWork, closed: boolean): PacedWork {
+  if (workDone(lesson)) return lesson;
+  if (closed) return { ...lesson, state:'suspended', waitingFor:[] };
+  return lesson.state === 'suspended' ? { ...lesson, state:'waiting' } : lesson;
+}
+
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140. The team of
  * a new building starts at the end of its works; the others keep their time. */
 function idlePosts(
@@ -332,7 +341,7 @@ export async function loadProductionSnapshot(
     }
   }
   for (const b of buildingRows) {
-    if (b.key !== 'market' || b.status !== 'active') continue;
+    if (b.key !== 'market' || !['active','occupied'].includes(b.status)) continue;
     const slots = Array.isArray(b.config?.slots) ? b.config.slots : [];
     for (const slot of slots) {
       if (!isAmmSlot(slot)) continue;
@@ -463,7 +472,9 @@ export async function loadProductionSnapshot(
   let depotBonus = 0;
   const industries: IndustryState[] = [];
   for (const b of buildingRows) {
-    if (b.key === 'depot' && b.status === 'active') {
+    // Occupied posts still have their physical storage and reserved jobs.
+    // They contribute no industrial output while the fighting closes them.
+    if (b.key === 'depot' && ['active','occupied'].includes(b.status)) {
       depotBonus += depotStorageT(b.level);
     }
     const def = BUILDINGS[b.key as BuildingKey];
@@ -552,10 +563,11 @@ export async function loadProductionSnapshot(
   // Settling comes before a possible departure or transfer of title. The
   // former class has paid up to this instant, never for the following one.
   const pupils = tradeTotal(trades.training);
+  const closedSchool = buildingRows.some(b => b.key === 'residential' && b.status === 'occupied');
   const course = sites.find((w): w is SchoolClock => w.kind === 'school');
   if (course) {
     if (!pupils || !body.owner_id) sites = sites.filter(w => w !== course);
-    else if (!workDone(course)) Object.assign(course, schoolWork(residents, pupils, dayMs(), course));
+    else if (!workDone(course)) Object.assign(course, schoolDuringOccupation(schoolWork(residents, pupils, dayMs(), course), closedSchool));
   }
   const skilled = industries.map(b=>({...b, baseBatchesPerDay:b.baseBatchesPerDay *
     tradeFactor(b.recipe,trades.active,pyramid.actives)}));
@@ -594,10 +606,10 @@ export async function loadProductionSnapshot(
     depotBonusT: depotBonus,
     actives: pyramid.actives,
     assigned,
-    attending: open && !course ? pupils : 0, // A class without a clock has already paid.
+    attending: open && !closedSchool && !course ? pupils : 0, // A class without a clock has already paid.
   };
   const normal = settleShift(shift);
-  const lesson = open && pupils && course && !workDone(course)
+  const lesson = open && !closedSchool && pupils && course && !workDone(course)
     ? settleShift({ ...shift, attending: pupils }) : undefined;
   // The crews never count on pupils, even while the class waits for food:
   // a delivery must not take workers off a site.

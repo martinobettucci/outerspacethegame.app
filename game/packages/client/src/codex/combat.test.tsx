@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
+/** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @verifies docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/MANUAL_PLAN.md §10.130 */
 /** @verifies docs/BACKLOG.md#O4-21 | docs/MANUAL_PLAN.md §10.118 */
 /** @verifies docs/BACKLOG.md#O4-18 | docs/COMBAT.md §§2/4/5 | docs/DIPLOMACY.md §5 | docs/MANUAL_PLAN.md §§5/6 */
@@ -14,7 +16,7 @@
 import { renderToStaticMarkup as render } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
-  FLEET_REVIEW_MS, FLEET_RULES, FLEET_TACTICS, COLONY_GRACE_DAYS, COMBAT, FREE_GROUND_BUFFER, GARRISON_SLOTS_BY_LEVEL, GARRISON_SLOTS_PER_TILE,
+  FLEET_REVIEW_MS, FLEET_RULES, FLEET_TACTICS, COLONY_GRACE_DAYS, COMBAT, DESCENT, GROUND, BPS_BASE, LANDING_SEATS, FREE_GROUND_BUFFER, GARRISON_SLOTS_BY_LEVEL, GARRISON_SLOTS_PER_TILE,
   HULLS, MIN_CREW, UNIT_DEPLOY_MINUTES, UNIT_INSTALL_CONCURRENCY, UNIT_INSTALL_HOURS,
   UNIT_LEVEL_MULT, UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL, UNIT_UPKEEP_CELLS_PER_DAY,
   UPGRADE_EFFECTS, VEHICLE_CARGO_CONTAINERS, ALL_UNIT_KEYS, AMMUNITION, shotCost,
@@ -30,6 +32,27 @@ import {BookLanguage} from './language';
 import { codexEn } from './strings';
 
 describe('Codex · Defense & conquest', () => {
+it('explains who can be called and when a party can win, in both languages', () => {
+  for (const lang of ['en', 'fr'] as const) {
+    const fr = lang === 'fr';
+    const html = render(<BookLanguage lang={lang}><CombatBody/></BookLanguage>).replace(/\s/gu, ' ');
+    const part = html.split(fr ? 'Groupe de débarquement' : 'Landing party')[1];
+    expect(part).toBeDefined();
+    expect(part).toContain(Object.values(LANDING_SEATS).join(' / '));
+    expect(part).toContain(fr ? 'personne n’est appelé' : 'no one is called');
+    expect(part).toContain(fr ? 'rejoint la population' : 'joins the population');
+    expect(part).toContain(fr ? 'un soldat en vie' : 'a living soldier');
+    expect(part).toContain(fr ? 'renforts' : 'reinforcements');
+    expect(part).toContain(fr ? 'blindage de niveau ' + DESCENT.armour : 'level ' + DESCENT.armour + ' armour');
+    expect(part).toContain(fr ? 'abandonner la planète' : 'abandon the world');
+    expect(part).toContain(fr ? 'prochain recensement' : 'next census');
+    for (const h of [COMBAT.occupationHours, GROUND.absentHours, GROUND.hours]) {
+      expect(part).toContain(h + (fr ? ' heures de jeu' : ' game hours'));
+    }
+    const pct = GROUND.threshold * 100 / BPS_BASE + (fr ? ' %' : '%');
+    expect(part!.split(pct).length).toBeGreaterThanOrEqual(3);
+  }
+});
 it('says what the garrison spends to fire, from the shared table (O4.25)', () => {
   for (const lang of ['en', 'fr'] as const) {
     const html = render(<BookLanguage lang={lang}><CombatBody/></BookLanguage>).replace(/\s/gu, ' ');

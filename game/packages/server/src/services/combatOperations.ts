@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -17,7 +18,7 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import { enqueue, type GameEvent } from '../sim/events.js';
-import { rebaseShipDrain } from '../sim/shipDrain.js';
+import { rebaseShipDrain, survivalOverdue } from '../sim/shipDrain.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { CommandError } from './planets.js';
 import { declareHostility, isPlanetAlly } from './diplomacyAccess.js';
@@ -35,10 +36,12 @@ import { conquer } from './combatPlunder.js';
 type Hold = pg.QueryResultRow;
 type Operation = Extract<CombatOrder, { action: 'board' | 'occupy' | 'cancel' }>;
 
-function actorReason(ship: Fighter | undefined, ownerId: string, hold?: Hold): Notice | null {
+export function actorReason(ship: Fighter | undefined, ownerId: string, hold?: Hold, partyAt?: number): Notice | null {
   if (!ship || ship.row.owner_id !== ownerId || ship.row.hull_category !== 'combat') {
     return guards.actorHull;
   }
+  if (partyAt !== undefined && (ship.hp <= 0 || survivalOverdue(ship.row,partyAt)))
+    return guards.groundCorridor;
   if (ship.row.engagement_id || ship.row.installing_item || ship.fit.anchored || ship.row.follow_ship_id ||
       (ship.occupied && (!hold || ship.row.operation_id !== hold.id))) return guards.alreadyEngaged;
   if (ship.fit.fuel <= 0 || ship.fit.crew < MIN_CREW[ship.row.hull_size as HullSize]) {
@@ -66,7 +69,7 @@ function boardReason(actor: Fighter, target: Fighter | undefined): Notice | null
 
 /** Reads the orbit without holding it: the lock of the world already orders the
  * landings, the takeoffs and the end of the hold (DAT §14.134). */
-async function defenseReason(c: pg.PoolClient, world: Hold, ownerId: string, nowMs: number) {
+export async function defenseReason(c: pg.PoolClient, world: Hold, ownerId: string, nowMs: number) {
   const { rows } = await c.query(
     `SELECT 1 FROM ground_units WHERE body_id=$1 AND status IN ('installed','returning')
          AND powered LIMIT 1`, [world.id],
@@ -75,7 +78,7 @@ async function defenseReason(c: pg.PoolClient, world: Hold, ownerId: string, now
   return orbitReason(c, world, ownerId, nowMs);
 }
 
-async function orbitReason(c: pg.PoolClient, world: Hold, ownerId: string, nowMs: number) {
+export async function orbitReason(c: pg.PoolClient, world: Hold, ownerId: string, nowMs: number) {
   const orbital = await hullRows(c,
     `s.hull_category='combat' AND s.status IN ('idle','hovering') AND s.owner_id<>$1
        AND leader.status IS DISTINCT FROM 'transit'
@@ -137,6 +140,16 @@ export async function contestOccupation(c: pg.PoolClient, bodyId: string, nowMs:
   );
   const hold = rows[0];
   if (!hold) return;
+  const { rows: [ground] } = await c.query(
+    'SELECT phase FROM ground_operations WHERE id=$1 AND ended_at IS NULL', [hold.id]);
+  if (ground) {
+    // Surface guns take their turns against the Civil. An orbital interruption
+    // before touchdown is permanent, even if the escort leaves again.
+    if (ground.phase === 'descent' && await orbitReason(c,
+      { id: bodyId, x: hold.x, y: hold.y, owner_id:hold.current_owner }, hold.owner_id, nowMs))
+      await c.query('UPDATE combat_operations SET interrupted=true WHERE id=$1', [hold.id]);
+    return;
+  }
   const why = hold.interrupted || hold.current_owner !== hold.defender_id
     ? 'The site changed hands.' : await defenseReason(c,
         { id: bodyId, x: hold.x, y: hold.y, owner_id: hold.current_owner }, hold.owner_id, nowMs);
@@ -147,7 +160,8 @@ async function clearInterrupted(
   c: pg.PoolClient, actorId: string, targetId: string | null, bodyId: string | null, nowMs: number,
 ) {
   const { rows } = await c.query(
-    `SELECT * FROM combat_operations WHERE interrupted AND (actor_id=$1 OR target_id=$2 OR body_id=$3)
+    `SELECT * FROM combat_operations o WHERE interrupted AND (actor_id=$1 OR target_id=$2 OR body_id=$3)
+         AND NOT EXISTS (SELECT FROM ground_operations g WHERE g.id=o.id)
        ORDER BY id FOR UPDATE`, [actorId, targetId, bodyId],
   );
   for (const hold of rows) await terminate(c, hold, nowMs, 'The previous hold was interrupted.');
@@ -159,20 +173,28 @@ async function holdHulls(c: pg.PoolClient, predicate: string, values: unknown[])
   return rows.map((row) => row.id);
 }
 
-export async function operationOrder(c: pg.PoolClient, playerId: string, order: Operation, nowMs: number) {
+/** A party order includes the Civil and any interrupted holds in this
+ * same sorted set, before reading either ship or clearing an older hold. */
+export async function lockOperation(c: pg.PoolClient, playerId: string, order: Operation, carrier?: string) {
   await lockGround(c, {
-    port: true, hulls: async () => order.action === 'cancel'
+    port: true, fleet: !!carrier, hulls: async () => order.action === 'cancel'
       ? holdHulls(c, 'id=$1 AND owner_id=$2', [order.operationId, playerId])
-      : [order.shipId, ...order.action === 'board' ? [order.targetId] : [],
+      : [order.shipId, ...carrier ? [carrier] : [], ...order.action === 'board' ? [order.targetId] : [],
         ...await holdHulls(c, 'interrupted AND (actor_id=$1 OR target_id=$2 OR body_id=$3)',
           [order.shipId, order.action === 'board' ? order.targetId : null, order.action === 'occupy' ? order.bodyId : null])],
     ports: order.action === 'occupy' ? [order.bodyId] : [],
   });
+}
+
+export async function operationOrder(c: pg.PoolClient, playerId: string, order: Operation, nowMs: number, withParty = false) {
+  if (!withParty) await lockOperation(c,playerId,order);
   if (order.action === 'cancel') {
     const { rows } = await c.query(
       'SELECT * FROM combat_operations WHERE id=$1 AND owner_id=$2 FOR UPDATE', [order.operationId, playerId],
     );
     if (!rows[0]) throw new CommandError('not_found', notices.noActiveOperationUnderCommand);
+    if ((await c.query('SELECT FROM ground_operations WHERE id=$1', [order.operationId])).rowCount)
+      throw new CommandError('not_available', guards.groundMissing);
     await terminate(c, rows[0], nowMs, 'The commander withdrew the order.');
     return;
   }
@@ -184,7 +206,7 @@ export async function operationOrder(c: pg.PoolClient, playerId: string, order: 
   const ids = targetId ? [order.shipId, targetId] : [order.shipId];
   const fleet = await fighters(c, await hullRows(c, 's.id=ANY($1::uuid[])', [ids], true), nowMs);
   const actor = fleet.find((ship) => ship.id === order.shipId);
-  const unavailable = actorReason(actor, playerId);
+  const unavailable = actorReason(actor, playerId, undefined, withParty ? nowMs : undefined);
   if (!actor || unavailable) throw new CommandError('not_available', unavailable ?? guards.inaccessibleShip);
   if (targetId) {
     const owner = await visibleShipOwner(c, playerId, targetId, nowMs);
@@ -208,10 +230,11 @@ export async function operationOrder(c: pg.PoolClient, playerId: string, order: 
     defender = world.owner_id;
     destination = world.name;
   }
-  const descent = bodyId && await reviewDescent(c, actor, nowMs);
+  const descent = bodyId && !withParty && await reviewDescent(c, actor, nowMs);
   await clearInterrupted(c, actor.id, targetId, bodyId, nowMs);
   const { rows: duplicate } = await c.query(
-    'SELECT 1 FROM combat_operations WHERE actor_id=$1 OR target_id=$2 OR body_id=$3',
+    `SELECT 1 FROM combat_operations WHERE actor_id=$1 OR target_id=$2 OR body_id=$3
+     UNION ALL SELECT 1 FROM ground_operations WHERE ended_at IS NULL AND (actor_id=$1 OR body_id=$3)`,
     [actor.id, targetId, bodyId],
   );
   if (duplicate.length) throw new CommandError('not_available', notices.holdAlreadyProgress);
@@ -236,6 +259,7 @@ export async function operationOrder(c: pg.PoolClient, playerId: string, order: 
   if (descent) await scheduleDescent(c, id, nowMs, descent);
   await enqueue(c, 'combat_operation', new Date(due), { id });
   await observe(c,'piracy','start:'+id,nowMs,{kind:'order',action:order.action,ship:actor.id,owner:playerId,operation:id,world:bodyId})
+  if (withParty) return id as string;
   await reportCombat(c, [playerId, defender], {
     incident: id, when: nowMs, kind: order.action,
     title: `${targetId ? 'Boarding' : 'Force landing'} · ${destination}`,
@@ -273,7 +297,11 @@ export async function onOperation(c: pg.PoolClient, event: GameEvent) {
   const landing = event.payload.landing;
   const id = landing ?? event.payload.id;
   // Discover without locking the operation ahead of the port and fleet.
-  const { rows: [site] } = await c.query('SELECT body_id FROM combat_operations WHERE id=$1', [id]);
+  // A party's original deadline is only a checkpoint. Only its ground
+  // clock can merge the rolls or award the world.
+  const { rows: [site] } = await c.query(
+    `SELECT body_id FROM combat_operations o WHERE id=$1
+      AND NOT EXISTS (SELECT FROM ground_operations g WHERE g.id=o.id)`, [id]);
   if (!site) return;
   await lockFleets(c, async () => {
     const ids = await holdHulls(c, 'id=$1', [id]);

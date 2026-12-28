@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { censusTrades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -21,9 +22,19 @@ export function countDeaths(counters: DemographicCounters, lost: Pyramid): void 
 /** Some peoples have just lost what keeps them alive. The others live on, and
  * the world is abandoned only when nobody is left. */
 export async function losePeoples(client: pg.PoolClient, snap: ProductionSnapshot, peoples: readonly People[], nowMs: number) {
-  const { left, lost } = bury(snap.residents, Infinity, peoples);
-  const { residents, pyramid, population } = settleResidents(left);
-  if (!hasResidents(population)) return extinguishPlanet(client, snap, nowMs);
+  let loss = bury(snap.residents, Infinity, peoples);
+  let census = settleResidents(loss.left);
+  if (!hasResidents(census.population)) {
+    const { rejoinBeforeExtinction } = await import('../services/groundSettlement.js');
+    if (await rejoinBeforeExtinction(client,snap.bodyId,nowMs)) {
+      snap = (await recomputePlanetRates(client,snap.bodyId,nowMs))!;
+      loss = bury(snap.residents,Infinity,peoples);
+      census = settleResidents(loss.left);
+    }
+    if (!hasResidents(census.population)) return extinguishPlanet(client, snap, nowMs);
+  }
+  const { residents, pyramid, population } = census;
+  const { lost } = loss;
   const counters = normalizeDemographicCounters(snap.demoCounters);
   countDeaths(counters, lost);
   await client.query(

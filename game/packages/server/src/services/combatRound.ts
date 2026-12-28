@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
@@ -16,6 +17,7 @@
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { surfaceRotation, fireAtSurface, type ActiveRotation } from './groundRotation.js';
 import { lockFleets } from './hullLocks.js';
 import { compareTurn, term } from '@atg/shared';
 import { hitStore, hitWorld } from '../custody/incidents.js';
@@ -51,6 +53,7 @@ type Row = pg.QueryResultRow;
 type Screen = Combatant & { row: Row; protected: boolean };
 
 interface Battlefield {
+  rotation?: ActiveRotation;
   position: Vec2;
   owner: string;
   units: Screen[];
@@ -99,6 +102,7 @@ async function defendingSite(
     };
   }
   return {
+    rotation: await surfaceRotation(c, site.id, combatMs(battle.next_at)),
     position: { x: site.x, y: site.y }, owner: site.owner_id, units, objective,
     fireBonus: await governingRoll(c, 'soldier', site.id),
     store: units.length ? await ammoStore(c, site.id, storeMs, lock) : { stock: {}, writtenMs: storeMs },
@@ -173,6 +177,7 @@ async function shots(
       const load=ammunition(ground.store.stock,u.unit_key,u.level);
       const candidates=[],reached=new Set<string>();
       for(const target of fleet){
+        if (ground.rotation?.captain === target.row.owner_id && ground.rotation?.silent.includes(u.id)) continue;
         if(target.row.owner_id===ground.owner || target.row.owner_id===u.owner_id || target.protected
          || target.row.side!==(screen?'defense':'attack'))continue;
         if(screen && target.id!==selected){
@@ -210,6 +215,8 @@ async function surfaceSelection(
  const counters=new Map(rows.map(r=>[r.unit_id,r.fired_round as number]))
  const selected=new Map<string,{rank:Parameters<typeof compareTurn>[0];order:FireOrder;ground:boolean}>()
  const turn=battle.round_no+1
+ const local = battle.mode === 'screen' ? 'attack' : 'defense'
+ const rotation = ground.rotation
  for(const order of orders){
    if(!(order.source.hp>0)||!order.candidates.some(t=>t.target.hp>0&&t.power>0))continue
    const id=order.source.id
@@ -218,10 +225,20 @@ async function surfaceSelection(
    const rank={id,joined:Number(ship?.row.joined_round??0),cohort:Number(ship?.row.entry_cohort??0),
       fired:ship?Number(ship.row.fired_round??0):counters.get(id)??0}
    const prior=selected.get(side)
-   if(Math.max(rank.fired,rank.joined)>=turn||prior&&compareTurn(prior.rank,rank)<=0)continue
+   if(Math.max(rank.fired,rank.joined)>=turn)continue
+   if(rotation && side===local){
+     if(!rotation.ready)continue
+     // Compare absolute instants: a descent has no raid round number.
+     const stamp=(n:number)=>n ? combatMs(battle.started_at) + n * roundMs() : 0
+     rank.joined=stamp(rank.joined)
+     rank.fired=Math.max(stamp(rank.fired),rotation.fired[id]??0)
+   }
+   if(prior&&compareTurn(prior.rank,rank)<=0)continue
    selected.set(side,{rank,order,ground:!ship})
  }
  if(commit){
+   const responder = selected.get(local)
+   if (responder && rotation) await fireAtSurface(c,rotation.id,responder.order.source.id,combatMs(battle.next_at))
    for(const entry of selected.values()){
      if(entry.ground)await c.query(`INSERT INTO combat_ground_turns(engagement_id,unit_id,fired_round)
        VALUES($1,$2,$3) ON CONFLICT(engagement_id,unit_id) DO UPDATE SET fired_round=excluded.fired_round`,

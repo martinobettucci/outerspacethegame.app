@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -1219,3 +1220,13 @@ stop the plant and how to recognise work in a still picture.
 ## 10.144 — The work and its store (O5.29)
 
 In both languages expand Goods of the works. Explain how to read the time, pace, next shortage and amount used, where the oldest order gets its turn and how to give it up or suspend it. Include a hull, an item or printed plan, a unit, a repair, a free change and an instant probe. Explain the article kept during a refit, a ship's hold, the engine tank of a boosted winch, visitor steel and the separate stores of a flying colony in their own chapters. Show the two ends of a gate, module fittings and the cells used as a habitat travels only where those subjects are known. Use the shared figures through the manual facts.
+
+## 10.146 — Ground alerts (O4.23)
+
+Defense, conquest. Distinguish the Civil party's landing from the ordinary
+hold. Name the two thresholds, the two minimum times and the last hour
+from the shared rules. Explain standing instructions and the cost in working
+adults, relief, a site lost and won back, the fate of survivors and reopening.
+Reports and the alarm use the bridge language. Show a site name only when
+visible. Never turn an alert into a count of the eligible sites or a reading
+of the other commander's order. Controls for the new orders follow separately.

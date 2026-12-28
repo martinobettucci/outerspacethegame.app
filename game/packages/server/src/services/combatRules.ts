@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14.31 | docs/MANUAL_PLAN.md §10 */
@@ -98,7 +99,8 @@ export async function deferSiegeEvent(
 export async function shipBusy(c: CombatReader, shipId: string): Promise<boolean> {
   const { rows } = await c.query(
     `SELECT 1 FROM combat_participants WHERE ship_id = $1
-     UNION ALL SELECT 1 FROM combat_operations WHERE actor_id = $1 AND NOT interrupted LIMIT 1`,
+     UNION ALL SELECT 1 FROM combat_operations WHERE actor_id = $1 AND NOT interrupted
+     UNION ALL SELECT 1 FROM ground_landings WHERE ship_id=$1 AND phase='descent' LIMIT 1`,
     [shipId],
   );
   return !!rows[0];
@@ -150,7 +152,8 @@ export async function assertWorldTransferable(
   if (reason) throw new CommandError('not_available', reason);
   await assertOffSiege(c, bodyId);
   const { rows } = await c.query(
-    'SELECT 1 FROM combat_operations WHERE body_id = $1 AND NOT interrupted', [bodyId],
+    `SELECT 1 FROM combat_operations WHERE body_id = $1 AND NOT interrupted
+     UNION ALL SELECT 1 FROM ground_operations WHERE body_id=$1 AND ended_at IS NULL`, [bodyId],
   );
   if (rows[0]) throw new CommandError('not_available', notices.occupationAlreadyProgress);
 }
