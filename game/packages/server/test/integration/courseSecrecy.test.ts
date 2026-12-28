@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
+/** @verifies docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
 /** @verifies docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
 /** @verifies docs/BACKLOG.md#O1-64 | docs/GAME_BOOK.md §4 | docs/FLIGHT.md §8/21 | docs/MANUAL_PLAN.md §5 */
@@ -9,6 +11,7 @@ import { config } from '../../src/config.js';
 import { organizeFleet } from '../../src/services/formations.js';
 import { reviewFlight } from '../../src/services/fleetTravel.js';
 import { sendExpedition } from '../../src/services/expeditions.js';
+import { gameDaysToRealMs } from '../../src/sim/lazy.js';
 import { CombatSite } from './combatFixtures.js';
 import { createTestPool } from './helpers.js';
 
@@ -36,6 +39,9 @@ async function captain() {
   return {
     id: reply.json().playerId as string,
     read: async (url: string) => (await app.inject({ url, headers })).json(),
+    review: (ship: string, goal: Record<string, unknown>) =>
+      app.inject({ method: 'POST', url: '/fleets/orders', headers,
+        payload: { action: 'review', draft: { wing: { solo: ship }, goal } } }),
     move: (ship: string, payload: Record<string, unknown>) =>
       app.inject({ method: 'POST', url: `/ships/${ship}/move`, headers, payload }),
   };
@@ -107,6 +113,67 @@ it('answers a course into the unknown alike over hidden bodies and over nothing'
   expect(a.statements).toEqual(b.statements);
   expect(await readout(pilot, ids[0], full.s)).toEqual(await readout(pilot, ids[1], empty.s));
   expect((await pilot.read('/galaxy')).bodies).toEqual(chart.bodies);
+});
+
+it('keeps an unseen stop out of every direct reply and date until the radar touches it', async () => {
+  const { pilot, full, empty } = await pair(1);
+  const host = await full.s.player();
+  const id = await full.s.planet(host, { dx: 36 });
+  await pool.query(`UPDATE bodies SET name='Invisible Port', line_toll='{"resource":"ore","tons":20}' WHERE id=$1`, [id]);
+  const ids = [await full.ship(), await empty.ship()] as const;
+  const start = full.s.now + 1000;
+  vi.useFakeTimers({ toFake: ['Date'], now: start });
+  const outlook = async (ship: string, site: typeof full) => {
+    const reply = await pilot.review(ship, { kind: 'point', ...site.at(60) });
+    expect(reply.statusCode, reply.body).toBe(200);
+    const plan = reply.json();
+    expect(plan).toMatchObject({ label: site.at(60).x + ' · ' + site.s.y, stops: [], stopMs: 0 });
+    expect(plan.charges).toHaveLength(1);
+    expect(plan.charges[0].id).toBe(ship);
+    return { ...plan, label: '', from: { ...plan.from, x: plan.from.x - site.s.x },
+      to: { ...plan.to, x: plan.to.x - site.s.x }, signature: '', charges: [{ ...plan.charges[0], id: '' }] };
+  };
+  expect(await outlook(ids[0], full)).toEqual(await outlook(ids[1], empty));
+  const port = await pilot.review(ids[0], { kind: 'orbit', bodyId: id });
+  const missed = await pilot.review(ids[1], { kind: 'orbit', bodyId: randomUUID() });
+  expect(port.statusCode).toBe(404);
+  expect([port.statusCode, port.json()]).toEqual([missed.statusCode, missed.json()]);
+  const aGuess = await pilot.move(ids[0], { bodyId: id }), wrong = await pilot.move(ids[1], { bodyId: randomUUID() });
+  expect(aGuess.statusCode).toBe(404);
+  expect([aGuess.statusCode, aGuess.json()]).toEqual([wrong.statusCode, wrong.json()]);
+  const work = vi.spyOn(pg.Client.prototype, 'query');
+  const sent = async (ship: string, destination: Record<string, unknown>) => {
+    work.mockClear();
+    const res = await pilot.move(ship, destination);
+    return { status: res.statusCode, body: res.json(),
+      statements: work.mock.calls.map(([q]) => typeof q === 'string' ? q : (q as unknown as { text: string }).text) };
+  };
+  const fullResult = await sent(ids[0], full.at(60)), emptyResult = await sent(ids[1], empty.at(60));
+  work.mockRestore();
+  expect(fullResult.status).toBe(200);
+  expect(fullResult).toEqual(emptyResult);
+  const trip = async (ship: string) => (await pilot.read('/fleet')).ships.find((row: { id: string }) => row.id === ship);
+  const wave = (await trip(ids[0])).mission.payment.id;
+  const voidWave = (await trip(ids[1])).mission.payment.id;
+  // Survey both sites. The empty one has no next event, which the reader must not see.
+  await full.s.edge('line_watch', { wave });
+  await empty.s.edge('line_watch', { wave: voidWave });
+  const sight = await full.s.edge('line_watch', { wave }, false);
+  vi.setSystemTime(sight.dueAt.getTime() - 1);
+  expect(await readout(pilot, ids[0], full.s)).toEqual(await readout(pilot, ids[1], empty.s));
+  expect(JSON.stringify(await pilot.read('/galaxy'))).not.toContain('Invisible Port');
+  expect(JSON.stringify(await pilot.read('/combat/reports'))).not.toContain('Invisible Port');
+  vi.setSystemTime(sight.dueAt);
+  await full.s.apply(sight);
+  expect(JSON.stringify(await pilot.read('/galaxy'))).toContain('Invisible Port');
+  const before = Date.parse(emptyResult.body.arrivesAt);
+  const known = await trip(ids[0]);
+  expect(known.line.stops).toMatchObject([{ id, toll: { resource: 'ore', tons: 20 } }]);
+  expect(known.mission.flightEndsAt).toBe(emptyResult.body.arrivesAt);
+  expect(Date.parse(known.mission.arrivesAt)).toBe(before + gameDaysToRealMs(1, config.TIME_SCALE));
+  expect((await trip(ids[1])).mission.arrivesAt).toBe(emptyResult.body.arrivesAt);
+  expect(JSON.stringify(await pilot.read('/combat/reports'))).toContain('Invisible Port');
+  expect(known.x - full.s.x).toBeCloseTo((await trip(ids[1])).x - empty.s.x, 6);
 });
 
 it('turns in flight beside a hidden star without the star answering', async () => {

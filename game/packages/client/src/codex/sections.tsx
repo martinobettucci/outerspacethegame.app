@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §10.94 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -62,6 +63,7 @@
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { cradleCapacity } from '@atg/shared';
 import { DINERS, FOODS, NEED_KEYS, PEOPLES, peopleNames, type Needs } from '@atg/shared';
+import { lineGuide } from '../i18n/lineStops';
 import { resourceName } from '../i18n/terms';
 import { supplyName } from '../watch/crewReserves';
 import { massOf } from '../watch/supplyScale';
@@ -254,6 +256,7 @@ function DepositsBody({ planetId }: CodexBodyContext) {
       <p>{lang === 'fr'
         ? 'Sur la carte, sélectionnez un de vos mondes équipé d’un télescope actif. Appuyez sur la portée en parsecs pour cadrer le cercle bleu de l’instrument. Vos autres capteurs peuvent signaler des contacts au-delà du cercle. Le tracé de danger autour d’une étoile est indépendant de cette portée.'
         : 'On the chart, select one of your worlds with an active telescope. Press the range in parsecs to frame that instrument’s blue circle. Other sensors can report contacts beyond its circle. The hazard outline around a star is separate from sensor range.'}</p>
+      <p>{lineGuide[lang].world}</p>
       <p>{c.deposits.finite}</p>
       <p>{c.deposits.storage(pct(f.storageBrakeStart))}</p>
       <p>{c.deposits.firstMine(`${routeValue(f.firstMineOreT, lang)} T`)}</p>
@@ -685,6 +688,8 @@ function FlightBody() {
       <h3>{copy.sightTitle}</h3>
       <p>{copy.seeCourse}</p>
       <p>{copy.unseenCourse}</p>
+      <Passage as="h3" topic="lineStops" />
+      {lineGuide[lang].flight.map((text, i) => <p key={i}>{text}</p>)}
       <h3>{copy.hazards}</h3>
       <p>{copy.readCourse}</p>
       <p>{copy.fields(f.hazards.radius, f.hazards.percent, f.hazards.floor)}</p>
@@ -692,6 +697,7 @@ function FlightBody() {
       <p>{copy.escorts}</p>
       <h3>{copy.programmes}</h3>
       <p>{copy.programmeIntro}</p>
+      <p>{lineGuide[lang].signed}</p>
       <p>{copy.shuttle}</p>
       <p>{copy.circuit}</p>
       <p>{fuelGuide[lang].order}</p>

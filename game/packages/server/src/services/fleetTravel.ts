@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14/25 | docs/DAT.md §14.84, §14.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/GAME_BOOK.md §6, §12 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -8,6 +9,10 @@
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
+import { randomUUID } from 'node:crypto';
+import { stopDelayMs } from '../sim/lineCourse.js';
+import { chartStops, lineHoverFuel, lineMeetings, lineReserves, LINE_STOP_DAYS } from '@atg/shared';
+import { visibleBodies } from './world.js';
 import type pg from 'pg';
 import { foundingWorld, loadFoundingSupplies, lowAtHome, passengersOf } from './foundingSupplies.js';
 import {
@@ -61,6 +66,8 @@ interface PoolShare {
   committed: number;
 }
 type Run = {
+  personal: boolean;
+  hover: number;
   id: string;
   speed: number;
   paces: TripPace[];
@@ -178,6 +185,7 @@ export async function assessFlight(
   for (const h of ships) {
     if (
       h.owner_id !== player ||
+      h.line_course?.held ||
       h.follow_ship_id ||
       h.engagement_id ||
       h.operation_id ||
@@ -223,6 +231,11 @@ export async function assessFlight(
       for (const hull of await describeCompany(c, host, when, scale, { planetBound, ordered: choice.ordered }))
         if (!company.some((known) => known.id === hull.id)) company.push(hull);
   }
+  // A personal vessel in the roster makes the direct passage. The wing
+  // must still muster only once, when the other hulls have arrived.
+  const subjectToStops = !instant && ships.some(s => s.hull_category !== 'personal');
+  const stops = subjectToStops ? chartStops(from, to, await visibleBodies(c, player, { atMs: when })) : [];
+  const stopMs = gameDaysToRealMs(stops.length * LINE_STOP_DAYS, scale);
   const stock = new Map<string, PoolShare>();
   const runs: Run[] = [];
   const watches = await readCrews(c, ships.map((h) => h.id));
@@ -232,10 +245,14 @@ export async function assessFlight(
     const slots = evaluatedSlots(h, when);
     const available = h.engine_type ? Number(slots[type] ?? 0) : totalFuelUnits(slots);
     const consumed = distance * stats.burnPerPc;
-    const need = stats.burnPerPc > 0 ? Math.max(0, consumed + reserve - available) : 0;
+    const hover = lineHoverFuel({ hullCategory: h.hull_category, hullSize: h.hull_size,
+      probeLevel: h.probe_level, accessories: h.accessories });
+    const need = stats.burnPerPc > 0 ? Math.max(0, consumed + hover * stops.length * LINE_STOP_DAYS + reserve - available) : 0;
     const ration = shipRation({ ...h, status: 'transit' }, watches.get(h.id) ?? emptyWatch(), when);
     const days = ration && crewOutlook(evalShipSurvival(h, when), ration).lossDays;
     const check: Run = {
+      personal: h.hull_category === 'personal',
+      hover,
       id: h.id,
       name: h.name,
       speed: stats.speed,
@@ -271,9 +288,10 @@ export async function assessFlight(
   for (const hull of company) if (taken.has(hull.id)) hull.foundingSupplies = taken.get(hull.id)!;
   const paces = slowestPaces(runs.map((r) => r.paces));
   const speed = paces[0]!.speed;
+  const delay = stopDelayMs(distance, lineMeetings(from, to, stops).map(m => m.share), paces, gameDaysToRealMs(1, scale));
   const arrivals = instant
     ? when
-    : scheduleTrip(distance, paces, when, scale).arrivesAt.getTime();
+    : scheduleTrip(distance, paces, when, scale).arrivesAt.getTime() + delay;
   const caps = approved && new Map(approved.charges.map((r) => [r.id, r.loaded]));
   const charges = [];
   for (const r of runs) {
@@ -309,7 +327,9 @@ export async function assessFlight(
       }
     }
     const { id, name, crew, days, fuelType, consumed } = r;
+    const lineReserve = lineReserves((arrivals - when - stopMs) / gameDaysToRealMs(1, scale), stops.length, r.hover);
     charges.push({
+      ...(!instant && !r.personal && { lineReserve }),
       id,
       name,
       speed: r.speed,
@@ -318,7 +338,7 @@ export async function assessFlight(
       fuelType,
       consumed,
       loaded,
-      remaining: r.available + loaded - consumed,
+      remaining: r.available + loaded - consumed - lineReserve.hover,
       ...(taken.has(id) && { foundingSupplies: taken.get(id)! }),
     });
   }
@@ -328,6 +348,7 @@ export async function assessFlight(
   const skip = fight ? Math.max(0, 1 + Math.floor((arrivals - fight.nextAt) / roundMs())) : 0;
   const plan: DeparturePlan = {
     label: rally.title,
+    ...(subjectToStops && { stops, stopMs }),
     from,
     to,
     distance,
@@ -428,8 +449,11 @@ export async function commitFlights(c: pg.PoolClient, player: string, id: string
   // below then finds the supplies already aboard.
   /** @spec docs/BACKLOG.md#O6-49 | docs/DAT.md §14.88, §14.98 */
   if (run.pantry) await loadFoundingSupplies(c, run.pantry.world, run.pantry.ships, when, 'take');
+  const wave = randomUUID();
+  const lookout = run.runs.find(r => !r.personal);
   for (const r of run.runs) {
     const wing: WingDeparture = {
+      line: { wave, first: r === lookout, known: plan.stops ?? [] },
       paces: plan.paces ?? [{ speed: plan.speed, days: null }],
       shortApproach: draft.goal.kind === 'relief' || draft.goal.kind === 'vengeance',
       reserve,
@@ -451,7 +475,7 @@ export async function commitFlights(c: pg.PoolClient, player: string, id: string
     );
     if (
       !wing.eventId ||
-      passage.arrivesAt.getTime() !== plan.arrivals ||
+      passage.arrivesAt.getTime() !== (r.personal ? scheduleTrip(plan.distance, wing.paces, when, scale).arrivesAt.getTime() : plan.arrivals) ||
       Math.abs(passage.fuelBurned - r.consumed) > 1e-8 ||
       (wing.take ?? 0) > (wing.maxLoad ?? 0) + 1e-8
     )

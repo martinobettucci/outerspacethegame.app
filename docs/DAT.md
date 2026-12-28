@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
+<!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.115 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
@@ -3461,6 +3462,58 @@ the limits when signed and again when settled, using its original
 rate. A host sees only the generic refusal. A flight or hover failure
 keeps a localisable remedy for its owner. World stock and Exchange
 deposits never borrow a ship's limits or fuel. See EXCHANGE §11.7.
+
+## 14.163. A stop on the line
+
+O2.47 · FLIGHT §29 · SCHEMA §153. One real flight clock drives position,
+interception, probe sightings and the earned part of a fuel pickup. A separate
+estimate adds the days at worlds on the chart. The departure and its review
+use only that chart. A worker looks along the straight leg, after departure.
+It uses the actual paces and the flying instrument for the first sight, then
+the nearest point on the leg for the stop. A fresh leg identifier invalidates
+old events. Existing flights have no such order.
+
+At a stop, close the flown part and use the ordinary hover, including its
+fuel, trade, contact and loss clocks. Keep the start, aim and worlds already
+served through every continuation. A turn starts another leg. Settle the
+passenger risk once, at the final destination. Keep the paid right with the
+stop. The stop may delay a programme or a whole wing, never advance it. The
+departure of the survivors is atomic. A stale order cannot pay at another
+stop or accept a changed price. A return to the start owes no toll.
+
+The queue contains one immediate `line_watch` per departing wave, identical
+for empty space and unknown stops. The worker finds the next radar entry
+or projection in the original segment and rechecks the world under lock.
+The radius comparison includes the rim and excludes both end projections.
+Inserting a planet or moving a habitat wakes the waves whose remaining
+box it touches. This internal wake cannot change the public estimate on
+its own. Only a radar contact can add a new position, and no new world
+can interrupt the part already flown. When the worker is late, a turn
+checks only the projections reached since the first outstanding survey.
+Moving the planet clears its unpaid claims, even if it later comes back.
+A visit never follows a moving world through space.
+Only the ship's owner receives the stop order. A body identifier outside
+the chart gets the same answer as a missing destination. An alarm never
+enters the paid leg or appears as a due time in a reader.
+
+At the projection the hull moves into orbit, keeping its place on the
+line. A `line_ready` event ends the compulsory day. On a surprise the
+crew clock is closed only up to that edge. The ordinary crew clock then
+runs even while the ship waits. A signed delivery keeps its current
+instruction and cargo. Reissue its wake and the expedition muster against
+the new arrival, after the physical receipts. An independent rendezvous
+keeps the later of the two arrivals at its agreed fix. No interception
+is retargeted. A leader waiting at a stop delays the meeting too.
+A manual return or a new course interrupts the mission. The payment uses the same settlement and
+reserve checks as other unattended bills. Apply the stock credit and the
+passage right together or neither. No automatic retry after refusal.
+
+`POST /planets/:id/line-toll` takes a price or null from the owner.
+`POST /ships/:id/stop` takes the current ticket and one of `pay`, `return`,
+`wait`, `continue` or `release`. Payment names the price and any signed
+fuel maximum. Release lets the captain choose a new course only after the
+minimum and all passage rights. The free return is a fresh leg to the
+original fix, with ordinary stops. A probe sends no stop mail.
 
 ## 14.165 — One building drive in both views (O1.91)
 

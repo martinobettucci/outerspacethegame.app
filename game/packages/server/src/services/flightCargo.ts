@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -9,7 +10,8 @@ import {
   programmeSale,
   tollManifest,
   programmePurchase,
-  programmeTape,
+  programmeTape, programmeSpare, chartStops, lineHoverFuel, LINE_STOP_DAYS,
+  type FlightProgramme,
   STARGATE_EXIT_SCATTER_MAX_PC,
   type Plot,
   type ResourceBundle,
@@ -23,11 +25,14 @@ import { config } from '../config.js';
 import { readStock, assertTradeAccess, holdCapacity } from './exchangeBase.js';
 import { lockedPaths, swapOnClient } from './exchangeSwap.js';
 import { gateOnClient } from './stargates.js';
-import { evalShipFuel } from '../sim/shipDrain.js';
+import { visibleBodies } from './world.js';
+import type { PoolClient } from 'pg';
+import type { LineCourse } from '../sim/lineCourse.js';
+import { evalShipFuel, type ShipRow } from '../sim/shipDrain.js';
 import { cargoOnClient, effectiveDrive, refuelOnClient } from './ships.js';
 import { fuelGuard } from './fuelLimits.js';
 import { unattendedTender } from './fuelPayment.js';
-import { denied, endpoint, gateTerms, over, position, type FlightContext } from './flightSnapshot.js';
+import { denied, endpoint, gateTerms, over, type FlightContext } from './flightSnapshot.js';
 import { tankPercent } from './flightReadings.js';
 
 type Cargo = Extract<Manoeuvre, { kind: 'load' | 'unload' }>;
@@ -66,40 +71,46 @@ export async function freight(ctx: FlightContext, r: FlightRecord, step: Cargo):
 /** Fuel that the signed trip still needs, with the hold full and the longest
  * exit of each gate, plus one day of hover (docs/EXCHANGE.md §11.4, §11.7). */
 export async function tripReserve(ctx: FlightContext, p: Passage, r: FlightRecord): Promise<number> {
-  const { c, ship, now } = ctx;
-  let at: Plot = position(ship);
-  let pc = 0;
-  for (const step of programmeTape(p).slice(r.progress.index)) {
+  return programmeReserve(ctx.c, ctx.ship, ctx.now, p, r.progress);
+}
+
+/** At a stop, the tape has advanced past the paid flight. Add its unfinished
+ * stretch once, then count the other signed legs against the present chart. */
+export async function programmeReserve(
+  c: PoolClient, ship: ShipRow, now: number, p: FlightProgramme, progress: FlightProgress, route?: LineCourse,
+) {
+  const here = { x: Number(ship.x), y: Number(ship.y) };
+  let at: Plot = route?.to ?? here;
+  const chart = await visibleBodies(c, ship.owner_id, { atMs: now });
+  let pc = 0, days = 0;
+  for (const step of programmeTape(p).slice(progress.index)) {
     if (step.kind !== 'gate' && step.kind !== 'fly') continue;
-    pc += step.kind === 'gate' ? STARGATE_EXIT_SCATTER_MAX_PC : Math.hypot(step.port.x - at.x, step.port.y - at.y);
+    if (step.kind === 'gate') pc += STARGATE_EXIT_SCATTER_MAX_PC;
+    else {
+      pc += Math.hypot(step.port.x - at.x, step.port.y - at.y);
+      days += chartStops(at, step.port, chart).length * LINE_STOP_DAYS;
+    }
     at = step.port;
   }
   const full = { ...ship, cargo: {}, item_cargo: [], vehicle_containers: holdCapacity(ship) };
-  const { stats } = await effectiveDrive(c, full, position(ship), now, config.TIME_SCALE, []);
-  // Home can be dry. A full flight cannot erase a supply reachable
-  // once the consignment has been unloaded at the berth.
+  const { stats } = await effectiveDrive(c, full, here, now, config.TIME_SCALE, []);
+  const hover = lineHoverFuel({ hullCategory: ship.hull_category, hullSize: ship.hull_size, accessories: ship.accessories });
+  const held = route?.held;
+  const wait = held && route ? Math.max(0, held.until - now) / route.dayMs : 0;
+  const current = held ? held.onwardFuel + hover * wait : 0;
+  // The tape ends at home, or at the last point of a patrol. It can be dry.
+  // A full flight cannot erase a supply reachable once the consignment has
+  // been unloaded. The spare day of hover is in that reading (§11.4).
   const home = await fuelGuard(c, { ...ship, cargo: {} }, now, {
-    at: p.home, travelDays: pc / stats.ordinarySpeed,
+    at, travelDays: wait + days + pc / stats.ordinarySpeed,
   });
-  return pc * stats.burnPerPc + Math.max(...home.byLoadU);
+  return current + pc * stats.burnPerPc + days * hover + Math.max(...home.byLoadU);
 }
 
 /** What the hold may spend at this step. The consignment, its proceeds and the
  * tolls to come were signed for another use. */
 function freeHold(ctx: FlightContext, p: Passage, r: FlightRecord): ResourceBundle {
-  const hold: ResourceBundle = { ...ctx.ship.cargo };
-  const step = programmeTape(p)[r.progress.index]!.kind;
-  const take = (resource: ResourceId, tons: number) => {
-    hold[resource] = Math.max(0, (hold[resource] ?? 0) - tons);
-  };
-  const done = (kind: Manoeuvre['kind']) =>
-    programmeTape(p).slice(0, r.progress.index).some((s) => s.kind === kind);
-  if (done('load') && !done('sell')) take(p.out.resource, p.out.tons);
-  if (done('buy') && !done('unload')) take(p.back.resource, r.progress.bought ?? 0);
-  if (done('sell') && !done('receipts')) take('fuel_cells', r.progress.cells ?? 0);
-  const { remaining } = tollManifest(p, r.progress, ctx.ship.cargo ?? {});
-  if (step !== 'gate' && p.gate?.resource) take(p.gate.resource as ResourceId, remaining * p.gate.tollCap);
-  return hold;
+  return programmeSpare(p, r.progress, ctx.ship.cargo, programmeTape(p)[r.progress.index]!.kind === 'gate');
 }
 
 export async function crossing(

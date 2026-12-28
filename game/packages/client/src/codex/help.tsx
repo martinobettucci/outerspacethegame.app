@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
@@ -36,6 +37,7 @@ export const HELP_TOPICS = {
   retool: { section: 'buildings', en: 'Change what a building makes', fr: 'Changer la production d’un bâtiment' },
   press: { section: 'buildings', en: 'Print and use building plans', fr: 'Imprimer et utiliser un plan' },
   portServices: { section: 'flight', en: 'Port services', fr: 'Services du port' },
+  lineStops: { section: 'flight', en: 'Stops along a course', fr: 'Les escales en route' },
   hull: { section: 'flight', en: 'Order a ship', fr: 'Commander un vaisseau' },
   telescope: { section: 'discovery', en: 'What a telescope sees', fr: 'La vue d’un télescope' },
   levels: { section: 'discovery', en: 'Levels of knowledge', fr: 'Niveaux de connaissance' },

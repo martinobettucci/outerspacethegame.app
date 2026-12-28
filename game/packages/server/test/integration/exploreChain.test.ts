@@ -25,6 +25,9 @@ it('finds a colony in flight, calls its captain and loses the only watch to that
   const world = await s.planet(host);
   await pool.query("INSERT INTO deposits(body_id,resource,initial_t,amount_t) VALUES ($1,'ore',480,480)", [world]);
   const probe = await s.ship(explorer, 'Kestrel', { category: 'probe', dx: -100, fuel: PROBE.tankU });
+  // Two parsecs beside the world: the line has no compulsory stop (O2.47).
+  const lane = 2;
+  await pool.query('UPDATE ships SET y=y+$2 WHERE id=$1', [probe, lane]);
   const cargo = await s.ship(explorer, 'Petrel', { category: 'cargo', size: 's', dx: 32 });
   await s.npc(explorer, cargo, 'ship', 'pilot');
   const guard = await s.ship(host, 'Vigil', { size: 'l', dx: -32 });
@@ -36,8 +39,8 @@ it('finds a colony in flight, calls its captain and loses the only watch to that
     const result = await processDueEvents(pool, baseHandlers(timeScale), { nowMs });
     expect(result.failed).toBe(0);
   };
-  const course = async (id: string, dx: number, nowMs: number) =>
-    (await moveShip(pool, explorer, id, { x: s.x + dx, y: s.y }, { nowMs, timeScale })).arrivesAt.getTime();
+  const course = async (id: string, dx: number, nowMs: number, dy = 0) =>
+    (await moveShip(pool, explorer, id, { x: s.x + dx, y: s.y + dy }, { nowMs, timeScale })).arrivesAt.getTime();
   const chart = () => visibleBodies(pool, explorer, { bodyId: world });
   const intel = (at: number) => bodyIntel(pool, explorer, world, at, { liveOnly: true });
   const hail = () => sendHail(pool, explorer, 'planet', world);
@@ -49,9 +52,9 @@ it('finds a colony in flight, calls its captain and loses the only watch to that
   expect(await entries(start)).toEqual([]);
   await expect(hail()).rejects.toMatchObject({ code: 'not_available' });
 
-  const finish = await course(probe, 100, start);
+  const finish = await course(probe, 100, start, lane);
   const middle = start + (finish - start) / 2;
-  const halfWatch = (finish - start) * PROBE_SCAN_PC / 200;
+  const halfWatch = (finish - start) * Math.sqrt(PROBE_SCAN_PC ** 2 - lane ** 2) / 200;
   const first = middle - halfWatch, last = middle + halfWatch;
   const deep = {
     tier: 4, quality: 'B', ownerName: 'Host',
@@ -70,7 +73,7 @@ it('finds a colony in flight, calls its captain and loses the only watch to that
   await expect(hail()).rejects.toMatchObject({ code: 'not_available' });
   expect(await readProbeJournal(pool, host, probe, finish)).toBeNull();
 
-  const posted = await course(probe, patrol!.x - s.x, finish + 1);
+  const posted = await course(probe, patrol!.x - s.x, finish + 1, lane);
   await wake(posted);
   expect(await chart()).toMatchObject([{ id: world, ownerId: host, quality: null }]);
   expect(await entries(posted)).toMatchObject([{
@@ -99,7 +102,7 @@ it('finds a colony in flight, calls its captain and loses the only watch to that
   expect(freighter).toMatchObject({ x: s.x + 32, y: s.y, status: 'idle' });
   expect(Math.hypot(freighter.x - s.x, freighter.y - s.y)).toBeGreaterThan(SHIP_SCAN_PC);
   const scout = vessels.find(h => h.id === probe)!;
-  expect(scout).toMatchObject({ x: patrol!.x, y: patrol!.y, status: 'idle', hull: { hp: PROBE.maxHp } });
+  expect(scout).toMatchObject({ x: patrol!.x, y: s.y + lane, status: 'idle', hull: { hp: PROBE.maxHp } });
   expect(Math.hypot(scout.x - s.x, scout.y - s.y)).toBeLessThan(PROBE_SCAN_PC);
   const contact = (await combatBoard(pool, host, away)).contacts.find(c => c.id === probe);
   expect(contact).toMatchObject({ name: 'Kestrel', status: 'idle', category: 'probe', protected: false });

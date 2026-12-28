@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 # Diplomacy · the Silence and the people beyond it
 
 O3 design contract. See [the backlog](BACKLOG.md#O3),
@@ -114,6 +115,15 @@ The gate owner can make a route private to named contacts. Empty private
 lists are closed. Both current endpoint owners retain access. For every
 other ship the route checks admission before charging the posted toll
 from local cargo. No permit waives a toll.
+
+A stop on a free flight (FLIGHT §29) gives no right to land. Each planet
+owner can post a separate toll in a good, or remove it. It starts off.
+The owner's ships are exempt. Each visiting hull in flight pays once per
+stop, even in a formation. The right follows the ship for that stay.
+An unpaid toll lapses if the world disappears, changes hands or withdraws
+its price. A new price after withdrawal or a new ruler applies only to later stops. A captain can always
+refuse and return to the start of the leg free of tolls. Fuel, compulsory
+stops on the way back and the risks of flight still apply.
 
 The owner chooses **self**, **friends** (allies), **neighbours** or
 **everyone** per spaceport. Existing explicit public ports remain open.

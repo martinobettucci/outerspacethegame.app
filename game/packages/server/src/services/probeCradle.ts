@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/SCHEMA.md §135 */
 import type pg from 'pg';
@@ -74,6 +75,7 @@ async function pack(c: pg.PoolClient, probe: ShipRow, hull: ShipRow, orbit: stri
   }, hull as Plot, orbit)) {
     throw new CommandError('not_available', notices.cradleProbe);
   }
+  if (probe.line_course?.held) throw new CommandError('not_available', notices.lineHeld);
   requireLiveProbe(probe, now);
   await requireClearLines(c, [probe]);
   const { hp } = evalShipHull(probe, now);

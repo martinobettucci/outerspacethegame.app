@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
+/** @verifies docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 */
 /** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ALL_BUILDING_KEYS, COMBAT } from '@atg/shared';
+import { ALL_BUILDING_KEYS, COMBAT, LINE_RADIUS_PC, LINE_STOP_DAYS, LINE_SPARE_DAYS } from '@atg/shared';
 import { BookLanguage, bookFor } from './language';
 import { CODEX_SECTIONS } from './sections';
 import { BUILDING_CODEX } from './codexBuildings';
@@ -38,6 +40,22 @@ const samples = {
   audio: 'mélangeur',
   crusader: 'quais volants',
 };
+it.each(['en', 'fr'] as const)('teaches the course and the stop on the screens that use them in %s', lang => {
+  const page = (section: string) => {
+    const item = CODEX_SECTIONS.find(s => s.id === section)!;
+    return words(renderToStaticMarkup(<BookLanguage lang={lang}><item.Body lang={lang} planetId={null} /></BookLanguage>));
+  };
+  const fr = lang === 'fr', flight = page('flight');
+  expect(flight).toContain(LINE_RADIUS_PC + ' pc');
+  expect(flight).toContain(LINE_STOP_DAYS + (fr ? ' jour de jeu au moins' : ' game day at least'));
+  expect(flight).toContain(LINE_SPARE_DAYS + (fr ? ' jour de marge' : ' spare day'));
+  expect(flight).toContain(fr ? 'Refuser et revenir' : 'Refuse and return');
+  expect(page('discovery')).toContain(fr ? 'Ordres d’escale' : 'Stop orders');
+  expect(page('deposits')).toContain(fr ? 'Péage d’escale' : 'Stop toll');
+  expect(page('exchange')).toContain(fr ? 'péage d’escale' : 'stop toll');
+  expect(page('combat')).toContain(fr ? 'Ouvrir les ordres du vaisseau' : 'Open ship orders');
+});
+
 describe('Field manual in the active bridge language', () => {
   for (const item of CODEX_SECTIONS) {
     const read = (lang: Language) =>

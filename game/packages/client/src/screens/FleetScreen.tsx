@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -11,6 +12,8 @@
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+import { StopSummary } from '../components/LineStops';
+import { lineWords } from '../i18n/lineStops';
 import {tankLabel,formatMetric} from '../i18n/displayUnits'
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
@@ -239,7 +242,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                 <span className="watch-location">{detail.get(s.id)?.port}</span>
                 <em data-warning={detail.get(s.id)?.urgent}>
                   {detail.get(s.id)?.urgent ? '⚠ ' : ''}
-                  {stageLabel(s.custody ?? s.status, lang)}
+                  {s.line?.held ? lineWords[lang].hold : stageLabel(s.custody ?? s.status, lang)}
                 </em>
               </span>
             </button>
@@ -254,7 +257,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
           <header className="atg-fleet-heading">
             <div>
               <span className="atg-kicker">
-                {manifest(current)} / {stageLabel(current.status, lang)}
+                {manifest(current)} / {current.line?.held ? lineWords[lang].hold : stageLabel(current.status, lang)}
               </span>
               <h2>{current.name}</h2>
             </div>
@@ -273,6 +276,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
             <VesselStage ship={current} leader={roster?.find((h) => h.id === current.followShipId)} />
           </div>
           <div className="atg-fleet-details">
+            {current.line && <StopSummary line={current.line} lang={lang} now={now}/>}
             {job && <ActionInset lang={lang} now={now} {...job} job={job.job} />}
             <div className="atg-flight-readout">
               <div>
@@ -378,6 +382,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                     destination: me?.planets.find((p) => p.id === leg.destBodyId)?.name,
                     departMs: Date.parse(leg.departedAt),
                     arrivalMs: Date.parse(leg.arrivesAt),
+                    flightEndMs: leg.flightEndsAt ? Date.parse(leg.flightEndsAt) : undefined,
                     bends: leg.payment?.bends,
                     rangePc: Math.hypot(leg.destX - leg.originX, leg.destY - leg.originY),
                   }}
@@ -426,7 +431,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                     className="ls-button ls-button--accent"
                     onClick={() => setView({ kind: 'galaxy', shipId: current.id })}
                   >
-                    <Focus size={17} /> {legends.commandShip} <ArrowRight size={17} />
+                    <Focus size={17} /> {current.line?.held ? lineWords[lang].orders : legends.commandShip} <ArrowRight size={17} />
                   </button>
                 </>
               )}

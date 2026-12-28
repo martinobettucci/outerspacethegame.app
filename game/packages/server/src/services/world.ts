@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
@@ -182,6 +183,7 @@ export function mayReadBulletin(playerId: string, body?: { owner_id: string | nu
 }
 
 export interface VisibleBody {
+  lineToll?: import('@atg/shared').LineToll;
   weatherAccess?: ChartWeatherAccess;
   id: string;
   bodyType: 'planet' | 'star' | 'black_hole';
@@ -235,15 +237,15 @@ export const visibleBodyIds = `${sightScopes}, coverage AS (
 export async function visibleBodies(
   pool: pg.Pool | pg.PoolClient,
   playerId: string,
-  options: { ownSourcesOnly?: boolean; bodyId?: string } = {},
+  options: { ownSourcesOnly?: boolean; bodyId?: string; atMs?: number } = {},
 ): Promise<VisibleBody[]> {
-  const nowMs = Date.now();
+  const nowMs = options.atMs ?? Date.now();
   const { rows } = await pool.query(
     `
     ${visibleBodyIds}
     SELECT DISTINCT ON (b.id)
            b.id, b.body_type, b.name, b.x, b.y, b.size, b.climate, b.quality,
-           b.awaiting_founders, v.weather_level,
+           b.awaiting_founders, v.weather_level, b.line_toll,
            b.owner_id, p.display_name AS owner_name, b.is_starter,
            to_jsonb(banner) AS banner, direct.id IS NOT NULL AS shared,
            b.owner_id <> $1 AND NOT COALESCE(permit.banned,false)
@@ -276,6 +278,7 @@ export async function visibleBodies(
   );
   return rows.map((r) => ({
     id: r.id,
+    ...(r.line_toll && !r.annihilated && { lineToll: r.line_toll }),
     bodyType: r.body_type,
     ...(r.body_type === 'planet' && r.climate && !r.annihilated && r.owner_id !== playerId && r.weather_level > 0
       ? { weatherAccess: mayReadBulletin(playerId, r) ? 'open' as const : 'upgrade' as const }

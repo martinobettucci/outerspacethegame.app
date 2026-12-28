@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/BALANCE_LOG.md Round 35 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §12 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { lineFlyingDays, lineReserves } from './lineStops.js';
 import { CONVERSIONS, GRAVITY_SLING } from './conversions.js';
 import { engineSpeedMult, effectiveTankU, type InstalledUpgrades } from './items.js';
 import { loadFracPenalty, survivalDrainMult, travelBurnMult } from './passives.js';
@@ -16,7 +18,7 @@ import {
   totalFuelUnits,
 } from './ships.js';
 import { activeCrew, commandDays, crewOutlook, crewSize, scaleWatch, type Stores, type Watch } from './crewSupplies.js';
-import { planTrip, tripReach, type TripPace } from './trip.js';
+import { tripReach, type TripPace } from './trip.js';
 import type { HullCategory, HullSize } from './types.js';
 
 export interface FlightFit {
@@ -133,15 +135,19 @@ export function returnPassage(
     usable: number;
     crewDays: number | null;
   },
+  stops: { shares: readonly number[]; hoverPerDay: number } = { shares: [], hoverPerDay: 0 },
 ) {
-  const burn = pc * leg.burnPerPc;
-  const outboundDays = planTrip(pc, leg.paces).days;
-  const homeDays = pc / leg.ordinarySpeed;
+  const flying = lineFlyingDays(pc, leg.paces, stops.shares);
+  const reserve = lineReserves(flying, stops.shares.length, stops.hoverPerDay);
+  const burn = pc * leg.burnPerPc + reserve.hover;
+  const outboundDays = flying + reserve.days;
+  const homeDays = pc / leg.ordinarySpeed + reserve.days;
   const arrivalFuel = leg.usable - burn;
   const fuelMargin = arrivalFuel - burn;
   const crewMargin = leg.crewDays == null ? null : leg.crewDays - outboundDays - homeDays;
   return {
     burn,
+    reserve,
     outboundDays,
     homeDays,
     arrivalFuel,

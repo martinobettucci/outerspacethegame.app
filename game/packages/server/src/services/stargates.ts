@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
@@ -296,6 +297,7 @@ export async function gateOnClient(
       'forbidden', notices.sovereignPersonalShipTravelOwn,
     );
   }
+  if (ship.line_course?.held) throw new CommandError('not_available', notices.lineHeld);
   await requirePortMovement(client, ship, nowMs);
   if (!ship.docked_body_id) await assertOffSiege(client, at);
   await requireCrewForFlight(client, ship, nowMs);

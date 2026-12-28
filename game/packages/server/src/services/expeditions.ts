@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -165,14 +166,15 @@ export async function onMuster(c: pg.PoolClient, event: GameEvent) {
   if (!m || m.leg !== event.payload.leg || combatMs(m.due_at) !== when) return;
   const owner = m.owner_id as string;
   const { rows: pending } = await c.query(
-    `SELECT p.*,s.owner_id,s.status,s.x,s.y,s.arrives_at FROM fleet_passages p
+    `SELECT p.*,s.owner_id,s.status,s.x,s.y,s.arrives_at,s.line_course FROM fleet_passages p
   LEFT JOIN ships s ON s.id=p.ship_id WHERE p.expedition_id=$1 AND NOT p.released ORDER BY p.ship_id FOR UPDATE OF p`,
     [id],
   );
   if (
     pending.some(
       (p) =>
-        !p.arrived && p.status === 'transit' && p.owner_id === owner && combatMs(p.arrives_at) === when,
+        !p.arrived && p.owner_id === owner && (p.line_course?.held ||
+          (p.status === 'transit' && (p.line_course?.arrival ?? combatMs(p.arrives_at)) === when)),
     )
   ) {
     // A reordered replay must be inert. The last matching arrival requeues

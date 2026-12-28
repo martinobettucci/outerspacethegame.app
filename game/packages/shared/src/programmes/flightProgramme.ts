@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 import type { FuelLimits } from '../fuelLimits.js';
@@ -6,7 +7,7 @@ import type { GateCheck } from './conditionBook.js';
 import { routeOf } from './orderMachine.js';
 import { departure } from './fleetClock.js';
 import type { RefusalDetail } from '../refusals/index.js';
-import type { ResourceId } from '../resources.js';
+import type { ResourceBundle, ResourceId } from '../resources.js';
 
 export const DEFAULT_PROGRAMME_REFILL = 30;
 export const MAX_PROGRAMME_TONNES = 1_000_000;
@@ -243,4 +244,31 @@ export function tollManifest(
   }
   const aboard = unit ? Number(hold[unit] ?? 0) : 0;
   return { remaining, protectedT, spare: Math.max(0, aboard - protectedT) };
+}
+
+/** What may pay an unattended bill. A line toll cannot spend the shipment
+ * or its proceeds, or take the cargo promised to an upcoming gate. */
+export function programmeSpare(
+  p: FlightProgramme, progress: FlightProgress, hold: ResourceBundle, payingGate = false,
+): ResourceBundle {
+  const available = { ...hold };
+  const keep = (resource: ResourceId, tons: number) => {
+    available[resource] = Math.max(0, (available[resource] ?? 0) - tons);
+  };
+  if (p.kind !== 'shuttle' && p.kind !== 'trade') return available;
+  const done = programmeTape(p).slice(0, progress.index);
+  if (p.kind === 'shuttle') {
+    for (const step of done) {
+      if (step.kind === 'load' && !done.some(s => s.kind === 'unload' && s.leg === step.leg))
+        keep(step.cargo.resource, step.cargo.tons);
+    }
+  } else {
+    const past = (kind: Manoeuvre['kind']) => done.some(s => s.kind === kind);
+    if (past('load') && !past('sell')) keep(p.out.resource, p.out.tons);
+    if (past('buy') && !past('unload')) keep(p.back.resource, progress.bought ?? 0);
+    if (past('sell') && !past('receipts')) keep('fuel_cells', progress.cells ?? 0);
+    if (!payingGate && p.gate?.resource)
+      keep(p.gate.resource, tollManifest(p, progress, hold).remaining * p.gate.tollCap);
+  }
+  return available;
 }

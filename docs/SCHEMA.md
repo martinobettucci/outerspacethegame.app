@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 -->
+<!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # SCHEMA — PostgreSQL authoritative schema (ATG)
@@ -1172,3 +1173,37 @@ refusals. Existing rows need no backfill of orders. Each entry of
 carry the same object as `fuelLimits`. Absence preserves the additional
 basket check of EXCHANGE §11.7. Nothing here moves fuel, expires a
 signature, creates an event or pauses an existing trip.
+
+### 153 — Stops along a flight (O2.47)
+
+`153_line_stops.sql` implements DAT §14.163. The two nullable columns have
+no default. There is no rewrite of an existing leg, receipt or event.
+
+- `bodies.line_toll` is the current price of an owned planet in a good
+  (`resource`, `tons` within exchange limits). NULL switches it off. A change of owner
+  or annihilation removes the price. Removing the price or moving the world
+  clears the creditor of every unpaid visit. Neither a new price nor a
+  return to the same coordinates can revive the debt. One paid
+  right lasts until departure.
+- `ships.line_course` is the continuation of an ordinary free flight.
+  NULL covers old flights and the personal ship. `wave` identifies the
+  hulls departing together and has a partial expression index. The fixes
+  `from` and `to` are the original segment. `share` is the last projection.
+  `known` contains charted stops and actual discoveries. `served` contains
+  their visited identifiers. The order also holds the estimated arrival,
+  duration of a day, fuel floor, free return flag and any paid assist,
+  running primer and first receipt. Custody loss clears it.
+- `held` binds a stop ticket to the wave. It includes the world and price,
+  creditor, passage right, earliest departure, first-day protection, fuel
+  readings, remaining pickup, waiting reason and requested departure.
+  The guest stays attached. The waiting host uses ordinary hover fields.
+  Returning or continuing creates a new wave, so an earlier event or
+  payment cannot operate it. The last arrival clears the order.
+
+The queue uses `line_watch` (wave and, at the stop, the port to lock)
+and `line_ready` (wave, port and ticket). Only the worker reads future
+contacts. `line_arrival` on a new or moving planet uses `ships_hazard_routes`
+to wake each affected wave at the chart instant. Only a pending watch for
+that wave is replaced, using `line_watches`. An unstamped leg continues
+on its existing `ship_arrival`.
+Rollback is described in PROD_MIGRATIONS, row 153.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14/25 | docs/DAT.md §14.84 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
@@ -12,7 +13,8 @@ import type { CombatSide, CombatWatch, ShipContact } from './combat.js';
 import type { CompanyHull } from './company.js';
 import type { HomeShortage, SupplyLine } from './founding.js';
 import { samePosition } from './orbitals.js';
-import { pacesAfter, planTrip, type TripPace } from './trip.js';
+import { lineFlyingDays, lineMeetings } from './lineStops.js';
+import { pacesAfter, type TripPace } from './trip.js';
 import type { Vec2 } from './types.js';
 
 export interface CommandFleet {
@@ -60,7 +62,8 @@ export interface SortieLog {
   name: string;
   kind: 'course' | 'relief' | 'vengeance';
   startedAt: number;
-  dueAt: number;
+  /** No arrival while a stop waits for a decision, supplies or the end of a battle. */
+  dueAt: number | null;
   leg: number;
   result: SortieSignal;
   battleId?: string;
@@ -73,6 +76,8 @@ export interface FleetDesk {
   missions: SortieLog[];
 }
 export interface DepartureCheck {
+  /** Worst case with no help from the planet. */
+  lineReserve?: ReturnType<typeof import('./lineStops.js').lineReserves>;
   id: string;
   name: string;
   speed: number;
@@ -89,6 +94,8 @@ export interface DepartureCheck {
 }
 export const FLEET_REVIEW_MS = 5 * 60_000;
 export interface DeparturePlan {
+  stops?: import('./lineStops.js').LineWorld[];
+  stopMs?: number;
   expiresAt: number;
   label: string;
   from: Vec2;
@@ -112,18 +119,19 @@ export interface DeparturePlan {
   signature: string;
   instant: boolean;
 }
-type FlightTiming = Pick<DeparturePlan, 'delayMs' | 'distance' | 'paces' | 'expiresAt'>;
+type FlightTiming = Pick<DeparturePlan, 'delayMs' | 'distance' | 'paces' | 'expiresAt' | 'stopMs' | 'from' | 'to' | 'stops'>;
 /** Real duration of the flight if it leaves now. A primer boost keeps
  * running out while the captain reads, so the trip gets longer. */
 export function flightDelay(
-  { delayMs, distance, paces, expiresAt }: Pick<FlightTiming, 'delayMs'> & Partial<FlightTiming>, now: number,
+  { delayMs, distance, paces, expiresAt, stopMs = 0, from, to, stops }: Pick<FlightTiming, 'delayMs'> & Partial<FlightTiming>, now: number,
 ): number {
   // An order carried out on the spot has no flight to lengthen.
   if (!paces || !distance || delayMs <= 0 || expiresAt === undefined) return delayMs;
-  const planned = planTrip(distance, paces).days;
+  const shares = from && to && stops ? lineMeetings(from, to, stops).map(m => m.share) : [];
+  const planned = lineFlyingDays(distance, paces, shares);
   const waited = Math.max(0, now - (expiresAt - FLEET_REVIEW_MS));
-  const dayMs = delayMs / planned;
-  return dayMs * planTrip(distance, pacesAfter(paces, waited / dayMs)).days;
+  const dayMs = (delayMs - stopMs) / planned;
+  return stopMs + dayMs * lineFlyingDays(distance, pacesAfter(paces, waited / dayMs), shares);
 }
 
 /** A captain may leave the review open across several volleys. The time
@@ -153,7 +161,10 @@ export type FleetInstruction =
 export function withinFlightReview(plan: DeparturePlan, approved: DeparturePlan) {
   const takes = (p: DeparturePlan) =>
     (p.company ?? []).filter((h) => h.follows).map((h) => h.id).sort().join();
+  const prices = (p: DeparturePlan) => (p.stops ?? []).map(w =>
+    [w.id, w.x, w.y, w.toll?.resource, w.toll?.tons].join('/')).join();
   return (
+    prices(plan) === prices(approved) &&
     takes(plan) === takes(approved) &&
     plan.instant === approved.instant &&
     plan.speed === approved.speed &&

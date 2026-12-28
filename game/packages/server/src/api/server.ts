@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
@@ -60,6 +61,9 @@ import { transferStores } from '../services/lifeSupport.js';
 import { registerCombatRoutes } from './combat.js';
 import { registerDiplomacy } from './diplomacy.js';
 import { fuelLimitInput, fuelSignature, registerExchangeRoutes } from './exchange.js';
+import { isExchangeResource, validExchangeQuantity } from '@atg/shared';
+import { orderAtStop } from '../services/lineOrders.js';
+import { postLineToll } from '../services/lineTolls.js';
 /** @spec All declarations and algorithms in this file implement: docs/DAT.md §2/§4/§5; docs/BACKLOG.md §P1–§P4. */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.97 */
 import { RARITY_BASELINE_BONUS, RARITY_TIER_INDEX, ROLE_STAT, STAT_ROLL_RANGE } from '@atg/shared';
@@ -883,6 +887,13 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     return { ships: await fleet(deps.pool, player.id) };
   });
 
+  // Check a public destination before locking its berth. A guessed identifier
+  // outside sight receives exactly the answer of a missing identifier.
+  const requireContact = async (playerId: string, dest: z.infer<typeof moveSchema>) => {
+    if ('bodyId' in dest && !(await visibleBodies(deps.pool, playerId, { bodyId: dest.bodyId })).length)
+      throw new CommandError('not_found', notices.destinationNotFoundSelectContact);
+  };
+
   app.post('/ships/:id/move', async (req, reply) => {
     const player = await requirePlayer(req);
     const { id } = req.params as { id: string };
@@ -891,6 +902,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       return reply.status(400).send({ error: 'invalid_input' });
     }
     try {
+      await requireContact(player.id, parsed.data);
       const r = await moveShip(deps.pool, player.id, id, parsed.data, {
         timeScale: deps.config.TIME_SCALE,
         keepBehind: parsed.data.keepBehind,
@@ -1046,7 +1058,10 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       z.object({ action: z.literal('launch'), probeId: uuid, destination: moveSchema }).strict(),
     ]).safeParse(req.body);
     if (!params.success || !parsed.success) return reply.status(400).send({ error: 'invalid_body' });
-    return wrap(reply, () => cradleOrder(deps.pool, player.id, params.data.id, parsed.data, deps.config.TIME_SCALE));
+    return wrap(reply, async () => {
+      if (parsed.data.action === 'launch') await requireContact(player.id, parsed.data.destination);
+      return cradleOrder(deps.pool, player.id, params.data.id, parsed.data, deps.config.TIME_SCALE);
+    });
   });
 
   // W8c : docks volants du Crusader.
@@ -1794,6 +1809,30 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     return wrap(reply, () =>
       cancelStargateProposal(deps.pool, player.id, id).then(() => ({ ok: true })),
     );
+  });
+
+  const stopId = z.object({ id: z.string().uuid().transform(id => id.toLowerCase()) });
+  const price = z.object({
+    resource: z.string().refine(isExchangeResource), tons: z.number().refine(validExchangeQuantity),
+  }).strict();
+  app.post('/planets/:id/line-toll', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const target = stopId.safeParse(req.params);
+    const input = z.object({ price: price.nullable() }).strict().safeParse(req.body);
+    if (!target.success || !input.success) return reply.status(400).send({ error: 'invalid_input' });
+    return wrap(reply, () => postLineToll(deps.pool, player.id, target.data.id, input.data.price));
+  });
+
+  app.post('/ships/:id/stop', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const target = stopId.safeParse(req.params);
+    const ticket = z.string().uuid();
+    const input = z.union([
+      z.object({ action: z.literal('pay'), ticket, price, fuel: fuelSignature.optional() }).strict(),
+      z.object({ action: z.enum(['wait', 'continue', 'return', 'release']), ticket }).strict(),
+    ]).safeParse(req.body);
+    if (!target.success || !input.success) return reply.status(400).send({ error: 'invalid_input' });
+    return wrap(reply, () => orderAtStop(deps.pool, player.id, target.data.id, input.data));
   });
 
   app.post('/stargates/:id/toll', async (req, reply) => {

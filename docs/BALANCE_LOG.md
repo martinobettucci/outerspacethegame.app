@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/BALANCE_LOG.md Rounds 71–73 -->
+<!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 <!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
@@ -3391,3 +3392,55 @@ One tonne leaves all six a profit and the day. Three would strand
 three and cost the poor M its profit even though it gets home. Keep
 the service ceiling at 30. Larger ships can use a deliberate higher
 ceiling. A limit protects fuel, it cannot guarantee a profit.
+
+## Round 74. The last day of the crew
+
+O2.47. Offline, four fresh galaxies of 1,000 captains, 20,045 planets.
+Replay from game/packages/server with
+`pnpm exec vitest run test/balance/lineStops.test.ts --minWorkers=1 --maxWorkers=4`.
+Seeds line-74-0 to line-74-3. Use the generator's pocket search, planet rolls,
+star radii and bonus placement with the registration draws, no ships at
+registration. Each primary tries every other owner's home (Cargo S) or every
+settleable wild or bonus planet (Civil M and L) within one full cold tank.
+An empty hold, minimum human crew, no fittings. Home skies and a first-level
+probe at the goal give sight. Keep departures able to pay the known hover
+fuel and pack the known days plus one. Each trip is independent.
+
+| Hull | Trips | Known stops | Trips surprised | At least twice | Crew aboard | Crew lost with a spare day | With full stores |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cargo S | 17,229 | 724 | 60 | 0 | 17,229 | 60 | 0 |
+| Civil M | 46,337 | 1,431 | 145 | 2 | 139,011 | 435 | 0 |
+| Civil L | 89,326 | 3,035 | 1,012 | 12 | 714,608 | 8,096 | 0 |
+
+A crew reaching zero at the same instant as arrival is already lost. Even
+one unknown day can cost every hand. Requiring two spare days still fails
+on the fourteen trips with two surprises. Requiring the actual number tells
+the captain what is out of sight.
+
+## Round 75. Passengers aboard the same flights
+
+O2.47. Take 211 settlers per Civil flight, no pilot saving, neutral laws
+and empty route carries. The ordinary final loss is 463,370 of 9,777,107
+on Civil M and 893,260 of 18,847,786 on Civil L. Treating every surprise
+as a fresh destination before that last assessment would kill another
+1,468 and 10,228 respectively. Keep the route and its single final charge.
+Settlers do not draw from the crew stores. With the spare day of Round 74,
+30,595 and 213,532 passengers respectively would be aboard a hull whose
+crew is lost. Count these as exposed, separate from passenger deaths.
+
+## Round 76. Protect the compulsory day only
+
+O2.47. Run the same 152,892 trips with the crew stores closed for the first
+day of each surprise. **Zero additional crew losses and zero passengers
+aboard a hull lost to those days.** A known day and each later day still
+draw normally. No goods are created, transferred or added to the larder.
+The advice stays the same on two identical charts.
+
+Fuel still burns. At the limit of the tank, 2, 3 and 20 trips respectively
+would need fuel to go on after the surprise. Advising a spare hover day
+leaves 17,127, 45,963 and 88,888 departures respectively. None of those
+needs extra fuel on these maps. The advice does not prohibit a longer
+flight. A wait for fuel, combat, a toll or the captain's orders beyond the
+compulsory day is real exposure. The study isolates the compulsory time.
+It models no combat, trade, hazards, tolls, voluntary delays or rescue and
+does not exercise the event queue.

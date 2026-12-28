@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 import {
+  chartStops, lineHoverFuel, lineReserves,
   containersUsedTotal,
   flightDrive,
   fuelAndStores,
@@ -92,12 +94,16 @@ export function projectPath(
       ? fit.containers
       : containersUsedTotal(cargo, ship.itemCargo, ship.vehicleContainers);
     const drive = flightDrive(fit, 0, false, GAME_DAY_SECONDS * 1000)!;
+    const flyingDays = gate ? 0 : pc / drive.ordinarySpeed;
+    // The exit point of a gate is not drawn yet. Never invent a straight
+    // segment between the two mouths or infer a stop from hidden scatter.
+    const stops = !gate && !dispersed && pc > 0 ? chartStops(at, to, bodies) : [];
+    const reserve = lineReserves(flyingDays, stops.length, lineHoverFuel(ship));
     legs.push({
-      name,
-      pc,
-      gate,
-      days: gate ? 0 : pc / drive.ordinarySpeed,
-      burn: gate ? 0 : pc * drive.burnPerPc,
+      name, pc, gate, stops,
+      ...(!gate && pc > 0 && { reserve }),
+      days: flyingDays + reserve.days,
+      burn: gate ? 0 : pc * drive.burnPerPc + reserve.hover,
     });
     dispersed = gate;
     at = to;
