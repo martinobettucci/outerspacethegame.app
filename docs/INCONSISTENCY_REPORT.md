@@ -101,3 +101,17 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : dans la vue rapprochée d’un chantier, curseur des machines au maximum, le limiteur laisse passer des crêtes jusqu’à la pleine échelle.
 - Mesure : prise de `fasterWorks.play.ts`, 28 décembre. Crêtes de −0,1 à −1,9 dB, un échantillon à 0 dB en 22 s. La règle du limiteur est antérieure à cette livraison.
 - Issue retenue : baisser la sortie du limiteur général de 1 à 2 dB, puis reprendre les prises de son des pièces et des chantiers.
+
+### Pied de la Flotte, noms de moteur bruts
+
+- Status: open
+- Constat : sans équipement, le pied de la fiche peut montrer `cold_engine`, `hot_engine` ou `gas_engine` dans les deux langues.
+- Mesure : lecture du code pendant O1.70, 28 décembre.
+- Issue retenue : passer par les noms du catalogue, avec un essai dans les deux langues.
+
+### Relevé des ressources étroit, en-tête coupé et décimales
+
+- Status: open
+- Constat : dans le panneau étroit des ponts, l’en-tête français « Consommé » est coupé. Le compte d’un travail affiche jusqu’à six décimales, par exemple « 0,329947 T pris sur 15 T ».
+- Mesure : `crusaderDeck.play.ts`, vues françaises, 28 décembre.
+- Issue retenue : en-tête sur deux lignes ou libellé court, et trois décimales au plus, sous le kilo affiché « moins de 1 kg ».

@@ -12279,9 +12279,24 @@ now stand outside the stroke. With six walkers and thirty fitted loads,
 the three lines pass 2,100 poses and the badly damaged hull passes another
 90. A deliberate collision is detected. The loaded scene counts 193 calls
 and 529,476 triangles in the offline check. The heavier case counts 248 and
-661,706. These are geometry estimates. The database checks at both speeds,
-six visits with renderer readings, inspection of the pictures and the
-browser campaign remain open. The rooms belong to O1.82.
+661,706. These are geometry estimates. The rooms belong to O1.82.
+
+The first six visits found two faults, both in French by chance of timing
+and of longer names. A camera key given while a fleet reading was changing
+the scene was dropped: the ship stayed enlarged after Home. The commands now
+wait for the new scene and keep their order. On a phone, tabbing through the
+deck register scrolled the open deck's key out of view: leaving the register
+brings it back. Each fault has a test that failed before the correction.
+
+The works paid as they advance (O5.29) arrived at the same time. A selected
+order opens its own account, with suspend and abandon. The fleet reads the
+progress of an order from this account: the row alone stopped at the last
+settlement. After the merge: 81 database tests at ×1 and at ×3600, 3,975
+server tests, 11,304 client tests, 92 configuration tests and the six visits
+pass. In each picture the renderer stays under 330 calls, 740,972 triangles
+and 22.8 ms of preparation. The browser draws without a graphics card there:
+the cost on a real device remains to be measured, and the full campaign to
+be run.
 
 ## 2026-12-28 · The other works (O5.29)
 
