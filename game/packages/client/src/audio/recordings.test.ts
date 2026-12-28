@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
+/** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @verifies docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 | docs/BACKLOG.md#O1-37 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
+import { receiveSkies } from '../scenes/three/sky/skyClock';
 import { readdirSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -255,6 +258,57 @@ describe('One spoken foreground', () => {
     await rack.play(spoken);
     expect(ctx.createBufferSource).toHaveBeenCalledOnce();
     expect(read).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('Sky at the desk', () => {
+  it('keeps Machines independent and releases nature on mute, zero, hiding and disposal', async () => {
+    const { ctx } = device();
+    const page = Object.assign(new EventTarget(), { hidden: false });
+    vi.stubGlobal('document', page);
+    vi.spyOn(EffectRack.prototype, 'prime').mockResolvedValue();
+    const read = vi.spyOn(SoundLibrary.prototype, 'read').mockResolvedValue(buffer);
+    const release = vi.spyOn(SoundLibrary.prototype, 'release');
+    const manager = new AudioManager({
+      ctxCtor: function () { return ctx; } as unknown as typeof AudioContext, storage: null,
+    });
+    try {
+      receiveSkies({ atMs: 1, skies: { surface: {
+        hour: 12, weather: 'clear', parts: [], sun: { x: 0, y: 1, z: 0, height: 1 },
+        ground: { wet: 0, snow: 0 }, wind: { speed: 0, heading: 0 },
+      } } });
+      manager.setSpace('hot', 'surface');
+      expect(read).not.toHaveBeenCalled();
+      await manager.resume();
+      manager.setBusVolume('machines', 0);
+      expect(read.mock.calls.map(([p]) => p[0])).toEqual(['/audio/sky/hot-day.ogg']);
+      expect(release).not.toHaveBeenCalled();
+      manager.setBusVolume('ambience', 0);
+      expect(release).toHaveBeenCalledOnce();
+      manager.setMuted(true);
+      manager.setBusVolume('ambience', 0.3);
+      expect(read).toHaveBeenCalledOnce();
+      manager.setMuted(false);
+      expect(read).toHaveBeenCalledTimes(2);
+      page.hidden = true;
+      page.dispatchEvent(new Event('visibilitychange'));
+      manager.flash('surface', 3, 1);
+      expect(release).toHaveBeenCalledTimes(2);
+      expect(read).toHaveBeenCalledTimes(2);
+      page.hidden = false;
+      page.dispatchEvent(new Event('visibilitychange'));
+      expect(read).toHaveBeenCalledTimes(3);
+      manager.setBusVolume('master', 0);
+      expect(release).toHaveBeenCalledTimes(3);
+      manager.setBusVolume('master', 1);
+      await Promise.resolve();
+    } finally {
+      manager.dispose();
+      receiveSkies(null);
+    }
+    expect(release).toHaveBeenCalledTimes(4);
+    page.dispatchEvent(new Event('visibilitychange'));
+    expect(read).toHaveBeenCalledTimes(4);
   });
 });
 

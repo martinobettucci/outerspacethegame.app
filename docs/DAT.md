@@ -44,8 +44,8 @@
   `docs/design/props/index.html`. Client is **never authoritative**; it
   renders lazily-evaluated server state and interpolates.
 - **Audio subsystem (client-only)** — Web Audio graph
-  `source → voiceGain → busGain → masterGain → destination` with four buses
-  (`master`/`music`/`ambience`/`sfx`). Music, places, machines and replies
+  `source → voiceGain → busGain → masterGain → destination` with five buses
+  (`master`/`music`/`ambience`/`machines`/`sfx`). Music, places, machines and replies
   follow AUDIO_PLAN §§8–11. `AudioContext` starts suspended (autoplay
   policy); the first user gesture resumes it. Assets are generated offline via
   `game/scripts/genAudio.mjs` (`FAL_KEY` in root
@@ -749,7 +749,7 @@ High simulation speed changes neither audio pitch nor UI response time.
 Each active rendering surface submits its authorized sources with stable
 identifiers, projected location, work state and listener magnification.
 Resolve a bounded group of looping Web Audio voices locally. Use filtered
-gain and stereo panning before the ambience bus, interruption and mute
+gain and stereo panning before the machines bus, interruption and mute
 before audible radio playback and one master dynamics stage. Do not add a
 simulation event or a network write for listener movement. Inaudible
 objects may be virtualized without losing phase. See AUDIO_PLAN §9.
@@ -3335,3 +3335,27 @@ remains. A seal preserves this state. On manual resume it returns with
 zero workers to the ordinary start check, so a shortage can still hold
 it. Abandon uses the ordinary receipt even during suspension. All changes
 and the replacement stock flows and events commit together.
+
+## 14.161 — Sound of the observed sky (O1.96)
+
+The colony gives the listening desk the world id and climate. The mixer reads
+the interpolated picture of §14.146. Only a drawn flash can send a strike
+time, and the two pulses have the same time. Neither another forecast request
+nor a simulation event is needed. The chart keeps its bridge tone. A room
+closes the sky and keeps its machines. Leaving starts from the current picture.
+
+Two climate loops at the horizon and two weather parts at a change require
+four loop slots at most, including loads and fades. A 14 s stereo float loop
+at 48 kHz takes 5,376,000 bytes. Two short thunder slots cover overlapping
+tails (one strike per five-second cell, up to 2.25 s of delay and 4.35 s
+of sound). The same four decoders and bounded queue serve all these sounds
+and the other recordings in SoundLibrary. Release a page on retirement, cancel
+a pending read on exit and discard late decodes. Both codecs use the loop
+repair of AUDIO_PLAN §10.4. A missing climate pair falls back to the climate
+in environment/. A missing weather layer leaves its share to the climate.
+Silence, a stopped device and a hidden page release the sky and stop its clock.
+
+The local preparation `weather sound` selects three ordinary starter draws
+before registration. At speed 1 the day, dusk and night storm last through
+a half-hour visit. Each has the two working generators of the power career.
+The played proof records the browser and measures the sky and machine buses.

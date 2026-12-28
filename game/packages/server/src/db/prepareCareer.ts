@@ -1,4 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
+/** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
@@ -184,8 +186,9 @@ try {
     await seedIndustry(pool, 'flight', Date.now(), career === 'voyage' ? 'returning-local' : 'fresh');
   } else if (career === 'weather') {
     const { seedWeather } = await import('./weatherProof.js');
-    if (process.argv[3] && process.argv[3] !== 'power') throw Error('Use weather or weather power.');
-    await seedWeather(pool, process.argv[3] === 'power');
+    const visit = process.argv[3];
+    if (visit && visit !== 'power' && visit !== 'sound') throw Error('Use weather, weather power or weather sound.');
+    await seedWeather(pool, visit === 'sound' ? 'sound' : visit === 'power');
   } else if (career === 'science') {
     await seedIndustry(pool, 'science');
   } else if (career === 'orbital') {

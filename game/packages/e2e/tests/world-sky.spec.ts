@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
+/** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §10.125 */
 /** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/DAT.md §14.146 */
@@ -6,6 +8,7 @@
  * The instant is chosen with `window.atgSkyInstant`, which only a development build reads. */
 import { devices, expect, test, type Page } from '@playwright/test';
 import { observedSky, worldSky, type SkySource, type WorldSky } from '@atg/shared';
+import { skyTracks } from '../proof/earGauge';
 import { skyHour } from '../../client/src/i18n/skyLabels';
 import { localRun } from '../localRun';
 import { collectClipping } from './clipping';
@@ -101,6 +104,24 @@ test('the picture and the header of a colony follow the hour and the weather', a
   await expect(bulletin).toHaveCount(0);
   await expect(reading(page)).toBeFocused();
   expect(errors).toEqual([]);
+});
+
+test('the same colony crosses sunset, enters a storm and silences only the sky', async ({ page }) => {
+  test.setTimeout(180_000);
+  const sky = await open(page, 'listen');
+  const loops = () => skyTracks(page).then(tracks => tracks.filter(f => !f.startsWith('sky/thunder-')));
+  const day = 'sky/temperate-day', night = 'sky/temperate-night';
+  await sky.show(s => s.sun.height > 0.3 && calm(s));
+  await expect.poll(loops).toEqual([day]);
+  await sky.show(s => s.sun.x < 0 && Math.abs(s.sun.height) < 0.06 && calm(s));
+  await expect.poll(loops).toEqual([day, night]);
+  await sky.show(s => s.sun.height < -0.3 && s.weather === 'thunderstorm' && s.parts.length === 1);
+  await expect.poll(loops).toEqual(['sky/rain', night]);
+  await page.getByRole('button', { name: 'Audio mixer' }).click();
+  await page.getByTestId('audio-slider-ambience').press('Home');
+  await expect.poll(() => skyTracks(page)).toEqual([]);
+  await page.getByTestId('audio-slider-ambience').press('End');
+  await expect.poll(loops).toEqual(['sky/rain', night]);
 });
 
 test.describe('reduced motion', () => {

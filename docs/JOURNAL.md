@@ -12101,3 +12101,19 @@ Migration 149 and the database and HTTP scenarios at both speeds await
 the coordinator. The six visits in the two languages and the separate
 recording need a fresh crews career each. Picture and sound review and
 the campaign remain open.
+
+## 2026-12-28 · The colony hears the sky it sees (O1.96)
+
+Use the public picture and the flash actually drawn. A second storm clock
+could sound a strike the player missed. The simultaneous passages of day
+and weather set the four-loop limit. Sharing power and lowering the climate
+trim leaves room for the machines, even with rain and thunder. The room
+rule keeps the outdoors silent. The ordinary weather career sets daylight
+length but cannot guarantee a storm. Its sound variant selects three stable
+skies before registration so that the played visit needs no clock controls.
+
+The offline meter finds at least 30.62 LU between the close turbine and
+the sky over 48 renders, with no warning at the 52 channel seams. The
+client and server unit suites pass (11,027 and 3,810 tests), as do the
+91 campaign configuration checks, workspace types and build. Database
+integration, recorded play, picture review and listening remain open.

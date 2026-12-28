@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
+/** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -280,13 +282,13 @@ test('interiors: empty and full rooms, the same hull, one picture, and a closed 
   // The stored hull leads to its command post as well.
   await page.keyboard.press('Enter');
   await expect(hauler).toBeVisible();
-  // The first movement loads short sounds. The sky has no player yet.
+  // On the surface the climate plays. The room has its own sounds.
   expect(sounds).toContain('/audio/ambience/spaceport.ogg');
   const ordered = new Set(ROOM_FILES.flatMap(file => fileSources(file)));
   const roomSounds = sounds.filter(s => s.startsWith('/audio/room/'));
   expect(roomSounds.some(s => s.startsWith('/audio/room/step-'))).toBe(true);
   for (const path of roomSounds) expect(ordered.has(path), path).toBe(true);
-  expect(sounds.filter(s => s.startsWith('/audio/sky/'))).toEqual([]);
+  expect(sounds.some(s => s.startsWith('/audio/sky/temperate-'))).toBe(true);
   expect(errors).toEqual([]);
 });
 

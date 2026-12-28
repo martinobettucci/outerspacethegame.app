@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2 | docs/DESIGN_SYSTEM_APP.md §14.143 */
@@ -128,6 +129,7 @@ export function ColonyBoard(props: BoardProps) {
       try {
         const live = createSurface(host, initial, {
           speed: () => latest.current.scale,
+          flash: (id, at, storm) => manager.flash(id, at, storm),
           aim: setTarget,
           pick: (index) => {
             const { planet, card, inspect, place } = latest.current;
