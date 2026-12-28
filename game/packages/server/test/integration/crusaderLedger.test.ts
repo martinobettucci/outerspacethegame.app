@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
+/** @verifies docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/GAME_BOOK.md §14 */
 /**
@@ -36,14 +38,32 @@ describe('the ledger of a Crusader', () => {
       expect(own.statusCode).toBe(200);
       const read = own.json().ships.find((s: { id: string }) => s.id === ark!.id);
       expect(read.crusader.ledger.water.used[0].tPerDay).toBeGreaterThan(0);
+      expect(read.crusader.shift).toEqual({ human: 300, forged: 0, vess: 0 });
+      const stored = await pool.query('SELECT crusader_stock FROM ships WHERE id=$1', [ark!.id]);
+      expect(stored.rows[0].crusader_stock).toEqual({ water: 100, oxygen: 100, food_1: 100 });
 
       const anonymous = await app.inject({ method: 'GET', url: '/fleet' });
       expect(anonymous.statusCode).toBe(401);
       expect(anonymous.body).not.toContain('tPerDay');
-      for (const url of ['/fleet', '/galaxy', '/me']) {
+      expect(anonymous.body).not.toContain('"shift"');
+      for (const url of ['/fleet', '/galaxy', '/me', '/combat']) {
         const res = await app.inject({ method: 'GET', url, headers: stranger.headers });
         expect(res.statusCode, url).toBe(200);
         for (const word of ['"ledger"', 'tPerDay', ark!.id + '","hullCategory']) expect(res.body, url).not.toContain(word);
+        // No census by people, regardless of the ordering of the JSON fields.
+        expect(res.body, url).not.toMatch(/"shift"\s*:\s*\{[^{}]*"(human|vess|forged)"\s*:/);
+        if (url === '/fleet') expect(res.body).not.toContain(ark!.id);
+      }
+      // A change of command takes effect on the very next fleet reading.
+      await pool.query('UPDATE ships SET owner_id=$1 WHERE id=$2', [stranger.id, ark!.id]);
+      for (const captain of [owner, stranger]) {
+        const res = await app.inject({ method: 'GET', url: '/fleet', headers: captain.headers });
+        expect(res.statusCode).toBe(200);
+        const row = res.json().ships.find((s: { id: string }) => s.id === ark!.id);
+        if (captain === owner) {
+          expect(row).toBeUndefined();
+          expect(res.body).not.toContain('"shift"');
+        } else expect(row.crusader.shift).toEqual(read.crusader.shift);
       }
     } finally { await app.close(); }
   });

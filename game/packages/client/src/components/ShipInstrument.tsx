@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
@@ -17,8 +18,9 @@ import { bankHeadings,bankKeys,establishing,lampNotes,type Bank } from '../i18n/
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { helmLabels } from '../i18n/helmLabels';
+import { DeckKey } from '../crusader/DeckKey';
 import { grounded } from './courseReach';
-import { createContext, useContext, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { holdsSomething } from './bankContents';
 import { shipLamps } from './shipLamps';
@@ -63,6 +65,9 @@ interface Props{
   contacts: GalaxyBody[];
   fleet:ShipView[];
   hidden:boolean;
+  openDeck?: () => void;
+  returning?: boolean;
+  enterFromDeck?: (shown: Bank) => boolean;
   /** The family the commander chose. It outlives this ship. */
   bank:Bank;
   journal?:JournalPanel;
@@ -76,7 +81,7 @@ interface Props{
 }
 /** One family of orders at a time, under real tabs. The tabs are read from the
  * mounted families themselves, so a tab never opens on nothing. */
-export function ShipInstrument({ship,contacts,fleet,hidden,journal,bank:chosen,chooseBank,programme,tracking,toggleTracking,launch,close,children}:Props){
+export function ShipInstrument({ship,contacts,fleet,hidden,openDeck,returning,enterFromDeck,journal,bank:chosen,chooseBank,programme,tracking,toggleTracking,launch,close,children}:Props){
   const lang=usePanelLanguage();
   const legends = fleetLabels[lang];
   const t = useText();
@@ -121,6 +126,14 @@ export function ShipInstrument({ship,contacts,fleet,hidden,journal,bank:chosen,c
     if(!hidden&&priorAim.current)aiming.current?.focus({preventScroll:true});
     priorAim.current=hidden;
   },[hidden]);
+  // Give the requested bank focus after its controls have appeared and
+  // the dialog has released focus. Further polls leave the operator alone.
+  useEffect(()=>{
+    if(!hidden && enterFromDeck?.(shown)) {
+      scope.current!.scrollTop=0;
+      scope.current!.querySelector<HTMLElement>('[data-bank="'+shown+'"]')?.focus({preventScroll:true});
+    }
+  },[enterFromDeck,shown,hidden]);
   /** Using a family while the chosen one is away makes it the choice. */
   const settle=()=>{if(shown!==chosen)chooseBank(shown)};
   const steer=(e:KeyboardEvent)=>{
@@ -184,6 +197,7 @@ export function ShipInstrument({ship,contacts,fleet,hidden,journal,bank:chosen,c
     <div className="helm-scroll" hidden={journal?.open} ref={scope} onScroll={e=>{offsets.current[shown]=e.currentTarget.scrollTop}}
       onPointerDown={settle} onFocus={e=>{held.current=e.target;if(!e.target.matches('[data-bank]'))settle()}}
       onBlur={e=>{if(e.target.isConnected&&!e.target.closest('[hidden]'))held.current=null}}>
+      {openDeck && !journal?.open && <DeckKey open={openDeck} returning={returning} />}
       <Panel.Provider value={{open:shown,tabs}}>{children}</Panel.Provider>
     </div>
     {!journal?.open&&(ship.line?.held?

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
@@ -158,6 +159,8 @@ import { carrierWorkOrders,listWorkOrders,createWorkOrder, hasL3Factory, pickL3F
 import { batchProcessRunning } from './conversions.js';
 import { CommandError, worldLevelCap } from './planets.js';
 
+import { shiftAboard } from './crusaderShift.js';
+
 /** Whole residents of a mobile world by people. */
 function mobileCensus(pop: Record<string, unknown>): Record<People, number> {
   const ages = { children: Number(pop.children ?? 0), actives: Number(pop.actives ?? 0), seniors: Number(pop.seniors ?? 0) };
@@ -220,6 +223,7 @@ export interface ShipView {
     ledger: ResourceLedger;
     items: Record<string, number>;
     pop: { children: number; actives: number; seniors: number } | null;
+    shift: Record<People, number> | null;
     /** Residents of the mobile world by people. */
     peoples: Record<People, number> | null;
   } & CrusaderWorkshops | null;
@@ -644,6 +648,7 @@ export async function fleet(
             ledger: ledgers.get(r.id)!,
             stock: (r.crusader_stock ?? {}) as Record<string, number>,
             items: (r.crusader_items ?? {}) as Record<string, number>,
+            shift: shiftAboard(r.crusader_pop, r.crusader_stock),
             peoples: r.crusader_pop ? mobileCensus(r.crusader_pop) : null,
             pop: r.crusader_pop
               ? {

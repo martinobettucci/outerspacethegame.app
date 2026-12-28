@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
@@ -1204,3 +1205,7 @@ world pages explain what the reader can see and do there. Give the distance
 and day from the shared rule. Explain the spare day, the protected first
 watch at a surprise, the separate charge for landing, the choice of fuel
 and the free way back. Never name an unseen stop, its price or its count.
+
+## 10.147. Walking the upper decks (O1.70)
+
+Only the existing Crusader chapter, visible and searchable when the captain has the craft, explains **Upper decks** in Fleet and at the ship instrument. In both languages it leads from the bridge to a working tool and the order behind it, to housing, supplies, full and empty locks, escorts, stores, the vehicle bay and the probe pad. A case on the roof opens the count for a kind of article across all the stores. Distinguish the eligible shift, jobs and crew, promises and stored machines, carried and nearby probes. Explain the shown count, damage, movement, register, camera, ship orders, return key and Escape. Give the names of the camera and work keys in the instrument's language. Explain how to find a key outside the narrow strip. Read the resident share at launch, as well as the exact figures, from the shared rules. No other chapter, search term or hint announces the ship in advance.

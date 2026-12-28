@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O1-73 | docs/DESIGN_SYSTEM_APP.md §14.103 | docs/DAT.md §14.92 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
@@ -34,7 +35,7 @@ import { api, type Me } from './api.js';
 import type { Bank } from './i18n/banks';
 
 export type View =
-  | { kind: 'galaxy'; fleet?: boolean; formations?: boolean; reinforce?: string; vengeance?: string; shipId?: string; bank?: Bank; bodyId?: string }
+  | { kind: 'galaxy'; fleet?: boolean; formations?: boolean; reinforce?: string; vengeance?: string; shipId?: string; bank?: Bank; bodyId?: string; deck?: 'fleet' | 'chart' | 'back' }
   | { kind: 'planet'; planetId: string; guide?:'telescope'|'curve'|'farm'|'mine'|'home'|'probe_pad'|'crew' }
   | { kind:'registry'; world?:string; custody?:boolean; subject?:string; drawer?:'ship'|'unit'|'world' }
   | { kind: 'comms'; tab?: 'signals' | 'tables' | 'charters' | 'charts' | 'access'; bodyId?: string }

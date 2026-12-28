@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
@@ -9,6 +10,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Depuis la Flotte ou les commandes de votre Crusader, vous pouvez parcourir ses ponts en 3D, voir les vaisseaux amarrés et lancer une fabrication, même en vol.
 
 - Vos vaisseaux font escale au moins un jour de jeu sur les mondes rencontrés en route. Si un péage reste dû, vous pouvez le régler ou faire demi-tour sans payer de péage au retour.
 

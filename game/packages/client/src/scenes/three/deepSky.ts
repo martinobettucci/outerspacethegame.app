@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { randomFrom } from './atelier';
@@ -56,7 +57,7 @@ export function deepSky(scene: T.Scene, invalidate: () => void) {
   points.renderOrder = -111;
   scene.add(points);
   return {
-    tick(rig: PlanCamera, seconds: number, ratio: number) {
+    tick(rig: PlanCamera, seconds: number, ratio: number, travel?: T.Vector2) {
       const aspect = rig.width / rig.height;
       const view = rig.view;
       const dx = view.x - rig.home.x,
@@ -64,6 +65,7 @@ export function deepSky(scene: T.Scene, invalidate: () => void) {
       const azimuth = ((view.yaw - rig.home.yaw) * Math.PI) / 180;
       const roll = Math.sin(azimuth) * 0.14;
       shift.set(-dx * 0.0023 + roll, dy * 0.0023 + 0.0018 * (view.tilt - rig.home.tilt));
+      if (travel) shift.add(travel);
       const zoom = 0.89 / Math.pow(view.zoom, 0.04);
       const img = veil.image as HTMLImageElement | null;
       const film = img?.width ? img.width / img.height : 16 / 9;

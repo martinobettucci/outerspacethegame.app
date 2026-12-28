@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 import { impulseBank } from './impulseBank';
 import { serviceBelt } from './serviceBelt';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -154,7 +155,7 @@ export function padCollar(ordinal: number, scale: number) {
   return collar;
 }
 
-export function orbitalPlatform(seed: number, surface = false) {
+export function platformRing(surface = false) {
   const root = dressedRing(surface);
   const arm = cantilever(surface);
   for (let i = 0; i < 3; i++) {
@@ -162,6 +163,11 @@ export function orbitalPlatform(seed: number, surface = false) {
     detail.rotation.y = (TAU * i) / 3;
     root.add(detail);
   }
+  return root;
+}
+
+export function orbitalPlatform(seed: number, surface = false) {
+  const root = platformRing(surface);
   const collector = collectorWings(seed);
   collector.root.scale.setScalar(5.18);
   collector.root.position.y = 0.17;

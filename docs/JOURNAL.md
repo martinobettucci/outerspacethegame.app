@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
 <!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
 
@@ -12225,3 +12226,29 @@ the check at three times the census value, so the ship waits for its
 captain. The six played views pass and their pictures were inspected. Two
 older tests flew a probe over a world and now fly beside it. The unit waits
 for the full browser campaign.
+
+## 2026-12-28 · The upper decks of a Crusader (O1.70)
+
+<!-- @verifies docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
+
+A captain enters from Fleet or from the helm. A raised spine, two
+outriggers, pressure locks, batteries and a clear sky give the flying
+colony its own shape. The picture and the directory share the same places.
+The existing instruments keep the orders and their reviews. A small screen
+uses a single row of names and pairs of camera keys beside the ship.
+The private manual gives the same keys in both languages.
+
+A census by age and a separate total for each people cannot say which
+adults can work. The sole extra fleet field reads the shift by people
+against a copy of the present stores. The simulation keeps its settlement
+hour. Nothing is paid by a reading. Loss of command removes the private
+view. A receipt identifying the hull can explain its destruction or capture.
+
+The clearance check found a hoist touching its runway lights. The lamps
+now stand outside the stroke. With six walkers and thirty fitted loads,
+the three lines pass 2,100 poses and the badly damaged hull passes another
+90. A deliberate collision is detected. The loaded scene counts 193 calls
+and 529,476 triangles in the offline check. The heavier case counts 248 and
+661,706. These are geometry estimates. The database checks at both speeds,
+six visits with renderer readings, inspection of the pictures and the
+browser campaign remain open. The rooms belong to O1.82.
