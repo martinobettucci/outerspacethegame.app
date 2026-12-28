@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
@@ -100,6 +101,10 @@ import { CarrierBerth } from '../components/CarrierBerth';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 import { frameScope, telescopeSweep } from './three/telescope';
 import { arcEdge } from './debrisField';
+import { CrusaderView, DeckWaiting } from '../crusader/CrusaderView';
+import { commandShip } from '../crusader/manifest';
+import { useDeckPassage } from '../crusader/useDeckPassage';
+import { deckLabels } from '../i18n/deckLabels';
 import { CarrierOperations } from '../components/CarrierOperations';
 import { ProbeService } from '../components/ProbeService';
 import { rendezvous, validFix, identity, position } from '../components/Rendezvous';
@@ -234,12 +239,29 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const [selected, setSelected] = useState<GalaxyBody | null>(null);
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
-  const [rawShips, setShips] = useState<ShipView[]>([]);
+  const [privateFleet, setShips] = useState<ShipView[] | null>(null);
+  const rawShips = useMemo(() => privateFleet ?? [], [privateFleet]);
+  const [fleetError, setFleetError] = useState(false);
+  const reads = useRef({ issued: 0, accepted: 0 });
+  const chartBearing = useRef<PlanView>();
   const ships = useMemo(() => localFleet(rawShips, lang), [rawShips, lang]);
   useShipCast(rawShips);
+  const deckId = view.kind === 'galaxy' && (view.deck === 'chart' || view.deck === 'fleet') ? view.shipId : undefined;
+  const { deck, reason } = useDeckPassage(deckId, ships, error ? null : bodies, !!privateFleet, me?.timeScale);
   const codes=useMemo(()=>callSigns([...ships,...derelicts,...junkFields].map(s=>s.id)),[ships,derelicts,junkFields]);
   const [selection, setSelectedShip] = useState<ShipView | null>(null);
   const selectedShip = selection ? ships.find(ship => ship.id === selection.id) ?? selection : null;
+
+  useEffect(() => {
+    if (!deckId || !privateFleet) return;
+    if (!deck) {
+      setSelectedShip(null);
+      setView({ kind: 'galaxy' });
+    } else if (selection?.id !== deckId) {
+      setSelected(null);
+      setSelectedShip(deck.ship);
+    }
+  }, [deckId, deck, privateFleet, selection?.id, setView]);
 
   const stopTicket = selectedShip?.line?.held?.ticket;
   useEffect(() => { if (stopTicket) chooseBank('Flight'); }, [stopTicket]);
@@ -257,6 +279,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [audio, selectedShip?.id, selectedHullKey]);
   const [bank,chooseBank]=useState<Bank>('Flight');
+  const fromDeck = useRef<{ id: string; bank: Bank }>();
+  function openInstrument(ship: ShipView, target: Bank = 'Flight') {
+    fromDeck.current = { id: ship.id, bank: target };
+    setView({ kind: 'galaxy', shipId: ship.id, bank: target });
+  }
   const [deskId,openDesk]=useState<string|null>(null);
   const flightBook=useFlightBook(me?.player.id,deskId!==null);
   const signedFlight=flightBook.rows?.find(record=>record.shipId===selectedShip?.id);
@@ -525,16 +552,29 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 
 
   /** Rafraîchit la flotte ET le panneau du vaisseau sélectionné. */
-  const refreshShips = () =>
-    api
-      .fleet()
-      .then((r) => {
-        setShips(r.ships);
-        setSelectedShip((cur) =>
-          cur ? (r.ships.find((s) => s.id === cur.id) ?? null) : null,
-        );
-      })
-      .catch(() => undefined);
+  function acceptFleet(ticket: number, rows: ShipView[]) {
+    if (ticket < reads.current.accepted) return;
+    reads.current.accepted = ticket;
+    setFleetError(false);
+    setShips(rows);
+    setSelectedShip((cur) => cur ? rows.find((s) => s.id === cur.id) ?? null : null);
+  }
+  function failedFleet(ticket: number, error: ApiError) {
+    if (ticket <= reads.current.accepted) return;
+    if (error?.status === 401 || error?.status === 403) {
+      // A refused reading retires the previous private contents, including
+      // any earlier poll still on the wire. A network delay is not a refusal.
+      reads.current.accepted = ticket;
+      setShips(null);
+      setSelectedShip(null);
+    }
+    setFleetError(true);
+  }
+  const refreshShips = () => {
+    const ticket = ++reads.current.issued;
+    return api.fleet().then((r) => acceptFleet(ticket, r.ships))
+      .catch((error: ApiError) => failedFleet(ticket, error));
+  };
 
   const sendProcess = async (input: ProcessInput, line: 'convApplied' | 'controlled') => {
     if (!selectedShip) return;
@@ -663,7 +703,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 
   useEffect(() => {
     let cancelled = false;
-    let chartRead=0,displayed=0,fleetShown=0
+    let chartRead=0,displayed=0
     const load = () => {
       const generation=++chartRead
       api
@@ -713,11 +753,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           );
         })
         .catch(() => !cancelled && generation>displayed && setError(true));
+      const ticket = ++reads.current.issued;
       api
         .fleet()
         .then((r) => {
-          if (cancelled||generation<fleetShown) return;
-          fleetShown=generation;
+          if (cancelled || ticket < reads.current.accepted) return;
           // Une coque « colonizing » qui disparaît vient d'être convertie
           // en colonie : le rail (me.planets) doit l'apprendre.
           const established = shipsRef.current.some(
@@ -725,15 +765,10 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               s.status === 'colonizing' &&
               !r.ships.some((n) => n.id === s.id),
           );
-          setShips(r.ships);
-          setSelectedShip((current) =>
-            current
-              ? (r.ships.find((ship) => ship.id === current.id) ?? null)
-              : null,
-          );
+          acceptFleet(ticket, r.ships);
           if (established) void refreshMe();
         })
-        .catch(() => undefined);
+        .catch((error: ApiError) => { if (!cancelled) failedFleet(ticket, error); });
     };
     load();
     const interval = setInterval(load, 5_000);
@@ -745,7 +780,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 
   // Bind once per visible chart. Live survey, movement and ownership updates
   // preserve the same camera and do not recompile the star field every poll.
-  const visible=!!bodies;
+  const visible=!!bodies && !deckId;
   const handlers=useRef<ChartActions|null>(null);
   const closeContact=()=>{
     if(signal){tune(null);directory.current?.focus({preventScroll:true});return}
@@ -815,7 +850,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       mount.replaceChildren();
       activate();
     }
+    if (chartBearing.current) {
+      sceneRef.current?.rig.set(chartBearing.current);
+      chartBearing.current = undefined;
+    }
     return ()=>{
+      chartBearing.current = sceneRef.current ? { ...sceneRef.current.rig.view } : undefined;
       mount.removeEventListener('webglcontextlost',lost,true);
       mount.removeEventListener('webglcontextrestored',restored,true);
       sceneRef.current=null;
@@ -841,7 +881,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 
   // Jump from the live roster or a diplomatic report once the target exists.
   useEffect(()=>{
-    if(view.kind!=='galaxy'||view.fleet||!bodies)return;
+    if(view.kind!=='galaxy'||view.fleet||view.deck||!bodies)return;
     const ship=view.shipId&&ships.find(s=>s.id===view.shipId);
     const body=view.bodyId&&bodies.find(b=>b.id===view.bodyId);
     const subject=ship||body;
@@ -971,7 +1011,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       scene.remove(...guides);
       disposables.forEach((d) => d.dispose());
     };
-  }, [selectedShip,bodies,backup,gpuCycle,me?.timeScale]);
+  }, [selectedShip,bodies,backup,gpuCycle,me?.timeScale,visible]);
 
   const {minZoom:ZOOM_MIN,maxZoom:ZOOM_MAX}=chartZoom;
   const applyZoom=(next:number)=>sceneRef.current?.zoom(next);
@@ -986,6 +1026,26 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     </button>;
   useEffect(()=>{sceneRef.current?.invalidate();},[scanHalo,selected,selectedShip]);
 
+  const leaveDeck = () => setView({ kind: 'galaxy', fleet: view.kind === 'galaxy' && view.deck === 'fleet',
+    deck: 'back', shipId: deckId });
+  if (deckId && !privateFleet) {
+    return <DeckWaiting close={leaveDeck} retry={fleetError ? () => void refreshShips() : undefined} />;
+  }
+  const upper = deck && <CrusaderView key={deck.ship.id} deck={deck} delayed={fleetError} ship={deck.ship} fleet={ships} manager={audio}
+      feedback={setNotice} refresh={refreshShips} scale={me?.timeScale ?? 1} refitWorld={refitWorld?.name}
+      close={leaveDeck}
+      panel={(station) => openInstrument(deck.ship, station)}
+      defence={() => setView({ kind: 'combat', shipId: deck.ship.id })}
+      choose={(vessel) => openInstrument(vessel, vessel.hullCategory === 'probe' ? 'Systems' : 'Berth')}
+      openHull={() => { setOpenHullId(deck.ship.id); setView({ kind: 'galaxy' }); }}
+      sendProbe={(shipId) => {
+        setTargeting({ kind: 'probe', shipId });
+        setNotice(tellChart('line', 'probeHint'));
+        setView({ kind: 'galaxy' });
+      }} />;
+  // The sky can come later than the manifest. Keep the deck in the same
+  // second slot, with its bearing and any unsigned draft, when it arrives.
+  if (!bodies && upper) return <>{null}{upper}</>;
   if (error&&!bodies) {
     return (
       <SignalState
@@ -993,18 +1053,19 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         area
         actions={<button type="button" onClick={() => reloadPositions((n) => n + 1)}>{t.status.retry}</button>}
       >
-        {t.errors.chartSilent}
+        {reason && <>{deckLabels[lang][reason]} </>}{t.errors.chartSilent}
       </SignalState>
     );
   }
   if (!bodies) {
     return (
-      <SignalState area>{t.status.loading}</SignalState>
+      <SignalState area>{reason ? deckLabels[lang][reason] : t.status.loading}</SignalState>
     );
   }
 
   return (
-    <div className="galaxy-scene" data-aim={targeting?"yes":undefined} data-review={course&&subject?"yes":undefined}>
+    <>
+    <div className="galaxy-scene" hidden={!!deck} data-aim={targeting?"yes":undefined} data-review={course&&subject?"yes":undefined}>
       {portDesk.panel}
       <div ref={mountRef} className="galaxy-canvas" data-testid="galaxy-canvas" />
       {(error||backup)&&<div className="chart-link-state">
@@ -1194,7 +1255,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           <Rocket size={12} aria-hidden/><span aria-hidden>{count}</span>
         </button>;
       })}
-      {notice && (
+      {reason && <p role="alert" className="galaxy-notice">{deckLabels[lang][reason]}</p>}
+      {!reason && notice && (
         <p role="status" className="galaxy-notice">
           {noticeText}
         </p>
@@ -1234,9 +1296,19 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           setSelectedShip(ship);
         }}
       />
-      {selectedShip && (
+      {/* Keep the helm's drafts while its captain looks around. A visit from
+          Fleet has no helm to preserve and needs no second set of controls. */}
+      {selectedShip && !(deck && view.kind === 'galaxy' && view.deck === 'fleet') && (
         <>
         <ShipInstrument key={selectedShip.id} ship={selectedShip} fleet={ships} contacts={bodies} hidden={!!targeting}
+          openDeck={!fleetError && commandShip(selectedShip.id, ships)
+            ? () => setView({ kind: 'galaxy', shipId: selectedShip.id, deck: 'chart' }) : undefined}
+          returning={view.kind === 'galaxy' && view.deck === 'back' && view.shipId === selectedShip.id}
+          enterFromDeck={(shown) => {
+            if (fromDeck.current?.id !== selectedShip.id || shown !== fromDeck.current.bank) return false;
+            fromDeck.current = undefined;
+            return true;
+          }}
           bank={bank} chooseBank={chooseBank} programme={signedFlight} journal={journal.panel}
           close={closeContact}
           tracking={tracking} toggleTracking={()=>followCraft(!tracking)}
@@ -2754,5 +2826,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       {shipAsk && <ChartSpends asked={shipAsk} ships={ships} world={gearSource ?? undefined}
         scale={me?.timeScale ?? 1} close={() => setShipAsk(null)} done={spent} />}
     </div>
+    {upper}
+    </>
   );
 }

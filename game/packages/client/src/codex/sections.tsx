@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
@@ -891,8 +892,13 @@ function CrusaderBody() {
   const f = CODEX_FACTS;
   return (
     <>
-      <p>{c.crusader.lead}</p>
+      <p>{c.crusader.lead(pct(f.crusaderMigrationFraction))}</p>
       <p className="ls-codex-warn">{c.crusader.breath}</p>
+      <Passage topic="decks" />
+      <p>{c.crusader.decks}</p>
+      <p>{c.crusader.watch}</p>
+      <p>{c.crusader.apron}</p>
+      <p>{c.crusader.inFlight}</p>
       <p>{c.crusader.docks}</p>
       <p>{c.crusader.company(count(f.crusaderEscortRange))}</p>
       <p>{c.crusader.supply}</p>

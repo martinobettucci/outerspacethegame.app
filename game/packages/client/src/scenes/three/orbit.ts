@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/DAT.md §14.80 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/MANUAL_PLAN.md §10.78 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { MathUtils, OrthographicCamera } from 'three';
@@ -22,6 +23,7 @@ export interface PlanInput {
   hover?: (pixelX: number, pixelY: number) => void;
   leave?: () => void;
   wheel?: boolean;
+  pinch?: boolean;
   drag?: 'turn' | 'pan';
 }
 export type PlanPoint = { x: number; z: number };
@@ -221,6 +223,7 @@ export class PlanCamera {
   attach(surface: HTMLElement, changed: () => void, options: PlanInput = {}) {
     type Grab = { id: number; x: number; y: number; turn: boolean; moved: boolean; select: boolean };
     let grab: Grab | undefined;
+    let second: { id: number; x: number; y: number } | undefined;
     function local(event: MouseEvent) {
       const rect = surface.getBoundingClientRect();
       return { x: event.clientX - rect.left, y: event.clientY - rect.top };
@@ -228,6 +231,13 @@ export class PlanCamera {
     const down = (e: PointerEvent) => {
       if (grab) {
         grab.select = false;
+        if (options.pinch && e.pointerType === 'touch' && !second && e.pointerId !== grab.id) {
+          second = { id: e.pointerId, ...local(e) };
+          grab.moved = true;
+          options.leave?.();
+          surface.setPointerCapture(e.pointerId);
+          e.preventDefault();
+        }
         return;
       }
       if (!e.isPrimary || e.button > 2 || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -243,6 +253,16 @@ export class PlanCamera {
         options.hover?.(p.x, p.y);
         return;
       }
+      if (second && (e.pointerId === grab.id || e.pointerId === second.id)) {
+        const a = grab, b = second;
+        const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+        const span = Math.hypot(a.x - b.x, a.y - b.y);
+        Object.assign(e.pointerId === a.id ? a : b, p);
+        if (span > 1) this.magnify(Math.hypot(a.x - b.x, a.y - b.y) / span, x, y);
+        this.pan((a.x + b.x) / 2 - x, (a.y + b.y) / 2 - y);
+        changed();
+        return;
+      }
       if (e.pointerId !== grab.id) return;
       const dx = p.x - grab.x;
       const dy = p.y - grab.y;
@@ -256,12 +276,18 @@ export class PlanCamera {
       changed();
     };
     const clear = (e?: PointerEvent) => {
+      if (second && (!e || second.id === e.pointerId || grab?.id === e.pointerId)) {
+        const other = second.id;
+        second = undefined;
+        if (surface.hasPointerCapture(other)) surface.releasePointerCapture(other);
+      }
       if (!grab || (e && grab.id !== e.pointerId)) return;
       const id = grab.id;
       grab = undefined;
       if (surface.hasPointerCapture(id)) surface.releasePointerCapture(id);
     };
     const up = (e: PointerEvent) => {
+      if (second?.id === e.pointerId) return clear(e);
       if (!grab || grab.id !== e.pointerId) return;
       const { x, y } = local(e);
       const click = grab.select && !grab.moved && Math.hypot(x - grab.x, y - grab.y) < 4;

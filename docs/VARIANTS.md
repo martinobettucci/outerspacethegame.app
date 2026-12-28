@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
+<!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 # Register of the visible variants (O1.94)
 
 BACKLOG O1.94, DESIGN_SYSTEM_APP §14.144. Every level and every part that can be fitted, and whether the player sees it. Movements belong to `docs/MOVEMENTS.md` (O1.91 to O1.93), interiors to `docs/INTERIORS.md`.
@@ -173,3 +174,7 @@ A plan is carried, never fitted: it is a token with the sign of its building in 
 |---|---|---|---|---|
 | Machines of the buildings | 93 | 20 | 17 | 56 |
 | Accessories | 90 | 9 | 81 | 0 |
+
+## The upper decks of a Crusader (O1.70)
+
+The fixed housing, industrial tools, three ports, three warehouses, pad and weapon mounts take their levels and counts from the shared ship rules. They have no player-built variants. The near apron uses the carrier's actual followers and their own fitted parts. Finished units use the catalogue shape at their stored level, probes their grade and the service strip its fitted sleds. A case on the warehouse roof marks a stocked kind, with separate finishes for plans, upgrades and accessories. A promise occupies no physical place in this picture. The register keeps every variant and its exact total beyond the drawing limits of DESIGN_SYSTEM_APP §14.168. The same geometry shows the cold or working shop, free or taken lock, whole or damaged hull, shield adaptations, available or damaged batteries and the moving ship.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/BACKLOG.md#O1-40 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md §14.5/14.54 | docs/MANUAL_PLAN.md §5 */
 import type { CombatReport } from '@atg/shared';
 import type { Language } from './terms';
@@ -62,6 +63,16 @@ const crossing = /^Debris crossing · (.+)$/u;
 const stopped = /^Debris · (.+)$/u;
 const impact = /^(\d+(?:\.\d+)?) HP lost\.( The hull broke apart\.)?$/u;
 
+const brokenAtRest = 'The hull broke apart while holding position in a debris field.';
+
+/** Only the two recorded debris losses confirm a break-up. A report of
+ * damage, or a count of ships at a lost sun, cannot identify a lost hull. */
+export function reportsDebrisLoss(report: Pick<CombatReport, 'kind' | 'title' | 'detail'>) {
+  return report.kind === 'hazard' &&
+    ((stopped.test(report.title) && report.detail === brokenAtRest) ||
+      (crossing.test(report.title) && !!impact.exec(report.detail)?.[2]));
+}
+
 /** The mailbox stores one English wording. Only debris reports are read
  * here, and any other sentence is returned unchanged. */
 export function hazardReport<T extends Pick<CombatReport, 'kind' | 'title' | 'detail'>>(report: T, lang: Language): T {
@@ -70,7 +81,7 @@ export function hazardReport<T extends Pick<CombatReport, 'kind' | 'title' | 'de
   const title = crossed ? 'Traversée de débris · ' + crossed[1] : held ? 'Débris · ' + held[1] : report.title;
   const hit = impact.exec(report.detail);
   const detail = hit ? hit[1]!.replace('.', ',') + ' PV perdus.' + (hit[2] ? ' La coque s’est disloquée.' : '')
-    : report.detail === 'The hull broke apart while holding position in a debris field.'
+    : report.detail === brokenAtRest
       ? 'La coque s’est disloquée à l’arrêt dans un champ de débris.' : report.detail;
   return { ...report, title, detail };
 }
