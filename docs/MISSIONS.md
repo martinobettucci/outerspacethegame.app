@@ -293,7 +293,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `gm-pause-words` (O6.91) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 5 min | 0 $ | refaite : relevé réduit à une liste de fichiers, phrases de l’horloge en marche cassées |
 | 28/12 | `ds-forged-facts` (O5.39) | Gemini 3.5 Flash Lite, après refus de DeepSeek | OpenCode, gratuit | 2 min | 0 $ | acceptée comme point de départ : graphe et statistiques oubliés |
 | 28/12 | `hidden-machines` (O1.105) | Astra 6.3, persistant | forfait Codex | 1 h 44 | forfait | acceptée sans retouche |
-| 28/12 | `weather-ground` (O1.104) | Astra 6.3, persistant | forfait Codex | 4 h environ | forfait | retouchée : gouttes trop serrées sur la mer, contrôle du cadre au téléphone |
+| 28/12 | `weather-ground` (O1.104) | Astra 6.3, persistant | forfait Codex | 1 h 23 | forfait | retouchée : gouttes trop serrées sur la mer, contrôle du cadre au téléphone |
 
 ## Preuves du coordinateur
 
