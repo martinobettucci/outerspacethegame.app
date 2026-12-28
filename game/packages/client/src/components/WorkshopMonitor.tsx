@@ -89,7 +89,9 @@ function status({ lang, site, reason }: Feed, now: number, duty: number) {
   if (stop) return powerLabels[lang].reasons[stop];
   if (duty > 0) return fr ? 'En service' : 'Running';
   if (!site.staffed) return fr ? 'Site inhabité' : 'Uninhabited';
-  if (b.limiting && b.limiting !== 'ok' && reason) return reason;
+  // A thin crew only slows the work: an empty fixture has a reason of its own.
+  const thin = b.limiting === 'understaffed' && b.workforce > 0 && b.runPct > 0;
+  if (b.limiting && b.limiting !== 'ok' && reason && !(site.idle && thin)) return reason;
   if ((b.recipe || b.key === 'workshop') && b.runPct === 0) return fr ? 'Production suspendue' : 'Production paused';
   if (b.workforceOptimal > 0 && b.workforce === 0) return fr ? 'Sans personnel' : 'Unstaffed';
   const { idle } = site, words = factoryTools[lang];
