@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
@@ -883,8 +884,80 @@ tonnage, and the first exchange ends the initial protection of both.
 **Trace.** The conversation keeps for each captain what was given and
 received, with the date and the two values. Nothing is public.
 
-### 13.3 Attack at the meeting (O3.17, planned)
+### 13.3 Attack at the meeting (O3.17)
 
-**The attack.** Either captain can attack instead, after a confirmation. This opens the assault for both. The commander ship attacked escapes home at once and is never lost: the cargo is what is at stake. Only the victim knows who attacked. There is no public record.
+**The order.** While both fleets are docked, either captain can attack from
+the meeting window. The server reads the attack first and says what it does:
+the meeting and its table end, both fleets fight at this point, both
+commanders go home, and only the other captain is told who struck. Refusals
+come with that reading, before any confirmation. The order signs what was
+read: the attacker's own ships, the berths taken opposite and the last
+exchange. If one of them changed, the attack asks for a new reading. The
+reading never tells of a ship of the other captain beyond the docked count.
 
-**New accounts.** The worlds stay protected. The docked ships of a new account are at risk until they leave, after a clear warning.
+**What it needs.** At least one armed ship of the attacker at the point,
+crewed, fuelled and free. At least one docked ship of the other captain
+besides the commander, free of any other battle. A commander alone cannot be
+attacked. Hostilities or a ban already end the docking, so neither meets an
+attack here. A shared faction does not refuse the order, as everywhere: the
+hostilities end the help between the two, and the reading says so.
+
+**Who fights.** One ordinary space battle opens at the point, with its
+rounds, its single shot per side, withdrawal and reports (COMBAT §§2–12, 31).
+
+| Ship at the point | In the battle |
+|---|---|
+| Docked, armed or not | Always, on its captain's side |
+| Beyond the signed berths, or come by another order, armed and ready | On its captain's side. A ship of the captain attacked that still has its shield stays out, since the shield would stop its fire too |
+| Beyond the signed berths, unarmed | No. It goes home with the escorts of §13.1 |
+| Already in another battle | No. It stays in its own |
+| Elsewhere, with a standing order to escort and in range | Joins the captain attacked at once, as in any attack (COMBAT §2) |
+| Elsewhere, any other | By the ordinary orders of attack or relief (FLIGHT §23) |
+
+Every ship keeps its standing orders. One told to hold its fire holds it. An
+unarmed ship tries to escape by the usual rule: sooner on the side attacked,
+after a long wait on the side that struck.
+
+**All at once.** The offers and agreements fall, nothing changes hands, the
+meeting closes with its reason and the battle opens, or nothing of it
+happens. An exchange and an attack at the same instant follow one another:
+the exchange completes and the attack asks for a new reading, or the attack
+opens and the table is closed. Two attacks follow the same rule: the first
+one opens the battle, the second finds the meeting ended.
+
+**The commanders.** Both go home at once by the return of §13.1, invulnerable
+and never a target. The attacker's follows the same rule for one reason: a
+personal ship is unarmed and invulnerable, so on the field it would only be a
+witness that nobody can chase away. Characters aboard travel with it and its
+world regains its help on landing.
+
+**The stake.** Cargo, and the escorts themselves. A destroyed hull is lost
+with its fit, its passengers and its freight. Debris keeps 15% of its build
+mass and 15% of its cargo. A hull without fuel or crew can be boarded after
+the battle and keeps its cargo for whoever takes it (COMBAT §5). A ship that
+gets away loses nothing. Survivors stay at the point and wait for orders.
+
+**New accounts.** A ship docked at a meeting loses the initial shield from
+docking until it leaves the point, whoever strikes, even after the meeting
+has ended. Worlds and every other ship keep it. The review of the departure
+says so before the order, and the meeting card says it again until the fleet
+docks. An attack by a new account is its own hostile act and ends its shield
+for good (COMBAT §1). Its reading says so.
+
+**Who knows.** Only the captain attacked learns the name: in the
+conversation, with the date, and in its battle report. The attacker keeps
+its own report. No news, market, score or announcement carries a trace.
+Debris is seen by the ordinary rule and names no one. A third captain whose
+own ship joins the fight sees what a combatant sees, the names of ships, and
+nothing of the meeting. The hostilities then bar meetings and hails between
+the two, by the existing rule.
+
+**Absence.** A captain who is away finds the reports that any attack
+leaves, and the message. Its ships act on their standing orders.
+
+**Is it worth the risk.** An ambush costs its captain more fuel than the
+debris gives back, and a lone small hauler does not survive it. For ordinary
+goods with a stranger the port is the better way. An escort with a pilot,
+told to protect cargo, saves the load from medium warships. Figures and
+proposals in BALANCE_LOG, Round 85, all [TUNE]. No value of ordinary combat
+changes.

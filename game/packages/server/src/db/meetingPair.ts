@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import { randomUUID } from 'node:crypto';
@@ -59,6 +60,8 @@ export function meetingFix(from: Plot, to: Plot, bodies: Obstacle[]) {
 interface Lot {
   freighter: string;
   ferry: string;
+  /** Armed, crewed and fuelled, so that either captain can strike or answer. */
+  escort: string;
   cargo: Record<string, number>;
   items: string[];
   unit?: UnitKey;
@@ -68,9 +71,9 @@ interface Lot {
 /** What each captain brings to the table. Six containers against six, so
  * that a large offer does not fit before the other captain makes room. */
 export const TABLE_LOTS: Record<'host' | 'guest', Lot> = {
-  host: { freighter: 'Packhorse', ferry: 'Lantern', cargo: { ore: 1.4, steel_l: 0.25 },
+  host: { freighter: 'Packhorse', ferry: 'Lantern', escort: 'Sentinel', cargo: { ore: 1.4, steel_l: 0.25 },
     items: ['armor_l2', 'plan_farm_l2'], unit: 'turret_light', travellers: { children: 6, actives: 30, seniors: 4 } },
-  guest: { freighter: 'Caravan', ferry: 'Heron', cargo: { water: 1, food_1: 1, oxygen: 1, fuel_cells: 0.5 },
+  guest: { freighter: 'Caravan', ferry: 'Heron', escort: 'Kestrel', cargo: { water: 1, food_1: 1, oxygen: 1, fuel_cells: 0.5 },
     items: ['survey_suite'] },
 };
 
@@ -92,7 +95,7 @@ async function tableLot(pool: pg.Pool, player: string, hauler: string, side: key
       [player, ship ? 'human' : roll.people, ship ? 'pilot' : roll.role, ship ? 'common' : roll.rarity,
         ship ? '{}' : JSON.stringify(roll.statRolls), ship && 'ship', ship, at, look.gender, look.face]);
     };
-    const hull = async (name: string, category: 'cargo' | 'civil', size: HullSize) => {
+    const hull = async (name: string, category: 'cargo' | 'civil' | 'combat', size: HullSize) => {
       const crew = MIN_CREW[size];
       const { rows: [{ id }] } = await c.query(
         `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,docked_body_id,docked_at,fuel,survival,
@@ -118,6 +121,7 @@ async function tableLot(pool: pg.Pool, player: string, hauler: string, side: key
           settlers_peoples=$6,settlers_origin_body_id=$7 WHERE id=$1`,
       [ferry, children + actives + seniors, children, actives, seniors, JSON.stringify(otherPeoples(emptyResidents())), berth.home]);
     }
+    await hull(lot.escort, 'combat', 'm');
     await character('table-character:' + side, null);
   });
 }

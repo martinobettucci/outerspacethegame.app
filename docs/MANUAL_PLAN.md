@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
@@ -1403,3 +1404,21 @@ shared rules (`i18n/tableGuide.ts`). The help key of the window opens this
 passage. The search finds the chapter by the name of the table. The passage
 on the fleet of a meeting says that passengers may come and a ground party
 may not. Name no attack.
+
+## 10.167 — Attack at the meeting (O3.17)
+
+Two places in the diplomacy chapter, in both languages. In the passage on the
+meeting, one paragraph on the initial protection that docked ships lose, for
+how long, and what keeps it, because the review of the departure warns of it.
+After the table, a passage of its own, opened by the help mark beside the key.
+
+It gives the key and its confirmation by their names on the screen, what an
+attack needs, what ends at once, who is in the battle and who goes home. Say
+that both sides can fire, that ships keep their orders and that an unarmed one
+tries to escape. Say what is lost with a destroyed ship, what debris holds and
+when a ship can be boarded. Say who learns the name and what happens to a
+captain who is away. An attack by a protected account ends its protection.
+
+Take the share of debris from the shared rules (`i18n/attackGuide.ts`). The
+search finds the chapter by « attack ». No other chapter mentions this attack,
+and the text gives no advice from the simulations.

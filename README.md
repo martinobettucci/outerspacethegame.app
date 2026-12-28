@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
@@ -239,8 +240,8 @@ universe creates no account in advance: each player registers in the game.
 | `demo@atg.local` | `demo-password-1` | industrialist | main demo Sovereign |
 | `neighbor@atg.local` | `demo-password-2` | mercantile | guaranteed 150–240 pc neighbor; publishes an innate hospitality offer (water @ 2 ore/T, floor 10 T); sets one fuel rate (1 T ore = 0.5 T hot star-fuel) and leaves the others to the proposal |
 | `lucky-N@atg.local` | `demo-password-3` | civic | §2.2b pocket-luck demo: `N` is scanned deterministically (same secret luck stream `HMAC(LUCK_PEPPER, email)` as production) until the first e-mail rolling **≥ 2 starter planets** — the multi-starter spawn is demonstrated through the real flow, never fabricated; its first world orders a telescope with 2 people out of the 7 it needs, so the short service of O5.23 can be read on its panel (with the default `LUCK_PEPPER`, `N = 142`) |
-| `horizon@atg.local` | `demo-password-4` | industrialist | Host for a deep space meeting, with a commander and a fuelled hauler |
-| `meridian-N@atg.local` | `demo-password-5` | mercantile | Guest. Use the number N in the seed output or the channel name Meridian N on Horizon's bridge |
+| `horizon@atg.local` | `demo-password-4` | industrialist | Host for a deep space meeting, with a commander, a fuelled hauler and the warship Sentinel |
+| `meridian-N@atg.local` | `demo-password-5` | mercantile | Guest, with the warship Kestrel. Use the number N in the seed output or the channel name Meridian N on Horizon's bridge |
 
 On first registration Demo looks for 125 kg of fuel cells for three real
 days and Neighbor offers 2 T of water for seven. Read them in Market →
@@ -262,6 +263,10 @@ plan L2 and a light turret, and Lantern with 40k passengers. Meridian N
 owns Caravan, with water, food, oxygen, fuel cells and a survey suite, and
 Heron, empty. Each has a character without a post. Take them to the meeting,
 sit both captains at the table and exchange (O3.16).
+
+Each of the two also has a medium warship with its crew, Sentinel for Horizon
+and Kestrel for Meridian N. Choose it as escort, with a third berth for a
+hauler, and either captain can attack once both fleets are docked (O3.17).
 
 On a fresh seed the second world of Sovereign Lucky builds a probe pad.
 It launches a level-one probe to a point beyond the radar range of the
@@ -443,6 +448,15 @@ on each side with 200 lines. `proof/exchangeTable.play.ts` starts from a
 fresh migrated and seeded local proof database at `TIME_SCALE=600`, with
 `proof/meeting.sql` applied once. Its six campaign entries carry the same
 names as those of the meeting.
+
+For the attack at a meeting (O3.17), run `meetingAttack.test.ts` in the same
+folder at both clocks. It covers the attack, every refusal by direct request,
+the name kept from a third captain, two orders at once, an exchange at the
+same instant, a restart, the first shield, the return of migration 166 and
+the cost of 64 ships on each side. `proof/meetingAttack.play.ts` starts like
+`proof/exchangeTable.play.ts`, with the same six entries, and needs
+`ATG_DEV_CLOCK=1`: it slows the shared pace to ×4 on the Durations dial
+during the battle.
 
 For the school (O2.54), play `proof/tradeMap.play.ts` at
 `TIME_SCALE=3600`. The visits selected by `--grep "a captain sets the trades"`

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
@@ -52,7 +53,7 @@ export async function scheduleRound(
   await enqueue(c, 'combat_round', new Date(when), { id, round });
 }
 
-async function newEngagement(
+export async function openBattle(
   c: pg.PoolClient, attacker: string, defender: string, mode: CombatMode,
   nowMs: number, bodyId?: string, focusBuilding?: string,
 ) {
@@ -97,6 +98,21 @@ export async function join(
   );
 }
 
+/** Many ships in one statement, with one rank for the whole admission. The
+ * caller holds the hulls and has left out those of another battle. */
+export async function joinAll(
+  c: pg.PoolClient, engagement: pg.QueryResultRow, side: CombatSide, members: Fighter[], focus?: ReadonlyMap<string, string>,
+) {
+  if (!members.length) return;
+  await c.query(
+    `INSERT INTO combat_participants(ship_id,engagement_id,side,joined_round,focus_ship_id,entry_cohort)
+       SELECT ship,$1,$2,$3,focus,coalesce($4::int,(SELECT coalesce(max(entry_cohort),0)+1 FROM combat_participants WHERE engagement_id=$1))
+         FROM unnest($5::uuid[],$6::uuid[]) AS entry(ship,focus)`,
+    [engagement.id, side, engagement.round_no, engagement.entryCohort ?? null,
+      members.map(s => s.id), members.map(s => focus?.get(s.id) ?? null)],
+  );
+}
+
 async function attackGroup(
   c: pg.PoolClient, playerId: string, shipIds: string[], nowMs: number, targetId?: string, group?:FleetRevision,
 ) {
@@ -116,25 +132,28 @@ async function attackGroup(
   return { team, target: ships.find((s) => s.id === targetId) };
 }
 
-async function observers(
+export async function observers(
   c: pg.PoolClient, engagement: pg.QueryResultRow, team: Fighter[], nowMs: number, screen: string[], target?: Fighter,
 ) {
-  const owners = new Set<string>();
+  const focus = new Map<string, string>(), allies = new Map<string, boolean>();
+  const entering: Fighter[] = [];
   // Only the hulls taken with the strike: they are held since the first lock.
   for (const { escort, threat } of await screenOf(c, team, {
     defender: engagement.defender_id, body: engagement.body_id, target,
   }, nowMs, screen)) {
     const inFormation=escort.row.status==='hovering' && escort.row.leader?.status==='transit'
       && escort.row.combat_posture==='escort' && escort.stats.canFire && escort.hp>0;
-    if (!threat || !(readyForOrder(escort)||inFormation) || escort.row.owner_id === engagement.initiator_id) continue;
-    const allied = escort.row.owner_id === engagement.defender_id || escort.row.owner_id===target?.row.owner_id ||
-      (target ? await isPlayerAlly(c, target.row.owner_id, escort.row.owner_id)
-        : await isPlanetAlly(c, engagement.body_id, escort.row.owner_id));
-    if (!allied || (escort.protected && escort.row.owner_id !== engagement.defender_id)) continue;
-    await join(c, engagement, 'defense', escort, threat.id);
-    owners.add(escort.row.owner_id);
+    const owner = String(escort.row.owner_id);
+    if (!threat || !(readyForOrder(escort)||inFormation) || owner === engagement.initiator_id) continue;
+    if (!allies.has(owner)) allies.set(owner, owner === engagement.defender_id || owner===target?.row.owner_id ||
+      (target ? await isPlayerAlly(c, target.row.owner_id, owner)
+        : await isPlanetAlly(c, engagement.body_id, owner)));
+    if (!allies.get(owner) || (escort.protected && owner !== engagement.defender_id)) continue;
+    entering.push(escort);
+    focus.set(escort.id, threat.id);
   }
-  return owners;
+  await joinAll(c, engagement, 'defense', entering, focus);
+  return new Set(entering.map(s => String(s.row.owner_id)));
 }
 
 export async function identifies(
@@ -191,7 +210,7 @@ export async function engageShip(
       throw new CommandError('not_available',notices.volleyAlreadyClosed);
     }
   } else {
-    engagement = await newEngagement(c, playerId, ownerId, 'duel', nowMs);
+    engagement = await openBattle(c, playerId, ownerId, 'duel', nowMs);
     await join(c, engagement, 'defense', target, team[0]!.id);
   }
   for (const ship of team) {
@@ -216,7 +235,7 @@ async function groundCombat(
   const { rows } = await c.query(
     'SELECT * FROM combat_engagements WHERE body_id=$1 ORDER BY id LIMIT 1 FOR UPDATE', [bodyId],
   );
-  if (!rows.length) return newEngagement(c, attacker, owner, mode, nowMs, bodyId, buildingId);
+  if (!rows.length) return openBattle(c, attacker, owner, mode, nowMs, bodyId, buildingId);
   const existing = rows[0]!;
   if (existing.mode !== mode || existing.initiator_id !== attacker || existing.defender_id !== owner) {
     throw new CommandError('not_available', notices.differentSiegeAlreadyProgress);

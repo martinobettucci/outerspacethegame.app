@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
@@ -587,6 +588,12 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   Never a whole ship, its crew, a mounted part or a character at a post. The
   goods must fit in the docked ships. Uneven exchanges are allowed. Only
   the two captains read the record (EXCHANGE §13.2).
+- **Attack at a meeting.** While both are docked, either captain can attack.
+  The meeting and the table end, nothing changes hands and an ordinary battle
+  opens on the spot between the escorts. Both commanders go home, never a
+  target. Cargo and escorts are the stake. Only the captain attacked learns
+  who struck. A ship docked at a meeting has no new-player shield until it
+  leaves the point, and the departure review says so (EXCHANGE §13.3).
 - **Goods are planet-local.** A building, industry or market operates only on
   resources **physically present on its planet**; a market trades that planet's
   stock. To use resources elsewhere you **haul them** with freighters (§14) —
@@ -975,7 +982,8 @@ item is consumed on establishment. No workshop is required.
 - **Away at a meeting.** Before departure the captain sees which world
   loses help and that the commander loses long sight. The commander docks
   first at the meeting. Either captain can end the visit and the closing
-  time ends it automatically. The commander can always turn home from its
+  time ends it automatically. An attack ends it too, and sends both
+  commanders home unharmed (§13). The commander can always turn home from its
   current position, including after the loss of every escort. Landing on
   an owned world restores help there.
 
