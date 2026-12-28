@@ -87,7 +87,7 @@ export function journalStats(e: ProbeEntry, lang: Language): string[] {
           ...(m.hulls ?? []).map(h => aircraft({ hullCategory: h.category, hullSize: h.size }, lang)),
         ]));
         lines.push(group(t.gear, [...m.accessories, ...installedUpgradeKeys(m.upgrades),
-          ...(m.engineType ? [m.engineType] : [])].map(local)));
+          ...(m.engineType ? [m.engineType + '_engine'] : [])].map(local)));
       }
       return lines.filter(Boolean);
     }

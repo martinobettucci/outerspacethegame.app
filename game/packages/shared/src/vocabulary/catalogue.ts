@@ -167,10 +167,11 @@ export function term(lang: Language, key: string): string {
   return knownTerm(lang, key) ?? key;
 }
 
-/** A line makes a resource, or digs one out of a deposit. */
+/** A line makes a resource or an engine, or digs a resource out of a deposit. */
 export function recipeName(lang: Language, recipe: string): string {
   if (recipe === GENERIC_MINE.recipe) return lang === 'fr' ? 'mine générique' : 'generic mine';
   if (recipe.startsWith('extract:')) return term(lang, recipe.slice(8));
+  if (/^engine_(cold|hot|gas)$/.test(recipe)) return term(lang, recipe.slice(7) + '_engine');
   return Object.hasOwn(recipeNames[lang], recipe) ? recipeNames[lang][recipe as RecipeId] : term(lang, recipe);
 }
 
