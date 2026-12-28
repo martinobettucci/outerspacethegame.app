@@ -384,3 +384,4 @@ with the owner.
   (2) Foreign ships on the galaxy chart: « Yes, all in radar ». Accepted proposal: drawn live with name and owner, plus heading and destination when a telescope gives them. BACKLOG O2.55.
   (3) Probes of a Crusader: « Keep 5 a day ». A planet with a better pad stays the better place for exploration.
   (4) Sound of a storm: « A little louder ». Accepted proposal: rain and wind about 3 dB above a calm day. BACKLOG O1.96.
+- **09:20 · The Forged do not grow.** The owner confirms the answer of 09:18: their number does not rise. O5.39 stays, for the display only.
