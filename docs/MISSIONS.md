@@ -24,7 +24,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/depot-room-u/MISSION.md` | `depot-room` (O1.59 : la pièce du dépôt, première salle visitable) | livrée le 28/12 à 00:58, intégration en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/port-prices-u/MISSION.md` | `port-prices` (O3.13 : prix du port en kilogrammes, prix proposé pesé par l'équilibrage, Rounds 64 et suivants) | lancement le 28/12 à 00:38 (charge prévue : 80 min, 5 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/faster-works-u/MISSION.md` | `faster-works` (O5.35 et O5.37 : ce qui raccourcit un chantier, suspendre et reprendre, Round 63, migration 149) | lancement le 28/12 à 00:47 (charge prévue : 110 min, 7 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/training-food-u/MISSION.md` | `training-food` (O2.54 : la formation coûte de la nourriture, le réel avant le demandé, Round 70, migration 151 au besoin) | lancement le 28/12 à 01:14 (charge prévue : 70 min, 4 % de la semaine Codex, 1 Go, essais unitaires ; bases et parcours par le coordinateur) |
@@ -264,6 +263,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `refit-truth` (O5.36) | Astra 6.3 élevé | Codex, forfait | 24 min pour 40 prévues | forfait | acceptée, conflits résolus à la fusion |
 | 28/12 | `clone-reading` (O6.89) | Qwen 3.6 | OpenCode | 20 min, pour 10 prévues | 0 $ | acceptée telle quelle, code dicté au mot près |
 | 28/12 | `probe-journal` (O1.103) | Astra 6.3 persistant | Codex, forfait | 74 min | forfait | acceptée, un essai retouché (dernière milliseconde de carburant) |
+| 28/12 | `depot-room` (O1.59) | Astra 6.3 persistant | Codex, forfait | 67 min | forfait | acceptée, deux attentes du parcours corrigées |
 
 ## Preuves du coordinateur
 

@@ -11977,6 +11977,8 @@ The owner looks for the entrance on a world that has neither a port nor a wareho
 
 The nine ten-minute checks cover every level empty, half full and full. No contact, slide or jump is reported. The full third level has 224 parts and 284,794 triangles. Each resource has a target in the ten layouts checked by projection. A tablet or phone can put the keeper on a second row, so the camera takes the measured height of the plate into account. The French notice fits the narrow panel. Browser timing, pictures, the private readings at both clock speeds and the sound of the filmed visit on Rysh await the campaign. The geared rollers and the settling click still need recordings.
 
+À l’intégration, les six vues du dépôt passent et leurs images sont vues. Deux erreurs venaient de l’essai : le monde de démonstration a trois dépôts, et sur petit écran la touche Tab amène la caméra sur la cuve d’eau, à droite de la salle. Il manque le bruit des rouleaux et celui de la balance.
+
 ### 2026-12-28 · O1.103 · Le journal de la sonde
 
 La simulation calcule les passages entre deux réveils en tenant compte des

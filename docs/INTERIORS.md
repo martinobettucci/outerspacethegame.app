@@ -33,7 +33,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 8 | `refinery` | Refinery | O1.59 | to do |
 | 9 | `crystal_extractor` | Crystal extractor | O1.59 | to do |
 | 10 | `fuelcell_plant` | Fuelcell plant | O1.59 | to do |
-| 11 | `depot` | Depot · bulk silos, bins, tanks, weighing and loading | O1.59 | served, awaiting played visit, film, listening and campaign |
+| 11 | `depot` | Depot · bulk silos, bins, tanks, weighing and loading | O1.59 | served, visit played and filmed, conveyor and scale sounds, listening and campaign to do |
 | 12 | `workshop` | Workshop | O1.59 | to do |
 | 13 | `market` | Market | O1.59 | to do |
 | 14 | `clinic` | Clinic | O1.59 | to do |
