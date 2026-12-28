@@ -155,7 +155,7 @@
   letter-spacing:.035em;font-weight:500;white-space:normal;
   text-align:center;font-size:11px;overflow-wrap:normal;
 }
-.planet-scene .ls-card-body{grid-area:1/2;gap:6px;min-width:0;padding:4px 0;align-content:center}
+.planet-scene .ls-card-body{grid-area:1/2;gap:6px;min-width:0;padding:4px 0;align-content:safe center}
 .planet-scene .ls-card-title{color:#d7e7fa;font-size:12px;line-height:1.21;overflow-wrap:anywhere}
 .planet-scene .ls-card-title .ls-card-politics{color:#cdbdfa;font-size:10px}
 .planet-scene .ls-card-costs{gap:4px}
