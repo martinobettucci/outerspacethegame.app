@@ -1,0 +1,56 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+import { expect, it } from 'vitest';
+import { GENERIC_MINE, isGenerator, powerSummary, worldSky } from '@atg/shared';
+import type { PlanetDetail } from '../../api';
+import { sections, sectionKeys } from './frontCases';
+import { mechanismFor } from './worksite/site';
+import { sectionReading } from './sectionReading';
+
+it.each([1, 3600])('reads both real lamp circuits, service and brake at ×%i', async scale => {
+  const sky = worldSky({ id: 'W', seed: 'W', artificial: false, climate: 'temperate' }, 1000, scale);
+  sky.wind.speed = .8;
+  const machines = new Set<string>();
+  for (const plant of sections(3)) {
+    if (plant.key === 'farm' && plant.lines?.length !== 3) continue;
+    const mechanism = mechanismFor(plant);
+    if (machines.has(mechanism)) continue;
+    machines.add(mechanism);
+    for (const active of [true, false]) {
+      const b = {
+        ...plant, runPct: active ? 100 : 0, effBatchesPerDay: active ? plant.lines?.length ?? 1 : 0,
+        lines: plant.lines?.map(l => ({ ...l, effBatchesPerDay: active ? 1 : 0 })),
+      };
+      if (b.recipe === GENERIC_MINE.recipe) b.workforce = 0;
+      const power = isGenerator(b.key) ? powerSummary({
+        placementStop: null,
+        day: [{ sunMinutes: 144, weather: 'cloudy', windSpeed: sky.wind.speed, fromMinute: 0, toMinute: 1440 }],
+        sites: [{ buildingId: b.id, key: b.key, level: 3, stop: active ? null : 'paused' }],
+      }) : undefined;
+      const world = {
+        id: 'W', population: 350, tiles: 1, buildings: [b], climate: 'temperate',
+        serverNowMs: 1000, power,
+      } as PlanetDetail;
+      const reading = await sectionReading(world, b, scale, sky);
+      expect(reading, mechanism).toMatchObject({
+        mechanism, equipped: true, match: { copy: false }, faults: [], working: active, held: true,
+        mapLights: active, machineLights: active, inspection: reading.load, shaft: reading.load,
+        mapWorking: active && b.key !== 'solar_field', mapHeld: true, voiced: active,
+      });
+      if (b.lines) expect(reading.lines).toEqual(b.lines.map(l => ({
+        food: l.recipe, working: active, mapWorking: active, voiced: active,
+      })));
+    }
+    if (plant.key === 'farm') {
+      const b = { ...plant, effBatchesPerDay: 2, lines: plant.lines!.map((l, i) => i === 1
+        ? { ...l, on: false, effBatchesPerDay: 0, limiting: 'stopped' as const } : l) };
+      const world = { id: 'W', population: 350, tiles: 1, buildings: [b], climate: 'temperate', serverNowMs: 1000 } as PlanetDetail;
+      const reading = await sectionReading(world, b, scale, sky);
+      expect(reading.lines).toEqual(b.lines.map((l, i) => ({
+        food: l.recipe, working: i !== 1, mapWorking: i !== 1, voiced: i !== 1,
+      })));
+    }
+  }
+  // The mine has three distinct processes.
+  expect(machines.size).toBe(sectionKeys.size + 2);
+}, 30_000);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 import { BASIC_RESOURCES } from '@atg/shared';
@@ -9,8 +10,8 @@ import { paint as p, TAU, type Atelier, type XYZ } from '../atelier';
 const radial = (angle: number, radius: number, y: number): XYZ =>
   [radius * Math.sin(angle), y, radius * Math.cos(angle)];
 
-/** The two scales share the same casting. The close view exposes the latches,
- * the inlet vanes and a safety rail around the fixed bins. */
+/** The exterior carries the ring of fixed bins. The section opens
+ * the horizontal drum in machinery/traceSeparator.ts. */
 function casting(base: Atelier, head: Atelier, close: boolean) {
   const count = BASIC_RESOURCES.length;
   const spokes = (f: (angle: number, i: number) => void) => {
@@ -106,7 +107,7 @@ function casting(base: Atelier, head: Atelier, close: boolean) {
 export const sorterAngle = (q: ProcessPose) => TAU * (q.phase + q.seconds / 7.5);
 export const releaseAngle = .045;
 
-/** One shaft for both views. The short flow window is fixed over the
+/** On the plot the short flow window is fixed over the
  * receiving mouth. It opens only under the passing downpipe. */
 export function buildSeparator(base: Atelier, head: Atelier, close = false) {
   base.mark('bins', () => head.mark('head', () => casting(base, head, close)));

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
@@ -262,9 +263,9 @@ to zero. A held picture keeps its pose. The lamps and the ear still follow
 the load.
 
 [Sheet 01](MOVEMENTS.md#01--waterworks) gives the bearings, the operator's
-walk, the intake and the draw. Each level keeps the preceding tools. The
-exposed pump, the sight tubes and the sample make the path of a batch easy
-to follow. They count neither days nor units of stock. Keep the two shoes on
+walk on the plot, the intake and the draw. Each level keeps the preceding
+tools. In section the operator stands at a console beside the beam.
+The filter, pump, sight tubes and sample show the path of a batch. They count neither days nor units of stock. Keep the two shoes on
 the rails, the blade tips inside the lips and the top edges of the collectors
 pinned. Prove the travel between frames too.
 
@@ -272,7 +273,7 @@ pinned. Prove the travel between frames too.
 
 [Sheets 02 and 03](MOVEMENTS.md#02--mine) specify the strokes on both pads. Use the visible seconds, integral, short start and brake of §21. The lift, drum, sheave and skip are one linkage. A truck rolls under a closed outlet, waits for the charge or the coupling, then leaves with the outlet clear. Keep the wheeled receiver captive on the slab. The rear tower, gallery, rail, gland, pipe and collecting bin are stationary. Show a short release at a real stack and dust only during cutting. Material in a window indicates flow. No local stock or trip is implied.
 
-Stagger the twelve starting positions over 15.7 visible seconds for pits, wells and farms. A full sixteen seconds here would put the four-second plant sway of every third seat back in step and the eight-second vents of opposite seats in step. The offset changes only the start. The delivery takes sixteen working seconds and a twin outlet uses two successive deliveries. The separator uses the seat angle directly.
+Stagger the twelve starting positions over 15.7 visible seconds for pits, wells and farms. A full sixteen seconds here would put the four-second plant sway of every third seat back in step and the eight-second vents of opposite seats in step. The offset changes only the start. The delivery takes sixteen working seconds and a twin outlet uses two successive deliveries. The separator uses the seat angle directly. The outside arm turns about Y and the inside drum turns about X. Each discharge meets its receiver at the same phase on both pads.
 
 A food has its own bearing. Shut its water, light and loop when that line stops. Brake the tray and shutter together, even in the middle of a passage. Keep the plant over its roots and the tray on its rail. A running neighbour has its own stroke. A photograph or Reduce holds the pose, including the moving fluid marks, while supply, lamps and sound stay live. Keep the occupied pad, controls and ear through a change in rate.
 
@@ -298,3 +299,22 @@ Use the bearing of §21 for each building in [sheets 09, 10 and 12](MOVEMENTS.md
 At a stop, brake on the current support. Hold the head and carriage on their guides. Keep the last reading on the gauges. Reduce and Still hold the photograph while the working lights and the sound follow the motor. Expiry of a call also applies during a hold. Hidden time adds no travel. The survey includes dry fittings and omits the article, sample and liquid levels.
 
 Use the actual solid corners and pivot axes for a continuous check at each level, including the second pad. Split strokes at every dwell, reversal and handoff. Enclose full turns by their radii, short arcs by their extrema and linked translations by their monotone bounds. Refine possible contacts. Permit only the intended bearing or support at its working phase. Check that lengthening a blade, delaying an opening and extending a stop make this same check fail.
+
+## 25. Inside the machinery (O1.105)
+
+The building on the rear pad is the placed model. Cut the front machine through its working plane. At fifteen metres per local unit, keep a standing adult near 1.74 m and provide an actual floor under the feet. A case, a bottle, a sample or a harvested tray gives scale beside the tools. These illustrate a process. Only the resource panel reports quantities.
+
+| Front machine | First working stage | Next addition | Last addition |
+|---|---|---|---|
+| Water | Open the filter bed, expose the walking beam and draw samples above the vessel. Show hydrogen and oxygen or water and deuterium with its return. | Opposed pump | Flow meter and centre sample |
+| Solid mine | Cut below the rock to the drill, winding gear and skip. Feed a crusher with exposed rolls and a sorting bed. | A second delivery path | A second cut and dust extraction |
+| Gas well | Expose the compressor stroke, cooling and bottle connection. Fit the neck of the gas in use. | Open the high cold column | Return through fins and a second compressor |
+| Farm | Show roots under grain and fruit, liquid under culture lids and the path of a harvest tray. Each food has its own carbon, water and mineral supply. | Separate nursery circuit | Raised dosing equipment |
+| Solar field | Expose the tracking joint, inverter windings and cell outlet. | A second conversion stage | An upper distribution stage |
+| Wind turbine | Look down the shaft through the brake and speed change to the generator. | Cooling circuit | A second electrical stage |
+
+The generic mine is a conversion at the last level only. Open the rotary separator behind its outlets. Give each basic resource its own receiver. The helical row of ports shows the phase of a continuous process. There is no concession or extra draw on deposits.
+
+Use the strokes of §§21 and 23 and the sky of §20. Keep the pressure ramp, brake, site phase and independent food bearings through inspection. Preserve the still image on request, including the angle at which a shaft stops. Continue to read the live lamps and sound. Follow actual output after damage, a shortage or a change of crew. During works use the same fitting stage as the other inspection machines. Leave the rig locked until the site works again.
+
+Measure every rotating corner over its arc. Split a handoff at all changes of stroke. Distinct food bearings can have any relative phase. Check them against the whole neighbouring sweep. Reject an unsafe limit, a broken contact or a late shutter even between displayed frames. Ray tests use the nearest drawn triangle with the surface finish in place. See [the front machines](MOVEMENTS.md#the-front-machines) for the individual work cycles and budgets.

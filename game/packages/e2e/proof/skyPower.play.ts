@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/DESIGN_SYSTEM_APP.md §14.151.1 | docs/MOVEMENTS.md §§30–31 | docs/MANUAL_PLAN.md §10.125.1 */
@@ -6,7 +8,11 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { BUILDINGS, GENERATOR_CELLS, GENERATOR_KEYS, levelMark, resourceName, term, UNIT_UPKEEP_CELLS_PER_DAY, type GeneratorKey } from '@atg/shared';
 import { collectClipping } from '../tests/clipping';
-import { shot } from './channelSteps';
+import { powerMachines } from '../../client/src/i18n/powerLabels';
+import { generatorParts, generatorTools } from '../../client/src/i18n/generatorTools';
+import { generatorVisit } from '../../client/studies/yard/generatorTargets';
+import { button, shot } from './channelSteps';
+import { sectionPictures, selectPart } from './sectionPictures';
 import { LANGUAGES, VIEWS } from './views';
 
 const worlds = [[10, 1], [90, 2], [50, 3], [25, 0]] as const;
@@ -29,7 +35,7 @@ for (const [view, options] of VIEWS) test.describe(view + ' power', () => {
   const press = (key: Locator) => view === 'phone' ? key.tap() : key.click();
   for (const lang of LANGUAGES) for (const [percent, level] of worlds) {
     test(lang + ' reads fuel cells under ' + percent + '% daylight', async ({ page }, info) => {
-      test.setTimeout(180_000);
+      test.setTimeout(300_000);
       const fr = lang === 'fr', tag = [view, lang, percent].join('-') + '-';
       const errors: string[] = [];
       page.on('pageerror', e => errors.push(e.message));
@@ -178,8 +184,25 @@ for (const [view, options] of VIEWS) test.describe(view + ' power', () => {
         await expect(monitor.locator('.work-duty[data-on=true]')).toContainText(fr ? 'piles/jour' : 'cells/day');
         await shot(page, info, tag + key + '-whole');
         await press(monitor.getByRole('button', { name: fr ? 'Machines' : 'Machinery', exact: true }));
-        await expect(monitor.locator('.work-index')).toHaveText(key === 'solar_field'
-          ? fr ? 'Panneaux orientables' : 'Sun trackers' : fr ? 'Rotor et pales' : 'Wind rotors');
+        const caption = powerMachines[key === 'solar_field' ? 'sunTracker' : 'windRotor'][fr ? 1 : 0];
+        await expect(monitor.locator('.work-index')).toHaveText(caption);
+        const canvas = monitor.locator('.work-frame canvas');
+        await expect(canvas).toHaveAccessibleName(caption);
+        const label = tag + key + '-L' + level;
+        await sectionPictures(monitor, press, info, label, lang);
+        const words = generatorTools[lang], dismiss = monitor.locator('.work-tool button');
+        const { finger: [x, y, touch], list } = generatorVisit(key, level);
+        const glass = (await canvas.boundingBox())!;
+        const position = { x: glass.width / 2 + x * glass.height, y: (.5 + y) * glass.height };
+        if (view === 'phone') await canvas.tap({ position });
+        else await canvas.click({ position });
+        await expect(monitor.getByRole('status')).toContainText(words[touch][1]);
+        await shot(page, info, label + '-touched');
+        await press(dismiss);
+        const names = generatorParts(key, level)!.map(id => words[id][0]);
+        await selectPart(monitor, press, view, lang, names, words[list]);
+        await shot(page, info, label + '-chosen');
+        await press(dismiss);
         const still = monitor.locator('.work-shutter');
         await press(still);
         await expect(still).toHaveAttribute('aria-pressed', 'true');
@@ -194,6 +217,15 @@ for (const [view, options] of VIEWS) test.describe(view + ' power', () => {
         await expect(current).toHaveText(['0', '0', '0']);
         await expect(machine.getByRole('status')).toContainText(fr ? 'arrêté' : 'stopped');
         await shot(page, info, tag + key + '-off');
+        await press(button(site, fr ? 'Inspecter le site' : 'Inspect site'));
+        await expect(monitor.locator('.work-frame')).toHaveAttribute('data-signal', 'on', { timeout: 60_000 });
+        await expect(monitor.locator('.work-duty')).toHaveAttribute('data-on', 'false');
+        await press(button(monitor, fr ? 'Machines' : 'Machinery'));
+        await expect(canvas).toHaveAccessibleName(caption);
+        await page.waitForTimeout(650);
+        await shot(page, info, label + '-braked');
+        await page.keyboard.press('Escape');
+        await expect(monitor).toHaveCount(0);
         await press(machine.getByRole('button', { name: fr ? 'Redémarrer' : 'Start', exact: true }));
         await expect(machine.getByRole('status')).toHaveCount(0);
         await read(current, level);

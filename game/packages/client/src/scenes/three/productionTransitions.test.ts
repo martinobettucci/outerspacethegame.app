@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -89,7 +91,7 @@ it('leaves dry pipework on all plans and keeps the standing plant locked through
   }
 }, 20000);
 
-it('docks mid-lift on the very same cable and releases every mesh after a visit', async () => {
+it('docks mid-lift at the same displacement on both cables and releases every mesh after a visit', async () => {
   const drive = new BuildingDrive(0), plot = placed(pit);
   const height = (model: Object3D) => {
     const rope = partsOf(model).find(p => p.name === 'winch/fall')!;
@@ -116,7 +118,8 @@ it('docks mid-lift on the very same cable and releases every mesh after a visit'
         actor.tick(0,1,false,undefined,drive.sample(t,1,false,pit));
         expect(height(plot)).toBeGreaterThan(.302);
         expect(height(plot)).toBeLessThan(.522);
-        expect(height(berth)).toBe(height(plot));
+        // The loading gallery in section is higher than the outside belt.
+        expect(height(berth) - .446).toBeCloseTo(height(plot) - .302, 6);
       } finally { actor.dispose(); }
       expect(live.size).toBe(0);
     }

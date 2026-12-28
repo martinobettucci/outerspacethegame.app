@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/MOVEMENTS.md §§30–31 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.143, 14.145 */
 import { describe, expect, it } from 'vitest';
 import { Box3, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { GENERATOR_KEYS, powerSummary, type SkyPicture, type GeneratorKey } from '@atg/shared';
+import { partsOf } from './jointSkin';
 import { disposeTree } from './atelier';
 import { buildStructure } from './colonyModels';
 import { skyDrive } from './architecture/skyDrive';
@@ -259,17 +262,21 @@ describe('Live equipment on a single plot', () => {
         }
       });
       expect(lights.length).toBeGreaterThan(0);
-      const ready = pose(actor.group);
+      // These bearings turn the actual vertices in a fixed material batch.
+      const surface = () => partsOf(actor.group).filter(p => p.mobile).map(p =>
+        p.geometry.getAttribute('position').array.slice(3 * p.first, 3 * (p.first + p.count)));
+      const ready = surface();
+      expect(ready.length).toBeGreaterThan(0);
       actor.tick(7, 0, false, sky(.42, .95));
-      expect(pose(actor.group)).toEqual(ready);
+      expect(surface()).toEqual(ready);
       for (const lamp of lights) expect(lamp.color.getHex()).toBe(0);
       actor.tick(8, 1, true, sky(.6, .95));
-      expect(pose(actor.group)).toEqual(ready);
+      expect(surface()).toEqual(ready);
       for (const lamp of lights) expect(lamp.color.getHex()).not.toBe(0);
       actor.tick(20, 1, false, sky(.6, .95));
-      expect(pose(actor.group)).toEqual(ready);
+      expect(surface()).toEqual(ready);
       actor.tick(20.1, 1, false, sky(.6, .95));
-      expect(pose(actor.group)).not.toEqual(ready);
+      expect(surface()).not.toEqual(ready);
       actor.dispose();
     }
     expect(counts.size).toBe(3);

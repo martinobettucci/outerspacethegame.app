@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 import { expect, it, vi } from 'vitest';
@@ -127,7 +129,9 @@ it('projects the truck while moving, the farm in its fitted order and the separa
     const at = (turn: number) => parts(sorter.building, turn * 7.5).sources[0]!;
     const outlet = at(i / 12);
     expect(outlet.clip).toBe('separator');
-    expect(outlet.x).toBeCloseTo(.322 * Math.sin(i * Math.PI / 6));
+    expect(outlet.x).toBeCloseTo((i - 5.5) * .064);
+    const rear = machineParts(sorter.building, shaft(i * 7.5 / 12), { ...camera, inspect: false }).sources[0]!;
+    expect(rear.x).toBeCloseTo(.322 * Math.sin(i * Math.PI / 6));
     expect(outlet.weight!).toBeGreaterThan(at((i + .5) / 12).weight!);
   }
 });

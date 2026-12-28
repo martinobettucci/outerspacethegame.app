@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 import { BASIC_RESOURCES } from '@atg/shared';
@@ -162,6 +164,12 @@ function hoist({ named, faults }: Check) {
     if (!bearing || !roll.some(v => same(v.rest.min.z,bearing.rest.max.z)) ||
       !named(id).some(v => same(v.rest.max.z,bearing.rest.min.z))) faults.add('unsupported roll ' + id);
   }
+  const mate = named('jaw/mate');
+  if (mate.length) {
+    const bearing = named('jaw/bearing')[0];
+    if (!bearing || !mate.some(v => same(v.rest.min.z, bearing.rest.max.z)) ||
+      !named('jaw').some(v => same(v.rest.max.z, bearing.rest.min.z))) faults.add('unsupported mate');
+  }
   const rail = highest(named('belt')), rock = lowest(named('lift/rock'));
   const path = rock.track!, [x,y,z] = path.anchor!;
   if (!same(y,rock.rest.min.y) || !same(z,centre(rail.rest).z) ||
@@ -276,12 +284,63 @@ function distributor({ named, faults }: Check) {
   }
 }
 
+/** A port passes the fixed slot for its lane. Even at either end of
+ * the discharge window every corner must lie over that slot. For a
+ * whole interval, bound the shift by the arc length at the outermost
+ * radius. Each fixed spout and receiver must fit the whole pulse. */
+function drum({ named, faults }: Check) {
+  const rotor = named('head/rotor'), support = named('head/frame');
+  const shaft = rotor.find(v => width(v.rest) > .7);
+  const pivot = shaft?.sweep;
+  if (!shaft || pivot?.kind !== 'turn' || pivot.axis[0] !== 1) {
+    faults.add('missing drum');
+    return;
+  }
+  const [, y, z] = pivot.pivot;
+  for (const sign of [-1, 1]) {
+    const seat = support.find(v => same(centre(v.rest).y, y) && same(centre(v.rest).z, z) &&
+      (sign === -1 ? same(v.rest.max.x, shaft.rest.min.x) : same(v.rest.min.x, shaft.rest.max.x)));
+    if (!seat) faults.add('drum bearings');
+  }
+  const mouth = named('outlet/mouth');
+  for (let i = 0; i < BASIC_RESOURCES.length; i++) {
+    const pulse = named('bins/stream' + i)[0];
+    if (!pulse) {
+      faults.add('missing pulse ' + i);
+      continue;
+    }
+    const { x, z: lane } = centre(pulse.rest);
+    const onLane = (v: Volume) => same(centre(v.rest).x, x);
+    const pipe = mouth.find(v => onLane(v) && same(centre(v.rest).z, lane) && same(v.rest.min.y, pulse.rest.max.y));
+    const bin = named('bins/receiver').find(v => onLane(v) && same(centre(v.rest).z, lane) && same(v.rest.max.y, pulse.rest.min.y));
+    if (!pipe || !bin || width(pulse.rest) >= Math.min(width(bin.rest), width(pipe.rest)) * Math.cos(Math.PI / 8))
+      faults.add('drum outlet ' + i);
+    const slot = mouth.find(v => onLane(v) && same(centre(v.rest).z, z));
+    const port = rotor.find(v => onLane(v) && width(v.rest) < .04);
+    if (!slot || !port) {
+      faults.add('missing slot ' + i);
+      continue;
+    }
+    const angle = TAU * i / BASIC_RESOURCES.length;
+    const points = vertices(port.part);
+    for (let k = 0; k < points.length; k += 3) {
+      const u = points[k]!, v = points[k + 1]! - y, w = points[k + 2]! - z;
+      const tangent = v * Math.sin(angle) + w * Math.cos(angle);
+      const gap = y + v * Math.cos(angle) - w * Math.sin(angle) - slot.rest.max.y;
+      if (u < slot.rest.min.x || u > slot.rest.max.x || gap < 0 || gap > .012 ||
+        Math.abs(tangent) + Math.hypot(v, w) * releaseAngle > depth(slot.rest) / 2)
+        faults.add('drum slot ' + i);
+    }
+  }
+}
+
 export function checkContacts(bodies: Volume[], faults: Set<string>) {
   const named = (id: string) => bodies.filter(p => p.part.name === id);
   const check = { named, faults };
   if (named('truck').length) carrier(check, bodies);
   if (named('face').length) hoist(check);
   if (named('head').length) distributor(check);
+  if (named('head/frame').length) drum(check);
   if (named('relief').length) {
     fan(check, 'compressor');
     fan(check, 'cooler');

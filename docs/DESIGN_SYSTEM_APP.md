@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -2752,10 +2753,11 @@ portraits of all three peoples and genders.
 - **Reading.** The panel, resource ledger and team forecast name each
   material with its rate, even at zero. Use compact rows that wrap inside
   the existing glass on a phone. Keep the sum distinct from each output.
-- **Model.** A ring of twelve bins and a central rotary separator identify
-  this plant at either distance. Survey its own parts for grounds, foundations,
-  semi-finished and finished stages (§14.138). The large view puts the
-  separator within reach. Drive the shaft, lamps and local sound together
+- **Model.** A ring of twelve bins and a central rotary distributor identify
+  this plant on the map. Survey its own parts for grounds, foundations,
+  semi-finished and finished stages (§14.138). The large view opens the
+  horizontal drum behind a row of bins and bottles. Its ports come round
+  as the outside arm reaches each bin. Drive the shaft, lamps and local sound together
   from actual production, stop them at zero and respect reduced motion.
   While building, only the running work crew and its equipment move.
 
@@ -2907,11 +2909,13 @@ shows a closed price control with a good and a mass in kilograms.
 Follow the water up the riser and along the high channel. The bridge stops
 before it takes a sample. At the front, the turning fans cool the feed. A
 pointer shows pressure and a waiting tank receives the draw. A return bend
-identifies heavy water. The inspection shows the pump, then its partner,
-then the meter and extra sample. Choosing a tool gives its name and job.
+identifies heavy water. The inspection opens the feed vessels and filter,
+then shows a pump, its partner, the meter and extra sample in order of fitting.
+Choosing a tool gives its name and job.
 
-The operator walks between the controls and the ladder while a shift is at
-work. The sight tubes show circulation. No local stock or departure is
+On the plot the operator walks between the controls and the ladder while a
+shift is at work. In section the operator stands at the open console.
+The sight tubes show circulation. No local stock or departure is
 reported. A stop closes the taps and extinguishes the working lights. Keep
 the same sound source from the plot to the inspection, with its level set by
 the same activity. Still and Reduce leave the lights and sound readable.
@@ -2924,9 +2928,9 @@ available on a still frame and clear the caption on a change of camera.
 
 ### 14.169 · Follow a load or a food (O1.91, O1.94)
 
-From the plot and at the machine, recognise the mine by the cut of its load, the neck of its gas trap or its ring of receivers. Follow the skip to the crusher and the waiting hauler, or compression to a bottle coupling. A second outlet or a high column and the final drilling or cooling equipment show the levels in shape. The automatic mine needs no working team to turn its head. One discharge illustrates sorting. No journey or quantity is promised.
+Recognise the mine by the cut of its load or the neck of its gas trap. Follow the skip to the open rolls and the waiting hauler, or compression to a bottle coupling. The generic mine has a ring of receivers on the plot. In section, follow the ports of the drum to the row of bins and bottles. A second outlet or a high column and the final drilling or cooling equipment show the levels in shape. The automatic mine needs no working team to turn its head. One discharge illustrates sorting. No journey or quantity is promised.
 
-See every fitted food in the open on the farm. Keep each food on its own lit and watered route to a shutter and a tray. Leave the plants and the braked tray on a stopped line. A second nursery and raised dosing tanks identify the levels even with one food. The stopped line makes no sound beside the working line. Common parts can still serve the other food.
+See every fitted food in the open on the farm. Keep each food on its own lit and watered route to a shutter and a tray. Leave the plants and the braked tray on a stopped line. An upper nursery and raised dosing tanks identify the levels even with one food. The stopped line makes no sound beside the working line. Common parts can still serve the other food.
 
 Use the machine key of §14.167 on both families. Only installed parts appear. Touching a visible part or choosing it from the list gives its name and job in the selected language. Leave the camera free, including on a phone. Keep the same hold, light, sound and reduced motion rules as for water. Review all views before marking a model seen in [VARIANTS](VARIANTS.md).
 ## 14.168. The upper decks of a Crusader (O1.70)
@@ -3023,3 +3027,11 @@ Use the controls and accessible list of §14.169. Keep the exterior on the rear 
 - Warehouse. Keep the lift truck, doors and crane on the plot. Open an aisle from the sorting belt to the rack. A travelling mast raises a case to the transfer shelf. An extra tier adds a packing press. The high tier has a cold room with an insulated shutter and cooler.
 
 The stock belongs to the world. The same change starts and ends one illustration in both views. Keep the supports and readings visible at rest. The working glow and site loop fade with the drive. A still frame keeps both live.
+
+## 14.176 — The part the map hides (O1.105)
+
+Keep the map building in the back of inspection. Open the front along the work. A player looking at the water plant can see through the filter to the pump. The pit opens below the ground, the well along the compressor and the automatic separator along its outlets. The growing bench reveals roots and culture vessels. The solar hall exposes electrical conversion under the tracking gear. The nacelle opens along the transmission. This places the cause and the effect in the same picture even when the map casing hides both.
+
+Preserve a clear sight line to the point of contact. The level adds a useful stage without hiding the previous one. Shape and routing distinguish recipes even with the lamps off. A stopped food keeps its place beside a running food. Show the real ingredient and product in the work path. A label, a tint or a larger plinth alone cannot make a variant.
+
+A tap on a visible part and its entry in Parts give the same name and plain explanation in both languages. Offer only fitted parts. Keep the camera controls, still image and return to the colony. Show both pads at each level on a wide and a narrow screen. A geometry comparison can reject a copy. The side-by-side pictures still need judgement.

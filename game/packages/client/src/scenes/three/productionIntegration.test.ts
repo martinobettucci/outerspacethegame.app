@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 import { expect, it } from 'vitest';
@@ -14,7 +16,7 @@ import { disposeTree } from './atelier';
 import { buildStructure, surveyed } from './colonyModels';
 import { cropsOf } from './crops';
 import { partsOf } from './jointSkin';
-import { machine, placed } from './productionCases';
+import { machine, placed, separatorTurn } from './productionCases';
 import { siteLamps } from './sky/siteLamps';
 import { utilitySignals } from './surfaceSignals';
 import { createFarm } from './machinery/extractionStation';
@@ -138,7 +140,7 @@ it.each(['extract:ore', 'extract:oxygen', GENERIC_MINE.recipe])('coasts and park
   const crew = automatic ? { workforce: 0 } : {};
   const b = order('mine', recipe, crew), full = order('mine', recipe, crew, { ore: 800 });
   const { rear, front, show, close } = await pair(b, 1);
-  const pose = () => automatic ? [rear.getObjectByName('pivot')!.rotation.y, front.getObjectByName('distributor')!.rotation.y]
+  const pose = () => automatic ? [rear.getObjectByName('pivot')!.rotation.y, separatorTurn(front)]
     : [positions(rear), positions(front)];
   try {
     show(b, 0);

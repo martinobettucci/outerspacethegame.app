@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import { describe, expect, it } from 'vitest';
@@ -15,6 +17,7 @@ import { waterDrive } from './architecture/waterDrive';
 import { disposeTree } from './atelier';
 import { buildStructure, surveyed } from './colonyModels';
 import { partsOf } from './jointSkin';
+import { coolingX, coolingY, coolingZ } from './machinery/sectionBearings';
 import { siteActivity } from './siteActivity';
 import { siteLamps } from './sky/siteLamps';
 import { utilitySignals } from './surfaceSignals';
@@ -61,7 +64,7 @@ const lamp = (assembly: Group) => {
   expect(parts.length).toBeGreaterThan(0);
   return (parts[0]!.material as MeshBasicMaterial).color.r;
 };
-const corner = (model: Group, name: string) => {
+const feature = (model: Group, name: string) => {
   // Finishes can be welded in another order. Compare the same physical
   // feature, the bottom of the probe, the downstream shoe or the +X blade.
   const choices = partsOf(model).filter(part => part.name === name);
@@ -72,8 +75,31 @@ const corner = (model: Group, name: string) => {
     return box.max.x;
   };
   const p = choices.sort((a, b) => rank(b) - rank(a))[0]!;
-  return new Vector3().fromBufferAttribute(p.geometry.getAttribute('position'), p.first);
+  return {
+    rest: new Vector3().fromArray(p.rest!),
+    point: new Vector3().fromBufferAttribute(p.geometry.getAttribute('position'), p.first),
+  };
 };
+const corner = (model: Group, name: string) => feature(model, name).point;
+
+// The two machines have different fan radii, bearings and bridge spans.
+// Read the rotation of the blade and the fraction of travel from the skin.
+function stroke(model: Group, name: string, inside: boolean) {
+  const { rest, point } = feature(model, name);
+  if (!name.startsWith('fan-')) {
+    const delta = point.sub(rest);
+    delta.x /= inside ? .16 : .25;
+    return delta;
+  }
+  const i = name === 'fan-1' ? 1 : 0;
+  const centre = inside ? new Vector3(coolingX[i], coolingY, coolingZ)
+    : new Vector3(i ? .355 : .225, .229, .26);
+  rest.sub(centre);
+  point.sub(centre);
+  const r2 = rest.x ** 2 + rest.z ** 2;
+  return new Vector3((rest.x * point.x + rest.z * point.z) / r2,
+    (rest.z * point.x - rest.x * point.z) / r2, point.y - rest.y);
+}
 
 describe.each([1, 3600])('The complete water line at game speed ×%i', scale => {
   it('shares actual orders, bearings, light and voice through a stop, a visit and a restart', async () => {
@@ -120,8 +146,8 @@ describe.each([1, 3600])('The complete water line at game speed ×%i', scale => 
       expect(lamp(plot) > 0).toBe(load > 0);
       expect(lamp(berth) > 0).toBe(load > 0);
       const pose = ['fan-0', 'fan-1', 'bridge', 'probe'].map(name => {
-        const here = corner(plot, name);
-        expect(here.distanceTo(corner(berth, name)), name).toBeLessThan(1e-6);
+        const here = stroke(plot, name, false);
+        expect(here.distanceTo(stroke(berth, name, true)), name).toBeLessThan(3e-6);
         return here;
       });
       return { load, pose };

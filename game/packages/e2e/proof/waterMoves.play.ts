@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -7,10 +9,11 @@
 /** Each title starts on its own seeded proof database with waterMoves.sql.
  * The clock runs at normal speed. The only orders are made on screen. */
 import { test, expect as assertion, type Page } from '@playwright/test';
-import { waterPlant } from '../../client/src/i18n/waterPlant';
+import { waterParts, waterPlant } from '../../client/src/i18n/waterPlant';
 import { button } from './channelSteps';
 import { places, type Gauge } from './earGauge';
 import { approach, plantFilm } from './plantFilm';
+import { sectionPictures, selectPart } from './sectionPictures';
 import { LANGUAGES, VIEWS } from './views';
 import { wheelTo } from './wheelTo';
 
@@ -23,7 +26,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     const fr = lang === 'fr', words = waterPlant[lang];
     await plantFilm(info, 'water', size, lang, options, async page => {
       await expect.poll(async () => (await stations(page)).filter(p => p.power > 0).length).toBe(3);
-    }, async ({ page, press, picture, hear, recorded, out, panel, monitor, marker, openPlot, closePanel, back, fits, inspectSite }) => {
+    }, async ({ page, press, picture, hear, recorded, out, panel, monitor, marker, openPlot, closePanel, back, inspectSite }) => {
       await picture('01-colony');
       for (let i = 0; i < 4; i++) await press(out);
       const far = await hear('02-far');
@@ -70,6 +73,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       for (const level of [1, 2, 3]) {
         await open(level);
         last = await look(level, '04-level-' + level, true);
+        await sectionPictures(monitor, press, info, '04-water-L' + level, lang);
         // Right cooling head in the opening view. The camera scales with
         // height on these screens. Hit the visible equipment itself.
         const canvas = monitor.locator('.work-frame canvas');
@@ -80,13 +84,9 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(monitor.getByRole('status')).toContainText(words.fans[1]);
         await picture('04-fan-' + level);
         await press(monitor.locator('.work-tool button'));
-        await press(button(monitor, words.key));
-        await fits(monitor.locator('.work-tools-list'));
-        for (const [part, fitted] of [[words.second, level >= 2], [words.meter, level >= 3], [words.bend, level === 3]] as const)
-          await expect(button(monitor, part[0])).toHaveCount(fitted ? 1 : 0);
-        const tool = level === 1 ? words.pump : level === 2 ? words.second : words.bend;
-        await press(button(monitor, tool[0]));
-        await expect(monitor.getByRole('status')).toContainText(tool[1]);
+        const fitted = waterParts(level, level === 3 ? 'heavy_water' : 'water');
+        const tool = level === 1 ? words.filter : level === 2 ? words.second : words.bend;
+        await selectPart(monitor, press, size, lang, fitted.map(part => words[part][0]), tool);
         await picture('05-detail-' + level);
         await press(monitor.locator('.work-tool button'));
         if (level === 3) {

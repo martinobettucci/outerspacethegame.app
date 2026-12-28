@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
+
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -911,7 +913,7 @@ Other series use the procedure in §10. A new or replaced loop takes a line ther
 | Farm (O1.91) | `ambience/farm` at a different pitch per fitted food and its own working parts in §15 | colony or site monitor, same site and food ids |
 | Homes (O1.91) | `ambience/residential` follows occupancy, even without a birth service team | colony or site monitor, same site id |
 | Depot and warehouse (O1.91) | `ambience/depot` or `ambience/warehouse` only during actual handling and braking | colony or site monitor, same site id |
-| Generic mine (O5.34) | `ambience/mine` at a lower pitch and `machine/separator` at the rotating mouth | colony and site monitor |
+| Generic mine (O5.34) | `ambience/mine` at a lower pitch and `machine/separator` at the arm on the plot or the active spout in section | colony and site monitor |
 | 9 hulls, personal ship, probe | `machine/<hull>` | chart, hull monitor, colony (hulls drawn on the ground and at berths), rooms, unit and hull profile |
 | 6 ground units | `machine/<unit>` | colony (posts of the garrison), unit profile, replayed encounter of Defense |
 | Crusader | `machine/civil_l`, the recording of the large civil hull | as a hull |
@@ -1035,8 +1037,10 @@ Use the existing steel tread for each water operator foot plant. The operator's
 limbs have no separate drive. The winch and lock sounds in §13 stay on the
 weighing head. A skip, its sheaves and the wound rope have one speed and one
 cable. Slats, idlers and their load travel together. Truck axles have one
-chassis. Dust and fragments belong to the drill or jaw. The separator head,
-arms and discharge turn on one shaft. The pressure dial and sight glasses
+chassis. Dust and fragments belong to the drill or rolls. The separator
+arm on the map and the drum in section share a phase. Follow the arm on
+the map and the nearest discharge in the row on the stand. The operator
+at a fixed console needs no walking sound. The pressure dial and sight glasses
 indicate flow without another motor. The gas risers and heat exchanger belong
 to the compressor. The steel guides of the pit door, the bottle hose and the tanker nozzle
 share the slide. Both couplings strike when seated. Shoots
@@ -1049,7 +1053,10 @@ Catalogues and distant symbols supply no private activity.
 ### 15.3. Hearing the movement
 
 Use the same visible seconds and phase as the joint, including each food's
-own brake. Keep one position for a part in the active view. At distance leave
+own brake. Use the position of each tool in the active view. The open
+filter, beams, meter, conveyors, pressure stages and trays have their own
+bearings. The solar hall and the wind transmission use their generator's
+existing site loop. At distance leave
 only the building mix. Close up, ease in the working parts on Machines with
 their own travel speed, projected side and distance. Keep the eight strongest
 steady sources and the common six short voices. Take contacts on the crossing

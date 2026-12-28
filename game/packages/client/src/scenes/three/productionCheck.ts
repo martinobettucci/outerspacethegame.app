@@ -1,8 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 import { Box3, Vector3, type Object3D } from 'three';
+import { clearPins, skyContacts } from './skyContacts';
 import { checkContacts, cuts, leg } from './productionContacts';
 import { partsOf } from './jointSkin';
 import { machineSweeps } from './architecture/motionPlan';
@@ -147,11 +150,12 @@ export function productionClearance(model: Object3D) {
     for (const b of bodies) {
       if (a.part.name === b.part.name || (b.part.mobile && a.part.name > b.part.name)) continue;
       if (!overlap(a, b)) continue;
-      if (a.sweep === b.sweep || sameStrand(a,b) || outsideShaft(a,b) || (!a.track && outsideSupport(a, b))) continue;
+      if (a.sweep === b.sweep || sameStrand(a, b) || clearPins(a, b) || outsideShaft(a, b) || (!a.track && outsideSupport(a, b))) continue;
       const hit = interval(a, b);
       if (hit) faults.add(tag(a) + ' / ' + tag(b) + ' ' + hit);
     }
   }
   checkContacts(bodies, faults);
+  skyContacts(bodies, faults);
   return [...faults];
 }

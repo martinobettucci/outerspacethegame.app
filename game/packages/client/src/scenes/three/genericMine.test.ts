@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
@@ -15,6 +17,7 @@ import { specimen, yardModels } from '../../../studies/yard/specimen';
 import { siteVoices } from '../../audio/locations';
 import { disposeTree, TAU } from './atelier';
 import { buildStructure, surveyed } from './colonyModels';
+import { separatorTurn } from './productionCases';
 import { siteActivity } from './siteActivity';
 import { utilitySignals } from './surfaceSignals';
 import { equipment } from './worksite/equipment';
@@ -125,23 +128,23 @@ describe('The generic mine in the settlement and at the machine', () => {
   });
   it('locks the large separator in place and extinguishes its lights when it stops', async () => {
     const machine = (await equipment.traceSeparator())(42);
-    const head = machine.group.getObjectByName('distributor')!;
+    const angle = () => separatorTurn(machine.group);
     const base = machine.group.getObjectByName('receivers')!;
     expect(base).toBeDefined();
     machine.tick(0, 1, false);
-    const yaw = head.rotation.y;
+    const yaw = angle();
     machine.tick(0.1, 1, false);
-    expect(head.rotation.y).toBeGreaterThan(yaw);
+    expect(angle()).toBeGreaterThan(yaw);
     expect(base.rotation.y).toBe(0);
-    const rest = head.rotation.y;
+    const rest = angle();
     expect(light(machine.group)).toBeGreaterThan(0);
     machine.tick(0.2, 1, true);
-    expect(head.rotation.y).toBe(rest);
+    expect(angle()).toBe(rest);
     machine.tick(2, 0, false);
-    expect(head.rotation.y).toBe(rest);
+    expect(angle()).toBe(rest);
     expect(light(machine.group)).toBeGreaterThan(0);
     machine.tick(2.9, 0, false);
-    expect(head.rotation.y - rest).toBeCloseTo(.4 * TAU / 7.5, 7);
+    expect(angle() - rest).toBeCloseTo(.4 * TAU / 7.5, 7);
     expect(light(machine.group)).toBe(0);
     machine.dispose();
     machine.dispose();
