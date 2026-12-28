@@ -26,7 +26,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/training-food-u/MISSION.md` | `training-food` (O2.54 : la formation coûte de la nourriture, le réel avant le demandé, Round 70, migration 151 au besoin) | livrée le 28/12 à 02:41, intégration en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/explore-chain-u/MISSION.md` | `explore-chain` (O1.102 et O1.103 : la chaîne d’exploration jouée par deux capitaines, de l’envoi de la sonde à sa destruction) | livrée le 28/12 à 02:36, intégration en cours |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/sky-sounds-u/MISSION.md` | `sky-sounds` (O1.96 : les sons du ciel, de la météo et de la nuit) | livrée le 28/12 à 02:31, intégration en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/fuel-limits-u/MISSION.md` | `fuel-limits` (O3.9 : limites du paiement en carburant, Rounds 71 à 73, migration 152) | lancée le 28/12 à 02:30 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -268,6 +267,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `telescope-weather` (O2.53) | Astra 6.3 élevé | `codex exec`, forfait | 18 min | environ 2 % de la semaine Codex | acceptée sans retouche |
 | 28/12 | `port-prices` (O3.13) | Astra 6.3, persistant | forfait Codex | 64 min | 4 % de la semaine environ | retouchée : un essai de carburant et les décimales du comptoir, le reste accepté |
 | 28/12 | `faster-works` (O5.35, O5.37) | Astra 6.3, persistant | forfait Codex | 84 min | 4 % de la semaine environ | acceptée ; trois essais ajustés à l’intégration |
+| 28/12 | `sky-sounds` (O1.96) | Astra 6.3, élevé | forfait Codex | 22 min | forfait | acceptée, sans retouche |
 
 ## Preuves du coordinateur
 
