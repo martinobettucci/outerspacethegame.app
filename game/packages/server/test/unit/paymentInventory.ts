@@ -71,7 +71,6 @@ export const PAYMENTS: Record<string, Payment> = {
   'services/planets.ts#payCost': { when: 'means', takes: 'a whole price' },
   'services/flightCargo.ts#programmeReserve': { when: 'means', takes: 'nothing, the remaining fuel of a signed circuit' },
   'services/lineOrders.ts#depart': { when: 'means', takes: 'checks the fuel, then dispatchFlight accounts for the next stretch' },
-  'services/crusaderLedger.ts#readCrusaderLedger': { when: 'means', takes: 'nothing: a forecast' },
   'services/shipWorks.ts#settleShipWorks': { when: 'means', takes: 'the earned share of the work' },
   'services/orderActions.ts#abandonAboardLocked': { when: 'means', takes: 'nothing: a refund' },
 };
