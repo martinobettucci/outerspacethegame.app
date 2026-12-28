@@ -24,7 +24,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/training-food-u/MISSION.md` | `training-food` (O2.54 : la formation coûte de la nourriture, le réel avant le demandé, Round 70, migration 151 au besoin) | lancement le 28/12 à 01:14 (charge prévue : 70 min, 4 % de la semaine Codex, 1 Go, essais unitaires ; bases et parcours par le coordinateur) |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/training-food-u/MISSION.md` | `training-food` (O2.54 : la formation coûte de la nourriture, le réel avant le demandé, Round 70, migration 151 au besoin) | livrée le 28/12 à 02:41, intégration en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/explore-chain-u/MISSION.md` | `explore-chain` (O1.102 et O1.103 : la chaîne d’exploration jouée par deux capitaines, de l’envoi de la sonde à sa destruction) | livrée le 28/12 à 02:36, intégration en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/sky-sounds-u/MISSION.md` | `sky-sounds` (O1.96 : les sons du ciel, de la météo et de la nuit) | livrée le 28/12 à 02:31, intégration en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/fuel-limits-u/MISSION.md` | `fuel-limits` (O3.9 : limites du paiement en carburant, Rounds 71 à 73, migration 152) | lancée le 28/12 à 02:30 |
