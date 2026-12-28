@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 */
@@ -71,6 +72,7 @@ export * from './crusader.js';
 export * from './items.js';
 export * from './passives.js';
 export * from './radar.js';
+export * from './probeJournal.js';
 export * from './ships.js';
 export * from './company.js';
 export * from './crewSupplies.js';

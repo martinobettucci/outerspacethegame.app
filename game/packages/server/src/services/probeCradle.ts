@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/SCHEMA.md §135 */
 import type pg from 'pg';
 import {
@@ -6,7 +7,7 @@ import {
 } from '@atg/shared';
 import { requireWorldService } from '../custody/worldAccess.js';
 import { notices } from '../messages/catalogue.js';
-import { lockTimeline } from '../sim/events.js';
+import { chartInstant, lockTimeline } from '../sim/events.js';
 import { evaluatedSlots, evalShipHull, rebaseShipDrain, type ShipRow } from '../sim/shipDrain.js';
 import { assertOffSiege, assertShipFree, combatTransaction } from './combatRules.js';
 import { contactAtRest } from './combatWatch.js';
@@ -89,6 +90,9 @@ async function pack(c: pg.PoolClient, probe: ShipRow, hull: ShipRow, orbit: stri
   await c.query(`DELETE FROM events WHERE processed_at IS NULL AND
     ((kind IN ('ship_fuel_out','debris_loss','hull_repaired') AND payload->>'shipId'=$1)
       OR (kind IN ('combat_contact','combat_crossing') AND payload->>'target'=$1))`, [probe.id]);
+  // Move the book before deleting the independent hull. A failed load
+  // rolls both changes back with the order.
+  await c.query('UPDATE probe_books SET bearer_id=$2 WHERE probe_id=$1', [probe.id, hull.id]);
   await c.query('DELETE FROM ships WHERE id=$1', [probe.id]);
   await refreshOrbit(c, probe, now);
   return saved;
@@ -108,6 +112,7 @@ export function cradleOrder(pool: pg.Pool, owner: string, id: string, order: Ord
     if (!capacity) throw new CommandError('not_available', notices.accessoryNotInstalled);
     const aboard: Stowed[] = hull.cradled_probes;
     const now = Date.now();
+    await chartInstant(c, now);
     const orbit = dest ? null : await pad(c, owner, hull, carrier);
     const save = () => c.query('UPDATE ships SET cradled_probes=$2 WHERE id=$1', [id, JSON.stringify(aboard)]);
     const probeId = order.probeId;
@@ -121,12 +126,13 @@ export function cradleOrder(pool: pg.Pool, owner: string, id: string, order: Ord
     const index = aboard.findIndex(p => p.id === probeId);
     if (index < 0) throw new CommandError('not_available', notices.cradleEmpty);
     const p = aboard.splice(index, 1)[0]!;
-    await save();
+    // Inserting the probe restores its own book before the cradle clears.
     const { rows: [probe] } = await c.query(`INSERT INTO ships
       (id, owner_id, hull_category, name, x, y, status, hover_body_id, probe_level, fuel, fuel_order, hull_hp, created_at)
       VALUES ($1,$2,'probe',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
       [p.id, owner, p.name, hull.x, hull.y, orbit ? 'hovering' : 'idle', orbit, p.level, p.fuel,
         p.order ? JSON.stringify(p.order) : null, p.hp, p.created]);
+    await save();
     if (dest) {
       // Any refusal rolls the probe back into its place, including fuel.
       const flight = await dispatchFlight(c, owner, p.id, dest, now, scale);

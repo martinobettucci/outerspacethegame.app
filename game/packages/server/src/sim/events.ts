@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
@@ -34,6 +35,12 @@ import { isWorkId, noteQueued, runWork, type LinkSink } from '../operations/requ
 export function lockTimeline(client: pg.PoolClient, mode: 'worker' | 'order' = 'worker') {
   if (mode === 'order') return client.query('SELECT pg_advisory_xact_lock_shared(727002)');
   return client.query('SELECT pg_advisory_xact_lock(727002)');
+}
+
+/** Use the same real instant for all the chart inputs changed by an
+ * order. A local setting cannot escape the owning transaction. */
+export function chartInstant(client: pg.PoolClient, nowMs: number) {
+  return client.query("SELECT set_config('atg.probe_ms',$1,true)", [String(nowMs)]);
 }
 
 /** Already holding a hull or a world, never queue for another busy world.
@@ -201,13 +208,19 @@ export async function processDueEvents(
       for (let n = 0; n < limit; n++) {
         done = n;
         const { rows: [row] } = await client.query(
-          `SELECT id, due_at, kind, payload FROM events
-            WHERE processed_at IS NULL AND due_at <= $1
-              AND id <> ALL($2::bigint[])
-            ORDER BY due_at, id LIMIT 1 FOR UPDATE`,
+          `SELECT next_event.*, set_config('atg.probe_ms',
+              floor(extract(epoch FROM next_event.due_at)*1000)::text,true)
+           FROM (SELECT id, due_at, kind, payload FROM events
+             WHERE processed_at IS NULL AND due_at <= $1
+               AND id <> ALL($2::bigint[])
+             ORDER BY due_at, id LIMIT 1 FOR UPDATE) next_event`,
           [horizon, unhandled],
         );
         if (!row) {
+          // The last batch also covers a horizon with no queued command.
+          // Process the complete courses before releasing the timeline lock.
+          const { advanceProbeJournals } = await import('./probeJournal.js');
+          await advanceProbeJournals(client, horizon.getTime());
           exhausted = true;
           break;
         }

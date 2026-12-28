@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 import { readAgeForecast } from '../sim/ageForecast.js';
@@ -126,7 +127,7 @@ import { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL } from './world.js';
 import { config } from '../config.js';
 import { evalLazy, whenReaches } from '../sim/lazy.js';
 import { storageReading } from '../sim/production.js';
-import { enqueue } from '../sim/events.js';
+import { chartInstant, enqueue } from '../sim/events.js';
 import { closeProductionAt,listWorkOrders } from './workOrders.js';
 // Cycle planets↔governance assumé : governance n'emprunte que
 // CommandError (liaison vive, usage différé) — sûr en ESM.
@@ -1150,6 +1151,7 @@ export async function placeBuilding(
   if (!def) throw new CommandError('not_found', notices.unknownBuilding(buildingKey));
   return orderTransaction(pool, async (client) => {
     const nowMs = opts.nowMs ?? Date.now();
+    await chartInstant(client, nowMs);
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
     if (planet.tiles === 0) {
       throw new CommandError(

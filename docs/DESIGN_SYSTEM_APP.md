@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # DESIGN SYSTEM EXTENSION — ATG
 
@@ -2704,3 +2705,19 @@ character card name the building and world. A dismantling names exactly
 the person lost before the order. Reuse the bridge controls and focus
 behaviour, also at 1152 and on a phone. Keep the two languages and
 portraits of all three peoples and genders.
+
+### 14.160 · The journal of the selected probe (O1.103)
+
+A labelled, pressed key on the probe opens a reading in the ship panel.
+The key remains available to close it. Show the most recent visit first,
+with name, kind, place, first and last dates and the figures visible then.
+Say plainly that these are memories at the dates shown. Keep the reading
+legible in a narrow panel. Provide waiting, empty and retry states. The
+list is text and has no target controls.
+
+On the glass of the chart, project each past mark and its label together
+at 25 % opacity. Give a mark no hit area, focus, accessible duplicate or
+entry in a destination list. A press reaches the live chart beneath.
+Live contacts take precedence regardless of which instrument sees them.
+Closing the journal, starting a course choice or changing selection or
+captain clears the overlay, including any late reply.

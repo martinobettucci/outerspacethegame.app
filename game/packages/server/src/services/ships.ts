@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
@@ -132,7 +133,7 @@ import {
 import { apportionPeoples, peopleCounts, residentsOf, type OtherPeoples, type People, type Residents } from '@atg/shared';
 import type { ResourceLedger } from '@atg/shared';
 import type pg from 'pg';
-import { enqueue, lockTimeline } from '../sim/events.js';
+import { chartInstant, enqueue, lockTimeline } from '../sim/events.js';
 import { carrierProbeQuotas, natalEngine, probeQuota } from './flightIndustry.js';
 import { atRest, commandWorkshops, lockFlyingBerth, workshopsOf } from './crusaderWorkshops.js';
 import { lockGround, lockWithCarriers } from './hullLocks.js';
@@ -765,6 +766,9 @@ export async function dispatchFlight(
   }
   // A queued order must use the fix after the lock, not the request timestamp.
   const nowMs = atMs ?? Date.now();
+  // Every intermediate write of the turn belongs to this fix, including
+  // a departure in an automatic order or a historical demonstration.
+  await chartInstant(client, nowMs);
   const turning = !wing && checkCourse(ship, dest, nowMs, mode === 'console');
   if (!turning && !['docked', 'hovering', 'idle'].includes(ship.status)) {
     throw new CommandError('not_available', notices.departureState(ship.status));
@@ -1112,6 +1116,7 @@ export async function buildProbe(
 ): Promise<{ probeId: string; level: 1 | 2 | 3 }> {
   return orderTransaction(pool, async (client) => {
     const nowMs = opts.nowMs ?? Date.now();
+    await chartInstant(client, nowMs);
     const { rows: planet } = await client.query(
       `SELECT id, x, y, owner_id, climate FROM bodies
        WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,

@@ -2,6 +2,9 @@
 
 ## [Non publié]
 
+<!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
+- Ouvrez le journal d’une sonde pour revoir sur la carte ce qu’elle a vu et à quelle date. Si vous perdez la sonde, son journal disparaît avec elle.
+
 - En vol, vos vaisseaux et vos sondes voient les mondes à portée de radar. Un monde quitte la carte quand plus aucun instrument ne le voit.
 
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->

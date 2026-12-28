@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
@@ -102,6 +103,8 @@ import { courseStart, destinationReach, useCourseSight } from './courseSight';
 import { SupplyLine, SupplyOrder } from '../components/SupplyLine';
 import { Meters, LifeSupport } from '../components/ShipReadouts';
 import {jointFlight} from '../watch/fleetIndex';
+import { journalMarks } from '@atg/shared';
+import { ProbeMarks, useProbeJournal } from '../components/ProbeJournal';
 import { ShipBank, ShipInstrument } from '../components/ShipInstrument';
 import { ProbeCradle, launchSubject } from '../components/ProbeCradle';
 import { TransponderSwitch } from '../components/TransponderSwitch';
@@ -560,6 +563,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   };
 
   const [course,setCourse]=useState<CourseTarget|null>(null);
+  const journal = useProbeJournal(me?.player.id,
+    !targeting && !course && !selected && !deskId && !openHullId && selectedShip
+      ? ships.find(s => s.id === selectedShip.id) ?? null : null);
+  const memories = useMemo(() => journal.panel?.entries ? journalMarks(journal.panel.entries, new Set(
+    [...(bodies ?? []), ...junkFields, ...derelicts, ...stargates, ...beacons, ...ships].map(s => s.id),
+  )) : [], [journal.panel?.entries, bodies, junkFields, derelicts, stargates, beacons, ships]);
   const cradleId = targeting?.kind === 'probe' ? targeting.cradleId : undefined;
   const originShip = ships.find(s => s.id === (cradleId ?? targeting?.shipId));
   const subject = cradleId && targeting && originShip ? launchSubject(originShip, targeting.shipId) : originShip;
@@ -1043,7 +1052,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             const [kind, id] = event.target.value.split(':');
             if (kind === 'beacon') {
               const beacon = beacons.find((candidate) => candidate.id === id);
-              if (beacon) { sceneRef.current?.focus(beacon); setBeaconId(beacon.id); }
+              if (beacon) {
+                if (journal.panel?.open) journal.panel.toggle();
+                sceneRef.current?.focus(beacon);
+                setBeaconId(beacon.id);
+              }
             } else if (kind === 'body') {
               const body = bodies.find((candidate) => candidate.id === id);
               if(body){if(!targeting)sceneRef.current?.focus(body);chooseBody(body);}
@@ -1168,8 +1181,14 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         </p>
       )}
       <FollowNote lang={panelLang} change={targeting?undefined:followChange}/>
+      {!!memories.length && <ProbeMarks entries={memories} lang={lang}
+        width={sceneRef.current?.rig.width ?? 0} height={sceneRef.current?.rig.height ?? 0}
+        project={(x,y)=>sceneRef.current?.rig.project(x,y)??null}/>}
       <BeaconMarks beacons={beacons} lang={lang} selected={targeting?null:beaconId}
-        select={(beacon)=>setBeaconId(beacon?.id??null)}
+        select={(beacon)=>{
+          if (beacon && journal.panel?.open) journal.panel.toggle();
+          setBeaconId(beacon?.id??null);
+        }}
         project={(x,y)=>sceneRef.current?.rig.project(x,y)??null}/>
       {signal&&<RecoveryWatch codes={codes} mark={signal} fleet={ships} scrap={junkFields} close={closeContact}
         select={(ship,approach)=>{
@@ -1199,7 +1218,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       {selectedShip && (
         <>
         <ShipInstrument key={selectedShip.id} ship={selectedShip} fleet={ships} contacts={bodies} hidden={!!targeting}
-          bank={bank} chooseBank={chooseBank} programme={signedFlight}
+          bank={bank} chooseBank={chooseBank} programme={signedFlight} journal={journal.panel}
           close={closeContact}
           tracking={tracking} toggleTracking={()=>followCraft(!tracking)}
           launch={()=>{
@@ -2187,7 +2206,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               }} />
           )}
 
-          <ProbeCradle key={'cradle-'+selectedShip.id} ship={selectedShip} fleet={ships} refresh={refreshShips}
+          <ProbeCradle journal={journal.open} key={'cradle-'+selectedShip.id} ship={selectedShip} fleet={ships} refresh={refreshShips}
             failed={error => setNotice(tellChart('failed', error))}
             send={shipId => {
               setTargeting({ kind: 'probe', shipId, cradleId: selectedShip.id });

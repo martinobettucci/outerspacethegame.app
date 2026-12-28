@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -25,6 +26,7 @@ import { registerBourseRoutes } from './bourse.js';
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import {localRegistry,registerLocalRegistry} from './registry.js'
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import { readProbeJournal } from '../services/probeJournal.js';
 import {startWinch,stopWinch} from '../services/nox.js'
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 import {starfallReports} from '../services/stellarReports.js'
@@ -584,6 +586,16 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     const parsed = z.object({ id: z.string().uuid() }).safeParse(req.params);
     const bulletin = parsed.success ? await bulletinFor(deps.pool, player.id, parsed.data.id, deps.config) : null;
     return bulletin ?? reply.code(404).send({ error: 'not_found' });
+  });
+
+  app.get('/probes/:id/journal', async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    const player = await requirePlayer(req);
+    const viewer = req.headers['x-atg-viewer'];
+    if (viewer !== undefined && viewer !== player.id) return reply.code(403).send({ error: 'session_changed' });
+    const parsed = z.object({ id: z.string().uuid() }).safeParse(req.params);
+    const journal = parsed.success ? await readProbeJournal(deps.pool, player.id, parsed.data.id) : null;
+    return journal ?? reply.code(404).send({ error: 'not_found' });
   });
 
   app.get('/galaxy', async (req,reply) => {

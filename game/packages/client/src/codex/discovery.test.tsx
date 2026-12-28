@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
+/** @verifies docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @verifies docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
@@ -129,4 +131,12 @@ describe('governance reads its figures from the shared rules', () => {
     expect(table.get(label.centre)).toBe(pct(shared.RESEARCH_CENTER_DISCOUNT));
     expect(table.get(label.retool)).toBe(`${shared.INSTANT_RETOOL_WINDOW_HOURS} ${label.hours}`);
   });
+});
+
+it.each(LANGS)('explains the dated book and its life on a probe · %s', lang => {
+  const html = read('discovery', lang);
+  expect(html).toContain(lang === 'fr' ? 'Journal de la sonde' : 'Probe journal');
+  expect(html).toContain(bookFor(lang).pct(shared.JOURNAL_OPACITY));
+  expect(html).toContain(lang === 'fr' ? 'berceau' : 'cradle');
+  expect(html).toContain(lang === 'fr' ? 'carburant' : 'fuel');
 });

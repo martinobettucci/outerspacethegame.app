@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # PROD_MIGRATIONS — contrat de déploiement (ATG)
 
@@ -121,6 +122,7 @@ aucun service déployé, aucun secret provisionné.
 | 143 | `143_building_posts.sql` | Un personnage au plus par bâtiment (O2.51, SCHEMA §143). Sauvegarder, arrêter l’API et la boucle du jeu, appliquer puis déployer les deux et le client ensemble. Vérifier que la colonne calculée `npcs.building_id` porte une contrainte unique et une référence avec suppression en cascade et que le transfert de propriété active `atg_transfer_posts`. | 001, 126 | Avant toute affectation, retirer le déclencheur et sa fonction, la contrainte de présence et la colonne. Après utilisation, restaurer la sauvegarde avec les services arrêtés. |
 | 144 | `144_silicon_share.sql` | Partage automatique du silicium (O5.33, SCHEMA §120). Arrêter l’API et le worker, sauvegarder les préférences si leur restitution est nécessaire, appliquer la migration, puis déployer ensemble l’API, le worker et le client. Aucune nouvelle variable. Vérifier que la commande de l’atelier revient à zéro au changement de propriétaire. | 120 | Services arrêtés, rétablir la colonne, sa contrainte et la fonction selon l’en-tête de 144. Sans sauvegarde, chaque monde reprend le classement par défaut. Redéployer les trois versions précédentes ensemble. |
 | 148 | `148_radar_routes.sql` | Radar en vol (O1.102, SCHEMA §148). Arrêter les écritures, appliquer les deux index, déployer ensemble API, boucle de jeu et client. Vérifier la vue au passage d’une sonde et sa disparition. Aucune variable. | 002, 033 | Revenir aux versions précédentes et retirer les deux index de la migration. |
+| 150 | `150_probe_journal.sql` | Journal de chaque sonde (O1.103, SCHEMA §150). Sauvegarder et arrêter les écritures. Appliquer la migration puis livrer ensemble boucle de jeu, API et client. Vérifier un passage hors connexion, le refus à un tiers et la perte du journal avec la sonde. Aucune variable. | 135, 148 | Arrêter les écritures et restaurer la sauvegarde et les versions précédentes. |
 
 Retour arrière de la migration 131, API et worker arrêtés. L’ancien code
 ne lit ni les salaires, ni les levées, ni les dépôts en carburant : les trois

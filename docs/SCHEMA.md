@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # SCHEMA — PostgreSQL authoritative schema (ATG)
 
@@ -1085,3 +1086,23 @@ No new durable bonus is stored.
 ### 148 — Radar positions (O1.102)
 
 `148_radar_routes.sql` indexes each owned hull’s point or swept box (`ships_radar_routes`, GiST) and the hulls using that position (`ships_radar_station`, leader or self). No stored reading or timer. Drop both indexes to roll back.
+
+### 150 — Probe journals (O1.103)
+
+`150_probe_journal.sql` binds a book to a probe and a bearer. The bearer
+references `ships` with cascading deletion. In a cradle it is the carrier,
+otherwise the probe itself. Loading changes the bearer before the hull
+row goes away. Unloading restores the probe in the same transaction.
+Loss of a load, a wreck or deletion removes the book and its readings.
+A sale changes the reader via the current owner. No player keeps a copy.
+
+`probe_journal` is keyed by book, family and subject. Dates are real
+milliseconds. Only the projected reading is retained. The observed object
+has no foreign key, so its later changes cannot alter a closed entry.
+`probe_tracks` indexes the boxes of chart objects and of working probes
+separately. A version has a start and an optional end. The private inputs
+for projection never enter an API response. `probe_passages` links two
+versions and dates their intersections. Due edges and changed versions
+have their own indexes. The worker retires expired intervals and versions
+transactionally. Existing hulls start with no invented history. See
+DAT §14.156 for timing and cost.

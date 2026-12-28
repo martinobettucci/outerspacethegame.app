@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
@@ -8,6 +9,7 @@
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–10 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { JournalKey, JournalList, type JournalPanel } from './ProbeJournal';
 import { HelpMark } from '../codex/help';
 import { bankHeadings,bankKeys,establishing,lampNotes,type Bank } from '../i18n/banks';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -61,6 +63,7 @@ interface Props{
   hidden:boolean;
   /** The family the commander chose. It outlives this ship. */
   bank:Bank;
+  journal?:JournalPanel;
   chooseBank:(bank:Bank)=>void;
   programme?:{blocked?:unknown};
   tracking:boolean;
@@ -71,7 +74,7 @@ interface Props{
 }
 /** One family of orders at a time, under real tabs. The tabs are read from the
  * mounted families themselves, so a tab never opens on nothing. */
-export function ShipInstrument({ship,contacts,fleet,hidden,bank:chosen,chooseBank,programme,tracking,toggleTracking,launch,close,children}:Props){
+export function ShipInstrument({ship,contacts,fleet,hidden,journal,bank:chosen,chooseBank,programme,tracking,toggleTracking,launch,close,children}:Props){
   const lang=usePanelLanguage();
   const legends = fleetLabels[lang];
   const t = useText();
@@ -140,7 +143,8 @@ export function ShipInstrument({ship,contacts,fleet,hidden,bank:chosen,chooseBan
     hidden={hidden}
     onKeyDown={e=>{
       if(e.key==='Escape'&&!e.defaultPrevented&&!(e.target as HTMLElement).closest('dialog,[aria-modal=true],select')){
-        e.preventDefault();e.stopPropagation();close();
+        e.preventDefault();e.stopPropagation();
+        if(journal?.open)journal.toggle();else close();
       }
     }}>
     <header className="helm-plate">
@@ -161,7 +165,9 @@ export function ShipInstrument({ship,contacts,fleet,hidden,bank:chosen,chooseBan
     </div>
     {ship.mission&&<OperationTimer completesAt={ship.mission.arrivesAt} label={t.galaxy.eta+' · '+ship.name} tone="violet"/>}
     {!ship.mission&&ship.establishesAt&&<OperationTimer completesAt={ship.establishesAt} label={establishing[lang]+' · '+ship.name} tone="warning"/>}
-    {tabs&&<div className="helm-index" role="tablist" aria-label={legends.shipInstruments} onKeyDown={steer}>
+    {journal&&<JournalKey lang={lang} panel={journal}/>}
+    {journal?.open&&<JournalList lang={lang} {...journal}/>}
+    {tabs&&!journal?.open&&<div className="helm-index" role="tablist" aria-label={legends.shipInstruments} onKeyDown={steer}>
       {available.map(name=>{
         const Icon=stations[name];
         const lamp=lamps[name];
@@ -173,12 +179,12 @@ export function ShipInstrument({ship,contacts,fleet,hidden,bank:chosen,chooseBan
         </button>
       })}
     </div>}
-    <div className="helm-scroll" ref={scope} onScroll={e=>{offsets.current[shown]=e.currentTarget.scrollTop}}
+    <div className="helm-scroll" hidden={journal?.open} ref={scope} onScroll={e=>{offsets.current[shown]=e.currentTarget.scrollTop}}
       onPointerDown={settle} onFocus={e=>{held.current=e.target;if(!e.target.matches('[data-bank]'))settle()}}
       onBlur={e=>{if(e.target.isConnected&&!e.target.closest('[hidden]'))held.current=null}}>
       <Panel.Provider value={{open:shown,tabs}}>{children}</Panel.Provider>
     </div>
-    {ship.noxWork?
+    {!journal?.open&&(ship.noxWork?
       <button type="button" className="chart-key chart-key--hot chart-launch"
         onClick={()=>{
           flushSync(()=>chooseBank('Systems'));
@@ -192,6 +198,6 @@ export function ShipInstrument({ship,contacts,fleet,hidden,bank:chosen,chooseBan
       <button type="button" ref={aiming} className={'chart-key chart-launch'+(stay?'':' chart-key--hot')}
         disabled={stay} aria-describedby={stay?'helm-stay':undefined} onClick={launch}>
         <Send size={16} aria-hidden /> {wing?<>{fr?'Commander':'Command'} <b className="helm-formation">{wing.name}</b> · {wing.size}</>:flying?legends.changeCourse:t.galaxy.sendShip}
-      </button></>}
+      </button></>)}
   </aside>
 }

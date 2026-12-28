@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # MANUAL / CODEX — plan & architecture (player-facing help)
 
@@ -1095,3 +1096,12 @@ buildings undisclosed. The demonstration has a held site and a vacancy
 with a candidate on Rysh in the `conquest posts` career. Play both
 languages on the wide bridge, at 1152 and on a phone,
 including the output before and after and the named dismantling warning.
+
+## 10.137 — A probe remembers (O1.103)
+
+On the galaxy screen, Discovery tells both crews how to open and close a
+selected probe's journal, what the dates and faint marks mean, why those
+marks cannot be hailed or used to plot a course, and how to see the place
+again. A second visit replaces the reading. Storage and a cradle suspend
+the watch. A sale passes the book on. Loss, including an empty tank, takes
+the book with the probe. Read opacity from the shared rule.

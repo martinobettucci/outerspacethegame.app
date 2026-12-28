@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
@@ -590,6 +591,8 @@ export const api = {
     call<import('@atg/shared').SkyObservation>('GET', '/galaxy/sky' + (id ? '?bodyId=' + encodeURIComponent(id) : ''), undefined, viewer),
   weather: (viewer: string, id: string) =>
     call<import('@atg/shared').WeatherBulletin>('GET', '/planets/' + encodeURIComponent(id) + '/weather', undefined, viewer),
+  probeJournal: (viewer: string, id: string) =>
+    call<import('@atg/shared').ProbeJournal>('GET', '/probes/' + encodeURIComponent(id) + '/journal', undefined, viewer),
   galaxy: () =>
     call<{
       bodies: GalaxyBody[];
