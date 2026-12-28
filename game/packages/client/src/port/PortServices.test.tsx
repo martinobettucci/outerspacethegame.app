@@ -207,7 +207,7 @@ describe.each(['en', 'fr'] as const)('kilograms at the counter in %s', lang => {
     await view.type(view.find('.port-charge'), lang === 'fr' ? '2.501' : '2,501');
     await view.type(view.find('.port-ally'), 'half');
     expect(text(view.find('.port-owner'))).toContain(decimal('2.501') + ' kg');
-    expect(text(view.find('.port-owner'))).toContain(decimal('1.2505') + ' kg');
+    expect(text(view.find('.port-owner'))).toContain(decimal('1.251') + ' kg');
     await view.press(view.find('.port-save'));
     expect(view.orders()[0]!.body).toEqual({ service: 'water', mode: 'fixed', resource: 'ore', unitT: 0.02501, ally: 'half' });
   });

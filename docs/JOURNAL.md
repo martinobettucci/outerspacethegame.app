@@ -12055,3 +12055,18 @@ checks the modules entering the client. A separate scan finds none of
 the private names or eleven distinct raw costs in the 5,097 files.
 All 91 campaign configuration checks pass. The database trials at ×1
 and ×3600 and the six played journeys with picture review remain open.
+
+### Two readings checked during the integration (2026-12-28)
+
+**Fuel looks cheap, and it is.** A counter proposed 8.925 T of cold fuel
+for 100 kg of water. The suspicion was a mixed unit, a thousand
+inhabitants on land against one person aboard. GAME_BOOK §10 rules it out:
+the thousands are display only, and one member of a crew eats and works
+like one inhabitant. One pilot harvests a full tank in a few days, while
+a mine needs 35 people for its 10 T a day. The reference stays. A normal
+call of a small cargo takes 21 units of its tank of 60 (Round 66), because
+one pilot uses a few kilograms of provisions a day.
+
+**Digits.** The first pictures read `13.75033148148 kg`. The common reading
+now stops at three decimals and keeps two significant digits below them.
+Payment, refusal and receipt still agree, and the exact amount is charged.

@@ -2796,8 +2796,9 @@ Accept a comma or point and a whole number or up to three decimal places.
 Keep a previous exact price when reopened. Explain an invalid entry by
 the field. The maximum a captain can enter fits the room left aboard.
 Read a mass in kg below one tonne and in T from one tonne, using the
-common formatter. A positive charge stays visible down to a fraction of
-a gram. Use the same reading for payment, a shortfall even after signing,
-the balance left, returns and the host's last 30 days. A quantity delivered and a sum paid always show
-the whole amount for that order. Keep the names, units and confirmation
+common formatter. Show at most three decimals: the gram in kg, the
+kilogram in T. A smaller amount keeps two significant digits, so a
+positive charge never reads as zero. The order keeps the exact amount. Use the same reading for payment, a shortfall even after signing,
+the balance left, returns and the host's last 30 days. A quantity delivered and a sum paid always cover
+the whole order. Keep the names, units and confirmation
 legible on a phone and reachable by keyboard (§14.156).

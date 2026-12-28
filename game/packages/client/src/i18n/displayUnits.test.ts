@@ -310,7 +310,11 @@ it('keeps a signed counter mass visible at the gram, at one tonne and below a gr
   expect(weight('en', 0, 'trade')).toBe('0' + N + 'kg');
   expect(weight('en', 0.999999, 'trade')).toBe('999.999' + N + 'kg');
   expect(weight('fr', 1, 'trade')).toBe('1' + N + 'T');
-  expect(weight('fr', 1.000001, 'trade')).toBe('1,000001' + N + 'T');
+  expect(weight('fr', 1.000001, 'trade')).toBe('1' + N + 'T');
+  expect(weight('fr', 1.430034474074, 'trade')).toBe('1,43' + N + 'T');
+  expect(weight('en', 1234.5678, 'trade')).toBe('1,234.568' + N + 'T');
+  expect(weight('en', 0.01375033148148, 'trade')).toBe('13.75' + N + 'kg');
+  expect(weight('en', 0.000008125497222222, 'trade')).toBe('0.0081' + N + 'kg');
   expect(weight('fr', 1e-6, 'trade')).toBe('0,001' + N + 'kg');
   expect(weight('en', 0.1 * 0.025, 'trade')).toBe('2.5' + N + 'kg');
   expect(weight('en', 1e-12, 'trade')).toBe('0.000000001' + N + 'kg');
