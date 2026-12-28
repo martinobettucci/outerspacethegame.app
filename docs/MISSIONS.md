@@ -30,6 +30,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/generic-crew-u/MISSION.md` | `generic-crew` (O5.41, la mine générique demande une équipe) | livrée, à intégrer |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/db-random-u/MISSION.md` | `db-random` (registre, essais au hasard de `flightTrade` et `characterFaces`, limite de temps de `spawn-full-sky`, O6.43) | livrée, à intégrer |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/exchange-table-u/MISSION.md` | `exchange-table` (O3.16, la table d’échange entre deux capitaines) | à lancer à la prochaine place Claude libre |
+| `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait (son) | `.tmp/claude/factory-sounds-u/MISSION.md` | `factory-sounds` (O1.90, O1.91, O1.59, quatorze sons qui manquent aux usines, à la station d’eau et à la terre artificielle) | en cours, départ le 28/12 à 18 h 30, base `0596d6f7` (clone `repo5`), 45 à 75 min prévues |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
