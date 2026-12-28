@@ -50,7 +50,7 @@ test('Staff a medium combat hull and complete the two-leg patrol with people and
   await shot('01-quote');
   await button('Lay the keel', yard).click();
   await confirmSpend(page);
-  await expect(yard).toContainText(/Under construction|Aldebaran/);
+  await expect(page.getByRole('region', { name: 'Hull · Aldebaran' })).toBeVisible();
   await shot('02-order');
   await key('Escape');
   await button('Fleet', nav).click();

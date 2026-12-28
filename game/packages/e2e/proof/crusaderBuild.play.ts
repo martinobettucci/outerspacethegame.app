@@ -185,7 +185,7 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await write(page.getByLabel('Ship name', { exact: true }), ark);
   await button('Lay the keel', yard).click();
   await confirmSpend(page);
-  await expect(yard).toContainText(/Under construction|Northlight/);
+  await expect(page.getByRole('region', { name: 'Hull · Northlight' })).toBeVisible();
   await key('Escape');
 
   // --- Crew and provisions, as every new Crusader -------------------------
