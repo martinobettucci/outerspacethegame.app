@@ -3360,3 +3360,19 @@ goods a second time.
 
 **Panel at the right of the map.** The population block keeps one line for each
 people, icon, name and total, the Forged like the others.
+
+### 14.191 One slider for the workforce (O5.43)
+
+> @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.169
+
+Owner request, 2026-12-28 22:47. Every building with a crew uses one control.
+
+- A horizontal slider from 0 to the workers the building has plus those free on
+  the world. The number stands once, beside it, and can also be typed.
+- A mark on the track, with its number, at the best crew. It replaces the
+  sentence that gave this number. When the best crew is beyond the end of the
+  track, the mark stands at the end and the button says how many can be had.
+- One button: « Best crew 70 », or « Fit 40 of 70 » when too few are free. It
+  moves the slider and orders nothing. The usual order button applies it.
+- Past the mark stays allowed. The curve and the forecast show what it does.
+- A building whose crew changes nothing has no mark and no button.
