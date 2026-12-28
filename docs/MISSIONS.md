@@ -27,6 +27,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/fuel-limits-u/MISSION.md` | `fuel-limits` (O3.9 : limites du paiement en carburant, Rounds 71 à 73, migration 152) | lancée le 28/12 à 02:30 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/line-stops-u/MISSION.md` | `line-stops` (O2.47 : un monde de la route devient une escale, Rounds 74 à 76, migration 153) | lancement le 28/12 à 02:49 (charge prévue : 80 min, 5 % de la semaine Codex, 1 Go, essais unitaires ; bases et parcours par le coordinateur) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/paced-rest-u/MISSION.md` | `paced-rest` (O5.29 : tous les autres travaux payés au fil de leur avancement, Rounds 77 à 79, migration 154) | lancement le 28/12 à 03:12 (charge prévue : 100 min, 6 % de la semaine Codex, 1 Go, essais unitaires ; bases et parcours par le coordinateur) |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/water-moves-u/MISSION.md` | `water-moves` (O1.91, premier bâtiment : la station d’eau et ses machines en mouvement, moteur commun aux autres) | lancement le 28/12 à 03:14 (charge prévue : 80 min, 5 % de la semaine Codex, 1 Go, essais unitaires ; parcours filmé par le coordinateur) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
