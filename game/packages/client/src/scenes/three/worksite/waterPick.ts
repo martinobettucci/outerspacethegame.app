@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import { Mesh, type Object3D, type Raycaster } from 'three';
 import { isFood } from '@atg/shared';
+import { servicePart } from '../../../i18n/serviceTools';
 import { productionTools, type MachinePart, type ProductionPart } from '../../../i18n/productionTools';
 import type { WaterPart } from '../../../i18n/waterPlant';
 import { partsOf } from '../jointSkin';
@@ -22,6 +24,7 @@ export function machinePartAt(root: Object3D, ray: Raycaster): MachinePart | und
   const [first, next] = name.split('/');
   const food = first && isFood(first) ? first : undefined;
   const id = (food ? next : first)?.replace(/^flow-/, '');
+  if (id && servicePart(id)) return id;
   if (id === 'crop') return food;
   if (id === 'bins' && next?.startsWith('stream')) return 'outlet';
   if (id && id !== 'guide' && Array.isArray(productionTools.en[id as ProductionPart])) return id as ProductionPart;

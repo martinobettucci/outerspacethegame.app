@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
@@ -1262,3 +1263,7 @@ reaches a plot after choosing a plan below the picture, and point out
 the probe pier and the stage and progress on opening a building. Explain
 how to read small amounts in the accounts of works, including the decks
 in their own chapter. Keep restricted places behind their usual access.
+
+## 10.151 — Homes and stores (O1.91, O1.94)
+
+In the guide to the working parts of a building, explain how to open Machinery, turn the view and name a part by touch or from the list. The rear pad shows the building on the map. In front, follow the hidden process from the plant room to the occupied floors, through the three storage circuits or from the sorting belt to the rack. Describe the added stages as the level rises. An occupied home works even with nobody assigned to its service. The light in its windows follows the world. The depot reads ready solids, liquids and gases. The warehouse reads available articles. These readings belong to the whole world. Only a confirmed change can call a carrier. Explain the stops, brake and what stays live on a held picture. Give no undiscovered names or projected delivery times.

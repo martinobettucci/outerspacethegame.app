@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 import { expect, it } from 'vitest';
@@ -5,6 +7,8 @@ import { Mesh, type Object3D } from 'three';
 import { GENERIC_MINE, WORKS_SHARES } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, WorkReading } from '../../api';
 import { BuildingDrive } from './architecture/buildingDrive';
+import { specimen } from '../../../studies/yard/specimen';
+import { isStore, StoreStroke } from './architecture/stockReadings';
 import { machineMotion } from './architecture/motionPlan';
 import { disposeTree } from './atelier';
 import { buildStructure, surveyed } from './colonyModels';
@@ -23,13 +27,22 @@ const pit = cases.find(b => b.recipe === 'extract:ore')!;
 const plants = [pit, cases.find(b => b.recipe === 'extract:hydrogen')!,
   cases.find(b => b.recipe === GENERIC_MINE.recipe)!, cases.at(-1)!];
 
+const services = (level: number) => (['residential', 'depot', 'warehouse'] as const)
+  .map(k => specimen(k, 'temperate', null, level, 1).building);
+
 it.each([1, 3600])('keeps production separate from workers across the construction and demolition edges at ×%i', scale => {
   const start = 2_000_000_000_000, length = 86_400_000 / scale;
   const lens = new WorkLens(.92,.73);
-  for (const active of plants) for (const status of ['constructing','demolishing'] as const) {
+  for (const active of [...plants, ...[1, 2, 3].flatMap(services)]) for (const status of ['constructing','demolishing'] as const) {
     const b = { ...active, status, startedAt: date(start), completesAt: date(start + length) };
     const site = readWorksite(planet, b, scale), motor = new BuildingDrive(1/12);
+    if (isStore(active.key)) {
+      motor.store = new StoreStroke();
+      motor.store.read({ solid: .3, liquid: .15, gas: .1, items: .4 }, true,
+        { kind: active.key === 'depot' ? 'solid' : 'items', sign: 1 });
+    }
     for (const t of [0,1]) motor.sample(t,1,false,active);
+    expect(motor.activity).toBe(1);
     expect(site.works).toBe(1);
     expect(site.load).toBe(0);
     for (const t of [1,2]) motor.sample(t,site.load,false,b);
@@ -51,7 +64,7 @@ it.each([1, 3600])('keeps production separate from workers across the constructi
 }, 15000);
 
 it('leaves dry pipework on all plans and keeps the standing plant locked through a suspended upgrade', () => {
-  for (const level of [1,2,3]) for (const b of productionCases(level)) {
+  for (const level of [1,2,3]) for (const b of [...productionCases(level), ...services(level)]) {
     const plan = surveyed(b.key,level,b.recipe,cropsOf(b));
     expect(plan.pieces.some(s => s.piece.lit || s.piece.named === 'detail'),titleOf(b)).toBe(false);
   }
@@ -60,7 +73,7 @@ it('leaves dry pipework on all plans and keeps the standing plant locked through
     id: 'rise', kind: 'level', state: 'suspended', doneMs: 2000, totalMs: 10000, asOf: date(start),
     prepaid: false, price: {}, taken: {}, perDay: {}, returns: {}, stop: null, waitingFor: [], endsAt: null,
   };
-  for (const active of plants.filter(p => p.recipe !== GENERIC_MINE.recipe)) {
+  for (const active of [...plants, ...services(2)].filter(p => p.recipe !== GENERIC_MINE.recipe)) {
     const b: PlanetBuilding = { ...active, level: 2, lines: active.lines?.slice(0,2),
       status: 'constructing', upgradeTo: 3, works };
     const held = readWorksite(planet,b,1);

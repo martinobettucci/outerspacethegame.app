@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 import { vi } from 'vitest';
@@ -20,15 +22,35 @@ export function cost(root: Group) {
   return { colour, shadow, faces, depth };
 }
 
-export function measure(step: (at: number) => void, offset = 0) {
+export function measure(step: (at: number) => void, offset = 0, root?: Group) {
   const timings: number[] = [];
+  let total = 0, peakBytes = 0, peakRanges = 0;
+  // A draw consumes these ranges. Clear outside the timed interval so a
+  // second step cannot take the shortcut reserved for a pending upload.
+  const ranges = new Set<BufferAttribute>();
+  root?.traverse(o => {
+    if (o instanceof Mesh) for (const attr of Object.values(o.geometry.attributes))
+      if (attr instanceof BufferAttribute) ranges.add(attr);
+  });
   for (let frame = 0; frame < 440; frame++) {
+    for (const attr of ranges) attr.clearUpdateRanges();
     const at = offset + frame / 35, start = performance.now();
     step(at);
-    if (frame >= 80) timings.push(performance.now() - start);
+    if (frame < 80) continue;
+    timings.push(performance.now() - start);
+    // Inspect the requests only after stopping the watch. This includes
+    // both the loaded and the empty part of a trip, even at a handoff.
+    let bytes = 0, count = 0;
+    for (const attr of ranges) for (const r of attr.updateRanges) {
+      bytes += r.count * attr.array.BYTES_PER_ELEMENT;
+      count++;
+    }
+    total += bytes;
+    peakBytes = Math.max(bytes, peakBytes);
+    peakRanges = Math.max(count, peakRanges);
   }
   timings.sort((a, b) => a - b);
-  return { p50: timings[180], p95: timings[342] };
+  return { p50: timings[180], p95: timings[342], meanBytes: Math.round(total / timings.length), peakBytes, peakRanges };
 }
 
 export function writes(root: Group) {
@@ -57,8 +79,8 @@ export function placements(root: Group, step: () => void) {
   } finally { instances.mockRestore(); }
 }
 
-// The renderer normally consumes updateRanges. In a dry run an old
-// colour change may still be listed. Count only versions changed now.
+// A rendered step consumes every pending range. Reproduce that boundary
+// before measuring the next request, including changes by both cameras.
 export function transfers(root: Group, step?: () => void) {
   const versions = new Map<BufferAttribute, number>();
   root.traverse(o => {
@@ -66,7 +88,10 @@ export function transfers(root: Group, step?: () => void) {
     for (const attr of Object.values(o.geometry.attributes))
       if (attr instanceof BufferAttribute) versions.set(attr, attr.version);
   });
-  step?.();
+  if (step) {
+    for (const attr of versions.keys()) attr.clearUpdateRanges();
+    step();
+  }
   let bytes = 0, ranges = 0;
   for (const [attr, before] of versions) {
     if (step && attr.version === before) continue;

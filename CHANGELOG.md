@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 
@@ -21,6 +22,7 @@
 - Dans Défense, embarquez un groupe, choisissez les bâtiments à prendre, envoyez des renforts ou repliez-vous. Préparez la défense de vos planètes et répondez directement depuis l’alerte ou les rapports.
 - Sur petit écran, la Flotte et la Défense tiennent en largeur. Vous voyez les pontons, l’étape du chantier et les munitions dès l’ouverture. Les moteurs portent leur nom et les comptes des travaux indiquent les quantités inférieures à un kilo.
 - Approchez-vous pour entendre le foret, les pompes et les plateaux de la ferme au rythme de leur travail. Au dépôt, les rouleaux s’arrêtent et la balance clique à la pesée.
+- Voyez les habitations s’éclairer le soir. Dans Machines, suivez l’ascenseur entre les étages, regardez dans les cuves du dépôt et suivez une caisse jusqu’aux rayonnages de l’entrepôt. Touchez une pièce pour connaître son rôle.
 
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 - Suivez la roche jusqu’au camion, regardez le puits remplir ses bouteilles et, à la ferme, voyez et entendez chaque ligne s’arrêter ou repartir.

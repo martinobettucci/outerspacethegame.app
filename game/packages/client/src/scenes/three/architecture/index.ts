@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import type { BuildingKey } from '@atg/shared';
@@ -38,7 +39,7 @@ import {
 } from './artificialPlanetYard';
 
 type Plan = (level: number, a: Atelier) => void;
-export const architecture: Record<BuildingKey, Plan> = {
+export const architecture = {
   solar_field: solarField,
   wind_turbine: windTurbine,
   residential,
@@ -70,7 +71,7 @@ export const architecture: Record<BuildingKey, Plan> = {
   commerce_district: commerceDistrict,
   stargate_yard: stargateYard,
   artificial_planet_yard: artificialPlanetYard,
-};
+} satisfies Record<BuildingKey, Plan>;
 export const drives: Partial<Record<BuildingKey, Plan>> = {
   telescope: telescopeRotor,
   stargate_yard: stargateYardRotor,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 (parts named for the works) */
@@ -122,6 +123,7 @@ export class Atelier {
     readonly sides = 16,
     readonly density = 1.65,
     private climate?: string,
+    private panels?: 'habitat-ceramic' | 'freight-steel',
   ) {}
   private part(
     solid: Corners,
@@ -180,7 +182,13 @@ export class Atelier {
     // Cylindrical nozzle jackets retain their original circumference UVs.
     // Other parts share the assembly frame, including neighbouring ribs.
     if (coating && !lathe) g.uv = projected(p, normal, coating.density ?? this.density, coating.phase);
-    const skin = coating?.skin ?? finish ?? surface(color, lit);
+    // On the plot plain panels use the building's cladding. Keep the
+    // registered coordinates of every expressly pressed or turned piece.
+    let skin = coating?.skin ?? finish ?? surface(color, lit);
+    if (skin === 'ceramic' && this.panels) {
+      skin = this.panels;
+      g.uv = projected(p, normal, this.density);
+    }
     const parts = this.batches.get(skin) ?? [];
     if (this.tag) Object.assign(g, this.tag);
     parts.push(g);

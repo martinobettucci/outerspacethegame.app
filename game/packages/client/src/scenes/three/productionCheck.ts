@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 import { Box3, Vector3, type Object3D } from 'three';
@@ -13,11 +15,14 @@ const tag = (v: Volume) => v.part.name + '@' + v.rest.getCenter(new Vector3()).t
   .map(x => x.toFixed(4)).join(',') + '#' + v.part.first;
 /** For a moving axle the complete vertex arc is swept first. A charge
  * scales around a point on its bed. A hoist rope moves its foot only. */
-function at(v: Volume, t: number) {
+export function volumeAt(v: Volume, t: number) {
   if (!v.track) return { box: v.box, scale: 1 };
   const { x, y, z, scale } = stroke(v.track, t);
   const box = v.zero.clone();
-  if (v.sweep?.kind === 'column') box.min.y += y;
+  if (v.sweep?.kind === 'column') {
+    box.translate(new Vector3(x, 0, z));
+    box.min.y += y;
+  }
   else {
     if (v.track.anchor) {
       const centre = new Vector3(...v.track.anchor);
@@ -38,7 +43,7 @@ export function productionVolumes(model: Object3D) {
     const v: Volume = { ...body, zero, track, food: /^food_\d+/.exec(part.name)?.[0] };
     if (track) {
       v.box.makeEmpty();
-      for (const [t] of track.keys) v.box.union(at(v, t).box);
+      for (const [t] of track.keys) v.box.union(volumeAt(v, t).box);
     }
     return v;
   });
@@ -48,7 +53,7 @@ export function productionVolumes(model: Object3D) {
  * faces on the same blend can be compared in the moving frame. Otherwise
  * enclose the entire interval, halve uncertain ones and fail closed. */
 function conflict(a: Volume, b: Volume, low: number, high: number): string | undefined {
-  const a0 = at(a, low), a1 = at(a, high), b0 = at(b, low), b1 = at(b, high);
+  const a0 = volumeAt(a, low), a1 = volumeAt(a, high), b0 = volumeAt(b, low), b1 = volumeAt(b, high);
   if (!a0.scale && !a1.scale || !b0.scale && !b1.scale) return;
   const la = leg(a.track, low), lb = leg(b.track, low);
   const same = !la || !lb || (la[0] === lb[0] && la[1] === lb[1]);
@@ -87,7 +92,26 @@ function outsideShaft(a: Volume, b: Volume) {
     }
     return near > Math.sqrt(radius) + epsilon;
   }
-  return beyond(a,b) || beyond(b,a);
+  if (beyond(a,b) || beyond(b,a)) return true;
+  // A guard ring surrounds the shaft, so no single plane separates the
+  // whole ring. Each individual triangle must lie beyond a tangent of
+  // the full swept cylinder. Work on loose triangles only.
+  if (b.part.geometry.index) return false;
+  const shaft = vertices(a.part), fixed = vertices(b.part);
+  let radius = 0;
+  for (let i=0;i<shaft.length;i+=3) {
+    point.fromArray(shaft,i).sub(pivot);
+    radius = Math.max(radius,point.addScaledVector(axis,-point.dot(axis)).length());
+  }
+  const normal = new Vector3();
+  for (let i=0;i<fixed.length;i+=9) {
+    normal.set(0,0,0);
+    for (let k=i;k<i+9;k+=3) normal.add(point.fromArray(fixed,k).sub(pivot));
+    normal.addScaledVector(axis,-normal.dot(axis)).normalize();
+    for (let k=i;k<i+9;k+=3)
+      if (point.fromArray(fixed,k).sub(pivot).dot(normal) <= radius + epsilon) return false;
+  }
+  return true;
 }
 
 function sameStrand(a: Volume, b: Volume) {

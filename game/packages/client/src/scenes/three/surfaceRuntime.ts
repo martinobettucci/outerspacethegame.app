@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -34,6 +35,7 @@ import { climateProgress, isGenerator, type WorksStage } from '@atg/shared';
 import { airPass } from './sky/airPass';
 import { sceneSky } from './sky/sceneSky';
 import { siteLamps } from './sky/siteLamps';
+import { dayShare } from './sky/skyLook';
 import { skyNow, skyWorld } from './sky/skyClock';
 import { weathering } from './sky/weathering';
 import { windPennants } from './windPennants';
@@ -549,7 +551,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         coasting ||= motor.changing;
       }
       const load = s.mesh.userData.poweredPlant && motor ? motor.activity : s.load;
-      s.lamps(look.lamps, load);
+      s.lamps(s.mesh.userData.evening ? 1 - dayShare(sky.sun.height) : look.lamps, load);
       s.step(t, utc, sky, load, motor);
     }
     if (changed || (!movement.matches && events.followsParts?.())) events.sound?.();
