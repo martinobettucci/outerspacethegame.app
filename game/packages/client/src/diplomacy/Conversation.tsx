@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§5–8 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
@@ -7,6 +8,7 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
 import { MeetingDesk } from './MeetingDesk';
+import { TableReceipt } from './TableGoods';
 import { AnnouncementCopy } from '../components/AnnouncementGoods';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
@@ -119,7 +121,7 @@ export function Conversation({ id, type, title, subtitle, controls, meetingReque
                   <strong>{m.mine ? legends.you : m.authorName}</strong>
                   <time dateTime={m.createdAt}>{date(m.createdAt, lang)}</time>
                 </header>
-                {m.announcement ? <AnnouncementCopy quote={m.announcement} /> : <span dir="auto">{m.body}</span>}
+                {m.exchange ? <TableReceipt exchange={m.exchange} /> : m.announcement ? <AnnouncementCopy quote={m.announcement} /> : <span dir="auto">{m.body}</span>}
               </article>
             ))}
           </div>}

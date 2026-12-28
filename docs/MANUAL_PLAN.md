@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
@@ -1383,3 +1384,22 @@ Take the levels, hours, cells and shares from the shared rules (`codex/landCopy.
 ## 10.161 Inside the five factories (O1.91, O1.94)
 
 Explain in the inspection chapter how to follow the smelter, the refinery, the crystal extractor, the fuel cell plant and the workshop. Name the parts as the inspection names them, from `i18n/factoryTools.ts`. Say which part comes with a level without announcing a level that the player has not seen. Give the signs of a stop and where to read its reason. Quantities come from the resource panel, never from the moving goods. Do not name a crystal of another climate.
+
+## 10.165 — The table of exchange (O3.16)
+
+After the meeting, in the diplomacy chapter, in both languages. The keys are
+named as on the screen. Where to sit down, who must be there and what a lost
+connection does. How to put a piece, an amount or people on the table and take
+them off, and that nothing leaves a ship before the exchange. What can be
+given, where to read what stays aboard and why, and who sees which hold. How
+to read « Fits » and each thing that can be missing, the places taken by a
+tonne, a piece and a vehicle, seats and supplies for passengers. How to agree,
+take it back, and what cancels both agreements. What the reference value is,
+the two limits of a new captain, and where the record stays.
+
+Take the grace, the number of lines and the places of a vehicle from the
+shared rules (`i18n/tableGuide.ts`). The help key of the window opens this
+passage. The search finds the chapter by the name of the table. The passage
+on the fleet of a meeting says that passengers may come and a ground party
+may not. Name no attack.
+

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import { createHash } from 'node:crypto';
 import type pg from 'pg';
@@ -68,7 +69,7 @@ const crewOf = (s: ShipRow) => watchOf(s.members.map((n: { people: string }) => 
 export function available(s: ShipRow, now: number) {
   if (s.follow_ship_id || s.line_course || s.operation_id || s.engagement_id || s.anchored ||
       s.harvesting_star_id || s.claiming_target_id || s.installing_item || s.morphing_shield ||
-      s.nox_work || s.settlers > 0 || cryoStasisActive(s, now) || batchProcessRunning(s, now) ||
+      s.nox_work || s.ground_party || cryoStasisActive(s, now) || batchProcessRunning(s, now) ||
       survivalOverdue(s, now) || spentProbe(s, now)) return false;
   if (s.hull_category === 'personal') return true;
   if (evalShipHull(s, now).hp <= 0) return false;

@@ -19,9 +19,10 @@
   font-size: 13px;
 }
 .meet-card > span { grid-column: 2; }
-.meet-card > svg { grid-row: 1 / span 2; color: var(--light-warm); }
+.meet-card > svg { grid-row: 1 / span 3; color: var(--light-warm); }
 .meet-card > svg:last-child { grid-column: 3; }
 .meet-card > span:last-of-type:not(:first-of-type) { color: #c4dbe2; }
+.meet-card > .meet-call:last-of-type { color: var(--light-warm); font-weight: 650; }
 .meet-card strong, .meet-window strong { color: var(--light-blue); }
 .meet-layer.hw-window-layer { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .meet-window.hw-window { width: min(100%, 740px); min-width: 0; }
@@ -97,14 +98,14 @@
   background: linear-gradient(168deg, #ffdb9c, #e09b39 54%, #f9b851);
   color: #261b0c;
 }
-.meet-window .meet-history summary {
+.meet-window :is(.meet-history, .table-history) summary {
   min-height: 44px;
   color: var(--light-blue);
   font-weight: 650;
   padding: 12px 4px;
   cursor: pointer;
 }
-.meet-history ol { margin: 10px 0 0; padding: 0; }
+:is(.meet-history, .table-history) ol { margin: 10px 0 0; padding: 0; }
 @media (max-width: 760px) {
   .dip-screen .dip-conversation:has(.meet-card) {
     height: auto;

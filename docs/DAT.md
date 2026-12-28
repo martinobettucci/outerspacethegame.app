@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
+<!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 -->
@@ -4319,7 +4320,11 @@ pocket draw so a nearby point in Horizon's own sky fits both loaded haulers
 for an appointment eight game days ahead. Prefer a clear route to avoid
 a stop on the demonstration flight. Both captains fuel their first hauler
 at their home port. An answered announcement opens the channel, its author
-withdraws the notice, and neither side has signed a meeting.
+withdraws the notice, and neither side has signed a meeting. Each also
+receives a loaded medium cargo hull, a small civil hull and a character
+without a post for the table (§14.186). A new account has no way to earn
+these, so `meetingPair.ts` writes this lot itself, in one transaction, with
+the clocks of a real ship. The first haulers stay empty and keep their range.
 
 ## 14.183 — Artificial land and foreign schemas (O5.40)
 
@@ -4429,6 +4434,55 @@ the saved rates through this instant before replacing them and their
 next events. Keep the roster unchanged, including empty posts. A sealed
 world keeps its clock until wake-up. A conversion in progress uses the
 same rule at delivery.
+
+## 14.186 — The table of exchange (O3.16)
+
+**Rules.** `shared/exchangeTable.ts` holds the types, limits, availability of
+a line, placement in the holds and shortages. It is pure. The server reads
+the two fleets, calls it, and writes the result. The client uses the same
+types and never decides.
+
+**Request.** `POST /channels/:id/table` takes one order and always answers
+with the private reading: `sit` (sign of presence, repeated every 2 s by the
+open window), `offer` (the complete list of one side, 200 lines at most
+[TUNE]), `agree`, `retract` and `leave`. The last four carry the revision
+they answer. `GET /channels/:id/table/records` pages the records. A captain who is not of the
+channel, not docked or absent gets the same refusal.
+
+**Locks.** One order: timeline, two captains by id, meeting, worlds and
+hulls by id, table, then characters and units by id. The other orders hold
+the meeting in shared mode and the table row, and read the fleets without a
+lock. Only an agreement takes the timeline, the captains and the hulls, those packed in the holds included.
+A second agreement that waited reads everything again.
+
+**Agreement.** The first one stores the digest of the docked ships, of the
+goods read in the holds and of the fit. Each reading computes it again. A
+difference drops both agreements, raises the revision and names the cause. A
+line that a hold can no longer cover is cut to what is left, or removed. The
+second agreement compares the digest under the locks, places all goods, and
+writes the ships, units, vehicles, characters and the record in one
+transaction. Set-based statements do the writing. Only a hull whose workshop
+runs settles its own clocks.
+
+**Protection.** `recordExchange` counts the tonnes of resources in both
+directions, as for a port. A title without tonnes ends the initial protection
+too. A new account over its daily tonnage reads the excess as a shortage.
+
+**Privacy.** The other captain receives the goods offered, merged across
+ships, their value, « fits » or the shortage. Names of ships, holds, reasons
+for refusal and warnings for the flight home stay with their owner.
+
+**Client.** `diplomacy/tableLink.ts` sends one request at a time, so an old
+reading never replaces a newer one. The sign of presence makes no sound. An
+offer overtaken by another revision is sent again over it, four tries at
+most. An agreement never is: the captain must read the new offers first.
+The card of the meeting says who already sits at the table. It reads this with
+the two sides, without another statement.
+
+**Compromises.** Goods are not reserved, so a captain can still use them;
+the check at the second agreement protects both sides. People from several
+worlds go to the hulls by a fixed order, largest group first: a rare mix of
+three origins on nearly full hulls can be refused though another order exists.
 
 ## 14.188 — Factory and water tool sounds
 

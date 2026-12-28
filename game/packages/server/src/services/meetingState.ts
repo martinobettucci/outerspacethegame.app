@@ -1,12 +1,13 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import type pg from 'pg';
 import {
-  MEETING_HISTORY, meetingBerths,
+  MEETING_HISTORY, meetingBerths, tableHere,
   type Appointment, type MeetingCard, type MeetingDecision, type MeetingPage, type MeetingPresence,
   type MeetingRecord, type MeetingTerms, type MeetingVessel,
 } from '@atg/shared';
 import { notices } from '../messages/catalogue.js';
-import { gameNow } from '../sim/devClock.js';
+import { currentClock, gameNow } from '../sim/devClock.js';
 import { contactBlocked } from './comms.js';
 import { lockSovereigns, type Db } from './diplomacyCore.js';
 import { pointCovered, type Clearance } from './meetingFleet.js';
@@ -37,6 +38,8 @@ export interface Side {
   home_x: number;
   home_y: number;
   passage: Appointment['passage'];
+  /** Last sign of presence at the table of exchange, in real time. */
+  seen_at: Date | null;
 }
 
 export function unavailable(): never {
@@ -62,8 +65,10 @@ export const termsOf = (m: Meeting): MeetingTerms =>
 export async function signedSides(c: Db, id: string) {
   return (await c.query<Side>(`SELECT s.*,
       ch.id IS NULL OR b.id IS NULL OR EXISTS (SELECT FROM custody_receipts r WHERE r.kind='world'
-        AND r.subject_id=s.home_id AND r.phase IN ('packing','sealed')) AS blocked
+        AND r.subject_id=s.home_id AND r.phase IN ('packing','sealed')) AS blocked,
+      CASE WHEN s.player_id=m.player_a THEN t.seen_a ELSE t.seen_b END AS seen_at
     FROM meeting_sides s JOIN meetings m ON m.id=s.meeting_id
+    LEFT JOIN meeting_tables t ON t.meeting_id=m.id
     LEFT JOIN channels ch ON ch.id=m.channel_id AND ch.player_a=m.player_a AND ch.player_b=m.player_b
     LEFT JOIN bodies b ON b.id=s.home_id AND b.owner_id=s.player_id AND b.config->>'annihilated' IS NULL
     WHERE s.meeting_id=$1 ORDER BY s.player_id`, [id])).rows;
@@ -159,6 +164,13 @@ export async function appointments(c: Db, player: string) {
   return { appointments: rows.map(m => appointment(m, player)) };
 }
 
+/** The other captain sits at the table and this one does not. */
+function tableCall(sides: Side[], player: string) {
+  const wall = currentClock()?.wallMs ?? Date.now();
+  const here = (mine: boolean) => sides.some(s => (s.player_id === player) === mine && tableHere(s.seen_at && +s.seen_at, wall));
+  return here(false) && !here(true);
+}
+
 /** A read crosses several tables. Never combine current terms with a
  * later revision's roster or a previous captain's passage. */
 export function meetingCard(pool: pg.Pool, player: string, id: string, before?: string): Promise<MeetingPage> {
@@ -178,6 +190,7 @@ export function meetingCard(pool: pg.Pool, player: string, id: string, before?: 
         home: mine?.home_name ?? null, ships: mine?.roster ?? [],
         ...(m.phase === 'agreed' && mine?.passage === 'ready' && mine.clearance && { reviewAgain: true }),
         presence: dock.map(s => privatePresence(s, player)),
+        ...(dock.length === 2 && tableCall(sides, player) && { tableCall: true }),
       };
     }
     const { rows } = await c.query<{

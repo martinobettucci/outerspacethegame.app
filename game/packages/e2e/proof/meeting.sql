@@ -20,7 +20,7 @@ BEGIN
   IF EXISTS (SELECT FROM bodies WHERE abs(x-200000)<1000 AND abs(y-500000)<1000)
     OR EXISTS (SELECT FROM ships WHERE abs(x-200000)<1000 AND abs(y-500000)<1000)
     OR NOT EXISTS (SELECT FROM channels WHERE player_a=least(captain,guest) AND player_b=greatest(captain,guest))
-    OR (SELECT count(*) FROM ships WHERE docked_body_id IN (home,port) AND status='docked') <> 4 THEN
+    OR (SELECT count(*) FROM ships WHERE docked_body_id IN (home,port) AND status='docked') <> 8 THEN
     RAISE EXCEPTION 'The seeded meeting lane is not ready';
   END IF;
   PERFORM id FROM bodies WHERE id IN (home,port) ORDER BY id FOR UPDATE;

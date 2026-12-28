@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
@@ -579,7 +580,13 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
 - **Meeting in person.** An announcement can start a conversation. A
   meeting requires a separate agreement. Each side brings its commander
   and chooses its own escorts. They fly on their own reserves. The card
-  shows who has docked. No goods change hands on arrival.
+  shows who has docked. While both are docked the two captains sit at a
+  **table**. Each puts resources, pieces, plans, packed vehicles, ground
+  units, passengers or free characters on their own side and sees both
+  offers. When both agree, all of it changes hands at once, without fee.
+  Never a whole ship, its crew, a mounted part or a character at a post. The
+  goods must fit in the docked ships. Uneven exchanges are allowed. Only
+  the two captains read the record (EXCHANGE §13.2).
 - **Goods are planet-local.** A building, industry or market operates only on
   resources **physically present on its planet**; a market trades that planet's
   stock. To use resources elsewhere you **haul them** with freighters (§14) —

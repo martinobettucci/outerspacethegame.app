@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 import { CalendarDays, ChevronRight, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -6,6 +7,7 @@ import { formatWatch, type MeetingCard, type MeetingPage } from '@atg/shared';
 import { HelpMark } from '../codex/help';
 import { useDialogFocus } from '../components/useDialogFocus';
 import { gameNow, scheduleCalendar } from '../hooks/devClock';
+import { tableWords } from '../i18n/exchangeTable';
 import { meetingWords } from '../i18n/meetings';
 import { useLanguage } from '../i18n/session';
 import { useAppState } from '../state';
@@ -13,6 +15,8 @@ import { MeetingHistory } from './MeetingHistory';
 import { MeetingOrderForm, type Action } from './MeetingOrderForm';
 import { Fix, Presence, Terms, meetingStatus } from './MeetingReadings';
 import { useFeed } from './orders';
+import { TableWindow } from './ExchangeTable';
+import { TableHistory } from './TableGoods';
 import './meetings.css';
 
 interface Desk {
@@ -37,6 +41,7 @@ export function MeetingDesk({ channel, partner, requested }: Desk) {
   const lang = useLanguage(), t = meetingWords[lang];
   const path = '/channels/' + channel + '/meetings';
   const [open, setOpen] = useState(!!requested);
+  const [seated, sit] = useState(false);
   useEffect(() => { if (requested) setOpen(true); }, [requested]);
   const feed = useFeed<MeetingPage>(path, open ? 2500 : 5000, me?.player.id);
   const card = feed.data?.current;
@@ -48,28 +53,33 @@ export function MeetingDesk({ channel, partner, requested }: Desk) {
       <CalendarDays size={18} aria-hidden />
       <span>{t.meeting}{card && <> · <strong>{meetingStatus(card, lang)}</strong></>}</span>
       {card && card.phase !== 'ended' && <span><Fix terms={card.terms} /> · {formatWatch(lang, card.terms.date, true)} · {t.limit} {card.terms.limit}</span>}
+      {card?.tableCall && <span className="meet-call">{tableWords[lang].call}</span>}
       <ChevronRight size={18} aria-hidden />
     </button>
     <HelpMark topic="meetings" />
     </div>
-    {open && me && createPortal(<MeetingWindow partner={partner} path={path} viewer={me.player.id} scale={me.timeScale}
-      {...feed} close={() => setOpen(false)} />, document.body)}
+    {open && me && createPortal(seated
+      ? <TableWindow channel={channel} partner={partner} viewer={me.player.id} scale={me.timeScale}
+        close={() => { sit(false); feed.retry(); }} />
+      : <MeetingWindow channel={channel} partner={partner} path={path} viewer={me.player.id} scale={me.timeScale}
+        {...feed} sit={() => sit(true)} close={() => setOpen(false)} />, document.body)}
   </>;
 }
 
 type Read = ReturnType<typeof useFeed<MeetingPage>>;
-interface Context { path: string; partner: string; viewer: string; scale: number; close: () => void }
+interface Context { channel: string; sit: () => void; path: string; partner: string; viewer: string; scale: number; close: () => void }
 
 function version(card?: MeetingCard | null) {
   return [card?.id, card?.revision, card?.phase, card?.passage].join('/');
 }
 
-function MeetingWindow({ data, error, retry, close, path, partner, viewer, scale }: Context & Read) {
+function MeetingWindow({ data, error, retry, close, sit, channel, path, partner, viewer, scale }: Context & Read) {
   const lang = useLanguage(), t = meetingWords[lang];
   const [step, set] = useState<{ action: Action; card?: MeetingCard }>();
   const [sent, setSent] = useState<string>();
   const card = data?.current;
   const waiting = sent === version(card);
+  const together = card?.phase === 'agreed' && card.presence.length === 2;
   const glass = useRef<HTMLDivElement>(null);
   const exit = useRef<HTMLButtonElement>(null);
   const cancel = useRef<(() => void) | null>(null);
@@ -114,18 +124,21 @@ function MeetingWindow({ data, error, retry, close, path, partner, viewer, scale
             {card && <>
               <Terms terms={card.terms} window={card} scale={scale} />
               <Presence card={card} />
+              {card.tableCall && <p className="meet-warning" role="status">{tableWords[lang].call}</p>}
               {card.home && <p>{t.returnTo} · {card.home}</p>}
               {card.passage === 'away' && <p>{t.atHome}</p>}
               {card.reviewAgain && <p className="meet-warning" role="alert">{t.reviewAgain}</p>}
               {card.passage === 'waiting' && <p className="meet-warning">{t.needs}</p>}
             </>}
             <div className="meet-actions">
+              {together && <button className="hw-key meet-main" type="button" onClick={sit}>{tableWords[lang].open}</button>}
               {(!card || card.phase === 'ended') ? card?.passage !== 'returning' && key('propose', true) :
                 card.phase === 'offered' ? card.mine ? key('withdraw') :
                   <>{key('accept', true)}{key('counter')}{key('decline')}</> :
-                card.passage === 'away' ? key('return', true) :
+                card.passage === 'away' ? key('return', !together) :
                   <>{card.passage === 'ready' && key('depart', true)}{key('withdraw')}</>}
             </div>
+            {card && <TableHistory channel={channel} viewer={viewer} />}
             <MeetingHistory page={data} path={path} partner={partner} viewer={viewer} />
           </>}
       </div>

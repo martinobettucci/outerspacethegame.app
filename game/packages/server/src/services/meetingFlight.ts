@@ -21,7 +21,7 @@ import { scheduleTrip } from './ships.js';
 type Port = Pick<MeetingReview['home'], 'id' | 'x' | 'y' | 'name'>;
 
 /** Only the channel's locked departure and return call this path. All
- * departures share a site, clock and speed. No guest berth, settlers,
+ * departures share a site, clock and speed. No guest berth, ground party,
  * carrier, automatic top-up or other expedition participates. */
 export async function flyTogether(
   c: pg.PoolClient, meeting: string, route: Passage, home: Port, back: boolean,

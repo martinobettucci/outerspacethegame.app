@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-16 | docs/DAT.md §14.186 */
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALL_EFFECT_KEYS, effectSources } from '@atg/shared';
@@ -13,6 +14,7 @@ describe('bridge order acknowledgement', () => {
     expect(orderCue('/planets/id/build', true)).toBe('assembly');
     expect(orderCue('/comms/id/read', true)).toBeNull();
     expect(orderCue('/auth/login', false)).toBeNull();
+    for (const ok of [true, false]) expect(orderCue('/channels/id/table', ok)).toBeNull();
   });
   it('maps every recording to both shipped codecs', () => {
     expect(new Set(ALL_EFFECT_KEYS).size).toBe(18);
