@@ -108,6 +108,11 @@ produce.** Scarcity, logistics and diplomacy are the game.
   on the chart, whether the hull is stopped or in flight, and leaves the chart
   once the circle has passed, unless another instrument still sees it. This holds
   everywhere, the space of another player included.
+- **Ships are seen by the same radar** (owner, 2026-12-28, O2.55). A foreign ship
+  inside the circle of a world, a hull or a probe is drawn on the chart and
+  listed in Defense at once, in flight or stopped. The telescope decides how much
+  is read (§15). Each instrument has its own switch for a warning, on at first
+  for worlds. The personal ship is never seen.
 - **A probe explores** (owner, 2026-12-27). Sent to any point of space, it shows
   every world that enters its radar on the way. While a world is visible, its
   finder can send hulls there or hail its owner. Once stopped, the probe keeps
