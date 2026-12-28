@@ -1081,6 +1081,9 @@ Keep 1.5 dB of headroom after the general limiter, including on the meter.
 The [cut and measurement log](MACHINE_TAKES.md) covers 26 loops and 12 singles.
 The three Ogg and three MP3 files for each contact family carry the same three
 performances. Ask for the takes only while a visible part can make the sound.
+Once read, a contact stays in memory outside the budget of the loops. A slow
+machine can strike a minute after its view opened, when several loops have
+already taken the place of the oldest recordings.
 
 ### 15.4. Where and how loud
 

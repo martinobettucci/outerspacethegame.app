@@ -10,6 +10,7 @@ import { ROOM_FILES, ROOM_HIT_VOICES, ROOM_HITS, fileSources } from '@atg/shared
 import { AudioManager } from './audioManager';
 import { CueBag } from './cueBag';
 import { RoomRack, shipped } from './roomRack';
+import { SoundLibrary } from './soundLibrary';
 
 const full = { pan: 0, level: 1, ceiling: 20_000 };
 function device(ready: (f: string) => boolean = () => true) {
@@ -25,7 +26,7 @@ function device(ready: (f: string) => boolean = () => true) {
   const read = vi.fn(async (_: string[]) => ({ duration: 0.3 }) as AudioBuffer | null);
   return { ctx, read, sources, sides, veils, trims, rack: new RoomRack(ctx as unknown as AudioContext, node() as unknown as AudioNode, { read }, new CueBag(3), ready) };
 }
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('short sounds of a room', () => {
   it('plays a take on its side, at its level, behind its veil', async () => {
@@ -67,6 +68,37 @@ describe('short sounds of a room', () => {
     d.rack.stop(); give({} as AudioBuffer); await left;
     expect(d.sources).toHaveLength(1);
     expect(d.sources[0]!.stop.mock.lastCall![0]).toBeLessThan(d.ctx.currentTime + 0.1);
+  });
+  it('strikes at once after long loops have pushed its recordings out of the library', async () => {
+    const d = device();
+    // Real library, room for one long loop only. A second reading is a new download.
+    const loop = { length: 480_000, numberOfChannels: 2, sampleRate: 48_000, getChannelData: () => new Float32Array(480_000) };
+    const short = { length: 24_000, numberOfChannels: 2, sampleRate: 48_000 };
+    const fetched: string[] = [];
+    vi.stubGlobal('fetch', async (path: string) => {
+      fetched.push(path);
+      return { ok: true, arrayBuffer: async () => path };
+    });
+    const ctx = Object.assign(d.ctx, { decodeAudioData: async (path: string) => path.includes('/tip-') ? short : loop });
+    const library = new SoundLibrary(ctx as unknown as AudioContext, 4 * 1024 * 1024);
+    const bus = { connect: vi.fn() } as unknown as AudioNode;
+    const rack = new RoomRack(ctx as unknown as AudioContext, bus, library, new CueBag(3), () => true);
+    rack.prime(['tip']);
+    for (const name of ['pour', 'rolling', 'furnace']) await library.read(fileSources('machine/' + name));
+    const before = fetched.length;
+    await rack.play('tip', full);
+    expect(fetched.length).toBe(before);
+    expect(d.sources).toHaveLength(1);
+    library.dispose();
+  });
+  it('asks again for a recording that failed', async () => {
+    const d = device((f) => f === 'machine/tip-1');
+    d.read.mockResolvedValueOnce(null);
+    d.rack.prime(['tip']);
+    await Promise.resolve(); await Promise.resolve();
+    await d.rack.play('tip', full);
+    expect(d.read).toHaveBeenCalledTimes(2);
+    expect(d.sources).toHaveLength(1);
   });
   it('prepares only the contacts of this place and shares six slots with the room', async () => {
     const d = device();
