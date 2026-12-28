@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
@@ -40,6 +42,7 @@ import { worlds } from '../messages/catalogue.js';
 import { requireYardExit } from './hullExit.js';
 import { shipVoices } from './voices.js';
 import {assertIndependentFlight} from './fleetRoster.js';
+import { fleetWorks, settleStore, type AboardReading } from './shipWorks.js';
 import { readCrusaderLedger } from './crusaderLedger.js';
 import { notices } from '../messages/catalogue.js';
 import { attachEscort, carriesCompany, companyHulls, musterCompany, type CompanyChoice } from './orbitCompany.js';
@@ -149,12 +152,12 @@ import { lockGround, lockWithCarriers } from './hullLocks.js';
 import { config } from '../config.js';
 import { evalLazy, crossingTime, gameDaysToRealMs } from '../sim/lazy.js';
 import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
-import { evalShipFuel, evalShipHull, evalShipSurvival, forgedAsleep, readCrew, survivalReading, type ShipStores, rebaseShipDrain, rebaseShipSurvival, type ShipRow } from '../sim/shipDrain.js';
+import { evalShipFuel, settleWinch, evalShipHull, evalShipSurvival, forgedAsleep, mouthsAboard, readCrew, survivalReading, type ShipStores, rebaseShipDrain, rebaseShipSurvival, type ShipRow } from '../sim/shipDrain.js';
 import { releaseHarvest } from './harvest.js';
 import { holdsRig, releaseClaim } from '../sim/claimLinks.js';
 import { armAutoTradeOnHover } from './hoverTrade.js';
 import { type CrusaderWorkshops, type HullTicket, type ProbeLevel, type ProbeQuota } from '@atg/shared';
-import { carrierWorkOrders,listWorkOrders,createWorkOrder, hasL3Factory, pickL3Factory } from './workOrders.js';
+import { carrierWorkOrders,listWorkOrders,createWorkOrder, pickL3Factory } from './workOrders.js';
 import { batchProcessRunning } from './conversions.js';
 import { CommandError, worldLevelCap } from './planets.js';
 
@@ -184,6 +187,7 @@ export interface ShipView {
   dockedBodyId: string | null;
   hoverBodyId: string | null;
   cargo: Record<string, number>;
+  aboard?: AboardReading;
   containers: number;
   settlers: number;
   settlerManifest: { children: number; actives: number; seniors: number };
@@ -502,6 +506,7 @@ export async function fleet(
   const crewBy = new Map(crewCounts.map((c)=>[c.ship_id,c]));
   const positions = new Map(rows.map(row=>[row.id, shipPosition(row,nowMs)]));
   const carriers=rows.filter(r=>r.crusader_infra).map(r=>r.id);
+  const aboard = await fleetWorks(pool, playerId, rows, nowMs);
   const orders=await carrierWorkOrders(pool,playerId,carriers);
   const workshops=await workshopsOf(pool,playerId,carriers,nowMs);
   // `rows` are the hulls of the player: no other captain receives a ledger.
@@ -512,6 +517,13 @@ export async function fleet(
     const pos = positions.get(r.follow_ship_id) ?? positions.get(r.id)!;
     const opensAt = quayOpensAt(r, r.quay_rate ?? 1, nowMs);
     const tank = evalShipFuel(r, nowMs);
+    const tankWork = aboard.get(r.id)?.tank;
+    const engine = ('fuel_' + tank.type) as ResourceId;
+    const fuel = evaluatedSlots(r, nowMs);
+    if (tankWork) fuel[tank.type] = tankWork.stock[engine] ?? 0;
+    const taking = aboard.get(r.id)?.works.reduce((sum, w) =>
+      w.subject?.store === 'tank' && w.state === 'running' && w.doneMs < w.totalMs
+        ? sum + (w.perDay[engine] ?? 0) : sum, 0) ?? 0;
     const crewPeople = watchOf(crewBy.get(r.id)?.peoples ?? []);
     const asleep = forgedAsleep(r, nowMs);
     const pilots: { people: string; reduction: number }[] = crewBy.get(r.id)?.pilots ?? [];
@@ -533,7 +545,8 @@ export async function fleet(
       ...(r.custody?{custody:r.custody}:{}),
       dockedBodyId: r.docked_body_id,
       hoverBodyId: r.hover_body_id,
-      cargo: r.cargo ?? {},
+      cargo: aboard.get(r.id)?.cargo.stock ?? r.cargo ?? {},
+      aboard: aboard.get(r.id),
       containers: holdCapacity(r),
       settlers: r.settlers ?? 0,
       settlerManifest: {
@@ -604,7 +617,7 @@ export async function fleet(
       passengerRisk: settlerTripRisk(pilots.filter((p) => !(asleep && p.people === 'forged')).map((p) => p.reduction)),
       mixedOrigin: r.settlers > 0 && !!r.docked_body_id && r.settlers_origin_body_id !== r.docked_body_id,
       fleeArmed: !!r.flee_armed,
-      fuel: evaluatedSlots(r,nowMs),
+      fuel,
       fuelType: tank.type,
       fuelOrder:r.hull_category==='probe'
         ?[...new Set<string>([...(r.fuel_order??[]),...FUEL_ORDER_DEFAULT])]
@@ -620,7 +633,7 @@ export async function fleet(
         : null,
       anchoredProbeId: anchoredBy.get(String(r.id)) ?? null,
       fuelRatePerDay: r.status === 'transit'
-        ? -burnRate(r, nowMs) * gameDaysToRealMs(1, config.TIME_SCALE) : Number(r.fuel_rate_u_per_day ?? 0),
+        ? -burnRate(r, nowMs) * gameDaysToRealMs(1, config.TIME_SCALE) : Number(r.fuel_rate_u_per_day ?? 0) - taking,
       fuelAsOf: r.fuel_as_of ? new Date(r.fuel_as_of).toISOString() : null,
       tankU:
         r.hull_category === 'probe' ? PROBE.tankU : r.hull_category === 'personal'
@@ -642,7 +655,7 @@ export async function fleet(
             orders:orders.get(r.id)??[],
             ...workshops.get(r.id)!,
             ledger: ledgers.get(r.id)!,
-            stock: (r.crusader_stock ?? {}) as Record<string, number>,
+            stock: aboard.get(r.id)?.colony?.stock ?? r.crusader_stock ?? {},
             items: (r.crusader_items ?? {}) as Record<string, number>,
             peoples: r.crusader_pop ? mobileCensus(r.crusader_pop) : null,
             pop: r.crusader_pop
@@ -1035,6 +1048,7 @@ export async function dispatchFlight(
         [ship.docked_body_id, playerId],
       );
       if (owned[0] && !await stoppedHere(client,ship.docked_body_id)) {
+        await followWorks(client, ship.docked_body_id, nowMs);
         const resource = `fuel_${fuelType}`;
         const { rows: stockRows } = await client.query(
           `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
@@ -1189,6 +1203,7 @@ export async function buildProbe(
     await assertOffSiege(client, planetId);
     await requireWorldService(client,planetId,'production',true);
     const fuelType = await natalEngine(client, planet[0]);
+    await followWorks(client, planetId, nowMs);
     const { probeId, level } = await assembleProbe(client, {
       quota: await probeQuota(client, planetId, nowMs, opts.timeScale),
       async draw(resource, tons, whole) {
@@ -1303,6 +1318,7 @@ export async function buildProbeAboard(
     const carrier = await commandWorkshops(client, playerId, crusaderId, notices.crusaderBuildProbesAboard);
     if (!atRest(carrier)) throw new CommandError('not_available', notices.waitFlyingColonyStop);
     if (carrier.hover_body_id) await assertOffSiege(client, carrier.hover_body_id);
+    await settleStore(client, carrier, nowMs);
     const stock: Record<string, number> = { ...(carrier.crusader_stock ?? {}) };
     const engine = String(carrier.engine_type ?? 'cold');
     // A probe burns any fuel. The ship's own comes first, as for a hull.
@@ -1321,6 +1337,7 @@ export async function buildProbeAboard(
       at: { x: carrier.x, y: carrier.y, status: 'idle', bodyId: null, shipId: crusaderId },
     }, playerId, opts.level, nowMs);
     await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1', [crusaderId, stock]);
+    await settleStore(client, carrier, nowMs);
     await rebaseShipDrain(client, hull, nowMs, 'tank');
     await contactAtRest(client, probeId, nowMs);
     return { probeId, level };
@@ -1545,6 +1562,7 @@ export async function anchorTransferFuel(
         ?.tankU ?? 0,
       target.upgrades,
     );
+    await settleWinch(client, target, nowMs);
     const targetTank = evalShipFuel(target, nowMs);
     const capLeft = Math.max(0, targetTankU - targetTank.units);
     if (capLeft <= 1e-9) {
@@ -1622,6 +1640,7 @@ export async function settleAnchorTransfer(
       ?.tankU ?? 0,
     target.upgrades,
   );
+  await settleWinch(client, target, nowMs);
   const targetTank = evalShipFuel(target, nowMs);
   // Preserve the interruption even if the pump beats the fuel alarm.
   if (target.claiming_target_id && !holdsRig(target, targetTank.units)) await releaseClaim(client, target);
@@ -2246,6 +2265,7 @@ export async function refuelOnClient(
   if (want <= 1e-9) {
     throw new CommandError('not_available', notices.fuelTankAlreadyFull);
   }
+  await followWorks(client, sourceBodyId, nowMs);
   const { rows: stockRows } = await client.query(
     `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
      WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
@@ -2322,19 +2342,22 @@ export async function provisionShip(
       if(!['docked','hovering','stranded'].includes(ship.status))
         throw new CommandError('not_available',notices.provisioningState(ship.status));
     }
+    if (host) await settleStore(client, host, nowMs);
     const mobileStock={...host?.crusader_stock};
     if (ship.hull_category === 'probe' || ship.hull_category === 'personal') {
       throw new CommandError('not_available', notices.hullCannotCarryProvisions);
     }
-    const crew = await readCrew(client, shipId);
+    const officers = await readCrew(client, shipId);
+    const crew = mouthsAboard(ship, officers);
     const days = ratedDays({ hullCategory: ship.hull_category, hullSize: ship.hull_size,
       accessories: Array.isArray(ship.accessories) ? ship.accessories : [] });
-    if (!days || crewSize(crew) <= 0) {
+    if (!days || crewSize(officers) <= 0) {
       throw new CommandError('not_available', notices.noCrewAboardProvision);
     }
     const sv = evalShipSurvival(ship, nowMs);
     const wanted = SUPPLY_KEYS.map(supplyResource);
     const available: Record<string, number> = {};
+    if (!host) await followWorks(client, sourceBodyId, nowMs);
     if (host) for (const resource of wanted) available[resource] = Math.max(0, Number(mobileStock[resource] ?? 0));
     else {
       const { rows } = await client.query(
@@ -2380,7 +2403,10 @@ export async function provisionShip(
     const set: Partial<Supplies> = {};
     for (const key of SUPPLY_KEYS) if (loaded[key] > 0) set[key] = (sv[key] ?? 0) + loaded[key];
     const stores = await rebaseShipSurvival(client, ship, nowMs, { set });
-    if(host)await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1',[host.id,mobileStock]);
+    if (host) {
+      await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1', [host.id,mobileStock]);
+      await settleStore(client, host, nowMs);
+    }
     else await recomputePlanetRates(client, sourceBodyId, nowMs);
     return { loaded, stores };
   });
@@ -2444,6 +2470,8 @@ export async function shareFuelOnClient(
   if(from.harvesting_star_id||to.harvesting_star_id){
     throw new CommandError('not_available',notices.stopStellarCollectionTransferringFuel);
   }
+  await settleWinch(client, from, nowMs);
+  await settleWinch(client, to, nowMs);
   const fromTank = evalShipFuel(from, nowMs);
   const toTank = evalShipFuel(to, nowMs);
   // W2 : les slots actifs des coques typées SONT leur type moteur
@@ -2843,7 +2871,7 @@ export async function cargoOnClient(
   if (ship.status !== 'docked' || !ship.docked_body_id) {
     throw new CommandError('not_available', notices.dockLoadingOrUnloadingCargo);
   }
-  await requirePortMovement(client,ship,nowMs);
+  await requirePortMovement(client,ship,nowMs,true);
   const bodyId = ship.docked_body_id as string;
   await requireWorldService(client,bodyId,'hostSupply');
   const { rows: owned } = await client.query(
@@ -2856,7 +2884,9 @@ export async function cargoOnClient(
       notices.foreignPortsUseTrade,
     );
   }
+  await followWorks(client, bodyId, nowMs);
   await requireOpenQuay(client, ship, nowMs);
+  await settleStore(client, ship, nowMs);
   const cargo: Record<string, number> = { ...(ship.cargo ?? {}) };
 
   if (direction === 'load') {
@@ -2934,6 +2964,7 @@ export async function cargoOnClient(
     shipId,
     JSON.stringify(cargo),
   ]);
+  await settleStore(client, ship, nowMs);
   // Les bords de stockage (frein §3.3b) dépendent du niveau de stock :
   // on rebase pour garder les événements honnêtes.
   await recomputePlanetRates(client, bodyId, nowMs);
@@ -2942,7 +2973,7 @@ export async function cargoOnClient(
 
 /**
  * Chantier naval (GB §14, DG §381) : L1 construit S+M, L2 = M à −25 %,
- * L3 construit L. Le coût se paie au lancement ; le vaisseau naît À QUAI,
+ * L3 construit L. Le coût suit les travaux. Le vaisseau naît À QUAI,
  * réservoirs et soute vides, à la fin du chantier (événement ship_built).
  * ÉQUIPAGE : l'enforcement MIN_CREW est DIFFÉRÉ (annoncé — cohérent avec
  * les vaisseaux du spawn ; arrive avec le lifecycle NPC, backlog P4).
@@ -2953,7 +2984,9 @@ async function moveFlyingFreight(
   client: pg.PoolClient, owner:string, shipId:string, carrierId:string, resource:string,
   tons:number, direction:'load'|'unload', nowMs:number,
 ): Promise<{ cargo: Record<string,number> }> {
-  const {ship,carrier}=await lockFlyingBerth(client,owner,shipId,carrierId,nowMs);
+  const {ship,carrier}=await lockFlyingBerth(client,owner,shipId,carrierId,nowMs,true);
+  await settleStore(client, carrier, nowMs);
+  await settleStore(client, ship, nowMs);
   const stock:Record<string,number>={...(carrier.crusader_stock??{})};
   const cargo:Record<string,number>={...(ship.cargo??{})};
   const [source,dest]=direction==='load'?[stock,cargo]:[cargo,stock];
@@ -2972,13 +3005,14 @@ async function moveFlyingFreight(
   }
   await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1',[carrier.id,stock]);
   await client.query('UPDATE ships SET cargo=$2 WHERE id=$1',[ship.id,cargo]);
+  await settleStore(client, carrier, nowMs);
+  await settleStore(client, ship, nowMs);
   return {cargo};
 }
 
 /**
  * W8e — construction À BORD du Crusader : ADN COMPLET (chantier réputé
- * L3 outillé TOUT moteur d'office), usinage partiel D'OFFICE (paliers
- * de 5 % payés sur crusader_stock, FIFO de bord). La coque naît AMARRÉE
+ * L3 outillé TOUT moteur d'office), un poste à la fois sur les réserves du bord. La coque naît AMARRÉE
  * au Crusader si un dock de sa taille est libre, sinon en ESCORTE
  * (survol ≤ 1 pc) [interp annoncée]. Le Crusader ne fabrique PAS de
  * Crusader : la migration de population n'a pas de source à bord
@@ -3120,73 +3154,10 @@ export async function buildShip(
     const buildHours = SHIP_BUILD_HOURS[hull.size] *
       (await portPrivileges(client, planetId, playerId)).industrialDuration /
       await serviceRateOf(client, planetId, 'shipyard', hostId);
-    // W7 : une industrie L3 active bascule la commande en USINAGE
-    // PARTIEL (20 paliers de 5 %, rien d'avance) — sinon chemin
-    // historique (paiement à la commande).
-    if (await hasL3Factory(client, planetId)) {
-      const factoryId = await pickL3Factory(client, planetId);
-      const r = await createWorkOrder(client, {
-        bodyId: planetId,
-        factoryBuildingId: factoryId!,
-        kind: 'ship',
-        payload: {
-          planetId,hostId,
-          playerId,
-          category: input.category,
-          size: input.size,
-          name,
-          engine,
-        },
-        cost: cost as Record<string, number>,
-        totalHours: buildHours,
-        nowMs,
-        timeScale,
-      });
-      return { completesAt: r.completesAt, cost: cost as Record<string, number>, engine };
-    }
-    await followWorks(client, planetId, nowMs);
-    for (const [resource, amount] of Object.entries(cost)) {
-      const { rows: stockRows } = await client.query(
-        `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
-         WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
-        [planetId, resource],
-      );
-      const available = stockRows[0]
-        ? evalLazy(
-            {
-              amount: stockRows[0].amount_t,
-              ratePerDay: stockRows[0].rate_t_per_day,
-              asOfMs: toMs(stockRows[0].as_of),
-            },
-            nowMs,
-            config.TIME_SCALE,
-            { min: 0 },
-          )
-        : 0;
-      if (available + 1e-9 < (amount as number)) {
-        throw new CommandError(
-          'insufficient_resources',
-          notices.missingStock(resource, available.toFixed(1), amount),
-        );
-      }
-      await client.query(
-        `UPDATE planet_stock SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)
-         WHERE body_id = $1 AND resource = $2`,
-        [planetId, resource, available - (amount as number), nowMs],
-      );
-    }
-    // The takes of the works go on after this payment: their next stop moves.
-    await recomputePlanetRates(client, planetId, nowMs);
-    const completesAt = new Date(
-      nowMs + (buildHours * 3600 * 1000) / timeScale,
-    );
-    await enqueue(client, 'ship_built', completesAt, {
-      planetId,hostId,
-      playerId,
-      category: input.category,
-      size: input.size,
-      name,
-      engine,
+    const { completesAt } = await createWorkOrder(client, {
+      bodyId: planetId, factoryBuildingId: await pickL3Factory(client, planetId), kind: 'ship',
+      payload: { planetId, hostId, playerId, category: input.category, size: input.size, name, engine },
+      cost, totalHours: buildHours, nowMs, timeScale,
     });
     return { completesAt, cost: cost as Record<string, number>, engine };
   }, worlds.pending);
@@ -3199,7 +3170,8 @@ export async function pendingShipBuilds(
   const { rows } = await pool.query(
     `SELECT e.id,e.payload,e.due_at FROM events e
      WHERE e.kind = 'ship_built' AND e.processed_at IS NULL
-       AND e.payload->>'planetId' = $1 AND e.payload->>'playerId' = $2
+       AND e.payload->>'planetId' = $1 AND NOT (e.payload ? 'workId')
+       AND EXISTS (SELECT FROM bodies WHERE id=$1::uuid AND owner_id=$2)
      ORDER BY e.due_at,e.id`,
     [planetId, playerId],
   );

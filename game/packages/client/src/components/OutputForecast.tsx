@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/FLIGHT.md §9 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 import { tankInFlight } from './courseTurn';
@@ -41,13 +42,15 @@ export function ConversionForecastPanel({ ship, itemKey, runPct, direction }: {
   const scale = useTimeBasis() ?? 1;
   const state = ship.conversions[itemKey];
   // The fleet reply carries the hold of the last settlement.
-  const since = state && !state.processEndsAtMs && {
+  const since = state && !state.workId && !state.processEndsAtMs && {
     runPct: state.runPct,
     direction: state.direction === 'reverse' ? 'reverse' as const : 'forward' as const,
     hours: Math.max(0, Date.now() - state.startedAtMs) * scale / 3_600_000,
   };
+  const batch = state?.workId ? ship.aboard?.cargo.queue.find(w => w.id === state.workId) : undefined;
+  if (state?.workId && !batch) return null;
   const forecast = forecastConversion(
-    itemKey, { runPct, direction, running: !!state?.processEndsAtMs, ...(since && { since }) }, processShip(ship));
+    itemKey, { runPct, direction, batch, running: !!state?.processEndsAtMs, ...(since && { since }) }, processShip(ship));
   if (!forecast) return null;
   const name = (key: string) =>
     key === 'fuel' ? legends.fuelOutput : key === 'hp_pct' ? legends.hullOutput : resourceName(lang, key);

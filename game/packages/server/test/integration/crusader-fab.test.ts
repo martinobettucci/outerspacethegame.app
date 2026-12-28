@@ -1,14 +1,18 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
+import { settleShipWorks } from '../../src/services/shipWorks.js';
+import { combatTransaction } from '../../src/services/combatRules.js';
 import {config} from '../../src/config.js'
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W8 (W8e); JOURNAL 2026-07-22 (plan W8e persisté); docs/SCHEMA.md (migration 038). */
 /**
  * Intégration W8e — fabrication À BORD du Crusader : ADN complet (tout
- * hôte réputé L3, enhanced d'office), usinage partiel D'OFFICE (paliers
- * de 5 % sur crusader_stock, FIFO de bord, starved/reprise), item né
+ * hôte réputé L3, enhanced d'office), paiement le long du travail
+ * (stock de bord, ordre des travaux, pénurie et reprise), item né
  * dans la balance de bord (cap 450) ; équipement d'une coque AMARRÉE
  * (item + coût de bord, immobilisation, undock refusé pendant) ;
  * démontage vers la balance de bord ; coque CONSTRUITE à bord (née
@@ -40,10 +44,9 @@ async function ship(id: string) {
   return rows[0];
 }
 
-/** Draine les paliers d'usinage et les naissances jusqu'au calme. */
+/** Draine les échéances et les naissances jusqu'au calme. */
 async function drainWork(maxSteps=80):Promise<number>{
-  // One effective deadline at a time. Starved work legitimately
-  // schedules another attempt, even under the fast technical clock.
+  // Without a supply there is no alarm on a dry hold.
   for(let n=0;n<maxSteps;n++){
     const {rows:[edge]}=await pool.query(
       `SELECT due_at FROM events WHERE processed_at IS NULL
@@ -118,7 +121,7 @@ describe('W8e — fabrication d\'items à bord', () => {
     ).rejects.toMatchObject({ code: 'forbidden' });
   });
 
-  it('ADN complet : un grade ENHANCED se fabrique d\'office, paliers 5 % débités au stock de bord', async () => {
+  it('ADN complet : un grade ENHANCED se fabrique d\'office, coût prélevé au fil du travail', async () => {
     const before = await ship(crusaderId);
     const steelBefore = Number(before.crusader_stock.steel_l);
     const r = await fabricateGearAboard(
@@ -128,7 +131,7 @@ describe('W8e — fabrication d\'items à bord', () => {
     await drainWork();
     const after = await ship(crusaderId);
     expect(after.crusader_items?.cargo_netting_enhanced).toBe(1);
-    // Coût intégral débité par 20 paliers (enhanced = coût ×2).
+    // Coût intégral débité au terme (enhanced = coût ×2).
     const cost = GEAR.cargo_netting_enhanced!.fabricationCost.steel_l!;
     expect(steelBefore - Number(after.crusader_stock.steel_l)).toBeCloseTo(cost, 6);
   });
@@ -140,22 +143,23 @@ describe('W8e — fabrication d\'items à bord', () => {
       [crusaderId],
     );
     await fabricateGearAboard(pool, owner, crusaderId, 'haggler_matrix', FAST);
-    expect(await drainWork(20)).toBe(20); // pas de livraison après vingt échéances impayées
+    expect(await drainWork(20)).toBe(0); // mise en attente sans scrutation
     const { rows: order } = await pool.query(
-      `SELECT status FROM work_orders WHERE ship_id = $1`,
+      `SELECT state FROM works WHERE ship_id = $1 AND closed_at IS NULL`,
       [crusaderId],
     );
-    expect(order[0]?.status).toBe('starved');
+    expect(order[0]?.state).toBe('waiting');
     await pool.query(
       `UPDATE ships SET crusader_stock = jsonb_set(crusader_stock, '{gold}', '40')
        WHERE id = $1`,
       [crusaderId],
     );
+    await combatTransaction(pool, c => settleShipWorks(c, crusaderId, Date.now()));
     await drainWork();
     const after = await ship(crusaderId);
     expect(after.crusader_items?.haggler_matrix).toBe(1);
     const { rows: left } = await pool.query(
-      `SELECT count(*)::int AS n FROM work_orders WHERE ship_id = $1`,
+      `SELECT count(*)::int AS n FROM works WHERE ship_id = $1 AND closed_at IS NULL`,
       [crusaderId],
     );
     expect(left[0].n).toBe(0);

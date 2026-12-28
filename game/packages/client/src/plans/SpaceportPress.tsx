@@ -1,7 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
+import { governancePrivileges } from '@atg/shared';
+import { OrderQuote } from '../unlock/OrderQuote';
+import { forecastOrder, workshopLine } from '../unlock/worksForecast';
 import { GearAbout } from '../components/About';
 import { useEffect, useRef } from 'react';
 import { Group, Vector3 } from 'three';
@@ -10,7 +14,6 @@ import { filmLoop } from '../components/filmLoop';
 import { makeBlueprint } from './blueprint';
 import { DesignPress } from './DesignPress';
 import { FirstMineNotice } from '../components/FirstMineNotice';
-import { enablesMachining } from '../components/Machining';
 import { printingDesk, type PlanLanguage } from './designs';
 import type { PlanetDetail } from '../api';
 
@@ -55,26 +58,33 @@ export default function SpaceportPress({
   planet,
   lang,
   printing,
+  siteId,
   order,
 }: {
   planet: PlanetDetail;
   lang: PlanLanguage;
   printing: boolean;
+  siteId?: string;
   order: (key: string) => Promise<void>;
 }) {
+  const port = planet.buildings?.find(b => b.id === siteId && b.key === 'spaceport');
+  const speed = port?.service?.articleRate ?? port?.service?.rate ?? 1;
+  const factor = governancePrivileges(planet.tech.governingArchetypes ?? []).industrialDuration;
   return (
     <DesignPress
-      designs={printingDesk(planet, lang)}
+      designs={printingDesk(planet, lang).map(d => ({ ...d, hours: d.hours * factor / speed }))}
       about={(key) => <GearAbout itemKey={key} />}
       locale={lang}
       onPrint={order}
-      outlook={(design) => (
+      outlook={(design) => (<>
+        {planet.worksStore && <OrderQuote works={forecastOrder(planet.worksStore,
+          Object.fromEntries(design.materials.map(m => [m.key, m.tons])), design.hours, workshopLine(planet))} />}
         <FirstMineNotice
           world={planet}
-          instalments={enablesMachining(planet)}
+          instalments
           oreT={design.materials.find((m) => m.key === 'ore')?.tons ?? 0}
         />
-      )}
+      </>)}
       stage={<CardTray printing={printing} />}
     />
   );

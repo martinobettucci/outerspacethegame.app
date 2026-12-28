@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O6-83 | docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.1, 11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
@@ -10,6 +11,9 @@ import type pg from 'pg';
 import {
   MIN_CREW, buildingBonus, isGovernorGrade, settleShift, specialityEffects, type NpcRole, type Rarity, type ResourceId,
 } from '@atg/shared';
+import { orderTrades } from '../services/mixedColony.js';
+import { groundSchool, groundReserve } from './groundCourse.js';
+import { prepareGroundFleet, takeGround } from './groundProof.js';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { assignBuildingPost } from '../services/buildingPosts.js';
@@ -52,7 +56,7 @@ const day = gameDaysToRealMs(1, scale);
 const days = (n: number) => Math.round(n * day);
 const say = (facts: Record<string, unknown>) => console.info(JSON.stringify(facts));
 
-export const conquestStages = ['occupation', 'raider', 'council', 'posts'] as const;
+export const conquestStages = ['occupation', 'ground', 'raider', 'council', 'posts'] as const;
 export type ConquestStage = (typeof conquestStages)[number];
 
 /** Histories for the journeys of O4.20 and O2.51. Every hull, crew, building and
@@ -60,7 +64,7 @@ export type ConquestStage = (typeof conquestStages)[number];
  * the shots, the recycling and the council appointments are left to the players.
  * On Rysh the depot has a keeper and the captain can appoint one at the mine. */
 export async function seedConquest(pool: pg.Pool, stage: ConquestStage) {
-  if (stage === 'occupation') await seedOccupation(pool);
+  if (stage === 'occupation' || stage === 'ground') await seedOccupation(pool, stage === 'ground');
   else if (stage === 'raider') await seedRaider(pool);
   else await seedCouncil(pool, stage === 'posts');
 }
@@ -107,18 +111,18 @@ const CAMPAIGN_DAYS = 26;
  * preparation took. The two histories stop this many days before. */
 const DEPARTURE_DAYS = 8;
 
-async function seedOccupation(pool: pg.Pool) {
-  const end = Date.now() - days(DEPARTURE_DAYS);
+async function seedOccupation(pool: pg.Pool, ground: boolean) {
+  const end = Date.now() - days(ground ? 12 : DEPARTURE_DAYS);
   const clock = await beginLocalCareer(pool, pilot, end, FOUNDER_DAYS, 'returning-local');
   let rysh = '';
   let sail = async () => {};
   await takeTurns(clock, [
     { host: clock, play: async (host) => {
-      rysh = await foundRysh(pool, host, end);
+      rysh = await foundRysh(pool, host, end, ground);
     } },
     { host: clock, play: async ({ tick }) => {
       await tick(end - days(INVADER_DAYS + CAMPAIGN_DAYS));
-      sail = await armBattalion(pool, clock, tick, end, () => rysh);
+      sail = await armBattalion(pool, clock, tick, end, () => rysh, ground);
     } },
   ]);
   await sail();
@@ -126,7 +130,7 @@ async function seedOccupation(pool: pg.Pool) {
 
 /** The founder: Draxath, then Rysh with its own harvest, a warehouse and a
  * spare freighter in store. No gun, no patrol. */
-async function foundRysh(pool: pg.Pool, host: IndustryHost, end: number) {
+async function foundRysh(pool: pg.Pool, host: IndustryHost, end: number, ground: boolean) {
   const parent = new Settlement(pool, host, 'gate', end, 'Draxath');
   // Star fuel is not made at Draxath, and a departing hull fills its tank
   // there. The spare freighter is built and fuelled before the ark leaves.
@@ -159,6 +163,8 @@ async function foundRysh(pool: pg.Pool, host: IndustryHost, end: number) {
   await host.tick(+crossing.arrivesAt);
   await landShip(pool, host.playerId, spare, at(host));
   await carry(spare, 'unload', 'ore', 3);
+  // Housing opens and closes during the harvest. Set the goal before its first class.
+  if (ground) await orderTrades(pool,host.playerId,colony.bodyId,groundSchool.rysh,host.nowMs);
   await harvestRysh(story);
   await campaign(story, { ore: 95, steel_l: 40 });
   await story.build(['warehouse']);
@@ -177,7 +183,7 @@ async function foundRysh(pool: pg.Pool, host: IndustryHost, end: number) {
 /** The militarist: the ordinary combat career, a medium hull with three
  * recruits. The returned order is the flight that ends above Rysh. */
 async function armBattalion(
-  pool: pg.Pool, clock: IndustryHost, tick: IndustryHost['tick'], end: number, colony: () => string,
+  pool: pg.Pool, clock: IndustryHost, tick: IndustryHost['tick'], end: number, colony: () => string, ground: boolean,
 ) {
   const guest = await registerPlayer(pool, {
     ...careers.combat, password: LOCAL_CAREER_PASSWORD,
@@ -193,9 +199,15 @@ async function armBattalion(
     raised(careers.combat.facilities, MEDIUM_BERTH));
   await story.mark('registered');
   await story.start();
-  await story.finance();
+  // Set aside the extra silicon and carbon before closing the mines.
+  await story.finance(ground ? groundReserve : {});
   await story.present();
   await warehouseShip(pool, host.playerId, guest.spawn.cargoShipId, at(host));
+  if (ground) {
+    const ships = await prepareGroundFleet(pool, host, end);
+    await tick(end);
+    return () => takeGround(pool, clock, host, colony(), ships);
+  }
   const keel = await buildShip(
     pool, host.playerId, host.bodyId, { category: 'combat', size: 'm', name: 'Comet Watch' }, at(host),
   );

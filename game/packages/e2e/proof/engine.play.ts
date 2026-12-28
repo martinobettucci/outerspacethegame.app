@@ -67,7 +67,7 @@ test('Compare engines at the yard, retool it, lay a keel and read the effect bef
   await enter('Ship name', 'Comparand');
   await button('Lay the keel', yard).click();
   await confirmSpend(page);
-  await expect(yard).toContainText(/Under construction|Comparand/);
+  await expect(page.getByRole('region', { name: 'Hull · Comparand' })).toBeVisible();
   await shot('04-keel');
   await key('Escape');
 

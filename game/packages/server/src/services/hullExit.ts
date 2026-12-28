@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14 | docs/DESIGN_GUIDE.md §3.2/6 | docs/DAT.md §14.88 */
 import {
   berthlessExit, canAcceptLanding, occupiesDock, type HullSize, type YardExits,
@@ -44,10 +45,10 @@ async function promised(client: pg.PoolClient, bodyId: string, completing?: { id
   const { rows } = await client.query<Hull>(
     `SELECT payload->>'category' AS category, payload->>'size' AS size FROM (
        SELECT id,payload,due_at AS at FROM events WHERE kind='ship_built' AND processed_at IS NULL
-         AND payload->>'planetId'=$1::uuid::text
+         AND payload->>'planetId'=$1::uuid::text AND NOT (payload ? 'workId')
          AND ($2::bigint IS NULL OR (id<>$2 AND ((payload->>'finishedAtMs')::float8,id)<($3::float8,$2)))
        UNION ALL
-       SELECT NULL,payload,created_at FROM work_orders WHERE kind='ship' AND body_id=$1 AND $2::bigint IS NULL
+       SELECT NULL,payload,started_at FROM works WHERE closed_at IS NULL AND kind='ship' AND body_id=$1 AND $2::bigint IS NULL
      ) hulls ORDER BY at`,
     [bodyId, completing?.id ?? null, completing?.finishedAtMs ?? null],
   );

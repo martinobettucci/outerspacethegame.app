@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
+import { OrderAccount } from '../components/OrderAccount';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Anchor, ReceiptText, RotateCw, X } from 'lucide-react';
@@ -15,7 +17,9 @@ import { PortOwner, PortVisitor } from './Tariff';
 import '../styles/station-windows.css';
 import './port.css';
 
-function Receipts({ rows, fleet }: { rows: PortReceipt[]; fleet: ShipView[] }) {
+function Receipts({ rows, fleet, refresh }: {
+  rows: PortReceipt[]; fleet: ShipView[]; refresh: () => Promise<void>;
+}) {
   const { t, date, serviceName, quantity, parcel, price, each, material } = useCounter();
   const identity = (id: string) => {
     const ship = fleet.find(other => other.id === id);
@@ -24,6 +28,7 @@ function Receipts({ rows, fleet }: { rows: PortReceipt[]; fleet: ShipView[] }) {
   return <section className="port-receipts" role="status">
     {!rows.length && <p>{t.past}</p>}
     {rows.map(r => {
+      const work = r.workId && fleet.find(s => s.id === r.shipId)?.aboard?.works.find(w => w.id === r.workId);
       const fuel = r.line.fuel?.resource;
       const hold = { ...r.paid };
       if (fuel) hold[fuel] = (hold[fuel] ?? 0) - r.fromTankT;
@@ -44,6 +49,7 @@ function Receipts({ rows, fleet }: { rows: PortReceipt[]; fleet: ShipView[] }) {
           {r.state === 'open' && r.until && <div><dt>{t.until}</dt><dd>{date(r.until)}</dd></div>}
           {Object.keys(r.returned).length > 0 && <div><dt>{t.returned}</dt><dd>{parcel(r.returned)}</dd></div>}
         </dl>
+        {work && <OrderAccount work={work} owner={{ id: r.shipId, name: identity(r.shipId) }} refresh={refresh} />}
       </div>;
     })}
   </section>;
@@ -109,6 +115,12 @@ function PortWindow({ visit, close }: { visit: Visit; close: () => void }) {
   const board = data?.board;
   const fleet = localFleet(data?.fleet ?? [], lang);
   const ship = fleet.find(p => p.id === shipId);
+  async function refreshRepairs() {
+    const [ships, receipts] = await Promise.all([api.fleet(), api.portReceipts(shipId)]);
+    set(old => old && ({ ...old, fleet: ships.ships,
+      rows: old.rows?.map(r => receipts.find(item => item.id === r.id) ?? r) }));
+    await visit.refresh?.();
+  }
   async function earlier() {
     const before = data?.rows?.at(-1)?.id;
     if (!before || sending.current) return;
@@ -130,7 +142,8 @@ function PortWindow({ visit, close }: { visit: Visit; close: () => void }) {
         const rows = await api.portOrder(shipId, input);
         set({ board, rows, fleet: data!.fleet });
         review(null); show('signed');
-        void visit.refresh?.().catch(() => undefined);
+        if (rows.some(r => r.workId)) await refreshRepairs().catch(fail);
+        else void visit.refresh?.().catch(() => undefined);
       } else if (!('lines' in input)) {
         const updated = await api.portSetting(board.bodyId, input);
         set({ board: updated, fleet: [] }); mark(true);
@@ -168,7 +181,7 @@ function PortWindow({ visit, close }: { visit: Visit; close: () => void }) {
         {changed && <p role="alert">{t.changed}</p>}
         {saved && <p role="status">{t.saved}</p>}
         {!data && !error && <p role="status">{t.waiting}</p>}
-        {data?.rows && <Receipts rows={data.rows} fleet={fleet} />}
+        {data?.rows && <Receipts rows={data.rows} fleet={fleet} refresh={refreshRepairs} />}
         {mode === 'receipts' && data?.rows && more &&
           <button type="button" className="hw-key" disabled={busy} onClick={() => void earlier()}>{t.earlier}</button>}
         {mode === 'prices' && board && (board.management ?

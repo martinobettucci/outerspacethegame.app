@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /* @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 .works-account {
   --works-lamp: var(--light-blue);
@@ -83,4 +84,31 @@
 @media (forced-colors: active) {
   .works-account progress { border: 1px solid CanvasText; }
   .works-still { border-left: 3px solid CanvasText; }
+}
+
+/* The compact row opens the same account shown by a workshop. */
+.order-detail { width: min(480px, 100%); }
+.order-detail > .unlock-body { grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
+.order-account {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.order-account .ls-building-actions--works { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.order-account .ls-button { min-width: 0; min-height: 44px; white-space: normal; }
+.work-row > button[data-order] { overflow-wrap: anywhere; min-height: 44px; }
+.works-still[data-state='short'] { color: var(--light-warm); }
+.order-account .works-account li > strong { overflow-wrap: anywhere; }
+@container (max-width: 340px) {
+  .order-account .works-account li { grid-template-columns: 24px minmax(0, 1fr); }
+  .order-account .works-account li > strong { grid-column: 2; text-align: left; }
+}
+.order-quote { display: grid; min-width: 0; gap: 8px; overflow-wrap: anywhere; container-type: inline-size; }
+.order-quote .unlock-block { margin: 0; min-width: 0; }
+.order-quote .unlock-bill { margin: 0; padding: 0; }
+@container (max-width: 360px) {
+  .order-quote .unlock-bill li { grid-template-columns: 26px minmax(0, 1fr); }
+  .order-quote .unlock-bill li > :is(strong,small) { grid-column: 2; text-align: left; }
 }

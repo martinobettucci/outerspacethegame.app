@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §5 */
@@ -17,8 +18,6 @@ const en = {
   price: 'Paid now',
   priceLater: 'Paid while the work runs',
   noRefund: 'This payment does not come back.',
-  instalments: 'Nothing is due now. This world pays in instalments while the work runs.',
-  shipInstalments: 'Nothing is due now. This ship pays in instalments from its stores while the work runs. If something is missing, the work waits for it.',
   inStore: 'in store',
   afterwards: 'left afterwards',
   short: (amount: string) => amount + ' short',
@@ -57,7 +56,7 @@ const en = {
   } satisfies Record<LevelRowId, string>,
   gain: {
     makes: (names: string) => 'You can make: ' + names + '.',
-    instalments: 'This world can pay its hulls and its equipment in instalments.',
+    machiningLine: 'This factory adds a production line. Its hulls and equipment are made in turn.',
     pools: 'Trade pools open.',
     auctions: 'Auctions and timed sales open.',
     bulkM: `Medium hulls cost ${bulk}% less here.`,
@@ -93,8 +92,6 @@ const fr: typeof en = {
   price: 'Payé maintenant',
   priceLater: 'Payé pendant les travaux',
   noRefund: 'Ce paiement n’est pas rendu.',
-  instalments: 'Rien n’est dû maintenant. Ce monde paie par étapes pendant les travaux.',
-  shipInstalments: 'Rien n’est dû maintenant. Ce vaisseau paie par étapes, sur ses réserves, pendant le travail. S’il manque quelque chose, le travail l’attend.',
   inStore: 'en stock',
   afterwards: 'restants ensuite',
   short: (amount) => 'il manque ' + amount,
@@ -134,7 +131,7 @@ const fr: typeof en = {
   },
   gain: {
     makes: (names) => 'Vous pouvez fabriquer\u00a0: ' + names + '.',
-    instalments: 'Ce monde peut payer ses coques et son équipement par étapes.',
+    machiningLine: 'Cette usine ajoute une ligne de production. Elle fabrique ses coques et ses équipements à tour de rôle.',
     pools: 'Les réserves d’échange ouvrent.',
     auctions: 'Les enchères et les ventes à durée ouvrent.',
     bulkM: `Les coques moyennes coûtent ${bulk} % de moins ici.`,

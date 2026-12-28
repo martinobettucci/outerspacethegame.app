@@ -1,10 +1,13 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
 import {
-  COMBAT, DESCENT, ammunition, combatDistance, descentPlan, descentShot, term,
+  COMBAT, DESCENT, ammunition, combatDistance, descentPlan, term,
   type CombatHit, type DescentPlan, type Rarity,
 } from '@atg/shared';
 import type pg from 'pg';
+import { approachRound, type GroundRotation } from './groundSteps.js';
+import { isPlayerAlly } from './diplomacyAccess.js';
 import { guards } from '../messages/catalogue.js';
 import { enqueue } from '../sim/events.js';
 import { forgedAsleep } from '../sim/shipDrain.js';
@@ -58,34 +61,45 @@ export async function scheduleDescent(c: pg.PoolClient, landing: string, now: nu
  * lending its batteries a second activation. */
 export async function flyDescent(c: pg.PoolClient, hold: pg.QueryResultRow, actor: Fighter,
   world: pg.QueryResultRow, now: number, step: number, plan: DescentPlan, fired: Record<string,number>) {
-  const band = DESCENT.bands[step]!;
+  const result = await flyTransport(c, hold, actor, world, now, step, plan, { fired, ready: true, silent: [] });
+  if (result.status === 'turned') return guards.interruptedLanding;
+  if (result.status === 'continue') {
+    await scheduleDescent(c, hold.id, now, plan, step + 1,
+      result.shot ? { ...fired, [result.shot.id]: step + 1 } : fired);
+  }
+}
+
+/** The M without passengers and the Civil with a party use the same
+ * selection, damage, ammunition debit, destruction and private replays. */
+export async function flyTransport(c: pg.PoolClient, hold: pg.QueryResultRow, actor: Fighter,
+  world: pg.QueryResultRow, now: number, step: number, plan: DescentPlan, rotation: GroundRotation) {
   const { rows } = await c.query(
     `SELECT * FROM ground_units WHERE body_id=$1 AND powered AND status IN ('installed','returning')
        ORDER BY id FOR UPDATE`, [world.id]);
-  if (!rows.length && !step) return;
-  if (!plan.prepared) return guards.interruptedLanding;
+  const partners = new Set<string>();
+  for (const owner of new Set(rows.map(u => u.owner_id as string))) {
+    if (owner !== world.owner_id && await isPlayerAlly(c, hold.owner_id, owner)) partners.add(owner);
+  }
   const shields = await shieldsFor(c, rows.map(u => u.owner_id));
   const point = { x:world.x, y:world.y };
   const bonus = await governingRoll(c, 'soldier', world.id);
   const guns = rows.filter(u => u.status === 'installed' && u.posture !== 'hold' && u.hp > 0
-    && u.owner_id !== hold.owner_id && !shieldCovers(shields.get(u.owner_id), point, now));
-  const final = step === DESCENT.bands.length - 1;
-  const { stock } = await ammoStore(c, world.id, now, true);
-  const loads = new Map(guns.map(u => [u.id, ammunition(stock, u.unit_key, u.level)]));
-  const shot = descentShot(guns.map(u => ({id:u.id, key:u.unit_key, level:u.level,
-    bonus:u.owner_id === world.owner_id ? bonus : 0, fired:fired[u.id], ammo:loads.get(u.id)!.power})),
-    band, plan, combatDistance(point, actor.position), actor.mitigation, final);
+    && u.owner_id !== hold.owner_id && !partners.has(u.owner_id) && !shieldCovers(shields.get(u.owner_id), point, now));
+  const stock = guns.length ? (await ammoStore(c, world.id, now, true)).stock : {};
+  const result = approachRound({ hp: actor.hp, step, distance: combatDistance(point, actor.position),
+    mitigation: actor.mitigation, plan, stock, guns: rows.map(u => ({ id:u.id, key:u.unit_key, level:u.level,
+      bonus:u.owner_id === world.owner_id ? bonus : 0, powered: true, responds: guns.includes(u) })) }, rotation);
+  const { shot } = result;
   const recipients = [hold.owner_id, hold.defender_id];
   if (shot) {
     const gun = guns.find(u => u.id === shot.id)!;
     const name = `${term('en', gun.unit_key)} L${gun.level}`;
     const subjects = new Map<string,SalvoSubject>([
       [gun.id, {owner:gun.owner_id, name, shape:{kind:'unit', key:gun.unit_key, level:gun.level}}],
-      [actor.id, {owner:hold.owner_id, name:actor.name, shape:{kind:'ship', category:'combat', size:'m'}}],
+      [actor.id, {owner:hold.owner_id, name:actor.name, shape:{kind:'ship', category:actor.fit.category, size:actor.fit.size}}],
     ]);
-    const hp = actor.hp - shot.damage;
-    const lost = hp < 1e-8;
-    const { power, spent } = loads.get(gun.id)!;
+    const lost = result.status === 'wreck';
+    const { power, spent } = shot;
     await chargeShot(c, world.id, spent, now);
     for (const player of new Set([...recipients, gun.owner_id])) {
       const view = projectSalvo(player, world.owner_id, subjects,
@@ -100,11 +114,11 @@ export async function flyDescent(c: pg.PoolClient, hold: pg.QueryResultRow, acto
     }
     if (lost) {
       await destroyShip(c, actor.row, actor.position, now);
-      return;
+      return result;
     }
-    await damageHull(c, actor.id, hp, now);
+    await damageHull(c, actor.id, result.hp, now);
   }
-  if (final) {
+  if (result.status === 'landed' && step === DESCENT.bands.length - 1) {
     // The owner of the world reads what the descent spent and which batteries
     // are left without ore.
     const after = guns.length ? (await ammoStore(c, world.id, now)).stock : {};
@@ -117,7 +131,6 @@ export async function flyDescent(c: pg.PoolClient, hold: pg.QueryResultRow, acto
       await reportCombat(c, [reader], {incident:hold.id, when:now, kind:'occupy', title:'Touchdown',
         detail:withNotes('The occupation continues.', dryNote(own), spentNote(held.get(reader) ?? []))});
     }
-  } else {
-    await scheduleDescent(c, hold.id, now, plan, step + 1, shot ? {...fired, [shot.id]:step + 1} : fired);
   }
+  return result;
 }

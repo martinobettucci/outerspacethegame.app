@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
@@ -24,7 +25,7 @@ type Row = pg.QueryResultRow;
 /** Orders and their delayed resolution check the same manifest and crew.
  * No numeric field projected by the client is authoritative. */
 export function validExpedition(ship: Row) {
-  if (!canSettleWithHull({ category:ship.hull_category, size:ship.hull_size }) ||
+  if (ship.ground_party || !canSettleWithHull({ category:ship.hull_category, size:ship.hull_size }) ||
       !hullCarriesColonizer(ship.item_cargo) || ship.settlers < COLONY_MIN_SETTLERS) return false;
   const counts = [ship.settlers_children, ship.settlers_actives, ship.settlers_seniors];
   const hull = HULLS[ship.hull_size==='l'?'civil_l':'civil_m'];

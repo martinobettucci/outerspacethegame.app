@@ -1,7 +1,9 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.115 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
@@ -439,8 +441,7 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    toward their owner's worlds (GB §21). **50/50 consent:** a proposal pins
    from an active-yard world to ANOTHER player's world (nothing debited;
    48 real-hours TTL [TUNE-v1], lazy sweep); only the TARGET owner
-   responds; accepting re-verifies everything, pays BOTH halves (each on
-   their own world, climate-resolved crystal) and starts the build. Both
+   responds; accepting re-verifies everything and opens both works, each drawing its share from its own world with local crystal (§14.164). Both
    endpoint owners are toll-EXEMPT (co-payers [interp]).
 
 22. **Hover auto-trade:** the canonical "if food < 20, buy 200 best
@@ -2317,12 +2318,12 @@ Known limits: a mobile world has no workshop, so its worn Forged wait until they
 
 - `services/crusaderWorkshops.ts` holds what the ship adds to the common industry. `commandWorkshops` locks the ship and checks the owner, the class, that no combat holds it and that it is not on sale. The four orders of the workshops call it: item, hull, vehicle, probe.
 - `POST /ships/:id/fabricate` accepts every printed plan. The colonizer is the only refusal left there, a second Combat L the only one of `POST /ships/:id/build-ship`.
-- `POST /ships/:id/units` `{ unit, level }` creates a `work_orders` row of kind `unit`, paid like the others in twenty instalments. The event `unit_built` puts the vehicle in the warehouses and writes a combat report to its captain. An order counts in the places from its creation, and the ship row is locked, so two requests cannot take the last place.
+- `POST /ships/:id/units` `{ unit, level }` creates a `works` row of kind `unit` paid at its pace (§14.164). The event `unit_built` puts the vehicle in the warehouses and writes a combat report to its captain. An order counts in the places from its creation, and the ship row is locked, so two requests cannot take the last place.
 - `POST /ships/:id/probes` `{ level? }` pays at once. `assembleProbe` in `services/ships.ts` serves worlds and ships. `carrierProbeQuotas` applies the rolling day of `probeQuota` to one fixed pad (`CRUSADER.infra.probePads`).
 - Vehicles leave through the freight of §14.66: `POST /ships/:shipId/vehicle-freight` takes `carrierId` instead of `bodyId`. `lockFlyingBerth` is shared with the transfer of goods.
 - `GET /fleet` adds `probes`, `vehicles` and `vehiclePlaces` to `crusader`, for the owner only. The manifest of a level three telescope reads freight, never the warehouses.
 - Answers: 401 without session, 403 for the ship of another captain, 404 for an unknown ship or variant, 409 for a refusal of the game, 400 for a malformed request.
-- `CRUSADER.climate` answers for `crystal_any`, on the bill and in the instalments.
+- `CRUSADER.climate` answers for `crystal_any`, on the bill and throughout the work.
 
 **Hull locks (O2.46, O6.71, O6.74).** One order for the whole server: worlds and stars by identifier, then hulls by identifier. `services/hullLocks.ts` holds it. §14.134 describes the helper, its limits and the guard.
 
@@ -2634,11 +2635,8 @@ project. No new dependency. Local development databases only.
 
 ## 14.132 — The ledger of a Crusader (O1.77)
 
-A Crusader has no rate: `crusader_daily` takes from the stores once a day and each order aboard pays one instalment at its own time. Its ledger is therefore what the stores will give during the coming game day, as they stand now.
+A Crusader serves residents and guests once a day. `services/crusaderLedger.ts` projects the coming game day on a copy of the stores. Settle the works up to each service, apply the same meals, escort fuel and fuel of a finished hull as the ship and let the works use the remainder. Orders share the queue of §14.164. A single transfer or an instant probe has no continuing flow.
 
-- **Lines.** Residents (`serveAboard`), crews of the ships with the colony and fuel of its escorts (`guestMeal`, `escortFuel`), then the instalments of the orders aboard (`payStepFrom`) and the fuel of a hull delivered in that day (`drawBirthFuel`). The daily event and the order events call the same functions, so nothing is computed twice.
-- **Order of payment.** `services/crusaderLedger.ts` reads the hour of the next daily service and of the next instalment of each order, then pays them in that order on a copy of the stores. A colony with no daily service scheduled has no line for it. A store that the daily service empties starves the instalment that follows. Only the oldest order pays.
-- **Balance.** Nothing produces aboard: the balance is the sum of the uses, with a negative sign, and equals what the simulation removes from the stores in that day. `crusaderLedger.test.ts` runs the two real handlers over one day and compares. Deliveries, transfers, probes, installations and returns from dismantling are single acts of the captain or of a ship, not flows, and are not listed.
 - **Types.** The shared `ResourceLedger`, with one more source, `{ kind: 'order', id }`. An order that cannot pay keeps one line at zero for each material of its bill. A people, crew or escort that takes nothing has no line, as on a world.
 - **What the owner receives.** `GET /fleet` adds `crusader.ledger` to the colonies of the player. That route returns the ships of the player only; no other reply carries the field.
 - **No migration, no new write.** Deploy the API and the client together: an older server serves no `ledger`, and the new client then says that the detail is not available.
@@ -2793,13 +2791,11 @@ The entry screen reads no refusal: after a refused registration it prints its ow
 
 **Tests.** `orderRetry.test.ts`: a real deadlock between two connections, then the order succeeds once over HTTP; a trigger which always refuses, per code and per family; an ordinary refusal and a lost connection run once. `orderTransaction.test.ts`: the bounds and the static rule. No migration, no screen change.
 
-## 14.141 — Taking a world by the ground (O4.23, next delivery)
+## 14.141 — Taking a world by the ground (O4.23)
 
-**State.** Only shared rules and Round 53 exist. Reserve one target and
+**State.** The service (§14.166) and study share one calculation. Reserve one target and
 occupier in `combat_operations`. The combat M has no cargo or passenger
-space. Link its captain's Civil carriers. Today `combatDescent` hits the M.
-To put passengers at risk, apply each Civil's plan, damage and destruction
-to that carrier. Store origins, owners, war start, version, manifests, trip
+space. Link its captain's Civil carriers. An ordinary descent hits the M. A party's descent applies the Civil's plan, damage and destruction to that carrier. Store origins, owners, war start, version, manifests, trip
 remainders, preparation, descent step, rotation, touchdown, next hour,
 floor, expiry, live and standing orders. Keep the census's separate people
 and trade totals per side, deaths, site IDs, limits, control, casualty
@@ -2836,12 +2832,12 @@ first soldier and §29.2 for each carrier. Late ships stay in orbit.
 Pursuit requires fresh sight and its own order.
 
 **Settlement.** The 24-hour event from commitment becomes a checkpoint.
-A separate award bypasses the majority and the absent defender's night.
+It can never award title on its own.
 Count 36 hours from touchdown, 24 only with a live defence order there.
 Only an initially bare site keeps the full §5 clearance veto at award.
 Settle survivors once. Call `conquer` once on a legal win. Keep §5 claims
 and governors even with a merchant. Peace, lost rights or withdrawal
-cancel without refunds. O4.24 freezes attacks, arrivals and clocks once.
+cancel without refunds. The separate O4.24 specification freezes attacks, arrivals and clocks once.
 Resume without catch-up fire on refusal. Acceptance checks rights and floor.
 
 ## 14.142 — The stages of the works (O1.81)
@@ -2881,7 +2877,7 @@ The last line holds 1.5 % more triangles than the finished level 2, in 5 % fewer
 
 ## 14.143 — Works are paid as they progress (O5.28)
 
-**Rule.** `shared/src/pacedWorks.ts` is the only place that knows how a work is paid (DESIGN_GUIDE §6.0). It is pure and closed. Constructions, levels, mine conversions (§14.153) and courses (§14.159) use it. O5.29 brings every other work to it. Nobody writes a second one. The fuel of a trip follows the distance instead (§14.150).
+**Rule.** `shared/src/pacedWorks.ts` is the only place that knows how a work is paid (DESIGN_GUIDE §6.0). It is pure and closed. Constructions, levels, mine conversions (§14.153) and courses (§14.159) use it. All other timed orders draw on it too (§14.164). The fuel of a trip follows the distance instead (§14.150).
 
 - The clock measures whole real milliseconds. The price is a whole number of grams. What is taken is `floor(price × built share)` (§14.154), so it depends on the progress alone and never on how often somebody looked.
 - `serveWorks` decides, oldest first, who can go on. A running work needs one minute of its goods in the store, a stopped or new one needs an hour of them (or the rest of its price if less), at the flows of the moment. Without that gap a work would stop and start at each gram. It also gives the next instant when something changes: an end, a good that runs short, a good that is back.
@@ -2892,7 +2888,7 @@ The last line holds 1.5 % more triangles than the finished level 2, in 5 % fewer
 
 Refused: a price cut in instalments (it takes in advance, and the store jumps); a purse set aside at the start (the store would show goods that nobody can use, or hide goods that are there); a tick every second.
 
-**State.** Table `works` (SCHEMA §139), one open row at most per building. It holds the price, the length, the progress at an instant, the state and the goods waited for. `buildings.config.investedPaid` holds the finished stages only; the end of a work adds its price. A row that is closed keeps its receipt.
+**State.** Table `works` (SCHEMA §§139, 154), one open construction or level at most per building. Each distinct order has its own row. It holds the price, the length, the progress at an instant, the state and the goods waited for. `buildings.config.investedPaid` holds the finished stages only; the end of a work adds its price. A row that is closed keeps its receipt.
 
 **One flow.** `sim/rebase.ts` adds the take of the running works to the rates of the world, after every other line. So the store, the storage brake, the forecasts and the ledger of resources see the works without knowing them, and a purchase at any instant reads the right amount. Each computation of the rates of a world:
 
@@ -2913,27 +2909,7 @@ Under the planet lock, `construction_complete` checks the open row and its annou
 
 **Works already paid.** Migration 139 opens a row for each. Those paid whole are `prepaid`: they take nothing more. Those paid by instalments keep the share of the steps paid and take the rest at their pace.
 
-**Inventory.** Every payment made in advance by something that lasts, in the whole server. `test/unit/paymentInventory.ts` holds the same list with everything else that takes goods, and its test fails when a new one is not named. O5.29 is closed when no line carries it.
-
-| File | Function | Takes in advance | Lasts | Unit |
-|---|---|---|---|---|
-| `services/ships.ts` | `buildShip` | The whole hull, or 20 instalments with a level 3 factory | `SHIP_BUILD_HOURS` | O5.29 |
-| `services/ships.ts` | `buildShipAboard` | 20 instalments from the stores of a Crusader | `SHIP_BUILD_HOURS` | O5.29 |
-| `services/orbitalWorlds.ts` | `deliverHabitat` | All of the habitat hull before its clock starts | `HABITAT.buildingDays` | O5.29 |
-| `services/gear.ts` | `fabricateGear` | The whole item, accessory or printed plan, or 20 instalments | `fabricationHours` | O5.29 |
-| `services/gear.ts` | `fabricateGearAboard` | 20 instalments from the stores of a Crusader | `fabricationHours` | O5.29 |
-| `services/gear.ts` | `installGear` | The whole refit, on a world or aboard | `installHours` | O5.29 |
-| `services/combatIndustry.ts` | `orderUnit` | The whole unit, even while it waits in line | Clock of the district | O5.29 |
-| `services/crusaderWorkshops.ts` | `orderUnitAboard` | 20 instalments from the stores of a Crusader | Clock of the deck | O5.29 |
-| `services/structureRepair.ts` | `orderSiteRepair` | All of the ore | `EMERGENCY_HOURS` | O5.29 |
-| `services/stargates.ts` | `buildStargate` | The whole gate | `STARGATE_BUILD_HOURS` | O5.29 |
-| `services/stargates.ts` | `respondStargateProposal` | Half of the gate from each world | `STARGATE_BUILD_HOURS` | O5.29 |
-| `services/conversions.ts` | `setConversion` | The inputs of a batch, from the hold | `processHours` | O5.29 |
-| `services/orbitalDrive.ts` | `moveHabitat` | The cells of the whole course of an artificial world | The course | O5.29 |
-
-Under §6.0 each of them takes at the pace of its work, stops on a missing good, and gives back half when it is given up. The fuel of a trip follows the distance and never stops halfway.
-
-Already in order: a retool and the removal of a gear take nothing; a class takes meals and cells as it advances (§14.159), chassis and garrison take day by day, hull repairs and continuous processes take at a rate; a shot of the garrison takes its ammunition as it fires (§14.151); a probe is ready at once; a technology, a pod, a toll and a purchase have no duration; first supplies only change place.
+**Inventory.** §14.164 lists all timed payments and their exceptions. The server test pairs each order with its account.
 
 **What the screens read.** The detail of a world serves the open works in order (`worksStore.queue`) with the store they can use, and each building serves the reading of its own work: price, taken, daily take, goods waited for, next stop, expected end, what an abandon gives back. `completesAt` of a building under works comes from that same reading, so the countdown stops with the works even when the worker is late. The client forecasts a new order with the same `outlook`, in `client/src/unlock/worksForecast.ts`: the open works first, then the new one. For a level, it leaves out what the raised building makes and uses, since it stops. The note of the first ore mine (`shared/src/firstMine.ts`) subtracts what the open works still take.
 
@@ -3145,7 +3121,7 @@ EXCHANGE §§11–12, DIPLOMACY §4, DESIGN_GUIDE §8.7, SCHEMA §146.
 
 **Time and exit.** Sign landing and the days of a real berth together. No berth charge on a hull exempt from the dock count. Never extend the port's ordinary maximum stay. A day begins on arrival and after each full game day. The first is earned at once. Later days stay as segregated physical stock of the port, like a pool, until begun. Unbegun days return in kind. At the end of the chosen stay the ordinary eviction applies, with up to one game hour [TUNE] to leave within the existing maximum. An expired parking place releases the exact room. A late daily event credits days at their original boundaries and settles through the latest stock timestamp of the port. It cannot rewind the production of a world that has already processed another order. The hull waits for collection outside the planetary buffer, with its title, crew rights and ordinary risks intact. A bought hull and a guest may take on supplies in storage, including water and cells for a new Forged pilot. Another ship of the captain at this port can pay. Launch from a warehouse still reserves the ordinary dock. Where a berth would cost money, deployment goes straight to hover, with flight stores checked, so a captain never has to buy a day to get out. Retrieval after a ban or war remains possible. An existing free stay keeps its original terms.
 
-**Finite work.** A visitor never joins the owner's automatic repair flow. Under the port lock put the available light steel, then heavy steel, up to the order in a separate workshop bin. This prevents a second spender taking steel already promised, and a production tick consuming a refundable advance. Stop at the last point the bin can serve, even in the middle of an order. Neither unearned payment nor unworked steel is spendable. Both count once towards storage and census. Work follows the best staffed workshop, with gross points consumed alongside wear. Cap the lazy hull calculation at the exact end of funded work, even before a late event. Settle the elapsed part at the old rate before changing rate. On completion, full hull, exhausted steel, departure, loss of right, war, shutdown or transfer, release the earned part into free stock, return unused steel to that world and put unused payment in the payer's Claims at this port. Claims stay local and work even when the tank or hold has filled. If an earned fraction or unused steel is too small to increase a large free stock, a separate parcel in Claims preserves it for the host. No future payment is automatic and no debt can block an exit. A change of title settles before plunder and erases the previous prices and reserves.
+**Finite work.** A visitor orders gross hull points at the pace of the best staffed workshop at signature. The purchase holds the agreed maximum in the receipt. The host earns it by points actually served at the posted prices. The repair draws steel from the world under §14.164. It prefers light steel and can use heavy steel instead, leaving the private port floor intact. A change of metal keeps the grams used in each, as a change of food for a class does. A missing metal waits for provision. The gross repair rate on the hull stops at the next change of the common clock, even on a late worker. Neither a suspended job nor one waiting for steel repairs the hull. The host and the captain can both give the controls. Giving up returns half the metal used to the host. Completion, a full hull, departure, loss of right, war, shutdown or transfer close the sale. Return any unearned payment to the buyer in Claims. A change of title settles before plunder and erases the previous prices and reserves. Repairs bought before migration 154 keep their paid steel bin and terms.
 
 **Cutover.** Migration 146 settles the previous free repair through the cutover instant with the running game scale, then rebases each affected port. There is no retrospective bill, new advance or automatic foreign work. Visits and retrievals in progress keep their deadlines. The reverse operation requires settled advances.
 
@@ -3549,3 +3525,146 @@ For an active farm with output on several lines, take the site speed times the s
 The finished model packs bearings into the same finish batches as their supports. The inspection uses the same local axes before docking. Its close parts carry the same names for a hit on posed triangles and a keyboard choice. The survey omits working light and moving product. The proof uses real vertices, complete swept bounds and timed interlocks, including deliberate faults. Measure a forty-site mix with its existing service effects, in addition to the water reference. The service and played checks belong with the campaign.
 
 `productionCheck.ts` sweeps the vertices of each solid, with internal arc extrema for a turn. Split the tracks at the union of their stops over the common period. Compare the faces of moving bounds directly over a shared eased leg. On different legs subdivide until there is a separating bound or reject the interval. Use full sweeps across independently braked foods. `productionContacts.ts` checks the support and timing of linked parts, including the continuous seating of the load on its carrier. The trajectory check separately follows the rendered corners on the two pads and checks their neighbours and piers. Keep the cases with deliberate faults.
+## 14.164 — All the orders on one store (O5.29)
+
+**Inventory.** Every row below uses §14.143. The price is fixed at the order, in real goods of the local climate. Only progress takes grams. Shortage keeps the work and automatically resumes it when the goods return. The owner can suspend it indefinitely, resume it or abandon it for half of the grams already used, rounded down, once. Suspension keeps its place by age when resumed, gives up its turn meanwhile and survives a change of title. World orders go to the new ruler, ship orders stay with their ship. Loss ends unfinished work without a refund. The last column gives the exact subject lost or any exception.
+
+| File | Function | Price and duration | Store, conquest and loss |
+|---|---|---|---|
+| `services/ships.ts` | `buildShip` | Hull materials over the yard hours | World. The victor receives the ship. Loss of the yard ends the order. |
+| `services/ships.ts` | `buildShipAboard` | Hull materials over the deck hours | Colony ship stores. Loss of the carrier ends the order. |
+| `services/gear.ts` | `fabricateGear` | Recipe of an article, accessory, upgrade, colonizer or printed plan over its fabrication hours | World. Loss of its producing building ends the order. |
+| `services/gear.ts` | `fabricateGearAboard` | Article or plan recipe over its fabrication hours | Colony ship stores. Loss of the carrier ends the order. |
+| `services/gear.ts` | `installGear` | Fitting materials over the fitting hours | World or colony ship. The unique article is the subject in the shop. Giving up releases that same copy. Losing the hull or carrier ends the fit. |
+| `services/gear.ts` | `uninstallGear` | No materials over the removal hours | World or carrier. The article stays mounted until completion. Losing either hull ends the removal. |
+| `services/combatIndustry.ts` | `orderUnit` | Variant and level over district time, nothing while queued | World. The victor receives the unit. Loss of the district ends its queue. |
+| `services/crusaderWorkshops.ts` | `orderUnitAboard` | Variant and level over the deck hours | Colony ship stores. Loss of the carrier ends its queue. |
+| `services/portStock.ts` | `orderDockRepair` | Light steel, then heavy steel for the points of a visitor at the quoted workshop pace | Port. The host or captain can suspend, resume or abandon. Half the steel used returns to this world on abandon. Departure, transfer, loss of right, ship, workshop or title close the repair. Unearned payment returns to the buyer in Claims. |
+| `services/structureRepair.ts` | `orderSiteRepair` | Ore for the quoted damage over the emergency hours | World. A fresh hit, lost title or lost site voids the quote and stops the repair. Abandon leaves the damage. |
+| `services/stargates.ts` | `buildStargate` | All gate materials over yard hours | Origin world. Loss of the yard or either end cancels construction. |
+| `services/stargates.ts` | `respondStargateProposal` | Half at each end over the same yard hours | Each world pays its share, with its own crystal. Both must finish. Either may withdraw, both receive their own return. Loss as above. |
+| `services/conversions.ts` | `setConversion` | Cells, water, oxygen, scrap, phosphorus, light steel or the fuel of a boosted winch over a batch | Ship hold, or the engine tank for a boosted winch. A hull patch is a batch too. No output before completion. Loss of the ship ends it. |
+| `services/orbitalWorlds.ts` | `deliverHabitat` | Heavy steel, cells and crystal over assembly days, one colonizer at each mounting point | World. A missing module waits at its fitting. Half the mounted copies come back whole on abandon. Loss of the orbital yard ends assembly. |
+| `services/orbitalDrive.ts` | `moveHabitat` | Cells over the course | Artificial world. Abandon leaves it at the last reached point. Capture, battle, loss or obstruction ends the course. Unburnt cells stay in store. |
+| `services/planets.ts` | `retoolBuilding` | No materials during a timed change | World. The building stays down. Abandon restores its old recipe. Loss ends the change. |
+| `services/farmLines.ts` | `fitFarmLine` | No materials during a timed change | World. Only that line stops. Abandon restores it. Loss of the farm ends the change. |
+
+The same stock already serves construction, levels and mine conversions (§§14.143, 14.153–154), then or before the class according to age (§14.159). Trips burn by distance (§14.150). Chassis, garrison and people draw by day. Automatic repairs, Nox repairs and continuous processes draw at a rate. A port sale is an immediate commercial agreement (§14.152). Its time in the workshop has a row above. Neither a sale nor daily upkeep opens a second production order. Probes from either cradle, technologies including civil contributions, pods, shots, tolls, purchases and the free instant change have no work time. First supplies and transfers only move existing goods. A batch without inputs (scan, charge, ordinary winch or stasis) keeps its own effects and safety checks.
+
+**Queue and delivery.** The store has one age order, by start and sequence. A single district, foundry, level three production line or mobile factory also serves one job at a time. An idle job behind another claims nothing. Finished goods waiting for room have no flow. An available line can take over if an auxiliary factory disappears. Only loss of the producer itself destroys the order. A dated event can deliver only the same work at the same announced instant, under the store lock, after its progress has reached the price. A late alarm cannot deliver twice. Course points and module fittings use intermediate limits of this clock. No point can move before its cells have been earned. The colony store, cargo hold and engine tank are distinct. A boosted winch below one fuel unit draws the agreed remainder of the active tank in whole grams. Idle or hover use comes first. The same work waits if that use exhausts its fuel, and a transfer can restart it. Return half the spent fuel to the tank on abandon, with any excess after a refill kept as the same fuel in the hold. A dry winch keeps the existing rescue distance. A settlement takes its indivisible colonizer and hull only on delivery. They are the expedition itself. Anchored pumping transfers fuel, without consuming it as a price. Readings project the same queue on their actual quantities. Store movements settle the elapsed part before moving goods and serve the queue again afterwards.
+
+**Continuity.** Migration 154 leaves already paid dates and effects alone. It converts outstanding workshop instalments to the price and the exact paid fraction on the common clock. A part of a habitat already paid reduces the new bill. A completed share never generates another charge. The order and its receipt belong to the owning world or ship, including on a repeated abandon request.
+
+## 14.166 — Ground operations (O4.23)
+
+**Boundary.** The rules are COMBAT §29 and the order contract is §14.141.
+The same shared functions load, apportion, charge a trip, resolve each paid
+descent shot, assign posts, advance absolute hours and return survivors in
+the study and the service. An ordinary Force landing keeps its own path.
+The Civil remains over the world. The docked combat M alone holds the corridor.
+
+**Private orders.** Authenticated `GET /combat/ground` reads one consistent
+snapshot of the captain's carriers, settings and operations. A world or
+operation belonging to neither side is absent even for a guest commander.
+`GET /combat/ground/:operationId` returns the same private `GroundReading`
+for a single operation. The desk includes open fronts and the last twenty
+outcomes. Both routes use private, non-cacheable responses. On the attacking
+side only, `actorId` identifies the M and each landing identifies its Civil.
+Match those IDs with the same captain's ships in `GET /combat` for current
+status, HP, mitigation, fuel and crew. No hull list is sent to the defender.
+
+`POST /combat/ground/orders` takes the following strict `GroundRequest`
+objects. IDs are UUIDs. A roll gives non-negative whole counts for
+`civilian`, `soldier`, `engineer`, `medic` and `official`. A priority list
+has distinct site IDs. Instructions contain a `call` roll, `priority` and
+`leaflet` (`accept` or `refuse`). A version starts at zero.
+
+| action | Required fields besides action | Result |
+| --- | --- | --- |
+| `review` | `draft` with `kind`, `shipId`, `bodyId` and either `trades` (load, optional `operationId`) or `partyId` (return) | `PartyReview` including `reviewId` |
+| `confirm` | `shipId`, `reviewId` | accepted, with `partyId` on load |
+| `land` | `bodyId`, `shipId`, `partyId`, `actorId` (M), `priority` | accepted with `operationId` |
+| `relieve` | `operationId`, `version`, `shipId`, `partyId` | accepted |
+| `priorities` | `operationId`, `version`, `priority` | accepted |
+| `withdraw` | `operationId`, `version` | accepted |
+| `standing` | `bodyId`, `version`, `instructions` | accepted |
+| `defend` | `operationId`, `version`, `instructions` | accepted |
+
+HTTP 200 returns the review or `{accepted:true}` with the indicated ID.
+Malformed requests return 400, an inaccessible operation 404, a stale
+order or a failed condition 409. A mismatched viewer returns 403.
+A loaded, free Civil hovering over a world shows its own descent plan
+and a list of contacts for the initial priority. The list needs a current
+strategic survey and is empty without one. A review of `load` or `return` gives the manifest, space, daily needs, shifts and output
+at home. A single-use confirmation is bound to the captain, ship, dock
+and census. Returning an intact party to an owned port is always possible
+without a war. Use the ordinary flight order between loading and descent.
+A first party is free to choose its target then. Smaller parties name an
+open operation when loaded and cannot open another.
+
+`land` commits a named manifest, a world and the M. `relieve` sends
+another Civil to an open attack. The defender reinforces from the local
+reserve through `defend`. `priorities` redirects the next posting. `withdraw`
+ends the operation. `standing` replaces instructions on an owned world.
+`defend` answers a particular attack. Before touchdown it sets the first
+call and the shorter floor. After touchdown it calls additional residents
+for the next hour. A later order replaces a pending call. Neither a read
+nor a standing order counts as a live answer. Each side signs against its
+own revision. Replies never advertise a change of the other side's orders.
+An old order, a closed hour awaiting the worker or a repeated confirmation
+refuses the whole transaction. A pending truce bars entry. A proposal alone
+cannot end an existing war. Store the exact start of the war and compare
+again under the sovereign locks. No leaflet order exists.
+
+**Travel.** A marked subset of the existing passenger manifest takes whole
+containers in the same counter as vehicle freight. Ordinary transfers and
+founding cannot split it. A crossing uses the one origin/destination carry,
+including local benefits and the awake pilots. Bill the party and the other
+passengers in sequence. Only the party's people add to the watch for rations.
+They never fill a crew post. A turn leaves the survivors aboard. A wreck
+leaves none. On a change of captain any surviving passengers lose the old
+orders. The home port and a defensive call use the same census, pupils,
+construction crews and remainder as ordinary departures (§§14.154, 14.159).
+
+**Edges.** Use the timeline's due instant and §14.134. Take worlds,
+hulls and their dependants before the units, operation and stores. The
+committed Civil flies one step per combat round. The garrison has one
+activation per round across raids and descents with a shared last turn for
+each gun. A lost site silences its linked guns against this assault. Keep
+the first snapshot of sites and crew limits. Newly built sites stay out.
+An hour re-reads the live reserve and any destroyed positions. Store the
+new battle without copying yesterday's census back into the world. Identify
+each edge by its operation, due instant and step or absolute hour. Each
+successful transaction schedules only the next edge. A delayed worker
+therefore interleaves travel, casualties, production and daily counts in
+the same order as an uninterrupted one. A due descent precedes posting at
+the same instant. The old occupation deadline has no power to award title.
+
+**End.** Recheck the docked M, ownership, military authority, war and all
+protections. Only an initially empty front requires fresh orbital and
+surface clearance at award. Keep the final rolls and the result even
+after the hold is gone. Add both surviving rolls ashore, including waiting
+arrivals, to the current reserve once. A legal win uses `conquer` for all
+claims and the change of owner. Sites held on transfer reopen at their
+own due instants. A closed building keeps its stock and its reserved jobs.
+Its status excludes it from active services, including school and care
+forecasts, and from production. At a contested residential block an
+unfinished class keeps its paid progress and takes no further ration.
+It can resume on release. The normal census cancels it if there is
+still no school at the count (§14.159). A failed operation releases its own stops
+immediately. A stale reopening cannot release a newer occupation.
+
+Do not abandon a world voluntarily with people still posted. If the
+ordinary census would go extinct, end the fight and check the same hazard
+against the reunited rolls before declaring the colony lost. The destruction
+of the whole site closes the operation in the destruction transaction.
+Count everyone ashore, including waiting relief. The ship rules decide
+the fate of passengers who have yet to land. An old hour cannot repopulate
+a ruin.
+
+**Sight.** Each reader gets only their own people, trades, losses, orders
+and current contacts. A strategic survey can name a building. Unknown
+priorities vanish silently. The mailbox stores the projection at the edge,
+including the existing per-reader salvo receipts. No private link, opposing
+roll, eligible count, unobserved stock, presence or award clock goes to
+the other side. The alert uses the same localized receipt.

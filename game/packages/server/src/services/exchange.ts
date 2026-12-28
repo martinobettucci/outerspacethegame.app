@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+import { settleStore } from './shipWorks.js';
 import { retireCounter } from './portLedger.js';
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -458,6 +460,7 @@ export function buyOrBid(
       [listing.id, buyer],
     );
     const nowMs=clock??Date.now();
+    await settleStore(c, ship, nowMs);
     if (auction && ms(listing.ends_at) <= nowMs) unavailable(notices.biddingPeriodEnded);
     const extra = input.amountT - Number(previous?.max_t ?? 0);
     if (extra <= 0) unavailable(notices.newMaximumExceedCurrentBid);
@@ -468,7 +471,7 @@ export function buyOrBid(
       ship, bodyId: listing.body_id, resource: listing.resource, dueT: extra, nowMs, rates,
       tender: { fuel: input.fuel }, channel: auction ? 'bid' : 'sale',
     });
-    await writeHold(c, ship);
+    await writeHold(c, ship, nowMs);
     const result = { debitT: extra - paid.replacedT,
       ...(paid.fuel && { paidFuel: { resource: paid.fuel.resource, tons: paid.fuel.tons } }) };
     if (auction) {

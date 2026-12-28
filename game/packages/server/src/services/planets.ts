@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
@@ -33,7 +35,7 @@ import { keepRetoolMark, worldRetoolMs } from './retool.js';
 import { orderTransaction } from './orderTransaction.js';
 import { worlds } from '../messages/catalogue.js';
 import { colonyPeoples, type ColonyPeoples } from './mixedColony.js';
-import { notices, type Notice } from '../messages/catalogue.js';
+import { guards, notices, type Notice } from '../messages/catalogue.js';
 import { yardExits } from './hullExit.js';
 import { postedHails, postedRoll } from './speciality.js';
 import type { ResourceLedger, YardExits } from '@atg/shared';
@@ -137,7 +139,8 @@ import { config } from '../config.js';
 import { evalLazy, whenReaches } from '../sim/lazy.js';
 import { storageReading } from '../sim/production.js';
 import { chartInstant, enqueue } from '../sim/events.js';
-import { closeProductionAt,listWorkOrders } from './workOrders.js';
+import { abandonOrder, awaitingPart, lockWithdrawal, switchOrder } from './orderActions.js';
+import { closeProductionAt, createWorkOrder, listWorkOrders } from './workOrders.js';
 // Cycle planets↔governance assumé : governance n'emprunte que
 // CommandError (liaison vive, usage différé) — sûr en ESM.
 import { governanceOf } from './governance.js';
@@ -249,6 +252,7 @@ export interface PlanetDetail extends StorageReading {
   power: PowerSummary;
   awaitingFounders:boolean;
   foundingStock?:{water:number;foods:FoodStock;oxygen:number;orbitOxygen:number};
+  orders: WorkReading[];
   machining: Awaited<ReturnType<typeof listWorkOrders>>;
   probes: Awaited<ReturnType<typeof probeQuota>>;
   colony: Awaited<ReturnType<typeof colonyQuote>>;
@@ -667,7 +671,8 @@ export async function planetDetail(
       stock,
       ledger: resourceLedger(snap, cap, groundUnits.filter((u) => u.serviced).length,
         await firedToday(client, playerId, bodyId, nowMs)),
-      machining: await listWorkOrders(client,bodyId),
+      orders: [...worksOf.values()].filter(w => !!w.subject),
+      machining: await listWorkOrders(client, bodyId, undefined, worksOf),
       probes: await probeQuota(client, bodyId, nowMs),
       colony: await colonyQuote(client, bodyId, snap.depositInitial),
       triadNudge,
@@ -1326,7 +1331,7 @@ export async function retoolBuilding(
     const nowMs = opts.nowMs ?? Date.now();
     if (recipe.startsWith('extract:')) await followWorks(client, bodyId, nowMs);
     const { rows } = await client.query(
-      `SELECT id, key, level, status, recipe, lines, config, repair_due_at FROM buildings
+      `SELECT id, body_id, key, level, status, recipe, lines, config, repair_due_at FROM buildings
        WHERE id = $1 AND body_id = $2 FOR UPDATE`,
       [buildingId, bodyId],
     );
@@ -1399,8 +1404,10 @@ export async function retoolBuilding(
        WHERE id = $1`,
       [buildingId, recipe, completesAt, completesAt.getTime() - nowMs],
     );
-    await enqueue(client, 'retool_complete', completesAt, { buildingId });
-    await recomputePlanetRates(client, bodyId, nowMs);
+    await createWorkOrder(client, {
+      bodyId, hostId: buildingId, kind: 'retool', totalMs: completesAt.getTime() - nowMs, cost: {}, nowMs,
+      payload: { bodyId, buildingId, previous: b.recipe, recipe, site: b.key },
+    });
     return { instant: false, completesAt };
   }, worlds.pending);
 }
@@ -1583,7 +1590,7 @@ export async function setBuildingSettings(
 
 /** Crédite un panier au stock (remboursements) — l'overfill est permis
  * (physique §3.3b : seules les productions s'arrêtent au cap). */
-async function creditBundle(
+export async function creditBundle(
   client: pg.PoolClient,
   bodyId: string,
   credited: ResourceBundle,
@@ -1774,6 +1781,7 @@ export async function demolishBuilding(
     const nowMs = opts.nowMs ?? Date.now();
     if(rows[0].key==='terraformer')await settleClimate(client,bodyId,nowMs);
     if (rows[0].repair_due_at) throw new CommandError('not_available', notices.repairsAreProgress);
+    if (rows[0].status === 'occupied') throw new CommandError('not_available', guards.groundWorkplace);
     if (rows[0].status === 'demolishing') {
       throw new CommandError('not_available', notices.demolitionAlreadyProgress);
     }
@@ -1832,7 +1840,7 @@ async function bringDown(
     [buildingId, completesAt, completesAt.getTime() - nowMs, worksFrom],
   );
   await loseOfficers(client, nowMs, 'building', buildingId, 'demolition');
-  await closeProductionAt(client, buildingId);
+  await closeProductionAt(client, buildingId, nowMs);
   await enqueue(client, 'demolition_complete', completesAt, { buildingId });
   return completesAt;
 }
@@ -1868,18 +1876,14 @@ export async function commandWork(
       if (closed.rowCount) throw new CommandError('not_available', notices.worksAlreadyFinished);
       throw new CommandError('not_found', notices.worksNotFound);
     }
-    if (workDone(w)) throw new CommandError('not_available', notices.worksAlreadyFinished);
-    if (!w.signed || w.kind === 'generic') throw new CommandError('not_available', notices.constructionOnly);
+    if (workDone(w) && !awaitingPart(w)) throw new CommandError('not_available', notices.worksAlreadyFinished);
     if (order.action === 'workers') {
+      if (!w.signed) throw new CommandError('not_available', notices.constructionOnly);
       if (w.state === 'suspended') throw new CommandError('not_available', notices.worksSuspended);
       checkCrew(w.signed.level, order.workers, spareHands(snap) + (w.workers ?? 0));
       await client.query('UPDATE works SET workers=$2, requested_workers=$2 WHERE id=$1', [id, order.workers]);
     } else {
-      const suspend = order.action === 'suspend';
-      if (suspend === (w.state === 'suspended')) return { state: w.state, workers: w.workers };
-      await client.query(
-        `UPDATE works SET state=$2, workers=0, requested_workers=0, waiting_for='{}', turn_at=NULL WHERE id=$1`,
-        [id, suspend ? 'suspended' : 'waiting']);
+      await switchOrder(client, w, order.action === 'suspend');
     }
     const after = await recomputePlanetRates(client, bodyId, nowMs);
     const next = after!.works.works.find(site => site.id === id)!;
@@ -1898,6 +1902,7 @@ export async function abandonWork(
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<AbandonReceipt> {
   return orderTransaction(pool, async (client) => {
+    await lockWithdrawal(client, bodyId, workId);
     await loadOwnedPlanet(client, playerId, bodyId);
     const nowMs = opts.nowMs ?? Date.now();
     const { rows: [row] } = await client.query(
@@ -1906,6 +1911,7 @@ export async function abandonWork(
     if (row.receipt) return row.receipt as AbandonReceipt;
     await assertOffSiege(client, bodyId);
     await recomputePlanetRates(client, bodyId, nowMs);
+    if (!row.building_id) return abandonOrder(client, bodyId, workId, nowMs);
     const work = await workOf(client, row.building_id);
     if (!work || work.doneMs >= work.totalMs) throw new CommandError('not_available', notices.worksAlreadyFinished);
     const returned = await creditBundle(client, bodyId, abandonReturns(work), nowMs);

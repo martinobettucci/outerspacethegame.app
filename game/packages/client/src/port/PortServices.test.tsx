@@ -1,9 +1,12 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @verifies docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @verifies docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
+import { DurationProvider } from '../hooks/durations';
 import { afterEach, describe, expect, it } from 'vitest';
 import { portLineDue, PORT_SERVICES, type PortBoard, type PortOrder, type PortReceipt } from '@atg/shared';
 import { hull } from '../testkit/fixtures';
@@ -51,6 +54,43 @@ async function chooseFuel(view: LiveScreen, i: number) {
 
 describe.each(['en', 'fr'] as const)('service counter in %s', lang => {
   const t = names[lang];
+  it('quotes both metals, warns and still accepts a repair that will wait at the dock', async () => {
+    const ship = hull({ status: 'docked', dockedBodyId: 'site', hull: { ...visitor.hull, hp: 80 }, cargo: { ore: 3 } });
+    const read = stand({ ...board, repairRate: 0.24 }, [ship]);
+    let signed = false, suspended = false;
+    const receipt = { id: 'ticket', ref: 'ref', bodyId: 'site', port: 'Havre', payerId: ship.id, shipId: ship.id,
+      line: { service: 'repair', quantity: 1, price: prices.repair }, at: '2026-12-27T00:00:00Z', state: 'open',
+      paid: { ore: 1 }, fromTankT: 0, delivered: 0, returned: {}, workId: 'repair' };
+    const screenKey = <DurationProvider value={3600}><PortKey bodyId="site" shipId={ship.id} /></DurationProvider>;
+    const view = screen = await mountScreen(screenKey, req => {
+      if (req.path.endsWith('/suspend')) { suspended = true; return { body: { state: 'suspended' } }; }
+      if (req.method === 'POST') { signed = true; return { body: [receipt] }; }
+      if (signed && req.path.endsWith('port-receipts')) return { body: [receipt] };
+      if (signed && req.path === '/fleet') return { body: { ships: [{ ...ship, aboard: { works: [{
+        id: 'repair', kind: 'port', subject: { store: 'ship', name: 'workshop' },
+        state: suspended ? 'suspended' : 'waiting', doneMs: 0, totalMs: 1000, waitingFor: ['steel_l','steel_h'],
+        asOf: receipt.at, price: { steel_l: 0.1 }, taken: {}, returns: {}, perDay: { steel_l: 2.4 },
+      }] } }] } };
+      return read(req);
+    }, lang);
+    await view.press(view.find('button', t.open));
+    await view.press(view.find('[data-port-line="repair"] button'));
+    const price = view.find('[data-part="dock-steel"]');
+    expect(price.textContent).toContain(lang === 'fr' ? 'en jeu' : 'in game');
+    expect(price.textContent).toContain(lang === 'fr' ? 'en temps réel' : 'real time');
+    expect(price.textContent).toContain(lang === 'fr' ? 'par heure' : 'an hour');
+    expect(view.all('[data-part="dock-steel"] li')).toHaveLength(2);
+    expect(view.find('.works-short-soon').textContent).toMatch(lang === 'fr' ? /acier/i : /steel/i);
+    expect(view.orders()).toHaveLength(0);
+    await view.press(view.find('button', t.sign));
+    expect(view.find('.port-receipts .order-account').textContent).toMatch(lang === 'fr' ? /acier/i : /steel/i);
+    const key = view.find('[data-testid=work-toggle]');
+    await view.press(key);
+    expect(view.orders()[1]!.path).toBe('/ships/' + ship.id + '/works/repair/suspend');
+    expect(view.focused()).toBe(key);
+    expect(view.find('.works-account').getAttribute('data-state')).toBe('suspended');
+  });
+
   it('displays the tariff from orbit and signs both lines once, after choosing a fuel', async () => {
     const view = screen = await mountScreen(<PortKey bodyId="site" shipId={visitor.id} />, stand(board), lang);
     await view.press(view.find('button', t.open));

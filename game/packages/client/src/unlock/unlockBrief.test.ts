@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
@@ -111,11 +113,12 @@ describe('unlockBrief', () => {
     expect(unlockBrief(made, 'mine').waits).toEqual(['surface']);
   });
 
-  it('says that a machining line pays a copy by instalments, and never a building', () => {
+  it('warns for a copy on any world and for the first hour of a building', () => {
     const line = site('smelter', 0, { level: 3 });
     expect(unlockBrief(world({ ...unlock } as never, { buildings: [line] }), 'workshop')).toMatchObject({ instalments: false, waits: ['materials'] });
     const kit = (Object.keys(TECH_NODES) as TechNodeKey[]).find((key) => TECH_NODES[key].kind === 'accessory')!;
     expect(unlockBrief(world({ ore: 1 }, { buildings: [line] }), kit).instalments).toBe(true);
+    expect(unlockBrief(world({ ore: 1 }), kit).instalments).toBe(true);
   });
 
   it('takes a programme delivery out of the stock left for the construction', () => {

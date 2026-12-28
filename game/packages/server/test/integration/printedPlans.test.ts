@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -83,11 +85,12 @@ describe('A plan travels as a single freight article', () => {
       timeScale: 3600,
     });
     expect(+completesAt - start).toBe(PLAN_PRINT_HOURS * 1000);
-    expect(before - (await ore(p.body))).toBeCloseTo(BUILDINGS.mine.unlockCost.ore!);
+    expect(await ore(p.body)).toBeCloseTo(before, 6);
     expect(await copies(p.body)).toHaveLength(0);
     await processDueEvents(pool, baseHandlers(), { nowMs: +completesAt - 1 });
     expect(await copies(p.body)).toHaveLength(0);
     await processDueEvents(pool, baseHandlers(), { nowMs: +completesAt });
+    expect(before - (await ore(p.body))).toBeCloseTo(BUILDINGS.mine.unlockCost.ore!);
     const [id] = await copies(p.body);
     expect(id).toBeTruthy();
     const after = await planetDetail(pool, p.id, p.body);

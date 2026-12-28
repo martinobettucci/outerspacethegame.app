@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -123,7 +125,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await shot('02-quote');
   await button('Lay the keel', yard).click();
   await confirmSpend(page);
-  await expect(yard).toContainText(/Under construction|Northlight/);
+  await expect(page.getByRole('region', { name: 'Hull · Northlight' })).toBeVisible();
   await wait(4900);
   await shot('03-keel');
   await key('Escape');
@@ -163,8 +165,10 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await shot('07-stores');
   await button('Fabricate', mobile).click();
   await confirmSpend(page);
-  await expect(mobile).toContainText('Awaiting stock', { timeout: 15500 });
-  await expect(mobile).toContainText('0/20');
+  const works = mobile.getByTestId('works-account');
+  await expect(works).toHaveAttribute('data-state', 'waiting', { timeout: 15500 });
+  await expect(works).toContainText(/Waits for: .*light steel/i);
+  await expect(mobile.getByTestId('work-toggle')).toBeEnabled();
   await shot('08-starved');
 
   await enterFleet(ferry);

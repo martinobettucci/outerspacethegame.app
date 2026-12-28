@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM_APP.md §14.129 */
@@ -118,13 +120,13 @@ describe('What a Crusader can build', () => {
 
 describe('An order aboard before its materials are in the stores', () => {
   const words = {
-    en: { item: 'Fabricate', vehicle: 'Build vehicle', hull: 'Lay the keel', later: 'Paid while the work runs',
-      ship: 'This ship pays in instalments', now: 'Paid now', short: 'The store is short' },
-    fr: { item: 'Fabriquer', vehicle: 'Construire le véhicule', hull: 'Poser la quille', later: 'Payé pendant les travaux',
-      ship: 'Ce vaisseau paie par étapes', now: 'Payé maintenant', short: 'Le stock ne suffit pas' },
+    en: { item: 'Fabricate', vehicle: 'Build vehicle', hull: 'Lay the keel', later: 'Taken while it is built',
+      ship: 'does not cover the first hour', now: 'Paid now', short: 'The store is short' },
+    fr: { item: 'Fabriquer', vehicle: 'Construire le véhicule', hull: 'Poser la quille', later: 'Pris pendant les travaux',
+      ship: 'ne couvre pas la première heure', now: 'Payé maintenant', short: 'Le stock ne suffit pas' },
   };
   it.each((['en', 'fr'] as const).flatMap((lang) => (['item', 'vehicle', 'hull'] as const).map((what) => [lang, what] as const)))(
-    'can be confirmed and says that the ship pays in steps (%s, %s)', async (lang, what) => {
+    'can be confirmed and warns about the missing first hour (%s, %s)', async (lang, what) => {
       const w = words[lang];
       screen = await open(ark({ stock: {} }), lang);
       if (what === 'hull') await screen.type(screen.find('input'), 'Swift');

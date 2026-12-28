@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
@@ -207,7 +209,9 @@ export interface GalaxyBody {
 type WorkClock = import('@atg/shared').WorkClock;
 export interface WorkReading extends WorkClock {
   id: string;
-  kind: 'build' | 'level' | 'generic';
+  kind: 'build' | 'level' | 'generic' | import('@atg/shared').OrderKind;
+  subject?: import('@atg/shared').WorkSubject;
+  steel?: Pick<import('@atg/shared').PacedWork, 'price' | 'bill'>;
   workers?: number;
   requestedWorkers?: number;
   level?: import('@atg/shared').WorkLevel;
@@ -242,7 +246,7 @@ export interface PlanetBuilding {
   key: BuildingKey;
   level: number;
   tileIndex: number | null;
-  status: 'constructing' | 'active' | 'demolishing' | 'retooling';
+  status: 'constructing' | 'active' | 'demolishing' | 'retooling' | 'occupied';
   /** When the works under way began, and the built share a demolition started from. */
   startedAt?: string | null;
   completesAt: string | null;
@@ -429,6 +433,7 @@ export interface PlanetDetail extends StorageReading {
     dryAt: string | null;
   }[];
   buildings: PlanetBuilding[];
+  orders?: WorkReading[];
   machining?:MachiningOrder[];
   /** @spec docs/BACKLOG.md#O5-28. What the forecast of a new work reads. */
   worksStore: import('@atg/shared').SchoolStore & { freeWorkers?: number };
@@ -475,6 +480,12 @@ export interface PlanetDetail extends StorageReading {
 
 export interface ShipView {
   line?: import('@atg/shared').LineJourney;
+  aboard?: {
+    works: WorkReading[];
+    cargo: import('@atg/shared').SchoolStore;
+    tank?: import('@atg/shared').SchoolStore;
+    colony?: import('@atg/shared').SchoolStore;
+  };
   /** Who answers for this hull. */
   voice?: import('@atg/shared').Voice | null;
   issuedName?: import('@atg/shared').IssuedName;
@@ -537,6 +548,7 @@ export interface ShipView {
       runPct: number;
       direction: string;
       processEndsAtMs?: number;
+      workId?: string;
       startedAtMs: number;
       /** W9e jump_primer : boost armé jusqu'à cet instant. */
       boostUntilMs?: number;
@@ -685,6 +697,9 @@ export const api = {
       'POST',
       `/planets/${planetId}/buildings/${buildingId}/levelup`, { workers },
     ),
+  commandAboard: (shipId: string, workId: string, action: 'suspend' | 'resume' | 'abandon') =>
+    call<{ state?: WorkReading['state']; returned?: import('@atg/shared').ResourceBundle }>(
+      'POST', `/ships/${shipId}/works/${workId}/${action}`),
   commandWork: (planetId: string, workId: string, order: number | 'suspend' | 'resume') =>
     call<{ state: WorkReading['state']; workers: number }>(
       'POST', `/planets/${planetId}/works/${workId}/${typeof order === 'number' ? 'workers' : order}`,

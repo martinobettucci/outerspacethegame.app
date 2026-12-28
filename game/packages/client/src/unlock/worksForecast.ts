@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/DAT.md §14.143 */
@@ -9,7 +10,7 @@
 import {
   BUILDINGS, GENERIC_MINE, PREFABRICATION, TECH_NODES, advanceWorks, changePace, constructionPace, newWork, outlook, resolveCost,
   startShortfall, workPerDay, type ConstructionTerms, type WorkLevel,
-  type BuildingKey, type CostBundle, type ResourceBundle, type ResourceId, type ResourceLedgerEntry, type WorkOutlook,
+  type BuildingKey, type CostBundle, type ResourceBundle, type ResourceId, type ResourceLedgerEntry, type WorkOutlook, type SchoolStore,
 } from '@atg/shared';
 import type { PlanetDetail, WorkReading } from '../api';
 
@@ -17,6 +18,8 @@ export type WorksWorld = Pick<PlanetDetail, 'climate' | 'worksStore' | 'ledger'>
 
 export interface WorksForecast extends WorkOutlook {
   cost: CostBundle;
+  /** A line may only open once an older order gets its own supplies. */
+  queued?: boolean;
   /** Real length without any stop, and real length of a game day. */
   totalMs: number;
   dayMs: number;
@@ -78,6 +81,35 @@ export function forecastWorks(
     // Conversion can be ordered even when it must wait from the start.
     short: level === 'generic' ? [] : startShortfall(work, store, dayMs),
   };
+}
+
+/** One physical store, including earlier requests and the residents' reserve.
+ * Hours are game hours. Durations round up to the millisecond as on the server. */
+export function forecastOrder(store: SchoolStore, cost: CostBundle, hours: number, line?: string): WorksForecast {
+  const { queue, stock, kept, dayMs } = store;
+  const totalMs = Math.max(1, Math.ceil(hours * dayMs / 24));
+  const work = { ...newWork(cost, totalMs, 'new'), line };
+  const ahead = outlook([...queue, work], store, dayMs).get(work.id)!;
+  return {
+    ...ahead, cost, totalMs, dayMs, perDay: workPerDay(work, dayMs),
+    queued: !!line && queue.some(w => w.line === line && w.doneMs < w.totalMs && w.state !== 'suspended'),
+    free: good => Math.max(0, (stock[good] ?? 0) - (kept[good] ?? 0)),
+    reserve: (Object.keys(cost) as ResourceId[]).some(good => (kept[good] ?? 0) > 0),
+    short: startShortfall(work, store, dayMs),
+  };
+}
+
+/** A store read before the first full account arrives. A ship's hold has
+ * no resident reserve or production of its own. */
+export function stockOnly(stock: ResourceBundle, scale: number): SchoolStore {
+  return { stock, base: {}, kept: {}, queue: [], dayMs: 86_400_000 / scale };
+}
+
+/** Select the same least occupied line as the yard, including suspended orders. */
+export function workshopLine(world: Pick<PlanetDetail, 'worksStore' | 'buildings'>) {
+  const count = (id: string) => world.worksStore.queue.filter(w => w.line === id).length;
+  return world.buildings.filter(b => b.status === 'active' && b.level >= 3 && BUILDINGS[b.key].batchesPerDayByLevel)
+    .sort((a, b) => count(a.id) - count(b.id) || a.id.localeCompare(b.id))[0]?.id;
 }
 
 /** Bring the whole queue to the same instant, then change just this site.

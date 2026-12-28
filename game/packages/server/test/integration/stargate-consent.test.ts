@@ -1,11 +1,13 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Stargates”; docs/GAME_BOOK.md §6; docs/DESIGN_GUIDE.md §9.3–§9.4. */
 /**
  * Intégration consentement 50/50 des stargates (canon GB §6 « price
  * split between the two owners », DG §9.3 « both consent ») sur vraie
  * base : proposition depuis un monde à yard ACTIF vers le monde
  * d'AUTRUI, réponse réservée au propriétaire CIBLE (§10), acceptation =
- * LES DEUX moitiés payées (chacune chez soi, cristal par climat) +
- * chantier lancé, refus si l'une des trésoreries est courte, déclin,
+ * chaque part payée au fil du chantier (cristal par climat),
+ * attente des matériaux manquants, déclin,
  * annulation (proposeur seul), paire unique, et exemption de péage des
  * DEUX propriétaires d'endpoints après activation.
  */
@@ -20,6 +22,8 @@ import {
   setStargateToll,
   traverseStargate,
 } from '../../src/services/stargates.js';
+import { recomputePlanetRates } from '../../src/sim/rebase.js';
+import { combatTransaction } from '../../src/services/combatRules.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { createTestPool, LUCK_PEPPER } from './helpers.js';
@@ -140,17 +144,19 @@ describe('réponse : §10, moitiés payées, chantier, déclin', () => {
     ).rejects.toThrow(/owner of the destination world/);
   });
 
-  it('accepter avec une trésorerie COURTE : refus (rien n\'est débité)', async () => {
-    const aliceCells = await stock(aliceStarter, 'fuel_cells');
-    await expect(
-      respondStargateProposal(pool, bob, proposalId, true, {
-        timeScale: 3_600_000,
-      }),
-    ).rejects.toThrow(/Not enough [\w ]+ in stock/);
-    expect(await stock(aliceStarter, 'fuel_cells')).toBeCloseTo(aliceCells, 3);
-  });
-
-  it('accepter : LES DEUX moitiés débitées, chantier lancé, événement posé', async () => {
+  it('accepte les deux parts à crédit et attend la seconde pour ouvrir la porte', async () => {
+    await setStock(bobStarter, 'steel_h', 0);
+    const nowMs = Date.now();
+    const { gateId } = await respondStargateProposal(pool, bob, proposalId, true,
+      { timeScale: 3_600_000, nowMs });
+    const read = async () => (await pool.query(
+      'SELECT state,due_at FROM works WHERE gate_id=$1 AND body_id=$2', [gateId, bobStarter])).rows[0];
+    expect(await read()).toMatchObject({ state: 'waiting', due_at: null });
+    expect(await stock(aliceStarter, 'fuel_cells')).toBeCloseTo(400, 6);
+    const { rows: [{ due_at: completesAt }] } = await pool.query(
+      'SELECT due_at FROM works WHERE gate_id=$1 AND body_id=$2', [gateId, aliceStarter]);
+    await processDueEvents(pool, handlers, { nowMs: +completesAt });
+    expect((await pool.query('SELECT status FROM stargates WHERE id=$1', [gateId])).rows[0].status).toBe('building');
     for (const [res, tons] of [
       ['fuel_cells', 200],
       ['steel_h', 300],
@@ -158,16 +164,12 @@ describe('réponse : §10, moitiés payées, chantier, déclin', () => {
     ] as const) {
       await setStock(bobStarter, res, tons);
     }
-    const { gateId } = await respondStargateProposal(pool, bob, proposalId, true, {
-      timeScale: 3_600_000,
-    });
-    expect(gateId).toBeTruthy();
+    await combatTransaction(pool, c => recomputePlanetRates(c, bobStarter, +completesAt!));
+    expect((await read()).state).toBe('running');
+    expect(await stock(bobStarter, 'fuel_cells')).toBeCloseTo(200, 6);
     expect(await stock(aliceStarter, 'fuel_cells')).toBeCloseTo(275, 3);
     expect(await stock(aliceStarter, 'steel_h')).toBeCloseTo(400, 3);
     expect(await stock(aliceStarter, 'crystal_temperate')).toBeCloseTo(150, 3);
-    expect(await stock(bobStarter, 'fuel_cells')).toBeCloseTo(75, 3);
-    expect(await stock(bobStarter, 'steel_h')).toBeCloseTo(100, 3);
-    expect(await stock(bobStarter, 'crystal_temperate')).toBeCloseTo(50, 3);
     const { rows } = await pool.query(
       `SELECT status, owner_id FROM stargates
        WHERE a_body_id = $1 AND b_body_id = $2`,
@@ -178,13 +180,17 @@ describe('réponse : §10, moitiés payées, chantier, déclin', () => {
   });
 
   it('activation, puis EXEMPTION de péage du co-payeur (endpoint à lui)', async () => {
-    await new Promise((r) => setTimeout(r, 100));
-    await processDueEvents(pool, handlers);
+    const { rows: [share] } = await pool.query(
+      "SELECT due_at FROM works WHERE body_id=$1 AND kind='gate' AND closed_at IS NULL", [bobStarter]);
+    await processDueEvents(pool, handlers, { nowMs: +share.due_at });
     const { rows: gates } = await pool.query(
       `SELECT id, status FROM stargates WHERE a_body_id = $1 AND b_body_id = $2`,
       [aliceStarter, bobStarter],
     );
     expect(gates[0].status).toBe('active');
+    expect(await stock(bobStarter, 'fuel_cells')).toBeCloseTo(75, 3);
+    expect(await stock(bobStarter, 'steel_h')).toBeCloseTo(100, 3);
+    expect(await stock(bobStarter, 'crystal_temperate')).toBeCloseTo(50, 3);
     await setStargateToll(pool, alice, gates[0].id, {
       resource: 'ore',
       amount: 3,

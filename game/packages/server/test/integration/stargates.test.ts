@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -131,7 +133,7 @@ describe('chantier : yard, coût, endpoints, paire, concurrence (§10)', () => {
     );
   });
 
-  it('coût payé (250 cells + 400 steelH + 100 cristal du climat)', async () => {
+  it('coût pris le long du chantier (250 cellules, 400 acier lourd et 100 cristal du climat)', async () => {
     const nowMs=Date.now();
     const { gateId, completesAt } = await buildStargate(
       pool,
@@ -145,9 +147,9 @@ describe('chantier : yard, coût, endpoints, paire, concurrence (§10)', () => {
     expect(frame).toMatchObject({id:gateId,status:'building',
       startedAt:new Date(nowMs).toISOString(),completesAt:completesAt.toISOString()});
     expect(completesAt.getTime()).toBeGreaterThan(Date.now() - 1000);
-    expect(await stock(ownerStarter, 'fuel_cells')).toBeCloseTo(550, 3);
-    expect(await stock(ownerStarter, 'steel_h')).toBeCloseTo(800, 3);
-    expect(await stock(ownerStarter, 'crystal_temperate')).toBeCloseTo(300, 3);
+    expect(await stock(ownerStarter, 'fuel_cells')).toBeCloseTo(800, 3);
+    expect(await stock(ownerStarter, 'steel_h')).toBeCloseTo(1200, 3);
+    expect(await stock(ownerStarter, 'crystal_temperate')).toBeCloseTo(400, 3);
   });
 
   it('paire dupliquée refusée (les deux sens) ; concurrence 1/niveau', async () => {
@@ -169,6 +171,9 @@ describe('chantier : yard, coût, endpoints, paire, concurrence (§10)', () => {
       `SELECT status FROM stargates WHERE a_body_id = $1 AND b_body_id = $2`,
       [ownerStarter, secondId],
     );
+    expect(await stock(ownerStarter, 'fuel_cells')).toBeCloseTo(550, 3);
+    expect(await stock(ownerStarter, 'steel_h')).toBeCloseTo(800, 3);
+    expect(await stock(ownerStarter, 'crystal_temperate')).toBeCloseTo(300, 3);
     expect(rows[0].status).toBe('active');
   });
 });

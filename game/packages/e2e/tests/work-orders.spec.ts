@@ -1,14 +1,13 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W7; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6. */
 /**
- * E2E — W7 usinage partiel des usines L3 (MASTER_PLAN W7, 2026-07-21) :
- * une mine montée L3 (vraies commandes) bascule la fabrication d'item en
- * paliers de 5 % — RIEN débité à la commande, l'ordre affiche « (n/20) »
- * dans l'inventaire, l'item finit par naître dans la balance du
- * warehouse (48 h-jeu ÷ 7200 = 24 s au total).
+ * Monter une mine au niveau trois, vérifier l’avancement dans l’atelier,
+ * puis retrouver la pièce et le débit exact à la fin de la fabrication.
  */
 import { expect, test } from '@playwright/test';
 import { BUILDINGS } from '@atg/shared';
@@ -17,7 +16,7 @@ import { confirmSpend } from '../proof/confirmUnlock';
 
 const runId = Date.now().toString(36);
 
-test('usinage partiel : rien d\'avance, paliers visibles, l\'item naît', async ({
+test('usinage partiel : rien d\'avance, avancement visible, l\'item naît', async ({
   page,
 }) => {
   test.setTimeout(420_000);
@@ -130,25 +129,14 @@ test('usinage partiel : rien d\'avance, paliers visibles, l\'item naît', async 
   });
   expect(fb.ok()).toBe(true);
   const steelAtOrder = await stockOf('steel_l');
-  expect(steelBefore - steelAtOrder).toBeLessThan(1.6); // ≤ 1 palier, pas 30
-  // L'ordre est visible avec ses paliers.
-  await expect
-    .poll(
-      async () => {
-        const inv = (await page.request
-          .get(`/api/planets/${planetId}/items`)
-          .then((r) => r.json())) as {
-          fabricating: { itemKey: string;completesAt:string|null;order?:{stepsDone:number;stepsTotal:number} }[];
-        };
-        return inv.fabricating.some((f)=>f.itemKey==='advanced_refueling_system'&&f.completesAt===null&&f.order?.stepsTotal===20&&f.order.stepsDone<20);
-      },
-      { timeout: 30_000 },
-    )
-    .toBe(true);
+  expect(steelBefore - steelAtOrder).toBeLessThan(1.6);
   await board.openPanel(board.tilePx(1), /workshop · L2/);
+  const account = page.locator('[data-order="item"]').getByTestId('works-account');
+  await expect(account).toHaveAttribute('data-state', 'running');
+  await expect(account).toContainText(/light steel/i);
   await shot(page, 'wo-01-staged-order');
 
-  // 4. L'item naît (20 paliers), total débité = 30 steel_l.
+  // 4. La pièce est livrée et le stock a fourni le prix exact.
   await expect
     .poll(
       async () => {

@@ -1,14 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W7; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6. */
-/**
- * Intégration W7 : usinage partiel des usines L3 (MASTER_PLAN W7,
- * JOURNAL 2026-07-21) sur vraie base — dès qu'une industrie L3 active
- * existe : AUCUN paiement à la commande, 20 paliers de 5 %, starved à
- * sec + reprise AUTO au retour du stock, total débité = coût exact,
- * naissance par la voie EXISTANTE (ship_built / item_fabricated) ;
- * sans usine L3 : chemin historique (paiement à la commande).
- */
+// Avec ou sans industrie de niveau trois, les deux commandes suivent le même compte.
+import { combatTransaction } from '../../src/services/combatRules.js';
+import { recomputePlanetRates } from '../../src/sim/rebase.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
@@ -57,7 +54,7 @@ async function pump(loops: number, done: () => Promise<boolean>): Promise<void> 
 
 const born = (name: string) => async () => (await fleet(pool, owner)).some((s) => s.name === name);
 const orders = async () => (await pool.query(
-  'SELECT status FROM work_orders WHERE body_id = $1', [starter])).rows as { status: string }[];
+  'SELECT state AS status FROM works WHERE closed_at IS NULL AND body_id = $1', [starter])).rows as { status: string }[];
 
 beforeAll(async () => {
   pool = await createTestPool();
@@ -97,7 +94,7 @@ afterAll(async () => {
 });
 
 describe('W7 — usinage partiel (usines L3)', () => {
-  it('SANS usine L3 : paiement à la commande (chemin historique intact)', async () => {
+  it('sans usine de niveau trois, le prix est pris au fil du travail', async () => {
     const before = await stock('steel_l');
     await buildShip(
       pool,
@@ -106,16 +103,17 @@ describe('W7 — usinage partiel (usines L3)', () => {
       { category: 'cargo', size: 's', name: 'Classic Mule' },
       FAST,
     );
+    expect(await stock('steel_l')).toBeCloseTo(before, 6);
+    await pump(10, born('Classic Mule'));
     expect(before - (await stock('steel_l'))).toBeCloseTo(
       HULLS.cargo_s.buildCost.steel_l!,
       3,
     );
-    await pump(10, born('Classic Mule'));
     const ships = await fleet(pool, owner);
     expect(ships.some((s) => s.name === 'Classic Mule')).toBe(true);
   });
 
-  it('AVEC usine L3 : rien d\'avance, 20 paliers de 5 %, naissance à la voie existante, total = coût exact', async () => {
+  it('AVEC usine L3 : rien d\'avance, naissance à la voie existante, total = coût exact', async () => {
     await pool.query(
       `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce)
        VALUES ($1, 'smelter', 3, 3, 'active', 0)`,
@@ -135,9 +133,9 @@ describe('W7 — usinage partiel (usines L3)', () => {
     // RIEN débité à la commande.
     expect(await stock('steel_l')).toBeCloseTo(s0, 6);
     expect(await stock('fuel_cells')).toBeCloseTo(c0, 6);
-    // L'ordre est visible avec ses paliers.
+    // L'ordre est visible avec son avancement.
     const { rows: staged } = await pool.query(
-      `SELECT steps_done, status FROM work_orders WHERE body_id = $1`,
+      `SELECT done_ms,state FROM works WHERE closed_at IS NULL AND body_id = $1`,
       [starter],
     );
     expect(staged).toHaveLength(1);
@@ -154,35 +152,34 @@ describe('W7 — usinage partiel (usines L3)', () => {
       2,
     );
     const { rows: left } = await pool.query(
-      `SELECT 1 FROM work_orders WHERE body_id = $1`,
+      `SELECT 1 FROM works WHERE closed_at IS NULL AND body_id = $1`,
       [starter],
     );
     expect(left).toHaveLength(0);
   });
 
   it('STARVED à sec, reprise AUTO au retour du stock (item)', async () => {
-    await setStock('steel_l', 3); // 30 requis → ~2 paliers payables (1,5/palier)
+    await setStock('steel_l', 0);
     await setStock('silicon', 100);
     await setStock('gold', 40);
     await studied(pool, starter, 'advanced_refueling_system');
     await fabricateGear(pool, owner, starter, 'advanced_refueling_system', FAST);
-    await pump(10, async () => (await orders()).some((o) => o.status === 'starved'));
+    await pump(10, async () => (await orders()).some((o) => o.status === 'waiting'));
     const { rows: starved } = await pool.query(
-      `SELECT status, steps_done FROM work_orders WHERE body_id = $1 AND kind = 'item'`,
+      `SELECT state, done_ms FROM works WHERE closed_at IS NULL AND body_id = $1 AND kind = 'item'`,
       [starter],
     );
     expect(starved).toHaveLength(1);
-    expect(starved[0].status).toBe('starved');
-    expect(Number(starved[0].steps_done)).toBeLessThan(20);
-    const doneSoFar = Number(starved[0].steps_done);
-    // Le stock revient : reprise AUTO, l'item naît.
+    expect(starved[0].state).toBe('waiting');
+    expect(Number(starved[0].done_ms)).toBe(0);
     await setStock('steel_l', 100);
+    await combatTransaction(pool, c => recomputePlanetRates(c, starter, Date.now()));
     await pump(30, async () => (await listPlanetGear(pool, owner, starter)).items.length > 0);
     const inv = await listPlanetGear(pool, owner, starter);
     expect(inv.items).toEqual([{ itemKey: 'advanced_refueling_system', count: 1 }]);
-    expect(doneSoFar).toBeGreaterThanOrEqual(1);
+    expect(await stock('steel_l')).toBeCloseTo(70, 5);
     const { rows: left } = await pool.query(
-      `SELECT 1 FROM work_orders WHERE body_id = $1`,
+      `SELECT 1 FROM works WHERE closed_at IS NULL AND body_id = $1`,
       [starter],
     );
     expect(left).toHaveLength(0);

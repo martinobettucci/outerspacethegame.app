@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
@@ -7,6 +8,7 @@
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { ALL_UNIT_KEYS, BUILDINGS, decimal, isFood, type ResourceId, equipmentLevel, factLabel as label, ALL_RESOURCE_IDS, term, type CombatHit } from '@atg/shared';
 import { frenchLineMail } from './lineMail.js';
+import { readGroundMessage } from './groundMail.js';
 import { guards } from './catalogue.js';
 
 /** The mailbox stores one English wording, also for reports written long ago.
@@ -72,6 +74,8 @@ export function schoolStop(world: string, goods: ResourceId[]) {
 }
 
 const details: readonly Reading[] = [
+  [/^Send at least (\d+(?:\.\d+)?) adults first\. Smaller groups can reinforce an open assault\.$/u,
+    n => guards.groundFirst(Number(n)).fr],
   exact('Training waits for food and fuel cells.', 'La formation attend des vivres et des piles à combustible.'),
   exact('Training waits for food.', 'La formation attend des vivres.'),
   exact('Training waits for fuel cells.', 'La formation attend des piles à combustible.'),
@@ -198,6 +202,8 @@ export interface FrenchReport {
 export function frenchReport(report: { title: string; detail: string; hits?: CombatHit[] | null }): FrenchReport | undefined {
   const line = frenchLineMail(report.title, report.detail);
   if (line) return line;
+  const ground = readGroundMessage(report.title, report.detail);
+  if (ground) return ground;
   const names: Record<string, string> = {};
   for (const { source, target, replay } of report.hits ?? []) {
     for (const [name, shape] of [[source, replay?.from], [target, replay?.to]] as const) {

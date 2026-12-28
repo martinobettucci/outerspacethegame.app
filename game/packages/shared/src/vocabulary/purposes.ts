@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §§14.139, 14.150 */
@@ -326,8 +327,8 @@ const gear: Record<string, Sentence> = {
     fr: 'Se charge à l’arrêt, puis fait voler le vaisseau plus vite pendant un temps.',
   },
   kedge_winch: {
-    en: 'Moves the ship a short way without any fuel.',
-    fr: 'Fait avancer un peu le vaisseau sans aucun carburant.',
+    en: 'Hauls the ship a short way. A nearly empty tank feeds a longer pull.',
+    fr: 'Hale le vaisseau sur une courte distance. Un réservoir presque vide alimente un halage plus long.',
   },
   deep_scan_pulse: {
     en: 'Gives a detailed survey of the nearest world your ship can see.',

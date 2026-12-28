@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 # O3 · The planetary exchange
 
@@ -724,9 +725,10 @@ A posted price keeps its value, even when the new reading is below a gram.
 
 **The sale.** The visitor sees the prices before landing, then signs an amount:
 hull points, units of fuel, kilograms of supplies or days. The payment follows §11: the good asked for,
-then fuel within the limits of the ship. It enters the stock of the host in the
-transaction that starts the service. A repair is paid in advance. If the ship
-leaves, or if the host runs out of steel, the part not done is given back. A
+then fuel within the limits of the ship. An immediate delivery earns its
+price at once. For repairs the counter holds the price ceiling and releases
+only what the workshop earns. Steel leaves the store as the points are
+repaired (DESIGN_GUIDE §6.0). If steel runs short the job waits. A
 berth is paid per day begun. A ship that no longer pays follows the ordinary
 eviction, with its delay. No debt ever holds a ship.
 
@@ -742,8 +744,10 @@ fuel and provision keeps the prices of different goods independent. A gift
 requires an explicit choice. The three days of supplies kept for the people
 by the rule of works also apply here. A visitor can sign for up to 30 game
 days [TUNE] within the dwell limit. Only days begun and work performed are
-earned. The port sets aside the rest of the payment and the available steel
-in its stock (DAT §14.152). Unused payment comes back in Claims. Normal
+earned. The port holds the unearned payment on the receipt (DAT §14.152).
+The host and the captain may suspend or resume work. Giving up returns
+half the steel used to the host. Departure closes the service.
+Unused payment comes back to the buyer in Claims. Normal
 eviction follows the paid stay with up to one game hour to go [TUNE].
 A parked hull out of time waits for collection outside the private room.
 A captain can supply a purchased hull before deployment. Another ship of

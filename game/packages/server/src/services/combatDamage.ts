@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+import { recomputePlanetRates } from '../sim/rebase.js';
+import { settleStore, settleShipWorks } from './shipWorks.js';
 import { leaveParking } from './portLedger.js';
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
@@ -70,8 +73,20 @@ async function hullMass(c: pg.PoolClient, ship: ShipRow) {
 /** Release flight-dependent links before deleting or transferring title.
  * A carrier's escorts keep their own inventory, crew and location. */
 export async function separateHull(c: pg.PoolClient, ship: ShipRow, point: Vec2, nowMs: number) {
+  if (ship.crusader_infra || Object.values(ship.conversions ?? {}).some((state: any) => state?.workId)) {
+    await settleStore(c, ship, nowMs);
+    await closeAboard(c, ship.id);
+  }
+  if (ship.installing_item || ship.docked_body_id) {
+    const { rows } = await c.query('SELECT * FROM works WHERE target_ship_id=$1 AND closed_at IS NULL', [ship.id]);
+    for (const w of rows) {
+      const settle = () => w.body_id ? recomputePlanetRates(c, w.body_id, nowMs) : settleShipWorks(c, w.ship_id, nowMs);
+      await settle();
+      await c.query('DELETE FROM works WHERE id=$1 AND closed_at IS NULL', [w.id]);
+      await settle();
+    }
+  }
   if(ship.crusader_infra){
-    await closeAboard(c,ship.id);
     // Materialise every escort's path exactly once before clearing the link.
     await arriveInFormation(c,ship,await formation(c,ship),nowMs,point);
   }
@@ -128,6 +143,7 @@ export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, 
     "SELECT id FROM ships WHERE id=$1 AND status<>'cargo' FOR UPDATE", [ship.id],
   );
   if (!stillHere.length) return 0;
+  await settleStore(c, ship, nowMs);
   // One debris field at the carrier position. A packed hull cannot own
   // freight itself, and has no separate wreck or independent trajectory.
   const { rows: packed } = await c.query<ShipRow>(
@@ -196,7 +212,7 @@ export async function destroyBuilding(c: pg.PoolClient, id: string, point: Vec2,
   if (building.key==='terraformer') await settleClimate(c,building.body_id,nowMs);
   if (['market','warehouse'].includes(building.key)) await voidExchangeBuilding(c, id, nowMs);
   await loseOfficers(c,nowMs,'building',id,'building');
-  await closeProductionAt(c,id);
+  await closeProductionAt(c,id,nowMs);
   await c.query("DELETE FROM events WHERE processed_at IS NULL AND kind='demolition_complete' AND payload->>'buildingId'=$1",[id]);
   const watchers=building.key==='telescope'?(await c.query(`
     SELECT guest_id AS player FROM planet_shares WHERE telescope_id=$1

@@ -48,7 +48,7 @@ test('Launch Warden, staff and provision her, transfer fuel and protect a mercha
   await shot('01-quote');
   await button('Lay the keel', yard).click();
   await confirmSpend(page);
-  await expect(yard).toContainText(/Under construction|Warden/);
+  await expect(page.getByRole('region', { name: 'Hull · Warden' })).toBeVisible();
   await shot('02-order');
   await key('Escape');
   await button('Fleet', nav).click();

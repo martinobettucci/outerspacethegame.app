@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 # MASTER PLAN — index d'exécution des programmes validés en juillet
 
 > Index des programmes demandés par le responsable le 2026-07-21 (CLAUDE.md
@@ -40,17 +41,17 @@
   item-cargo.test, gear.spec. Chaque monde étudie un accessoire avant de le
   fabriquer (GEAR_CATALOG §4.2, BACKLOG O2.41).
 - [~] **Métiers (O2.48).** Deux registres par âge, formation quotidienne dans les logements, transmission aux colons et objectifs dans le bilan. Tour 50, essais sur base et parcours au navigateur verts ; campagne entière à jouer.
-- [x] **W7 — Usinage partiel (usines L3).** Commandes en 20 paliers de 5 %,
-  rien d'avance, FIFO strict par usine, arrêt faute d'intrant et reprise
-  automatique. Vaut pour les coques, les objets et les unités. Un bâtiment et
-  son niveau se paient à mesure sur tous les mondes (BACKLOG O5.28). Preuves :
-  work-orders.test, machining.test, work-orders.spec.
+- [x] **W7 — Lignes d’usinage des usines de niveau 3.** Une seule commande
+  à la fois sur chaque ligne, la plus ancienne d’abord. Sur tous les mondes,
+  les travaux puisent dans le stock au fil de l’avancement. Une pénurie
+  conserve leur place et une suspension la cède. Voir BACKLOG O5.28 et O5.29,
+  DESIGN_GUIDE §6.0 et DAT §14.164.
 - [x] **W8 — Le Crusader.** Il ne se pose jamais (GB §14, FLIGHT §14). Preuves :
   crusader.test, crusader-fab.test, crusader.spec.
   - Naissance en survol avec 25 % de la population source, en proportions
     d'âges, dans la limite de 2 000 [TUNE]. Le personnel source baisse d'autant.
-  - Infrastructure fixe : residential L3, usines L3 avec usinage partiel
-    d'office, 3 spaceports L3, 3 warehouses L3, ADN complet, fabrique tout,
+  - Infrastructure fixe : residential L3, usines L3 et ligne de
+    production à bord, 3 spaceports L3, 3 warehouses L3, ADN complet, fabrique tout,
     aucun market.
   - Stocks fongibles d'une planète S (800 T [TUNE]), apportés par cargo.
     Balance de 450 items.

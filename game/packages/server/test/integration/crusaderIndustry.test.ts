@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/COMBAT.md §4 | docs/VEHICLE_FREIGHT.md | docs/SCHEMA.md §121 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.99 */
 /** Every rule is asked over HTTP with the cookie of the person concerned. */
 import { randomUUID } from 'node:crypto';
@@ -66,10 +68,8 @@ async function ark(stock: Record<string, number> = stores, status = 'idle', owne
     expect(reply.statusCode, reply.body).toBe(200);
     return reply.json().ships.find((x: ShipView) => x.id === id);
   };
-  /** Run every instalment of the oldest order, then its delivery. */
+  /** Run the actual alarm of the head, which verifies the paid quantity. */
   const finish = async (delivery: 'unit_built' | 'item_fabricated') => {
-    const order = await s.row('SELECT id,steps_total FROM work_orders WHERE ship_id=$1 ORDER BY created_at,id LIMIT 1', [id]);
-    for (let i = 0; i < order!.steps_total; i++) await s.edge('work_step', { orderId: order!.id });
     await s.edge(delivery, { shipId: id });
   };
   return { s, id, read, view, finish };
@@ -198,7 +198,7 @@ describe('probes aboard a Crusader', () => {
 });
 
 describe('printed plans aboard a Crusader', () => {
-  it('prints a plan by instalments, keeps it with the articles and still refuses the colonizer', async () => {
+  it('prints a plan along the work, keeps it with the articles and still refuses the colonizer', async () => {
     const plan = PLAN_DESIGNS.map(planStockKey).find(key => 'crystal_any' in GEAR[key]!.fabricationCost)!;
     const cost = resolveCost(GEAR[plan]!.fabricationCost, CRUSADER.climate);
     expect(cost).toHaveProperty(CLIMATE_CRYSTAL[CRUSADER.climate]);
@@ -223,7 +223,7 @@ describe('printed plans aboard a Crusader', () => {
       const { status, body } = await post(captain, `/ships/${at.id}/fabricate`, { itemKey: planStockKey(design) });
       expect(status, design + JSON.stringify(body)).toBe(200);
     }
-    expect(await at.s.count('SELECT 1 FROM work_orders WHERE ship_id=$1', [at.id])).toBe(PLAN_DESIGNS.length);
+    expect(await at.s.count('SELECT 1 FROM works WHERE ship_id=$1 AND closed_at IS NULL', [at.id])).toBe(PLAN_DESIGNS.length);
     await pool.query("UPDATE ships SET crusader_items='{\"cargo_netting\":450}' WHERE id=$1", [at.id]);
     const { status, body } = await post(captain, `/ships/${at.id}/fabricate`, { itemKey: planStockKey(PLAN_DESIGNS[0]!) });
     expect(status).toBe(409);
@@ -232,7 +232,7 @@ describe('printed plans aboard a Crusader', () => {
 });
 
 describe('ground vehicles aboard a Crusader', () => {
-  it('builds a vehicle by instalments into the warehouses of the ship and tells its captain', async () => {
+  it('builds a vehicle along the work into the warehouses of the ship and tells its captain', async () => {
     const at = await ark();
     const { status, body } = await post(captain, `/ships/${at.id}/units`, { unit: 'tank_ground', level: 3 });
     expect(status, JSON.stringify(body)).toBe(200);
@@ -257,15 +257,15 @@ describe('ground vehicles aboard a Crusader', () => {
   });
 
   it('waits for missing steel, then ends when the ship is lost to its captain', async () => {
-    const at = await ark({ steel_l: 1 });
+    const at = await ark({ steel_l: 0 });
     await post(captain, `/ships/${at.id}/units`, { unit: 'cannon', level: 1 });
-    const order = await at.s.row('SELECT id FROM work_orders WHERE ship_id=$1', [at.id]);
-    for (let i = 0; i < 3; i++) await at.s.edge('work_step', { orderId: order!.id });
+    const order = await at.s.row('SELECT state,due_at FROM works WHERE ship_id=$1 AND closed_at IS NULL', [at.id]);
+    expect(order).toEqual({ state: 'waiting', due_at: null });
     expect((await at.view())!.crusader!.orders[0]!.status).toBe('starved');
     await pool.query('INSERT INTO events(kind,due_at,payload) VALUES($1,now()+interval \'1 day\',$2)',
       ['unit_built', { shipId: at.id, playerId: captain.id, unitKey: 'cannon', level: 1, size: 'l' }]);
     await combatTransaction(pool, c => closeAboard(c, at.id));
-    expect(await at.s.count('SELECT 1 FROM work_orders WHERE ship_id=$1', [at.id])).toBe(0);
+    expect(await at.s.count('SELECT 1 FROM works WHERE ship_id=$1 AND closed_at IS NULL', [at.id])).toBe(0);
     expect(await at.s.count(
       "SELECT 1 FROM events WHERE kind='unit_built' AND processed_at IS NULL AND payload->>'shipId'=$1", [at.id])).toBe(0);
   });
@@ -293,7 +293,7 @@ describe('ground vehicles aboard a Crusader', () => {
       expect(await post(captain, url, wrong)).toMatchObject(refusal(404, notices.variantDoesNotExist));
     }
     expect((await post(captain, url, { unit: 'cannon', level: 1.5 })).status).toBe(400);
-    expect(await at.s.count('SELECT 1 FROM work_orders WHERE ship_id=$1', [at.id])).toBe(0);
+    expect(await at.s.count('SELECT 1 FROM works WHERE ship_id=$1 AND closed_at IS NULL', [at.id])).toBe(0);
   });
 });
 

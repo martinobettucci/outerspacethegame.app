@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
@@ -208,7 +209,7 @@ function GroundStationView({ world, ships, controls, latest }: {
   return <>
     <section className="def-lane def-cockpit" aria-label={copy.watchFloor}>
       <GroundHeader world={world} area={area} change={change} />
-      {production ? <ProductionGrid world={world} variant={variant} district={district}
+      {production ? <ProductionGrid world={world} reload={controls.reload} variant={variant} district={district}
         choose={choose} selectLine={selectLine} />
         : area === 'carried' ? <Carriers carriers={carriers} selected={unit?.id} choose={select} />
           : <Reserves world={world} selected={unit?.id} choose={select} />}

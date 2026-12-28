@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -5,13 +6,15 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { HappensBlock, SpendReview, TimeBlock } from '../unlock/SpendReview';
+import { forecastOrder, stockOnly } from '../unlock/worksForecast';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 import {useReducedMotion} from '../access/useReducedMotion';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
-import { useState, useRef, useMemo, useEffect, type ReactNode } from 'react';
-import { conditionAt, EMERGENCY_HOURS, type StructureCondition } from '@atg/shared';
+import { useState, useMemo, type ReactNode } from 'react';
+import { conditionAt, EMERGENCY_HOURS, type StructureCondition, type SchoolStore } from '@atg/shared';
 import { formatPeople } from '../i18n/displayUnits';
 import { panelHealth } from '../scenes/three/panelHealth';
 import { durationPair, remainingPair } from '../hooks/durations';
@@ -25,6 +28,8 @@ type Props = {
   building: PlanetBuilding;
   scale: number;
   ore: number;
+  store?: SchoolStore;
+  paced?: boolean;
   blocked: boolean;
   onLocate: () => void;
   onRepair: (revision: number, ore: number) => Promise<void>;
@@ -45,13 +50,10 @@ function TimeStrip({ site, scale }: { site: StructureCondition; scale: number })
   return <span>{site.hp < site.maxHp ? legends.scorched : legends.intact}</span>;
 }
 
-export function BuildingCondition({ building, site, scale, ore, blocked, onLocate, onRepair, notice }: Props) {
+export function BuildingCondition({ building, site, scale, ore, store, paced, blocked, onLocate, onRepair, notice }: Props) {
   const lang = usePanelLanguage();
   const legends = colonyLabels[lang];
   const [armed, setArmed] = useState(false);
-  const [sending, setSending] = useState(false);
-  const cancel = useRef<HTMLButtonElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
   const restoring = site.repairDueAt !== null;
   const needsWork = site.repairOre > 0;
   const quiet=useReducedMotion();
@@ -63,26 +65,7 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
     ? legends.repairLocked
     : building.status !== 'active'
       ? legends.repairInactive
-      : ore < site.repairOre
-        ? legends.repairShort(Math.ceil((site.repairOre - ore) * 100) / 100)
-        : null;
-  const leave = () => {
-    setArmed(false);
-    requestAnimationFrame(() => button.current?.focus({ preventScroll: true }));
-  };
-  useEffect(() => {
-    if (!armed) return;
-    cancel.current?.focus();
-    const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        leave();
-      }
-    };
-    window.addEventListener('keydown', esc, true);
-    return () => window.removeEventListener('keydown', esc, true);
-  }, [armed]);
+      : null;
   return (
     <section
       className="building-condition"
@@ -101,7 +84,7 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
       {needsWork && (
         <>
           <div className="condition-signal">
-            <TimeStrip site={site} scale={scale} />
+            {!paced && <TimeStrip site={site} scale={scale} />}
             {site.abandoned && <span>{legends.abandonedSite}</span>}
           </div>
           <button type="button" className="ls-button site-zoom" onClick={onLocate}>
@@ -122,49 +105,16 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
                 </span>
               </div>
               {reason ? <p role="status">{reason}</p> : notice}
-              {armed ? (
-                <div role="group" aria-label={legends.confirmSiteRepair}>
-                  <p>{legends.newDamageOrAChange}</p>
-                  <div className="condition-actions">
-                    <button
-                      type="button"
-                      className="ls-button"
-                      ref={cancel}
-                      disabled={sending}
-                      onClick={leave}
-                    >
-                      {legends.cancel}
-                    </button>
-                    <button
-                      type="button"
-                      className="ls-button"
-                      disabled={sending || !!reason}
-                      onClick={async () => {
-                        if (sending || reason) return;
-                        setSending(true);
-                        try {
-                          await onRepair(site.revision, site.repairOre);
-                        } finally {
-                          setSending(false);
-                          setArmed(false);
-                        }
-                      }}
-                    >
-                      {legends.spend} {routeValue(site.repairOre, lang)} {legends.tOre}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  className="ls-button"
-                  ref={button}
-                  disabled={!!reason || sending}
-                  onClick={() => setArmed(true)}
-                >
-                  {legends.reviewRepair}
-                </button>
-              )}
+              <button type="button" className="ls-button" disabled={!!reason} onClick={() => setArmed(true)}>
+                {legends.reviewRepair}
+              </button>
+              {armed && <SpendReview title={legends.confirmSiteRepair}
+                action={site.abandoned ? legends.reclaimRepair : legends.repair}
+                works={forecastOrder(store ?? stockOnly({ ore }, scale), { ore: site.repairOre }, EMERGENCY_HOURS)}
+                refusal={reason} pay={() => onRepair(site.revision, site.repairOre)} close={() => setArmed(false)}
+                before={<HappensBlock lines={[legends.newDamageOrAChange]} />}>
+                <TimeBlock hours={EMERGENCY_HOURS} scale={scale} />
+              </SpendReview>}
             </>
           )}
         </>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 import { PORT_LEAVE_HOURS, type PortOrder } from '@atg/shared';
 import { collectVisit } from './portSale.js';
@@ -82,13 +83,17 @@ export async function requireCrewForFlight(
 }
 
 export async function requirePortMovement(
-  client: pg.PoolClient, ship: pg.QueryResultRow, nowMs: number,
+  client: pg.PoolClient, ship: pg.QueryResultRow, nowMs: number, stationaryFreight = false,
 ) {
   requireLiveCrew(ship,nowMs);
   await assertShipFree(client, ship.id);
   if (ship.docked_body_id) await assertOffSiege(client, ship.docked_body_id);
   await assertShipUnlisted(client, ship.id);
-  if (ship.nox_work || ship.installing_item || ship.morphing_shield || batchProcessRunning(ship, nowMs)) {
+  // The ship must stay still. It must remain possible to supply a
+  // stopped batch from its berth, even when another batch is active.
+  const processes = stationaryFreight ? { conversions: Object.fromEntries(
+    Object.entries(ship.conversions ?? {}).filter(([, state]) => !(state as { workId?: string })?.workId)) } : ship;
+  if (ship.nox_work || ship.installing_item || ship.morphing_shield || batchProcessRunning(processes, nowMs)) {
     throw new CommandError('not_available', notices.finishWorkUnderWayAboard);
   }
 }

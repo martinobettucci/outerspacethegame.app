@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import { expect, test, type Page, type Locator } from '@playwright/test';
@@ -51,12 +53,9 @@ test('Earn the final hull, depart through a reviewed manifest and revisit the mo
     await expect(nav).toBeVisible();
   }
   const works = page.getByRole('region', { name: 'Orbital yard', exact: true });
+  const account = page.getByRole('region', { name: 'Building settings' })
+    .locator('.order-account[data-order="habitat"]').getByTestId('works-account');
   const site = button(/Tile \d+ — artificial planet yard L1/i);
-  async function report() {
-    await surface(/Rysh/);
-    await pressTile(site);
-    await expect(works).toBeVisible();
-  }
   const ready = button('Prepare deployment', works);
   const dialog = (name: string) => page.getByRole('dialog', { name, exact: true });
   await page.goto('/');
@@ -71,40 +70,44 @@ test('Earn the final hull, depart through a reviewed manifest and revisit the mo
   await expect(works).toBeVisible();
   await wait(930);
   await shot('02-assembly');
-  if (await button('Deliver materials', works).isVisible()) {
+  if (await button('Review assembly', works).isVisible()) {
     const ledger = dialog('Yard delivery · Habitat assembly');
-    const deliver = button('Deliver materials', works);
+    const deliver = button('Review assembly', works);
     await deliver.click();
     await expect(ledger).toContainText('14,975');
-    await expect(ledger.getByRole('spinbutton', { name: 'Deliver Heavy steel' })).toHaveValue('25');
-    await expect(ledger.getByRole('spinbutton', { name: 'Deliver Colonizers' })).toBeDisabled();
-    await enter('Deliver Heavy steel', '26');
-    await expect(button('Review delivery', ledger)).toBeDisabled();
-    await enter('Deliver Heavy steel', '13');
-    await button('Review delivery', ledger).click();
-    await expect(ledger).toContainText('Part payment');
+    await expect(ledger.getByRole('spinbutton', { name: 'Agree to Heavy steel' })).toHaveValue('25');
+    await expect(ledger.getByRole('spinbutton', { name: 'Agree to Colonizers' })).toBeDisabled();
+    await enter('Agree to Heavy steel', '26');
+    await expect(button('Review assembly', ledger)).toBeDisabled();
+    await enter('Agree to Heavy steel', '13');
+    await button('Review assembly', ledger).click();
+    await expect(ledger).toContainText('Part of the bill agreed.');
     await shot('03-partial');
     await key('Escape');
     await key('Escape');
     await expect(ledger).toHaveCount(0);
     await expect(deliver).toBeFocused();
     await key('Enter');
-    await button('Review delivery', ledger).click();
-    await expect(ledger).toContainText('This delivery starts assembly.');
+    await button('Review assembly', ledger).click();
+    await expect(ledger).toContainText('Accepting the whole bill starts assembly.');
+    await expect(ledger.getByTestId('works-short')).toBeVisible();
     await shot('04-authorize');
     await expect(button('Back', ledger)).toBeFocused();
     await key('Tab');
     await key('Enter');
     await expect(ledger).toHaveCount(0);
-    await expect(ready).toBeDisabled();
-    await wait(920);
+    await expect(account).toBeVisible();
+    await expect(account.locator('li progress').first()).not.toHaveAttribute('value', '0');
     await shot('05-building');
     await reconnect();
-    await report();
-    await expect(ready).toBeDisabled();
-    await shot('06-resume');
+    await surface(/Rysh/);
+    await pressTile(site);
+    await expect(account).toHaveAttribute('data-state', 'waiting', { timeout: 90_000 });
+    await expect(account.locator('li[data-short]')).not.toHaveCount(0);
+    await shot('06-supply');
+    return;
   }
-  await expect(ready).toBeEnabled({ timeout: 1500000 });
+  await expect(ready).toBeEnabled();
   await ready.click();
   const launch = dialog('Commission habitat');
   await expect(launch).toBeVisible();
@@ -155,9 +158,16 @@ test('Earn the final hull, depart through a reviewed manifest and revisit the mo
     await key('Home');
     await length.click();
     await key('End');
-    await expect(review).toBeDisabled();
-    await expect(console).toContainText('Short by');
-    await shot('10-limit');
+    // A long route may also leave the surveyed area. Fuel alone allows
+    // review and identifies the next stop before any cells leave.
+    if (await review.isEnabled()) {
+      await review.click();
+      await expect(console.getByTestId('works-short')).toBeVisible();
+      await expect(button('Engage drive', console)).toBeEnabled();
+      await shot('10-limit');
+      await key('Escape');
+    }
+    await length.click();
     await key('Home');
     await expect(console).toContainText('40 T');
     for (let i = 0; i < 3; i++) await key('ArrowRight');

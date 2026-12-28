@@ -24,10 +24,10 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/paced-rest-u/MISSION.md` | `paced-rest` (O5.29 : tous les autres travaux payés au fil de leur avancement, Rounds 77 à 79, migration 154) | livrée le 28/12 à 05 h 24, en cours d’intégration |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-serve-u/MISSION.md` | `ground-serve` (O4.23, première partie servie : ordres, horloge, règlement et vues privées de la prise d’un monde par le sol) | livrée à 05:50 (18 149 essais verts, aucune base ni navigateur), à intégrer après paced-rest |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/crusader-deck-u/MISSION.md` | `crusader-deck` (O1.70, le Crusader montré comme une planète mobile, dans une vue à lui) | lancement le 28/12 à 04:53 (charge prévue : 120 min, 8 % de la semaine Codex, 1,5 Go ; parcours joués par le coordinateur) |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/crusader-deck-u/MISSION.md` | `crusader-deck` (O1.70, le Crusader montré comme une planète mobile, dans une vue à lui) | livrée le 28/12 à 06:54, à intégrer (coupée pendant sa dernière répétition des tests du client, à rejouer à l'intégration) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/mine-moves-u/MISSION.md` | `mine-moves` (O1.91, deux bâtiments suivants : la mine et la ferme en mouvement, même moteur que la station de pompage) | livrée le 28/12 à 06:46, à intégrer |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-desk-u/MISSION.md` | `ground-desk` (O4.23, seconde partie : commander un assaut au sol et sa défense depuis les écrans) | lancée le 28/12 à 07:25 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/machine-sounds-u/MISSION.md` | `machine-sounds` (O1.90 et O1.91, un son propre à chaque machine en mouvement, base : la mine et la ferme pas encore publiées, 015ba442) | lancée le 28/12 à 07:42 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -275,6 +275,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `line-stops` (O2.47) | Astra 6.3, persistant | forfait Codex | 88 min | 5 % de semaine environ | acceptée, retouchée : croisement avec les limites de prix (O3.9), péage jamais vu, trois essais plus anciens |
 | 28/12 | `water-moves` (O1.91, station de pompage) | Astra 6.3, persistant | forfait Codex | 91 min | 5 % de semaine environ | acceptée ; le contrôle de service supposait une production nulle sans équipe, la règle existante laisse 12 % (O5.38) |
 | 28/12 | `grid-stable` (essai d’index instable) | DeepSeek V4.1 Flash | OpenCode | 1 min | gratuit | refus immédiat, limite gratuite encore atteinte à 05 h 14 ; travail à confier à Gemini |
+| 28/12 | `paced-rest` (O5.29) | Astra 6.3, persistant | forfait Codex | 125 min en deux fois (coupée à 05:13, reprise) | environ 8 % de la semaine | retouchée : annonce des portails, clés de la carte, essais voisins et carrières |
+| 28/12 | `ground-serve` (O4.23, partie servie) | Astra 6.3, persistant | forfait Codex | 103 min | environ 8 % de la semaine | retouchée : traversée de la carrière au sol, essais d’alerte, deux textes des rapports |
 
 ## Preuves du coordinateur
 

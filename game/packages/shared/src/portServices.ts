@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/BALANCE_LOG.md Round 66 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** Public units and signed terms of the service counter. Only the server
@@ -65,6 +66,8 @@ export interface PortBoard {
   ally: boolean;
   excluded: boolean;
   canRepair: boolean;
+  /** Quoted gross hull points a day per point of hull capacity. */
+  repairRate?: number;
   parking: boolean;
   dwellHours: number;
   prices: Record<PortService, PortPrice>;
@@ -96,6 +99,7 @@ export interface PortOrder {
   freightId?: string;
 }
 export interface PortReceipt {
+  workId?: string;
   id: string;
   ref: string;
   bodyId: string;
@@ -118,6 +122,11 @@ export function portPriceFor(price: PortPrice, ally: AllyPrice, role: 'owner' | 
   const part = role === 'owner' ? 0 : role !== 'ally' || ally === 'same' ? 1 : ally === 'half' ? PORT_REDUCTION : 0;
   return { resource: price.resource, unitT: price.unitT * part,
     ...(price.heavyT != null && { heavyT: price.heavyT * part }) };
+}
+
+/** Duration agreed at the workshop, in whole real milliseconds. */
+export function portRepairMs(points: number, maxHp: number, rate: number, dayMs: number) {
+  return Math.ceil(points * dayMs / (maxHp * rate));
 }
 
 export function portLineDue(line: PortLine) {

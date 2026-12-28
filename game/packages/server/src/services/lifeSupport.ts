@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
+import { settleStore } from './shipWorks.js';
 import { notices } from '../messages/catalogue.js';
 import {
   insideServiceRange,
@@ -19,7 +22,7 @@ import { armAutoTradeOnHover } from './hoverTrade.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 import { crewOutlook, type Notice, type VitalKey } from '@atg/shared';
 import type pg from 'pg';
-import { evalShipSurvival, readCrew, survivalOverdue, type ShipRow } from '../sim/shipDrain.js';
+import { evalShipSurvival, mouthsAboard, readCrew, survivalOverdue, type ShipRow } from '../sim/shipDrain.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { lockGround } from './hullLocks.js';
 import { CommandError } from './planets.js';
@@ -44,7 +47,7 @@ export async function requireFlightStores(c: pg.PoolClient, ship: ShipRow, nowMs
   requireLiveProbe(ship,nowMs);
   if (ship.hull_category === 'personal' || ship.hull_category === 'probe') return;
   requireLiveCrew(ship, nowMs);
-  const { lossDays, lossKey } = crewOutlook(evalShipSurvival(ship, nowMs), await readCrew(c, ship.id));
+  const { lossDays, lossKey } = crewOutlook(evalShipSurvival(ship, nowMs), mouthsAboard(ship, await readCrew(c, ship.id)));
   if (lossDays === 0 && lossKey) throw new CommandError('not_available', CREW_LACKS[lossKey]);
 }
 
@@ -135,9 +138,11 @@ export async function transferStores(
     if (source !== receiver) await requireSupplyLine(c, source, nowMs);
     if (!insideServiceRange(source, receiver))
       throw new CommandError('not_available', notices.moveShipsWithinOneParsec);
+    await settleStore(c, source, nowMs);
     changeCargo(source, resource, -input.tons);
     const delivered = await fillReserve(c, receiver, resource, input.tons, nowMs);
     await c.query('UPDATE ships SET cargo=$2 WHERE id=$1', [source.id, source.cargo]);
+    await settleStore(c, source, nowMs);
     return { ...delivered, remaining: source.cargo[resource] ?? 0 };
   }, false, notices.berthChangedCheckFleetRetrying);
 }

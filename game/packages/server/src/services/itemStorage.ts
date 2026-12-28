@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1/8 | docs/DESIGN_GUIDE.md §6 | docs/MASTER_PLAN.md §W9a */
@@ -23,11 +24,12 @@ export async function groundItemDestination(
      ) physical GROUP BY warehouse_id`, [bodyId],
   );
   const { rows: [pending] } = await client.query(
-    `SELECT ((SELECT count(*) FROM events WHERE processed_at IS NULL
+    `SELECT ((SELECT count(*) FROM events WHERE processed_at IS NULL AND NOT (payload ? 'workId')
                 AND id IS DISTINCT FROM $2::bigint AND payload->>'bodyId'=$1::uuid::text
                 AND ((kind='item_fabricated' AND ($3::float8 IS NULL OR (payload->>'finishedAtMs')::float8 < $3))
                   OR (kind='item_uninstalled' AND payload->>'reserved'='true')))
-           + (SELECT count(*) FROM work_orders WHERE body_id=$1 AND kind='item' AND $3::float8 IS NULL))::int AS n`,
+           + (SELECT count(*) FROM works WHERE body_id=$1 AND closed_at IS NULL AND
+                ((kind='item' AND $3::float8 IS NULL) OR kind='install' OR (kind='remove' AND payload->>'reserved'='true'))))::int AS n`,
     [bodyId, completing, finishedAtMs],
   );
   const occupied = new Map(rows.map(row => [row.warehouse_id, row.n]));
@@ -57,8 +59,9 @@ export async function carrierItemSpace(
   client: pg.PoolClient, carrier: pg.QueryResultRow, completing: string | null = null,
 ) {
   const { rows: [pending] } = await client.query(
-    `SELECT ((SELECT count(*) FROM work_orders WHERE ship_id=$1 AND kind='item')
-           + (SELECT count(*) FROM events WHERE processed_at IS NULL AND id IS DISTINCT FROM $2::bigint
+    `SELECT ((SELECT count(*) FROM works WHERE ship_id=$1 AND closed_at IS NULL AND
+                (kind IN ('item','install') OR (kind='remove' AND payload->>'reserved'='true')))
+           + (SELECT count(*) FROM events WHERE processed_at IS NULL AND NOT (payload ? 'workId') AND id IS DISTINCT FROM $2::bigint
                AND ((kind='item_fabricated' AND payload->>'shipId'=$1::uuid::text)
                 OR (kind='item_uninstalled' AND payload->>'reserved'='true'
                     AND payload->>'carrierId'=$1::uuid::text))))::int AS n`,

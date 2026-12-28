@@ -194,8 +194,6 @@ describe('portable colonizer (GB §19.3)', () => {
       );
     }
     await fabricateGear(pool, owner, starter, 'colonizer', FAST);
-    await expect(fabricateGear(pool, owner, starter, 'colonizer', FAST))
-      .rejects.toMatchObject({code:'insufficient_resources'});
     await processAll('item_fabricated');
     const detail = await planetDetail(pool, owner, starter);
     expect(detail.colony.stored).toBe(1);
@@ -206,6 +204,17 @@ describe('portable colonizer (GB §19.3)', () => {
       "SELECT id FROM planet_items WHERE body_id=$1 AND item_key='colonizer'", [starter],
     );
     expect(rows[0]!.id).not.toBe(giftId);
+    // A store too short for one more accepts the order. The work waits and
+    // the store is never overdrawn.
+    await fabricateGear(pool, owner, starter, 'colonizer', FAST);
+    await processAll('item_fabricated');
+    const short = await planetDetail(pool, owner, starter);
+    expect(short.colony.stored).toBe(1);
+    for (const resource of Object.keys(colony.cost))
+      expect(short.stock[resource]?.amount).toBeGreaterThanOrEqual(0);
+    const { rows: [job] } = await pool.query(
+      "DELETE FROM works WHERE body_id=$1 AND kind='item' AND closed_at IS NULL RETURNING state", [starter]);
+    expect(job?.state).toBe('waiting');
   });
 });
 

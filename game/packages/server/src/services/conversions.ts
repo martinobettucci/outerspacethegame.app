@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/DAT.md §14.85 | docs/SCHEMA.md §114 */
@@ -7,6 +8,9 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 import { notices } from '../messages/catalogue.js';
+import { abandonAboardLocked } from './orderActions.js';
+import { createWorkOrder } from './workOrders.js';
+import { settleStore } from './shipWorks.js';
 import { orderTransaction } from './orderTransaction.js';
 import { holdLoad } from './hold.js';
 import { keepScan } from './planetReading.js';
@@ -22,11 +26,8 @@ import { assertShipUnlisted } from './exchange.js';
  * - CONTINUS : partout, pas de 5 %, intrants tirés de la SOUTE au fil
  *   de l'eau, carburant brûlé activement ; starvation → 0 % auto ;
  *   règlement au BORD (horizon/starvation) + pro-rata aux ajustements.
- * - BATCH : intrants consommés À L'ACTIVATION, coque À L'ARRÊT et
- *   IMMOBILISÉE pendant `processHours`, ZÉRO carburant brûlé ; sorties
- *   au terme (clé spéciale `fuel` = unités du TYPE MOTEUR directement
- *   au réservoir, bornées à la capacité effective) ; abandon = intrants
- *   PERDUS [interp annoncée].
+ * - BATCH : la coque reste immobile. Les intrants sortent de la
+ *   soute pendant le travail. Les produits sont livrés au terme.
  */
 import {
   CONVERSION_HORIZON_HOURS,
@@ -36,7 +37,7 @@ import {
   ENHANCED_RATE_MULT,
   ENHANCED_SUFFIX,
   HULLS,
-  isValidRunPct,
+  isValidRunPct, kedgeFuel,
   runContinuous,
   shipScanPc,
   type HullCategory,
@@ -60,6 +61,7 @@ import { CommandError } from './planets.js';
 type Row = Record<string, any>;
 
 export interface ConversionState {
+  workId?: string;
   runPct: number;
   direction: 'forward' | 'reverse';
   /** BATCH : fin de procédé (ms epoch réels) — l'immobilisation dure
@@ -73,7 +75,7 @@ export interface ConversionState {
   /** W9e kedge_winch : cible du halage. */
   targetX?: number;
   targetY?: number;
-  /** W9e kedge_winch : MODE BOOST (< 1 u au lancement — tout brûlé). */
+  /** W9e kedge_winch : le reliquat du réservoir sert au halage. */
   boost?: boolean;
   /** W9e deep_scan_pulse : corps sous scan figé à l'activation. */
   targetBodyId?: string;
@@ -85,7 +87,7 @@ export interface ConversionState {
 export function batchProcessRunning(ship: Row, nowMs: number): string | null {
   const conversions = (ship.conversions ?? {}) as Record<string, ConversionState>;
   for (const [itemKey, state] of Object.entries(conversions)) {
-    if (state.processEndsAtMs && state.processEndsAtMs > nowMs) return itemKey;
+    if (state.workId || (state.processEndsAtMs && state.processEndsAtMs > nowMs)) return itemKey;
   }
   return null;
 }
@@ -125,7 +127,7 @@ export async function settleConversion(
   const conversions = { ...((ship.conversions ?? {}) as Record<string, ConversionState>) };
   const state = conversions[itemKey];
   const def = conversionOf(itemKey);
-  if (!state || !def) return state ?? null;
+  if (!state || !def || state.workId) return state ?? null;
 
   if (def.mode === 'batch') {
     // W9e jump_primer : un BOOST expiré se nettoie au bord.
@@ -144,6 +146,7 @@ export async function settleConversion(
     if (!state.processEndsAtMs || state.processEndsAtMs > nowMs + 1) {
       return state; // procédé encore en cours : rien à régler
     }
+    await settleStore(client, ship, nowMs);
     // Terme du procédé : sorties créditées.
     const before = processShip(ship, nowMs);
     const result = finishBatch(def, before);
@@ -152,6 +155,7 @@ export async function settleConversion(
       ship.id,
       JSON.stringify(result.cargo),
     ]);
+    await settleStore(client, ship, nowMs);
     if ('fuel' in def.output) await setTankBalance(client,ship,nowMs,result.fuel);
     // W9e hull_patch_kit : `hp_pct` = % des HP MAX, l'excédent est perdu.
     if ('hp_pct' in def.output && before.hull.maxHp > 0) {
@@ -238,6 +242,7 @@ export async function settleConversion(
   }
 
   // CONTINU.
+  await settleStore(client, ship, nowMs);
   const elapsedH = Math.max(0, ((nowMs - state.startedAtMs) / 3_600_000) * timeScale);
   const result = runContinuous(def, state.runPct, state.direction, elapsedH, processShip(ship, nowMs));
   if (result.processed > 0) {
@@ -251,6 +256,7 @@ export async function settleConversion(
       ship.id,
       JSON.stringify(result.cargo),
     ]);
+    await settleStore(client, ship, nowMs);
     await setTankBalance(client,ship,nowMs,result.fuel);
     if(repaired)await rebaseShipHull(client,ship,nowMs,{repairHpPerDay:Number(ship.hull_repair_hp_per_day??0)});
   }
@@ -328,9 +334,7 @@ async function scheduleContinuousEdge(
 
 /**
  * Règle un CONTINU (runPct pas de 5, 0 = off) ou lance/abandonne un
- * BATCH (runPct > 0 = lancement : coque À L'ARRÊT exigée, intrants
- * consommés à l'activation, immobilisée `processHours` ; runPct 0 =
- * abandon, intrants PERDUS [interp annoncée]).
+ * BATCH (runPct > 0 = lancement à l'arrêt, 0 = abandon du travail).
  */
 export async function setConversion(
   pool: pg.Pool,
@@ -389,6 +393,10 @@ export async function setConversion(
 
     if (def.mode === 'batch') {
       if (input.runPct === 0) {
+        if (state?.workId) {
+          await abandonAboardLocked(client, ship, state.workId, nowMs);
+          return { state: null };
+        }
         // W9e cryo_stasis_pod : « abandonner » une stase = SE RÉVEILLER
         // (10 min, toujours gelé) ; l'autopilote (enhanced) refuse.
         if (def.stasis && state?.processEndsAtMs && state.processEndsAtMs > nowMs) {
@@ -421,12 +429,12 @@ export async function setConversion(
             );
           }
         } else if (state) {
-          // Abandon : intrants PERDUS (annoncé), immobilisation levée.
+          // Procédé sans intrants ou déjà payé avant le changement.
           delete conversions[input.itemKey];
           state = null;
         }
       } else {
-        if (state?.processEndsAtMs && state.processEndsAtMs > nowMs) {
+        if (state?.workId || (state?.processEndsAtMs && state.processEndsAtMs > nowMs)) {
           throw new CommandError('not_available', notices.processAlreadyRunningWaitFinish);
         }
         // BATCH : coque À L'ARRÊT (jamais en transit).
@@ -439,6 +447,8 @@ export async function setConversion(
         // W9e — paramètres et gardes des batch SPÉCIAUX.
         let processHours = def.processHours;
         const extra: Partial<ConversionState> = {};
+        let price = def.input;
+        let tankKey: string | undefined;
         if (def.charge) {
           const h = Number(input.hours);
           if (
@@ -482,12 +492,15 @@ export async function setConversion(
           }
           extra.targetX = tgt.x;
           extra.targetY = tgt.y;
-          // MODE BOOST : lancé avec < 1 u restant — TOUT est brûlé d'un
-          // coup, la dérive passe à boostPc.
+          await settleStore(client, ship, nowMs);
           const tank = evalShipFuel(ship, nowMs);
-          if (tank.units < 1) {
+          const boost = kedgeFuel(tank.type, tank.units);
+          if (boost) {
             extra.boost = true;
-            await setTankBalance(client,ship,nowMs,0);
+            if (tank.units >= 1e-6) {
+              price = boost;
+              tankKey = Object.keys(price)[0];
+            }
           }
         }
         if (def.scanSnapshotTier) {
@@ -505,38 +518,18 @@ export async function setConversion(
           }
           extra.targetBodyId = nearest[0].id;
         }
-        // Intrants consommés À L'ACTIVATION (depuis la soute).
-        const cargo = { ...((ship.cargo ?? {}) as Record<string, number>) };
-        for (const [res, tons] of Object.entries(def.input)) {
-          if ((cargo[res] ?? 0) + 1e-9 < (tons as number)) {
-            throw new CommandError(
-              'insufficient_resources',
-              notices.reserveShort(res, Number(cargo[res] ?? 0).toFixed(1), tons),
-            );
-          }
+        const payload = { shipId, itemKey: input.itemKey, ...(tankKey && { tank: tankKey }) };
+        state = { runPct: 100, direction: 'forward', startedAtMs: nowMs, ...extra };
+        if (Object.keys(price).length) {
+          const work = await createWorkOrder(client, {
+            bodyId: null, shipId, kind: 'batch', payload, totalHours: processHours, timeScale, nowMs, cost: price,
+          });
+          state.workId = work.orderId;
+        } else {
+          state.processEndsAtMs = nowMs + (processHours * 3_600_000) / timeScale;
+          await enqueue(client, 'conversion_edge', new Date(state.processEndsAtMs + 1), payload);
         }
-        for (const [res, tons] of Object.entries(def.input)) {
-          cargo[res] = Math.max(0, (cargo[res] ?? 0) - (tons as number));
-          if (cargo[res]! <= 1e-9) delete cargo[res];
-        }
-        ship.cargo = cargo;
-        await client.query(`UPDATE ships SET cargo = $2 WHERE id = $1`, [
-          shipId,
-          JSON.stringify(cargo),
-        ]);
-        const endsAtMs = nowMs + (processHours * 3_600_000) / timeScale;
-        state = {
-          runPct: 100,
-          direction: 'forward',
-          processEndsAtMs: endsAtMs,
-          startedAtMs: nowMs,
-          ...extra,
-        };
         conversions[input.itemKey] = state;
-        await enqueue(client, 'conversion_edge', new Date(endsAtMs + 1), {
-          shipId,
-          itemKey: input.itemKey,
-        });
       }
     } else {
       if (input.runPct === 0) {
@@ -578,6 +571,12 @@ export async function setConversion(
       if (state && state.runPct > 0) {
         await scheduleContinuousEdge(client, ship, input.itemKey, state, nowMs, timeScale);
       }
+    }
+    if (state?.workId) {
+      // A receipt may announce a real alarm, but never stores a timer
+      // that could complete this process without earning its inputs.
+      const { rows: [job] } = await client.query('SELECT due_at FROM works WHERE id=$1', [state.workId]);
+      if (job?.due_at) return { state: { ...state, processEndsAtMs: job.due_at.getTime() } };
     }
     return { state };
   });

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 import { reviewDescent, landingRights } from './combatDescent.js';
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
@@ -51,6 +52,7 @@ import {localPlan} from './colonyPlan.js';
 import {activeBattles} from './activeBattles.js';
 import { stationInfo } from './fleetTactics.js';
 import { shipVoices, unitVoices } from './voices.js';
+import { recentGround } from './groundReports.js';
 import { recentSalvo } from './combatReports.js';
 import { ammoStore, ammoView } from './garrisonAmmo.js';
 
@@ -163,7 +165,8 @@ async function operations(c: CombatReader, playerId: string): Promise<CombatOper
   const { rows } = await c.query(
     `SELECT o.*,s.name AS actor,coalesce(t.name,b.name) AS target FROM combat_operations o
        JOIN ships s ON s.id=o.actor_id LEFT JOIN ships t ON t.id=o.target_id
-       LEFT JOIN bodies b ON b.id=o.body_id WHERE o.owner_id=$1 OR o.defender_id=$1
+       LEFT JOIN bodies b ON b.id=o.body_id WHERE (o.owner_id=$1 OR o.defender_id=$1)
+        AND NOT EXISTS (SELECT FROM ground_operations g WHERE g.id=o.id)
        ORDER BY o.due_at,o.id`, [playerId],
   );
   return rows.map((o) => ({
@@ -315,6 +318,7 @@ export async function combatBoard(c: CombatReader, playerId: string, nowMs = Dat
     militaryAuthority: await hasMilitaryAuthority(c, playerId),
     ships,wings,...(wingSupport.length&&{wingSupport}),contacts,battles:await activeBattles(c,playerId,nowMs,ships,contacts,wings,targets),
     worlds: await managedWorlds(c, playerId), targets,
+    groundAlert: await recentGround(c, playerId, nowMs),
     operations: await operations(c, playerId), dumping: await visibleDumps(c, scopes, nowMs),
     harvesting: await visibleHarvests(c, playerId, scopes, nowMs),
     latestSalvo: await recentSalvo(c, playerId, nowMs),

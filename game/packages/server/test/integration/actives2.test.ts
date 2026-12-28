@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O6-21 | docs/OVERHAUL.md §O6.21 | docs/FLIGHT.md §3 | docs/GAME_BOOK.md §14 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
@@ -9,7 +11,7 @@
  * gravity_sling (départ ≤ 8 pc d'une étoile : vitesse contre dégâts),
  * ram_scoop (récolte de traversée de champ CONTRE usure), jump_primer
  * (charge libre → boost ×1,5 pendant 3× la charge), kedge_winch (5 pc
- * sans carburant ; MODE BOOST < 1 u : tout brûlé, 10 pc), cryo pod
+ * sans carburant ; MODE BOOST < 1 u : reliquat brûlé au fil du halage, 10 pc), cryo pod
  * (stase : survie gelée, réveil 10 min, L1 immobile ; L2 autopilote
  * voyage en stase, irréveillable), deep_scan_pulse (instantané L3
  * persisté du corps sous scan).
@@ -18,6 +20,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { GRAVITY_SLING, HULLS, RAM_SCOOP, starFieldRadiusPc } from '@atg/shared';
+import { CombatSite } from './combatFixtures.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
@@ -210,16 +213,20 @@ describe('W9e — jump_primer et kedge_winch', () => {
     await forceBatchTerm(k1, 'kedge_winch');
     const s1 = await ship(k1);
     expect(Number(s1.x)).toBeCloseTo(starX + 405, 1); // 5 pc vers la cible
-    // MODE BOOST : < 1 u restant — tout brûlé, dérive 10 pc.
+    // MODE BOOST : < 1 u restant — reliquat prélevé au fil du travail, dérive 10 pc.
     const k2 = await shipAt(`v-k2-${run}`, ['kedge_winch'], starX + 400, starY + 20, { fuel: 0.5 });
     await setConversion(
       pool, owner, k2,
       { itemKey: 'kedge_winch', runPct: 100, target: { x: starX + 500, y: starY + 20 } },
       { timeScale: 1 },
     );
-    expect(Number((await ship(k2)).fuel.cold ?? 0)).toBe(0); // tout brûlé
-    await forceBatchTerm(k2, 'kedge_winch');
+    const ordered = await ship(k2);
+    expect(ordered.fuel.cold).toBe(0.5);
+    const job = ordered.conversions.kedge_winch.workId;
+    expect(job).toBeTruthy();
+    await new CombatSite(pool).edge('conversion_edge', { workId: job });
     const s2 = await ship(k2);
+    expect(s2.fuel.cold).toBe(0);
     expect(Number(s2.x)).toBeCloseTo(starX + 410, 1); // 10 pc
   });
 });
