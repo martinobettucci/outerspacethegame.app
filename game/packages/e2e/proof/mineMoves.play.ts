@@ -148,7 +148,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await open(9);
       for (const active of [false, true]) {
         const tag = '06-preserves-' + running(active);
-        const lines = panel.getByTestId('farm-lines'), row = lines.locator('[data-food="food_2"]');
+        const lines = panel.getByTestId('farm-lines'), row = lines.locator('li[data-food="food_2"]');
         const toggle = row.locator('.farm-line__keys').getByRole('button').first();
         await wheelTo(toggle);
         await press(toggle);

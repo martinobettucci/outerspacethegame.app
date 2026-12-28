@@ -123,6 +123,9 @@
   margin: 2px 0 0;
   letter-spacing: 0.015em;
 }
+.work-badge h2::first-letter {
+  text-transform: uppercase;
+}
 .work-badge h2 span {
   color: var(--orange);
   font: 500 0.89em var(--font-mono, monospace);
