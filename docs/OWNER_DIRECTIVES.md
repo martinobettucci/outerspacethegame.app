@@ -391,3 +391,4 @@ with the owner.
   (2) What may change hands: resources; items, that is accessories, ship parts and packed vehicles; people and characters. Not whole ships.
   (3) After an attack during a meeting, only the victim knows. No public record.
   (4) A new account that docks for a trade: accepted proposal, « its docked ships are at risk ». After a clear warning only the ships at the meeting lose the shield, until they leave. Its worlds stay protected.
+- **10:20 · Filters of the announcements (O3.14, still in discussion).** Three filters that combine: « known », someone visible in my radar; « reachable », someone within reach of any of my fleets; and any chosen resource, item, accessory or plan that I am looking for. Example: this item, reachable.
