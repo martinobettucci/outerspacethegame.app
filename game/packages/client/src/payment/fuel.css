@@ -220,10 +220,13 @@ fieldset.fuel-policy {
   outline-offset: 3px;
 }
 .fuel-tender__exception { display: grid; gap: 8px; }
-.fuel-tender__exception input[type=checkbox] {
+/* The 44 px target is the label. A host screen must not stretch its box. */
+.fuel-tender .fuel-tender__exception input[type=checkbox] {
   flex: 0 0 20px;
   width: 20px;
   height: 20px;
+  min-height: 0;
+  margin: 0;
   padding: 0;
   accent-color: var(--light-warm);
 }

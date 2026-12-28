@@ -12181,7 +12181,10 @@ entire payment comes from the hold.
 
 The boundary checks, signature checks and bill tests pass in both
 languages where relevant. The configuration checks and type checks
-cover the six planned views. Two deployment guard files are outside
-the final server run. Migration 152, settlement and simultaneous
-requests at both speeds, the played journey and review of its pictures
-still need the coordinator. O3.9 stays open.
+cover the six planned views. Migration 152, the settlements and the
+simultaneous requests pass at both speeds, and the played journeys of the
+fuel payments pass in both languages on three windows. With no ore left in
+the census a missing tonne costs more than 30 T: the captain must accept it.
+On a phone the ship panel stretched the box of that acceptance to 44 px and
+cut it. The label is the target, the box keeps 20 px. O3.9 waits for the
+full browser campaign.

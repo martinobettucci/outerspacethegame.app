@@ -11,7 +11,7 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  ALL_RESOURCE_IDS, PORT_MARGIN, AUCTION_HOURS, AUCTION_SECOND_PRICE_BUMP, AUTO_TRADE_MAX_COST_PER_T, CHARTER_CELLS, CHARTER_FOUNDERS, podPrices, STAR_FUELS, type FuelGuard, type FuelLimits, type FuelTerms, type ResourceId, type StarFuel,
+  ALL_RESOURCE_IDS, PORT_MARGIN, AUCTION_HOURS, AUCTION_SECOND_PRICE_BUMP, AUTO_TRADE_MAX_COST_PER_T, CHARTER_CELLS, CHARTER_FOUNDERS, DEFAULT_FUEL_CEILING_T, podPrices, STAR_FUELS, type FuelGuard, type FuelLimits, type FuelTerms, type ResourceId, type StarFuel,
 } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
@@ -1045,7 +1045,11 @@ describe('a port, a seller and a buyer (O3.12)', () => {
       const before = await s.totals();
       expect((await order(3, 2 * fair)).json().detail.key).toBe('notices.fuelCostChanged');
       near(before, await s.totals());
-      const paid = await order(3, 2 * next.ore.fuel_hot);
+      // Without any ore left, a missing tonne costs more than the default limit.
+      expect(next.ore.fuel_hot).toBeGreaterThan(DEFAULT_FUEL_CEILING_T);
+      expect((await order(3, 2 * next.ore.fuel_hot)).json().detail.key).toBe('notices.fuelPriceKept');
+      near(before, await s.totals());
+      const paid = await order(3, 2 * next.ore.fuel_hot, { cross: { maxFuelT: DEFAULT_FUEL_CEILING_T } });
       expect(paid.statusCode, paid.body).toBe(200);
       expect(paid.json().paidFuel.tons).toBeCloseTo(2 * next.ore.fuel_hot, 8);
       near(before, await s.totals());

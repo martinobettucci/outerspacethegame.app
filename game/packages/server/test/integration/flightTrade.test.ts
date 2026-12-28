@@ -364,7 +364,10 @@ it('reads the new ship limits en route and resumes the blocked purchase without 
   const done = await lab.cycle(id);
   expect(done).toMatchObject({ completed: 1, blocked: null });
   expect(done.progress.previous?.filter(item => item.action.startsWith('Sold '))).toHaveLength(1);
-  expect(await lab.quantity(away, 'fuel_cold')).toBeCloseTo(0.25, 9);
+  // The ship then idles above this world of its own, which feeds it from that fuel.
+  expect((await lab.row(
+    "SELECT evidence FROM economic_observations WHERE stream='fuel_payment' AND evidence->>'world'=$1", away.id)).evidence)
+    .toMatchObject({ resource: 'fuel_cells', fuel: 'fuel_cold', amount: expect.closeTo(0.25, 9) });
   expect(await lab.quantity(home, 'carbon')).toBeCloseTo(0.5);
   await lab.stop(id);
 });
@@ -414,7 +417,10 @@ it('does not strand a circuit by trading fuel from a half-full box for another b
   await lab.action(short, 'resume');
   expect(await lab.cycle(id)).toMatchObject({ completed: 1, blocked: null });
   expect((await lab.hull(id)).cargo).toEqual({ fuel_cold: 0.25 });
-  expect(await lab.quantity(away, 'fuel_cold')).toBeCloseTo(0.5, 9);
+  // The ship then idles above this world of its own, which feeds it from that fuel.
+  expect((await lab.row(
+    "SELECT evidence FROM economic_observations WHERE stream='fuel_payment' AND evidence->>'world'=$1", away.id)).evidence)
+    .toMatchObject({ resource: 'fuel_cells', fuel: 'fuel_cold', amount: expect.closeTo(0.5, 9) });
   expect(await lab.quantity(home, 'carbon')).toBeCloseTo(2, 9);
   await lab.stop(id);
 });
