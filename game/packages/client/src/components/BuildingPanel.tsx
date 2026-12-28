@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -56,6 +57,7 @@ import { GateScope } from "./GateScope";
 import { ColonyGrant } from './ColonyGrant';
 import type { PlanetDetail } from '../api';
 import { Analog } from './Hardware';
+import { waterPlant } from '../i18n/waterPlant';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”, §P2 “Building catalog”/“Industry” and §P4 “Markets”/“Docks”/“Manual channel”; docs/MASTER_PLAN.md §W2/§W6/§W7; docs/GAME_BOOK.md §9/§13/§14/§25; docs/DESIGN_GUIDE.md §5.1/§6/§8/§11; docs/DESIGN_SYSTEM_APP.md §5.1. */
@@ -1475,6 +1477,12 @@ export function BuildingPanel({
               <i className="people-unit" aria-hidden="true">{PEOPLE_UNIT}</i>
             </span>
           </label>
+          {building.key === 'waterworks' && (
+            <Analog kind="horizontal" name={peopleFieldName(lang, waterPlant[lang].crew)}
+              max={Math.max(1, crewLimit)} disabled={crewLimit === 0} step={1}
+              value={Math.min(crewLimit, Math.floor(workforce))} onValue={setWorkforce}
+              formatted={formatPeople(lang, Math.min(crewLimit, Math.floor(workforce)))} />
+          )}
           {illegalShift&&<small id={noticeId} className="shift-limit" role="alert">{legends.chooseUpTo} {formatPeople(lang, crewLimit)} {legends.wholeWorkers}</small>}
           <label className="ls-field">
             <span>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
@@ -59,6 +60,7 @@ export function siteVoices(
   service: Direction,
   ms: number,
   scale: number,
+  motor?: number,
 ) {
   const sources: Emission[] = [];
   const health = b.condition ? conditionAt(b.condition, ms, scale) : null;
@@ -71,7 +73,12 @@ export function siteVoices(
   // No activity, no sound (AUDIO_PLAN §14.2). The separator has a lower
   // motor and a lighter, quicker feed at the same spot. Equal total power.
   const power = open && duty > 0 ? (0.1 + 0.78 * duty) * (1 - 0.66 * (health?.severity ?? 0)) : 0;
-  if (b.key === 'mine' && b.recipe === GENERIC_MINE.recipe) {
+  if (b.key === 'waterworks') {
+    // The motor has already applied integrity and the coast. Fire and the
+    // building crew below remain separate, even at the same address.
+    const a = motor ?? (open ? duty : 0);
+    sources.push({ ...at, id: b.id, clip: b.key, power: .88 * a, rate: .86 + .16 * a, motor: a });
+  } else if (b.key === 'mine' && b.recipe === GENERIC_MINE.recipe) {
     sources.push(
       { ...at, id: b.id, clip: 'mine', power: power * 0.8, rate: 0.74 + 0.13 * duty },
       { ...at, id: b.id + '.sorter', clip: 'workshop', power: power * 0.6, rate: 0.96 + 0.18 * duty },
@@ -93,6 +100,7 @@ export function localIndustry(
   selectedId: string | null,
   ms: number,
   scale: number,
+  motor?: (id: string) => number | undefined,
 ) {
   const sources: Emission[] = [];
   let working = world.machining?.some((o) => o.status === 'running') ?? false;
@@ -112,6 +120,7 @@ export function localIndustry(
       common,
       ms,
       scale,
+      motor?.(b.id),
     );
     sources.push(...view.sources);
     working ||= view.working;

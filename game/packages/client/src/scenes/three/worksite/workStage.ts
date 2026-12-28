@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
@@ -10,6 +11,7 @@
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import * as T from 'three';
 import { isGenerator } from '@atg/shared';
+import { BuildingDrive } from '../architecture/buildingDrive';
 import { lights, seedOf, disposeTree } from '../atelier';
 import { buildStructure, surveyed } from '../colonyModels';
 import { deckCrew } from '../deckCrew';
@@ -45,9 +47,12 @@ import { WorkLens, type LensKey, type WorkAngle } from './workLens';
 
 import type { ListeningDesk } from '../../../audio/listeningDesk';
 import { sitePickup } from './microphone';
+import type { WaterPart } from '../../../i18n/waterPlant';
+import { waterPartAt } from './waterPick';
 import { createRenderer } from '../renderer';
 export type WorkFeed = {
   listener?: ListeningDesk;
+  selectPart?(part?: WaterPart): void;
   site: SiteReading;
   angle: WorkAngle;
   still: boolean;
@@ -74,6 +79,8 @@ export async function inspectWorksite(
   const seed = seedOf(b.id);
   const create = await equipment[mechanismFor(b)]();
   if (stop.aborted) return;
+  const motor = b.key === 'waterworks'
+    ? site.drives?.get(b.id) ?? new BuildingDrive(seed / 4294967296) : undefined;
   const renderer = createRenderer({
     canvas,
     powerPreference: 'high-performance',
@@ -106,14 +113,38 @@ export async function inspectWorksite(
   let heldTime = Date.now(),
     exposure = performance.now() + 500;
 
+  let tap: PointerEvent | undefined;
+  function begin(e: PointerEvent) {
+    tap = e.isPrimary && e.button === 0 && frame.angle === 'machine' ? e : undefined;
+  }
+  function drag(e: PointerEvent) {
+    if (tap && (tap.pointerId !== e.pointerId || Math.hypot(e.clientX - tap.clientX, e.clientY - tap.clientY) > 5))
+      tap = undefined;
+  }
+  function pick(e: PointerEvent) {
+    drag(e);
+    if (!tap || frame.angle !== 'machine' || !berth?.visible || !started) return;
+    tap = undefined;
+    const rect = canvas.getBoundingClientRect();
+    const ray = new T.Raycaster();
+    ray.setFromCamera(new T.Vector2(
+      2 * (e.clientX - rect.left) / rect.width - 1, 1 - 2 * (e.clientY - rect.top) / rect.height,
+    ), camera.rig.camera);
+    frame.selectPart?.(waterPartAt(berth, ray));
+  }
+
   function dispose() {
     if (dead) return;
     dead = true;
+    if (motor) motor.still = false;
     cancelAnimationFrame(pending);
     clearTimeout(alarm);
     stop.removeEventListener('abort', dispose);
     document.removeEventListener('visibilitychange', visibility);
     canvas.removeEventListener('webglcontextlost', fail);
+    canvas.removeEventListener('pointerdown', begin);
+    canvas.removeEventListener('pointermove', drag);
+    canvas.removeEventListener('pointerup', pick);
     observer?.disconnect();
     detach?.();
     geographic?.sway?.dispose();
@@ -138,6 +169,7 @@ export async function inspectWorksite(
     }
   }
   function visibility() {
+    motor?.suspend();
     previous = undefined;
     invalidate();
   }
@@ -159,8 +191,12 @@ export async function inspectWorksite(
     }
     previous = frozen ? undefined : now;
     try {
+      if (motor) {
+        motor.still = frame.still;
+        motor.sample(now * .001, frame.site.load, frame.reduced);
+      }
       render(now);
-      ear?.place(frame.site, camera, Date.now());
+      ear?.place(frame.site, camera, Date.now(), motor?.activity);
       if (first) {
         first = false;
         ready();
@@ -169,7 +205,7 @@ export async function inspectWorksite(
       fail();
       return;
     }
-    if (!frozen) invalidate();
+    if (!frozen || motor?.changing) invalidate();
     // A calm picture draws nothing by itself. It wakes for the next stage.
     clearTimeout(alarm);
     const due = frame.reduced && !frame.still ? progressOf(frame.site, Date.now()).turnsAt : null;
@@ -201,7 +237,7 @@ export async function inspectWorksite(
     // camera and the sound stay.
     const raise = (at: number) => {
       const reading = frame.site, now = reading.building, { stage, goal } = progressOf(reading, at);
-      const idle = now.status === 'active' && !isGenerator(now.key) && reading.load === 0 ? 'idle' : now.status;
+      const idle = now.status === 'active' && !motor && !isGenerator(now.key) && reading.load === 0 ? 'idle' : now.status;
       const next = buildStructure(now.key, now.level, climate, idle, plantRecipe(now),
         stage === 'finished' ? undefined : { stage, goal, live: true, suspended: now.works?.state === 'suspended' }, cropsOf(now));
       const machines: Machines | undefined = next.userData.machines;
@@ -209,7 +245,7 @@ export async function inspectWorksite(
       next.position.set(houseX, 0.061, 0);
       dress = dressCondition(next, now, reading.frozenAt, reading.staffed, 0);
       signal = utilitySignals(next, now, reading.load > 0);
-      lamps = next.userData.skyMachine ? siteLamps(next) : undefined;
+      lamps = next.userData.skyMachine || next.userData.waterPlant ? siteLamps(next) : undefined;
       if (house) disposeTree(house);
       scene.add((house = next));
       next.updateMatrixWorld();
@@ -264,10 +300,10 @@ export async function inspectWorksite(
       }
     };
     let cover = 0, elapsed = 0;
-    actor = create(seed, cropsOf(b), b.level, climate);
+    actor = create(seed, cropsOf(b), b.level, climate, plantRecipe(b));
     berth = dockMachine(actor);
     actor.tick(0, site.load, initial.reduced, site.worldId && actor.group.userData.skyMachine
-      ? skyNow({ id: site.worldId, climate, artificial: orbital }, initial.reduced) : undefined);
+      ? skyNow({ id: site.worldId, climate, artificial: orbital }, initial.reduced) : undefined, motor);
     berth.visible = equipped(site, Date.now());
     const top = machineTop(berth);
     camera = new WorkLens(height, top);
@@ -279,6 +315,7 @@ export async function inspectWorksite(
     if (platform) scene.add(platform.root);
     const yard = serviceYard(climate);
     const drive = machineDrive(actor, yard);
+    const yardLights = motor ? siteLamps(yard, true) : undefined;
     scene.add(yard, berth);
     picture = new Picture(
       renderer,
@@ -310,18 +347,20 @@ export async function inspectWorksite(
       invalidate();
     }
     render = () => {
-      const still = frame.reduced,
-        load = frame.site.load;
+      const still = frame.reduced || (motor !== undefined && frame.still),
+        load = motor?.activity ?? frame.site.load;
       const rig = camera.rig;
       if (!frame.still || first || still) {
         actor!.serve?.(cropsOf(frame.site.building) ?? []);
         const weather = frame.site.worldId && (lamps || actor!.group.userData.skyMachine)
           ? skyNow({ id: frame.site.worldId, climate, artificial: orbital }, still) : undefined;
-        drive(seconds, load, still, frame.site.building, weather);
+        drive(seconds, load, still, frame.site.building, weather, motor);
         turnPage(still ? Date.now() : heldTime, Math.min(0.1, seconds - elapsed), still);
         elapsed = seconds;
-        signal(seconds, weather, still, load);
-        if (weather) lamps?.(Math.max(0, -weather.sun.height), load);
+        signal(seconds, weather, still, load, motor);
+        const night = Math.max(0, -(weather?.sun.height ?? 0));
+        lamps?.(night, load);
+        yardLights?.(night, load);
         dress?.(seconds, heldTime, frame.site.scale, still);
         machinery.tick(seconds, still);
         // The crew kneels at its tools and stands up to guide a load.
@@ -333,6 +372,11 @@ export async function inspectWorksite(
       sea?.update(seconds, rig.camera, sun);
       picture!.draw(scene, rig.camera, exposure);
     };
+    if (motor && initial.selectPart) {
+      canvas.addEventListener('pointerdown', begin);
+      canvas.addEventListener('pointermove', drag);
+      canvas.addEventListener('pointerup', pick);
+    }
     detach = camera.attach(canvas, invalidate);
     observer = new ResizeObserver(resize);
     observer.observe(canvas);
@@ -357,6 +401,7 @@ export async function inspectWorksite(
         if (frame.angle !== next.angle) camera.select(next.angle);
         if (next.still !== frame.still || next.reduced !== frame.reduced) previous = undefined;
         frame = next;
+        if (motor) motor.still = frame.still;
         invalidate();
       },
     };

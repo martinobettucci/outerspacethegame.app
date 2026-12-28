@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 # AUDIO PLAN — music, ambience & selection SFX (player-facing sound)
 
@@ -9,7 +10,7 @@
 >
 > This document is the single spec for that layer: contract, generation
 > source, mix policy and acceptance criteria. Backlog units: P0.3-audio,
-> O1.37, O1.45, O1.78 and O1.96.
+> O1.37, O1.45, O1.78, O1.90, O1.91 and O1.96.
 
 ## Catalogue in play
 
@@ -897,6 +898,7 @@ recording takes a new line there.
 | Thing | Recording | Submitted by |
 |---|---|---|
 | 31 buildings | `ambience/<building>` | colony, site monitor, room |
+| Water plant (O1.91) | One existing `ambience/waterworks` loop per station, with its motor | colony or site monitor, same id and priority given to the open monitor |
 | Generic mine (O5.34) | `ambience/mine` at a lower pitch with the lighter `ambience/workshop` drive, one local mix at the separator | colony and site monitor |
 | 9 hulls, personal ship, probe | `machine/<hull>` | chart, hull monitor, colony (hulls drawn on the ground and at berths), rooms, unit and hull profile |
 | 6 ground units | `machine/<unit>` | colony (posts of the garrison), unit profile, replayed encounter of Defense |
@@ -905,9 +907,17 @@ recording takes a new line there.
 | Fire, repair, construction, thrust, braking | `machine/fire`, `repair`, `building`, `hot`, `coast` | colony, monitor, chart |
 
 A thing whose activity is zero is silent: an idle or closed building, an
-unpowered unit, a stored or stranded hull. Its loop slows and dies in about a
-second and a half. A sound that only leaves the picture fades at once, as
-before.
+unpowered unit, a stored or stranded hull. A loop without its own brake
+slows and dies in about a second and a half. A sound that leaves the
+picture fades at once.
+
+The water plant uses the brake in [ANIMATION §21](ANIMATION.md#21-the-water-plant-o191).
+With activity A, its level before the camera is 0.88 × A and its playback
+rate is 0.86 + 0.16 × A. Below A = 0.2, ease the near floor and the retreat
+of nature down to zero with the same cubic curve. At rest release the voice
+without another spin down. Keep the line audible under Reduce or Still.
+Keep fire, repair and construction on their own strips. Pump strokes, taps,
+splashes and footsteps have no individual recordings.
 
 ### 14.3. Evidence
 
@@ -915,6 +925,8 @@ before.
 unit, the level near and far from the loudness of its recording, against the
 score and nature; it also proves the silence at zero, the voice limit and the
 separate faders. `proof/nearSound.play.ts` measures the same families at the
-output of the browser. It compares families with the ear weighting of loudness
+output of the browser. The journey `proof/waterMoves.play.ts` also records
+the approach, inspection, stop and restart in both languages and keeps
+each measured level beside the film. The meter compares families with the ear weighting of loudness
 measurement (a high shelf at 1.7 kHz, a high-pass at 38 Hz) and prints the plain
 levels beside it: the score carries far more low energy than the loops.

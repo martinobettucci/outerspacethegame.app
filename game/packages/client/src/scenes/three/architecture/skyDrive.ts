@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §§14.138, 14.143–14.145 | docs/MOVEMENTS.md §§30–31 | docs/VARIANTS.md */
 import { Quaternion, Vector3, type Group, type Object3D } from 'three';
 import { SOLAR_SKY, type SkyPicture } from '@atg/shared';
+import { VisibleClock } from './buildingDrive';
 import { rad } from '../atelier';
 
 export type SkyDrive = (seconds: number, sky: SkyPicture, activity: number, still: boolean) => void;
@@ -17,11 +19,11 @@ export function skyDrive(model: Object3D): SkyDrive | undefined {
   const wheel = head?.getObjectByName('wheel') as Group | undefined;
   const blades = wheel?.children.filter(arm => arm.name.startsWith('spar-')).map(arm => arm.children[0]!) ?? [];
   const aim = new Vector3(), normal = new Quaternion();
-  let last: number | undefined, first = true;
+  const clock = new VisibleClock();
+  let first = true;
   return (time, sky, activity, still) => {
-    if (activity <= 0 || still) { last = undefined; return; }
-    const dt = last == null ? 0 : Math.min(.2, Math.max(0, time - last));
-    last = time;
+    const dt = clock.step(time, still || activity <= 0);
+    if (activity <= 0 || still) return;
     const ease = first ? 1 : 1 - Math.exp(-4 * dt);
     first = false;
     const storm = SOLAR_SKY[sky.weather] === SOLAR_SKY.thunderstorm;

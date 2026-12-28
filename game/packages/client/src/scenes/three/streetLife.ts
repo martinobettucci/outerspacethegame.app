@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 import { portService } from './workingPorts';
@@ -42,7 +43,7 @@ export function streetLife(
     const sites: Site[] = inhabitedLots(planet, plots);
     ports.update(sites, planet.buildings);
     const shape = sites.map((s) => s.id).join('-');
-    const changes = sites.map((s) => s.use + s.load).join(',');
+    const changes = sites.map((s) => s.use + s.load + (s.drawOff ? '/tap' : '')).join(',');
     const people = planet.population <= 0 ? 0 : Math.min(1200, Math.ceil(planet.population / 10) * 10);
     if (shape === plan && changes === employment && residents === people) return;
     if (shape !== plan || !routes) {

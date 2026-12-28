@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
@@ -100,6 +101,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Forecast of the settings | The panel gives the output and the use of the previewed team and rate, by the rule of the server | 2026-12-27 | [DESIGN_SYSTEM_APP §14.140](DESIGN_SYSTEM_APP.md) | built, played; full campaign left | O1.86 |
 | Accessories in the constellation | Each accessory a world can study is a small key under the building that makes it, unlocked from there | 2026-12-27 | [DESIGN_SYSTEM_APP §14.141](DESIGN_SYSTEM_APP.md) | built, played; full campaign left | O1.87 |
 | Payment over time | Whatever lasts takes its goods as it progresses, a missing good stops it, abandoning gives back half of what was taken | 2026-12-27 | [DESIGN_GUIDE §6.0](DESIGN_GUIDE.md) | constructions, levels and trips built, played, full campaign left; the other works decided | O5.28, O5.29, O2.52 |
+| Water plant | One working line per site for both views, light and sound. Heavy water has a return bend. The sight tubes show flow. | 2026-12-28 | [MOVEMENTS §01](MOVEMENTS.md#01--waterworks) · [ANIMATION §21](ANIMATION.md#21-the-water-plant-o191) | served, proof open | [O1.91](BACKLOG.md#O1-91) |
 | Buildings that stack | Fifteen can be repeated, fourteen are single | 2026-07-20 | [DESIGN_GUIDE §5.1](DESIGN_GUIDE.md#51-building-catalog-v0--complete-every-effect-tune) | served | – |
 | Telescope | One per world, on a plot, range by level | 2026-07-20 | [DESIGN_GUIDE §5.1](DESIGN_GUIDE.md#51-building-catalog-v0--complete-every-effect-tune) | served | – |
 | Building and installing | Made where allowed, installed anywhere | 2026-07-12 | [GAME_BOOK §9](GAME_BOOK.md#9-buildings-autonomous-policy-agents) | served | – |

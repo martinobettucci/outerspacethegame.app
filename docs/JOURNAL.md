@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
 <!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
 
@@ -12188,3 +12189,26 @@ the census a missing tonne costs more than 30 T: the captain must accept it.
 On a phone the ship panel stretched the box of that acceptance to 44 px and
 cut it. The label is the target, the box keeps 20 px. O3.9 waits for the
 full browser campaign.
+
+## 2026-12-28 · The water plant draws a sample (O1.91)
+
+The planet and the inspection read one motor. Time follows the effective
+shift, with a brake shared by the moving parts, lights and recording. A
+sample has to reach the water even on a slow shift. The outlet seats before
+the valve opens. The inspector can name a part from its visible face or
+from the parts list. The heavy line carries a second bend. No local stock
+or vehicle order is available, so the tubes show circulation and the
+tanker stays at the outlet.
+
+The guard checks swept solids on thirty assemblies, with the two pads,
+neighbours and moorings checked after placement. Forty working sites take
+440 colour and shadow calls together, against 445 for the reference. The
+local CPU update increases from 0.022 to 1.676 ms at the median. See
+[MOVEMENTS](MOVEMENTS.md#forty-buildings-in-view) for the timing method,
+triangle counts and limits of this measurement.
+
+Client and journey types, the client build, 11,136 client tests, 91
+configuration checks and seven variant checks pass. The local shift
+tests cover ×1 and ×3600. The service test at both speeds, the camera
+test and the six recorded visits await the local campaign. Sound,
+pictures and graphics performance still need review.

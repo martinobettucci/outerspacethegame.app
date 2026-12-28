@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 (parts named for the works) */
 /** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 (opening of a room) */
@@ -6,6 +7,7 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { paintSurface, type Finish, type Skin } from './surfaces';
+import { byMotion, recordParts, type Solid } from './jointSkin';
 import { carried, cornersOf, Moulds, welded, type Corners } from './corners';
 
 export const paint = {
@@ -33,11 +35,7 @@ export const paint = {
 export type XYZ = [number, number, number];
 export const TAU = Math.PI * 2;
 export const rad = (deg: number) => (deg * Math.PI) / 180;
-export function seedOf(s: string) {
-  let n = 5381;
-  for (const c of s) n = (Math.imul(n, 33) ^ c.charCodeAt(0)) >>> 0;
-  return n;
-}
+export { seedOf } from './seedOf';
 export function randomFrom(seed: number) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -109,7 +107,17 @@ const moulds = new Moulds();
 
 /** Batch by finish within each rigid assembly. A moving part has its own pivot. */
 export class Atelier {
-  private batches = new Map<Skin, Corners[]>();
+  private batches = new Map<Skin, Solid[]>();
+  private labelled = false;
+  private tag?: { label: string; motion?: Solid['motion'] };
+  /** Mark a bearing or a fixed contact before welding. Survey still sees
+   * the same individual shapes and their construction roles. */
+  mark(label: string, draw: () => void, motion?: Solid['motion']) {
+    const was = this.tag;
+    this.labelled = true;
+    this.tag = { label, motion };
+    try { draw(); } finally { this.tag = was; }
+  }
   constructor(
     readonly sides = 16,
     readonly density = 1.65,
@@ -174,6 +182,7 @@ export class Atelier {
     if (coating && !lathe) g.uv = projected(p, normal, coating.density ?? this.density, coating.phase);
     const skin = coating?.skin ?? finish ?? surface(color, lit);
     const parts = this.batches.get(skin) ?? [];
+    if (this.tag) Object.assign(g, this.tag);
     parts.push(g);
     this.batches.set(skin, parts);
     return this;
@@ -313,7 +322,9 @@ export class Atelier {
     this.batches.forEach((batch, skin) => {
       const emissive = skin === 'lamp';
       if (!batch.length) return;
+      if (this.labelled) batch.sort(byMotion);
       const merged = welded(batch);
+      if (this.labelled) recordParts(merged, batch);
       if (!emissive && this.sides >= 12 && !merged.hasAttribute('uv'))
         projectMetal(merged, this.density * (skin === 'service' ? 1.25 : 1));
       batch.length = 0;

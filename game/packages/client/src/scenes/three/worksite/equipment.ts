@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
@@ -5,16 +6,17 @@
 import type { Group } from 'three';
 import type { SkyPicture } from '@atg/shared';
 import type { Crop } from '../crops';
+import type { DriveFrame } from '../architecture/buildingDrive';
 import type { Mechanism } from './site';
 
 export interface Actuator {
   group: Group;
-  tick(seconds: number, activity: number, reduced: boolean, sky?: SkyPicture): void;
+  tick(seconds: number, activity: number, reduced: boolean, sky?: SkyPicture, frame?: DriveFrame): void;
   /** What a farm grows now. Its lines stop and start one by one. */
   serve?(crops: readonly Crop[]): void;
   dispose(): void;
 }
-type Factory = (seed: number, crops?: readonly Crop[], level?: number, climate?: string) => Actuator;
+type Factory = (seed: number, crops?: readonly Crop[], level?: number, climate?: string, recipe?: string | null) => Actuator;
 
 // Ship only the chosen mechanism to the inspection monitor.
 export const equipment: Record<Mechanism, () => Promise<Factory>> = {
@@ -27,6 +29,7 @@ export const equipment: Record<Mechanism, () => Promise<Factory>> = {
   groundHandler: async () => (await import('../machinery/groundHandler')).createGroundHandler,
   sweepArray: async () => (await import('../machinery/sweepArray')).createSweepArray,
   defenseTrack: async () => (await import('../machinery/defenseTrack')).createDefenseTrack,
+  waterStation: async () => (await import('../machinery/waterStation')).createWaterStation,
   supplySilo: async () => (await import('../machinery/supplySilo')).createSupplySilo,
   sunTracker: async () => (await import('../machinery/skyMachines')).createTracker,
   windRotor: async () => (await import('../machinery/skyMachines')).createRotor,

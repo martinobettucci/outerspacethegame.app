@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
@@ -1195,3 +1196,12 @@ exits and hover. Explain the active slot and the way to a fuel star
 for a probe. Describe what an immediate exception signs, why a
 delayed offer cannot use it, and how to remedy a stopped order. Keep
 the source of proposed rates private. Read figures from shared.
+
+## 10.145 — Water at work (O1.91)
+
+In both languages explain how to follow the channel, the sample and the
+outlet. Identify the heavy water return, the additional pump and the meter
+by their shapes. Distinguish the moving sight tubes from the world's stock.
+Explain the crew slider and Apply, how to restore a shift and how to ask
+what each part does. Tell the player why damage or missing inputs slow or
+stop the plant and how to recognise work in a still picture.
