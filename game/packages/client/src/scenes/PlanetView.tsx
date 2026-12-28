@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -332,12 +333,19 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const [gearInventory, setGearInventory] = useState<Awaited<ReturnType<typeof api.planetItems>> | null>(
     null,
   );
+  const gearRead = useRef(0);
   const refreshGear = useCallback(() => {
-    return api
-      .planetItems(planetId)
-      .then((r) => setGearInventory(r))
-      .catch(() => setGearInventory(null));
-  }, [planetId]);
+    const turn = ++gearRead.current;
+    return api.planetItems(planetId).then(r => {
+      if (turn !== gearRead.current) return;
+      drives.articles(r);
+      setGearInventory(r);
+    }).catch(() => {
+      if (turn !== gearRead.current) return;
+      drives.articles(null);
+      setGearInventory(null);
+    });
+  }, [planetId, drives]);
   useEffect(() => {
     refreshGear();
     const interval = setInterval(refreshGear, 4_000);
@@ -355,16 +363,18 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       const current = await api.planet(planetId, me?.player.id);
       const confirmed = shifts.take(read,current);
       if (!confirmed) return;
+      drives.observe(current);
       setPlanet(current);
       setError(null);
       report({type:"surface",world:current});
       confirmed.forEach(report);
     } catch (err) {
       if (!shifts.settle(read)) return;
+      drives.gap();
       const e = err as ApiError;
       setError(e.error === 'forbidden' ? 'forbidden' : 'generic');
     }
-  }, [planetId,me?.player.id,report,shifts]);
+  }, [planetId,me?.player.id,report,shifts,drives]);
   // After an order or a deadline, answers that left earlier describe the past.
   const refresh = useCallback(() => {
     shifts.supersede();

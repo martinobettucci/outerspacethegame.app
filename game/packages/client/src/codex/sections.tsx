@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
@@ -126,6 +127,7 @@ import { useBook } from './language';
 import { Passage } from './help';
 import { CODEX_FACTS } from './facts.ts';
 import { mineWords } from '../i18n/genericMine';
+import { serviceTools } from '../i18n/serviceTools';
 import { productionTools } from '../i18n/productionTools';
 import { waterPlant } from '../i18n/waterPlant';
 import { mealsCopy } from './mealsCopy';
@@ -580,6 +582,10 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <section data-part="mine-farm">
         <h4>{titleTerm(lang, 'mine')} · {titleTerm(lang, 'farm')}</h4>
         {productionTools[lang].guide.map(text => <p key={text}>{text}</p>)}
+      </section>
+      <section data-part="homes-stores">
+        <h4>{titleTerm(lang, 'residential')} · {titleTerm(lang, 'depot')} · {titleTerm(lang, 'warehouse')}</h4>
+        {serviceTools[lang].guide.map(text => <p key={text}>{text}</p>)}
       </section>
       <p>{c.buildings.stages(CODEX_FACTS.worksShares.structure, CODEX_FACTS.worksShares.semi)}</p>
       {import.meta.env.DEV && (

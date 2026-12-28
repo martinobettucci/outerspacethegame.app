@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
@@ -443,6 +444,57 @@ This checks saved switches, rates, crew, an exhausted deposit and a change of
 food. The client tests `productionClearance.test.ts` and `productionPick.test.ts`
 exercise real volumes and parts without a browser. `mixedCost.test.ts` measures
 forty plots under the same conditions as the water sample.
+
+For the homes, depot and warehouse (O1.91 and O1.94), use the same local
+proof setup. Seed a fresh migrated `atg_dev_proof_*` database and apply
+`game/packages/e2e/proof/storeMoves.sql` once for each run. Leave test
+endpoints off. This comparison fixture puts all three housing levels side
+by side for inspection. Ordinary play allows one residence per world.
+For the API check run
+`pnpm --filter @atg/e2e exec playwright test --config playwright.store.ts`
+from `game/` once with `TIME_SCALE=1` and once with `TIME_SCALE=3600`.
+The starter hauler takes and returns solids, liquid, gas and an item.
+The check reads both inventories and the saved teams after the orders.
+
+The campaign entry `storeMoves.play.ts` uses normal speed. Run each size
+(`wide`, `small`, `phone`) in English and French on a fresh copy. Keep the
+pictures, stereo take, MP4 and `stores/levels.json`. Check the occupied
+homes, the nine fitted lists and the change of both stocks on dismantling
+an item. Compare a staffed line with the same line at rest and check sound
+on approach, in inspection, under Still and on return. From the repository
+root with the local campaign settings, select the six visits with
+`node game/scripts/browserCampaign.mjs run --only storeMoves --keep`.
+For a single visit use `--only 'storeMoves.*#phone-fr$'`, for example.
+
+The paths below open one fitted scene on the development client. Select
+**Machinery** for the front assembly. Replace `lang=en` with `lang=fr`
+for **Machines**. The study has no inventory. Use the played scenes for
+real balances, loads and sound. Plot numbers start at zero in the SQL.
+
+| Plot | Scene | Development path | Touch | List |
+|---:|---|---|---|---|
+| 0 | `residential-1` | `/studies/yard/?lang=en&scene=residential-1` | Kitchen | Lift shaft |
+| 1 | `residential-2` | `/studies/yard/?lang=en&scene=residential-2` | Sleeping quarters | Laundry |
+| 2 | `residential-3` | `/studies/yard/?lang=en&scene=residential-3` | Common room | Heat recovery |
+| 3 | `depot-1` | `/studies/yard/?lang=en&scene=depot-1` | Gas receiver | Feed screw |
+| 4 | `depot-2` | `/studies/yard/?lang=en&scene=depot-2` | Sieve | Stirrer |
+| 5 | `depot-3` | `/studies/yard/?lang=en&scene=depot-3` | Gas cooler | Circulation pump |
+| 6 | `warehouse-1` | `/studies/yard/?lang=en&scene=warehouse-1` | Storage aisle | Stacker crane |
+| 7 | `warehouse-2` | `/studies/yard/?lang=en&scene=warehouse-2` | Extra shelf | Packing press |
+| 8 | `warehouse-3` | `/studies/yard/?lang=en&scene=warehouse-3` | Cold room | Insulated shutter |
+
+Open `04-<scene>-site.jpeg` and `04-<scene>-inside.jpeg` side by side
+in the visit output, for instance `04-depot-2-site.jpeg` and
+`04-depot-2-inside.jpeg`. The same prefix gives `-cut.jpeg` for the
+lower face, `-side.jpeg`, `-rear.jpeg`, `-touched.jpeg` and `-chosen.jpeg`.
+In the film follow the lift on the occupied floors, a real withdrawal
+at `06-take-case`, the return of steel at `07-weighing` and the stop at
+`08-silent`. Keep the separate `stores/levels.json` with these readings.
+
+The client tests `serviceDrive.test.ts`, `servicePose.test.ts`,
+`serviceFrames.test.ts`, `frontDifference.test.ts` and
+`ServiceTools.test.tsx` need no browser. `mixedCost.test.ts` also
+measures the colony with all six families in frame.
 
 For weather by telescope (O2.53), `telescopeWeather.play.ts` uses a fresh seeded proof database at `TIME_SCALE=1` with `proof/telescopeWeather.sql`. On the chart, Demo opens Meridian’s bulletin without its solar output. The neighbour sees the level requirement on Daybreak. Each of `wide telescope weather`, `small telescope weather` and `phone telescope weather` covers both languages. Direct permission checks live in `test/integration/weather.test.ts` at both clock speeds.
 

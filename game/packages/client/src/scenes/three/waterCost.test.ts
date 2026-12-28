@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -61,18 +63,18 @@ it('keeps forty working sites within the tighter phone allowance, including shad
     for (const step of steps) step(at, still, staffed);
   };
   const run = update(false, true);
-  const working = measure(run);
+  const working = measure(run, 0, root);
   const matrices = placements(root, () => run(12.75));
   const changes = transfers(root, () => run(12.8));
   const measured = cost(root), last = writes(root);
   expect(last).toBeGreaterThan(0);
-  const held = measure(update(true, true), 13);
+  const held = measure(update(true, true), 13, root);
   expect(writes(root)).toBe(last);
   update(false, false)(26);
   update(false, false)(27);
   const parked = writes(root);
   expect(parked).toBeGreaterThan(last);
-  const stopped = measure(update(false, false), 28);
+  const stopped = measure(update(false, false), 28, root);
   expect(writes(root)).toBe(parked);
   const dark = cost(root);
   expect(dark.colour).toBe(measured.colour - buildings.length * 2);
@@ -86,7 +88,10 @@ it('keeps forty working sites within the tighter phone allowance, including shad
   // The attribute index alone must save transfers without losing a face.
   expect(measured.faces).toBe(559472);
   expect(measured.depth).toBe(541120);
-  expect(changes.bytes).toBeLessThan(2_512_080);
+  expect(changes.bytes).toBeLessThan(1_803_000);
+  expect(working.peakBytes).toBeLessThan(1_803_000);
+  expect(working.peakRanges).toBeLessThanOrEqual(280);
+  expect(held.peakBytes + stopped.peakBytes).toBe(0);
   expect(yard.root.children).toHaveLength(0);
   disposeTree(root);
 }, 20000);
@@ -105,7 +110,7 @@ it('counts and releases the selected machine alone on repeat visits', () => {
     try {
       expect(live).toBeGreaterThan(0);
       if (visit === 5) {
-        const working = measure(at => actor.tick(at, 1, false, undefined, motor.sample(at, 1, false)));
+        const working = measure(at => actor.tick(at, 1, false, undefined, motor.sample(at, 1, false)), 0, berth);
         console.info('Selected L3 heavy-water machine', cost(berth), 'CPU ms', working);
       } else actor.tick(0, 0, false);
     } finally { actor.dispose(); }

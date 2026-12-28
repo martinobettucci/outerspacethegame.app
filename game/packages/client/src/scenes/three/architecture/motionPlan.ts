@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 import { Box3, BufferAttribute, DynamicDrawUsage, Mesh, Vector3, type Group, type Object3D } from 'three';
 import type { FoodId } from '@atg/shared';
@@ -81,16 +82,19 @@ export class MotionPlan<P extends { time: number; engaged: number }> {
       return (p: P) => update(joint, p);
     });
     actions.push(...this.carriers);
-    let last = -1, pressure = -1, gust = -1, phase = -1, engaged = -1;
+    let last = -1, stock = -1, pressure = -1, gust = -1, phase = -1, engaged = -1;
     return (reading: DriveFrame, wind: number, hold: boolean, initialise: boolean) => {
-      if ((hold || reading.still) && last >= 0) return false;
+      if ((hold || reading.still) && last >= 0 &&
+          (!reading.store?.picture || stock === reading.store.revision)) return false;
       const frame = this.food ? reading.lines?.[this.food] ?? reading : reading;
       const activeWind = frame.pressure ? wind : 0;
-      if (last === frame.seconds && pressure === frame.pressure && phase === frame.phase &&
+      const revision = frame.store?.revision ?? 0;
+      if (stock === revision && last === frame.seconds && pressure === frame.pressure && phase === frame.phase &&
           gust === activeWind && engaged === frame.engaged) return false;
       const pose = cycle(frame, this.level, activeWind);
       for (const step of actions) step(pose);
       last = initialise ? -1 : frame.seconds;
+      stock = revision;
       phase = frame.phase;
       engaged = frame.engaged;
       pressure = frame.pressure;

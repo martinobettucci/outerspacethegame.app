@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
@@ -52,6 +53,7 @@ import type { WorkStage } from '../scenes/three/worksite/workStage';
 import type { LensKey, WorkAngle } from '../scenes/three/worksite/workLens';
 import './WorkshopMonitor.css';
 
+import { isStore } from '../scenes/three/architecture/stockReadings';
 import { useAudio } from '../audio/useAudio';
 import type { ListeningDesk } from '../audio/listeningDesk';
 import { crewWords } from '../i18n/construction';
@@ -67,7 +69,7 @@ interface Feed {
   sampleControl?: ReactNode;
 }
 
-function status({ lang, site, reason }: Feed, now: number) {
+function status({ lang, site, reason }: Feed, now: number, duty: number) {
   const b = site.building,
     fr = lang === 'fr';
   if (site.frozenAt != null) return fr ? 'Monde sous scellés' : 'World sealed';
@@ -83,7 +85,7 @@ function status({ lang, site, reason }: Feed, now: number) {
   }
   const stop = site.power?.reading.reasons.stop;
   if (stop) return powerLabels[lang].reasons[stop];
-  if (site.load > 0) return fr ? 'En service' : 'Running';
+  if (duty > 0) return fr ? 'En service' : 'Running';
   if (!site.staffed) return fr ? 'Site inhabité' : 'Uninhabited';
   if (b.limiting && b.limiting !== 'ok' && reason) return reason;
   if (b.recipe && b.runPct === 0) return fr ? 'Production suspendue' : 'Production paused';
@@ -145,7 +147,9 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
   const detail = mechanismLabels[mechanismFor(b)][fr ? 1 : 0];
   const now = useGameClock();
   const current = angle !== 'machine' ? label : equipped(site, now) ? detail : worksLabels[lang].stores;
-  const state = status(props, now);
+  // A staffed store can wait a long time for the next real movement.
+  const duty = site.works ?? (isStore(b.key) ? site.drives?.get(b.id)?.activity ?? 0 : site.load);
+  const state = status(props, now, duty);
   // A photograph shows a building that stands. A bare site has none.
   const works = progressOf(site, now), bare = works.stage !== 'finished' && !works.goal;
   const paused = still || reduced;
@@ -248,7 +252,7 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
               {label} <span> {levelMark(lang, b.level)}</span>
             </h2>
           </div>
-          <div className="work-duty" data-on={(site.works ?? site.load) > 0}>
+          <div className="work-duty" data-on={duty > 0}>
             <strong>
               <i />
               {state}

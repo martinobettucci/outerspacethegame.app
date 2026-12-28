@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
@@ -902,6 +903,8 @@ recording takes a new line there.
 | Water plant (O1.91) | One existing `ambience/waterworks` loop per station, with its motor | colony or site monitor, same id and priority given to the open monitor |
 | Pit or gas well (O1.91) | One `ambience/mine` loop for extraction and handling | colony or site monitor, same site id |
 | Farm (O1.91) | `ambience/farm` at a different pitch per fitted food | colony or site monitor, same site and food ids |
+| Homes (O1.91) | `ambience/residential` follows occupancy, even without a birth service team | colony or site monitor, same site id |
+| Depot and warehouse (O1.91) | `ambience/depot` or `ambience/warehouse` only during actual handling and braking | colony or site monitor, same site id |
 | Generic mine (O5.34) | `ambience/mine` at a lower pitch with the lighter `ambience/workshop` drive, one local mix at the separator | colony and site monitor |
 | 9 hulls, personal ship, probe | `machine/<hull>` | chart, hull monitor, colony (hulls drawn on the ground and at berths), rooms, unit and hull profile |
 | 6 ground units | `machine/<unit>` | colony (posts of the garrison), unit profile, replayed encounter of Defense |
@@ -933,6 +936,15 @@ line at rest gives no voice. The same voice keys follow the camera
 through a visit. Keep the existing limit of eight nearby voices. See
 [MOVEMENTS](MOVEMENTS.md#02--mine) for the individual sounds still missing.
 
+For [homes and stores](ANIMATION.md#24-homes-and-stores-o191-o194), use the
+same level and speed as the water motor, including its brake. Inventory alone
+makes no noise. Only one eligible line speaks for a change of the common
+reserve. A held picture keeps its voice until the motor stops. The room
+has its own listening rule in §13. No separate recording exists for the
+lift, shuttle, washing, blinds, fans, rollers, scale, hoppers, valves,
+hoist, doors, truck, forks, crane, wash drum, exchanger, screw, screen,
+stirrer, circulation pump, piston, sorting conveyor, press, stacker or cooler.
+
 ### 14.3. Evidence
 
 `client/src/audio/nearSound.test.ts` computes, for every building, hull and
@@ -944,6 +956,9 @@ the approach, inspection, stop and restart in both languages and keeps
 each measured level beside the film. The mine and farm journey
 `proof/mineMoves.play.ts` shares its capture and level meters. It also checks
 the sorter’s pair, the dry pit and the individual voices before, during and
-after a stop of the preserves line. The meter compares families with the ear weighting of loudness
+after a stop of the preserves line. The same capture in `proof/storeMoves.play.ts`
+covers approach to the homes, a held lift, both stores at rest, a withdrawal,
+a receipt and a crew stop. Those recordings and their review are pending.
+The meter compares families with the ear weighting of loudness
 measurement (a high shelf at 1.7 kHz, a high-pass at 38 Hz) and prints the plain
 levels beside it: the score carries far more low energy than the loops.

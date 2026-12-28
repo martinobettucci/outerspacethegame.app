@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
@@ -12365,3 +12366,39 @@ calls only at worlds. No world lies on the 218.5 pc between Velix and Rysh,
 and a full small tank carries the loaded ship about 150 pc. The career now
 fits the larger tank, tops it up from a probe beside the port before the
 party boards, then crosses in one leg.
+
+## 2026-12-28 · The occupied homes and the two stores (O1.91, O1.94)
+
+The lift and shuttle follow the occupied share of the world. The windows
+follow its evening. Both stores read the owner's balances. The three
+gauges distinguish solids, liquids and gases. The warehouse also checks
+free places or finished orders before moving a case. One eligible line
+shows a change to the shared reserve. Both cameras, the lamps and the
+existing loop read the same motor.
+
+Beside the building, the open floors reveal the lift and the plant room.
+The cut vessels reveal a screw, a stirrer and a gas piston above the pump
+gallery. In the warehouse, follow a case from the sorter to the moving
+mast and the shelf. Each level keeps the earlier equipment. Across nine
+pairs the front shares at most 0.50% of the parts of its building and
+at most 66.34% of its silhouette over 48 views.
+
+The checks cover the moving solids of 36 plots and nine interiors. They
+catch 16 deliberate faults, including a blade crossing its guard, a late
+shutter and a broken mast chain. Each language names 35 parts across
+86 fitted entries. The nine first touches pass 8,748 ray checks. A front
+uses at most seven colour draws and 16,748 colour triangles. A steady
+held pose requests no updates while the gauges follow the stock.
+
+In seven paired runs on forty plots, the water, mine and farm median
+falls from 2.103 to 1.994 ms. One step asks for 4,203,072 bytes against
+4,934,184 with identical triangle attributes. With all six families the
+median rises from 0.854 to 1.232 ms and the combined colour and shadow
+calls fall from 474 to 411. See the [counts and full strokes](MOVEMENTS.md#forty-buildings-in-view).
+
+Types and the build pass, with 11,520 client tests, 3,162 shared tests
+and 92 configuration checks. Only the comparison fixture places three
+housing levels together. The two service speeds, the six filmed visits,
+picture and sound review, and measurements on a device remain with the
+coordinator. [The sound plan](AUDIO_PLAN.md#142-what-sounds-and-where)
+lists the sounds that still need their own recordings.

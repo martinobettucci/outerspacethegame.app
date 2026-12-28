@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 -->
@@ -2461,7 +2462,9 @@ With reduced motion (§14.137) the machines hold, and the lights and the sound s
 
 ### 14.144 · Every level and every fitted part is seen (O1.94)
 
-What the player pays for is visible. A level, an upgrade or an accessory changes the model wherever it appears, and first of all in the large view that is opened, turned and explored. The placed model and the large one tell the same truth.
+What the player pays for is visible. A level, an upgrade or an accessory changes the model wherever it appears, and first of all in the large view that is opened, turned and explored.
+
+**The large view shows what the map hides** (owner, 2026-12-28). It holds two different things: the building as it stands on the map, and beside it the machinery of its inside, which the map never shows. The machinery is opened, cut away or laid out so that the process is read: what comes in, what is done to it, what goes out. It is never a second copy of the building, reduced, enlarged or recoloured, nor one of its outside parts taken alone. The two agree on the level, the recipe, the pace, the stops and the damage, not on their shape. Someone who sees only the machinery knows it is not the building of the map, and names its work.
 
 - **Building levels.** The machine of the large view grows with the building: a new part, a second line, a bigger tool, never only a larger size or another colour. Each level keeps what the former one had. Someone who sees level 1 and level 3 side by side names the higher one without reading.
 - **Two buildings do not show the same machine.** The recipe also shows: what goes in and what comes out are the real goods.
@@ -2958,3 +2961,13 @@ The brass return key and Escape leave the view for the instrument that opened it
 Use the review of §§14.142 and 14.149 for timed orders on worlds, on flying colonies and in holds. Name the actual store, time in game and real time, goods, daily take and hourly take under a day. Name the first shortage above the confirm key, including what is needed and what is free after the reserve. Keep the key open when only stock is short. The visitor sees the two possible steel prices and a shortage warning instead of a private inventory (§14.156). Show a boosted winch against the engine tank, taking station fuel into account. For a free change show time alone. An instant order retains its immediate price.
 
 Use the progress plate and the same Suspend, Resume and Abandon keys of §14.158 on the panel and in the list. A waiting order names the missing good, a queue names the turn, a manual stop says who can resume it. A stopped clock has no moving end. Abandon shows only what comes back to this store and explains the other end of a shared gate. Keep focus when the key changes. On a phone the amounts and keys wrap in reading order. Both languages use the same keyboard order, ordinary buttons, Escape and focus return.
+
+### 14.173 · A lived-in home and two working stores (O1.91, O1.94)
+
+Use the controls and accessible list of §14.169. Keep the exterior on the rear pad. The front pad opens the hidden process as required by §14.144. Give every fitted group a name and a short job in both languages. A tap follows the visible face. Hide absent levels and avoid identifying undiscovered goods. The view of a room at walking height remains separate.
+
+- Homes. On the plot follow the shuttle, exterior lift, washing, blinds, fans and windows. In front, a vertical section connects the plant room, air and water risers, kitchen and stairs. A passenger lift serves the floors. The sleeping floor brings its own laundry. The common room adds heat recovery. Warm lights in the occupied rooms follow the local evening. The team for births plays no part.
+- Depot. Behind the outdoor scales and gantry, open the cut through the three vessels and the gallery beneath. Read a screw in the bin, a stirrer in the vat and a piston on the gas line. The next level adds a screen over the screw and the last adds a raised circulation plant. Each circuit works only for its own form.
+- Warehouse. Keep the lift truck, doors and crane on the plot. Open an aisle from the sorting belt to the rack. A travelling mast raises a case to the transfer shelf. An extra tier adds a packing press. The high tier has a cold room with an insulated shutter and cooler.
+
+The stock belongs to the world. The same change starts and ends one illustration in both views. Keep the supports and readings visible at rest. The working glow and site loop fade with the drive. A still frame keeps both live.
