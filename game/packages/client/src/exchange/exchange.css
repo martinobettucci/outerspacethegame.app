@@ -554,6 +554,7 @@ button.ex-armed>span:last-child{margin-inline-start:auto;color:var(--light-blue)
 .ex-good-pick[aria-expanded=true]>svg:last-child {transform:rotate(180deg)}
 .ex-good-list {
   display:grid;grid-template-columns:repeat(auto-fill,minmax(min(126px,100%),1fr));
+  grid-auto-rows:max-content;
   align-items:stretch;gap:7px;min-width:0;max-height:min(350px,38dvh);overflow-y:auto;
   padding:7px;background:var(--smoke);box-shadow:var(--well);border-radius:5px;
   scrollbar-color:var(--ex-muted) var(--smoke);scroll-padding:8px;
