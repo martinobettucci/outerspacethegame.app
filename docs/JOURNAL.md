@@ -12839,6 +12839,35 @@ The second building of the register opens after the depot. Decisions:
   same `FEED_DAYS`, so the page cannot promise another glass.
 - **No crew during a repair.** The depot closes in the same case. The
   barrier, the clamp and the beacon tell it without inventing hands.
+- **A stop puts the lights out.** The played visit showed a paused hall lit
+  as if at work, against the table of DESIGN_SYSTEM_APP §14.143. With a crew
+  and no production the hall goes dark, except the lamp of the cause, the red
+  marks of the doors, the beacons of a leak and one service lamp at the pump
+  desk. The crew walks there and waits.
+  - Only the pace decides, not the cause. A line short of an ingredient that
+    still turns keeps its lights. Reading the cause would darken machines
+    that move.
+  - The lamps that exist fade. Building the hall again was refused: it costs
+    a whole room and puts each machine back at its first position.
+  - One fade for all: the flywheel of the pumps, 1.3 per second. A second
+    curve would let lights and machines disagree.
+  - The hall goes out before the service lamp comes up, because one of the
+    same few real lights serves both. Their number never changes.
+  - Everybody finishes the gesture in hand and sets down what they carry.
+    Stopping them on the spot would leave a rake in the air and people in the
+    dark. Whoever is on the filter walk stays there.
+  - They walk in file, in the order of their posts. The free avoidance of the
+    rounds locked up in the narrow way when twenty people moved at once.
+    About two thousand visits with stops and starts at random moments showed
+    each remaining lock, and the ones found are kept as tests. At level 3
+    the last person is under the lamp about 100 s after the stop, half of
+    them within 40 s. At level 1 it takes 30 to 50 s.
+  - Ten minutes of measured volumes showed what thirty seconds had not.
+    Whoever follows somebody needs 1.1 m, or a toe meets a heel. The back
+    kept its own rhythm after the last stroke of a rake or of the wheel, and
+    an arm passed through the chest when the hands let go, in four to six
+    gestures out of ten, whole ones too. The back now moves with the tool.
+    Two people who talk for good stood 55 cm from the free way: moved.
 
 ## 2026-12-28 · Artificial land and foreign schemas (O5.40)
 

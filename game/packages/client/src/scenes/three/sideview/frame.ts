@@ -123,7 +123,7 @@ function rock(k: Kit, x0: number, x1: number, y0: number, y1: number, z: number,
 }
 
 /** The section of the building, cut in front of the viewer. */
-export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, depth: D }: Room, bays: readonly number[], lit: boolean, seed = 1) {
+export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, depth: D }: Room, bays: readonly number[], lit: boolean, seed = 1, waits = false) {
   const root = new T.Group();
   root.name = 'Cut frame';
   home.add(root);
@@ -183,6 +183,8 @@ export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, dept
     k.rod('shade', 0x5a2f16, [x + 0.42, 0.3, -0.2], [x + 0.42, H, -0.2], 0.05, 0.05, 8);
     k.box('shade', 0x2a3138, [x + 0.02, 1.5, -0.03], [0.4, 0.6, 0.16]);
     lamp(k, lit ? 0x6dffb0 : 0xff4a2a, 3, [x + 0.02, 1.68, 0.06], [0.07, 0.05, 0.02]);
+    // A room whose line can stop has the red mark too, dark while it works.
+    if (waits && lit) lamp(k, 0xff4a2a, 3, [x + 0.02, 1.58, 0.06], [0.07, 0.05, 0.02], 'standby');
   }
   yield;
   rock(k, -out, L + out, -16, -2.2, -0.6, seed);

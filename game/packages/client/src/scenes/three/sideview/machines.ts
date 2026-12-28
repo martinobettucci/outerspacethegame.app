@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { Kit } from './kit';
 import { wheelGrip } from './limbs';
-import type { Matter } from './matter';
+import type { Glowing, Matter } from './matter';
 import type { Cab } from './people';
 
 export const hue = {
@@ -12,8 +12,8 @@ export const hue = {
 };
 const lampOf = (c: number, k: number) => new T.Color(c).multiplyScalar(k);
 /** Lamps above white: the print needs real highlights. */
-export function lamp(k: Kit, color: number, power: number, at: readonly [number, number, number], size: readonly [number, number, number]) {
-  k.box('lamp', lampOf(color, power), at, size, { bevel: 0 });
+export function lamp(k: Kit, color: number, power: number, at: readonly [number, number, number], size: readonly [number, number, number], stuff: Glowing = 'lamp') {
+  k.box(stuff, lampOf(color, power), at, size, { bevel: 0 });
 }
 
 /** Closed transport case, 1.7 m wide, on its pallet. White: tinted per copy. */

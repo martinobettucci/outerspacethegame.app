@@ -61,3 +61,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : la collecte d’une écope est calculée au départ. Si l’étoile disparaît avant le passage du vaisseau, le carburant est tout de même recueilli.
 - Mesure : lu dans `server/src/services/ships.ts`, `dispatchFlight`, pendant O2.52, 27 décembre.
 - Issue retenue : la disparition d’une étoile retire des trajets en cours la part qu’ils n’avaient pas encore recueillie, sans laisser un vaisseau sous ce que son trajet doit brûler.
+
+### Le feu de la fonderie ne s’entend presque pas sur la carte
+
+- Status: open
+- Constat : au plus fort grossissement, bâtiment centré, le son propre du four reste loin derrière. Il tombe hors de la zone où un son est rapproché, et une coulée peut lui prendre sa voix. Le son général de la fonderie et le souffleur s’entendent bien. Dans la vue de coupe, le four est à son niveau.
+- Mesure : `03-smelter-close` de `factoryMoves.play.ts`, dix relevés, 28 décembre : four 0,011 ou absent, souffleur 0,28 à 0,64, fonderie 1,15.
+- Issue retenue : mesurer la distance d’une pièce depuis le bâtiment visé, pas depuis le milieu de l’image, pour qu’une pièce haute ou en retrait garde son niveau. Vérifier ensuite les mines et la station d’eau.

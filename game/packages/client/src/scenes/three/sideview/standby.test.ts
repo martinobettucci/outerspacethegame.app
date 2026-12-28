@@ -1,0 +1,88 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.181 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.181 */
+import { describe, expect, it } from 'vitest';
+import { openRoom } from './roomCheck';
+import { rooms } from './rooms';
+import { sampleRoom, sampleWater } from './sampleRoom';
+import { glide, lightOf, sourcesOf, standsBy } from './standby';
+
+const mood = rooms.waterworks.mood;
+
+describe('a room that stands by', () => {
+  it('has a crew and makes nothing, whatever the cause', () => {
+    for (const patch of [{ runPct: 0 }, { limiting: 'input:hydrogen' }, { limiting: 'storage_full' }]) expect(standsBy(sampleWater(1, 0, { patch }))).toBe(true);
+  });
+  it('keeps its lights as long as something is made, even short of an ingredient', () => {
+    for (const patch of [{}, { limiting: 'input:hydrogen' }, { condition: { hp: 5, maxHp: 9 } }]) expect(standsBy(sampleWater(1, 0.02, { patch }))).toBe(false);
+  });
+  it('is not a room without hands, under works, in refit or in repair: these stay as they are', () => {
+    for (const options of [{ workforce: 0 }, { active: false }, { patch: { status: 'constructing', upgradeTo: 2 } }, { patch: { status: 'retooling' } }, { patch: { condition: { hp: 5, maxHp: 9, repairDueAt: 1 } } }])
+      expect(standsBy(sampleWater(1, 0, options))).toBe(false);
+    // A room may call itself open with nobody in it.
+    expect(standsBy({ ...sampleWater(1, 0), crew: 0 })).toBe(false);
+  });
+  it('is never a store, a depot or a port: they make nothing', () => {
+    for (const key of ['depot', 'warehouse', 'spaceport'] as const) expect(standsBy(sampleRoom(key, 1, 0.5))).toBe(false);
+  });
+});
+
+describe('the fade between work and rest', () => {
+  it('takes about three seconds in both ways, without a jump, and ends', () => {
+    for (const [from, to] of [[1, 0], [0, 1]] as const) {
+      let now: number = from, at = 0;
+      for (; now !== to && at < 20; at += 0.05) { const next = glide(now, to, 0.05); expect(Math.abs(next - now)).toBeLessThan(0.07); now = next; }
+      expect(now).toBe(to);
+      expect(at).toBeGreaterThan(2.5);
+      expect(at).toBeLessThan(5);
+    }
+  });
+  it('gives the same place after one long step or many short ones', () => {
+    let short = 1;
+    for (let i = 0; i < 10; i++) short = glide(short, 0, 0.05);
+    expect(short).toBeCloseTo(glide(1, 0, 0.5), 9);
+  });
+  it('puts the hall out before the service lamp comes up', () => {
+    let last = lightOf(mood, true, 1);
+    expect(last).toMatchObject({ hall: 1, wait: 0, key: mood.key, rim: mood.rim, fill: mood.fill, dust: mood.dust, low: mood.low, high: mood.high });
+    for (let level = 1; level >= 0; level -= 0.01) {
+      const now = lightOf(mood, true, level);
+      expect(now.hall * now.wait).toBe(0);
+      for (const name of ['hall', 'key', 'rim', 'around'] as const) { expect(now[name], name).toBeLessThanOrEqual(last[name]); expect(last[name] - now[name], name).toBeLessThan(0.06); }
+      last = now;
+    }
+    const night = lightOf(mood, true, 0);
+    expect(night).toMatchObject({ hall: 0, wait: 1, dust: 0 });
+    expect(night.around).toBeLessThan(0.3);
+  });
+  it('does not touch a room without service', () => {
+    for (const level of [0, 0.4, 1]) expect(lightOf(mood, false, level)).toEqual({ hall: 0, wait: 0, key: 0.4, rim: 0.35, side: 0.3, fill: 0.95, dust: 0, around: 0.8, low: 0x070c12, high: 0x04070b });
+  });
+});
+
+describe('the real lights of the water plant', () => {
+  const scene = openRoom(rooms.waterworks.build, sampleWater(2, 1));
+  const total = (list: readonly { power: number }[]) => list.reduce((n, l) => n + l.power, 0);
+  it('are those of the hall at work', () => {
+    const at = sourcesOf(scene, lightOf(mood, true, 1));
+    expect([at.pools.length, at.glows.length, at.shafts.length, at.openings.length]).toEqual([scene.pools.length, scene.glows.length, scene.shafts.length, 1]);
+    expect(at.pools.every((p) => p.power === 88)).toBe(true);
+    expect(total(at.glows)).toBeCloseTo(total(scene.glows));
+    expect(total(at.openings)).toBeCloseTo(total(scene.openings));
+  });
+  it('are one lamp at the pump desk once the line stands', () => {
+    const at = sourcesOf(scene, lightOf(mood, true, 0)), desk = scene.marks.get('desk-pace')!.pins[0]!;
+    for (const list of [at.pools, at.glows, at.shafts]) { expect(list).toHaveLength(1); expect(list[0]!.power).toBeGreaterThan(0); }
+    expect(at.openings).toEqual([]);
+    expect(Math.abs(at.pools[0]!.at.x - desk.x)).toBeLessThan(2);
+    // Over the heads, far under the lamps of the hall.
+    expect(at.pools[0]!.at.y).toBeGreaterThan(3);
+    expect(at.pools[0]!.at.y).toBeLessThan(6);
+  });
+  it('are less and less in between, with nothing left of the hall when the lamp comes up', () => {
+    const half = sourcesOf(scene, lightOf(mood, true, 0.6)), late = sourcesOf(scene, lightOf(mood, true, 0.2));
+    expect(total(half.shafts)).toBeGreaterThan(0);
+    expect(total(half.shafts)).toBeLessThan(total(scene.shafts));
+    expect(late.pools).toHaveLength(1);
+    expect(late.pools[0]!.power).toBeLessThan(sourcesOf(scene, lightOf(mood, true, 0)).pools[0]!.power);
+  });
+});

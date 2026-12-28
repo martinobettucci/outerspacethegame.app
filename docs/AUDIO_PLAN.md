@@ -843,6 +843,9 @@ the room takes the sound, as it does over the colony.
 ### 13.3. Silence
 
 - A building without staff or out of service has no tone, and nobody moves in it.
+- A line that stops fades with its machines, in about three seconds, and so does the
+  tone of its building. The last steps and tools are heard until the crew waits. Then
+  the hall is silent. Under reduced motion it is silent at once.
 - A short team makes fewer sounds: only the people and the machines that the
   picture shows.
 - A damaged building is softer, as on the colony.
@@ -864,7 +867,7 @@ brings it back, about 12 dB apart, in the port and warehouse.
 `depotRoom.play.ts` records the wide French visit on Rysh with the music down.
 It measures both channels on either side of the weighing gantry, checks the
 recordings of the building, hoist, roller bed and scale, and keeps the visit with its stereo sound.
-`waterRoom.play.ts` films each visit of the water plant with its sound, at work, paused and with nobody. `water.test.ts` ties each of its sounds to the part that moves.
+`waterRoom.play.ts` films each visit of the water plant with its sound, at work, paused, at rest and with nobody. `water.test.ts` ties each of its sounds to the part that moves.
 At level three the water visit checks the wheel, rake and jet after panning.
 The depot scene test checks the side and height of each strike at the lock,
 landing, weighing and release.

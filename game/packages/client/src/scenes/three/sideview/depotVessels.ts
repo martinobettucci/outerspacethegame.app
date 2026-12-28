@@ -26,7 +26,7 @@ export function column(m: Matter, root: T.Group, name: string, colour: number, l
   const k = new Kit();
   k.part(name, () => {
     const ink = new T.Color(colour).multiplyScalar(lit ? 1.8 : 0.6);
-    k.box(lit ? 'lamp' : 'paint', ink, [0, height / 2, 0], [width, height, 0.005], { bevel: 0 });
+    k.box(lit ? 'gauge' : 'paint', ink, [0, height / 2, 0], [width, height, 0.005], { bevel: 0 });
   });
   const bar = m.mesh(k, name);
   root.add(bar);

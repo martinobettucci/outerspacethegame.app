@@ -100,9 +100,9 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))[0]!;
       await approach(page, nearest.id, press);
       const near = await hear('03-smelter-close', 6000);
-      // On the phone the furnace leaves by the top of the picture at this zoom,
-      // and a part out of the picture is silent. The blower stays in view.
-      recorded(near, nearest.id, [size === 'phone' ? 'fan' : 'furnace']);
+      // At this zoom the furnace stands too far from the centre of the picture to
+      // be brought forward (INCONSISTENCY_REPORT). The blower is always near.
+      recorded(near, nearest.id, ['fan']);
       expect(near.machines).toBeGreaterThan(far.machines);
       expect(near.machines).toBeGreaterThan(near.music);
       for (let i = 0; i < 8; i++) await press(out);

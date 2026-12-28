@@ -6,8 +6,11 @@ import * as T from 'three';
 import { describe, expect, it } from 'vitest';
 import { sampleWater } from './sampleRoom';
 import { Chorus } from './chorus';
-import { stageOf } from './roomCheck';
-import { grasp, heave, lance, placeOf, rake, RAKE, raking, valveWheel, washing, type Post } from './tools';
+import { ownContacts, stageOf } from './roomCheck';
+import { letGo, type Deed } from './rounds';
+import type { Grip } from './limbs';
+import type { Matter } from './matter';
+import { grasp, heave, lance, placeOf, rake, RAKE, raking, valveWheel, washing, type Post, type Tool } from './tools';
 
 const REST = 24, DT = 1 / 30;
 const open = () => ({ m: stageOf(sampleWater(1, 1)).matter, root: new T.Group(), heard: new Chorus() });
@@ -35,6 +38,13 @@ describe('the time of a gesture', () => {
       turned += wheel;
     }
     expect(turned).toBeGreaterThan(3);
+  });
+  it('is cut short without a jump of the hands, and after whole heaves', () => {
+    for (const rest of [13, 19]) for (let since = 0; since < rest; since += DT) {
+      const short = letGo({ x: 0, z: 0, rest, uses: 'feed valve' }, since), now = heave(since, short), before = heave(since, rest);
+      expect(short).toBeGreaterThanOrEqual(since);
+      for (const part of ['hands', 'wheel', 'clear'] as const) expect(now[part], `${part}, ${since} s of ${rest}`).toBeCloseTo(before[part], 4);
+    }
   });
 });
 
@@ -105,4 +115,23 @@ describe('both hands stay on the tool', () => {
     }
     expect(tool.state.on).toBe(0);
   });
+});
+
+describe('the body of whoever works a tool', () => {
+  const floor: Post = { x: 0, z: 0, face: 0 };
+  // However long the gesture lasts, whole or cut short, the arms go round the body when the hands let go.
+  it.each([['valve', (m, root, heard) => valveWheel(m, root, heard, 'Wheel', floor)], ['rake', (m, root, heard) => rake(m, root, heard, floor)], ['hose', (m, root, heard) => lance(m, root, heard, floor)]] as [Deed, (m: Matter, root: T.Group, heard: Chorus) => Tool][])('%s: never goes through itself', (deed, make) => {
+    const stage = stageOf(sampleWater(1, 1)), tool = make(stage.matter, new T.Group(), new Chorus()), found: string[] = [];
+    for (const who of [0, 2, 3]) for (let rest = 5.5; rest < 14; rest += 0.62) {
+      const p = stage.wardrobe.person('human', who);
+      for (let t = -0.5; t < rest + 1; t += DT) {
+        const on = t >= 0 && t <= rest, z = t > rest ? -Math.min(0.42, (t - rest) * 1.1) : 0, h = on ? tool.move(t, rest) : undefined;
+        const hand = (g: Grip) => ({ ...g, at: g.at.map((v) => v / p.tall) as unknown as Grip['at'] });
+        p.pose(on ? deed : t < 0 || z <= -0.42 ? 'stand' : 'walk', Math.max(0, t), DT, { x: 0, y: 0, z, yaw: 0 }, h && { hands: { ...h, left: hand(h.left!), right: hand(h.right!), by: 'over' } });
+        p.root.updateMatrixWorld(true);
+        for (const c of ownContacts(p.mesh)) found.push(`${c}, ${t.toFixed(1)} s of ${rest.toFixed(2)}`);
+      }
+    }
+    expect(found.slice(0, 5)).toEqual([]);
+  }, 60_000);
 });

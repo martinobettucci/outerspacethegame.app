@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/ANIMATION.md §18 */
 import { describe, expect, it } from 'vitest';
 import { Round, WALK } from './rounds';
+import { PERSONAL } from './traffic';
 import { waterShift } from './waterCrew';
 import {
   ARM, BASIN, basinShare, bayOf, BEAM, beamAngle, BEDS, BRIDGE, CHANNEL, FEED, FEEDS, gateOf, levelBoard, loadingAt, METER, pumpsAt, samplingAt, TANK, tanksAt, towerTop, waterRoom,
@@ -101,6 +102,13 @@ describe('the shift of the water plant', () => {
     for (const deed of ['work', 'valve', 'rake', 'hose', 'lift', 'drop', 'read']) expect(first, deed).toContain(deed);
     expect(new Set(team.walkers.flatMap((w) => w.stops.flatMap((s) => s.uses ?? [])))).toEqual(new Set(['feed valve', 'rake', 'lance']));
     expect(team.drivers).toHaveLength(1);
+  });
+  it('leaves the way to the lamp free of whoever never leaves their post', () => {
+    for (const level of [1, 2, 3]) {
+      const { walkers, wait } = waterShift(level, 'a', false), posts = walkers.filter((w) => w.talk).map((w) => w.stops[0]!);
+      expect(posts.length).toBeGreaterThan(1);
+      for (const post of posts) for (const way of wait!.ways) expect(Math.abs(post.z - way)).toBeGreaterThan(PERSONAL);
+    }
   });
   it('gives each tool to one person only', () => {
     for (const level of [1, 2, 3]) for (const tool of ['feed valve', 'rake', 'lance'])

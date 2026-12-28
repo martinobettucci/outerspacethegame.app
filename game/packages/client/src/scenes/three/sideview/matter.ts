@@ -25,7 +25,12 @@ export const recipes = {
   /** Cut section in the foreground: nearly black, its edges catch the light. */
   shade: { map: 'brushed-metal', tile: 2.4, relief: 0.35, metal: 0.45, rough: 0.52, sat: 0.1, grime: 0.6, chip: 0, contrast: 0.6 },
 } satisfies Record<string, Recipe>;
-export type Stuff = keyof typeof recipes | 'lamp' | 'glass' | 'mesh';
+export type Stuff = keyof typeof recipes | Glowing | 'glass' | 'mesh';
+/** What shines by itself: the lamps of a room, the light behind a stock glass, a beacon that never
+ * goes out, and the lamps that burn only while the room waits. */
+export const glowing = ['lamp', 'gauge', 'beacon', 'standby'] as const;
+export type Glowing = (typeof glowing)[number];
+const shines = (stuff: Stuff): stuff is Glowing => (glowing as readonly string[]).includes(stuff);
 
 const NOISE = 256;
 let grain: Uint8Array<ArrayBuffer> | undefined;
@@ -113,13 +118,19 @@ export class Matter {
     const known = this.made.get(id);
     if (known) return known;
     let m: T.Material;
-    if (stuff === 'lamp') m = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+    if (shines(stuff)) { m = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); (m as T.MeshBasicMaterial).color.setScalar(this.glow[stuff]); }
     else if (stuff === 'glass') m = new T.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.32, roughness: 0.08, metalness: 0.4, depthWrite: false });
     else if (stuff === 'mesh') m = this.wire();
     else m = this.solid(stuff, marks);
     m.name = id;
     this.made.set(id, m);
     return m;
+  }
+  /** How much of its colour each glowing matter keeps. Nothing is built again. */
+  readonly glow: Record<Glowing, number> = { lamp: 1, gauge: 1, beacon: 1, standby: 0 };
+  shine(part: Partial<Record<Glowing, number>>) {
+    Object.assign(this.glow, part);
+    for (const stuff of glowing) (this.made.get(stuff) as T.MeshBasicMaterial | undefined)?.color.setScalar(this.glow[stuff]);
   }
   /** Welded wire: a cut-out drawn from the position, without a picture. */
   private wire() {
@@ -253,7 +264,7 @@ export class Matter {
       const mesh = new T.InstancedMesh(geometry, this.of(stuff), places.length);
       places.forEach((p, i) => {
         mesh.setMatrixAt(i, p);
-        if (tints && stuff !== 'lamp') mesh.setColorAt(i, new T.Color(tints[i]!));
+        if (tints && !shines(stuff)) mesh.setColorAt(i, new T.Color(tints[i]!));
       });
       this.shade(mesh, stuff);
       group.add(mesh);
@@ -261,7 +272,7 @@ export class Matter {
     return group;
   }
   private shade(mesh: T.Mesh, stuff: Stuff) {
-    const solid = stuff !== 'lamp' && stuff !== 'glass' && stuff !== 'mesh';
+    const solid = !shines(stuff) && stuff !== 'glass' && stuff !== 'mesh';
     mesh.castShadow = solid;
     mesh.receiveShadow = solid;
     if (stuff === 'glass' || stuff === 'mesh') mesh.renderOrder = 3;
