@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -88,6 +89,7 @@ export async function deliverSwap(
   if (!Number.isFinite(last.gotT) || last.gotT <= 1e-9) unavailable(notices.chooseLargerOrder);
   const paid = await settlePayment(c, {
     ship, bodyId: world.id, resource: first.give, dueT: first.gaveT, buying: last.get, nowMs, tender, spendable,
+    delivery: delivery === 'cargo' ? { resource: last.get, tons: last.gotT } : undefined,
     channel: orbital ? 'orbit' : first.pool ? 'pool' : 'pair',
   });
   if (delivery === 'cargo') changeCargo(ship, last.get, last.gotT);

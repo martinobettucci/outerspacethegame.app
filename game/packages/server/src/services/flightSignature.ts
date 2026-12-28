@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 import {
+  validFuelLimits, type FuelLimits,
   MAX_PROGRAMME_DAYS,
   MAX_PROGRAMME_TONNES,
   MIN_PROGRAMME_POINTS,
@@ -59,6 +61,7 @@ export const flightSignature = z
       .object({
         ...between,
         kind: z.literal('trade'),
+        fuelLimits: z.custom<FuelLimits>(validFuelLimits).optional(),
         out: cargo.extend({ minimum: decimal(6) }),
         back: z.object({ resource, tons: decimal(3), maximum: decimal(6) }).strict(),
         gate: gate.nullable(),

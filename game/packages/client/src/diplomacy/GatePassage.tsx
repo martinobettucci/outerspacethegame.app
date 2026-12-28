@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -118,7 +119,8 @@ function GateRoute({ ship, gate, index, at, bodies, carrying, escorted, required
   const due =
     !gate.stakeholder && gate.tollResource ? gate.tollAmount * gateTollMult(ship.accessories) : 0;
   // The world of the entrance collects the toll, so its rates apply.
-  const tender = useFuelTender({ bodyId: at, resource: (gate.tollResource ?? 'ore') as ResourceId, dueT: due, purse: purseOf(ship) });
+  const tender = useFuelTender({ bodyId: at, resource: (gate.tollResource ?? 'ore') as ResourceId, dueT: due,
+    service: true, delivery: { gateId: gate.id }, purse: purseOf(ship) });
   const short = tender.shortT;
   const resource = gate.tollResource ? resourceName(lang, gate.tollResource) : '';
   const bar = carrying

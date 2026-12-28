@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.3, 11.7 | docs/DESIGN_GUIDE.md §3.5 | docs/GAME_BOOK.md §7, §13 | docs/DAT.md §14.106 */
@@ -7,21 +8,22 @@
  * what it returns. A world pays the game through `settleFromStock`.
  */
 import {
+  coversCrossing, crossedLimits, fuelLimits, paymentLimits,
+  type FuelDelivery, type FuelLimits,
   acceptsPayment, isExchangeResource, isStarFuel, podPrices, splitPayment, unattendedFuel,
-  type FuelSignature, type FuelTerms, type PaymentParts, type Plot, type ResourceBundle, type ResourceId, type StarFuel,
+  type FuelSignature, type FuelTerms, type PaymentParts, type ResourceBundle, type ResourceId, type StarFuel,
 } from '@atg/shared';
 import type pg from 'pg';
-import { config } from '../config.js';
 import type { Notice } from '../messages/catalogue.js';
 import { notices } from '../messages/catalogue.js';
 import { observe } from '../observatory/journal.js';
-import { evalShipFuel, hoverFuelDue, setTankBalance } from '../sim/shipDrain.js';
+import { evalShipFuel, setTankBalance } from '../sim/shipDrain.js';
 import {
   censusTotals, changeCargo, exchangeTransaction, forbidden, insufficient, moveStock, readStock, unavailable,
   type Row,
 } from './exchangeBase.js';
 import { fuelTerms, proposedRates, worldFuelRates } from './fuelRates.js';
-import { effectiveDrive } from './ships.js';
+import { fuelGuard } from './fuelLimits.js';
 
 /** A signature kept with an order, at the rate of the day it was given. */
 export type SignedFuel = FuelSignature & { rate: number };
@@ -31,8 +33,13 @@ export type Tender =
   | { fuel?: FuelSignature }
   /** An order signed earlier and settled without the payer. The refusal says
    * nothing of what the payer holds, since the other party reads it. */
-  | { signed: SignedFuel; reserveT: number; refusal: Notice }
-  | { unattended: { reserveT: number; accepts: (paid: ResourceBundle) => boolean; lacking?: Notice } };
+  | { signed: SignedFuel; refusal: Notice }
+  | { unattended: {
+    reserveT?: number;
+    limits?: FuelLimits;
+    accepts: (asked: ResourceBundle, paid: ResourceBundle) => boolean;
+    lacking?: Notice;
+  } };
 
 export interface Payment {
   /** What the seller receives, by type. The sum is what really changed hands. */
@@ -59,7 +66,7 @@ function signedParts({ resource, dueT, cargo, tank, rates, signed, reserveT }: {
   const { resource: fuel, maxT } = signed;
   if (!isStarFuel(fuel)) unavailable(notices.invalidCargo);
   const parts = splitPayment({ resource, dueT, cargo, fuel, rate: rates[fuel], tankT: tank?.fuel === fuel ? tank.units : 0, reserveT });
-  if (!Number.isFinite(maxT) || parts.fuelT > maxT * (1 + 1e-9)) unavailable(notices.fuelCostChanged);
+  if (!Number.isFinite(maxT) || parts.fuelT > maxT) unavailable(notices.fuelCostChanged);
   return parts;
 }
 
@@ -70,6 +77,8 @@ export async function settlePayment(c: pg.PoolClient, order: {
   channel: string;
   /** The good being bought: a fuel never buys itself. */
   buying?: string;
+  /** Incoming cargo, or the approach after a hand-signed gate passage. */
+  delivery?: FuelDelivery;
   /** What the hold may spend, when part of it is promised elsewhere. */
   spendable?: ResourceBundle;
   /** Refusal when the asked good is short and no fuel was signed. */
@@ -84,21 +93,25 @@ export async function settlePayment(c: pg.PoolClient, order: {
   const cargo = order.spendable ?? ship.cargo ?? {};
   const tank = tankOf(ship, nowMs);
   const signed = 'fuel' in tender ? tender.fuel : undefined;
+  const automatic = 'unattended' in tender ? tender.unattended : undefined;
+  const service = order.channel === 'toll' || order.channel === 'report' || order.channel.startsWith('port_');
   const earlier = 'signed' in tender ? tender : undefined;
   const inGood = splitPayment({ resource, dueT, cargo, fuel: 'fuel_cold', rate: 1, tankT: 0 });
   let fuel: StarFuel | undefined;
   let parts: PaymentParts = inGood;
+  let rate = 1;
   if (inGood.replacedT > 0 && earlier) {
     fuel = earlier.signed.resource;
+    rate = earlier.signed.rate;
     parts = splitPayment({
       resource, dueT, cargo, fuel, rate: earlier.signed.rate,
-      tankT: tank.fuel === fuel ? tank.units : 0, reserveT: earlier.reserveT,
+      tankT: tank.fuel === fuel ? tank.units : 0,
     });
-    if (fuel === order.buying || parts.shortT || parts.fuelT > earlier.signed.maxT * (1 + 1e-9)) {
+    if (fuel === order.buying || parts.shortT || parts.fuelT > earlier.signed.maxT) {
       insufficient(earlier.refusal);
     }
   } else if (inGood.replacedT > 0) {
-    if (!signed && !('unattended' in tender)) insufficient(order.lacking ?? notices.selectedHoldCannotCoverPayment);
+    if (!signed && !automatic) insufficient(order.lacking ?? notices.selectedHoldCannotCoverPayment);
     const rates = order.rates ?? (await worldFuelRates(c, order.bodyId))[resource];
     if (signed) {
       fuel = signed.resource;
@@ -106,13 +119,41 @@ export async function settlePayment(c: pg.PoolClient, order: {
       parts = signedParts({ resource, dueT, cargo, tank, rates, signed });
       if (parts.shortT) insufficient(order.fuelShort?.(parts.shortT, fuel) ??
         notices.fuelShort(Math.max(0.001, tonnes(parts.shortT)), fuel));
-    } else if ('unattended' in tender) {
-      const { reserveT, accepts, lacking } = tender.unattended;
-      const choice = unattendedFuel({ resource, dueT, rates, cargo, tank, reserveT, buying: order.buying });
-      if (!choice) insufficient(lacking ?? notices.fuelReserveKept);
+    } else if (automatic) {
+      const offer = { resource, dueT, rates, cargo, tank, reserveT: 0, buying: order.buying };
+      const terms = fuelLimits(0, ship.fuel_limits, automatic.limits);
+      const eligible = (type: StarFuel, part: PaymentParts) =>
+        crossedLimits(terms, part, type === resource ? 1 : rates[type], tank.units, service).maxFuelT === undefined;
+      // Try the tank when the carried fuel is dearer than the limit. Keep a
+      // physically possible over-limit quote to give the right refusal below.
+      // An earlier order never changes its paying type under the captain.
+      const choice = (automatic.limits && unattendedFuel({ ...offer, eligible })) ?? unattendedFuel(offer);
+      if (!choice) {
+        const quote = splitPayment({ ...offer, fuel: tank.fuel, rate: rates[tank.fuel], tankT: tank.units });
+        if (tank.fuel !== order.buying && !eligible(tank.fuel, quote)) unavailable(notices.fuelPriceKept);
+        insufficient(automatic.lacking ?? notices.fuelReserveKept);
+      }
       ({ fuel, parts } = choice);
-      if (!accepts(bundle(resource, parts, fuel))) unavailable(lacking ?? notices.fuelAboveLimit);
     }
+    if (fuel) rate = fuel === resource ? 1 : rates[fuel];
+  }
+  if (fuel && parts.fuelT > 0) {
+    // All checks precede the first debit. The caller has locked this payer.
+    const trip = automatic?.reserveT;
+    const guard = trip !== undefined ? { limits: ship.fuel_limits ?? {}, tripU: trip }
+      : await fuelGuard(c, ship, nowMs, { gateId: order.delivery?.gateId });
+    const { crossed } = paymentLimits(guard, { cargo: ship.cargo ?? {}, resource, fuel, parts }, {
+      rate, tankU: tank.units, service, delivery: order.delivery, order: automatic?.limits,
+      keepCurrent: !!earlier || (!!automatic && automatic.limits === undefined),
+    });
+    if (!coversCrossing(crossed, signed?.cross)) {
+      if (earlier) insufficient(earlier.refusal);
+      if (crossed.maxFuelT !== undefined && crossed.maxFuelT !== signed?.cross?.maxFuelT)
+        unavailable(notices.fuelPriceKept);
+      insufficient(notices.fuelReserveKept);
+    }
+    if (automatic && !automatic.accepts({ [resource]: dueT }, bundle(resource, parts, fuel)))
+      unavailable(notices.fuelAboveLimit);
   }
   // Each side moves by the same numbers: what leaves the ship is what arrives.
   if (parts.goodT) changeCargo(ship, resource, -parts.goodT);
@@ -146,9 +187,9 @@ export async function settlePayment(c: pg.PoolClient, order: {
  */
 export async function signFuel(c: pg.PoolClient, order: {
   ship: Row; bodyId: string; resource: string; dueT: number; nowMs: number;
-  fuel: FuelSignature; reserveT: number; buying?: string;
+  fuel: FuelSignature; delivery?: FuelDelivery; buying?: string;
 }): Promise<SignedFuel> {
-  const { ship, resource, dueT, nowMs, reserveT } = order;
+  const { ship, resource, dueT, nowMs } = order;
   const fuel = order.fuel.resource;
   if (!isStarFuel(fuel) || !isExchangeResource(resource) || !Number.isFinite(dueT) || dueT <= 0) {
     unavailable(notices.invalidCargo);
@@ -157,12 +198,15 @@ export async function signFuel(c: pg.PoolClient, order: {
   const rates = (await worldFuelRates(c, order.bodyId))[resource];
   const tank = tankOf(ship, nowMs);
   const cargo = ship.cargo ?? {};
-  const parts = signedParts({ resource, dueT, cargo, tank, rates, signed: order.fuel, reserveT });
-  if (parts.shortT) {
-    const whole = signedParts({ resource, dueT, cargo, tank, rates, signed: order.fuel });
-    insufficient(whole.shortT
-      ? notices.fuelShort(Math.max(0.001, tonnes(parts.shortT)), fuel) : notices.fuelReserveKept);
-  }
+  if (order.fuel.cross) unavailable(notices.invalidFuelLimits);
+  const parts = signedParts({ resource, dueT, cargo, tank, rates, signed: order.fuel });
+  if (parts.shortT) insufficient(notices.fuelShort(Math.max(0.001, tonnes(parts.shortT)), fuel));
+  const guard = await fuelGuard(c, ship, nowMs);
+  const { crossed } = paymentLimits(guard, { cargo, resource, fuel, parts }, {
+    rate: resource === fuel ? 1 : rates[fuel], tankU: tank.units, service: false, delivery: order.delivery, keepCurrent: true,
+  });
+  if (crossed.maxFuelT !== undefined) unavailable(notices.fuelPriceKept);
+  if (crossed.reserveU !== undefined) insufficient(notices.fuelReserveKept);
   return { resource: fuel, maxT: order.fuel.maxT, rate: resource === fuel ? 1 : rates[fuel] };
 }
 
@@ -178,7 +222,8 @@ export async function signingTerms(
       [shipId, player, bodyId],
     );
     if (!ship) forbidden(notices.fuelRatesOnSite);
-    return { ...terms, reserveT: await restingReserve(c, ship, Date.now()) };
+    const guard = await fuelGuard(c, ship, Date.now());
+    return { ...terms, guard, reserveT: fuelLimits(guard.previousU ?? guard.reserveU, guard.limits).reserveU };
   }, true);
 }
 
@@ -215,33 +260,21 @@ function bundle(resource: ResourceId, parts: PaymentParts, fuel?: StarFuel): Res
   return received;
 }
 
-/**
- * What a ship accepts without its captain. O3.9 replaces this function and
- * `restingReserve` by the limits that a player sets per ship and per order.
- */
+/** The gross price stays in the named good. A prior signature also
+ * requires the basket comparison on the raw fuel it authorised. */
 export async function unattendedTender(
-  c: pg.PoolClient, input: { get: ResourceId; gotT: number; reserveT: number; lacking?: Notice },
+  c: pg.PoolClient, input: { get: ResourceId; gotT: number; reserveT?: number; limits?: FuelLimits; lacking?: Notice },
 ): Promise<Tender> {
   const prices = podPrices(await censusTotals(c));
+  const accepts = (payment: ResourceBundle) => acceptsPayment(prices, payment, input.get, input.gotT);
   return { unattended: {
-    reserveT: input.reserveT, lacking: input.lacking,
-    accepts: (paid) => acceptsPayment(prices, paid, input.get, input.gotT),
+    reserveT: input.reserveT, limits: input.limits, lacking: input.lacking,
+    accepts: (asked, paid) => accepts(asked) && (input.limits !== undefined || accepts(paid)),
   } };
 }
 
-/** Fuel that a ship at rest keeps: the way to the nearest world of its owner
- * when a full tank can reach it, otherwise one day of hover. */
+/** Current reading without a new load. Settlement uses the final load. */
 export async function restingReserve(c: pg.PoolClient, ship: Row, nowMs: number): Promise<number> {
-  const at: Plot = { x: Number(ship.x), y: Number(ship.y) };
-  const { rows: [home] } = await c.query<{ pc: number }>(
-    `SELECT sqrt((x-$2)^2+(y-$3)^2) AS pc FROM bodies
-      WHERE owner_id=$1 AND body_type='planet' AND config->>'annihilated' IS DISTINCT FROM 'true'
-      ORDER BY (x-$2)^2+(y-$3)^2 LIMIT 1`, [ship.owner_id, at.x, at.y],
-  );
-  if (home) {
-    const { stats } = await effectiveDrive(c, ship, at, nowMs, config.TIME_SCALE, []);
-    const way = Number(home.pc) * stats.burnPerPc;
-    if (way <= stats.tank) return way;
-  }
-  return hoverFuelDue(c, ship);
+  const guard = await fuelGuard(c, ship, nowMs);
+  return fuelLimits(guard.reserveU, guard.limits).reserveU;
 }

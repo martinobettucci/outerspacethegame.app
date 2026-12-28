@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
@@ -310,8 +311,8 @@ export async function gateOnClient(
       notices.gateRechargingOneShipCross,
     );
   }
-  // Péage « hard gate » (canon) : non-propriétaires seulement [interp],
-  // payé depuis la SOUTE, encaissé au stock du monde d'ENTRÉE.
+  // Only visitors pay. The entrance world receives the actual goods
+  // and fuel taken by the common settlement.
   let paid: Payment | undefined;
   if (
     !isStakeholder &&
@@ -324,7 +325,7 @@ export async function gateOnClient(
       Number(gate.toll_amount) *
       gateTollMult(Array.isArray(ship.accessories) ? ship.accessories : []);
     paid = await settlePayment(client, {
-      ship, bodyId: at, resource: gate.toll_resource, dueT: toll, nowMs, channel: 'toll',
+      ship, bodyId: at, resource: gate.toll_resource, dueT: toll, nowMs, channel: 'toll', delivery: { gateId },
       tender: opts.tender ?? {}, spendable: opts.spendable, lacking: notices.tollCargo(toll, gate.toll_resource),
     });
     await recordTradeTransfer(client, playerId, origin.owner_id, paid.receivedT, nowMs);

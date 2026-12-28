@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
+/** @verifies docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
@@ -27,6 +29,7 @@ let screen: LiveScreen | undefined;
 afterEach(async () => { await screen?.close(); screen = undefined; });
 function stand(response: PortBoard, ships = [visitor]) {
   return ({ path, method, body }: Request) => {
+    if (path.endsWith('/fuel-limits')) return { body: { limits: {}, byLoadU: [0.2, 1, 2], reserveU: 0.2, approachU: 2 } };
     if (path === '/fleet') return { body: { ships } };
     if (path.endsWith('port-receipts')) return { body: [] };
     if (path.startsWith('/bodies/')) return { body: response };
@@ -286,4 +289,29 @@ describe.each(['en', 'fr'] as const)('kilograms at the counter in %s', lang => {
     expect(view.orders()[0]!.body).toMatchObject({ lines: [{ service: 'water', quantity: 1e-6,
       fuel: { resource: 'fuel_cold', maxT: 5e-8 } }] });
   });
+});
+
+it.each(['en', 'fr'] as const)('checks the second line against the actual remainder and signs only that exception in %s', async lang => {
+  const payer = { ...visitor, cargo: {} };
+  const t = names[lang];
+  const view = screen = await mountScreen(<PortKey bodyId="site" shipId={payer.id} />, req =>
+    req.path.endsWith('/fuel-limits') ? { body: { limits: { reserveU: 5 }, byLoadU: [1], reserveU: 1, approachU: 3 } }
+      : stand(board, [payer])(req), lang);
+  await view.press(view.find('button', t.open));
+  await view.press(view.find('button', lang === 'fr' ? 'Se poser' : 'Land'));
+  await chooseFuel(view, 0);
+  await chooseFuel(view, 3);
+  expect(view.find('.port-left').textContent).toContain('4 u');
+  expect(view.find('button', t.sign).disabled).toBe(true);
+  expect(view.all('.fuel-tender__exception')).toHaveLength(1);
+  const allow = view.find('.fuel-tender__exception input');
+  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(allow), 'checked')!.set!.call(allow, true);
+  await view.press(allow);
+  await view.press(view.find('button', t.sign));
+  const order = view.orders()[0]!.body as PortOrder;
+  expect(order.lines.map(l => l.fuel)).toEqual([
+    { resource: 'fuel_cold', maxT: 4 },
+    { resource: 'fuel_cold', maxT: 2, cross: { reserveU: 5 } },
+  ]);
+  expect(view.requests.filter(r => r.path.endsWith('/fuel-limits'))).toHaveLength(1);
 });

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -295,6 +296,7 @@ export function executeInnateTrade(
     const { received, receivedT, fuel } = await settlePayment(c, {
       ship, bodyId, resource: offer.want, dueT: paidT, buying: offer.sell, nowMs,
       tender: { fuel: opts.fuel }, channel: 'hospitality',
+      delivery: opts.stores ? undefined : { resource: offer.sell as ResourceId, tons: buyT },
     });
     if(!isExchangeResource(offer.sell))unavailable(notices.supplyTypeChanged);
     const delivery=opts.stores?await fillReserve(c,ship,offer.sell,buyT,nowMs):undefined;

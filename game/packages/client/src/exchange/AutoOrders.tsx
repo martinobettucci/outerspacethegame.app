@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -24,6 +25,8 @@ import { ExchangeDialog } from './ExchangeDialog';
 import { api, type ShipView } from '../api';
 import { Form, Quantity, Resource, ResourceSelect } from './controls';
 import { usePortText } from './portText';
+import { editLimits, FuelFields, limitSummary, readLimits, recordedLimits, sameLimits, type LimitDraft } from '../payment/FuelFields';
+import { fuelLimitLabels } from '../i18n/fuelLimitLabels';
 import { fuelLabels } from '../i18n/fuelLabels';
 import { detailText } from '../i18n/problems';
 import type { Language } from '../i18n/terms';
@@ -31,7 +34,7 @@ import { HelpMark } from '../codex/help';
 import {type Decision,type ReviewRow} from './desk';
 
 
-type OrderHull = Pick<ExchangeShip, 'id' | 'name' | 'autoTrade' | 'tankFuel' | 'autoTradeRefusals'>;
+type OrderHull = Pick<ExchangeShip, 'id' | 'name' | 'autoTrade' | 'tankFuel' | 'autoTradeRefusals' | 'fuelLimits'>;
 type Review = (d: Decision) => void;
 
 function AmountControl({
@@ -89,7 +92,9 @@ export function ShipOrders({
   reload: () => Promise<unknown>;
   feedback: (message: ChartNotice) => void;
 }) {
-  const {exchangeText: t}=usePortText();
+  const {exchangeText: t, lang}=usePortText();
+  const shipOnly = ship.hullCategory === 'probe' || ship.hullCategory === 'personal';
+  const title = shipOnly ? fuelLimitLabels[lang].ship : t.orders;
   const [focus, show] = useState<OrderHull | null>(null);
   const [decision, review] = useState<Decision>();
   const stop = () => {
@@ -102,25 +107,23 @@ export function ShipOrders({
       <button
         className="chart-key ex-armed"
         type="button"
-        aria-label={t.orders}
+        aria-label={title}
         aria-haspopup="dialog"
         onClick={() =>
           show({ id: ship.id, name: ship.name, tankFuel: ship.fuelType, autoTrade: ship.autoTrade,
-            autoTradeRefusals: ship.autoTradeRefusals })
+            autoTradeRefusals: ship.autoTradeRefusals, fuelLimits: ship.fuelLimits })
         }
       >
         <Lever on={!!armed} />
-        <span>{t.orders}</span>
-        <span>
-          {armed} / {MAX_AUTO_TRADE_RULES}
-        </span>
+        <span>{title}</span>
+        {!shipOnly && <span>{armed} / {MAX_AUTO_TRADE_RULES}</span>}
       </button>
       <HelpMark topic="orders" />
       {focus &&
         createPortal(
           <div className="ex-deck ex-ship-dialog ls-modal-layer">
             <ExchangeDialog
-              overlay={{ title: t.orders, decision, body: <AutoOrders ship={focus} review={review} /> }}
+              overlay={{ title, decision, body: <AutoOrders ship={focus} review={review} shipOnly={shipOnly} /> }}
               close={stop}
               back={() => review(undefined)}
               complete={(d) => {
@@ -140,10 +143,16 @@ interface Draft {
   resource: ResourceId;
   below: string;
   buy: string;
+  limits: LimitDraft;
+  legacy: boolean;
+  earlier?: boolean;
 }
 const target = ({exchangeText: t}: ReturnType<typeof usePortText>, s: OrderHull, key: ResourceId) =>
   t.destinationNames[autoTradeDestination(key, s.tankFuel)];
-const edit = (rule: AutoTradeRule) => ({
+const edit = (rule: AutoTradeRule, lang: Language) => ({
+  limits: editLimits(rule.fuelLimits, lang),
+  legacy: rule.fuelLimits === undefined,
+  earlier: rule.fuelLimits === undefined,
   resource: rule.resource,
   below: String(rule.belowT),
   buy: String(rule.buyT),
@@ -163,10 +172,14 @@ function LastRefusal({ refusal, label, date, lang }: {
 
 /** These are instructions for a future hover check. Saving them never
  * requests an instant purchase, relocation or off-site inventory. */
-export function AutoOrders({ ship, review }: { ship: OrderHull; review: Review }) {
+export function AutoOrders({ ship, review, shipOnly }: { ship: OrderHull; review: Review; shipOnly?: boolean }) {
   const messages=usePortText(); const {exchangeText: t, tonnes, date, lang}=messages;
   const words = fuelLabels[lang];
-  const [drafts, setDrafts] = useState<Draft[]>(() => ship.autoTrade.map(edit));
+  const copy = fuelLimitLabels[lang];
+  const [policy, changePolicy] = useState(() => editLimits(ship.fuelLimits, lang));
+  const terms = readLimits(policy);
+  const changed = !terms || !sameLimits(terms, ship.fuelLimits);
+  const [drafts, setDrafts] = useState<Draft[]>(() => ship.autoTrade.map(rule => edit(rule, lang)));
   const add = () => {
     const order = ['water', 'food_1', 'fuel_' + ship.tankFuel, ...ALL_RESOURCE_IDS];
     const resource = order.find(
@@ -174,13 +187,14 @@ export function AutoOrders({ ship, review }: { ship: OrderHull; review: Review }
         ALL_RESOURCE_IDS.includes(key as ResourceId) && !drafts.some((d) => d.resource === key),
     );
     if (resource && drafts.length < MAX_AUTO_TRADE_RULES) {
-      setDrafts([...drafts, { resource, below: '1', buy: '1' }]);
+      setDrafts([...drafts, { resource, below: '1', buy: '1', limits: editLimits(), legacy: false }]);
     }
   };
   const change = (index: number, patch: Partial<Draft>) => {
     setDrafts(drafts.map((d, i) => (index === i ? { ...d, ...patch } : d)));
   };
-  const rules = drafts.map(({ resource, below, buy }) => ({
+  const rules: AutoTradeRule[] = drafts.map(({ resource, below, buy, legacy, limits }) => ({
+    ...(!legacy && { fuelLimits: readLimits(limits) ?? {} }),
     resource,
     belowT: Number(below),
     buyT: Number(buy),
@@ -189,9 +203,10 @@ export function AutoOrders({ ship, review }: { ship: OrderHull; review: Review }
     rules.length === ship.autoTrade.length &&
     rules.every((r, i) => {
       const prev = ship.autoTrade[i]!;
-      return r.resource === prev.resource && r.belowT === prev.belowT && r.buyT === prev.buyT;
+      return r.resource === prev.resource && r.belowT === prev.belowT && r.buyT === prev.buyT &&
+        !!r.fuelLimits === !!prev.fuelLimits && sameLimits(r.fuelLimits, prev.fuelLimits);
     });
-  const reason = rules.some((r) => !validExchangeQuantity(r.belowT) || !validExchangeQuantity(r.buyT))
+  const reason = changed ? copy.changed : drafts.some(d => !readLimits(d.limits)) ? copy.invalid : rules.some((r) => !validExchangeQuantity(r.belowT) || !validExchangeQuantity(r.buyT))
     ? t.positiveRules
     : new Set(rules.map((r) => r.resource)).size < rules.length
       ? t.duplicateRule
@@ -211,6 +226,10 @@ export function AutoOrders({ ship, review }: { ship: OrderHull; review: Review }
             {t.below} · {tonnes(rule.belowT)}
           </small>
           <Resource id={rule.resource} amount={rule.buyT} />
+          {rule.fuelLimits && <small>{recordedLimits(lang, rule.fuelLimits, true)}</small>}
+          <small>{limitSummary(lang, ship.fuelLimits, rule.fuelLimits)}</small>
+          {rule.fuelLimits && drafts[i]!.earlier && <small>{copy.adopted}</small>}
+          {!rule.fuelLimits && <small>{copy.legacy}</small>}
         </div>,
       ]);
     }
@@ -229,8 +248,28 @@ export function AutoOrders({ ship, review }: { ship: OrderHull; review: Review }
       done: rules.length ? 'armed' : 'disarmed',
     });
   };
-  return (
-    <Form onSubmit={submit} label={t.reviewOrders} reason={reason}>
+  const save = () => {
+    if (!terms || !changed) return;
+    review({
+      title: copy.ship,
+      rows: [[t.vessel, ship.name], [copy.ship, <div className="ex-info">
+        <span>{recordedLimits(lang, terms)}</span><span>{limitSummary(lang, terms)}</span>
+      </div>]],
+      note: same ? copy.next : <>{copy.next} <strong>{copy.unsaved}</strong></>,
+      confirm: copy.save,
+      execute: () => api.setFuelLimits(ship.id, terms),
+      done: 'fuelLimitsSaved',
+    });
+  };
+  const editor = <FuelFields lang={lang} scope="ship" draft={policy} change={changePolicy} />;
+  return <>
+    <form className="ex-form" onSubmit={event => { event.preventDefault(); save(); }}>
+      {editor}
+      <div className="ex-submit">
+        <button type="submit" className="ex-action" disabled={!terms || !changed}>{copy.review}</button>
+      </div>
+    </form>
+    {!shipOnly && <Form onSubmit={submit} label={t.reviewOrders} reason={reason}>
       <div className="ex-between">
         <span className="ex-kicker">{ship.name}</span>
         <span className="ex-chip">
@@ -277,6 +316,14 @@ export function AutoOrders({ ship, review }: { ship: OrderHull; review: Review }
           <small>
             {t.delivery} · <strong>{target(messages, ship, d.resource)}</strong>
           </small>
+          {d.legacy && <div className="ex-info">
+            <p>{copy.legacy}</p>
+            <button type="button" className="ex-action" onClick={() => change(index, { legacy: false })}>
+              {copy.adopt}
+            </button>
+          </div>}
+          <FuelFields lang={lang} scope="order" draft={d.limits} ship={ship.fuelLimits} disabled={d.legacy}
+            change={limits => change(index, { limits })} />
           <LastRefusal refusal={ship.autoTradeRefusals?.[d.resource]} label={words.lastTry} date={date} lang={lang} />
         </fieldset>
       ))}
@@ -286,6 +333,6 @@ export function AutoOrders({ ship, review }: { ship: OrderHull; review: Review }
           {t.addOrder}
         </button>
       )}
-    </Form>
-  );
+    </Form>}
+  </>;
 }

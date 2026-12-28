@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
 <!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
 <!-- @spec docs/BACKLOG.md#O1-96 | docs/DAT.md §14.161 | docs/AUDIO_PLAN.md §8.4 -->
+<!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
@@ -545,6 +546,12 @@ asset leaves the development universe.
   The host asks 0.001 T of hot fuel for ore, but the winch uses fair value.
   Read the same rates in the seller’s history. `ATG_PROOF_LANG=fr` plays in French, `ATG_SMALL_VIEW=1` and
   `ATG_PHONE_VIEW=1` change the view. Use a fresh copy for each pass.
+* To check the fuel limits, prepare `commerce fuel limits` at
+  `TIME_SCALE=1` for `proof/fuelLimits.play.ts`. On a fresh copy for
+  each view, set the limits of the ship and an automatic purchase. Pay
+  a pair with a single exception and verify the next bill. Play wide,
+  `ATG_SMALL_VIEW=1` and `ATG_PHONE_VIEW=1`, in English and again with
+  `ATG_PROOF_LANG=fr`.
 * To follow a warehoused freighter, a turret and an unposted pilot,
   prepare `gate reserves` in a fresh development universe and run
   `proof/reserves.play.ts`, both at `TIME_SCALE=3600`. Use a new

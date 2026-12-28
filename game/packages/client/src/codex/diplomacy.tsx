@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
 import {STARGATE_EXIT_SCATTER_MAX_PC} from '@atg/shared';
 import { useState } from 'react';
+import { fuelGuide } from '../i18n/fuelLimitLabels';
 import { Antenna } from 'lucide-react';
 import type { CodexSection } from './sections.tsx';
 import { useBook } from './language';
@@ -137,6 +139,7 @@ export function DiplomacyBody() {
       <h4>{text.chartTitle}</h4>
       <p>{text.charts}</p>
       <p>{text.copies}</p>
+      <p>{fuelGuide[book.lang].now}</p>
       <p className="ls-codex-warn">{text.caveat}</p>
       <h4>{text.grantsTitle}</h4>
       <p>{text.grants}</p>
@@ -147,6 +150,8 @@ export function DiplomacyBody() {
       <p>{text.facilities}</p>
       <p>{text.guest}</p>
       <p>{text.gates}</p>
+      <p>{fuelGuide[book.lang].gate}</p>
+      <p>{fuelGuide[book.lang].set}</p>
       <p>{book.lang==='fr'?
         'Un monde inhabité peut rouvrir sa porte une fois recolonisé. Si le monde distant disparaît, le portail survivant porte des chevrons clairs et une couronne ambrée. « Examiner la dispersion » indique la zone de sortie autour de l’ancien monde, dans un rayon de '+count(STARGATE_EXIT_SCATTER_MAX_PC)+' pc.':
         'An uninhabited world can reopen its gate when settled again. If the far world is lost, the surviving portal carries pale chevrons and an amber rim. Inspect scatter shows the exit area around the former world, within '+count(STARGATE_EXIT_SCATTER_MAX_PC)+' pc.'}</p>

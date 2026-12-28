@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
+/** @spec docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/SCHEMA.md §095 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §6/§12 | docs/SCHEMA.md §116 | docs/DAT.md §14.90 */
@@ -222,7 +224,11 @@ export async function setTankBalance(
   client:pg.PoolClient,ship:ShipRow,nowMs:number,units:number,
 ){
   const {type}=evalShipFuel(ship,nowMs);
-  const fuel={...ship.fuel,[type]:Math.max(0,units)+(tankInFlight(ship,nowMs)?.unearned??0)};
+  const flight = tankInFlight(ship, nowMs);
+  // A probe may have emptied its previous slot before paying a toll.
+  // Advancing the clock on the raw slots would give that fuel back.
+  const slots = !flight && ship.hull_category === 'probe' ? storedSlots(ship, nowMs) : ship.fuel;
+  const fuel = { ...slots, [type]: Math.max(0, units) + (flight?.unearned ?? 0) };
   if (ship.claiming_target_id && !holdsRig(ship, Math.min(evalShipFuel(ship, nowMs).units, fuel[type]))) {
     await releaseClaim(client, ship);
   }

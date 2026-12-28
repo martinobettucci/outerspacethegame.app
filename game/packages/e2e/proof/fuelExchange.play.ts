@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
+/** @verifies docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @verifies docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
@@ -13,6 +15,7 @@ import { aboard, button, enter, key, shot } from './channelSteps';
 import { collectClipping } from '../tests/clipping';
 import { pickOption } from './pickOption';
 import { wheelTo } from './wheelTo';
+import { acceptFuelException } from './fuelSteps';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const view = process.env.ATG_PHONE_VIEW === '1' ? phone
@@ -63,7 +66,7 @@ test('A captain pays the last prices of the port and of the Exchange in fuel', a
     await show(choice);
     await choice.click();
     await expect(choice.getByRole('radio')).toBeChecked();
-    await show(plate(p).locator('dl'));
+    await show(plate(p).locator('dl > div').nth(2));
     await read(p, name + '-fuel');
   };
   const sign = async (p: Page, name: string, action: string) => {
@@ -164,6 +167,7 @@ test('A captain pays the last prices of the port and of the Exchange in fuel', a
   await read(captain, '06-bid-rates');
   await enter(form.getByRole('spinbutton', { name: say('Maximum bid (T)', 'Enchère maximale (T)'), exact: true }), '4');
   await pickHot(captain, '06-bid');
+  await acceptFuelException(plate(captain), process.env.ATG_PHONE_VIEW === '1');
   await button(form, say('Review bid', 'Vérifier l’enchère')).click();
   const receipt = form.locator('.ex-receipt');
   await show(receipt.getByText(fair, { exact: false }));

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
@@ -112,14 +113,15 @@ function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
   const { sell, want, price, availableT } = supply;
   const multiplier = innatePriceMult(ship?.hull.accessories ?? []);
   const maxT = buyT * price * multiplier;
+  const gauge = ship ? reserveGauge(ship.reserves, sell) : null;
+  const stores = direct && gauge != null;
   const tender = useFuelTender({ bodyId: port.id, resource: want, dueT: maxT, buying: sell,
-    purse: ship && purseOf({ cargo: ship.cargo, ...ship.reserves }) });
+    delivery: stores ? undefined : { resource: sell, tons: buyT },
+    purse: ship && purseOf({ id: ship.id, cargo: ship.cargo, ...ship.reserves }) });
   const fuelRows = useFuelReceipt(tender);
   const give: ExchangeParcel = { kind: 'resource', key: want, tons: tender.goodT };
   const get: ExchangeParcel = { kind: 'resource', key: sell, tons: buyT };
   const available = ship?.cargo[want] ?? 0;
-  const gauge = ship ? reserveGauge(ship.reserves, sell) : null;
-  const stores = direct && gauge != null;
   const receipt = stores ? undefined : get;
   const maxDelivery = Math.min(
     availableT,

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.115 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
@@ -2515,8 +2516,8 @@ Rules: EXCHANGE §11. Tables: SCHEMA §125.
 
 - **One split.** `splitPayment` (`shared/src/fuelPayment.ts`) turns a price, a hold, a tank and a rate into the good given, the fuel from the hold, the fuel from the tank and what is short. The screen previews with it and the server charges with it.
 - **One payment.** `settlePayment` (`server/src/services/fuelPayment.ts`) debits a ship. The caller holds the locks of the ship and of the world, and credits what the function returns to the pool, the stock, the parcels of the seller or the giver of a report. `settleFromStock` debits the stock of a world for a price of the game: the bond of a sale, the fee of a charter. No other place converts a price.
-- **Signature.** Every order that pays by hand accepts `fuel: {resource, maxT}`. The server computes the cost again under the locks. Above `maxT` it answers `notices.fuelCostChanged` and writes nothing. Without `fuel`, an order is exactly the one of before.
-- **Unattended payments.** `unattendedTender` gives the limits of a payment that no captain watches: the most it accepts and the reserve of the tank. `restingReserve` is that reserve for a ship at rest. O3.9 replaces these two and nothing else.
+- **Signature.** The signature names `fuel: {resource, maxT}`. Only an immediate payment by a ship may also carry `cross` (§14.162). The server computes the cost again under the locks. Above `maxT` it answers `notices.fuelCostChanged` and writes nothing. Without `fuel` a hand payment uses only the asked good.
+- **Unattended payments.** `unattendedTender` supplies the order terms, the price check and the reserve of a circuit. For a ship at rest, `fuelGuard` and `paymentLimits` use the actual load after the exchange. See §14.162 for the ship, order and route checks.
 - **Rates.** `worldFuelRates` lays the rows of the owner over `proposedRates`. The proposal is computed by the server alone: its formula never reaches the browser bundle. `GET /bodies/:id/fuel-rates` answers the owner (with the proposal and what is set) and a captain docked or in orbit there (rates only). `POST` is refused to anybody but the owner. `forgetFuelRates` runs at each change of owner.
 - **Pools.** The world takes the fuel and pays the pool in the missing good, from its free stock, in the same transaction. Reserves, impact, fees and shares are those of an ordinary trade.
 - **Observation.** The stream `fuel_payment` records the world, the ship, the payer, the channel, the asked good, the replaced part, the fuel and its tonnes. It serves the balance round of EXCHANGE §11.6 and is never sent to a player.
@@ -2647,7 +2648,7 @@ Every renderer of the client is made by `createRenderer` (`scenes/three/renderer
 
 Rules: EXCHANGE §11.7. Tables: SCHEMA §131. It extends §14.106 and adds no second mechanism: accepted proposals and sealed bids call `settlePayment`, the screen uses `useFuelTender` and `FuelTender`, and the Exchange shares its cover with the split of §14.106.
 
-- **Accepted proposals.** The proposer signs `{resource, maxT}` with the offer. `signFuel` keeps with it the rate of the port on that day and refuses at once a proposal that the hold and the tank above `restingReserve` cannot pay. At acceptance, `settlePayment` runs on the `signed` tender: the signed rate, the signed maximum, the reserve of that moment. Its refusal names nothing that the proposer holds, since the owner of the world reads it. A counter offer drops the signature, and only the proposer who accepts it may sign again. `GET /bodies/:id/fuel-rates?shipId=` adds the reserve of the caller's own ship, docked there.
+- **Accepted proposals.** The proposer signs `{resource, maxT}` with the offer. `signFuel` keeps with it the rate of the port on that day and refuses a proposal beyond the price limit or the available fuel above the protected reserve. At acceptance, `settlePayment` runs on the `signed` tender: the signed rate, the signed maximum, the reserve of that moment. Its refusal names nothing that the proposer holds, since the owner of the world reads it. A counter offer drops the signature, and only the proposer who accepts it may sign again. `GET /bodies/:id/fuel-rates?shipId=` adds the limits and return costs by load of the caller's own ship, docked there.
 - **Sale rates (O3.12).** `saleRates` selects the rates of the seller’s own world or the fair value for a different seller, using the port owner recorded at opening (SCHEMA §142). A saved sealed quote takes precedence. The board projects only the rates of the asked good for a listing. The seller reads the rates for a new listing at their own port. The debit checks the signed maximum again.
 - **Sealed bids.** `exchange_listings.fuel_rates` is written when the sale opens. `exchange_bids.deposit` holds what the port took, in the order of deposit, and every return reads it, good by good and fuel by fuel. The board serves the rates of the sale to all, and each deposit to its author only.
 - **The Exchange.** `server/src/bourse/fuel.ts` (`fuelCover`) is the one cover of an immediate order, a premium, an exercise and a haulage reward. It asks the depot for the asked good first, then for the missing part in the signed fuel, at the proposed rate, each within its share and vital bounds, the bond in the same proportion (`splitBourseLock`). Without a signature it answers the usual refusal with the terms in the three fuels. A resting order and a written option stay in their goods.
@@ -3408,3 +3409,54 @@ The local preparation `weather sound` selects three ordinary starter draws
 before registration. At speed 1 the day, dusk and night storm last through
 a half-hour visit. Each has the two working generators of the power career.
 The played proof records the browser and measures the sky and machine buses.
+
+## 14.162 — Fuel limits at settlement (O3.9)
+
+Ship settings are private. The owner reads the policy and the protected
+amounts by occupied cargo space with `GET /ships/:id/fuel-limits`.
+The corresponding POST locks that hull and checks the owner again.
+A change neither interrupts a programme nor places an order. The
+ordinary order editor carries both terms on each rule and on a trade
+passage. Validate these objects strictly at the boundary. Omitted
+fields choose the defaults. An omitted order object keeps the earlier
+raw basket ceiling as an additional protection until a fresh signature.
+Keep the earlier reserve for the current load on that order and on a
+delayed offer if excluding a world would reduce it.
+An empty object signs both defaults.
+
+The world, paying hull and inventories stay under their ordinary
+transaction locks. Compute the load after settlement from the actual
+debits and incoming parcel. Use departure coefficients, including
+equipment and armour. Read owned stationary worlds and usable stock
+without acquiring world locks after a ship lock. This is a snapshot,
+never a claim. Use a day without a temporary solar benefit. On a
+circuit, protect the remaining signed legs at full load, maximum gate
+scatter and the reserve from the home berth. If a fuel purchase adds an
+occupied box, require that route even when carried fuel pays in full.
+For a hand crossing the guard also accepts a gate identifier.
+Check the ship is at that gate. Use the far end only through the
+captain's ordinary sight. For a known exit protect the full scatter
+and the onward reserve from there. Otherwise take the larger of the
+entrance reserve and the longest approach plus a day. Hidden positions
+affect neither the figures nor the refusal.
+
+The shared check compares one price and one reserve, including equality.
+A named good needs no fuel signature. A short hold requires a signature
+or standing authority. Price applies to the whole substituted quantity
+per missing tonne, or the whole fuel payment on a service. Only a tank
+debit must respect a voluntary floor. A fuel settlement also protects
+against new load that loses the route or delays the hull until the last
+reachable stock runs dry. Match the pump threshold. On a probe,
+materialise the elapsed draw in all slots before writing the debit.
+Reserve against the sum of the slots and allow only the active one to
+pay. Use the nearest visible fuel star within range and enough hull to
+survive the scoop (DESIGN_GUIDE §8.1). Charge at least the shortest legal
+leg when the probe is outside scoop range. A planet is only a refuge.
+The present captain's exception carries the crossed figures, including
+a calculated route above the range of the editable fields. It never
+bypasses the signed maximum, stock check or ban on buying the paying
+fuel. A delayed proposal checks
+the limits when signed and again when settled, using its original
+rate. A host sees only the generic refusal. A flight or hover failure
+keeps a localisable remedy for its owner. World stock and Exchange
+deposits never borrow a ship's limits or fuel. See EXCHANGE §11.7.

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # ATG — Across The Galaxies · GAMEBOOK (canonical rules)
@@ -529,8 +530,10 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   produced, it is carried, and it can be bought from a pair, an offer of
   hospitality or a port pump. Paying a toll in fuel is therefore a real choice.
   EXCHANGE §§11–12 cover nineteen payments of twenty. The toll of a world
-  on the way comes with O2.47. The
-  limits set per ship are not served (O3.9).
+  on the way comes with O2.47. Each ship and each automatic order has a
+  fuel price limit and a tank reserve (O3.9, EXCHANGE §11.4). The ship
+  uses the asked good first. Only the captain paying immediately can
+  accept an exception for that payment.
 - **Goods are planet-local.** A building, industry or market operates only on
   resources **physically present on its planet**; a market trades that planet's
   stock. To use resources elsewhere you **haul them** with freighters (§14) —

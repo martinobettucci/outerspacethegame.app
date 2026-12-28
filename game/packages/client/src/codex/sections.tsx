@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §10.94 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -121,6 +122,7 @@ import { CODEX_FACTS } from './facts.ts';
 import { mineWords } from '../i18n/genericMine';
 import { mealsCopy } from './mealsCopy';
 import { peoplesCopy } from './peoplesCopy';
+import { fuelGuide } from '../i18n/fuelLimitLabels';
 import { portCopy } from './portCopy';
 import { mealWords } from '../i18n/mealWords';
 import { foodShare } from '../components/FoodValue';
@@ -633,8 +635,12 @@ function FlightBody() {
       <p>{copy.order}</p>
       <h3>{copy.tabsTitle}</h3>
       <p>{copy.tabs}</p>
+      <p>{fuelGuide[lang].set}</p>
+      <p>{fuelGuide[lang].keep}</p>
       <Passage topic="portServices" />
       {portCopy(lang).map((text, i) => <p key={i}>{text}</p>)}
+      <p>{fuelGuide[lang].port}</p>
+      <p>{fuelGuide[lang].now}</p>
       <h3>{copy.engineTitle}</h3>
       <p>{copy.engine}</p>
       <ul>
@@ -682,6 +688,8 @@ function FlightBody() {
       <p>{copy.programmeIntro}</p>
       <p>{copy.shuttle}</p>
       <p>{copy.circuit}</p>
+      <p>{fuelGuide[lang].order}</p>
+      <p>{fuelGuide[lang].flight}</p>
       <p>{copy.patrol}</p>
       <p>{copy.checks}</p>
       <p>{copy.stopped}</p>

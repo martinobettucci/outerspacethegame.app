@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -35,7 +36,7 @@ export const exchangeFr = {
   fuelWhere:
     'Les paires, les fonds, les itinéraires, l’accueil, les ventes, les offres manuelles, les péages des portes, les rapports de balayage et les Services du port suivent cette règle. Un carburant ne peut pas payer son propre achat : pour du carburant chaud, choisissez le froid, le gazeux ou le bien demandé.',
   fuelOffer:
-    'Le propriétaire répond à une offre manuelle en votre absence. Choisissez, à l’envoi, le type et le montant prélevé au plus. L’offre garde le taux de ce moment. Le réservoir garde de quoi rejoindre votre monde le plus proche, ou tenir un jour en orbite. L’acceptation est refusée si votre vaisseau ne peut plus payer comme signé. Si le propriétaire répond avec d’autres conditions, vous signez à nouveau en les acceptant.',
+    'Le propriétaire répond à une offre manuelle en votre absence. Choisissez, à l’envoi, le type et le montant prélevé au plus. L’offre garde le taux de ce moment. Le vaisseau vérifie ses limites à la signature puis à l’acceptation. L’acceptation est refusée si votre vaisseau ne peut plus payer comme signé. Si le propriétaire répond avec d’autres conditions, vous signez à nouveau en les acceptant.',
   fuelSale:
     'Avant de publier, d’acheter ou d’enchérir, lisez les taux de carburant par tonne sur le récapitulatif. Les taux du port s’appliquent seulement si le vendeur en est propriétaire. Pour un autre vendeur, le jeu applique la juste valeur. À prix fixe, le taux est celui du moment de l’achat. Si le coût dépasse le montant signé, l’achat est refusé. Si le coût baisse, vous payez moins.',
   fuelSealed:
@@ -49,7 +50,7 @@ export const exchangeFr = {
   guard: (multiple: number) =>
     `Un ordre paie au plus ${routeValue(multiple, 'fr')} fois le cours du dernier recensement par tonne reçue. Avant le premier recensement, ce cours vaut un. Le calcul comprend l’effet sur le prix et les deux commissions du fonds. Le vaisseau ignore les offres au-dessus du plafond. Si aucune ne convient, il continue à puiser dans son réservoir.`,
   orderFuel:
-    'Si le bien demandé manque en soute, un ordre peut payer le reste en carburant, sous le même plafond de coût. Il garde au réservoir de quoi rejoindre votre monde le plus proche, ou tenir un jour en orbite si aucun n’est à portée. Quand un ordre n’achète rien, sa ligne donne la date et la raison de la dernière tentative.',
+    'Le contrôle du prix inclut la part payée en carburant, comptée dans la marchandise demandée. En cas d’arrêt, chargez cette marchandise, cherchez une offre moins chère ou faites le plein. Quand un ordre n’achète rien, sa ligne donne la date et la raison de la dernière tentative.',
   automatic:
     'Les livraisons et les véhicules de retour rejoignent d’abord un entrepôt privé, puis votre réserve au sol. Les salles publiques ne reçoivent aucune livraison automatique. Si une commande attend, déplacez une unité ou rendez un entrepôt privé. Une commande payée reprend sans second prélèvement. Les biens de vos invités restent cachés et leur stationnement exige une salle privée ouverte aux invités.',
   warehouse:

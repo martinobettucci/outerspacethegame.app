@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
@@ -6,9 +7,12 @@
 
 ## [Non publié]
 
+- Pour chaque vaisseau et chaque ordre, vous pouvez limiter le prix payé en carburant et garder de quoi rentrer. La facture vous avertit si vous dépassez une limite.
+
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
 - Les élèves prennent des vivres ou des piles au fil du cours. Si la réserve manque, la formation attend puis reprend seule. Le bilan distingue les gains actuels de ceux que vous visez.
 - Sur votre planète, l’ambiance suit le jour, la nuit et la météo. Le tonnerre arrive après l’éclair. Dans un bâtiment, les bruits du dehors s’effacent.
+
 
 - Vous voyez ce qui raccourcit vos chantiers et les matières qu’ils prennent chaque jour. Vous pouvez y affecter des adultes libres, étudier la préfabrication et suspendre ou reprendre les travaux sans perdre ce qui est construit.
 

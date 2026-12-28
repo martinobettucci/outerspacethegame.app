@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -362,6 +363,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
             }
           : null,
       refillBelow: order.refillBelow,
+      fuelLimits: order.fuelLimits,
     });
   }
   function convoy(order: ConvoyPlan) {
@@ -477,6 +479,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
           capacity={space}
           language={lang}
           busy={busy}
+          shipLimits={ship.fuelLimits}
           onReview={circuit}
           onCancel={close}
         />

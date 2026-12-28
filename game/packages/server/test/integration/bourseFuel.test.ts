@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
+/** @verifies docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
@@ -12,6 +14,7 @@ import { config } from '../../src/config.js';
 import { conquer } from '../../src/services/combatPlunder.js';
 import { destroyShip } from '../../src/services/combatDamage.js';
 import { exchangeTransaction } from '../../src/services/exchangeBase.js';
+import { setFuelLimits } from '../../src/services/fuelLimits.js';
 import { proposedRates } from '../../src/services/fuelRates.js';
 import { BourseSite, exchangeLab, world, type Trader } from './bourseFixtures.js';
 import { publicPrices } from '../pricePrivacy.js';
@@ -63,6 +66,11 @@ describe.each([1, 3600])('Fuel on the Exchange at ×%i', (scale) => {
   beforeEach(async () => {
     config.TIME_SCALE = scale;
     s = await new BourseSite(lab.pool, lab.server).setup();
+    // Deposits and titles have their own signed amount. A hull at that
+    // depot cannot authorise or forbid an order, premium, exercise or reward.
+    for (const trader of [s.visitor, s.owner, s.pilot]) {
+      await setFuelLimits(lab.pool, trader.id, trader.ship, { maxFuelT: 0, reserveU: 60 });
+    }
   });
 
   /** The owner rests a purchase of carbon for ore. The visitor gives carbon. */
@@ -130,6 +138,7 @@ describe.each([1, 3600])('Fuel on the Exchange at ×%i', (scale) => {
     expect(rest.receipt).toMatchObject({ ok: false, refusal: 'fuel_immediate_only' });
     await s.post(visitor, 'order', { ...immediate(), fuel: { resource: 'ore', maxT: 10 } }, 400);
     await s.post(visitor, 'order', { ...immediate(), fuel: { resource: 'fuel_cold', maxT: -1 } }, 400);
+    await s.post(visitor, 'order', { ...immediate(), fuel: { ...fuel, cross: { maxFuelT: 0 } } }, 400);
     const own = { ...immediate(), get: 'fuel_hot', fuel: { resource: 'fuel_hot', maxT: 10 } };
     expect((await s.sign(visitor, own)).receipt.refusal).toBe('fuel_buys_itself');
     const foreign = await s.post<BourseReceipt>(visitor, 'preview', { ...immediate(), depot: world(owner.home), fuel });

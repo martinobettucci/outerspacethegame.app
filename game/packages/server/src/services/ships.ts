@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
@@ -200,7 +201,8 @@ export interface ShipView {
   portCollection?: boolean;
   hasPortReceipts?: boolean;
   /** Règles d'auto-trade du survol (GB §7). */
-  autoTrade: { resource: string; belowT: number; buyT: number }[];
+  autoTrade: import('@atg/shared').AutoTradeRule[];
+  fuelLimits: import('@atg/shared').FuelLimits;
   /** W6c-b1 : items en soute (un conteneur chacun). */
   itemCargo: string[];
   vehicleContainers: number;
@@ -540,11 +542,8 @@ export async function fleet(
       establishesAt: establishesBy.get(r.id) ?? null,
       retrievesAt: retrievesBy.get(r.id) ?? null,
       ...(waitingBerth.has(r.id) && { waitingForBerth: true }),
-      autoTrade: (r.auto_trade ?? []) as {
-        resource: string;
-        belowT: number;
-        buyT: number;
-      }[],
+      autoTrade: r.auto_trade ?? [],
+      fuelLimits: r.fuel_limits ?? {},
       autoTradeRefusals: autoTradeRefusals(r),
       probeLevel: Number(r.probe_level ?? 1),
       harvestRig: !!r.harvest_rig,

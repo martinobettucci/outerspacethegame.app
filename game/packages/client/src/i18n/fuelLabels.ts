@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.5, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** Words of a payment in fuel, shared by the market, hospitality, the sales and the gates. */
@@ -42,7 +43,7 @@ const en = {
   review: 'Review rates',
   save: 'Save rates',
   saveNote: 'A price already signed does not change.',
-  orderFuel: 'If the hold is short of the asked good, the order may pay the rest in fuel. It always keeps the fuel to reach your nearest world or to hover for one day.',
+  orderFuel: 'If the hold is short of the asked good, the order may pay the rest in fuel. It keeps the loaded trip to fuel plus a day of hover, or a day if no world is in range.',
   lastTry: 'Last attempt',
   kept: 'Kept in the tank',
   offerMay: (fuel: string, rate: string) => `A missing part is paid this way: ${fuel}, ${rate} for one tonne.`,
@@ -104,7 +105,7 @@ const fr: FuelCopy = {
   review: 'Vérifier les taux',
   save: 'Enregistrer les taux',
   saveNote: 'Un prix déjà signé ne change pas.',
-  orderFuel: 'Si le bien demandé manque en soute, l’ordre peut payer le reste en carburant. Il garde toujours de quoi rejoindre votre monde le plus proche ou tenir un jour en orbite.',
+  orderFuel: 'Si le bien demandé manque en soute, l’ordre peut payer le reste en carburant. Il garde le trajet à charge jusqu’au ravitaillement et un jour de survol, ou un jour si aucun monde n’est à portée.',
   lastTry: 'Dernière tentative',
   kept: 'Gardé au réservoir',
   offerMay: (fuel, rate) => `Une part manquante se paie ainsi : ${fuel}, ${rate} pour une tonne.`,

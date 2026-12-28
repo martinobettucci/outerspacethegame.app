@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
@@ -1181,3 +1182,16 @@ for each people from the shared rule. Explain food choices, ordinary residents
 and protected reserves first, the missing post, an order accepted without
 supplies, automatic resumption, no gain while waiting, and loss of the school.
 Use the same live steps, durations, rates, units and food names as the desk.
+
+## 10.142 — Keeping enough fuel (O3.9)
+
+From ship orders, the market, sales, proposals, a report, a gate, the
+port bill and a trade programme, explain the same rule in both languages.
+Show where to set the ship and the order, which limit wins, the two
+defaults, what to leave empty and how to forbid fuel. Follow the good,
+fuel in the hold and then the tank. Distinguish the price per missing
+tonne from a whole service. Explain the loaded return, dry stops, gate
+exits and hover. Explain the active slot and the way to a fuel star
+for a probe. Describe what an immediate exception signs, why a
+delayed offer cannot use it, and how to remedy a stopped order. Keep
+the source of proposed rates private. Read figures from shared.

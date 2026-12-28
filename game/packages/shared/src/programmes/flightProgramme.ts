@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
+import type { FuelLimits } from '../fuelLimits.js';
 import type { GateCheck } from './conditionBook.js';
 import { routeOf } from './orderMachine.js';
 import { departure } from './fleetClock.js';
@@ -19,6 +21,7 @@ export type Shuttle = Head & Pair & { kind: 'shuttle'; out: Consignment; back: C
 export type Passage = Head &
   Pair & {
     kind: 'trade';
+    fuelLimits?: FuelLimits;
     out: Consignment & { minimum: number };
     back: { resource: ResourceId; tons: number; maximum: number };
     gate: {

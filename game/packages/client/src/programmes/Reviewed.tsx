@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
+import { limitSummary, recordedLimits } from '../payment/FuelFields';
+import { fuelLimitLabels } from '../i18n/fuelLimitLabels';
 import { detailText } from '../i18n/problems';
 import { firingOrder } from './PatrolEditor';
 import { resourceName } from '../i18n/terms';
@@ -220,8 +223,11 @@ export function Reviewed({
             {fr ? 'Vendre à partir de ' : 'Sell at least at '}
             {p.out.minimum} · {fr ? 'racheter à ' : 'buy at most at '}
             {p.back.maximum} {fr ? 'piles/T' : 'cells/T'}.{' '}
-            {fr ? 'Seules les recettes financent le retour.' : 'The sale alone funds the purchase.'}
+            {fuelLimitLabels[lang].trade}
           </p>
+          {p.fuelLimits && <p>{recordedLimits(lang, p.fuelLimits, true)}</p>}
+          <p>{limitSummary(lang, ship.fuelLimits, p.fuelLimits)} {fuelLimitLabels[lang].tighter}</p>
+          {record && !p.fuelLimits && <p>{fuelLimitLabels[lang].legacy}</p>}
           {p.gate && home && away && via && ledger && (
             <Pilotage
               home={home}

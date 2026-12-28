@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -24,7 +25,7 @@ import {
 import {
   assembly, factionOrder, proposeFaction, reviseCharter,
 } from '../services/diplomacyFactions.js';
-import { fuel } from './exchange.js';
+import { fuel, shipFuel } from './exchange.js';
 import { portBrief } from '../services/diplomacyPorts.js';
 import {
   listTables, openTable, sendAtTable, tableHistory, tableOrder,
@@ -70,7 +71,7 @@ const orderSchema: z.ZodType<DiplomaticOrder> = z.discriminatedUnion('kind', [
     resource: z.custom<ResourceId>((s) => typeof s === 'string' && ALL_RESOURCE_IDS.includes(s as ResourceId)),
     portId: id, tons: z.number().finite().positive(),
   }).strict().optional() }).strict(),
-  z.object({ kind: z.literal('settle'), id, action: z.enum(['withdraw','buy','decline']), shipId: id.optional(), fuel }).strict(),
+  z.object({ kind: z.literal('settle'), id, action: z.enum(['withdraw','buy','decline']), shipId: id.optional(), fuel: shipFuel }).strict(),
   z.object({ kind: z.literal('hostility'), peerId: id, action: z.enum(['war','propose','accept','refuse']) }).strict(),
   z.object({ kind: z.literal('access'), bodyId: id, order: passage }).strict(),
 ]);

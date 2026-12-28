@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -73,6 +74,7 @@ export const marketFr = {
   saveOrders: 'Enregistrer les ordres',
   disarmOrders: 'Désactiver les ordres automatiques',
   disarmNote: 'Ce vaisseau cessera de se ravitailler en orbite étrangère.',
+  fuelLimitsSaved: 'Limites de carburant du vaisseau enregistrées.',
   armed: 'Ordres automatiques enregistrés.',
   disarmed: 'Ordres automatiques désactivés.',
   impact: 'Effet sur le prix',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 import { useEffect, useId, useRef, useState } from 'react';
@@ -11,7 +12,8 @@ import { requestId } from '../hooks/requestId';
 import { routeValue } from '../i18n/issuedNames';
 import { kgText, storedKg, wholeGramRoom } from './kilograms';
 import { FuelTender } from '../payment/FuelTender';
-import { useFuelTender } from '../payment/tender';
+import { fuelLimitLabels } from '../i18n/fuelLimitLabels';
+import { reviewFuel, useFuelGuard, useFuelTender } from '../payment/tender';
 import {
   available, chosenFood, decimal, dwell, linesFor, maximum, onSite, shipName, takesBerth, till,
   useCounter, type Choice, type FuelChoices, type Visit,
@@ -19,7 +21,8 @@ import {
 
 type Part = ReturnType<typeof portPreview> & { before: PortTill };
 
-function PaymentLine({ board, entry, fuel, pick }: {
+function PaymentLine({ board, entry, fuel, pick, guard, approval }: {
+  guard: ReturnType<typeof useFuelGuard>; approval: { key?: string; change: (key?: string) => void };
   board: PortBoard; entry: Part; fuel?: StarFuel; pick: (fuel: StarFuel) => void;
 }) {
   const { t, serviceName, quantity, material, price, each, mass } = useCounter();
@@ -27,7 +30,7 @@ function PaymentLine({ board, entry, fuel, pick }: {
   const { resource } = line.price;
   const due = portLineDue(line);
   const tender = useFuelTender({ bodyId: board.bodyId, resource, dueT: due, rates: board.rates?.[resource], mass,
-    buying: isStarFuel(line.service) ? line.service : undefined,
+    service: true, guard, approval, buying: isStarFuel(line.service) ? line.service : undefined,
     purse: { cargo: before.cargo, tank: { fuel: before.tank, units: before.tankT } }, selection: { fuel, pick } });
   return <section className="hw-block port-payment">
     <h3 className="hw-block__title">{serviceName(line.service)} · {quantity(line.service, line.quantity)}</h3>
@@ -55,6 +58,7 @@ export function PortReview({ board, ship, fleet, visit, action, cancel, submit, 
   const [payerId, choose] = useState(ship.id);
   const payer = payers.find(p => p.id === payerId);
   const [choices, setChoices] = useState<FuelChoices>({});
+  const [exceptions, allow] = useState<Record<string, string | undefined>>({});
   const [food, pickFood] = useState<FoodId>(() => chosenFood(ship));
   const [ref, setRef] = useState(() => requestId());
   const days = action === 'parking' || action === 'landing';
@@ -81,13 +85,26 @@ export function PortReview({ board, ship, fleet, visit, action, cancel, submit, 
     parts.push({ ...entry, before: left });
     left = entry.left;
   }
+  const needsFuel = parts.some(p => p.parts.replacedT > 0);
+  const guard = useFuelGuard(needsFuel ? payer?.id : undefined);
+  const limits = fuelLimitLabels[lang];
+  let pending = false;
+  for (const { line, before, parts: split } of parts) {
+    if (!line.fuel || !guard.guard || split.shortT) continue;
+    const bill = reviewFuel(guard.guard, before.cargo, before.tankT, line.price.resource,
+      { fuel: line.fuel.resource, rate: line.rate!, parts: split }, true);
+    if (!bill.needsConsent) continue;
+    if (exceptions[line.service] === bill.key) line.fuel.cross = bill.crossed;
+    else pending = true;
+  }
   const funded = !!payer && lines.length === parts.length && parts.every(p => p.ready);
-  const problem = !payer ? t.gone : !allowed ? t.stop : !valid || !fits ? t.invalid : !funded ? t.missing : '';
+  const problem = !payer ? t.gone : !allowed ? t.stop : !valid || !fits ? t.invalid
+    : guard.loading ? limits.reading : guard.failed ? limits.failed : pending ? limits.confirm : !funded ? t.missing : '';
   const label = days ? t.days : action === 'repair' ? t.points : isStarFuel(action) ? t.units : t.kilograms;
   const delivered = isStarFuel(action) && payer?.id === ship.id && valid ? amount : 0;
   const remaining = left.tankT + delivered;
   const hasMeals = FOODS.some(good => available(ship, board, good));
-  const reset = () => { setRef(requestId()); setChoices({}); };
+  const reset = () => { setRef(requestId()); setChoices({}); allow({}); };
   useEffect(() => {
     reset();
     cancelKey.current?.focus();
@@ -139,7 +156,8 @@ export function PortReview({ board, ship, fleet, visit, action, cancel, submit, 
       {parts.map(entry => {
         const key = entry.line.service;
         return <PaymentLine key={key} board={board} entry={entry} fuel={choices[key]}
-          pick={fuel => { setRef(requestId()); setChoices(prev => ({ ...prev, [key]: fuel })); }} />;
+          guard={guard} approval={{ key: exceptions[key], change: value => allow(prev => ({ ...prev, [key]: value })) }}
+          pick={fuel => { setRef(requestId()); allow({}); setChoices(prev => ({ ...prev, [key]: fuel })); }} />;
       })}
     </fieldset>
     {payer && <section className="hw-block port-left">

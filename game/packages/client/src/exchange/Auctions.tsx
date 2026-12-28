@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.132 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -186,7 +187,7 @@ function Buyer({ sale: initial }: { sale: ExchangeListing }) {
   const available = ship?.cargo[resource] ?? 0;
   const tender = useFuelTender({ bodyId: port.id, resource, dueT: debit,
     rates: sale.fuelRates,
-    purse: ship && sale.fuelRates && purseOf({ cargo: ship.cargo, ...ship.reserves }) });
+    purse: ship && sale.fuelRates && purseOf({ id: ship.id, cargo: ship.cargo, ...ship.reserves }) });
   const fuelRows = useFuelReceipt(tender);
   const closed = endsAt && Date.parse(endsAt) <= nowMs;
   const quote = saleRows(messages, !!endsAt, sale.rateSource, sale.fuelRates, sale.ratePending);

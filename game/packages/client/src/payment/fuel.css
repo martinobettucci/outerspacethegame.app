@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /* @spec docs/BACKLOG.md#O3-8 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §14.124 */
 /* One plate for every surface: it reads bridge tokens only, never those of a host screen. */
 .fuel-tender {
@@ -135,3 +136,94 @@
 }
 .fuel-rates__types output { font: 560 19px/1.3 var(--font-mono); color: var(--light-blue); }
 .fuel-rates__set { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+/* The same two instruments at the trading desk and on a flight plan. */
+fieldset.fuel-policy {
+  display: grid;
+  min-inline-size: 0;
+  grid-column: 1 / -1;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--text-primary);
+  background: #0b1b24b3;
+  box-shadow: inset 0 0 0 1px #d8b46a66;
+  font: 500 13px/1.45 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.fuel-policy legend, .fuel-policy button, .fuel-tender__exception label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.fuel-policy legend {
+  color: var(--light-warm);
+  padding: 0 6px;
+  font: 560 14px/1.35 var(--font-body);
+}
+.fuel-policy p { margin: 0; }
+.fuel-policy__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+}
+.fuel-policy__fields > div {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+}
+.fuel-policy__fields input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 10px;
+  color: var(--light-blue);
+  border: 1px solid #7998a8;
+  border-radius: 4px;
+  background: #081820;
+  font: 500 16px/1.35 var(--font-mono);
+}
+.fuel-policy input::placeholder { color: #b0c2cd; font: 500 13px/1.35 var(--font-body); }
+.fuel-policy input[aria-invalid=true] { border-color: #ffb9a6; }
+.fuel-policy small { font-size: 12px; }
+.fuel-policy [role=alert], .fuel-tender__exception p { color: #ffb9a6; }
+.fuel-policy__footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--light-blue);
+}
+.fuel-policy__footer span { flex: 1 1 170px; }
+.fuel-policy button, .fuel-tender__exception label {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--text-primary);
+  background: var(--cap);
+  box-shadow: var(--raised);
+  cursor: pointer;
+  font: 500 13px/1.35 var(--font-body);
+}
+.fuel-policy button[aria-disabled=true], .fuel-policy button:disabled, .fuel-policy input:disabled { opacity: .7; cursor: default; }
+.fuel-policy legend { max-width: 100%; }
+@media (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
+  .fuel-policy__fields { grid-template-columns: minmax(0, 1fr); }
+}
+.fuel-policy :focus-visible, .fuel-tender__exception label:focus-within {
+  outline: 2px solid var(--light-blue);
+  outline-offset: 3px;
+}
+.fuel-tender__exception { display: grid; gap: 8px; }
+.fuel-tender__exception input[type=checkbox] {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  accent-color: var(--light-warm);
+}

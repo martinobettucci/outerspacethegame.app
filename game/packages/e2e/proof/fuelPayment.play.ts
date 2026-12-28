@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
+/** @verifies docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @verifies docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.3, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
@@ -11,6 +13,7 @@ import { aboard, button, enter, key, shot } from './channelSteps';
 import { collectClipping } from '../tests/clipping';
 import { openTab } from './shipTabs';
 import { wheelTo } from './wheelTo';
+import { acceptFuelException } from './fuelSteps';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const view = process.env.ATG_PHONE_VIEW === '1' ? phone
@@ -57,6 +60,7 @@ test('An owner sets a fuel rate and a captain pays four prices with the tank', a
     await wheelTo(choice);
     await choice.click();
     await expect(choice.getByRole('radio')).toBeChecked();
+    await acceptFuelException(plate(root), process.env.ATG_PHONE_VIEW === '1');
   };
   const taken = say('From the tank', 'Pris au réservoir');
 
@@ -102,7 +106,7 @@ test('An owner sets a fuel rate and a captain pays four prices with the tank', a
   await read(guest, '06-pair-short');
   await pickHot(d);
   await expect(plate(d)).toContainText(taken + say('0.25 T', '0,25 T'));
-  await wheelTo(plate(d).locator('dl'));
+  await wheelTo(plate(d).locator('dl > div').nth(3));
   await read(guest, '07-pair-in-fuel');
   await button(d, say('Review swap', 'Vérifier l’échange')).click();
   await read(guest, '08-pair-receipt');
@@ -115,7 +119,7 @@ test('An owner sets a fuel rate and a captain pays four prices with the tank', a
   await enter(d.getByRole('spinbutton').first(), '0.4');
   await pickHot(d);
   await expect(plate(d)).toContainText(taken + say('0.2 T', '0,2 T'));
-  await wheelTo(plate(d).locator('dl'));
+  await wheelTo(plate(d).locator('dl > div').nth(3));
   await read(guest, '09-hospitality-in-fuel');
   await button(d, say('Review transfer', 'Vérifier le transfert')).click();
   await button(d, say('Buy', 'Acheter')).click();
@@ -126,7 +130,7 @@ test('An owner sets a fuel rate and a captain pays four prices with the tank', a
   await button(guest.getByRole('tabpanel'), say('Buy now', 'Acheter')).click();
   await pickHot(d);
   await expect(plate(d)).toContainText(taken + say('0.75 T', '0,75 T'));
-  await wheelTo(plate(d).locator('dl'));
+  await wheelTo(plate(d).locator('dl > div').nth(3));
   await read(guest, '10-sale-in-fuel');
   await button(d, say('Review purchase', 'Vérifier l’achat')).click();
   const saleTerms = d.locator('.ex-receipt').getByText(
