@@ -548,7 +548,7 @@ The reference window is 1280×800. Tablets get touch pan and zoom on the
 canvas scenes. A phone shows the whole bridge at 1280 px scaled to its
 screen (O6.46). Landscape leaves more room and a pinch enlarges a detail.
 When the window itself offers fewer CSS pixels, the bands wrap and the
-columns of Fleet, Defense and the colony stack (§14.172). The page keeps
+columns of Fleet, Defense, the colony and the Technology window stack (§14.172). The page keeps
 its width. Long tables scroll within their own frame.
 
 ## 8. Accessibility
