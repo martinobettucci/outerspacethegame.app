@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -9,13 +10,14 @@
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
-import { GENERIC_MINE, isGenerator, type BuildingKey, type PowerSiteSummary } from '@atg/shared';
+import { ARTIFICIAL_LAND, GENERIC_MINE, landPlots, isGenerator, type BuildingKey, type PowerSiteSummary } from '@atg/shared';
 import { serviceTools } from '../../../i18n/serviceTools';
 import { productionTools } from '../../../i18n/productionTools';
 import { waterPlant } from '../../../i18n/waterPlant';
 import { powerMachines } from '../../../i18n/powerLabels';
 import type { PlanetBuilding, PlanetDetail } from '../../../api';
 import { colonyGrid } from '../planetRelief';
+import { quayPlots } from '../quay';
 import { cropPlan, cropsOf } from '../crops';
 import { mineWords } from '../../../i18n/genericMine';
 import { hasDrive, type BuildingDrives } from '../architecture/buildingDrive';
@@ -49,6 +51,7 @@ export const mechanismLabels = {
   probeDispatch: ['Probe cradle', 'Berceau de sonde'],
   ionWell: [productionTools.en.well, productionTools.fr.well],
   microwaveField: ['Radio link', 'Liaison radio'],
+  landStation: ['Jacks and ballast pumps', 'Vérins et pompes de ballast'],
 } as const;
 export type Mechanism = keyof typeof mechanismLabels;
 export const mechanisms = {
@@ -83,6 +86,7 @@ export const mechanisms = {
   commerce_district: 'customsArch',
   stargate_yard: 'yardTrolley',
   artificial_planet_yard: 'sunRack',
+  artificial_land: 'landStation',
 } as const satisfies Record<BuildingKey, Mechanism>;
 
 export function mechanismFor(site: Pick<PlanetBuilding, 'key' | 'recipe' | 'works'>): Mechanism {
@@ -120,6 +124,14 @@ export function productionMotion(b: PlanetBuilding, level: number) {
   return Math.min(Math.max(level, 0), 1);
 }
 
+/** The open plots of artificial land keep their power through its works. */
+const landLoad = (b: PlanetBuilding, world: PlanetDetail) => landPlots(b) > 0 && world.land?.powered ? 1 : 0;
+function plotOf(world: PlanetDetail, index: number | null) {
+  if (index === null) return undefined;
+  const grid = colonyGrid(world.tiles);
+  return index < world.tiles ? grid.sites[index] : quayPlots(grid)[index - world.tiles];
+}
+
 export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: number, drives?: BuildingDrives): SiteReading {
   const lock = world.hibernation;
   const activity = siteActivity(b, world);
@@ -127,13 +139,13 @@ export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: numb
   return {
     name: world.name,
     worldId: world.id,
-    plot: b.tileIndex === null ? undefined : colonyGrid(world.tiles).sites[b.tileIndex],
+    plot: plotOf(world, b.tileIndex),
     drives,
     climate: world.climate,
     orbital: !!world.civil?.artificial,
     building: b,
     power: world.power?.sites.find(site => site.buildingId === b.id),
-    load: productionMotion(b, activity.load),
+    load: b.key === ARTIFICIAL_LAND ? landLoad(b, world) : productionMotion(b, activity.load),
     ...(activity.use === 'works' ? { works: activity.load } : {}),
     staffed: world.population > 0 && frozenAt === null,
     frozenAt,
@@ -152,7 +164,7 @@ export function progressOf({ building, frozenAt }: SiteReading, nowMs: number) {
 // not replace its geometry or recenter the pilot's camera. Works that turn a
 // page, end or begin change the building on its plot and nothing around it.
 export function siteSignature({ building: b, climate, orbital }: SiteReading) {
-  return JSON.stringify([b.id, b.key, isGenerator(b.key) || hasDrive(b.key) ? b.level : null, plantRecipe(b), climate, orbital, cropsOf(b)?.map((crop) => crop.food)]);
+  return JSON.stringify([b.id, b.key, isGenerator(b.key) || hasDrive(b.key) || b.key === ARTIFICIAL_LAND ? b.level : null, plantRecipe(b), climate, orbital, cropsOf(b)?.map((crop) => crop.food)]);
 }
 /** The machine of the yard is large equipment: it comes at the semi-finished
  * stage of the first works and leaves with the same stage of a demolition. */

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
@@ -37,6 +38,7 @@ describe('Codex bâtiments', () => {
     ).sort();
     expect(single).toEqual(
       [
+        'artificial_land', // O5.40
         'artificial_planet_yard',
         'casino',
         'clinic',

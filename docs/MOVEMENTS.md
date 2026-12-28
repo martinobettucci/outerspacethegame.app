@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/MOVEMENTS.md §32 | docs/DAT.md §14.183 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
@@ -8,7 +9,7 @@
 
 O1.91 · Study for review · [Rule](DESIGN_SYSTEM_APP.md#14143--what-works-moves-and-is-heard-o190-to-o193) · [Levels](VARIANTS.md) · [Rooms](INTERIORS.md)
 
-**Scope.** The entries marked **Today** describe the working parts and the clips that play with them. Every instruction, job for a person, path, change, limit and timing below is a **proposal [TUNE]** unless marked as existing. Sheets 01–03, 09, 10, 12, 30 and 31 have working drives. Their open machines await service checks, played visits, picture and sound review, device measurements and the full campaign. Sheets 04–08, 11 and 13–29 await review and implementation. Inspection means the large model with a machine in front. A visit inside a room is a separate view.
+**Scope.** The entries marked **Today** describe the working parts and the clips that play with them. Every instruction, job for a person, path, change, limit and timing below is a **proposal [TUNE]** unless marked as existing. Sheets 01–03, 09, 10, 12 and 30–32 have working drives. Their open machines await service checks, played visits, picture and sound review, device measurements and the full campaign. Sheets 04–08, 11 and 13–29 await review and implementation. Inspection means the large model with a machine in front. A visit inside a room is a separate view.
 
 [Sheet index and counts](#coverage) · [Inspection equipment](#the-front-machines) · [Cost for 40 sites](#forty-buildings-in-view) · [Clearance checks](#acceptance-evidence-to-collect)
 
@@ -56,7 +57,7 @@ These values complete every table entry. A stated cycle time includes the return
 
 At rest the table gives the cold pose. A sudden stop holds the last safe pose instead of jumping home. No crew means no work or extra passers-by. Occupants can remain visible at home. No goods stops only the affected process. Damage slows the affected drive with the served loss, blanks its lamps and weakens its loop. Do not count a loss twice. Where only condition is known, gate the affected drive for the damaged fraction of each 6 s cycle with eased edges. Stop a destroyed, abandoned or repairing line. Keep real emergency response separate. Under Reduce, freeze all time-driven poses, workers, particles and camera drift, update discrete facts at once and retain steady working lights and live sound. Use the single motion signal of DESIGN_SYSTEM_APP §14.137. Never let a held picture restart a job.
 
-### Common parts on all 31 sheets
+### Common parts on sheets 01–31
 
 | Today, file and builder | L1 | L2 | L3 | Proposal and reason |
 |---|---|---|---|---|
@@ -946,9 +947,30 @@ The wind of the world turns the head and drives the blades. Crew targets 0/0/0. 
 |---|---|---|---|---|---|
 | Braked and unlit at zero output | Automatic | No inputs, full store stops | Dark during repair | Wheel locked, only construction moves | Hold head, wheel and pitch |
 
+### 32 · `artificial_land`
+
+The cells of the world hold the deck at its height and keep its plots lit. Crew targets 0/0/0. `quayDeck.ts` draws the structure at full size on the shore and `architecture/artificialLand.ts` reduces it to the size of a plot for its pictures.
+
+| Part | L1 | L2 | L3 | Movement, cause, rhythm, sound and rest |
+|---|---|---|---|---|
+| Piles, beams and collars | 6 piles | 12 | 18 | Fixed. They stand in the sea bed and carry the deck. |
+| Plates, edge beam and fenders | 1 cell | 2 | 3 | Fixed. The lamps along the edge follow power and local darkness. |
+| Bridge | yes | yes | yes | Fixed between the bank and the first plot. Two strips of light at foot height. |
+| Pump and rising main | 1 | 2 | 3 | The hand wheel of each pump turns about Z at 2.1 rad/s with power. It holds its angle in a cut. The bearing loop of the water plant covers it. |
+| Cell cabinet | 1 | 2 | 3 | Fixed. Three blue lamps with power. |
+| Control cabin and handrail | yes | yes | yes | Fixed. The rail stands on the sea side only. |
+| Navigation lights | 2 | 2 | 2 | One flash of 0.45 s in 3 s, red at the near end and green at the far end. Steady with reduced motion, out in a cut. No sound. |
+| Buoys | 2 | 2 | 2 | They follow the height and slope of the waves, with or without power. Their lights go out in a cut. No sound. |
+
+**Inspection · `jackHouse.ts`.** Cut the room under the deck open from the front. A jack for each plot grips its pile: a yoke lifts 0.112 along the rack, holds, then settles, in a cycle of 15.4 s where each pile has its turn. A pump for each jack turns once in 3.7 s, neighbours in opposite directions, and moves the ballast through a glass trough. The cabinets behind feed them, two more for each level. The needle of the dial falls to zero in a cut and the jacks hold where they are. Nobody works here. One loop, `ambience/waterworks`, borrowed from the water plant.
+
+| Rest | No crew | No goods | Damaged | Works | Reduce |
+|---|---|---|---|---|---|
+| Never idle with power, even with empty plots | Automatic | No cells: dark and still, buoys apart | Dark during repair | Open plots keep working, the new cell shows barge, frame, then plates | Hold wheels and jacks, steady lights |
+
 ## The front machines
 
-**Today.** The key on each sheet selects the equipment. The factory takes the seed, crops, level, climate and recipe (`worksite/site.ts`, `worksite/equipment.ts`). Sheets 04–08, 11 and 13–29 keep the same front machine across levels. Sheets 01–03, 09, 10, 12, 30 and 31 have separate equipment by level. The recipe fits a water bend, a mineral cut, a gas neck, a separator or the installed crops. The house stands at (−0.48,0.061,0). The front tools use **Z up**. Keep the local pivots below. After each tool's own transform, `dockMachine` maps (x,y,z) to (0.56 + 0.88x, 0.078 + 0.88z, −0.88y) once. Preserve the metal masks and the original joints (`worksite/mount.ts:13–83`, `worksite/workStage.ts:239–276,303–318,350–370`). The pads, rubber isolators, rails, posts, crossings, power bus and coolant runs in `worksite/serviceYard.ts:9–96` stay fixed to support and connect the machine. Each served process lights the berth with its motor. A two-second chase along the bus and an indication on the common coolant pipe await the work on the shared yard.
+**Today.** The key on each sheet selects the equipment. The factory takes the seed, crops, level, climate and recipe (`worksite/site.ts`, `worksite/equipment.ts`). Sheets 04–08, 11 and 13–29 keep the same front machine across levels. Sheets 01–03, 09, 10, 12 and 30–32 have separate equipment by level. The recipe fits a water bend, a mineral cut, a gas neck, a separator or the installed crops. The house stands at (−0.48,0.061,0). The front tools use **Z up**. Keep the local pivots below. After each tool's own transform, `dockMachine` maps (x,y,z) to (0.56 + 0.88x, 0.078 + 0.88z, −0.88y) once. Preserve the metal masks and the original joints (`worksite/mount.ts:13–83`, `worksite/workStage.ts:239–276,303–318,350–370`). The pads, rubber isolators, rails, posts, crossings, power bus and coolant runs in `worksite/serviceYard.ts:9–96` stay fixed to support and connect the machine. Each served process lights the berth with its motor. A two-second chase along the bus and an indication on the common coolant pipe await the work on the shared yard.
 
 **Proposal for all levels.** Keep the following full-load paths and speeds where the process fits. Apply the sheet's cause and six stops. Launch and brake the whole linkage together on its retained clock. A crane carrying a load locks in place within 1.2 s. A light mechanism brakes within 0.8 s. Quench spray and process light with the motor. Never let a whole cycle run on after loss of power. Check these transitions explicitly. For example, the current yard can finish at half speed and the assembly line can keep processing under Reduce (`yardTrolley.ts:3–16`, `assemblerLine.ts:2–14`). Reduce holds every joint in the proposal.
 
@@ -962,6 +984,12 @@ In these tables the file in the first column covers both cells. Numbers next to 
 |---|---|
 | `skyMachines.ts` · `createTracker` opens the inverter hall. | `inverterHall.ts` reads the table through `skyAxes`. The two tracking wheels, converter fans, needle and cell feed work under the solar rule of [sheet 30](#30--solar_field). |
 | `skyMachines.ts` · `createRotor` opens the nacelle. | `windTransmission.ts` reads yaw, pitch and shaft through `skyAxes`. The brake, gearbox and generator explain what the mast carries on [sheet 31](#31--wind_turbine). |
+
+### The shore
+
+| Machine and fixed support today | Working parts today |
+|---|---|
+| `jackHouse.ts` · `createJackHouse` opens the room under the deck. | One jack, pump and trough for each plot, the cabinets and their dial. See [sheet 32](#32--artificial_land). |
 
 ### Extraction, water and heat
 
@@ -1017,7 +1045,7 @@ The two languages name 35 distinct fittings and 86 part and level combinations p
 
 Also reject a copied assembly inside a changed outline. Align two uncommon solids at one scale, yaw and translation. At least six different shapes must supply matching centres and sizes, counted once each. Require at least 24 matches, at least 20% of the smaller set and a span of at least 35% of the smaller diagonal. This catches a set of working parts surrounded by a new casing. Reusing the stock in a different layout has its own control.
 
-`frontDifference.test.ts` covers all 190 building, level and recipe pairs, including the 27 ordered farm arrangements and only the permitted L3 conversion. The 76 pairs in sheets 01–03 and 30–31 reach at most 5.81% common parts and 72.53% silhouette overlap. No other pair fails. Check the seven machinery factories against the full catalogue and compare representative front machines against each other and the three services at every level. Controls include a transformed copy, a reshuffled subset, two changes of triangulation and a bank moved into a new casing.
+`frontDifference.test.ts` covers all 193 building, level and recipe pairs, including the 27 ordered farm arrangements and only the permitted L3 conversion. The 76 pairs in sheets 01–03 and 30–31 reach at most 5.81% common parts and 72.53% silhouette overlap. The three pairs of sheet 32 reach 1.35% and 44.02%. No other pair fails. Check the seven machinery factories against the full catalogue and compare representative front machines against each other and the three services at every level. Controls include a transformed copy, a reshuffled subset, two changes of triangulation and a bank moved into a new casing.
 
 **Section checks.** `sectionScale.test.ts` follows a 1.74 m operator at the controls and the goods at both ends of a tray stroke. Test contact with the deck, wet roots, vessels on feet, receivers on the floor and 1.83 m cells on their supports. Each of the 44 upgrades with the same recipe keeps the previous solids at rest and adds a driven part. `sectionViews.test.ts` checks both pads, the open machine and a turned view. Use the nearest visible triangle including the casing. Reach each installed name with a pointer and in the list. At the opening angle check sight of the inverter blades over the cell contacts.
 
@@ -1138,7 +1166,7 @@ The three-family scene requests 14.8% fewer bytes at the comparison step with un
 
 - **O1.92.** For the nine hulls, personal ship, probe and Crusader, keep one reading from chart through dock and inspection. Take the clinic's landing struts, the port's interlocked hatches, the yard's supported cargo, the probe's hinges, the watch axes and the heat curve. Study each thruster, radiator, turret, antenna, fitted part, cargo upgrade and crew window at its actual mount. Separate thrust, braking, powered rest and dark storage. Keep the Crusader's shared large civil sound until a distinct clip exists.
 - **O1.93.** For each of six ground units take wheel distance, track return, suspension contact, patrol aim, loading, recoil limits and the no-fire watch. Give the gate separate assembly, charge and crossing clocks. Take the yard's handoff for the artificial world and the farm's sealed air and occupied light for the dome. Keep the three missing recordings explicit. [AUDIO_PLAN §14.2](AUDIO_PLAN.md#142-what-sounds-and-where) lists no gate, artificial world or settlement dome clip. A yard loop belongs to its yard.
-- **Rooms.** Carry the same order, crew, visible stock and handoff time inside. Keep people at human scale and show only what the visitor can already know. Match the warehouse and spaceport thresholds first, then the water sampler. See [INTERIORS](INTERIORS.md#buildings-31-three-levels-each). Room completion and the two later studies remain separate.
+- **Rooms.** Carry the same order, crew, visible stock and handoff time inside. Keep people at human scale and show only what the visitor can already know. Match the warehouse and spaceport thresholds first, then the water sampler. See [INTERIORS](INTERIORS.md#buildings-32-three-levels-each). Room completion and the two later studies remain separate.
 
 ## Coverage
 
@@ -1177,8 +1205,9 @@ Count one row for each named part or group in a placed table, once per level whe
 | 29 | [`artificial_planet_yard`](#29--artificial_planet_yard) | 10 | 7 | 9 | 10 |
 | 30 | [`solar_field`](#30--solar_field) | 6 | 5 | 5 | 6 |
 | 31 | [`wind_turbine`](#31--wind_turbine) | 6 | 5 | 6 | 6 |
-| **31** | **Total** | **224** | **154** | **190** | **223** |
+| 32 | [`artificial_land`](#32--artificial_land) | 8 | 8 | 8 | 8 |
+| **32** | **Total** | **232** | **162** | **198** | **231** |
 
-**567 populated part-by-level cells.** The 31 keys give 93 building levels. Including the gas alternative gives 32 placed tables and 96 plan readings. The sheets contain 31 crew triples, 31 loop references, 31 inspection descriptions and 186 state entries.
+**591 populated part-by-level cells.** The 32 keys give 96 building levels. Including the gas alternative gives 33 placed tables and 99 plan readings. The sheets contain 32 crew triples, 32 loop references, 32 inspection descriptions and 192 state entries.
 
-**Today.** Six placed plans have separate pivots. Water, pits, wells, farms, homes and stores carry joints inside their finish batches. The 27 front mechanisms include the gas rig and the generic separator. Five shared choices cover 11 buildings at L1. Sheets 04–08, 11 and 13–29 still need 46 upper-level front variants ([VARIANTS](VARIANTS.md#buildings-31-types-three-levels-93-variants)). The count alone certifies no motion, clearance, sound balance or performance limit. The homes and stores await picture and sound review. The separate sounds of sheets 01–03 are served (AUDIO_PLAN §15).
+**Today.** Six placed plans have separate pivots. Water, pits, wells, farms, homes and stores carry joints inside their finish batches. The 27 front mechanisms include the gas rig and the generic separator. Five shared choices cover 11 buildings at L1. Sheets 04–08, 11 and 13–29 still need 46 upper-level front variants ([VARIANTS](VARIANTS.md#buildings-32-types-three-levels-96-variants)). The count alone certifies no motion, clearance, sound balance or performance limit. The homes and stores await picture and sound review. The separate sounds of sheets 01–03 are served (AUDIO_PLAN §15).

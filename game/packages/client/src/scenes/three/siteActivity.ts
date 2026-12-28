@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -7,7 +8,7 @@
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
-import { BUILDINGS, GENERIC_MINE, isGenerator, type MachiningOrder } from '@atg/shared';
+import { ARTIFICIAL_LAND, BUILDINGS, GENERIC_MINE, isGenerator, type MachiningOrder } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
 import type { Point, Site } from './streetTypes';
 import { isStore } from './architecture/stockReadings';
@@ -30,7 +31,7 @@ export function sitePicture(site: Pick<PlanetBuilding, 'key' | 'level' | 'recipe
 type Telemetry = Pick<
   PlanetDetail,
   'power' | 'population' | 'planetEfficiency' | 'popCap' | 'machining' | 'buildings'|'hibernation'|'shift'
->;
+> & Partial<Pick<PlanetDetail, 'land'>>;
 
 /** Authority comes from the current colony reading. Both a job and its
  * material line may be working, but an unpaid site never animates. */
@@ -38,6 +39,10 @@ export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, '
   // A retool has a deadline but no construction crew, welding or traffic.
   if (b.status === 'retooling') return { use: 'industry', load: 0 };
   if(planet.hibernation?.mode==='sealed')return {load:0,use:b.status==='active'?'service':'works'};
+  // An artificial plot in the dark: its building waits, whole and silent.
+  if (b.status === 'unpowered') return { use: 'service', load: 0 };
+  if (b.key === ARTIFICIAL_LAND && b.status === 'active')
+    return { use: 'service', load: planet.land?.powered === false || b.condition?.hp === 0 || b.condition?.abandoned ? 0 : 1 };
   const running = (o: MachiningOrder) => o.status === 'running';
   const work = planet.machining ?? [];
   const labour = b.workforceU ?? (b.workforceOptimal > 0 ? b.workforce / b.workforceOptimal : 1);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -152,7 +153,7 @@ export function ProposalForm({ item, resource, counter }: Props) {
       {give.kind === 'resource' && <Quantity label={`${counter ? t.receive : t.pay} · ${resourceName(give.key)} (T)`}
         value={offerT} onChange={setOfferT} fill={counter ? undefined : ship?.cargo[give.key as ResourceId] ?? 0} />}
     </div>}
-    {!!selection && give.kind === 'item' && <GearAbout itemKey={give.key} />}
+    {!!selection && give.kind === 'item' && <GearAbout itemKey={give.key} worldId={port.own ? port.id : null} />}
     {!!selection && <Flow from={<Parcel value={pay} />} to={<Parcel value={receive} />} />}
     {tendered && <FuelTender tender={tender} />}
     {!counter && ship && !!selection && <Balance label={t.capacity} used={after} max={ship.capacity} />}

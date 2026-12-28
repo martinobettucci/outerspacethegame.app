@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
@@ -45,7 +46,9 @@ describe('What a Crusader can build', () => {
   it('offers every building plan and every ground vehicle, never a colonizer nor another Crusader', async () => {
     screen = await open(ark());
     const offered = values();
-    const plans = ALL_GEAR_KEYS.filter((k) => GEAR[k]?.design);
+    // No world signs a plan printed aboard: it stays at level 1.
+    const plans = ALL_GEAR_KEYS.filter((k) => GEAR[k]?.designLevel === 1);
+    expect(offered.filter((k) => /^plan_.*_l[23]$/.test(k ?? ''))).toEqual([]);
     expect(plans.length).toBeGreaterThan(5);
     for (const key of [...plans, ...ALL_UNIT_KEYS]) expect(offered, key).toContain(key);
     const refused = ALL_GEAR_KEYS.filter((k) => GEAR[k]?.freightOnly && !GEAR[k]?.design);

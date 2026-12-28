@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
@@ -74,6 +75,9 @@ import {
   type StandbyLack,
   type TeamMix,
   isAmmSlot,
+  landPlots,
+  landPower,
+  landUpkeep,
   type PlanetSize,
   type Quality,
   type Rarity,
@@ -86,6 +90,7 @@ import {
 import type pg from 'pg';
 import { config } from '../config.js';
 import { generationAt } from './skyGeneration.js';
+import { darkenPlots, landRow, switchPlots, type LandRow } from './landPower.js';
 import { enqueue } from './events.js';
 import { crossingTime, evalLazy, gameDaysToRealMs, type LazyQuantity, whenReaches } from './lazy.js';
 import {
@@ -197,6 +202,8 @@ export interface ProductionSnapshot {
   shift: ShiftInput | null;
   /** Industries under works, as they will run once the works end. */
   idle: IndustryState[];
+  /** The artificial land, its open plots and whether they have power now. */
+  land: { id: string; plots: number; powered: boolean; since: Date | null } | null;
   /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. The works of the world.
    * Their takes are already in `rates`. */
   works: ServedWorks;
@@ -270,7 +277,7 @@ export async function loadProductionSnapshot(
   client: pg.PoolClient,
   bodyId: string,
   nowMs: number,
-  opts: { forUpdate?: boolean; settleServices?: boolean } = {},
+  opts: { forUpdate?: boolean; settleServices?: boolean; landOn?: boolean } = {},
 ): Promise<ProductionSnapshot | null> {
   const lock = opts.forUpdate ? ' FOR UPDATE' : '';
   const { rows: bodyRows } = await client.query(
@@ -321,12 +328,18 @@ export async function loadProductionSnapshot(
   }
 
   const { rows: buildingRows } = await client.query(
-    `SELECT b.id,b.key,b.level,b.status,b.workforce,b.run_pct,b.recipe,b.lines,b.config,b.staffed_at,
-            b.combat_hp,b.abandoned_at,b.repair_due_at,n.id AS holder_id,n.people,n.role,n.rarity,n.gender,n.face,n.stat_rolls
+    `SELECT b.id,b.key,b.level,b.status,b.tile_index,b.workforce,b.run_pct,b.recipe,b.lines,b.config,b.staffed_at,
+            (to_jsonb(b)->>'power_cut_at')::timestamptz AS power_cut_at,b.combat_hp,b.abandoned_at,b.repair_due_at,n.id AS holder_id,n.people,n.role,n.rarity,n.gender,n.face,n.stat_rolls
        FROM buildings b LEFT JOIN npcs n ON n.building_id=b.id AND n.owner_id=$2
       WHERE b.body_id=$1 ORDER BY b.created_at,b.id`,
     [bodyId, body.owner_id],
   );
+  // The plots of the artificial land take the state of their structure before
+  // anything reads them. A site that ended its works in the dark stays dark.
+  const structure: LandRow | undefined = landRow(buildingRows);
+  const plots = landPlots(structure && { ...structure, upgradeTo: structure.config?.upgradeTo });
+  const landOn = opts.landOn ?? structure?.power_cut_at == null;
+  if (structure) darkenPlots(buildingRows, body.tiles, landOn);
 
   // Réserves des pools AMM (marchés ACTIFS) : stock PHYSIQUE de la planète
   // — elles comptent dans le cap de stockage (DG §3.3b) et le census.
@@ -341,7 +354,7 @@ export async function loadProductionSnapshot(
     }
   }
   for (const b of buildingRows) {
-    if (b.key !== 'market' || !['active','occupied'].includes(b.status)) continue;
+    if (b.key !== 'market' || !['active','occupied','unpowered'].includes(b.status)) continue;
     const slots = Array.isArray(b.config?.slots) ? b.config.slots : [];
     for (const slot of slots) {
       if (!isAmmSlot(slot)) continue;
@@ -472,9 +485,9 @@ export async function loadProductionSnapshot(
   let depotBonus = 0;
   const industries: IndustryState[] = [];
   for (const b of buildingRows) {
-    // Occupied posts still have their physical storage and reserved jobs.
+    // Occupied and unpowered posts still have their physical storage and reserved jobs.
     // They contribute no industrial output while the fighting closes them.
-    if (b.key === 'depot' && ['active','occupied'].includes(b.status)) {
+    if (b.key === 'depot' && ['active','occupied','unpowered'].includes(b.status)) {
       depotBonus += depotStorageT(b.level);
     }
     const def = BUILDINGS[b.key as BuildingKey];
@@ -563,7 +576,8 @@ export async function loadProductionSnapshot(
   // Settling comes before a possible departure or transfer of title. The
   // former class has paid up to this instant, never for the following one.
   const pupils = tradeTotal(trades.training);
-  const closedSchool = buildingRows.some(b => b.key === 'residential' && b.status === 'occupied');
+  const homes = buildingRows.filter(b => b.key === 'residential').map(b => b.status);
+  const closedSchool = homes.includes('occupied') || (homes.includes('unpowered') && !homes.includes('active'));
   const course = sites.find((w): w is SchoolClock => w.kind === 'school');
   if (course) {
     if (!pupils || !body.owner_id) sites = sites.filter(w => w !== course);
@@ -582,6 +596,7 @@ export async function loadProductionSnapshot(
   const shift: ShiftInput = {
     world: {
       ...(generation && { generation }),
+      ...(structure && plots > 0 && body.owner_id && { land: { buildingId: structure.id, cells: landUpkeep(plots), on: landOn } }),
       artificial,
       planetMultiplier,
       population,
@@ -609,6 +624,12 @@ export async function loadProductionSnapshot(
     attending: open && !closedSchool && !course ? pupils : 0, // A class without a clock has already paid.
   };
   const normal = settleShift(shift);
+  // The answer changes what works on the plots, so the whole world is read
+  // again with it. A single turn settles it: an empty store cannot restart,
+  // and a restart needs a store that serves at once.
+  const lit = normal.rates.landPowered;
+  if (!stopped && !opts.settleServices && opts.landOn === undefined && lit !== null && lit !== landOn)
+    return loadProductionSnapshot(client, bodyId, nowMs, { ...opts, landOn: lit });
   const lesson = open && !closedSchool && pupils && course && !workDone(course)
     ? settleShift({ ...shift, attending: pupils }) : undefined;
   // The crews never count on pupils, even while the class waits for food:
@@ -640,10 +661,12 @@ export async function loadProductionSnapshot(
     popConsumption: residentNeeds(emptyResidents(), false, 0),
     forgedAwake: 1, forgedLacks: [], maintained: 1, eaten: { human: {}, vess: {} },
     hoverConsumption: {}, hoverSurvivalConsumption: { food:0, water:0, oxygen:0 },
-    hoverFed: [], repairSteelConsumption: 0,
+    hoverFed: [], repairSteelConsumption: 0, landPowered: null,
   };
   return {
     works, deliveredMine, nextSkyMs, hadSchool: !!old,
+    land: structure ? { id: structure.id, plots, powered: stopped ? landOn : live.landPowered ?? landOn,
+      since: structure.power_cut_at } : null,
     ...(stopped ? {sealedMs:Number(stopped.sealed_ms)} : {}),
     bodyId,
     ownerId: body.owner_id,
@@ -715,6 +738,8 @@ export async function recomputePlanetRates(
   nowMs: number,
   options: { beforeIndustryIndex?: boolean } = {},
 ): Promise<ProductionSnapshot | null> {
+  if (!options.beforeIndustryIndex) await switchPlots(client, bodyId, nowMs,
+    () => loadProductionSnapshot(client, bodyId, nowMs, { forUpdate: true }));
   const snap = await loadProductionSnapshot(client, bodyId, nowMs, {
     forUpdate: true, settleServices: true,
   });
@@ -863,6 +888,15 @@ export async function recomputePlanetRates(
     // At the threshold the store still counts as empty.
     const at = nowMs + Math.floor(gameDaysToRealMs(days, config.TIME_SCALE)) + 1;
     earliestStockEdge = Math.min(earliestStockEdge ?? Infinity, at);
+  }
+  // @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4. The dark plots
+  // light up at the instant the store holds one game hour of upkeep.
+  if (snap.land && !snap.land.powered && snap.land.plots > 0) {
+    const cells = snap.stocks.fuel_cells ?? 0, rate = snap.rates.stockRates.fuel_cells ?? 0;
+    const { restartT } = landPower({ cells: landUpkeep(snap.land.plots), on: false }, cells);
+    const at = rate > 1e-9
+      ? whenReaches({ amount: cells, ratePerDay: rate, asOfMs: nowMs }, restartT, config.TIME_SCALE) : null;
+    if (at !== null) earliestStockEdge = Math.min(earliestStockEdge ?? Infinity, at + 1);
   }
   // Bords à la hausse : le stockage TOTAL franchit un seuil du frein.
   const storageAt = storageReading(snap, nowMs, config.TIME_SCALE).storageNext?.atMs;

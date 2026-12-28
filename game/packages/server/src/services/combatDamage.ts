@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 import { recomputePlanetRates } from '../sim/rebase.js';
@@ -36,6 +37,7 @@ import {formation,arriveInFormation} from '../sim/convoy.js';
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §3–§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10.2–§10.4 | docs/MANUAL_PLAN.md §6 */
 import {
+  ARTIFICIAL_LAND,
   BUILDINGS, COMBAT, GEAR, HULLS, PROBE, JUNK_CARCASS_T, unitBuildCost, type BuildingKey, type CostBundle, type Vec2,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -209,6 +211,13 @@ export async function destroyBuilding(c: pg.PoolClient, id: string, point: Vec2,
   const { rows } = await c.query('SELECT * FROM buildings WHERE id=$1 FOR UPDATE', [id]);
   const building = rows[0];
   if (!building) return;
+  if (building.key===ARTIFICIAL_LAND) {
+    // Its plots go down with it, and so does what stands on them.
+    const { rows: lost } = await c.query(
+      `SELECT b.id FROM buildings b JOIN bodies w ON w.id=b.body_id
+        WHERE w.id=$1 AND b.tile_index>=w.tiles ORDER BY b.tile_index`, [building.body_id]);
+    for (const b of lost) await destroyBuilding(c,b.id,point,nowMs);
+  }
   if (building.key==='terraformer') await settleClimate(c,building.body_id,nowMs);
   if (['market','warehouse'].includes(building.key)) await voidExchangeBuilding(c, id, nowMs);
   await loseOfficers(c,nowMs,'building',id,'building');

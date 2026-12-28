@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/DESIGN_GUIDE.md §6 */
 /**
@@ -5,7 +6,7 @@
  * shown to the owner and the credit of the demolition both read it here.
  */
 import {
-  abandonReturns, BUILDINGS, DEMOLISH_REFUND_RATIO, floorCents, resolveCost, toTonnes, usedGrams, type BuildingKey,
+  ARTIFICIAL_LAND, abandonReturns, BUILDINGS, DEMOLISH_REFUND_RATIO, floorCents, resolveCost, toTonnes, usedGrams, type BuildingKey,
   type Climate, type CostBundle, type PacedWork, type ResourceBundle, type ResourceId,
 } from '@atg/shared';
 
@@ -69,11 +70,30 @@ export function addBundles(a: CostBundle, b: CostBundle): CostBundle {
 /** What a work has cost its owner so far. */
 export const takenBy = (work: PacedWork): ResourceBundle => toTonnes(work.prepaid ? work.price : usedGrams(work));
 
+/** The level left standing by a dismantling, 0 when nothing stays. Artificial
+ * land gives back one plot at a time, every other building goes at once. */
+export const dismantled = (key: BuildingKey, level: number) => key === ARTIFICIAL_LAND ? level - 1 : 0;
+
+/** Splits what was paid between the last level and those under it. Never more
+ * for a level than was paid at all: a ruin records nothing. */
+export function lastLevelPaid(key: BuildingKey, level: number, config: unknown, climate: Climate) {
+  const paid = resolveCost(paidSoFar(key, level, config), climate) as ResourceBundle;
+  const price = resolveCost(level > 1 ? BUILDINGS[key].levelUpCost[level - 2]! : paid, climate) as ResourceBundle;
+  const last: ResourceBundle = {}, rest: ResourceBundle = {};
+  for (const [resource, tons] of Object.entries(paid) as [ResourceId, number][]) {
+    const part = Math.min(tons, price[resource] ?? 0);
+    if (part > 0) last[resource] = part;
+    if (tons - part > 0) rest[resource] = tons - part;
+  }
+  return { last, rest };
+}
+
 /** `work`: the construction or the level under way. */
 export function demolitionAccount(
   climate: Climate, key: BuildingKey, level: number, config: unknown, work?: PacedWork | null,
 ): DemolitionAccount {
-  const finished = resolveCost(paidSoFar(key, level, config), climate) as ResourceBundle;
+  const finished = dismantled(key, level) ? lastLevelPaid(key, level, config, climate).last
+    : resolveCost(paidSoFar(key, level, config), climate) as ResourceBundle;
   const paid = work ? addBundles(finished, takenBy(work)) as ResourceBundle : finished;
   const returns = share(finished, DEMOLISH_REFUND_RATIO);
   return {

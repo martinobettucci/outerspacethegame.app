@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 import { useEffect, useId, useState, type ReactElement } from 'react';
@@ -81,16 +82,17 @@ export function CrewDial({ world, level, pace, workers, present = 0, onChange, s
 }
 
 /** Only mention an effect the player can already identify here. */
-export function PaceHints({ world, level, workers, terms, lang }: {
-  world: World; level: WorkLevel; workers: number; terms?: ConstructionTerms; lang: Language;
+export function PaceHints({ world, building, level, workers, terms, lang }: {
+  world: World; building?: string; level: WorkLevel; workers: number; terms?: ConstructionTerms; lang: Language;
 }) {
   if (!terms) return null;
-  const pace = constructionPace(level, terms, workers);
+  const paceOf = (signed: ConstructionTerms, crew: number) => constructionPace(level, signed, crew, undefined, building);
+  const pace = paceOf(terms, workers);
   if (pace.factor <= WORK_MIN_DURATION) return null;
   const tips: string[] = [], copy = crewWords[lang];
   const max = crewLimit(world, level);
   if (max > workers) {
-    const gain = 1 - constructionPace(level, terms, max).factor / pace.factor;
+    const gain = 1 - paceOf(terms, max).factor / pace.factor;
     tips.push(copy.add(formatPeople(lang, max - workers), savingText(lang, gain)));
   }
   if (max && !workers && terms.trade > 0) tips.push(copy.withTrade);
@@ -101,7 +103,7 @@ export function PaceHints({ world, level, workers, terms, lang }: {
   const voices = world.tech.governingArchetypes ?? [];
   if (terms.industry < 1 && voices.includes('industrialist') && council?.governors.length < council?.max) {
     const industry = governancePrivileges([...voices, 'industrialist']).industrialDuration;
-    const gain = 1 - constructionPace(level, { ...terms, industry }, workers).factor / pace.factor;
+    const gain = 1 - paceOf({ ...terms, industry }, workers).factor / pace.factor;
     if (gain > 0) tips.push(copy.governor(savingText(lang, gain)));
   }
   if (terms.engineer > 0 && terms.engineer < SPECIALITY_MAX_ROLL) tips.push(copy.specialist);
@@ -120,15 +122,15 @@ export function PaceHints({ world, level, workers, terms, lang }: {
 
 /** Preview against the owner's exact queue. A census can cut a draft down
  * but never puts a worker back without an explicit order. */
-export function CrewEditor({ world, work, lang, scale, onOrder, busy }: {
-  world: PlanetDetail; work: WorkReading; lang: Language; scale: number; onOrder: SiteCommand; busy?: boolean;
+export function CrewEditor({ world, work, building, lang, scale, onOrder, busy }: {
+  world: PlanetDetail; work: WorkReading; /** Its key sets the normal hours. */ building?: string; lang: Language; scale: number; onOrder: SiteCommand; busy?: boolean;
 }) {
   const clock = useGameClock();
   const count = work.workers ?? 0;
   const [workers, setDraft] = useCrewDraft(count, work.level ? crewLimit(world, work.level, count) : 0);
   if (!work.level || !work.terms || work.state === 'held' || work.state === 'suspended') return null;
   const now = world.receivedAtMs == null ? clock : world.serverNowMs + Math.max(0, clock - world.receivedAtMs);
-  const preview = forecastCrew(world.worksStore, work, workers, now);
+  const preview = forecastCrew(world.worksStore, work, workers, now, building);
   if (!preview) return null;
   const copy = crewWords[lang], words = accountLabels[lang];
   const time = (ms: number) => remainingPair(ms, scale, lang);

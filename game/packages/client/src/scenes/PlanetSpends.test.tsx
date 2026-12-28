@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -151,6 +153,30 @@ describe('PlanetSpends', () => {
     expect(words('.unlock-review')).toContain('18 h in game · 18 h real time');
     expect(words('.unlock-review')).toContain('this building does not work');
     expect(words('.unlock-review')).not.toMatch(/instant change|At once/);
+  });
+
+  it('takes one level of artificial land and says what closes', async () => {
+    const land = world({ key: 'artificial_land', level: 2, tileIndex: null });
+    await open({ kind: 'demolish', buildingId: 'b' }, land);
+    expect(words('.unlock-review')).toMatch(/Dismantle .*L2/);
+    expect(words('.unlock-review')).toMatch(/Artificial plot 2 closes at once.*goes down to L1.*used a day after this: 4/);
+    expect(words('[data-part=refund], .unlock-review')).toContain('20');
+    await screen.press(confirm());
+    expect(screen.orders()).toHaveLength(1);
+  });
+
+  it('keeps artificial land while a building stands on its last plot', async () => {
+    const land = world({ key: 'artificial_land', level: 2, tileIndex: null });
+    land.buildings.push({ ...land.buildings[0]!, id: 'c', key: 'clinic', tileIndex: 6 + 1 });
+    await open({ kind: 'demolish', buildingId: 'b' }, land);
+    expect(words('.unlock-answer')).toBeTruthy();
+    await screen.press(confirm());
+    expect(screen.orders()).toEqual([]);
+    land.buildings[1] = { ...land.buildings[1]!, tileIndex: 6 };
+    await screen.close();
+    await open({ kind: 'demolish', buildingId: 'b' }, land);
+    await screen.press(confirm());
+    expect(screen.orders()).toHaveLength(1);
   });
 
   it('names the holder of a building before demolition and sends that identity exactly once', async () => {

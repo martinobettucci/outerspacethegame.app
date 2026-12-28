@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
@@ -146,7 +147,9 @@ import { TechTree } from '../components/TechTree.tsx';
 import { OperationTimer } from '../components/OperationTimer.tsx';
 import { HelpMark } from '../codex/help';
 import { SkyReading } from './SkyReading';
-import { occupiedLots } from './lots';
+import { allPlots, occupiedLots } from './lots';
+import { LandAlarm } from '../components/LandDesk';
+import { foreignCount } from '../plans/schemaHere';
 import { ResourceInline, ResourceIcon, ResourceStockDeck } from '../components/InventoryVisuals.tsx';
 import '../styles/scenes.css';
 
@@ -608,8 +611,9 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       setWorkBusy(false);
     }
   };
-  const usedTiles = occupiedLots(planet.buildings, planet.tiles).size;
-  const sites=siteCodes(planet.buildings);
+  const plots = allPlots(planet.buildings, planet.tiles);
+  const freeTiles = plots - occupiedLots(planet.buildings, plots).size;
+  const sites=siteCodes(planet.buildings, planet.tiles);
   const orders = planet.orders ?? [];
   const activeBuildingWorks = planet.buildings.filter(building => (building.completesAt !== null || !!building.works)
     && !orders.some(w => w.kind === 'retool' && w.subject?.hostId === building.id));
@@ -627,13 +631,14 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const alerts = planet.buildings.filter(b => !!b.condition?.repairOre &&
     !orders.some(w => w.kind === 'repair' && w.subject?.hostId === b.id));
   const shortages = teamAlerts(planet);
-  const alertCount = alerts.length + shortages.length;
+  const darkLand = planet.land?.buildingId && planet.land.plots > 0 && !planet.land.powered ? planet.land : null;
+  const alertCount = alerts.length + shortages.length + (darkLand ? 1 : 0);
   const activeWorkCount = activeBuildingWorks.length + production.length + orders.length;
 
   return (
     <div ref={scene} className="planet-scene" data-climate={planet.climate}>
       {!inside && planet.isStarter &&
-        usedTiles < planet.tiles &&
+        freeTiles > 0 &&
         !selectedCard &&
         !notice &&
         !planet.buildings.some((b) => b.key === 'mine') && (
@@ -680,7 +685,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               {planet.quality}
               <span className="plaque-dot"> · </span>
               <span className="plaque-free">
-                {planet.tiles - usedTiles} {planet.tiles - usedTiles === 1 ? legends.freeTile : t.planet.tilesFree}
+                {freeTiles} {freeTiles === 1 ? legends.freeTile : t.planet.tilesFree}
               </span>
             </span>
           </div>
@@ -713,7 +718,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           >
             <Network size={14} aria-hidden /> {legends.technologyDna}
             <span>
-              {planet.tech.unlocked.length}/{planet.tech.available.length}
+              {planet.tech.unlocked.length - foreignCount(planet)}/{planet.tech.available.length - foreignCount(planet)}
             </span>
           </button>
         </header>
@@ -735,6 +740,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               </strong>
             </header>
             <WorksList>
+              {darkLand && <LandAlarm land={darkLand} lang={lang}
+                locate={() => { setSelectedCard(null); setSelectedBuildingId(darkLand.buildingId); locate({ id: darkLand.buildingId! }); }} />}
               {shortages.map(({ b, good, alarm, free }) => (
                 <TeamAlert key={'team-' + b.id} b={b} good={good} alarm={alarm} free={free} code={sites.get(b.id)} lang={lang}
                   locate={() => { setSelectedCard(null); setSelectedBuildingId(b.id); locate({ id: b.id }); }} />
@@ -906,6 +913,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 workforceAssignable={planet.workforceAssignable}
                 workforceAssigned={reservedPosts(planet)}
                 maxLevelBySeed={planet.tech.maxLevel[b.key] ?? 3}
+                openSite={(id) => { setSelectedBuildingId(id); locate({ id }); }}
                 onClose={() => setSelectedBuildingId(null)}
                 interior={hasInterior(b) ? room.panel : undefined}
                 onApply={async (settings) => {
@@ -1061,7 +1069,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                       {siteName(lang, b)} {levelMark(lang, b.level)}
                     </button>
                     <span className="insp-lamp" data-status={b.status}>{term(lang,b.status)}</span>
-                    {b.status === 'active' && b.level < 3 && (
+                    {b.status === 'active' && b.level < Math.min(3, planet.tech.maxLevel[b.key] ?? 3) && (
                       <button
                         type="button"
                         data-tone="go"
@@ -1072,7 +1080,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         {t.planet.levelUp} → {levelMark(lang, b.level + 1)}
                       </button>
                     )}
-                    {b.status === 'active' && b.level < 3 && (
+                    {b.status === 'active' && b.level < Math.min(3, planet.tech.maxLevel[b.key] ?? 3) && (
                       <FirstMineNotice
                         id={b.id + '-first-mine'}
                         world={planet}
@@ -1530,8 +1538,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
         <TechTree
           planet={planet}
           lang={lang}
-          readPlan={async node=>{
-            await api.usePlan(planetId,node)
+          readPlan={async (node,level)=>{
+            await api.usePlan(planetId,node,level)
             setNotice('unlockSuccess')
             refreshGear()
             await refresh()

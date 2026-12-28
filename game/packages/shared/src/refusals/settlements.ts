@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
@@ -291,6 +292,43 @@ export const settlements = {
   turbineNeedsWind: pair(
     'This world has no weather. Without wind, a turbine cannot turn.',
     'Ce monde n’a pas de météo. Sans vent, une éolienne ne peut pas tourner.',
+  ),
+  /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 */
+  artificialLandNotHere: pair(
+    'Poison worlds and artificial worlds cannot have artificial land.',
+    'Les mondes toxiques et les mondes artificiels ne peuvent pas avoir de terre artificielle.',
+  ),
+  buildingNeedsNaturalGround: pair(
+    'This building needs natural ground. Choose a plot of the main land.',
+    'Ce bâtiment a besoin d’un sol naturel. Choisissez une parcelle de la terre principale.',
+  ),
+  onlyOnArtificialLand: pair(
+    "The tech DNA of this world lacks this design. Build it on a plot of artificial land.",
+    'L’ADN technologique de ce monde n’a pas ce modèle. Construisez-le sur une parcelle de terre artificielle.',
+  ),
+  designNeverBuiltHere: pair(
+    'The tech DNA of this world lacks this design, and it needs natural ground. It cannot be built here.',
+    'L’ADN technologique de ce monde n’a pas ce modèle, et il lui faut un sol naturel. Il ne peut pas être construit ici.',
+  ),
+  landPlotInUse: pair(
+    'A building stands on the last plot of the artificial land. Dismantle it first.',
+    'Un bâtiment occupe la dernière parcelle de la terre artificielle. Démontez-le d’abord.',
+  ),
+  landUnderWorks: pair(
+    'Works are under way on the artificial land. Finish them or abandon them first.',
+    'Des travaux sont en cours sur la terre artificielle. Terminez-les ou abandonnez-les d’abord.',
+  ),
+  plotWithoutPower: pair(
+    'This plot has no power. Bring fuel cells to this world first.',
+    'Cette parcelle n’a pas d’énergie. Apportez d’abord des piles à combustible sur ce monde.',
+  ),
+  landRunsAlone: pair(
+    'Artificial land runs on its own while it has fuel cells.',
+    'La terre artificielle fonctionne seule tant qu’elle a des piles à combustible.',
+  ),
+  schemaTeachesNothing: pair(
+    'This plan teaches nothing new here. You keep it.',
+    'Ce plan n’apprend rien de nouveau ici. Vous le gardez.',
   ),
   automaticGenerator: pair(
     'This building runs on its own. You can stop it or start it again.',

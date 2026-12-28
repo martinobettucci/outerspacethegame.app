@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -44,6 +45,7 @@ export function orderSiteRepair(
       [bodyId, buildingId],
     );
     if (!b) throw new CommandError('not_found', notices.installationNotFound);
+    if (b.status === 'unpowered') throw new CommandError('not_available', notices.plotWithoutPower);
     if (b.status !== 'active' || b.repair_due_at !== null)
       throw new CommandError('not_available', notices.siteBeActiveFreeStructural);
     const { repairOre } = siteQuote(b.level, b.combat_hp, b.abandoned_at !== null);

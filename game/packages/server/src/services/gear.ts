@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -13,7 +14,7 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { gameNow } from '../sim/devClock.js';
-import { cradleCapacity } from '@atg/shared';
+import { cradleCapacity, planStockKey, type SchemaLevel } from '@atg/shared';
 import { notices } from '../messages/catalogue.js';
 import { orderTransaction } from './orderTransaction.js';
 import { worlds } from '../messages/catalogue.js';
@@ -217,9 +218,12 @@ export async function fabricateGear(
       hours = durationMs * config.TIME_SCALE / 3_600_000;
     }
     const foundry = def.fabricator === 'weapon_foundry';
+    // The schema carries the last level that this world can build (DG §6.4).
+    const made = def.design
+      ? planStockKey(def.design, Math.max(1, await worldLevelCap(client, planetId, def.design)) as SchemaLevel) : itemKey;
     const { completesAt } = await createWorkOrder(client, {
       bodyId: planetId, factoryBuildingId: foundry ? hostId : await pickL3Factory(client, planetId),
-      kind: 'item', payload: { bodyId: planetId, itemKey, hostId, foundry },
+      kind: 'item', payload: { bodyId: planetId, itemKey: made, hostId, foundry },
       cost, totalHours: hours, nowMs, timeScale,
     });
     return { completesAt };
@@ -262,7 +266,8 @@ export async function fabricateGearAboard(
       factoryBuildingId: null,
       shipId: crusaderId,
       kind: 'item',
-      payload: { shipId: crusaderId, itemKey, playerId },
+      // No world signs a schema printed aboard: it stops at level 1.
+      payload: { shipId: crusaderId, itemKey: def.design ? planStockKey(def.design) : itemKey, playerId },
       cost: def.fabricationCost as Record<string, number>,
       totalHours: def.fabricationHours,
       nowMs,

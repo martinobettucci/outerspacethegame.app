@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
@@ -10,6 +11,7 @@ import { Atelier, disposeTree, paint as p } from './atelier';
 import { BERTH_DECK, berthSpots } from './berths';
 import type { Field } from './planetRelief';
 import type { Standing } from './settlementPlot';
+import { clearOf, type Rect } from './quay';
 import { buildVessel, hullSignature } from './vessels';
 
 type Point = { x: number; z: number };
@@ -33,6 +35,7 @@ export function groundAprons(
   guards: readonly Point[] = [],
   piers: readonly Point[] = [],
   dome?: Standing,
+  shore: readonly Rect[] = [],
 ): Apron[] {
   const w = grid.cols / 2,
     d = grid.rows / 2;
@@ -49,6 +52,7 @@ export function groundAprons(
       guards.every((g) => Math.hypot(g.x - x, g.z - z) > radius + 0.22) &&
       piers.every((q) => Math.hypot(q.x - x, q.z - z) > radius + 0.6) &&
       (!dome || Math.hypot(dome.x - x, dome.z - z) > radius + dome.reach + 0.05) &&
+      clearOf(shore, x, z, radius + 0.04) &&
       placed.every((q) => Math.hypot(q.x - x, q.z - z) > radius + q.radius + 0.14);
     let spot = undefined as Apron | undefined;
     for (let ring = 0; !spot; ring++) {
@@ -115,9 +119,10 @@ export function groundCraft(
       plots: readonly PortPlot[],
       guards: readonly Point[],
       piers: readonly Point[],
+      shore: readonly Rect[] = [],
     ) {
       const ground = craft?.ground ?? [];
-      const next = groundAprons(grid, ground, guards, piers, dome);
+      const next = groundAprons(grid, ground, guards, piers, dome, shore);
       const hulls = new Map([...ground, ...(craft?.docked ?? [])].map((s) => [s.id, s]));
       const berthed = (craft?.plan.berths ?? []).flatMap((berth) => {
         const plot = plots.find((q) => q.id === berth.portId);

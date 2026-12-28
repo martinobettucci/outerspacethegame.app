@@ -216,3 +216,13 @@
     color: GrayText;
   }
 }
+
+/* @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_SYSTEM_APP.md §14.183 */
+.plan-reader__facts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: 13px;
+  line-height: 1.45;
+}

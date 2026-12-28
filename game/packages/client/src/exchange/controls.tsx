@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
@@ -14,7 +15,7 @@ import { About, GearAbout, PurposeLine } from '../components/About';
 import { characterTitle } from '@atg/shared';
 import { levelMark } from '../i18n/catalogue';
 import { useTimeBasis } from '../hooks/durations';
-import { useId, type FormEvent, type ReactNode } from 'react';
+import { useContext, useId, type FormEvent, type ReactNode } from 'react';
 import { ArrowRight, ChevronRight, CircleAlert, type LucideIcon } from 'lucide-react';
 import { GEAR, ALL_RESOURCE_IDS, EXCHANGE_MAX_T, EXCHANGE_MIN_T, type ExchangeLot,
   type ExchangeParcel, type ResourceBundle, type ResourceId } from '@atg/shared';
@@ -23,7 +24,7 @@ import { CrewPortrait } from '../components/CrewPortrait';
 import { VesselStage, hullPortrait } from '../scenes/three/VesselStage';
 import { usePortText } from './portText';
 import { SpecialityLines } from '../components/SpecialityLines';
-import {useDesk,type ReviewRow} from './desk';
+import {DeskContext,useDesk,type ReviewRow} from './desk';
 import { HelpMark, type HelpTopic } from '../codex/help';
 
 
@@ -253,6 +254,7 @@ export function LotLabel({ lot, bare }: { lot: ExchangeLot; bare?: boolean }) {
 }
 
 export function LotPreview({ lot }: { lot: ExchangeLot }) {
+  const port = useContext(DeskContext)?.port;
   const {exchangeText: t, number, pretty}=usePortText();
   const thing = lotThing(lot);
   const rows: ReviewRow[] = [];
@@ -263,7 +265,7 @@ export function LotPreview({ lot }: { lot: ExchangeLot }) {
       <VesselStage compact ship={{ ...lot.hull, name: lot.name }} />
     </div>}
     <div className="ex-line">{!lot.hull && <LotArt lot={lot} size={80} />}<LotLabel lot={lot} bare /></div>
-    {thing === 'gear' ? <GearAbout itemKey={lot.key} />
+    {thing === 'gear' ? <GearAbout itemKey={lot.key} worldId={port?.own ? port.id : null} />
       : thing && <About kind={thing} itemKey={lot.key} level={lot.level} />}
     {lot.npc && <SpecialityLines person={{ ...lot.npc, statRolls: lot.npc.rolls }} />}
     {!!rows.length && <Details rows={rows} />}

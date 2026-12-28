@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
 /** @verifies docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 | docs/DAT.md §14.91 */
 /** @verifies docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @verifies docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -93,6 +95,33 @@ describe('Theatre and observation', () => {
     expect(a.piers).toEqual([servicePier(grid, 0)]);
     const b = plotManifest(grid, { ...home, artificial: true });
     expect(b.piers).toEqual([padSpur(0, deckScale(grid.cols, grid.rows))]);
+  });
+  it('draws the artificial land and its buildings, dark in a cut, on a natural shore only', () => {
+    const land: ColonyStructure = { ...rig, id: 'land', key: 'artificial_land', level: 2, tileIndex: null };
+    const radar: ColonyStructure = { ...rig, id: 'radar', key: 'obs_station', level: 1, tileIndex: 13 };
+    const on = (over: Partial<ColonyStructure> = {}): CombatTerrain =>
+      ({ ...home, plan: { kind: 'local', staffed: true, buildings: [{ ...land, ...over }, pier, radar], perimeter: [gun] } });
+    const plan = plotManifest(grid, on());
+    expect(plan.plots.map((p) => [p.building.id, p.slot])).toEqual([['pier', 14], ['radar', 13]]);
+    expect(plan.rects).toHaveLength(2);
+    expect(plan.piers).toEqual(plotManifest(grid, home).piers);
+    expect(plotManifest(grid, { ...on(), artificial: true }).rects).toEqual([]);
+    const lit = (terrain: CombatTerrain) => {
+      const town = fieldTown(grid, terrain, [], 1);
+      town.tick(0, true, 1);
+      const deck = town.group.getObjectByName('artificial-land')!;
+      let glow = 0;
+      deck.traverse((o) => {
+        if (o instanceof T.Mesh && o.geometry.type === 'SphereGeometry') glow += (o.material as T.MeshBasicMaterial).color.r;
+      });
+      const at = town.group.children.find((c) => c.userData.parcel === 13)!.position;
+      town.dispose();
+      disposeTree(town.group);
+      return { glow, z: at.z };
+    };
+    expect(lit(on()).glow).toBeGreaterThan(0);
+    expect(lit(on({ dark: true })).glow).toBe(0);
+    expect(lit(on()).z).toBeGreaterThan(grid.rows / 2);
   });
   it('reconstructs the survey, dropping any private operational data', () => {
     const external: CombatTerrain = {

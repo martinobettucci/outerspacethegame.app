@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
@@ -16,7 +17,7 @@
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import { gameNow, scheduleCalendar } from '../../../hooks/devClock';
 import * as T from 'three';
-import { isGenerator } from '@atg/shared';
+import { ARTIFICIAL_LAND, isGenerator } from '@atg/shared';
 import { BuildingDrive, hasDrive } from '../architecture/buildingDrive';
 import { lights, seedOf, disposeTree } from '../atelier';
 import { buildStructure, surveyed } from '../colonyModels';
@@ -264,7 +265,8 @@ export async function inspectWorksite(
     // camera and the sound stay.
     const raise = (at: number) => {
       const reading = frame.site, now = reading.building, { stage, goal } = progressOf(reading, at);
-      const idle = now.status === 'active' && !motor && !isGenerator(now.key) && reading.load === 0 ? 'idle' : now.status;
+      const idle = now.key === ARTIFICIAL_LAND && now.status === 'active' ? reading.load ? 'active' : 'unpowered'
+        : now.status === 'active' && !motor && !isGenerator(now.key) && reading.load === 0 ? 'idle' : now.status;
       const next = buildStructure(now.key, now.level, climate, idle, plantRecipe(now),
         stage === 'finished' ? undefined : { stage, goal, live: true, suspended: now.works?.state === 'suspended' }, cropsOf(now));
       const machines: Machines | undefined = next.userData.machines;

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -53,6 +54,7 @@ import {
   ENGINE_TYPES,
   HULLS,
   SHIP_BUILD_HOURS,
+  schemaLevel,
   shipBuildCost,
   type HullCategory,
   type HullSize,
@@ -71,7 +73,8 @@ import { routeValue } from '../i18n/issuedNames';
 
 const bays = crusaderDocks();
 const parts = ALL_GEAR_KEYS.filter((k) => !GEAR[k]?.freightOnly);
-const plans = ALL_GEAR_KEYS.filter((k) => GEAR[k]?.design);
+// No world signs a plan printed aboard: it carries the first level (DG §6.4).
+const plans = ALL_GEAR_KEYS.filter((k) => GEAR[k]?.design && schemaLevel(k) === 1);
 const places = crusaderVehicleCapacity();
 const classes = ['cargo', 'civil', 'combat'] as const;
 const sizes = ['s', 'm', 'l'] as const;

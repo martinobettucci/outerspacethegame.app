@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -38,6 +39,7 @@ const en = {
     staff: 'It gives more only with more people: raise its staff once the works end.',
     stopIndustry: 'Until the works end, it makes nothing and uses nothing.',
     stopOther: 'Until the works end, it does not work: what it gives today stops.',
+    landWorks: 'The plots already open keep working. The new one opens when the works end.',
     stopDepot: ' Your stock stays, but production may slow down sooner.',
     busy: 'This building is already under works.',
     government: (name: string, mark: string) => `Only a ${name} government can raise this to ${mark}.`,
@@ -53,6 +55,7 @@ const en = {
     unitGrade: 'Highest unit grade', probeLevel: 'Highest probe grade', probeStarts: 'Probe starts a day, full staff', pings: 'Hails a day',
     shares: 'Shares at once', houseFee: 'Larger house fee', dailyLimit: 'Larger daily trade limit',
     lines: 'Stargates built at once', foods: 'Foods side by side',
+    plots: 'Plots it opens', upkeepCells: 'Fuel cells used a day',
   } satisfies Record<LevelRowId, string>,
   gain: {
     makes: (names: string) => 'You can make: ' + names + '.',
@@ -112,6 +115,7 @@ const fr: typeof en = {
     staff: 'Il ne donne plus qu’avec plus de monde\u00a0: augmentez son équipe après les travaux.',
     stopIndustry: 'Jusqu’à la fin des travaux, rien n’est produit ni consommé.',
     stopOther: 'Jusqu’à la fin des travaux, le bâtiment ne fonctionne pas\u00a0: ce qu’il apporte s’arrête.',
+    landWorks: 'Les parcelles déjà ouvertes continuent de servir. La nouvelle ouvre à la fin des travaux.',
     stopDepot: ' Votre stock reste, mais la production peut ralentir plus tôt.',
     busy: 'Ce bâtiment est déjà en travaux.',
     government: (name, mark) => `Seul un gouvernement ${name} peut passer ce bâtiment à ${mark}.`,
@@ -128,6 +132,7 @@ const fr: typeof en = {
     probeLevel: 'Grade de sonde maximal', probeStarts: 'Départs de sondes par jour, équipe complète', pings: 'Appels par jour', shares: 'Partages en même temps',
     houseFee: 'Commission en plus', dailyLimit: 'Limite d’échange quotidienne en plus',
     lines: 'Portes construites en même temps', foods: 'Nourritures côte à côte',
+    plots: 'Parcelles ouvertes', upkeepCells: 'Piles consommées par jour',
   },
   gain: {
     makes: (names) => 'Vous pouvez fabriquer\u00a0: ' + names + '.',

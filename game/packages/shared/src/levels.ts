@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
@@ -8,6 +9,7 @@
  * What the next level of a building changes. Each figure is read from the rule
  * that the server applies; nothing that stays the same is listed.
  */
+import { LAND_UPKEEP_CELLS } from './artificialLand.js';
 import { BUILDING_HP_BY_LEVEL, BUILDINGS, type BuildingKey } from './buildings.js';
 import { GENERATOR_CELLS } from './skyPower.js';
 import { WORKSHOP_CHASSIS_PER_DAY } from './chassis.js';
@@ -52,7 +54,8 @@ export type LevelRowId =
   | 'armour' | 'peakCells' | 'crew' | 'batches' | 'made' | 'used' | 'range' | 'storage' | 'docks'
   | 'places' | 'repair' | 'chassis' | 'slots' | 'fee' | 'births' | 'epidemic' | 'radius'
   | 'discount' | 'unitHours' | 'itemHours' | 'garrison' | 'unitGrade' | 'probeStarts' | 'probeLevel'
-  | 'pings' | 'shares' | 'houseFee' | 'dailyLimit' | 'lines' | 'foods';
+  | 'pings' | 'shares' | 'houseFee' | 'dailyLimit' | 'lines' | 'foods'
+  | 'plots' | 'upkeepCells';
 
 /** Something a level opens and the level before does not have. */
 export type LevelGain =
@@ -127,6 +130,10 @@ function figures(key: BuildingKey, level: BuildingLevel, context: LevelContext):
     case 'solar_field':
     case 'wind_turbine':
       rows.peakCells = count(GENERATOR_CELLS[at]!);
+      break;
+    case 'artificial_land':
+      rows.plots = count(level);
+      rows.upkeepCells = count(level * LAND_UPKEEP_CELLS);
       break;
     case 'telescope':
       rows.range = { kind: 'pc', n: telescopeRangePc(level) };

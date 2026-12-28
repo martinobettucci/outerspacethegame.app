@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @verifies docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @verifies docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 */
@@ -77,8 +78,8 @@ describe('Bilingual station captions', () => {
     expect(same.sort()).toEqual(['casino', 'mine', 'vivarium']);
     expect(term('en', 'probe_pad')).toBe('probe pad');
     expect(term('fr', 'probe_pad')).toBe('rampe de sondes');
-    expect(term('fr', 'plan_probe_pad')).toBe('plan de rampe de sondes');
-    expect(term('fr', 'plan_warehouse')).toBe('plan d’entrepôt');
+    expect(term('fr', 'plan_probe_pad')).toBe('plan de rampe de sondes\u00a0N1');
+    expect(term('fr', 'plan_warehouse')).toBe('plan d’entrepôt\u00a0N1');
     expect(term('fr', 'metamorphic_hull')).toBe('coque métamorphe');
   });
 });

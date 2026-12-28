@@ -21,7 +21,7 @@ Two views count:
 
 The states below come from reading the code. The waterworks, mine, farm, solar field, turbine, homes and stores await side-by-side review in the game. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
 
-## Buildings: 31 types, three levels, 93 variants
+## Buildings: 32 types, three levels, 96 variants
 
 The large view keeps the map building at the back. The open machine shows the work hidden from the map. A level keeps the earlier stages. In front of the waterworks the filter feeds a beam pump. A second pump and then a meter join it. The feed vessels and return distinguish heavy water. In a pit the seam and the skip feed open rolls, a second delivery lane and then a second drilling station. A well has a single inlet, a fork or a return, then an open cold column and a second stage of compression. The automatic separator fits only the generic mine at level 3 on natural ground. Its horizontal drum feeds individual bins and bottles. The farm exposes roots or culture vats, a tray per fitted food, then a nursery and raised dosing tanks.
 
@@ -62,8 +62,9 @@ Inside the homes the plant room serves the kitchen by lift, stair and risers. Th
 | artificial planet yard | — | own | Solar collectors | — | own | to do | to do |
 | solar field | — | own | Inverter hall | — | own | own | own |
 | wind turbine | — | own | Nacelle drive | — | own | own | own |
+| artificial land | — | own | Pump gallery | — | own | own | own |
 
-**Map and machine check (O1.105).** The [comparison](MOVEMENTS.md#the-front-machines) covers 190 pairs over all 31 buildings, including recipes, levels and ordered combinations of foods. All 76 pairs in these five buildings clear the copy check (water 6, mine 37, farm 27, solar 3, wind 3). Other failures among the 114 pairs of the other 26 buildings are **none**. Reuse between different buildings in the Shared with column is a separate issue. The geometry result leaves the picture rating at **own** until the played review.
+**Map and machine check (O1.105).** The [comparison](MOVEMENTS.md#the-front-machines) covers 193 pairs over all 32 buildings, including recipes, levels and ordered combinations of foods. All 79 pairs in these six buildings clear the copy check (water 6, mine 37, farm 27, solar 3, wind 3, artificial land 3). Other failures among the 114 pairs of the other 26 buildings are **none**. Reuse between different buildings in the Shared with column is a separate issue. The geometry result leaves the picture rating at **own** until the played review.
 
 ## Hulls: nine, with their slots
 
@@ -162,9 +163,9 @@ The shape is the one drawn on the hull. The enhanced grade only adds two brass b
 | ram scoop | fuel | small crane | 9 | shared | shared |
 | salvage grapnel | accessory | small crane | 9 | shared | shared |
 
-## Printed plans: 29
+## Printed plans: 30
 
-A plan is carried, never fitted: it is a token with the sign of its building in the store and in the hold. telescope, probe pad, depot, warehouse, mine, farm, waterworks, smelter, crystal extractor, refinery, fuel cell plant, spaceport, workshop, market, residential, lab, clinic, OBS station, shipyard, military district, weapon foundry, research center, diplomatic district, casino, commerce district, faction HQ, stargate yard, solar field, wind turbine. State: own.
+A plan is carried, never fitted: it is a token with the sign of its building in the store and in the hold. telescope, probe pad, depot, warehouse, mine, farm, waterworks, smelter, crystal extractor, refinery, fuel cell plant, spaceport, workshop, market, residential, lab, clinic, OBS station, shipyard, military district, weapon foundry, research center, diplomatic district, casino, commerce district, faction HQ, stargate yard, solar field, wind turbine, artificial land. State: own. Each plan comes with a level limit of 1, 2 or 3 written beside its name. The token is the same.
 
 ## Combat units: 6 types, two levels for the turrets and the cannon, three for the tanks
 
@@ -181,7 +182,7 @@ A plan is carried, never fitted: it is a token with the sign of its building in 
 
 | Family | Variants | Own in the large view | Shared | To do |
 |---|---|---|---|---|
-| Machines of the buildings | 93 | 36 | 11 | 46 |
+| Machines of the buildings | 96 | 39 | 11 | 46 |
 | Accessories | 90 | 9 | 81 | 0 |
 
 ## The upper decks of a Crusader (O1.70)

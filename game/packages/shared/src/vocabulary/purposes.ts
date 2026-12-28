@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -20,6 +21,10 @@ const buildings: Record<BuildingKey, Sentence> = {
   wind_turbine: {
     en: 'Makes a few fuel cells when the wind blows.',
     fr: 'Produit quelques piles à combustible quand le vent souffle.',
+  },
+  artificial_land: {
+    en: 'Adds plots beside the main land, as long as it has power.',
+    fr: 'Ajoute des parcelles à côté de la terre principale, tant qu’elle a de l’énergie.',
   },
   telescope: {
     en: 'Extends your view and, once upgraded, shows weather forecasts.',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 */
@@ -6,7 +7,10 @@
 import { siteLamps } from '../scenes/three/sky/siteLamps';
 import * as T from 'three';
 import { portResponse } from '../scenes/three/portResponse';
-import type { ColonyStructure, CombatTerrain } from '@atg/shared';
+import { ARTIFICIAL_LAND, type ColonyStructure, type CombatTerrain, type KnownStructure } from '@atg/shared';
+import { bridgeAt, QUAY, quayPlots, quayRects, quayState } from '../scenes/three/quay';
+import { quayDeck } from '../scenes/three/quayDeck';
+import type { SeaSurface } from '../scenes/three/sky/swell';
 import { buildStructure } from '../scenes/three/colonyModels';
 import { cropsOf } from '../scenes/three/crops';
 import { dressCondition, responseHeading } from '../scenes/three/dressCondition';
@@ -22,11 +26,17 @@ export function plotManifest(grid: Field, terrain?: CombatTerrain) {
   const plan = terrain?.plan;
   const plots: { slot: number; building: ColonyStructure }[] = [];
   const artificial = !!terrain?.artificial;
-  const count = grid.sites.length;
+  const natural = grid.sites.length;
+  // The structure itself never lies on a plot or at a pier: it has its own deck.
+  const rows: readonly (KnownStructure & Partial<ColonyStructure>)[] = plan?.buildings ?? [];
+  const land = artificial ? undefined : rows.find((b) => b.key === ARTIFICIAL_LAND);
+  const state = quayState(land && { ...land, status: land.status ?? 'active' });
+  const count = natural + state.plots;
   let extra = 0;
   if (plan?.kind === 'local') {
     const taken = new Set<number>();
     for (const b of plan.buildings) {
+      if (b === land) continue;
       const slot = b.tileIndex === null ? count + extra++ : b.tileIndex;
       if (
         !Number.isSafeInteger(slot) ||
@@ -41,7 +51,7 @@ export function plotManifest(grid: Field, terrain?: CombatTerrain) {
   } else if (plan?.kind === 'survey') {
     // No private coordinates or operating/damage state in the survey. Even a
     // malformed caller cannot smuggle an exact slot through the projection.
-    plan.buildings.forEach(({ id, key, level }, i) => {
+    plan.buildings.filter((b) => b !== land).forEach(({ id, key, level }, i) => {
       const tileIndex = i < count ? i : null;
       plots.push({
         slot: tileIndex ?? count + extra++,
@@ -49,7 +59,7 @@ export function plotManifest(grid: Field, terrain?: CombatTerrain) {
       });
     });
   }
-  return { plots, piers: moorings(grid, artificial, extra) };
+  return { plots, piers: moorings(grid, artificial, extra), land, state, shore: quayPlots(grid).slice(0, state.plots), rects: quayRects(grid, state.cells) };
 }
 
 export function fieldTown(
@@ -63,7 +73,7 @@ export function fieldTown(
 ) {
   const group = new T.Group();
   group.name = 'Colony';
-  const { plots, piers } = plotManifest(grid, terrain);
+  const { plots, piers, land, state, shore, rects } = plotManifest(grid, terrain);
   const plan = terrain?.plan;
   const local = plan?.kind === 'local' ? plan : undefined;
   // Same place as on the colony screen. A survey exists for an owned world only,
@@ -76,7 +86,7 @@ export function fieldTown(
   // gun that cannot fire at this range leaves its footing empty on this field.
   if (local) {
     const away = range ? local.perimeter.filter((p) => !weaponRanges(p.key).includes(range)) : [];
-    guards.reconcile(local.perimeter, piers, false, new Set([...actors, ...away.map((p) => p.id)]));
+    guards.reconcile(local.perimeter, piers, false, new Set([...actors, ...away.map((p) => p.id)]), rects);
   }
   const relief = portResponse(group, grid, seed);
   relief.reconcile(
@@ -84,18 +94,19 @@ export function fieldTown(
       plots.some(({ building }) => building.key === 'military_district' && building.status === 'active'),
     terrain?.artificial && plot ? [...guards.posts(), plot] : guards.posts(),
     piers,
+    rects,
   );
   const steps: Array<(time: number, now: number, still: boolean) => void> = [];
   // A survey does not say what works. All its lamps then follow the hour alike.
   const lamps = dome?.root ? [{ light: siteLamps(dome.root), activity: !local || local.staffed ? 1 : 0 }] : [];
   for (const { slot, building: b } of plots) {
     const mesh = buildStructure(b.key, b.level, terrain?.climate ?? 'temperate', b.status, b.recipe, undefined, cropsOf(b));
-    const p = grid.sites[slot] ?? piers[slot - grid.sites.length]!;
+    const p = grid.sites[slot] ?? shore[slot - grid.sites.length] ?? piers[slot - grid.sites.length - shore.length]!;
     const hit =
       local && b.condition
         ? dressCondition(mesh, b, null, local.staffed, responseHeading(p.x, p.z))
         : null;
-    placeParcel(mesh, grid, piers, slot, !!terrain?.artificial);
+    placeParcel(mesh, grid, piers, slot, !!terrain?.artificial, shore);
     mesh.userData.parcel = slot;
     group.add(mesh);
     const working = !local || (local.staffed && b.status === 'active' && !b.condition?.abandoned);
@@ -108,13 +119,27 @@ export function fieldTown(
       });
     }
   }
+  const [first] = quayPlots(grid), bridge = bridgeAt(grid);
+  // A battle does not follow the works: it shows the frame of the open cell.
+  const deck = land && quayDeck({
+    plots: state.plots, climate: terrain?.climate ?? 'temperate',
+    works: state.works ? { cell: state.plots, stage: 'structure', demolishing: (land as ColonyStructure).status === 'demolishing' } : null,
+    link: { x: bridge.x - first!.x, z0: grid.rows / 2 - first!.z - 0.03, z1: -0.5 - QUAY.rim },
+  });
+  if (deck) {
+    deck.group.position.set(first!.x, 0, first!.z);
+    group.add(deck.group);
+  }
+  const lit = state.plots > 0 && !(land as ColonyStructure | undefined)?.dark ? 1 : 0;
   return {
     group,
+    rects,
     posts: guards.posts(),
     plot,
     piers,
-    tick(t: number, still: boolean, night = 0) {
+    tick(t: number, still: boolean, night = 0, sea?: SeaSurface) {
       const now = Date.now();
+      deck?.tick(t, { still, night, power: lit, sea });
       guards.tick(t, still);
       relief.tick(t, 0.91, alert, still);
       dome?.tick(t, still);

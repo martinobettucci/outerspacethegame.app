@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
@@ -61,7 +62,7 @@ describe('construction and levels, Round 63', () => {
 
   it('keeps the existing council and sale disclosure separate from local studies', () => {
     const publicKeys = ALL_TECH_KEYS.filter(councilNode);
-    expect(publicKeys).toHaveLength(38);
+    expect(publicKeys).toHaveLength(39);
     expect(publicKeys).toContain('smelter');
     for (const key of PREFABRICATION) {
       expect(effectiveMask([]).has(key)).toBe(true);

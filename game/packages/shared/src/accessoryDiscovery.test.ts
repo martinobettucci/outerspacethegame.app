@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 import { PREFABRICATION } from './constructionPace.js';
@@ -81,8 +82,9 @@ describe('the draw of a world', () => {
           expect(maxLevel.get(study)).toBe(maxLevel.has('smelter') ? 1 : undefined);
         expect(maxLevel.get('solar_field')).toBe(3);
         expect(maxLevel.get('wind_turbine')).toBe(3);
+        expect(maxLevel.get('artificial_land')).toBe(3);
         digest.update(JSON.stringify([...maxLevel].filter(([key]) =>
-          !key.startsWith('gear_') && key !== 'solar_field' && key !== 'wind_turbine' &&
+          !key.startsWith('gear_') && key !== 'solar_field' && key !== 'wind_turbine' && key !== 'artificial_land' &&
           !PREFABRICATION.some(study => study === key)).sort()));
       }
     expect(digest.digest('hex').slice(0, 16)).toBe('df592a107bf5079a');

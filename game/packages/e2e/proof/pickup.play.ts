@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
@@ -8,7 +9,9 @@ const button = (where: Scope, name: string | RegExp) =>
 const heading = (where: Scope, name: string) => where.getByRole('heading', { name, exact: true });
 const select = (where: Scope, name: string) => where.getByRole('combobox', { name, exact: true });
 const number = (where: Scope, name: string) => where.getByRole('spinbutton', { name, exact: true });
-const text = (where: Scope, value: string) => where.getByText(value, { exact: true });
+/** The name of a printed plan ends with the level of the world that made it. */
+const text = (where: Scope, value: string) =>
+  value === 'Mine plan' ? where.getByText(/^Mine plan L[123]$/) : where.getByText(value, { exact: true });
 const dialog = (page: Page) => page.getByRole('dialog');
 const panel = (page: Page) => page.getByRole('tabpanel');
 const card = (page: Page, name: string | RegExp) =>

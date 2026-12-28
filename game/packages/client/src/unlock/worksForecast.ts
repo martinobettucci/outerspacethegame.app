@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -45,8 +46,8 @@ export function visibleStudies(tech: PlanetDetail['tech']) {
 type Stage = WorkLevel | 'generic';
 const termsOf = (tech: WorksWorld['tech']): ConstructionTerms =>
   tech.construction ?? { industry: tech.worksFactor ?? 1, engineer: 0, trade: 0, rank: 0, agreed: true };
-export const worksHours = (tech: WorksWorld['tech'], level: Stage) =>
-  level === 'generic' ? GENERIC_MINE.hours * (tech.worksFactor ?? 1) : constructionPace(level, termsOf(tech), 0).hours;
+export const worksHours = (tech: WorksWorld['tech'], level: Stage, key?: BuildingKey) =>
+  level === 'generic' ? GENERIC_MINE.hours * (tech.worksFactor ?? 1) : constructionPace(level, termsOf(tech), 0, undefined, key).hours;
 export const worksPrice = (key: BuildingKey, level: Stage) =>
   level === 'generic' ? GENERIC_MINE.cost : level === 1 ? BUILDINGS[key].placementCost : BUILDINGS[key].levelUpCost[level - 2]!;
 
@@ -70,8 +71,8 @@ export function forecastWorks(
   for (const [good, tons] of spent) stock[good as ResourceId] = Math.max(0, (stock[good as ResourceId] ?? 0) - tons);
   const store = { ...served, stock, base };
   const cost = resolveCost(worksPrice(key, level), world.climate);
-  const pace = level === 'generic' ? undefined : constructionPace(level, termsOf(world.tech), workers, dayMs);
-  const totalMs = pace?.totalMs ?? Math.max(1, Math.round((worksHours(world.tech, level) / 24) * dayMs));
+  const pace = level === 'generic' ? undefined : constructionPace(level, termsOf(world.tech), workers, dayMs, key);
+  const totalMs = pace?.totalMs ?? Math.max(1, Math.round((worksHours(world.tech, level, key) / 24) * dayMs));
   const work = newWork(cost, totalMs, 'new');
   return {
     ...outlook([...queue, work], store, dayMs).get('new')!,
@@ -114,14 +115,14 @@ export function workshopLine(world: Pick<PlanetDetail, 'worksStore' | 'buildings
 
 /** Bring the whole queue to the same instant, then change just this site.
  * The current operating shift has already left the flows on a level. */
-export function forecastCrew(store: PlanetDetail['worksStore'], w: WorkReading, workers: number, now: number) {
+export function forecastCrew(store: PlanetDetail['worksStore'], w: WorkReading, workers: number, now: number, key?: string) {
   if (!w.level || !w.terms || w.state === 'suspended' || w.state === 'held') return null;
   const { queue, dayMs } = store;
   const elapsed = Math.max(0, Math.round(now - Date.parse(w.asOf)));
   const current = advanceWorks(queue, store, elapsed, dayMs);
   const site = current.works.find(row => row.id === w.id);
   if (!site || site.doneMs >= site.totalMs) return null;
-  const pace = constructionPace(w.level, w.terms, workers, dayMs);
+  const pace = constructionPace(w.level, w.terms, workers, dayMs, key);
   const changed = changePace(site, pace.totalMs);
   const ahead = outlook(current.works.map(row => row === site ? changed : row),
     { ...store, stock: current.stock }, dayMs).get(w.id)!;

@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 */
 import * as T from 'three';
 import { celestial } from '../scenes/three/celestials';
 import { deckScale } from '../scenes/three/orbitalPlatform';
+import { clearOf, type Rect } from '../scenes/three/quay';
 import { reliefField, type Field } from '../scenes/three/planetRelief';
 import type { SettlementPlot } from '../scenes/three/settlementPlot';
 import type { BattleRange, OrbitGround } from './battleRange';
@@ -133,6 +135,7 @@ export function landingSpots(
   wings: readonly number[],
   taken: readonly { x: number; z: number }[],
   dome?: SettlementPlot,
+  shore: readonly Rect[] = [],
 ): Spot[] {
   const relief = reliefField(grid, seed, undefined, dome).height;
   const deck = 1.99 * deckScale(grid.cols, grid.rows);
@@ -152,7 +155,7 @@ export function landingSpots(
         // Walk the near shore from the left end of +z, round the corner, up +x.
         const x = along - 0.35 <= w - d ? along - (w - d) / 2 : w + out;
         const z = along - 0.35 <= w - d ? d + out : d - (along - 0.35 - (w - d));
-        if (Math.hypot(x, z) > edge) continue;
+        if (Math.hypot(x, z) > edge || !clearOf(shore, x, z, HULL_REACH + 0.1)) continue;
         const samples = [height(x, z)];
         for (let i = 0; i < 8; i++) {
           const t = (i * Math.PI) / 4;

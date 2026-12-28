@@ -12699,3 +12699,28 @@ Communications page put two columns side by side and cut both, a defect
 older than this unit. It is now one column for every tab. The six visits
 with two captains pass and their pictures were read. The full campaign
 remains.
+
+## 2026-12-28 · Artificial land and foreign schemas (O5.40)
+
+**Decisions taken before the code.** DESIGN_GUIDE §6.4 holds the rules.
+
+- *Plots after the natural ones.* An artificial plot is a plot number from the size of the world upwards. Every rule on plots, the unique index included, holds without a second table. A separate table would have doubled the paths of construction, combat and conquest.
+- *A status, not a flag, for a power cut.* The buildings on the plots take the status `unpowered`, as a building closed by ground fighting takes `occupied`. Around eighty readings already ask for an active building, so production, staff, docks, presses and sound stop with no new test in each of them.
+- *One game hour of upkeep before the restart.* Without it a trickle of cells would switch the plots on and off without end.
+- *The level is in the key of the schema.* Holds, stores, markets and claims carry the key of an item alone. `plan_farm` is level 1, `plan_farm_l2` and `plan_farm_l3` the others. A column would have been lost at the first loading.
+- *One level at a time when dismantling.* The rule speaks of the plot concerned. Bringing the whole structure down at once would have asked for three empty plots.
+- *A design that needs natural ground can be learned.* The refinery comes after the crystal extractor. Without this step a foreign refinery would never be reached on a world that lacks both.
+- *Structure lost in battle.* Its buildings fall with it. Leaving them on a plot that no longer exists would have left them out of reach.
+
+**Decisions taken on the way.**
+
+- *Every plan carries its level in its name.* A schema of level 1 and one of level 3 have two prices. The level is written in the stock, the hold, the market and the offer, for every design.
+- *The screen sends the level that it shows.* Without it the reading could spend another copy of the same design than the one described before the click.
+- *A plan printed aboard a crusader is of level 1.* The hull has no DNA, therefore no limit to pass on.
+- *The place of the platform.* It leaves from the far end of the near bank. Its three plots are kept free from the first level, so that a boat or a ship never has to move for an upgrade.
+- *Open plots keep their power during an upgrade.* Only the plot under construction waits.
+- *The battle draws the works of the land at one fixed stage.* The replay of a battle has no clock of the works.
+
+**Proofs.** Types and build; shared 3,258 of 3,258; server unit 4,064 of 4,064; client 12,110 of 12,111, the last one waiting for four pictures; campaign settings 96 of 96. The place of the platform holds on 56 drawn worlds, clear of the piers, hulls, dome, garrisons and wave crest. The inside view differs from the model of the map (1.0 to 1.4 % in common).
+
+**Not proved.** The database tests and the played journey are written and have not run: neither a database nor a browser was at hand. The platform has been measured by its geometry (places, overlaps, silhouettes) and never seen on a screen. The three building pictures and the plan picture do not exist yet.

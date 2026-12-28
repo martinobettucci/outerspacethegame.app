@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -10,6 +11,7 @@ import { GENERIC_MINE, winchProgress } from '@atg/shared';
 import { conditionAt, isActorSound, UNIT_WATCH, type ActorSound, type UnitKey } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import type { SurfaceWorld } from '../scenes/settlement';
+import { slotsOf } from '../scenes/lots';
 import { foodDemand, hasDrive, type DriveFrame } from '../scenes/three/architecture/buildingDrive';
 import { siteActivity } from '../scenes/three/siteActivity';
 import type { Projected } from '../scenes/three/surfaceRuntime';
@@ -131,9 +133,9 @@ export function localIndustry(
   const sources: Emission[] = [], contacts: Contact[] = [];
   let working = world.machining?.some((o) => o.status === 'running') ?? false;
   let follow = false;
-  let pier = world.tiles;
+  const slots = slotsOf(world.buildings, world.tiles);
   for (const b of world.buildings) {
-    const index = b.tileIndex ?? pier++;
+    const index = slots.get(b.id)!;
     const pin = pins[index];
     if (!pin) continue;
     const location = project(pin, width, height);

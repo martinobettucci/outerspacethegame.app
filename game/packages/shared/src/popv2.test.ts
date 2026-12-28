@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
@@ -184,11 +185,11 @@ describe('horloges de mort (§i)', () => {
 });
 
 describe('emploi universel (§e, chunk BB)', () => {
-  it('BASE_JOBS est EXHAUSTIF : les 31 bâtiments du catalogue', async () => {
+  it('BASE_JOBS est EXHAUSTIF : les 32 bâtiments du catalogue', async () => {
     const { ALL_BUILDING_KEYS } = await import('./buildings.js');
     const { BASE_JOBS } = await import('./popv2.js');
     for (const key of ALL_BUILDING_KEYS) {
-      if (key === 'solar_field' || key === 'wind_turbine') expect(BASE_JOBS[key], key).toBe(0);
+      if (key === 'solar_field' || key === 'wind_turbine' || key === 'artificial_land') expect(BASE_JOBS[key], key).toBe(0);
       else expect(BASE_JOBS[key], key).toBeGreaterThan(0);
     }
     expect(Object.keys(BASE_JOBS).sort()).toEqual([...ALL_BUILDING_KEYS].sort());

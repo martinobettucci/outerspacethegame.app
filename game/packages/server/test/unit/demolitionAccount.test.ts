@@ -1,8 +1,9 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/DESIGN_GUIDE.md §6 */
 import { describe, expect, it } from 'vitest';
 import { BUILDINGS, resolveCost, type Climate } from '@atg/shared';
-import { demolitionAccount } from '../../src/services/demolitionAccount.js';
+import { demolitionAccount, dismantled, lastLevelPaid } from '../../src/services/demolitionAccount.js';
 
 const climate: Climate = 'temperate';
 const bill = (cost: object) => resolveCost(cost, climate) as Record<string, number>;
@@ -52,5 +53,37 @@ describe('what a demolition gives back', () => {
   it('never announces a fraction of a hundredth of a tonne', () => {
     const account = demolitionAccount(climate, 'mine', 1, { investedPaid: { ore: 0.01, steel_l: 1.005 } });
     expect(account.returns).toEqual({ steel_l: 0.5 });
+  });
+});
+
+describe('artificial land goes one level at a time', () => {
+  const { placementCost, levelUpCost } = BUILDINGS.artificial_land;
+  const paid = sum(bill(placementCost), bill(levelUpCost[0]!), bill(levelUpCost[1]!));
+
+  it('gives back half of the last level alone, and keeps the account of the others', () => {
+    expect(demolitionAccount(climate, 'artificial_land', 3, { investedPaid: paid }))
+      .toEqual({ paid: bill(levelUpCost[1]!), returns: half(bill(levelUpCost[1]!)) });
+    const { rest } = lastLevelPaid('artificial_land', 3, { investedPaid: paid }, climate);
+    expect(rest).toEqual(sum(bill(placementCost), bill(levelUpCost[0]!)));
+    expect(demolitionAccount(climate, 'artificial_land', 2, { investedPaid: rest }).returns).toEqual(half(bill(levelUpCost[0]!)));
+  });
+
+  it('level by level it returns what half of the whole is worth', () => {
+    let config: object = { investedPaid: paid };
+    const back: Record<string, number>[] = [];
+    for (const level of [3, 2, 1]) {
+      back.push(demolitionAccount(climate, 'artificial_land', level, config).returns as Record<string, number>);
+      config = { investedPaid: lastLevelPaid('artificial_land', level, config, climate).rest };
+    }
+    expect(sum(...back)).toEqual(half(paid));
+  });
+
+  it('a structure that nobody paid gives nothing back', () => {
+    expect(demolitionAccount(climate, 'artificial_land', 2, { investedPaid: {} })).toEqual({ paid: {}, returns: {} });
+  });
+
+  it('leaves the other buildings as they were: they go at once', () => {
+    expect([1, 2, 3].map((level) => dismantled('artificial_land', level))).toEqual([0, 1, 2]);
+    expect(dismantled('farm', 3)).toBe(0);
   });
 });

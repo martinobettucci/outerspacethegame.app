@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
@@ -30,11 +31,13 @@ import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import {boardPlan,moorings,pierAt,pierDeck,placeParcel} from './parcelLayout';
+import { bridgeAt, offRect, QUAY, quayFloor, quayPlots, quayRects, quayState, type Rect } from './quay';
+import { quayDeck, type QuayDeck } from './quayDeck';
 import { orbitalPlatform, deckScale } from './orbitalPlatform';
 import { lattice } from './lattice';
 import { reactorHoist } from './reactorHoist';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
-import { climateProgress, isGenerator, type WorksStage } from '@atg/shared';
+import { ARTIFICIAL_LAND, climateProgress, isGenerator, type WorksStage } from '@atg/shared';
 import { airPass } from './sky/airPass';
 import { sceneSky } from './sky/sceneSky';
 import { siteLamps } from './sky/siteLamps';
@@ -231,14 +234,29 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   let civic: ReturnType<typeof siteLamps>[] = [], awake = 1;
   const sites = grid.sites.map(({ x, z }) => surveySite(x, z));
   for (const s of sites) scene.add(s.frame);
+  /** The structure on the shore: its open plots, then all its cells. */
+  const berths = quayPlots(grid), crossing = bridgeAt(grid);
+  let shore: { plots: number; cells: number; rects: Rect[] } = { plots: 0, cells: 0, rects: [] };
+  let marks: ReturnType<typeof surveySite>[] = [], quay: { slot: number; deck: QuayDeck; power: number } | undefined;
   const structures = new Map<number, Placed>();
   const machinery = siteMachinery(), dust = new Map<number, ReturnType<typeof dustBurst>>();
   scene.add(machinery.root);
   let latest: Parameters<typeof reconcile> | undefined;
   let hover = -1,
-    placing = false,
+    placing: ReadonlySet<number> | null = null,
     selected = -1;
   let terrain: ReturnType<typeof coastline> | undefined, standby: ReturnType<typeof coastline> | undefined;
+  let natural: ((x: number, z: number) => number) | undefined;
+  /** The ground makes room for the deck, then the sea and the boats read it. */
+  const dig = (land?: ReturnType<typeof coastline>) => {
+    const floor = quayFloor(shore.rects), relief = natural;
+    land?.dig(floor);
+    land?.clear(cleared());
+    if (!relief) return;
+    const depth = (x: number, z: number) => Math.min(relief(x, z), floor?.(x, z) ?? Infinity);
+    water?.chart(Math.max(grid.cols, grid.rows) + 6.65, depth);
+    docks?.coast(depth);
+  };
   const onLoaded = (scans?: Awaited<ReturnType<typeof scanClimate>>) => {
     if (stopped) {
       disposeClimate(scans);
@@ -253,9 +271,8 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     terrain.clear(cleared());
     scene.add(terrain.scenery);
     ground.dress(terrain.scenery);
-    const depth = reliefField(grid, seed, scans?.ground.sample, plot).height;
-    water?.chart(Math.max(grid.cols, grid.rows) + 6.65, depth);
-    docks?.coast(depth);
+    natural = reliefField(grid, seed, scans?.ground.sample, plot).height;
+    dig(terrain);
     mount.dataset.surface = scans ? 'geology' : 'fallback';
     paint();
   };
@@ -267,17 +284,24 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   const slow = setTimeout(() => {
     if (stopped || terrain || platform) return;
     standby = coastline(grid, climate, seed, undefined, plot, light);
-    standby.clear(cleared());
+    dig(standby);
     scene.add(standby.scenery);
     ground.dress(standby.scenery);
     paint();
   }, 1200);
   let piers: { x: number; z: number }[] = [];
+  /** Where the structure itself is pointed at: its cabin, on the sea side. */
+  const helm = { x: berths[0]!.x - 0.2, z: berths[0]!.z + 0.5 + QUAY.rim + QUAY.service / 2 };
+  /** Plots, artificial plots, piers, then the structure of the shore. */
+  const placeOf = (i: number) => grid.sites[i] ?? (i < tiles + shore.plots ? berths[i - tiles]
+    : i === quay?.slot ? helm : piers[i - tiles - shore.plots]);
   const plaque = mount.parentElement?.querySelector<HTMLElement>(':scope > .planet-plaque');
   let header = 0;
   function layout() {
     const pins = grid.sites.map(({ x, z }) => ({ ...rig.project(x, z), top: rig.project(x, z, parcelMast).y }));
+    for (const { x, z } of berths.slice(0, shore.plots)) pins.push({ ...rig.project(x, z), top: rig.project(x, z, parcelMast).y });
     for (const { x, z } of piers) pins.push({ ...rig.project(x, z, pierDeck), top: rig.project(x, z, pierMast).y });
+    if (quay) pins.push({ ...rig.project(helm.x, helm.z), top: rig.project(helm.x, helm.z, 0.34).y });
     const craftFloor = header ? Math.max(headerFloor, header + 20) : 20;
     events.view(pins, { ...rig.view },garrison.posts().map(p=>{const {x,y}=rig.project(p.x,p.z,p.y+.13);return {id:p.id,x,y}}),
       parked.aprons().map((a) => {
@@ -304,7 +328,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     // The title and the map share an offset parent. On a narrow window
     // the title has its own row and covers no part of the picture.
     header = plaque ? Math.max(0, plaque.offsetTop + plaque.offsetHeight - mount.offsetTop) : 0;
-    frameColony(rig, grid, plot, piers, width, height, header);
+    frameColony(rig, grid, plot, piers, width, height, header, berths.slice(0, shore.cells));
     layout();
   }
   /** Covers the change of a site for a moment. A calm picture changes at once. */
@@ -314,6 +338,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     const tall = b.status === 'demolishing' && stage === 'grounds' ? 0.2 : surveyed(b.key, b.upgradeTo ?? b.level, plantRecipe(b), cropsOf(b)).top;
     const cloud = dustBurst(seed + i, tall, age);
     cloud.mesh.position.copy(mesh.position);
+    if (b.key === ARTIFICIAL_LAND) cloud.mesh.position.x += Math.max(0, shore.cells - 1);
     dust.set(i, cloud);
     scene.add(cloud.mesh);
   }
@@ -333,11 +358,11 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   }
   function reconcile(
     reading: SurfaceWorld,
-    card: boolean,
+    places: ReadonlySet<number> | null,
     chosen: string | null,
     craft: ColonyCraft | null = null,
   ) {
-    latest = [reading, card, chosen, craft];
+    latest = [reading, places, chosen, craft];
     const held=reading.hibernation?.mode==='sealed'
     traffic.reconcile(reading);
     docks?.reconcile(reading);
@@ -352,34 +377,48 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     if (leg) heading = Math.atan2(leg.y - leg.from.y, leg.x - leg.from.x);
     const buildings = reading.buildings;
     drives.reconcile(buildings, tiles);
-    placing = card;
+    placing = places;
     // A probe installation does not consume any tile. A service pier on
     // the sheltered bank shows the pad separately from the buildable grid.
-    const { plan, piers: moored } = boardPlan<PlanetBuilding>(buildings, tiles);
-    if (piers.length !== moored) {
+    const { plan, piers: moored, land, landSlot } = boardPlan<PlanetBuilding>(buildings, tiles);
+    const deck = platform ? quayState(undefined) : quayState(land);
+    const helmWas = quay?.slot;
+    if (quay && quay.slot !== landSlot) quay = undefined;
+    const reshaped = deck.cells !== shore.cells, opened = deck.plots !== shore.plots;
+    if (reshaped || opened) {
+      shore = { ...deck, rects: quayRects(grid, deck.cells) };
+      for (const mark of marks) disposeTree(mark.frame);
+      marks = berths.slice(0, deck.plots).map(({ x, z }) => surveySite(x, z));
+      for (const { frame } of marks) scene.add(frame);
+    }
+    if (piers.length !== moored || reshaped || opened) {
       piers = moorings(grid,!!platform,moored);
       const bounds = { minX: -w, maxX: w, minZ: -d, maxZ: d };
-      for (const p of piers) {
+      for (const p of [...piers, ...berths.slice(0, shore.cells)]) {
         bounds.minX = Math.min(bounds.minX, p.x);
         bounds.maxX = Math.max(bounds.maxX, p.x);
         bounds.minZ = Math.min(bounds.minZ, p.z);
         bounds.maxZ = Math.max(bounds.maxZ, p.z);
       }
       rig.bounds = bounds;
+      const wide = shore.cells ? Math.max(spread, Math.hypot(w + 0.7, d + 2) + 0.2) : spread;
+      Object.assign(sun.shadow.camera, { left: -wide, right: wide, top: wide, bottom: -wide });
+      sun.shadow.camera.updateProjectionMatrix();
       resize();
     }
-    const watched = garrison.reconcile(reading.groundUnits??[],piers,held);
+    const watched = garrison.reconcile(reading.groundUnits??[],piers,held,undefined,shore.rects);
     const ports: PortPlot[] = buildings.flatMap((b) => {
-      const site = b.key === 'spaceport' && b.tileIndex !== null ? grid.sites[b.tileIndex] : undefined;
+      const site = b.key === 'spaceport' && b.tileIndex !== null ? placeOf(b.tileIndex) : undefined;
       return site ? [{ id: b.id, level: b.level, x: site.x, z: site.z }] : [];
     });
-    const moved = parked.reconcile(craft, ports, garrison.posts(), piers);
+    const moved = parked.reconcile(craft, ports, garrison.posts(), piers, shore.rects);
     const settled = dome.reconcile(settlementLook(reading));
+    if (reshaped) dig(terrain ?? standby);
     if (watched || moved || settled) {
       (terrain ?? standby)?.clear(cleared());
       layout();
     }
-    response.reconcile(emergencyStaff&&buildings.some(b=>b.key==='military_district'&&b.status==='active'),[...garrison.posts(),...(platform?[plot]:[])],piers);
+    response.reconcile(emergencyStaff&&buildings.some(b=>b.key==='military_district'&&b.status==='active'),[...garrison.posts(),...(platform?[plot]:[])],piers,shore.rects);
     alarm=!!reading.repairBlocked||buildings.some(b=>b.condition?.incidentAt!=null&&!b.condition.abandoned&&!!b.condition.repairOre);
     changing = false;
     selected = -1;
@@ -395,6 +434,11 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       const { load } = siteActivity(b, reading);
       if (i < loads.length) loads[i] = load;
       const works = siteProgress(b, reading, gameNow());
+      if (b === land) {
+        changing ||= works.turnsAt !== null || !!(b.condition?.repairDueAt || b.condition?.incidentAt);
+        raiseQuay(i, b, works, load, pausedAt, emergencyStaff);
+        continue;
+      }
       changing ||= works.turnsAt !== null;
       const cycle = !held && reading.civil?.cycle?.buildingId === b.id ? reading.civil.cycle : null;
       const hull =
@@ -403,7 +447,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       const liveLoad = b.status === 'active' && (isGenerator(b.key) || !!drives.get(b.id));
       const active = b.status === 'active' && !liveLoad && !cycle && load === 0 ? 'idle' : b.status;
       changing ||= !!(b.condition?.repairDueAt || b.condition?.incidentAt);
-      const plot = grid.sites[i] ?? piers[i - tiles]!;
+      const plot = placeOf(i)!;
       const accessFace = responseHeading(plot.x, plot.z);
       const crops = cropsOf(b);
       const signature = [
@@ -445,7 +489,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       const mesh = buildStructure(b.key, b.level, climate, active, plantRecipe(b),
         works.stage === 'finished' ? undefined : { stage: works.stage, goal: works.goal, live: true, suspended }, crops);
       const condition = dressCondition(mesh, b, pausedAt, emergencyStaff, accessFace);
-      placeParcel(mesh,grid,piers,i,!!platform);
+      placeParcel(mesh,grid,piers,i,!!platform,berths.slice(0,shore.plots));
       if (reading.ruins) darken(mesh);
       const utility = utilitySignals(mesh, b, load > 0);
       const reactor = cycle ? weatherTower(seed + i) : null;
@@ -492,6 +536,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       library.finish(mesh);
       structures.set(i, { signature, mesh, step, building: b, accessFace, stage: works.stage, turnsAt: works.turnsAt, running: load > 0, lamps: siteLamps(mesh), load });
     }
+    if (helmWas !== quay?.slot) layout();
     awake = !held && reading.population > 0 ? 1 : 0;
     if (watched || moved || settled || !civic.length)
       civic = [dome.root, platform?.root, scene.getObjectByName('harbour')].flatMap((root) => (root ? [siteLamps(root)] : []));
@@ -503,7 +548,49 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     }));
     paint();
   }
-  let coasting = false;
+  /** The deck on the water. It turns its page like any building, but it carries
+   * plots, so it stands at full size and never on a plot of its own. */
+  function raiseQuay(i: number, b: PlanetBuilding, works: ReturnType<typeof siteProgress>, load: number, pausedAt: number | null, staffed: boolean) {
+    const suspended = b.works?.state === 'suspended';
+    const signature = [i, b.id, b.level, b.status, shore.plots, shore.cells, works.stage, suspended, b.condition?.revision, b.condition?.repairDueAt, pausedAt, staffed].join('/');
+    const current = structures.get(i);
+    if (current?.signature === signature) {
+      Object.assign(current, { building: b, turnsAt: works.turnsAt, running: load > 0, load });
+      if (quay) quay.power = load;
+      return;
+    }
+    if (current) {
+      if (!suspended && current.building.id === b.id && current.stage !== works.stage) raiseDust(i, current, DUST.rise);
+      disposeTree(current.mesh);
+    }
+    const [first] = berths, half = 0.5 + QUAY.rim;
+    const deck = quayDeck({
+      plots: shore.plots, climate,
+      works: works.stage === 'finished' ? null : { cell: shore.plots, stage: works.stage, demolishing: b.status === 'demolishing' },
+      link: { x: crossing.x - first!.x, z0: d - first!.z - 0.03, z1: -half },
+    });
+    deck.group.position.set(first!.x, 0, first!.z);
+    // Damage shows on the machinery of the sea side, clear of every plot.
+    const machinery = new T.Group();
+    machinery.position.set(0.1, 0, half + QUAY.service / 2);
+    machinery.scale.setScalar(0.34);
+    deck.group.add(machinery);
+    const condition = dressCondition(machinery, b, pausedAt, staffed, 0);
+    deck.group.traverse((o) => { o.userData.parcel = i; });
+    scene.add(deck.group);
+    library.finish(deck.group);
+    quay = { slot: i, deck, power: load };
+    structures.set(i, {
+      signature, mesh: deck.group, building: b, accessFace: 0, stage: works.stage, turnsAt: works.turnsAt, running: load > 0, load,
+      lamps: () => {},
+      step: (t, utc) => {
+        const lit = shore.plots ? quay!.power : 0;
+        deck.tick(over.seconds, { still: movement.matches, night: dusk, power: lit, sea: water?.surface });
+        condition?.(t, utc, events.speed(), movement.matches);
+      },
+    });
+  }
+  let coasting = false, dusk = 0;
   function render(now: number) {
     if (stopped) return;
     frame = requestAnimationFrame(render);
@@ -521,6 +608,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     const sky = skyNow(world, movement.matches);
     const look = over.apply(sky, t, movement.matches);
     const { heading: lee } = sky.wind;
+    dusk = look.lamps;
     renderer.setClearColor(over.haze, 1);
     fog.color.copy(over.haze);
     ground.apply(look, over.seconds);
@@ -559,7 +647,8 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     }
     if (changed || (!movement.matches && events.followsParts?.())) events.sound?.();
     machinery.tick(t, movement.matches);
-    sites.forEach((site, i) => site.paint(!structures.has(i), i === hover || i === selected, placing, t, look.lamps));
+    sites.forEach((site, i) => site.paint(!structures.has(i), i === hover || i === selected, !!placing?.has(i), t, look.lamps));
+    marks.forEach((site, k) => { const i = tiles + k; site.paint(!structures.has(i), i === hover || i === selected, !!placing?.has(i), t, look.lamps); });
     picture.draw(scene, rig.camera, now);
     if (over.strike !== null) events.flash(world.id, over.strike, look.storm);
   }
@@ -573,15 +662,23 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     ray.setFromCamera(new T.Vector2((x / rig.width) * 2 - 1, 1 - (y / rig.height) * 2), rig.camera);
     return ray.intersectObject(dome.root, true).length > 0;
   }
+  /** The deck is level with the plots: its open cells are plots, the rest of it
+   * is the structure. */
+  function onShore({ x, z }: Spot, tile: number) {
+    if (tile >= 0 || !shore.rects.some((r) => offRect(r, x, z) === 0)) return tile;
+    const cell = Math.floor(x - berths[0]!.x + 0.5);
+    if (cell >= 0 && cell < shore.plots && Math.abs(z - berths[0]!.z) <= 0.5) return tiles + cell;
+    return quay?.slot ?? tile;
+  }
   function find(x: number, y: number) {
     const p = rig.ground(x, y),
-      tile = grid.site(p.x, p.z);
+      tile = onShore(p, grid.site(p.x, p.z));
     if (atDome(x, y)) return DOME;
     if (tile < 0 && piers.length) {
       const pier = pierAt(piers, rig.ground(x, y, pierDeck));
-      if (pier >= 0) return tiles + pier;
+      if (pier >= 0) return tiles + shore.plots + pier;
     }
-    if (tile >= 0 && (placing || structures.has(tile))) return tile;
+    if (tile >= 0 && (placing?.has(tile) || structures.has(tile))) return tile;
     // A roof may stand taller than the projected plot. If the ground at
     // that point is unused, allow the actual visible roof to be selected.
     const candidates: T.Group[] = [];
@@ -599,12 +696,12 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     if (hover === index) return;
     hover = index;
     surface.style.cursor =
-      index === DOME ? 'pointer' : index < 0 ? 'grab' : structures.has(index) ? 'pointer' : placing ? 'crosshair' : 'grab';
+      index === DOME ? 'pointer' : index < 0 ? 'grab' : structures.has(index) ? 'pointer' : placing?.has(index) ? 'crosshair' : 'grab';
     events.aim(index);
     paint();
   }
   function focus(index: number) {
-    const site = index === DOME ? plot : (grid.sites[index] ?? piers[index - tiles]);
+    const site = index === DOME ? plot : placeOf(index);
     if (!site) return;
     const p = rig.project(site.x, site.z);
     if (p.x < 40 || p.x > rig.width - 40 || p.y < 130 || p.y > rig.height - 112) {
@@ -673,7 +770,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     /** Brings a building and its berths into the free part of the picture:
      * below the header, and beside a list when one is open. */
     showSite(index: number, reserved = 0) {
-      const site = grid.sites[index];
+      const site = placeOf(index);
       if (!site) return;
       const p = rig.project(site.x, site.z);
       if (p.x < 60 || p.x > rig.width - reserved - 60 || p.y < 100 || p.y > rig.height - 60) {

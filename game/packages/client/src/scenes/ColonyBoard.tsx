@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -81,6 +82,7 @@ import { siteName } from '../i18n/genericMine';
 import { sitePicture } from './three/siteActivity';
 import { term, levelMark } from '../i18n/catalogue';
 import {siteCodes,placeBeacons} from './workBeacons';
+import {plotsFor,slotNames,slotsOf} from './lots';
 import {stationedUnits,type StationedUnit} from './garrisonPosts';
 import {UnitArt} from '../combat/Instruments';
 import { routeValue } from '../i18n/issuedNames';
@@ -153,12 +155,9 @@ export function ColonyBoard(props: BoardProps) {
               return;
             }
             openSettled(false);
-            const occupied =
-              index >= planet.tiles
-                ? planet.buildings.filter((b) => b.tileIndex === null)[index - planet.tiles]
-                : planet.buildings.find((b) => b.tileIndex === index);
+            const occupied = boardPlan(planet.buildings, planet.tiles).plan.get(index);
             if (occupied) inspect(occupied.id);
-            else if (card && index >= 0 && index < planet.tiles) place(index);
+            else if (card && plotsFor(planet, card).has(index)) place(index);
           },
           view: (pins, p,guards,aprons,settlement,hulls=[],header=0) => {
             setMoored(hulls);
@@ -171,7 +170,7 @@ export function ColonyBoard(props: BoardProps) {
           },
         });
         surface.current = live;
-        live.reconcile(initial, !!card, selected, latest.current.craft);
+        live.reconcile(initial, card && plotsFor(initial, card), selected, latest.current.craft);
         live.rest(!!latest.current.covered);
         nameCanvas(host, 'colony', spoken.current);
         setError(false);
@@ -189,7 +188,7 @@ export function ColonyBoard(props: BoardProps) {
     };
   }, [planet.id, planet.tiles, planet.climate, cycle, props.drives]);
   useEffect(() => {
-    if (surface.current) surface.current.reconcile(planet, !!card, selected, craft);
+    if (surface.current) surface.current.reconcile(planet, card && plotsFor(planet, card), selected, craft);
     // The accessible plot list can open inspection before the first frame
     // and while the map is recovering. Both cameras need the same clock.
     else props.drives?.reconcile(planet.buildings, planet.tiles);
@@ -259,11 +258,10 @@ export function ColonyBoard(props: BoardProps) {
     window.addEventListener('keydown', exit);
     return () => window.removeEventListener('keydown', exit);
   }, [card]);
-  const { plan: buildings } = boardPlan(planet.buildings, planet.tiles);
-  const tip =
-    target >= planet.tiles
-      ? planet.buildings.filter((b) => b.tileIndex === null)[target - planet.tiles]
-      : buildings.get(target);
+  const board = boardPlan(planet.buildings, planet.tiles), { plan: buildings } = board;
+  const places = card ? plotsFor(planet, card) : null;
+  const names = slotNames(board, planet.tiles, lang);
+  const tip = buildings.get(target);
   const now = useGameClock();
   const stopped =
     planet.hibernation?.mode === 'sealed'
@@ -277,11 +275,11 @@ export function ColonyBoard(props: BoardProps) {
       ? planet.buildings.find((b) => b.id === selected)
       : undefined;
   const closeReading = reading(closeUp);
-  const codes=siteCodes(planet.buildings);
+  const codes=siteCodes(planet.buildings, planet.tiles);
   const beacons=placeBeacons(positions,buildings,codes,selected,target,card?[]:posts,frame);
   const signs=card||error||!craft||!frame.width?[]:[...buildings].flatMap(([index,b])=>{
     const at=positions[index];
-    if(!at||index>=planet.tiles)return [];
+    if(!at||index>=board.ground)return [];
     const load=craft.loads.find(l=>l.portId===b.id);
     const stored=b.id===craft.storeId?craft.stored.length:0;
     if(!load&&!stored)return [];
@@ -293,10 +291,7 @@ export function ColonyBoard(props: BoardProps) {
   const orphan=!!sign&&!opened;
   useEffect(()=>{if(orphan)openSign(null)},[orphan]);
   useEffect(()=>{if(!sign)surface.current?.leaveSite()},[sign]);
-  const targetName =
-    target < planet.tiles
-      ? 'Site ' + String(target + 1).padStart(2, '0')
-      : (fr?'Ponton ':'Pier ') + (target - planet.tiles + 1);
+  const targetName = names.site(target);
   const look=settlementLook(planet);
   const domeName=look==='living'?people.mark(planet.name,formatPeople(lang,planet.population)):people.ruinMark(planet.name);
   const domeKey=useRef<HTMLButtonElement>(null);
@@ -390,13 +385,9 @@ export function ColonyBoard(props: BoardProps) {
         ))}
         {positions.map(({ x, y }, index) => {
           const b = buildings.get(index);
-          if (!b && (!card || index >= planet.tiles)) return null;
-          const label =
-            b && index >= planet.tiles
-              ? (fr?'Ponton de service ':'Service pier ') + (index - planet.tiles + 1) + ' — ' + siteName(lang, b) + ' ' + levelMark(lang, b.level)
-              : b
-                ? `${legends.tile} ${index + 1} — ${siteName(lang, b)} ${levelMark(lang, b.level)}`
-                : `${legends.tile} ${index + 1} — ${fr?'construire':'build'} ${human(card!)}`;
+          if (!b && !places?.has(index)) return null;
+          const label = names.place(index) + ' — '
+            + (b ? siteName(lang, b) + ' ' + levelMark(lang, b.level) : (fr?'construire':'build') + ' ' + human(card!));
           const sight = reading(b);
           const state = sight ? [sight.label, sight.status, sight.armour].join(' · ') : '';
           return (
@@ -413,7 +404,7 @@ export function ColonyBoard(props: BoardProps) {
                 onClick={() => (b ? props.inspect(b.id) : props.place(index))}
               >
                 <span aria-hidden="true">
-                  {index >= planet.tiles ? 'P' + (index - planet.tiles + 1) : index + 1}
+                  {names.code(index)}
                 </span>
               </button>
             </span>
@@ -434,15 +425,7 @@ export function ColonyBoard(props: BoardProps) {
                 name={siteName(lang, closeUp)}
                 level={closeUp.level}
                 sight={closeReading}
-                site={
-                  closeUp.tileIndex === null
-                    ? (fr ? 'Ponton ' : 'Pier ') +
-                      (planet.buildings
-                        .filter((b) => b.tileIndex === null)
-                        .findIndex((b) => b.id === closeUp.id) +
-                        1)
-                    : 'Site ' + (closeUp.tileIndex + 1)
-                }
+                site={names.site(slotsOf(planet.buildings, planet.tiles).get(closeUp.id)!)}
               />
             </div>
           )}
@@ -488,19 +471,19 @@ export function ColonyBoard(props: BoardProps) {
                   src={sitePicture(b)}
                 />
                 <span>
-                  {legends.pier} {siteName(lang, b)}
+                  {b === board.land ? names.place(board.landSlot) + ' ·' : legends.pier} {siteName(lang, b)}
                   <ParcelStatus sight={reading(b)} />
                 </span>
               </button>
             ))}
-          {Array.from({ length: planet.tiles }, (_, i) => {
+          {Array.from({ length: board.ground }, (_, i) => {
             const b = buildings.get(i);
-            const depicted = b?.key ?? card;
+            const depicted = b?.key ?? (places?.has(i) ? card : null);
             return (
               <button
                 key={i}
                 type="button"
-                disabled={!b && !card}
+                disabled={!b && !places?.has(i)}
                 aria-pressed={!!b && selected === b.id}
                 onClick={() => (b ? props.inspect(b.id) : props.place(i))}
               >
@@ -513,7 +496,7 @@ export function ColonyBoard(props: BoardProps) {
                   <i aria-hidden />
                 )}
                 <span>
-                  {legends.tile} {i + 1} · {b ? siteName(lang, b) : card ? `${legends.build} ` + human(card) : legends.free}
+                  {names.place(i)} · {b ? siteName(lang, b) : card && places?.has(i) ? `${legends.build} ` + human(card) : legends.free}
                   <ParcelStatus sight={reading(b)} />
                 </span>
               </button>
@@ -582,7 +565,7 @@ export function ColonyBoard(props: BoardProps) {
           <b>{targetName}</b>
           {tip
             ? siteName(lang, tip) + ' · ' + levelMark(lang, tip.level) + ' · ' + human(tip.status)
-            : card
+            : card && places?.has(target)
               ? `${legends.place} ` + human(card)
               : legends.unoccupied}
           {tip&&<StageWord building={tip} world={planet} lang={lang}/>}

@@ -1,10 +1,11 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/DESIGN_SYSTEM_APP.md §14.159 | docs/MANUAL_PLAN.md §10.136 */
 import { act } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { ALL_BUILDING_KEYS, BUILDING_POSTS, emptyResidents, isGenerator, type BuildingKey, type Language, type ShiftInput } from '@atg/shared';
+import { ALL_BUILDING_KEYS, BUILDING_POSTS, emptyResidents, runsAlone, type BuildingKey, type Language, type ShiftInput } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
 import { addressOf, characterName, postEffect, postRoles, postWords } from '../i18n/buildingPosts';
 import { mountScreen } from '../testkit/liveScreen';
@@ -117,7 +118,7 @@ describe.each(['fr', 'en'] as const)('the building post · %s', (lang) => {
     for (const key of ALL_BUILDING_KEYS) {
       const rule = BUILDING_POSTS[key];
       const text = show(lang, site(key));
-      if (isGenerator(key)) expect(text).toBe('');
+      if (runsAlone(key)) expect(text).toBe('');
       else if (!rule) expect(text).toContain(postWords[lang].noPost);
       else {
         expect(text).toContain(postRoles(lang, key));

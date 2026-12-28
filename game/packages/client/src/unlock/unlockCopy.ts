@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §5 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.94 | docs/MANUAL_PLAN.md §§5, 10.76 */
 import { localeFor, technologySubject, titleTerm, type TechNodeKey } from '@atg/shared';
 import { type Language, resourceName } from '../i18n/terms';
+import { landLabels } from '../i18n/landLabels';
 import type { Bar, MaterialLine, Site, UnlockBrief, Wait } from './unlockBrief';
 
 /** A price is never rounded down, and a stock is never rounded up. */
@@ -79,12 +81,13 @@ const en = {
     deposit: 'This world has no free crystal deposit for it.',
     surface: 'It cannot stand on the surface of this world.',
     max: 'One per planet: this world already has it.',
+    ...landLabels.en.waits,
   } satisfies Record<Wait, string>,
   known: 'Already unlocked on this world. There is nothing to pay.',
   poor: 'This world cannot pay for the unlock yet.',
   noPlan: 'There is no printed plan left on this world.',
   bar: {
-    dna: 'This world cannot learn this technology.',
+    dna: 'The DNA of this world lacks this technology.',
     governance: 'The government of this world does not allow it.',
     prerequisite: (names: string) => 'First unlock: ' + names + '.',
   },
@@ -154,12 +157,13 @@ const fr: typeof en = {
     deposit: 'Ce monde n’a pas de gisement de cristaux libre.',
     surface: 'La surface de ce monde ne peut pas le recevoir.',
     max: 'Un seul par planète : ce monde l’a déjà.',
+    ...landLabels.fr.waits,
   },
   known: 'Déjà débloqué sur ce monde. Il n’y a rien à payer.',
   poor: 'Ce monde ne peut pas encore payer le déblocage.',
   noPlan: 'Il n’y a plus de plan imprimé sur ce monde.',
   bar: {
-    dna: 'Ce monde ne peut pas apprendre cette technologie.',
+    dna: 'L’ADN de ce monde n’a pas cette technologie.',
     governance: 'Le gouvernement de ce monde ne l’autorise pas.',
     prerequisite: (names) => 'À débloquer d’abord\u00a0: ' + names + '.',
   },
@@ -175,6 +179,8 @@ export const unlockCopy = { en, fr } as const;
 export function siteText(site: Site, lang: Language): string {
   const copy = unlockCopy[lang];
   if (site.kind === 'plot') return copy.plots(site.free, site.total);
+  if (site.kind === 'shore') return landLabels[lang].schema.shore + ' ' + landLabels[lang].schema.free(site.free, site.total);
+  if (site.kind === 'never') return landLabels[lang].schema.never;
   if (site.kind === 'none') return copy.noPlot;
   if (site.kind === 'host') return copy.host(titleTerm(lang, site.key), site.level, site.open);
   return copy[site.kind](site.open);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.139 */
@@ -83,11 +84,12 @@ const gearNotesFr: Record<string, string> = {
   weapon_l3: 'Puissance maximale pour toutes les batteries de cette coque.',
 };
 const planNoteFr =
-  'Usage unique dans l’ADN technologique d’un monde éligible. La construction se paie séparément.';
+  'Usage unique dans l’ADN technologique d’un monde habité. La construction se paie séparément.';
 
 const buildingEffectsFr: Record<BuildingKey, string> = {
   solar_field: 'quelques piles à combustible grâce au soleil, moins sous les nuages. Un par planète, sans équipe',
   wind_turbine: 'quelques piles à combustible grâce au vent. Une par planète avec météo, sans équipe',
+  artificial_land: 'une parcelle de plus par niveau à côté de la terre principale. Une par planète, sans équipe, consomme des piles chaque jour',
   telescope: 'portée +200 pc par niveau. 1 seul par monde, exactement 1 case',
   // @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1
   probe_pad: `construit des sondes, ${PROBE.startsPerDay.pad.join('/')} départs par jour selon le niveau, une seule par planète, sans case`,

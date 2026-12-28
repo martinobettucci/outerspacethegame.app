@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -31,7 +32,9 @@ import {projectData} from '../engineering/projects'
  */
 import { GeneratorCard } from './GeneratorReadings';
 import { FirstMineNotice } from './FirstMineNotice';
-import { occupiedLots } from '../scenes/lots';
+import { allPlots, occupiedLots, plotsFor } from '../scenes/lots';
+import { landLabels } from '../i18n/landLabels';
+import { foreignCap } from '../plans/schemaHere';
 import { useId, useMemo, useRef, useState } from 'react';
 import { Hammer, FlaskConical, TriangleAlert } from 'lucide-react';
 import {
@@ -39,6 +42,7 @@ import {
   BUILDINGS,resolveCost,CLIMATE_CRYSTAL,type ResourceId,
   discountedUnlockCost,
   refusals,
+  foreignPlot,
   TECH_NODES,
   type BuildingKey,
   type CostBundle,
@@ -86,7 +90,6 @@ export function computeCardStates(planet: PlanetDetail,t = textFor('en'), lang: 
   const available = new Set(planet.tech.available);
   const unlocked = new Set(planet.tech.unlocked);
   const mask = new Set(planet.tech.maskAllowed);
-  const freeTiles = planet.tiles - occupiedLots(planet.buildings, planet.tiles).size;
 
   const enough = (cost: CostBundle) =>
     Object.entries(cost).every(([res, qty]) => {
@@ -141,8 +144,10 @@ export function computeCardStates(planet: PlanetDetail,t = textFor('en'), lang: 
         cost: def.placementCost,
       };
     }
-    if (def.usesTile && freeTiles <= 0) {
-      return { key, status: 'blocked', unlocked: true, reason: t.planet.noFreeTile, cost: def.placementCost };
+    if (def.usesTile && !plotsFor(planet, key).size) {
+      const reason = foreignCap(planet, key) === undefined ? t.planet.noFreeTile
+        : planet.land?.plots ? landLabels[lang].schema.free(0, planet.land.plots) : refusals.notices.onlyOnArtificialLand[lang];
+      return { key, status: 'blocked', unlocked: true, reason, cost: def.placementCost };
     }
     return { key, status: 'placeable', unlocked: true, cost: def.placementCost };
   });
@@ -151,16 +156,18 @@ export function computeCardStates(planet: PlanetDetail,t = textFor('en'), lang: 
 /** The hand and the readout share the same political and DNA checks.
  * Only material deficits cross over to the readout. */
 function legalSurface(planet: PlanetDetail, key: BuildingKey) {
+  // Learned as a step towards another design: it has no place here.
+  if (foreignCap(planet, key) !== undefined && !foreignPlot(key)) return false;
   return acceptsSurface(planet,key)
 }
 
 export function firstFreight(planet: PlanetDetail, cards=computeCardStates(planet),lang:Language='en') {
- const used=new Set(planet.buildings.flatMap(b=>b.tileIndex===null?[]:[b.tileIndex]));
- if(used.size>=planet.tiles)return [];
+ const plots=allPlots(planet.buildings,planet.tiles);
+ if(occupiedLots(planet.buildings,plots).size>=plots)return [];
  return cards.filter(({key, status, unlocked, shortOnResearch})=>{
    const d=BUILDINGS[key];
    return status==='blocked'&&!unlocked&&shortOnResearch&&legalSurface(planet,key)
-     && !isProgramme(key) && (!d.maxInstances||planet.buildings.filter(b=>b.key===key).length<d.maxInstances)
+     && !isProgramme(key) && (!d.usesTile||plotsFor(planet,key).size>0) && (!d.maxInstances||planet.buildings.filter(b=>b.key===key).length<d.maxInstances)
  }).map(card=>{
    const id=card.key;
    const printed=(planet.tech.plans?.[id]??0)>0

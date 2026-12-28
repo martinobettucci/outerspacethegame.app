@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§29.3–4 | docs/DAT.md §§14.141, 14.166
  * @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§1, 4–5, 29 | docs/BALANCE_LOG.md Round 53 */
 import { expect, it } from 'vitest';
@@ -11,7 +12,7 @@ import {
 import { combineParties, emptyParty, joinColony, partySize, rollSize, type GroundParty } from './groundParty.js';
 import { residentsOf, residentTotals } from './residents.js';
 import { crewNeeded } from './serviceCrew.js';
-import { isGenerator } from './skyPower.js';
+import { runsAlone } from './artificialLand.js';
 import { tradeCounts } from './trades.js';
 
 const soldiers = (count: number) => tradeCounts({ soldier: count }, count);
@@ -46,8 +47,8 @@ it('counts standing sites once, uses every catalogue crew limit, ignores works, 
   expect(beginGround({ prepared: true, colony, party: party(1), sites: absent, standing }).posts).toEqual([]);
   const sites = ALL_BUILDING_KEYS.map((key) => ({ ...mine, key, id: key }));
   const state = start({ sites: [...sites, ...absent] });
-  const crewed = ALL_BUILDING_KEYS.filter((key) => !isGenerator(key));
-  expect(crewed).toHaveLength(ALL_BUILDING_KEYS.length - 2);
+  const crewed = ALL_BUILDING_KEYS.filter((key) => !runsAlone(key));
+  expect(crewed).toHaveLength(ALL_BUILDING_KEYS.length - 3);
   expect(state.posts.map((post) => post.key).sort()).toEqual([...crewed].sort());
   for (const post of state.posts) expect(post.limit).toBe(crewNeeded(post.key, post.level, 495));
   expect(() => start({ sites: [mine, mine] })).toThrow(RangeError);

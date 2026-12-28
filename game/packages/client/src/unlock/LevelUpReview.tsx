@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §§14.139, 14.142 | docs/MANUAL_PLAN.md §10.121 */
 import { ChevronsUp, Info, PauseCircle, Sparkles, Table2 } from 'lucide-react';
 import {
-  BUILDINGS, levelChanges, purposeOf,
+  BUILDINGS, refusals, levelChanges, purposeOf,
   type BuildingKey, type LevelGain, type LevelValue,
+  ARTIFICIAL_LAND,
 } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { FirstMineNotice } from '../components/FirstMineNotice';
@@ -13,6 +15,7 @@ import { levelMark, term } from '../i18n/catalogue';
 import { formatPeople } from '../i18n/displayUnits';
 import { useLanguage } from '../i18n/session';
 import { resourceName, type Language } from '../i18n/terms';
+import { foreignCap } from '../plans/schemaHere';
 import { spendCopy } from './spendCopy';
 import { ReviewBlock, ConstructionReview } from './SpendReview';
 import { tonnes } from './unlockCopy';
@@ -79,7 +82,9 @@ export function LevelUpReview({ world, buildingId, scale, pay, close }: {
   const refusal = building.status !== 'active'
     ? copy.level.busy
     : to > (world.tech.maxLevel?.[key] ?? 3)
-      ? copy.level.capped(mark)
+      ? key === ARTIFICIAL_LAND ? refusals.notices.landLevelBySize(world.tech.maxLevel[key]!)[lang]
+        : foreignCap(world, key) !== undefined ? refusals.notices.schemaLevelLimit(key, foreignCap(world, key)!)[lang]
+        : copy.level.capped(mark)
       : rule && to >= rule.level && !(governors.length && governors.every((a) => a === rule.archetype))
       ? copy.level.government(term(lang, rule.archetype).toLocaleLowerCase(lang), mark)
       : null;
@@ -129,10 +134,10 @@ export function LevelUpReview({ world, buildingId, scale, pay, close }: {
     >
       <ReviewBlock title={copy.meanwhile} icon={<PauseCircle size={15} aria-hidden />}>
         <p>
-          {def.batchesPerDayByLevel ? copy.level.stopIndustry : copy.level.stopOther}
+          {key === ARTIFICIAL_LAND ? copy.level.landWorks : def.batchesPerDayByLevel ? copy.level.stopIndustry : copy.level.stopOther}
           {key === 'depot' ? copy.level.stopDepot : ''}
         </p>
-        <p>{crewWords[lang].level}</p>
+        {key !== ARTIFICIAL_LAND && <p>{crewWords[lang].level}</p>}
       </ReviewBlock>
       <FirstMineNotice world={world} instalments oreT={worksPrice(key, to).ore ?? 0} />
     </ConstructionReview>

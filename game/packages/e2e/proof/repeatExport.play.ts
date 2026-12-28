@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/GAME_BOOK.md §16 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §7.7 | docs/DAT.md §14.103 | docs/DESIGN_SYSTEM_APP.md §14.121 | docs/MANUAL_PLAN.md §10.102 */
 /** @verifies docs/BACKLOG.md#O5-24 | docs/GAME_BOOK.md §16 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §7.7 | docs/DAT.md §14.103 | docs/DESIGN_SYSTEM_APP.md §14.121 | docs/MANUAL_PLAN.md §10.102 */
 /** Career: `gate supply` at TIME_SCALE=3600. A mine plan already in the
@@ -31,7 +32,7 @@ const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: typeof name === 'string' });
 const nav = (page: Page) => page.getByRole('navigation', { name: /^(Main|Navigation principale)$/ });
 
-const plans = async (stock: Locator) => Number(/mine plan×(\d+)/.exec((await stock.textContent()) ?? '')?.[1] ?? 0);
+const plans = async (stock: Locator) => Number(/mine plan L[123]×(\d+)/.exec((await stock.textContent()) ?? '')?.[1] ?? 0);
 
 /** Prints one mine plan at the port, opened from the keyboard: the mark of the
  * ships in the warehouse can lie over the middle of the port. */

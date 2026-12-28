@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
@@ -217,6 +218,17 @@ export const details = {
     pair(
       `This world's tech DNA limits ${word(technology)} to level ${maximum}.`,
       `L’ADN technologique de ce monde limite ${label(technology)} au niveau ${decimal(maximum)}.`,
+    ),
+  /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 */
+  landLevelBySize: (maximum: Argument) =>
+    pair(
+      `Artificial land stops at level ${maximum} on a world of this size.`,
+      `La terre artificielle s’arrête au niveau ${decimal(maximum)} sur un monde de cette taille.`,
+    ),
+  schemaLevelLimit: (technology: Argument, maximum: Argument) =>
+    pair(
+      `The plan read here limits ${word(technology)} to level ${maximum}. A plan from a more advanced world raises that limit.`,
+      `Le plan étudié ici limite ${label(technology)} au niveau ${decimal(maximum)}. Un plan venu d’un monde plus avancé relève cette limite.`,
     ),
   governingPrerequisite: (level: Argument, technology: Argument, government: Argument) =>
     pair(

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/DESIGN_SYSTEM_APP.md §14.143 */
@@ -93,8 +94,8 @@ describe('A working place is heard when one comes close', () => {
     expect(loopTrim('room/crane')).toBe(1);
   });
 
-  it('every one of the 31 buildings, at half output: a bed from far, clear from close', () => {
-    expect(ALL_BUILDING_KEYS).toHaveLength(31);
+  it('every one of the 32 buildings, at half output: a bed from far, clear from close', () => {
+    expect(ALL_BUILDING_KEYS).toHaveLength(32);
     for (const key of ALL_BUILDING_KEYS) {
       const point = site(key, HALF);
       clearly(point, key);

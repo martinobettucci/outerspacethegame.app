@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/COMBAT.md §4 | docs/VEHICLE_FREIGHT.md | docs/SCHEMA.md §121 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.99 */
@@ -199,7 +200,7 @@ describe('probes aboard a Crusader', () => {
 
 describe('printed plans aboard a Crusader', () => {
   it('prints a plan along the work, keeps it with the articles and still refuses the colonizer', async () => {
-    const plan = PLAN_DESIGNS.map(planStockKey).find(key => 'crystal_any' in GEAR[key]!.fabricationCost)!;
+    const plan = PLAN_DESIGNS.map(design => planStockKey(design)).find(key => 'crystal_any' in GEAR[key]!.fabricationCost)!;
     const cost = resolveCost(GEAR[plan]!.fabricationCost, CRUSADER.climate);
     expect(cost).toHaveProperty(CLIMATE_CRYSTAL[CRUSADER.climate]);
     const at = await ark(Object.fromEntries(Object.entries(cost).map(([key, tons]) => [key, tons! + 5])));

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
@@ -394,6 +395,7 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   fixed epochs; only actives work; children and seniors eat smaller
   rations but produce nothing. The pyramid is public on the stats page.
 - **The solar field and wind turbine employ nobody.** One of each per world, on a plot, supplies a few fuel cells without crystals. Sunlight over the day and the current sky govern the field. Wind governs the turbine, which needs a world with weather. The pair supplements the store and helps pay a small garrison (DESIGN_GUIDE §§6.1–6.3).
+- **Artificial land employs nobody.** One per world, on the shore and outside the plots. Each level opens one more plot, up to one, two or three by the size of the world. It uses fuel cells every day. Without them the buildings on its plots stop and lose nothing. Poison worlds and artificial worlds cannot have it (DESIGN_GUIDE §6.4).
 - **Other buildings employ.** A building's optimal staffing **scales with
   the planet's total population**: productivity scales with population
   *through employment*, never through a global multiplier. Leave a grown
@@ -788,7 +790,7 @@ The engine of specialization, progression and production-balancing.
   tree stored.
 - **The never-gated set.** A handful of nodes sit at the **very first level of
   every planet's tree**, always available regardless of seed: **telescope,
-  probe pad, depot, mine, solar field, wind turbine, `colony_program`, and the base spaceport**. Placement
+  probe pad, depot, mine, solar field, wind turbine, `colony_program`, the base spaceport and the artificial land**. The artificial land is the only one that asks for a study everywhere and that a poison or artificial world refuses. Placement
   is still paid. This
   underwrites the starter guarantee (§19); for the spaceport it further
   guarantees that **every ownable world can always host a launch base and mint
@@ -828,6 +830,7 @@ The engine of specialization, progression and production-balancing.
   is always **≥ the price of a telescope + a probe + some spare**, and
   **telescope + probe are never gated** (first level of every tree, §18). Every
   player can therefore always bootstrap toward exploration.
+- **Foreign schemas (O5.40).** A world can read a printed schema of a design that its tree lacks. It then builds it on artificial land only, never above the level limit of the world that printed the schema. The technologies before it stay required (DESIGN_GUIDE §6.4).
 - **Starter knowledge (canon):** the starter planet
   begins with the **T0 never-gated building set already unlocked as knowledge**
   — telescope, probe pad, depot, **mine**, solar field and wind turbine (placement is still paid), so that a
@@ -1047,7 +1050,7 @@ yields: DESIGN_GUIDE §6.
   commerce district, diplomatic district, military district, research center,
   industrial district / factories, **faction HQ** (§23), **refinery**
   (crystals → fuel cells), **solar field** and **wind turbine** (a few fuel
-  cells from the sun and wind, one of each per world, O5.30 and O5.31), mines, workshop, marketplace. Buildings exist in
+  cells from the sun and wind, one of each per world, O5.30 and O5.31), mines, workshop, marketplace, **artificial land** (one to three more plots on the shore, O5.40). Buildings exist in
   **3 levels — basic / normal / advanced** (level = building stats, §18), each
   with **climate-adaptation** art per planet type.
 - **Ground units** (planet defense, 6 types, DESIGN_GUIDE §10.1): light

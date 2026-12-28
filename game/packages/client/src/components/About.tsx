@@ -1,11 +1,16 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** The purpose of a thing before its price: one sentence, then its figures. */
 import {
-  ALL_HULL_KEYS, ALL_RESOURCE_IDS, GEAR, gearEffect, gearHulls, gearPrior, hullFigures, purposeOf, unitFigures,
+  ALL_HULL_KEYS, ALL_RESOURCE_IDS, GEAR, schemaLevel, gearEffect, gearHulls, gearPrior, hullFigures, purposeOf, unitFigures,
   type BuildingKey, type Figure, type HullKey, type PurposeKind, type UnitKey,
 } from '@atg/shared';
 import { Info } from 'lucide-react';
 import type { ReactNode } from 'react';
+import type { PlanetDetail } from '../api';
+import { useWorldReading } from '../hooks/useOreOutlook';
+import { landLabels } from '../i18n/landLabels';
+import { schemaLines, schemaRule } from '../plans/schemaHere';
 import { spendCopy } from '../unlock/spendCopy';
 import { tonnes } from '../unlock/unlockCopy';
 import { buildingEffect, levelMark, term, unitNote } from '../i18n/catalogue';
@@ -107,9 +112,39 @@ export function ListAbout(thing: Thing) {
 }
 
 /** A freight article: what it is, and for a printed plan what it builds. */
-export function GearAbout({ itemKey }: { itemKey: string }) {
+export function GearAbout({ itemKey, world, worldId, printed }: {
+  itemKey: string;
+  /** The world that would read a plan, or the id of one of the player's worlds. */
+  world?: PlanetDetail; worldId?: string | null;
+  /** Shown beside the press: the plan does not exist yet. */
+  printed?: boolean;
+}) {
   const design = GEAR[itemKey]?.design;
-  return <><About kind="gear" itemKey={itemKey} />{design && <About kind="building" itemKey={design} />}</>;
+  return <>
+    <About kind="gear" itemKey={itemKey} />
+    {design && <About kind="building" itemKey={design} />}
+    {design && <SchemaNote itemKey={itemKey} world={world} worldId={worldId} printed={printed} />}
+  </>;
+}
+
+/** The level that a plan carries and, before it is bought or read, what it
+ * would bring to the world where the player stands. */
+export function SchemaNote({ itemKey, world, worldId, printed }: Parameters<typeof GearAbout>[0]) {
+  const lang = useLanguage(), copy = landLabels[lang].schema;
+  const remote = useWorldReading(world || printed ? null : worldId);
+  const design = GEAR[itemKey]?.design, level = schemaLevel(itemKey);
+  if (!design || !level) return null;
+  const here = world ?? remote;
+  return (
+    <div className="about schema-note" data-testid="schema-note">
+      <p className="about-changes">{copy.carries(levelMark(lang, level))}</p>
+      <p className="about-line">{printed ? copy.printed(levelMark(lang, level)) + ' ' : ''}{schemaRule(design, level, lang)}</p>
+      {here && !printed && <>
+        <p className="about-changes">{copy.here(here.name)}</p>
+        {schemaLines(here, design, level, lang).map((line) => <p key={line} className="about-line">{line}</p>)}
+      </>}
+    </div>
+  );
 }
 
 export function About({ kind, itemKey, level = 1, bare }: Thing & { bare?: boolean }) {

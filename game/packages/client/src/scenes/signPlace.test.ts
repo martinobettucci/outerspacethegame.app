@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @verifies docs/BACKLOG.md#O1-57 | docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §§14.92, 14.99 */
@@ -106,7 +107,7 @@ describe.each([
       const mark = positions[site.tileIndex]!;
       const frame = { width, height: h, header };
       for (const selected of [null, site.id]) {
-        const labels = placeBeacons(positions, plots, siteCodes([site]), selected, -1, [], frame);
+        const labels = placeBeacons(positions, plots, siteCodes([site], 99), selected, -1, [], frame);
         expect(labels).toMatchObject([{ code: '07', x: Math.round(mark.x), y: Math.round(mark.top) }]);
         expect(labels[0]!.y - 13).toBeGreaterThanOrEqual(header);
         expect(mark.y + 14).toBeLessThanOrEqual(h);

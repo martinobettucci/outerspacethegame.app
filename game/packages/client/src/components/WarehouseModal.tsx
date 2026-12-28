@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -281,7 +282,7 @@ export function WarehouseModal({
                   {selected.freightOnly?<div><dt>{legends.use}</dt><dd>{legends.freight}</dd></div>:
                   <div><dt>{legends.installTime}</dt><dd>{selected.installHours} h</dd></div>}
                 </dl>
-                <GearAbout itemKey={selectedItem} />
+                <GearAbout itemKey={selectedItem} worldId={bodyId} />
                 <div>
                   <small>{legends.fabricationMatter}</small>
                   {selectedItem===COLONIZER_ITEM_KEY&&!colony?<p>{legends.consultTheSpaceportOnThe}</p>:

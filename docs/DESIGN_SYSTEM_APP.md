@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -3151,3 +3152,17 @@ height of its own. The page scrolls. All its tabs share this rule.
 Use the same picture and translated terms in Comms. Long names wrap and
 controls reflow with the available width. Check keyboard, touch and both
 languages at 1440, 1152 and 390 pixels.
+
+### 14.183 · Artificial land and foreign schemas (O5.40)
+
+**On the shore.** The structure stands off the far end of the near bank, level with the natural plots, so a building, its marks and a click read alike on both. The place of three plots is kept free from the first day: no pier, gun or apron moves when the structure is ordered. It never covers the dome, a garrison, a ship at anchor, the lane of a boat or the crest of a wave. The deck shows piles, beams, plates, a bridge, a pump and a cell cabinet for each plot, a cabin, two navigation lights and two buoys. Ice gathers on the piles of a cold sea and a sun roof covers the cabinets of a hot one. The works show the driving barge, then the frame and bridge, then the plates. A dismantling reads the same pages backwards.
+
+**Without power.** Every lamp of the deck, its two lights, the buoys and the buildings on it go out. The pump wheels hold where they are and the sound stops. The sea still moves the buoys. With reduced motion the wheels hold and the lights stay steady.
+
+**Plots.** They carry the marks A1, A2 and A3 on the map, in the list of plots and in the works list. The structure itself reads A. They take the pointer, the finger, the arrows and Enter like the natural plots. A design with no place on natural ground here lights only these plots.
+
+**Panel.** The panel of the structure shows the plots used and open, the cells used a day, the store and the time left. In a cut it says what stops, that nothing is lost and what the store must hold. A building on a dark plot says so in place of its output and links to the structure. The works list keeps an alert until the restart, with the hour of the cut.
+
+**Reviews.** The review of a level names the plot that opens and the cells used before and after. The review of a dismantling names the plot that closes, the cells used after and the goods returned. When a building stands on that plot it says so and has no command.
+
+**Schemas.** The interface says « plan ». Its level is part of its name everywhere: L1 to L3 in English, N1 to N3 in French. Before a purchase, an unloading or a reading, one line says where the design can go here, one how many artificial plots are free, one what the copy teaches. A copy that teaches nothing new says it and has no command. In the tree a design read this way carries a mark with its limit and stays out of the count of the DNA.

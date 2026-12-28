@@ -38,15 +38,16 @@ Three audio families, every member of each set covered:
 | Family | Members | Loop? | Bus | Trigger |
 | --- | --- | --- | --- | --- |
 | **BGM** | 3 contexts: `menu`, `galaxy`, `planet` | yes | `music` | active screen |
-| **Building ambience** | **31** — one per `BuildingKey` | yes | `machines` | working building on the ground or in its monitor |
+| **Building ambience** | **32** — one per `BuildingKey`, one of them borrowed | yes | `machines` | working building on the ground or in its monitor |
 | **Selection stinger** | **15** — 6 `UnitKey` + 9 hull keys | no (one-shot) | `sfx` | unit / ship / hull selected |
 
-- **BuildingKey (31):** telescope, probe_pad, depot, warehouse, mine, farm,
+- **BuildingKey (32):** telescope, probe_pad, depot, warehouse, mine, farm,
   waterworks, smelter, crystal_extractor, refinery, fuelcell_plant, spaceport,
   workshop, market, residential, lab, clinic, obs_station, shipyard,
   military_district, weapon_foundry, research_center, diplomatic_district,
   casino, commerce_district, faction_hq, stargate_yard, terraformer,
-  artificial_planet_yard, solar_field, wind_turbine.
+  artificial_planet_yard, solar_field, wind_turbine, artificial_land (it borrows the
+  water plant, whose pumps it shares).
 - **UnitKey (6):** turret_light, turret_heavy, cannon, tank_ground,
   tank_antiair, tank_combined.
 - **Hull keys (9):** combat_s, combat_m, combat_l, cargo_s, cargo_m, cargo_l,
@@ -364,7 +365,7 @@ recede. Keep the listener in the same world as the camera.
 ### 9.1 Listening model
 
 One location per installation.
-Keep the 31 unique recordings.
+Keep the 31 unique recordings. The artificial land borrows the one of the water plant.
 Never collapse two independent smelters to the same point. Use rendered
 projection for panning and the camera's focus, zoom and tilt to determine
 distance. A turn of the camera carries the source across the stereo field.
@@ -907,7 +908,7 @@ Other series use the procedure in §10. A new or replaced loop takes a line ther
 
 | Thing | Recording | Submitted by |
 |---|---|---|
-| 31 buildings | `ambience/<building>` | colony, site monitor, room |
+| 32 buildings | `ambience/<building>`, the water plant for the artificial land | colony, site monitor, room |
 | Water plant (O1.91) | `ambience/waterworks` per station and the parts in §15 on the two pads | colony or site monitor, same id and priority given to the open monitor |
 | Pit or gas well (O1.91) | `ambience/mine` and the working pit or well parts in §15 | colony or site monitor, same site id |
 | Farm (O1.91) | `ambience/farm` at a different pitch per fitted food and its own working parts in §15 | colony or site monitor, same site and food ids |

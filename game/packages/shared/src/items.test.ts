@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 */
 /** @verifies docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_GUIDE.md §5.1 */
 /** @verifies docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
@@ -14,7 +15,7 @@ import { planetItemCapacity } from './items.js';
 import { describe, expect, it } from 'vitest';
 import {
   ALL_GEAR_KEYS,
-  PLAN_DESIGNS,planStockKey,
+  PLAN_DESIGNS,SCHEMA_LEVELS,planStockKey,
   canFitGear,
   slotFamilyUsage,
   armorHpMult,
@@ -32,7 +33,7 @@ describe('W6 — catalogue ITEMS', () => {
         // Réforme colonisation 2026-07-24 (GB §19.3) : item de fret consommable,
         // sans grade enhanced.
         'colonizer',
-        ...PLAN_DESIGNS.map(planStockKey),
+        ...PLAN_DESIGNS.flatMap((design) => SCHEMA_LEVELS.map((level) => planStockKey(design, level))),
         'advanced_refueling_system',
         'harvest_rig',
         'junk_collector',

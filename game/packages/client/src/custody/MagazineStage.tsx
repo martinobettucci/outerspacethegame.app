@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+import { gearPicture } from '../components/gearPicture';
 import { useEffect, useRef } from 'react';
 import { Box3, Group, Vector3 } from 'three';
 import { displayInstrument } from '../scenes/three/panelHardware';
@@ -68,7 +70,7 @@ export function MagazineStage({
     <div className="magazine-stage">
       <div className="magazine-port" aria-hidden="true">
         <canvas ref={screen} />
-        <img src={'/generated/models/gear-' + copy.key + '.webp'} alt="" />
+        <img src={gearPicture(copy.key)} alt="" />
       </div>
       {r ? (
         <SealClocks
@@ -82,7 +84,7 @@ export function MagazineStage({
         />
       ) : (
         <div className="magazine-ready">
-          <img alt="" src={'/generated/models/gear-' + copy.key + '.webp'} />
+          <img alt="" src={gearPicture(copy.key)} />
           <div>
             <b>{lang === 'fr' ? 'Magasin au sol' : 'Surface magazine'}</b>
             <p>

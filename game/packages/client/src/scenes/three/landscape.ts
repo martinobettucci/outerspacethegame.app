@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
@@ -13,7 +14,7 @@ import {shoreCluster} from './shoreCluster';
 import * as T from 'three';
 import { animateCanopy } from './animateCanopy';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { randomFrom, TAU } from './atelier';
+import { disposeTree, randomFrom, TAU } from './atelier';
 import {
   type Topography,
   type Climate,
@@ -280,6 +281,7 @@ function plants(climate: Climate, field: Elevation, grid: Field, seed: number, l
     : foliage;
   let j = 0,
     k = 0;
+  const stones: { x: number; z: number; matrix: T.Matrix4 }[] = [];
   const roots: { x: number; z: number; height: number; matrix: T.Matrix4 }[] = [];
   for (let i = 0; i < 4500 && k < 480; i++) {
     const x = (next() * 2 - 1) * (halfW + 2.6),
@@ -294,6 +296,7 @@ function plants(climate: Climate, field: Elevation, grid: Field, seed: number, l
       stretch.set(size * (0.6 + next()), size * (0.35 + next()), size * (0.68 + next()));
       rotation.setFromEuler(angles.set(next() * 0.6, next() * TAU, next() * 0.4));
       rock.setMatrixAt(j, matrix.compose(center, rotation, stretch));
+      stones.push({ x, z, matrix: matrix.clone() });
       rock.setColorAt(
         j++,
         new T.Color(stone[Math.floor(next() * stone.length)]!).lerp(
@@ -354,12 +357,15 @@ function plants(climate: Climate, field: Elevation, grid: Field, seed: number, l
   };
   /** Fell the plants on a gun pad and those that hide it from the camera at
    * rest, which looks down at 26 to 30 degrees from the +x and +z corner.
-   * Keep the instance count and order, so they grow back in place. */
-  function clear(posts: readonly { x: number; z: number }[]) {
+   * Keep the instance count and order, so they grow back in place. `dug` tells
+   * where the ground is lowered: neither plant nor stone stays in the air. */
+  function clear(posts: readonly { x: number; z: number }[], dug?: (x: number, z: number) => boolean) {
     const felled = new T.Matrix4().makeScale(0, 0, 0);
+    stones.forEach(({ x, z, matrix }, i) => rock.setMatrixAt(i, dug?.(x, z) ? felled : matrix));
+    rock.instanceMatrix.needsUpdate = true;
     const prune = (plants: typeof roots, meshes: (T.InstancedMesh | undefined)[]) => {
       plants.forEach(({ x, z, height, matrix }, i) => {
-        const hides = posts.some((p) => {
+        const hides = dug?.(x, z) || posts.some((p) => {
           const dx = x - p.x, dz = z - p.z;
           const ahead = (dx + dz) / Math.SQRT2, aside = Math.abs(dx - dz) / Math.SQRT2;
           const wide = 0.24 + 0.35 * height;
@@ -386,16 +392,38 @@ export function coastline(
   const field = reliefField(grid, seed, atlas?.ground.sample, settlement);
   const scenery = new T.Group();
   const { biome, sway, clear } = plants(climate, field, grid, seed, light, atlas);
-  scenery.add(landscape(grid, climate, seed, field, atlas), biome);
-  const herd =
-    climate === 'temperate' || climate === 'cold'
-      ? wildlife(seed, field, grid.cols, grid.rows, climate === 'cold')
-      : undefined;
+  const shelf = landscape(grid, climate, seed, field, atlas);
+  scenery.add(shelf, biome);
+  const ground = shelf.geometry.getAttribute('position') as T.BufferAttribute;
+  const rest = Float32Array.from({ length: ground.count }, (_, i) => ground.getY(i));
+  let floor: ((x: number, z: number) => number) | undefined;
+  const height = (x: number, z: number) => Math.min(field.height(x, z), floor?.(x, z) ?? Infinity);
+  const dug = (x: number, z: number) => !!floor && floor(x, z) < field.height(x, z) - 0.02;
+  const roam = () => climate === 'temperate' || climate === 'cold'
+    ? wildlife(seed, { height, margin: (x, z) => (dug(x, z) ? 0 : field.margin(x, z)) }, grid.cols, grid.rows, climate === 'cold')
+    : undefined;
+  let herd = roam();
   if (herd) scenery.add(herd.root);
   const debris = stormDebris(grid.cols, grid.rows, seed, climate, light);
   scenery.add(debris.root);
   return {
-    scenery, sway, herd, clear,
+    scenery, sway,
+    get herd() { return herd; },
+    height,
+    clear: (posts: readonly { x: number; z: number }[]) => clear(posts, dug),
+    /** Lowers the shore under a structure, or gives it back. The herd learns its
+     * paths again, so that no animal walks through a pile. */
+    dig(next?: (x: number, z: number) => number) {
+      if (!next && !floor) return;
+      floor = next;
+      for (let i = 0; i < ground.count; i++)
+        ground.setY(i, Math.min(rest[i]!, floor?.(ground.getX(i), ground.getZ(i)) ?? Infinity));
+      ground.needsUpdate = true;
+      shelf.geometry.computeVertexNormals();
+      if (herd) disposeTree(herd.root);
+      herd = roam();
+      if (herd) scenery.add(herd.root);
+    },
     weather(look: SkyLook, phase: number, seconds: number, still: boolean, origin?: { x: number; z: number }) {
       // The sky already holds the phase when still. No second clock or
       // catch-up offset when a view is resumed.

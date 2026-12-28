@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 import { BASIC_RESOURCES, farmLineLimit, GENERIC_MINE, isFood, recipesForBuilding, type FoodId } from '@atg/shared';
@@ -9,7 +10,7 @@ export type Choice = ReturnType<typeof yardModels>[number] & { foods?: FoodId[] 
  * complete, playable arrangements, including the order of the beds.
  * The catalogue illustration is the map shell for this kind of site. */
 export function sectionScene(name: string | null): { level: number; choice: Choice } | undefined {
-  const match = /^(mine|waterworks|farm|solar_field|wind_turbine)-([123])(?:-([a-z0-9_-]+))?$/.exec(name ?? '');
+  const match = /^(mine|waterworks|farm|solar_field|wind_turbine|artificial_land)-([123])(?:-([a-z0-9_-]+))?$/.exec(name ?? '');
   if (!match) return;
   const [, key, tier, product] = match;
   const level = Number(tier);

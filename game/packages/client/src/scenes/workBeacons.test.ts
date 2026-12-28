@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -23,7 +24,7 @@ const codes = siteCodes([
   { id: 'A', tileIndex: 0 },
   { id: 'B', tileIndex: 1 },
   { id: 'C', tileIndex: null },
-]);
+], 9);
 
 describe('Visible work codes', () => {
   it('keeps only the plot number for a manual suspension', () => {
@@ -38,7 +39,7 @@ describe('Visible work codes', () => {
         { id: 'A', tileIndex: 7 },
         { id: 'M', tileIndex: null },
         { id: 'D', tileIndex: 21 },
-      ]),
+      ], 25),
     ]).toEqual([
       ['C', 'P1'],
       ['A', '08'],
@@ -90,7 +91,7 @@ describe('Visible work codes', () => {
     (scale) => {
       const rows = Array.from({ length: 42 }, (_, i) => ({ ...site('site-' + i), tileIndex: i }));
       const index = new Map(rows.map((s, i) => [i, s]));
-      const labels = siteCodes(rows);
+      const labels = siteCodes(rows, 42);
       for (let degree = 0; degree < 360; degree += 9) {
         const t = (degree * Math.PI) / 180;
         const points = rows.map(({ tileIndex: i }) => {

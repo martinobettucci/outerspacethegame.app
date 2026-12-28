@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
@@ -95,6 +96,9 @@ export type ColonyStructure = KnownStructure & {
   tileIndex:number|null;
   status:string;
   recipe:string|null;
+  /** Artificial land under works keeps the plots of its present level, and a cut puts its lights out. */
+  upgradeTo?:number|null;
+  dark?:boolean;
   /** The foods of a farm, for its model. @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.150 */
   lines?:import('./farmLines.js').FarmLine[];
   condition?:import('./structures.js').StructureCondition;

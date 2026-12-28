@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
@@ -11,7 +12,7 @@
  */
 import {
   armourAt, GENERIC_MINE, abandonReturns, advanceWorks, begunGram, GAME_DAY_SECONDS, outlook, resolveCost, serveWorks, term, toGrams,
-  steelChoices, studyChange, toTonnes, usedGrams, workClock, workDone, workPerDay, changePace, constructionPace, constructionTerms,
+  type BuildingKey, steelChoices, studyChange, toTonnes, usedGrams, workClock, workDone, workPerDay, changePace, constructionPace, constructionTerms,
   PREFABRICATION, workGoods, type ConstructionTerms, type WorkLevel, type SchoolStore,
   type WorkOutlook, type OrderKind, type WorkSubject, type Climate, type CostBundle, type PacedWork, type ResourceBundle, type ResourceFlow, type ResourceId,
 } from '@atg/shared';
@@ -26,6 +27,8 @@ import { schoolStop } from '../messages/combatMail.js';
 
 type Goods = Partial<Record<ResourceId, number>>;
 export interface SignedPace extends Pick<ConstructionTerms, 'industry' | 'engineer' | 'agreed'> {
+  /** Absent on a site signed before a design could have its own hours. */
+  key?: BuildingKey;
   level: WorkLevel;
   dayMs: number;
 }
@@ -150,12 +153,12 @@ export function paceSites(
     const released = workDone(w) || w.state === 'suspended';
     const workers = released ? 0 : Math.min(w.workers ?? 0, left);
     left -= workers;
-    const { level, industry, engineer, agreed } = signed;
+    const { key, level, industry, engineer, agreed } = signed;
     const terms = constructionTerms(industry, engineer, local.engineers, local.adults, w.learned ?? []);
     if (agreed) terms.agreed = true;
     const current = { ...w, workers, terms };
     if (released) return { ...current, requestedWorkers: 0 };
-    return changePace(current, constructionPace(level, terms, workers, signed.dayMs).totalMs);
+    return changePace(current, constructionPace(level, terms, workers, signed.dayMs, key).totalMs);
   });
 }
 

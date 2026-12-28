@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BALANCE_LOG.md Round 60 | docs/GAME_BOOK.md §12 */
@@ -14,7 +15,7 @@ const keys = Object.keys(BUILDINGS) as BuildingKey[];
 describe('a permanent post', () => {
   it('covers the catalogue exactly, including the one right without a quantity', () => {
     expect(Object.keys(BUILDING_POSTS).sort()).toEqual([...keys].sort());
-    expect(keys.filter((k) => BUILDING_POSTS[k] === null)).toEqual(['faction_hq', 'solar_field', 'wind_turbine']);
+    expect(keys.filter((k) => BUILDING_POSTS[k] === null)).toEqual(['faction_hq', 'solar_field', 'wind_turbine', 'artificial_land']);
     expect(BUILDING_POSTS.spaceport?.roles).toEqual(['engineer', 'pilot']);
   });
 

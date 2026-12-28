@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
@@ -265,7 +266,8 @@ export interface PlanetBuilding {
   key: BuildingKey;
   level: number;
   tileIndex: number | null;
-  status: 'constructing' | 'active' | 'demolishing' | 'retooling' | 'occupied';
+  /** `unpowered`: on an artificial plot whose structure has no energy. */
+  status: 'constructing' | 'active' | 'demolishing' | 'retooling' | 'occupied' | 'unpowered';
   /** When the works under way began, and the built share a demolition started from. */
   startedAt?: string | null;
   completesAt: string | null;
@@ -378,7 +380,10 @@ export interface PlanetDetail extends StorageReading {
   size: 's' | 'm' | 'l';
   climate: 'hot' | 'cold' | 'temperate' | 'poison';
   quality: import('@atg/shared').Quality;
+  /** Natural plots. The artificial ones are numbered after them. */
   tiles: number;
+  /** Null where no such structure can stand. */
+  land?: import('@atg/shared').LandReading | null;
   isStarter: boolean;
   population: number;
   embarkable?: import('@atg/shared').Pyramid;
@@ -487,6 +492,10 @@ export interface PlanetDetail extends StorageReading {
   };
   tech: {
     plans?:Partial<Record<BuildingKey,number>>;
+    /** Stored schemas of each design, by the level limit they carry. */
+    schemas?: Partial<Record<BuildingKey, Partial<Record<import('@atg/shared').SchemaLevel, number>>>>;
+    /** Designs learned from a foreign schema, with their level limit. */
+    foreign?: Partial<Record<BuildingKey, number>>;
     available: TechNodeKey[];
     maxLevel: Record<string, number>;
     unlocked: TechNodeKey[];
@@ -689,7 +698,8 @@ export const api = {
    call<import('@atg/shared').OrbitalCourse>('POST','/planets/'+world+'/orbital-course',payload),
   delivery:(id:string, proposal:import('@atg/shared').Delivery)=>call<{unlocked:boolean}>('POST',`/planets/${id}/research-delivery`,proposal),
   commission:(id:string,buildingId:string,grade:import('@atg/shared').Quality)=>call<{dueAt:string}>('POST',`/planets/${id}/terraform`,{buildingId,grade}),
-  usePlan: (planetId:string,node:TechNodeKey)=>call<{ok:true}>('POST',`/planets/${planetId}/unlock`,{node,usePlan:true}),
+  usePlan: (planetId:string,node:TechNodeKey,schemaLevel?:import('@atg/shared').SchemaLevel)=>
+    call<{ok:true}>('POST',`/planets/${planetId}/unlock`,{node,usePlan:true,schemaLevel}),
   unlock: (planetId: string, node: TechNodeKey) =>
     call<{ ok: true }>('POST', `/planets/${planetId}/unlock`, { node }),
   build: (
