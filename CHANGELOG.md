@@ -47,6 +47,10 @@
 
 - Construisez une terre artificielle au bord du rivage pour gagner une à trois parcelles selon la taille du monde. Lisez-y des plans que l’ADN de votre monde n’a pas et bâtissez-les sur ces parcelles. Sans piles, elles s’éteignent et rien n’est perdu.
 
+- Une station de pompage très abîmée qui produit encore un filet d’eau affiche « moins de 1 % du plein rythme » au lieu de 0 % (O1.59).
+
+- La commande vocale trouve la touche de suivi d’un vaisseau par le mot affiché, « Suivre » ou « Suivi » (O1.98).
+
 - Dans les cinq usines, on entend le métal couler, la scie mordre le cristal et la presse frapper. À la station de pompage, on distingue le râteau, le jet d’eau et le volant de vanne.
 
 - La fonderie, la raffinerie, l’extracteur de cristaux, l’usine de piles et l’atelier travaillent sous vos yeux. Ouvrez Machines pour suivre le métal, le cristal, les piles ou la pièce de votre commande. Chaque niveau ajoute une machine.

@@ -53,10 +53,10 @@ export function ShipBank({bank:title,children}:{bank:Bank;children:ReactNode}){
 
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147
  * The key says what the chart does with the craft: the word of its state beside
- * the icon. The spoken name stays the same, the pressed state carries it. */
+ * the icon. The spoken name begins with that word, so that voice control finds the key. */
 export function FollowKey({tracking,toggle}:{tracking:boolean;toggle:()=>void}){
   const legends = fleetLabels[usePanelLanguage()];
-  return <button type="button" className="chart-close helm-follow" aria-label={legends.trackShip} aria-pressed={tracking}
+  return <button type="button" className="chart-close helm-follow" aria-label={tracking?legends.followingShip:legends.followShip} aria-pressed={tracking}
     onClick={toggle} title={tracking?legends.trackingDragTheChartTo:legends.centreMapAndFollowShip}>
     <LocateFixed size={18} aria-hidden/><span className="helm-follow__word">{tracking?legends.following:legends.follow}</span><Indicator on={tracking}/>
   </button>

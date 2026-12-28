@@ -2557,7 +2557,7 @@ or the class under way, always with the number trained out of the number to trai
 
 Owner feedback, 2026-12-27: the target key of the ship panel goes on and off with no visible effect. The chart follows a craft from the moment it is chosen, and a craft crosses the screen in hours. Nothing moves when the key is pressed, and its meaning is only in a tooltip.
 
-- **Words.** The key shows its icon and a word: « Follow » when the chart is free, « Following » when it is held. The same in French, « Suivre » and « Suivi ». Its spoken name stays « Track ship ».
+- **Words.** The key shows its icon and a word: « Follow » when the chart is free, « Following » when it is held. The same in French, « Suivre » and « Suivi ». Its spoken name begins with the visible word, « Follow ship » or « Following ship », « Suivre le vaisseau » or « Suivi du vaisseau », so that voice control finds the key.
 - **Each press is seen.** On: the chart glides to the craft and a ring closes on it once. Off: the ring opens once and fades. With reduced motion, the ring appears and disappears without moving.
 - **One short sentence on the chart**, for a few seconds and read aloud: « The chart follows Probe » or « The chart stays here ». Dragging the chart stops the following: the same sentence says it.
 - **The craft is really in sight.** The chart is centred on the part that the panel leaves free, not on a point hidden behind it.
@@ -3233,7 +3233,7 @@ loading bay. What a level had stays.
 | Works | Scaffold, pallets, barrier and work lamps on the part being built |
 | Refit | A length of pipe rests on trestles behind a barrier, red tags on the valves |
 | Paused | The hall is dark, the line stands with its glasses as they are, a blue lamp, the crew waits under the service lamp |
-| Damage | A clamped pipe, a puddle, a barrier and a beacon while the rest runs |
+| Damage | A clamped pipe, a puddle, a barrier and a beacon while the rest runs. A trickle reads « less than 1% », never 0% |
 | Repair | A scaffold with work lamps behind the barrier of the same place, the rest dark |
 
 A column of four lamps on the pump desk names the state of the line. Each

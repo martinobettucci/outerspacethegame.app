@@ -68,7 +68,7 @@ async function chooseWorld(page: Page, list: Locator) {
   if (phone) {
     // Let the ship fly on while the plate stays still under the finger.
     if (await turn(page).isVisible()) {
-      const follow = button(page, fr ? 'Suivre le vaisseau' : 'Track ship');
+      const follow = button(page, fr ? /^(Suivre le|Suivi du) vaisseau$/ : /^(Follow|Following) ship$/);
       await expect(follow).toHaveAttribute('aria-pressed', 'true');
       await press(follow);
       await expect(follow).toHaveAttribute('aria-pressed', 'false');
