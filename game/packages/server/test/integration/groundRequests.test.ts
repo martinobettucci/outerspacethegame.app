@@ -40,7 +40,7 @@ it('takes a single reviewed manifest from the actual port and refuses a forged o
   const form = {action:'review',draft:draft()};
   const bad = await own.post({...form,draft:{...form.draft,trades:{...form.draft.trades,soldier:1.5}}});
   expect(bad.statusCode).toBe(400);
-  expect(bad.json().detail).toMatchObject({en:expect.any(String),fr:expect.any(String)});
+  expect(bad.json().detail.key).toBe('guards.groundInvalid');
   expect((await foreign.post(form)).statusCode).toBe(409);
   expect((await own.post(form,b)).statusCode).toBe(403);
   const read = await own.post(form);
@@ -72,7 +72,10 @@ it('takes a single reviewed manifest from the actual port and refuses a forged o
   expect(after!.trades.active).toEqual(before!.trades.active);
   expect(after!.trades.senior ?? {}).toEqual(before!.trades.senior ?? {});
   expect(after!.trades.training ?? {}).toEqual(before!.trades.training ?? {});
-  expect(after!.peoples).toEqual(before!.peoples);
+  // The return writes the empty age bands that the opening census left out.
+  const bands = (peoples: Record<string,object>) => Object.fromEntries(Object.entries(peoples)
+    .map(([people,counts]) => [people,{children:0,seniors:0,...counts}]));
+  expect(bands(after!.peoples)).toEqual(bands(before!.peoples));
 });
 
 it('keeps the two versions, exact rolls, private gun and reports apart on authenticated requests', async () => {
