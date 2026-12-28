@@ -28,16 +28,19 @@ uniform vec3 toEye, sunDir;
 uniform vec3 deep, sunColor, horizon;
 uniform float clock, gale, rain, skylit, sparkle;
 
-// One ring per cell. The centre and age stay in plot space through a pan.
+// At most one ring per cell, and one cell in three at a time: drops fall
+// apart, never on a grid. Centre and age stay in plot space through a pan.
+// The clock loops at 200 s, 330 whole ages: 203/330 closes on itself.
 float rings(vec2 at) {
   vec2 cell=floor(at), local=fract(at)-.5;
   vec3 h=fract(cell.xyx*vec3(.1031,.1030,.0973));
   h+=dot(h,h.yzx+33.33);
   vec3 key=fract((h.xxy+h.yzz)*h.zyx);
-  float age=fract(key.z+clock*1.65);
-  float radius=length(local+.27*(key.xy-.5));
+  float turn=key.z+clock*1.65, age=fract(turn), fell=floor(turn)*203./330.;
+  vec2 lot=fract(key.xy+vec2(fell,fell*2.));
+  float radius=length(local+.5*(fract(lot*vec2(3.,7.))-.5));
   float width=max(.021,.6*fwidth(radius));
-  return smoothstep(.0,.08,age)*(1.-age)*(1.-smoothstep(width,2.*width,abs(radius-age*.34)))
+  return step(lot.x,.34)*smoothstep(.0,.08,age)*(1.-age)*(1.-smoothstep(width,2.*width,abs(radius-age*.34)))
     *(1.-smoothstep(.10,.29,width));
 }
 
@@ -234,7 +237,7 @@ void main() {
         #ifndef LIGHT_SEA
           ripples+=.72*rings((vCoast+waveOrigin).yx*7.4+.36);
         #endif
-        color+=skylit*rain*ripples*vec3(.43,.58,.63);
+        color+=skylit*rain*ripples*vec3(.3,.41,.45);
       }
       float frozen=fastIce(vCoast);
       if(frozen>.0) {

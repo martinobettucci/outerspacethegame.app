@@ -108,15 +108,18 @@ for (const [view, options] of [VIEWS[0], VIEWS[2]]) test.describe(view + ' groun
           // Compare within a single minute, including the time to take both shots.
           const canvas = close.locator('canvas');
           await page.mouse.move(2, 2);
+          // The browser may repaint the fractional edge of the frame: read inside it.
+          const { x, y, width, height } = (await canvas.boundingBox())!;
+          const inside = () => page.screenshot({ clip: { x: x + 4, y: y + 4, width: width - 8, height: height - 8 } });
           const minute = () => Math.floor(Date.now() / 60_000);
           const start = minute();
-          let held = await canvas.screenshot();
+          let held = await inside();
           await page.waitForTimeout(1500);
-          let next = await canvas.screenshot();
+          let next = await inside();
           if (start !== minute()) {
-            held = await canvas.screenshot();
+            held = await inside();
             await page.waitForTimeout(1500);
-            next = await canvas.screenshot();
+            next = await inside();
           }
           expect(held.equals(next)).toBe(true);
         }
