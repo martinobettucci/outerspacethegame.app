@@ -3139,6 +3139,15 @@ reading on a failed refresh, mark it and offer a retry. Distinguish an
 empty board from an empty filtered page. Remove expired entries without
 moving focus away from a surviving control or reading every tick aloud.
 
+A list of notices or goods in a box of limited height keeps each row at
+its full height (`grid-auto-rows: max-content`), so the box scrolls and
+no row is squashed. The Announcements key stays on one unbroken word at
+390 pixels.
+
+Up to 760 pixels wide, Communications is one column. Its tabs take a full
+row, the list follows, and the open conversation comes underneath with a
+height of its own. The page scrolls. All its tabs share this rule.
+
 Use the same picture and translated terms in Comms. Long names wrap and
 controls reflow with the available width. Check keyboard, touch and both
 languages at 1440, 1152 and 390 pixels.

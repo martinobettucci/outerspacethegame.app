@@ -12677,3 +12677,15 @@ The database cases at both speeds, the return of 160 and the six visits
 from login with two captains and picture review await integration.
 O3.14 stays open. Meetings, exchanges in person and attacks have their
 own units.
+
+## 2026-12-28 · Announcements on the joined game (O3.14)
+
+Migration 160 and its return, the direct requests and the seed pass at
+×1 and ×3600. The whole database suite gives 2,079 of 2,084 at each
+speed. The five others are older than this unit and are in the register.
+The visits found two layout defects. The list of goods squashed its rows
+to fit its box, and rows now keep their height. On an upright phone the
+Communications page put two columns side by side and cut both, a defect
+older than this unit. It is now one column for every tab. The six visits
+with two captains pass and their pictures were read. The full campaign
+remains.

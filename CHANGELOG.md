@@ -33,6 +33,8 @@
 
 - Dans le Marché, publiez ce que vous cherchez ou proposez et contactez les autres capitaines sans révéler votre position.
 
+- Sur un téléphone tenu debout, les Communications se lisent en une colonne : onglets, liste, puis conversation.
+
 - La carte montre les vaisseaux à portée de radar. Activez « Me prévenir » sur un monde, un vaisseau ou une sonde pour retrouver chaque entrée dans les rapports de Défense.
 
 - Voyez les rafales traverser les arbres et les cultures. Les flaques sèchent après la pluie, la neige fond sur les toits et le sable s’accumule contre les murs. Quand la mer se lève, les bateaux restent au port.
