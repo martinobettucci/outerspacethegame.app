@@ -49,7 +49,6 @@
 - **Un seul curseur pour les équipes.** Dans chaque bâtiment, glissez ou saisissez le nombre de personnes ; une marque montre la meilleure équipe et un bouton y place le curseur, sans donner l’ordre.
 
 - Les ouvriers ne retardent plus le démarrage d’un chantier, et la reprise après une suspension les ramène (O5.42).
-
 - **La fenêtre des technologies se lit dans une fenêtre étroite (O6.94).** Sous 900 px, les comptes passent sous le titre et le dossier sous la carte.
 
 - Dans l’entrepôt, la personne qui relève les casiers ne passe plus son ardoise à travers le matériel rangé.
