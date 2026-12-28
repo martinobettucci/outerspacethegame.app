@@ -113,6 +113,6 @@ export function issueOrder(subject: Subject, entry: Entry): Proposal | undefined
 /** Decimals of a tonne that keep two readings apart, from the kilogram. */
 export function digitsApart(before: number, after: number) {
   let digits = 3;
-  while (digits < 9 && before.toFixed(digits) === after.toFixed(digits)) digits++;
+  while (digits < 9 && Math.round(before*10**digits) === Math.round(after*10**digits)) digits++;
   return digits;
 }
