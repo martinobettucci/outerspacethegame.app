@@ -4551,8 +4551,9 @@ attack read there closes the table and any order begun before it.
 
 **Cost.** Opening a battle takes 61 statements, for 2 ships as for 64 on each
 side, counted by `test/unit/meetingAttack.test.ts` on a simulated database.
-The time on a real database is measured by the integration test and still has
-to be recorded.
+On PostgreSQL the whole request takes 78 statements and 70 ms for 2 ships a
+side, 84 statements and 102 ms for 64 (`meetingAttack.test.ts`, 2026-12-28,
+local machine during a browser campaign).
 
 **Compromises.** The alert of a captain who is away is the battle report and
 the message, as for any attack: the game has no other one. Ships docked before
