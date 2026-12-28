@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
@@ -8,6 +9,7 @@
 import { BUILDINGS, GENERIC_MINE, isGenerator, type MachiningOrder } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
 import type { Point, Site } from './streetTypes';
+import { isStore } from './architecture/stockReadings';
 import { driveDemand, hasDrive, unit } from './architecture/buildingDrive';
 
 // A conversion keeps the old concession until it is paid, but the
@@ -26,7 +28,7 @@ export function sitePicture(site: Pick<PlanetBuilding, 'key' | 'level' | 'recipe
 
 type Telemetry = Pick<
   PlanetDetail,
-  'power' | 'population' | 'planetEfficiency' | 'popCap' | 'machining' | 'buildings'|'hibernation'
+  'power' | 'population' | 'planetEfficiency' | 'popCap' | 'machining' | 'buildings'|'hibernation'|'shift'
 >;
 
 /** Authority comes from the current colony reading. Both a job and its
@@ -44,18 +46,16 @@ export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, '
     const moving = b.works ? b.works.state === 'running' : b.completesAt !== null;
     return { use: 'works', load: moving && planet.population > 0 ? 1 : 0 };
   }
-  const driven = driveDemand(b, staffing, planet.population > 0);
+  const driven = driveDemand(b, staffing, planet.population > 0,
+    planet.population / Math.max(1, planet.popCap), planet.shift);
+  if (b.key === 'residential') return { use: 'residential', load: driven ?? 0 };
+  if (isStore(b.key)) return { use: 'service', load: driven ?? 0 };
   if (driven !== undefined) return { use: 'industry', load: driven };
   if (isGenerator(b.key)) {
     const current = planet.power?.sites.find(site => site.buildingId === b.id);
     const off = b.runPct === 0 || b.condition?.hp === 0 || b.condition?.abandoned || b.condition?.repairDueAt != null;
     return { use: 'service', load: !off && current && !current.stop ? current.reading.reasons.factor : 0 };
   }
-  if (b.key === 'residential')
-    return {
-      use: 'residential',
-      load: planet.population <= 0 ? 0 : Math.sqrt(unit(planet.population / Math.max(1, planet.popCap))),
-    };
   const machining = work.some((o) => running(o) && (o.hostId === b.id || o.factoryId === b.id));
   const baseline = BUILDINGS[b.key].batchesPerDayByLevel?.[b.level - 1];
   if (baseline || b.recipe || machining) {

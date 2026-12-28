@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
@@ -285,3 +286,15 @@ The vessel keeps its own frame. Its engine clock keeps the bells cold at hover, 
 Only a running order drives its press, hoist or tool and its work lights. The paid fraction sets the workpiece. Walkers use the available shift and stay on reserved lanes between kerbs. The watch trains the battery only on its announced turn, while the ship can fire. The gun fault and sensor fault have separate marks. Gun damage reduces fire, a drive hit delays withdrawal. A newly recorded volley may kick once, even though the next turn belongs to a different hull. Never replay it at every refresh. The shield lights represent installed protections. Scars are proportional to whole-hull damage.
 
 Use the same distance and selection sound controls as the colony. A silent bench has no work loop. A held picture keeps its pose, people, lamps, sky, mounts, exhaust and machines still while the owner readings and keys keep working. No catching up on hidden time. The swept volumes and the costs of both frames belong to DAT §14.167.
+
+## 24. Homes and stores (O1.91, O1.94)
+
+Use the bearing of §21 for each building in [sheets 09, 10 and 12](MOVEMENTS.md#09--depot). One bearing serves both cameras, the lamps and the site loop. The rear pad keeps the full building. The front pad shows the hidden work of [DESIGN_SYSTEM_APP §14.144](DESIGN_SYSTEM_APP.md#14144--every-level-and-every-fitted-part-is-seen-o194). Design and pose its solids independently.
+
+- Homes. At each landing and kerb allow time for boarding. Keep the outdoor weight opposite its car. In section, pay out the suspension to the roof of the cabin. The passenger stands on its floor. Move the air in the plant room and the water up the riser. Add a working wash drum in the sleeping quarters and a rotary exchanger at the common room. Walls, furniture, pipe casings and stair treads stay put. Occupancy sets the pace and the local sunset raises the lights.
+- Bulk. On the plot a solid travels on rollers, waits on the scale, rises under the spreader and reaches a fixed bed. In the exposed gallery the same change runs the screw and any fitted screen. Liquids and gases have independent paths. The selected mechanism works through a signed stroke. Each visible fill reads its own fraction even when motion stops.
+- Articles. The outdoor truck and crane hand over a case between open doors. Inside, sort the case, stop for the fitted press, roll to the stacker, lift and travel to the rack, clear the fitted cold shutter and settle on the receiving shelf. Return empty. A withdrawal reverses the path. Do not count the two representations as separate orders.
+
+At a stop, brake on the current support. Hold the head and carriage on their guides. Keep the last reading on the gauges. Reduce and Still hold the photograph while the working lights and the sound follow the motor. Expiry of a call also applies during a hold. Hidden time adds no travel. The survey includes dry fittings and omits the article, sample and liquid levels.
+
+Use the actual solid corners and pivot axes for a continuous check at each level, including the second pad. Split strokes at every dwell, reversal and handoff. Enclose full turns by their radii, short arcs by their extrema and linked translations by their monotone bounds. Refine possible contacts. Permit only the intended bearing or support at its working phase. Check that lengthening a blade, delaying an opening and extending a stop make this same check fail.

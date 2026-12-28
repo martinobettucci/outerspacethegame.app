@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
@@ -3012,3 +3013,13 @@ A hull without fittings still names the engine in the bridge language.
 Keep the narrow resource heading whole. In every account of works show
 at most three decimal places in tonnes. A positive amount below a kilogram
 reads “less than 1 kg” or “moins de 1 kg”. Zero remains zero.
+
+### 14.173 · A lived-in home and two working stores (O1.91, O1.94)
+
+Use the controls and accessible list of §14.169. Keep the exterior on the rear pad. The front pad opens the hidden process as required by §14.144. Give every fitted group a name and a short job in both languages. A tap follows the visible face. Hide absent levels and avoid identifying undiscovered goods. The view of a room at walking height remains separate.
+
+- Homes. On the plot follow the shuttle, exterior lift, washing, blinds, fans and windows. In front, a vertical section connects the plant room, air and water risers, kitchen and stairs. A passenger lift serves the floors. The sleeping floor brings its own laundry. The common room adds heat recovery. Warm lights in the occupied rooms follow the local evening. The team for births plays no part.
+- Depot. Behind the outdoor scales and gantry, open the cut through the three vessels and the gallery beneath. Read a screw in the bin, a stirrer in the vat and a piston on the gas line. The next level adds a screen over the screw and the last adds a raised circulation plant. Each circuit works only for its own form.
+- Warehouse. Keep the lift truck, doors and crane on the plot. Open an aisle from the sorting belt to the rack. A travelling mast raises a case to the transfer shelf. An extra tier adds a packing press. The high tier has a cold room with an insulated shutter and cooler.
+
+The stock belongs to the world. The same change starts and ends one illustration in both views. Keep the supports and readings visible at rest. The working glow and site loop fade with the drive. A still frame keeps both live.

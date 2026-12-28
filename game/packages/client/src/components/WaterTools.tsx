@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import { useEffect, useId, useRef, useState } from 'react';
@@ -5,6 +6,7 @@ import { X } from 'lucide-react';
 import type { PlanetBuilding } from '../api';
 import { cropsOf } from '../scenes/three/crops';
 import { plantRecipe } from '../scenes/three/siteActivity';
+import { serviceParts, serviceTools, type ServicePart } from '../i18n/serviceTools';
 import { productionParts, productionTools, type MachinePart, type ProductionPart } from '../i18n/productionTools';
 import type { Language } from '../i18n/terms';
 import { waterPlant, type WaterPart } from '../i18n/waterPlant';
@@ -20,6 +22,9 @@ export function MachineTools({ building, lang, choose, selected }: Choice & { bu
   const recipe = plantRecipe(building);
   if (key === 'waterworks')
     return <WaterTools lang={lang} level={level} recipe={recipe} selected={selected} choose={choose} />;
+  const fitted = serviceParts(key, level);
+  if (fitted) return <PartList<ServicePart> lang={lang} selected={selected} choose={choose}
+    words={serviceTools[lang]} parts={fitted} />;
   if (key !== 'mine' && key !== 'farm') return null;
   const foods = cropsOf(building)?.map(c => c.food) ?? [];
   return <PartList<ProductionPart> lang={lang} selected={selected} choose={choose} words={productionTools[lang]}

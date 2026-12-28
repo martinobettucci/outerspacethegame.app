@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/MOVEMENTS.md §02 */
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
@@ -11,6 +13,7 @@ import { WorkshopMonitor } from '../../src/components/WorkshopMonitor';
 import { startMotion } from '../../src/access/motionChoice';
 import { siteName } from '../../src/i18n/genericMine';
 import { specimen, yardModels, type Ground } from './specimen';
+import { serviceScene } from './serviceTargets';
 import './yard.css';
 
 const query = new URLSearchParams(location.search);
@@ -18,9 +21,10 @@ const fr = query.get('lang') === 'fr',
   lang = fr ? 'fr' : 'en';
 const word = (en: string, label: string) => (fr ? label : en);
 function Yard() {
-  const [choice, choose] = useState<ReturnType<typeof yardModels>[number]>();
+  const scene = serviceScene(query.get('scene'));
   const [biome, climate] = useState<Ground>('temperate');
-  const [level, grade] = useState(2);
+  const [level, grade] = useState(scene?.level ?? 2);
+  const [choice, choose] = useState(() => scene && yardModels(level,biome).find(m => m.key === scene.key));
   const [load, duty] = useState(1);
   const list = yardModels(level, biome);
   const plate = (design: string) => '/generated/models/' + design + '-' + level + '.webp';

@@ -1,9 +1,15 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 import { Box3, BufferAttribute, Mesh, type BufferGeometry } from 'three';
 import { expect, it } from 'vitest';
 import { Atelier, disposeTree } from './atelier';
 import { build as water } from './architecture/waterworks';
+import { build as home } from './architecture/residential';
+import { build as depot } from './architecture/depot';
+import { build as warehouse } from './architecture/warehouse';
+import type { DriveFrame } from './architecture/buildingDrive';
 import { build as farm } from './architecture/farm';
 import { build as pit } from './architecture/mine';
 import { build as well } from './architecture/gasworks';
@@ -31,11 +37,34 @@ function sameTriangles(a: BufferGeometry, b: BufferGeometry) {
   }
 }
 
-it.each(['water', 'pit', 'well', 'farm'])('keeps the complete %s skin with fewer writes', family => {
+// Compare the attributes that would reach the renderer across two
+// successive updates without a draw, including all pending normals.
+function pending(meshes: Mesh[]) {
+  const copies = meshes.flatMap(m => ['position', 'normal'].map(name => {
+    const field = m.geometry.getAttribute(name) as BufferAttribute;
+    const before = field.array.slice();
+    field.clearUpdateRanges();
+    return { field, before, name, version: field.version };
+  }));
+  return () => {
+    for (const { field, before, name, version } of copies) {
+      expect(field.updateRanges.length).toBeLessThanOrEqual(2);
+      for (let i = 0; i < before.length; i++) {
+        if (field.array[i] === before[i]) continue;
+        if (field.version === version || !field.updateRanges.some(r => r.start <= i && r.start + r.count > i))
+          throw new Error(name + ' omitted at ' + i);
+      }
+    }
+  };
+}
+
+it.each(['water', 'pit', 'well', 'farm', 'residential', 'depot', 'warehouse'])('keeps the complete %s skin with fewer writes', family => {
   function make(packed: boolean) {
-    const a = new Atelier(16, 3.55, 'hot');
+    const skin = family === 'residential' ? 'habitat-ceramic' : family === 'warehouse' ? 'freight-steel' : undefined;
+    const a = new Atelier(16, 3.55, 'hot', skin);
     const line = family === 'water' ? water(3, a, 'heavy_water') : family === 'farm' ? farm(3, a, crops)
-      : family === 'pit' ? pit(3, a, 'silicon') : well(3, a, 'oxygen');
+      : family === 'pit' ? pit(3, a, 'silicon') : family === 'well' ? well(3, a, 'oxygen')
+      : family === 'residential' ? home(3, a) : family === 'depot' ? depot(3, a) : warehouse(3, a);
     const model = a.finish(family);
     if (packed) packPlot(model);
     line.attach(model, family === 'farm' ? crops : undefined);
@@ -44,14 +73,24 @@ it.each(['water', 'pit', 'well', 'farm'])('keeps the complete %s skin with fewer
   const loose = make(false), packed = make(true);
   try {
     expect(partsOf(packed).map(p => p.name)).toEqual(partsOf(loose).map(p => p.name));
-    for (const seconds of [0, 1.5, 6, 9.91, 13, 14.8, 24]) {
-      const reading = { phase: .17, seconds, activity: 1, pressure: .81, engaged: 1 };
-      for (const m of [loose, packed]) machineMotion(m)!(reading, .4, false);
+    for (const seconds of [0, 1.5, 3.8, 6, 9.91, 13, 14.8, 24]) {
+      const check = pending(packed.children as Mesh[]);
+      for (const t of [seconds, seconds + .06]) {
+        const reading: DriveFrame = { phase: .17, seconds: t, activity: 1, pressure: .81, engaged: 1,
+          store: { elapsed: t % 10, revision: t, carrying: true,
+            call: { kind: family === 'depot' ? 'solid' : 'items', sign: t > 10 ? -1 : 1 },
+            levels: { solid: t / 50, liquid: .1, gas: .15, items: t / 25 } } };
+        for (const m of [loose, packed]) machineMotion(m)!(reading, .4, false);
+      }
+      check();
       loose.children.forEach((mesh, i) => {
         sameTriangles((mesh as Mesh).geometry, (packed.children[i] as Mesh).geometry);
       });
     }
-    expect(transfers(packed).bytes).toBeLessThan(.81 * transfers(loose).bytes);
+    const bytes = (m: typeof packed) => transfers(m, () => {
+      machineMotion(m)!({ phase: .3, seconds: 4, activity: 1, pressure: 1, engaged: 1 }, .4, false);
+    }).bytes;
+    expect(bytes(packed)).toBeLessThan(.81 * bytes(loose));
   } finally { disposeTree(loose); disposeTree(packed); }
 });
 
@@ -100,4 +139,41 @@ it('binds only the live corners of each bearing, including a lamp in a second ba
     skin.commit();
     expect(transfers(root)).toEqual(first);
   } finally { disposeTree(root); }
+});
+
+it('retains a pending range across two cameras but leaves stationary solids out of the next upload', () => {
+  const kit = new Atelier();
+  for (let i = 0; i < 4; i++) kit.mark('slide' + i,
+    () => kit.drum(0xefb050, [-.32 + .2 * i, .45, 0], .06, .2, .06, 48), 'slide');
+  const model = kit.finish('test-rail');
+  try {
+    packPlot(model);
+    const skin = jointSkin(model, new Box3());
+    const pieces = partsOf(model);
+    const position = pieces[0]!.geometry.getAttribute('position') as BufferAttribute;
+    const available = (i: number) => position.updateRanges.some(r => r.start <= 3 * pieces[i]!.first &&
+      r.start + r.count >= 3 * (pieces[i]!.first + pieces[i]!.count));
+    skin.commit();
+    position.clearUpdateRanges();
+    skin.joints.get('slide0')!.shift(0, .03, 0);
+    skin.commit();
+    expect(available(0)).toBe(true);
+    expect(available(3)).toBe(false);
+    skin.joints.get('slide3')!.shift(0, .01, 0);
+    skin.commit();
+    expect(available(0) && available(3)).toBe(true);
+    position.clearUpdateRanges();
+    skin.joints.get('slide3')!.shift(0, .01, 0);
+    skin.commit();
+    expect(position.updateRanges).toHaveLength(0);
+    // An idle middle run must not travel just because both ends move.
+    skin.joints.get('slide0')!.shift(0, .04, 0);
+    skin.joints.get('slide3')!.shift(0, .02, 0);
+    skin.commit();
+    expect(available(0) && available(3)).toBe(true);
+    expect(available(1) || available(2)).toBe(false);
+    skin.joints.get('slide2')!.shift(.015, 0, 0);
+    skin.commit();
+    expect(available(0) && available(2) && available(3)).toBe(true);
+  } finally { disposeTree(model); }
 });

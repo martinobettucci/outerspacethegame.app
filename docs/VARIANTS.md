@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
@@ -17,18 +18,18 @@ Two views count:
 | own | the variant has its own shape in the code, not yet judged on pictures |
 | seen | own shape, judged on pictures side by side, with its animation |
 
-The states below come from reading the code. The current mine and farm shapes await a new side-by-side review. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
+The states below come from reading the code. The mine, farm, homes and stores await a new side-by-side review. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
 
 ## Buildings: 31 types, three levels, 93 variants
 
-The large view shows the building behind its working machine. Sun trackers have two, four or six panels. Wind rotors have three, four or five blades. Both follow the same sky as their building. The generic mine has its own separator at level 3, and its speed follows actual output. The site camera study offers it on natural ground at that level. Water has a pump, then its partner, then a meter and extra sample. Its return bend identifies heavy water in both views. The pit adds a second delivery and drilling plant. Wells differ by neck, column and cooling equipment. The open farm shows each food, the nursery and the high dosing plant. Other machines keep one shape at all three levels and several buildings share one. Their speed follows the output.
+The large view shows the building behind its working machine. Sun trackers have two, four or six panels. Wind rotors have three, four or five blades. Both follow the same sky as their building. The generic mine has its own separator at level 3, and its speed follows actual output. The site camera study offers it on natural ground at that level. Water has a pump, then its partner, then a meter and extra sample. Its return bend identifies heavy water in both views. The pit adds a second delivery and drilling plant. Wells differ by neck, column and cooling equipment. The open farm shows each food, the nursery and the high dosing plant. Inside the homes the plant room serves the kitchen by lift, stair and risers. The sleeping floor adds a laundry and the common room adds heat recovery. The bulk section exposes a screw, vat and gas receiver, then a screen and a high circulation plant. The warehouse aisle feeds a stacker from the sorting belt, then fits a press and a cold room. Their exteriors on the other pad keep their own silhouettes and fittings. Remaining machines keep one shape at all three levels and several buildings share one. Their speed follows the output.
 
 | Building | Recipes that must differ | Placed, L1 to L3 | Machine of the large view | Shared with | Machine, L1 | Machine, L2 | Machine, L3 |
 |---|---|---|---|---|---|---|---|
 | telescope | — | own | Tracking array | — | own | to do | to do |
 | probe pad | — | own | Probe cradle | — | own | to do | to do |
-| depot | — | own | Reserve tanks | — | own | to do | to do |
-| warehouse | — | own | Freight apron | spaceport | shared | to do | to do |
+| depot | — | own | Bulk storage gallery | — | own | own | own |
+| warehouse | — | own | Automated aisle | — | own | own | own |
 | mine | each mined resource and the generic mine at L3 | own | Pit hoist and haulage, gas traps or automatic sorter | — | own | own | own |
 | farm | staple rations, preserved food, cultured meals: one crop each, one to three at once by level | own | Hydroponic beds, one tray per fitted food | — | own | own | own |
 | waterworks | water, heavy water | own | Pump and sampler, second pump, meter and extra sample | — | own | own | own |
@@ -36,10 +37,10 @@ The large view shows the building behind its working machine. Sun trackers have 
 | crystal extractor | each crystal | own | Crushing line | — | own | to do | to do |
 | refinery | fuel cells from Ignis crystal, fuel cells from Glace crystal, fuel cells from Virid crystal, fuel cells from Nox crystal | own | Pressure vessels | smelter | shared | to do | to do |
 | fuel cell plant | fuel cells from Ignis crystal, fuel cells from Glace crystal, fuel cells from Virid crystal, fuel cells from Nox crystal | own | Plasma loop | — | own | to do | to do |
-| spaceport | — | own | Freight apron | warehouse | shared | to do | to do |
+| spaceport | — | own | Freight apron | — | own | to do | to do |
 | workshop | — | own | Assembly line | — | own | to do | to do |
 | market | — | own | Customs barrier | commerce district | shared | to do | to do |
-| residential | — | own | Passenger lift | casino | shared | to do | to do |
+| residential | — | own | Inside the homes | — | own | own | own |
 | lab | field medicine, clinical medicine, advanced medicine | own | Vacuum chamber | research center | shared | to do | to do |
 | clinic | — | own | Medical transfer | — | own | to do | to do |
 | OBS station | — | own | Radio link | diplomatic district, faction HQ | shared | to do | to do |
@@ -48,7 +49,7 @@ The large view shows the building behind its working machine. Sun trackers have 
 | weapon foundry | — | own | Defence turret | — | own | to do | to do |
 | research center | — | own | Vacuum chamber | lab | shared | to do | to do |
 | diplomatic district | — | own | Radio link | OBS station, faction HQ | shared | to do | to do |
-| casino | — | own | Passenger lift | residential | shared | to do | to do |
+| casino | — | own | Passenger lift | — | own | to do | to do |
 | commerce district | — | own | Customs barrier | market | shared | to do | to do |
 | faction HQ | — | own | Radio link | OBS station, diplomatic district | shared | to do | to do |
 | stargate yard | — | own | Gantry crane | shipyard | shared | to do | to do |
@@ -173,7 +174,7 @@ A plan is carried, never fitted: it is a token with the sign of its building in 
 
 | Family | Variants | Own in the large view | Shared | To do |
 |---|---|---|---|---|
-| Machines of the buildings | 93 | 26 | 15 | 52 |
+| Machines of the buildings | 93 | 36 | 11 | 46 |
 | Accessories | 90 | 9 | 81 | 0 |
 
 ## The upper decks of a Crusader (O1.70)

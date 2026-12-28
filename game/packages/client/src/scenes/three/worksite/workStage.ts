@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -36,6 +37,7 @@ import {
   type Topography,
 } from '../planetRelief';
 import { utilitySignals } from '../surfaceSignals';
+import { dayShare } from '../sky/skyLook';
 import { skyNow } from '../sky/skyClock';
 import { siteLamps } from '../sky/siteLamps';
 import { SurfaceLibrary } from '../surfaces';
@@ -359,7 +361,8 @@ export async function inspectWorksite(
         turnPage(still ? Date.now() : heldTime, Math.min(0.1, seconds - elapsed), still);
         elapsed = seconds;
         signal(seconds, weather, still, load, motor);
-        const night = Math.max(0, -(weather?.sun.height ?? 0));
+        const night = frame.site.building.key === 'residential' ? 1 - dayShare(weather?.sun.height ?? .4)
+          : Math.max(0, -(weather?.sun.height ?? 0));
         lamps?.(night, load);
         yardLights?.(night, load);
         dress?.(seconds, heldTime, frame.site.scale, still);

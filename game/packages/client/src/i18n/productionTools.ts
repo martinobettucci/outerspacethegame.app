@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
+import type { ServicePart } from './serviceTools';
 import { GENERIC_MINE, type FoodId } from '@atg/shared';
 import type { WaterPart } from './waterPlant';
 
@@ -87,7 +89,7 @@ export const productionTools = {
 
 export type ProductionPart = Exclude<keyof typeof productionTools.en, 'pit' | 'well' | 'farm' | 'guide' | 'parts'>;
 
-export type MachinePart = WaterPart | ProductionPart;
+export type MachinePart = WaterPart | ProductionPart | ServicePart;
 
 export function productionParts(key: string, level: number, recipe: string | null, foods: FoodId[]): ProductionPart[] {
   const parts: ProductionPart[] = [];

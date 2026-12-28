@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -145,6 +146,7 @@ function layPlan(key: BuildingKey, level: number, recipe: string | null | undefi
     return buildDryMine(level, a, resource);
   }
   if (key === 'farm') return buildFarm(level, a, crops);
+  if (key === 'residential' || key === 'depot' || key === 'warehouse') return architecture[key](level, a);
   architecture[key](level, a);
   drives[key]?.(level, rotor);
 }
@@ -185,7 +187,7 @@ function buildWorks(key: BuildingKey, level: number, climate: string, status: st
   const goal = surveyed(key, look.goal ?? level, recipe, crops), kept = look.goal ? surveyed(key, level, recipe, crops) : null;
   const site = siteOf({ stage, goal, kept, demolishing: status === 'demolishing', colour: p.pearl });
   if (kept) {
-    pad(a, p.amber, level, hasDrive(key), key === 'mine' || key === 'farm');
+    pad(a, p.amber, level, hasDrive(key), hasDrive(key) && key !== 'waterworks');
     shelter(a, climate, hasDrive(key));
   }
   for (const piece of site.pieces) piece.lay(a);
@@ -212,7 +214,8 @@ export function buildStructure(
   if (key === 'farm') crops ??= cropsOf({ key, recipe: recipe ?? null });
   const stage = look?.stage ?? (status === 'constructing' || status === 'demolishing' ? 'semi' : 'finished');
   if (stage !== 'finished') return buildWorks(key, level, climate, status, recipe, { ...look, stage }, crops);
-  const a = new Atelier(16, 3.55, climate),
+  const panels = key === 'residential' ? 'habitat-ceramic' : key === 'warehouse' ? 'freight-steel' : undefined;
+  const a = new Atelier(16, 3.55, climate, panels),
     rotor = new Atelier(16, 3.55, climate);
   const accent =
     status === 'demolishing'

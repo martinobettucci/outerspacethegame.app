@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import { Box3, BufferAttribute, DynamicDrawUsage, Mesh, Sphere, Vector3, type BufferGeometry, type Object3D } from 'three';
@@ -41,11 +42,12 @@ export function partsOf(root: Object3D) {
   return result;
 }
 
-// A small lookup table finds repeated corners of one solid. A collision
-// only misses an opportunity to merge. Equality includes hard edges, tint
+// A bucket keeps all corners of one solid at a point. A hard edge
+// need not evict its other face. Equality includes normals, tint
 // and projected UVs. Never share corners between bearings or across a fold.
 export function packPlot(root: Object3D) {
-  const cache = new Int32Array(512);
+  const cache = new Int32Array(1024);
+  let link = new Int32Array(512);
   root.traverse(o => {
     if (!(o instanceof Mesh)) return;
     const g = o.geometry as BufferGeometry, solids = parts.get(g);
@@ -63,24 +65,28 @@ export function packPlot(root: Object3D) {
         while (next < end) { index[next] = next; next++; }
         continue;
       }
-      for (let i = first; i < end; i++) {
+      if (solid.count > link.length) link = new Int32Array(solid.count);
+      corners: for (let i = first; i < end; i++) {
         const h = (Math.imul(Math.round(p[3*i]! * 1e6), 137) ^
-          Math.imul(Math.round(p[3*i+1]! * 1e6), 73) ^ Math.round(p[3*i+2]! * 1e6)) & 511;
-        const old = cache[h]! - 1;
-        let match = !solid.flex && old >= base && old < next;
-        if (match) {
-          compare: for (const { array, itemSize: by } of attrs) {
-            for (let k = 0; k < by; k++) if (array[i * by + k] !== array[old * by + k]) {
-              match = false;
-              break compare;
+          Math.imul(Math.round(p[3*i+1]! * 1e6), 73) ^ Math.round(p[3*i+2]! * 1e6)) & 1023;
+        let old = cache[h]! - 1;
+        if (!solid.flex) {
+          compare: while (old >= base) {
+            for (const { array, itemSize: by } of attrs) {
+              for (let k = 0; k < by; k++) if (array[i * by + k] !== array[old * by + k]) {
+                old = link[old - base]!;
+                continue compare;
+              }
             }
+            index[i] = old;
+            continue corners;
           }
+          link[next - base] = cache[h]! - 1;
+          cache[h] = next + 1;
         }
-        if (match) { index[i] = old; continue; }
         if (next !== i) for (const { array, itemSize: by } of attrs)
           for (let k = 0; k < by; k++) array[next * by + k] = array[i * by + k]!;
         index[i] = next++;
-        cache[h] = next;
       }
       solid.first = base;
       solid.count = next - base;
@@ -121,9 +127,15 @@ export class Joint {
   readonly ranges: Range[] = [];
   private readonly offset = [0, 0, 0];
   private rotation = NaN;
+  private scale = NaN;
+  private travel = NaN;
+  private anchor = NaN;
+  // Bit one marks positions, bit two the normal of a turning part.
+  dirty = 3;
   private slide(axis: number, x: number) {
     if (this.offset[axis] === x) return;
     this.offset[axis] = x;
+    this.dirty |= 1;
     for (const { position, rest } of this.ranges)
       for (let i = axis; i < rest.length; i += 3)
         position[i] = rest[i]! + x;
@@ -135,6 +147,12 @@ export class Joint {
   }
   /** A trace grows inside its window. Uniform scaling preserves normals. */
   transform(x: number, y: number, z: number, scale: number) {
+    if (this.scale === scale && this.offset[0] === x && this.offset[1] === y && this.offset[2] === z) return;
+    this.scale = scale;
+    this.offset[0] = x;
+    this.offset[1] = y;
+    this.offset[2] = z;
+    this.dirty |= 1;
     for (const { position, rest } of this.ranges)
       for (let i = 0; i < rest.length; i += 3) {
         position[i] = x + rest[i]! * scale;
@@ -144,6 +162,11 @@ export class Joint {
   }
   /** An axis-aligned column or a moving band clipped to its window. */
   stretch(axis: number, base: number, scale: number, travel = 0) {
+    if (this.scale === scale && this.travel === travel && this.anchor === base) return;
+    this.scale = scale;
+    this.travel = travel;
+    this.anchor = base;
+    this.dirty |= 1;
     for (const { position, rest } of this.ranges)
       for (let i = axis; i < rest.length; i += 3)
         position[i] = base + travel + (rest[i]! - base) * scale;
@@ -152,6 +175,19 @@ export class Joint {
    * and the third normal component can stay in their original buffers. */
   private plane(i: number, j: number, x: number, y: number, c: number, s: number, travel = 0) {
     const a = x - c*x + s*y + travel, b = y - s*x - c*y;
+    // Most moving corners are on the vertical faces of the crop,
+    // rollers and wheels. Use constant offsets for that common plane.
+    if (i === 0 && j === 1) {
+      for (const { position, normal, rest, direction } of this.ranges)
+        for (let k = 0; k < rest.length; k += 3) {
+          const u = rest[k]!, v = rest[k+1]!, l = direction[k]!, m = direction[k+1]!;
+          position[k] = a + c*u - s*v;
+          position[k+1] = b + s*u + c*v;
+          normal[k] = c*l - s*m;
+          normal[k+1] = s*l + c*m;
+        }
+      return;
+    }
     for (const { position, normal, rest, direction } of this.ranges)
       for (let k = 0; k < rest.length; k += 3) {
         const u = rest[k+i]!, v = rest[k+j]!, l = direction[k+i]!, m = direction[k+j]!;
@@ -165,15 +201,18 @@ export class Joint {
   roll(x: number, y: number, dx: number, radius: number) {
     if (this.rotation === dx) return;
     this.rotation = dx;
+    this.dirty = 3;
     const angle = -dx / radius;
     this.plane(0, 1, x, y, Math.cos(angle), Math.sin(angle), dx);
   }
   /** Rotate about a fixed unit axis. */
-  turn([x, y, z]: XYZ, [u, v, w]: XYZ, angle: number) {
+  turn(pivot: XYZ, axis: XYZ, angle: number) {
     // A joint has one pivot and one axis throughout its life. The windlass
     // and the belt rollers dwell for a large part of each loading cycle.
     if (this.rotation === angle) return;
     this.rotation = angle;
+    this.dirty = 3;
+    const x = pivot[0], y = pivot[1], z = pivot[2], u = axis[0], v = axis[1], w = axis[2];
     const c = Math.cos(angle), s = Math.sin(angle), k = 1 - c;
     if (v === 0 && w === 0) return this.plane(1, 2, y, z, c, u*s);
     if (u === 0 && w === 0) return this.plane(2, 0, z, x, c, v*s);
@@ -195,11 +234,12 @@ export class Joint {
   }
 }
 
-/** Fixed solids precede sliders, then parts that turn or flex. Upload
- * one tail for positions and a shorter one for the changing normals.
- * The same buffer serves picking, depth and colour. */
+/** Fixed solids precede sliders, then parts that turn or flex. Trim
+ * stationary ends. A single extra range can also skip an idle truck,
+ * a belt or an entire shelf in the middle of a batch. */
 export function jointSkin(root: Object3D, envelope: Box3) {
-  const joints = new Map<string, Joint>(), uploads = new Map<BufferAttribute, number>();
+  type Span = { start: number; end: number; joint: Joint };
+  const joints = new Map<string, Joint>(), uploads = new Map<BufferAttribute, { mask: number; spans: Span[] }>();
   const all = partsOf(root);
   for (let at = 0; at < all.length; at++) {
     const part = all[at]!;
@@ -209,7 +249,7 @@ export function jointSkin(root: Object3D, envelope: Box3) {
     const normal = geometry.getAttribute('normal') as BufferAttribute;
     if (!uploads.has(position)) {
       position.setUsage(DynamicDrawUsage);
-      uploads.set(position, first * 3);
+      uploads.set(position, { mask: 1, spans: [] });
       // A bearing can move out of its box at rest. Include the whole sweep.
       geometry.computeBoundingBox();
       geometry.boundingBox!.union(envelope);
@@ -217,7 +257,7 @@ export function jointSkin(root: Object3D, envelope: Box3) {
     }
     if (part.changesNormal && !uploads.has(normal)) {
       normal.setUsage(DynamicDrawUsage);
-      uploads.set(normal, first * 3);
+      uploads.set(normal, { mask: 2, spans: [] });
     }
     const start = first * 3;
     let end = start + count * 3;
@@ -242,19 +282,60 @@ export function jointSkin(root: Object3D, envelope: Box3) {
     const span = n.subarray(start, end);
     joint.ranges.push({ position: p.subarray(start, end), normal: span, rest,
       direction: part.changesNormal ? span.slice() : span });
+    const write = { start, end, joint };
+    uploads.get(position)!.spans.push(write);
+    if (part.changesNormal) uploads.get(normal)!.spans.push(write);
     joints.set(name, joint);
   }
-  const tails = Array.from(uploads, ([attribute, start]) =>
-    ({ attribute, range: { start, count: attribute.array.length - start } }));
+  // Cloth and articulated limbs write their corners directly.
+  const flexible = new Set(all.filter(p => p.flex).map(p => joints.get(p.name)));
+  const rigid = [...joints.values()].filter(j => !flexible.has(j));
+  const tails = Array.from(uploads, ([attribute, { mask, spans }]) =>
+    ({ attribute, mask, spans, first: { start: 0, count: 0 }, last: { start: 0, count: 0 } }));
   return {
     joints,
     commit() {
-      for (const { attribute, range } of tails) {
-        // The renderer clears the tail after upload. Multiple updates
-        // before the next draw still request exactly the same interval.
-        if (!attribute.updateRanges.length) attribute.updateRanges.push(range);
+      for (const { attribute, mask, spans, first, last } of tails) {
+        let low = 0, high = spans.length - 1;
+        while (low <= high && !(spans[low]!.joint.dirty & mask)) low++;
+        if (low > high) continue;
+        while (!(spans[high]!.joint.dirty & mask)) high--;
+        let start = spans[low]!.start, end = spans[high]!.end;
+        const pending = attribute.updateRanges;
+        if (pending.length) {
+          // A second update before a draw must include every pending
+          // position, including the far side of the previous gap.
+          const tail = pending[pending.length - 1]!;
+          start = Math.min(start, pending[0]!.start);
+          end = Math.max(end, tail.start + tail.count);
+          pending.length = 1;
+        } else {
+          pending.push(first);
+          let gap = 1024, cut = 0; // Do not split for less than 4 KiB.
+          if (end - start > gap) {
+            let from = spans[low]!.end;
+            for (let i = low + 1; i <= high; i++) {
+              const span = spans[i]!;
+              if (!(span.joint.dirty & mask)) continue;
+              if (span.start - from > gap) {
+                gap = span.start - from;
+                cut = span.start;
+              }
+              from = span.end;
+            }
+          }
+          if (cut) {
+            last.start = cut;
+            last.count = end - cut;
+            pending.push(last);
+            end = cut - gap;
+          }
+        }
+        first.start = start;
+        first.count = end - start;
         attribute.needsUpdate = true;
       }
+      for (const joint of rigid) joint.dirty = 0;
     },
   };
 }

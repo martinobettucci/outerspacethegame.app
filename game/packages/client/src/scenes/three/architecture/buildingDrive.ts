@@ -1,12 +1,15 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import type { PlanetBuilding } from '../../../api';
 import { BUILDINGS, GENERIC_MINE, type BuildingKey, type FoodId } from '@atg/shared';
 import { delivered, type Row } from '../crops';
+import { isStore, StockReadings, StoreStroke, storeCrew, type StoreWorld, type Articles } from './stockReadings';
 import { seedOf } from '../seedOf';
 
 export type DriveFrame = Readonly<{
   phase: number;
+  store?: Pick<StoreStroke, 'levels' | 'elapsed' | 'revision' | 'call' | 'carrying' | 'picture'>;
   /** A food keeps its own bearings and brake even if total output is unchanged. */
   lines?: Partial<Record<FoodId, DriveFrame>>;
   revision?: number;
@@ -45,8 +48,12 @@ export function foodDemand(b: LineSupply, food: FoodId, load: number) {
   return total ? load * Math.sqrt(part / total) : 0;
 }
 
-type Demand = (b: PlanetBuilding, staffing: number) => number;
+type Demand = (b: PlanetBuilding, staffing: number, occupancy: number, shift?: StoreWorld['shift']) => number;
+const handling: Demand = (b, staffing, _, shift) => staffing * storeCrew(b, shift);
 const processes: Partial<Record<BuildingKey, Demand>> = {
+  residential: (_, __, occupancy) => Math.sqrt(unit(occupancy)),
+  depot: handling,
+  warehouse: handling,
   waterworks: crewed,
   mine(b, staffing) {
     if (b.recipe === GENERIC_MINE.recipe)
@@ -60,14 +67,14 @@ const processes: Partial<Record<BuildingKey, Demand>> = {
 };
 export const hasDrive = (key: BuildingKey) => !!processes[key];
 
-export function driveDemand(b: PlanetBuilding, staffing: number, inhabited = true) {
+export function driveDemand(b: PlanetBuilding, staffing: number, inhabited = true, occupancy = 0, shift?: StoreWorld['shift']) {
   const reading = processes[b.key];
   if (!reading) return;
   const health = b.condition;
-  if (!inhabited || b.status !== 'active' || b.works || !(b.runPct > 0) ||
-      b.limiting === 'paused' || b.limiting === 'storage_full' || b.limiting === 'stopped' ||
+  if (!inhabited || b.status !== 'active' || b.works || (b.key !== 'residential' && !(b.runPct > 0)) ||
+      (b.key !== 'residential' && (b.limiting === 'paused' || b.limiting === 'storage_full' || b.limiting === 'stopped')) ||
       health?.abandoned || health?.repairDueAt != null) return 0;
-  return unit(reading(b, staffing)) * (health ? unit(health.hp / health.maxHp) : 1);
+  return unit(reading(b, staffing, occupancy, shift)) * (health ? unit(health.hp / health.maxHp) : 1);
 }
 
 /** Sky bearings and powered machinery use the same visible seconds. Two
@@ -105,15 +112,29 @@ class Bearing implements DriveFrame {
 
   constructor(readonly phase: number) {}
   get changing() { return this.target !== this.activity; }
-  advance(dt: number, demand: number, hold: boolean) {
-    const before = this.age / this.duration;
+  private distance(dt: number) {
+    if (this.age >= this.duration) return dt * this.target;
+    return this.initial * dt + (this.target - this.initial) * this.duration *
+      (area((this.age + dt) / this.duration) - area(this.age / this.duration));
+  }
+  /** Only a frame crossing a hard stop during a ramp needs the inverse. */
+  protected crossing(left: number, dt: number) {
+    if (left > dt || left > this.distance(dt)) return;
+    if (this.age >= this.duration) return Math.min(dt, left / this.target);
+    let lo = 0, hi = dt;
+    for (let i = 0; i < 40; i++) {
+      const t = (lo + hi) / 2;
+      if (this.distance(t) >= left) hi = t;
+      else lo = t;
+    }
+    return hi;
+  }
+  protected roll(dt: number, hold: boolean) {
+    const distance = this.distance(dt);
     this.age += dt;
     const after = this.age / this.duration;
     const delta = this.target - this.initial;
-    if (!hold && !this.held) {
-      this.seconds += before >= 1 ? dt * this.target :
-        this.initial * dt + delta * this.duration * (area(after) - area(before));
-    }
+    if (!hold && !this.held) this.seconds += distance;
     this.held = hold;
     const blend = after >= 1 ? 1 : after * after * (3 - 2 * after);
     this.activity = after >= 1 ? this.target : this.initial + delta * blend;
@@ -122,7 +143,9 @@ class Bearing implements DriveFrame {
       this.pressure = this.activity;
       this.engaged = this.stroke;
     }
-
+    return distance;
+  }
+  protected aim(demand: number) {
     const next = unit(demand);
     if (this.target !== next) {
       this.initial = this.activity;
@@ -132,22 +155,41 @@ class Bearing implements DriveFrame {
       this.age = 0;
     }
   }
+  advance(dt: number, demand: number, hold: boolean) {
+    this.roll(dt, hold);
+    this.aim(demand);
+  }
 }
 
 export class BuildingDrive extends Bearing {
   private clock = new VisibleClock();
+  store?: StoreStroke;
   lines?: Partial<Record<FoodId, Bearing>>;
   revision = 0;
   suspend() { this.clock.reset(); }
   override get changing() {
-    return super.changing || !!(this.lines?.food_1?.changing || this.lines?.food_2?.changing || this.lines?.food_3?.changing);
+    return super.changing || !!this.store?.busy || !!(this.lines?.food_1?.changing || this.lines?.food_2?.changing || this.lines?.food_3?.changing);
   }
   sample(time: number, demand: number, reduced: boolean, b?: LineSupply): DriveFrame {
     const hold = reduced || this.still;
     // Allow slow frames, never a suspended computer's entire night. All
     // shafts read the same delta, including zero on the second camera.
     const dt = this.clock.step(time, false, 2), old = this.activity;
-    this.advance(dt, demand, hold);
+    if (b && isStore(b.key)) {
+      // A store has no idle circulation. Only a confirmed call engages it.
+      const line = this.store ??= new StoreStroke();
+      line.hold(hold);
+      // Only a load already aboard can travel during the elapsed frame.
+      // Split once at the end of a trip (longer than the maximum frame).
+      const end = this.crossing(line.remaining, dt);
+      if (end !== undefined) {
+        this.roll(end, hold);
+        line.advance(line.remaining);
+        this.aim(line.demand(demand));
+      }
+      line.advance(this.roll(dt - (end ?? 0), hold));
+      this.aim(line.demand(demand));
+    } else this.advance(dt, demand, hold);
     if (this.activity !== old) this.revision++;
     if (b?.key === 'farm' && b.lines?.length) {
       const axes = this.lines ??= {};
@@ -171,7 +213,17 @@ export class BuildingDrive extends Bearing {
  * unoccupied seats nearest the hash, preserving all surviving bearings. */
 export class BuildingDrives {
   private readonly motors = new Map<string, BuildingDrive>();
+  private latest = -Infinity;
+  private readonly readings = new StockReadings(id => this.get(id)?.store);
   constructor(private readonly world: string) {}
+  observe(world: StoreWorld) {
+    if (world.id !== this.world || !(world.serverNowMs > this.latest)) return;
+    this.latest = world.serverNowMs;
+    this.reconcile(world.buildings, world.tiles);
+    this.readings.observe(world);
+  }
+  articles(list: Articles | null) { this.readings.articles(list); }
+  gap() { this.readings.gap(); }
   get(id: string) { return this.motors.get(id); }
   suspend() { for (const motor of this.motors.values()) motor.suspend(); }
   reconcile(buildings: readonly PlanetBuilding[], tiles: number) {
@@ -196,7 +248,9 @@ export class BuildingDrives {
       let seat = first;
       for (let k = 1; k < 12 && used.has(seat); k++)
         seat = (first + 12 + (k % 2 ? 1 : -1) * Math.ceil(k / 2)) % 12;
-      this.motors.set(b.id, new BuildingDrive(seat / 12));
+      const motor = new BuildingDrive(seat / 12);
+      if (isStore(b.key)) motor.store = new StoreStroke();
+      this.motors.set(b.id, motor);
     }
   }
 }
