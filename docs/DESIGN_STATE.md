@@ -139,7 +139,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Personal ship | Cannot be destroyed, visits owned and allied worlds only | 2026-07-12 | [GAME_BOOK §21](GAME_BOOK.md#21-personal-ship) | served | – |
 | Probes | Unlimited in number. One pad per planet, 5, 10 or 15 starts a game day by level (O5.25). Lost when dry | 2026-12-27 | [DESIGN_GUIDE §8.1](DESIGN_GUIDE.md#81-hull-table-category--size-tune-all-numbers) | served | – |
 | Probe of level 3 | Refuels a stopped hull in open space | 2026-07-21 | [DESIGN_GUIDE §8.1](DESIGN_GUIDE.md#81-hull-table-category--size-tune-all-numbers) | served | – |
-| Worlds met on the way | A stop of a day at least, even at an unknown world, with its toll | 2026-12-25 | [FLIGHT §29](FLIGHT.md#29-a-world-on-the-line) | implemented, database and played proofs pending | O2.47 |
+| Worlds met on the way | A stop of a day at least, even at an unknown world, with its toll | 2026-12-25 | [FLIGHT §29](FLIGHT.md#29-a-world-on-the-line) | implemented and proved, full campaign left | O2.47 |
 | New course in flight | Allowed, the unspent fuel returns | 2026-12-24 | [FLIGHT §20](FLIGHT.md#20-a-new-course-in-flight) | served | O2.25 |
 | Dangers on the way | A crossing costs what it costs at rest | 2026-12-24 | [FLIGHT §21](FLIGHT.md#21-what-a-course-crosses) | served, proof open | O2.26 |
 | Way out of a course | A selected Sovereign can always cancel | 2026-12-25 | [FLIGHT §27.1](FLIGHT.md#271-a-course-always-has-a-way-out) | served, proof open | O1.56 |

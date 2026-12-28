@@ -65,7 +65,8 @@ it('leaves a probe and the personal ship at their published values', async () =>
   const home = await s.planet(captain), away = await s.planet(captain, { dx: 30 });
   const probe = await s.ship(captain, 'Scout', { category: 'probe' });
   const sovereign = await s.ship(captain, 'Sovereign', { category: 'personal', dock: home, fuel: 0 });
-  const scout = await moveShip(pool, captain, probe, { x: s.x + 60, y: s.y }, { nowMs: s.now, timeScale });
+  // Away from the other world: a world on the line adds a day (O2.47).
+  const scout = await moveShip(pool, captain, probe, { x: s.x, y: s.y + 60 }, { nowMs: s.now, timeScale });
   expect(scout.fuelBurned).toBeCloseTo(60 * PROBE.burnUPerPc, 9);
   expect(scout.arrivesAt.getTime()).toBe(s.now + Math.ceil((day * 60) / PROBE.speedPcPerDay));
   const visit = await moveShip(pool, captain, sovereign, { bodyId: away }, { nowMs: s.now, timeScale });

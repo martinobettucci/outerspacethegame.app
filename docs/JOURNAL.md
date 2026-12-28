@@ -12214,8 +12214,14 @@ and the build pass. Offline results are 3,105 shared tests, 11,079 client
 tests across two runs, 3,831 server tests in 98 files and 91 campaign
 configuration checks. Four checks in the separate account protection
 file failed in the restricted environment. That file is unchanged and
-excluded from the server rerun. The full server suite remains unconfirmed.
+excluded from the server rerun.
 
-The migration, database and direct requests at both speeds, the six
-played views and their visual inspection require coordinated verification
-before the unit can close.
+At integration the unit suites pass in full, account protection
+included. The migration, the database and the direct requests pass at both
+speeds. The first played journey showed a ship that paid 10 T of fuel by
+itself for a toll of 10 kg at a world its captain had never seen: the
+service ceiling of O3.9 alone allowed it. An unseen price now also keeps
+the check at three times the census value, so the ship waits for its
+captain. The six played views pass and their pictures were inspected. Two
+older tests flew a probe over a world and now fly beside it. The unit waits
+for the full browser campaign.

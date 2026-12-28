@@ -180,6 +180,18 @@ it('settles only the shortfall in tank fuel under the shared automatic rule', as
   expect((await q.hull()).status).toBe('transit');
 });
 
+it('leaves an unseen toll unpaid when its fuel costs far more than the good, even below the service ceiling', async () => {
+  const q = await site(30);
+  await q.ask({ resource: 'ore', tons: 0.01 });
+  await setFuelRates(pool, q.host, q.stop, { resource: 'ore', rates: { fuel_cold: 500 } });
+  await q.launch();
+  const { ticket } = await q.meet();
+  expect((await q.route()).held).toMatchObject({ paid: false });
+  expect(await q.stock('fuel_cold')).toBe(0);
+  await q.ready(ticket);
+  expect((await q.reading(q.nowMs)).line?.held).toMatchObject({ paid: false, reason: 'toll' });
+});
+
 it('keeps an unpaid order blocked, rejects a stale price, and accepts a deliberate fuel signature once', async () => {
   const q = await site(10, { ore: 0.125 });
   await q.ask(high);

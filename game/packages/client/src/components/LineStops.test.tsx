@@ -34,7 +34,7 @@ it.each(['en', 'fr'] as const)('gives every leg the same warning and reads only 
 it('offers a fuel choice, keeps it through a language change and signs only the missing part', async () => {
   const ship = hull({ line, status: 'hovering', cargo: { ore: 1 } });
   screen = await mountScreen(<LinePanel ship={ship} refresh={async () => {}} />, req =>
-    req.path.endsWith('/fuel-rates') ? { body: { bodyId: world.id,
+    req.path.endsWith('/fuel-limits') ? { body: { limits: {}, byLoadU: [0], reserveU: 0 } } : req.path.endsWith('/fuel-rates') ? { body: { bodyId: world.id,
       rates: { ore: { fuel_cold: 0.5, fuel_hot: 1, fuel_gas: 3 } } } } : { body: { line: null } });
   expect(screen.find('button', /Pay/).disabled).toBe(true);
   const field = screen.all('.fuel-tender input')[0]!;
