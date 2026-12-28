@@ -24,14 +24,12 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/forged-loss-u/MISSION.md` | `forged-loss` (O5.39, l’usure des Forgés lisible sur chaque écran) | livrée, à intégrer |
-| `scripts/opencode-sandbox`, DeepSeek V4.1 Flash, gratuit (Gemini Flash Lite en cas de refus) | `.tmp/claude/ds-stale-tests-u/MISSION.md` | `ds-stale-tests` (registre, quatre essais en base devenus faux : continuity, retool, courseLeg, courseSecrecy) | livrée, à intégrer |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/meeting-u/MISSION.md` | `meeting` (O3.15, convenir d’un rendez-vous et y aller avec le vaisseau commandant) | livrée, à intégrer |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/water-room-u/MISSION.md` | `water-room` (O1.59, intérieur de la station de pompage) | en cours |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/artificial-land-u/MISSION.md` | `artificial-land` (O5.40, terre artificielle et plans étrangers) | en cours |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/furnace-machines-u/MISSION.md` | `furnace-machines` (O1.91 et O1.94, cinq usines ouvertes et animées) | en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/generic-crew-u/MISSION.md` | `generic-crew` (O5.41, la mine générique demande une équipe) | en cours |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/db-random-u/MISSION.md` | `db-random` (registre, essais au hasard de `flightTrade` et `characterFaces`, limite de temps de `spawn-full-sky`, O6.43) | en cours |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/exchange-table-u/MISSION.md` | `exchange-table` (O3.16, la table d’échange entre deux capitaines) | à lancer à la prochaine place Claude libre |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -303,6 +301,9 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `radar-ships` (O2.55) | Astra 6.3, persistant | forfait Codex | 1 h 23 | forfait | retouchée : trois lectures ramenées à l’horloge du jeu, un essai corrigé |
 | 28/12 | `announcements` (O3.14) | Astra 6.3, persistant | forfait Codex | 1 h 06 | forfait | retouchée : migration retour déplacée, lignes de biens écrasées, Communications en une colonne au téléphone ; code et essais bons du premier coup |
 | 28/12 | `gm-transfer-facts` (O3.16) | Gemini 3.5 Flash Lite | OpenCode | 5 min | gratuit | refusée : « introuvable » partout, alors que le séquestre des enchères existe |
+| 28/12 | `forged-loss` (O5.39) | Astra 6.3, persistant | forfait Codex | 51 min | forfait | acceptée, largeur du bilan corrigée sur téléphone |
+| 28/12 | `meeting` (O3.15) | Astra 6.3, persistant | forfait Codex | 1 h 30 | forfait | acceptée, un essai en base corrigé |
+| 28/12 | `ds-stale-tests` (registre) | Sonnet 5.6 | forfait Claude | 6 min | forfait | acceptée sans retouche, après un refus de Gemini |
 
 ## Preuves du coordinateur
 
