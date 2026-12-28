@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
+<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
@@ -528,15 +529,16 @@ Each planet rolls 3–7 deposits [TUNE] from its seed (starter minimums: §2.2):
 - Deposit hits 0 ⇒ **dry forever** (canon). UI must show projected dry date.
 - **Trace mining** (no deposit): flat **2 T/day** [TUNE], exempt from
   the bell. An ordinary mine still needs somebody at work (§3.4.1).
-- **Generic mine** (O5.34). Owner decision,
-  2026-12-27. A level 3 mine can be restructured into a generic mine, for good.
-  It then gives the trace rate of **each of the 12 basic materials at the same
-  time**: 2 T/day × 12 = 24 T/day [TUNE]. A material counts whether its deposit
+- **Generic mine** (O5.34, O5.41). A level 3 mine can be restructured for
+  good. It keeps the same crew, posts and staffing curve (§3.4.1). Each of
+  the **12 basic materials** gives 2 T/day × I(u) × run fraction × storage
+  brake. At the peak, full run and with space, this is 24 T/day in all
+  [TUNE, Round 84]. Without hands all twelve stop. Overstaffing slows them
+  together. A material counts whether its deposit
   exists, is worked by another mine or is exhausted, and no deposit is drawn.
   Crystals never. **One per planet**, the works of a second one count. The
-  separator can keep a level 3 crew and also runs alone. Its rate follows
-  the run setting and the storage brake, and gives nothing on an artificial
-  world. The works follow §6.0: paid as they progress, mine stopped, an
+  separator gets no extra yield from quality, trades, experience or a
+  foreman and gives nothing on an artificial world. The works follow §6.0: paid as they progress, mine stopped, an
   abandoned work gives half back and leaves the level 3 mine as it was. The
   former deposit is free for another mine when the works end. The works take 48 T
   of ore, 24 T of carbon and 24 T of silicon over 72 game hours before
@@ -604,8 +606,8 @@ crystal extractor, waterworks, smelter, refinery, fuel cell plant, laboratory
 or farm then makes and uses nothing at zero. No deposit moves. Stock already
 made stays available. A foreman, a trade bonus and a high run setting cannot
 stand in for a team. An ordinary mine on traces needs a team and then gives
-its flat rate (§3.3). The generic mine, solar field and wind turbine work
-without people under their own rules.
+its flat rate (§3.3). A generic mine uses I(u) on its entire basket.
+The solar field and wind turbine work without people under their own rules.
 
 - A post contributes its assigned strength times the share actually working.
   A pupil attending class keeps a job and leaves the shift. A waiting class

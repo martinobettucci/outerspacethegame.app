@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
+/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 import { expect, it } from 'vitest';
@@ -21,7 +23,12 @@ it.each([1, 3600])('reads both real lamp circuits, service and brake at ×%i', a
         ...plant, runPct: active ? 100 : 0, effBatchesPerDay: active ? plant.lines?.length ?? 1 : 0,
         lines: plant.lines?.map(l => ({ ...l, effBatchesPerDay: active ? 1 : 0 })),
       };
-      if (b.recipe === GENERIC_MINE.recipe) b.workforce = 0;
+      if (b.recipe === GENERIC_MINE.recipe && !active) {
+        b.runPct = 100;
+        b.workforce = 0;
+        b.workforceU = 0;
+        b.limiting = 'no_team';
+      }
       const power = isGenerator(b.key) ? powerSummary({
         placementStop: null,
         day: [{ sunMinutes: 144, weather: 'cloudy', windSpeed: sky.wind.speed, fromMinute: 0, toMinute: 1440 }],

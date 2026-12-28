@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
+<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
@@ -339,8 +340,9 @@ apart from a founding expedition (§12).
   missing good stops the works, which start again when it is there. The owner can suspend a work, which then waits for a manual restart. Abandoning it returns half of what it has taken. What
   has no duration is paid at once (DESIGN_GUIDE §6.0).
 - **One level 3 mine per planet can become a generic mine for good.**
-  It keeps its plot and level. Its team can stay or leave. It supplies all twelve basic materials
-  at trace rate, including those with a deposit, even a dry one. It takes
+  It keeps its plot, level and crew. All twelve basic materials follow
+  the same staffing curve and reach the trace rate together at the peak,
+  including those with a deposit, even a dry one. It takes
   nothing from the deposits and makes no crystal. The former deposit
   becomes free when the works finish (DESIGN_GUIDE §3.3).
 - **The farm can make several foods at once** (owner,
@@ -412,7 +414,7 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   and it falls silent. A team away at school or entirely on standby is absent
   until it returns. A farm stops all its foods together. The first hand
   restores the usual curve. An ordinary mine needs hands even for traces.
-  A generic mine works alone. A running order follows its own terms, including
+  A generic mine stops all its outputs together. A running order follows its own terms, including
   aboard a Crusader.
 - **A service slows down without its people and never stops for lack of staff.** A port, a
   market, a warehouse, a clinic, a telescope and every other service without

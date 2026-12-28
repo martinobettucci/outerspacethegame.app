@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Migrations framework”; docs/SCHEMA.md §Conventions; CLAUDE.md §24. */
@@ -12,6 +13,9 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type pg from 'pg';
+import { GENERIC_MINE } from '@atg/shared';
+import { config } from '../config.js';
+import { withSavedClock } from '../sim/devClock.js';
 import { createPool } from './pool.js';
 
 const MIGRATIONS_DIR = path.resolve(
@@ -38,13 +42,16 @@ export async function settleLegacyPorts(client: pg.PoolClient, at: number) {
 
 /** First read of an existing universe. The written shift alone cannot
  * tell who is at school or on standby. Keep sealed clocks for wake-up. */
-export async function settleIndustrialShifts(client: pg.PoolClient, at: number) {
+export async function settleIndustrialShifts(
+  client: pg.PoolClient, at: number, recipe: typeof GENERIC_MINE.recipe | null = null,
+) {
   const { rows } = await client.query<{ id: string }>(
     `SELECT b.id FROM bodies b
        WHERE b.body_type='planet' AND b.owner_id IS NOT NULL AND NOT b.awaiting_founders
          AND NOT EXISTS (SELECT FROM sleeping_worlds s WHERE s.body_id=b.id)
-         AND EXISTS (SELECT FROM buildings p WHERE p.body_id=b.id AND p.status='active' AND p.recipe IS NOT NULL)
-       ORDER BY b.id`,
+         AND EXISTS (SELECT FROM buildings p WHERE p.body_id=b.id AND p.status='active'
+           AND p.recipe IS NOT NULL AND ($1::text IS NULL OR p.recipe=$1))
+       ORDER BY b.id`, [recipe],
   );
   if (!rows.length) return;
   const { lockGround } = await import('../services/hullLocks.js');
@@ -84,6 +91,11 @@ export async function runMigrations(
           await client.query(sql);
           if (file === '146_port_services.sql') await settleLegacyPorts(client, Date.now());
           if (file === '156_industrial_shifts.sql') await settleIndustrialShifts(client, Date.now());
+          // @spec docs/BACKLOG.md#O5-41 | docs/SCHEMA.md §163 | docs/DAT.md §14.185
+          if (file === '163_generic_mine_shifts.sql') {
+            await withSavedClock(pool, client, config.TIME_SCALE,
+              at => settleIndustrialShifts(client, at, GENERIC_MINE.recipe));
+          }
           await client.query(
             'INSERT INTO schema_migrations (name) VALUES ($1)',
             [file],

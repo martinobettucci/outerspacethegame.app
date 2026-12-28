@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
+/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
@@ -25,7 +27,7 @@ import { equipped, mechanismFor, progressOf, siteSignature } from './worksite/si
 
 const { recipe, level, totalPerDay } = GENERIC_MINE;
 const site = specimen('mine', 'hot', recipe, level, 1);
-const mine = { ...site.building, workforce: 0, workforceU: 0 };
+const mine = { ...site.building, workforce: 175, workforceOptimal: 250, workforceU: 0.7 };
 const construction = {
   ...site, load: 0, works: 1,
   building: {
@@ -98,7 +100,7 @@ describe('The generic mine in the settlement and at the machine', () => {
     }
     disposeTree(model);
   });
-  it('drives the bearing by actual tonnes, even when automated, and holds it in reduced motion', () => {
+  it('drives the bearing by actual tonnes and holds it in reduced motion', () => {
     const world = { population: 1, popCap: 1, planetEfficiency: 1, buildings: [mine], machining: [] };
     const load = (n: number) => siteActivity({ ...mine, effBatchesPerDay: n }, world).load;
     expect([0, totalPerDay / 4, totalPerDay].map(load)).toEqual([0, 0.5, 1]);

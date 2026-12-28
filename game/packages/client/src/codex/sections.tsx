@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
@@ -232,22 +233,25 @@ function Fact({ label, value }: { label: string; value: string }) {
 function MineGuide({ planetId }: CodexBodyContext) {
   const { lang, pct, perDay, count } = useBook();
   const { genericMine, basicMaterials, traceRatePerDay, workedSeam } = CODEX_FACTS;
-  const { guide, name, review, cost } = mineWords[lang];
-  const [known, setKnown] = useState<string | null>(null);
+  const { guide, name, review, cost, rule } = mineWords[lang];
+  const [known, setKnown] = useState<{ id: string; crew: number } | null>(null);
   useEffect(() => {
     if (!planetId) return;
     let cancelled = false;
     api.planet(planetId).then(world => {
       if (!cancelled && world.id === planetId && !world.civil?.artificial &&
-        world.buildings.some(b => b.key === 'mine' && b.level === genericMine.level)) setKnown(planetId);
+        world.buildings.some(b => b.key === 'mine' && b.level === genericMine.level)) {
+        setKnown({ id: planetId, crew: CODEX_FACTS.levelThreeMineCrew(world.population) });
+      }
     }).catch(() => undefined);
     return () => { cancelled = true; };
   }, [planetId, genericMine]);
-  if (!planetId || known !== planetId) return null;
+  if (!planetId || known?.id !== planetId) return null;
   return (
     <section data-part="generic-mine-guide">
       <h3>{name}</h3>
       <p>{guide.trade(basicMaterials, perDay(traceRatePerDay), perDay(genericMine.totalPerDay), perDay(workedSeam))}</p>
+      <p>{rule(formatPeople(lang, known.crew))}</p>
       <p>{guide.where(genericMine.level, review)}</p>
       <p>{guide.paid}</p>
       <ul className="ls-codex-facts">

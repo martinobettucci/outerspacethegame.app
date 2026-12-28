@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** What a team makes and uses now, beside what Apply will give. The figures are
  * the rule of the server (`shared/src/shiftRule.ts`), run on the order shown. */
 import {
-  GENERIC_MINE, draftShift, settleShift,
+  draftShift, settleShift,
   type IndustryState, type RatesResult, type ResourceId, type ShiftInput,
 } from '@atg/shared';
 import { routeValue } from '../i18n/issuedNames';
@@ -64,10 +65,9 @@ export function ShiftForecast({ shift, idle, buildingId, order, preview, optimal
   const run = (given: Order, trained = false) => previewShift(shift, buildingId, given, line, trained);
   const draft = preview ?? run(order);
   const empty = draft.industries.find(i => i.buildingId === buildingId)?.limiting === 'no_team';
-  // A new stop costs the mine its current output on every line. Once
-  // stopped, the standing forecast shows the potential at full speed.
-  const stopping = post?.recipe === GENERIC_MINE.recipe && post.runPct > 0 && order.runPct === 0;
-  const paused = order.runPct === 0 && !stopping && !empty;
+  // A new stop shows the loss on every line. Only a standing pause
+  // shows the potential at full speed, and it still needs a crew.
+  const paused = order.runPct === 0 && !post?.runPct && !empty;
   const standing = !post || paused;
   const shown = paused ? { ...order, runPct: 100 } : order;
   // A recovery example must never replace the zero on the actual order.

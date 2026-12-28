@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
+/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
@@ -47,8 +49,18 @@ describe('The forecast of a team (§14.140)', () => {
     expect(steel[3]).toMatch(/^\+/);
   });
 
-  it('says why a paused line gives nothing and what it would give', async () => {
+  it('previews the lost output and saved inputs of a new stop on any recipe', async () => {
     await open({ workforce: 100, runPct: 0 });
+    for (const row of rows()) {
+      expect(Number(row[1])).toBeGreaterThan(0);
+      expect(row[2]).toBe('0');
+      expect(row[3]).toBe('−' + row[1]);
+    }
+    expect(said()).toContain('After Apply');
+  });
+
+  it('says why a paused line gives nothing and what it would give', async () => {
+    await open({ workforce: 100, runPct: 0 }, { shift: shift(0, [{ ...smelter, runPct: 0 }]) });
     expect(said()).toContain('Paused at 0%. At 100% it would give');
     const full = draftShift(shift(), { buildingId: 's', workforce: 100, runPct: 100 });
     expect(rows().find((r) => r[0]!.includes('Light steel'))!.at(-1)).toBe(two(perDay(full, 'steel_l')));

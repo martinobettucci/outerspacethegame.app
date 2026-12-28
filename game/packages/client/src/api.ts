@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
@@ -83,7 +84,7 @@ import { acknowledge } from './audio/orders';
 import type {
   Archetype,
   DevClockReading,
-  BuildingKey,
+  BuildingKey, StoppedIndustry,
   PlanetIntel,
   TechNodeKey,
 } from '@atg/shared';
@@ -158,7 +159,7 @@ export interface Me {
   timeScale: number;
   player: { id: string; displayName: string; politics: Archetype };
   localRegistry?:boolean;
-  planets: { id: string; name: string; awaitingFounders?:boolean; orbital?:boolean; uncrewedIndustries?: BuildingKey[] }[];
+  planets: { id: string; name: string; awaitingFounders?:boolean; orbital?:boolean; uncrewedIndustries?: StoppedIndustry[] }[];
 }
 
 export interface StargateView {

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -88,7 +89,7 @@ import {
   COLONY_ESTABLISH_HOURS,
   COLONY_GRACE_DAYS,
   minimumEmbarkation,
-  TRACE_MINING_T_PER_DAY, BASIC_RESOURCES, GENERIC_MINE,
+  TRACE_MINING_T_PER_DAY, BASIC_RESOURCES, GENERIC_MINE, levelThreeMineCrew,
   EFFICIENCY_FLOOR,
   industryEfficiency,
   EFFICIENCY_MU,
@@ -255,6 +256,7 @@ export const CODEX_FACTS = {
   traceRatePerDay: TRACE_MINING_T_PER_DAY,
   basicMaterials: BASIC_RESOURCES.length,
   genericMine: GENERIC_MINE,
+  levelThreeMineCrew,
   workedSeam: BUILDINGS.mine.batchesPerDayByLevel![GENERIC_MINE.level - 1]!,
   // Efficiency & employment
   efficiencyPeakU: EFFICIENCY_MU,

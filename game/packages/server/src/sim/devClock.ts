@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 */
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type pg from 'pg';
@@ -74,7 +75,7 @@ async function append(db: pg.PoolClient, s: DevClockReading) {
   );
 }
 
-async function sample(db: pg.PoolClient, base: number) {
+async function sample(db: pg.PoolClient, base: number, start = true) {
   const { rows } = await db.query(
     'SELECT revision, base, speed, wall_ms, world_ms, remainder, seen_ms FROM dev_clock ORDER BY revision',
   );
@@ -90,8 +91,8 @@ async function sample(db: pg.PoolClient, base: number) {
   const wallMs = Number(stamp.wall_ms);
   if (!last) {
     const reading = { revision: 1, base, speed: base, wallMs, nowMs: wallMs, remainder: 0 };
-    await append(db, reading);
-    return { history: [reading], reading };
+    if (start) await append(db, reading);
+    return { history: start ? [reading] : [], reading };
   }
   const seen = Number(rows.at(-1).seen_ms);
   const reading = advanceClock(last, Math.max(wallMs, seen));
@@ -99,6 +100,25 @@ async function sample(db: pg.PoolClient, base: number) {
     await db.query('UPDATE dev_clock SET seen_ms = $1 WHERE revision = $2', [wallMs, last.revision]);
   }
   return { history, reading };
+}
+
+function inClock<T>(clock: ClockScope, work: () => Promise<T>) {
+  if (!scope) {
+    scope = new AsyncLocalStorage<ClockScope>();
+    gameNow = () => currentClock()?.nowMs ?? Date.now();
+  }
+  return scope.run(clock, work);
+}
+
+// @spec docs/BACKLOG.md#O5-41 | docs/SCHEMA.md §163 | docs/DAT.md §§14.174, 14.185
+/** A migration already holds the clock lock. Share its transaction and
+ * the saved calendar with every service, without starting a new dial. */
+export async function withSavedClock<T>(
+  pool: pg.Pool, db: pg.PoolClient, base: number, work: (nowMs: number) => Promise<T>,
+) {
+  const clock = await sample(db, base, false);
+  const settle = () => work(clock.reading.nowMs);
+  return clock.history.length ? inClock({ pool, db, ...clock }, settle) : settle();
 }
 
 /** A turn is a single autocommitted write, after authentication and validation.
@@ -135,11 +155,7 @@ export function withGameClock<T>(
       await db.query('SELECT pg_advisory_lock(727091)');
       broken = false;
       const clock = await sample(db, config.TIME_SCALE);
-      if (!scope) {
-        scope = new AsyncLocalStorage<ClockScope>();
-        gameNow = () => currentClock()?.nowMs ?? Date.now();
-      }
-      return await scope.run({ pool, db, ...clock }, work);
+      return await inClock({ pool, db, ...clock }, work);
     } finally {
       if (!broken) {
         try {

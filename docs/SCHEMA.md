@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
+<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
@@ -1249,7 +1250,7 @@ After use restore code and backup together to preserve the two censuses.
 
 `bodies.uncrewed_industries text[] NOT NULL DEFAULT '{}'` is the sorted
 set of active building kinds stopped for lack of hands at settlement.
-The index reads it for the owner. It never sets a rate. New worlds start
+The separator has its own key (§163). The index reads it for the owner. It never sets a rate. New worlds start
 empty and the normal first settlement fills it.
 
 Back up the universe, finish due events and stop writes. Use the same
@@ -1342,3 +1343,16 @@ that leaving and returning on a different course conveys no docking right.
 A change of owner, wreck, storage or carriage clears an escort's stamp.
 The saved simulation queue owns the deadlines. A return migration refuses
 while any commander is away. Run it with writers stopped and a backup.
+
+### 163 — Generic mine shifts (O5.41)
+
+`163_generic_mine_shifts.sql` takes the timeline lock. The game migrator
+settles open owned planets with an active generic mine under the normal
+world locks, at one instant of the saved clock. The stored stock and
+deposit lines run through that boundary, even during an interruption.
+The same transaction writes the next rates, events and owner index (§156).
+Its sorted text keys include `generic_mine` for the stopped separator.
+No new column or assignment. Keep sleeping worlds, waiting founders
+and work in progress on their own clocks. Finish due events, stop writes
+and back up before migration. Use the universe time scale. Roll back by
+restoring that backup with its matching code.

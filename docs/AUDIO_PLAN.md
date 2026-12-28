@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
@@ -936,7 +937,7 @@ Keep fire, repair and construction on their own strips. The moving pumps,
 taps, sampler, footsteps and water contacts follow §15.
 
 Pits and gas wells follow the same brake, level and rate as water. The
-automatic sorter uses the site activity even without a team. Its building loop takes
+rotary separator falls silent with no team on either view. Its building loop takes
 0.8 of that level at 0.74 + 0.13 × A. In the close view the rotor follows
 its moving mouth at 1.14 × (0.74 + 0.26 × A) and rises at each discharge.
 
@@ -1002,7 +1003,7 @@ LUFS for loops and dBFS at the peak for singles. The paths start in
 | 08 | `machine/fan` | Axial cooling blades moving air through a steel guard, 2 m | loop 10 s | −25 | Well fans at 72 rpm, water condenser pair at 72 and −69 rpm, while turning |
 | 09 | `machine/relief` | Dry turbulent gas escaping a relief stack, 4 m | loop 10 s | −25 | Each well vent follows its own flare and plume, cycle fractions 0–0.67 with offsets 0, 0.12, 0.5 |
 | 10 | `machine/bottle` | Compressed gas flowing through a braided hose, 2 m | loop 10 s | −25 | Well outlet, sealed flow 9.3–11 s only |
-| 11 | `machine/separator` | Rotary steel bearing carrying a skirt of mineral grains, 3 m | loop 10 s | −23 | Automatic mine distributor, one revolution in 7.5 s, grain over each of twelve mouths within 0.045 rad |
+| 11 | `machine/separator` | Rotary steel bearing carrying a skirt of mineral grains, 3 m | loop 10 s | −23 | Rotary mine distributor, one revolution in 7.5 s, grain over each of twelve mouths within 0.045 rad |
 | 12 | `machine/irrigation` | Thin wet feed running through planted gutters, 2 m | loop 10 s | −24 | Each farm line at the terraces it feeds, including liquid culture, while supplied |
 | 13 | `machine/dose` | Small peristaltic doser and viscous fluid in narrow tubes, 2 m | loop 10 s | −25 | Farm L3 paired dosing heads while their feed moves, third fitted food or first if fewer |
 | 14 | `machine/shutter` | Ribbed metal shutter in rubber guides, 2 m | loop 10 s | −24 | At each farm door, lift 1–3 and close 13–15 s |

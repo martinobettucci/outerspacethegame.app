@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
+<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
@@ -3117,9 +3118,9 @@ retool list contains this recipe. The level remains at its ceiling.
 
 **One source, twelve flows.** The shared rule posts each basic resource,
 including a zero line when paused. The daily figure for the machine is
-the sum. Each line uses the ordinary trace rate times run fraction and
-storage brake on a producing natural world. Neither efficiency, trades,
-crew training nor the presence of a deposit alters the trace. There is
+the sum. Each line uses the trace rate times industrial efficiency,
+run fraction and storage brake on a producing natural world (§14.185).
+Trades, training and the presence of a deposit leave this base intact. There is
 no deposit debit or crystal. The same lines feed consumers, stock edges,
 ledger, shift previews and the first ore warning. The idle post forecasts
 the new output during works, while the review excludes the former mine's
@@ -3532,7 +3533,7 @@ as specified in [MOVEMENTS](MOVEMENTS.md#forty-buildings-in-view).
 
 Use §14.165 for both views. The building id owns the drive. The chosen recipe, level and ordered list of fitted foods own the geometry. A change of load, a line switch or a shortage leaves the geometry in place. In a farm the building reading supplies common services and each fitted food takes its share of the same visible interval. A food that is off, refitting or without effective output takes zero. An input restriction on one food can coexist with positive output on another. Never use a global shortage as a stop for its neighbours.
 
-Use served effective batches over nominal capacity, square root capped at one, then multiply by remaining integrity once. Reject a closed, empty, abandoned or repairing site. An absent team gives zero served batches (§14.173). The automatic separator uses the shared daily total without a crew gate. No production calculation, deposit debit or simulated delivery is added. A works crew never powers a production tool. For sound, identify each food by site and food, follow the automatic distributor on the plot and the active outlet on the open drum and let the existing listener choose the view.
+Use served effective batches over nominal capacity, square root capped at one, then multiply by remaining integrity once. Reject a closed, empty, abandoned or repairing site. An absent team gives zero served batches (§14.173). The rotary separator uses the served total over the shared daily ceiling. No production calculation, deposit debit or simulated delivery is added. A works crew never powers a production tool. For sound, identify each food by site and food, follow the rotary distributor on the plot and the active outlet on the open drum and let the existing listener choose the view.
 
 For an active farm with output on several lines, take the site speed times the square root of the share of each line in total delivered output. The squares sum to the squared site speed. A line with no supply holds its phase and goes dark. A switch can leave the total unchanged. Advance the listener revision when any one bearing changes activity. Keep the pose and read the sound and lights even under Reduce. See [AUDIO_PLAN §14.2](AUDIO_PLAN.md#142-what-sounds-and-where).
 
@@ -3842,8 +3843,8 @@ For repeatable inspection, the development yard accepts the nine service entries
 The only test for an empty industrial shift is `industryEfficiency(u)` in
 the shared formulas. Use the actual utilisation after `settleShift` counts
 attendance and standby, before display rounding. A zero result closes the
-recipe, including ordinary trace extraction. The generic separator uses its
-own flat rate. Both generators and the service bell are independent.
+recipe, including ordinary trace extraction and the generic separator.
+Both generators and the service bell are independent.
 
 `computeRates` returns zero batches, zero inputs and outputs, no deposit
 draw and `no_team` on a runnable recipe with no hands. A dry seam stays dry.
@@ -4238,3 +4239,30 @@ for an appointment eight game days ahead. Prefer a clear route to avoid
 a stop on the demonstration flight. Both captains fuel their first hauler
 at their home port. An answered announcement opens the channel, its author
 withdraws the notice, and neither side has signed a meeting.
+
+## 14.185 — A crew for the generic mine (O5.41)
+
+Keep one level 3 post through conversion (§14.153). In `computeRates`
+use `industryEfficiency` once with the unrounded share at work (§14.173).
+Only ordinary extraction of a missing material uses the flat single-trace
+option. Multiply the generic base by the same bell as a worked seam, the
+run fraction and the common storage brake. Report twelve gross lines,
+their sum as effective batches and `no_team` with no hands. With a team
+the ceiling is 24 T per game day. No deposit, training or other production
+bonus enters this basket. Local consumers, power accounts, paid works,
+storage edges and projections read the same settlement.
+
+For the comparison change only the recipe in the current shift and settle
+again. Keep the assigned crew. Read attendance separately from each
+settlement, since silicon supplied to a cell plant can wake workers on
+standby. Show the recommendation and the output with that attendance.
+A paid conversion can open empty. The owner index distinguishes `generic_mine` from `mine`. The surface alert opens the
+crew field even when oxygen is plentiful. A shortage also names this
+source. Only confirmed output drives the arm, drum, lamps and sound.
+
+At migration 163 take one universe instant under the timeline lock
+(SCHEMA §163). On open owned worlds with active generic mines, settle
+the saved rates through this instant before replacing them and their
+next events. Keep the roster unchanged, including empty posts. A sealed
+world keeps its clock until wake-up. A conversion in progress uses the
+same rule at delivery.

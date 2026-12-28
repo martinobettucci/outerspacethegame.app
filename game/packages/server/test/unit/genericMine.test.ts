@@ -1,8 +1,12 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 | docs/BALANCE_LOG.md Round 84 */
+/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 | docs/BALANCE_LOG.md Round 84 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/SCHEMA.md §147 | docs/MANUAL_PLAN.md §10.134 */
 /** @verifies docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §6.0 */
 import { afterEach, describe, expect, it } from 'vitest';
 import type pg from 'pg';
-import { BASIC_RESOURCES, GENERIC_MINE, genericMineBlock, newWork, outlook, planetTechAvailability, refusals } from '@atg/shared';
+import { BASIC_RESOURCES, GENERIC_MINE, computeRates, genericMineBlock, newWork, outlook, planetTechAvailability, refusals } from '@atg/shared';
+import { evalLazy } from '../../src/sim/lazy.js';
+import { storageReading } from '../../src/sim/production.js';
 import { loadProductionSnapshot } from '../../src/sim/rebase.js';
 import { seamAccounts } from '../../src/db/seamProof.js';
 import { rollStarterPlanet } from '../../src/gen/rolls.js';
@@ -14,8 +18,8 @@ const deployed = config.TIME_SCALE;
 afterEach(() => { config.TIME_SCALE = deployed; });
 
 describe('a permanent mine', () => {
-  it('draws two short ore deposits that can be worked to exhaustion by the demonstration', () => {
-    expect(seamAccounts).toHaveLength(2);
+  it('draws three short seams for the choice, the working separator and the empty one', () => {
+    expect(seamAccounts).toHaveLength(3);
     const seams = seamAccounts.map(({ email }) => {
       const seed = 'atg-dev-universe-0001:starter:' + email;
       const world = rollStarterPlanet(seed);
@@ -23,7 +27,7 @@ describe('a permanent mine', () => {
       expect(planetTechAvailability(seed).maxLevel.get('mine')).toBe(GENERIC_MINE.level);
       return world.deposits.find(d => d.resource === 'ore')!.initialT;
     });
-    expect(seams).toEqual([1203, 1202]);
+    expect(seams).toEqual([1203, 1202, 1201]);
   });
 
   it('gives both sides of the order the same named refusal', () => {
@@ -69,6 +73,7 @@ describe('a permanent mine', () => {
   it.each([1, 3600])('reads the new flows at the due instant before the worker runs at ×%i', async speed => {
     config.TIME_SCALE = speed;
     const day = dayMs(), end = 3 * day, epoch = new Date(0);
+    let workforce = 175;
     // A read-only snapshot, still holding the concession on disk. A second
     // site needs lithium, supplied only by the mine when it comes on line.
     const order = (id: string, cost: Parameters<typeof newWork>[0], ms: number) => ({
@@ -87,7 +92,7 @@ describe('a permanent mine', () => {
       }));
       if (sql.includes('FROM deposits')) return [{ resource: 'ore', initial_t: 1000, amount_t: 900, rate_t_per_day: 0, as_of: epoch }];
       if (sql.includes('FROM buildings')) return [{ id: 'mine', key: 'mine', level: 3, status: 'constructing',
-        recipe: 'extract:ore', run_pct: 100, workforce: 175, config: { genericMine: true }, staffed_at: epoch }];
+        recipe: 'extract:ore', run_pct: 100, workforce, config: { genericMine: true }, staffed_at: epoch }];
       if (sql.includes('FROM works')) return account;
       if (/FROM (sleeping_worlds|ships|npcs|port_receipts)/.test(sql)) return [];
       throw Error('Unexpected query ' + sql);
@@ -110,6 +115,51 @@ describe('a permanent mine', () => {
     expect(later.stocks.uranium).toBeCloseTo(2, 8);
     expect(later.deposits.ore).toBe(900);
     expect(later.works.works[0]).toMatchObject({ id: 'shop', state: 'running', doneMs: day });
+
+    workforce = 0;
+    for (const ms of [end, end + day]) {
+      const idle = (await at(ms))!;
+      expect(idle.buildings[0]).toMatchObject({ workforce: 0, status: 'active', recipe: GENERIC_MINE.recipe });
+      expect(idle.rates.industries[0]).toMatchObject({ limiting: 'no_team', effBatchesPerDay: 0 });
+      expect(idle.stocks.ore).toBeCloseTo(42, 8);
+      expect(idle.stocks.lithium ?? 0).toBe(0);
+      expect(idle.stocks.uranium ?? 0).toBe(0);
+      expect(idle.deposits.ore).toBe(900);
+      expect(idle.works.works[0]).toMatchObject({ id: 'shop', doneMs: 0 });
+    }
+  });
+
+  it.each([1, 3600])('projects every storage edge of Round 84 from the delivered basket at ×%i', speed => {
+    const day = 86_400_000 / speed;
+    for (const [storageCapT, first, second, full] of [
+      [800, 23.33, 28.33, 36.58], [1000, 29.17, 35.42, 45.72], [1200, 35, 42.5, 54.87],
+    ] as const) {
+      const reading = (workforce: number, runPct: number, stored: number, ms: number) => {
+        const stocks = { ore: stored }, rates = computeRates({
+          planetMultiplier: 1, population: 0, storageCapT, stocks, deposits: {},
+          industries: [{ key: 'mine', buildingId: 'site', recipe: GENERIC_MINE.recipe, level: 3,
+            runPct, workforce, baseBatchesPerDay: 40 }],
+        });
+        return { next: storageReading({ rates, stocks, storageCapT, pooledT: 0 }, ms, speed).storageNext,
+          rate: rates.industries[0]!.effBatchesPerDay };
+      };
+      expect(reading(0, 100, 0, 0)).toEqual({ rate: 0, next: { u: 0.7, atMs: null } });
+      for (const [hands, run, factor] of [[175, 100, 1], [175, 50, 0.5], [87.5, 100, Math.exp(-0.5)]] as const) {
+        let amount = 0, asOfMs = 0;
+        for (const [u, days] of [[0.7, first], [0.85, second], [1, full]] as const) {
+          const { next, rate } = reading(hands, run, amount, asOfMs);
+          expect(next?.u).toBe(u);
+          const edge = next!.atMs!;
+          expect(edge * factor / day).toBeCloseTo(days, 2);
+          const line = { amount, ratePerDay: rate, asOfMs };
+          expect(evalLazy(line, edge - 1, speed)).toBeLessThan(u * storageCapT);
+          amount = evalLazy(line, edge, speed);
+          expect(amount).toBeGreaterThanOrEqual(u * storageCapT - 1e-9);
+          asOfMs = edge;
+        }
+        expect(reading(hands, run, amount, asOfMs)).toEqual({ rate: 0, next: null });
+      }
+    }
   });
 
   it('demolishes for half the real payment, including the works only once', () => {

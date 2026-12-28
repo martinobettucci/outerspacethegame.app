@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
@@ -262,23 +263,25 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
     // At 0 % the building is paused, unless what stops it would still do so after.
     if (runFrac === 0 && brake > 0) limiting = 'paused';
 
+    // @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185
+    // Only an ordinary mine on a missing seam skips the bell. All twelve
+    // outputs of the separator share the actual level 3 shift.
+    const resource = ind.recipe.startsWith('extract:') ? ind.recipe.slice('extract:'.length) as ResourceId : null;
+    const isTrace = resource !== null && !(resource in input.deposits);
+    const eWork = industryEfficiency(workforceU, isTrace);
+    if (eWork === 0) limiting = 'no_team';
     const trace = !input.artificial && input.planetMultiplier > 0
-      ? TRACE_MINING_T_PER_DAY * runFrac * brake : 0;
+      ? TRACE_MINING_T_PER_DAY * eWork * runFrac * brake : 0;
     if (ind.key === 'mine' && ind.level === GENERIC_MINE.level && ind.recipe === GENERIC_MINE.recipe) {
       // One source, twelve simultaneous flows. No fromDeposit, even above a rich seam.
       flows.push({
         buildingId: ind.buildingId, inputs: {},
         outputs: Object.fromEntries(BASIC_RESOURCES.map(resource => [resource, trace])),
-        potential: trace * BASIC_RESOURCES.length, workforceU,
-        limiting: limiting === 'understaffed' ? 'ok' : limiting,
+        potential: trace * BASIC_RESOURCES.length, workforceU, limiting,
       });
       continue;
     }
 
-    const resource = ind.recipe.startsWith('extract:') ? ind.recipe.slice('extract:'.length) as ResourceId : null;
-    const isTrace = resource !== null && !(resource in input.deposits);
-    const eWork = industryEfficiency(workforceU, isTrace);
-    if (eWork === 0) limiting = 'no_team';
     const team = teamWork(input.team ?? { forged: 0, vess: 0 }, ind.staffedDays ?? Infinity, input.maintained ?? 1);
     if (resource !== null) {
       const hasDeposit = (input.deposits[resource] ?? 0) > EMPTY;
@@ -297,7 +300,7 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
       }
       // An ordinary mine needs hands even on traces (§3.3).
       const rate = isTrace
-        ? trace * eWork
+        ? trace
         : base * eWork * runFrac * input.planetMultiplier * brake * team.output;
       flows.push({
         buildingId: ind.buildingId,

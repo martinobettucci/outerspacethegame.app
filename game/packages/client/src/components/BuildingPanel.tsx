@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -110,7 +111,7 @@ import {
   PEOPLE_UNIT,
   beyondWorld,
   PROBE,
-  EFFICIENCY_MU,
+  recommendedCrew, levelThreeMineCrew,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDocks } from '../api.js';
 import {resourceName,type Language} from '../i18n/terms';
@@ -143,7 +144,8 @@ import { mineWords, siteName } from '../i18n/genericMine';
 import { sitePicture } from '../scenes/three/siteActivity';
 import { MineOrder, MineOutputs } from './GenericMine';
 import { previewShift, ShiftForecast } from './ShiftForecast';
-import { teamAdvice } from '../i18n/noTeam';
+import { noTeam, teamAdvice } from '../i18n/noTeam';
+import { focusCrew } from './teamWatch';
 import { routeValue } from '../i18n/issuedNames';
 
 function costText(cost: CostBundle, lang:Language): string {
@@ -436,6 +438,8 @@ export function BuildingPanel({
   const handled: string[] = building.lines?.map((line) => line.recipe) ?? routeResources(building.recipe ?? '');
   const generic = building.recipe === GENERIC_MINE.recipe;
   const converting = building.works?.kind === 'generic';
+  const bestCrew = world && building.key === 'mine' && building.level === GENERIC_MINE.level
+    ? levelThreeMineCrew(world.population) : recommendedCrew(building.workforceOptimal);
   const limitWords = (limit: string) => limit.startsWith('input:')
     ? `${t.planet.inputStarved} ${term(lang, limit.slice(6))}`
     : (t.planet.limiting[limit] ?? limit);
@@ -555,7 +559,6 @@ export function BuildingPanel({
         <StorageCurve storage={storage} lang={lang} />
       )}
       {building.lines && <FarmLines building={building} levelCap={levelCap} lang={lang} orders={farmOrders} />}
-      {generic && <MineOutputs ledger={world?.ledger} site={building} lang={lang} />}
       {!generic && building.key === 'mine' && building.level === GENERIC_MINE.level && world && onGenericMine &&
         <MineOrder world={world} site={building} lang={lang} ask={onGenericMine} />}
       {building.status !== 'retooling' && building.recipe && !building.lines && !generic && !converting && (
@@ -607,6 +610,12 @@ export function BuildingPanel({
           )}
         </p>
       )}
+
+      {generic && building.limiting === 'no_team' && (
+        <button type="button" className="ls-button ls-button--block" data-action="assign-crew"
+          onClick={() => focusCrew(panel.current)}>{noTeam[lang].edit}</button>
+      )}
+      {generic && <MineOutputs ledger={world?.ledger} site={building} lang={lang} />}
 
       {building.key === 'spaceport' && building.landing && (
         <section aria-label={t.planet.landingPolicy} data-room-desk="landing" className="ls-section">
@@ -1459,15 +1468,14 @@ export function BuildingPanel({
             {(workforce !== building.workforce || runPct !== building.runPct) && <span>{legends.preview}</span>}
             <HelpMark topic="shift" />
           </div>
-          {(generic || converting) && <p className="service-rule">{mineWords[lang].rule}</p>}
-          {!generic && !converting && building.workforceOptimal > 0 && <p className="service-rule">
-            {legends.industryBest(formatPeople(lang, Math.round(building.workforceOptimal * EFFICIENCY_MU)))}
+          {building.workforceOptimal > 0 && <p className="service-rule">
+            {(generic || converting ? mineWords[lang].rule : legends.industryBest)(formatPeople(lang, bestCrew))}
           </p>}
-          {!generic && !converting && building.workforceU !== null && (
+          {(building.workforceU !== null || forecast) && (
             <EfficiencyCurve
               u={forecast?.workforceU ?? (workforce !== building.workforce && building.workforceOptimal > 0
-                ? workforce / building.workforceOptimal : building.workforceU)}
-              label={term(lang, building.key)}
+                ? workforce / building.workforceOptimal : building.workforceU ?? 0)}
+              label={siteName(lang, building)}
             />
           )}
           <label className="ls-field production-workforce">
@@ -1507,7 +1515,7 @@ export function BuildingPanel({
           {!illegalShift && world && (
             <ShiftForecast shift={world.shift ?? null} idle={world.idle ?? []} buildingId={building.id}
               order={{ workforce, runPct }} preview={preview}
-              optimal={Math.round(building.workforceOptimal * EFFICIENCY_MU)} limit={crewLimit}
+              optimal={bestCrew} limit={crewLimit}
               limitWords={limitWords}/>
           )}
           <button

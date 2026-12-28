@@ -1,8 +1,13 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
+/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @verifies docs/BACKLOG.md#O5-34 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §19 */
 /** prepareCareer.ts seam at TIME_SCALE=3600. One title per fresh history.
  * Start on the home screen and read the name to type from the review. */
-import { BASIC_RESOURCES, GENERIC_MINE, resourceName } from '@atg/shared';
+import {
+  BASIC_RESOURCES, GENERIC_MINE, STARTER_POP, industryEfficiency, jobsOptimal, levelThreeMineCrew, people, resourceName,
+} from '@atg/shared';
+import { noTeam } from '../../client/src/i18n/noTeam';
 import { expect as assertion, test, type Locator } from '@playwright/test';
 import { aboard } from './channelSteps';
 import { VIEWS, LANGUAGES, wheelIn } from './views';
@@ -26,7 +31,7 @@ const words = {
 
 for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
   test(`generic mine on a dry seam · ${size} ${lang}`, async ({ browser }, info) => {
-    test.setTimeout(360_000);
+    test.setTimeout(480_000);
     const w = words[lang], errors: string[] = [];
     const context = await browser.newContext({ ...options, baseURL: info.project.use.baseURL });
     const page = await context.newPage();
@@ -58,11 +63,14 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await press(button(monitor, w.back));
       await expect(monitor).toHaveCount(0);
     };
+    const number = (value: number, min = 0) => value.toLocaleString(lang,
+      { minimumFractionDigits: min, maximumFractionDigits: 2 });
     const outputs = async (scope: Locator, total: number) => {
       const section = scope.locator('.mine-yield'), list = section.locator('li');
       await expect(list).toHaveCount(BASIC_RESOURCES.length);
       for (const good of BASIC_RESOURCES) await expect(section).toContainText(resourceName(lang, good));
-      await expect(section.locator('p b')).toHaveText(total + (lang === 'fr' ? ',00 T' : '.00 T'));
+      await expect(section.locator('p b')).toHaveText(number(total, 2) + ' T');
+      await expect(list.locator('b')).toHaveText(BASIC_RESOURCES.map(() => number(total / BASIC_RESOURCES.length, 2) + ' T'));
       await fits(section);
     };
 
@@ -97,16 +105,58 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     await wheelTo(action);
     await fits(panel);
     await shot('01-choice');
-    await press(action);
+    const crew = panel.locator('.production-workforce input'), applyShift = button(panel, w.apply);
+    const initial = Number(await crew.inputValue());
+    expect(initial).toBeGreaterThan(0);
+    const staff = async (workers: number) => {
+      await wheelTo(crew);
+      await press(crew);
+      await page.keyboard.press('Control+a');
+      await page.keyboard.type(String(workers));
+      await expect(crew).toHaveValue(String(workers));
+      await expect(applyShift).toHaveAttribute('data-preview', 'true');
+      await wheelTo(applyShift);
+      await press(applyShift);
+      await expect(applyShift).toHaveAttribute('data-preview', 'false');
+      await expect(crew).toHaveValue(String(workers));
+    };
+    const best = people(levelThreeMineCrew(STARTER_POP), lang);
     const review = page.getByTestId('spend-review'), glass = review.locator('.unlock-body');
+    // Read the irreversible choice twice. Sending nobody must promise nothing.
+    await staff(0);
+    await wheelTo(action);
+    await press(action);
     const confirm = review.locator('.unlock-confirm'), compare = review.locator('[data-part="mine-change"]');
     await expect(review.locator('.unlock-cancel')).toBeFocused();
+    const rule = compare.locator('.mine-crew');
+    await expect(rule).toContainText(best);
+    await expect(compare).toContainText(noTeam[lang].stop);
+    await expect(compare.locator('tbody tr').nth(1).locator('td')).toHaveText(['0 T', '0 T']);
+    await outputs(review, 0);
+    await wheelIn(glass, rule);
+    await shot('01-no-crew');
+    await page.keyboard.press('Escape');
+    await expect(review).toHaveCount(0);
+
+    // Keep the depot teams. This starter is below the population threshold
+    // where the staffing curve changes, so the posted crew fixes the rate.
+    const posted = Math.min(initial, Number(await crew.getAttribute('max')));
+    expect(posted).toBeGreaterThan(0);
+    await staff(posted);
+    const daily = GENERIC_MINE.totalPerDay * industryEfficiency(posted / jobsOptimal('mine', GENERIC_MINE.level, STARTER_POP));
+    await wheelTo(action);
+    await press(action);
     await expect(compare).toContainText(w.permanent);
-    await expect(compare.locator('tbody tr').nth(1).locator('td')).toHaveText(['0 T', '24 T']);
+    await expect(rule).toContainText(best);
+    await expect(compare.locator('tbody tr').nth(1).locator('td')).toHaveText(['0 T', number(daily) + ' T']);
+    await expect(compare.locator('tbody tr').nth(2).locator('td')).toHaveText([people(posted, lang), people(posted, lang)]);
     await expect(compare.locator('tbody tr').last().locator('td').first()).toHaveText('0 T');
-    await outputs(review, GENERIC_MINE.totalPerDay);
+    await outputs(review, daily);
     await fits(glass);
+    await wheelIn(glass, rule);
     await shot('02-before-after');
+    await wheelIn(glass, compare.locator('tbody tr').nth(2));
+    await shot('02-crew-and-yield');
     await page.keyboard.press('Escape');
     await expect(review).toHaveCount(0);
     await press(action);
@@ -145,11 +195,34 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     await returnToPanel();
     await expect(panel.getByRole('button', { name: w.retool })).toHaveCount(0);
     await expect(action).toHaveCount(0);
-    await outputs(panel, GENERIC_MINE.totalPerDay);
+    await outputs(panel, daily);
     await wheelTo(panel.locator('.mine-yield strong'));
     await shot('11-all-materials');
     await wheelTo(panel.locator('.mine-yield p b'));
     await shot('11-total');
+
+    const alarm = page.locator('.site-alarm[data-state="no-team"]').filter({ hasText: w.mine });
+    await staff(0);
+    await outputs(panel, 0);
+    await expect(panel.locator('.ls-limiting-line')).toContainText(noTeam[lang].stop);
+    await wheelTo(panel.locator('[data-action="assign-crew"]'));
+    await shot('11-no-team');
+    await readMachine(false, '11-stopped-drum');
+    await returnToPanel();
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(alarm).toContainText(noTeam[lang].stop);
+    await shot('11-planet-alert');
+    await press(alarm);
+    await expect(crew).toBeFocused();
+    await expect(crew).toBeInViewport();
+    await expect(crew).toHaveValue('0');
+    await shot('11-crew-from-alert');
+    await staff(posted);
+    await expect(alarm).toHaveCount(0);
+    await outputs(panel, daily);
+    await readMachine(true, '11-restarted');
+    await returnToPanel();
 
     const tune = async (percent: number) => {
       const run = panel.getByRole('slider', { name: w.run, exact: true });
@@ -164,7 +237,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await fits(forecast);
       if (percent === 50) {
         const changes = forecast.locator('tbody tr td:nth-of-type(2)');
-        await expect(changes).toHaveText(BASIC_RESOURCES.map(() => '1'));
+        const each = daily / BASIC_RESOURCES.length * percent / 100;
+        await expect(changes).toHaveText(BASIC_RESOURCES.map(() => number(each)));
         await wheelTo(forecast.locator('tbody tr').nth(3));
         await shot('12-forecast');
         await wheelTo(forecast.locator('tbody tr').last());
@@ -177,7 +251,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await wheelTo(apply);
       await press(apply);
       await expect(page.locator('.planet-notice')).toHaveText(w.saved);
-      await outputs(panel, GENERIC_MINE.totalPerDay * percent / 100);
+      await outputs(panel, daily * percent / 100);
     };
     await tune(50);
     await tune(0);
@@ -215,6 +289,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     await expect(guide).toContainText(String(GENERIC_MINE.totalPerDay));
     await expect(guide).toContainText(GENERIC_MINE.hours + ' h');
     await expect(guide).toContainText(w.permanent);
+    await expect(guide).toContainText(best);
     await fits(guide);
     await wheelTo(guide.locator('p').first());
     await shot('16-codex');

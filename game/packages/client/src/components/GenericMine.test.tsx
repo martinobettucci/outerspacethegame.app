@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
+/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @verifies docs/BACKLOG.md#O5-34 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/DESIGN_GUIDE.md §§3.3, 6.0 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  BASIC_RESOURCES, GENERIC_MINE, emptyResidents, gatherFlows, refusals, resourceName, settleShift,
+  BASIC_RESOURCES, BUILDINGS, GENERIC_MINE, emptyResidents, gatherFlows, refusals, resourceName, settleShift,
   type IndustryState, type Language, type ShiftInput,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
@@ -12,18 +14,20 @@ import { PlanetSpends } from '../scenes/PlanetSpends';
 import { withStore } from '../testkit/fixtures';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
 import { LanguageScope } from '../i18n/session';
+import { noTeam } from '../i18n/noTeam';
 import { mineWords } from '../i18n/genericMine';
 import { readWorksite } from '../scenes/three/worksite/site';
 import { BuildingPanel, routeResources } from './BuildingPanel';
 import { ResourceLedger } from './ResourceLedger';
 import { ShiftForecast } from './ShiftForecast';
+import { shiftScope } from './shiftScope';
 
-const world = (recipe = 'extract:ore', runPct = 100, left = 0, stock = 0) => {
-  const post: IndustryState = { buildingId: 'site', key: 'mine', level: 3, recipe, workforce: 175, runPct, baseBatchesPerDay: 40 };
+const world = (recipe = 'extract:ore', runPct = 100, left = 0, stock = 0, workforce = 175, attending = 0) => {
+  const post: IndustryState = { buildingId: 'site', key: 'mine', level: 3, recipe, workforce, runPct, baseBatchesPerDay: 40 };
   const shift: ShiftInput = {
     world: { population: 1000, planetMultiplier: 1, stocks: { ore: stock, silicon: 24, carbon: 24 },
       deposits: { ore: left }, residents: { ...emptyResidents(), human: { children: 0, actives: 1000, seniors: 0 } } },
-    posts: [post], services: [], repairs: [], storageBaseT: 1000, depotBonusT: 0, actives: 1000, assigned: 175, attending: 0,
+    posts: [post], services: [], repairs: [], storageBaseT: 1000, depotBonusT: 0, actives: 1000, assigned: workforce, attending,
   };
   const { rates } = settleShift(shift);
   const building: PlanetBuilding = { ...post, ...rates.industries[0]!, key: 'mine', id: 'site', status: 'active', workforceOptimal: 250,
@@ -68,7 +72,7 @@ async function panel(planet: PlanetDetail, lang: Language) {
       site={readWorksite(planet, building, 3600)} building={building} scale={3600} ore={0} repairBlocked={false}
       gearInventory={{ items: [], capacity: 50, privateFree: 50, fabricating: [] }}
       storage={{ storageUsedT: 48, storageCapT: 1000, storagePooledT: 0, storageU: 0.048, storageNext: null }}
-      workforceAssignable={1000} workforceAssigned={175} maxLevelBySeed={3} onApply={idle} onLocate={idle}
+      workforceAssignable={1000} workforceAssigned={building.workforce} maxLevelBySeed={3} onApply={idle} onLocate={idle}
       onRepair={async () => {}} onLevelUp={idle} onDemolish={idle} onClose={idle} onAbandon={idle}
       onGenericMine={ask} onRetool={idle}
       colony={{ researched: true, issued: false, stored: 0, port: true, cost: {} }}
@@ -77,6 +81,84 @@ async function panel(planet: PlanetDetail, lang: Language) {
 }
 
 describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
+  it.each([[0, 0], [175, 175], [175, 50], [250, 0]] as const)(
+    'compares the live roster (%s posted, %s in class) with the recommendation before confirmation',
+    async (workers, pupils) => {
+      const planet = world('extract:ore', 100, 300, 48, workers, pupils);
+      await open(planet, lang);
+      const change = text('[data-part="mine-change"]');
+      expect(text('.mine-crew')).toContain(formatPeople(lang, 175));
+      expect(text('.mine-crew')).toContain(String(GENERIC_MINE.level));
+      expect(screen!.all('[data-part="mine-change"] tbody tr')[3]!.textContent).toContain(formatPeople(lang, workers - pupils));
+      expect(text('.mine-crew')).toMatch(lang === 'fr' ? /équipe/iu : /crew/iu);
+      expect(text('.mine-crew')).toMatch(lang === 'fr' ? /sans|personne/iu : /without|nobody/iu);
+      const none = workers === pupils;
+      if (none) expect(change).toContain(noTeam[lang].stop);
+      if (pupils === 175) expect(change).toContain(noTeam[lang].away);
+      const daily = none ? '0.00' : workers === 250 ? '3.25' : '20.38';
+      expect(text('.mine-yield p')).toContain((lang === 'fr' ? daily.replace('.', ',') : daily) + ' T');
+      expect(screen!.all('.mine-yield li')).toHaveLength(BASIC_RESOURCES.length);
+      expect(screen!.orders()).toHaveLength(0);
+    },
+  );
+
+  it('keeps today’s attendance distinct when the new silicon supplies cells for the posted Forged', async () => {
+    const planet = world();
+    const residents = emptyResidents();
+    residents.forged.actives = 250;
+    const shift = planet.shift!;
+    planet.population = shift.world.population = shift.actives = 250;
+    shift.world.residents = residents;
+    shift.world.stocks = { water: 10, crystal_hot: 10 };
+    shift.assigned = 225;
+    shift.posts = [...shift.posts, { buildingId: 'cells', key: 'fuelcell_plant', recipe: 'cells_from_hot',
+      level: 1, workforce: 50, runPct: 100, baseBatchesPerDay: BUILDINGS.fuelcell_plant.batchesPerDayByLevel![0]! }];
+    const current = settleShift(shift);
+    expect(current.hands).toBe(0);
+    Object.assign(planet.buildings[0]!, current.rates.industries[0]);
+    planet.ledger = gatherFlows(current.rates.flows);
+    await open(planet, lang);
+    const rows = screen!.all('[data-part="mine-change"] tbody tr');
+    const people = (row: number) => Array.from(rows[row]!.children).slice(1).map(cell => cell.textContent);
+    expect(people(2)).toEqual([formatPeople(lang, 175), formatPeople(lang, 175)]);
+    expect(people(3)).toEqual([formatPeople(lang, 0), formatPeople(lang, 175)]);
+    expect(text('.mine-yield p')).toContain(lang === 'fr' ? '24,00 T' : '24.00 T');
+    expect(screen!.orders()).toHaveLength(0);
+  });
+
+  it('names the staffed separator in the shift chart and removes its marker at zero attendance', () => {
+    const view = (attending: number) => shiftScope({
+      ...world(GENERIC_MINE.recipe, 100, 0, 0, 175, attending),
+      workforceAssignable: 1000, planetEfficiency: 1,
+    }, lang);
+    expect(view(0).markers).toMatchObject([{ id: 'site', name: mineWords[lang].name + ' · 1', u: 0.7, e: 1 }]);
+    expect(view(50).markers[0]?.u).toBe(0.5);
+    expect(view(175).markers).toEqual([]);
+  });
+
+  it('shows a stopped separator on the curve, with the direct route to its crew', async () => {
+    await panel(world(GENERIC_MINE.recipe, 100, 0, 0, 0), lang);
+    expect(text('.ls-limiting-line')).toContain(noTeam[lang].stop);
+    expect(text('.production-tuning')).toContain(formatPeople(lang, 175));
+    expect(text('.ls-efficiency')).toContain('E = 0');
+    expect(text('.mine-yield p')).toContain(lang === 'fr' ? '0,00 T' : '0.00 T');
+    const edit = screen!.all('[data-action="assign-crew"]')[0]!;
+    await screen!.press(edit);
+    expect(screen!.focused()).toBe(screen!.all('.production-workforce input')[0]);
+    expect(screen!.orders()).toHaveLength(0);
+  });
+
+  it('shows the last worker leaving on every line before Apply and separates the example', async () => {
+    const planet = world(GENERIC_MINE.recipe);
+    screen = await mountScreen(<ShiftForecast shift={planet.shift!} idle={[]} buildingId="site"
+      order={{ workforce: 0, runPct: 100 }} optimal={175} limit={1000} />, undefined, lang);
+    expect(text('.shift-forecast__why')).toContain(noTeam[lang].stop);
+    expect(text('.shift-forecast__example')).toContain(formatPeople(lang, 175));
+    const forecast = screen.all('.shift-forecast tbody tr');
+    expect(forecast).toHaveLength(BASIC_RESOURCES.length);
+    for (const row of forecast) expect(Array.from(row.children).slice(1).map(cell => cell.textContent)).toEqual(['2', '0', '−2']);
+  });
+
   it('offers the full cost on dry ground, even with no ore', async () => {
     const ask = await panel(world(), lang);
     const key = screen!.all('[data-testid="generic-mine-review"]')[0]!;
@@ -170,7 +252,7 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     expect(routeResources(GENERIC_MINE.recipe)).toEqual(BASIC_RESOURCES);
     screen = await mountScreen(<>
       <ResourceLedger world={planet} lang={lang} />
-      <ShiftForecast shift={planet.shift!} idle={[]} buildingId="site" order={{ workforce: 0, runPct: 50 }} />
+      <ShiftForecast shift={planet.shift!} idle={[]} buildingId="site" order={{ workforce: 175, runPct: 50 }} />
     </>, undefined, lang);
     const forecast = screen.all('.shift-forecast tbody tr');
     expect(forecast).toHaveLength(BASIC_RESOURCES.length);

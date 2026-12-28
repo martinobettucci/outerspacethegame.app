@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
+<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
@@ -426,18 +427,21 @@ shares, checks two daily counts, unloads the cargo and watches a class earn
 its first gain. A game day lasts 24 seconds. The campaign prepares each
 visit separately. Run the database cases at both `TIME_SCALE=1` and `3600`.
 
-For the generic mine (O5.34), use `prepareCareer.ts seam` at
+For the generic mine (O5.34 and O5.41), use `prepareCareer.ts seam` at
 `TIME_SCALE=3600` on a fresh proof database in the usual local universe.
 Horizon (`seam-760@atg.local`) has an exhausted level 3 ore mine on plot 5.
-Pioneer (`seam-2160@atg.local`) has already converted the same plot. Both
-use the usual local career password. The preparation pays for the levels,
-depots and conversion through ordinary orders. It checks both seams and
-the finished output before play. No test endpoint or stock grant is needed.
+Pioneer (`seam-2160@atg.local`) has a staffed separator on the same plot.
+Meridian (`seam-3631@atg.local`) has an empty one with its crew alert.
+All three use the usual local career password. The preparation pays for the
+levels, depots and conversions through ordinary orders. It checks the three
+dry seams and the output of each separator at its actual staffing before play.
 
 Play `proof/genericMine.play.ts` with `--grep "wide en"` for one run.
 Use a fresh preparation for each combination of `wide`, `small`, `phone`
 and `en`, `fr`. The conversion takes 72 real seconds at this speed.
 The six separate runs are listed in `game/packages/e2e/campaign.json`.
+Compare the reviews with and without a crew. Check the twelve outputs and
+the dark machine, then follow the alert straight to the crew and restart it.
 
 For stops along a course (O2.47), prepare a fresh migrated and seeded proof
 database for each view at `TIME_SCALE=3600`. Apply `proof/lineStops.sql` in
@@ -537,7 +541,9 @@ For the mine and farm (O1.91 and O1.94), follow the same procedure with
 local proof world per title at normal speed. The six campaign visits cover both
 languages on a wide desk, a small desk and a landscape phone. Keep the pictures,
 stereo take, MP4 and `production/levels.json`. Follow a load, a gas coupling and
-the automatic separator. Compare the three levels of each process. Stop one
+the crewed separator. Send the pit and separator crews home in turn, check
+the silence on the map and in Machinery, and bring them back. Compare the
+three levels of each process. Stop one
 food beside two working beds, then restart it. Compare the close machines with
 music and nature on the map and in the inspection, including a held picture. The film and sound capture are shared
 with the water visit. Keep both pit outlets in the long recording. Match

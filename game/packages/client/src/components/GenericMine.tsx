@@ -1,12 +1,13 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 import { useId } from 'react';
 import { Pickaxe } from 'lucide-react';
 import {
-  BASIC_RESOURCES, GENERIC_MINE, TRACE_MINING_T_PER_DAY, genericMineBlock, refusals,
+  BASIC_RESOURCES, GENERIC_MINE, TRACE_MINING_T_PER_DAY, genericMineBlock, levelThreeMineCrew, refusals,
   type Language, type ResourceId, type ResourceLedger,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
-import { formatMetric } from '../i18n/displayUnits';
+import { formatMetric, formatPeople } from '../i18n/displayUnits';
 import { mineWords } from '../i18n/genericMine';
 import { resourceName } from '../i18n/terms';
 import { tonnes } from '../unlock/unlockCopy';
@@ -54,6 +55,7 @@ export function MineOrder({ world, site, lang, ask }: {
     <section className="ls-section mine-order" aria-label={words.name}>
       <strong>{words.name}</strong>
       <p>{minePurpose(lang)}</p>
+      <p>{words.rule(formatPeople(lang, levelThreeMineCrew(world.population)))}</p>
       <p>{words.permanent}</p>
       <ul className="mine-outputs" aria-label={words.cost}>
         {Object.entries(GENERIC_MINE.cost).map(([key, amount]) => (

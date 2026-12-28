@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
+/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -135,26 +137,49 @@ it.each([1, 3600])('uses the food actually delivered to each bearing on both pad
   } finally { close(); }
 });
 
+it.each([1, 3600])('parks and restarts the arm, drum, lamps and sound with the actual team at ×%i', async scale => {
+  const mine = (workforce: number) => order('mine', GENERIC_MINE.recipe, { workforce });
+  const working = mine(175), idle = mine(0), part = mine(125);
+  const { rear, front, motor, show, close } = await pair(working, scale);
+  const pose = () => [rear.getObjectByName('pivot')!.rotation.y, separatorTurn(front)];
+  try {
+    show(working, 0);
+    expect(show(working, 1)).toHaveLength(2);
+    expect(motor.activity).toBe(1);
+    expect(idle.limiting).toBe('no_team');
+    show(idle, 0);
+    expect(show(idle, 1)).toEqual([]);
+    const braked = pose();
+    expect(show(idle, 1, true)).toEqual([]);
+    expect(show(idle, 1)).toEqual([]);
+    expect(pose()).toEqual(braked);
+    show(part, 0);
+    expect(show(part, 1)).toHaveLength(2);
+    expect(motor.activity).toBeCloseTo(Math.sqrt(part.effBatchesPerDay / GENERIC_MINE.totalPerDay), 9);
+    expect(motor.activity).toBeLessThan(1);
+    for (const [i, angle] of pose().entries()) expect(angle).not.toBe(braked[i]);
+  } finally { close(); }
+});
+
 it.each(['extract:ore', 'extract:oxygen', GENERIC_MINE.recipe])('coasts and parks both %s models on a full store', async recipe => {
-  const automatic = recipe === GENERIC_MINE.recipe;
-  const crew = automatic ? { workforce: 0 } : {};
-  const b = order('mine', recipe, crew), full = order('mine', recipe, crew, { ore: 800 });
+  const generic = recipe === GENERIC_MINE.recipe;
+  const b = order('mine', recipe), full = order('mine', recipe, {}, { ore: 800 });
   const { rear, front, show, close } = await pair(b, 1);
-  const pose = () => automatic ? [rear.getObjectByName('pivot')!.rotation.y, separatorTurn(front)]
+  const pose = () => generic ? [rear.getObjectByName('pivot')!.rotation.y, separatorTurn(front)]
     : [positions(rear), positions(front)];
   try {
     show(b, 0);
-    expect(show(b, 1)).toHaveLength(automatic ? 2 : 1);
+    expect(show(b, 1)).toHaveLength(generic ? 2 : 1);
     show(full, 0);
     const loaded = pose();
-    expect(show(full, .4)).toHaveLength(automatic ? 2 : 1);
+    expect(show(full, .4)).toHaveLength(generic ? 2 : 1);
     expect(show(full, .6)).toEqual([]);
     const braked = pose();
     expect(loaded).not.toEqual(braked);
     show(full, 1);
     expect(pose()).toEqual(braked);
     show(b, 0);
-    expect(show(b, 1)).toHaveLength(automatic ? 2 : 1);
+    expect(show(b, 1)).toHaveLength(generic ? 2 : 1);
     expect(pose()).not.toEqual(braked);
   } finally { close(); }
 });

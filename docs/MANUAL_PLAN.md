@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
+<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -1052,8 +1053,9 @@ efficiency of a building, under its controls: the panel shows what the building
 makes and uses now and what Apply will give, in tonnes a day, with the
 difference; it follows the two sliders before anything is applied; it says in
 words what holds the building back; a new team gives less until it has trained;
-a paused or unfinished building says why it gives nothing and what it
-would give. An empty shift shows the actual zero and keeps any recovery
+a proposed pause shows the loss on every line. Once paused, the building
+shows what a full run would give. An unfinished building shows what it
+will give on delivery. An empty shift shows the actual zero and keeps any recovery
 example separate (§10.152). It names no resource the screen does not already show.
 
 ## 10.124 — Accessories on the technology chart (O1.87)
@@ -1133,7 +1135,11 @@ daily rate per material and total. It keeps its crew and plot, stops during
 works and releases the seam only at the end. Explain payment as work
 progresses, waiting and the half returned on abandonment or demolition.
 All basic materials arrive together even over a dry or worked seam. No
-deposit shrinks. No crystal is produced. Run and storage govern the rate.
+deposit shrinks. No crystal is produced. Explain the level 3 crew, the
+peak, the loss from excess hands and the stop at zero. Point out the
+actual yield beside the recommendation before confirmation. Even with
+the same assignments, fresh supplies can wake the Forged. Compare the
+people present in each column. Run and storage affect every material together.
 Point to the named lines in the forecast and planet ledger. Use shared
 figures in both languages and keep this paragraph out of earlier discoveries.
 
@@ -1231,7 +1237,7 @@ stop the plant and how to recognise work in a still picture.
 
 ## 10.148 — Follow the material (O1.91, O1.94)
 
-On the production page, connect the pit, the gas trap and the automatic sorter to their visible handoffs. Explain the extra equipment by level, the automatic exception, and how to identify a part on the machine. On the farm name the foods by their shape and explain that each tray, lamp and sound follows its own line. A shortage or a refit on one line leaves the others at work. Explain the difference between a stopped process and a held picture. Give no production or stock estimate from a stroke. Use the same words in the two languages as the inspection.
+On the production page, connect the pit, the gas trap and the rotary separator to their visible handoffs. Explain the extra equipment by level, the common stop without hands, and how to identify a part on the machine. On the farm name the foods by their shape and explain that each tray, lamp and sound follows its own line. A shortage or a refit on one line leaves the others at work. Explain the difference between a stopped process and a held picture. Give no production or stock estimate from a stroke. Use the same words in the two languages as the inspection.
 ## 10.147. Walking the upper decks (O1.70)
 
 Only the existing Crusader chapter, visible and searchable when the captain has the craft, explains **Upper decks** in Fleet and at the ship instrument. In both languages it leads from the bridge to a working tool and the order behind it, to housing, supplies, full and empty locks, escorts, stores, the vehicle bay and the probe pad. A case on the roof opens the count for a kind of article across all the stores. Distinguish the eligible shift, jobs and crew, promises and stored machines, carried and nearby probes. Explain the shown count, damage, movement, register, camera, ship orders, return key and Escape. Give the names of the camera and work keys in the instrument's language. Explain how to find a key outside the narrow strip. Read the resident share at launch, as well as the exact figures, from the shared rules. No other chapter, search term or hint announces the ship in advance.
@@ -1284,7 +1290,9 @@ sides of the forecast and assign a team. Explain when to free workers
 elsewhere or bring settlers. Explain the difference between
 assigned and present, the return of pupils, supplies for standby and the
 effect on every food line. The first hand restores the bell. Distinguish
-the ordinary trace mine from the generic mine and the two generators.
+a staffed flat single trace from the generic mine on the bell. The
+surface warning opens its crew directly, even before an oxygen shortage.
+Only the solar field and wind turbine work without hands.
 Keep service and military rates separate, and explain what happens to
 stock, orders and the workshops of a Crusader. Read figures from shared.
 
@@ -1293,7 +1301,7 @@ stock, orders and the workshops of a Crusader. Read figures from shared.
 From the building inspection open Machinery. Explain that the building at the back is the one on the map. In front, follow the product through the open equipment. Touch a part or choose it by name in Parts. Give the same instructions in English and French.
 
 - Water follows a filter and a rocking pump. Identify the two feeds, the return for heavy water, the second pump and the meter.
-- In the pit follow the rock from the drill to the rolls. In the well follow the neck of the selected gas to compression, cooling and the bottle. The automatic separator has a receiver for each material.
+- In the pit follow the rock from the drill to the rolls. In the well follow the neck of the selected gas to compression, cooling and the bottle. The rotary separator has a receiver for each material.
 - On the farm follow the roots or the culture vessels and the tray of each food. The nursery and the high dosing plant remain visible even with one food.
 - Open the solar inverter or the transmission of the wind turbine. Explain what moves with the sky and how the output reaches the cells. Night parks the solar tracker while the field can keep supplying cells.
 
