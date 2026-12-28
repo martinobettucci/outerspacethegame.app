@@ -11969,3 +11969,17 @@ suites pass (3,038 shared, 3,712 server and 10,871 client), as do the 91
 configuration checks, the workspace type checks and the build. Both
 integration files compile. Database runs at ×1 and ×3600 and four visits
 at ×900 with picture and sound review remain with the coordinator.
+
+### 2026-12-28 · O1.103 · Le journal de la sonde
+
+La simulation calcule les passages entre deux réveils en tenant compte des
+changements de vitesse des deux mobiles. Le calendrier propre aux passages
+évite de charger la file des ordres et traite les rencontres par lots de 256.
+La sonde conserve la première date et remplace le relevé à la dernière sortie.
+Le cap, la protection et le détail viennent du côté encore visible de la limite.
+Une autre veille peut masquer le souvenir sur la carte sans rafraîchir le relevé.
+
+Le journal suit la sonde dans son berceau et chez son acheteur. La perte de
+la sonde l’efface. Seul le détenteur le lit. Les marques à 25 % laissent
+passer les gestes. La démonstration fait partir une sonde du second monde
+de Sovereign Lucky.
