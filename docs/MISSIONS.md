@@ -27,6 +27,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/artificial-land-u/MISSION.md` | `artificial-land` (O5.40, terre artificielle et plans étrangers) | livrée, à intégrer |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/exchange-table-u/MISSION.md` | `exchange-table` (O3.16, la table d’échange entre deux capitaines) | livrée à 20 h 19, à intégrer |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/meeting-attack-u/MISSION.md` | `meeting-attack` (O3.17, attaquer l’autre flotte à une rencontre), base e4bd8521 (table d’échange à publier) | en cours, lancée le 28/12 à 21 h 12, prévue 75 min |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/near-sound-u/MISSION.md` | `near-sound` (O1.91 et O1.59, le four s’entend sur la carte, l’ardoise du dépôt) ; pas de gratuit : mesures et essais à lancer dans une copie du dépôt | en cours, lancée le 28/12 à 21 h 56, prévue 35 min |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
