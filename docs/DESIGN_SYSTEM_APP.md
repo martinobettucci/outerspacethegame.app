@@ -3360,4 +3360,3 @@ the main key 56 px. Whole words, no sideways scroll.
 **In the conversation.** The exchange takes the place of a message: a title,
 then given and received with pictures, names and amounts, and both values.
 The meeting window lists the earlier ones.
-

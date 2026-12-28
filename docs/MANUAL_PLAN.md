@@ -1402,4 +1402,3 @@ shared rules (`i18n/tableGuide.ts`). The help key of the window opens this
 passage. The search finds the chapter by the name of the table. The passage
 on the fleet of a meeting says that passengers may come and a ground party
 may not. Name no attack.
-
