@@ -232,8 +232,9 @@ describe('only the bearer, only for the life of the probe', () => {
       await rebaseShipDrain(c, ship, start, 'tank');
     });
     const loss = (await s.edge('ship_fuel_out', { shipId: id }, false)).dueAt.getTime();
-    await drain(loss - 1);
-    expect(await record(owner, id, site, loss - 1)).toMatchObject({ name: 'Summer' });
+    // At ×1 a tank counts as empty up to two milliseconds early (spentProbe).
+    await drain(loss - 1000);
+    expect(await record(owner, id, site, loss - 1000)).toMatchObject({ name: 'Summer' });
     expect(await readProbeJournal(pool, owner, id, loss)).toBeNull();
     await drain(loss);
     expect(await s.row('SELECT * FROM ships WHERE id=$1', [id])).toBeUndefined();
