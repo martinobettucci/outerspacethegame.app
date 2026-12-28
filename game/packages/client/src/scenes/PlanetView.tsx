@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
@@ -81,7 +82,7 @@ import '../styles/engineering.css';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
-import { TeamAlert, teamAlerts } from '../components/teamWatch';
+import { TeamAlert, teamAlerts, focusCrew } from '../components/teamWatch';
 import { DamageAlarm, useSiteSound } from '../components/DamageAlarm';
 import { ColonyGrant } from '../components/ColonyGrant';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
@@ -224,6 +225,13 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   } | null>(null);
   const [selectedBuildingId, chooseSite] = useState<string | null>(null);
   const scene = useSurfaceOpening(selectedCard?.building ?? null, selectedBuildingId);
+  const [crewRequest, setCrewRequest] = useState<string | null>(null);
+  useEffect(() => {
+    if (crewRequest && selectedBuildingId === crewRequest) {
+      focusCrew(scene.current);
+      setCrewRequest(null);
+    }
+  }, [crewRequest, selectedBuildingId, scene]);
   const room = useInterior(selectedBuildingId);
   const inside = room.open ? planet?.buildings.find((b) => b.id === selectedBuildingId && hasInterior(b)) : undefined;
   // The wind of the world stays outside a room (AUDIO_PLAN §13.2).
@@ -737,7 +745,12 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             <WorksList>
               {shortages.map(({ b, good, alarm, free }) => (
                 <TeamAlert key={'team-' + b.id} b={b} good={good} alarm={alarm} free={free} code={sites.get(b.id)} lang={lang}
-                  locate={() => { setSelectedCard(null); setSelectedBuildingId(b.id); locate({ id: b.id }); }} />
+                  locate={() => {
+                    setSelectedCard(null);
+                    setSelectedBuildingId(b.id);
+                    locate({ id: b.id });
+                    setCrewRequest(b.id);
+                  }} />
               ))}
               {alerts.map((b) => (
                 <DamageAlarm

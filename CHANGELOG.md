@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
@@ -30,6 +31,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- La mine générique s’arrête sans équipe. Avant de transformer la mine, vous voyez l’effectif conseillé et ce que produira votre équipe actuelle.
 
 - Dans le Marché, publiez ce que vous cherchez ou proposez et contactez les autres capitaines sans révéler votre position.
 

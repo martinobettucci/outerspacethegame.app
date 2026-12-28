@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
+/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
@@ -12,6 +14,7 @@
 import { expect as assertion, test } from '@playwright/test';
 import { GENERIC_MINE, type FoodId } from '@atg/shared';
 import { visits } from '../../client/studies/yard/plantTargets';
+import { noTeam } from '../../client/src/i18n/noTeam';
 import { mineWords, siteName } from '../../client/src/i18n/genericMine';
 import { productionParts, productionTools } from '../../client/src/i18n/productionTools';
 import { button } from './channelSteps';
@@ -41,9 +44,9 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       };
       const openMachinery = async (plot: number, tag: string, active = true, preserves = true) => {
         const { level, recipe } = visits[plot]!;
-        const automatic = recipe === GENERIC_MINE.recipe, farm = field(plot);
+        const separator = recipe === GENERIC_MINE.recipe, farm = field(plot);
         const canvas = await inspectSite(level, active, tag);
-        const name = automatic ? mineWords[lang].separator : farm ? words.farm :
+        const name = separator ? mineWords[lang].separator : farm ? words.farm :
           /^extract:(hydrogen|oxygen|deuterium)$/.test(recipe) ? words.well : words.pit;
         await expect(canvas).toHaveAccessibleName(name);
         const beds = async () => (await places(page)).filter(p => p.clip === (farm ? 'farm' : 'mine'));
@@ -58,7 +61,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         expect(heard.map(loop => loop.id).sort()).toEqual([...ids].sort());
         if (!preserves) expect(reading.sources.some(p => p.id.startsWith(id + '.food_2.'))).toBe(false);
         if (active) {
-          recorded(reading, id, [automatic ? 'separator' : farm ? 'irrigation' : name === words.well ? 'fan' : 'drill']);
+          recorded(reading, id, [separator ? 'separator' : farm ? 'irrigation' : name === words.well ? 'fan' : 'drill']);
           expect(reading.machines).toBeGreaterThan(-70);
           expect(reading.machines).toBeGreaterThan(reading.music);
           expect(reading.machines).toBeGreaterThan(reading.nature);
@@ -107,7 +110,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         if (level === 3) {
           await press(button(monitor, fr ? 'Monter la caméra' : 'Raise camera'));
           await press(button(monitor, fr ? 'Tourner à gauche' : 'Turn left'));
-          const turn = await hear(tag + '-handoff', plot === 2 ? 110_000 : plot === 6 ? 10_000 : 75_000);
+          const turn = await hear(tag + '-handoff', plot === 2 ? 110_000 : plot === 6 ? 26_000 : 75_000);
           const parts = recorded(turn, id, plot === 2
             ? ['drill', 'cable', 'crusher', 'belt', 'slide', 'tyres', 'machine/tip']
             : plot === 5 ? ['compressor', 'fan', 'relief', 'slide', 'tyres', 'bottle', 'machine/coupling']
@@ -123,39 +126,50 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       }
 
       // Sending the crew home stops output, both pictures and the ear together.
-      await approach(page, ids[2]!, press);
-      await open(2);
-      const crew = panel.locator('.production-workforce input');
-      const initial = await crew.inputValue();
-      expect(Number(initial)).toBeGreaterThan(0);
-      for (const value of ['0', initial]) {
-        const active = value !== '0', tag = '05-crew-' + running(active);
-        await wheelTo(crew);
-        await press(crew);
-        await page.keyboard.press('Control+a');
-        await page.keyboard.type(value);
-        await expect(crew).toHaveValue(value);
-        if (!active) await expect(panel.locator('.shift-forecast')).toContainText(
-          fr ? 'Sans équipe · production nulle' : 'No team · output zero');
-        const apply = button(panel, fr ? 'Appliquer' : 'Apply');
-        await expect(apply).toHaveAttribute('data-preview', 'true');
-        await wheelTo(apply);
-        await press(apply);
-        await expect(apply).toHaveAttribute('data-preview', 'false');
+      for (const plot of [2, 6]) {
+        await approach(page, ids[plot]!, press);
+        await open(plot);
+        const crew = panel.locator('.production-workforce input');
+        const initial = await crew.inputValue();
+        expect(Number(initial)).toBeGreaterThan(0);
+        for (const value of ['0', initial]) {
+          const active = value !== '0', tag = (plot === 6 ? '05-separator-crew-' : '05-crew-') + running(active);
+          await wheelTo(crew);
+          await press(crew);
+          await page.keyboard.press('Control+a');
+          await page.keyboard.type(value);
+          await expect(crew).toHaveValue(value);
+          if (!active) await expect(panel.locator('.shift-forecast')).toContainText(
+            noTeam[lang].stop);
+          const apply = button(panel, fr ? 'Appliquer' : 'Apply');
+          await expect(apply).toHaveAttribute('data-preview', 'true');
+          await wheelTo(apply);
+          await press(apply);
+          await expect(apply).toHaveAttribute('data-preview', 'false');
+          if (plot === 6) {
+            const alert = page.locator('.site-alarm[data-state="no-team"]').filter({ hasText: mineWords[lang].name });
+            await expect(alert).toHaveCount(active ? 0 : 1);
+            if (!active) {
+              await expect(panel.locator('.ls-limiting-line')).toContainText(noTeam[lang].stop);
+              await wheelTo(panel.locator('.mine-yield p'));
+              await picture(tag + '-empty-bins');
+            }
+          }
+          await closePanel();
+          await expect.poll(async () => (await places(page)).some(p =>
+            p.id === ids[plot] && (active ? p.power > 0 : p.power === 0))).toBe(true);
+          // Opening a panel from the keyboard steps the camera back. Listen at the machine.
+          await approach(page, ids[plot]!, press);
+          const map = await hear(tag + '-plot');
+          expect(map.sources.some(v => v.id === ids[plot])).toBe(active);
+          expect(map.sources.some(v => v.id.startsWith(ids[plot]! + '.'))).toBe(active);
+          await open(plot);
+          expect((await openMachinery(plot, tag, active)).id).toBe(ids[plot]);
+          await back();
+        }
         await closePanel();
-        await expect.poll(async () => (await places(page)).some(p =>
-          p.id === ids[2] && (active ? p.power > 0 : p.power === 0))).toBe(true);
-        // Opening a panel from the keyboard steps the camera back. Listen at the pit.
-        await approach(page, ids[2]!, press);
-        const map = await hear(tag + '-plot');
-        expect(map.sources.some(v => v.id === ids[2])).toBe(active);
-        expect(map.sources.some(v => v.id.startsWith(ids[2]! + '.'))).toBe(active);
-        await open(2);
-        expect((await openMachinery(2, tag, active)).id).toBe(ids[2]);
-        await back();
+        for (let i = 0; i < 8; i++) await press(out);
       }
-      await closePanel();
-      for (let i = 0; i < 8; i++) await press(out);
 
       // Each food keeps its own voice on the map and in Machinery. Check
       // the saved state on the panel before listening to the new mix.

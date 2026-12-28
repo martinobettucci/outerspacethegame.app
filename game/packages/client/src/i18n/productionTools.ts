@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -31,7 +32,7 @@ export const productionTools = {
     column: ['Cold column', 'Gas rises between the plates of the high column. The return pipe carries it down again.'],
     cooler: ['Heat exchanger', 'The fins cool the return pipe beside the second compressor.'],
     bins: ['Bins and bottles', 'Each outlet feeds a bin of solids or a gas bottle. The sorter works without drawing on deposits.'],
-    head: ['Sorting drum', 'The holes wind around the drum. As it turns, they feed each outlet in turn.'],
+    head: ['Sorting drum', 'The crew runs the drum. Its spiral of holes feeds each outlet in turn. Without a crew the drum stops.'],
     outlet: ['Discharge spout', 'When a hole reaches the bottom, a short stream enters the receiver below.'],
     food_1: ['Staple rations', 'Grain roots reach the water. Carbon and phosphor feed the crop. Sacks leave on the tray.'],
     food_2: ['Preserved food', 'Fruit grows above the roots. The bed takes carbon, water and sulfur. The tray carries preserves.'],
@@ -42,7 +43,7 @@ export const productionTools = {
     nursery: ['Nursery', 'The upper shelf supplies young plants or starter cultures on a separate water circuit.'],
     tanks: ['Dosing tanks', 'The raised tanks feed the beds. The narrow tubes show circulation.'],
     guide: [
-      'Open Machinery in the inspection. Touch a part or choose it under Parts. In a pit, the cut through the rock shows the drill and the winding gear. Follow the skip to the rolls, the screen and the truck. Look for a second hopper, then a second drill. A gas well has a single neck for hydrogen, a fork for oxygen or a return bend for deuterium. It gains a high column, then another compressor. The drum inside a generic mine feeds bins and bottles in turn. It can turn without a crew.',
+      'Open Machinery in the inspection. Touch a part or choose it under Parts. In a pit, the cut through the rock shows the drill and the winding gear. Follow the skip to the rolls, the screen and the truck. Look for a second hopper, then a second drill. A gas well has a single neck for hydrogen, a fork for oxygen or a return bend for deuterium. It gains a high column, then another compressor. The drum inside a generic mine feeds bins and bottles in turn. When the last worker leaves, the drum stops, the lights go out and the mine falls silent.',
       'On a farm, follow the roots down to the water. Grain needs phosphor and fruit needs sulfur. The vats for cultured meals take silicon. Every line also uses carbon and water. Look for sacks, preserves or sealed pots on the tray. A nursery and then raised dosing tanks appear as the farm grows. If one food lacks an ingredient, is switched off or is being changed, its tray stops and its light and sound fade. The other foods can keep moving.',
       'A full store stops the line. An exhausted deposit stops its mine. The loading strokes show how the work is done. Read the actual amounts in the resource panel. Holding the picture keeps the working lights and sound.',
     ],
@@ -71,7 +72,7 @@ export const productionTools = {
     column: ['Colonne froide', 'Le gaz monte entre les plateaux de la haute colonne. La conduite de retour le ramène en bas.'],
     cooler: ['Échangeur de chaleur', 'Les ailettes refroidissent le retour près du second compresseur.'],
     bins: ['Bacs et bouteilles', 'Chaque sortie alimente un bac de solides ou une bouteille de gaz. Le tri ne puise dans aucun gisement.'],
-    head: ['Tambour de tri', 'Les ouvertures en spirale du tambour alimentent chaque bec à tour de rôle.'],
+    head: ['Tambour de tri', 'L’équipe fait tourner le tambour. Ses ouvertures en spirale alimentent chaque bec à tour de rôle. Sans équipe, le tambour s’arrête.'],
     outlet: ['Bec de sortie', 'Quand une ouverture passe en bas, un bref jet remplit le récipient placé dessous.'],
     food_1: ['Rations de base', 'Les racines du blé plongent dans l’eau. Le carbone et le phosphore nourrissent la culture. Les sacs sortent sur le plateau.'],
     food_2: ['Conserves', 'Les fruits poussent au-dessus des racines. Le bac reçoit du carbone, de l’eau et du soufre. Les conserves sortent sur le plateau.'],
@@ -82,7 +83,7 @@ export const productionTools = {
     nursery: ['Pépinière', 'L’étagère haute alimente les jeunes plants ou les cultures de départ par un autre circuit d’eau.'],
     tanks: ['Cuves de dosage', 'Les cuves en hauteur alimentent les cultures. Les tubes étroits montrent la circulation.'],
     guide: [
-      'Dans l’inspection, ouvrez Machines. Touchez une pièce ou choisissez son nom dans Pièces. La coupe dans la roche révèle la foreuse et le treuil. Suivez la benne jusqu’aux rouleaux du concasseur, puis le tamis et le camion. Repérez la seconde trémie, puis la seconde foreuse. Le puits de gaz porte un col simple pour l’hydrogène, une fourche pour l’oxygène ou un coude de retour pour le deutérium. Il reçoit une colonne haute, puis un autre compresseur. Le tambour de la mine générique alimente les bacs et les bouteilles à tour de rôle. Il peut tourner sans équipe.',
+      'Dans l’inspection, ouvrez Machines. Touchez une pièce ou choisissez son nom dans Pièces. La coupe dans la roche révèle la foreuse et le treuil. Suivez la benne jusqu’aux rouleaux du concasseur, puis le tamis et le camion. Repérez la seconde trémie, puis la seconde foreuse. Le puits de gaz porte un col simple pour l’hydrogène, une fourche pour l’oxygène ou un coude de retour pour le deutérium. Il reçoit une colonne haute, puis un autre compresseur. Le tambour de la mine générique alimente les bacs et les bouteilles à tour de rôle. Quand la dernière personne quitte son poste, le tambour s’arrête, les lampes s’éteignent et la mine devient silencieuse.',
       'À la ferme, suivez les racines jusqu’à l’eau. Les céréales demandent du phosphore, les fruits du soufre et les cuves de culture du silicium. Chaque ligne utilise aussi du carbone et de l’eau. Repérez les sacs, les conserves ou les pots fermés sur le plateau. La ferme gagne une pépinière, puis des cuves de dosage en hauteur. Si un ingrédient manque, si vous arrêtez une ligne ou si vous changez son aliment, son plateau s’immobilise, son voyant s’éteint et son bruit cesse. Les autres lignes peuvent continuer.',
       'Un stock plein arrête la ligne. Un gisement épuisé arrête sa mine. Les gestes de chargement montrent le travail. Consultez les quantités réelles dans le panneau des ressources. Quand vous figez l’image, les voyants et le son restent actifs.',
     ],

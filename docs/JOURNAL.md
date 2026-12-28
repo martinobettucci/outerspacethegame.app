@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -11948,8 +11949,8 @@ Le cercle et la fiche suivent la position du vol, y compris les changements de v
 
 The owner's generic mine gathers traces of all twelve basic materials and
 leaves the veins for dedicated mines. Round 62 sets the works at 48 T of ore,
-24 T each of carbon and silicon over 72 hours [TUNE]. A dry site earns the
-mass back in a week. A good vein remains the better source of its material.
+24 T each of carbon and silicon over 72 hours [TUNE]. With the recommended
+crew a dry site earns the mass back in a week. A good vein remains the better source of its material.
 Keep the old concession during works so abandonment needs no replacement,
 and reserve the single place on the building so a change of hands keeps it.
 
@@ -12270,11 +12271,11 @@ measured.
 
 ## 2026-12-28 · The mine and farm hand off a load (O1.91, O1.94)
 
-The water drive also serves the pit, cold well, automatic sorter and
+The water drive also serves the pit, cold well, rotary separator and
 growing beds. A lower belt clears the hoist. A captive truck waits under
 a closed outlet or a seated coupling. Each food has its own bearing,
-irrigation, light and voice. Only the automatic mine runs without a team.
-The economic floor at zero crew stays with O5.38. The loops are the ones
+irrigation, light and voice. The separator follows the common stop
+without a crew (O5.38, O5.41). The loops are the ones
 already on board. [Sheets 02 and 03](MOVEMENTS.md#02--mine) name the
 individual sounds still missing.
 
@@ -12699,3 +12700,27 @@ Communications page put two columns side by side and cut both, a defect
 older than this unit. It is now one column for every tab. The six visits
 with two captains pass and their pictures were read. The full campaign
 remains.
+
+## 2026-12-28 · The hands at the rotary separator (O5.41)
+
+The twelve lines now have the same crew contract as a worked level 3 seam.
+The 250k posts of Round 62 describe capacity. At the baseline population
+175k present reach the peak. Keep the same price and ceiling for the
+comparison in Round 84. Settle saved production at the change of rule
+and leave every existing assignment to its owner. Show a direct way to
+the crew from the surface, even where nobody needs oxygen.
+
+In the development career Horizon keeps the dry seam. Pioneer has a
+working separator and Meridian needs a crew. The review shows who is
+assigned, who is present and the resulting output. The two attendance
+readings can differ when a supply of silicon enables cell production
+and wakes the Forged. A proposed pause shows each loss and saving.
+A saved pause can show full speed.
+
+At both clock speeds the in-memory settlement keeps 5.5 T per material
+from a starting 5 T and a quarter day at the saved 2 T/day. With nobody
+at work the next rate is zero. The 3,250 shared, 4,058 server and
+12,034 client unit tests pass. Type checking, the build and the 96
+configuration checks pass. A review of the 1,986 voice transcripts
+finds no claim to correct. The database runs, the two played journeys,
+picture review, listening and the whole campaign remain open.

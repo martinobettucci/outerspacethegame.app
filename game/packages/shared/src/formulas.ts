@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O5-20 | docs/DESIGN_GUIDE.md §§16, 19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
@@ -38,12 +39,15 @@ export function efficiency(u: number): number {
 }
 
 /** Use the unrounded share actually at work. Ordinary trace extraction
- * runs at its flat rate as soon as somebody works. Automatic equipment,
- * service crews and the storage brake have their own rules. */
+ * runs at its flat rate as soon as somebody works. The generic mine
+ * follows the bell. Sky generators and services have their own rules. */
 export function industryEfficiency(u: number, trace = false): number {
   if (!Number.isFinite(u) || u <= 0) return 0;
   return trace ? 1 : efficiency(u);
 }
+
+/** Whole posts at the peak shown on the shift controls. */
+export const recommendedCrew = (posts: number) => Math.round(posts * EFFICIENCY_MU);
 
 /* ------------------------------------------------------------------ */
 /* §3.3b — Frein de stockage unilatéral (ne jamais punir le stock bas) */

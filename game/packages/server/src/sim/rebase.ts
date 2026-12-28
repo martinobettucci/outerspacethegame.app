@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
@@ -754,7 +755,9 @@ export async function recomputePlanetRates(
     // Several empty farms produce one warning. Occupied or sealed sites
     // have no active recipe.
     const empty = new Set(snap.rates.industries.filter(r => r.limiting === 'no_team').map(r => r.buildingId));
-    const kinds = [...new Set(snap.buildings.filter(b => empty.has(b.id)).map(b => b.key))].sort();
+    // The owner can have both a stopped single seam and a stopped separator.
+    const kinds = [...new Set(snap.buildings.filter(b => empty.has(b.id))
+      .map(b => b.recipe === GENERIC_MINE.recipe ? GENERIC_MINE.recipe : b.key))].sort();
     await client.query(
       `UPDATE bodies SET service_rates = $2::jsonb, uncrewed_industries = $3::text[]
          WHERE id = $1 AND (service_rates <> $2::jsonb OR uncrewed_industries <> $3::text[])`,

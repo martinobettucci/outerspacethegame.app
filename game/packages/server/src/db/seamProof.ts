@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
-/** Two short seams in the ordinary local universe. Both mines work from
- * registration until their own dry event. Only the second is converted.
+// One dry mine to convert, a working separator and one waiting for a crew.
+/** All three mines work from registration until their own dry event.
  * prepareCareer guards the database and begins a fresh local history. */
 import type pg from 'pg';
-import { EFFICIENCY_MU, GENERIC_MINE, STORAGE_BRAKE_START } from '@atg/shared';
+import { GENERIC_MINE, STORAGE_BRAKE_START, industryEfficiency, recommendedCrew } from '@atg/shared';
 import { config } from '../config.js';
 import { registerPlayer } from '../services/players.js';
 import {
@@ -16,17 +17,21 @@ import { plannedEnd } from './finishWorks.js';
 export const seamAccounts = [
   { email: 'seam-760@atg.local', displayName: 'Horizon', politics: 'civic' },
   { email: 'seam-2160@atg.local', displayName: 'Pioneer', politics: 'civic' },
+  { email: 'seam-3631@atg.local', displayName: 'Meridian', politics: 'civic' },
 ] as const;
 
 export async function seedSeam(pool: pg.Pool) {
   const end = Date.now(), timeScale = config.TIME_SCALE;
   const day = gameDaysToRealMs(1, timeScale);
   const clock = await beginLocalCareer(pool, seamAccounts[0], end, 58);
-  const second = await registerPlayer(pool, {
-    ...seamAccounts[1], password: LOCAL_CAREER_PASSWORD,
-    universeSeed: config.UNIVERSE_SEED, luckPepper: config.LUCK_PEPPER,
-  }, clock.registeredAtMs);
-  const sites = [clock, second].map(({ playerId, spawn }) => {
+  const players: Pick<typeof clock, 'playerId' | 'spawn'>[] = [clock];
+  for (const account of seamAccounts.slice(1)) {
+    players.push(await registerPlayer(pool, {
+      ...account, password: LOCAL_CAREER_PASSWORD,
+      universeSeed: config.UNIVERSE_SEED, luckPepper: config.LUCK_PEPPER,
+    }, clock.registeredAtMs));
+  }
+  const sites = players.map(({ playerId, spawn }) => {
     const bodyId = spawn.starterPlanetId;
     return {
       playerId, bodyId, mine: '',
@@ -44,7 +49,7 @@ export async function seedSeam(pool: pg.Pool) {
       const world = await site.read();
       const mine = world.buildings.find(b => b.id === site.mine)!;
       const elsewhere = world.buildings.reduce((n, b) => n + (b.id === site.mine ? 0 : b.workforce), 0);
-      const workforce = Math.min(Math.round(EFFICIENCY_MU * mine.workforceOptimal), world.workforceAssignable - elsewhere - 1);
+      const workforce = Math.min(recommendedCrew(mine.workforceOptimal), world.workforceAssignable - elsewhere - 1);
       if (workforce <= 0) throw new Error('No crew for the demonstration mine.');
       await setBuildingSettings(pool, site.playerId, site.bodyId, site.mine, { workforce }, clock.nowMs);
     }
@@ -79,11 +84,23 @@ export async function seedSeam(pool: pg.Pool) {
       throw new Error('The local world ' + world.name + ' must have a dry, funded level 3 mine.');
     console.info(JSON.stringify({ world: world.name, ore: seam.initialT, left: seam.remainingT, storage: world.storageU }));
   }
-  const fitted = sites[1]!;
-  const delivery = await restructureMine(pool, fitted.playerId, fitted.bodyId, fitted.mine, opts());
-  if (plannedEnd(delivery) > end) throw new Error('The second mine cannot finish in time.');
+  const empty = sites[2]!;
+  await setBuildingSettings(pool, empty.playerId, empty.bodyId, empty.mine, { workforce: 0 }, clock.nowMs);
+  for (const site of sites.slice(1)) {
+    const delivery = await restructureMine(pool, site.playerId, site.bodyId, site.mine, opts());
+    if (plannedEnd(delivery) > end) throw new Error('A separator cannot finish in time.');
+  }
   await clock.tick(end);
-  const mine = (await fitted.read()).buildings.find(b => b.id === fitted.mine);
-  if (mine?.recipe !== GENERIC_MINE.recipe || mine.effBatchesPerDay !== GENERIC_MINE.totalPerDay)
-    throw new Error('The second mine did not start its full production.');
+  for (const site of sites.slice(1)) {
+    const world = await site.read();
+    const mine = world.buildings.find(b => b.id === site.mine);
+    if (mine?.recipe !== GENERIC_MINE.recipe || mine.status !== 'active' || world.storageU >= STORAGE_BRAKE_START)
+      throw new Error('Expected a finished separator with room in store.');
+    // The depots keep their own workers. Read the actual shift of this starter.
+    const expected = GENERIC_MINE.totalPerDay * industryEfficiency(mine.workforceU ?? 0);
+    if (mine.effBatchesPerDay !== Math.round(100 * expected) / 100 ||
+        (site === empty ? mine.workforce !== 0 || mine.limiting !== 'no_team' : expected <= 0))
+      throw new Error('The separator does not match its crew on ' + world.name);
+    console.info(JSON.stringify({ world: world.name, crew: mine.workforce, total: mine.effBatchesPerDay, why: mine.limiting }));
+  }
 }

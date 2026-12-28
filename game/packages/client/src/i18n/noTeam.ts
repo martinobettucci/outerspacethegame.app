@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 import type { Language } from './terms';
 
 export const noTeam = {
   en: {
+    edit: 'Review crew',
     stop: 'No team · output zero',
     assign: 'Assign workers, check the rate and select Apply.',
     shortage: 'Free a worker or bring settlers, then assign a team and select Apply.',
@@ -12,6 +14,7 @@ export const noTeam = {
     example: (hands: string) => `With a team of ${hands} at full speed`,
   },
   fr: {
+    edit: 'Régler l’équipe',
     stop: 'Sans équipe · production nulle',
     assign: 'Affectez du personnel, vérifiez le régime et choisissez Appliquer.',
     shortage: 'Libérez du personnel ou faites venir des colons, puis affectez une équipe et choisissez Appliquer.',

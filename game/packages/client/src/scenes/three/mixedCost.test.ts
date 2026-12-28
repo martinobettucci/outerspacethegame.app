@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
+/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -28,18 +30,17 @@ function lots(stores: boolean) {
     }
     const i = Math.floor(tileIndex / 3), level = 1 + i % 3;
     const key = (['waterworks', 'farm', 'mine'] as const)[tileIndex % 3]!;
-    const automatic = key === 'mine' && i === BASIC_RESOURCES.length;
+    const generic = key === 'mine' && i === BASIC_RESOURCES.length;
     const recipe = key === 'farm' ? foods[(i + Math.floor(i / 3)) % 3]! :
       key === 'waterworks' ? (i % 2 ? 'heavy_water' : 'water') :
-        automatic ? GENERIC_MINE.recipe : 'extract:' + BASIC_RESOURCES[i];
-    const site = specimen(key, 'temperate', recipe, automatic ? 3 : level, 1).building;
-    const rate = automatic ? GENERIC_MINE.totalPerDay : BUILDINGS[key].batchesPerDayByLevel![level - 1]!;
+        generic ? GENERIC_MINE.recipe : 'extract:' + BASIC_RESOURCES[i];
+    const site = specimen(key, 'temperate', recipe, generic ? 3 : level, 1).building;
+    const rate = generic ? GENERIC_MINE.totalPerDay : BUILDINGS[key].batchesPerDayByLevel![level - 1]!;
     const lines = key === 'farm' ? Array.from({ length: level }, (_, line) => ({
       recipe: foods[(foods.indexOf(recipe as typeof foods[number]) + line) % 3]!,
       on: true, readyAt: null, startedAt: null, limiting: 'ok', effBatchesPerDay: rate / level,
     })) : null;
-    return { ...site, tileIndex, id: 'lot-' + tileIndex, lines, effBatchesPerDay: rate,
-      ...(automatic ? { workforce: 0, workforceU: 0 } : {}) };
+    return { ...site, tileIndex, id: 'lot-' + tileIndex, lines, effBatchesPerDay: rate };
   });
 }
 

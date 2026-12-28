@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
@@ -34,7 +35,7 @@ O1.91 · Study for review · [Rule](DESIGN_SYSTEM_APP.md#14143--what-works-moves
 
 ### What the selected recipe changes
 
-**Today.** The dispatch in `colonyModels.ts` and `worksite/site.ts` gives both views the mineral cut, the gas neck, the automatic separator or the ordered beds of a farm. Each food has its own bearing. The fitted list determines the geometry, the delivered rate of each food determines its motion, light and voice. Water fits the extra return bend only for heavy water, on the plot and in the cutaway. The survey includes that same pipe.
+**Today.** The dispatch in `colonyModels.ts` and `worksite/site.ts` gives both views the mineral cut, the gas neck, the rotary separator or the ordered beds of a farm. Each food has its own bearing. The fitted list determines the geometry, the delivered rate of each food determines its motion, light and voice. Water fits the extra return bend only for heavy water, on the plot and in the cutaway. The survey includes that same pipe.
 
 **Proposal for all levels.** Pass the visible recipe and level through both builds. Keep the tool socket and change the working end. Use a deeper casting bed for heavy steel. Give Ignis, Glace, Virid and Nox visibly different crystal cuts in extraction and in both cell plants, with four outlet seats for Nox. Give the three medicines a field pack, clinical vial or sealed cartridge at the dose lock. Withdraw unfinished loads from view behind a closed guard during a change of recipe. Keep the old product off the new line. These shapes illustrate the recipe without changing its cost or output.
 
@@ -178,13 +179,13 @@ Crew targets 50/120/250 (`popv2.ts:304`). 10/20/40 batches a day. Follow the cho
 
 The compressor strokes 0.062 on X in 2.5 s, the second in opposition. Cooling turns at 72 rpm. The pressure needle, flame and exhaust follow the stroke. The carrier runs from X −0.245 to 0.145 or 0.325 in seconds 3–8. While the wheels stand, the slide moves 0.039, or the gas coupling descends 0.032. Full opening or contact lasts from 9.3 to 11. The mouth is clear by 11.8. The truck returns in seconds 12–15.5. Stop a transfer by fading the flow with the brake, keeping the charge on its support.
 
-**Generic mine, L3 only (O5.34).** On the plot the distributor, downpipe, vanes, lamps and counterweight in `genericMine.ts` turn about Y above twelve fixed mouths. Light the flow at radius 0.322 across the gap from Y 0.3435 to 0.38, only within 0.045 radian of the matching mouth. In `traceSeparator.ts` cut along the shaft behind the outlets. A horizontal drum at Y 0.557 and Z −0.092 turns about X. Each successive port in its helix comes to the bottom as the outside arm reaches the same receiver. A short stream bridges Y 0.245 to 0.328. Put a sample of each solid in its bin and each gas in a bottle. The 7.5 s turn at 24 T/day illustrates the simultaneous flows. It never debits a deposit. Use the square root of the actual fraction and the common brake even without a crew. The conversion shows the separator in place of the old concession and the front machine arrives locked at semi.
+**Generic mine, L3 only (O5.34).** On the plot the distributor, downpipe, vanes, lamps and counterweight in `genericMine.ts` turn about Y above twelve fixed mouths. Light the flow at radius 0.322 across the gap from Y 0.3435 to 0.38, only within 0.045 radian of the matching mouth. In `traceSeparator.ts` cut along the shaft behind the outlets. A horizontal drum at Y 0.557 and Z −0.092 turns about X. Each successive port in its helix comes to the bottom as the outside arm reaches the same receiver. A short stream bridges Y 0.245 to 0.328. Put a sample of each solid in its bin and each gas in a bottle. The 7.5 s turn at 24 T/day illustrates the simultaneous flows. It never debits a deposit. Use the square root of the delivered fraction and the common brake. Without hands, stop the arm and drum, working lights and sound together. The conversion shows the separator in place of the old concession and the front machine arrives locked at semi.
 
-**Inspection** · `extractionStation.ts` and `traceSeparator.ts`. The plot and the machine read the same phase. **Existing loops** · `ambience/mine` (−21.2 LUFS, −5.6 dBFS peak) on pits and wells. The automatic mine pairs a lower pitch with `machine/separator` at the lip over the twelve mouths. Hear the bit at the face, the cable at the winding gear, each jaw under its load and the running belts. Follow the slide and the stone fall at the chosen outlet. A well has its own compressor, fans and relief. The hose slides down, the coupling seats and the gas flows into the bottle. Tyres follow the truck in either direction and stop while parked.
+**Inspection** · `extractionStation.ts` and `traceSeparator.ts`. The plot and the machine read the same phase. **Existing loops** · `ambience/mine` (−21.2 LUFS, −5.6 dBFS peak) on pits and wells. The generic mine pairs a lower pitch with `machine/separator` at the lip over the twelve mouths. Hear the bit at the face, the cable at the winding gear, each jaw under its load and the running belts. Follow the slide and the stone fall at the chosen outlet. A well has its own compressor, fans and relief. The hose slides down, the coupling seats and the gas flows into the bottle. Tyres follow the truck in either direction and stop while parked.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
-| Brake the cargo and outlet together | Stop except the automatic sorter | Dry deposit or full store stops the line | Slow once with integrity, lock during repair | No powered tool | Hold the pose and keep live lamps and sound |
+| Brake the cargo and outlet together | Stop including the rotary separator | Dry deposit or full store stops the line | Slow once with integrity, lock during repair | No powered tool | Hold the pose and keep live lamps and sound |
 
 ### 03 · `farm`
 
@@ -1061,7 +1062,7 @@ Put rigid parts with one finish and one motion together. Pack near mechanisms in
 
 ### Forty buildings in view
 
-**Repeatable checks.** Compare with `972198b4` using the same fixtures, hour and camera. Each scene has forty temperate plots at full supply. Cycle the levels in each family, keeping the automatic sorter at L3.
+**Repeatable checks.** Compare with `972198b4` using the same fixtures, hour and camera. Each scene has forty temperate plots at full supply. Cycle the levels in each family, keeping the rotary separator at L3.
 
 - **Water** in `waterCost.test.ts` has 40 ordinary water plants, 14 at L1 and 13 at each higher level.
 - **Three families** in `mixedCost.test.ts` has 14 water plants alternating recipes, 13 mines (one of each resource plus the sorter) and 13 farms with one, two or three lines.
@@ -1084,7 +1085,7 @@ Count visible batches in a colour pass and casters in one sun shadow, including 
 | Wide ceiling without racks | 292 | 172 | 464 | — | — |
 | Phone ceiling without racks | 287 | 167 | 454 | — | — |
 
-The processes reserve their own loading strips. Subtract the three common crate draws, two shadow draws and 760 instance placements from the full budgets of 920 placements on wide screens and 821 on phones. That leaves 160 on wide screens and 61 on phones. Count changed object matrices and instance placements separately from timing. Moving the head of the automatic separator changes three world matrices. The other bearings move the vertices inside existing batches.
+The processes reserve their own loading strips. Subtract the three common crate draws, two shadow draws and 760 instance placements from the full budgets of 920 placements on wide screens and 821 on phones. That leaves 160 on wide screens and 61 on phones. Count changed object matrices and instance placements separately from timing. Moving the head of the rotary separator changes three world matrices. The other bearings move the vertices inside existing batches.
 
 **Data requested by the poses.** Count matrix changes at 12.75 s and position and normal ranges at 12.8 s, after clearing the previous draw. The last two columns include both handoffs and the empty return, over the 360 timed steps. Values are bytes, rounded to the nearest byte for the mean.
 

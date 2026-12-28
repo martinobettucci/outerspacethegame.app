@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
-import type { BuildingKey } from '@atg/shared';
+import { GENERIC_MINE, type StoppedIndustry } from '@atg/shared';
+import { mineWords } from '../i18n/genericMine';
 import { term } from '../i18n/catalogue';
 import { noTeam } from '../i18n/noTeam';
 import { Flag, Hourglass, Orbit, type LucideIcon } from 'lucide-react';
@@ -16,7 +18,7 @@ export interface FinderWorld {
   name: string;
   orbital?: boolean;
   awaitingFounders?: boolean;
-  uncrewedIndustries?: readonly BuildingKey[];
+  uncrewedIndustries?: readonly StoppedIndustry[];
 }
 
 export interface WorldFinderProps {
@@ -273,7 +275,8 @@ export function WorldFinder({ worlds, language, activeId, onSelect, onPreview }:
   const warning = (world: FinderWorld) => {
     const kinds = world.uncrewedIndustries;
     const words = noTeam[language];
-    return kinds?.length ? kinds.map(key => term(language, key)).join(', ') + ' · ' + words.stop + '. ' + words.index : '';
+    const name = (key: StoppedIndustry) => key === GENERIC_MINE.recipe ? mineWords[language].name : term(language, key);
+    return kinds?.length ? kinds.map(name).join(', ') + ' · ' + words.stop + '. ' + words.index : '';
   };
   const emptyMessage = worlds.length === 0 ? copy.noWorlds : copy.noMatch;
 

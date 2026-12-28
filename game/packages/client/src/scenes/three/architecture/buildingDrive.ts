@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -28,7 +29,8 @@ export const unit = (value: number) => Number.isFinite(value) ? Math.min(1, Math
 
 function crewed(b: PlanetBuilding) {
   // Served output already includes actual presence, attendance and supply.
-  const nominal = BUILDINGS[b.key].batchesPerDayByLevel?.[b.level - 1] ?? 0;
+  const nominal = b.recipe === GENERIC_MINE.recipe ? GENERIC_MINE.totalPerDay
+    : BUILDINGS[b.key].batchesPerDayByLevel?.[b.level - 1] ?? 0;
   return Math.sqrt(unit((b.effBatchesPerDay ?? 0) / nominal));
 }
 
@@ -55,8 +57,6 @@ const processes: Partial<Record<BuildingKey, Demand>> = {
   warehouse: handling,
   waterworks: crewed,
   mine(b) {
-    if (b.recipe === GENERIC_MINE.recipe)
-      return Math.sqrt(unit((b.effBatchesPerDay ?? 0) / GENERIC_MINE.totalPerDay));
     return b.limiting === 'deposit_dry' ? 0 : crewed(b);
   },
   farm(b) {

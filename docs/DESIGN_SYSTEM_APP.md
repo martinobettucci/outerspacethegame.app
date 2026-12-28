@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -2420,6 +2421,8 @@ As soon as the staff or the rate moves, the panel shows, beside the slider, the 
 
 The forecast counts everything the server counts: level, staff, efficiency, rate, bonuses, and the deposit or the inputs that would run short, named in words. When the building does not work, the panel says why and what it would give once it works. During a timed retool the stop and its remaining time replace the forecast (§14.161). Before a change, the same place shows the present output, so the figure is never missing. Apply gives exactly the figure that was announced.
 
+On any active recipe, lowering the run setting to zero previews the loss on every line. Once paused, the standing forecast shows the potential at full run. Without a crew, the zero always stays in the order and any example stays separate (§14.174).
+
 ### 14.141 · Accessories in the technology constellation (O1.87)
 
 The chart shows everything a world can study, accessories included, as soon as it opens. An accessory is a smaller key attached to the building that makes it, with its icon, its name and its state. It reads as a branch of that building and never as another building. Its states are those of the other keys: studied, can be studied, not yet, absent from this world.
@@ -2749,7 +2752,9 @@ portraits of all three peoples and genders.
   Keep the world name, a plain warning of permanence, the work time in both
   clocks, and the fact that the mine stops. Compare the material, actual
   tonnes per game day, crew and deposit left with what the new mine will
-  give at this setting. Show the ceiling and the twelve names. A full or
+  give with the people present at this setting. Show the recommended
+  level 3 team here, the ceiling and the twelve names. With nobody at work
+  make the zero and the remedy explicit before the permanent choice. A full or
   empty store never prevents the order. The shortage and time of a stop
   are warnings. Enter the displayed world name for the permanent choice.
   Cancel starts with focus. Escape cancels. The final red key names the
@@ -2933,7 +2938,7 @@ available on a still frame and clear the caption on a change of camera.
 
 ### 14.169 · Follow a load or a food (O1.91, O1.94)
 
-Recognise the mine by the cut of its load or the neck of its gas trap. Follow the skip to the open rolls and the waiting hauler, or compression to a bottle coupling. The generic mine has a ring of receivers on the plot. In section, follow the ports of the drum to the row of bins and bottles. A second outlet or a high column and the final drilling or cooling equipment show the levels in shape. The automatic mine needs no working team to turn its head. One discharge illustrates sorting. No journey or quantity is promised.
+Recognise the mine by the cut of its load or the neck of its gas trap. Follow the skip to the open rolls and the waiting hauler, or compression to a bottle coupling. The generic mine has a ring of receivers on the plot. In section, follow the ports of the drum to the row of bins and bottles. A second outlet or a high column and the final drilling or cooling equipment show the levels in shape. The head turns only while the mine produces. One discharge illustrates sorting. No journey or quantity is promised.
 
 See every fitted food in the open on the farm. Keep each food on its own lit and watered route to a shutter and a tray. Leave the plants and the braked tray on a stopped line. An upper nursery and raised dosing tanks identify the levels even with one food. The stopped line makes no sound beside the working line. Common parts can still serve the other food.
 
@@ -3037,7 +3042,10 @@ The stock belongs to the world. The same change starts and ends one illustration
 
 Show “No team · output zero” or « Sans équipe · production nulle » in
 words, with a way back. Name the affected building in the World index
-and in alerts. Send people to the post and apply the setting. If no adult is free,
+and in alerts. Distinguish the generic mine from a single seam. Its
+surface alert opens the crew field in one action even with ample oxygen.
+Show the same curve as on the original mine. Send people to the post
+and apply the setting. If no adult is free,
 release a worker elsewhere or bring settlers. If the jobs are held, wait
 for the end of class or restore supplies for those on standby. Keep a dry seam, a closed food line and a refit distinct.
 
@@ -3052,7 +3060,7 @@ The figures of the planet show zero efficiency for this recipe. There
 is no average to show when nobody works. Where a food or water shortage
 is projected, the survival alarm names the stopped farm or waterworks
 before the last supplies run out. Keep the reserve date and any loss
-date separate. No warning for an automatic site or a slow service.
+date separate. No warning for a sky generator or a slow service.
 
 ### 14.175 · The development dial in Time (O6.91)
 
@@ -3088,7 +3096,7 @@ the track alone decides. Before this, a tap on the first stop chose ×1.
 
 ## 14.176 — The part the map hides (O1.105)
 
-Keep the map building in the back of inspection. Open the front along the work. A player looking at the water plant can see through the filter to the pump. The pit opens below the ground, the well along the compressor and the automatic separator along its outlets. The growing bench reveals roots and culture vessels. The solar hall exposes electrical conversion under the tracking gear. The nacelle opens along the transmission. This places the cause and the effect in the same picture even when the map casing hides both.
+Keep the map building in the back of inspection. Open the front along the work. A player looking at the water plant can see through the filter to the pump. The pit opens below the ground, the well along the compressor and the rotary separator along its outlets. The growing bench reveals roots and culture vessels. The solar hall exposes electrical conversion under the tracking gear. The nacelle opens along the transmission. This places the cause and the effect in the same picture even when the map casing hides both.
 
 Preserve a clear sight line to the point of contact. The level adds a useful stage without hiding the previous one. Shape and routing distinguish recipes even with the lamps off. A stopped food keeps its place beside a running food. Show the real ingredient and product in the work path. A label, a tint or a larger plinth alone cannot make a variant.
 

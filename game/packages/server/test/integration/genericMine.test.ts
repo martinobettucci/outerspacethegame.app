@@ -1,15 +1,19 @@
+/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 */
+/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/SCHEMA.md §147 | docs/MANUAL_PLAN.md §10.134 */
 /** @verifies docs/BACKLOG.md#O5-34 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/DAT.md §14.153 | docs/SCHEMA.md §147 */
+import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { BASIC_RESOURCES, GENERIC_MINE, refusals, type Notice } from '@atg/shared';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BASIC_RESOURCES, GENERIC_MINE, draftShift, industryEfficiency, refusals, settleShift, type Notice } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
+import { settleIndustrialShifts } from '../../src/db/migrate.js';
 import { conquer } from '../../src/services/combatPlunder.js';
 import {
-  abandonWork, demolishBuilding, placeBuilding, planetDetail, restructureMine, retoolBuilding, setBuildingSettings,
+  abandonWork, demolishBuilding, placeBuilding, planetDetail, restructureMine, retoolBuilding, setBuildingSettings, type PlanetDetail,
 } from '../../src/services/planets.js';
 import { createSession } from '../../src/services/sessions.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
@@ -67,6 +71,9 @@ describe.each([1, 3600])('generic mine at ×%i', timeScale => {
     visitor = 'atg_session=' + (await createSession(pool, guest)).token;
     await site.planet(owner, { starter: true, dx: 900 });
     world = await site.planet(owner);
+    // A level 3 team of 175 reaches the peak on this census. The combat
+    // world's default of 5000 would require a larger crew.
+    await pool.query('UPDATE bodies SET population=1000, pop_children=0, pop_seniors=0 WHERE id=$1', [world]);
     await pool.query("INSERT INTO tech_unlocks(body_id,node_key) VALUES($1,'mine') ON CONFLICT DO NOTHING", [world]);
     await pool.query("INSERT INTO deposits(body_id,resource,initial_t,amount_t,as_of) VALUES($1,'ore',1000,900,$2),($1,'gold',1000,0,$2)", [world, new Date(site.now)]);
     mine = await site.building(world, 'mine', 3);
@@ -76,6 +83,110 @@ describe.each([1, 3600])('generic mine at ×%i', timeScale => {
     [world, mine, new Date(site.now - day)]);
     await stock(120);
     await rebase(site.now);
+  });
+
+  it('settles all twelve legacy lines at the cut without changing the existing roster', async () => {
+    const sql = await readFile(new URL('../../migrations/163_generic_mine_shifts.sql', import.meta.url), 'utf8');
+    const cut = site.now + day / 4;
+    const c = await pool.connect();
+    try {
+      await c.query('BEGIN');
+      await c.query('UPDATE buildings SET recipe=$1, workforce=0 WHERE id=$2', [GENERIC_MINE.recipe, mine]);
+      await c.query(`INSERT INTO planet_stock(body_id, resource, amount_t, rate_t_per_day, as_of)
+        SELECT $1, good, 5, 2, $3 FROM unnest($2::text[]) AS basket(good)
+        ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=5,rate_t_per_day=2,as_of=EXCLUDED.as_of`,
+      [world, BASIC_RESOURCES, new Date(site.now)]);
+      await c.query('UPDATE deposits SET rate_t_per_day=0 WHERE body_id=$1', [world]);
+      await c.query(sql);
+      await settleIndustrialShifts(c, cut, GENERIC_MINE.recipe);
+      const verify = async (ms: number) => {
+        const { rows } = await c.query(`SELECT resource,amount_t,rate_t_per_day,as_of FROM planet_stock
+          WHERE body_id=$1 AND resource=ANY($2::text[])`, [world, BASIC_RESOURCES]);
+        expect(rows).toHaveLength(BASIC_RESOURCES.length);
+        for (const line of rows) {
+          expect(Number(line.amount_t), line.resource).toBeCloseTo(5.5, 8);
+          expect(Number(line.rate_t_per_day), line.resource).toBe(0);
+          expect(line.as_of.getTime()).toBe(ms);
+        }
+        const { rows: [saved] } = await c.query(`SELECT b.workforce, w.uncrewed_industries
+          FROM buildings b JOIN bodies w ON w.id=b.body_id WHERE b.id=$1`, [mine]);
+        expect(saved).toMatchObject({ workforce: 0, uncrewed_industries: [GENERIC_MINE.recipe] });
+      };
+      await verify(cut);
+      await recomputePlanetRates(c, world, cut + day);
+      await verify(cut + day);
+    } finally { await c.query('ROLLBACK'); c.release(); }
+  });
+
+  it('opens empty, reports the stop, and applies the same crew, forecast, brake and ledger by direct requests', async () => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(site.now);
+    const get = async () => {
+      const result = await api.inject({ method: 'GET', url: '/planets/' + world, headers: { cookie: captain } });
+      expect(result.statusCode).toBe(200);
+      return result.json<PlanetDetail>();
+    };
+    const index = async () => {
+      const result = await api.inject({ method: 'GET', url: '/me', headers: { cookie: captain } });
+      expect(result.statusCode).toBe(200);
+      return result.json<{ planets: { id: string; uncrewedIndustries: string[] }[] }>()
+        .planets.find(p => p.id === world)!.uncrewedIndustries;
+    };
+    const apply = (workforce: number, runPct = 100, cookie = captain) =>
+      api.inject({ method: 'PATCH', url: path(), headers: { cookie }, payload: { workforce, runPct } });
+    const check = (planet: PlanetDetail, workers: number, each: number, limiting: string) => {
+      expect(planet.buildings.find(b => b.id === mine)).toMatchObject({
+        recipe: GENERIC_MINE.recipe, status: 'active', level: GENERIC_MINE.level, workforce: workers,
+        workforceU: workers / 250, limiting, effBatchesPerDay: Math.round(each * BASIC_RESOURCES.length * 100) / 100,
+      });
+      for (const good of BASIC_RESOURCES) {
+        const made = planet.ledger[good]?.made.filter(line => line.source.kind === 'building' && line.source.id === mine);
+        expect(made, good).toHaveLength(1);
+        expect(made![0]!.tPerDay, good).toBeCloseTo(each, 9);
+      }
+      expect(planet.deposits.find(d => d.resource === 'ore')).toMatchObject({ ratePerDay: 0, remainingT: 900 });
+    };
+    try {
+      expect((await apply(0)).statusCode).toBe(200);
+      const order = await post(path() + '/generic-mine');
+      expect(order.statusCode).toBe(200);
+      const end = Date.parse(order.json().completesAt);
+      expect(end).toBe(site.now + 3 * day);
+      clock.mockReturnValue(end);
+      check(await get(), 0, 0, 'no_team');
+      expect((await row())!.recipe).toBe('extract:ore');
+      await site.edge('construction_complete', { buildingId: mine });
+      expect(await index()).toEqual([GENERIC_MINE.recipe]);
+      clock.mockReturnValue(end + day);
+      const empty = await get();
+      check(empty, 0, 0, 'no_team');
+      expect(empty.stock.lithium).toMatchObject({ amount: 0, ratePerDay: 0 });
+      expect(empty.storageNext?.atMs).toBeNull();
+      expect((await apply(175, 100, visitor)).statusCode).toBe(403);
+      expect((await apply(0.5)).statusCode).toBe(400);
+      expect((await apply(1001)).statusCode).toBe(400);
+      expect(await index()).toEqual([GENERIC_MINE.recipe]);
+      for (const workers of [1, 125, 250, 175]) {
+        const preview = settleShift(draftShift(empty.shift!, { buildingId: mine, workforce: workers, runPct: 100 })).rates;
+        const expected = preview.industries.find(b => b.buildingId === mine)!;
+        expect((await apply(workers)).statusCode).toBe(200);
+        const live = await get();
+        check(live, workers, 2 * industryEfficiency(workers / 250), workers === 1 ? 'understaffed' : 'ok');
+        expect(live.buildings.find(b => b.id === mine)!.effBatchesPerDay)
+          .toBe(Math.round(expected.effBatchesPerDay * 100) / 100);
+        expect(await index()).toEqual([]);
+      }
+      clock.mockReturnValue(end + 1.5 * day);
+      expect((await apply(0)).statusCode).toBe(200);
+      clock.mockReturnValue(end + 2 * day);
+      const stopped = await get();
+      check(stopped, 0, 0, 'no_team');
+      expect(stopped.stock.lithium).toMatchObject({ amount: 1, ratePerDay: 0 });
+      expect(await index()).toEqual([GENERIC_MINE.recipe]);
+      const fill = 0.85 * stopped.storageCapT - stopped.storageUsedT;
+      await pool.query("UPDATE planet_stock SET amount_t=amount_t+$2 WHERE body_id=$1 AND resource='ore'", [world, fill]);
+      expect((await apply(175, 50)).statusCode).toBe(200);
+      check(await get(), 175, Math.exp(-0.5), 'storage_brake');
+    } finally { clock.mockRestore(); }
   });
 
   it('refuses every invalid order at the endpoint in both languages and keeps the two ordinary recipes', async () => {
