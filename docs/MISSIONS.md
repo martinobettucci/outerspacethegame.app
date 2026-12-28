@@ -26,6 +26,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/crusader-deck-u/MISSION.md` | `crusader-deck` (O1.70, le Crusader montré comme une planète mobile, dans une vue à lui) | livrée le 28/12 à 06:54, à intégrer (coupée pendant sa dernière répétition des tests du client, à rejouer à l'intégration) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/mine-moves-u/MISSION.md` | `mine-moves` (O1.91, deux bâtiments suivants : la mine et la ferme en mouvement, même moteur que la station de pompage) | livrée le 28/12 à 06:46, à intégrer |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-desk-u/MISSION.md` | `ground-desk` (O4.23, seconde partie : commander un assaut au sol et sa défense depuis les écrans) | lancée le 28/12 à 07:25 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
