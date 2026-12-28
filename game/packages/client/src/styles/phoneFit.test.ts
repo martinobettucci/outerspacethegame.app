@@ -99,5 +99,13 @@ describe('the works box and the technology count', () => {
     expect(wide).toMatch(/__resources\s*\{[^}]*position:\s*static/);
     expect(wide).toMatch(/\.works-still > span\s*\{[^}]*padding-right:\s*0/);
   });
+
+  it('keeps the code of a site on one line, even at the edge of the map', () => {
+    const surface = read('./surface.css');
+    const rule = surface.split('}').find((part) => part.includes('.planet-scene .work-beacon') && part.includes('--lamp:#ffd391'));
+    expect(rule).toBeDefined();
+    expect(rule).toContain('white-space:nowrap');
+    expect(rule).toContain('width:max-content');
+  });
 });
 

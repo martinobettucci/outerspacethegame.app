@@ -573,7 +573,7 @@
 .planet-scene .work-beacon{
   --lamp:#ffd391;box-sizing:border-box;position:absolute;z-index:5;pointer-events:none;
   transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:4px;
-  min-width:35px;max-width:44px;height:19px;padding:1px 5px;
+  width:max-content;min-width:35px;max-width:44px;height:19px;padding:1px 5px;white-space:nowrap;
   font:700 11px/1 var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:.02em;
   color:var(--lamp);text-shadow:0 0 7px color-mix(in srgb,currentColor 44%,transparent);
   background:linear-gradient(180deg,#2c3539,#0a1014 44%,#0a1116);

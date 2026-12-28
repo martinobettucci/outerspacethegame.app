@@ -12516,7 +12516,14 @@ the new ones. Paid work keeps its own clock. [Round 83](BALANCE_LOG.md)
 finds no starvation in 256 mixed starts. A small colony that loses
 its last adult post needs a settler to work again. The values stay put.
 
-O5.38 stays open for the restored universe, integration at ×1 and ×3600,
-the six visits in two languages, review of pictures and sound and the
-full campaign. Four checks of deployment accounts also remain unresolved
-in the restricted environment.
+The whole database suite ran at ×1 and ×3600. One exchange test gave a
+world of 100 residents 132 posts. The shift now stops at the people who
+exist, so its market slowed by five percent. The test world received
+enough residents. A real one never gets there, its crews shrink with it.
+Four other tests fail with and without this change (INCONSISTENCY_REPORT).
+Migration 156 ran on a restored copy of a played universe. Both versions
+give the same rates at the same instant. The six visits pass.
+
+Restoring that copy showed that a dump of the database cannot be put
+back. O6.92 holds the cause and the remedy. Left for O5.38: listening to
+the film and the full campaign.

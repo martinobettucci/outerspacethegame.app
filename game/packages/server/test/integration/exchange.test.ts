@@ -745,6 +745,9 @@ describe('Orders, volume authority, matching liquidity and recovery', () => {
   /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3 | docs/OVERHAUL.md §O6.2 */
   it('restores daily throughput after one game day and leaves the lifetime counter intact', async () => {
     const now = Date.now();
+    // A day needs enough residents for the crews: nobody works twice (DESIGN_GUIDE §3.4.1).
+    await pool.query('UPDATE bodies SET population=1000 WHERE id=$1', [port]);
+    await staffServices(pool, port);
     const day = Math.ceil(gameDaysToRealMs(1, config.TIME_SCALE));
     await setMarketSlot(pool, owner.id, port, market, 0,
       { ...fixed, dailyLimitT: 1, absoluteLimitT: 2 }, { nowMs: now });
