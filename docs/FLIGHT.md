@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 # Flight, relief and settlement
@@ -809,7 +810,10 @@ This applies to conventional, player-directed flights in §23. Keep the existing
 
 ### 27.1. A course always has a way out
 
-The personal craft may only visit owned and allied worlds (GAME_BOOK §21).
+In an ordinary course the personal craft may only visit owned and allied
+worlds (GAME_BOOK §21). The round trip to a meeting is a separate order in
+the agreed channel (EXCHANGE §13.1). It names a single fixed point. While
+away, use the channel to turn home from the actual position.
 While no such world exists besides its current position, lock the send
 command and give the reason beside it. Otherwise list only the permitted
 worlds, without rendezvous points. A forbidden world picked on the chart

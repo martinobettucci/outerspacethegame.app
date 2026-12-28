@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-5 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -53,9 +54,9 @@ export function requestUpdate() {
   window.dispatchEvent(new Event(pulse));
 }
 
-interface Snapshot<T> { path: string; data?: T; fault?: { reason: unknown } }
+interface Snapshot<T> { path: string; viewer?: string; data?: T; fault?: { reason: unknown } }
 
-export function useFeed<T>(path: string | null, intervalMs = 5_000) {
+export function useFeed<T>(path: string | null, intervalMs = 5_000, viewer?: string) {
   const lang = useLanguage();
   const [snapshot, set] = useState<Snapshot<T>>();
   const refresh = useRef<() => void>(() => undefined);
@@ -75,12 +76,12 @@ export function useFeed<T>(path: string | null, intervalMs = 5_000) {
       }
       loading = true;
       try {
-        const data = await call<T>('GET', path);
-        if (!closed && !again) set({ path, data });
+        const data = await call<T>('GET', path, undefined, viewer);
+        if (!closed && !again) set({ path, viewer, data });
       } catch (error) {
         if (!closed && !again) {
           const denied = [401, 403, 404].includes((error as ApiError)?.status);
-          set((last) => ({ path, data: !denied && last?.path === path ? last.data : undefined,
+          set((last) => ({ path, viewer, data: !denied && last?.path === path && last.viewer === viewer ? last.data : undefined,
             fault: { reason: error } }));
         }
       } finally {
@@ -104,8 +105,8 @@ export function useFeed<T>(path: string | null, intervalMs = 5_000) {
       window.removeEventListener(pulse, whenVisible);
       document.removeEventListener('visibilitychange', whenVisible);
     };
-  }, [path, intervalMs]);
-  const current = snapshot?.path === path ? snapshot : null;
+  }, [path, intervalMs, viewer]);
+  const current = snapshot?.path === path && snapshot.viewer === viewer ? snapshot : null;
   return { data: current?.data, error: current?.fault && explain(current.fault.reason, lang), retry };
 }
 

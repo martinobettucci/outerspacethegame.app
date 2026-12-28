@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
@@ -62,6 +63,7 @@ export interface GovernanceView {
   max: number;
   governors: GovernorView[];
   personalShipParked: boolean;
+  meetingAway?: boolean;
   g: number;
   fullyGoverned: boolean;
 }
@@ -80,9 +82,11 @@ export async function governanceOf(
     [bodyId],
   );
   const { rows: parked } = await client.query(
-    `SELECT 1 FROM ships
-     WHERE hull_category = 'personal' AND owner_id = $1
-       AND status = 'docked' AND docked_body_id = $2 LIMIT 1`,
+    `SELECT s.status='docked' AND s.docked_body_id=$2 AS parked,ms.meeting_id IS NOT NULL AS away
+       FROM ships s LEFT JOIN meeting_sides ms ON ms.meeting_id=s.meeting_id AND ms.player_id=s.owner_id
+          AND ms.home_id=$2 AND ms.passage IN ('away','returning')
+      WHERE s.hull_category='personal' AND s.owner_id=$1
+        AND ((s.status='docked' AND s.docked_body_id=$2) OR ms.meeting_id IS NOT NULL) LIMIT 1`,
     [ownerId, bodyId],
   );
   const governors: GovernorView[] = govRows.map((r) => ({
@@ -98,13 +102,14 @@ export async function governanceOf(
   const result = governanceMultiplier({
     size,
     installedTiers: governors.map((g) => RARITY_TIER_INDEX[g.rarity] ?? 0),
-    personalShipParked: parked.length > 0,
+    personalShipParked: !!parked[0]?.parked,
   });
   return {
     required: result.required,
     max: GOVERNORS_MAX[size],
     governors,
-    personalShipParked: parked.length > 0,
+    personalShipParked: !!parked[0]?.parked,
+    ...(parked[0]?.away && { meetingAway: true }),
     g: result.g,
     fullyGoverned: result.fullyGoverned,
   };

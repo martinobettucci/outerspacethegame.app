@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
@@ -43,7 +44,7 @@ export type View =
   | { kind: 'galaxy'; radarPoint?: import('@atg/shared').RadarReport; fleet?: boolean; formations?: boolean; reinforce?: string; vengeance?: string; shipId?: string; bank?: Bank; bodyId?: string; deck?: 'fleet' | 'chart' | 'back' }
   | { kind: 'planet'; planetId: string; guide?:'telescope'|'curve'|'farm'|'mine'|'home'|'probe_pad'|'crew' }
   | { kind:'registry'; world?:string; custody?:boolean; subject?:string; drawer?:'ship'|'unit'|'world' }
-  | { kind: 'comms'; tab?: 'signals' | 'tables' | 'charters' | 'charts' | 'access'; bodyId?: string }
+  | { kind: 'comms'; tab?: 'signals' | 'tables' | 'charters' | 'charts' | 'access'; bodyId?: string; meetingChannel?: string }
   | { kind: 'combat'; contactId?: string; unitId?:string; shipId?: string; bodyId?: string; tab?: 'contacts' | 'radar' | 'garrison' | 'reports' | 'battles' | 'assaults'; battleId?:string }
   | { kind: 'market'; tab?: 'recruit'; returnShipId?: string }
   | { kind: 'bourse' }

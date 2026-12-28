@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/COMBAT.md §15 | docs/DAT.md §14.81 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
@@ -38,6 +39,7 @@ export async function instruments(c: CombatReader, playerId: string, nowMs: numb
     c,
     `s.owner_id=$1
     AND (s.follow_ship_id IS NULL OR s.status<>'docked')
+    AND (s.hull_category<>'personal' OR s.meeting_id IS NULL)
     AND s.status=ANY($2::text[])`,
     [playerId, RADAR_STATUSES],
   );

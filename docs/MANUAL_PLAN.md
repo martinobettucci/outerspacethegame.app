@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -1320,3 +1321,19 @@ neither side owes anything. Distinguish current radar from the daily
 estimate of a common round trip. Explain sparse pages, expiry while open,
 a hail, silence, a reply and the lasting quote in Comms. Take the cap,
 lifetimes and mass boundary from shared.
+
+## 10.159 — Meeting in deep space (O3.15)
+
+From a direct conversation explain offering a meeting, answering or
+changing the terms, reading earlier decisions and reopening it in Time.
+Show the point on the captain's chart, tapping or clicking, keyboard
+movement and coordinate entry. Distinguish borrowed sight from one's
+own. Give the saved date, both clocks and the docking window.
+
+From Fleet and navigation explain the separate round trip, the slowest
+ship, order of berths, extra ships, private review of the flight and wait,
+automatic start after resupply, and when to review again. From governance
+explain the absent commander's help. Only the commander's presence and
+the number docked cross the channel. Give the way home, even without
+escorts. Keep the limits, distance, window and supply interval in shared.
+Cover these readings and the help link in English and French.

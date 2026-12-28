@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -9,7 +10,7 @@ import { tellCouncil } from './councilNotice.js';
 import { askCouncil } from './councilDecision.js';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Antenna, ArrowRight, BellOff, KeyRound, MessagesSquare, Radio, Reply, Signal, Waypoints } from 'lucide-react';
 import type { SignalDesk } from '@atg/shared';
 import { api } from '../api.js';
@@ -35,11 +36,19 @@ export function Signals({ desk }: { desk: SignalDesk }) {
   const lang = usePanelLanguage();
   const legends = diplomacyLabels[lang];
   const t = useText();
-  const { me, setView } = useAppState();
+  const { me, view, setView } = useAppState();
+  const requested = view.kind === 'comms' ? view.meetingChannel : undefined;
   const home = me?.planets[0];
   const { issue, run, busy, navigate, peerId } = useCouncil();
-  const [picked, setPicked] = useState<string>();
-  const channel = desk.channels.find((c) => c.id === picked)
+  const [picked, setPicked] = useState<string | undefined>(requested);
+  useEffect(() => {
+    if (!requested || !desk.channels.some(c => c.id === requested)) return;
+    setPicked(requested);
+    // Consume this navigation once. Returning to the same channel later
+    // must not open the window unless Time asks for it again.
+    setView({ kind: 'comms', tab: 'signals' });
+  }, [requested, desk.channels, setView]);
+  const channel = desk.channels.find((c) => c.id === (requested ?? picked))
     ?? desk.channels.find((c) => c.withId === peerId) ?? desk.channels[0];
   const pending = desk.incoming.length > 0;
   async function answer(id: string) {
@@ -143,7 +152,7 @@ export function Signals({ desk }: { desk: SignalDesk }) {
 
       {channel ? (
         <Conversation key={channel.id} id={channel.id} type="channel" title={channel.withName}
-          subtitle={legends.directChannel} controls={
+          meetingRequested={channel.id === requested} subtitle={legends.directChannel} controls={
             <div className="dip-toolbar">
               {channel.banner && <Banner banner={channel.banner} />}
               <button type="button" className="dip-button" onClick={() =>

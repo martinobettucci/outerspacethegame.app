@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
@@ -115,7 +116,9 @@ produce.** Scarcity, logistics and diplomacy are the game.
   listed in Defense at once, in flight or stopped. Both give the ship and
   captain names. A telescope adds heading at level 1, an estimated destination
   at level 2, cargo and fittings at level 3. The last circle to lose it clears
-  the live contact. The personal ship stays hidden.
+  the live contact. The personal ship stays hidden. On an agreed meeting
+  trip its own sight and watch fall silent too. Only the two captains see
+  their commanders come alongside on the meeting card (§21).
 - **Warn me** is private to the owner. It starts on for each world and off
   for each ship and probe, including after a change of owner. A borrowed
   telescope gives sight only. Defense records the first crossing into the
@@ -146,6 +149,11 @@ produce.** Scarcity, logistics and diplomacy are the game.
 - A **ping** must be **answered by a ping-back** for contact to establish. No
   one-way contact.
 - On mutual ping, a **chat channel** opens between the two players.
+- In that channel either captain can propose a **meeting in deep space**.
+  Pick a point in your own radar, a reachable date and the maximum ships
+  that can dock on each side. The other captain can accept, decline or
+  send new terms back. Time lists the appointment. The channel keeps the
+  decisions and each captain's own sailing orders (EXCHANGE §13.1).
 - Each player may then **share planets** and **share telescopes** with the other.
 - **Routes can carry tolls** if public, payable **in any resource the route
   owner chooses**.
@@ -564,6 +572,10 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   Each ship and each automatic order has a fuel price limit and a tank
   reserve (O3.9, EXCHANGE §11.4). The ship uses the asked good first. Only
   the captain paying immediately can accept an exception for that payment.
+- **Meeting in person.** An announcement can start a conversation. A
+  meeting requires a separate agreement. Each side brings its commander
+  and chooses its own escorts. They fly on their own reserves. The card
+  shows who has docked. No goods change hands on arrival.
 - **Goods are planet-local.** A building, industry or market operates only on
   resources **physically present on its planet**; a market trades that planet's
   stock. To use resources elsewhere you **haul them** with freighters (§14) —
@@ -937,9 +949,9 @@ item is consumed on establishment. No workshop is required.
 
 ## 21. Personal ship
 
-- The **player incarnated**: movable only between planets you own or ally
-  planets. **Invulnerable** — cannot be attacked, stranded, or die; consumes
-  nothing. (Not cosmetic — it earns its place through three functions.)
+- The **player incarnated** normally moves between owned and allied
+  worlds. The only voyage into open space is an agreed meeting (§5).
+  The ship is invulnerable and consumes nothing. It serves three purposes.
   1. **Identity:** you choose a governor archetype ("politics") at game start;
      the personal ship is that avatar.
   2. **New-player governance bootstrap:** lends *your* politics to the planet it's
@@ -948,8 +960,12 @@ item is consumed on establishment. No workshop is required.
      bootstrap.)
   3. **Governance preview instrument (§11):** park it to see, live, what a
      governor of your type would unlock — *before* committing a permanent one.
-- Its value naturally fades as you acquire real governors (you can only be one
-  place at once), which is acceptable — training-wheels + preview tool.
+- **Away at a meeting.** Before departure the captain sees which world
+  loses help and that the commander loses long sight. The commander docks
+  first at the meeting. Either captain can end the visit and the closing
+  time ends it automatically. The commander can always turn home from its
+  current position, including after the loss of every escort. Landing on
+  an owned world restores help there.
 
 ---
 

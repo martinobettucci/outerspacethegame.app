@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§5–8 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { MeetingDesk } from './MeetingDesk';
 import { AnnouncementCopy } from '../components/AnnouncementGoods';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
@@ -22,11 +24,12 @@ interface Props {
   title: string;
   subtitle: string;
   controls?: ReactNode;
+  meetingRequested?: boolean;
 }
 
 /** One transcript at a time. Never reuse the previous room's messages
  * while loading. Drafts are keyed by destination and disappear on exit. */
-export function Conversation({ id, type, title, subtitle, controls }: Props) {
+export function Conversation({ id, type, title, subtitle, controls, meetingRequested }: Props) {
   const lang = usePanelLanguage();
   const legends = diplomacyLabels[lang];
   const t = useText();
@@ -88,6 +91,7 @@ export function Conversation({ id, type, title, subtitle, controls }: Props) {
           </div>
         </header>
         {controls}
+        {type === 'channel' && <MeetingDesk channel={id} partner={title} requested={meetingRequested} />}
         {data && <Delayed error={error} retry={retry} />}
       </div>
       <div className="message-stage">

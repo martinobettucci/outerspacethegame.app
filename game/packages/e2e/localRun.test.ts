@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
+/** @verifies docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @verifies docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
@@ -154,6 +156,16 @@ it('prepares two seeded captains and a real expiry separately for every market v
   assert.deepEqual(entry?.prepare, { database: 'migrated', seed: true });
   assert.equal(entry.timeScale, 1);
   assert.deepEqual(entry.sql, ['proof/announcements.sql']);
+  assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
+    ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
+});
+
+it('prepares two independent fleets on a fresh short route for every meeting visit', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['meeting.play.ts'];
+  assert.deepEqual(entry?.prepare, { database: 'migrated', seed: true });
+  assert.equal(entry.timeScale, 1200);
+  assert.deepEqual(entry.sql, ['proof/meeting.sql']);
   assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
     ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
 });

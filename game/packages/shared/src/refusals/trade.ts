@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
@@ -9,6 +10,38 @@ import { portMass } from '../portMass.js';
 import { beyond, decimal, label, ofResource, pair, word, type Argument } from './facts.js';
 
 export const trade = {
+  meetingClosed: pair(
+    'This meeting is unavailable. Check the conversation.',
+    'Ce rendez-vous est indisponible. Consultez la conversation.',
+  ),
+  meetingChanged: pair(
+    'The meeting has changed. Read the current terms before signing.',
+    'Le rendez-vous a changé. Relisez les conditions avant de signer.',
+  ),
+  meetingPoint: pair(
+    'Choose a clear point in deep space inside your own radar.',
+    'Choisissez un point en espace libre dans la portée de votre propre radar.',
+  ),
+  meetingLate: pair(
+    'Your fleet cannot arrive by then. Choose a later date or a faster fleet.',
+    'Votre flotte arriverait trop tard. Choisissez une date plus tardive ou une flotte plus rapide.',
+  ),
+  meetingFleet: pair(
+    'Gather your commander and available ships at one of your worlds. Check crews and release any group orders.',
+    'Réunissez votre commandant et vos vaisseaux disponibles sur un de vos mondes. Vérifiez les équipages et libérez les groupes.',
+  ),
+  meetingReview: pair(
+    'The fleet or the cost has changed. Review departure again.',
+    'La flotte ou le coût a changé. Vérifiez à nouveau le départ.',
+  ),
+  meetingAway: pair(
+    'The commander is on a meeting passage. Use the conversation to turn home.',
+    'Le commandant est en voyage pour un rendez-vous. Ouvrez la conversation pour rentrer.',
+  ),
+  meetingLimit: (n: number) => pair(
+    `You already have ${n} meetings. Finish one before proposing another.`,
+    `Vous avez déjà ${n} rendez-vous. Terminez-en un avant de faire une autre proposition.`,
+  ),
   announcementTerms: pair(
     'Choose a good, a valid amount and a lifetime.',
     'Choisissez un bien, une quantité valide et une durée.',

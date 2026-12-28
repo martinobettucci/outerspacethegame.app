@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/GAME_BOOK.md §25 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/MANUAL_PLAN.md §10.103 */
 import { BASE_SKY_PC, HABITAT, UNIVERSE_SIZE_PC, distancePc, type Plot, type SightCircle } from '@atg/shared';
 import type { GalaxyBody } from '../api';
@@ -58,6 +59,7 @@ export function chartStep(scale: number) {
 }
 
 export interface ChartPicture {
+  clearancePc?: number;
   yard: Plot & { id: string };
   /** The place under review, if its coordinates can be read. */
   place: Plot | null;
@@ -74,7 +76,7 @@ function trace(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
 }
 
 export function paintChart(ctx: CanvasRenderingContext2D, rig: PlanCamera, picture: ChartPicture, number: (n: number) => string) {
-  const { width: w, height: h, scale } = rig, { yard, place, bodies, sight, refused } = picture;
+  const { width: w, height: h, scale } = rig, { yard, place, bodies, sight, refused, clearancePc = HABITAT.clearancePc } = picture;
   const spot = (p: Plot) => rig.project(p.x, p.y);
   const inside = (x: number, y: number, margin: number) => x > -margin && y > -margin && x < w + margin && y < h + margin;
   ctx.fillStyle = '#03090e';
@@ -126,9 +128,9 @@ export function paintChart(ctx: CanvasRenderingContext2D, rig: PlanCamera, pictu
     ctx.fillStyle = b.bodyType === 'black_hole' ? '#000' : b.bodyType === 'star' ? INK.star : b.owned ? INK.own : INK.known;
     ctx.fill();
     if (b.bodyType === 'black_hole') { ctx.strokeStyle = INK.star; ctx.stroke(); }
-    if (HABITAT.clearancePc * scale > radius + 2) {
+    if (clearancePc * scale > radius + 2) {
       ctx.strokeStyle = '#ff8a7a99';
-      ctx.beginPath(); trace(ctx, x, y, HABITAT.clearancePc * scale); ctx.stroke();
+      ctx.beginPath(); trace(ctx, x, y, clearancePc * scale); ctx.stroke();
     }
     const text = { x: x + radius + 4, y, r: x + radius + 8 + ctx.measureText(b.name).width };
     if (text.r > w || taken.some((t) => Math.abs(t.y - y) < 14 && t.x < text.r && text.x < t.r)) continue;
@@ -137,7 +139,7 @@ export function paintChart(ctx: CanvasRenderingContext2D, rig: PlanCamera, pictu
     ctx.fillText(b.name, text.x, y);
   }
   if (aim) {
-    const { x, y } = aim, r = Math.max(7, HABITAT.clearancePc * scale);
+    const { x, y } = aim, r = Math.max(7, clearancePc * scale);
     ctx.strokeStyle = refused ? INK.bad : INK.good;
     ctx.lineWidth = 2;
     if (inside(x, y, 0)) {

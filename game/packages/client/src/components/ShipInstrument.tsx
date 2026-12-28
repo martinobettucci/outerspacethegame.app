@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
@@ -19,6 +20,7 @@ import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { helmLabels } from '../i18n/helmLabels';
 import { DeckKey } from '../crusader/DeckKey';
+import { meetingWords } from '../i18n/meetings';
 import { grounded } from './courseReach';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
@@ -200,7 +202,8 @@ export function ShipInstrument({ship,contacts,fleet,hidden,openDeck,returning,en
       {openDeck && !journal?.open && <DeckKey open={openDeck} returning={returning} />}
       <Panel.Provider value={{open:shown,tabs}}>{children}</Panel.Provider>
     </div>
-    {!journal?.open&&(ship.line?.held?
+    {!journal?.open&&(ship.meetingAway ?
+      <small>{meetingWords[lang].absence}</small> : ship.line?.held?
       <button type="button" className="chart-key chart-key--hot chart-launch line-orders-key"
         onClick={()=>{
           flushSync(()=>chooseBank('Flight'));

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
@@ -136,6 +137,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
 | Announcements | Public dated offers and requests. Present sight and a private daily estimate of reach. A reply to a hail quotes the announcement. | 2026-12-28 | [EXCHANGE §13](EXCHANGE.md#13-announcements-and-trade-in-person-o314), [DAT §14.179](DAT.md) | board and hail, integrated proofs open | O3.14 |
+| Meetings | An open channel sets a date, an own-radar point and berths per side. Sign and launch each fleet separately. Only docked commanders and counts are shared. | 2026-12-28 | [EXCHANGE §13.1](EXCHANGE.md#131-meeting-in-deep-space-o315), [DAT §14.182](DAT.md) | integrated proofs open | O3.15 |
 | Markets | One to three automatic channels by level. Fixed rate, pools and auctions | 2026-07-12 | [EXCHANGE §3](EXCHANGE.md#3-market-terms-and-liquidity) | served | – |
 | Sale rates | The port sets rates for its own goods. Other sellers receive fair value. Sealed sales keep the opening rates. | 2026-12-26 | [EXCHANGE §11.7](EXCHANGE.md#117-how-a-payment-is-settled) | served, campaign open | O3.12 |
 | Manual offers | Any price, answered by the other side, items included | 2026-07-25 | [EXCHANGE §2](EXCHANGE.md#2-a-public-warehouse-is-a-choice) | served | – |
@@ -153,7 +155,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
 | Engines | One type per hull, fixed at build, with small differences in flight | 2026-07-21 | [DESIGN_GUIDE §8.3](DESIGN_GUIDE.md#83-fuel--engine-matrix-tune) | served, proof open | O2.29 |
-| Personal ship | Cannot be destroyed, visits owned and allied worlds only | 2026-07-12 | [GAME_BOOK §21](GAME_BOOK.md#21-personal-ship) | served | – |
+| Personal ship | Invulnerable. Ordinary travel to owned and allied worlds. The sole open-space voyage is an agreed meeting, without long sight or help while away, with an automatic return. | 2026-12-28 | [GAME_BOOK §21](GAME_BOOK.md#21-personal-ship), [EXCHANGE §13.1](EXCHANGE.md#131-meeting-in-deep-space-o315) | meeting proofs open | O3.15 |
 | Probes | Unlimited in number. One pad per planet, 5, 10 or 15 starts a game day by level (O5.25). Lost when dry | 2026-12-27 | [DESIGN_GUIDE §8.1](DESIGN_GUIDE.md#81-hull-table-category--size-tune-all-numbers) | served | – |
 | Probe of level 3 | Refuels a stopped hull in open space | 2026-07-21 | [DESIGN_GUIDE §8.1](DESIGN_GUIDE.md#81-hull-table-category--size-tune-all-numbers) | served | – |
 | Worlds met on the way | A stop of a day at least, even at an unknown world, with its toll | 2026-12-25 | [FLIGHT §29](FLIGHT.md#29-a-world-on-the-line) | implemented and proved, full campaign left | O2.47 |

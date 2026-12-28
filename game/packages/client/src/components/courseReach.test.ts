@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
+/** @verifies docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @verifies docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 import { describe, expect, it } from 'vitest';
 import { destinations, grounded, mayVisit } from './courseReach';
@@ -32,4 +34,10 @@ describe('course reach', () => {
     expect(mayVisit(cargo)).toBe(true);
     expect(mayVisit(craft())).toBe(false);
   });
+});
+
+it('keeps meeting navigation in the signed channel until the commander comes back', () => {
+  const away = { ...craft({ dockedBodyId: null, x: 7 }), meetingAway: true };
+  expect(grounded(away, [home, friend])).toBe(true);
+  expect(mayVisit(away, home)).toBe(false);
 });

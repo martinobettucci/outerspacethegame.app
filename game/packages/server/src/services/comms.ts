@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DIPLOMACY.md §1 | docs/SCHEMA.md §160 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§3 | docs/GAME_BOOK.md §4/§5/§23 | docs/DESIGN_GUIDE.md §15 | docs/MANUAL_PLAN.md §5. */
@@ -26,14 +27,18 @@ export function sendPing(pool: pg.Pool, playerId: string, bodyId: string) {
 
 /** Apply the transponder's bilateral exclusion at both ends of a
  * public contact. A refusal names neither a world nor a cause. */
-async function allowAnnouncement(c: pg.PoolClient, left: string, right: string) {
+export async function contactBlocked(c: Db, left: string, right: string) {
   const { rowCount } = await c.query(
     `SELECT 1 FROM hostilities WHERE player_a=$1 AND player_b=$2
      UNION ALL SELECT 1 FROM planet_permits p JOIN bodies b ON b.id=p.body_id
        WHERE p.banned AND ((b.owner_id=$1 AND p.guest_id=$2) OR (b.owner_id=$2 AND p.guest_id=$1))
      LIMIT 1`, canonicalPair(left, right),
   );
-  if (rowCount) throw new CommandError('forbidden', notices.announcementBlocked);
+  return !!rowCount;
+}
+
+async function allowAnnouncement(c: pg.PoolClient, left: string, right: string) {
+  if (await contactBlocked(c, left, right)) throw new CommandError('forbidden', notices.announcementBlocked);
 }
 
 /** A faction is hailed through a visible member world. A ship hail carries

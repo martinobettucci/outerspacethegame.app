@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
+/** @verifies docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @verifies docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 import { readFileSync } from 'node:fs';
@@ -48,6 +50,7 @@ async function cabin(active: boolean) {
     if (request.path === '/me') return { body: {
       player: { id: 'one' }, timeScale: 60, planets: [], ...(active && { devClock: server.clock }),
     } };
+    if (request.path === '/meetings') return { body: { appointments: [] } };
     if (request.path !== '/dev-clock') return;
     if (server.refuse) return { status: server.refuse, body: { error: server.reason, devClock: server.clock } };
     const { speed, revision } = request.body as DevClockReading;
@@ -74,7 +77,12 @@ it('leaves the ordinary window and account watch unchanged', async () => {
   expect(screen.all('.dev-dial')).toHaveLength(0);
   expect(screen.find('[role="dialog"]').textContent).not.toContain('×');
   await screen.wait(4100);
-  expect(screen.requests).toHaveLength(1);
+  expect(screen.requests.map(r => [r.method, r.path])).toEqual([['GET', '/me'], ['GET', '/meetings']]);
+  expect(screen.find('[role="dialog"]').textContent).toContain('No meetings scheduled.');
+  await screen.press(screen.find('button', 'Close durations'));
+  await screen.wait(5100);
+  // The account watch continues on its own cadence. The closed calendar is silent.
+  expect(screen.requests.map(r => r.path)).toEqual(['/me', '/meetings', '/me']);
 });
 
 it('follows a remote turn, holds work on pause and restores the starting stop in French', async () => {

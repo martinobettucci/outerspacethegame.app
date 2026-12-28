@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
+/** @verifies docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @verifies docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 import { expect, it } from 'vitest';
@@ -20,4 +22,10 @@ it('ignores stored and docked passengers and keeps a stable key between readings
   expect(surveyObservers(world, [cargo])).not.toEqual(surveyObservers(world, []));
   for (const status of ['docked', 'warehoused', 'cargo'])
     expect(surveyObservers(world, [{ ...scout, status, followShipId: 'carrier' }])).toEqual(surveyObservers(world, []));
+});
+
+it('leaves no survey reading on a meeting passage', () => {
+  const captain = { ...scout, hullCategory: 'personal', meetingAway: true };
+  expect(surveyObservers(world, [captain])).toBe('');
+  expect(surveyObservers(world, [{ ...captain, meetingAway: false }])).not.toBe('');
 });

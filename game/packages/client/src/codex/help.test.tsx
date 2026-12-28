@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
+/** @verifies docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @verifies docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
@@ -10,6 +12,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentProps, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MEETING_LIMIT, MEETING_SHIPS, MEETING_WINDOW_DAYS, MIN_FLIGHT_PC } from '@atg/shared';
+import { routeValue } from '../i18n/issuedNames';
 import { ANNOUNCEMENT_DAYS, ANNOUNCEMENT_LIMIT, ANNOUNCEMENT_PAGE, EXCHANGE_MIN_T, INSTANT_RETOOL_WINDOW_HOURS, KG_PER_TONNE, PORT_PROVISION_KG, PORT_MARGIN, PORT_MAX_DAYS, PORT_READING_DAYS, PORT_REDUCTION,
   RETOOL_HOURS, WORK_KEPT_DAYS, type ExchangeBoard } from '@atg/shared';
 import type { View } from '../state';
@@ -79,6 +83,20 @@ describe('each topic leads to one titled part of its chapter', () => {
     for (const detail of lang === 'fr' ? ['Retraits', 'Forgé', 'réservoir', 'jour entamé', 'acier', 'en orbite']
       : ['Claims', 'Forged', 'tank', 'day begun', 'steel', 'into orbit']) expect(flight).toContain(detail);
     expect(plain(chapter('exchange', lang))).toContain(HELP_TOPICS.portServices[lang]);
+  });
+
+  it.each(LANGS)('relates the channel, the chart and the return to their actual rules · %s', lang => {
+    const fix = routeValue(MIN_FLIGHT_PC, lang) + ' pc';
+    const page = plain(chapter('diplomacy', lang).split('data-passage="meetings"')[1] ?? '');
+    const fr = lang === 'fr';
+    for (const word of [fix, String(MEETING_LIMIT), String(MEETING_SHIPS),
+      MEETING_WINDOW_DAYS + (fr ? ' jour de jeu' : ' game day'),
+      fr ? 'Durées' : 'Time', fr ? 'rentrer' : 'return']) expect(page).toContain(word);
+    expect(plain(chapter('discovery', lang))).toContain(fix);
+    expect(plain(chapter('flight', lang))).toContain(fr ? 'ravitaillement' : 'resupply');
+    expect(plain(chapter('governance', lang))).toContain(fr ? 'longue portée' : 'long sight');
+    const hits = searchTopics(CODEX_SECTIONS, fr ? 'rendez-vous' : 'meeting', lang);
+    expect(hits.map(hit => hit.id)).toContain('diplomacy');
   });
 
   it.each(LANGS)('reads announcement limits, mass and dates from the shared rules · %s', lang => {

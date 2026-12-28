@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -12677,3 +12678,27 @@ The database cases at both speeds, the return of 160 and the six visits
 from login with two captains and picture review await integration.
 O3.14 stays open. Meetings, exchanges in person and attacks have their
 own units.
+
+## 2026-12-28 · Meeting in deep space (O3.15)
+
+Either captain in a channel can offer a point, a date and a berth limit.
+Each side signs a private list and confirms departure separately. Only the
+commanders and the numbers docked appear to both. The saved queue brings
+the commanders home without a client or a surviving escort. The seed opens
+a channel between Horizon and Meridian N. EXCHANGE §13.1, DAT §14.182,
+SCHEMA §161, DESIGN_SYSTEM_APP §14.182 and MANUAL_PLAN §10.159.
+
+Types and build pass. The full unit runs cover 3,240 shared, 4,075 server
+and 12,028 client tests. All 97 campaign configuration checks pass.
+With in-memory rows for 500 captains and 200 live meetings, 500 calendar
+reads and 400 open cards take 25.58 ms and return 414,030 bytes. This
+excludes database and network time. Each calendar takes one statement.
+An open card takes nine including transaction control, with one hull read
+for both sides even at 64 ships each. From two to 64 ships, the flight
+review takes four statements and the flight writer seven, apart from
+locks and the world recalculation.
+
+O3.15 stays open for the 18 database cases at ×1 and ×3600, including
+the return of migration 161 and database timings, the six played visits
+with picture review, and the full campaign. The table and the attack
+remain separate units.

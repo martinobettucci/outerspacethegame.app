@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
@@ -104,6 +105,7 @@ import { unitBuilt } from '../services/crusaderWorkshops.js';
 import { convertExpedition, expeditionCrew, validExpedition } from '../services/settlement.js';
 import { destroyShip,separateHull } from '../services/combatDamage.js';
 import { abandonGround } from '../services/combatGround.js';
+import { meetingEvent } from '../services/meetings.js';
 import { contactAtRest, planCombatPath } from '../services/combatWatch.js';
 import { combatHandlers } from './combat.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1/8.1 | docs/MASTER_PLAN.md §W9a */
@@ -984,6 +986,7 @@ export const shipArrival: EventHandler = async (client, event) => {
   await client.query(
     `UPDATE ships
        SET x = dest_x, y = dest_y,
+           meeting_arrived_at = CASE WHEN meeting_id IS NOT NULL AND dest_body_id IS NULL THEN $2::timestamptz END,
            hull_hp = $3, hull_as_of = $2, hull_wear_hp_per_day = 0, hull_kinetic_hp_per_day = 0,
            status = CASE WHEN dest_body_id IS NULL THEN 'idle' ELSE 'hovering' END,
            hover_body_id = dest_body_id,
@@ -2054,6 +2057,7 @@ export function baseHandlers(timeScale = 1): Record<string, EventHandler> {
     deposit_dry: depositDry,
     pop_daily: popDaily,
     ship_arrival: shipArrival,
+    meeting: meetingEvent,
     line_watch: lineWatch,
     line_ready: lineReady,
     fleet_instruction: fleetInstruction,

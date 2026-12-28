@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
@@ -4151,3 +4152,64 @@ Recheck blocks on reply. Ordinary allowance and unanswered-pair rules
 apply. Only an accepted ping writes the quote into the pair channel,
 in the same transaction. Dismissal stays possible. See DIPLOMACY §1,
 DESIGN_SYSTEM_APP §14.179 and MANUAL_PLAN §10.156.
+
+## 14.182 — Appointments and private passages (O3.15)
+
+Read EXCHANGE §13.1 and SCHEMA §161. The authenticated channel supplies the
+pair. Reject an optional viewer header that no longer matches the session,
+even on a calendar read. Strict orders name a revision and meeting after
+the first proposal.
+Lock the timeline, both players in id order, the channel and current terms,
+then the worlds and hulls through lockGround. Re-read after locking. A first
+proposal counts each participant's live pairs. Only the addressee can agree
+or counter. Only a signed side can issue its own departure, once. A change
+of terms invalidates both lists. A new agreement signs the current list of
+each. A captain can always withdraw or go home, including after a ban.
+
+For a proposed point, test own instruments without shares and the indexed
+clearance square with the flight minimum. Bound the universe before SQL.
+Recheck at acceptance. A failure concerning the partner, coverage or an
+unseen obstacle has one answer. A private review uses fitted drives and
+lazy reserves in batches, the common slowest paces, known stops, time to
+close and a conservative return. Recheck before spending. A short return
+is a warning. A physical shortage for launch keeps the confirmed order
+pending. Retain the accepted trip, installed equipment and warning flags
+on that side. A top-up can release it. A changed trip, refit or new
+shortage calls for fresh confirmation before any ship leaves. Never
+invent fuel or crew. Ordinary hulls have paid flight legs,
+combat and survival edges and use the normal arrival and line handlers.
+
+A commander on passage has no active scope on the chart, in contact or
+warning queries or on the announcement board. Redate the world's rates
+when it leaves and when it docks again. No ordinary coordinate order can
+send it. The saved queue dates checks, closure and return independently of
+the client. A stale revision or flight cannot move a replacement. A turn
+takes the current point on the leg. An automatic return does not depend
+on the state of any escort. Turn free escorts as one paid flight from
+their current position, settling the flown distance, earned fuel and
+stellar wear first. Do not outrun a due encounter, an arrival, an
+unsettled impact or a line stop. Leave those orders in charge and try
+again at the actual arrival. Occupation, a sleeping world or loss of the
+original home must not require permission from the other party.
+
+Only current presence within the half-open window counts. Require both
+signed lists from this meeting before disclosing a single berth. Read current
+ownership, location and arrival stamps together, commander first.
+Reserve the first signed places. A late or lost escort never admits an
+extra ship. Before exposing the berth list, check the channel, continued
+sight, clearance, both homes and any bar to contact again. A home in
+packing or sealed custody sends its commander back into orbit. When a
+world changes hands, prefer another owned world for the return. The
+private docking read gives the roster, since and until for subsequent
+settlement. The partner sees the commander's name and the number present
+once docked, never reserves, route, departure time, home or undocked ships.
+The two histories share only terms and decisions. No scan of all captains
+on a clock tick and no individual ship fetch inside the review or launch.
+
+The local seed keeps the first-contact demonstration intact. Horizon and
+Meridian N register through the usual service. Choose N by the ordinary
+pocket draw so a nearby point in Horizon's own sky fits both loaded haulers
+for an appointment eight game days ahead. Prefer a clear route to avoid
+a stop on the demonstration flight. Both captains fuel their first hauler
+at their home port. An answered announcement opens the channel, its author
+withdraws the notice, and neither side has signed a meeting.

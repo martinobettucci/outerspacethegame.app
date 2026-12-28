@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/GAME_BOOK.md §25 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/MANUAL_PLAN.md §10.103 */
 import { useEffect, useRef } from 'react';
 import { Crosshair, LocateFixed, Maximize, Minus, Plus } from 'lucide-react';
@@ -10,7 +11,7 @@ import type { PlanCamera } from '../scenes/three/orbit';
 import { chartRig, frameSight, paintChart, placeAt, steerRig, type ChartPicture } from './placeChart';
 
 /** Choose a free place anywhere: a click or a tap, or the arrows and Enter on the centre. */
-export function PlaceChart({ choose, locked, why, ...picture }: ChartPicture & { locked: boolean; why: string; choose: (place: Plot) => void }) {
+export function PlaceChart({ choose, locked, why, label, ...picture }: ChartPicture & { label?: string; locked: boolean; why: string; choose: (place: Plot) => void }) {
   const lang = useLanguage(), legends = industryLabels[lang];
   const canvas = useRef<HTMLCanvasElement>(null);
   const rig = useRef<PlanCamera | null>(null);
@@ -79,7 +80,7 @@ export function PlaceChart({ choose, locked, why, ...picture }: ChartPicture & {
   ] as const;
   return (
     <div className="place-chart">
-      <canvas ref={canvas} tabIndex={0} role="application" aria-label={legends.placeChart} />
+      <canvas ref={canvas} tabIndex={0} role="application" aria-label={label ?? legends.placeChart} />
       <Crosshair size={30} className="place-chart__sight" aria-hidden />
       {/* The desk announces it below, often out of view on a small screen. */}
       {why && <p className="place-chart__why" aria-hidden>{why}</p>}
