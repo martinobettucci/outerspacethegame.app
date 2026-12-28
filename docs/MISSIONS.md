@@ -24,7 +24,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/no-crew-u/MISSION.md` | `no-crew` (O5.38, une industrie sans personne au travail s’arrête) | en cours depuis le 28/12, base 606bc3f9 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/no-crew-u/MISSION.md` | `no-crew` (O5.38, une industrie sans personne au travail s’arrête) | livrée le 28/12 à 12:14, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/hidden-machines-u/MISSION.md` | `hidden-machines` (O1.105, la vue agrandie des cinq premiers bâtiments montre leur intérieur) | en cours depuis le 28/12, base 606bc3f9 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/dev-clock-u/MISSION.md` | `dev-clock` (O6.91, cadran de vitesse de l’horloge, en développement seulement) | en cours depuis le 28/12, base 606bc3f9 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/weather-ground-u/MISSION.md` | `weather-ground` (O1.104, la météo se voit sur le sol, les arbres et l’eau) | en cours depuis le 28/12, base 6dbe9d08 |
