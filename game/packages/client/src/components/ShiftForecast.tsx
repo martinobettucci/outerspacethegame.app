@@ -69,7 +69,8 @@ export function ShiftForecast({ shift, idle, buildingId, order, preview, limit, 
   const paused = order.runPct === 0 && !post?.runPct && !empty;
   const standing = !post || paused;
   const shown = paused ? { ...order, runPct: 100 } : order;
-  const now = goods(settleShift(shift).rates, buildingId);
+  const today = settleShift(shift).rates;
+  const now = goods(today, buildingId);
   const rates = paused ? run(shown) : draft;
   const next = goods(rates, buildingId);
   const later = empty ? next : goods(run(shown, true), buildingId);
@@ -79,7 +80,9 @@ export function ShiftForecast({ shift, idle, buildingId, order, preview, limit, 
   const limiting = rates.industries
     .find((i) => i.buildingId === buildingId)?.limiting;
   const grows = keys.filter((key) => Math.abs(of(later, key) - of(next, key)) >= 0.005);
-  const why = empty ? teamAdvice(lang, order.workforce, limit)
+  // A building already without a crew says so at the top of its panel.
+  const deserted = today.industries.find((i) => i.buildingId === buildingId)?.limiting === 'no_team';
+  const why = empty ? (deserted ? null : teamAdvice(lang, order.workforce, limit))
     : !post ? copy.works
     : paused ? copy.paused : null;
 

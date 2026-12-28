@@ -3441,7 +3441,8 @@ service or of a military line. The crew of a construction site keeps the range o
   It moves the slider and orders nothing: the order key of the panel applies it.
   When too few are free, « Free people elsewhere to reach it. » stands above the
   key. An industry with no free adult at all already says so in its first reason
-  (§14.174).
+  (§14.174). The forecast repeats that reason only when
+  the draft, not the present crew, is what empties the building.
 - **Past the mark** stays allowed. The curve and the forecast show what it does.
 - **A building whose crew changes nothing** has no mark and no key.
 - **One line** reads « Free after change N », or « Overbooked N » in words.
