@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-109 | docs/DESIGN_SYSTEM_APP.md §14.192 | docs/MANUAL_PLAN.md §10.170 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -61,6 +62,16 @@ const en = {
   accessories: 'Accessories made here',
   oneCopy: 'One copy',
   madeAt: 'Made at',
+  filter: {
+    search: 'Search a technology',
+    clearSearch: 'Clear the search',
+    kinds: 'Kinds',
+    kindNames: { building: 'Buildings', unit_card: 'Units', accessory: 'Accessories', study: 'Studies' },
+    none: 'Nothing matches.',
+    clear: 'Clear everything',
+    results: (n: number): string => (n === 0 ? 'Nothing matches.' : n === 1 ? '1 technology' : `${n} technologies`),
+    host: 'holds a result',
+  },
   colonyProgram:
     'An active spaceport issues a free colonizer once this world completes the program. Load it into a Civil M or L with settlers and provisions.',
 };
@@ -117,6 +128,16 @@ const fr: typeof en = {
   accessories: 'Accessoires fabriqués ici',
   oneCopy: 'Un exemplaire',
   madeAt: 'Fabriqué par',
+  filter: {
+    search: 'Chercher une technologie',
+    clearSearch: 'Effacer la recherche',
+    kinds: 'Types',
+    kindNames: { building: 'Bâtiments', unit_card: 'Unités', accessory: 'Accessoires', study: 'Études' },
+    none: 'Rien ne correspond.',
+    clear: 'Tout effacer',
+    results: (n) => (n === 0 ? 'Rien ne correspond.' : n === 1 ? '1 technologie' : `${n} technologies`),
+    host: 'porte un résultat',
+  },
   colonyProgram:
     'Une fois le programme achevé sur ce monde, un spatioport actif délivre un colonisateur gratuit. Chargez-le dans un vaisseau civil M ou L avec des colons et des provisions.',
 };

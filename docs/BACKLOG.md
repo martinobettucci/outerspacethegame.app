@@ -820,7 +820,8 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O1-107"></a>
 - [~] O1.107 · Planet stats, cleared. Owner request, 2026-12-28. DESIGN_SYSTEM_APP §14.190. One style for all residents, the Forged a row among the others. Every figure once across the three tabs. The outputs of the generic mine leave Work for the panel of the mine. The coming shortages stand once, in Resources. Sentences give way to drawings. The review of the artificial land gets the same check. Proof: a list of the facts of each tab before and after, a test that finds no figure label twice, the visits in both languages on the three sizes.
 <a id="O1-109"></a>
-- [ ] O1.109 · Search and filter the technology tree. Owner request, 2026-12-28. A search field, the kinds as keys (buildings, units, accessories, studies) and the legend of the states as a second filter. The chart closes up on what is found. Proofs: units on the search and the layout, a played journey in both languages on a wide screen and a phone, pictures reviewed. DESIGN_SYSTEM_APP §14.192, MANUAL_PLAN §10.170.
+- [~] O1.109 · Search and filter in the technology tree. Owner request, 2026-12-28. DESIGN_SYSTEM_APP §14.192, MANUAL_PLAN §10.170. A search field, the four kinds as keys, the states of the legend as keys; the chart closes up on what matches. Built with its unit and component tests and its played journey `techSearch`. Left: play the journey in its four views and look at the pictures, at 1440, 1152, on a phone held sideways and at 390 px.
+
 <a id="O1-108"></a>
 - [ ] O1.108 · Planet stats, an Industry tab, and Work for the people alone. Owner request, 2026-12-28. Every building and service on one row: takes, gives, crew now and best, service level from 0 to 100 %, a press opens it. Work keeps who works where, the shifts and the workers to come. Follows O1.107 in the same window. DESIGN_SYSTEM_APP §14.190, OWNER_DIRECTIVES 2026-12-28 23:00.
 

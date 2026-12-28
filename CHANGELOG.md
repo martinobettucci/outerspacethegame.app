@@ -46,9 +46,12 @@
 
 ## [Non publié]
 
+- **On cherche dans les technologies (O1.109).** Un champ de recherche, les quatre types en touches (bâtiments, unités, accessoires, études) et les états de la légende filtrent la carte, qui se resserre sur ce qui reste. La fiche n’écrit plus deux fois l’état d’une technologie.
+
 - **Un seul curseur pour les équipes.** Dans chaque bâtiment, glissez ou saisissez le nombre de personnes ; une marque montre la meilleure équipe et un bouton y place le curseur, sans donner l’ordre.
 
 - Les ouvriers ne retardent plus le démarrage d’un chantier, et la reprise après une suspension les ramène (O5.42).
+
 
 - **La fenêtre des technologies se lit dans une fenêtre étroite (O6.94).** Sous 900 px, les comptes passent sous le titre et le dossier sous la carte.
 

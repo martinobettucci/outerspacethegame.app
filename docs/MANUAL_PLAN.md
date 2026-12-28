@@ -1391,3 +1391,12 @@ Explain in the inspection chapter how to follow the smelter, the refinery, the c
 ## 10.169 — One slider for the workforce (O5.43)
 
 Spec: `DESIGN_SYSTEM_APP.md` §14.191. Chapter on output, both languages, opened by the help key of a staff setting. Say what the slider runs from and to, that the number beside it can be typed, what the mark is, that Best crew (or Fit when too few are free) only moves the slider and that Apply gives the order. A service and a military line have the same control; a house that does not follow its crew has no mark. No figure: the track and the key give the numbers live.
+
+## 10.170 — Finding a technology (O1.109)
+
+In the construction chapter, at the end of the passage on the technology chart,
+in both languages: the search field and what it reads, the kind keys and their
+number, the state words as keys, the dimmed building that holds a found
+accessory, the chart that closes up, the open file that stays, the clear key,
+« / » and Escape. Name no design and no later tier.
+

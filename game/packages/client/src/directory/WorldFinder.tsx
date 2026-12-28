@@ -7,7 +7,10 @@ import { term } from '../i18n/catalogue';
 import { noTeam } from '../i18n/noTeam';
 import { Flag, Hourglass, Orbit, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { normalizeSearch } from './normalizeSearch';
 import './worldFinder.css';
+
+export { normalizeSearch };
 
 export type FinderLanguage = 'en' | 'fr';
 export type WorldState = 'colony' | 'awaiting' | 'orbital';
@@ -120,19 +123,6 @@ const COPY: Record<FinderLanguage, FinderCopy> = {
 export function worldState(world: FinderWorld): WorldState {
   if (world.orbital) return 'orbital';
   return world.awaitingFounders ? 'awaiting' : 'colony';
-}
-
-/** Folds case, accents, French ligatures, curly apostrophes and extra spaces. */
-export function normalizeSearch(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/œ/g, 'oe')
-    .replace(/æ/g, 'ae')
-    .replace(/[’ʼ]/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
 }
 
 /** Keeps the original order; "primary" is decided before any filtering. */

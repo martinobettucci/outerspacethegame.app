@@ -47,7 +47,9 @@ describe('the tree', () => {
     expect(screen.all('.tech-tree-node--accessory')).toHaveLength(ACCESSORY_NODES.length);
     expect(screen.all('.tech-tree-node[data-state="unlocked"]')).toHaveLength(3);
     expect(words('.tech-tree-counts')).toContain('3');
-    expect(words('.tech-tree-counts')).toContain(String(ALL_TECH_KEYS.length));
+    // @verifies docs/BACKLOG.md#O1-109 | docs/DESIGN_SYSTEM_APP.md §14.192. The kind keys share out every key.
+    expect(screen.all('.tech-filter__kind strong').reduce((sum, n) => sum + Number(n.textContent), 0))
+      .toBe(ALL_TECH_KEYS.length);
   });
 
   it.each(['en', 'fr'] as const)('opens the file of an accessory from its key on the chart (%s)', async (lang) => {
@@ -94,7 +96,8 @@ describe('the tree', () => {
     await screen.press(screen.all('.tech-tree-node').find((n) => n.textContent.includes('Atelier'))!);
     await screen.press(screen.all('.tech-dossier__accessories button').find((r) => r.textContent.includes(titleTerm('fr', 'hull_patch_kit')))!);
     expect(words('.tech-dossier__header')).toContain('accessoire');
-    expect(words('.tech-dossier__status')).toContain('Prérequis manquant');
+    // @verifies docs/BACKLOG.md#O1-109 | docs/DESIGN_SYSTEM_APP.md §14.192. The key writes the state.
+    expect(words('.tech-dossier__unlock')).toContain('Prérequis manquant');
     expect(words('.tech-dossier__links')).toContain('Atelier');
   });
 });
