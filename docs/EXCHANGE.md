@@ -576,11 +576,13 @@ the price limit first. An automatic order keeps one reason per resource,
 with its date, until it buys or changes.
 
 **At a stop along the way.** The ship offers the good, then fuel, under
-the same limit. It keeps at least the rest of the compulsory hover and
-the greater of the needs for the onward flight and the way back. A signed
-shipment, its proceeds, its gate allowance and the rest of its trip stay
-covered. An unsuccessful attempt takes nothing. The captain can sign the
-current price and the maximum fuel for the shortfall or return without a
+the limits of the ship and of its circuit. No captain has seen this price,
+so the fuel taken must also stay within three times the census value of the
+toll. It keeps at least the rest of the compulsory hover and the greater of
+the needs for the onward flight and the way back. A signed shipment, its
+proceeds, its gate allowance and the rest of its trip stay covered. An
+unsuccessful attempt takes nothing. The captain can sign the current price
+and the maximum fuel for the shortfall or return without a
 toll. No second charge for staying longer. See DIPLOMACY §4.
 
 **Fuel promised to a toll.** A signed flight that carries fuel for a coming

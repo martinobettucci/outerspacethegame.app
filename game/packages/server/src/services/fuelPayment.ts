@@ -266,13 +266,16 @@ function bundle(resource: ResourceId, parts: PaymentParts, fuel?: StarFuel): Res
 /** The gross price stays in the named good. A prior signature also
  * requires the basket comparison on the raw fuel it authorised. */
 export async function unattendedTender(
-  c: pg.PoolClient, input: { get: ResourceId; gotT: number; reserveT?: number; limits?: FuelLimits; floorU?: number; lacking?: Notice },
+  c: pg.PoolClient, input: { get: ResourceId; gotT: number; reserveT?: number; limits?: FuelLimits; floorU?: number; lacking?: Notice;
+    /** A price that the captain never saw: compare the raw fuel too. */
+    unseen?: boolean;
+  },
 ): Promise<Tender> {
   const prices = podPrices(await censusTotals(c));
   const accepts = (payment: ResourceBundle) => acceptsPayment(prices, payment, input.get, input.gotT);
   return { unattended: {
     reserveT: input.reserveT, limits: input.limits, floorU: input.floorU, lacking: input.lacking,
-    accepts: (asked, paid) => accepts(asked) && (input.limits !== undefined || accepts(paid)),
+    accepts: (asked, paid) => accepts(asked) && ((input.limits !== undefined && !input.unseen) || accepts(paid)),
   } };
 }
 

@@ -76,7 +76,8 @@ export async function collectLineToll(
       // protects its return from here. Both keep what this course needs.
       reserveT: signed && await programmeReserve(c, ship, now, signed.signature, signed.progress, order),
       floorU: lineFuelFloor(order, now, Math.max(0, -Number(ship.fuel_rate_u_per_day))),
-      limits: signed ? signed.signature.fuelLimits : {},
+      // Nobody reviewed this price: a host cannot take the whole ceiling for a trifle.
+      limits: signed?.signature.fuelLimits ?? {}, unseen: true,
     });
     const payer = { ...ship, cargo: { ...ship.cargo } };
     const paid = await settlePayment(c, {
