@@ -25,7 +25,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/radar-ships-u/MISSION.md` | `radar-ships` (O2.55, les vaisseaux vus au radar sur la carte et l’alerte par instrument) | livré 14:05, en intégration dans repo3 |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/announcements-u/MISSION.md` | `announcements` (O3.14, les annonces du marché, filtres « connu » et « accessible ») | en cours depuis 13:02 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/announcements-u/MISSION.md` | `announcements` (O3.14, les annonces du marché, filtres « connu » et « accessible ») | livrée le 28/12 à 14 h 07, intégration en cours |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
