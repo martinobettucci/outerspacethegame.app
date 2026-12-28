@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -5,7 +6,7 @@
 import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Anchor, ArrowLeft, Boxes, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, FileText, Focus, Minus, PackageOpen, PanelRightClose, PanelRightOpen, Plus, Rocket, Tractor,
-  ChevronsUp, Scale, Cylinder, UsersRound, Warehouse, type LucideIcon,
+  ChevronsUp, Gauge, Scale, Cylinder, Waypoints, UsersRound, Warehouse, type LucideIcon,
 } from 'lucide-react';
 import type { FreightDeck, ResourceId } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
@@ -16,6 +17,7 @@ import { characterName, postEffect, postWords } from '../i18n/buildingPosts';
 import { BUILDING_POSTS } from '@atg/shared';
 import { Analog } from '../components/Hardware';
 import { levelMark } from '../i18n/catalogue';
+import { resourceName } from '../i18n/terms';
 import { interiorLabels } from '../i18n/interiorLabels';
 import { useLanguage } from '../i18n/session';
 import type { ColonyCraft } from '../scenes/colonyCraft';
@@ -29,7 +31,7 @@ import { useRoomSound } from './useRoomSound';
 import '../styles/interior.css';
 import { routeValue } from '../i18n/issuedNames';
 
-const deskIcons: Record<Desk, LucideIcon> = { landing: Anchor, press: FileText, shift: UsersRound, store: Warehouse, scale: Scale, level: ChevronsUp };
+const deskIcons: Record<Desk, LucideIcon> = { landing: Anchor, press: FileText, shift: UsersRound, store: Warehouse, scale: Scale, level: ChevronsUp, recipe: Waypoints, pace: Gauge };
 function SignIcon({ o }: { o: RoomObject }) {
   const Icon = o.kind === 'desk' ? deskIcons[o.desk]
     : o.kind === 'berth' ? (o.hull ? Rocket : Anchor)
@@ -61,8 +63,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   );
   const vehicles = feed.value?.vehicles ?? null, unread = !!feed.error;
   const plan = useMemo(
-    () => roomPlan({ building, planet, craft, gear, vehicles, unread }),
-    [building, planet, craft, gear, vehicles, unread],
+    () => roomPlan({ building, planet, craft, gear, vehicles, unread, load: site.load }),
+    [building, planet, craft, gear, vehicles, unread, site.load],
   );
   const ear = useRoomSound(site, plan.crew > 0);
   const mount = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
@@ -143,8 +145,9 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const inFrame = (p: Pin) => p.x > 0 && p.x < width && p.y > 0 && p.y < height;
   // The keeper and the shared reading can make the depot plate wrap.
   // Leave the full reach of each key below it and outside the camera.
-  const top = plan.key === 'depot' ? (plate.current?.offsetHeight ?? 52) + 32 : SIGN.top;
-  const corner = room.folded && plan.key === 'depot' && keys.current
+  const inPlate = plan.key === 'depot' || plan.key === 'waterworks';
+  const top = inPlate ? (plate.current?.offsetHeight ?? 52) + 32 : SIGN.top;
+  const corner = room.folded && inPlate && keys.current
     ? { x: width - keys.current.offsetWidth, y: height - keys.current.offsetHeight } : undefined;
   const settled = settleSigns(
     plan.objects.flatMap((o) => {
@@ -171,7 +174,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
         {t.overflow(note.hulls.length + note.visitors)}{' '}
         {note.hulls.map((ship) => <button type="button" key={ship.id} onClick={() => command(ship)}>{ship.name}</button>)}
         {note.visitors > 0 && t.visitors(note.visitors)}
-      </> : note.say === 'sale' ? t.sale(note.count) : note.say === 'beyond' ? t.beyond(note.vehicles, note.articles) : t[note.say]}
+      </> : note.say === 'sale' ? t.sale(note.count) : note.say === 'beyond' ? t.beyond(note.vehicles, note.articles) : note.say === 'missing' ? t.missing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : t[note.say]}
     </p>)}
   </div>;
   const Fold = room.folded ? PanelRightOpen : PanelRightClose;
@@ -190,14 +193,14 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
             <h2>{name}</h2>
             <p>{levelMark(lang, plan.level)} · {roomLine(plan, lang)}</p>
           </div>
-          {plan.key === 'depot' && notes}
+          {inPlate && notes}
           <button type="button" className="room-key room-fold" aria-pressed={!room.folded}
             aria-label={room.folded ? t.unfold : t.fold} title={room.folded ? t.unfold : t.fold}
             onClick={() => room.fold(!room.folded)}>
             <Fold size={18} aria-hidden />
           </button>
         </header>
-        {plan.key !== 'depot' && notes}
+        {!inPlate && notes}
         {error ? <div className="room-list">
           <p role="alert">{t.offline}</p>
           <button type="button" className="room-key" onClick={() => { setView(null); setError(false); restart((n) => n + 1); }}>{t.retry}</button>

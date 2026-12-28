@@ -1732,7 +1732,7 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, 26 building types | Planet > click a building | components/BuildingPanel.tsx |
 | Plan press and its review | Spaceport or workshop > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse and depot, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot and water plant, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service shift, site inspection, stock monitor | Building panel; stock cell | components/BuildingPanel.tsx, StockMonitor.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
 | Atmospheric cycle review | Terraformer > Review cycle | engineering/Atmosphere.tsx |
@@ -2017,7 +2017,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, one quiet line takes that place and says that the inside does not open yet. It has no action or focus.
+- **Way in (O1.59).** A standing depot, warehouse, water plant or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, one quiet line takes that place and says that the inside does not open yet. It has no action or focus.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them.
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
 - **Camera.** It faces the room, 34° wide, almost level. It slides along the room and comes closer. Closer, it also rises to the roof and comes back to the floor. It never turns. The first view is set on a person: at the back of the lane somebody measures at least 62 px, and a ninth of the height of the picture when the width allows five of them. The end of the zoom shows the whole height.
@@ -2082,7 +2082,7 @@ The times are those of the built client on the machine of DAT §14.96, median of
 3. A shift file without 3D, like `storeCrew.ts`: drivers, walkers and their tasks, the most useful first, and the blocks on the floor. Run `traffic.test.ts` on it: twelve minutes without contact, no wait over 45 seconds. Every load that leaves a place comes back to it before the round ends.
 4. A builder in small steps, a generator that ends with a `Scene`: `hall` and `cutFrame` for the shell, `Kit` for the parts, `Matter` for the surfaces, `crewOf` for the life, and one `mark` for each object of the plan: its boxes for the pointer, its points for the sign. Its first step hangs the lamps, those that people and machines carry included: their number never changes afterwards. It says `yield 'walls'` when the empty shell is complete, and `yield` after each part that takes more than a few milliseconds. Each part that has a meaning is named with `Kit.part`, because the check reads that name. Call `settle` once the building, the goods and the hulls are in place, and add whatever moves after it (DAT §14.96).
 5. The volumes: a `roomCheck.<room>.test.ts` that calls `checkRooms`. It must find nothing at every level, empty, half full and full. Then play ten minutes of each case with `ROOM_SECONDS=600`. A contact that is wanted is added to `contacts.ts` with its pair, its depth and its reason. Everything else is corrected in the room, never in the list.
-6. The gestures: ANIMATION §18. People come from `crewOf`, wheels from `drive.ts`. Follow each person and each machine from close by over one round, at the speed of the game, and look at the pictures one by one.
+6. The gestures: ANIMATION §18. People come from `crewOf`, wheels from `drive.ts`, tools that stay at their post from `tools.ts`. Follow each person and each machine from close by over one round, at the speed of the game, and look at the pictures one by one.
 7. The sounds: the builder makes one `Chorus`, gives it to `crewOf` and returns it as `heard`. Each vehicle names its `motor`. What the room moves by itself gives its own voice or its own strike, from the state that also moves the picture. A new sound is a line in `roomSounds.ts` and, when no recording is right, an order in ASSET_PIPELINE. The building must have its tone in the catalogue of AUDIO_PLAN.
 8. The mood of the room in `rooms.ts`: strength and colour of the lights, haze, dust, exposure.
 9. Add its fullest reading to `rooms.test.ts` and keep it within the budget. Measure the opening on the built client, with an empty and a warm cache, then the pictures along the whole room, empty and full, at levels 1 and 3. Look at it at 1440×900, 1152×720 and on a phone.
@@ -3151,3 +3151,59 @@ height of its own. The page scrolls. All its tabs share this rule.
 Use the same picture and translated terms in Comms. Long names wrap and
 controls reflow with the available width. Check keyboard, touch and both
 languages at 1440, 1152 and 390 pixels.
+
+### 14.181 · Inside the water plant (O1.59)
+
+A real hall seen from the side, at the size of a person. It keeps the
+process and the names of the part inspection (§14.176) and never its cut
+through the machines. Read it from left to right as the water goes.
+
+1. **Feeds.** Two tall vessels. Paired necks hold hydrogen, a single neck
+   oxygen. For heavy water a broad inlet holds water and a lit collar
+   deuterium. A valve board stands in front of them.
+2. **Aqueduct and basin.** The channel comes in high on its piers, under the
+   cooling fans, and ends in a glass-fronted basin.
+3. **Filter beds.** A curtain falls from the basin onto a bed under the
+   sampling bridge. The next bed is drained and raked from its walk.
+4. **Beam pumps.** The beam rocks at the pace of the day. The return bend
+   stands behind it for heavy water only.
+5. **Tanks and loading arm.** Tall tanks with a glass on their front, then
+   the arm that comes down on its captive wagon at the right end.
+
+**Depth.** People and the cart in front, beds, pumps and tanks in the
+middle, aqueduct and tower behind. Through the gap in the back wall the
+piers go on across the yard.
+
+**Levels.** One: two tanks, one pump, one bridge. Two: a wing with a second
+pump, a third tank and a higher tower. Three: another wing with the flow
+meter, a fourth tank and the full tower. A wing is inserted before the
+loading bay. What a level had stays.
+
+**States at first sight.** Never by colour alone.
+
+| State | What is seen |
+|---|---|
+| Running | Beam, curtain, bridge and arm move at the pace of the day |
+| Missing input | Its feed glass is empty with a red lamp, the curtain is thin or dry |
+| Full store | Tank glasses full, each with an amber lamp, the line and the arm stand where they stopped |
+| Nobody | Dark, still, silent, nobody |
+| Works | Scaffold, pallets, barrier and work lamps on the part being built |
+| Refit | A length of pipe rests on trestles behind a barrier, red tags on the valves |
+| Paused | The crew is there, the line stands with its glasses as they are, a blue lamp |
+| Damage | A clamped pipe, a puddle, a barrier and a beacon while the rest runs |
+| Repair | A scaffold with work lamps behind the barrier of the same place, the rest dark |
+
+A column of four lamps on the pump desk names the state of the line. Each
+has its own height, so it reads without its colour: missing input at the top
+in red, full store in amber, pause in blue, work at the bottom in green.
+A stop changes lamps and glasses only: each part stays where it stopped.
+
+**Selecting.** Feeds, tanks and the arm open the stock of their good. The
+valve board opens the recipe, the pump desk the pace, the duty board the
+crew, the plate the level. Nothing is bought or changed by a click on the
+picture. The keyboard, the list and the screen reader have the same objects
+and names. Under reduced motion the picture stands and its glasses still
+follow the readings.
+
+Check both recipes at each level on 1440, 1152 and a phone held sideways,
+in both languages, against the states above.

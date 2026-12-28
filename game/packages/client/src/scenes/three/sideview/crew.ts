@@ -1,16 +1,18 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §§8, 18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import type { People } from '@atg/shared';
 import * as T from 'three';
 import type { Wheels } from './drive';
 import { strideOf, type Feet } from './gait';
 import { Kit } from './kit';
-import { CARRY, CASE, caseGrip, restGrip, SLATE, slateGrip, type Hands } from './limbs';
+import { CARRY, CASE, caseGrip, restGrip, SLATE, slateGrip, type Grip, type Hands, type P3 } from './limbs';
 import { lamp, shadeless, type crane, type Machine } from './machines';
 import type { Chorus } from './chorus';
 import type { Doing, Person } from './people';
 import { angle, type Stop } from './rounds';
 import type { Stage } from './stage';
 import { swing } from './storeCrew';
+import type { Tool } from './tools';
 import { Traffic, Weight, type Shift } from './traffic';
 
 /** Who is the next to be hired: the peoples of the world, evenly mixed. */
@@ -35,7 +37,7 @@ export function rests(stops: readonly Stop[]) {
 
 /** The people and the machines of one room, drawn where the traffic puts them.
  * The picture never shows more people than the staff allows. */
-export function* crewOf(stage: Stage, root: T.Group, shift: Shift, hands: number, folk: readonly [number, number, number], vehicle: (id: string) => Vehicle, chorus: Chorus) {
+export function* crewOf(stage: Stage, root: T.Group, shift: Shift, hands: number, folk: readonly [number, number, number], vehicle: (id: string) => Vehicle, chorus: Chorus, tools: ReadonlyMap<string, Tool> = new Map()) {
   const { matter: m, wardrobe } = stage, traffic = yield* Traffic.open(shift, hands), who = faces(folk), others: ((t: number, dt: number) => void)[] = [];
   const box = () => { const k = new Kit(); k.box('paint', 0x8c6a34, [0, 0, 0], [CASE.x, CASE.y, CASE.z], { bevel: 0.025 }); for (const x of [-0.17, 0.17]) k.box('paint', 0x2a2a2a, [x, 0, 0], [0.04, CASE.y + 0.012, CASE.z + 0.012], { bevel: 0 }); return m.mesh(k, 'Small case'); };
   const slate = () => { const k = new Kit(); k.box('shade', 0x1c2126, [0, 0, 0], [0.24, 0.02, 0.32]); lamp(k, 0x8fe6ff, 1.2, [0, 0.013, 0], [0.2, 0.005, 0.27]); return shadeless(m.mesh(k, 'Slate')); };
@@ -103,6 +105,8 @@ export function* crewOf(stage: Stage, root: T.Group, shift: Shift, hands: number
       for (const [i, one] of team.entries()) {
         const { state: s, w, p, held, carries, welds, body, lies } = one, there = seen(s.x);
         listen(i, one, t, there);
+        // A tool goes on when the picture leaves its worker: it is heard, and may be seen itself.
+        const at0 = w.stops[s.stop]!, work = at0.uses && !s.beat.moving ? tools.get(at0.uses)!.move(s.since, at0.rest ?? 0) : undefined;
         p.seen = there;
         if (!there) { body.put(s); one.shown = false; if (held) held.visible = seen(held.position.x) && carries; }
         if (!there && !carries) continue;
@@ -132,6 +136,15 @@ export function* crewOf(stage: Stage, root: T.Group, shift: Shift, hands: number
           one.write += T.MathUtils.clamp(write - one.write, -dt * 2, dt * 2);
           held.position.copy(out(...SLATE)); held.quaternion.setFromEuler(new T.Euler(0.12, at.yaw, 0, 'YXZ')); held.scale.setScalar(size);
           doing.hands = slateGrip(0.5 + 0.5 * Math.sin(t * 6), one.write);
+        } else if (work) {
+          // From the frame of the post to the one of the body, which may still be settling.
+          const turned = (stop.face ?? 0) - at.yaw, sn = Math.sin(turned), cs = Math.cos(turned), dx = stop.x - at.x, dz = stop.z - at.z;
+          const way = ([x, y, z]: P3): P3 => [x * cs + z * sn, y, z * cs - x * sn], hand = (g?: Grip): Grip | undefined => {
+            if (!g) return undefined;
+            const [x, y, z] = way(g.at);
+            return { ...g, at: [(x + dx * cos - dz * sin) / size, y / size, (z + dx * sin + dz * cos) / size], fingers: way(g.fingers), palm: way(g.palm) };
+          };
+          doing.hands = { ...work, left: hand(work.left), right: hand(work.right), by: 'over' };
         } else if (stop.touch && !s.beat.moving) {
           const { y, z, wide, flat } = stop.touch, grip: Hands = restGrip(y / size, z / size, wide, !!flat, t * 0.9);
           doing.hands = { ...grip, hold: s.since > 0.3 && s.since < (stop.rest ?? 0) - 0.8 ? 1 : 0 };
@@ -142,7 +155,7 @@ export function* crewOf(stage: Stage, root: T.Group, shift: Shift, hands: number
         // The feet know where the body will stand still, also when somebody in the way makes it stop.
         const way = s.deed === 'stand' || s.deed === 'hold' ? 0 : Math.min(s.beat.left, s.beat.ends);
         doing.room = way < 5 ? way + Math.hypot(s.x - at.x, s.z - at.z) : undefined;
-        p.pose(deed, deed === 'lift' || deed === 'drop' ? s.since : t, dt, at, doing);
+        p.pose(deed, deed === 'lift' || deed === 'drop' || work ? s.since : t, dt, at, doing);
         for (const f of p.gait.landed) chorus.strike(f.y > 0.05 ? 'tread' : 'step', [f.x, f.y, f.z], 0.2 + 0.6 * f.speed);
       }
       for (const { id, state: s, machine, driver, motor, forks, tick } of cars) {

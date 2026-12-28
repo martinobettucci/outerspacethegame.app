@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import * as T from 'three';
@@ -96,8 +97,11 @@ export interface StageEvents {
 
 /** Only facts that change a model. The sight glasses and scale update in place. */
 export const contentSignature = (plan: RoomPlan) =>
-  JSON.stringify([plan.id, plan.key, plan.level, plan.active, plan.crew, plan.folk, plan.climate, plan.objects], (key, value) =>
-    key === 'action' || (plan.key === 'depot' && key === 'amount') ? undefined : key === 'ship' && value ? [value.id, hullSignature(value)] : value,
+  JSON.stringify([plan.id, plan.key, plan.level, plan.active, plan.crew, plan.folk, plan.climate, plan.objects, plan.water], (key, value) =>
+    key === 'action' || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short'].includes(key)) ? undefined
+    // A line that stops keeps its hall: only its lamps change.
+    : plan.water && key === 'state' && ['paused', 'missing', 'full'].includes(value as string) ? 'running'
+    : key === 'ship' && value ? [value.id, hullSignature(value)] : value,
   );
 
 /** Light of the empty walls, then the time that the lamps take to come up, in ms. */

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/ANIMATION.md §18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/ANIMATION.md §18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 */
@@ -10,6 +11,7 @@ import { BELLY, berthsOf, HULL_METRES } from './sidePlan';
 import { depotShift } from './depotCrew';
 import { storeShift } from './storeCrew';
 import { Traffic, type Shift } from './traffic';
+import { waterShift } from './waterCrew';
 
 const DT = 1 / 15;
 /** Follows a room without a picture, and reports every contact. */
@@ -60,6 +62,14 @@ describe('people of a room give way', () => {
     const hands = crewShown(6, level), shift = depotShift(level, seed);
     const { contacts, longest, travelled, yard } = watch(shift, hands, 12);
     expect(yard.people).toHaveLength(hands);
+    expect(contacts.slice(0, 5)).toEqual([]);
+    expect(longest).toBeLessThan(45);
+    expect(travelled.filter((d) => d > 20).length).toBeGreaterThan(hands / 2);
+  }, 60_000);
+  const plants = [1, 2, 3].flatMap((level) => ['a', 'b'].map((seed) => [level, seed, level === 2] as const));
+  it.each(plants)('water plant of level %i, building %s, leak %s: everybody keeps their task without a collision', (level, seed, leak) => {
+    const hands = crewShown(6, level), { contacts, longest, travelled, yard } = watch(waterShift(level, seed, leak), hands, 12);
+    expect(yard.people.length + yard.machines.length).toBe(hands);
     expect(contacts.slice(0, 5)).toEqual([]);
     expect(longest).toBeLessThan(45);
     expect(travelled.filter((d) => d > 20).length).toBeGreaterThan(hands / 2);

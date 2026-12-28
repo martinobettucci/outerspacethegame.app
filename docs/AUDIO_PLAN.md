@@ -800,13 +800,16 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
 | Crane | The bridge travels, the winch turns | `room/crane`, `room/hoist` |
 | Weighing gantry (O1.59) | The winch winds, the head locks and releases, the lot rests on the rollers | `room/hoist`, `exchange/load-1`, `delivery-1`, `load-3` |
 | Depot rollers and scale | Travel with the lot and strike at the top of the lift | `room/rollers`, `room/scale` |
+| Water plant (§14.181 of DAT) | The beams rock, water falls on the bed, the fans turn, the bridge travels, the return bend runs | `pump`, `channel`, `fan`, `sampler`, `return` |
+| Water plant | The probe enters the water, the arm comes down, seats, draws and lets go | `dip`, `slide`, `coupling`, `draw`, `release` |
+| Valve wheel, rake, lance | The wheel turns, the rake is drawn, the jet is open | `gate`, `slide`, `irrigation` |
 | Forklift, cart | They roll. Faster is louder and higher | `room/forklift`, `room/cart` |
 | Forks | They rise or come down with their load, and the pallet meets the floor | `room/forks`, `room/pallet` |
 | Somebody who walks | Each time a foot lands, on concrete or on steel | `room/step`, `room/tread` |
@@ -857,6 +860,7 @@ brings it back, about 12 dB apart, in the port and warehouse.
 `depotRoom.play.ts` records the wide French visit on Rysh with the music down.
 It measures both channels on either side of the weighing gantry, checks the
 recordings of the building, hoist, roller bed and scale, and keeps the visit with its stereo sound.
+`waterRoom.play.ts` films each visit of the water plant with its sound, at work, paused and with nobody. `water.test.ts` ties each of its sounds to the part that moves.
 The depot scene test checks the side and height of each strike at the lock,
 landing, weighing and release.
 

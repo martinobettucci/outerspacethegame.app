@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { resourceName, type Language } from '../i18n/terms';
 import { formatTonnes } from '../access/bridgeCopy';
 import { combatText } from '../combat/copy';
 import { titleTerm } from '../i18n/catalogue';
+import { routeValue } from '../i18n/issuedNames';
 import { interiorLabels } from '../i18n/interiorLabels';
 import type { RoomObject, RoomPlan } from './roomPlan';
 
@@ -50,6 +52,10 @@ export function roomLine(plan: RoomPlan, lang: Language) {
   if (plan.key === 'spaceport') {
     const berths = plan.objects.filter((o) => o.kind === 'berth');
     return t.berthsTaken(berths.filter((o) => o.kind === 'berth' && o.hull).length, berths.length);
+  }
+  if (plan.water) {
+    const share = routeValue(Math.round(plan.water.pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%');
+    return t.waterLine(resourceName(lang, plan.water.product.resource), share);
   }
   if (plan.storage) {
     const { used, cap, free } = plan.storage;

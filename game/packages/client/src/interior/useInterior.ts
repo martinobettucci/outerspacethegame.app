@@ -67,9 +67,11 @@ export function useInterior(selected: string | null) {
 const places: Record<Exclude<Desk, 'store'>, string> = {
   landing: '[data-room-desk=landing]',
   press: '[data-room-desk=press]',
-  shift: '.service-shift',
+  shift: '.service-shift, [data-room-desk=shift]',
   scale: '.storage-curve',
   level: '[data-room-desk=level]:enabled',
+  recipe: '[data-room-desk=recipe]',
+  pace: '[data-room-desk=pace]',
 };
 /** Brings the section that already holds these controls under the eyes. */
 export function showDesk(panel: HTMLElement | null, desk: Exclude<Desk, 'store'>) {

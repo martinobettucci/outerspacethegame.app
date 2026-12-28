@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §§8, 18 | docs/GAME_BIBLE.md §4 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -5,6 +6,7 @@ import { ankleOf, Gait, STAND, type Body, type Feet, type Stairs } from './gait'
 import { CARRY, frameOf, Limb, type Hands, type P3 } from './limbs';
 import type { Matter } from './matter';
 import { angle, type Deed } from './rounds';
+import { RAKE } from './tools';
 
 /** One unit is one metre. A person stands 1.78 m tall and looks along +z. */
 export const PERSON = 1.78;
@@ -368,6 +370,16 @@ function strike(deed: Deed, t: number, seed: number, { swing: sw, pace, low, sid
     set(P.x, 0.02, 0.5, 0.02, 0.3); set(P.sx, 0.72 + breath, 0.04, 0); set(P.hx, 0.05 + s(t * 0.7) * 0.03, 0);
   } else if (deed === 'drive') {
     set(P.x, 0, HIP, 0, -0.06, 0, 0); set(P.sx, 0.02, s(t * 0.5 + w) * 0.04, 0); set(P.hx, 0.04, s(t * 0.62 + w) * 0.3 + side);
+  } else if (deed === 'rake') {
+    // The back follows the stroke of the bar: forward as it goes out.
+    const k = 0.5 - 0.5 * Math.cos((Math.max(0, t - 1.1) / RAKE.stroke) * Math.PI * 2);
+    set(P.y, HIP - 0.03, -0.02 + 0.03 * k, 0.1); set(P.sx, 0.12 + 0.2 * k + breath, 0.1); set(P.hx, 0.16 + 0.08 * k, 0);
+  } else if (deed === 'hose') {
+    set(P.y, HIP - 0.025, -0.02, 0.04); set(P.sx, 0.1 + breath, 0.08 + s(t * 0.8) * 0.06); set(P.hx, 0.14, s(t * 0.8) * 0.16);
+  } else if (deed === 'valve') {
+    // Weight goes into the wheel, then comes back with the hands.
+    const k = s((Math.max(0, t - 1.1) / 3.2) * Math.PI * 2);
+    set(P.y, HIP - 0.03, 0, 0.06); set(P.sx, 0.2 + 0.04 * k + breath, 0.13 * k); set(P.hx, 0.3, -0.08 * k);
   } else if (deed === 'signal') {
     const k = s(t * 2.4);
     set(P.la, 2.1 + k * 0.25, -0.35 + k * 0.1, 0.35 + k * 0.2, 0); set(P.ra, 2.1 + k * 0.25, -0.35 + k * 0.1, 0.35 + k * 0.2, 0); set(P.hx, -0.18, 0);

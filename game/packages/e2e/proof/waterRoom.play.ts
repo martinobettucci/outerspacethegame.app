@@ -1,0 +1,232 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
+/** Each title starts on its own seeded proof database with waterRoom.sql, at
+ * normal speed. Every title is filmed with its own sound. */
+import { expect as assertion, test, type Locator } from '@playwright/test';
+import { button } from './channelSteps';
+import { places } from './earGauge';
+import { plantFilm } from './plantFilm';
+import { tabTo } from './tabTo';
+import { LANGUAGES, VIEWS, wheelIn } from './views';
+import { wheelTo } from './wheelTo';
+
+const expect = assertion.configure({ timeout: 20_000 });
+
+for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
+  test(`Inside the water plant · ${size} ${lang}`, async ({}, info) => {
+    test.setTimeout(900_000);
+    const say = <T>(en: T, fr: T) => (lang === 'fr' ? fr : en);
+    await plantFilm(info, 'water-room', size, lang, options, async page => {
+      await expect.poll(async () => (await places(page)).filter(p => p.clip === 'waterworks').length).toBe(3);
+    }, async ({ page, press, picture, hear, panel, marker, openPlot, closePanel, fits }) => {
+      const errors: string[] = [];
+      page.on('pageerror', e => errors.push(e.message));
+      const room = page.getByRole('region', { name: say('Inside the water plant', 'Dans la station d’eau'), exact: true });
+      const camera = page.locator('.room-console'), signs = room.locator('.room-sign');
+      const enter = button(panel, say('Go inside', 'Entrer'));
+      const line = room.locator('.room-plate > div:first-of-type > p'), notes = room.locator('.room-notes');
+      const rate = panel.getByRole('slider', { name: say('Run at', 'Régime'), exact: true });
+      const apply = button(panel, say('Apply', 'Appliquer'));
+      const inspection = page.getByRole('dialog', { name: say('Stock inspection', 'Inspection des stocks') });
+      const plant = (level: number) => openPlot(level - 1, new RegExp(' — (station de pompage|waterworks) ' + marker(level), 'i'));
+      const goIn = async (objects: number) => {
+        await wheelTo(enter);
+        await press(enter);
+        await expect(button(room, say('Back to the colony', 'Retour à la colonie'))).toBeFocused();
+        await expect(signs).toHaveCount(objects, { timeout: 60_000 });
+        await expect(page.getByTestId('planet-canvas')).toBeHidden();
+        await fits(room);
+      };
+      const goOut = async () => {
+        await page.keyboard.press('Escape');
+        await expect(room).toHaveCount(0);
+        await expect(enter).toBeFocused();
+        await expect(page.getByTestId('planet-canvas')).toBeVisible();
+      };
+      const fold = async () => {
+        if (await panel.isVisible()) await press(button(room, say('Fold the panel', 'Replier le panneau')));
+        await expect(panel).toBeHidden();
+      };
+      const unfold = async () => {
+        if (!await panel.isVisible()) await press(button(room, say('Show the panel', 'Afficher le panneau')));
+        await expect(panel).toBeVisible();
+      };
+      const move = async (name: string) => { await press(button(camera, name)); await page.waitForTimeout(700); };
+      const right = say('Slide right', 'Aller à droite'), left = say('Slide left', 'Aller à gauche');
+      const first = () => move(say('First view', 'Première vue'));
+      const along = camera.locator('.surface-bearing > span').last();
+      const toTheEnd = async () => {
+        for (let i = 0; i < 16 && !/100\s*%/.test(await along.innerText()); i++) await move(right);
+        await expect(along).toContainText(/100\s*%/);
+      };
+      // A place of work is a sign that is always seen. Slide until it is on the glass.
+      const post = async (name: RegExp) => {
+        const key = button(room, name);
+        for (let i = 0; i < 14 && await key.getAttribute('data-shown') !== 'true'; i++)
+          await move(await key.evaluate(el => parseFloat(el.style.left) > el.parentElement!.clientWidth / 2) ? right : left);
+        await expect(key).toHaveAttribute('data-shown', 'true');
+        await press(key);
+      };
+      const shown = async (control: Locator, tag: string) => {
+        await expect(control).toBeFocused();
+        await expect(control).toBeInViewport();
+        await expect(page.getByTestId('spend-review')).toHaveCount(0);
+        await picture(tag);
+      };
+      const setRate = async (key: 'Home' | 'End', value: string) => {
+        await unfold();
+        await wheelTo(rate);
+        await press(rate);
+        await page.keyboard.press(key);
+        await expect(rate).toHaveValue(value);
+        await wheelTo(apply);
+        await press(apply);
+        await expect(apply).toHaveAttribute('data-preview', 'false');
+      };
+      const clips = (reading: { sources: { clip: string }[] }) => reading.sources.map(s => s.clip).join(' ');
+
+      // 1. Water at level one: from the feeds to the loading arm.
+      await picture('01-colony');
+      await plant(1);
+      await picture('02-door');
+      await goIn(7);
+      await expect(line).toContainText(say(/Water · \d+% of full pace/, /Eau · \d+\s?% du plein rythme/u));
+      await expect(notes).toHaveCount(0);
+      await picture('03-first-view');
+      await fold();
+      await first();
+      const beds = await hear('04-feeds-and-beds', 26_000);
+      for (const clip of ['pump', 'channel', 'room/step']) expect(clips(beds), clip).toContain(clip);
+      await toTheEnd();
+      const arm = await hear('05-tanks-and-arm', 20_000);
+      for (const clip of ['draw', 'coupling']) expect(clips(arm), clip).toContain(clip);
+      await first();
+
+      // 2. The glass of a feed opens the stock, with a pointer or with the keys.
+      const oxygen = button(room, say(/^Oxygen ·/, /^Oxygène ·/));
+      if (size === 'small') { await tabTo(oxygen); await page.keyboard.press('Enter'); }
+      else {
+        const box = (await oxygen.boundingBox())!, canvas = room.locator('.room-canvas canvas'), area = (await canvas.boundingBox())!;
+        const position = { x: box.x + box.width / 2 - area.x, y: box.y + box.height / 2 - area.y };
+        if (size === 'phone') await canvas.tap({ position });
+        else {
+          await page.mouse.move(area.x + position.x, area.y + position.y);
+          await expect(room.locator('.room-tag')).toHaveText((await oxygen.getAttribute('aria-label'))!);
+          await canvas.click({ position });
+        }
+      }
+      await expect(inspection.getByRole('heading', { name: say('Oxygen', 'Oxygène'), exact: true })).toBeVisible();
+      await picture('06-stock');
+      await page.keyboard.press('Escape');
+      await expect(inspection).toHaveCount(0);
+
+      // 3. Each place of work leads to its control, and changes nothing.
+      const retool = button(panel, say('Retool', 'Changer d’outillage'));
+      for (const [name, control, tag] of [
+        [say(/^Duty board/, /^Tableau de service/), panel.locator('.production-workforce input'), '07-crew'],
+        [say(/^Valve board/, /^Tableau de vannes/), retool, '08-recipe'],
+        [say(/^Pump desk/, /^Pupitre des pompes/), rate, '09-pace'],
+        [say(/^Level plate/, /^Plaque de niveau/), button(panel, say(/→ L2$/, /→ N2$/)), '10-level'],
+      ] as const) {
+        await fold();
+        await first();
+        await post(name);
+        await shown(control, tag);
+      }
+
+      // 4. A pause stops the hall where it stands. The crew stays.
+      await setRate('Home', '0');
+      await expect(notes).toContainText(say('The line is paused.', 'La ligne est en pause.'), { timeout: 30_000 });
+      await expect(line).toContainText(say(/ 0% /, /\b0\s?% /u));
+      await fold();
+      await first();
+      await page.waitForTimeout(5000);
+      const paused = await hear('11-paused', 9000);
+      for (const clip of ['pump', 'channel', 'draw']) expect(clips(paused), clip).not.toContain(clip);
+      await setRate('End', '100');
+      await expect(notes).toHaveCount(0, { timeout: 30_000 });
+      await fold();
+      await first();
+      expect(clips(await hear('12-running-again', 9000))).toContain('pump');
+
+      // 5. Another recipe, chosen from the hall. The first change may be free
+      // and at once. The next one stops the line and takes the pipe down.
+      const review = page.getByTestId('spend-review');
+      const change = async (good: RegExp) => {
+        await fold();
+        await first();
+        await post(say(/^Valve board/, /^Tableau de vannes/));
+        await expect(retool).toBeFocused();
+        await page.keyboard.press('Enter');
+        const list = page.locator('.ls-recipe-list'), recipe = button(list, good);
+        await wheelIn(list, recipe);
+        await press(recipe);
+        await expect(review).toBeVisible();
+        const atOnce = (await review.innerText()).includes(say('At once', 'Immédiatement'));
+        await press(review.locator('.unlock-confirm'));
+        await expect(review).toHaveCount(0);
+        return atOnce;
+      };
+      if (await change(say(/heavy water/i, /eau lourde/i))) {
+        await expect(line).toContainText(say('Heavy water', 'Eau lourde'), { timeout: 30_000 });
+        await expect(button(room, say(/^Deuterium ·/, /^Deutérium ·/))).toHaveCount(1);
+        await fold();
+        await first();
+        await picture('13-other-feeds');
+        expect(await change(say(/oxygen.*water/i, /oxygène.*eau/i))).toBe(false);
+      }
+      await expect(notes).toContainText(say('The pipes are being changed', 'Les conduites sont changées'), { timeout: 30_000 });
+      await expect(signs).toHaveCount(3, { timeout: 60_000 });
+      await fold();
+      await first();
+      await picture('14-refit');
+      await move(right);
+      expect(clips(await hear('15-refit-silent', 4000))).toBe('');
+      await goOut();
+      await closePanel();
+
+      // 6. A damaged hall goes on around its leak.
+      await plant(2);
+      await goIn(7);
+      await expect(notes).toContainText(say('The building is damaged.', 'Le bâtiment est endommagé.'));
+      await fold();
+      await first();
+      await move(right);
+      await picture('16-damaged');
+      await toTheEnd();
+      await picture('17-second-wing');
+      await goOut();
+      await closePanel();
+
+      // 7. Heavy water at level three. Then nobody serves it.
+      await plant(3);
+      await goIn(6);
+      await expect(line).toContainText(say('Heavy water', 'Eau lourde'));
+      await expect(button(room, say(/^Level plate/, /^Plaque de niveau/))).toHaveCount(0);
+      await fold();
+      await first();
+      await move(right);
+      const heavy = await hear('18-heavy-water', 20_000);
+      for (const clip of ['return', 'pump']) expect(clips(heavy), clip).toContain(clip);
+      await toTheEnd();
+      await picture('19-last-wing');
+      await unfold();
+      const hands = panel.locator('.production-workforce input');
+      await wheelTo(hands);
+      await press(hands);
+      await page.keyboard.press('Control+a');
+      await page.keyboard.type('0');
+      await wheelTo(apply);
+      await press(apply);
+      await expect(notes).toContainText(say('No one is on duty here.', 'Personne n’est de service ici.'), { timeout: 30_000 });
+      await expect(signs).toHaveCount(6, { timeout: 60_000 });
+      await fold();
+      await first();
+      await picture('20-nobody');
+      expect(clips(await hear('21-nobody-silent', 4000))).toBe('');
+      await goOut();
+      await closePanel();
+      expect(errors).toEqual([]);
+    });
+  });
+}

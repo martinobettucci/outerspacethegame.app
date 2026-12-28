@@ -475,6 +475,14 @@ camera and reduced motion on the development deck. Client tests
 `waterClearance.test.ts` checks swept volumes and `waterCost.test.ts` prints
 the cost of forty sites without a browser.
 
+For the inside of the water plant (O1.59), use the same local setup with
+`proof/waterRoom.sql` and `proof/waterRoom.play.ts`, one title per database.
+Three plants stand on the seeded world: water, water with a damaged
+structure, and heavy water. Each title visits the three halls, opens every
+control from the hall, pauses, changes the recipe, sends the crew away and
+keeps its film with sound in `water-room/`. Look at the pictures against the
+states of DESIGN_SYSTEM_APP §14.181.
+
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`
 uses a fresh world at normal speed. Run wide, small and phone in both

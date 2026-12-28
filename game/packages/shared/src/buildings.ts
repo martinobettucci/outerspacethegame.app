@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
@@ -32,6 +33,8 @@ import type { Archetype } from './types.js';
 
 // A full shift in a cutaway. The drawing and the handbook share this scale.
 export const ROOM_CREW_STEPS = 6;
+/** Days of work at the full pace of the level that fill the glass of a feed, in a room that makes something. */
+export const FEED_DAYS = 5; // [TUNE]
 export const roomCrewSize = (steps: number, level: number) => steps * (Math.min(3, Math.max(1, level)) + 1);
 export const MAX_ROOM_CREW = roomCrewSize(ROOM_CREW_STEPS, 3);
 

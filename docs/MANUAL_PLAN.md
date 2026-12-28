@@ -883,7 +883,7 @@ instrument gives the share or the reserve. It names no particular star, no
 figure of a star and no coming event. The star panel reads « UNSTABLE — the star
 is flaring. Evacuate. » / « INSTABLE — l’étoile est en éruption. Évacuez. ».
 
-## 10.94 — Inside the spaceport, warehouse and depot (O1.58, O1.59, O1.76, O1.78)
+## 10.94 — Inside the spaceport, warehouse, depot and water plant (O1.58, O1.59, O1.76, O1.78)
 
 The buildings chapter says, in both languages, how to go inside, what appears while the room opens and that one can go back meanwhile, that the building is seen from the side, what each room shows, how to go along it, what selecting each kind of object opens, how to come back, and that nobody else can go in. The largest crew is read live. The help mark beside « Go inside » opens this paragraph. It names the rooms that open and the line shown while an interior is missing. In the depot it explains the shared stock, the sight glasses, free room and market pools, how to inspect a product and where the scale, crew and level controls lead. Its last sentences say what the ear learns: the building hums while it is served, softer when it is damaged and not at all without a crew, and a hull or a crane is heard from its own place. Steps sound different on concrete and steel. Carts, loads, keys and murmurs follow the work in the room and use the Machines setting.
 
@@ -1320,3 +1320,14 @@ neither side owes anything. Distinguish current radar from the daily
 estimate of a common round trip. Explain sparse pages, expiry while open,
 a hail, silence, a reply and the lasting quote in Comms. Take the cap,
 lifetimes and mass boundary from shared.
+
+## 10.158 — Inside the water plant (O1.59)
+
+In both languages extend the page of the interiors. Follow the water from
+the feeds to the loading arm, say how to tell both recipes apart by their
+vessels and the return bend, and read a glass, the curtain and the beam.
+Explain each stop by what the hall shows: nobody, an empty feed, full
+tanks, works, a refit or damage. Say which object opens the stock, the
+recipe, the pace, the crew and the level, and that a click on the picture
+changes nothing by itself. Take the days shown by a feed glass, the
+ingredients and the crew from the shared rules. Give no undiscovered name.
