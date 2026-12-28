@@ -12496,3 +12496,7 @@ lists the sounds that still need their own recordings.
 The command of an assault, the phone screens, the sound of each part and the louder storm were joined in one version, then played on it. Two faults were found in the visits, none in the game. In the mine journey, moving crews turned the camera of the test toward the next well, so it listened at the wrong place: it now returns to the well first. Two campaigns started in the same second shared an identifier and a database name: start them a few seconds apart.
 
 The eight closed entries leave INCONSISTENCY_REPORT. Two small display faults of narrow screens were corrected at once, a third, the « P1 » sign on two lines, enters it. Still open: the owner's listening and the whole browser campaign.
+
+## 2026-12-28 · Homes and stores seen and heard (O1.91, O1.94)
+
+The six visits pass on the joined version. Two corrections went into the journey. Dismantling an article opens the warehouse and turns the view toward it, so the journey returns to the depot before listening. A crew of ten became nine during a check: a shrinking population takes people from the crews, so the journey accepts one person fewer. In the recordings a working store stands 7 to 9 dB above a stopped one, and a stopped one adds nothing to the ambience.

@@ -1086,7 +1086,7 @@ The three-family scene requests 14.8% fewer bytes at the comparison step with un
 **Order.** Water is first at the owner’s request. The mine and farm open the second group. The remaining order estimates repeated early needs and visible traffic. No visit counts are available in this study. Compare against actual use before fixing the later groups. Review each remaining sheet against its finished O1.81 model and take the inspection changes with O1.94. For each group review the three levels side by side from front, back, both sides, above and underneath, in motion and held.
 
 1. **01 · served** · Water establishes flow, two real fan axes, the travelling sample, draw-off, crew, lights and the same stop in both views.
-2. **02 and 03 · served and played, full campaign pending** · The mine and farm show the material reaching its receiver. **12, 09 and 10 · served, visits pending** · Homes follow occupancy, stores follow confirmed movements. **11 · waiting** · Port.
+2. **02 and 03 · served and played, full campaign pending** · The mine and farm show the material reaching its receiver. **12, 09 and 10 · served and played, full campaign pending** · Homes follow occupancy, stores follow confirmed movements. **11 · waiting** · Port.
 3. **04–08, 13, 14** · Smelting, crystal, both cell lines, medicine, care and trade reuse those transfers with heat, treatment and measured doses.
 4. **19–26** · Watch, probes, research, repairs, hulls and military work add nested joints and the longer orders.
 5. **15–18, 27–29** · Special districts and great projects finish the watch and the large moving envelopes.
