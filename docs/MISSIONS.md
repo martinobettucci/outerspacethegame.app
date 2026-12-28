@@ -30,7 +30,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/store-moves-u/MISSION.md` | `store-moves` (O1.91, O1.94, trois bâtiments suivants : habitations, dépôt en vrac et entrepôt en mouvement, trois niveaux visibles) | livrée le 28/12 à 10:22, essais des machines réussis, visites en cours |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/storm-level-u/MISSION.md` | `storm-level` (O1.96, pluie et vent d’orage 3 dB au-dessus d’un jour calme, choix du responsable) | livrée, retouchée, dans la version jointe, à publier |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/engine-words-u/MISSION.md` | `engine-words` (O6.90, moteurs nommés en mots dans les statistiques, les chantiers et le journal de sonde) | livrée, acceptée, à publier avec la version jointe |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/narrow-works-u/MISSION.md` | `narrow-works` (O6.90, compte des technologies coupé au téléphone et boîte des chantiers trop étroite, styles dictés) | en cours depuis le 28/12 |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/narrow-works-u/MISSION.md` | `narrow-works` (O6.90, compte des technologies coupé au téléphone et boîte des chantiers trop étroite, styles dictés) | livrée le 28/12, à intégrer |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
