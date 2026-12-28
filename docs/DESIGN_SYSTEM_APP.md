@@ -3346,10 +3346,41 @@ nothing there. Its stock and flow are in Resources.
 4. *Births and health*, one line for each factor that changes them, then the
    trades with the cost of training inside their block.
 
-**Work.** One bar for all adults: at their posts, on works, waiting for goods,
-free. The number stands on each part. The mean efficiency of the crews. Then one
-row for each building: level, crew on posts, efficiency, output, what holds it
-back. These counts leave the Population tab.
+**Work** (people only, O1.108). It answers who works, where and how.
+
+1. One bar for all adults: in buildings, on construction sites, in training,
+   as crews of ships, free. The number stands on each part. A building crew
+   splits into awake and resting where shifts exist.
+2. Where they work: one line for each kind of employer (extraction, food and
+   water, industry, services, defense, sites), a bar of people, split by people
+   with the icons and colors of the Population tab.
+3. The workers to come: the adults of the forecast at 30, 60, 90 and 120 days
+   against the posts now filled and the posts at the best crews, in the column
+   style the owner chose. It shows a lack or an excess before it happens.
+
+No output, input or efficiency of a building stands here.
+
+**Industry** (O1.108). One table, a row for each building, service and
+generator, in the groups Extraction, Food and water, Industry, Energy,
+Services, Defense, Sites excepted: a site has its own watch.
+
+| Column | Content |
+|---|---|
+| Building | icon, name, level, a mark for its state |
+| Takes | icon and amount a day of each input, red when short |
+| Gives | icon and amount a day, or what the service gives (docks, range, births) |
+| Crew | now / best |
+| Service level | 0 to 100 % of what this level can give, a bar and its figure |
+
+- The service level of an industry is its real output over the output of its
+  level at full rate and best crew. That of a service is its coverage as the
+  server counts it. When it is under 100 %, a short word names the first cause:
+  crew, rate, input, store full, energy, damage.
+- The whole row is a button. It closes the window and opens the panel of that
+  building, camera on it. Keyboard and finger alike.
+- Troubles first inside each group, then by name. On a phone the row takes two
+  lines, name and level of service first.
+- A generic mine shows « 12 basic materials » and its total, never the twelve.
 
 **Resources.** Unchanged, less anything already said in the frame.
 
