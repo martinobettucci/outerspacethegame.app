@@ -19,6 +19,9 @@ export class RoomRack {
   private last = new Map<string, number>();
   private voices = new Map<AudioBufferSourceNode, { trim: GainNode; side: StereoPannerNode; file: string; owner: string }>();
   private visit = 0;
+  /** Few and short: kept here, so that the long loops which fill the library
+   * never push out a contact between its preparation and its strike. */
+  private held = new Map<string, Promise<AudioBuffer | null>>();
   constructor(
     private ctx: AudioContext,
     private bus: AudioNode,
@@ -26,9 +29,19 @@ export class RoomRack {
     private bag: CueBag,
     private ready: (file: string) => boolean = shipped,
   ) {}
+  private take(file: string) {
+    let kept = this.held.get(file);
+    if (!kept) {
+      const read = kept = this.library.read(fileSources(file));
+      this.held.set(file, read);
+      // A failed reading is asked for again at the next need.
+      void read.then(buffer => { if (!buffer && this.held.get(file) === read) this.held.delete(file); });
+    }
+    return kept;
+  }
   /** Reads the recordings before the first of them is due. */
   prime(wanted: readonly RoomHit[]) {
-    for (const hit of wanted) for (const file of ROOM_HITS[hit].files) if (this.ready(file)) void this.library.read(fileSources(file));
+    for (const hit of wanted) for (const file of ROOM_HITS[hit].files) if (this.ready(file)) void this.take(file);
   }
   async play(hit: RoomHit, { pan, level, ceiling }: Struck, owner: string = hit) {
     const { files, gain, gapMs } = ROOM_HITS[hit], takes = files.filter(this.ready), due = this.ctx.currentTime;
@@ -38,7 +51,7 @@ export class RoomRack {
     if (this.last.size > 64)
       for (const [id, at] of this.last) if (due - at > 1) this.last.delete(id);
     const visit = this.visit, take = this.bag.pick('room/' + hit, takes.length, 'machine', 1);
-    const buffer = await this.library.read(fileSources(takes[take.index]!));
+    const buffer = await this.take(takes[take.index]!);
     // A sound that comes after its picture is worse than none.
     if (!buffer || visit !== this.visit || this.ctx.state !== 'running' || this.ctx.currentTime - due > 0.12 || this.voices.size >= ROOM_HIT_VOICES) return;
     const source = this.ctx.createBufferSource(), trim = this.ctx.createGain(), veil = this.ctx.createBiquadFilter(), side = this.ctx.createStereoPanner();
