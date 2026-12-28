@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
@@ -1384,3 +1385,7 @@ Take the levels, hours, cells and shares from the shared rules (`codex/landCopy.
 ## 10.161 Inside the five factories (O1.91, O1.94)
 
 Explain in the inspection chapter how to follow the smelter, the refinery, the crystal extractor, the fuel cell plant and the workshop. Name the parts as the inspection names them, from `i18n/factoryTools.ts`. Say which part comes with a level without announcing a level that the player has not seen. Give the signs of a stop and where to read its reason. Quantities come from the resource panel, never from the moving goods. Do not name a crystal of another climate.
+
+## 10.169 — One slider for the workforce (O5.43)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.191. Chapter on output, both languages, opened by the help key of a staff setting. Say what the slider runs from and to, that the number beside it can be typed, what the mark is, that Best crew (or Fit when too few are free) only moves the slider and that Apply gives the order. A service and a military line have the same control; a house that does not follow its crew has no mark. No figure: the track and the key give the numbers live.

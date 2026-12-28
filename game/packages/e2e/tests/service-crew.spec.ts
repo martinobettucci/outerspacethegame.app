@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
+/** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /**
  * A telescope and a port lose their crew, then get it back. The panel reads
  * the service, the quay makes a hull wait, and the server refuses its freight
@@ -44,7 +46,7 @@ test('a service without its crew slows down, never stops, and comes back', async
   const staff = async (people: number | 'target') => {
     const shift = board.panel.locator('.service-shift');
     if (!(await shift.evaluate((e: HTMLDetailsElement) => e.open))) await shift.locator('summary').click();
-    if (people === 'target') await shift.getByRole('button', { name: /^Target/ }).click();
+    if (people === 'target') await shift.getByRole('button', { name: /^(Best crew|Fit)/ }).click();
     else await shift.getByRole('spinbutton').fill(String(people));
     await shift.getByRole('button', { name: 'Apply shift' }).click();
   };

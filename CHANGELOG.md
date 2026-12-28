@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
@@ -40,6 +41,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- **Un seul curseur pour les équipes.** Dans chaque bâtiment, glissez ou saisissez le nombre de personnes ; une marque montre la meilleure équipe et un bouton y place le curseur, sans donner l’ordre.
 
 - **La fenêtre des technologies se lit dans une fenêtre étroite (O6.94).** Sous 900 px, les comptes passent sous le titre et le dossier sous la carte.
 

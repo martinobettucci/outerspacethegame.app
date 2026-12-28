@@ -144,4 +144,5 @@ import '../scenes/weatherBulletin.css';
 import '../components/generatorReadings.css';
 import '../components/shiftForecast.css';
 import '../components/buildingPost.css';
+import '../components/crewSlider.css';
 import './phoneFit.css';

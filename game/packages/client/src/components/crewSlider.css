@@ -1,0 +1,28 @@
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.191 */
+.crew-slider{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 9px;min-width:0;align-items:end}
+.crew-slider>*{grid-column:1/-1;margin:0;min-width:0}
+.crew-slider__title{font:600 11px var(--font-mono);text-transform:uppercase;letter-spacing:.08em;color:#a6c4d6}
+.crew-slider>.crew-slider__track{grid-column:1;display:grid;gap:2px}
+/* The room of a building brings this field up: the mark above it stays in view. */
+.crew-slider>.crew-slider__field{grid-column:2;align-self:center;scroll-margin-top:32px}
+.crew-slider__field>input.ls-input{box-sizing:border-box;width:80px;margin:0;min-height:44px}
+/* The number follows its tick and stays inside the track at both ends. */
+.crew-slider__mark{
+  justify-self:start;margin-left:calc((100% - 32px) * var(--at) + 16px);
+  transform:translateX(calc(var(--at) * -100%));
+  font:600 11px/1.2 var(--font-mono);color:var(--light-warm);text-shadow:var(--phosphor-amber);white-space:nowrap;
+}
+.hw-mark{
+  position:absolute;top:1px;bottom:1px;width:3px;pointer-events:none;background:var(--light-warm);
+  left:calc((100% - 32px) * var(--at) + 16px - 1.5px);
+}
+/* A finger that starts beside the grip still scrolls the panel. */
+.crew-slider .hw-range,.ls-shell .crew-slider .hw-range>input[type=range]{touch-action:pan-y}
+.crew-slider__ends{display:flex;justify-content:space-between;gap:8px;padding:0 12px;font:11px/1.2 var(--font-mono);color:#a6c4d6}
+.crew-slider__left{font:12px/1.35 var(--font-mono);color:#bcdae7}
+.crew-slider__left strong{color:var(--light-blue)}
+.crew-slider__left[data-low=true],.crew-slider__left[data-low=true] strong{color:var(--light-warm);text-shadow:var(--phosphor-amber)}
+.crew-slider__note{font:12px/1.45 var(--font-body);color:#cfe3ee}
+.crew-slider__note[data-warn=true]{color:var(--light-warm)}
+.planet-scene .ls-building-panel .crew-slider .ls-button.crew-slider__best{min-height:44px;font-size:12px}
+@media (forced-colors:active){.hw-mark{background:CanvasText}}

@@ -2,6 +2,8 @@
 /** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/GAME_BOOK.md §18 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.129 */
 /** @verifies docs/BACKLOG.md#O5-25 | docs/SCHEMA.md §137 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §10.129 */
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
+/** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /**
  * One probe pad per planet, on a desk and on a phone, in both languages.
  * A pilot whose world had three pads reads the message of the change, then the
@@ -24,7 +26,7 @@ const words = {
     message: '2 extra probe pads removed. Returned to this world’s store: carbon 25 T, ore 40 T.',
     single: 'One per planet', refused: 'One per planet: this world already has it.', place: 'Place', works: 'Active works',
     top: 'Level 3: 15 starts a game day, full staff.', first: 'Level 1: 5 starts a game day, full staff. Level 2: 10.',
-    target: /^Target /, apply: 'Apply shift', chart: 'Open orbital chart', rack: 'Survey operations', slots: '15 / 15 slots',
+    target: /^(Best crew|Fit) /, apply: 'Apply shift', chart: 'Open orbital chart', rack: 'Survey operations', slots: '15 / 15 slots',
     raise: /^Level up → L2/, row: 'Probe starts a day, full staff',
     chapter: 'Discovery & telescopes', search: 'telescope', note: 'A world has one pad.', book: 'Codex',
   },
@@ -35,7 +37,7 @@ const words = {
     message: '2 rampes de sondes en trop retirées. Rendu à la réserve de ce monde : carbone 25 T, minerai 40 T.',
     single: 'Un seul par planète', refused: 'Un seul par planète : ce monde l’a déjà.', place: 'Placer', works: 'Chantiers en cours',
     top: 'Niveau 3 : 15 départs par jour de jeu, équipe complète.', first: 'Niveau 1 : 5 départs par jour de jeu, équipe complète. Niveau 2 : 10.',
-    target: /^Cible /, apply: 'Affecter l’équipe', chart: 'Ouvrir la carte orbitale', rack: 'Opérations de reconnaissance', slots: '15 / 15',
+    target: /^(Meilleure équipe|Ajuster) /, apply: 'Affecter l’équipe', chart: 'Ouvrir la carte orbitale', rack: 'Opérations de reconnaissance', slots: '15 / 15',
     raise: /^Améliorer →/, row: 'Départs de sondes par jour, équipe complète',
     chapter: 'Observatoire', search: 'télescope', note: 'Un monde a une seule rampe.', book: 'Codex',
   },
@@ -137,7 +139,7 @@ test('One pad left of three: the message, the quota and the refusal', async ({ p
   await page.mouse.click(workshop.x + workshop.width / 2, workshop.y + workshop.height / 2);
   await expect(desk.station).toContainText(/workshop/i);
   await shift.locator('summary').click();
-  await shift.getByRole('slider', { name: /Service workers/ }).click();
+  await shift.getByRole('slider', { name: /^Crew/ }).click();
   await page.keyboard.press('Home');
   await shift.getByRole('button', { name: desk.w.apply, exact: true }).click();
   await expect(shift.locator('summary')).toContainText('0 crew');

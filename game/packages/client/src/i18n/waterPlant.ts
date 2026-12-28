@@ -2,7 +2,6 @@
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 export const waterPlant = {
   en: {
-    crew: 'Crew at the waterworks',
     key: 'Parts',
     clear: 'Close part description',
     feed: ['Feed tanks', 'The paired necks take hydrogen and the single neck takes oxygen. For heavy water, the broad inlet takes water and the other tank supplies deuterium.'],
@@ -22,7 +21,6 @@ export const waterPlant = {
     bend: ['Return bend', 'The curved pipe carries the mix through a second pass for heavy water.'],
   },
   fr: {
-    crew: 'Effectif de la station de pompage',
     key: 'Pièces',
     clear: 'Fermer la description de la pièce',
     feed: ['Cuves d’alimentation', 'Le double col reçoit l’hydrogène, le col simple reçoit l’oxygène. Pour l’eau lourde, l’entrée large reçoit l’eau et l’autre cuve fournit le deutérium.'],

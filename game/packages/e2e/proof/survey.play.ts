@@ -11,6 +11,8 @@
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
+/** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openTab } from './shipTabs';
 import { confirmSpend } from './confirmUnlock';
@@ -93,7 +95,7 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
   await page.mouse.click(workshop.x + workshop.width / 2, workshop.y + workshop.height / 2);
   await expect(station).toContainText(/workshop/i);
   await shift.locator('summary').click();
-  await shift.getByRole('slider', { name: /Service workers/ }).click();
+  await shift.getByRole('slider', { name: /^Crew/ }).click();
   await key('Home');
   await button('Apply shift', shift).click();
   await expect(shift.locator('summary')).toContainText('0 crew');
@@ -101,7 +103,7 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
   await expect(station).toHaveCount(0);
   await activate();
   await shift.locator('summary').click();
-  await button(/^Target /, shift).click();
+  await button(/^(Best crew|Fit) /, shift).click();
   await button('Apply shift', shift).click();
   // The starts of a day, in full: a team on its first day still gives them all.
   await expect(station.locator('.service-reading dd').last()).toHaveText('15');

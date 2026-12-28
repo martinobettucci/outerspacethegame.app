@@ -88,7 +88,7 @@ describe.each(['en', 'fr'] as const)('Water plant controls in %s', lang => {
     const sliders = page.all('.production-tuning input[type="range"]');
     expect(sliders.length).toBe(2);
     const [hands, rate] = sliders;
-    expect(hands!.getAttribute('aria-label')).toContain(fr ? 'Effectif' : 'Crew');
+    expect(hands!.getAttribute('aria-label')).toContain(fr ? 'Équipe' : 'Crew');
     expect(hands!.getAttribute('max')).toBe('30');
     expect(hands!.value).toBe(String(crew));
     const words = noTeam[lang];

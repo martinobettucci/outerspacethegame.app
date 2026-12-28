@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §6.9 bis | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
@@ -2426,7 +2427,7 @@ As soon as the staff or the rate moves, the panel shows, beside the slider, the 
 
 The forecast counts everything the server counts: level, staff, efficiency, rate, bonuses, and the deposit or the inputs that would run short, named in words. When the building does not work, the panel says why and what it would give once it works. During a timed retool the stop and its remaining time replace the forecast (§14.161). Before a change, the same place shows the present output, so the figure is never missing. Apply gives exactly the figure that was announced.
 
-On any active recipe, lowering the run setting to zero previews the loss on every line. Once paused, the standing forecast shows the potential at full run. Without a crew, the zero always stays in the order and any example stays separate (§14.174).
+On any active recipe, lowering the run setting to zero previews the loss on every line. Once paused, the standing forecast shows the potential at full run. Without a crew, the zero stays in the order, with no staffed example beside it (§14.174).
 
 ### 14.141 · Accessories in the technology constellation (O1.87)
 
@@ -2676,21 +2677,20 @@ Reference captures: `garrisonAmmo.play.ts` at 1440 × 900, 1152 × 720 and on a 
 
 ### 14.153 · What extra people do (O5.26)
 
-In the staff setting of a building without a recipe, one paragraph stands between
-the staff control and its note:
+In the staff setting of a building without a recipe, the mark of the slider
+(§14.191) gives the best crew. One note adds only what the drawing cannot say:
 
-- **A service**: « Full service from N. More bring nothing. », and above N, in the
-  amber of a warning that stops nothing, the number of people who add nothing
-  there and would be more useful elsewhere. N is the recommended staff as the
-  server counts it, and the key « Target » sets exactly N. The count is left out
+- **A service**: « Past the mark, more people add nothing. » Above the mark, in
+  the amber of a warning that stops nothing, the note gives instead the number of
+  people who add nothing there and can be used elsewhere. That count is left out
   while Forged of the building are on standby or when another building shares the
   service: one setting alone does not give it.
-- **A military line**: « Best at N. Above that the work slows down, as in an
-  industry. »
-- **A house with no delay, range or quantity**: « The crew changes nothing here. »,
-  how many would be more useful elsewhere, and no target.
-- **An industry** says above its output curve: « An industry is best at N: with
-  fewer or with more, it makes less. »
+- **A military line**: « Past the mark, the work slows down. »
+- **A house with no delay, range or quantity**: no mark and no key. Once somebody
+  works there, « These people are more useful elsewhere. »
+
+An industry needs no note: its output curve shows the fall on each side of the
+mark.
 
 Reference captures: `garrisonAmmo.play.ts`, the staff setting of a telescope.
 
@@ -2935,9 +2935,8 @@ reported. A stop closes the taps and extinguishes the working lights. Keep
 the same sound source from the plot to the inspection, with its level set by
 the same activity. Still and Reduce leave the lights and sound readable.
 
-In the production settings the crew slider and the exact headcount edit
-one draft. Apply sends the change. The adjacent production slider keeps
-its own setting. On the machinery camera, tap a part or choose it by name
+The crew of the waterworks is set like that of every building
+(§14.191). The adjacent production slider keeps its own setting. On the machinery camera, tap a part or choose it by name
 from the parts key. Offer only the fitted parts. Keep the names and jobs
 available on a still frame and clear the caption on a change of camera.
 
@@ -3056,7 +3055,8 @@ for the end of class or restore supplies for those on standby. Keep a dry seam, 
 
 The curve marks zero at the origin. A draft taking the last worker off
 shows the actual zero beside today's production **and consumption**.
-Keep any example of a staffed team separate. Only a confirmed change
+No staffed example stands beside it: the mark of the slider gives the best
+crew (§14.191). Only a confirmed change
 stops the machinery, street activity, working lights and local sound
 under §14.143. The first hand can start it again. Keep the safety marks.
 Apply the same reading in Reduce and on the still camera.
@@ -3313,3 +3313,45 @@ The large view keeps the frame, deck, palette and operator of §14.176. Each fac
 A level adds its stage above or beside the first one, at a height or a place that was empty. The eye finds it with the pictures side by side, without a legend. Glow belongs to hot metal, to the charge and to the contact of a tool. It goes out with the motor. Every main part answers to a touch and to the keyboard list with a plain name.
 
 The workshop has no recipe, so its fixture carries the order in hand. An empty fixture means that there is nothing to do. The status of the inspection then gives the one reason, for example a good that is missing.
+
+### 14.191 One slider for the workforce (O5.43)
+
+> @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.169
+
+Owner request, 2026-12-28 22:47. Every building with a crew uses one control,
+`components/CrewSlider.tsx`: the desk of an industry and the staff setting of a
+service or of a military line. The crew of a construction site keeps the range of
+§14.158.
+
+- **The track** runs from 0 to the workers the building has plus those free on
+  the world, in whole people. A population that has fallen still lets the
+  building release its hands: the track never ends below the crew in place. Both
+  ends are written under it.
+- **The number** stands once, beside the slider, and can also be typed. Slider and
+  number edit one draft. A typed number past the end is refused in words.
+- **The mark** is a tick on the track, with its number, at the best crew: the one
+  of the recipe for an industry (the level 3 mine included), the one of the
+  service as the server counts it for a service or a military line. When the best
+  crew is beyond the end of the track, the mark stands at the end. A mark on the
+  end writes that number once.
+- **One key**, « Best crew 70 », or « Fit 40 of 70 » when too few people are free.
+  It moves the slider and orders nothing: the order key of the panel applies it.
+  When too few are free, « Free people elsewhere to reach it. » stands above the
+  key. An industry with no free adult at all already says so in its first reason
+  (§14.174).
+- **Past the mark** stays allowed. The curve and the forecast show what it does.
+- **A building whose crew changes nothing** has no mark and no key.
+- **One line** reads « Free after change N », or « Overbooked N » in words.
+- **Only what the drawing cannot say** is written: the notes of §14.153, and
+  « Without a crew it stops. » on a mine that sorts several goods and on a
+  converting one.
+- **Keys and finger.** Arrows move one person, Page Up and Page Down a larger
+  step, Home and End reach the ends. The finger takes the grip on 44 px and can
+  tap the track. A sideways drag sets the crew. A vertical drag that starts off the
+  grip scrolls the panel and changes nothing.
+- **Names.** The slider is « Crew (thousands) » / « Équipe (milliers) », the field
+  « Workforce (thousands) » (§14.98).
+
+An open staff setting writes the crew once: its closed summary number is hidden.
+Reference captures: `crewSlider.play.ts`, at 1440 × 900, 1152 × 720 and the
+phone view, and in French in a 390 px desktop window.

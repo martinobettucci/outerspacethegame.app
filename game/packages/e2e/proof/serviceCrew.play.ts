@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
+/** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /**
  * Career: ATG_OPENING_INDEX=1 prepareCareer.ts opening control, at TIME_SCALE=1. One
  * copy of the database per run. A captain takes the crew of a telescope and of a port
@@ -84,7 +86,7 @@ for (const [name, lang, use] of [
           await reveal(page, shift.locator('summary'));
           await press(shift.locator('summary'));
         }
-        if (people === null) await press(button(say(/^Target/, /^Cible/), shift));
+        if (people === null) await press(button(say(/^(Best crew|Fit)/, /^(Meilleure équipe|Ajuster)/), shift));
         else {
           const field = shift.getByRole('spinbutton');
           await reveal(page, field);
