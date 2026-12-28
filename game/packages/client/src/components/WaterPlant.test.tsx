@@ -96,7 +96,8 @@ describe.each(['en', 'fr'] as const)('Water plant controls in %s', lang => {
     const draft = () => page.all('.shift-forecast')[0]!.textContent;
     const curve = () => page.all('.production-tuning .ls-efficiency__readout')[0]!.textContent;
     expect(reason()!.includes(words.stop)).toBe(crew === 0);
-    expect(draft()!.includes(words.stop)).toBe(crew === 0);
+    // The reason at the top of the panel says it alone, until a draft empties the crew.
+    expect(draft()).not.toContain(words.stop);
     expect(curve()!.includes('E = 0')).toBe(crew === 0);
     await page.type(hands!, String(next));
     // The preview moves with the slider. The confirmed setting does not move before Apply.
