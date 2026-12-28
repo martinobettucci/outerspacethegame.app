@@ -27,6 +27,8 @@ describe('the panel of the artificial land', () => {
   it('says in both languages what a cut stops, keeps and needs', () => {
     const cut = land({ powered: false, cutAt: '2026-12-28T10:00:00.000Z' });
     expect(desk(cut)).toMatch(/No fuel cells: the plots are dark.*Nothing is lost.*start again on their own.*one game hour/);
+    // A third of a tonne reads to the kilo, never short of what is needed.
+    expect(desk(cut, 'fr')).toMatch(/avec 0,334\sT en stock/);
     expect(desk(cut, 'fr')).toMatch(/les parcelles sont éteintes.*Rien n’est perdu.*Tout repart seul.*une heure de jeu/);
     expect(text(<LandAlarm land={cut} lang="fr" locate={() => {}} />)).toMatch(/Terre artificielle.*les parcelles sont éteintes/);
     const dark = renderToStaticMarkup(<DarkPlot world={world(cut)} lang="en" locate={() => {}} />);

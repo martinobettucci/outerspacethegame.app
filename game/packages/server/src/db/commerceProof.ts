@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-93 | docs/DAT.md §14.1 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
@@ -23,7 +24,7 @@ import { placeBuilding, setBuildingSettings } from '../services/planets.js';
 import { registerPlayer } from '../services/players.js';
 import { landShip, moveShip, refuelShip, transferCargo } from '../services/ships.js';
 import { visibleBodies } from '../services/world.js';
-import { careers, LOCAL_CAREER_PASSWORD, seedIndustry } from './proofIndustry.js';
+import { awaitArrival, careers, LOCAL_CAREER_PASSWORD, seedIndustry } from './proofIndustry.js';
 
 /** The two buildings with a room are paid up to their last level before the opening.
  * The technology of the usual world stops its warehouse at level 2: this captain
@@ -88,7 +89,7 @@ export async function seedCommerce(pool: pg.Pool, sealed=false, rooms=false) {
   await transferCargo(pool, guest.playerId, shipId,
     { resource: 'ore', tons: sealed?2:3, direction: 'load' }, { nowMs: host.nowMs });
   const flight = await moveShip(pool, guest.playerId, shipId, { bodyId: destination.id }, options());
-  await host.tick(flight.arrivesAt.getTime());
+  await awaitArrival(pool, host, shipId);
   await landShip(pool, guest.playerId, shipId, options());
   await host.tick(Date.now());
 

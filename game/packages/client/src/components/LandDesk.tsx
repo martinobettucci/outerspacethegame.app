@@ -3,6 +3,7 @@ import type { LandReading } from '@atg/shared';
 import { Waves, ZapOff } from 'lucide-react';
 import type { PlanetDetail } from '../api';
 import { HelpMark } from '../codex/help';
+import { workMass } from '../i18n/accountLabels';
 import { formatWatch } from '../i18n/displayUnits';
 import { landLabels } from '../i18n/landLabels';
 import { powerNumber } from '../i18n/powerLabels';
@@ -30,7 +31,7 @@ export function LandDesk({ world, lang }: { world: World; lang: Language }) {
         <div><dt>{copy.upkeep}</dt><dd>{tonnes(land.upkeepCells, lang)}</dd></div>
         <div><dt>{copy.held}</dt><dd>{tonnes(world.stock.fuel_cells?.amount ?? 0, lang, 'stock')}</dd></div>
       </dl>
-      {!land.powered ? <p>{copy.restart(tonnes(land.restartCells, lang))} {copy.restartNote}</p>
+      {!land.powered ? <p>{copy.restart(workMass(land.restartCells, lang, 'price'))} {copy.restartNote}</p>
         : land.outAt ? <OperationTimer label={copy.lasts} completesAt={land.outAt} compact />
         : land.upkeepCells > 0 && <p>{copy.lasting}</p>}
       <small>{copy.limit}</small>
@@ -44,7 +45,7 @@ export function DarkPlot({ world, lang, locate }: { world?: World; lang: Languag
   return (
     <div className="land-dark" role="status">
       <p className="ls-limiting-line" data-tone="danger"><ZapOff size={13} aria-hidden /><span>{copy.dark}</span></p>
-      {land && <p>{copy.restart(tonnes(land.restartCells, lang))}</p>}
+      {land && <p>{copy.restart(workMass(land.restartCells, lang, 'price'))}</p>}
       {locate && <button type="button" className="ls-button" onClick={locate}><Waves size={14} aria-hidden /> {copy.see}</button>}
     </div>
   );
@@ -60,7 +61,7 @@ export function LandAlarm({ land, lang, locate }: { land: LandReading; lang: Lan
         <strong>{copy.title}</strong>
         <span>{copy.cut}</span>
         {land.cutAt && <span>{formatWatch(lang, Date.parse(land.cutAt), false)}</span>}
-        <span>{copy.restart(tonnes(land.restartCells, lang))}</span>
+        <span>{copy.restart(workMass(land.restartCells, lang, 'price'))}</span>
       </span>
     </button>
   );
