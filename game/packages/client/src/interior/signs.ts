@@ -54,7 +54,8 @@ export function roomLine(plan: RoomPlan, lang: Language) {
     return t.berthsTaken(berths.filter((o) => o.kind === 'berth' && o.hull).length, berths.length);
   }
   if (plan.water) {
-    const share = routeValue(Math.round(plan.water.pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%');
+    const { pace } = plan.water;
+    const share = pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%');
     return t.waterLine(resourceName(lang, plan.water.product.resource), share);
   }
   if (plan.storage) {

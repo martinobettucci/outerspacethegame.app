@@ -15,16 +15,17 @@ const note = (lang: 'en' | 'fr', change?: { following: boolean; name: string }) 
 
 describe('key that follows a craft', () => {
   it.each([
-    ['en', false, 'Follow', 'Track ship'],
-    ['en', true, 'Following', 'Track ship'],
+    ['en', false, 'Follow', 'Follow ship'],
+    ['en', true, 'Following', 'Following ship'],
     ['fr', false, 'Suivre', 'Suivre le vaisseau'],
-    ['fr', true, 'Suivi', 'Suivre le vaisseau'],
+    ['fr', true, 'Suivi', 'Suivi du vaisseau'],
   ] as const)('shows its word in %s when following is %s', (lang, tracking, word, spoken) => {
     const html = key(lang, tracking);
     expect(html).toContain('>' + word + '</span>');
     expect(html).toContain('aria-label="' + spoken + '"');
     expect(html).toContain('aria-pressed="' + tracking + '"');
     expect(html).toContain('<svg');
+    expect(spoken.startsWith(word)).toBe(true);
   });
 });
 

@@ -161,7 +161,7 @@ test('Two new Sovereigns fuel a real round trip with a split orbital purchase', 
     await expect(ship.locator('dt').filter({ hasText: 'Left at the arrival' }).locator('+dd')).toHaveText(/^[0-7]\.\d u$/);
     await wait(1800);
     await shot('06-outbound');
-    const lock = button('Track ship', ship);
+    const lock = button(/^(Follow|Following) ship$/, ship);
     await expect(lock).toHaveAttribute('aria-pressed', 'true');
     const boardBox = (await page.locator('.galaxy-canvas canvas').boundingBox())!;
     const x = boardBox.x + boardBox.width * 0.7,
