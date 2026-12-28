@@ -2461,7 +2461,9 @@ With reduced motion (§14.137) the machines hold, and the lights and the sound s
 
 ### 14.144 · Every level and every fitted part is seen (O1.94)
 
-What the player pays for is visible. A level, an upgrade or an accessory changes the model wherever it appears, and first of all in the large view that is opened, turned and explored. The placed model and the large one tell the same truth.
+What the player pays for is visible. A level, an upgrade or an accessory changes the model wherever it appears, and first of all in the large view that is opened, turned and explored.
+
+**The large view shows what the map hides** (owner, 2026-12-28). It holds two different things: the building as it stands on the map, and beside it the machinery of its inside, which the map never shows. The machinery is opened, cut away or laid out so that the process is read: what comes in, what is done to it, what goes out. It is never a second copy of the building, reduced, enlarged or recoloured, nor one of its outside parts taken alone. The two agree on the level, the recipe, the pace, the stops and the damage, not on their shape. Someone who sees only the machinery knows it is not the building of the map, and names its work.
 
 - **Building levels.** The machine of the large view grows with the building: a new part, a second line, a bigger tool, never only a larger size or another colour. Each level keeps what the former one had. Someone who sees level 1 and level 3 side by side names the higher one without reading.
 - **Two buildings do not show the same machine.** The recipe also shows: what goes in and what comes out are the real goods.
