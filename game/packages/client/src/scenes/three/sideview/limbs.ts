@@ -5,7 +5,7 @@ export type P3 = readonly [number, number, number];
 /** A hand on a thing: its wrist, where its fingers point and where its palm looks. */
 export interface Grip { at: P3; fingers: P3; palm: P3; /** Less than 1: the hand is only on its way. */ share?: number }
 /** What both hands do, in the frame of the person. `hold` goes from 0, free, to 1, on the thing. */
-export interface Hands { left?: Grip; right?: Grip; hold: number; /** How the hands come to it: over an edge, or round the sides. */ by?: 'over' | 'round' }
+export interface Hands { left?: Grip; right?: Grip; hold: number; /** How the hands come to it: over an edge, or round the sides. */ by?: 'over' | 'round'; /** How far the back goes with the thing, 0 when it is at rest. */ push?: number }
 
 const m = new T.Matrix4(), side = new T.Vector3();
 /** Turn whose first axis is `along` and whose second one is `across`, made square to it. */

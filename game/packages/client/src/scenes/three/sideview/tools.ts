@@ -6,6 +6,7 @@ import { Kit } from './kit';
 import type { Grip, Hands, P3 } from './limbs';
 import { hue, shadeless } from './machines';
 import type { Matter } from './matter';
+import { HEAVE, LEAVE, TAKE } from './rounds';
 
 /** A thing fixed to the room and worked with both hands. It stays there when
  * its worker leaves, so nobody has to carry it. `move` sets it for one moment
@@ -16,8 +17,6 @@ export interface Tool { move(since: number, rest: number): Hands }
 export interface Post { x: number; y?: number; z: number; face: number }
 
 const ease = (t: number, a: number, b: number) => T.MathUtils.smootherstep(t, a, b);
-/** The hands need this long to come to a tool, and to leave it. */
-const TAKE = 1.1, LEAVE = 1.2;
 /** From 0 to 1 and back: the share of a gesture that may move the tool. */
 export const grasp = (since: number, rest: number) => ease(since, TAKE, TAKE + 0.8) * (1 - ease(since, rest - LEAVE - 0.8, rest - LEAVE));
 const held = (since: number, rest: number) => (since > 0.3 && since < rest - 0.8 ? 1 : 0);
@@ -33,13 +32,14 @@ function barGrip(rear: T.Vector3, front: T.Vector3): Pick<Hands, 'left' | 'right
 }
 
 export const WHEEL = { ahead: 0.46, height: 1.04, radius: 0.24 } as const;
-const HEAVE = 3.2, REACH = 0.42;
-/** One heave turns the wheel, then the hands go back over the rim. */
+const REACH = 0.42;
+/** One heave turns the wheel, then the hands go back over the rim. A gesture of whole heaves
+ * keeps the last of them, whatever rounding does to its length. */
 export function heave(since: number, rest: number) {
-  const span = rest - TAKE - LEAVE, turns = Math.max(0, Math.floor(span / HEAVE)), t = Math.min(Math.max(0, since - TAKE), turns * HEAVE - 1e-6);
+  const span = rest - TAKE - LEAVE, turns = Math.max(0, Math.floor(span / HEAVE + 1e-6)), t = Math.min(Math.max(0, since - TAKE), turns * HEAVE - 1e-6);
   const n = Math.max(0, Math.floor(t / HEAVE)), u = turns ? t / HEAVE - n : 0;
   const push = ease(u, 0.04, 0.5), back = ease(u, 0.58, 0.96);
-  return { hands: REACH * (2 * (push - back) - 1), wheel: 2 * REACH * (n + push), clear: Math.sin(Math.PI * ease(u, 0.5, 1)) };
+  return { hands: REACH * (2 * (push - back) - 1), wheel: 2 * REACH * (n + push), clear: Math.sin(Math.PI * ease(u, 0.5, 1)), lean: Math.sin(u * Math.PI * 2) };
 }
 /** A wheel that lies on its spindle, at the height of the elbows. */
 export function valveWheel(m: Matter, root: T.Group, heard: Chorus, name: string, { x, y = 0, z, face }: Post, color = 0xa33a20): Tool {
@@ -55,7 +55,7 @@ export function valveWheel(m: Matter, root: T.Group, heard: Chorus, name: string
   let turned = 0, before = 0;
   return {
     move(since, rest) {
-      const { hands, wheel: way, clear } = heave(since, rest);
+      const { hands, wheel: way, clear, lean } = heave(since, rest);
       if (since < TAKE || way < before) before = way < before ? 0 : before;
       turned -= way - before;
       before = way;
@@ -66,7 +66,7 @@ export function valveWheel(m: Matter, root: T.Group, heard: Chorus, name: string
         const [px, pz] = turn(s * r, 0), [fx, fz] = turn(-s * 0.35, 1);
         return { at: [px, height + 0.05 + 0.07 * clear, ahead + pz - 0.055], fingers: [fx, -0.05, fz], palm: [-s * 0.6, -0.75, 0] };
       };
-      return { left: hand(1), right: hand(-1), hold: held(since, rest) };
+      return { left: hand(1), right: hand(-1), hold: held(since, rest), push: lean };
     },
   };
 }
@@ -81,7 +81,7 @@ export const placeOf = ({ x, y = 0, z, face }: Post, across: number, up: number,
 export const RAKE = { ahead: 1.3, fork: 0.8, sand: 0.31, near: 1.34, far: 1.55, length: 2.58, swing: 0.11, stroke: 3.4 } as const;
 export function raking(since: number, rest: number) {
   const on = grasp(since, rest), t = Math.max(0, since - TAKE), push = 0.5 - 0.5 * Math.cos((t / RAKE.stroke) * Math.PI * 2);
-  return { out: RAKE.near + (RAKE.far - RAKE.near) * push * on, yaw: RAKE.swing * Math.sin(t * 0.43) * on };
+  return { push: push * on, out: RAKE.near + (RAKE.far - RAKE.near) * push * on, yaw: RAKE.swing * Math.sin(t * 0.43) * on };
 }
 export function rake(m: Matter, root: T.Group, heard: Chorus, post: Post): Tool {
   const { face } = post, { ahead, fork, sand, length } = RAKE, k = new Kit();
@@ -96,17 +96,17 @@ export function rake(m: Matter, root: T.Group, heard: Chorus, post: Post): Tool 
   root.add(tool);
   const drop = fork - sand;
   const set = (since: number, rest: number) => {
-    const { out, yaw } = raking(since, rest), far = Math.hypot(out, drop), pitch = Math.atan2(drop, out);
+    const { push, out, yaw } = raking(since, rest), far = Math.hypot(out, drop), pitch = Math.atan2(drop, out);
     // The head, then the bar from it back through the fork.
     const head = new T.Vector3(ASIDE + Math.sin(yaw) * out, sand, ahead + Math.cos(yaw) * out), way = new T.Vector3(-Math.sin(yaw) * out, drop, -Math.cos(yaw) * out).divideScalar(far);
     tool.position.set(...placeOf(post, head.x, head.y, head.z));
     tool.rotation.set(pitch, face + yaw, 0);
     heard.motor('rake', 'rake', [tool.position.x, tool.position.y, tool.position.z], heard.speed('rake', out), 0.25, 0.3);
     const on = (d: number) => head.clone().addScaledVector(way, d);
-    return { rear: on(length - 0.17), front: on(length - 0.41) };
+    return { push, rear: on(length - 0.17), front: on(length - 0.41) };
   };
   set(0, 9);
-  return { move(since, rest) { const { rear, front } = set(since, rest); return { ...barGrip(rear, front), hold: held(since, rest) }; } };
+  return { move(since, rest) { const { push, rear, front } = set(since, rest); return { ...barGrip(rear, front), hold: held(since, rest), push }; } };
 }
 
 /** A lance on a swivel. Water leaves it only while the hands are on it. */

@@ -19,6 +19,8 @@ describe('the sound of the building itself', () => {
     const site = specimen('spaceport', 'cold', null, 2, 1), normal = roomTone(site, true, 0).power;
     expect(roomTone({ ...site, building: { ...site.building, status: 'retooling' } }, true, 0).power).toBe(0);
     expect(roomTone({ ...site, staffed: false }, true, 0).power).toBe(0);
+    // A paused line leaves its hall silent.
+    expect(roomTone({ ...site, load: 0 }, true, 0).power).toBe(0);
     expect(roomTone(site, false, 0).power).toBe(0);
     const condition = { hp: 2, maxHp: 5, revision: 1, incidentAt: 0, repairDueAt: null, repairOre: 1, abandoned: false };
     const hurt = roomTone({ ...site, building: { ...site.building, condition } } as typeof site, true, 1000).power;

@@ -15,6 +15,7 @@ import { Pace, whole } from './pace';
 import { Wardrobe } from './people';
 import { deviceOf, firstGrade, Governor, grades, type Grade } from './quality';
 import { rooms } from './rooms';
+import { glide, glowOf, lightOf, sourcesOf, standsBy } from './standby';
 import { FOV, SideView, type Shot } from './view';
 import { createRenderer } from '../renderer';
 
@@ -66,10 +67,13 @@ export interface Place { room: Room; start: number; narrow?: number }
 export interface Scene {
   marks: Map<string, Mark>;
   shafts: Shaft[]; pools: T.Vector3[]; glows: { at: T.Vector3; color: number; power: number }[]; openings: Opening[];
+  /** The one lamp that burns while the line stands and its crew waits: standby.ts. */
+  service?: { at: T.Vector3; color: number; power: number };
   /** What sounds in the room, renewed by each `tick`. */
   heard?: Heard;
-  /** Read live instruments without resetting the camera or the work in progress. */
-  read?(plan: RoomPlan): boolean;
+  /** Read live instruments without resetting the camera or the work in progress. `direct`: nothing
+   * may move, so everybody and everything is at once where the new reading has them. */
+  read?(plan: RoomPlan, direct?: boolean): boolean;
   /** `dt` is zero while nothing may move. `seen` tells which part of the room is in the picture. */
   tick(dt: number, seen: (x: number) => boolean): void;
 }
@@ -130,23 +134,33 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   let dirty = true, stopped = false, drawn: 'nothing' | 'walls' | 'room' = 'nothing', lamps = NIGHT;
   const repaint = () => { dirty = true; };
   const scene = new T.Scene(), matter = new Matter(), library = new SurfaceLibrary(scene, repaint), wardrobe = new Wardrobe(matter);
-  matter.rim.value = on ? 1 : 0.3;
   const stage: Stage = { matter, library, wardrobe, climate: first.climate, evening: evening(first.id) };
   const lens = new Lens(renderer, matter.noise, q);
   let walls: ReadonlySet<T.Object3D> = new Set();
   let plan = first, signature = contentSignature(first), root = new T.Group();
   let made: Scene = { marks: new Map(), shafts: [], pools: [], glows: [], openings: [], tick: () => undefined };
   const view = new SideView(room, start, narrow);
-  lens.set({ back: room.depth, haze: mood.haze, dust: on ? mood.dust : 0, exposure: mood.exposure * lamps, hazeLow: on ? mood.low : 0x070c12, hazeHigh: on ? mood.high : 0x04070b });
+  // From work (1) to rest (0): the lamps, the haze and the reflections follow one number.
+  let work = standsBy(first) ? 0 : 1, glare = lightOf(mood, on, work), mirrored = false;
+  lens.set({ back: room.depth, haze: mood.haze, exposure: mood.exposure * lamps });
 
-  const key = new T.DirectionalLight(mood.keyColor, on ? mood.key : 0.4);
+  const key = new T.DirectionalLight(mood.keyColor);
   key.castShadow = true;
   key.shadow.mapSize.set(...q.shadow);
   key.shadow.bias = -0.0005;
   key.shadow.normalBias = 0.035;
   key.shadow.radius = 3;
-  const rim = new T.DirectionalLight(0x9ccfff, on ? mood.rim : 0.35), fill = new T.HemisphereLight(0x93b4d0, 0x4b3d30, on ? mood.fill : 0.95);
+  const rim = new T.DirectionalLight(0x9ccfff), fill = new T.HemisphereLight(0x93b4d0, 0x4b3d30);
   scene.add(key, key.target, rim, rim.target, fill);
+  /** Everything that a stop of the line dims, without building anything. */
+  function dim(level: number) {
+    work = level; glare = lightOf(mood, on, level);
+    key.intensity = glare.key; rim.intensity = glare.rim; fill.intensity = glare.fill; matter.rim.value = glare.side;
+    lens.set({ dust: glare.dust, hazeLow: glare.low, hazeHigh: glare.high });
+    if (on) matter.shine(glowOf(glare));
+    if (mirrored) scene.environmentIntensity = glare.around;
+  }
+  dim(work);
   // The nearest lamps to the picture are lit for real. They fade in and out as the view slides.
   const pool = Array.from({ length: grades.full.pools }, () => { const l = new T.SpotLight(0xffffff, 0, 26, 0.95, 0.85, 1.5); scene.add(l, l.target); return l; });
   const bays = Array.from({ length: grades.full.glows }, () => { const l = new T.PointLight(0xffffff, 0, 13, 1.6); scene.add(l); return l; });
@@ -205,23 +219,23 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     key.shadow.camera.updateProjectionMatrix();
     rim.position.set(x + 9, 13, -room.depth - 8); rim.target.position.set(x, 1, 0);
     const near = (p: { x: number }) => Math.abs(p.x - x), fade = (p: { x: number }, edge: number) => Math.min(1, Math.max(0, (edge - near(p)) / 3));
-    const pools = [...made.pools].sort((a, b) => near(a) - near(b)), spots = [...made.glows].sort((a, b) => near(a.at) - near(b.at));
-    const poolEdge = pools[q.pools] ? near(pools[q.pools]!) : Infinity, glowEdge = spots[q.glows] ? near(spots[q.glows]!.at) : Infinity;
+    const source = sourcesOf(made, glare), pools = source.pools.sort((a, b) => near(a.at) - near(b.at)), spots = source.glows.sort((a, b) => near(a.at) - near(b.at));
+    const poolEdge = pools[q.pools] ? near(pools[q.pools]!.at) : Infinity, glowEdge = spots[q.glows] ? near(spots[q.glows]!.at) : Infinity;
     pool.forEach((l, i) => {
-      const p = pools[i], s = p && made.shafts.find((o) => Math.abs(o.at.x - p.x) < 0.01 && Math.abs(o.at.z - p.z) < 0.01);
+      const s = pools[i];
       l.visible = i < q.pools;
-      l.intensity = p && on ? 88 * fade(p, poolEdge) : 0;
-      if (!p) return;
-      if (s) l.color.copy(s.color);
-      l.position.copy(p); l.target.position.set(p.x, 0, p.z - 0.6);
+      l.intensity = s ? s.power * fade(s.at, poolEdge) : 0;
+      if (!s) return;
+      if (s.color) l.color.copy(s.color);
+      l.position.copy(s.at); l.target.position.set(s.at.x, 0, s.at.z - 0.6);
     });
     bays.forEach((l, i) => {
       const s = spots[i];
       l.visible = i < q.glows;
-      l.intensity = s && on ? s.power * fade(s.at, glowEdge) : 0;
-      if (s) { l.position.copy(s.at); l.color.set(s.color); }
+      l.intensity = s ? s.power * fade(s.at, glowEdge) : 0;
+      if (s) { l.position.copy(s.at); if (s.color) l.color.copy(s.color); }
     });
-    lens.lights([...made.shafts].sort((a, b) => near(a.at) - near(b.at)).slice(0, SHAFTS), [...made.openings].sort((a, b) => near(a.at) - near(b.at)));
+    lens.lights(source.shafts.sort((a, b) => near(a.at) - near(b.at)).slice(0, SHAFTS), source.openings.sort((a, b) => near(a.at) - near(b.at)));
   }
   /** Light of the room on its own things, taken once from its middle, one side after the other. */
   const side = governor.grade === 'full' ? 256 : 128;
@@ -239,6 +253,9 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     scene.environmentIntensity = 0.4;
   }
   async function reflect(pace: Pace) {
+    // They are taken with the lamps lit, also when the line stands: it may start again.
+    const level = work;
+    dim(1); lights(eye.x, 1);
     const hidden = root.getObjectByName('Cut frame'), cube = new T.WebGLCubeRenderTarget(side, { type: T.HalfFloatType }), at = new T.CubeCamera(0.5, 120, cube);
     at.position.set(view.x, 3.2, -5);
     at.coordinateSystem = renderer.coordinateSystem;
@@ -253,7 +270,8 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
       if (!(await pace.breathe())) return cube.dispose();
     }
     surround(cube);
-    scene.environmentIntensity = on ? 1.35 : 0.8;
+    mirrored = true;
+    dim(level);
   }
 
   // Aim: corner brackets around every place of the object, seen through the others.
@@ -330,7 +348,10 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   }
 
   let raf = 0, last = 0, clock = 0, paced = false, count = 0, cost = { calls: 0, triangles: 0 }, fixed = false;
+  /** The lamps and the machines fade with the same step. A still picture changes at once: `follow`. */
+  const goal = () => (standsBy(plan) ? 0 : 1);
   function draw(dt: number, seconds: number) {
+    if (dt > 0 && work !== goal()) dim(glide(work, goal(), dt));
     const s = frame(), edge = s.half + 3.2;
     lights(eye.x, s.half);
     made.tick(dt, (x) => Math.abs(x - eye.x) < edge * (1 + 8 / s.distance));
@@ -440,7 +461,9 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
 
   const observer = new ResizeObserver(resize);
   observer.observe(mount);
-  movement.addEventListener('change', repaint);
+  // Whoever asks for rest during a fade has its end at once.
+  const calm = () => { if (movement.matches && drawn === 'room') { made.read?.(plan, true); settled(); } repaint(); };
+  movement.addEventListener('change', calm);
   canvas.dataset.grade = governor.grade;
   resize();
 
@@ -539,12 +562,19 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     last = performance.now();
     raf = requestAnimationFrame(loop);
   }
+  /** Where nothing may move, the lamps change at once. */
+  function settled() {
+    if (!movement.matches || work === goal()) return;
+    dim(goal());
+    repaint();
+  }
   /** The room as the last reading tells it. */
   function follow() {
     const state = contentSignature(plan);
     if (drawn !== 'room') return;
     if (state === signature) {
-      if (made.read?.(plan)) repaint();
+      if (made.read?.(plan, movement.matches)) repaint();
+      settled();
       return;
     }
     signature = state;
@@ -555,6 +585,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     release(before);
     enter();
     mark(aimed);
+    settled();
     repaint();
   }
   const ready = open();
@@ -588,7 +619,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
       cancelAnimationFrame(raf);
       finish.abort();
       observer.disconnect();
-      movement.removeEventListener('change', repaint);
+      movement.removeEventListener('change', calm);
       release(root);
       mirror?.dispose();
       bracket.geometry.dispose();

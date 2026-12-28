@@ -62,13 +62,13 @@ export function* crewOf(stage: Stage, root: T.Group, shift: Shift, hands: number
   for (const [i, state] of traffic.people.entries()) { team.push(walk(state, i)); yield; }
   /** What somebody does that is heard, besides their steps. */
   function listen(i: number, one: (typeof team)[number], t: number, there: boolean) {
-    const { state: s, w } = one, stop = w.stops[s.stop]!, at = (y: number) => [s.x, s.y + y, s.z] as const, id = 'person-' + i;
+    const { state: s, w } = one, stop = s.round.stops[s.stop]!, at = (y: number) => [s.x, s.y + y, s.z] as const, id = 'person-' + i;
     // Out of the picture nobody is posed: their steps come with the way they do.
     const gone = chorus.speed(id, s.gone);
     if (there) one.stride = 0;
     else if (gone > 0 && (one.stride += s.gone - one.before) > strideOf(gone) / 2) { one.stride = 0; chorus.strike(s.y > 0.05 ? 'tread' : 'step', at(0), 0.2 + 0.6 * gone); }
     one.before = s.gone;
-    if (w.talk && (Math.sin(t * 0.42 + w.talk.seed) > 0) === !!w.talk.side) chorus.voice({ id: id + '.talk', clip: 'room/talk', at: at(1.6), power: 0.4, rate: w.talk.side ? 0.93 : 1.05 });
+    if (w.talk && !s.away && (Math.sin(t * 0.42 + w.talk.seed) > 0) === !!w.talk.side) chorus.voice({ id: id + '.talk', clip: 'room/talk', at: at(1.6), power: 0.4, rate: w.talk.side ? 0.93 : 1.05 });
     if (s.beat.moving) { chorus.passes(id + '.hands', 0, 1); return; }
     if (stop.touch?.flat && s.since > 0.6 && s.since < (stop.rest ?? 0) - 0.8) chorus.voice({ id: id + '.keys', clip: 'room/keys', at: at(1.02), power: 0.35 });
     const mark = stop.deed === 'lift' ? LIFT.up : stop.deed === 'drop' ? DROP.set : 0;
@@ -106,24 +106,25 @@ export function* crewOf(stage: Stage, root: T.Group, shift: Shift, hands: number
         const { state: s, w, p, held, carries, welds, body, lies } = one, there = seen(s.x);
         listen(i, one, t, there);
         // A tool goes on when the picture leaves its worker: it is heard, and may be seen itself.
-        const at0 = w.stops[s.stop]!, work = at0.uses && !s.beat.moving ? tools.get(at0.uses)!.move(s.since, at0.rest ?? 0) : undefined;
+        const at0 = s.round.stops[s.stop]!, work = at0.uses && !s.beat.moving ? tools.get(at0.uses)!.move(s.since, at0.rest ?? 0) : undefined;
         p.seen = there;
         if (!there) { body.put(s); one.shown = false; if (held) held.visible = seen(held.position.x) && carries; }
         if (!there && !carries) continue;
         if (!one.shown && there) { one.shown = true; body.put(s); p.wake(body.at, welds ? KNEEL : undefined); }
         const at = still ? (body.put(s), body.at) : body.step(s, dt, p.gait.heading), size = p.tall, sin = Math.sin(at.yaw), cos = Math.cos(at.yaw), doing: Doing = {};
-        const deed = w.talk ? ((Math.sin(t * 0.42 + w.talk.seed) > 0) === !!w.talk.side ? 'talk' : 'listen') : still && s.deed === 'walk' ? 'stand' : still && s.deed === 'carry' ? 'hold' : s.deed;
-        const stop = w.stops[s.stop]!, gesture = !s.beat.moving && (stop.deed === 'lift' || stop.deed === 'drop');
+        const deed = w.talk && !s.away ? ((Math.sin(t * 0.42 + w.talk.seed) > 0) === !!w.talk.side ? 'talk' : 'listen') : still && s.deed === 'walk' ? 'stand' : still && s.deed === 'carry' ? 'hold' : s.deed;
+        const stop = s.round.stops[s.stop]!, gesture = !s.beat.moving && (stop.deed === 'lift' || stop.deed === 'drop');
         /** From the frame of the person to the room, and back. */
         const out = (x: number, y: number, z: number) => point.set(at.x + (x * cos + z * sin) * size, at.y + y * size, at.z + (z * cos - x * sin) * size);
         if (carries && held) {
           const up1 = s.beat.moving || stop.deed !== 'lift' && stop.deed !== 'drop' ? (s.beat.moving && stop.carry ? 1 : 0) : stop.deed === 'lift' ? ease(s.since, LIFT.up, LIFT.held) : 1 - ease(s.since, DROP.down, DROP.set);
-          const place = lies[s.stop], face = stop.face ?? 0;
+          // While they wait under the lamp, the case stays where their work has left it.
+          const left = s.away ? s.work.at(s.back).stop : s.stop, place = lies[left], face = stop.face ?? 0;
           held.visible = true;
           // On stairs the case is held above the knees, and on a platform it goes round above the rail.
           one.over += ((s.y < 0.05 || gesture ? 0 : Math.abs(angle(at.yaw, s.beat.yaw)) > 0.2 ? 0.18 : 0.07) - one.over) * (1 - Math.exp(-dt * 6));
           out(CARRY[0], CARRY[1] + one.over, CARRY[2]); turn.setFromAxisAngle(up, at.yaw);
-          if (up1 < 1 && place) { point.lerp(lay.set(...place), 1 - up1); turn.slerp(new T.Quaternion().setFromAxisAngle(up, gesture ? face : place === stop.load ? face : lastFace(w.stops, s.stop)), 1 - up1); }
+          if (up1 < 1 && place) { point.lerp(lay.set(...place), 1 - up1); turn.slerp(new T.Quaternion().setFromAxisAngle(up, gesture ? face : place === stop.load ? face : lastFace(w.stops, left)), 1 - up1); }
           held.position.copy(point); held.quaternion.copy(turn);
           const on = up1 > 0 || (gesture && (stop.deed === 'lift' ? s.since > LIFT.reach : s.since < DROP.free));
           if (on || gesture) { const dx = point.x - at.x, dz = point.z - at.z; doing.hands = caseGrip([(dx * cos - dz * sin) / size, (point.y - at.y) / size, (dx * sin + dz * cos) / size], on ? 1 : 0); }

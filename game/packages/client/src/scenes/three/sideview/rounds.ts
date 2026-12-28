@@ -20,6 +20,17 @@ export function facing(stop: Stop, full = false, step = 0.42): Stop[] {
 }
 export const angle = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
+/** The hands need this long to come to a tool, and to leave it. A valve is turned by whole heaves. */
+export const TAKE = 1.1, LEAVE = 1.2, HEAVE = 3.2;
+/** The shortest rest that ends the gesture in hand cleanly, `since` seconds after it began. */
+export function letGo(stop: Stop, since: number) {
+  const rest = stop.rest ?? 0;
+  if (stop.touch) return Math.min(rest, Math.max(since, 0.4) + 1.4);
+  if (!stop.uses) return rest;
+  const heaves = Math.max(1, Math.ceil((since - TAKE) / HEAVE));
+  return Math.min(rest, TAKE + LEAVE + heaves * HEAVE + (since > TAKE + heaves * HEAVE - 0.9 ? HEAVE : 0));
+}
+
 /** A closed round. Where somebody is follows from the time alone. */
 export class Round {
   private legs: { a: Stop; b: Stop; rest: number; go: number; l: number; yaw: number }[];

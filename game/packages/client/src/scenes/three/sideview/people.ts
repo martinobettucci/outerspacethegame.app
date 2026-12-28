@@ -6,7 +6,6 @@ import { ankleOf, Gait, STAND, type Body, type Feet, type Stairs } from './gait'
 import { CARRY, frameOf, Limb, type Hands, type P3 } from './limbs';
 import type { Matter } from './matter';
 import { angle, type Deed } from './rounds';
-import { RAKE } from './tools';
 
 /** One unit is one metre. A person stands 1.78 m tall and looks along +z. */
 export const PERSON = 1.78;
@@ -331,9 +330,9 @@ const N = 11 + 8;
 const PACE = 11;
 const P = { x: 0, y: 1, z: 2, pitch: 3, yaw: 4, roll: 5, sx: 6, sy: 7, sz: 8, hx: 9, hy: 10, la: 11, ra: 15 } as const;
 /** `swing` is the way of the feet from −1 to 1, `pace` how fast the body goes, `low` how far the hands must go down. */
-interface Way { swing: number; pace: number; low: number; side: number }
+interface Way { swing: number; pace: number; low: number; side: number; push: number }
 
-function strike(deed: Deed, t: number, seed: number, { swing: sw, pace, low, side }: Way): Pose {
+function strike(deed: Deed, t: number, seed: number, { swing: sw, pace, low, side, push: k }: Way): Pose {
   const a = new Float32Array(N), s = Math.sin, w = seed * 1.7;
   const set = (i: number, x: number, y?: number, z?: number, u?: number, v?: number, r?: number) => {
     a[i] = x;
@@ -372,13 +371,11 @@ function strike(deed: Deed, t: number, seed: number, { swing: sw, pace, low, sid
     set(P.x, 0, HIP, 0, -0.06, 0, 0); set(P.sx, 0.02, s(t * 0.5 + w) * 0.04, 0); set(P.hx, 0.04, s(t * 0.62 + w) * 0.3 + side);
   } else if (deed === 'rake') {
     // The back follows the stroke of the bar: forward as it goes out.
-    const k = 0.5 - 0.5 * Math.cos((Math.max(0, t - 1.1) / RAKE.stroke) * Math.PI * 2);
     set(P.y, HIP - 0.03, -0.02 + 0.03 * k, 0.1); set(P.sx, 0.12 + 0.2 * k + breath, 0.1); set(P.hx, 0.16 + 0.08 * k, 0);
   } else if (deed === 'hose') {
     set(P.y, HIP - 0.025, -0.02, 0.04); set(P.sx, 0.1 + breath, 0.08 + s(t * 0.8) * 0.06); set(P.hx, 0.14, s(t * 0.8) * 0.16);
   } else if (deed === 'valve') {
     // Weight goes into the wheel, then comes back with the hands.
-    const k = s((Math.max(0, t - 1.1) / 3.2) * Math.PI * 2);
     set(P.y, HIP - 0.03, 0, 0.06); set(P.sx, 0.2 + 0.04 * k + breath, 0.13 * k); set(P.hx, 0.3, -0.08 * k);
   } else if (deed === 'signal') {
     const k = s(t * 2.4);
@@ -444,7 +441,7 @@ export class Person {
     if (!cab) { if (fresh) g.reset(at, feet); g.step(at, dt, feet, stairs, room); }
     // Two feet and two knees never cross: the body leans to the foot that is down.
     const down = g.feet[0].from ? -1 : g.feet[1].from ? 1 : 0, low = hands?.left && (deed === 'lift' || deed === 'drop' || deed === 'carry' || deed === 'hold') ? Math.max(0, CARRY[1] - hands.left.at[1] - 0.04) * hands.hold : 0;
-    const aim = strike(deed, t, this.seed, { swing: g.swing, pace: cab ? 0 : g.speed, low, side: cab ? cab.look ?? 0 : down });
+    const aim = strike(deed, t, this.seed, { swing: g.swing, pace: cab ? 0 : g.speed, low, side: cab ? cab.look ?? 0 : down, push: hands?.push ?? 0 });
     const p = (this.now ??= aim.slice()), v0 = this.going;
     // One pose grows into the next: a limb starts and stops with its own weight.
     if (fresh || dt > 0.5) { p.set(aim); v0.fill(0); }

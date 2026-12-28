@@ -5,7 +5,7 @@ import { Kit } from './kit';
 import { hue, lamp, pallet } from './machines';
 import type { Matter } from './matter';
 import { flangeOf, pipe, STACK, tone } from './waterLine';
-import { DESK, FEED, FEEDS, TANK, tanksAt, TROUBLE } from './waterPlan';
+import { DESK, FEED, FEEDS, SERVICE, TANK, tanksAt, TROUBLE } from './waterPlan';
 
 /** The lamps of a site keep their light when the hall sleeps: the stage takes
  * most of it away from every lamp of a room without service. */
@@ -23,7 +23,7 @@ function barrier(k: Kit, x: number, z: number, hx: number, hz: number, power: nu
     }
     for (const s of [-1, 1]) {
       k.rod('machine', hue.dark, [x + s * hx, 1.06, z + hz], [x + s * hx, 1.12, z + hz], 0.07, 0.07, 12);
-      k.rod('lamp', new T.Color(0xff8a1c).multiplyScalar(power), [x + s * hx, 1.12, z + hz], [x + s * hx, 1.27, z + hz], 0.06, 0.045, 14);
+      k.rod('beacon', new T.Color(0xff8a1c).multiplyScalar(power), [x + s * hx, 1.12, z + hz], [x + s * hx, 1.27, z + hz], 0.06, 0.045, 14);
     }
   });
 }
@@ -77,7 +77,7 @@ export function siteProps(k: Kit, facts: WaterFacts, level: number, lit: boolean
     spool(k, x, 0.86, z, 1.9);
     barrier(k, x, z, hx, hz, NIGHT);
     floodlight(k, x - 2.2, z + 0.2, NIGHT);
-    k.part('tool chest', () => { k.box('paint', 0xa33a20, [x + 1.88, 0.36, z + 0.2], [0.8, 0.62, 0.5], { bevel: 0.04 }); for (const y of [0.2, 0.36, 0.52]) k.box('steel', 0x9aa3a6, [x + 1.88, y, z + 0.46], [0.6, 0.02, 0.02], { bevel: 0 }); });
+    k.part('tool chest', () => { k.box('paint', 0xa33a20, [x + 1.88, 0.36, z - 0.42], [0.8, 0.62, 0.5], { bevel: 0.04 }); for (const y of [0.2, 0.36, 0.52]) k.box('steel', 0x9aa3a6, [x + 1.88, y, z - 0.16], [0.6, 0.02, 0.02], { bevel: 0 }); });
   }
   if (state === 'works') {
     // The site stands before the last tank, next to where a wing comes in.
@@ -92,6 +92,21 @@ export function siteProps(k: Kit, facts: WaterFacts, level: number, lit: boolean
   }
 }
 
+/** The lamp under which the crew waits while the line stands: a post beside the pump desk, an arm over the way. */
+export function serviceLamp(k: Kit) {
+  const { post: { x, z }, lamp: at } = SERVICE, top = at.y + 0.42;
+  k.part('service lamp', () => {
+    k.box('steel', hue.dark, [x, 0.04, z], [0.38, 0.08, 0.38]);
+    k.rod('paint', tone.iron, [x, 0.08, z], [x, top, z], 0.07, 0.05, 16);
+    k.rod('paint', hue.hazard, [x, 0.9, z], [x, 1.1, z], 0.074, 0.074, 16);
+    k.rod('paint', tone.iron, [x, top - 0.04, z], [at.x, top - 0.04, at.z], 0.04, 0.035, 12);
+    k.rod('paint', tone.iron, [x, top - 0.75, z], [x + (at.x - x) * 0.3, top - 0.05, z + (at.z - z) * 0.3], 0.022, 0.022, 8);
+    k.rod('machine', hue.dark, [at.x, at.y + 0.1, at.z], [at.x, top, at.z], 0.11, 0.06, 14);
+    k.rod('paint', hue.hazard, [at.x, at.y - 0.08, at.z], [at.x, at.y + 0.16, at.z], 0.36, 0.14, 20, false);
+    k.rod('standby', new T.Color(hue.warm).multiplyScalar(11), [at.x, at.y - 0.06, at.z], [at.x, at.y - 0.03, at.z], 0.31, 0.31, 20);
+  });
+}
+
 /** The states of a line that has its crew: it is the same hall, with other lamps. From the top of the column down. */
 export const lineStates = ['missing', 'full', 'paused', 'running'] as const satisfies readonly WaterState[];
 const BURN = [0xff2f20, 0xffa21c, 0x49a8ff, 0x5cf1a0] as const;
@@ -101,7 +116,8 @@ export function lineLamps(m: Matter, root: T.Group, level: number) {
   const glow = (c: number) => new T.Color(c).multiplyScalar(8);
   const column = lineStates.map((state, i) => lens('Lamp ' + state, (k) => {
     const x = DESK.x + STACK.x, z = DESK.z + STACK.z, y = STACK.y + (3 - i) * STACK.step;
-    k.rod('lamp', glow(BURN[i]!), [x, y + 0.02, z], [x, y + STACK.step - 0.02, z], 0.07, 0.07, 16);
+    // The one that names the cause burns on when the hall goes dark.
+    k.rod('beacon', glow(BURN[i]!), [x, y + 0.02, z], [x, y + STACK.step - 0.02, z], 0.07, 0.07, 16);
     const { height: h } = TANK;
     if (state === 'full') for (const at of tanksAt(level)) k.rod('lamp', glow(BURN[i]!), [at, h + 0.17, TANK.z], [at, h + 0.41, TANK.z], 0.14, 0.11, 16);
   }));

@@ -10,9 +10,10 @@ import { hear } from './microphone';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
 import { sampleWater } from './sampleRoom';
+import { sourcesOf } from './standby';
 import { bringMark, pickMark } from './stage';
 import { SideView } from './view';
-import { BASIN, bayOf, BEAM, pumpsAt, tanksAt, TANK } from './waterPlan';
+import { BASIN, bayOf, BEAM, DESK, pumpsAt, SERVICE, tanksAt, TANK } from './waterPlan';
 
 type Options = Parameters<typeof sampleWater>[2];
 const sceneOf = (level: number, pace: number, options: Options = {}) => {
@@ -24,7 +25,7 @@ const sceneOf = (level: number, pace: number, options: Options = {}) => {
 /** The places of everything that a machine moves. */
 const machines = ['Beam', 'Plunger', 'Sampling bridge', 'Probe', 'Fan', 'Loading pipe', 'Meter needle', 'Valve wheel', 'Rake', 'Lance', 'Water'];
 const pose = (root: T.Object3D) => root.children.filter((o) => machines.includes(o.name)).map((o) => [o.name, ...o.position.toArray(), ...o.quaternion.toArray(),
-  ...(o instanceof T.InstancedMesh ? Array.from(o.instanceMatrix.array as Float32Array).slice(0, 160) : [])].join(' '));
+  ...(o instanceof T.InstancedMesh ? Array.from({ length: Math.min(o.count, 10) }, (_, i) => Array.from(o.instanceMatrix.array as Float32Array).slice(i * 16, i * 16 + 16)).map((m) => (m[0] || m[1] || m[2] ? m.join() : 'none')) : [])].join(' '));
 const burning = (root: T.Object3D) => root.children.filter((o) => o.name.startsWith('Lamp ') && o.visible).map((o) => o.name).join();
 /** Everything that a builder asks to draw, one line for each solid. */
 function drawn(level: number, options: Options) {
@@ -144,6 +145,72 @@ describe('the hall follows the readings', () => {
   });
 });
 
+describe('the hall while its line stands', () => {
+  const stops = [['paused', { patch: { runPct: 0, limiting: 'paused' } }], ['full', { patch: { limiting: 'storage_full', runPct: 100 } }], ['missing', { patch: { limiting: 'input:hydrogen', runPct: 100 } }]] as [string, Options][];
+  const under = (p: T.Object3D) => Math.hypot(p.position.x - SERVICE.lamp.x, p.position.z - SERVICE.lamp.z);
+  it.each(stops)('%s from the first look: one service lamp, the crew under it, every machine and tool at rest', (state, options) => {
+    const { root, people, tick, service, shafts, plan, heard, part, ...rest } = sceneOf(2, 0, options), before = pose(root);
+    expect(plan.water!.state).toBe(state);
+    // One lamp near the pump desk, over the head of whoever waits.
+    expect(Math.abs(service!.at.x - DESK.x)).toBeLessThan(1.5);
+    const light = sourcesOf({ ...rest, shafts, service }, { hall: 0, wait: 1 });
+    expect(light.pools).toHaveLength(1);
+    expect(light.pools[0]!.at).toBe(service!.at);
+    expect(light.openings).toEqual([]);
+    const floor = people().filter((p) => p.position.y < 0.05);
+    expect(floor.length).toBeGreaterThanOrEqual(people().length - 1);
+    for (const p of floor) expect(under(p)).toBeLessThan(11);
+    for (let i = 0; i < 200; i++) { tick(0.1, () => true); expect([...heard!.voices, ...heard!.strikes]).toEqual([]); }
+    expect(pose(root)).toEqual(before);
+    expect(part('Lance')).toBeTruthy();
+  });
+  it('gathers its crew and sends it back, with the same people, machines and models', () => {
+    const { root, read, tick, people } = sceneOf(1, 1), all = [...root.children], crew = people(), models: unknown[] = [];
+    root.traverse((o) => { if (o instanceof T.Mesh) models.push(o.geometry, o.material); });
+    for (let i = 0; i < 100; i++) tick(0.1, () => true);
+    const far = () => Math.max(...people().filter((p) => p.position.y < 0.05).map(under)), working = far();
+    expect(read!(sampleWater(1, 0))).toBe(true);
+    for (let i = 0; i < 700; i++) tick(0.1, () => true);
+    expect(far()).toBeLessThan(11);
+    expect(far()).toBeLessThan(working);
+    expect(read!(sampleWater(1, 1))).toBe(true);
+    for (let i = 0; i < 700; i++) tick(0.1, () => true);
+    expect(far()).toBeGreaterThan(11);
+    expect(root.children).toEqual(all);
+    expect(people().every((p, i) => p === crew[i])).toBe(true);
+    const now: unknown[] = [];
+    root.traverse((o) => { if (o instanceof T.Mesh) now.push(o.geometry, o.material); });
+    expect(now.every((v, i) => v === models[i])).toBe(true);
+  });
+  it('is there at once, both ways, when nothing may move', () => {
+    const { root, read, tick, people } = sceneOf(2, 1);
+    tick(0, () => true);
+    expect(read!(sampleWater(2, 0), true)).toBe(true);
+    tick(0, () => true);
+    const rest = pose(root);
+    for (const p of people().filter((p) => p.position.y < 0.05)) expect(under(p)).toBeLessThan(11);
+    for (let i = 0; i < 50; i++) tick(0.1, () => true);
+    expect(pose(root)).toEqual(rest);
+    expect(read!(sampleWater(2, 1), true)).toBe(true);
+    tick(0, () => true);
+    expect(Math.max(...people().map(under))).toBeGreaterThan(14);
+  });
+  it('keeps its lamps and its work while something comes in', () => {
+    const { heard, tick, people, plan } = sceneOf(1, 0.3, { patch: { limiting: 'input:hydrogen' } }), clips = new Set<string>();
+    expect(plan.water!.state).toBe('missing');
+    for (let i = 0; i < 300; i++) { tick(0.1, () => true); for (const v of heard!.voices) clips.add(v.clip); }
+    expect(clips).toContain('pump');
+    expect(Math.max(...people().map(under))).toBeGreaterThan(14);
+  });
+  it('names the cause with a beacon, and marks its doors in red with lamps that burn only then', () => {
+    const lines = drawn(1, {}).split('\n');
+    expect(lines.filter((l) => l.startsWith('rod["beacon"'))).toHaveLength(4);
+    // The mark of each column of the cut, and the service lamp.
+    expect(lines.filter((l) => l.startsWith('box["standby"')).length).toBeGreaterThanOrEqual(3);
+    expect(lines.filter((l) => l.startsWith('rod["standby"'))).toHaveLength(1);
+  });
+});
+
 describe('a hall that nobody serves', () => {
   it.each([
     ['no crew', { workforce: 0 }], ['works', { patch: { status: 'constructing', upgradeTo: 2 } }], ['refit', { patch: { status: 'retooling' } }],
@@ -191,11 +258,18 @@ describe('the sound of the line', () => {
     for (let i = 0; i < 6; i++) view.key('ArrowRight');
     expect(hear(basin, view.shot(), room).x).toBeLessThan(first);
   });
-  it('leaves only the people when the line is paused', () => {
-    const { heard, tick } = sceneOf(1, 0), clips = new Set<string>();
-    for (let i = 0; i < 900; i++) { tick(0.1, () => true); for (const v of heard!.voices) clips.add(v.clip); }
-    for (const clip of ['pump', 'sampler', 'fan', 'channel', 'return', 'draw']) expect(clips, clip).not.toContain(clip);
-    expect(clips.size).toBeGreaterThan(0);
+  it('winds down with the machines when the line is paused, and leaves a silent hall', () => {
+    const { heard, tick, read } = sceneOf(1, 1), run = (seconds: number) => { const clips = new Set<string>(), hits = new Set<string>(); for (let i = 0; i < seconds * 10; i++) { tick(0.1, () => true); for (const v of heard!.voices) clips.add(v.clip); for (const s of heard!.strikes) hits.add(s.hit); } return { clips, hits }; };
+    expect(run(10).clips).toContain('pump');
+    read!(sampleWater(1, 0));
+    run(5);
+    // The machines are quiet within five seconds. People still finish a gesture and walk to the lamp.
+    const walk = run(60), wait = run(30);
+    for (const clip of ['pump', 'sampler', 'fan', 'channel', 'return', 'draw']) expect(walk.clips, clip).not.toContain(clip);
+    expect(walk.hits).toContain('step');
+    expect([...wait.clips, ...wait.hits]).toEqual([]);
+    read!(sampleWater(1, 1));
+    expect(run(20).clips).toContain('pump');
   });
   it('has machines at the height of a person, not of a model', () => {
     expect(BEAM.pivot).toBeGreaterThan(2 * 1.8);

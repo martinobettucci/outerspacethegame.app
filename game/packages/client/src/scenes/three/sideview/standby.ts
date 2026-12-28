@@ -1,0 +1,72 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.181 | docs/ANIMATION.md §18 */
+import * as T from 'three';
+import type { RoomPlan } from '../../../interior/roomPlan';
+import type { Opening, Shaft } from './lens';
+import type { Mood, Scene } from './stage';
+
+/** What the line of a room makes, from 0 to 1. A room that makes nothing by
+ * nature has none. Each industry room adds its own facts here. */
+export const paceOf = (plan: RoomPlan): number | undefined => plan.water?.pace;
+
+/** The crew is there and the line makes nothing: the room goes dark and its
+ * people wait. The pace alone decides, so the lamps never go out over a
+ * machine that turns, and never burn over one that stands. */
+export const standsBy = (plan: RoomPlan) => plan.active && plan.crew > 0 && (paceOf(plan) ?? 1) <= 0;
+
+/** Share of the way done in a second, for the machines, the lights and their sound. */
+const RATE = 1.3;
+/** One step of `dt` seconds towards `goal`. Close enough is there. */
+export function glide(now: number, goal: number, dt: number) {
+  const next = goal + (now - goal) * Math.exp(-dt * RATE);
+  return Math.abs(next - goal) < 0.004 ? goal : next;
+}
+
+/** The hall is out from here down, and the service lamp comes up: the same few real lights serve both. */
+const TURN = 0.25;
+const part = (t: number) => Math.min(1, Math.max(0, t));
+const NIGHT = { key: 0.4, rim: 0.35, side: 0.3, fill: 0.95, dust: 0, low: 0x070c12, high: 0x04070b } as const;
+/** Strength of the reflections: taken with the lamps lit, or in a room that never lit them. [TUNE] */
+const AROUND = { work: 1.35, rest: 0.2, closed: 0.8 } as const;
+/** What a stock glass keeps of its light, and a lamp that is out. [TUNE] */
+const GLASS = 0.33, EMBER = 0.012;
+
+export interface Light {
+  /** Lamps of the hall and of its machines, then those that burn only while it waits. */
+  hall: number; wait: number;
+  key: number; rim: number; side: number; fill: number; dust: number;
+  /** Reflections, and the haze at the floor and at the roof. */
+  around: number; low: number; high: number;
+}
+/** The light of a room, from rest (0) to work (1). A room out of service has its own, and keeps it. */
+export function lightOf(mood: Mood, on: boolean, level: number): Light {
+  if (!on) return { hall: 0, wait: 0, ...NIGHT, around: AROUND.closed };
+  const mix = (a: number, b: number) => (level >= 1 ? b : a + (b - a) * level), tint = (a: number, b: number) => (level >= 1 ? b : new T.Color(a).lerp(new T.Color(b), level).getHex());
+  return {
+    hall: part((level - TURN) / (1 - TURN)), wait: part((TURN - level) / TURN),
+    key: mix(NIGHT.key, mood.key), rim: mix(NIGHT.rim, mood.rim), side: mix(NIGHT.side, 1), fill: mix(NIGHT.fill, mood.fill), dust: mix(NIGHT.dust, mood.dust),
+    around: mix(AROUND.rest, AROUND.work), low: tint(NIGHT.low, mood.low), high: tint(NIGHT.high, mood.high),
+  };
+}
+/** What each glowing matter keeps of its colour. Beacons keep all of it. */
+export const glowOf = ({ hall, wait }: Pick<Light, 'hall' | 'wait'>) => ({ lamp: EMBER + (1 - EMBER) * hall, gauge: GLASS + (1 - GLASS) * hall, standby: wait });
+
+export interface Source { at: T.Vector3; power: number; color?: T.Color }
+/** The places where real light comes from, at this moment of the fade. */
+export function sourcesOf(made: Pick<Scene, 'pools' | 'glows' | 'shafts' | 'openings' | 'service'>, { hall, wait }: Pick<Light, 'hall' | 'wait'>): { pools: Source[]; glows: Source[]; shafts: Shaft[]; openings: Opening[] } {
+  const s = made.service;
+  if (wait > 0 && s) {
+    const color = new T.Color(s.color);
+    return {
+      pools: [{ at: s.at, color, power: s.power * wait }],
+      // Seen from the room, its light also reaches the faces.
+      glows: [{ at: s.at.clone().add(new T.Vector3(0, -1.1, 1.1)), color, power: 0.24 * s.power * wait }],
+      shafts: [{ at: s.at, color, power: 0.75 * wait, spread: 0.5 }], openings: [],
+    };
+  }
+  const colour = (p: T.Vector3) => made.shafts.find((o) => Math.abs(o.at.x - p.x) < 0.01 && Math.abs(o.at.z - p.z) < 0.01)?.color;
+  return {
+    pools: made.pools.map((at) => ({ at, color: colour(at), power: 88 * hall })),
+    glows: made.glows.map(({ at, color, power }) => ({ at, color: new T.Color(color), power: power * hall })),
+    shafts: made.shafts.map((l) => ({ ...l, power: l.power * hall })), openings: hall > 0 ? made.openings.map((o) => ({ ...o, power: o.power * hall })) : [],
+  };
+}

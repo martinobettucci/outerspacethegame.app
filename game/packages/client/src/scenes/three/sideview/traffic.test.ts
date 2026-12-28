@@ -15,12 +15,13 @@ import { waterShift } from './waterCrew';
 
 const DT = 1 / 15;
 /** Follows a room without a picture, and reports every contact. */
-function watch(shift: Shift, hands: number, minutes: number) {
+function watch(shift: Shift, hands: number, minutes: number, change?: (yard: Traffic, seconds: number) => void) {
   const yard = new Traffic(shift, hands), contacts: string[] = [], still = yard.people.map(() => 0);
   const seen = yard.people.map(() => new Set<string>()), travelled = yard.people.map(() => 0);
   let longest = 0;
   for (let t = 0; t < minutes * 60; t += DT) {
     const was = yard.people.map((p) => p.gone);
+    change?.(yard, t);
     yard.tick(DT);
     const load = shift.falling?.(t + DT);
     yard.people.forEach((p, i) => {
@@ -32,6 +33,9 @@ function watch(shift: Shift, hands: number, minutes: number) {
       if (p.y > 0.3) return;
       yard.people.slice(i + 1).forEach((q, k) => {
         if (q.y < 0.3 && Math.hypot(p.x - q.x, p.z - q.z) < 0.5) contacts.push(`people ${i} and ${i + 1 + k} at ${t.toFixed(1)} s, ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`);
+        // In file, one behind the other: the feet reach further than the shoulders.
+        const strides = (i: number, o: typeof p) => o.away && o.gone - was[i]! > DT * 0.5, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz);
+        if (d < 0.75 && strides(i, p) && strides(i + 1 + k, q) && Math.cos(p.yaw - q.yaw) > 0.9 && Math.abs(dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw)) > 0.8 * d) contacts.push(`people ${i} and ${i + 1 + k} on each other's heels at ${t.toFixed(1)} s, ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`);
       });
       for (const [k, m] of yard.machines.entries()) {
         const s = Math.sin(m.yaw), c = Math.cos(m.yaw), dx = p.x - m.x, dz = p.z - m.z, across = dx * c - dz * s, along = dx * s + dz * c;
@@ -105,6 +109,93 @@ describe('people of a room give way', () => {
     for (; !step.done; step = opening.next()) pieces++;
     expect(pieces).toBeGreaterThanOrEqual(30);
     expect(at(step.value)).toEqual(at(new Traffic(shift, 24)));
+  });
+});
+
+describe('a crew that waits for its line', () => {
+  const plants = [1, 2, 3].flatMap((level) => ['a', 'b'].map((seed) => [level, seed, level === 2] as const));
+  it.each(plants)('water plant of level %i, building %s, leak %s: four stops and starts, at any moment, without a contact', (level, seed, leak) => {
+    const hands = crewShown(6, level), shift = waterShift(level, seed, leak), seen: { on: boolean; far: number; standing: number; idle: number; holds: number }[] = [];
+    // The second start comes while people still walk to the lamp, the third stop while they walk back.
+    const plan = [[20, true], [140, false], [200, true], [208, false], [216, true], [340, false], [400, true], [520, false]] as const;
+    let on = false;
+    const { contacts, longest, yard } = watch(shift, hands, 12, (yard, t) => {
+      const last = plan.filter(([at]) => at <= t).at(-1), next = !!last?.[1];
+      if (next !== on) {
+        const down = yard.people.filter((p) => p.y < 0.05), spots = shift.wait!.places;
+        seen.push({ on, far: Math.max(...down.map((p) => Math.min(...spots.map((s) => Math.hypot(s.x - p.x, s.z - p.z))))), standing: down.filter((p) => p.deed === 'stand').length, idle: down.length, holds: yard.machines.filter((m) => m.moving).length });
+        yard.rest(on = next);
+      }
+    });
+    expect(contacts.slice(0, 5)).toEqual([]);
+    expect(longest).toBeLessThan(45);
+    // At the end of each long stop everybody on the floor stands under the lamp, and the tug stands at an end of its way.
+    for (const i of [1, 5, 7]) { expect(seen[i]!.on).toBe(true); expect(seen[i]!.far, 'stop ' + i).toBeLessThan(0.1); expect(seen[i]!.standing).toBe(seen[i]!.idle); expect(seen[i]!.holds).toBe(0); }
+    expect(yard.people.every((p) => !p.away)).toBe(true);
+  }, 60_000);
+  it.each([[1, 'b', 71], [2, 'b', 37], [3, 'b', 37], [3, 'a', 71]] as const)('water plant of level %i, building %s, stopped at %i s: everybody has gathered within two minutes, and is back at work as soon', (level, seed, start) => {
+    const yard = new Traffic(waterShift(level, seed, false), crewShown(6, level)), run = (seconds: number) => { for (let t = 0; t < seconds; t += DT) yard.tick(DT); };
+    run(start); yard.rest(true); run(120);
+    for (const p of yard.people.filter((p) => p.y < 0.05)) expect(Math.hypot(p.x - p.place!.x, p.z - p.place!.z), `${p.x} ${p.z}`).toBeLessThan(0.05);
+    yard.rest(false); run(120);
+    expect(yard.people.filter((p) => p.away)).toEqual([]);
+  }, 60_000);
+  // Each of these once left two people face to face, or somebody stopped beside the way of another.
+  it.each([
+    [3, 'c', [8, 25]], [3, 'a', [63, 65, 72, 120, 257, 301]], [3, 'd', [18, 140, 241, 302, 417, 448]], [2, 'b', [94, 131, 265, 296, 332, 363, 413, 415, 479, 500]],
+    [3, 'd', [155, 178, 191, 349, 397, 405, 437, 443, 478, 500]], [3, 'd', [73, 223, 270, 313]], [3, 'h', [68, 145, 236, 258, 307, 345, 353, 366, 461, 500]], [3, 'f', [173, 293, 367, 393, 472, 500]],
+    [2, 'e', [20, 32, 125, 240, 265, 268, 311, 324, 358, 366]], [3, 'e', [198, 206, 282, 321, 344, 369, 499, 500]],
+    // Here two people who talk were back beside the way before everybody had passed.
+    [1, 'f', [168.1, 266.1, 269.167, 288.567, 339.9, 342.567, 391.433, 469.167, 496.367, 500.033]],
+    // This one left somebody behind the corner of the desk where they had stepped aside.
+    [2, 'h', [140.033, 179.367, 226.633, 329.5, 338.833, 365.433, 488.633, 500.033]],
+  ] as const)('water plant of level %i, building %s: orders that follow each other at %j seconds never lock two people', (level, seed, turns) => {
+    let done = 0;
+    const { contacts, longest, yard } = watch(waterShift(level, seed, false), crewShown(6, level), 11, (yard, t) => { while (done < turns.length && turns[done]! <= t) yard.rest(done++ % 2 === 0); });
+    expect(contacts.slice(0, 5)).toEqual([]);
+    expect(longest).toBeLessThan(45);
+    expect(yard.people.every((p) => !p.away)).toBe(true);
+  }, 60_000);
+  it('lets go of its tool in a few seconds and never leaves with a case in its hands', () => {
+    const shift = waterShift(3, 'a', false);
+    for (const start of [0, 7, 19, 33, 48]) {
+      const yard = new Traffic(shift, crewShown(6, 3));
+      yard.tick(0); for (let t = 0; t < start; t += DT) yard.tick(DT);
+      yard.rest(true);
+      const left = yard.people.map(() => -1);
+      for (let t = 0; t < 40; t += DT) { yard.tick(DT); yard.people.forEach((p, i) => { if (left[i]! < 0 && p.away) { left[i] = t; expect(['carry', 'hold', 'lift', 'drop']).not.toContain(p.deed); } }); }
+      expect(Math.min(...left)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...left)).toBeLessThan(25);
+      // Only the rake is worked up there.
+      expect(yard.people.filter((p) => p.y > 0.3)).toHaveLength(1);
+    }
+  });
+  it('comes back to the moment of the round that it left', () => {
+    const yard = new Traffic(waterShift(1, 'a', false), 12), left = new Map<number, number>();
+    yard.rest(true);
+    for (let t = 0; t < 60; t += DT) { yard.tick(DT); yard.people.forEach((p, i) => { if (p.away && !left.has(i)) left.set(i, p.back); }); }
+    yard.rest(false);
+    const home = new Map<number, number>();
+    for (let t = 0; t < 90; t += DT) { yard.tick(DT); yard.people.forEach((p, i) => { if (!p.away && !home.has(i)) home.set(i, p.clock); }); }
+    expect(home.size).toBe(yard.people.length);
+    for (const [i, clock] of home) expect(Math.abs(clock - left.get(i)!)).toBeLessThan(0.2);
+  });
+  it('is there at once, and back at once, when nothing may move', () => {
+    const shift = waterShift(3, 'b', false), yard = new Traffic(shift, crewShown(6, 3));
+    expect(yard.rest(true, true)).toBe(true);
+    expect(yard.rest(true, true)).toBe(false);
+    for (const p of yard.people.filter((p) => p.y < 0.05)) { expect(p.deed).toBe('stand'); expect(shift.wait!.places.some((s) => s.x === p.x && s.z === p.z)).toBe(true); }
+    expect(new Set(yard.people.map((p) => p.x + ' ' + p.z)).size).toBe(yard.people.length);
+    expect(yard.machines.every((m) => !m.moving)).toBe(true);
+    expect(yard.rest(false, true)).toBe(true);
+    expect(yard.people.every((p) => !p.away)).toBe(true);
+    for (const [i, p] of yard.people.entries()) for (const q of yard.people.slice(i + 1)) if (Math.abs(p.y - q.y) < 1) expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(0.5);
+  });
+  it('is a rule of the industry rooms only', () => {
+    const yard = new Traffic(storeShift(1, true, 'a'), 12), twin = new Traffic(storeShift(1, true, 'a'), 12);
+    expect(yard.rest(true)).toBe(false);
+    for (let t = 0; t < 30; t += DT) { yard.tick(DT); twin.tick(DT); }
+    expect(yard.people.map((p) => [p.x, p.z, p.clock])).toEqual(twin.people.map((p) => [p.x, p.z, p.clock]));
   });
 });
 

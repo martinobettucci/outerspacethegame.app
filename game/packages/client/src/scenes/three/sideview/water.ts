@@ -11,6 +11,7 @@ import type { Matter } from './matter';
 import { vista } from './port';
 import { levelOf } from './sidePlan';
 import type { Building, Mark, Place, Scene, Stage } from './stage';
+import { glide, standsBy } from './standby';
 import { LANCE, lance, rake, valveWheel, type Tool } from './tools';
 import { waterShift } from './waterCrew';
 import {
@@ -19,9 +20,14 @@ import {
 } from './waterLine';
 import {
   ARM, BASIN, basinShare, bayOf, BEAM, beamAngle, BEDS, BEND, BRIDGE, CHANNEL, DECK, DESK, FEED, FEEDS, gateOf, JOIN, levelBoard, loadingAt, METER,
-  pumpsAt, ROSTER, samplingAt, TANK, tanksAt, VALVES, WASH, waterRoom, WING,
+  pumpsAt, ROSTER, samplingAt, SERVICE, TANK, tanksAt, VALVES, WASH, waterRoom, WING,
 } from './waterPlan';
-import { lineLamps, siteProps } from './waterWorks';
+import { lineLamps, serviceLamp, siteProps } from './waterWorks';
+
+type Crew = GeneratorReturn<typeof crewOf>;
+type GeneratorReturn<F extends (...a: never[]) => Generator<unknown, unknown>> = ReturnType<F> extends Generator<unknown, infer R> ? R : never;
+/** Strength of the service lamp. [TUNE] */
+const SERVICE_POWER = 48;
 
 export const waterPlace = (level: number): Place => ({ room: waterRoom(level), start: 11.6, narrow: 9.4 });
 
@@ -129,11 +135,10 @@ function moving(m: Matter, root: T.Group, heard: Chorus, level: number, heavy: b
   root.add(run.mesh, fall.mesh, pour.mesh);
   let clock = 0, now = 0, first = true;
   const still = new T.Quaternion();
-  /** `dt` in seconds of the room, `pace` from 0 to 1. */
-  return function pose(dt: number, pace: number) {
+  /** `dt` in seconds of the room, `pace` from 0 to 1. `direct`: that pace at once. */
+  return function pose(dt: number, pace: number, direct = false) {
     // A change of pace is felt over a second or two, like a flywheel.
-    now = first ? pace : now + (pace - now) * (1 - Math.exp(-dt * 1.3));
-    if (now < 0.004 && pace === 0) now = 0;
+    now = first || direct ? pace : glide(now, pace, dt);
     first = false;
     clock += dt * now;
     const angle = beamAngle(clock), s = samplingAt(clock), l = loadingAt(clock);
@@ -200,7 +205,7 @@ export function* buildWater(stage: Stage, plan: RoomPlan, root: T.Group): Buildi
   });
   yield;
   yield* hall(root, m, room, [gate], paint, { wall: 0x4b6064, low: 0x33474a }, -7.2);
-  yield* cutFrame(root, m, room, [10.2, 22, ...wings, L - 8.2], lit, 11);
+  yield* cutFrame(root, m, room, [10.2, 22, ...wings, L - 8.2], lit, 11, true);
   const shell = new Kit();
   shell.part('gate frame', () => {
     for (const s of [-1, 1]) {
@@ -255,6 +260,7 @@ export function* buildWater(stage: Stage, plan: RoomPlan, root: T.Group): Buildi
   bench(posts, on);
   pumpDesk(posts, on);
   washPlace(posts);
+  serviceLamp(posts);
   siteProps(posts, facts, level, lit);
   root.add(m.mesh(posts, 'Work posts'));
   yield;
@@ -292,19 +298,26 @@ export function* buildWater(stage: Stage, plan: RoomPlan, root: T.Group): Buildi
   yield;
 
   const heard = new Chorus(), pose = moving(m, root, heard, level, heavy);
-  let pace = plan.water!.pace;
-  function read(next: RoomPlan) {
+  const tools = new Map<string, Tool>();
+  let pace = plan.water!.pace, crew: Crew | undefined;
+  /** A stop, a start or another pace: the lamps, the glasses, the machines and the crew follow. Nothing is built again. */
+  function read(next: RoomPlan, direct = false) {
     const f = next.water!;
     pace = f.pace;
     let changed = lamps(f, lit);
     changed = water(basinShare(pace)) || changed;
     feeds.forEach((glass, i) => { changed = glass(f.feeds[i]!.share) || changed; });
     for (const glass of store) changed = glass(f.product.share) || changed;
+    const waits = standsBy(next);
+    changed = !!crew?.traffic.rest(waits, direct) || changed;
+    if (direct) {
+      pose(0, pace, true);
+      if (waits) for (const tool of tools.values()) tool.move(0, 9);
+    }
     return changed;
   }
   read(plan);
   pose(0, pace);
-  const tools = new Map<string, Tool>();
   tools.set('feed valve', valveWheel(m, root, heard, 'Valve wheel', VALVES.post));
   tools.set('rake', rake(m, root, heard, DECK.post));
   const jet = lance(m, root, heard, WASH.post);
@@ -315,8 +328,8 @@ export function* buildWater(stage: Stage, plan: RoomPlan, root: T.Group): Buildi
     const spray = new Streaks(70, 0x8fdcf5, [0.012, 0.012, 0.16]);
     root.add(spray.mesh);
     const from = new T.Vector3(), way = new T.Vector3(), ahead = new T.Vector3(0, 0, 1), aim = new T.Quaternion(), reach = WASH.rack + 0.28 - WASH.post.x - LANCE.ahead - LANCE.tip;
-    const crew = yield* crewOf(stage, root, waterShift(level, plan.id, trouble), crewShown(plan.crew, level), plan.folk, () => cart(m), heard, tools);
-    crew.every((t, dt) => {
+    const team = crew = yield* crewOf(stage, root, waterShift(level, plan.id, trouble), crewShown(plan.crew, level), plan.folk, () => cart(m), heard, tools);
+    team.every((t, dt) => {
       pose(dt, pace);
       const { on: open, tool } = jet.state;
       from.set(0, 0, LANCE.tip).applyQuaternion(tool.quaternion).add(tool.position);
@@ -329,10 +342,12 @@ export function* buildWater(stage: Stage, plan: RoomPlan, root: T.Group): Buildi
         return open > chance(i, 4) * 0.9 + 0.05 ? 1 : 0;
       });
     });
-    tick = crew.tick;
+    tick = team.tick;
+    if (standsBy(plan)) read(plan, true);
   }
   return {
     marks, shafts, pools, glows, heard, tick, read,
+    ...(lit ? { service: { at: new T.Vector3(SERVICE.lamp.x, SERVICE.lamp.y - 0.1, SERVICE.lamp.z), color: hue.warm, power: SERVICE_POWER } } : {}),
     openings: lit ? [{
       at: new T.Vector3(gate.x, gate.height / 2, -D), half: new T.Vector2(gate.width / 2, gate.height / 2),
       way: new T.Vector3(-0.2, -0.12, 1), color: new T.Color(stage.evening ? 0xffc686 : 0xbfe2fb), power: 1.4,

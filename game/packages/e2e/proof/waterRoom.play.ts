@@ -62,12 +62,13 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(along).toContainText(/100\s*%/);
       };
       // A place of work is a sign that is always seen. Slide until it is on the glass.
-      const post = async (name: RegExp) => {
+      const post = async (name: RegExp) => { await press(await seek(name)); };
+      const seek = async (name: RegExp) => {
         const key = button(room, name);
         for (let i = 0; i < 14 && await key.getAttribute('data-shown') !== 'true'; i++)
           await move(await key.evaluate(el => parseFloat(el.style.left) > el.parentElement!.clientWidth / 2) ? right : left);
         await expect(key).toHaveAttribute('data-shown', 'true');
-        await press(key);
+        return key;
       };
       const shown = async (control: Locator, tag: string) => {
         await expect(control).toBeFocused();
@@ -136,7 +137,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await shown(control, tag);
       }
 
-      // 4. A pause stops the hall where it stands. The crew stays.
+      // 4. A pause stops the hall and puts its lamps out. The crew walks to the
+      // service lamp beside the pump desk, and waits there.
       await setRate('Home', '0');
       await expect(notes).toContainText(say('The line is paused.', 'La ligne est en pause.'), { timeout: 30_000 });
       await expect(line).toContainText(say(/ 0% /, /\b0\s?% /u));
@@ -145,11 +147,15 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await page.waitForTimeout(5000);
       const paused = await hear('11-paused', 9000);
       for (const clip of ['pump', 'channel', 'draw']) expect(clips(paused), clip).not.toContain(clip);
+      // The last ones arrive within a minute of the stop. The desk is then in the middle of the picture.
+      await page.waitForTimeout(50_000);
+      await seek(say(/^Pump desk/, /^Pupitre des pompes/));
+      await picture('12-hall-at-rest');
       await setRate('End', '100');
       await expect(notes).toHaveCount(0, { timeout: 30_000 });
       await fold();
       await first();
-      expect(clips(await hear('12-running-again', 9000))).toContain('pump');
+      expect(clips(await hear('13-running-again', 9000))).toContain('pump');
 
       // 5. Another recipe, chosen from the hall. The first change may be free
       // and at once. The next one stops the line and takes the pipe down.
@@ -174,16 +180,16 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(button(room, say(/^Deuterium ·/, /^Deutérium ·/))).toHaveCount(1);
         await fold();
         await first();
-        await picture('13-other-feeds');
+        await picture('14-other-feeds');
         expect(await change(say(/oxygen.*water/i, /oxygène.*eau/i))).toBe(false);
       }
       await expect(notes).toContainText(say('The pipes are being changed', 'Les conduites sont changées'), { timeout: 30_000 });
       await expect(signs).toHaveCount(3, { timeout: 60_000 });
       await fold();
       await first();
-      await picture('14-refit');
+      await picture('15-refit');
       await move(right);
-      expect(clips(await hear('15-refit-silent', 4000))).toBe('');
+      expect(clips(await hear('16-refit-silent', 4000))).toBe('');
       await goOut();
       await closePanel();
 
@@ -194,9 +200,9 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await fold();
       await first();
       await move(right);
-      await picture('16-damaged');
+      await picture('17-damaged');
       await toTheEnd();
-      await picture('17-second-wing');
+      await picture('18-second-wing');
       await goOut();
       await closePanel();
 
@@ -210,11 +216,11 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await move(right);
       // This team has a hand at all three tools. Include the walk
       // between jobs and the stretch when the valve is being read.
-      const heavy = await hear('18-heavy-water', 35_000);
+      const heavy = await hear('19-heavy-water', 35_000);
       for (const clip of ['return', 'pump', 'wheel', 'rake', 'jet'])
         expect(heavy.sources.some(s => s.clip === clip && s.rms > -80 && s.gain > 0), clip).toBe(true);
       await toTheEnd();
-      await picture('19-last-wing');
+      await picture('20-last-wing');
       await unfold();
       const hands = panel.locator('.production-workforce input');
       await wheelTo(hands);
@@ -227,8 +233,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(signs).toHaveCount(6, { timeout: 60_000 });
       await fold();
       await first();
-      await picture('20-nobody');
-      expect(clips(await hear('21-nobody-silent', 4000))).toBe('');
+      await picture('21-nobody');
+      expect(clips(await hear('22-nobody-silent', 4000))).toBe('');
       await goOut();
       await closePanel();
       expect(errors).toEqual([]);

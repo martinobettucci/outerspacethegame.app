@@ -2087,9 +2087,10 @@ The times are those of the built client on the machine of DAT §14.96, median of
 4. A builder in small steps, a generator that ends with a `Scene`: `hall` and `cutFrame` for the shell, `Kit` for the parts, `Matter` for the surfaces, `crewOf` for the life, and one `mark` for each object of the plan: its boxes for the pointer, its points for the sign. Its first step hangs the lamps, those that people and machines carry included: their number never changes afterwards. It says `yield 'walls'` when the empty shell is complete, and `yield` after each part that takes more than a few milliseconds. Each part that has a meaning is named with `Kit.part`, because the check reads that name. Call `settle` once the building, the goods and the hulls are in place, and add whatever moves after it (DAT §14.96).
 5. The volumes: a `roomCheck.<room>.test.ts` that calls `checkRooms`. It must find nothing at every level, empty, half full and full. Then play ten minutes of each case with `ROOM_SECONDS=600`. A contact that is wanted is added to `contacts.ts` with its pair, its depth and its reason. Everything else is corrected in the room, never in the list.
 6. The gestures: ANIMATION §18. People come from `crewOf`, wheels from `drive.ts`, tools that stay at their post from `tools.ts`. Follow each person and each machine from close by over one round, at the speed of the game, and look at the pictures one by one.
-7. The sounds: the builder makes one `Chorus`, gives it to `crewOf` and returns it as `heard`. Each vehicle names its `motor`. What the room moves by itself gives its own voice or its own strike, from the state that also moves the picture. A new sound is a line in `roomSounds.ts` and, when no recording is right, an order in ASSET_PIPELINE. The building must have its tone in the catalogue of AUDIO_PLAN.
-8. The mood of the room in `rooms.ts`: strength and colour of the lights, haze, dust, exposure.
-9. Add its fullest reading to `rooms.test.ts` and keep it within the budget. Measure the opening on the built client, with an empty and a warm cache, then the pictures along the whole room, empty and full, at levels 1 and 3. Look at it at 1440×900, 1152×720 and on a phone.
+7. The stop, for a room with a pace: add its pace to `paceOf` in `standby.ts`, give the scene one `service` lamp near its desk and the shift its `wait` places, make the lamp that names the cause a `beacon`, and let `read` call `rest(standsBy(plan), direct)`. The lights, the glasses and the marks of the doors then follow by themselves (§14.181). Play stops and starts in `roomCheck` and `traffic.test.ts`.
+8. The sounds: the builder makes one `Chorus`, gives it to `crewOf` and returns it as `heard`. Each vehicle names its `motor`. What the room moves by itself gives its own voice or its own strike, from the state that also moves the picture. A new sound is a line in `roomSounds.ts` and, when no recording is right, an order in ASSET_PIPELINE. The building must have its tone in the catalogue of AUDIO_PLAN.
+9. The mood of the room in `rooms.ts`: strength and colour of the lights, haze, dust, exposure.
+10. Add its fullest reading to `rooms.test.ts` and keep it within the budget. Measure the opening on the built client, with an empty and a warm cache, then the pictures along the whole room, empty and full, at levels 1 and 3. Look at it at 1440×900, 1152×720 and on a phone.
 
 A picture comes from `recipes` in `matter.ts`, with the size of its tile. The register of the painted pictures is ASSET_PIPELINE §10.15. A picture that a part must tint is light grey. The sky follows the climate of the world and the name of the building: half of them look out on the day, half on the evening, always the same ones. The four painted faces of each people lie on the modelled head: the picture gives the skin, the shape gives the light.
 
@@ -3218,19 +3219,34 @@ loading bay. What a level had stays.
 | State | What is seen |
 |---|---|
 | Running | Beam, curtain, bridge and arm move at the pace of the day |
-| Missing input | Its feed glass is empty with a red lamp, the curtain is thin or dry |
-| Full store | Tank glasses full, each with an amber lamp, the line and the arm stand where they stopped |
+| Missing input, still turning | Its feed glass is empty with a red lamp, the curtain is thin, the hall is lit |
+| Missing input, nothing comes in | As paused, the feed glass is empty, a red lamp at the top of the column |
+| Full store | As paused, the tank glasses are full, an amber lamp |
 | Nobody | Dark, still, silent, nobody |
 | Works | Scaffold, pallets, barrier and work lamps on the part being built |
 | Refit | A length of pipe rests on trestles behind a barrier, red tags on the valves |
-| Paused | The crew is there, the line stands with its glasses as they are, a blue lamp |
+| Paused | The hall is dark, the line stands with its glasses as they are, a blue lamp, the crew waits under the service lamp |
 | Damage | A clamped pipe, a puddle, a barrier and a beacon while the rest runs |
 | Repair | A scaffold with work lamps behind the barrier of the same place, the rest dark |
 
 A column of four lamps on the pump desk names the state of the line. Each
 has its own height, so it reads without its colour: missing input at the top
 in red, full store in amber, pause in blue, work at the bottom in green.
-A stop changes lamps and glasses only: each part stays where it stopped.
+Each part stays where it stopped.
+
+**Lights of a stop.** With a crew and no production the hall lamps, the
+shafts, the light of the gate and the lamps on the machines go out with the
+flywheel, in about three seconds. Four things stay lit: the lamp of the
+column that names the cause, the red marks at the doors of the section, the
+beacons around a leak, and one warm service lamp on a post beside the pump
+desk. The glasses keep a third of their light so that a stock can still be
+read. Everybody finishes the gesture in hand, sets down what they carry,
+walks to the lamp in file and stands there, within a minute at level 1 and
+two at level 3. Whoever rakes stays on the filter walk. The tug finishes its
+run. At the first production the lamps come back the
+same way and each person returns to their work. Reduced motion changes
+lights, places and sound at once. This holds for every industry room to come
+(§14.115).
 
 **Selecting.** Feeds, tanks and the arm open the stock of their good. The
 valve board opens the recipe, the pump desk the pace, the duty board the

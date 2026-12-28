@@ -4210,6 +4210,34 @@ place, and `contentSignature` leaves them out. The clock of the machines
 advances by the pace, so a change of pace never makes a part jump, and a
 stop leaves each part where it is.
 
+**Standing by.** `standby.ts` holds the rule for every industry room.
+`standsBy(plan)` is true for a room in service with a crew and a pace of
+zero, whatever the cause. A room without a pace (depot, port, warehouse)
+never stands by. `glide` is the one fade, 1.3 per second, of the machines
+and of the lights. `lightOf` gives each light of the stage between night and
+work. Nothing is built or freed by a stop, and the number of lights stays:
+
+- `matter.ts` has three more glowing matters, drawn by the same program as
+  `lamp`: `gauge` for the glasses, `beacon` for the marks that never go out,
+  `standby` for the lamps that burn only while the room waits.
+- `stage.ts` fades the shared `lamp` matter, the pools, glows, shafts and
+  openings, then gives the first pool, glow and shaft to `Scene.service`.
+  The reflections of the room are taken once with its lamps lit, and their
+  strength follows.
+- `Shift.wait` in `traffic.ts` names the places under the lamp and the free
+  ways along the room. `rest()` shortens the gesture in hand to its clean
+  end (`letGo` in `rounds.ts`) and waits for free hands. Then people walk in
+  file: to the lamp the nearest first, back the one who goes furthest first.
+  Places follow the order of the posts, so nobody has to pass anybody.
+  Whoever a new order stopped on the way leaves as soon as their path is
+  free, and two who stay face to face go by shoulder to shoulder. Whoever
+  had stepped aside behind something fixed goes round its corner. Nobody
+  crosses the lane of the tug before it has ended its run, and it leaves
+  again once everybody is back. Each person takes up the moment of their
+  round that they left.
+- `Scene.read(plan, direct)`: `direct` serves reduced motion, and a room
+  that opens during a stop. Lights, machines, people and tools change at once.
+
 **Files.** In `scenes/three/sideview/`: `waterPlan.ts` holds the places in metres and the pure
 motions, `waterCrew.ts` the work, `water.ts` the hall and its marks,
 `waterLine.ts` the feeds, filters, pumps, tanks and arm, `waterWorks.ts`
@@ -4219,9 +4247,13 @@ valve wheel, rake and lance. Their deeds `valve`, `rake` and `hose` live in
 `rounds.ts` and `people.ts` for every later room.
 
 **Checks.** `roomCheck.water.test.ts` plays each level with each recipe,
-stopped, at half and at full pace. `water.test.ts` compares the picture with
+stopped, at half and at full pace, then two stops and two starts in a row,
+one of them while people are still on their way.
+`water.test.ts` compares the picture with
 the facts, `waterPlan.test.ts` the places, `tools.test.ts` the hands on each
-tool, `traffic.test.ts` twelve minutes of work without contact, and
+tool and that no arm goes through the body when they let go, `traffic.test.ts` twelve minutes of work without contact and the walk
+to the service lamp and back with orders at any moment, `standby.test.ts` the rule and its fade,
+`matter.test.ts` the matters that glow, and
 `rooms.test.ts` the budget of DESIGN_SYSTEM_APP §14.115.
 `proof/waterRoom.play.ts` plays the visit on its own seeded world
 (`waterRoom.sql`) and `interiorPrivacy.test.ts` keeps the facts to the owner. See DESIGN_SYSTEM_APP §14.181 and

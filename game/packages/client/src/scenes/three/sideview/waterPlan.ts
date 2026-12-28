@@ -29,6 +29,10 @@ export const BEDS = {
 /** The rake stands in a fork on the rim of the drained bed. */
 export const DECK = { from: 15.3, to: 17.3, y: 2.5, near: -8.25, far: -10.2, post: { x: 16.25, y: 2.5, z: -9.15, face: Math.PI / 2 } } as const;
 export const DESK = { x: 25.5, z: -5.95, top: 1.05, front: 0.46 } as const;
+/** The one lamp that burns while the line stands: a post beside the desk, its arm over the way. */
+export const SERVICE = { post: { x: 23.95, z: -6.2 }, lamp: { x: 25.2, y: 4.55, z: -3.7 } } as const;
+/** The free ways along the room: by the posts, then at the front. */
+export const AISLES = [-4, -1.3] as const;
 /** Filter plates are washed on this rack. */
 export const WASH = { post: { x: 28.05, z: -5.5, face: Math.PI / 2 }, rack: 30.7 } as const;
 export const BEND = { x: 22, z: -10.4, top: 7.2 } as const;

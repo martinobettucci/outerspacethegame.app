@@ -1362,7 +1362,9 @@ In both languages extend the page of the interiors. Follow the water from
 the feeds to the loading arm, say how to tell both recipes apart by their
 vessels and the return bend, and read a glass, the curtain and the beam.
 Explain each stop by what the hall shows: nobody, an empty feed, full
-tanks, works, a refit or damage. Say which object opens the stock, the
+tanks, works, a refit or damage. Say that a hall which makes nothing goes
+dark but for the lamp of the cause and one service lamp, where its crew
+waits, and that a hall which still turns keeps its lights. Say which object opens the stock, the
 recipe, the pace, the crew and the level, and that a click on the picture
 changes nothing by itself. Take the days shown by a feed glass, the
 ingredients and the crew from the shared rules. Give no undiscovered name.
