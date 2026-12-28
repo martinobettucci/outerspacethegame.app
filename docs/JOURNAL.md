@@ -13033,3 +13033,30 @@ level 1 fails with the same 1.2 cm. The three stops of the reader are 10 cm
 nearer the middle of the aisle, 1.95 m, and the check passes at its default
 length and at ten minutes a case. Moving the slate in the hand was set aside:
 the same gesture serves every room. No tolerance changed.
+
+## 2026-12-28 — Search and filter in the technology tree (O1.109)
+
+The chart holds every technology a world can learn, accessories included, and
+could only be read by scrolling. Decisions:
+
+- The filter is a pure function (`components/techFilter.ts`); the layout takes
+  the kept keys and closes up. With nothing held the chart is laid out as before.
+- The state keys are the existing words of the legend. « Ready » is the state of
+  a key that can be unlocked now; no new word and no second list of states.
+- The search reads the name and the sentence of purpose. The file shows that
+  sentence in every state, so it reveals nothing that the chart does not give.
+- Facts said twice leave the window: « Global » (the sum of the kind keys), the
+  title of the toolbar (the window title), the tier note (the tier marks) and the
+  sentence under the title. « Unlocked » and « In DNA » stay: nothing else says
+  them. The state keys carry no number.
+- A phone shows the desktop layout scaled to 1280 px (§7). The compact rules
+  therefore follow the height (620 px) as well as the width (900 px).
+- The file of a key wrote its state twice, as a title and on the key at its
+  foot. The title leaves; the line keeps the reason.
+- The keys of the filter wrap rather than scroll sideways, so none is hidden.
+  Accent folding moves to `directory/normalizeSearch.ts`: imported from the list
+  of worlds, it carried that list's style sheet into the bridge.
+
+Checks: the unit and component tests of the filter, the whole client suite, the
+type check, the build and the journey configuration tests pass. The played
+journey and the measures on screen are still to run.

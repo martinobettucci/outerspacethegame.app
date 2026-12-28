@@ -41,6 +41,8 @@
 
 ## [Non publié]
 
+- **On cherche dans les technologies (O1.109).** Un champ de recherche, les quatre types en touches (bâtiments, unités, accessoires, études) et les états de la légende filtrent la carte, qui se resserre sur ce qui reste. La fiche n’écrit plus deux fois l’état d’une technologie.
+
 - **La fenêtre des technologies se lit dans une fenêtre étroite (O6.94).** Sous 900 px, les comptes passent sous le titre et le dossier sous la carte.
 
 - Dans l’entrepôt, la personne qui relève les casiers ne passe plus son ardoise à travers le matériel rangé.

@@ -23,6 +23,7 @@
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
+<!-- @spec docs/BACKLOG.md#O1-109 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.192 | docs/MANUAL_PLAN.md §10.170 -->
 # DESIGN SYSTEM EXTENSION — ATG
 
 > **Local twin of [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md)**, the global P2Enjoy
@@ -2235,7 +2236,7 @@ Reference captures: `worldRegulator.play.ts`, at 1440 × 900, 1152 × 720 and th
 
 ## 14.123 — Accessories to discover (O2.41)
 
-- **The chart draws them.** Each accessory is a smaller key that hangs under the building that makes it, in the column of that building (§14.141). The six columns of §14.95 keep their width; the chart grows downwards. The three counts of the header count the same keys.
+- **The chart draws them.** Each accessory is a smaller key that hangs under the building that makes it, in the column of that building (§14.141). The six columns of §14.95 keep their width; the chart grows downwards. The counts of the header and of the kind keys (§14.192) count the same keys.
 - **The file of the host lists them.** "Accessories made here" stands after the costs: one key of 44 px for each accessory, with the glyph of its state, its name and the word of that state, the same as on the chart. Those absent from the DNA close the list. A selected accessory opens in the same file, with the puzzle glyph, one copy and the site that makes it under "After Unlock", and its host as prerequisite, which leads back.
 - **The card of the workshop.** Unlock takes the place of Fabricate, with the open lock, until the world knows the accessory. One sentence says that it is paid once. An accessory that the DNA does not hold keeps its card, at the end of the catalogue, with its reason and a Fabricate key out of reach: the player learns that it exists and that another world may make it. The level asked by the site is only shown once the accessory is known, because it does not prevent the unlock. A level that the DNA of the world never reaches is followed by one sentence, « This world cannot raise it that far. »: on the card of the site, beside « Made at » in the file of the accessory, on the locked size of a shipyard, and at the end of the matching refusals of the server. The cap is the one the tree already shows as world depth.
 - **One review.** Both ways open the window of §14.94. It says "The right to make", the price of one copy, and the site and level that make it, active or not.
@@ -2432,7 +2433,7 @@ On any active recipe, lowering the run setting to zero previews the loss on ever
 
 The chart shows everything a world can study, accessories included, as soon as it opens. An accessory is a smaller key attached to the building that makes it, with its icon, its name and its state. It reads as a branch of that building and never as another building. Its states are those of the other keys: studied, can be studied, not yet, absent from this world.
 
-A click, a finger or the keyboard opens its file, with its purpose (§14.139), its price and the unlock key. The counter of the header counts the same keys as the chart. The names stay readable at 1440, 1152 and on a phone, and the window only scrolls down.
+A click, a finger or the keyboard opens its file, with its purpose (§14.139), its price and the unlock key. The counters of the window count the same keys as the chart. The names stay readable at 1440, 1152 and on a phone, and the window only scrolls down.
 
 ### 14.142 · A spending asks first (O1.88)
 
@@ -3422,3 +3423,49 @@ Owner request, 2026-12-28 22:47. Every building with a crew uses one control.
   moves the slider and orders nothing. The usual order button applies it.
 - Past the mark stays allowed. The curve and the forecast show what it does.
 - A building whose crew changes nothing has no mark and no button.
+
+### 14.192 Search and filter in the technology tree (O1.109)
+
+> @spec docs/BACKLOG.md#O1-109 | docs/MANUAL_PLAN.md §10.170
+
+Owner request, 2026-12-28: search and filter the tree by kind.
+
+- One line above the chart: a search field, then the kinds as keys with their
+  icon, their name and their number: buildings, units, accessories, studies.
+  Programmes count with the studies. The number is that of all the keys of the
+  kind, whatever is held. Several kinds can be held together. None held means all.
+- The legend of the states is the second filter, on the line below: a press on a
+  state (« Ready ») keeps only its keys. Several states can be held. No other
+  list of states is added.
+- The search reads the name and the sentence of purpose of the file, in the
+  language of the screen, without accents or capitals. Every word typed must be
+  found. It adds up with the held keys.
+- The chart keeps its six columns and their tier marks, and closes up from the
+  top: what does not match leaves, so the results are read without scrolling
+  through the rest. The building that makes a found accessory stays, dimmed,
+  because the accessory hangs under it. It still opens its file. The links join
+  only the keys that stay.
+- A change of the filter brings the chart back to its top. A change on the world
+  updates the result where the player is, without moving the view.
+- The first result is not opened by itself. The open file stays open even when
+  its key leaves the chart.
+- Nothing found: one sentence and the key « Clear everything », with a cross.
+  The same cross in the field clears the search.
+- « / » or the first Tab reaches the field. Escape in a filled field clears it;
+  the next Escape closes the window. The number of results is announced.
+- The filter is kept while the window is open and nowhere else.
+- In a window up to 900 px wide or 620 px high, which includes a phone held
+  sideways, the kind keys show their icon and their number (the name stays for a
+  screen reader) and the search has its own line. No key of the filter is hidden:
+  the states wrap. On a wide and low screen they follow the kinds on their line.
+  Up to 900 px wide, their text is 11 px and the chart takes 13 parts of the
+  height against 7 for the file, so that the chart keeps at least half of its
+  panel. On a phone held sideways it keeps at least half of the height of the
+  screen. Keys and field are at least 44 px high.
+- The header counts two facts, « Unlocked » and « In DNA ». The count of all the
+  technologies is the sum of the kind keys. The sentence under the title and the
+  title and tier note of the toolbar are gone: the window title and the tier
+  marks already say it.
+- In the file, the state is written once: the key at its foot carries the word,
+  and the line above, beside the glyph of the state, only says why. The climate
+  limit of a programme follows the same rule.

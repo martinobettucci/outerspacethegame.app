@@ -8,6 +8,8 @@
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-109 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.192 | docs/MANUAL_PLAN.md §10.170 */
+import { FILTER_KINDS, filterTechnologies, isFiltering, kindOf, technologyWords, type TechFilter } from './techFilter';
 import { About } from './About';
 import { levelMark, titleTerm } from '../i18n/catalogue';
 import { technologyLabels, technologyName, technologyNote, type TechState } from '../i18n/technologyLabels';
@@ -32,7 +34,7 @@ import { projectData } from '../engineering/projects';
 import { ColonyGrant } from './ColonyGrant';
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §5 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM.md §6 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5. */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Tech tree runtime”; docs/GAME_BOOK.md §18; docs/DESIGN_GUIDE.md §5. */
-import { useEffect, useLayoutEffect, useRef, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useMemo, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Ban,
@@ -45,6 +47,7 @@ import {
   LockKeyhole,
   Puzzle,
   ScrollText,
+  Search,
   Shield,
   Sparkles,
   X,
@@ -122,45 +125,59 @@ interface Chart {
   width: number;
   height: number;
   nodeWidth: number;
+  /** The left edge of each tier, whether or not a key stands in it. */
+  columns: number[];
   nodes: NodePosition[];
   at: Map<TechNodeKey, NodePosition>;
 }
 
 /** Places every technology for a glass of the given width: the tiers side by
- * side, each building followed by the accessories it makes. */
-export function layoutChart(glass: number): Chart {
+ * side, each building followed by the accessories it makes. With a set of kept
+ * keys, the others leave and each column closes up from the top (§14.192). */
+export function layoutChart(glass: number, kept?: ReadonlySet<TechNodeKey>): Chart {
   const links = TIER_COUNT - 1;
   const width = Math.max(glass, 2 * GRAPH_PAD_X + TIER_COUNT * NODE_WIDTH_MIN + links * LINK_MIN);
   const room = (width - 2 * GRAPH_PAD_X - links * LINK_MIN) / TIER_COUNT;
   const nodeWidth = Math.floor(Math.min(NODE_WIDTH, room));
   const tierWidth = (width - 2 * GRAPH_PAD_X - nodeWidth) / links;
-  const columns = Array.from({ length: TIER_COUNT }, (_, tier) =>
-    BUILT_KEYS.filter((key) => TECH_NODES[key].tier === tier));
+  const shown = (key: TechNodeKey) => !kept || kept.has(key);
+  const columns = Array.from({ length: TIER_COUNT }, (_, tier) => GRAPH_PAD_X + tier * tierWidth);
+  const tiers = columns.map((_, tier) =>
+    BUILT_KEYS.filter((key) => TECH_NODES[key].tier === tier && shown(key)));
+  const made = (host: TechNodeKey) => (MADE_BY.get(host) ?? []).filter(shown);
   const block = (key: TechNodeKey) =>
-    NODE_HEIGHT + (MADE_BY.get(key)?.length ?? 0) * (ACCESSORY_GAP + ACCESSORY_HEIGHT);
-  const filled = columns.map((keys) => keys.reduce((sum, key) => sum + block(key), 0));
+    NODE_HEIGHT + made(key).length * (ACCESSORY_GAP + ACCESSORY_HEIGHT);
+  const filled = tiers.map((keys) => keys.reduce((sum, key) => sum + block(key), 0));
   const margins = GRAPH_PAD_TOP + GRAPH_PAD_BOTTOM;
-  const height = Math.max(GRAPH_HEIGHT,
-    ...columns.map((keys, tier) => margins + filled[tier]! + (keys.length + 1) * BLOCK_GAP_MIN));
+  const tallest = Math.max(...tiers.map((keys, tier) => margins + filled[tier]! + (keys.length + 1) * BLOCK_GAP_MIN));
+  const height = kept ? tallest : Math.max(GRAPH_HEIGHT, tallest);
   const nodes: NodePosition[] = [];
 
-  columns.forEach((keys, tier) => {
-    const gap = Math.max(BLOCK_GAP_MIN, (height - margins - filled[tier]!) / (keys.length + 1));
-    const x = GRAPH_PAD_X + tier * tierWidth;
+  tiers.forEach((keys, tier) => {
+    const gap = kept ? BLOCK_GAP_MIN
+      : Math.max(BLOCK_GAP_MIN, (height - margins - filled[tier]!) / (keys.length + 1));
+    const x = columns[tier]!;
     let y = GRAPH_PAD_TOP + gap;
     for (const key of keys) {
       nodes.push({ key, x, y, width: nodeWidth, height: NODE_HEIGHT });
       y += NODE_HEIGHT;
-      for (const made of MADE_BY.get(key) ?? []) {
+      for (const piece of made(key)) {
         y += ACCESSORY_GAP;
-        nodes.push({ key: made, x: x + ACCESSORY_INDENT, y, width: nodeWidth - ACCESSORY_INDENT,
+        nodes.push({ key: piece, x: x + ACCESSORY_INDENT, y, width: nodeWidth - ACCESSORY_INDENT,
           height: ACCESSORY_HEIGHT, host: key });
         y += ACCESSORY_HEIGHT;
       }
       y += gap;
     }
   });
-  return { width, height, nodeWidth, nodes, at: new Map(nodes.map((node) => [node.key, node])) };
+  return { width, height, nodeWidth, columns, nodes, at: new Map(nodes.map((node) => [node.key, node])) };
+}
+
+/** The requirement links whose two keys are on the chart. */
+export function chartLinks({ nodes, at }: Chart): [TechNodeKey, TechNodeKey][] {
+  return nodes.filter((node) => !node.host).flatMap(({ key }) => TECH_NODES[key].prerequisites
+    .filter((need) => at.has(need))
+    .map((need): [TechNodeKey, TechNodeKey] => [need, key]));
 }
 
 /** Buildings, units and programmes stand in their tier; the accessories hang
@@ -177,6 +194,17 @@ const CHILDREN_BY_KEY = new Map<TechNodeKey, TechNodeKey[]>(
     ALL_TECH_KEYS.filter((candidate) => TECH_NODES[candidate].prerequisites.includes(key)),
   ]),
 );
+
+/** All the keys of each kind, whatever is held. */
+const KIND_COUNTS = Object.fromEntries(FILTER_KINDS.map((kind) =>
+  [kind, ALL_TECH_KEYS.filter((key) => kindOf(key) === kind).length]));
+const NO_FILTER: TechFilter = { query: '', kinds: new Set(), states: new Set() };
+
+function toggled<T>(held: ReadonlySet<T>, value: T): Set<T> {
+  const next = new Set(held);
+  if (!next.delete(value)) next.add(value);
+  return next;
+}
 
 function resolvedResource(resource: string, planet: PlanetDetail): string {
   return resource === 'crystal_any' ? CLIMATE_CRYSTAL[planet.climate] : resource;
@@ -242,7 +270,7 @@ export function TechTree({
 }) {
   const noticeLang = usePanelLanguage(lang);
   const legends = colonyLabels[noticeLang];
-  const { states: stateCopy, kinds, unlocking: unlockingCopy, ...accessoryCopy } = technologyLabels[noticeLang];
+  const { states: stateCopy, kinds, unlocking: unlockingCopy, filter: filterCopy, ...accessoryCopy } = technologyLabels[noticeLang];
   const displayName = (key: TechNodeKey) => technologyName(noticeLang, key);
   const NUMBER = NUMBERS[noticeLang];
   const dialogRef = useDialogFocus(onClose);
@@ -269,7 +297,44 @@ export function TechTree({
   const selectedPlan = currentPlan(planet, selectedKey, lang);
   const mapView = useRef<HTMLDivElement>(null);
   const [glass, setGlass] = useState(GRAPH_WIDTH);
-  const chart = useMemo(() => layoutChart(glass), [glass]);
+
+  // @spec docs/BACKLOG.md#O1-109 | docs/DESIGN_SYSTEM_APP.md §14.192. Kept while the window is open.
+  const [filter, setFilter] = useState(NO_FILTER);
+  const field = useRef<HTMLInputElement>(null);
+  const sought = useMemo(
+    () => new Map(ALL_TECH_KEYS.map((key) => [key, technologyWords(noticeLang, key)])),
+    [noticeLang],
+  );
+  const legendStates = (Object.keys(stateCopy) as TechState[]).filter((state) =>
+    state === 'no-wind' ? planet.civil?.artificial : state !== 'no-shore' || planet.land === null);
+  const held = { ...filter, states: new Set(legendStates.filter((state) => filter.states.has(state))) };
+  const result = isFiltering(held)
+    ? filterTechnologies(ALL_TECH_KEYS, held, { state: (key) => states.get(key)!, words: (key) => sought.get(key)! })
+    : null;
+  // The same keys keep the same chart, so a reading of the world does not move the view.
+  const keptNames = result && [...result.kept].join();
+  const chart = useMemo(() => layoutChart(glass, result?.kept), [glass, keptNames]);
+  const clearAll = () => {
+    setFilter(NO_FILTER);
+    field.current?.focus();
+  };
+  const clearSearch = () => {
+    setFilter((now) => ({ ...now, query: '' }));
+    field.current?.focus();
+  };
+  const reachField = (event: KeyboardEvent<HTMLDivElement>) => {
+    const target = event.target as Element;
+    if (event.key === 'Escape' && target === field.current && (filter.query || event.repeat)) {
+      // A held key that just cleared the field does not go on to close the window.
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) clearSearch();
+    } else if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey
+      && event.currentTarget.contains(target) && !target.closest('input, textarea, select')) {
+      event.preventDefault();
+      field.current?.focus();
+    }
+  };
   const nodeWidth = chart.nodeWidth;
   useLayoutEffect(() => {
     const view = mapView.current;
@@ -280,6 +345,10 @@ export function TechTree({
     watch.observe(view);
     return () => watch.disconnect();
   }, []);
+  // What a new filter keeps reads from the top.
+  useLayoutEffect(() => {
+    if (mapView.current) mapView.current.scrollTop = 0;
+  }, [filter]);
   useEffect(() => {
     // Scroll only the map. A jump to a paid design must not move
     // the operator's focus from the reader or shift the whole window.
@@ -290,7 +359,7 @@ export function TechTree({
       view.scrollTop = pos.y - (view.clientHeight - pos.height) / 2;
     if (pos.x < view.scrollLeft || pos.x + pos.width > view.scrollLeft + view.clientWidth)
       view.scrollLeft = pos.x - (view.clientWidth - pos.width) / 2;
-  }, [selectedKey, chart]);
+  }, [selectedKey, glass]);
   const selectedNode = TECH_NODES[selectedKey];
   const selectedState = states.get(selectedKey) ?? 'dna-absent';
   const onlyByPlan = Boolean(selectedPlan && readPlan) && selectedState === 'readable';
@@ -339,6 +408,7 @@ export function TechTree({
       aria-labelledby="tech-tree-title"
       tabIndex={-1}
       className="hw-window-layer tech-tree-layer"
+      onKeyDownCapture={reachField}
     >
       <section className="hw-window tech-tree-shell">
         <header className="hw-window__header">
@@ -346,7 +416,6 @@ export function TechTree({
           <div className="hw-window__name">
             <small>{legends.researchVault} {planet.name}</small>
             <h2 id="tech-tree-title">{legends.technologyConstellation}</h2>
-            <p>{legends.aDeterministicMapOfThis}</p>
           </div>
           <div className="tech-tree-counts">
             <span>
@@ -356,10 +425,6 @@ export function TechTree({
             <span>
               <strong>{dnaCount}</strong>
               {legends.inDna}
-            </span>
-            <span>
-              <strong>{ALL_TECH_KEYS.length}</strong>
-              Global
             </span>
           </div>
           <button
@@ -374,40 +439,88 @@ export function TechTree({
 
         <div className="tech-tree-workspace">
           <section className="tech-tree-map" aria-label={legends.technologyPrerequisiteGraph}>
-            <div className="tech-tree-map__toolbar">
-              <div>
-                <strong>{legends.worldSeedTopology}</strong>
-                <span>{legends.t0RootsT5Singularities}</span>
+            <div className="tech-tree-map__toolbar tech-filter">
+              <div className="tech-filter__search">
+                <Search size={16} aria-hidden />
+                <input
+                  ref={field}
+                  type="search"
+                  aria-label={filterCopy.search}
+                  placeholder={filterCopy.search}
+                  value={filter.query}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  enterKeyHint="search"
+                  onChange={(event) => {
+                    const query = event.target.value;
+                    setFilter((now) => ({ ...now, query }));
+                  }}
+                />
+                {filter.query && (
+                  <button type="button" className="tech-filter__clear" aria-label={filterCopy.clearSearch} onClick={clearSearch}>
+                    <X size={16} aria-hidden />
+                  </button>
+                )}
+              </div>
+              <div className="tech-filter__kinds" role="group" aria-label={filterCopy.kinds}>
+                {FILTER_KINDS.map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    className="tech-filter__kind"
+                    aria-pressed={filter.kinds.has(kind)}
+                    onClick={() => setFilter((now) => ({ ...now, kinds: toggled(now.kinds, kind) }))}
+                  >
+                    <NodeGlyph kind={kind} />
+                    <span>{filterCopy.kindNames[kind]}</span>
+                    <strong>{KIND_COUNTS[kind]}</strong>
+                  </button>
+                ))}
               </div>
               <ul className="tech-tree-legend" aria-label={legends.technologyStates}>
-                {(Object.keys(stateCopy) as TechState[]).filter(s => s === 'no-wind' ? planet.civil?.artificial : s !== 'no-shore' || planet.land === null).map((state) => (
-                  <li key={state} data-state={state}>
-                    <StateGlyph state={state} />
-                    {stateCopy[state].short}
+                {legendStates.map((state) => (
+                  <li key={state}>
+                    <button
+                      type="button"
+                      data-state={state}
+                      aria-pressed={filter.states.has(state)}
+                      onClick={() => setFilter((now) => ({ ...now, states: toggled(now.states, state) }))}
+                    >
+                      <StateGlyph state={state} />
+                      {stateCopy[state].short}
+                    </button>
                   </li>
                 ))}
               </ul>
+              <p className="tech-filter__count" role="status">
+                {result ? filterCopy.results(result.kept.size - result.dimmed.size) : ''}
+              </p>
             </div>
 
             <div ref={mapView} className="tech-tree-map__viewport">
-              <div className="tech-tree-canvas" data-compact={nodeWidth < COMPACT_BELOW || undefined}
+              {result?.kept.size === 0 ? (
+                <div className="tech-tree-empty">
+                  <p>{filterCopy.none}</p>
+                  <button type="button" className="hw-key" onClick={clearAll}>
+                    <X size={16} aria-hidden />
+                    {filterCopy.clear}
+                  </button>
+                </div>
+              ) : <div className="tech-tree-canvas" data-compact={nodeWidth < COMPACT_BELOW || undefined}
                 style={{ width: chart.width, height: chart.height }}
              >
-                {Array.from({ length: TIER_COUNT }, (_, tier) => {
-                  const x = chart.nodes.find((n) => !n.host && TECH_NODES[n.key].tier === tier)?.x;
-                  if (x === undefined) return null;
-                  return (
-                    <div
-                      key={tier}
-                      className="tech-tree-tier"
-                      style={{ left: x + nodeWidth / 2 }}
-                      aria-hidden="true"
-                    >
-                      <span>{legends.tierMark}{tier}</span>
-                      <i />
-                    </div>
-                  );
-                })}
+                {chart.columns.map((x, tier) => (
+                  <div
+                    key={tier}
+                    className="tech-tree-tier"
+                    style={{ left: x + nodeWidth / 2 }}
+                    aria-hidden="true"
+                  >
+                    <span>{legends.tierMark}{tier}</span>
+                    <i />
+                  </div>
+                ))}
 
                 <svg
                   className="tech-tree-edges"
@@ -433,29 +546,27 @@ export function TechTree({
                       <path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" />
                     </marker>
                   </defs>
-                  {BUILT_KEYS.flatMap((childKey) =>
-                    TECH_NODES[childKey].prerequisites.map((parentKey) => {
-                      const parent = chart.at.get(parentKey)!;
-                      const child = chart.at.get(childKey)!;
-                      const startX = parent.x + nodeWidth;
-                      const startY = parent.y + NODE_HEIGHT / 2;
-                      const endX = child.x;
-                      const endY = child.y + NODE_HEIGHT / 2;
-                      const bend = Math.max(10, (endX - startX) * 0.46);
-                      const isRelated = selectedKey === childKey || selectedKey === parentKey;
-                      const isEnergized = planet.tech.unlocked.includes(parentKey);
-                      return (
-                        <path
-                          key={`${parentKey}:${childKey}`}
-                          d={`M ${startX} ${startY} C ${startX + bend} ${startY}, ${endX - bend} ${endY}, ${endX} ${endY}`}
-                          className={`tech-tree-edge${isRelated ? ' is-related' : ''}${
-                            isEnergized ? ' is-energized' : ''
-                          }`}
-                          markerEnd="url(#tech-edge-arrow)"
-                        />
-                      );
-                    }),
-                  )}
+                  {chartLinks(chart).map(([parentKey, childKey]) => {
+                    const parent = chart.at.get(parentKey)!;
+                    const child = chart.at.get(childKey)!;
+                    const startX = parent.x + nodeWidth;
+                    const startY = parent.y + NODE_HEIGHT / 2;
+                    const endX = child.x;
+                    const endY = child.y + NODE_HEIGHT / 2;
+                    const bend = Math.max(10, (endX - startX) * 0.46);
+                    const isRelated = selectedKey === childKey || selectedKey === parentKey;
+                    const isEnergized = planet.tech.unlocked.includes(parentKey);
+                    return (
+                      <path
+                        key={`${parentKey}:${childKey}`}
+                        d={`M ${startX} ${startY} C ${startX + bend} ${startY}, ${endX - bend} ${endY}, ${endX} ${endY}`}
+                        className={`tech-tree-edge${isRelated ? ' is-related' : ''}${
+                          isEnergized ? ' is-energized' : ''
+                        }`}
+                        markerEnd="url(#tech-edge-arrow)"
+                      />
+                    );
+                  })}
                   {chart.nodes.map(({ key, host, x, y, height }) => {
                     if (!host) return null;
                     const from = chart.at.get(host)!;
@@ -482,13 +593,14 @@ export function TechTree({
                       data-state={state}
                       data-selected={selectedKey === key || undefined}
                       data-related={relatedKeys.has(key) || undefined}
+                      data-dimmed={result?.dimmed.has(key) || undefined}
                       style={{ left: x, top: y, width, height }}
                       onClick={() => {
                         setSelectedKey(key);
                         setMessage(null);
                       }}
                       aria-pressed={selectedKey === key}
-                      aria-label={`${displayName(key)}${host ? `, ${kinds.accessory}, ${accessoryCopy.madeAt} ${displayName(host)}` : ''}${legends.tier} ${node.tier}, ${currentPlan(planet, key) ? copy.available : stateCopy[state].short}`}
+                      aria-label={`${displayName(key)}${host ? `, ${kinds.accessory}, ${accessoryCopy.madeAt} ${displayName(host)}` : ''}${legends.tier} ${node.tier}, ${currentPlan(planet, key) ? copy.available : stateCopy[state].short}${result?.dimmed.has(key) ? `, ${filterCopy.host}` : ''}`}
                     >
                       <NodeGlyph kind={node.kind} />
                       <span className="tech-tree-node__copy">
@@ -502,7 +614,7 @@ export function TechTree({
                     </button>
                   );
                 })}
-              </div>
+              </div>}
             </div>
           </section>
 
@@ -554,13 +666,10 @@ export function TechTree({
                     <p>{legends.chooseTheMaterialsToSpend}</p>
                   </>
                 ) : isProgramme(selectedKey) && selectedState === 'resource-blocked' ? (
-                  <>
-                    <strong>{legends.climateLimit}</strong>
-                    <p>{legends.noFurtherImprovementOnThis}</p>
-                  </>
+                  <p>{legends.noFurtherImprovementOnThis}</p>
                 ) : (
                   <>
-                    <strong>{stateCopy[selectedState].title}</strong>
+                    {/* §14.192: the key below writes the state, this line says why. */}
                     <p>{stateCopy[selectedState].description}</p>
                     {selectedState === 'dna-absent' && PLAN_DESIGNS.some((key) => key === selectedKey)
                       && <p>{landLabels[noticeLang].schema.elsewhere}</p>}

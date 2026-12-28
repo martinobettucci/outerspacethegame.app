@@ -114,6 +114,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 |---|---|---|---|---|---|
 | Technology of a world | Each world draws a partial tree. The basic set is never hidden | 2026-07-24 | [GAME_BOOK §18](GAME_BOOK.md#18-tech-tree) | served | – |
 | Purchase of a technology | The player confirms that it gives the right to build only | 2026-12-25 | [DESIGN_SYSTEM_APP §14.94](DESIGN_SYSTEM_APP.md#1494--unlock-review) | served, proof open | O1.60 |
+| Finding a technology | The tree is searched by name and purpose and filtered by kind and by state; it closes up on what matches | 2026-12-28 | [DESIGN_SYSTEM_APP §14.192](DESIGN_SYSTEM_APP.md#14192-search-and-filter-in-the-technology-tree-o1109) | served, proof open | O1.109 |
 | Any spending | A review names the price, what changes and what comes back, then the player confirms | 2026-12-27 | [DESIGN_SYSTEM_APP §14.142](DESIGN_SYSTEM_APP.md#14142--a-spending-asks-first-o188) | served, proof open | O1.88 |
 | Purpose before the price | Each thing says in one sentence what it is for, then its figures, on every screen where it is chosen | 2026-12-27 | [DESIGN_SYSTEM_APP §14.139](DESIGN_SYSTEM_APP.md) | built, played; full campaign left | O1.85 |
 | Forecast of the settings | The panel gives the output and the use of the previewed team and rate, by the rule of the server | 2026-12-27 | [DESIGN_SYSTEM_APP §14.140](DESIGN_SYSTEM_APP.md) | built, played; full campaign left | O1.86 |

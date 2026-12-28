@@ -1384,3 +1384,11 @@ Take the levels, hours, cells and shares from the shared rules (`codex/landCopy.
 ## 10.161 Inside the five factories (O1.91, O1.94)
 
 Explain in the inspection chapter how to follow the smelter, the refinery, the crystal extractor, the fuel cell plant and the workshop. Name the parts as the inspection names them, from `i18n/factoryTools.ts`. Say which part comes with a level without announcing a level that the player has not seen. Give the signs of a stop and where to read its reason. Quantities come from the resource panel, never from the moving goods. Do not name a crystal of another climate.
+
+## 10.170 — Finding a technology (O1.109)
+
+In the construction chapter, at the end of the passage on the technology chart,
+in both languages: the search field and what it reads, the kind keys and their
+number, the state words as keys, the dimmed building that holds a found
+accessory, the chart that closes up, the open file that stays, the clear key,
+« / » and Escape. Name no design and no later tier.
