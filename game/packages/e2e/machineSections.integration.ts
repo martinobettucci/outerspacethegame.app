@@ -173,7 +173,9 @@ test('factory sections follow their recipes, crews, orders and works', async ({ 
   expect(raise.ok()).toBe(true);
   const works = await read(), site = plant(works, 0);
   expect(site).toMatchObject({ level: 1, status: 'constructing' });
-  expect([siteActivity(site, works).load, readWorksite(works, site, scale).load]).toEqual([0, 0]);
+  // Its crew builds, and the machine itself stands still.
+  expect(siteActivity(site, works)).toEqual({ use: 'works', load: 1 });
+  expect(readWorksite(works, site, scale).load).toBe(0);
   if (scale === 3600) {
     await expect.poll(async () => plant(await read(), 0).status, { timeout: 60_000 }).toBe('active');
     const raised = await read();

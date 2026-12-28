@@ -15,7 +15,9 @@ BEGIN
   IF EXISTS (SELECT 1 FROM buildings WHERE body_id = home) THEN
     RAISE EXCEPTION 'The starter world must still be empty';
   END IF;
-  UPDATE bodies SET tiles = greatest(tiles, 10) WHERE id = home;
+  -- The demo captain starts with Forged, and a workshop with parts overhauls them.
+  -- Here humans take their posts, so the workshop waits for the player's order.
+  UPDATE bodies SET tiles = greatest(tiles, 10), peoples = peoples - 'forged', chassis_order = 0 WHERE id = home;
   INSERT INTO tech_unlocks(body_id, node_key)
     SELECT home, unnest(ARRAY['smelter', 'refinery', 'crystal_extractor', 'fuelcell_plant', 'workshop', 'depot'])
     ON CONFLICT DO NOTHING;
