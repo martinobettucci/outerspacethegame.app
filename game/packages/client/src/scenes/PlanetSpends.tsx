@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -32,9 +33,8 @@ import { mineWords, siteName } from '../i18n/genericMine';
 import { GenericMineReview } from '../unlock/GenericMineReview';
 import { levelFigure, LevelUpReview } from '../unlock/LevelUpReview';
 import { spendCopy } from '../unlock/spendCopy';
-import { AboutBlock, HappensBlock, ReviewBlock, SpendReview, TimeBlock } from '../unlock/SpendReview';
+import { AboutBlock, ConstructionReview, HappensBlock, ReviewBlock, SpendReview, TimeBlock } from '../unlock/SpendReview';
 import { tonnes } from '../unlock/unlockCopy';
-import { forecastWorks, worksHours } from '../unlock/worksForecast';
 
 export interface HullOrder {
   yardId: string;
@@ -105,11 +105,11 @@ function RefundTable({ paid, paidTitle, back, held, lang }: {
 }
 
 /** Sends the order of an asked action. Refusals reach the window. */
-async function send(planetId: string, ask: ColonyAsk): Promise<ColonyAccepted> {
+async function send(planetId: string, ask: ColonyAsk, workers: number): Promise<ColonyAccepted> {
   switch (ask.kind) {
     case 'generic': await api.restructureMine(planetId, ask.buildingId); break;
-    case 'levelUp': await api.levelUp(planetId, ask.buildingId); break;
-    case 'build': await api.build(planetId, ask.building, ask.tile, ask.recipe); break;
+    case 'levelUp': await api.levelUp(planetId, ask.buildingId, workers); break;
+    case 'build': await api.build(planetId, ask.building, ask.tile, ask.recipe, workers); break;
     case 'retool': return { ask, instant: (await api.retoolBuilding(planetId, ask.buildingId, ask.recipe, ask.line)).instant };
     case 'demolish': return { ask, refunded: (await api.demolish(planetId, ask.buildingId, ask.holderId)).refunded };
     case 'abandon': return { ask, refunded: (await api.abandonWork(planetId, ask.workId)).returned };
@@ -272,7 +272,7 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
   const lang = useLanguage();
   const words = copy[lang];
   const order = spendCopy[lang].order;
-  const pay = async () => accepted(await send(planet.id, asked));
+  const pay = async (workers = 0) => accepted(await send(planet.id, asked, workers));
   const held = (resource: ResourceId) => planet.stock[resource]?.amount ?? 0;
   const building = 'buildingId' in asked ? planet.buildings.find((b) => b.id === asked.buildingId) : undefined;
   const industrial = governancePrivileges(planet.tech.governingArchetypes).industrialDuration;
@@ -291,7 +291,7 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
     case 'build': {
       const name = term(lang, asked.building);
       return (
-        <SpendReview {...common} works={forecastWorks(planet, asked.building, 1)}
+        <ConstructionReview {...common} world={planet} building={asked.building} level={1} scale={scale}
           title={words.build(name)} action={words.buildHere}
           before={<AboutSection kind="building" itemKey={asked.building}>
             {asked.recipe && <p>{words.makes(recipeName(lang, asked.recipe))}</p>}
@@ -317,9 +317,7 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
               </tbody>
             </table>
           </AboutSection>}
-        >
-          {time(worksHours(planet.tech, 1))}
-        </SpendReview>
+        />
       );
     }
     case 'retool':

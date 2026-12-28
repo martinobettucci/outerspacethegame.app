@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
@@ -172,4 +173,5 @@ export * from './worldSky.js';
 export * from './skyPower.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 export * from './pacedWorks.js';
+export * from './constructionPace.js';
 export * from './portServices.js';

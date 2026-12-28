@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
+/** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @verifies docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
@@ -193,21 +195,28 @@ describe('Visible machines keep the authored motion, lamps and masks', () => {
     });
 });
 
-it('cuts even the idle beacon during a retool and restores it on restart', async () => {
+it.each(['retooling', 'suspended'] as const)('cuts even the idle beacon while %s and restores it on restart', async mode => {
+  const { building } = specimen('mine', 'hot', 'extract:ore', 1, 1);
+  const stopped = mode === 'retooling' ? { ...building, status: mode } : {
+    ...building, status: 'constructing' as const,
+    works: { kind: 'level' as const, id: 'later', state: mode, totalMs: 2000, doneMs: 500,
+      asOf: new Date(500).toISOString(), prepaid: false, price: {}, taken: {}, perDay: {},
+      waitingFor: [], endsAt: null, stop: null, returns: {} },
+  };
   const actor = (await equipment.oreConveyor())(12);
   const yard = serviceYard('hot');
   const drive = machineDrive(actor, yard);
   const beacon = actor.group.getObjectByName('ore-beacon') as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
   const lamp = yard.getObjectByName('lamps') as T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>;
   try {
-    drive(0, 1, false, false);
+    drive(0, 1, false, building);
     const tick = vi.spyOn(actor, 'tick');
-    drive(1, 0, false, true);
-    drive(3, 0, false, true);
+    drive(1, 0, false, stopped);
+    drive(3, 0, false, stopped);
     expect(tick).toHaveBeenCalledTimes(1);
     expect(beacon.material.emissiveIntensity).toBe(0);
     expect(lamp.material.visible).toBe(false);
-    drive(4, 1, false, false);
+    drive(4, 1, false, building);
     expect(beacon.material.emissiveIntensity).toBeGreaterThan(0);
     expect(lamp.material.visible).toBe(true);
   } finally { actor.dispose(); disposeTree(yard); }

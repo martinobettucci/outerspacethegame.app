@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
+/** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 import { describe, it, expect } from 'vitest';
 import { placeBeacons, siteCodes } from './workBeacons';
@@ -22,6 +24,11 @@ const codes = siteCodes([
 ]);
 
 describe('Visible work codes', () => {
+  it('keeps only the plot number for a manual suspension', () => {
+    const frozen = new Map([[0, { ...site('A'), completesAt: null, works: { state: 'suspended' } as never }]]);
+    expect(placeBeacons([point(300, 200)], frozen, codes, null, -1, [], viewport))
+      .toMatchObject([{ code: '01', kind: 'suspended' }]);
+  });
   it('uses the existing projection order for piers and the actual tile index on land', () => {
     expect([
       ...siteCodes([

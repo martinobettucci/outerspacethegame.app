@@ -930,6 +930,17 @@ settlers and mints colonizers (§12). Higher spaceport levels stay maskable.
 - `crystal_extractor` — mine_basic — 25 ore, 10 lithium — climate crystal
 - `refinery` — crystal_extractor — 60 ore, 20 steelL — **crystals → fuel cells**
 
+**Prefabrication [TUNE], Round 63.** Three successive studies in the
+smelter branch, without a political condition or further draw. The first
+requires the smelter technology, each later one the preceding rank. No
+building to place. Each rank applies to the whole world (§6.0).
+
+| Rank | Tier | Ore | Light steel | Silicon | Total time saved |
+|---|---|---:|---:|---:|---:|
+| I | T2 | 24 | 8 | 0 | 5% |
+| II | T3 | 60 | 20 | 10 | 10% |
+| III | T4 | 120 | 40 | 20 | 15% |
+
 **T2** (politics-gating begins)
 - `spaceport_M`, **`shipyard` (common: builds S *and* M hulls)** (free
   colonization must never be politics-gated), `lab` (medicines),
@@ -1045,10 +1056,11 @@ A thing that lasts takes its goods all along, never at the signature. It holds f
 - **A missing good stops the work.** It keeps its progress, takes nothing, and says which good it waits for. It starts again by itself when the good is there. Its end moves by the time lost. The player is told once when it stops.
 - **Several works on one store.** The oldest is served first, the others with what is left. Food, water, air and the reserves already protected for people come before any work.
 - **The only source of a good.** A building stops while its level rises or a mine is being restructured. When it alone digs or makes a good that the works take, the works can stop for good. The review says it before the order: no end can be foreseen. Bringing the good or abandoning gets out of it. The same happens when works started together ask more than the store holds (Round 57).
-- **The player can suspend a work** (O5.37, owner, 2026-12-28; specified, not served yet). It keeps its progress, takes no good, gives none back and leaves its turn to the next works. Only the player's order starts it again: a full store never does. Its workers (O5.35) are free meanwhile. It can be abandoned while suspended, at the usual half. A building whose level rises stays out of service while its works are suspended. No limit of time or number. The suspension follows the world to a new owner.
+- **The player can suspend a work** (O5.37, owner, 2026-12-28). It keeps its progress, takes no good, gives none back and leaves its turn to the next works. Only the player's order starts it again: a full store never does. Its workers (O5.35) are free meanwhile. It can be abandoned while suspended, at the usual half. A building whose level rises stays out of service while its works are suspended. No limit of time or number. The suspension follows the world to a new owner.
 - **Abandoning is like demolishing.** Any work can be given up. Half of what it has really taken comes back, and nothing for what it had not taken yet. An abandoned construction frees its plot after the demolition time. An abandoned level gives the building back at its former level, at work again.
 - **A trip burns its fuel along the way.** The tank goes down with the distance. A launch is still refused when the tank does not cover the trip: a crew is not sent to be lost. A trip that is cut, diverted or lost keeps in the tank what it had not burned. The fuel that the trip will still burn is promised to it: an order that wants it is refused and says so. Fuel lost on the way for another reason leaves the ship adrift where it runs dry.
-- **What shortens a construction or a level** (O5.35, owner, 2026-12-27; specified, not served yet). Four things, and no other. (1) An industrial government and (2) the best engineer character of the world, both served today. (3) Workers: unemployed adults assigned to the works with a slider, up to −30 %, who come back at the end. Engineers by trade in the population make them more effective, up to −10 % more. (4) The research « Prefabrication », three ranks, up to −15 % on the planet. The effects multiply and the duration never goes below a quarter of the normal one. The total price does not change: faster works take more goods a day. The review shows the normal duration, each thing that shortens it, what could still do so, and the daily take that results. Percentages and number of workers `[TUNE]`, set by a balance round. No accessory shortens works and no surcharge buys time: both were refused by the owner.
+- **What shortens a construction or a level** (O5.35, owner, 2026-12-27). An industrial government and the best engineer character set the starting terms. Assign free adults on a slider at the order or during the works. With x the fraction of a full crew (20, 50, 100 by target level), q = 2x/(1+x), capped at one. Multiply duration by (1 − 0.30q) and by (1 − q times the engineer benefit of §4.4). The latter reaches 10% at 60% trained engineers among adults. No crew means no trade benefit. Multiply by 1 − 0.05 per rank of Prefabrication (one factor of 0.95, 0.90 or 0.85). Never go below one quarter of normal time. All values [TUNE], Round 63. The price stays the same and the daily take rises. The review shows normal time, each reduction, the result, the daily take and the improvements the player knows.
+- **Changing the crew.** Work done and paid stays. Each adult holds one place. A missing good leaves the crew on site until recalled, with no employment credit during the wait. Deaths or departures can thin a crew. The site says so and goes on at its new pace even without helpers. A study or a change of trained share also changes the remaining time. Completion and abandonment free the crew. Suspension frees it too and manual resume sends nobody back without an order.
 - **What has no duration is still paid at once:** a technology, a purchase, a toll, a gift.
 - **Works already paid** when the rule arrives count as fully debited: they finish without paying twice, and give back half of the share already done plus everything not used yet.
 
@@ -1086,8 +1098,7 @@ Every amount follows from the start, the pace and the stops, computed in closed 
   - weapon/accessory items (weapon_foundry): e.g. beamLaser = 4 steelH +
     2 Ignis + 1 gold + 20 cells [TUNE] — **per-unit derived items**
 - **Construction workflow:** unlocked card → tile reserved → build
-  6 h / 24 h / 72 h by level [TUNE] (less the percentage drawn by the best
-  engineer at work, §11.4), its goods taken from the on-planet stock at the
+  6 h / 24 h / 72 h by level [TUNE] (before the reductions of §6.0), its goods taken from the on-planet stock at the
   pace of the works (§6.0) → active. Resources may be hauled from other owned
   planets (canon), also while the works go on.
 - **Paced works, numbers [TUNE]:** a stopped or new work sets off with one game

@@ -1,10 +1,13 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
+/** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/BACKLOG.md#O5-32 | docs/DESIGN_GUIDE.md §6.0 | docs/SCHEMA.md §139 | docs/DAT.md §14.143 */
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import type pg from 'pg';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { BUILD_HOURS_BY_LEVEL, BUILDINGS, DEMOLISH_HOURS, type ResourceBundle, WORK_KEPT_DAYS } from '@atg/shared';
+import { BUILD_HOURS_BY_LEVEL, BUILDINGS, DEMOLISH_HOURS, type ResourceBundle, WORK_KEPT_DAYS,
+  constructionPace, PREFABRICATION, usedGrams, WORK_CREWS, type PacedWork, refusals } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
 import { newReceipt } from '../../src/custody/receiptWrites.js';
@@ -12,7 +15,10 @@ import { parkWorld, wakeWorld } from '../../src/custody/planetTime.js';
 import { conquer } from '../../src/services/combatPlunder.js';
 import { combatReports } from '../../src/services/combatReports.js';
 import { registerPlayer } from '../../src/services/players.js';
-import { abandonWork, demolishBuilding, levelUpBuilding, payCost, placeBuilding, planetDetail } from '../../src/services/planets.js';
+import { transferSettlers } from '../../src/services/colonization.js';
+import { losePeoples } from '../../src/sim/residents.js';
+import { abandonWork, commandWork, demolishBuilding, levelUpBuilding, payCost, placeBuilding, planetDetail,
+  setBuildingSettings, unlockNode } from '../../src/services/planets.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
@@ -26,7 +32,7 @@ afterEach(() => setScale(deployed));
 afterAll(() => pool.end());
 
 const PRICE = BUILDINGS.depot.placementCost as Record<string, number>;
-const GOOD = Object.keys(PRICE)[0]!;
+const GOOD = Object.keys(PRICE)[0] as keyof ResourceBundle;
 const RAISE = BUILDINGS.depot.levelUpCost[0]! as Record<string, number>;
 /** A player and a world that only holds what the test gives it. The events of
  * other tests are none of its business. */
@@ -73,7 +79,7 @@ async function colony(timeScale: number, second = false) {
     const { rows: [q] } = await pool.query('SELECT * FROM planet_stock WHERE body_id=$1 AND resource=$2', [home, r]);
     return Math.max(0, Number(q.amount_t) + (Number(q.rate_t_per_day) * (atMs - q.as_of.getTime()) * timeScale) / 86_400_000);
   };
-  return { owner, home, t0, hour, give, settle, place, seen, site, row, held };
+  return { owner, email: seed + '@test.local', home, t0, hour, give, settle, place, seen, site, row, held };
 }
 const times = (b: Record<string, number>, n: number) => Object.fromEntries(Object.entries(b).map(([r, t]) => [r, t * n]));
 
@@ -328,14 +334,26 @@ describe.each([1, 3600])('paced works at a time scale of %i', (timeScale) => {
     const s = await colony(timeScale, true);
     await s.give(times(PRICE, 3), s.t0);
     const { buildingId: id, completesAt } = await s.place(0);
+    const { buildingId: quiet } = await placeBuilding(pool, s.owner, s.home, 'depot', 1,
+      { timeScale, workers: 4, nowMs: s.t0 });
+    const pauseAt = s.t0 + 101;
+    await commandWork(pool, s.owner, s.home, (await s.row(quiet)).id, { action: 'suspend' }, pauseAt);
+    const saved = await s.row(quiet);
     const at = Math.round((s.t0 + completesAt!.getTime()) / 2);
     const c = await pool.connect();
+    const checkPause = async () => {
+      const row = (await c.query(`SELECT w.*, b.completes_at FROM works w JOIN buildings b
+        ON b.id=w.building_id WHERE b.id=$1`, [quiet])).rows[0];
+      expect(row).toMatchObject({ state: 'suspended', done_ms: saved.done_ms, progress_step: saved.progress_step,
+        workers: 0, turn_at: null, completes_at: null });
+    };
     try {
       await c.query('BEGIN');
       await c.query('UPDATE bodies SET owner_id=NULL WHERE id=$1', [s.home]);
       await recomputePlanetRates(c, s.home, at);
       const { rows: [w] } = await c.query('SELECT * FROM works WHERE building_id=$1', [id]);
       expect(w).toMatchObject({ state: 'held', turn_at: null });
+      await checkPause();
       const { rows: [b] } = await c.query('SELECT completes_at FROM buildings WHERE id=$1', [id]);
       expect(b.completes_at).toBeNull();
       await c.query('ROLLBACK');
@@ -351,6 +369,7 @@ describe.each([1, 3600])('paced works at a time scale of %i', (timeScale) => {
       const sealed = await parkWorld(c, receipt, String(seal.id));
       const asleep = (await c.query('SELECT * FROM works WHERE building_id=$1', [id])).rows[0];
       expect(asleep).toMatchObject({ state: 'held' });
+      await checkPause();
       expect(Number(asleep.done_ms)).toBe(at - s.t0);
       const store = (await c.query('SELECT amount_t,rate_t_per_day FROM planet_stock WHERE body_id=$1 AND resource=$2', [s.home, GOOD])).rows[0];
       expect(Number(store.rate_t_per_day)).toBe(0);
@@ -358,6 +377,7 @@ describe.each([1, 3600])('paced works at a time scale of %i', (timeScale) => {
       await wakeWorld(c, sealed, wake);
       const awake = (await c.query('SELECT w.*,b.completes_at FROM works w JOIN buildings b ON b.id=w.building_id WHERE b.id=$1', [id])).rows[0];
       expect(awake).toMatchObject({ state: 'running' });
+      await checkPause();
       expect(awake.completes_at.getTime()).toBe(wake + completesAt!.getTime() - at);
       const { rows } = await c.query(
         `SELECT due_at FROM events WHERE processed_at IS NULL AND kind='construction_complete' AND payload->>'buildingId'=$1`, [id]);
@@ -415,6 +435,7 @@ describe('works paid before the migration', () => {
       // The table is made anew: the next files need what a later migration adds.
       await c.query(`ALTER TABLE works DROP CONSTRAINT works_kind_check;
         ALTER TABLE works ADD CONSTRAINT works_kind_check CHECK (kind IN ('build','level','generic'))`);
+      await c.query(await readFile(new URL('../../migrations/149_construction_pace.sql', import.meta.url), 'utf8'));
       await c.query('COMMIT');
 
       const work = async (id: string) => (await pool.query('SELECT * FROM works WHERE building_id=$1', [id])).rows[0];
@@ -449,5 +470,362 @@ describe('works paid before the migration', () => {
       expect((await paid(steps))[GOOD]).toBeCloseTo(PRICE[GOOD]!, 6);
       expect(await s.held(GOOD, later + total)).toBeCloseTo(0, 5);
     } finally { await c.query('ROLLBACK'); c.release(); }
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/SCHEMA.md §149 */
+describe.each([1, 3600])('crews and manual suspension at ×%i', timeScale => {
+  const full = WORK_CREWS[0];
+  const raise = WORK_CREWS[1];
+  type World = Awaited<ReturnType<typeof colony>>;
+  const start = (s: World, workers = full as number, tile = 0, clock = s.t0) =>
+    placeBuilding(pool, s.owner, s.home, 'depot', tile, { timeScale, workers, nowMs: clock });
+  const control = (s: World, id: string, at: number, order: number | 'suspend' | 'resume') =>
+    commandWork(pool, s.owner, s.home, id,
+      typeof order === 'number' ? { action: 'workers', workers: order } : { action: order }, at);
+  const due = async (building: string) => (await pool.query(
+    `SELECT due_at FROM events WHERE processed_at IS NULL AND kind='construction_complete'
+      AND payload->>'buildingId'=$1`, [building])).rows.map(r => r.due_at.getTime());
+  const paid = (w: PacedWork) => usedGrams(w).ore!;
+
+  it('rejects broken fractions, incomplete terms and workers on a suspended site', async () => {
+    const s = await colony(timeScale);
+    const { buildingId } = await start(s, 1);
+    const { id } = await s.row(buildingId);
+    for (const bad of [[null, '1'], ['1', null], ['0', '1'], ['1', '0'], [1, '1'], ['1']]) {
+      await expect(pool.query('UPDATE works SET progress_step=$2 WHERE id=$1', [id, JSON.stringify(bad)]))
+        .rejects.toMatchObject({ code: '23514', constraint: 'works_step' });
+    }
+    for (const bad of [{}, { dayMs: null }, { level: 4 }, { engineer: -1 }, { industry: 0 }]) {
+      const field = Object.keys(bad).length ? 'terms || $2::jsonb' : '$2::jsonb';
+      await expect(pool.query(`UPDATE works SET terms=${field} WHERE id=$1`, [id, JSON.stringify(bad)]))
+        .rejects.toMatchObject({ code: '23514', constraint: 'works_terms' });
+    }
+    await expect(pool.query("UPDATE works SET state='suspended', turn_at=NULL, waiting_for='{}' WHERE id=$1", [id]))
+      .rejects.toMatchObject({ code: '23514', constraint: 'works_crew' });
+  });
+
+  it('keeps the paid share through successive orders and releases the crew on the last gram', async () => {
+    const s = await colony(timeScale);
+    await s.give(PRICE, s.t0);
+    const original = await s.seen(s.t0);
+    const { buildingId: b, completesAt } = await start(s, 0);
+    const { id } = await s.row(b);
+    const quote = (n: number) => constructionPace(1, original.tech.construction, n, s.hour * 24);
+    expect(completesAt!.getTime()).toBe(s.t0 + quote(0).totalMs);
+    let at = s.t0;
+    for (const workers of [full, 4, 17, 0, 9, full]) {
+      at += 113;
+      const before = (await s.seen(at)).worksStore.queue[0]!;
+      await control(s, id, at, workers);
+      const view = await s.seen(at);
+      const after = view.worksStore.queue[0]!;
+      expect(paid(after)).toBe(paid(before));
+      expect(after.totalMs).toBe(quote(workers).totalMs);
+      expect(view.buildings.find(site => site.id === b)!.startedAt).toBe(new Date(s.t0).toISOString());
+      expect(view.demographics).toMatchObject({ onWorks: workers, waitingOnWorks: 0, employedActives: workers });
+      expect((await s.held('ore', at)) + paid(after) / 1e6).toBeCloseTo(PRICE.ore!, 8);
+      expect(await due(b)).toEqual([at + after.totalMs - after.doneMs]);
+    }
+    const finish = (await due(b))[0]!;
+    await s.settle(finish + 1);
+    expect(await s.row(b)).toBeUndefined();
+    expect((await s.site(b, finish + 1)).status).toBe('active');
+    expect((await s.seen(finish + 1)).demographics.onWorks).toBe(0);
+    expect(await s.held('ore', finish + 1)).toBeCloseTo(0, 8);
+    for (const order of [0, 'suspend', 'resume'] as const)
+      await expect(control(s, id, finish + 1, order)).rejects.toMatchObject(
+        { code: 'not_available', refusal: refusals.notices.worksAlreadyFinished });
+  });
+
+  it('settles a late completion without charging a second site twice after a new order', async () => {
+    const s = await colony(timeScale);
+    await s.give(times(PRICE, 3), s.t0);
+    const a = await start(s);
+    const b = await start(s, 0, 1);
+    const { id } = await s.row(b.buildingId);
+    const at = a.completesAt!.getTime() + 57;
+    await control(s, id, at, 4);
+    const receipt = async () => {
+      const row = await s.row(b.buildingId);
+      return { clock: row.as_of, progress: row.done_ms, due: await due(b.buildingId),
+        ore: await s.held('ore', at) };
+    };
+    const before = await receipt();
+    await s.settle(at);
+    expect(await s.row(a.buildingId)).toBeUndefined();
+    expect(await receipt()).toEqual(before);
+    const end = before.due[0]!;
+    await s.settle(end + 1);
+    expect(await s.row(b.buildingId)).toBeUndefined();
+    for (const [r, t] of Object.entries(PRICE)) expect(await s.held(r, end + 1)).toBeCloseTo(t, 7);
+  });
+
+  it('keeps a waiting crew out of other shifts, allows recall and does not promise a job twice', async () => {
+    const s = await colony(timeScale);
+    const { buildingId: b } = await start(s);
+    const { id } = await s.row(b);
+    const view = await s.seen(s.t0);
+    expect(view.demographics).toMatchObject({ onWorks: full, waitingOnWorks: full, employedActives: 0 });
+    const limit = view.workforceAssignable - full;
+    await expect(setBuildingSettings(pool, s.owner, s.home, b, { workforce: limit + 1 }, s.t0))
+      .rejects.toMatchObject({ code: 'workforce_invalid' });
+    await setBuildingSettings(pool, s.owner, s.home, b, { workforce: limit }, s.t0);
+    expect((await s.seen(s.t0)).worksStore.freeWorkers).toBe(0);
+    await expect(start(s, 1, 1)).rejects.toMatchObject({ code: 'workforce_invalid' });
+    expect(await control(s, id, s.t0, 0)).toEqual({ state: 'waiting', workers: 0 });
+    expect((await s.seen(s.t0)).worksStore.freeWorkers).toBe(full);
+    await start(s, full, 1);
+    await expect(control(s, id, s.t0, 1)).rejects.toMatchObject({ code: 'workforce_invalid' });
+    expect((await s.seen(s.t0)).demographics.onWorks).toBe(full);
+  });
+
+  it('lets the next site use a delivery while a suspended level stays out of service', async () => {
+    const s = await colony(timeScale);
+    const b = (await pool.query(`INSERT INTO buildings(body_id,key,level,status,workforce,tile_index)
+      VALUES($1,'depot',1,'active',5,0) RETURNING id`, [s.home])).rows[0].id;
+    await s.give(RAISE, s.t0);
+    const level = (workers: number) => levelUpBuilding(pool, s.owner, s.home, b, { workers, timeScale, nowMs: s.t0 });
+    await expect(level(raise + 1)).rejects.toMatchObject({ code: 'workforce_invalid' });
+    const { completesAt } = await level(raise);
+    const { id } = await s.row(b);
+    const at = s.t0 + 701;
+    await control(s, id, at, 13);
+    const before = (await s.site(b, at)).works!;
+    for (const when of [at, at + 10]) {
+      expect(await control(s, id, when, 'suspend')).toEqual({ state: 'suspended', workers: 0 });
+      expect(await due(b)).toEqual([]);
+      expect(await s.row(b)).toMatchObject({ turn_at: null, waiting_for: [], requested_workers: 0 });
+    }
+    expect((await s.seen(at + 10)).demographics.onWorks).toBe(0);
+    await expect(control(s, id, at + 10, 1)).rejects.toMatchObject({ refusal: refusals.notices.worksSuspended });
+    await s.give({ ore: 0, steel_l: 0 }, at + 11);
+    const next = await start(s, 0, 1, at + 12);
+    expect(next.completesAt).toBeNull();
+    await s.give(PRICE, at + 14);
+    await s.settle(completesAt!.getTime() + 1);
+    const later = completesAt!.getTime() + 2;
+    expect((await s.site(next.buildingId, later)).status).toBe('active');
+    const still = await s.site(b, later);
+    expect(still).toMatchObject({ status: 'constructing', level: 1, startedAt: new Date(s.t0).toISOString(), completesAt: null, works: {
+      state: 'suspended', workers: 0, taken: before.taken, perDay: {}, endsAt: null, stop: null,
+    } });
+    expect(still.works!.doneMs / still.works!.totalMs).toBeCloseTo(before.doneMs / before.totalMs, 12);
+    expect(await control(s, id, later, 'resume')).toEqual({ state: 'waiting', workers: 0 });
+    expect(await control(s, id, later, 11)).toEqual({ state: 'waiting', workers: 11 });
+    expect(await control(s, id, later, 'resume')).toEqual({ state: 'waiting', workers: 11 });
+    await s.give(RAISE, later + 1);
+    const resumed = (await s.site(b, later + 1)).works!;
+    expect(resumed).toMatchObject({ state: 'running', workers: 11, taken: before.taken });
+    await s.settle(Date.parse(resumed.endsAt!) + 1);
+    expect((await s.site(b, Date.parse(resumed.endsAt!) + 1)).level).toBe(2);
+  });
+
+  it('abandons during a suspension once and clears the paid part at its kept height', async () => {
+    const s = await colony(timeScale);
+    await s.give(PRICE, s.t0);
+    const { buildingId, completesAt } = await start(s);
+    const { id } = await s.row(buildingId);
+    const at = Math.round((s.t0 + completesAt!.getTime()) / 2);
+    await control(s, id, at, 'suspend');
+    const held = await s.held('ore', at), quoted = (await s.site(buildingId, at)).works!;
+    const later = at + s.hour;
+    expect(await s.held('ore', later)).toBe(held);
+    const giveUp = () => abandonWork(pool, s.owner, s.home, id, { nowMs: later, timeScale });
+    const receipt = await giveUp();
+    expect(await giveUp()).toEqual(receipt);
+    expect(receipt.returned).toEqual(quoted.returns);
+    expect(await s.held('ore', later)).toBeCloseTo(held + receipt.returned.ore!, 8);
+    expect((await s.site(buildingId, later)).worksFrom).toBeCloseTo(0.5, 3);
+    await expect(control(s, id, later, 'resume')).rejects.toMatchObject({ code: 'not_available' });
+  });
+
+  it('applies each paid rank to the unfinished share only, with the local trade', async () => {
+    const s = await colony(timeScale);
+    await pool.query(`UPDATE bodies SET trades='{"active":{"engineer":60}}' WHERE id=$1`, [s.home]);
+    await pool.query("INSERT INTO tech_unlocks(body_id,node_key) VALUES($1,'smelter') ON CONFLICT DO NOTHING", [s.home]);
+    await s.give({ ore: 500, steel_l: 150, silicon: 100 }, s.t0);
+    const { buildingId } = await start(s);
+    await expect(unlockNode(pool, s.owner, s.home, PREFABRICATION[1], s.t0))
+      .rejects.toMatchObject({ code: 'prereq_missing' });
+    let at = s.t0;
+    for (const [i, key] of PREFABRICATION.entries()) {
+      at += 127;
+      const before = (await s.seen(at)).worksStore.queue[0]!;
+      await unlockNode(pool, s.owner, s.home, key, at);
+      const after = await s.seen(at);
+      expect(after.tech.construction.rank).toBe(i + 1);
+      expect(after.tech.construction.trade).toBeGreaterThan(0);
+      const work = after.worksStore.queue[0]!;
+      expect(paid(work)).toBe(paid(before));
+      expect(work.totalMs).toBe(constructionPace(1, after.tech.construction, full, s.hour * 24).totalMs);
+      expect(work.totalMs).toBeLessThan(before.totalMs);
+    }
+    await control(s, (await s.row(buildingId)).id, at, 'suspend');
+    const before = (await s.seen(at)).worksStore.queue[0]!;
+    await pool.query("UPDATE bodies SET trades='{}' WHERE id=$1", [s.home]);
+    await s.give({ ore: 100 }, at + s.hour);
+    const paused = (await s.seen(at + s.hour)).worksStore.queue[0]!;
+    expect(paid(paused)).toBe(paid(before));
+    expect(paused.state).toBe('suspended');
+  });
+
+  it.each(['death', 'departure'] as const)('slows a short crew after a %s without stopping it', async loss => {
+    const s = await colony(timeScale);
+    await pool.query(`UPDATE bodies SET population=200,pop_children=0,pop_seniors=0,
+      peoples='{"vess":{"children":0,"actives":100,"seniors":0}}',trades='{}' WHERE id=$1`, [s.home]);
+    await pool.query(`INSERT INTO buildings(body_id,key,level,status,workforce,tile_index)
+      VALUES($1,'spaceport',1,'active',50,1)`, [s.home]);
+    await s.give(times(PRICE, 2), s.t0);
+    const { buildingId: b, completesAt } = await start(s);
+    const at = s.t0 + 181;
+    const before = (await s.seen(at)).worksStore.queue[0]!;
+    if (loss === 'death') {
+      const c = await pool.connect();
+      try {
+        await c.query('BEGIN');
+        const snap = await recomputePlanetRates(c, s.home, at);
+        await losePeoples(c, snap!, ['vess'], at);
+        await c.query('COMMIT');
+      } finally { await c.query('ROLLBACK'); c.release(); }
+    } else {
+      const { rows: [ship] } = await pool.query(`INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,
+        docked_body_id,docked_at,fuel,cargo)
+        SELECT $1,'civil','m','Transit',x,y,'docked',id,now()-interval '10 days','{"cold":100}','{}'
+        FROM bodies WHERE id=$2 RETURNING id`, [s.owner, s.home]);
+      await transferSettlers(pool, s.owner, ship.id, {
+        direction: 'embark', children: 0, actives: 100, seniors: 0,
+      }, { nowMs: at });
+    }
+    const next = await s.seen(at);
+    const w = next.buildings.find(site => site.id === b)!.works!;
+    expect(w).toMatchObject({ state: 'running', workers: full / 2, requestedWorkers: full });
+    expect(paid(next.worksStore.queue[0]!)).toBe(paid(before));
+    expect(Date.parse(w.endsAt!)).toBeGreaterThan(completesAt!.getTime());
+    expect(next.demographics.onWorks).toBe(full / 2);
+    await control(s, w.id, at, 0);
+    expect((await s.site(b, at)).works).toMatchObject({ state: 'running', workers: 0, requestedWorkers: 0 });
+  });
+
+  it.each(['gift', 'conquest'] as const)('keeps teams and manual pauses through a %s', async transfer => {
+    const s = await colony(timeScale, true);
+    await s.give(times(PRICE, 6), s.t0);
+    const { buildingId: a } = await start(s);
+    const { buildingId: b } = await start(s, 7, 1);
+    const frozen = (await s.row(a)).id, live = (await s.row(b)).id;
+    const at = s.t0 + 237;
+    await control(s, frozen, at, 'suspend');
+    const saved = await s.row(a);
+    const next = await registerPlayer(pool, {
+      displayName: 'Heir' + a.slice(0, 5), politics: 'civic', email: a + '@test.local',
+      password: 'Test-flight-47', universeSeed: a, luckPepper: LUCK_PEPPER,
+    });
+    const c = await pool.connect();
+    try {
+      await c.query('BEGIN');
+      await c.query('SELECT id FROM bodies WHERE id=$1 FOR UPDATE', [s.home]);
+      if (transfer === 'conquest') {
+        await conquer(c, { id: randomUUID(), body_id: s.home, owner_id: next.playerId,
+          defender_id: s.owner, actor_id: next.spawn.cargoShipId }, 'Second', at + 10);
+      } else {
+        // The title change itself. No exchange payment accompanies a gift.
+        await c.query('UPDATE bodies SET owner_id=$2 WHERE id=$1', [s.home, next.playerId]);
+        await recomputePlanetRates(c, s.home, at + 10);
+      }
+      await c.query('COMMIT');
+    } finally { await c.query('ROLLBACK'); c.release(); }
+    const later = at + 100;
+    expect(await s.row(a)).toMatchObject({ state: 'suspended', done_ms: saved.done_ms, workers: 0 });
+    expect(await s.row(b)).toMatchObject({ workers: 7, requested_workers: 7 });
+    for (const order of [0, 'suspend', 'resume'] as const)
+      await expect(control(s, frozen, later, order)).rejects.toMatchObject({ code: 'forbidden' });
+    await commandWork(pool, next.playerId, s.home, live, { action: 'workers', workers: 3 }, later);
+    expect(await s.row(a)).toMatchObject({ state: 'suspended', done_ms: saved.done_ms });
+    await commandWork(pool, next.playerId, s.home, frozen, { action: 'resume' }, later);
+    expect((await s.row(a)).state).not.toBe('suspended');
+  });
+
+  it('authenticates, checks the exact work and names refusals in both languages over HTTP', async () => {
+    const s = await colony(timeScale);
+    const thief = await registerPlayer(pool, {
+      displayName: 'Other' + s.home.slice(0, 5), politics: 'civic', email: s.home + '@test.local',
+      password: 'Test-flight-47', universeSeed: s.home, luckPepper: LUCK_PEPPER,
+    });
+    expect(thief.playerId).not.toBe(s.owner);
+    const app = await buildServer({ pool, config });
+    try {
+      const login = async (email: string) => {
+        const response = await app.inject({ method: 'POST', url: '/auth/login', payload: { email, password: 'Test-flight-47' } });
+        expect(response.statusCode).toBe(200);
+        return String(response.headers['set-cookie']).split(';')[0]!;
+      };
+      const ours = await login(s.email), theirs = await login(s.home + '@test.local');
+      const path = '/planets/' + s.home;
+      const build = { building: 'depot', tileIndex: 0 };
+      const place = (workers: number) => app.inject({ method: 'POST', url: path + '/build',
+        headers: { cookie: ours }, payload: { ...build, workers } });
+      for (const n of [-1, 0.5, full + 1]) expect((await place(n)).statusCode).toBe(400);
+      expect((await app.inject({ method: 'POST', url: path + '/build',
+        headers: { cookie: theirs }, payload: { ...build, workers: 4 } })).statusCode).toBe(403);
+      expect((await app.inject({ method: 'POST', url: path + '/build',
+        headers: { cookie: ours }, payload: { ...build, workers: 4, ownerId: thief.playerId } })).statusCode).toBe(400);
+      const opened = await place(4);
+      expect(opened.statusCode).toBe(200);
+      const b = opened.json().buildingId;
+      const { id } = await s.row(b);
+      expect(await s.row(b)).toMatchObject({ workers: 4, state: 'waiting' });
+      const url = (key: string, action: string) => path + '/works/' + key + '/' + action;
+      for (const lang of ['en', 'fr'] as const) {
+        const post = (who: string, key: string, action: string, payload: object = {}) =>
+          app.inject({ method: 'POST', url: url(key, action), payload, headers: { cookie: who, 'x-atg-language': lang } });
+        for (const action of ['workers', 'suspend', 'resume'] as const) {
+          const data = action === 'workers' ? { workers: 1 } : {};
+          expect((await app.inject({ method: 'POST', url: url(id, action) })).statusCode).toBe(401);
+          const denied = await post(theirs, id, action, data);
+          expect(denied.statusCode).toBe(403);
+          expect(denied.json().message).toBe(refusals.notices.planetNotYours[lang]);
+          const missing = await post(ours, randomUUID(), action, data);
+          expect(missing.statusCode).toBe(404);
+          expect(missing.json().message).toBe(refusals.notices.worksNotFound[lang]);
+        }
+        const tooMany = await post(ours, id, 'workers', { workers: full + 1 });
+        expect(tooMany.statusCode).toBe(400);
+        expect(tooMany.json().message).toBe(refusals.notices.worksCrewAvailable(full)[lang]);
+        expect((await post(ours, id, 'workers', { workers: full, ownerId: s.owner })).statusCode).toBe(400);
+        expect((await post(ours, id, 'suspend', { workers: 1 })).statusCode).toBe(400);
+        expect((await post(ours, id, 'suspend')).json().state).toBe('suspended');
+        expect((await post(ours, id, 'resume')).json().state).toBe('waiting');
+        expect((await post(ours, id, 'workers', { workers: full })).json().workers).toBe(full);
+      }
+      const levelSite = (await pool.query(`INSERT INTO buildings(body_id,key,level,status,workforce,tile_index)
+        VALUES ($1,'depot',1,'active',3,1) RETURNING id`, [s.home])).rows[0].id;
+      const upgrade = (cookie: string, workers: number, lang: string) => app.inject({ method: 'POST',
+        url: path + '/buildings/' + levelSite + '/levelup', headers: { cookie, 'x-atg-language': lang },
+        payload: { workers } });
+      for (const lang of ['en', 'fr'] as const) {
+        expect((await upgrade(theirs, 1, lang)).json().message).toBe(refusals.notices.planetNotYours[lang]);
+        const over = await upgrade(ours, raise + 1, lang);
+        expect(over.statusCode).toBe(400);
+        expect(over.json().message).toBe(refusals.notices.worksCrewAvailable(raise)[lang]);
+      }
+      expect((await upgrade(ours, raise, 'en')).json()).toEqual({ newLevel: 2, completesAt: null });
+      const level = await s.row(levelSite);
+      expect(level).toMatchObject({ kind: 'level', state: 'waiting', workers: raise });
+      for (const action of ['suspend', 'suspend', 'resume', 'resume', 'suspend']) {
+        const response = await app.inject({ method: 'POST', url: url(level.id, action), headers: { cookie: ours } });
+        expect(response.json()).toMatchObject({ state: action === 'suspend' ? 'suspended' : 'waiting', workers: 0 });
+      }
+      const at = Date.now();
+      await s.give(PRICE, at);
+      const end = (await due(b))[0]!;
+      await s.settle(end + 1);
+      expect(await s.row(levelSite)).toMatchObject({ state: 'suspended', done_ms: level.done_ms });
+      for (const lang of ['fr', 'en'] as const) for (const action of ['workers', 'suspend', 'resume']) {
+        const done = await app.inject({ method: 'POST', url: url(id, action),
+          headers: { cookie: ours, 'x-atg-language': lang }, payload: action === 'workers' ? { workers: 1 } : {} });
+        expect(done.statusCode).toBe(409);
+        expect(done.json().message).toBe(refusals.notices.worksAlreadyFinished[lang]);
+      }
+    } finally { await app.close(); }
   });
 });

@@ -2843,7 +2843,7 @@ Resume without catch-up fire on refusal. Acceptance checks rights and floor.
 
 **Rule.** `shared/src/works.ts` is the only place that reads the progress of a building: `builtShare` from the start and the end of the works, `worksStage` from `WORKS_SHARES`, `nextStageAt` for the next change. The planet, the inspection and the words all ask it. The full model waits for the word of the server: between the end of the clock and that word the site stays semi-finished.
 
-**Start of the works.** `buildings.config.worksMs` holds the real length of the works. Placement, change of recipe, new level and demolition write it, their end removes it. For a change of recipe and a demolition the served start is the end minus this length, so it follows an end that a sealed world pushes back. A construction and a level serve their share done with its instant. Works already under way without it take the length of the rule (`ruleWorksMs`, level and time scale), never later than now. No migration (SCHEMA §004).
+**Start of the works.** `buildings.config.worksMs` holds the length quoted at the order. Placement, change of recipe, new level and demolition write it, their end removes it. For a change of recipe and a demolition the served start is the end minus this length, so it follows an end that a sealed world pushes back. A construction and a level read the order time from `works.started_at`. They serve the share done with its instant, even if a suspension removes the announced end. Works already under way without it take the length of the rule (`ruleWorksMs`, level and time scale), never later than now. No migration (SCHEMA §004).
 
 - A construction or a level follows its row of `works` (§14.143): the share done, and nothing more while a good is missing.
 - The demolition of a building at its first works starts from what stood: `config.worksFrom`. A building being raised was whole, so it starts from 1.
@@ -2878,7 +2878,7 @@ The last line holds 1.5 % more triangles than the finished level 2, in 5 % fewer
 
 **Rule.** `shared/src/pacedWorks.ts` is the only place that knows how a work is paid (DESIGN_GUIDE §6.0). It is pure and closed. Constructions, levels and mine conversions (§14.153) use it. O5.29 brings every other work to it. Nobody writes a second one. The fuel of a trip follows the distance instead (§14.150).
 
-- Progress is a whole number of real milliseconds, a price a whole number of grams. What is taken is `floor(price × done ÷ length)`, so it depends on the progress alone and never on how often somebody looked.
+- The clock measures whole real milliseconds. The price is a whole number of grams. What is taken is `floor(price × built share)` (§14.154), so it depends on the progress alone and never on how often somebody looked.
 - `serveWorks` decides, oldest first, who can go on. A running work needs one minute of its goods in the store, a stopped or new one needs an hour of them (or the rest of its price if less), at the flows of the moment. Without that gap a work would stop and start at each gram. It also gives the next instant when something changes: an end, a good that runs short, a good that is back.
 - A good that a work waits for goes to nobody younger. The start it already holds of its other goods is kept for it too, or a younger work would eat it and the elder would never start again. A younger work that needs neither goes on.
 - `advanceWorks` lets time pass from change to change. One long step equals many short ones: the goods to the gram, the instants to the millisecond.
@@ -2892,16 +2892,17 @@ Refused: a price cut in instalments (it takes in advance, and the store jumps); 
 **One flow.** `sim/rebase.ts` adds the take of the running works to the rates of the world, after every other line. So the store, the storage brake, the forecasts and the ledger of resources see the works without knowing them, and a purchase at any instant reads the right amount. Each computation of the rates of a world:
 
 1. brings the works to the instant (`advanceWorks`) and corrects the store by the fraction of a gram that is begun and not taken;
-2. computes the rates of the people, the industries and the hulls, as before;
+2. computes the rates of the people, industries and hulls, then the available crews and pace (§14.154)
 3. serves the works with what is left, adds their takes, writes their rows, and moves `completes_at` and the event `construction_complete` of those whose end changed;
 4. adds the next change of the works to the edges of the world: the single event `stock_edge` wakes the world for it.
 
-The end is confirmed by the row, not by the clock of the event: a `construction_complete` older than the last stop does nothing. An order that arrives while the worker is late first brings the works up to date (`followWorks`), when a change was due.
+Under the planet lock, `construction_complete` checks the open row and its announced end. An obsolete event does nothing. When a later order has already settled the world, keep its accounting instant and record the actual completion date on the building. A paid site awaiting its event has no remaining flow. An order that overtakes an expected change first brings the works up to date (`followWorks`).
 
 - **Stopped**: `completes_at` is NULL. The player gets one alert with every good waited for, and at most one a game day for the same work, by `told_at`: a store that hangs on a thread would send one an hour. The alert goes to the reports of the world, as `<world> · works stopped`.
+- **Suspended**: only the owner can resume the work (§14.154).
 - **Held**: a world without an owner, or waiting for its founders, or sealed. Nothing is taken and the progress stands still. A sealed world keeps its instants, moved at the wake as those of the other orders (§14.24).
 - **Conquest**: the works stay with the world and take from its store, whoever holds it.
-- **Engineers and factories**: the length is fixed at the order, as before. A level 3 factory no longer changes how a building is paid.
+- **Engineers and factories**: the character and government terms are fixed at the order. The remaining time follows §14.154. A level 3 factory no longer changes how a building is paid.
 
 **Orders.** `placeBuilding` and `levelUpBuilding` never refuse for lack of goods (O5.32). On a store that does not cover the first hour, the work opens as `waiting`, takes nothing, has no announced end and sends no report; the next computation of the rates starts it when the goods arrive. `startShortfall` only feeds the warning of the client. `POST /planets/:id/works/:workId/abandon` gives a work up. The identifier is that of the work, so asking twice answers the same receipt and credits nothing more. A construction then takes the time of a demolition from what stood; a level leaves the building at its former level, at work. A demolition ordered during works closes them with the same account. The order is refused to another player and during a siege, like a demolition.
 
@@ -3271,3 +3272,66 @@ time in one statement with the sky source. Ownership also grants access.
 A refusal returns the missing world's 404. Only ownership allows a production
 snapshot. For all other readers the response ends at the ordinary sky
 projection in §14.146. There is no stored grant and no schema change.
+
+## 14.154 — Changing the pace of works and suspending them (O5.35, O5.37)
+
+**One quote.** The server and every preview call `constructionPace` in
+shared. Its ordered lines give the reductions, the uncapped product, the
+quarter limit and the final duration (§6.0 of DESIGN_GUIDE). An order
+keeps the industrial and character terms it received, so an engineer's
+departure cannot rewrite an agreement. A world study applies as soon as
+paid, and the trade benefit uses the current adult roll. The trade and
+worker terms vanish together at zero workers. Mine conversion keeps its
+own time and orders (§14.153). A pre-existing work keeps its agreed
+duration as one term, since no record separates its original reductions.
+
+**Clock.** Settle the old rate up to the instant of change. Let R be the
+exact unbuilt fraction and L the quoted length in whole real milliseconds
+at the new pace. Issue ceil(R × L) remaining milliseconds. Spread R over
+those milliseconds exactly, keeping the reduced fraction built per
+millisecond as two decimal integer strings. The initial slope is 1/L.
+The extra fraction of a millisecond is distributed over the remainder,
+so the last instant cannot overdraw an exactly stocked store. The share
+built at any instant is one minus milliseconds left times slope. Compute
+grams by integer division on that share and keep the correction for a
+gram begun (§14.143). Repeated readings and changes at the same instant
+can neither gain time nor erase payment. The owner reads an equivalent
+clock whose ratio gives this share and whose difference gives the real
+wait. The forecast queue carries the exact slope. No per-tick rounding.
+
+**Hands.** A whole adult free after the reserved shifts of every building
+can take one place on one work. Count only those awake. Pupils leave the
+posted shifts first, as in the shift rule. The order takes its explicit
+crew first and posts the new building's default shift from the remainder.
+A level retains its ordinary shift for its return. A new shift cannot
+borrow from an open work. A waiting crew remains posted and can be taken
+back. Only running crews count as employed for the daily census, so an
+empty store cannot sustain fictitious jobs. They do not enter the mean
+efficiency of operating buildings. Proportional losses include the crews
+in the existing apportionment. When a departure or standby leaves fewer
+hands than promised, keep building posts first, then works oldest first.
+Record the short crew without recruiting a replacement silently. The work
+continues even with nobody extra. The reduced count lasts until the next
+order. End, abandonment, destruction and extinction free the hands.
+A change of title by conquest, sale or gift keeps local people, work,
+studies and any suspension together. Only the current owner gives orders.
+The smelter carries the studies. The public council list keeps the host
+alone, as for accessories. This preserves existing sale disclosures and
+keeps local research out of the public record (EXCHANGE §5).
+
+**Orders.** Build and level accept optional integer `workers` (default
+zero). Under the world lock, POST `/planets/:id/works/:workId/workers`
+with `{workers}` replaces the crew. POST to the same prefix with
+`suspend` or `resume` sets the desired state. The server checks session,
+current ownership, world service, open work, kind and the crew limit
+again. A closed or finished work cannot be changed. Repeating either
+state order has no further effect. A suspended work keeps its place by
+age but asks for nothing, including no reserve and no workers. The first
+mine warning ignores the ore of suspended jobs. When two ore mines are
+under construction it uses the one that can still run. If every mine
+is suspended, it still warns of a shortage for the first one on resume.
+The building stays under construction. No countdown or completion event
+remains. A seal preserves this state. On manual resume it returns with
+zero workers to the ordinary start check, so a shortage can still hold
+it. Abandon uses the ordinary receipt even during suspension. All changes
+and the replacement stock flows and events commit together.

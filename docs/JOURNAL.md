@@ -12071,3 +12071,33 @@ one pilot uses a few kilograms of provisions a day.
 now stops at three decimals and keeps three significant digits below them.
 With two, a payment of 12.5 g read `0.013 kg`, 4 % away from the charge.
 Payment, refusal and receipt still agree, and the exact amount is charged.
+
+## 2026-12-28 — Time and suspension of works (O5.35, O5.37)
+
+Round 63 compares the first three mines on 256 worlds, the same adults
+in other jobs, and the strongest industrial governments. We use a
+diminishing gain and the school threshold to make a small crew useful.
+The three studies follow steel production without altering a seed draw.
+We keep the terms at signature and spread the exact remaining share over
+whole milliseconds at each change. Rounding paid time repeatedly would
+let a series of orders change what a world owes. A wait keeps the crew
+available for recall. Suspension returns it and leaves the store to the
+next work. The separate state survives a seal and a change of title.
+
+A delayed completion could wind another site back by 57 milliseconds
+or leave 12 T in a store that should hold 8 T. Settlement respects the
+latest reading and stops the flow on the last gram.
+The guide checks the identity of the world before disclosing its studies.
+The public terms of a planet sale still describe the same council.
+
+All 17,830 unit tests pass (3,092 shared, 3,774 server, 10,964 client)
+along with the 91 configuration checks. The workspace builds and all
+four packages pass type checking. Both integration files compile.
+A separate run at ×1 and
+×3600 covers 128 upgrades, 19,599 changes of duration and 4,096 pauses.
+Every site takes the exact quoted price to the gram.
+
+Migration 149 and the database and HTTP scenarios at both speeds await
+the coordinator. The six visits in the two languages and the separate
+recording need a fresh crews career each. Picture and sound review and
+the campaign remain open.

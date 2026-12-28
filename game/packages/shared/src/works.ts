@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/DAT.md §14.143 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 | docs/MANUAL_PLAN.md §10.120 */
+import type { WorkState } from './pacedWorks.js';
 import { BUILD_HOURS_BY_LEVEL, DEMOLISH_HOURS, RETOOL_HOURS } from './buildings.js';
 
 /** What stands on a plot, from the least built to the whole model. */
@@ -10,7 +12,7 @@ export const WORKS_SHARES = { structure: 0.25, semi: 0.6 } as const;
 
 /** What a work paid along the way says of its progress. */
 export interface WorkClock {
-  state: 'running' | 'waiting' | 'held';
+  state: WorkState;
   totalMs: number;
   doneMs: number;
   /** Instant at which `doneMs` was true. */

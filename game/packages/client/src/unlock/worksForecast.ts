@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/DAT.md §14.143 */
 /**
@@ -6,12 +7,13 @@
  * count, because the oldest is served first.
  */
 import {
-  BUILD_HOURS_BY_LEVEL, BUILDINGS, GENERIC_MINE, newWork, outlook, resolveCost, startShortfall, workPerDay,
+  BUILDINGS, GENERIC_MINE, PREFABRICATION, TECH_NODES, advanceWorks, changePace, constructionPace, newWork, outlook, resolveCost,
+  startShortfall, workPerDay, type ConstructionTerms, type WorkLevel,
   type BuildingKey, type CostBundle, type ResourceBundle, type ResourceId, type ResourceLedgerEntry, type WorkOutlook,
 } from '@atg/shared';
-import type { PlanetDetail } from '../api';
+import type { PlanetDetail, WorkReading } from '../api';
 
-export type WorksWorld = Pick<PlanetDetail, 'climate' | 'worksStore' | 'ledger'> & { tech: Pick<PlanetDetail['tech'], 'worksFactor'> };
+export type WorksWorld = Pick<PlanetDetail, 'climate' | 'worksStore' | 'ledger'> & { tech: Pick<PlanetDetail['tech'], 'worksFactor' | 'construction'> };
 
 export interface WorksForecast extends WorkOutlook {
   cost: CostBundle;
@@ -19,6 +21,7 @@ export interface WorksForecast extends WorkOutlook {
   totalMs: number;
   dayMs: number;
   perDay: ResourceBundle;
+  pace?: ReturnType<typeof constructionPace>;
   /** In the store once the reserve of the residents is put aside. */
   free: (good: ResourceId) => number;
   /** At least one of its goods is kept for the residents. */
@@ -27,10 +30,20 @@ export interface WorksForecast extends WorkOutlook {
   short: ReturnType<typeof startShortfall>;
 }
 
+/** Learned ranks remain visible. Show another only where the current DNA,
+ * government and completed studies make it available now. */
+export function visibleStudies(tech: PlanetDetail['tech']) {
+  return PREFABRICATION.filter(key => tech.unlocked?.includes(key) ||
+    (tech.available?.includes(key) && tech.maskAllowed?.includes(key) &&
+      TECH_NODES[key].prerequisites.every(parent => tech.unlocked?.includes(parent))));
+}
+
 /** Game hours of the works that bring a building of this world to a level. */
-type Stage = 1 | 2 | 3 | 'generic';
+type Stage = WorkLevel | 'generic';
+const termsOf = (tech: WorksWorld['tech']): ConstructionTerms =>
+  tech.construction ?? { industry: tech.worksFactor ?? 1, engineer: 0, trade: 0, rank: 0, agreed: true };
 export const worksHours = (tech: WorksWorld['tech'], level: Stage) =>
-  (level === 'generic' ? GENERIC_MINE.hours : BUILD_HOURS_BY_LEVEL[level - 1]!) * (tech.worksFactor ?? 1);
+  level === 'generic' ? GENERIC_MINE.hours * (tech.worksFactor ?? 1) : constructionPace(level, termsOf(tech), 0).hours;
 export const worksPrice = (key: BuildingKey, level: Stage) =>
   level === 'generic' ? GENERIC_MINE.cost : level === 1 ? BUILDINGS[key].placementCost : BUILDINGS[key].levelUpCost[level - 2]!;
 
@@ -39,10 +52,11 @@ interface Around {
   spent?: ReadonlyMap<string, number>;
   /** Building that goes up a level: it makes and uses nothing until the end. */
   raised?: string;
+  workers?: number;
 }
 
 export function forecastWorks(
-  world: WorksWorld, key: BuildingKey, level: Stage, { spent = new Map(), raised }: Around = {},
+  world: WorksWorld, key: BuildingKey, level: Stage, { spent = new Map(), raised, workers = 0 }: Around = {},
 ): WorksForecast {
   const { queue, dayMs, ...served } = world.worksStore;
   const stock = { ...served.stock }, base = { ...served.base };
@@ -53,11 +67,12 @@ export function forecastWorks(
   for (const [good, tons] of spent) stock[good as ResourceId] = Math.max(0, (stock[good as ResourceId] ?? 0) - tons);
   const store = { ...served, stock, base };
   const cost = resolveCost(worksPrice(key, level), world.climate);
-  const totalMs = Math.max(1, Math.round((worksHours(world.tech, level) / 24) * dayMs));
+  const pace = level === 'generic' ? undefined : constructionPace(level, termsOf(world.tech), workers, dayMs);
+  const totalMs = pace?.totalMs ?? Math.max(1, Math.round((worksHours(world.tech, level) / 24) * dayMs));
   const work = newWork(cost, totalMs, 'new');
   return {
     ...outlook([...queue, work], store, dayMs).get('new')!,
-    cost, totalMs, dayMs, perDay: workPerDay(work, dayMs),
+    cost, pace, totalMs, dayMs, perDay: workPerDay(work, dayMs),
     free: (good) => Math.max(0, (stock[good] ?? 0) - (store.kept[good] ?? 0)),
     reserve: (Object.keys(cost) as ResourceId[]).some((good) => (store.kept[good] ?? 0) > 0),
     // Conversion can be ordered even when it must wait from the start.
@@ -65,7 +80,23 @@ export function forecastWorks(
   };
 }
 
-/** Works shorter than a day read by the hour: a daily take above the whole
- * price would mislead. */
+/** Bring the whole queue to the same instant, then change just this site.
+ * The current operating shift has already left the flows on a level. */
+export function forecastCrew(store: PlanetDetail['worksStore'], w: WorkReading, workers: number, now: number) {
+  if (!w.level || !w.terms || w.state === 'suspended' || w.state === 'held') return null;
+  const { queue, dayMs } = store;
+  const elapsed = Math.max(0, Math.round(now - Date.parse(w.asOf)));
+  const current = advanceWorks(queue, store, elapsed, dayMs);
+  const site = current.works.find(row => row.id === w.id);
+  if (!site || site.doneMs >= site.totalMs) return null;
+  const pace = constructionPace(w.level, w.terms, workers, dayMs);
+  const changed = changePace(site, pace.totalMs);
+  const ahead = outlook(current.works.map(row => row === site ? changed : row),
+    { ...store, stock: current.stock }, dayMs).get(w.id)!;
+  return { pace, ...ahead, remaining: changed.totalMs - changed.doneMs,
+    perDay: w.prepaid ? {} : workPerDay(changed, dayMs) };
+}
+
+/** For short works the hourly rate helps compare the daily rate to the price. */
 export const paceOf = (perDay: number, totalMs: number, dayMs: number) =>
   totalMs < dayMs ? { unit: 'hour' as const, amount: perDay / 24 } : { unit: 'day' as const, amount: perDay };

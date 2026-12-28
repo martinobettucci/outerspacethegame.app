@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -81,7 +82,8 @@ import {
   type Archetype,
   BASIC_RESOURCES,
   armourAt, GENERIC_MINE, genericMineBlock,
-  BUILD_HOURS_BY_LEVEL,
+  constructionPace, constructionTerms, freeWorkers, assignableAdults, WORK_CREWS, workClock, workDone,
+  GAME_DAY_SECONDS, PREFABRICATION, withPrefabrication, type ConstructionTerms, type WorkLevel,
   type BuildingKey, type BuildingHolder, type ServiceKey, siteRate, articleRate,
   BUILDINGS,
   type Climate,
@@ -141,7 +143,7 @@ import { governanceOf } from './governance.js';
 import { refreshTracking } from './pursuitWatch.js';
 import { postSql, rateSql } from './serviceRates.js';
 import {
-  loadProductionSnapshot,
+  loadProductionSnapshot, type ProductionSnapshot,
   recomputePlanetRates,
 } from '../sim/rebase.js';
 import {
@@ -279,7 +281,7 @@ export interface PlanetDetail extends StorageReading {
   idle: IndustryState[];
   /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. What the review of a new
    * work needs to forecast it with the rule of the server. */
-  worksStore: WorkStore & { queue: PacedWork[]; dayMs: number };
+  worksStore: WorkStore & { queue: PacedWork[]; dayMs: number; freeWorkers: number };
   deposits: {
     resource: string;
     remainingT: number;
@@ -374,17 +376,19 @@ export interface PlanetDetail extends StorageReading {
     researchCostFactor: number;
     /** Share of the catalogue hours that works last on this world. */
     worksFactor: number;
+    construction: ConstructionTerms;
   };
 }
 
 /** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142 | docs/SCHEMA.md §004
- * The start follows from the end and the real duration kept at the launch, so
- * a pause of the world moves both. Works launched before that duration was
- * kept take the rule of duration, and never begin after the present. */
-function worksStart(b: pg.QueryResultRow, nowMs: number): string | null {
+ * A work keeps its original start through every change of pace and pause.
+ * Timed orders without a row follow the end. Legacy orders lacking a
+ * duration take the rule of duration and never begin after the present. */
+export function worksStart(b: pg.QueryResultRow, nowMs: number, startedAtMs?: number): string | null {
+  const kept = Number(b.config?.worksMs);
+  if (kept > 0 && startedAtMs != null) return new Date(startedAtMs).toISOString();
   if (!b.completes_at) return null;
   const end = new Date(b.completes_at).getTime();
-  const kept = Number(b.config?.worksMs);
   const start = kept > 0 ? end - kept : Math.min(nowMs, end - ruleWorksMs(
     { status: b.status, level: b.level, upgradeTo: b.config?.upgradeTo }, config.TIME_SCALE));
   return new Date(start).toISOString();
@@ -581,6 +585,7 @@ export async function planetDetail(
       };
     }
 
+    const construction = await currentTerms(client, snap, playerId, archetypes, unlockRows.map(r => r.node_key));
     const worksOf = worksReadings(snap.works, snap.stocks, snap.sealedMs ?? nowMs);
     const researchCostFactor = await localResearchPrice(client, bodyId, archetypes);
     const ages = readAgeForecast(snap, nowMs, config.TIME_SCALE, governancePrivileges(archetypes).illnessDecay, demographics);
@@ -634,14 +639,15 @@ export async function planetDetail(
       )).rowCount,
       ...storageReading(snap, nowMs, config.TIME_SCALE),
       workforceAssigned,
-      workforceAssignable: Math.floor(snap.pyramid.actives),
+      workforceAssignable: assignableAdults(snap.pyramid.actives, snap.workforce, demographics.onWorks),
       shift: snap.shift,
       power,
       idle: snap.idle,
       worksStore: {
         stock: snap.stocks, base: snap.works.base, kept: snap.works.kept, dayMs: dayMs(),
-        queue: snap.works.works.map(({ id, price, totalMs, doneMs, state, waitingFor, prepaid }) =>
-          ({ id, price, totalMs, doneMs, state, waitingFor, prepaid })),
+        freeWorkers: spareHands(snap),
+        queue: snap.works.works.map(({ id, price, totalMs, doneMs, step, state, waitingFor, prepaid }) =>
+          ({ id, price, totalMs, doneMs, step, state, waitingFor, prepaid })),
       },
       colonizedAt: body.colonized_at
         ? new Date(body.colonized_at).toISOString()
@@ -694,6 +700,7 @@ export async function planetDetail(
         })
         .sort((a, b) => a.resource.localeCompare(b.resource)),
       buildings: buildingRows.map((b) => {
+        const site = snap.works.works.find(w => w.buildingId === b.id);
         const r = rateByBuilding.get(b.id);
         const lineMs = b.status === 'active' && (b.key === 'weapon_foundry' || b.key === 'military_district')
           ? districtClock(b, snap.population, military, districtTeam).durationMs : null;
@@ -722,7 +729,7 @@ export async function planetDetail(
           },
           tileIndex: b.tile_index,
           status: b.status,
-          startedAt: worksStart(b, snap.sealedMs ?? nowMs),
+          startedAt: worksStart(b, snap.sealedMs ?? nowMs, site?.startedAtMs),
           completesAt: worksOf.has(b.id)
             ? countdownEnd(worksOf.get(b.id)!)
             : b.completes_at ? new Date(b.completes_at).toISOString() : null,
@@ -736,7 +743,7 @@ export async function planetDetail(
           workforceOptimal: Math.round(optimal * 10) / 10,
           // The owner reads what was paid and what would come back (§14.142).
           demolition: demolitionAccount(body.climate as Climate, b.key as BuildingKey, b.level, b.config,
-            snap.deliveredMine?.buildingId === b.id ? snap.deliveredMine : snap.works.works.find((w) => w.buildingId === b.id)),
+            snap.deliveredMine?.buildingId === b.id ? snap.deliveredMine : site),
           workforceU:
             workforceU === null
               ? null
@@ -789,8 +796,8 @@ export async function planetDetail(
         maskAllowed: [...mask],
         governingArchetypes: archetypes,
         researchCostFactor,
-        worksFactor: governancePrivileges(archetypes).industrialDuration *
-          (1 - await postedRoll(client, 'engineer', bodyId, playerId)),
+        worksFactor: construction.industry * (1 - construction.engineer),
+        construction,
       },
     };
     await client.query('COMMIT');
@@ -915,10 +922,15 @@ export async function worldTechAvailability(
       Math.max(cap, Math.min(3, Number(row.level))) as 1 | 2 | 3,
     );
   }
-  withLearnableAccessories(availability);
   const known = learned ?? (await client.query<{ node_key: string }>(
     'SELECT node_key FROM tech_unlocks WHERE body_id = $1', [body.id],
   )).rows.map((row) => row.node_key);
+  if (known.includes('smelter') && !availability.available.has('smelter')) {
+    availability.available.add('smelter');
+    availability.maxLevel.set('smelter', 1);
+  }
+  withLearnableAccessories(availability);
+  withPrefabrication(availability);
   for (const key of ACCESSORY_NODES.filter((node) => known.includes(node))) {
     availability.available.add(key);
     availability.maxLevel.set(key, 1);
@@ -1165,6 +1177,45 @@ async function validateRecipe(
   return recipe;
 }
 
+/** Only unposted, awake adults. Use the same budget for preview, opening
+ * and replacement. A waiting site keeps its reservation. */
+function spareHands(snap: ProductionSnapshot) {
+  if (!snap.shift) return 0;
+  const onWorks = snap.works.works.reduce((sum, w) => sum + (w.workers ?? 0), 0);
+  return freeWorkers(snap.workforce, snap.shift.assigned, snap.shift.attending, onWorks);
+}
+
+function checkCrew(level: WorkLevel, wanted: number, spare: number) {
+  const max = Math.min(WORK_CREWS[level - 1]!, spare);
+  if (!Number.isInteger(wanted) || wanted < 0 || wanted > max)
+    throw new CommandError('workforce_invalid', notices.worksCrewAvailable(max));
+}
+
+async function currentTerms(
+  client: pg.PoolClient, snap: ProductionSnapshot, playerId: string, archetypes: Archetype[], learned: string[],
+) {
+  const engineer = await postedRoll(client, 'engineer', snap.bodyId, playerId);
+  return constructionTerms(governancePrivileges(archetypes).industrialDuration, engineer,
+    snap.trades.active?.engineer ?? 0, snap.pyramid.actives, learned);
+}
+
+async function quoteConstruction(
+  client: pg.PoolClient, playerId: string, bodyId: string, nowMs: number, timeScale: number,
+  archetypes: Archetype[], level: WorkLevel, workers: number,
+) {
+  const snap = await loadProductionSnapshot(client, bodyId, nowMs);
+  if (!snap) throw new CommandError('not_found', notices.planetNotFound);
+  const available = spareHands(snap);
+  checkCrew(level, workers, available);
+  const { rows } = await client.query<{ node_key: string }>(
+    'SELECT node_key FROM tech_unlocks WHERE body_id=$1 AND node_key=ANY($2::text[])', [bodyId, PREFABRICATION]);
+  const terms = await currentTerms(client, snap, playerId, archetypes, rows.map(r => r.node_key));
+  const day = GAME_DAY_SECONDS * 1000 / Math.max(timeScale, 1e-9);
+  const signed = { level, dayMs: day, industry: terms.industry, engineer: terms.engineer };
+  const { totalMs } = constructionPace(level, terms, workers, day);
+  return { totalMs, signed, available: available - workers };
+}
+
 /** Place un bâtiment (GB §18 phase 2) : coût + tuile + chantier + événement. */
 export async function placeBuilding(
   pool: pg.Pool,
@@ -1172,15 +1223,15 @@ export async function placeBuilding(
   bodyId: string,
   buildingKey: BuildingKey,
   tileIndex: number | null,
-  opts: { nowMs?: number; timeScale?: number; recipe?: string | null } = {},
+  opts: { nowMs?: number; timeScale?: number; recipe?: string | null; workers?: number } = {},
 ): Promise<{ buildingId: string; completesAt: Date | null }> {
   const timeScale = opts.timeScale ?? 1;
   const def = BUILDINGS[buildingKey];
   if (!def) throw new CommandError('not_found', notices.unknownBuilding(buildingKey));
   return orderTransaction(pool, async (client) => {
+    const planet = await loadOwnedPlanet(client, playerId, bodyId);
     const nowMs = opts.nowMs ?? Date.now();
     await chartInstant(client, nowMs);
-    const planet = await loadOwnedPlanet(client, playerId, bodyId);
     if (buildingKey === 'wind_turbine' && manufactured(planet.config))
       throw new CommandError('unbuildable', notices.turbineNeedsWind);
     if (planet.tiles === 0) {
@@ -1232,38 +1283,11 @@ export async function placeBuilding(
     if (buildingKey === 'mine') await followWorks(client, bodyId, nowMs);
     const recipe = await validateRecipe(client, bodyId, buildingKey, opts.recipe ?? null);
 
-    // Workforce par défaut : 0,7 × optimal si la population le permet
-    // [TUNE — réglable ensuite ; le point idéal E(0,7) = 1].
-    // Emploi universel (BB) : toute nouvelle unité, industrie ou service,
-    // reçoit par défaut le point doux 0,7 si les actifs sont disponibles.
-    const { rows: wf } = await client.query(
-      'SELECT COALESCE(sum(workforce), 0)::int AS assigned FROM buildings WHERE body_id = $1',
-      [bodyId],
-    );
-    const { rows: pyrRow } = await client.query(
-      `SELECT population, pop_children, pop_seniors FROM bodies WHERE id = $1`,
-      [bodyId],
-    );
-    const actives = Math.max(
-      0,
-      Number(pyrRow[0]?.population ?? 0) -
-        Number(pyrRow[0]?.pop_children ?? 0) -
-        Number(pyrRow[0]?.pop_seniors ?? 0),
-    );
-    const workforce = Math.max(
-      0,
-      Math.min(
-        Math.round(
-          0.7 * jobsOptimal(buildingKey, 1, Number(pyrRow[0]?.population ?? 0)),
-        ),
-        Math.floor(actives) - wf[0].assigned,
-      ),
-    );
-
-    const hours = BUILD_HOURS_BY_LEVEL[0] * governancePrivileges(archetypes).industrialDuration *
-      (1 - await postedRoll(client, 'engineer', bodyId, playerId));
-    const buildMs = (hours * 3_600_000) / Math.max(timeScale, 1e-9);
-    const totalMs = Math.max(1, Math.round(buildMs));
+    // Crew first, then the future building's ordinary 0.7 shift from the remainder.
+    const workers = opts.workers ?? 0;
+    const { totalMs, signed, available } = await quoteConstruction(
+      client, playerId, bodyId, nowMs, timeScale, archetypes, 1, workers);
+    const workforce = Math.min(available, Math.round(0.7 * jobsOptimal(buildingKey, 1, Number(planet.population))));
     const { rows: created } = await client.query<{ id: string }>(
       `INSERT INTO buildings (body_id, key, level, tile_index, status, recipe, workforce, config)
        VALUES ($1, $2, 1, $3, 'constructing', $4, $5, $6::jsonb)
@@ -1274,7 +1298,7 @@ export async function placeBuilding(
     );
     const buildingId = created[0]!.id;
     await startWork(client, {
-      bodyId, buildingId, kind: 'build', climate: planet.climate, cost: def.placementCost, totalMs, nowMs,
+      bodyId, buildingId, kind: 'build', climate: planet.climate, cost: def.placementCost, totalMs, nowMs, signed, workers,
     });
     await recomputePlanetRates(client, bodyId, nowMs);
     return { buildingId, completesAt: await endOfWorks(client, buildingId) };
@@ -1531,31 +1555,15 @@ export async function setBuildingSettings(
     ) {
       throw new CommandError('workforce_invalid', notices.useWholeNumbersSetWorkers);
     }
-    const { rows: wf } = await client.query(
-      `SELECT COALESCE(sum(workforce), 0)::int AS assigned FROM buildings
-       WHERE body_id = $1 AND id <> $2`,
-      [bodyId, buildingId],
-    );
-    // v2 (chunk BB) : la main-d'œuvre assignable = les ACTIFS seuls.
-    const { rows: pyrRow } = await client.query(
-      `SELECT population, pop_children, pop_seniors FROM bodies WHERE id = $1`,
-      [bodyId],
-    );
-    const assignable = Math.floor(
-      Math.max(
-        0,
-        Number(pyrRow[0]?.population ?? 0) -
-          Number(pyrRow[0]?.pop_children ?? 0) -
-          Number(pyrRow[0]?.pop_seniors ?? 0),
-      ),
-    );
-    // A departing cohort can leave several existing shifts over budget.
-    // Always permit reductions and unrelated port or trade settings.
-    if (workforce > rows[0].workforce && wf[0].assigned + workforce > assignable) {
-      throw new CommandError(
-        'workforce_invalid',
-        notices.crewAvailable(Math.max(0, assignable - wf[0].assigned)),
-      );
+    // Existing reductions always remain possible, even after a departure.
+    // The shift may not borrow the workers of any open or waiting site.
+    if (workforce > rows[0].workforce) {
+      const snap = await loadProductionSnapshot(client, bodyId, nowMs);
+      if (!snap) throw new CommandError('not_found', notices.planetNotFound);
+      const others = (snap.shift?.assigned ?? 0) - rows[0].workforce;
+      const posted = snap.works.works.reduce((sum, w) => sum + (w.workers ?? 0), 0);
+      const limit = Math.max(0, assignableAdults(snap.pyramid.actives, snap.workforce, posted) - others - posted);
+      if (workforce > limit) throw new CommandError('workforce_invalid', notices.crewAvailable(limit));
     }
     await client.query(
       `UPDATE buildings SET workforce = $2, run_pct = $3,
@@ -1664,7 +1672,7 @@ export async function levelUpBuilding(
   playerId: string,
   bodyId: string,
   buildingId: string,
-  opts: { nowMs?: number; timeScale?: number } = {},
+  opts: { nowMs?: number; timeScale?: number; workers?: number } = {},
 ): Promise<{ completesAt: Date | null; newLevel: number }> {
   const timeScale = opts.timeScale ?? 1;
   return orderTransaction(pool, async (client) => {
@@ -1688,7 +1696,7 @@ export async function levelUpBuilding(
     if (level >= 3) {
       throw new CommandError('max_level', notices.buildingAlreadyMaximumLevel3);
     }
-    const targetLevel = level + 1;
+    const targetLevel = (level + 1) as WorkLevel;
     // Plafond de profondeur roulé par le seed (GB §18) — §2.2b : richesse
     // bonus + union des bâtiments debout (une ruine L3 reste montable L3).
     const availability = await worldTechAvailability(client, {
@@ -1716,11 +1724,9 @@ export async function levelUpBuilding(
       }
     }
     const stepCost = def.levelUpCost[targetLevel - 2]!;
-    const hours = BUILD_HOURS_BY_LEVEL[targetLevel - 1]! *
-      governancePrivileges(archetypes).industrialDuration *
-      (1 - await postedRoll(client, 'engineer', bodyId, playerId));
-    const buildMs = (hours * 3_600_000) / Math.max(timeScale, 1e-9);
-    const totalMs = Math.max(1, Math.round(buildMs));
+    const workers = opts.workers ?? 0;
+    const { totalMs, signed } = await quoteConstruction(
+      client, playerId, bodyId, nowMs, timeScale, archetypes, targetLevel, workers);
     // Montée EN PLACE : la production s'interrompt pendant le chantier
     // [TUNE interp — JOURNAL session 30].
     await client.query(
@@ -1730,7 +1736,7 @@ export async function levelUpBuilding(
        WHERE id = $1`,
       [buildingId, targetLevel, totalMs],
     );
-    await startWork(client, { bodyId, buildingId, kind: 'level', climate: planet.climate, cost: stepCost, totalMs, nowMs });
+    await startWork(client, { bodyId, buildingId, kind: 'level', climate: planet.climate, cost: stepCost, totalMs, nowMs, signed, workers });
     await recomputePlanetRates(client, bodyId, nowMs);
     return { completesAt: await endOfWorks(client, buildingId), newLevel: targetLevel };
   }, worlds.pending);
@@ -1739,9 +1745,10 @@ export async function levelUpBuilding(
 /** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142
  * What stands of a building about to come down, 0 to 1. A building raised a
  * level is whole: only its new parts were under works. */
-function standingShare(work: { kind: string; doneMs: number; totalMs: number } | null): number {
+function standingShare(work: (PacedWork & { kind: string }) | null): number {
   if (work?.kind !== 'build') return 1;
-  return Math.round((work.doneMs / work.totalMs) * 1000) / 1000;
+  const { doneMs, totalMs } = workClock(work);
+  return Math.round((doneMs / totalMs) * 1000) / 1000;
 }
 
 /**
@@ -1840,6 +1847,47 @@ export interface AbandonReceipt {
   clearedAt: string | null;
 }
 
+export type WorkOrder = { action: 'workers'; workers: number } | { action: 'suspend' | 'resume' };
+
+/** A change of pace pays the old line first. An order names the work, so it
+ * cannot be applied by accident to the next level of the same building. */
+export async function commandWork(
+  pool: pg.Pool, playerId: string, bodyId: string, workId: string, order: WorkOrder, clock?: number,
+) {
+  return orderTransaction(pool, async client => {
+    await loadOwnedPlanet(client, playerId, bodyId);
+    const nowMs = clock ?? Date.now();
+    const snap = await recomputePlanetRates(client, bodyId, nowMs);
+    if (!snap) throw new CommandError('not_found', notices.planetNotFound);
+    const id = workId.toLowerCase();
+    const w = snap.works.works.find(site => site.id === id);
+    if (!w) {
+      const closed = await client.query(
+        `SELECT 1 FROM works WHERE body_id=$1 AND id=$2::uuid AND closed_at IS NOT NULL
+         UNION ALL SELECT 1 FROM buildings WHERE body_id=$1 AND (config->'completedWorks') ? ($2::uuid)::text
+         LIMIT 1`, [bodyId, id]);
+      if (closed.rowCount) throw new CommandError('not_available', notices.worksAlreadyFinished);
+      throw new CommandError('not_found', notices.worksNotFound);
+    }
+    if (workDone(w)) throw new CommandError('not_available', notices.worksAlreadyFinished);
+    if (!w.signed || w.kind === 'generic') throw new CommandError('not_available', notices.constructionOnly);
+    if (order.action === 'workers') {
+      if (w.state === 'suspended') throw new CommandError('not_available', notices.worksSuspended);
+      checkCrew(w.signed.level, order.workers, spareHands(snap) + (w.workers ?? 0));
+      await client.query('UPDATE works SET workers=$2, requested_workers=$2 WHERE id=$1', [id, order.workers]);
+    } else {
+      const suspend = order.action === 'suspend';
+      if (suspend === (w.state === 'suspended')) return { state: w.state, workers: w.workers };
+      await client.query(
+        `UPDATE works SET state=$2, workers=0, requested_workers=0, waiting_for='{}', turn_at=NULL WHERE id=$1`,
+        [id, suspend ? 'suspended' : 'waiting']);
+    }
+    const after = await recomputePlanetRates(client, bodyId, nowMs);
+    const next = after!.works.works.find(site => site.id === id)!;
+    return { state: next.state, workers: next.workers };
+  }, worlds.pending);
+}
+
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143
  * Gives a work up. The same order again answers the same receipt and credits
  * nothing: it names the work, which ends once. */
@@ -1851,8 +1899,8 @@ export async function abandonWork(
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<AbandonReceipt> {
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
     await loadOwnedPlanet(client, playerId, bodyId);
+    const nowMs = opts.nowMs ?? Date.now();
     const { rows: [row] } = await client.query(
       'SELECT building_id,receipt FROM works WHERE id=$1 AND body_id=$2 FOR UPDATE', [workId, bodyId]);
     if (!row) throw new CommandError('not_found', notices.worksNotFound);
@@ -1874,7 +1922,7 @@ export async function abandonWork(
         [row.building_id]);
     }
     const receipt: AbandonReceipt = { buildingId: row.building_id, kind: work.kind, returned, clearedAt };
-    await client.query('UPDATE works SET closed_at=$2, receipt=$3, turn_at=NULL WHERE id=$1',
+    await client.query('UPDATE works SET closed_at=$2, receipt=$3, turn_at=NULL, workers=0, requested_workers=0 WHERE id=$1',
       [workId, new Date(nowMs), JSON.stringify(receipt)]);
     await recomputePlanetRates(client, bodyId, nowMs);
     return receipt;

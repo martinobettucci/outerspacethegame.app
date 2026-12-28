@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
+/** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @verifies docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -43,6 +45,67 @@ const confirm = () => screen.all('.unlock-confirm')[0]!;
 const rows = () => screen.all('.level-table tbody tr').map((row) => row.textContent!.replace(/\s/gu, ' '));
 
 describe('PlanetSpends', () => {
+  it.each(['build', 'levelUp'] as const)('quotes a crew for %s without sending it until approval', async kind => {
+    const planet = world({ key: 'mine' }, { freeWorkers: 25 });
+    planet.tech.construction = { industry: 0.75, engineer: 0.2, trade: 0.1, rank: 0 };
+    planet.tech.available = ['mine', 'smelter', 'prefabrication_1'];
+    planet.tech.maskAllowed = planet.tech.available;
+    planet.tech.unlocked = ['mine'];
+    await open(kind === 'build' ? { kind, building: 'mine', tile: 1, recipe: 'extract:ore' } : { kind, buildingId: 'b' }, planet);
+    const quote = () => words('[data-testid=construction-pace]');
+    expect(quote()).toContain('Normal duration');
+    expect(quote()).toMatch(/25%.*20%/);
+    expect(words('.unlock-review')).not.toMatch(/prefabrication/i);
+    const dial = screen.all('input[type=range]')[0]!;
+    expect(dial.getAttribute('max')).toBe(kind === 'build' ? '20' : '25');
+    const before = words('.unlock-bill'), price = words('.unlock-confirm');
+    await screen.type(dial, '10');
+    expect(quote()).toContain('10k');
+    expect(quote()).toContain('Engineers by trade');
+    expect(words('.unlock-bill')).not.toBe(before);
+    expect(words('.unlock-bill')).toMatch(/a day.*an hour/);
+    expect(words('.unlock-confirm')).toBe(price);
+    expect(screen.orders()).toEqual([]);
+    await screen.speak('fr');
+    expect(quote()).toContain('Durée normale');
+    expect(dial.getAttribute('aria-valuetext')).toBe('10k');
+    expect(words('.unlock-bill')).toContain('par jour');
+    if (kind === 'levelUp') expect(words('.unlock-review')).toContain('reste fermé');
+    await screen.press(confirm());
+    expect(screen.orders()).toMatchObject([{ method: 'POST', path: kind === 'build'
+      ? '/planets/home/build' : '/planets/home/buildings/b/levelup', body: { workers: 10 } }]);
+  });
+  it.each([true, false])('only offers a better post or another industrial voice when already seen (%s)', async known => {
+    const planet = world({}, { freeWorkers: 0 });
+    planet.tech.governingArchetypes = [known ? 'industrialist' : 'civic'];
+    planet.governance = { ...planet.governance, governors: [], max: 1 };
+    planet.tech.construction = { industry: known ? 0.75 : 1, engineer: known ? 0.05 : 0, trade: 0, rank: 0 };
+    await open({ kind: 'build', building: 'mine', tile: 1, recipe: 'extract:ore' }, planet);
+    if (!known) {
+      expect(screen.all('[data-testid=pace-hints]')).toHaveLength(0);
+      return;
+    }
+    const hints = () => words('[data-testid=pace-hints]');
+    expect(hints()).toMatch(/industrial.*20%/i);
+    expect(hints()).toMatch(/engineer.*dock/i);
+    await screen.speak('fr');
+    expect(hints()).toMatch(/industriel.*20\s*%/i);
+    expect(hints()).toMatch(/ingénieur.*quai/i);
+  });
+  it('only names the next visible study and explains the lower bound', async () => {
+    const planet = world({}, { freeWorkers: 20 });
+    planet.tech.construction = { industry: 0.5, engineer: 0.3, trade: 0.1, rank: 1 };
+    planet.tech.available = ['smelter', 'prefabrication_1', 'prefabrication_2', 'prefabrication_3'];
+    planet.tech.maskAllowed = planet.tech.available;
+    planet.tech.unlocked = ['smelter', 'prefabrication_1'];
+    await open({ kind: 'build', building: 'mine', tile: 1, recipe: 'extract:ore' }, planet);
+    expect(words('[data-testid=pace-hints]')).toMatch(/Prefabrication II\b/);
+    expect(words('.unlock-review')).not.toContain('Prefabrication III');
+    await screen.type(screen.all('input[type=range]')[0]!, '20');
+    expect(words('[data-testid=construction-pace]')).toContain('1 h 30 min in game');
+    expect(words('[data-testid=construction-pace]')).toMatch(/minimum/i);
+    expect(screen.all('[data-testid=pace-hints]')).toHaveLength(0);
+  });
   it('switches the open review from a timed stop to the ship’s instant change', async () => {
     const planet = world({ key: 'mine', recipe: 'extract:ore' });
     planet.tech.governingArchetypes = ['industrialist'];

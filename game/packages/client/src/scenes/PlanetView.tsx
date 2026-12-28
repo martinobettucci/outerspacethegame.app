@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -75,7 +76,8 @@ import { ColonyGrant } from '../components/ColonyGrant';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”, §P2 “Isometric planet view”/“Building catalog”/“Industry” and §P2.pop; docs/GAME_BOOK.md §9/§10/§17/§18/§26; docs/DESIGN_GUIDE.md §3/§5/§6; docs/ASSET_PIPELINE.md §1–§3; docs/DESIGN_SYSTEM_APP.md §5/§5.1. */
 import { enablesMachining, ProductionRow } from '../components/Machining';
-import { StillWorks } from '../components/WorksAccount';
+import { StillWorks, worksName } from '../components/WorksAccount';
+import { WorkRow, type SiteCommand } from '../components/ConstructionPace';
 import {ShiftReadings} from '../school/shipLog.ts';
 import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
 import { lazy,Suspense,useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -112,6 +114,7 @@ import { useAudio } from '../audio/useAudio.tsx';
 import { ALL_RESOURCE_IDS, BUILDINGS, GENERIC_MINE, INNATE_TRADABLE, TECH_NODES, discountedUnlockCost } from '@atg/shared';
 import { CardHand, type CardAction } from '../components/CardHand.tsx';
 import { FirstMineNotice } from '../components/FirstMineNotice';
+import { reservedPosts } from '../components/shiftScope';
 import { EfficiencyCurve } from '../components/EfficiencyCurve.tsx';
 import { StorageCurve } from '../components/StorageCurve';
 import { SignalState } from '../components/SignalState';
@@ -217,6 +220,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     chooseSite(id);
   }
   const [notice, setNotice] = useState<SiteNotice | null>(null);
+  const [workBusy, setWorkBusy] = useState(false);
+  const changingWork = useRef(false);
   const [statsOpen, setStatsOpen] = useState(false);
   const [project, setProject] = useState<Programme | null>(null);
   const [techOpen, setTechOpen] = useState(false);
@@ -560,6 +565,21 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       place?.scrollIntoView({ block: 'start', behavior: 'instant' });
     });
   };
+  const workOrder: SiteCommand = async (id, order) => {
+    if (changingWork.current) return;
+    changingWork.current = true;
+    setWorkBusy(true);
+    try {
+      const result = await api.commandWork(planetId, id, order);
+      setNotice({ work: result.state, workers: result.workers });
+    } catch (error) {
+      setNotice({ error });
+    } finally {
+      await refresh();
+      changingWork.current = false;
+      setWorkBusy(false);
+    }
+  };
   const usedTiles = occupiedLots(planet.buildings, planet.tiles).size;
   const sites=siteCodes(planet.buildings);
   const activeBuildingWorks = planet.buildings.filter((building) => building.completesAt !== null || !!building.works);
@@ -686,37 +706,40 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 />
               ))}
               {activeBuildingWorks.map((building) => (
-                <button
-                  key={building.id}
-                  type="button"
-                  onClick={()=>{setSelectedCard(null);setSelectedBuildingId(building.id);locate({id:building.id})}}
-                  aria-label={`${legends.inspect} ${siteName(lang, building)} ${term(lang,building.status)}${activeBuildingWorks.some(other=>other.id!==building.id&&other.key===building.key&&other.status===building.status)?' · '+sites.get(building.id):''}`}
-                  aria-description={(lang==='fr'?'Emplacement ':'Site ')+sites.get(building.id)}
-                  data-work-site={sites.get(building.id)}
-                >
-                  {building.works?.kind !== 'generic' && building.recipe !== GENERIC_MINE.recipe && building.recipe && routeResources(building.recipe).length > 0 && (
-                    <span
-                      className="planet-active-works__resources"
-                      aria-label={`${legends.resourcesHandled} ${handledResources(lang, building.recipe)}`}
-                    >
-                      {routeResources(building.recipe).map((resource) => (
-                        <ResourceIcon key={resource} resource={resource} size={18} />
-                      ))}
-                    </span>
-                  )}
-                  {building.works && !building.completesAt ? (
-                    <StillWorks works={building.works} lang={lang}
-                      label={`${sites.get(building.id)} · ${siteName(lang, building)} · ${levelMark(lang, building.upgradeTo ?? building.level)}`}
-                    />
-                  ) : (
-                    <OperationTimer
-                      completesAt={building.completesAt!}
-                      label={`${sites.get(building.id)} · ${siteName(lang, building)} · ${levelMark(lang, building.upgradeTo ?? building.level)}`}
-                      tone={building.status === 'demolishing' ? 'danger' : 'warning'}
-                      compact
-                    />
-                  )}
-                </button>
+                <WorkRow key={building.id} name={worksName(building, lang)} lang={lang}
+                  work={building.works} busy={workBusy} onOrder={workOrder}
+                  onAbandon={workId => setAsked({ kind: 'abandon', buildingId: building.id, workId })}>
+                  <button
+                    type="button"
+                    onClick={()=>{setSelectedCard(null);setSelectedBuildingId(building.id);locate({id:building.id})}}
+                    aria-label={`${legends.inspect} ${siteName(lang, building)} ${term(lang,building.status)}${activeBuildingWorks.some(other=>other.id!==building.id&&other.key===building.key&&other.status===building.status)?' · '+sites.get(building.id):''}`}
+                    aria-description={(lang==='fr'?'Emplacement ':'Site ')+sites.get(building.id)}
+                    data-work-site={sites.get(building.id)}
+                  >
+                    {building.works?.kind !== 'generic' && building.recipe !== GENERIC_MINE.recipe && building.recipe && routeResources(building.recipe).length > 0 && (
+                      <span
+                        className="planet-active-works__resources"
+                        aria-label={`${legends.resourcesHandled} ${handledResources(lang, building.recipe)}`}
+                      >
+                        {routeResources(building.recipe).map((resource) => (
+                          <ResourceIcon key={resource} resource={resource} size={18} />
+                        ))}
+                      </span>
+                    )}
+                    {building.works && !building.completesAt ? (
+                      <StillWorks works={building.works} lang={lang}
+                        label={`${sites.get(building.id)} · ${siteName(lang, building)} · ${levelMark(lang, building.upgradeTo ?? building.level)}`}
+                      />
+                    ) : (
+                      <OperationTimer
+                        completesAt={building.completesAt!}
+                        label={`${sites.get(building.id)} · ${siteName(lang, building)} · ${levelMark(lang, building.upgradeTo ?? building.level)}`}
+                        tone={building.status === 'demolishing' ? 'danger' : 'warning'}
+                        compact
+                      />
+                    )}
+                  </button>
+                </WorkRow>
               ))}
               {production.map(({ ticket, label }) => (
                 <button
@@ -842,7 +865,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 }}
                 triadNudge={planet.triadNudge}
                 workforceAssignable={planet.workforceAssignable}
-                workforceAssigned={planet.buildings.reduce((n, site) => n + site.workforce, 0)}
+                workforceAssigned={reservedPosts(planet)}
                 maxLevelBySeed={planet.tech.maxLevel[b.key] ?? 3}
                 onClose={() => setSelectedBuildingId(null)}
                 interior={hasInterior(b) ? room.panel : undefined}
@@ -918,6 +941,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 onGenericMine={() => setAsked({ kind: 'generic', buildingId: b.id })}
                 onLevelUp={() => setAsked({ kind: 'levelUp', buildingId: b.id })}
                 onDemolish={() => setAsked({ kind: 'demolish', buildingId: b.id, holderId: b.holder?.id })}
+                onWork={workOrder} workBusy={workBusy}
                 onAbandon={(workId) => setAsked({ kind: 'abandon', buildingId: b.id, workId })}
               />
             );

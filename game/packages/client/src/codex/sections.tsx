@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §10.94 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
@@ -111,6 +112,9 @@ export { defaultSectionFor } from './route';
 import { powerNumber } from '../i18n/powerLabels';
 import { skyMinute } from '../i18n/skyLabels';
 import { formatPeople } from '../i18n/displayUnits';
+import { PREFABRICATION, PREFABRICATION_SAVING, SCHOOL, WORK_CREWS, WORK_CREW_SAVING, WORK_MIN_DURATION } from '@atg/shared';
+import { constructionGuide } from '../i18n/construction';
+import { visibleStudies } from '../unlock/worksForecast';
 import { useBook } from './language';
 import { Passage } from './help';
 import { CODEX_FACTS } from './facts.ts';
@@ -443,13 +447,39 @@ function PowerGuide() {
   );
 }
 
+function ConstructionGuide({ studies, trades }: { studies: ReturnType<typeof visibleStudies>; trades: boolean }) {
+  const { lang, pct } = useBook();
+  const copy = constructionGuide[lang];
+  return (
+    <div data-part="construction-guide">
+      <p>{copy.people(pct(WORK_CREW_SAVING), pct(WORK_MIN_DURATION))}</p>
+      <h4>{copy.crew}</h4>
+      <ul className="ls-codex-facts">
+        {WORK_CREWS.map((size, i) => <Fact key={i} label={levelMark(lang, i + 1)} value={formatPeople(lang, size)} />)}
+      </ul>
+      {trades && <p>{copy.trade(pct(SCHOOL.maxPct / 100), pct(SCHOOL.saturationPct / 100))}</p>}
+      {studies.length > 0 && <>
+        <p>{copy.study}</p>
+        <ul className="ls-codex-facts">
+          {studies.map(key => <Fact key={key} label={titleTerm(lang, key)}
+            value={pct((PREFABRICATION.indexOf(key) + 1) * PREFABRICATION_SAVING)} />)}
+        </ul>
+      </>}
+      <p>{copy.edit}</p>
+      <p>{copy.stop}</p>
+      <p>{copy.resume}</p>
+    </div>
+  );
+}
+
 function BuildingsBody({ planetId }: CodexBodyContext) {
   const { c, lang, extra } = useBook();
   const [available, setAvailable] = useState<
     | { kind: 'none' }
     | { kind: 'loading' }
     | { kind: 'error' }
-    | { kind: 'ready'; keys: string[]; quote: PlanetDetail['colony']; habitat: boolean; yard: boolean }
+    | { kind: 'ready'; planet: string; keys: string[]; quote: PlanetDetail['colony']; habitat: boolean; yard: boolean;
+        studies: ReturnType<typeof visibleStudies>; trades: boolean }
   >(planetId ? { kind: 'loading' } : { kind: 'none' });
   useEffect(() => {
     if (!planetId) {
@@ -465,7 +495,10 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
           !cancelled &&
           setAvailable({
             kind: 'ready',
+            planet: d.id,
             keys: d.tech.available,
+            studies: visibleStudies(d.tech),
+            trades: !!d.peoples?.trades,
             quote: d.colony,
             habitat: !!d.civil?.artificial,
             yard:
@@ -479,6 +512,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
     };
   }, [planetId]);
 
+  const local = available.kind === 'ready' && available.planet === planetId ? available : null;
   const entries =
     available.kind === 'ready'
       ? CODEX_BUILDING_KEYS.filter(
@@ -503,6 +537,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <Passage topic="works" />
       <p>{c.buildings.worksGoods(WORK_START_HOURS, WORK_KEPT_DAYS)}</p>
       <p>{c.buildings.worksStop}</p>
+      <ConstructionGuide studies={local?.studies ?? []} trades={!!local?.trades} />
       <p>{c.buildings.worksAbandon(ABANDON_RETURN * 100, DEMOLISH_HOURS)}</p>
       <p>{c.buildings.demolishReview(DEMOLISH_REFUND_RATIO * 100, DEMOLISH_HOURS)}</p>
       <p>{c.buildings.localOrders}</p>

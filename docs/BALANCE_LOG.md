@@ -3159,3 +3159,73 @@ has 3.75 left. Filling costs 66.9375, above that payer's tank. Taking
 only enough to return empty costs 40.1625. At 240 pc even the empty hot
 S arrives dry and needs 71.4 to return. A matching fuel cannot buy
 itself and an unreachable port makes no sale. No change to flight.
+
+## Round 63. Time and hands on a building (O5.35, O5.37) [TUNE]
+
+**What to spend a free shift on.** For levels 1, 2 and 3 use 20, 50 and
+100 adults. They are close to two fifths of the posts of an ordinary mine
+(50, 120, 250). At 10, 25 and 50 a starter could open six fully staffed
+crews of the first size alongside three normal mines. At 35, 84 and 175
+three such mines would already lack 19 adults. With the chosen sizes
+three mine crews and three works use 165 of the opening 191 adults.
+An adult here is one simulation seat.
+
+At fraction x of a full crew, take q = 2x/(1+x), capped at one.
+A quarter of the crew saves 12%, half saves 20%, three quarters 25.71%
+and the full crew 30%. A straight line would give the last half as much
+as the first. A small colony needs a useful gain from a few free hands.
+Multiply by a second reduction of q times the engineer benefit of §4.4:
+zero when nobody helps, half the 10% ceiling at 30% engineers with a
+full crew, the full gain at 60%. Count trained adults, never pupils.
+
+**Opening trial.** `shared/src/balance/constructionRound.test.ts` replays
+the opening, the staffing cost and the industrial limit. On 256 mixed
+starters (starterWorld, indices 0 to 255),
+order three mines on different deposits together. Only the works draw
+ore during the trial, with no external supply. The stores have 100 to
+130 T of ore and no light steel. Each run of advanceWorks finishes all
+768 sites with no stop. Three empty crews take 6 hours, three full crews
+4.2 hours. With one industrial voice those times are 4.5 and 3.15 hours.
+The three sites together still use exactly 24 T. Neither starts with a
+free rank. The smelter branch is present on all 256 worlds.
+
+**Time and daily flow.** A mine costs 8, 24 and 48 T of ore. Read game
+hours and T per game day at that pace, before clock rounding. The large
+world has 8,000 residents including 4,000 adults. Each line with trades
+uses a full crew.
+
+| Crew, engineers by trade, rank, industrial voices, character | Fraction before floor | Hours at each level | Ore per day at each level |
+|---|---:|---|---|
+| None | 1 | 6 / 24 / 72 | 32 / 24 / 16 |
+| Half | .8 | 4.8 / 19.2 / 57.6 | 40 / 30 / 20 |
+| Full | .7 | 4.2 / 16.8 / 50.4 | 45.71 / 34.29 / 22.86 |
+| Full, 1,200, I | .63175 | 3.7905 / 15.162 / 45.486 | 50.65 / 37.99 / 25.33 |
+| Full, 2,400, III | .5355 | 3.213 / 12.852 / 38.556 | 59.76 / 44.82 / 29.88 |
+| Full, 2,400, III, one, 20% | .3213 | 1.9278 / 7.7112 / 23.1336 | 99.60 / 74.70 / 49.80 |
+| Full, 2,400, III, two, 20% | .25704 | 1.54224 / 6.16896 / 18.50688 | 124.49 / 93.37 / 62.25 |
+| Full, 2,400, III, three, 20% | .2142 | 1.5 / 6 / 18 | 128 / 96 / 64 |
+| Full, 2,400, III, three, 30% | .187425 | 1.5 / 6 / 18 | 128 / 96 / 64 |
+
+The quarter binds with three voices and a good engineer. The strongest
+combination would otherwise take 5.34 times the daily flow. The floor
+limits it to four times. Suspension takes zero at every setting.
+
+**The alternative job.** Move a whole crew out of a second mine at its
+best setting for the faster build interval. Compare equal levels, ideal
+deposits, G = 1, no other modifiers, the ordinary efficiency curve.
+At population 350 the donor falls from 35 / 84 / 175 to 15 / 34 / 75.
+The loss over the interval is 0.84 / 7.11 / 40.28 T. Early service of
+the new level at its best brings 0.75 / 6 / 36 T before the ordinary
+end. Stripping the other shift loses at each level. At population 8,000
+the donor starts at 70 / 168 / 350. Its loss is 0.26 / 2.27 / 12.65 T.
+A full crew there takes 0.5%, 1.25% or 2.5% of the adults. The player
+makes the transfer explicitly. No job is stripped on starting works.
+
+**Study.** Three successive common studies after the smelter, tiers 2,
+3, 4. Pay 24 / 60 / 120 T of ore, 8 / 20 / 40 T of light steel and
+0 / 10 / 20 T of silicon before discounts for 5 / 10 / 15% total.
+The first asks for 0.8 day of an ideal first smelter. The three together
+ask for 6.8 days and 204 T of ore besides the ore smelted. A first
+shipyard and its study compete for 60 T of that steel. The ranks cost
+enough to postpone while the player builds a fleet. No extra seed draw
+can break the chain or change an older discovery.

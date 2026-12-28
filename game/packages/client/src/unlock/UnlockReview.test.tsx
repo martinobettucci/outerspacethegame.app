@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
+/** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/MANUAL_PLAN.md §10.76 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -39,6 +41,28 @@ const confirm = () => screen.all('.unlock-confirm')[0]!;
 const words = (selector: string) => (screen.all(selector)[0]?.textContent ?? '').replace(/\s/gu, ' ');
 
 describe('UnlockReview', () => {
+  it.each(['prefabrication_1', 'prefabrication_2', 'prefabrication_3'] as const)(
+    'explains %s as a cumulative study without a second order', async node => {
+      const first = world({}, { unlocked: [...TECH_NODES[node].prerequisites] });
+      const { pay } = await open({ first, node });
+      const gain = Number(node.at(-1)) * 5;
+      expect(words('[data-part=about]')).toContain(gain + '% in total');
+      expect(words('[data-part=grant]')).toContain('takes effect at once on Aube');
+      expect(screen.all('[data-part=build], [data-part=site]')).toHaveLength(0);
+      expect(words('.unlock-review')).not.toMatch(/colonizer|spaceport|plot/i);
+      await screen.speak('fr');
+      expect(words('[data-part=about]')).toContain(gain + ' % au total');
+      expect(words('.unlock-confirm')).toContain('Préfabrication');
+      await screen.press(confirm());
+      expect(pay).toHaveBeenCalledTimes(1);
+    });
+  it('shows all three savings in the technology chart', async () => {
+    screen = await mountScreen(<TechTree planet={world()} onClose={() => {}} onUnlock={() => {}} />);
+    for (const [rank, gain] of [['I', 5], ['II', 10], ['III', 15]] as const) {
+      await screen.press(screen.find('button', new RegExp('^Prefabrication ' + rank + '\\b', 'i')));
+      expect(words('.tech-dossier__description')).toContain(gain + '% in total');
+    }
+  });
   it('says what the thing is for and what it changes before its price (§14.139)', async () => {
     await open();
     const [about, price] = screen.all('[data-part="about"], [data-part="price"]');

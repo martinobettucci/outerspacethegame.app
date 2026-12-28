@@ -6,6 +6,8 @@
 
 ## [Non publié]
 
+- Vous voyez ce qui raccourcit vos chantiers et les matières qu’ils prennent chaque jour. Vous pouvez y affecter des adultes libres, étudier la préfabrication et suspendre ou reprendre les travaux sans perdre ce qui est construit.
+
 - Au port, vous entrez les prix et les réserves en kilos, au gramme près. Les provisions se vendent au poids, avec un prix pour 100 kg. Les tarifs proposés pour les fournitures et les réparations incluent une marge de 19 %. Vos prix restent inchangés (O3.13).
 
 - Sur la carte, ouvrez le bulletin météo des mondes à portée d’un télescope en service de niveau 2 ou plus, même si on vous en partage la vue.
@@ -14,6 +16,7 @@
 - Dans le panneau du dépôt, choisissez « Entrer » pour voir les stocks et la place libre. Sélectionnez une cuve pour examiner son contenu. Les autres bâtiments indiquent si leur intérieur est encore fermé.
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 - Ouvrez le journal d’une sonde pour revoir sur la carte ce qu’elle a vu et à quelle date. Si vous perdez la sonde, son journal disparaît avec elle.
+
 
 - Avant de changer la production, vous voyez si le changement est immédiat ou combien de temps le bâtiment s’arrête. Les industriels accordent un changement immédiat par monde toutes les 24 heures de jeu.
 

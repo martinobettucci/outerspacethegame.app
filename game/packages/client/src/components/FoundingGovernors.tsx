@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §11 | docs/FLIGHT.md §7 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** The preview of the appointments that a founding makes by itself. The list
  * comes from the rule that the server applies, and each line reads like the
@@ -5,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import {
   characterTerm, effectiveMask, foundingGovernors, governanceMultiplier, GOVERNORS_MAX, RARITY_TIER_INDEX,
-  ROLE_TO_ARCHETYPE, TECH_NODES, type NpcRole, type PlanetSize, type Rarity,
+  ROLE_TO_ARCHETYPE, councilNode, type NpcRole, type PlanetSize, type Rarity,
 } from '@atg/shared';
 import { api, type ShipView } from '../api';
 import { term } from '../i18n/catalogue';
@@ -59,7 +60,7 @@ export function GovernorList({ world, size, ships, roster, failed }: Founding & 
         ))}
         <span className="insp-line">→ {archetypes.map((key) => term(lang, key)).join(' + ')} · G ×{routeValue(g, lang)}</span>
         <GovernanceMask lost={[]}
-          allowed={[...effectiveMask(archetypes)].filter((key) => TECH_NODES[key].kind !== 'accessory').length} />
+          allowed={[...effectiveMask(archetypes)].filter(councilNode).length} />
       </div>;
     })}
     <p>{words.change}</p>

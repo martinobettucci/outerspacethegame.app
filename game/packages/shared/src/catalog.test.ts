@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
+/** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
@@ -124,12 +126,14 @@ describe('complétude des catalogues (GB §24/§25, DG §5.1/§8.1/§10.1)', () 
 });
 
 describe('arbre technologique (GB §18, DG §5)', () => {
-  it('84 nœuds : 31 bâtiments + 6 cartes-unités + colony_program + 46 accessoires', () => {
+  it('87 nœuds dont 31 bâtiments, 6 cartes-unités, colony_program, 46 accessoires et 3 études', () => {
     const kinds = ALL_TECH_KEYS.map((key) => TECH_NODES[key].kind);
     expect(kinds.filter((kind) => kind === 'building')).toHaveLength(31);
     expect(kinds.filter((kind) => kind === 'unit_card')).toHaveLength(6);
     expect(kinds.filter((kind) => kind === 'program')).toHaveLength(1);
     expect(kinds.filter((kind) => kind === 'accessory')).toHaveLength(46);
+    expect(kinds.filter((kind) => kind === 'study')).toHaveLength(3);
+    expect(kinds).toHaveLength(87);
   });
 
   it('la clinique est T2, apolitique, unique et dépend du lab', () => {

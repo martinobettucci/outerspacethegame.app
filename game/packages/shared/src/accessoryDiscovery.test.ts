@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
+/** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
+import { PREFABRICATION } from './constructionPace.js';
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
@@ -72,12 +75,15 @@ describe('the draw of a world', () => {
     for (const [kind, rho] of [['starter', 0], ['wild', 0], ['bonus', 0.25], ['bonus', 0.8]] as const)
       for (let i = 0; i < 250; i++) {
         const { maxLevel } = planetTechAvailability(`dna-golden:${kind}:captain-${i}`, rho);
-        // The two opening designs have no draw on the old branches. Keep
-        // the original fingerprint over exactly the original catalogue.
+        // The opening designs and Prefabrication add nothing to the old draws.
+        // Keep the original fingerprint over exactly the original catalogue.
+        for (const study of PREFABRICATION)
+          expect(maxLevel.get(study)).toBe(maxLevel.has('smelter') ? 1 : undefined);
         expect(maxLevel.get('solar_field')).toBe(3);
         expect(maxLevel.get('wind_turbine')).toBe(3);
         digest.update(JSON.stringify([...maxLevel].filter(([key]) =>
-          !key.startsWith('gear_') && key !== 'solar_field' && key !== 'wind_turbine').sort()));
+          !key.startsWith('gear_') && key !== 'solar_field' && key !== 'wind_turbine' &&
+          !PREFABRICATION.some(study => study === key)).sort()));
       }
     expect(digest.digest('hex').slice(0, 16)).toBe('df592a107bf5079a');
   });

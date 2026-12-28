@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { burnFreight } from '../bourse/deadlines.js';
@@ -127,6 +128,10 @@ export async function conquer(c: pg.PoolClient, hold: Hold, worldName: string, n
      UNION SELECT owner_id FROM ships WHERE docked_body_id=$1 AND status='warehoused'`,
     [hold.body_id],
   );
+  // Settle the defenders' works before dividing a store. A sealed world
+  // stays stopped through this calculation and wakes in loseHost.
+  if ((await c.query('SELECT 1 FROM works WHERE body_id=$1 AND closed_at IS NULL LIMIT 1', [hold.body_id])).rowCount)
+    await recomputePlanetRates(c, hold.body_id, nowMs);
   await loseHost(c,hold.body_id,nowMs,'capture');
   await voidExchangeAtPlanet(c, hold.body_id, nowMs, { nextOwner: hold.owner_id, plunder:true });
   // Burn sealed freight before the captured stock is split. Neither a

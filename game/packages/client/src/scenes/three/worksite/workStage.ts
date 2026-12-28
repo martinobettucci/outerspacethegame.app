@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -202,7 +203,7 @@ export async function inspectWorksite(
       const reading = frame.site, now = reading.building, { stage, goal } = progressOf(reading, at);
       const idle = now.status === 'active' && !isGenerator(now.key) && reading.load === 0 ? 'idle' : now.status;
       const next = buildStructure(now.key, now.level, climate, idle, plantRecipe(now),
-        stage === 'finished' ? undefined : { stage, goal, live: true }, cropsOf(now));
+        stage === 'finished' ? undefined : { stage, goal, live: true, suspended: now.works?.state === 'suspended' }, cropsOf(now));
       const machines: Machines | undefined = next.userData.machines;
       const tall = new T.Box3().setFromObject(next, true).max.y;
       next.position.set(houseX, 0.061, 0);
@@ -227,7 +228,7 @@ export async function inspectWorksite(
         disposeTree(stores);
         stores = undefined;
       }
-      if (machines && reading.staffed) {
+      if (machines && reading.staffed && reading.works) {
         // In front of the stores, then of the machine. A machine that fills its
         // yard leaves them the walkway of the building.
         const front = ready && berth ? equipmentBounds(berth).max.z : 0.27, room = front < 0.37;
@@ -244,8 +245,9 @@ export async function inspectWorksite(
     const height = Math.max(raise(Date.now()), opening.stage === 'finished' ? 0 : surveyed(b.key, opening.goal ?? b.level, plantRecipe(b), cropsOf(b)).top + OVERHEAD);
     /** Covers a change with dust, then makes it. */
     const turnPage = (at: number, dt: number, still: boolean) => {
+      const quiet = still || frame.site.building.works?.state === 'suspended';
       if (houseSignature(frame.site, at) !== shown) {
-        if (still) raise(at);
+        if (quiet) raise(at);
         else {
           if (!dust) {
             dust = dustBurst(seed, height - OVERHEAD);
@@ -256,7 +258,7 @@ export async function inspectWorksite(
           if ((cover += dt) >= DUST.rise) raise(at);
         }
       }
-      if (dust && (still || !dust.tick(dt))) {
+      if (dust && (quiet || !dust.tick(dt))) {
         dust.dispose();
         dust = undefined;
       }
@@ -315,7 +317,7 @@ export async function inspectWorksite(
         actor!.serve?.(cropsOf(frame.site.building) ?? []);
         const weather = frame.site.worldId && (lamps || actor!.group.userData.skyMachine)
           ? skyNow({ id: frame.site.worldId, climate, artificial: orbital }, still) : undefined;
-        drive(seconds, load, still, frame.site.building.status === 'retooling', weather);
+        drive(seconds, load, still, frame.site.building, weather);
         turnPage(still ? Date.now() : heldTime, Math.min(0.1, seconds - elapsed), still);
         elapsed = seconds;
         signal(seconds, weather, still, load);

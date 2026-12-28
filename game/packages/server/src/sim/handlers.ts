@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
@@ -179,15 +180,24 @@ import { evalShipFuel, evalShipSurvival, forgedAsleep, survivalDeadline, transit
 export const constructionComplete: EventHandler = async (client, event) => {
   const buildingId = String(event.payload.buildingId ?? '');
   if (!buildingId) return;
+  // Take the world first. An order ahead of this event may have changed
+  // the due date, suspended the work or accounted for another site since.
   const { rows: [site] } = await client.query(
-    `SELECT body_id FROM buildings WHERE id=$1 AND status='constructing'`, [buildingId]);
+    `SELECT b.body_id FROM buildings b JOIN bodies p ON p.id=b.body_id WHERE b.id=$1 FOR UPDATE OF p`,
+    [buildingId]);
   if (!site) return;
+  const { rows: [work] } = await client.query(
+    `SELECT w.as_of FROM works w JOIN buildings b ON b.id=w.building_id
+      WHERE b.id=$1 AND b.status='constructing' AND date_trunc('milliseconds',b.completes_at)=$2
+        AND w.closed_at IS NULL AND w.state<>'suspended' AND (w.state='running' OR w.done_ms>=w.total_ms)`, [buildingId, event.dueAt]);
+  if (!work) return;
+  const at = Math.max(event.dueAt.getTime(), work.as_of.getTime());
   // @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. The works say whether
   // they are over, not the clock of the event: they may have stopped since.
-  await recomputePlanetRates(client, site.body_id, event.dueAt.getTime());
+  await recomputePlanetRates(client, site.body_id, at);
   const key = await finishSite(client, buildingId, event.dueAt);
   if (!key) return;
-  await recomputePlanetRates(client, site.body_id, event.dueAt.getTime());
+  await recomputePlanetRates(client, site.body_id, at);
   // Réforme colonisation 2026-07-24 (GB §19.3) : un spaceport qui s'active
   // peut compléter la condition du colonisateur offert (si colony_program est
   // déjà déverrouillé). Idempotent, ne concerne que le spaceport.

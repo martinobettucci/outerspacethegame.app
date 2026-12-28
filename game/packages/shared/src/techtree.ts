@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_GUIDE.md §5 | docs/DAT.md §14.112 */
@@ -22,6 +23,7 @@
  * cf. NEVER_CAPPED) : L1 est garanti, L2/L3 restent une chance de seed.
  */
 import { BUILDINGS, type BuildingKey } from './buildings.js';
+import { PREFABRICATION } from './constructionPace.js';
 import { GEAR } from './items.js';
 import type { CostBundle } from './resources.js';
 import { SeededStream } from './rng.js';
@@ -46,11 +48,11 @@ const DRAWN_ACCESSORIES = [
 export type AccessoryNodeKey = `gear_${(typeof DRAWN_ACCESSORIES)[number]}`;
 export const ACCESSORY_NODES = DRAWN_ACCESSORIES.map((key) => `gear_${key}` as const) satisfies AccessoryNodeKey[];
 
-export type TechNodeKey = BuildingKey | UnitCardKey | 'colony_program' | AccessoryNodeKey;
+export type TechNodeKey = BuildingKey | UnitCardKey | 'colony_program' | AccessoryNodeKey | typeof PREFABRICATION[number];
 
 export interface TechNodeDef {
   key: TechNodeKey;
-  kind: 'building' | 'unit_card' | 'program' | 'accessory';
+  kind: 'building' | 'unit_card' | 'program' | 'accessory' | 'study';
   tier: 0 | 1 | 2 | 3 | 4 | 5;
   /** Prérequis (arêtes du DAG). */
   prerequisites: readonly TechNodeKey[];
@@ -125,7 +127,7 @@ const a = (key: AccessoryNodeKey): [AccessoryNodeKey, TechNodeDef] => {
   }];
 };
 
-/** The catalogue key behind a node: a building, a unit, a programme or an item. */
+/** The catalogue name of a building, unit, programme, study or item. */
 export function technologySubject(node: string): string {
   return node.replace(/^(unit|gear)_/, '');
 }
@@ -151,6 +153,12 @@ export const TECH_NODES: Record<TechNodeKey, TechNodeDef> = {
   farm: b('farm', []),
   waterworks: b('waterworks', []),
   smelter: b('smelter', ['mine']),
+  prefabrication_1: { key: 'prefabrication_1', kind: 'study', tier: 2, prerequisites: ['smelter'],
+    politics: null, neverMasked: false, unlockCost: { ore: 24, steel_l: 8 } },
+  prefabrication_2: { key: 'prefabrication_2', kind: 'study', tier: 3, prerequisites: ['prefabrication_1'],
+    politics: null, neverMasked: false, unlockCost: { ore: 60, steel_l: 20, silicon: 10 } },
+  prefabrication_3: { key: 'prefabrication_3', kind: 'study', tier: 4, prerequisites: ['prefabrication_2'],
+    politics: null, neverMasked: false, unlockCost: { ore: 120, steel_l: 40, silicon: 20 } },
   crystal_extractor: b('crystal_extractor', ['mine']),
   refinery: b('refinery', ['crystal_extractor']),
   warehouse: b('warehouse', ['depot']),
@@ -253,6 +261,16 @@ export interface PlanetTechAvailability {
   drawn: ReadonlySet<AccessoryNodeKey>;
 }
 
+/** The smelter branch carries all three successive studies. No extra draw
+ * moves any other node. Also applies after adding a standing smelter. */
+export function withPrefabrication(availability: PlanetTechAvailability): PlanetTechAvailability {
+  if (availability.available.has('smelter')) for (const key of PREFABRICATION) {
+    availability.available.add(key);
+    availability.maxLevel.set(key, 1);
+  }
+  return availability;
+}
+
 /** An accessory has no levels: its host caps the enhanced grade. It can be
  * learned once its host, in the DNA or standing on the world, can reach the
  * level the item asks for, so call this again after adding or raising a host. */
@@ -294,7 +312,7 @@ export function planetTechAvailability(
   };
   for (const key of ALL_TECH_KEYS) {
     const node = TECH_NODES[key];
-    if (node.kind === 'accessory') continue; // its own stream, below
+    if (node.kind === 'accessory' || node.kind === 'study') continue; // resolved after pruning
     const roll = stream.float(); // consommé pour CHAQUE nœud (stabilité)
     const capRoll = stream.weighted(DEPTH_CAP_WEIGHTS);
     // Flux bonus : UN tirage par nœud, conservé ou non (stabilité du flux
@@ -342,7 +360,7 @@ export function planetTechAvailability(
   const drawn = new Set(ACCESSORY_NODES.filter(
     (key) => new SeededStream(seed, `tech-dna:${key}`).float() < chance(TECH_NODES[key].tier),
   ));
-  return withLearnableAccessories({ available: kept, maxLevel, drawn });
+  return withPrefabrication(withLearnableAccessories({ available: kept, maxLevel, drawn }));
 }
 
 /* ------------------------------------------------------------------ */
@@ -378,6 +396,13 @@ export function effectiveMask(governorArchetypes: readonly Archetype[]): Set<Tec
     }
   }
   return out;
+}
+
+/** The council and the public sale disclose the host once. Local studies
+ * and accessories depend on it without changing the terms of a sale. */
+export function councilNode(key: TechNodeKey): boolean {
+  const { kind } = TECH_NODES[key];
+  return kind !== 'accessory' && kind !== 'study';
 }
 
 /** Écarts [TUNE-GAP] du contenu de l'arbre (règle de complétude). */

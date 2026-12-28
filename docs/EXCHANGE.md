@@ -182,14 +182,16 @@ to be individual assets. Ordinary salvage yields materials.
 
 A seller can list an eligible owned world through an owned market. A listing
 discloses tile count, surveyed deposits, installed governors and effective
-governance mask, including the effect of a parked personal ship. Governance
-is checked again before transfer so a permanent change cannot be slipped into
-a sealed sale. A listed world remains inhabited, operational and attackable.
+governance mask, including the effect of a parked personal ship. The list
+names the host for dependent studies and accessories. It discloses no
+local ranks. The market checks governance again before transfer so the
+seller cannot slip a permanent change into a sealed sale. A listed world remains inhabited, operational and attackable.
 A change of owner or loss of the market voids affected listings. Movable
 seller assets are returned before plunder is evaluated. Governors and bound
 building personnel transfer with the world. Population, stock, infrastructure,
-installed defenses and the spent first-colonizer flag stay with it. Personal
-ships and visiting ships retain their owners. Prior permissions and manual
+installed defenses, open works with their crews or suspensions, studies
+and the spent first-colonizer flag stay with it. Personal ships and visiting
+ships retain their owners. Prior permissions and manual
 offers lapse. A sale does not remove a pending restriction or renew a grant.
 The seller's proceeds remain theirs even when the market world itself sells.
 
