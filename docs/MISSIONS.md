@@ -33,7 +33,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/crew-start-u/MISSION.md` | `crew-start` (O5.42, un chantier avec équipe démarre, la reprise rend l’équipe) ; pas de gratuit : essais sur une base à lancer | lancée le 28/12 à 22 h 50 |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/crew-slider-u/MISSION.md` | `crew-slider` (O5.43, un seul curseur pour les équipes, repère et bouton), base 61739ed7 ; pas de gratuit : grands fichiers au-delà du quota de Gemini par minute | lancée le 28/12 à 22 h 58 |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/clear-table-u/MISSION.md` | `clear-table` (O3.16 et O1.107, la table d’échange claire : offres toujours visibles, rien en double), base 9971465b (repo2) ; pas de gratuit : mise en page à regarder en images | lancée le 28/12 à 22 h 55 |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-building-notes-u/MISSION.md` | `oc-building-notes` (O1.106, la seule limite utile de chaque bâtiment, sans chiffre répété) | lancée le 28/12 à 23 h 02 |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-building-notes-u/MISSION.md` | `oc-building-notes` (O1.106, la seule limite utile de chaque bâtiment, sans chiffre répété) | livrée le 28/12 à 23 h 02, à intégrer avec la table des bâtiments (O1.106) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
