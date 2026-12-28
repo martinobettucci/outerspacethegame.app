@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 # O3 · The planetary exchange
 
 Execution contract for [O3](BACKLOG.md#O3) and P4. See [Game Book](GAME_BOOK.md)
@@ -411,20 +412,17 @@ in the tank before signing by hand.
 
 ### 11.5. The fair value
 
-The game proposes a fair value to the owner who sets a rate. It uses the global
-shares of the last census (DESIGN_GUIDE §11.5), nothing local and nothing the
-owner may not know. It is rounded, changes only with the census, and is marked
-as a proposal. Neither the screen, the Codex, a message nor an answer of the
-server says how it is computed or gives its terms. A buyer sees the asked price
-only.
+The game proposes a fair value to the owner who sets a rate. The same
+rules and global reading (DESIGN_GUIDE §11.5) give the same rounded
+proposal on every world. The owner sees it marked as a proposal. The
+screen, manual, messages and replies keep the calculation private. A buyer
+sees the asked price only.
 
-**Weighed by the balance** (O3.13, owner, 2026-12-28; not served yet). Two
-readings are blended, as a weighted geometric mean: the value of the last
-census, and a reference value of each good drawn from the balance rounds (what
-it costs to extract, refine and carry). The reference weighs more than half, 70 %
-to start [TUNE]. A good made scarce or hoarded by a few worlds moves the
-proposal, and never takes it away from the balance. The same proposal serves
-fuel rates, sales and port services. Its origin stays secret as above.
+**Weighed by the balance** (O3.13). Take the weighted geometric mean of
+the last census value and the cost of extracting, refining and carrying the
+good. The cost weighs 90 % [TUNE, BALANCE_LOG Rounds 64–66]. A single
+world emptying or hoarding a good cannot double or halve the rounded
+proposal. One proposal serves fuel rates, sales and port services. Its origin stays secret as above.
 
 ### 11.6. Proof
 
@@ -507,9 +505,9 @@ and is not edited. The owner may return a rate to the proposal. A change of
 owner erases the rates of the former one. No delay separates two changes: the
 signature already protects a captain from a rise.
 
-**The proposal.** Two significant digits [TUNE]. Its computation stays on the
-server and is written in the code only. A captain reads the rates of a world
-from its dock or its orbit, and never learns whether the owner set them.
+**The proposal.** Two significant digits [TUNE]. The server alone computes
+the proposal (§11.5). A captain reads the rates of a world from its dock
+or its orbit, and never learns whether the owner set them.
 
 **Paid by the stock of a world.** The bond of a sale and the fee of a charter
 leave the stock of the owner's world and go to the game. The same split
@@ -651,17 +649,19 @@ whom to serve do not change (DIPLOMACY §4). The owner's own ships never pay.
 **Default.** Landing, berth and parking are free, so that a new port attracts
 visitors. What uses the stock of the host is never given away by default:
 repair, fuel and provisions follow the fair value of what they use (§11.5),
-plus a margin of 10 % for the host [TUNE]. An owner may choose to give a
+plus a margin of 19 % for the host [TUNE, Round 66]. An owner may choose to give a
 service, never by accident.
 
-**In kilograms** (O3.13, owner, 2026-12-28; not served yet). The owner types
-every price of the counter in kilograms, and the visitor chooses provisions in
-kilograms. A reading passes to tonnes from 1 T, like everywhere in the game.
-Provisions are priced for 100 kg, fuel for a unit of the tank, repairs for a
-hull point. The smallest price stays one gram.
+**In kilograms** (O3.13). Owners enter prices and reserves in kilograms.
+Visitors choose provisions in kilograms. Either a comma or a point marks
+the decimal, down to a gram. Read masses in kilograms below 1 T and in
+tonnes from 1 T. A price covers 100 kg of provisions, a unit of the tank,
+a hull point, one landing or a day begun at the quay or in guest parking.
+Anyone buying part of 100 kg pays the same fraction of the price.
+A posted price keeps its value, even when the new reading is below a gram.
 
 **The sale.** The visitor sees the prices before landing, then signs an amount:
-hull points, units of fuel, days. The payment follows §11: the good asked for,
+hull points, units of fuel, kilograms of supplies or days. The payment follows §11: the good asked for,
 then fuel within the limits of the ship. It enters the stock of the host in the
 transaction that starts the service. A repair is paid in advance. If the ship
 leaves, or if the host runs out of steel, the part not done is given back. A

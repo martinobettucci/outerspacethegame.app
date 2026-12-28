@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -10,7 +11,7 @@
  * instead of throwing or leaking "NaN" into the interface.
  */
 
-import { people } from '@atg/shared';
+import { people, portMass } from '@atg/shared';
 
 /** The one way to write an instant: the refusals of the server use it too. */
 export { formatWatch } from '@atg/shared';
@@ -141,9 +142,11 @@ export function formatPeople(l: L, count: number, digits = 0): string {
   return people(count, l, digits);
 }
 
-/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_SYSTEM_APP.md §14.117
+/** @spec docs/BACKLOG.md#O2-39 | docs/BACKLOG.md#O3-13 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.162
  * Small amounts read in kilograms, large ones in tonnes. */
-export function weight(lang: L, tons: number): string {
+export function weight(lang: L, tons: number, reading?: 'trade'): string {
+  if (!Number.isFinite(tons)) return INVALID;
+  if (reading === 'trade') return portMass(lang, tons);
   if (tons >= 1) return formatMetric(lang, tons, 'T', tons >= 100 ? 0 : 1);
   const kg = Math.round(tons * 10_000) / 10;
   return formatMetric(lang, kg, 'kg', kg < 10 && !Number.isInteger(kg) ? 1 : 0);

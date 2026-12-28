@@ -1,13 +1,15 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { PenLine } from 'lucide-react';
 import {
-  EXCHANGE_MIN_T, FOODS, isStarFuel, PORT_LEAVE_HOURS, portLineDue, portPreview, validExchangeQuantity, validPortCharge,
+  EXCHANGE_MIN_T, FOODS, isPortProvision, isStarFuel, KG_PER_TONNE, PORT_LEAVE_HOURS, portLineDue, portPreview, validExchangeQuantity, validPortCharge,
   type FoodId, type PortBoard, type PortOrder, type PortTill, type StarFuel,
 } from '@atg/shared';
 import type { ShipView } from '../api';
 import { requestId } from '../hooks/requestId';
 import { routeValue } from '../i18n/issuedNames';
+import { kgText, storedKg, wholeGramRoom } from './kilograms';
 import { FuelTender } from '../payment/FuelTender';
 import { useFuelTender } from '../payment/tender';
 import {
@@ -20,22 +22,22 @@ type Part = ReturnType<typeof portPreview> & { before: PortTill };
 function PaymentLine({ board, entry, fuel, pick }: {
   board: PortBoard; entry: Part; fuel?: StarFuel; pick: (fuel: StarFuel) => void;
 }) {
-  const { t, serviceName, quantity, material, price, number } = useCounter();
+  const { t, serviceName, quantity, material, price, each, mass } = useCounter();
   const { line, before, parts } = entry;
   const { resource } = line.price;
   const due = portLineDue(line);
-  const tender = useFuelTender({ bodyId: board.bodyId, resource, dueT: due, rates: board.rates?.[resource],
+  const tender = useFuelTender({ bodyId: board.bodyId, resource, dueT: due, rates: board.rates?.[resource], mass,
     buying: isStarFuel(line.service) ? line.service : undefined,
     purse: { cargo: before.cargo, tank: { fuel: before.tank, units: before.tankT } }, selection: { fuel, pick } });
   return <section className="hw-block port-payment">
     <h3 className="hw-block__title">{serviceName(line.service)} · {quantity(line.service, line.quantity)}</h3>
     <dl>
-      <div><dt>{t.cost}</dt><dd>{price(line.price)}</dd></div>
+      <div><dt>{t.cost}</dt><dd>{price(line.service, line.price)} · {each(line.service)}</dd></div>
       {due > 0 && <div><dt>{t.due}</dt><dd>{material(resource, due)}</dd></div>}
       {parts.goodT > 0 && <div><dt>{t.fromHold}</dt><dd>{material(resource, parts.goodT)}</dd></div>}
     </dl>
     <FuelTender tender={tender} />
-    {tender.signature && <p>{t.maximum(number(tender.signature.maxT) + ' T')}</p>}
+    {tender.signature && <p>{t.maximum(mass(tender.signature.maxT))}</p>}
     {tender.reason && <p className="port-note">{tender.reason}</p>}
   </section>;
 }
@@ -58,9 +60,13 @@ export function PortReview({ board, ship, fleet, visit, action, cancel, submit, 
   const days = action === 'parking' || action === 'landing';
   const askAmount = action !== 'crew' && (action !== 'landing' ||
     (takesBerth(ship) && board.prices.berth.unitT > 0));
-  const cap = action === 'crew' ? 1 : maximum(ship, board, action);
-  const [input, write] = useState(() => routeValue(Math.min(1, cap), lang));
-  const amount = askAmount ? decimal(input) : 1;
+  const byMass = isPortProvision(action);
+  const field = useId(), help = useId();
+  const room = action === 'crew' ? 1 : maximum(ship, board, action);
+  const cap = byMass ? wholeGramRoom(room) : room;
+  const amountText = (n: number) => byMass ? kgText(n, lang) : routeValue(n, lang);
+  const [input, write] = useState(() => amountText(Math.min(byMass ? 1 / KG_PER_TONNE : 1, cap)));
+  const amount = !askAmount ? 1 : byMass ? storedKg(input) : decimal(input);
   const valid = validExchangeQuantity(amount) && amount <= cap && (!days || Number.isInteger(amount));
   const lines = valid ? linesFor(board, ship, action, amount, food) : [];
   const allowed = action === 'crew' ? lines.length > 0 : visit.freight
@@ -77,7 +83,7 @@ export function PortReview({ board, ship, fleet, visit, action, cancel, submit, 
   }
   const funded = !!payer && lines.length === parts.length && parts.every(p => p.ready);
   const problem = !payer ? t.gone : !allowed ? t.stop : !valid || !fits ? t.invalid : !funded ? t.missing : '';
-  const label = days ? t.days : action === 'repair' ? t.points : isStarFuel(action) ? t.units : t.tons;
+  const label = days ? t.days : action === 'repair' ? t.points : isStarFuel(action) ? t.units : t.kilograms;
   const delivered = isStarFuel(action) && payer?.id === ship.id && valid ? amount : 0;
   const remaining = left.tankT + delivered;
   const hasMeals = FOODS.some(good => available(ship, board, good));
@@ -99,15 +105,21 @@ export function PortReview({ board, ship, fleet, visit, action, cancel, submit, 
     </div>
     <p>{t.receivedBy} · <strong>{shipName(visit.freight ?? ship)}</strong></p>
     <fieldset className="port-form" disabled={busy}>
-      {askAmount && <label>{label}
+      {askAmount && <div className="port-quantity">
+        <label htmlFor={field}>{label}</label>
         <span className="port-number">
-          <input className="port-amount" inputMode={days ? 'numeric' : 'decimal'} autoComplete="off"
+          <input id={field} className="port-amount" aria-invalid={!valid || !fits}
+            aria-describedby={byMass || !valid || !fits ? help : undefined} inputMode={days ? 'numeric' : 'decimal'} autoComplete="off"
             value={input} onChange={e => { write(e.target.value); reset(); }} />
-          <button type="button" className="hw-key" onClick={() => { write(routeValue(cap, lang)); reset(); }}>
-            {t.maximum(number(cap))}
+          <button type="button" className="hw-key" onClick={() => { write(amountText(cap)); reset(); }}>
+            {t.maximum(byMass ? quantity(action, cap) : number(cap))}
           </button>
         </span>
-      </label>}
+        {(byMass || !valid || !fits) && <small id={help} className={valid && fits ? undefined : 'port-note'}>
+          {byMass && !valid ? t.range(number(EXCHANGE_MIN_T * KG_PER_TONNE), number(cap * KG_PER_TONNE))
+            : (!valid || !fits) && t.invalid} {byMass && t.gram}
+        </small>}
+      </div>}
       {action === 'crew' && hasMeals && <label>{t.food}
         <select value={food} onChange={e => { pickFood(e.target.value as FoodId); reset(); }}>
           {FOODS.map(good => <option key={good} value={good}>{resourceName(good)}</option>)}
@@ -139,7 +151,7 @@ export function PortReview({ board, ship, fleet, visit, action, cancel, submit, 
       <meter min={0} max={Math.max(payer.tankU, EXCHANGE_MIN_T)} value={remaining} aria-label={t.tank} />
       <p>{t.route}</p>
     </section>}
-    {problem && <p role="status" className="port-note">{problem}</p>}
+    {problem && (!askAmount || problem !== t.invalid) && <p role="status" className="port-note">{problem}</p>}
     <div className="port-actions">
       <button type="button" disabled={busy || !!problem} className="hw-key port-sign" onClick={sign}>
         <PenLine size={17} aria-hidden />{busy ? t.signing : t.sign}

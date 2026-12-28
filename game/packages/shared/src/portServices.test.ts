@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 */
+/** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @verifies docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 import { describe, expect, it } from 'vitest';
+import { refusalDetail, refusals, refusalText } from './refusals/index.js';
 import { STAR_FUELS } from './fuelPayment.js';
 import {
-  daysBegun, portPriceFor, portLineDue, portPreview, portOrderMatches, PORT_REDUCTION,
+  KG_PER_TONNE, PORT_PROVISION_KG, PORT_SERVICES, isPortProvision, portPriceBasis, daysBegun, portPriceFor, portLineDue, portPreview, portOrderMatches, PORT_REDUCTION,
   type PortPrice, type PortLine, type PortTill,
 } from './portServices.js';
 
@@ -13,6 +16,16 @@ const berth: PortLine = { service: 'berth', quantity: 2, price: ore };
 const till: PortTill = { cargo: { ore: 3 }, tank: 'fuel_cold', tankT: 10 };
 
 describe('posted services', () => {
+  it('reads the actual fuel shortfall in the same units on both sides of the counter', () => {
+    for (const [tons, en, fr] of [[5e-8, '0.00005', '0,00005'], [0.25, '250', '250'], [1.01, '1.01', '1,01']] as const) {
+      const detail = refusalDetail(refusals.notices.portFuelShort(tons, 'fuel_cold'));
+      expect(detail.args).toEqual([tons, 'fuel_cold']);
+      const unit = tons < 1 ? '\u00a0kg' : '\u00a0T';
+      expect(refusalText(detail, 'en')).toContain(en + unit);
+      expect(refusalText(detail, 'fr')).toContain(fr + unit);
+    }
+  });
+
   it('distinguishes an owner, a friend and a stranger and never changes the posted tariff', () => {
     const repair = { ...ore, heavyT: 3 };
     expect(portPriceFor(repair, 'half', 'visitor')).toEqual(repair);
@@ -76,5 +89,23 @@ describe('posted services', () => {
     expect(portOrderMatches(line, { ...ore, unitT: 1.9 }, rates)).toBe(false);
     expect(portOrderMatches(line, ore, { ...rates, fuel_cold: 1 })).toBe(false);
     expect(portOrderMatches(line, { ...ore, resource: 'water' }, rates)).toBe(false);
+  });
+});
+
+describe('kilograms at the counter', () => {
+  it('distinguishes every price for a count from every price for 100 kg', () => {
+    expect(PORT_SERVICES.filter(isPortProvision)).toEqual(['food_1', 'food_2', 'food_3', 'water', 'fuel_cells', 'oxygen']);
+    expect(PORT_PROVISION_KG).toBe(100);
+    expect(KG_PER_TONNE).toBe(1000);
+    for (const key of PORT_SERVICES) {
+      expect(portPriceBasis(key)).toBe(isPortProvision(key) ? 100 : 1000);
+    }
+  });
+
+  it('charges only the part ordered and leaves a previous price unchanged', () => {
+    const price = { resource: 'ore' as const, unitT: 2.5 / portPriceBasis('water') };
+    expect(price.unitT).toBe(0.025);
+    expect(portLineDue({ service: 'water', quantity: 4 / KG_PER_TONNE, price })).toBe(0.0001);
+    expect(portLineDue({ service: 'water', quantity: 1, price })).toBe(price.unitT);
   });
 });

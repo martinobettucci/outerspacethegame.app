@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** The movement and its payment share the caller's transaction. No route
  * supplies a price to settlePayment without matching today's tariff. */
@@ -92,7 +93,8 @@ export async function settleBill(c: pg.PoolClient, ship: Row, order: PortOrder, 
     if (service === line.fuel?.resource) unavailable(notices.fuelBuysItself);
     const paid: Payment = dueT ? await settlePayment(c, {
       ship: payer, bodyId, resource: price.resource, dueT, nowMs: now, buying: service,
-      tender: { fuel: line.fuel }, channel: 'port_' + service, rates: rates[price.resource],
+      tender: { fuel: line.fuel }, fuelShort: notices.portFuelShort,
+      channel: 'port_' + service, rates: rates[price.resource],
     }) : { received: {}, receivedT: 0, replacedT: 0 };
     gave += paid.receivedT;
     if (isPortSupply(service)) got += quantity;

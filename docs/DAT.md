@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.115 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
+<!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # DAT — Dossier d'Architecture Technique / Technical Architecture Dossier
 
@@ -3132,7 +3133,7 @@ income from the paying store. No independent clock or recipe per material.
 
 EXCHANGE §§11–12, DIPLOMACY §4, DESIGN_GUIDE §8.7, SCHEMA §146.
 
-**One counter per world.** Landing, a berth and a private parking place are free until priced. Repair is sold per point. Each tank fuel, each food, water, cells and air has its own line per tonne. A single price for all food would let the most valuable food leave at the price of the cheapest. An unset stock line follows the proposal with the service margin. Price the two steels separately in the same good on the automatic repair line. The advance covers the dearer rate and the receipt gives back the difference. A fixed price covers either steel. A gift and free service for allies require an explicit choice. Half price [TUNE] gives a useful middle choice without a second price book. A world keeps the greater of the owner's floor per material and the three days kept for its people by the rule of works. Check available stock before adding the payment. The counter sells only into the compatible reserves of a hull, never into its hold.
+**One counter per world.** Landing, a berth and a private parking place are free until priced. Repair is sold per point. Each tank fuel has its own price per tank unit. Each food, water, cells and air has its own price for 100 kg (§14.158). A single price for all food would let the most valuable food leave at the price of the cheapest. An unset stock line follows the proposal with the service margin. Price the two steels separately in the same good on the automatic repair line. The advance covers the dearer rate and the receipt gives back the difference. A fixed price covers either steel. A gift and free service for allies require an explicit choice. Half price [TUNE] gives a useful middle choice without a second price book. A world keeps the greater of the owner's floor per material and the three days kept for its people by the rule of works. Check available stock before adding the payment. The counter sells only into the compatible reserves of a hull, never into its hold.
 
 **One signature.** The public board gives posted prices, without the origin of a rate, stock, floor, turnover or customer list. A captain on site may use the fuel rates. The owner alone sets terms and reads the last 30 game days of earnings and consumption by line and by good. A visitor keeps personal receipts even after a transfer, by ship or in Claims across the fleet. They retain the port name at signature and are read in descending time and identifier order, with a private cursor. Ask for the service, quantity, payer present at this world, prices and applicable rates seen, ally status and a unique order reference. Rebuild the bill under lock. A different host, price, status or rate requires a fresh review. Reject a replay. The order never supplies a computed discount, a delivery or a payment balance. Each line uses §14.106, including the actual hold and tank split. Unit price and quantity are bounded independently. A smaller product is valid. The payment tolerance is at most one part in a billion of the amount due and never more than a billionth of a tonne. A tank debit must change the balance. No fuel buys itself. Count the actual transfer for initial protection. Retry the whole transaction (§14.140). Lock the worlds then all affected hulls in identifier order through lockGround (§14.134), recheck ownership and location, then apply service, custody, combat and diplomatic guards. The existing landing, storage and freight commands admit free movements only without a signature. A signed flight cannot accept a new bill alone.
 
@@ -3223,6 +3224,34 @@ closed reading is never rebuilt from today's subject. Reading the journal
 is a private, uncached operation. The only live comparison for a closed
 entry is whether to suppress a duplicate mark. It grants no visibility,
 target, port, share, message or contact right.
+
+## 14.158 — Prices of the counter (O3.13)
+
+**One proposal.** The server takes one global reading per rate table. It
+derives the cost of each exchange good from production and transport at
+the current rules. It combines the two readings once, before rounding
+the rate. Before the first reading the market ratio is one for every pair.
+A fuel against itself stays at one. The range of the market reading keeps
+any two published proposals for the same pair within a factor of two,
+even after rounding. See EXCHANGE §11.5 and BALANCE_LOG from Round 64.
+
+The port, world rates and sales share that table. Apply the host's margin
+to the actual material for a service. Keep chosen rates, gifts, fixed
+prices and sealed terms. A signed review still checks the current terms.
+Only the resulting rates and prices cross the counter. Keep the inputs
+out of client modules, messages, the manual, descriptions of goods,
+refusals and receipts. The market's own census page is separate.
+
+**Units on screen and in storage.** The wire, storage and signature keep
+tonnes for a price, reserve or delivered mass. The counter converts just
+once at the field boundary. A price for 100 kg is one tenth of the stored
+price per tonne. Entering 2.5 kg for 100 kg stores 0.025 T per tonne.
+A 4 kg order sends 0.004 T and costs 0.0001 T. A fixed price for any
+other service is per count or unit. Preserve the exact old terms when
+saving an unchanged field, including prices below the new input step.
+Apply no migration, rounding of totals or change to a receipt in progress.
+If the paying ship runs short after review, keep the shortfall in tonnes
+on the wire. The counter reads even a fraction of a gram in kilograms.
 
 ## 14.160 — Weather by telescope (O2.53)
 

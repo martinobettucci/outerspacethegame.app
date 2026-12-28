@@ -1,13 +1,14 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1, 11.5, 11.7 | docs/DESIGN_GUIDE.md §3.5, §11.5 | docs/SCHEMA.md §125 | docs/DAT.md §14.106 */
 /**
  * The rates of a world: tonnes of each star-fuel for one tonne of each good.
  * A rate that the owner has not set follows the fair value. How that value is
- * found stays in this file: no answer, message or manual may tell it.
+ * found stays on the server.
  */
 import {
-  ALL_RESOURCE_IDS, FUEL_RATE_MAX, FUEL_RATE_MIN, isExchangeResource, podPrices, STAR_FUELS, validFuelRate,
+  FUEL_RATE_MAX, FUEL_RATE_MIN, isExchangeResource, STAR_FUELS, validFuelRate,
   type FuelRates, type FuelTerms, type ResourceId, type StarFuel,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -15,21 +16,11 @@ import { notices } from '../messages/catalogue.js';
 import {
   censusTotals, exchangeTransaction, forbidden, ownWorld, unavailable, type Reader,
 } from './exchangeBase.js';
+import { balancedRates } from './fairValue.js';
 
-/** Digits of the proposal. [TUNE] */
-const DIGITS = 2;
-
-function table(rate: (resource: ResourceId, fuel: StarFuel) => number): FuelRates {
-  return Object.fromEntries(ALL_RESOURCE_IDS.map((resource) => [resource,
-    Object.fromEntries(STAR_FUELS.map((fuel) => [fuel, resource === fuel ? 1 : rate(resource, fuel)])),
-  ])) as FuelRates;
-}
-
-/** Moves only with the census. Even shares before the first one. */
+/** One global reading. The proposal never contains its inputs. */
 export async function proposedRates(c: Reader): Promise<FuelRates> {
-  const prices = podPrices(await censusTotals(c));
-  return table((resource, fuel) => Math.min(FUEL_RATE_MAX, Math.max(FUEL_RATE_MIN,
-    Number((prices[fuel] / prices[resource]).toPrecision(DIGITS)))));
+  return balancedRates(await censusTotals(c));
 }
 
 async function chosenRates(c: Reader, bodyId: string) {
@@ -40,7 +31,7 @@ async function chosenRates(c: Reader, bodyId: string) {
 }
 
 function applied(proposed: FuelRates, chosen: Awaited<ReturnType<typeof chosenRates>>): FuelRates {
-  const rates = table((resource, fuel) => proposed[resource][fuel]);
+  const rates = structuredClone(proposed);
   for (const { resource, fuel, rate } of chosen) rates[resource][fuel] = Number(rate);
   return rates;
 }

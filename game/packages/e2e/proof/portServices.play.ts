@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
+/** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @verifies docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** commerce services, TIME_SCALE=1. A fresh copy per view and language.
@@ -74,16 +76,32 @@ test('Two captains agree on a new landing price, work and stores, then read the 
   await expect(line(host, 'parking')).toContainText(say('Half price', 'Demi-tarif'));
   await read(host, '01-posted-prices');
   await choose(owner.locator('.port-reserves-key'));
-  await enter(owner.locator('.port-floor'), '2');
+  await expect(owner.locator('.port-floor')).toHaveValue('1000');
+  await enter(owner.locator('.port-floor'), '2000');
   await choose(owner.locator('.port-save'));
   await expect(owner.getByRole('status')).toContainText(say('Terms saved', 'Tarifs enregistrés'));
+  await expect(owner.locator('.port-material option:checked')).toContainText('2 T');
   await read(host, '02-private-floor');
   await choose(owner.locator('.port-prices-key'));
+  await choose(line(host, 'water').getByRole('button'));
+  const waterPrice = owner.locator('.port-charge');
+  await expect(waterPrice).toHaveValue('1000');
+  await enter(waterPrice, say('2.5', '2,5'));
+  await expect(owner.locator('.port-owner dl')).toContainText(say('2.5 kg', '2,5 kg'));
+  await expect(owner.locator('.port-owner dl')).toContainText('100 kg');
+  await choose(owner.locator('.port-save'));
+  await expect(owner.getByRole('status')).toContainText(say('Terms saved', 'Tarifs enregistrés'));
+  await wheelTo(waterPrice);
+  await read(host, '02a-water-price');
+  await choose(owner.locator('.port-prices-key'));
+  await expect(line(host, 'water')).toContainText(say('2.5 kg', '2,5 kg'));
 
   const visitor = await market('freight-87');
   const counter = desk(visitor);
   await expect(counter.locator('.port-owner')).toHaveCount(0);
   await expect(line(visitor, 'parking')).toContainText('1 T');
+  await expect(line(visitor, 'water')).toContainText('100 kg');
+  await expect(line(visitor, 'water')).toContainText(say('2.5 kg', '2,5 kg'));
   await read(visitor, '03-in-orbit');
   await counter.locator('[data-help="portServices"]').click();
   const chapter = visitor.locator('[data-passage="portServices"]');
@@ -100,7 +118,7 @@ test('Two captains agree on a new landing price, work and stores, then read the 
 
   // Change the posted price after the captain has read the bill.
   await choose(line(host, 'landing').getByRole('button'));
-  await enter(owner.locator('.port-charge'), '2');
+  await enter(owner.locator('.port-charge'), '2000');
   await choose(owner.locator('.port-save'));
   await expect(owner.getByRole('status')).toContainText(say('Terms saved', 'Tarifs enregistrés'));
   await read(host, '06-new-price');
@@ -110,13 +128,35 @@ test('Two captains agree on a new landing price, work and stores, then read the 
   await expect(review(visitor).locator('.port-payment').first()).toContainText('2 T');
   await read(visitor, '07-review-again');
   await hot(visitor);
-  await expect(review(visitor).locator('.fuel-tender dl')).toContainText(say('0.25 T', '0,25 T'));
+  await expect(review(visitor).locator('.fuel-tender dl')).toContainText('250 kg');
   await wheelTo(review(visitor).locator('.port-left h3'));
   await read(visitor, '08-what-remains');
   await choose(sign(visitor));
   await expect(recent(visitor).locator('.hw-block')).toHaveCount(2);
   await expect(recent(visitor)).toContainText(say('From the tank', 'Pris au réservoir'));
   await read(visitor, '09-berth-receipt');
+
+  // A separate water order leaves room for the rest of the crew stores.
+  await back(visitor).click();
+  await choose(line(visitor, 'water').getByRole('button'));
+  const water = review(visitor).locator('.port-amount');
+  await enter(water, say('2,0', '2.0'));
+  await expect(sign(visitor)).toBeDisabled();
+  const bill = review(visitor).locator('.port-payment');
+  await expect(bill).toContainText('100 kg');
+  await expect(bill).toContainText(say('0.05 kg', '0,05 kg'));
+  await hot(visitor);
+  await expect(bill).toContainText(say('0.0125 kg', '0,0125 kg'));
+  await wheelTo(water);
+  await read(visitor, '09a-two-kilos');
+  await choose(sign(visitor));
+  const slip = recent(visitor);
+  await expect(slip.locator('.hw-block')).toHaveCount(1);
+  await expect(slip).toContainText(say('2.5 kg', '2,5 kg'));
+  await expect(slip).toContainText('100 kg');
+  await expect(slip).toContainText('2 kg');
+  await expect(slip).toContainText(say('0.0125 kg', '0,0125 kg'));
+  await read(visitor, '09b-water-receipt');
 
   await back(visitor).click();
   await choose(counter.locator('.port-crew'));
@@ -164,6 +204,7 @@ test('Two captains agree on a new landing price, work and stores, then read the 
   await expect(book).toContainText(say('Landing', 'Atterrissage'));
   await expect(book).toContainText(say('Hull repair', 'Réparation de la coque'));
   await expect(book).toContainText(say('Water', 'Eau'));
+  await expect(book.locator('.hw-block').filter({ hasText: say('Water', 'Eau') })).toContainText('kg');
   await wheelTo(book.locator('h4').first());
   await read(host, '15-owner-earnings');
   await wheelTo(book.locator('h4').last());
