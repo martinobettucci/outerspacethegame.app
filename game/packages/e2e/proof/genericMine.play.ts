@@ -153,8 +153,9 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
 
     // Keep the depot teams. This starter is below the population threshold
     // where the staffing curve changes, so the posted crew fixes the rate.
-    // People age during the visit, so each posting follows the current limit.
-    const available = async () => Math.min(initial, Number(await crew.getAttribute('max')));
+    // A day lasts 24 seconds here and people age: the limit can fall while the
+    // number is typed. A fifth of the free workers stays out of each posting.
+    const available = async () => Math.floor(Math.min(initial, Number(await crew.getAttribute('max'))) * 0.8);
     const rate = (workers: number) =>
       GENERIC_MINE.totalPerDay * industryEfficiency(workers / jobsOptimal('mine', GENERIC_MINE.level, STARTER_POP));
     const posted = await available();
