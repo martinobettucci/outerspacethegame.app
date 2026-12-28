@@ -12458,4 +12458,4 @@ and the full campaign remain open.
 
 The command of an assault, the phone screens, the sound of each part and the louder storm were joined in one version, then played on it. Two faults were found in the visits, none in the game. In the mine journey, moving crews turned the camera of the test toward the next well, so it listened at the wrong place: it now returns to the well first. Two campaigns started in the same second shared an identifier and a database name: start them a few seconds apart.
 
-The eight closed entries leave INCONSISTENCY_REPORT and two small display faults of narrow screens enter it. Still open: the owner's listening and the whole browser campaign.
+The eight closed entries leave INCONSISTENCY_REPORT. Two small display faults of narrow screens were corrected at once, a third, the « P1 » sign on two lines, enters it. Still open: the owner's listening and the whole browser campaign.

@@ -62,16 +62,9 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : lu dans `server/src/services/ships.ts`, `dispatchFlight`, pendant O2.52, 27 décembre.
 - Issue retenue : la disparition d’une étoile retire des trajets en cours la part qu’ils n’avaient pas encore recueillie, sans laisser un vaisseau sous ce que son trajet doit brûler.
 
-### Au téléphone, la touche des technologies coupe « 7/55 »
+### Au téléphone, l’étiquette « P1 » passe sur deux lignes
 
 - Status: open
-- Constat : dans l’en-tête de la colonie au téléphone, le compte des technologies passe à la ligne au milieu du nombre.
+- Constat : près du bord droit de la carte, l’étiquette du ponton de la rampe écrit « P » puis « 1 » en dessous.
 - Mesure : `phoneFit.play.ts`, vue `phone-fr`, 28 décembre.
-- Issue retenue : le compte ne se coupe jamais, le mot passe à la ligne avant lui.
-
-### À 1152 de large, « Chantiers en cours » est trop étroit en français
-
-- Status: open
-- Constat : le titre de la boîte se replie mot par mot et la durée est coupée.
-- Mesure : `phoneFit.play.ts`, vue `small-fr`, 28 décembre.
-- Issue retenue : la boîte garde la largeur de son titre et la durée entière.
+- Issue retenue : le code d’un site ne se coupe jamais, dans toutes les étiquettes de la carte.
