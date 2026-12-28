@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 */
 import { GAME_DAY_SECONDS, UNIVERSE_SIZE_PC } from './constants.js';
 import { MIN_FLIGHT_PC } from './courseLeg.js';
@@ -59,7 +60,12 @@ export function meetingTrip(pc: number, legs: MeetingLeg[], shares: number[], no
       waiting: !!l.asleep || l.usable + 1e-9 < outward || (l.crewDays !== null && l.crewDays <= 0),
     };
   });
-  return { paces, arrival, bills };
+  // The flight home alone, for a fleet already at the point.
+  const wayHome = legs.map(l => ({
+    id: l.id, fuelShort: l.usable + 1e-9 < pc * l.burnPerPc + stops * l.hoverPerDay,
+    storesShort: !!l.asleep || (l.crewDays !== null && l.crewDays <= home),
+  }));
+  return { paces, arrival, bills, home, wayHome };
 }
 
 /** The commander is first on the signed list. Neither promises nor the
@@ -124,6 +130,8 @@ export interface Appointment extends MeetingStamp {
   passage: 'ready' | 'waiting' | 'away' | 'returning' | 'home';
 }
 export interface MeetingCard extends Appointment {
+  /** The other captain sits at the open table. */
+  tableCall?: true;
   reviewAgain?: boolean;
   ships: string[];
   home: string | null;

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-16 | docs/SCHEMA.md §165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @verifies docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import { randomUUID } from 'node:crypto';
@@ -438,8 +439,8 @@ it('holds a new fitting for review while only a top-up may release the fleet on 
   expect((await card(a)).current).not.toHaveProperty('reviewAgain');
 });
 
-const migration = (back = false) => readFile(new URL('../../migrations/' +
-  (back ? 'return/' : '') + '161_meetings.sql', import.meta.url), 'utf8');
+const migration = (back = false, name = '161_meetings.sql') => readFile(new URL('../../migrations/' +
+  (back ? 'return/' : '') + name, import.meta.url), 'utf8');
 it('protects an absent commander and reverses and reapplies 161 without losing the channel', async () => {
   const signed = await agree();
   await depart(a, signed);
@@ -450,6 +451,8 @@ it('protects an absent commander and reverses and reapplies 161 without losing t
     await c.query('ROLLBACK');
     await until(start + 4 * day);
     await c.query('BEGIN');
+    // The table of exchange rests on the meetings, so it goes first.
+    await c.query(await migration(true, '165_exchange_table.sql'));
     await c.query(await migration(true));
     expect((await c.query("SELECT to_regclass('meetings') AS name")).rows[0].name).toBeNull();
     expect((await c.query('SELECT FROM channels WHERE id=$1', [channel])).rowCount).toBe(1);

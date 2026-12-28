@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
@@ -145,6 +146,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 |---|---|---|---|---|---|
 | Announcements | Public dated offers and requests. Present sight and a private daily estimate of reach. A reply to a hail quotes the announcement. | 2026-12-28 | [EXCHANGE §13](EXCHANGE.md#13-announcements-and-trade-in-person-o314), [DAT §14.179](DAT.md) | board and hail served | O3.14 |
 | Meetings | An open channel sets a date, an own-radar point and berths per side. Sign and launch each fleet separately. Only docked commanders and counts are shared. | 2026-12-28 | [EXCHANGE §13.1](EXCHANGE.md#131-meeting-in-deep-space-o315), [DAT §14.182](DAT.md) | full campaign open | O3.15 |
+| Table of exchange | Both captains at the table while docked. Resources, pieces, vehicles, passengers and free characters pass in one exchange, or nothing does. Any change cancels both agreements. No fee, nothing public. | 2026-12-28 | [EXCHANGE §13.2](EXCHANGE.md#132-the-table-of-exchange-o316), [DAT §14.186](DAT.md) | implemented, database and browser proofs open | O3.16 |
 | Markets | One to three automatic channels by level. Fixed rate, pools and auctions | 2026-07-12 | [EXCHANGE §3](EXCHANGE.md#3-market-terms-and-liquidity) | served | – |
 | Sale rates | The port sets rates for its own goods. Other sellers receive fair value. Sealed sales keep the opening rates. | 2026-12-26 | [EXCHANGE §11.7](EXCHANGE.md#117-how-a-payment-is-settled) | served, campaign open | O3.12 |
 | Manual offers | Any price, answered by the other side, items included | 2026-07-25 | [EXCHANGE §2](EXCHANGE.md#2-a-public-warehouse-is-a-choice) | served | – |

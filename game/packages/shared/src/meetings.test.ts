@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
+/** @verifies docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 */
 /** @verifies docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 */
 import { describe, expect, it } from 'vitest';
@@ -52,6 +54,17 @@ describe('O3.15 · join the two fleets on the saved calendar', () => {
     expect(check(10, 1.5)).toMatchObject({ storesShort: true, waiting: false });
     expect(check(9)).toMatchObject({ fuelShort: true, waiting: true });
     expect(check(25, 0)).toMatchObject({ storesShort: true, waiting: true });
+  });
+
+  it('prices the flight home alone for a fleet already at the point', () => {
+    const home = (usable: number, crewDays: number | null = 6, asleep = false) =>
+      meetingTrip(10, [{ ...leg, usable, crewDays, asleep }], [], at, at + 86_400_000, 1);
+    expect(home(24).home).toBe(1);
+    expect(home(10).wayHome).toEqual([{ id: 'escort', fuelShort: false, storesShort: false }]);
+    expect(home(9.99).wayHome[0]).toMatchObject({ fuelShort: true });
+    expect(home(24, 1).wayHome[0]).toMatchObject({ storesShort: true });
+    expect(home(24, 1.1).wayHome[0]).toMatchObject({ storesShort: false });
+    expect(home(24, null, true).wayHome[0]).toMatchObject({ storesShort: true });
   });
 
   it('admits only the commander and present escorts, once each, in selection order inside the window', () => {

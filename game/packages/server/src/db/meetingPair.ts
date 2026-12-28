@@ -1,14 +1,21 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
-import { BASE_SKY_PC, LINE_RADIUS_PC, SeededStream, distancePc, lineMeetings, meetingPoint, type Plot } from '@atg/shared';
+import {
+  BASE_SKY_PC, drawLook, emptyResidents, HULLS, LINE_RADIUS_PC, MIN_CREW, SeededStream, distancePc, lineMeetings, meetingPoint,
+  otherPeoples, rollPodNpc, starterStores, unitStats, watchOf, type HullSize, type Plot, type UnitKey,
+} from '@atg/shared';
 import { config } from '../config.js';
+import { recordHull } from '../custody/makers.js';
 import { activeForeignAssets, choosePocketCenter, foreignCraft } from '../gen/spawn.js';
 import { postAnnouncement, withdrawAnnouncement } from '../services/announcements.js';
 import { pingBack, sendHail } from '../services/comms.js';
 import { registerPlayer } from '../services/players.js';
+import { orderTransaction } from '../services/orderTransaction.js';
 import { refuelShip } from '../services/ships.js';
 import { gameNow } from '../sim/devClock.js';
+import { chartInstant } from '../sim/events.js';
 
 type Star = Plot & { r_nova: number };
 type Obstacle = Plot & { body_type?: string };
@@ -49,6 +56,72 @@ export function meetingFix(from: Plot, to: Plot, bodies: Obstacle[]) {
   throw new Error('Seed : aucun point libre pour le voyage de démonstration.');
 }
 
+interface Lot {
+  freighter: string;
+  ferry: string;
+  cargo: Record<string, number>;
+  items: string[];
+  unit?: UnitKey;
+  /** Passengers aboard the ferry, from the home world. */
+  travellers?: { children: number; actives: number; seniors: number };
+}
+/** What each captain brings to the table. Six containers against six, so
+ * that a large offer does not fit before the other captain makes room. */
+export const TABLE_LOTS: Record<'host' | 'guest', Lot> = {
+  host: { freighter: 'Packhorse', ferry: 'Lantern', cargo: { ore: 1.4, steel_l: 0.25 },
+    items: ['armor_l2', 'plan_farm_l2'], unit: 'turret_light', travellers: { children: 6, actives: 30, seniors: 4 } },
+  guest: { freighter: 'Caravan', ferry: 'Heron', cargo: { water: 1, food_1: 1, oxygen: 1, fuel_cells: 0.5 },
+    items: ['survey_suite'] },
+};
+
+/** A new account has neither a shipyard, nor characters before its first
+ * pods, nor a port for passengers. This lot is given ready, beside the two
+ * starting ships, which stay empty and keep their range. */
+async function tableLot(pool: pg.Pool, player: string, hauler: string, side: keyof typeof TABLE_LOTS) {
+  const lot = TABLE_LOTS[side];
+  await orderTransaction(pool, async c => {
+    const now = gameNow(), at = new Date(now);
+    await chartInstant(c, now);
+    const { rows: [berth] } = await c.query(
+      'SELECT x,y,docked_body_id AS home,engine_type FROM ships WHERE id=$1 AND owner_id=$2', [hauler, player]);
+    const character = async (key: string, ship: string | null) => {
+      const roll = rollPodNpc(new SeededStream(config.UNIVERSE_SEED, key));
+      const look = drawLook(config.UNIVERSE_SEED, key);
+      await c.query(`INSERT INTO npcs(owner_id,people,role,rarity,stat_rolls,bound_host_type,bound_host_id,created_at,gender,face)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [player, ship ? 'human' : roll.people, ship ? 'pilot' : roll.role, ship ? 'common' : roll.rarity,
+        ship ? '{}' : JSON.stringify(roll.statRolls), ship && 'ship', ship, at, look.gender, look.face]);
+    };
+    const hull = async (name: string, category: 'cargo' | 'civil', size: HullSize) => {
+      const crew = MIN_CREW[size];
+      const { rows: [{ id }] } = await c.query(
+        `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,docked_body_id,docked_at,fuel,survival,
+            engine_type,created_at,fuel_as_of,survival_as_of,hull_as_of)
+          VALUES($1,$2,$3,$4,$5,$6,'docked',$7,$8,$9,$10,$11,$8,$8,$8,$8) RETURNING id`,
+        [player, category, size, name, berth.x, berth.y, berth.home, at,
+          JSON.stringify({ [berth.engine_type]: HULLS[`${category}_${size}`].tankU }),
+          JSON.stringify(starterStores(watchOf(Array.from({ length: crew }, () => 'human' as const)))), berth.engine_type]);
+      await recordHull(c, id, null, now);
+      for (let i = 0; i < crew; i++) await character(`table-crew:${side}:${name}:${i}`, id);
+      return String(id);
+    };
+    const freighter = await hull(lot.freighter, 'cargo', 'm');
+    await c.query('UPDATE ships SET cargo=$2,item_cargo=$3 WHERE id=$1',
+      [freighter, JSON.stringify(lot.cargo), JSON.stringify(lot.items)]);
+    if (lot.unit) await c.query(
+      `INSERT INTO ground_units(ship_id,owner_id,unit_key,level,hp,status,created_at) VALUES($1,$2,$3,1,$4,'cargo',$5)`,
+      [freighter, player, lot.unit, unitStats(lot.unit, 1).hp, at]);
+    const ferry = await hull(lot.ferry, 'civil', 's');
+    if (lot.travellers) {
+      const { children, actives, seniors } = lot.travellers;
+      await c.query(`UPDATE ships SET settlers=$2,settlers_children=$3,settlers_actives=$4,settlers_seniors=$5,
+          settlers_peoples=$6,settlers_origin_body_id=$7 WHERE id=$1`,
+      [ferry, children + actives + seniors, children, actives, seniors, JSON.stringify(otherPeoples(emptyResidents())), berth.home]);
+    }
+    await character('table-character:' + side, null);
+  });
+}
+
 /** Keep the first-contact pair free for a new hail. These captains answer
  * a real notice once. A later seed respects departures and withdrawals. */
 export async function meetingPair(pool: pg.Pool) {
@@ -72,6 +145,8 @@ export async function meetingPair(pool: pg.Pool) {
     meridian = await nearbyMeridian(config.UNIVERSE_SEED, home, worlds, ships, rows);
   } finally { c.release(); }
   const guest = await awaken(meridian);
+  await tableLot(pool, host.playerId, host.spawn.cargoShipId, 'host');
+  await tableLot(pool, guest.playerId, guest.spawn.cargoShipId, 'guest');
   const notice = await postAnnouncement(pool, host.playerId, { kind: 'looking', good: 'water', amount: 1, days: 3 });
   const { pingId } = await sendHail(pool, guest.playerId, 'announcement', notice.id);
   await pingBack(pool, host.playerId, pingId);

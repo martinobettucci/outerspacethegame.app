@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
@@ -1385,3 +1386,28 @@ path. No row changes at the migration: works suspended before it hold
 zero and resume without a crew. To roll back, drop the trigger and its
 function, set `requested_workers` to zero on suspended works, then restore
 the constraint of migration 154.
+
+### 165 — Table of exchange (O3.16)
+
+`165_exchange_table.sql` adds `meeting_tables`, one row per meeting where a
+captain has sat down.
+
+| Column | Contract |
+|---|---|
+| `meeting_id` | Primary key. The row goes with its meeting. |
+| `revision` | Grows with every change of an offer, a cargo, a berth or a presence that cancels agreement. |
+| `offer_a`, `offer_b` | Lines of the two captains, in the order of `meetings.player_a` and `player_b`. They name goods and reserve nothing. |
+| `agreed_a`, `agreed_b` | Agreement of each captain with the current revision. Never both true outside a transaction. |
+| `basis` | Digest of the docked ships, the goods and the fit under the first agreement. NULL without agreement. |
+| `seen_a`, `seen_b` | Real instant of the last sign of each captain. NULL once they leave. It measures a connection, so it ignores the game clock. |
+| `record_id` | Message of the last exchange at this meeting. |
+| `reason`, `reason_by` | Why the last agreements fell, and the captain at the origin when there is one. |
+
+`messages.exchange` is the private record of an exchange in its
+conversation: what each captain gave, by player, and the two values. The
+partial index `messages_exchange` pages them. The ordinary text stays as a
+readable fallback.
+
+The end of the meeting deletes its row in the same transaction. `migrations/return/165_exchange_table.sql`
+removes the table and the structured records. Goods already exchanged stay
+with their new owner. The messages keep their plain text.

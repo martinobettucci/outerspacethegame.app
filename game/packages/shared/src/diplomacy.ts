@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
 import type { AnnouncementQuote } from './announcements.js';
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 */
@@ -157,6 +158,7 @@ export interface SignalDesk {
 }
 
 export interface Transmission {
+  exchange?: import('./exchangeTable.js').TableExchange;
   announcement?: AnnouncementQuote;
   id: string;
   body: string;

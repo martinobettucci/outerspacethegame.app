@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
+/** @verifies docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @verifies docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import type pg from 'pg';
@@ -45,13 +47,15 @@ describe('O3.15 · orders by hand', () => {
       expect(meetingQuery.safeParse(query).success).toBe(false);
   });
 
-  it('filters occupied, moving-as-escort and passenger hulls without discarding a dry tank', () => {
+  it('filters occupied, moving-as-escort and landing-party hulls, never travellers or a dry tank', () => {
     const base = { hull_category: 'cargo', hull_size: 's', members: [{ people: 'human' }], fuel: {} };
     expect(available(base, now)).toBe(true);
-    for (const field of ['anchored', 'engagement_id', 'operation_id', 'line_course', 'follow_ship_id', 'settlers',
+    for (const field of ['anchored', 'engagement_id', 'operation_id', 'line_course', 'follow_ship_id', 'ground_party',
       'claiming_target_id', 'harvesting_star_id', 'morphing_shield', 'nox_work', 'installing_item'])
       expect(available({ ...base, [field]: 1 }, now)).toBe(false);
     expect(available({ ...base, members: [] }, now)).toBe(false);
+    // The exchange table needs the ships that carry people (O3.16).
+    expect(available({ ...base, hull_category: 'civil', settlers: 40 }, now)).toBe(true);
   });
 });
 

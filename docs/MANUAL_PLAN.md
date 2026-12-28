@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 -->
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
+<!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
@@ -1418,3 +1419,23 @@ Population chapter, both languages, and the help keys of the window.
 
 Every figure is read from `@atg/shared`. No more words than the screen needs: the drawing explains itself. Name no people or building that the captain has not met.
 
+## 10.165 — The table of exchange (O3.16)
+
+After the meeting, in the diplomacy chapter, in both languages. The keys are
+named as on the screen. Where to sit down, who must be there and what a lost
+connection does. How to put a piece, an amount or people on the table and take
+them off, and that nothing leaves a ship before the exchange. What can be
+given, what the count « Not for exchange » holds and why those things stay, that a
+ship with nothing to give is not listed, and who sees which hold. That both
+offers stay at the top and that pressing a good of mine takes it off. How
+to read « Fits » under an offer, which speaks of the captain who would receive
+those goods, and each thing that can be missing, the places taken by a
+tonne, a piece and a vehicle, seats and supplies for passengers. How to agree,
+take it back, and what cancels both agreements. What the reference value is,
+the two limits of a new captain, and where the record stays.
+
+Take the grace, the number of lines and the places of a vehicle from the
+shared rules (`i18n/tableGuide.ts`). The help key of the window opens this
+passage. The search finds the chapter by the name of the table. The passage
+on the fleet of a meeting says that passengers may come and a ground party
+may not. Name no attack.

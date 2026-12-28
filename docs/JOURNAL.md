@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.191 -->
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
+<!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
@@ -11299,7 +11300,6 @@ de la Bourse. EXCHANGE §11.7 porte les règles. Points tranchés :
    d’un transport). Écarté : couvrir un ordre posé en carburant, qui livrerait
    du carburant à qui venait acheter un bien précis.
 
-
 ### Défauts trouvés à l’écran, puis tour d’équilibrage
 
 Trois défauts vus seulement en jouant, chacun corrigé après un test qui échoue :
@@ -12979,6 +12979,75 @@ pass. The catalogue decodes 4,408 files with none missing. The saved-world
 checks cover both views at either clock speed. The visit measures each
 factory through a cycle long enough for the team on duty. Running the
 service checks and visits, reviewing the films and listening remain open.
+
+## 2026-12-28 · Decisions for the table of exchange (O3.16)
+
+EXCHANGE §13.2 was approved. It left these points open.
+
+- **Presence is real time.** It measures a connection. At a fast game clock,
+  a grace in game time would drop a captain between two readings. 30 s cover
+  a reload or a tunnel. A shorter one drops phones, a longer one leaves the
+  other captain in front of an empty chair.
+- **No reservation.** « Nothing leaves a hold before the exchange » excludes a
+  deposit. Marking the goods as reserved would have to be read by every
+  order that uses a hold. The check under the locks at the second agreement gives the same
+  safety. The table cuts by itself a line that is no longer covered.
+- **Passengers can come to a meeting.** The fleet of O3.15 refused a hull with
+  passengers. Without them nobody could change ship. Only a ground party stays
+  out. Their fare at a landing is the ordinary one.
+- **Crew never change hands.** A hull flies with its exact minimum crew. The
+  characters offered are those without a post, who travel with their captain and need no berth.
+- **Founders stay together.** Their supplies vanish when the last of them
+  leaves. They are refused with that reason, never lost in silence.
+- **Food is checked, not eaten.** Passengers draw nothing in flight anywhere in
+  the game. A charge at this table alone would teach a false rule. The whole
+  docked fleet counts, since it flies home together: meals, water and air fill
+  three containers and a small civil hull has one.
+- **A record in the conversation, not a new list.** It takes the place of a
+  message, in its order, and needs no other screen.
+- **Tonnes under protection.** Only resources weigh in the daily tonnage, as in
+  a sale at a port. Pieces, people and characters change owner, which ends the protection.
+- **The seed lot is written directly.** A new account has no shipyard, no pods
+  and no port for passengers, so no order can produce these goods. The two
+  haulers of the first visit stay empty: loaded, they could not reach the point.
+- **The poll is an order without a sound.** `sit` is a POST. The cue of an
+  ordinary order would ring every two seconds, so the table path is silent and
+  the window sounds its own orders.
+- **An overtaken offer is sent again, an agreement never.** An offer speaks of my
+  side alone. An agreement speaks of what was read, so a new revision needs a new
+  reading.
+- **No dragging.** Click, finger and keyboard do everything. A drag would be a
+  second way to learn, with nothing more.
+- **Return of 161 after 165.** The table references the meetings. The return of
+  165 comes first, in the test and in PROD_MIGRATIONS.
+
+## 2026-12-28 · The screen of the table, made clear (O3.16)
+
+The six played visits passed and the screen was refused: the offers left the
+screen while goods were picked, half of the window was empty, a pilot's reason
+was repeated once per pilot, the other captain was named twice, two sentences
+of explanation were always on screen and the receipt pushed the new offers
+away. DESIGN_SYSTEM_APP §14.186 holds the new screen. No rule, no refusal, no
+confirmation and no server call changes.
+
+- **Two columns at every width**, not two tabs. A tab hides one offer at the
+  moment of agreeing, which is the fault to remove.
+- **The agreement belongs to its column.** Under the offers, not in a footer:
+  what is agreed to and the agreement are read in one look.
+- **Room is told under the goods it concerns.** Under my offer, whether my
+  goods fit with the other captain; under theirs, whether theirs fit with me.
+- **The reason stays near the key, the explanation does not.** « Everything
+  moves once both captains agree », « The other captain agrees » (the plate says
+  it), the rule of the ships, the sentence on the value and « People have no
+  price » leave the window. The Player Codex says them.
+- **What stays aboard is a count.** The reasons of each thing leave the screen
+  and their texts leave the client. EXCHANGE §13.2 follows. The server still
+  sends them.
+- **No folding of ships.** A ship with nothing to give is not listed, which
+  removes what folding was for.
+- **The pictures of the screen are left to the coordinator.** The mission
+  forbids a browser and a server in the clone. A fixed page renders the window
+  from fixed readings, with a script that takes the pictures.
 
 ## 2026-12-28 — A crew never delays a start, resuming brings it back (O5.42)
 

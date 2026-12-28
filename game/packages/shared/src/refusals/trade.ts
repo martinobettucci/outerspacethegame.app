@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
@@ -13,6 +14,30 @@ export const trade = {
   meetingClosed: pair(
     'This meeting is unavailable. Check the conversation.',
     'Ce rendez-vous est indisponible. Consultez la conversation.',
+  ),
+  tableClosed: pair(
+    'The table is closed. Both fleets must be docked at the meeting.',
+    'La table est fermée. Les deux flottes doivent être amarrées au rendez-vous.',
+  ),
+  tableChanged: pair(
+    'The table has changed. Read both offers again.',
+    'La table a changé. Relisez les deux offres.',
+  ),
+  tableGoods: pair(
+    'Some of these goods cannot be given. Choose from the holds of your docked ships.',
+    'Certains de ces biens ne peuvent pas être donnés. Choisissez dans les soutes de vos vaisseaux amarrés.',
+  ),
+  tableAlone: pair(
+    'The other captain has left the table. Wait for them to come back.',
+    'L’autre capitaine a quitté la table. Attendez son retour.',
+  ),
+  tableEmpty: pair(
+    'Put something on the table first.',
+    'Posez d’abord quelque chose sur la table.',
+  ),
+  tableShort: pair(
+    'The goods do not fit. Read what is missing on each side.',
+    'Les biens ne tiennent pas. Lisez ce qui manque de chaque côté.',
   ),
   meetingChanged: pair(
     'The meeting has changed. Read the current terms before signing.',

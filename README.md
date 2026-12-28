@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
@@ -256,6 +257,12 @@ Meridian N, then review and confirm each departure separately. Durations
 leads back to the appointment. When both fleets are present, either
 captain can send the ships home.
 
+Horizon also owns Packhorse, loaded with ore, light steel, armor, a farm
+plan L2 and a light turret, and Lantern with 40k passengers. Meridian N
+owns Caravan, with water, food, oxygen, fuel cells and a survey suite, and
+Heron, empty. Each has a character without a post. Take them to the meeting,
+sit both captains at the table and exchange (O3.16).
+
 On a fresh seed the second world of Sovereign Lucky builds a probe pad.
 It launches a level-one probe to a point beyond the radar range of the
 departure world. Select that probe and open **Probe journal** to see
@@ -427,6 +434,15 @@ seeded local proof database at `TIME_SCALE=1200`. Apply
 the game. The six campaign entries select `wide en`, `wide fr`, `small en`,
 `small fr`, `phone en` and `phone fr` separately. Inspect both captains'
 pictures from login to return, including the 390 px upright view.
+
+For the table of exchange (O3.16), run `exchangeTable.test.ts` in
+`packages/server/test/integration/` at `TIME_SCALE=1` and `3600`. It covers
+each kind of good, the refusals by direct request, two agreements at once,
+goods used elsewhere, the return of migration 165 and the cost of 64 ships
+on each side with 200 lines. `proof/exchangeTable.play.ts` starts from a
+fresh migrated and seeded local proof database at `TIME_SCALE=600`, with
+`proof/meeting.sql` applied once. Its six campaign entries carry the same
+names as those of the meeting.
 
 For the school (O2.54), play `proof/tradeMap.play.ts` at
 `TIME_SCALE=3600`. The visits selected by `--grep "a captain sets the trades"`

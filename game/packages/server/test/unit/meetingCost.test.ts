@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/DAT.md §14.186 */
+/** @verifies docs/BACKLOG.md#O3-16 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @verifies docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import { expect, it } from 'vitest';
@@ -25,6 +27,7 @@ function crowd(count: number, live: number, size: number) {
     for (const id of players) index.set(id, i);
     const sides = players.map((player_id, j) => ({
       meeting_id: 'meeting-' + i, player_id, roster: roster(i * 2 + j, size), home_name: 'PRIVATE ' + player_id, passage: 'away',
+      seen_at: j ? null : new Date(),
     }));
     const present = sides.flatMap(side => side.roster.map((id, j) => ({
       id, owner_id: side.player_id, name: j ? 'PRIVATE' : 'Commander', hull_category: j ? 'cargo' : 'personal',
@@ -62,7 +65,7 @@ function crowd(count: number, live: number, size: number) {
     }),
   } as unknown as pg.Pool;
   return async () => {
-    let cards = 0, bytes = 0, berths = 0;
+    let cards = 0, bytes = 0, berths = 0, called = 0;
     for (let i = 0; i < count; i++) {
       const actor = captain(i);
       const list = await appointments(pool, actor);
@@ -74,10 +77,11 @@ function crowd(count: number, live: number, size: number) {
         if (json.includes('PRIVATE ' + captain(i ^ 1) + '"') || json.includes(captain(i ^ 1) + '-ship-'))
           throw Error('Private partner data escaped');
         bytes += Buffer.byteLength(json);
+        called += Number(!!card.current!.tableCall);
         berths += card.current!.presence.reduce((n, p) => n + p.count, 0);
       }
     }
-    return { cards, bytes, berths, ...calls };
+    return { cards, bytes, berths, called, ...calls };
   };
 }
 
@@ -87,6 +91,8 @@ it('reads 500 calendars and both sides of 200 live meetings with one set of hull
   const totals = await run();
   const ms = performance.now() - started;
   expect(totals).toMatchObject({ cards: 400, list: 500, ships: 400, berths: 3200 });
+  // The two sides say who sits at the table: no more statements. Only the absent captain is called.
+  expect(totals).toMatchObject({ called: 200 });
   expect(totals.card).toBeLessThanOrEqual(400 * 9);
   console.info('O3.15 in-memory calendars and cards', JSON.stringify({ ...totals, ms: +ms.toFixed(2) }));
   const full = await crowd(500, 200, MEETING_SHIPS)();

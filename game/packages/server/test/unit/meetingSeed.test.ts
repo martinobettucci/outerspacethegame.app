@@ -1,12 +1,15 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
+/** @verifies docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @verifies docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import { expect, it } from 'vitest';
 import {
   BASE_SKY_PC, ENGINE_TYPES, GAME_DAY_SECONDS, HULLS, SeededStream, distancePc, flightDrive,
   lineHoverFuel, lineMeetings, meetingPoint, meetingTrip, STARTER_ALLOWANCE_DAYS, type Plot,
+  containersUsed, GEAR, isExchangeResource, UNITS, VEHICLE_CARGO_CONTAINERS,
 } from '@atg/shared';
 import { choosePocketCenter, POCKET_MIN_ISOLATION_PC } from '../../src/gen/spawn.js';
-import { meetingFix, nearbyMeridian } from '../../src/db/meetingPair.js';
+import { meetingFix, nearbyMeridian, TABLE_LOTS } from '../../src/db/meetingPair.js';
 
 const home = { x: 500_000, y: 500_000 };
 const worlds = [home, { ...home, x: home.x + 168 }, { ...home, y: home.y + 159 }];
@@ -49,4 +52,20 @@ it('prefers a clear route for both haulers even beyond the proposer’s sight', 
   const fix = meetingFix(home, guest, stops);
   expect(distancePc(guest, fix)).toBeLessThanOrEqual(110);
   for (const end of [home, guest]) expect(lineMeetings(end, fix, stops)).toEqual([]);
+});
+
+it('brings two full holds of different goods, passengers with free seats opposite and food for them', () => {
+  const load = ({ cargo, items, unit }: (typeof TABLE_LOTS)['host']) =>
+    containersUsed(cargo) + items.length + (unit ? VEHICLE_CARGO_CONTAINERS[UNITS[unit].size] : 0);
+  const { host, guest } = TABLE_LOTS;
+  for (const lot of [host, guest]) {
+    expect(Object.keys(lot.cargo).every(isExchangeResource) && lot.items.every(key => key in GEAR)).toBe(true);
+    expect(load(lot)).toBeLessThanOrEqual(HULLS.cargo_m.containers);
+  }
+  // One place left on each side of the guest: the host's whole hold does not fit.
+  expect(load(host)).toBeGreaterThan(HULLS.cargo_m.containers - load(guest) + HULLS.civil_s.containers);
+  expect(Object.keys(host.cargo).filter(key => key in guest.cargo)).toEqual([]);
+  expect(Object.values(host.travellers!).reduce((a, b) => a + b)).toBeLessThan(HULLS.civil_s.pax!);
+  expect(guest.travellers).toBeUndefined();
+  for (const need of ['water', 'food_1', 'oxygen']) expect(guest.cargo[need]).toBeGreaterThan(0);
 });

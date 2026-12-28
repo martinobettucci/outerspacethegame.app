@@ -193,3 +193,4 @@ export * from './pacedWorks.js';
 export * from './constructionPace.js';
 export * from './portServices.js';
 export * from './meetings.js';
+export * from './exchangeTable.js';

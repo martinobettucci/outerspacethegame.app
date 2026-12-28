@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -85,6 +86,7 @@ export async function closeMeeting(
   await c.query(`UPDATE meetings SET phase='ended',revision=revision+1,changed_at=$2 WHERE id=$1`,
     [meeting.id, new Date(now)]);
   await recordDecision(c, meeting, actor, kind, now);
+  await c.query('DELETE FROM meeting_tables WHERE meeting_id=$1', [meeting.id]);
   await c.query(`UPDATE meeting_sides SET passage=CASE WHEN passage='away' THEN 'returning' ELSE 'ready' END,clearance=NULL
     WHERE meeting_id=$1 AND passage IN ('waiting','away','ready')`, [meeting.id]);
   if (!away.length) return;

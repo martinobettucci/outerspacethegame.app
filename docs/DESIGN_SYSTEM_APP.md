@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §6.9 bis | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 -->
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
+<!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
@@ -1781,6 +1782,7 @@ None since 2026-12-26.
 | Comms: Factions, with owner view, charter editor, invitation | Rail > Factions | diplomacy/Charters.tsx, Roster.tsx |
 | Comms: Charts | Comms > Charts | diplomacy/Charts.tsx, Report.tsx |
 | Comms: Access, with visitors, ports, gates, war and peace | Comms > Access | diplomacy/Access.tsx, Facilities.tsx |
+| Table of exchange, with its records and the receipt in a conversation (not yet opened on screen) | Comms > channel > Deep space meeting, both fleets docked | diplomacy/ExchangeTable.tsx, TableHolds.tsx, TableGoods.tsx |
 | Comms notices and delay banner | Comms after an action | diplomacy/Pieces.tsx |
 | Codex | Codex or ? | codex/Codex.tsx, HandbookMatches.tsx |
 | Bridge settings: Display and Commands | Ribbon > settings | access/BridgeAccess.tsx, BridgeCommands.tsx |
@@ -3323,6 +3325,68 @@ The large view keeps the frame, deck, palette and operator of §14.176. Each fac
 A level adds its stage above or beside the first one, at a height or a place that was empty. The eye finds it with the pictures side by side, without a legend. Glow belongs to hot metal, to the charge and to the contact of a tool. It goes out with the motor. Every main part answers to a touch and to the keyboard list with a plain name.
 
 The workshop has no recipe, so its fixture carries the order in hand. An empty fixture means that there is nothing to do. The status of the inspection then gives the one reason, for example a good that is missing.
+
+## 14.186 — The table of exchange (O3.16)
+
+One window of §14.95 over the meeting, opened by its amber key once both
+fleets are docked. One fact stands once in the window, where the player looks
+for it: drawing before figure, figure before sentence. Rules and reasons are
+behind the help mark. The header names the other captain, once, and the time
+left.
+
+**Head.** The two offers stay in sight, side by side at every width, mine at
+the start and theirs at the end. Each offer is a list of small chips: picture,
+name, amount, and what only the good itself can tell, such as the peoples of
+passengers or the effects of a character. A chip of mine is one key with a
+cross: one press takes the good off. A ship is named on a chip only when two of
+my lines carry the same name. A long list scrolls inside itself, which is the
+one exception to the single glass of §14.95: an offer is read apart from my
+goods, and both must stay on the screen. Under each list, one line: the value
+as a fuel cell drawing and its mass, then « fits » or what is too much, and in
+whose holds: « 2 T too much for their holds ». Nothing offered writes neither. An empty chair drawn
+large stands for a captain who is away.
+
+**Agreement.** Under each offer: my large key under mine, the plate of the other
+captain under theirs. My key is amber while it commits. Once given it is sunk,
+carries a check and says that a second press takes it back. The plate has no
+raised edge: a check and « agrees », an empty ring and « has not agreed », or
+« away ». When I cannot agree the key takes no order and nothing is written under
+it: the offers above already show the empty chair, the empty table or what does
+not fit. A screen reader hears the reason. Refusals, a lost connection, a lost agreement with its
+cause, the warnings for the way home and the end of an exchange stand under
+these two keys, each announced once. The end of an exchange is one blue line;
+it leaves with the first good of a new offer. The head never scrolls, so the
+key never leaves the screen.
+
+**My goods.** The only part that scrolls is one grid over the full width,
+grouped by ship under one short heading: the drawing, the name and the hold.
+A ship with nothing to give is not listed. Characters without a bar close the
+grid. What cannot be given is one count beside the title, « Not for exchange », with
+no list.
+
+**Goods.** The picture is the one used everywhere else: resource, piece,
+unit, hull, or the face of a character. A whole piece goes on the table and
+comes off with one click, Enter or Space. A resource, several identical
+pieces and people open a small editor in the cell, with the amount, kg or T,
+and one key for everything. A good on the table carries a check, an amber edge
+and its name « on the table » for a screen reader; its amount is written on its
+chip. The cell stays where it is, so the focus never drops. Removing a chip
+moves the focus to the next chip, then to the title of the offer.
+
+**Readings.** The table is read every two seconds. Keys, fields and drafts keep
+their place and the scroll does not move. A lost connection keeps the last
+reading and says so. The end of the docking replaces the table with one line and
+the key back.
+
+**Sizes.** Targets are 44 px, the main key 56 px. On a screen lower than
+460 px the line of value and room joins the title of its offer, the list shows
+one chip and a half, and the key stands beside its reason. On a narrow screen
+both offers keep two columns and names wrap; an open editor takes the whole
+row of the grid. Whole words, no sideways scroll.
+
+**In the conversation.** The receipt takes the place of a message: a title,
+then given and received with pictures, names and amounts, and both values. It
+is not written in the table window. The meeting window lists the earlier ones.
 
 ## 14.190 — One fact, one place (O1.107)
 
