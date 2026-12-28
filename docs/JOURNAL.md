@@ -12702,6 +12702,15 @@ older than this unit. It is now one column for every tab. The six visits
 with two captains pass and their pictures were read. The full campaign
 remains.
 
+## 2026-12-28 · The opened machines seen on every screen (O1.105)
+
+The twelve visits of the waterworks and the mine, and the three of the
+generators, pass with their films. The last one had been cut by the time
+limit of the coordinator's own command and was played again alone. The
+pictures show a stage added at each level, and an opened machine that is
+never the model of the map. Listening, a phone in the hand and the full
+campaign remain.
+
 ## 2026-12-28 · The two parts of the Forged total (O5.39)
 
 A rise in the number waiting for an overhaul looked like births.
@@ -12743,3 +12752,23 @@ O3.15 stays open for the 18 database cases at ×1 and ×3600, including
 the return of migration 161 and database timings, the six played visits
 with picture review, and the full campaign. The table and the attack
 remain separate units.
+
+## 2026-12-28 · Forged wear, meetings and four old tests on the joined tree (O5.39, O3.15)
+
+The two units were merged and proved together. 3,244 shared, 4,080 server
+and 12,050 client unit tests and 98 configuration checks pass. The whole
+database suite passes at ×1 and ×3600 except the tests already in the
+register. One meeting test left its home world without water for three
+days, so the world died before the fleet came home. The test now stocks
+it. The game was right.
+
+On an upright phone, the three tabs of Planet stats could not shrink and
+made the whole page wider than its glass, so figures were cut on the
+right. The column now keeps the width of the glass and the name of a tab
+goes under its icon. The played visit refuses any line past that edge.
+
+Four database tests still described older rules. A work takes its goods
+as it progresses (`continuity`). The chart reads the clock of the
+database (`courseSecrecy`). A flight stops at a world it meets
+(`courseLeg`). The work holds the date of a conversion (`retool`). All
+four are corrected and pass at ×1 and ×3600. No game code changed.

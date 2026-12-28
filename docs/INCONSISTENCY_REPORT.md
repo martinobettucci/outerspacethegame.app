@@ -62,13 +62,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : lu dans `server/src/services/ships.ts`, `dispatchFlight`, pendant O2.52, 27 décembre.
 - Issue retenue : la disparition d’une étoile retire des trajets en cours la part qu’ils n’avaient pas encore recueillie, sans laisser un vaisseau sous ce que son trajet doit brûler.
 
-### Quatre essais en base décrivent une ancienne règle
-
-- Status: open
-- Constat : ils échouent sur la version publiée, avec ou sans O5.38. `continuity` attend 40 T d’acier après la dépose d’un équipement et en trouve 59,1. `retool` avance la fin d’une conversion à la main, sans son avancement. `courseLeg` donne un ordre que l’horloge du vol refuse. `courseSecrecy` attend un monde dans la galaxie au passage du radar.
-- Mesure : bases neuves, ×1 et ×3600, 28 décembre, commit 6dbe9d08.
-- Issue retenue : établir pour chacun si l’essai ou le jeu a tort, puis corriger la cause.
-
 ### L’essai de l’univers bondé atteint sa limite de temps
 
 - Status: open
