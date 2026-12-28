@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/GAME_BOOK.md §25 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/MANUAL_PLAN.md §10.103 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+import { gameNow } from '../hooks/devClock';
 import { resourceName } from '../i18n/terms';
 import { forecastOrder } from '../unlock/worksForecast';
 import { OrderQuote } from '../unlock/OrderQuote';
@@ -192,7 +194,7 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
             : deploy
             ? !hull.id ||
               !hull.readyAt ||
-              Date.parse(hull.readyAt) > Date.now() ||
+              Date.parse(hull.readyAt) > gameNow() ||
               !world.buildings.some((b) => b.id === yard && b.status === 'active') ||
               (deploying && deploying.id !== hull.id)
               ? tellProject('yard')
@@ -502,7 +504,7 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
                   <dd>{q ? format(q.days) : '—'}</dd>
                   <dt>{using ? legends.timeLeft : legends.realDuration}</dt>
                   <dd>
-                    {receipt || held || (using && timeLeft === null) ? '—' : using ? remainingTime(timeLeft!) : q ? remainingTime(duration) : '—'}
+                    {receipt || held || (using && timeLeft === null) ? '—' : using ? remainingTime(timeLeft!, lang) : q ? remainingTime(duration, lang) : '—'}
                   </dd>
                 </dl>
                 {bill && review && <OrderQuote works={bill} />}

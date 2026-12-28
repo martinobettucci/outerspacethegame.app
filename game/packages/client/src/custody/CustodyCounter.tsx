@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
+import { DueTime } from '../components/DueTime';
+import { humanTime, wallDelay } from '../hooks/devClock';
+import { pauseWords } from '../i18n/devClock';
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM_APP.md §14.121 | docs/MANUAL_PLAN.md §10.102 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -380,7 +384,7 @@ const findHolding = (records: readonly Holding[], id: string): Holding | undefin
 /** The single order a record accepts. A restriction withholds packing only, and fails closed when unreadable. */
 export function commandFor(h: Holding, now: number): Action | null {
   const { action } = RULES[h.phase];
-  const restricted = h.restrictedUntil !== undefined && !(h.restrictedUntil <= now);
+  const restricted = h.restrictedUntil !== undefined && !(h.restrictedUntil <= humanTime(now));
   return action === 'pack' && restricted ? null : action;
 }
 
@@ -594,7 +598,8 @@ function PackingGauge({ holding, lang, now }: ViewProps) {
   const progress = packingProgress(holding, now);
   if (!progress) return <p className="ccx-gauge ccx-void">{copy.noTiming}</p>;
   const hours = Math.floor(progress.ratio * PACKING_HOURS);
-  const status = progress.remaining > 0 ? copy.left(formatSpan(progress.remaining, lang)) : copy.complete;
+  const wait = wallDelay(progress.remaining);
+  const status = wait == null ? pauseWords[lang] : wait > 0 ? copy.left(formatSpan(wait, lang)) : copy.complete;
   return (
     <div className="ccx-gauge">
       <div
@@ -664,7 +669,7 @@ export function RecordSheet({
           )}
           {(packing || h.due !== undefined) && (
             <Field name={packing ? copy.sealDue : copy.due}>
-              <Stamp at={h.due} lang={lang} />
+              {h.due == null ? <Stamp at={h.due} lang={lang} /> : <DueTime at={h.due} lang={lang} seconds={false} />}
             </Field>
           )}
           {h.restrictedUntil !== undefined && (
@@ -779,7 +784,7 @@ export function ReviewSheet({
   const [recipient, choose] = useState('');
   const target =
     holding.transfer && action === 'release'
-      ? { ...holding.transfer, value: recipient, nowMs: now }
+      ? { ...holding.transfer, value: recipient, nowMs: humanTime(now) }
       : null;
   const destination = target ? settleDestination(target) : undefined;
   const prevent = locked || destination === '';

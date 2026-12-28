@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
+import { humanTime, wallDelay } from '../hooks/devClock';
+import { pauseWords } from '../i18n/devClock';
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { memo, useId } from 'react';
@@ -7,7 +10,7 @@ import './sealClocks.css';
 export type SealClockLang = 'fr' | 'en';
 export type SealClockPhase = 'packing' | 'sealed' | 'released' | 'lost';
 
-/** All instants are real epoch milliseconds; the parent refreshes `nowMs`. */
+/** Packing follows the saved calendar. The account lock follows real UTC. */
 export interface SealClocksProps {
   lang: SealClockLang;
   nowMs: number;
@@ -539,7 +542,7 @@ export function SealClocks({
   const idBase = `seal-clock-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const copy = COPY[lang];
   const game = readGameDial({ nowMs, startMs, endMs, scale, phase });
-  const account = readAccountDial({ nowMs, unlockMs, phase });
+  const account = readAccountDial({ nowMs: humanTime(nowMs), unlockMs, phase });
   const headline = copy.headline[headlineKey(phase, game.status, account.status)];
   const usableScale = validScale(scale);
 
@@ -553,7 +556,7 @@ export function SealClocks({
   ): string => (ms === null ? missing(status) : formatDuration(ms, lang, largest, rounding));
 
   const realWaitMs =
-    game.remainingMs === null ? null : game.remainingMs === 0 ? 0 : Math.max(0, endMs - nowMs);
+    game.remainingMs === null ? null : game.remainingMs === 0 ? 0 : wallDelay(Math.max(0, endMs - nowMs));
   const unlockDate = phase === 'lost' ? null : formatUtcDate(unlockMs);
   const titleId = `${idBase}-title`;
 
@@ -596,7 +599,8 @@ export function SealClocks({
               label: copy.toReleaseEstimate,
               value: duration(game.remainingMs, game.status, 'hours', 'up'),
             },
-            { label: copy.realWait, value: duration(realWaitMs, game.status, 'days', 'up') },
+            { label: copy.realWait, value: realWaitMs == null && game.remainingMs != null
+              ? pauseWords[lang] : duration(realWaitMs, game.status, 'days', 'up') },
           ]}
         />
         <ClockPanel

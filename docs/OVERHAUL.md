@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 # Across The Galaxies · execution and acceptance
 
@@ -734,7 +735,7 @@ each captain. No change to a transaction, saved data or public identity.
 
 ### O6.34. Player time and the development clock
 
-The fixed production value is 4, one game day in six real hours (O6.54). No deployment decision follows from a development default or a test. Keep one server conversion for all simulation rates, deadlines and worker events. Only the local development launcher exposes and accepts a rate at startup with the corresponding isolated career. Never offer an in-game command to retime an existing universe.
+The fixed production value is 4, one game day in six real hours (O6.54). No deployment decision follows from a development default or a test. Keep one server conversion for all simulation rates, deadlines and worker events. The local launcher chooses the base of its isolated career at startup. In explicit development mode only, the Time dial controls the pace on that calendar (O6.91, DAT §14.174). A player has no such command.
 
 For players, express each simulated wait as a game duration and its real equivalent. Keep both meanings explicit at parity. Do not display or discuss the rate, acceleration or its setting in any language, including captions, status lines, accessibility text and the manual. Keep human deadlines in real time only. Preserve unrelated ratios such as cargo, prices, zoom and replay controls. Test with keyboard and mouse at parity and accelerated settings on development careers, including the bridge, the terminal, the trading port and combat. Verify focus, translations, narrow windows and the absence of the control and factor in the player UI. Development-only diagnostics stay outside the player interface.
 

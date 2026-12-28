@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+import { gameNow } from '../sim/devClock.js';
 import type { PortOrder } from '@atg/shared';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { leaveParking } from './portLedger.js';
@@ -166,7 +168,7 @@ async function flyingPort(c: CombatReader, player: string, id: string) {
 /** The API supplies a repeatable, read-only snapshot. An in-flight owner
  * sees their own manifest, never reserves at a source or destination. */
 export async function vehicleDeck(
-  c: CombatReader, player: string, scope: Scope, at = Date.now(),
+  c: CombatReader, player: string, scope: Scope, at = gameNow(),
 ): Promise<FreightDeck> {
   const byShip = 'shipId' in scope;
   if (!byShip && !(await c.query(
@@ -262,7 +264,7 @@ async function lockWorldBerth(c: pg.PoolClient, player: string, shipId: string, 
 /** Caller owns the transaction. Serialize room claims at the port, then
  * hold claims at the carrier. Inspect commitments AFTER the last lock. */
 export async function moveVehicleFreight(
-  c: pg.PoolClient, player: string, shipId: string, order: FreightOrder, at = Date.now(), sale?: PortOrder,
+  c: pg.PoolClient, player: string, shipId: string, order: FreightOrder, at = gameNow(), sale?: PortOrder,
 ) {
   const { vehicleId, kind, direction } = order;
   const bodyId = order.bodyId ?? null;

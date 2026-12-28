@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { gameNow } from '../hooks/devClock';
 import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 import { useEffect, useRef, useState } from 'react';
@@ -74,7 +76,7 @@ export function TapeSignal(state: SceneState) {
             r = z.record;
           if (!r) return;
           drawReel(ctx, c.width, c.height, {
-            now: Date.now(),
+            now: gameNow(),
             started: r.lastAt ?? r.anchor,
             due: r.due,
             phase: r.blocked ? 'paused' : r.completed && r.progress.index === 0 ? 'waiting' : 'playing',

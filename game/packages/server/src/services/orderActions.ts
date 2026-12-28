@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** Give up a named order once, under the same locks as its delivery. */
+import { gameNow } from '../sim/devClock.js';
 import { COLONIZER_ITEM_KEY, effectiveTankU, HULLS, workDone, type FarmLine, type StarFuel } from '@atg/shared';
 import type pg from 'pg';
 import { notices } from '../messages/catalogue.js';
@@ -224,7 +226,7 @@ export async function commandAboard(pool: pg.Pool, owner: string, shipId: string
     const { rows: [ship] } = await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [shipId]);
     if (!ship) throw new CommandError('not_found', notices.shipNotFound);
     if (ship.owner_id !== owner) throw new CommandError('forbidden', notices.doNotCommandShip);
-    const now = clock ?? Date.now();
+    const now = clock ?? gameNow();
     requireLiveCrew(ship, now);
     await assertShipFree(c, ship.id);
     await assertShipUnlisted(c, ship.id);

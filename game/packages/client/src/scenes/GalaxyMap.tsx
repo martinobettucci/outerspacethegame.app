@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
@@ -44,10 +45,12 @@
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/EXCHANGE.md §2/10.1 | docs/GAME_BOOK.md §9/13 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+import { formatDeadline } from '../i18n/devClock';
+import { gameNow } from '../hooks/devClock';
 import { useWorkplace } from '../hooks/useOreOutlook';
 import { OrderAccount } from '../components/OrderAccount';
 import { destinations, grounded } from '../components/courseReach';
-import { formatPeople, formatWatch } from '../i18n/displayUnits';
+import { formatPeople } from '../i18n/displayUnits';
 import { BoostLeft } from '../components/PrimerBoost';
 import { SignalState } from '../components/SignalState';
 import type { HullSize } from '@atg/shared';
@@ -880,7 +883,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   },[visible,gpuCycle]);
   const helm=subject&&(ships.find(s=>s.id===subject.followShipId)??subject);
   const courseView=useCourseSight(sceneRef,mountRef,helm?course:null,course?.id?destinationReach(bodies?.find(b=>b.id===course.id)):undefined,
-    ()=>helm?courseStart(helm,bodies??[],Date.now()):{x:0,y:0},[backup,gpuCycle].join());
+    ()=>helm?courseStart(helm,bodies??[],gameNow()):{x:0,y:0},[backup,gpuCycle].join());
   useEffect(()=>nameCanvas(mountRef.current,backup?'backup':'chart',lang),[visible,gpuCycle,backup,!!bodies,lang]);
   useEffect(()=>{
     if(bodies)sceneRef.current?.populate(bodies,ships,junkFields,derelicts,stargates,me?.timeScale??1);
@@ -1384,7 +1387,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 className="gx-note gx-warm"
 >
                 {selectedShip.waitingForBerth ? berthLabels[lang].berthWaiting : <>{t.galaxy.retrieving} —{' '}
-                {formatWatch(lang, Date.parse(selectedShip.retrievesAt), true, false)}</>}
+                {formatDeadline(lang, Date.parse(selectedShip.retrievesAt), true, false)}</>}
               </p>
             ) : (
               <>
@@ -2343,7 +2346,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                           ? <BoostLeft until={state.boostUntilMs} />
                           : `${t.galaxy.convProcess} — ${
                               state.processEndsAtMs
-                                ? formatWatch(lang, state.processEndsAtMs, true, false)
+                                ? formatDeadline(lang, state.processEndsAtMs, true, false)
                                 : '…'
                             }${state.waking ? ` · ${t.galaxy.convWaking}` : ''}`
                         : `${state.runPct}${percentSign(lang)}${state.runPct === 0 ? ` · ${t.galaxy.convStarved}` : ''}`}

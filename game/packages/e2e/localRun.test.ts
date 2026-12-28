@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
+/** @verifies docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
@@ -121,4 +123,14 @@ it('visits the narrow bridge and both desks in both languages on a new colony', 
   const visits = entry.views.map(({ env = {} }: { env?: Record<string, string> }) =>
     [env.ATG_PROOF_LANG ?? 'en', env.ATG_PHONE_VIEW === '1' ? 'phone' : env.ATG_SMALL_VIEW === '1' ? 'small' : 'wide'].join('/'));
   assert.deepEqual(visits.sort(), ['en/phone', 'en/small', 'en/wide', 'fr/phone', 'fr/small', 'fr/wide']);
+});
+
+it('starts the four dial visits on their own migrated worlds at the live base', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['devClock.play.ts'];
+  assert.equal(entry?.prepare.database, 'migrated');
+  assert.equal(entry.timeScale, 60);
+  assert.deepEqual(entry.env, { ATG_DEV_CLOCK: '1' });
+  assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
+    ['phone en', 'phone fr', 'wide en', 'wide fr']);
 });

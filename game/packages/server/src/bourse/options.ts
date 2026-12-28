@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 | docs/SCHEMA.md §079 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
+import { gameNow } from '../sim/devClock.js';
 import { notices } from '../messages/catalogue.js';
 import { randomUUID } from 'node:crypto';
 import { bourseRules as rules, type BourseOptionInput, type BourseOptionReceipt } from '@atg/shared';
@@ -102,7 +104,7 @@ async function command(c: Client, player: string, input: BourseOptionInput, writ
     world = await visibleWorld(c, player, bodyId);
     source = named ? worlds.get(named) : undefined;
   }
-  const now = Date.now();
+  const now = gameNow();
   const status = await tradeAllowance(c, player, now);
   const r: Receipt = {
     ok: false, refusal: null, missingMt: null, optionId: null, revision: null, pending: false,

@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { gameNow } from '../sim/devClock.js';
 import { splitTrades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -204,7 +206,7 @@ export function deliverHabitat(
     const next = reviewedPayment(hull, { ...offer, node: 'artificial_planet_yard' });
     if (!next || offer.id !== hull.id || hull.readyAt)
       throw denied(notices.reviewCurrentHullRemainingBalance);
-    const at = clock ?? Date.now();
+    const at = clock ?? gameNow();
     const { steel, cells, crystal, cores } = offer.delivery;
     const built = fullyFunded(next);
     const ready = built
@@ -295,7 +297,7 @@ export function launchHabitat(
         throw denied(notices.use132PrintableCharacters);
       if (!validDeployment(planet, proposal))
         throw denied(notices.choosePlaceAwayFromYard);
-      const at = clock ?? Date.now(),
+      const at = clock ?? gameNow(),
         date = new Date(at);
       if (!hull.id || hull.id !== proposal.id || !hull.readyAt || Date.parse(hull.readyAt) > at ||
           (await c.query("SELECT FROM works WHERE body_id=$1 AND kind='habitat' AND closed_at IS NULL", [world])).rowCount)

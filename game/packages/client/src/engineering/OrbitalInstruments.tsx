@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -6,7 +7,8 @@
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
-import { formatMetric, formatWatch } from '../i18n/displayUnits';
+import { gameNow, useClockSetting, wallDelay } from '../hooks/devClock';
+import { formatMetric } from '../i18n/displayUnits';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { industryLabels } from '../i18n/industryLabels';
 import type { Language } from '../i18n/terms';
@@ -33,30 +35,35 @@ export function chronometer(start: string | null, finish: string | null, now: nu
   return Math.min(1, Math.max(0, (now - t0) / (t1 - t0)));
 }
 
-export function remainingTime(ms: number) {
-  const total = Math.max(0, Math.ceil(ms / 1000));
+import { formatDeadline, pauseWords } from '../i18n/devClock';
+
+export function remainingTime(ms: number, lang: 'en' | 'fr' = 'en') {
+  const wait = wallDelay(ms);
+  if (wait == null) return pauseWords[lang];
+  const total = Math.max(0, Math.ceil(wait / 1000));
   const groups = [Math.floor(total / 3600) % 24, Math.floor(total / 60) % 60, total % 60];
   return (
-    (total >= 86400 ? Math.floor(total / 86400) + 'd ' : '') +
+    (total >= 86400 ? Math.floor(total / 86400) + (lang === 'fr' ? 'j ' : 'd ') : '') +
     groups.map((v) => String(v).padStart(2, '0')).join(':')
   );
 }
 
 export function useClock(on: boolean) {
-  const [clock, set] = useState(Date.now);
+  const setting = useClockSetting();
+  const [clock, set] = useState(gameNow);
   useEffect(() => {
-    set(Date.now());
+    set(gameNow());
     if (!on) return;
-    const id = setInterval(() => set(Date.now()), 240);
+    const id = setInterval(() => set(gameNow()), 240);
     document.addEventListener('visibilitychange', wake);
     function wake() {
-      set(Date.now());
+      set(gameNow());
     }
     return () => {
       clearInterval(id);
       document.removeEventListener('visibilitychange', wake);
     };
-  }, [on]);
+  }, [on, setting]);
   return clock;
 }
 
@@ -113,7 +120,7 @@ export function Instrument(input: Screen) {
       const p = latest.current;
       if (p.kind === 'hull') {
         const h = p.hull;
-        plan?.tick(t, chronometer(h.startedAt, h.readyAt, Date.now()), still);
+        plan?.tick(t, chronometer(h.startedAt, h.readyAt, gameNow()), still);
       }
       // Last sailing has no whole seats left on the planet in any age group.
       if (p.kind === 'evacuation')
@@ -175,7 +182,7 @@ export function YardDesk({
     <section className="orbital-works" aria-label={legends.orbitalYard}>
       <div className="orbital-stamp">
         <span data-lit={!!hull.id} />
-        {legends.hullAssembly} <b>{wait === null ? legends.funding : wait > 0 ? remainingTime(wait) : legends.ready}</b>
+        {legends.hullAssembly} <b>{wait === null ? legends.funding : wait > 0 ? remainingTime(wait, lang) : legends.ready}</b>
       </div>
       <Instrument kind="hull" hull={hull} />
       {wait === null ? (
@@ -203,7 +210,7 @@ export function YardDesk({
             aria-label={legends.assemblyProgress}
           />
           <span>
-            {wait > 0 ? legends.ready : legends.completed} · {formatWatch(lang, new Date(hull.readyAt!).getTime(), false)}
+            {wait > 0 ? legends.ready : legends.completed} · {formatDeadline(lang, Date.parse(hull.readyAt!), false)}
           </span>
         </div>
       )}

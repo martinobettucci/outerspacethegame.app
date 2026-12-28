@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
@@ -9,6 +10,7 @@
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/SCHEMA.md §147 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
+import { gameNow } from '../sim/devClock.js';
 import { readAgeForecast } from '../sim/ageForecast.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DAT.md §14.112 */
@@ -405,7 +407,7 @@ export async function planetDetail(
   pool: pg.Pool,
   playerId: string,
   bodyId: string,
-  nowMs = Date.now(),
+  nowMs = gameNow(),
 ): Promise<PlanetDetail> {
   const client = await pool.connect();
   try {
@@ -988,7 +990,7 @@ export async function maybeGrantFreeColonizer(
   // The guaranteed first kit stays private even if no ordinary place is free.
   const { place } = await groundItemDestination(client, bodyId);
   const gift = await storeItem(client, bodyId, COLONIZER_ITEM_KEY, place?.id ?? null);
-  await recordGift(client, 'item', gift, Date.now());
+  await recordGift(client, 'item', gift, gameNow());
   await client.query(
     `UPDATE bodies SET free_colonizer_granted = true WHERE id = $1`,
     [bodyId],
@@ -1081,7 +1083,7 @@ async function settleResearch(
       );
     }
     const discount = await localResearchPrice(client, bodyId, archetypes);
-    const nowMs = clock ?? Date.now();
+    const nowMs = clock ?? gameNow();
     if(fromPlan){
       await readPlan(client,bodyId,nodeKey,nowMs)
     }else if(isProgramme(nodeKey)){
@@ -1234,7 +1236,7 @@ export async function placeBuilding(
   if (!def) throw new CommandError('not_found', notices.unknownBuilding(buildingKey));
   return orderTransaction(pool, async (client) => {
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     await chartInstant(client, nowMs);
     if (buildingKey === 'wind_turbine' && manufactured(planet.config))
       throw new CommandError('unbuildable', notices.turbineNeedsWind);
@@ -1328,7 +1330,7 @@ export async function retoolBuilding(
   const timeScale = Math.max(opts.timeScale ?? config.TIME_SCALE, 1e-9);
   return orderTransaction(pool, async (client) => {
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     if (recipe.startsWith('extract:')) await followWorks(client, bodyId, nowMs);
     const { rows } = await client.query(
       `SELECT id, body_id, key, level, status, recipe, lines, config, repair_due_at FROM buildings
@@ -1415,7 +1417,7 @@ export async function retoolBuilding(
 /** Stop one line of a farm, or start it again (GB §9, DG §5.1). */
 export async function setFarmLine(
   pool: pg.Pool, playerId: string, bodyId: string, buildingId: string,
-  order: { line: number; on: boolean }, nowMs = Date.now(),
+  order: { line: number; on: boolean }, nowMs = gameNow(),
 ): Promise<void> {
   return orderTransaction(pool, async (client) => {
     await loadOwnedPlanet(client, playerId, bodyId);
@@ -1441,7 +1443,7 @@ export async function setBuildingSettings(
     reservedForSelf?: number;
     visibility?: string;
   },
-  nowMs = Date.now(),
+  nowMs = gameNow(),
 ): Promise<void> {
   return orderTransaction(pool, async (client) => {
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
@@ -1634,7 +1636,7 @@ export async function restructureMine(
 ): Promise<{ completesAt: Date | null }> {
   return orderTransaction(pool, async client => {
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const { rows: [site] } = await client.query(
       `SELECT key, level, recipe, status, combat_hp, abandoned_at, repair_due_at,
          EXISTS (SELECT FROM buildings WHERE body_id=$1 AND id<>$2
@@ -1689,7 +1691,7 @@ export async function levelUpBuilding(
       [buildingId, bodyId],
     );
     if (!rows[0]) throw new CommandError('not_found', notices.buildingNotFound);
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     if(rows[0].key==='terraformer')await settleClimate(client,bodyId,nowMs);
     if (rows[0].repair_due_at) throw new CommandError('not_available', notices.repairsAreProgress);
     if (rows[0].status !== 'active') {
@@ -1778,7 +1780,7 @@ export async function demolishBuilding(
       [buildingId, bodyId],
     );
     if (!rows[0]) throw new CommandError('not_found', notices.buildingNotFound);
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     if(rows[0].key==='terraformer')await settleClimate(client,bodyId,nowMs);
     if (rows[0].repair_due_at) throw new CommandError('not_available', notices.repairsAreProgress);
     if (rows[0].status === 'occupied') throw new CommandError('not_available', guards.groundWorkplace);
@@ -1863,7 +1865,7 @@ export async function commandWork(
 ) {
   return orderTransaction(pool, async client => {
     await loadOwnedPlanet(client, playerId, bodyId);
-    const nowMs = clock ?? Date.now();
+    const nowMs = clock ?? gameNow();
     const snap = await recomputePlanetRates(client, bodyId, nowMs);
     if (!snap) throw new CommandError('not_found', notices.planetNotFound);
     const id = workId.toLowerCase();
@@ -1904,7 +1906,7 @@ export async function abandonWork(
   return orderTransaction(pool, async (client) => {
     await lockWithdrawal(client, bodyId, workId);
     await loadOwnedPlanet(client, playerId, bodyId);
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const { rows: [row] } = await client.query(
       'SELECT building_id,receipt FROM works WHERE id=$1 AND body_id=$2 FOR UPDATE', [workId, bodyId]);
     if (!row) throw new CommandError('not_found', notices.worksNotFound);

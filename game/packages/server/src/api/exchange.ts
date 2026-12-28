@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+import { gameNow } from '../sim/devClock.js';
 import { FUEL_LIMIT_MAX, isExchangeResource, PORT_MATERIALS, PORT_SERVICES, validFuelLimits, type FuelLimits } from '@atg/shared';
 import { portBoard, setPortTerms } from '../services/portPrices.js';
 import { portReceipts } from '../services/portLedger.js';
@@ -123,7 +125,7 @@ export function registerExchangeRoutes(
       const query = page.safeParse(req.query);
       if (!where.success || !query.success) return invalid(reply);
       reply.header('Cache-Control', 'private, no-store');
-      return wrap(reply, () => portReceipts(pool, player.id, where.data.id, Date.now(), query.data.before));
+      return wrap(reply, () => portReceipts(pool, player.id, where.data.id, gameNow(), query.data.before));
     });
   }
   app.post('/ships/:id/port-services', async (req, reply) => {

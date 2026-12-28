@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/DESIGN_SYSTEM_APP.md §14.143 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+import { gameNow } from '../../hooks/devClock';
 import { useLanguage as usePanelLanguage } from '../../i18n/session';
 import { fleetLabels } from '../../i18n/fleetLabels';
 import {serviceTooling, serviceKey, type FitWatch} from './serviceTooling';
@@ -288,7 +290,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
         .multiplyScalar(Math.max(3.21, distance));
       camera.lookAt(0, 0, 0);
       service.position.set(Math.sin(seconds * 0.652) * 2.65, -0.88, 1.97);
-      const flight = record.current && drive.sample(record.current, Date.now(), seconds, reduced.matches);
+      const flight = record.current && drive.sample(record.current, gameNow(), seconds, reduced.matches);
       const outside =
         !!record.current?.status &&
         ['idle', 'hovering', 'stranded', 'transit'].includes(record.current.status);
@@ -335,7 +337,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       if (winch) {
         vessel.position.y += 0.65;
         const work = record.current?.noxWork;
-        const at = Date.now();
+        const at = gameNow();
         winch(at, seconds, reduced.matches, work);
         if (work)
           clouds?.sample(
@@ -349,7 +351,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       }
       specks.rotation.y = seconds * 0.0197;
       // Only part of a fitting cycle, not tied to polling or travel time.
-      drones?.tick(seconds,Date.now(),reduced.matches);
+      drones?.tick(seconds,gameNow(),reduced.matches);
       vessel.userData.pose?.(seconds, reduced.matches ? 1 : (seconds - ignitionAt) / 3.45);
       if (relay && mode) {
         const ignition = reduced.matches ? 1 : Math.min(1, (seconds - ignitionAt) / 1.4);

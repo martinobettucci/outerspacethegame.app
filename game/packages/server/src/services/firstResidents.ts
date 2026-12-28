@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { gameNow } from '../sim/devClock.js';
 import { joinTrades, type Trades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -76,7 +78,7 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
       [ids, owner, bodyId],
     );
     if (ships.length !== ids.length) invalid();
-    const now = Date.now();
+    const now = gameNow();
     if ((await c.query('SELECT 1 FROM ship_programmes WHERE ship_id=ANY($1::uuid[])', [ids])).rowCount)
       unavailable(notices.stopAutomaticInstructionsAboardTransports);
     const group: Pyramid = { children: 0, actives: 0, seniors: 0 };

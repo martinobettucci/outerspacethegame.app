@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
+import { calendarSql, currentClock, gameNow } from './devClock.js';
 import { crossPassengers, savePassengers } from '../services/groundTravel.js';
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
@@ -742,7 +744,7 @@ export const depositDry: EventHandler = async (client, event) => {
   // Wait for a concurrent seal before taking the snapshot used by NOT EXISTS.
   await client.query('SELECT id FROM bodies WHERE id=$1 FOR UPDATE', [bodyId]);
   await client.query(
-    `UPDATE deposits SET amount_t = 0, rate_t_per_day = 0, as_of = now()
+    `UPDATE deposits SET amount_t = 0, rate_t_per_day = 0, as_of = ${calendarSql('now()', event.dueAt.getTime())}
      WHERE body_id = $1 AND resource = $2
        AND NOT EXISTS (SELECT 1 FROM sleeping_worlds WHERE body_id = $1)`,
     [bodyId, resource],
@@ -1234,9 +1236,9 @@ export const shipBuilt: EventHandler = async (client, event) => {
       `INSERT INTO ships (owner_id, hull_category, hull_size, name, x, y,
                           status, docked_body_id, hover_body_id,
                           follow_ship_id, fuel, cargo, engine_type,
-                          accessories, survival)
+                          accessories, survival${currentClock() ? ', created_at' : ''})
        VALUES ($1, $2, $3, $4, $5, $6, $7, NULL, NULL, $8, $9, '{}', $10,
-               '["metamorphic_hull"]'::jsonb, '{"water":0,"oxygen":0}') RETURNING *`,
+               '["metamorphic_hull"]'::jsonb, '{"water":0,"oxygen":0}'${currentClock() ? ', ' + calendarSql('now()', +event.dueAt) : ''}) RETURNING *`,
       [
         host.owner_id,
         String(p.category),
@@ -1509,15 +1511,15 @@ export const dockEviction: EventHandler = async (client, event) => {
 /**
  * census_run {} — census global de l'offre (GB §13, DG §11.5), FACTORY :
  * l'intervalle vient de la config (4×/jour [TUNE], divisé par TIME_SCALE),
- * injecté par le worker. Un census mesure l'état COURANT : nowMs =
- * Date.now(), PAS event.dueAt — après une panne du worker on ne
- * « rattrape » pas des snapshots du passé, on en prend UN immédiat puis
- * la cadence reprend. Exactement-une-fois structurel : INSERT du snapshot
+ * injecté par le worker. Sur calendrier fixe on observe l'état courant
+ * après une panne. Sous le cadran on suit les échéances comme dans un
+ * parcours daté, quelle que soit la cadence de réveil de la boucle.
+ * Exactement-une-fois structurel : INSERT du snapshot
  * et processed_at commitent dans la même transaction.
  */
 export function censusRun(
   intervalMs: number,
-  observationTime: (event: GameEvent) => number = () => Date.now(),
+  observationTime: (event: GameEvent) => number = () => gameNow(),
 ): EventHandler {
   return async (client, event) => {
     const nowMs = observationTime(event);

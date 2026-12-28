@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 | docs/SCHEMA.md §079 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { gameNow } from '../sim/devClock.js';
 import { noteQueued } from '../operations/requestLink.js';
 import { bourseRules as rules, type ResourceId } from '@atg/shared';
 import type pg from 'pg';
@@ -48,7 +50,7 @@ export async function readLedger(
 async function protectReservations(c: Client, next: Ledger, at: number) {
   // A delayed casualty can consume a title pledged after the event's timestamp.
   // Recheck the reservations that can execute now, including these newer rows.
-  at = Math.max(at, Date.now());
+  at = Math.max(at, gameNow());
   // A delivery can fall due after the longest resting order. If the
   // expiry worker is late, retire spent title reservations before
   // releasing their backing. A title never refunds physical stock.

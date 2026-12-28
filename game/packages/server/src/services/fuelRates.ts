@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
@@ -8,6 +9,7 @@
  * A rate that the owner has not set follows the fair value. How that value is
  * found stays on the server.
  */
+import { gameNow } from '../sim/devClock.js';
 import {
   FUEL_RATE_MAX, FUEL_RATE_MIN, isExchangeResource, STAR_FUELS, validFuelRate,
   type FuelRates, type FuelTerms, type ResourceId, type StarFuel,
@@ -92,7 +94,7 @@ export function fuelTerms(pool: pg.Pool, player: string, bodyId: string): Promis
 /** Null returns a rate to the proposal. */
 export async function setFuelRates(
   pool: pg.Pool, player: string, bodyId: string,
-  input: { resource: string; rates: Partial<Record<StarFuel, number | null>> }, nowMs = Date.now(),
+  input: { resource: string; rates: Partial<Record<StarFuel, number | null>> }, nowMs = gameNow(),
 ): Promise<FuelTerms> {
   await exchangeTransaction(pool, async (c) => {
     const { resource } = input;

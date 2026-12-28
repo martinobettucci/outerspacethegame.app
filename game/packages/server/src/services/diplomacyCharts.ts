@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
@@ -8,6 +9,7 @@
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { gameNow } from '../sim/devClock.js';
 import { settleStore } from './shipWorks.js';
 import { notices } from '../messages/catalogue.js';
 import { requireWorldService } from '../custody/worldAccess.js'
@@ -65,7 +67,7 @@ export function grantChart(
   });
 }
 
-export async function revokeChart(db: Db, actor: string, id: string,when=Date.now()) {
+export async function revokeChart(db: Db, actor: string, id: string,when=gameNow()) {
   const close=async(c:pg.PoolClient)=>{
     const { rows } = await c.query(
       'DELETE FROM planet_shares WHERE id=$1 AND $2 IN (giver_id,guest_id) RETURNING guest_id', [id, actor],
@@ -99,7 +101,7 @@ export function offerReport(
         throw new CommandError('forbidden', notices.contactBarredPaymentWorld);
       }
     }
-    const now = Date.now();
+    const now = gameNow();
     const report = await bodyIntel(client, actor, targetId, now, { ownSourcesOnly: true });
     if (report.tier !== INTEL_TIER_DEEP_SIGHT) {
       throw new CommandError('forbidden', notices.reportRequiresOwnDeepSight);
@@ -159,7 +161,7 @@ export function settleReport(
     await assertShipFree(client, shipId);
     await assertShipUnlisted(client, shipId);
     const [ship] = ships;
-    const now = Date.now();
+    const now = gameNow();
     await settleStore(client, ship, now);
     const snap = await loadProductionSnapshot(client, portId, now, { forUpdate: true });
     if (!snap || snap.ownerId !== offer.giver_id) throw new CommandError('forbidden', notices.paymentPortChangedHands);

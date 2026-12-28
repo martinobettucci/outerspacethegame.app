@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14/25 | docs/DAT.md §14.84, §14.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/GAME_BOOK.md §6, §12 | docs/SCHEMA.md §116 */
@@ -9,6 +10,7 @@
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
+import { currentClock, gameNow, wallAt } from '../sim/devClock.js';
 import { randomUUID } from 'node:crypto';
 import { stopDelayMs } from '../sim/lineCourse.js';
 import { chartStops, lineHoverFuel, lineMeetings, lineReserves, LINE_STOP_DAYS } from '@atg/shared';
@@ -361,7 +363,8 @@ export async function assessFlight(
     arrivals,
     delayMs: arrivals - when,
     signature: '',
-    expiresAt: when + FLEET_REVIEW_MS,
+    ...(currentClock() ? { reviewedAt: when } : {}),
+    expiresAt: wallAt(when) + FLEET_REVIEW_MS,
     ...(fight && {
       intervalMs: roundMs(),
       firstRound: fight.round + 1 + skip,
@@ -390,7 +393,7 @@ export async function reviewFlight(
   pool: pg.Pool,
   player: string,
   draft: ExpeditionDraft,
-  when = Date.now(),
+  when = gameNow(),
 ) {
   return combatTransaction(pool, async (c) => {
     const locked = await lockedWing(c, player, draft, when);
@@ -401,7 +404,7 @@ export async function reviewFlight(
       `INSERT INTO fleet_reviews(owner_id,draft,comparison,approved_at,expires_at)
       VALUES($1,$2,$3,$4,$5) ON CONFLICT(owner_id) DO UPDATE SET token=excluded.token,
       draft=excluded.draft,comparison=excluded.comparison,approved_at=excluded.approved_at,expires_at=excluded.expires_at RETURNING token`,
-      [player, JSON.stringify(draft), JSON.stringify(plan), new Date(when), new Date(plan.expiresAt)],
+      [player, JSON.stringify(draft), JSON.stringify(plan), new Date(wallAt(when)), new Date(plan.expiresAt)],
     );
     return { ...plan, signature: String(record.token) };
   });
@@ -419,7 +422,7 @@ export async function releaseReview(
   } = await c.query(
     `SELECT comparison FROM fleet_reviews WHERE owner_id=$1 AND token=$2
   AND draft=$3::jsonb AND approved_at<=$4 AND expires_at>$4`,
-    [player, stamp, JSON.stringify(draft), new Date(when)],
+    [player, stamp, JSON.stringify(draft), new Date(wallAt(when))],
   );
   const refuse = () => new CommandError('not_available', notices.fleetCheck);
   if (!saved) throw refuse();
@@ -431,7 +434,7 @@ export async function releaseReview(
   const consumed = await c.query(
     `DELETE FROM fleet_reviews WHERE owner_id=$1 AND token=$2
       AND draft=$3::jsonb AND approved_at<=$4 AND expires_at>$4`,
-    [player, stamp, JSON.stringify(draft), new Date(when)],
+    [player, stamp, JSON.stringify(draft), new Date(wallAt(when))],
   );
   if (consumed.rowCount !== 1) throw refuse();
   if (!withinFlightReview(run.plan, old)) throw refuse();

@@ -1,8 +1,12 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM_APP.md §14.121 | docs/MANUAL_PLAN.md §10.102 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+import { pauseWords } from '../i18n/devClock';
+import { DueTime } from '../components/DueTime';
+import { clockSetting, humanTime, wallDelay } from '../hooks/devClock';
 import { heldLabel } from '../i18n/storedLabels';
 import { formatWatch } from '../i18n/displayUnits';
 import type { makerShare } from '@atg/shared';
@@ -34,7 +38,7 @@ export interface CustodyEntry {
   readonly phase: CustodyPhase;
   readonly revision: number;
   readonly orderedMs: number;
-  /** End of packing: 48 accelerated game hours after the order, as a real instant. */
+  /** Packing ends after 48 game hours. Once sealed, the holder reads the real dates. */
   readonly dueMs: number;
   readonly sealedMs: number | null;
   /** End of the seal: 60 real days after sealing. */
@@ -344,17 +348,18 @@ function displayLabel(entry: CustodyEntry, copy: Copy, lang: CustodyLanguage): s
 }
 
 /** Describes only what the record states: a passed deadline is not a phase change. */
-function describeState(entry: CustodyEntry, nowMs: number, copy: Copy): string {
+function describeState(entry: CustodyEntry, nowMs: number, copy: Copy, language: CustodyLanguage): string {
   switch (entry.phase) {
-    case 'packing':
-      return isInstant(entry.dueMs) && nowMs < entry.dueMs
-        ? copy.sealDueIn(formatRemaining(entry.dueMs - nowMs, copy))
-        : copy.sealAwaited;
+    case 'packing': {
+      if (!isInstant(entry.dueMs) || entry.dueMs <= nowMs) return copy.sealAwaited;
+      const wait = wallDelay(entry.dueMs - nowMs);
+      return wait == null ? pauseWords[language] : copy.sealDueIn(formatRemaining(wait, copy));
+    }
     case 'sealed':
       if (entry.kind === 'world') return copy.controller;
       if (!isInstant(entry.unlockMs)) return copy.unlockUnknown;
-      return nowMs < entry.unlockMs
-        ? copy.unlocksIn(formatRemaining(entry.unlockMs - nowMs, copy))
+      return humanTime(nowMs) < entry.unlockMs
+        ? copy.unlocksIn(formatRemaining(entry.unlockMs - humanTime(nowMs), copy))
         : copy.unlockReached;
     default:
       return copy.closed[entry.phase];
@@ -372,18 +377,20 @@ function phaseProgress(entry: CustodyEntry, nowMs: number): number | null {
     return percentBetween(entry.orderedMs, entry.dueMs, nowMs);
   }
   if (entry.phase === 'sealed' && entry.kind !== 'world') {
-    return percentBetween(entry.sealedMs, entry.unlockMs, nowMs);
+    return percentBetween(entry.sealedMs, entry.unlockMs, humanTime(nowMs));
   }
   return null;
 }
 
 interface InstantProps {
+  readonly packing?: boolean;
   readonly atMs: number | null;
   readonly language: CustodyLanguage;
 }
 
-function Instant({ atMs, language }: InstantProps) {
+function Instant({ atMs, language, packing }: InstantProps) {
   if (!isInstant(atMs)) return <span>{COPY[language].notRecorded}</span>;
+  if (packing && clockSetting()) return <DueTime lang={language} at={atMs} seconds={false} />;
   return <time dateTime={new Date(atMs).toISOString()}>{formatWatch(language, atMs, false)}</time>;
 }
 
@@ -391,12 +398,12 @@ interface DateCellProps extends InstantProps {
   readonly term: string;
 }
 
-function DateCell({ term, atMs, language }: DateCellProps) {
+function DateCell({ term, atMs, language, packing }: DateCellProps) {
   return (
     <div className="ca-dates__cell">
       <dt>{term}</dt>
       <dd>
-        <Instant atMs={atMs} language={language} />
+        <Instant atMs={atMs} language={language} packing={packing} />
       </dd>
     </div>
   );
@@ -454,7 +461,7 @@ function Tape({ entry, language }: TapeProps) {
             <li className="ca-tape__event ca-tape__event--scheduled">
               <span className="ca-tape__phase">{scheduled.label}</span>{' '}
               <span className="ca-tape__time">
-                <Instant atMs={scheduled.atMs} language={language} />
+                <Instant atMs={scheduled.atMs} language={language} packing={entry.phase === 'packing'} />
               </span>
             </li>
           )}
@@ -520,7 +527,7 @@ function Receipt({
         </p>
 
         <div className="ca-receipt__state">
-          <p>{describeState(entry, nowMs, copy)}</p>
+          <p>{describeState(entry, nowMs, copy, language)}</p>
           {entry.phase === 'released' && entry.transferred !== undefined && (
             <p>
               {language === 'fr'
@@ -551,7 +558,7 @@ function Receipt({
             <dd>{makerLine(entry.maker, language)}</dd>
           </div>
           <DateCell term={copy.ordered} atMs={entry.orderedMs} language={language} />
-          <DateCell term={copy.due} atMs={entry.dueMs} language={language} />
+          <DateCell term={copy.due} atMs={entry.dueMs} language={language} packing={entry.phase === 'packing'} />
           {(entry.sealedMs !== null || entry.phase === 'sealed') && (
             <DateCell term={copy.sealed} atMs={entry.sealedMs} language={language} />
           )}

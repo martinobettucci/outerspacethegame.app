@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/SCHEMA.md §135 */
+import { gameNow } from '../sim/devClock.js';
 import type pg from 'pg';
 import {
   cradleCapacity, cradleStopped, probeAtPad, sameProbeSite, totalFuelUnits,
@@ -113,7 +115,7 @@ export function cradleOrder(pool: pg.Pool, owner: string, id: string, order: Ord
     const capacity = cradleCapacity(hull.accessories ?? []);
     if (!capacity) throw new CommandError('not_available', notices.accessoryNotInstalled);
     const aboard: Stowed[] = hull.cradled_probes;
-    const now = Date.now();
+    const now = gameNow();
     await chartInstant(c, now);
     const orbit = dest ? null : await pad(c, owner, hull, carrier);
     const save = () => c.query('UPDATE ships SET cradled_probes=$2 WHERE id=$1', [id, JSON.stringify(aboard)]);

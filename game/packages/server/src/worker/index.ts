@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
 /** @spec docs/BACKLOG.md §P1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1 | docs/DAT.md §2/4 */
+import { withGameClock } from '../sim/devClock.js';
 import { GAME_DAY_SECONDS } from '@atg/shared';
 import { config } from '../config.js';
 import { createPool } from '../db/pool.js';
@@ -54,20 +56,22 @@ const result = await runConsumer({
   },
   async drain(signal) {
     try {
-      if (!ready) {
-        await restoreCensus(pool, censusIntervalMs, signal);
-        if (signal.aborted) return 0;
-        ready = true;
-        log('info', 'démarrage', { tickMs: config.TICK_MS });
-      }
-      tickStart = runtime();
-      // One horizon per pass. This call already drains every eligible batch,
-      // including new events scheduled for an earlier date by a handler.
-      await processDueEvents(pool, handlers, {
-        signal,
-        queued: (link) => log('info', 'enfilement', link),
-        afterCommit: (committed, unknown) =>
-          report(pulse.record(runtime(), { committed, unknown, errors: 0 })),
+      await withGameClock(pool, config, async () => {
+        if (!ready) {
+          await restoreCensus(pool, censusIntervalMs, signal);
+          if (signal.aborted) return;
+          ready = true;
+          log('info', 'démarrage', { tickMs: config.TICK_MS });
+        }
+        tickStart = runtime();
+        // One horizon per pass. This call already drains every eligible batch,
+        // including new events scheduled for an earlier date by a handler.
+        await processDueEvents(pool, handlers, {
+          signal,
+          queued: (link) => log('info', 'enfilement', link),
+          afterCommit: (committed, unknown) =>
+            report(pulse.record(runtime(), { committed, unknown, errors: 0 })),
+        });
       });
       return 0;
     } catch (error) {

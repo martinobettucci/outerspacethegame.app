@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/SCHEMA.md §126 | docs/DAT.md §14.107 */
 /** Read the crew and post shares written by the computation of a world.
  * Queries and single orders apply the same share to the primary service.
  * A port keeps the quays it has opened before its crew rate falls. */
+import { gameNow } from '../sim/devClock.js';
 import { isService, pooledEffect, quayWaitHours, siteRate, type BuildingEffect, type BuildingKey, type ServiceKey, type ServiceRates } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -72,7 +74,7 @@ export async function keepOpenQuays(
     "SELECT id,status,docked_at,hull_size FROM ships WHERE docked_body_id=$1 AND status='docked' AND docked_at IS NOT NULL",
     [bodyId],
   );
-  const at = Math.max(nowMs, Date.now());
+  const at = Math.max(nowMs, gameNow());
   const record = Object.fromEntries(ships
     .filter((ship) => quayOpensAt({ ...ship, quay_berth: port.record?.[ship.id] }, port.formerRate, at) === null)
     .map((ship) => [ship.id, berthedAt(ship)]));

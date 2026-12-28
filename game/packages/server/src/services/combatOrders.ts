@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
@@ -9,6 +10,7 @@
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
+import { gameNow } from '../sim/devClock.js';
 import {lockedStrike,requestWingRetreat} from './wingOrders.js';
 import { notices } from '../messages/catalogue.js';
 import {leaveProgramme} from './flightCustody.js';
@@ -385,7 +387,7 @@ async function retreat(c: pg.PoolClient, playerId: string, shipId: string, nowMs
 }
 
 export async function combatCommand(
-  pool: pg.Pool, playerId: string, order: CombatOrder, at: number | CombatClock = Date.now,
+  pool: pg.Pool, playerId: string, order: CombatOrder, at: number | CombatClock = gameNow,
 ): Promise<void> {
   const clock = typeof at === 'number' ? () => at : at;
   const nowMs = clock();

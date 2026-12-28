@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { gameNow } from '../sim/devClock.js';
 import { settleStore } from './shipWorks.js';
 import { notices } from '../messages/catalogue.js';
 import { bargain } from '../observatory/business.js';
@@ -139,7 +141,7 @@ async function marketAddress(c: pg.PoolClient, marketId: string): Promise<string
 }
 
 export function executeSwap(
-  pool: pg.Pool, player: string, input: SwapRequest, nowMs = Date.now(),
+  pool: pg.Pool, player: string, input: SwapRequest, nowMs = gameNow(),
 ) {
   return manualService(pool, input.shipId, (c) => swapOnClient(c, player, input, nowMs));
 }

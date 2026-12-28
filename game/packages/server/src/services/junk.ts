@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/DESIGN_GUIDE.md §3.5/§8.2/§10.4 | docs/FLIGHT.md §9 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { gameNow, wallAt } from '../sim/devClock.js';
 import { settleStore } from './shipWorks.js';
 import { notices } from '../messages/catalogue.js';
 import { orderTransaction } from './orderTransaction.js';
@@ -173,7 +175,7 @@ export async function dumpCargo(
     throw new CommandError('not_available', notices.positiveCargoRequired);
   }
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     // The field also plans crossings and losses. Never race the worker.
     await lockTimeline(client, 'order');
     await lockGround(client, { hulls: [shipId], owner: playerId });
@@ -194,7 +196,7 @@ export async function dumpCargo(
     // de jour UTC.
     // Jour UTC en TEXTE (une colonne date re-lue par pg dérive d'un jour
     // selon la TZ locale du process — leçon de test, chunk AI).
-    const today = new Date(nowMs).toISOString().slice(0, 10);
+    const today = new Date(wallAt(nowMs)).toISOString().slice(0, 10);
     const sameDay = ship.dump_day === today;
     const count = sameDay ? Number(ship.dump_count ?? 0) : 0;
     if (count >= JUNK_DUMPS_PER_DAY) {
@@ -266,7 +268,7 @@ export async function collectJunk(
 ): Promise<{ collected: number; fieldLeftT: number }> {
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     // The field also plans crossings and losses. Never race the worker.
     await lockTimeline(client, 'order');
     await lockGround(client, { hulls: [shipId], owner: playerId });
@@ -346,7 +348,7 @@ export async function startClaim(
 ): Promise<{ claimsAt: Date }> {
   const timeScale = Math.max(opts.timeScale ?? config.TIME_SCALE, 1e-9);
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     await lockGround(client, { hulls: [shipId, targetId] });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.claim_rig || !ship.accessories?.includes('claim_rig')) {
@@ -362,7 +364,7 @@ export async function startClaim(
       throw new CommandError('not_available', notices.claimAlreadyProgress);
     }
     const { rows: targets } = await client.query(
-      `${sightScopes}
+      `${liveSight()}
         SELECT d.id,d.x,d.y,d.owner_id,d.status FROM ships d
         WHERE d.id=$7 AND d.owner_id IS NULL AND d.status='derelict'
           AND EXISTS (SELECT 1 FROM scopes s
@@ -420,7 +422,7 @@ export async function cancelClaim(
   });
 }
 
-import { sightScopes, strategicAt, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC } from './world.js';
+import { liveSight, strategicAt, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC } from './world.js';
 
 /** Épaves SANS propriétaire visibles d'un joueur (mêmes scopes). */
 export async function visibleDerelicts(
@@ -432,7 +434,7 @@ export async function visibleDerelicts(
 > {
   const { rows } = await pool.query(
     `
-    ${sightScopes}
+    ${liveSight()}
     SELECT d.id, d.x, d.y, d.name, d.hull_category, d.hull_size
     FROM ships d
     WHERE d.owner_id IS NULL AND d.status = 'derelict'
@@ -465,11 +467,11 @@ export async function visibleJunkFields(
   pool: pg.Pool,
   playerId: string,
   scopes: { baseSkyPc: number; telescopePcPerLevel: number; probePc: number; shipPc: number },
-  nowMs = Date.now(),
+  nowMs = gameNow(),
 ): Promise<{ id: string; x: number; y: number; amountT: number; dumpers?: string[] }[]> {
   const { rows } = await pool.query(
     `
-    ${sightScopes}
+    ${liveSight()}
     SELECT j.*, CASE WHEN ${strategicAt('j')} THEN ARRAY(
         SELECT p.display_name FROM junk_contributors jc JOIN players p ON p.id=jc.player_id
         WHERE jc.field_id=j.id ORDER BY p.display_name,p.id

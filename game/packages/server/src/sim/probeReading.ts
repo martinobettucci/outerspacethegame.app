@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
+import { wallAt } from './devClock.js';
 import type pg from 'pg';
 import {
   COMBAT, earnsSanctuary, evalJunkAmount, hullRadar, intelTierFromSources, INTEL_TIER_DEEP_SIGHT,
@@ -102,7 +104,7 @@ function hullPicture(
   // loses it. Keep the point on the edge but read the approaching ship.
   const shield = h.shield;
   const covered = before && shield?.primary
-    ? !shield.voided && ms <= shieldDeadlineMs(shield.createdMs) &&
+    ? !shield.voided && wallAt(ms) <= shieldDeadlineMs(shield.createdMs) &&
       inRangeAt(shield.primary, target.path, COMBAT.shieldPc, ms, true)
     : shieldCovers(shield, point, ms);
   const contact: ShipContact = { ...base, tier, status: h.status, ownerName: h.owner_name,

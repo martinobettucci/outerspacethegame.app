@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
+import { humanTime, wallDeadline, wallDelay } from '../hooks/devClock';
+import { pauseWords } from '../i18n/devClock';
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { formatWatch } from '../i18n/displayUnits';
@@ -318,13 +321,15 @@ export function describeDeadline(
   if (instant === null) return { text: copy.noUnlock, date: null };
   if (!isInstant(instant)) return { text: copy.unknown, date: null };
 
-  const date = {
-    label: formatWatch(language, instant, false),
-    iso: new Date(instant).toISOString(),
+  const physical = item.phase === 'packing' ? wallDeadline(instant) : instant;
+  const date = physical == null ? null : {
+    label: formatWatch(language, physical, false),
+    iso: new Date(physical).toISOString(),
   };
   if (!isInstant(nowMs)) return { text: copy.scheduled[item.phase], date };
 
-  const remaining = instant - nowMs;
+  const remaining = item.phase === 'packing' ? wallDelay(instant - nowMs) : instant - humanTime(nowMs);
+  if (remaining === null) return { text: pauseWords[language], date: null };
   // A passed deadline never changes the phase: only the parent's data can do that.
   if (remaining <= 0) return { text: copy.reached[item.phase], date };
   return { text: copy.remaining[item.phase](formatDuration(remaining, language)), date };

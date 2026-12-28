@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding”; docs/DAT.md §6; README.md §Environment variables. */
@@ -51,6 +52,7 @@ function secret({ min, development }: { min: number; development: string }) {
 }
 
 const schema = z.object({
+  ATG_DEV_CLOCK: z.string().optional().transform(value => value === '1'),
   ATG_LOCAL_REGISTRY: z.string().optional().transform(value=>value==='1'),
   /** @spec docs/BACKLOG.md#O6 | docs/DIPLOMACY.md §8 */
   ATG_OPENING_INDEX: z.coerce.number().int().nonnegative().safe().default(0),
@@ -73,7 +75,8 @@ const schema = z.object({
   LUCK_PEPPER: secret(SECRETS.LUCK_PEPPER),
   TICK_MS: z.coerce.number().int().positive().default(60_000),
   /**
-   * Horloge du jeu : secondes de jeu par seconde réelle. Staging et production
+   * Base du calendrier. Sans cadran, secondes de jeu par seconde réelle.
+   * Staging et production
    * tournent à PRODUCTION_TIME_SCALE, 4 en production, et refusent toute autre valeur (voir
    * loadConfig). Développement et tests choisissent la leur, 1 par défaut.
    * Divise les durées (construction, démolition…) au moment de la commande.
@@ -147,6 +150,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     throw new Error(
       `Configuration invalide : TIME_SCALE — ${env.NODE_ENV} exige ${PRODUCTION_TIME_SCALE} ; retirez la variable ou fixez TIME_SCALE=${PRODUCTION_TIME_SCALE}.`,
     );
+  }
+  // A test endpoint, an unset profile or a deployed switch cannot grant this.
+  parsed.data.ATG_DEV_CLOCK &&= env.NODE_ENV === 'development';
+  if (parsed.data.ATG_DEV_CLOCK && !Number.isSafeInteger(parsed.data.TIME_SCALE)) {
+    throw new Error('TIME_SCALE — le cadran de développement exige une base entière positive.');
   }
   return parsed.data;
 }

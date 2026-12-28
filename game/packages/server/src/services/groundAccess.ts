@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
+import { wallAt } from '../sim/devClock.js';
 import {
   INTEL_TIER_STRATEGIC, combatDistance, groundAllowed, MIN_CREW,
   type GroundContact, type GroundHero, type HullSize, type Vec2,
@@ -39,7 +41,7 @@ export async function stillLegal(c: Client, front: Front, at: number) {
   const posts = !!front.battle && (await c.query(
     'SELECT FROM ground_sites WHERE operation_id=$1 AND NOT destroyed LIMIT 1', [front.id])).rowCount !== 0;
   if (!groundAllowed({
-    nowMs:at, scale:config.TIME_SCALE, worlds:title.worlds, authority:await hasMilitaryAuthority(c,owner),
+    nowMs:at, wallMs:wallAt(at), scale:config.TIME_SCALE, worlds:title.worlds, authority:await hasMilitaryAuthority(c,owner),
     sanctuary:await isSanctuary(c,body), truce:false, pendingTruce:false, siege:await isUnderSiege(c,body),
     account: { createdMs:shield.createdMs, voided:shield.voided,
       distancePc:shield.primary ? combatDistance(shield.primary,front) : Infinity },

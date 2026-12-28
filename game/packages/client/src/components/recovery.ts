@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §§13, §15, §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM.md §§7, §9 | docs/DESIGN_SYSTEM_APP.md §14.100, §14.106 | docs/MANUAL_PLAN.md §10.82, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
+import { gameNow } from '../hooks/devClock';
 import {
   HULLS,
   claimInReach,
@@ -167,7 +169,7 @@ export function withdrawClaim(watch: ClaimWatch, id: string): ClaimWatch {
 /** A refreshed chart is not evidence that an order ended. Compare only
  * successive fleet readings, including a fast win between two polls. A
  * reading that left before the signature proves nothing either. */
-export function observeClaims(previous: ClaimWatch, fleet: ClaimFleet, nowMs = Date.now()) {
+export function observeClaims(previous: ClaimWatch, fleet: ClaimFleet, nowMs = gameNow()) {
   const ended: { id: string; recovered: boolean }[] = [];
   if (previous.fleet === fleet) return { state: previous, ended };
   const active = new Set(fleet.flatMap(s => s.claimingTargetId ? [s.claimingTargetId] : []));

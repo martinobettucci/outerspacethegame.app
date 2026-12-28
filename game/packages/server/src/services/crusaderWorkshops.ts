@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
@@ -8,6 +9,7 @@
  * file holds what only a ship needs, its authority, its berths and the
  * places of its warehouses.
  */
+import { gameNow } from '../sim/devClock.js';
 import {
   ALL_UNIT_KEYS, CRUSADER_UNIT_HOURS, crusaderVehicleCapacity, isCrusader, term, UNITS, unitBuildCost, unitStats,
   type CrusaderWorkshops, type UnitKey, type VehicleSize,
@@ -129,7 +131,7 @@ export async function orderUnitAboard(
       bodyId: null, factoryBuildingId: null, shipId, kind: 'unit',
       payload: { shipId, playerId: player, unitKey: key, level: input.level, size },
       cost, totalHours: CRUSADER_UNIT_HOURS,
-      nowMs: opts.nowMs ?? Date.now(), timeScale: Math.max(opts.timeScale ?? 1, 1e-9),
+      nowMs: opts.nowMs ?? gameNow(), timeScale: Math.max(opts.timeScale ?? 1, 1e-9),
     });
     return { completesAt, cost };
   });

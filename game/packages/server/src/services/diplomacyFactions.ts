@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+import { gameNow } from '../sim/devClock.js';
 import { notices } from '../messages/catalogue.js';
 import { retryStopped } from './orderTransaction.js';
 import {chronicleCharter} from './chronicle.js';
@@ -112,7 +114,7 @@ async function ratify(client: pg.PoolClient, faction: pg.QueryResultRow, fuel?: 
   const world = await requireSeat(client, faction.owner_id, faction.seat_id);
   await lockSovereigns(client, founders);
   await ensureFree(client, founders, faction.id);
-  const nowMs = Date.now();
+  const nowMs = gameNow();
   await settleFromStock(client, {
     bodyId: world.id, payer: faction.owner_id, resource: 'fuel_cells', dueT: CHARTER_CELLS, nowMs,
     fuel, channel: 'charter', lacking: notices.charterCells(CHARTER_CELLS),
@@ -276,7 +278,7 @@ export async function assembly(db: Db, playerId: string): Promise<Assembly> {
       ORDER BY (m.player_id=f.owner_id) DESC, m.changed_at,p.id`,
     [playerId, rows.map((r) => r.id)],
   );
-  const stocks = await readStocks(db, seats.map((s) => String(s.id)), Date.now());
+  const stocks = await readStocks(db, seats.map((s) => String(s.id)), gameNow());
   return {
     banner: await currentBanner(db, playerId),
     seats: seats.map((s) => ({

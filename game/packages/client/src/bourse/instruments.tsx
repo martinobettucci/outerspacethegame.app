@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
+import { deadlineIso, gameNow, useClockSetting, wallDelay } from '../hooks/devClock';
 import { createContext, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { AlertTriangle, CircleAlert, Radio, RefreshCw } from 'lucide-react';
 import { ALL_RESOURCE_IDS, type BourseDesk, type BourseOrder, type BoursePlaceRow,
   type BoursePosition, type BourseTrip } from '@atg/shared';
+import { pauseWords } from '../i18n/devClock';
 import { remainingPair, span } from '../hooks/durations';
 import { ResourceIcon } from '../components/InventoryVisuals';
 import { Refusal, type BourseApi, type Ticket } from './api';
@@ -45,7 +48,7 @@ export function StationClock({ received, children }: { received: number; childre
     const timer = window.setInterval(() => setStamp(performance.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
-  return <Clock.Provider value={Date.parse(desk.serverNow) + Math.max(0, stamp - received)}>
+  return <Clock.Provider value={useClockSetting() ? gameNow() : Date.parse(desk.serverNow) + Math.max(0, stamp - received)}>
     {children}
   </Clock.Provider>;
 }
@@ -61,7 +64,8 @@ export function gameDuration(seconds: number, t: Copy) {
 
 export function validity(hours: number, { t, desk, lang }: Context) {
   if (!hours) return t.immediate;
-  const wall = ' · ' + span((hours * 3_600_000) / desk.timeScale, lang) + ' ' + t.real;
+  const wait = wallDelay(hours * 3_600_000 / desk.timeScale);
+  const wall = ' · ' + (wait == null ? pauseWords[lang] : span(wait, lang) + ' ' + t.real);
   return hours + ' ' + t.hours + wall;
 }
 
@@ -74,8 +78,9 @@ export function Time({ value, past = false }: { value: string | null; past?: boo
   const text = remainingPair(interval, desk.timeScale, lang);
   const reading = past ? seconds < 1 ? t.now : lang === 'fr' ? t.ago + ' ' + text : text + ' ' + t.ago
     : seconds <= 0 ? t.elapsed : text;
-  return <time dateTime={value} title={f.date(value)} className="b4-time">
-    {!past && <span>{f.date(value)}</span>}
+  const stamp = past ? value : deadlineIso(value);
+  return <time dateTime={stamp} title={stamp && f.date(stamp)} className="b4-time">
+    {!past && stamp && <span>{f.date(stamp)}</span>}
     <small>{reading}</small>
   </time>;
 }

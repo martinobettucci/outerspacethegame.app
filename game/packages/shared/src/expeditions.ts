@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14/25 | docs/DAT.md §14.84 */
@@ -94,6 +95,8 @@ export interface DepartureCheck {
 }
 export const FLEET_REVIEW_MS = 5 * 60_000;
 export interface DeparturePlan {
+  /** Calendar instant of the review when signature life uses a separate clock. */
+  reviewedAt?: number;
   stops?: import('./lineStops.js').LineWorld[];
   stopMs?: number;
   expiresAt: number;
@@ -119,17 +122,17 @@ export interface DeparturePlan {
   signature: string;
   instant: boolean;
 }
-type FlightTiming = Pick<DeparturePlan, 'delayMs' | 'distance' | 'paces' | 'expiresAt' | 'stopMs' | 'from' | 'to' | 'stops'>;
-/** Real duration of the flight if it leaves now. A primer boost keeps
+type FlightTiming = Pick<DeparturePlan, 'reviewedAt' | 'delayMs' | 'distance' | 'paces' | 'expiresAt' | 'stopMs' | 'from' | 'to' | 'stops'>;
+/** Calendar duration of the flight if it leaves now. A primer boost keeps
  * running out while the captain reads, so the trip gets longer. */
 export function flightDelay(
-  { delayMs, distance, paces, expiresAt, stopMs = 0, from, to, stops }: Pick<FlightTiming, 'delayMs'> & Partial<FlightTiming>, now: number,
+  { delayMs, distance, paces, expiresAt, reviewedAt, stopMs = 0, from, to, stops }: Pick<FlightTiming, 'delayMs'> & Partial<FlightTiming>, now: number,
 ): number {
   // An order carried out on the spot has no flight to lengthen.
   if (!paces || !distance || delayMs <= 0 || expiresAt === undefined) return delayMs;
   const shares = from && to && stops ? lineMeetings(from, to, stops).map(m => m.share) : [];
   const planned = lineFlyingDays(distance, paces, shares);
-  const waited = Math.max(0, now - (expiresAt - FLEET_REVIEW_MS));
+  const waited = Math.max(0, now - (reviewedAt ?? expiresAt - FLEET_REVIEW_MS));
   const dayMs = (delayMs - stopMs) / planned;
   return stopMs + dayMs * lineFlyingDays(distance, pacesAfter(paces, waited / dayMs), shares);
 }

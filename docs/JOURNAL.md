@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
+<!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -12530,3 +12531,46 @@ constraints name others without a schema. Migration 159 gives them their
 own path (O6.92). `live.sh` loads a save beside the current database
 before replacing it, since the old order dropped the game first. Left for O5.38: listening to
 the film and the full campaign.
+
+## 2026-12-28 · The speed of the development world (O6.91)
+
+The live save stores dates at its original scale. Changing that scale
+would apply it to past stock and miss guards on journeys already under
+way. A sweep of dates would also have to rewrite the frozen queue and
+nested payloads. We keep the original units. The API, the worker and SQL
+read a virtual instant whose origin, fractional part and speed survive a
+restart (DAT §14.174). A stop is safe because the divisor stays positive.
+The dial uses the existing bridge control. One revision protects two
+captains who turn it together. The choice is confined to the development
+save and absent from the player manual.
+
+**Local checks.** The 3,176 shared tests, 3,996 server tests, 11,673
+client tests and 94 configuration checks pass. All four packages pass
+type checking. The new server and shared tests also pass a separate
+strict check. The build succeeds. None of the 199 delivered script and
+style files contains the dial's two labels, route, switch, control id
+or style selector. The campaign inventory recognises all four visits
+and reports no error. The direct orders use
+an in-memory gateway, with the permission derived separately for each
+environment. A refusal before authentication issues no SQL. The loaded
+dial accepts a drag once, handles a cancellation and follows another
+window. The quay, the fleet and the worksite agree on a deadline and
+withdraw the forecast on pause. A census callback prepared at startup
+uses the sampled date of its pass.
+
+At the fixed rate of four, one day lasts exactly 21,600 seconds.
+Against the starting revision the 25 statements, values and responses
+match in memory. Recovery takes five statements, an empty pass six,
+one event with an empty handler eight. The account, sight and sky take
+two each. The same two million stock calculations give the same sum.
+Across 48 alternating pairs after six warm-ups, the median times are
+2.071 and 2.061 ms. With a time read on each of 500,000 calculations
+they are 19.484 and 19.632 ms. The middle half of the paired ratios
+falls between 0.996 and 1.011. This measures the fixed code path on
+this machine. It does not measure a deployment or database latency.
+
+**Remaining proof.** Run the five database scenarios on both scales,
+including simultaneous orders, restart and the instant of a volley.
+Play all four visits with the same starting speed as the live world,
+check the pictures, then run the campaign. No database or browser
+result is claimed here.

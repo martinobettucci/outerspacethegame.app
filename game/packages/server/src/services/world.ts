@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
@@ -23,6 +24,7 @@
  * permet de voir sa propre poche (étoile 40 pc, sauvages ≤ 60 pc) sans
  * télescope ; le voisin garanti (150–240 pc) exige un télescope].
  */
+import { calendarSql, currentClock, gameNow } from '../sim/devClock.js';
 import { notices } from '../messages/catalogue.js';
 import {
   RADAR_STATUSES, PROBE_TELESCOPE_LEVEL, telescopeRangePc,
@@ -55,11 +57,12 @@ export { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC 
 
 /** @spec docs/BACKLOG.md#O1-102 | docs/DAT.md §14.92 | docs/SCHEMA.md §148
  * Same piecewise linear motion as legProgress. Dates and speed changes
- * are already on the real millisecond clock. Only moving hulls with bends
+ * are on the saved millisecond calendar. Only moving hulls with bends
  * need to expand JSON. Keep one fraction for both axes and all readers. */
-const hullPosition = (clock: 'now()' | '$8::timestamptz') => `
+type SightTime = 'now()' | '$8::timestamptz' | 'calendar';
+const hullPosition = (clock: SightTime) => `
   CROSS JOIN LATERAL (
-    SELECT floor(extract(epoch FROM ${clock}) * 1000)::float8 AS ms,
+    SELECT floor(extract(epoch FROM ${clock === 'calendar' ? calendarSql() : clock}) * 1000)::float8 AS ms,
            floor(extract(epoch FROM r.departed_at) * 1000)::float8 AS start_ms,
            floor(extract(epoch FROM r.arrives_at) * 1000)::float8 AS end_ms
   ) t
@@ -104,7 +107,7 @@ type OwnerFilter = '= $1' | 'IS NOT NULL';
 
 /** Owner lookup for the chart. Only the all-captain point query needs
  * a spatial prefilter on the position provider (self or escort leader). */
-export const hullScopes = (owned: OwnerFilter, clock: 'now()' | '$8::timestamptz' = 'now()') => `
+export const hullScopes = (owned: OwnerFilter, clock: SightTime = 'calendar') => `
   SELECT pos.x, pos.y, s.hull_category, s.accessories, ${hullReach}
   FROM ships s JOIN ships r ON r.id=COALESCE(s.follow_ship_id,s.id) AND r.owner_id=s.owner_id
   ${hullPosition(clock)}
@@ -130,7 +133,7 @@ const weatherLevel = `CASE WHEN t.workforce > 0 AND t.run_pct > 0
  * A direct world share is handled separately, it never projects a radius.
  * A ship docked aboard a carrier brings no sight, as for its radar.
  * @spec docs/BACKLOG.md#O1-65 | docs/COMBAT.md §15 | docs/DAT.md §14.92. */
-const sight = (owned: OwnerFilter) => `WITH scopes AS (
+const sight = (owned: OwnerFilter, clock: SightTime = 'now()') => `WITH scopes AS (
       SELECT b.x, b.y, $2::float + $3::float * COALESCE(max(t.level),0) * ${rateSql('b','telescope')} AS radius,
              COALESCE(max(t.level),0) AS telescope_level, max(${weatherLevel}) AS weather_level
       FROM bodies b LEFT JOIN buildings t ON t.body_id=b.id
@@ -145,14 +148,17 @@ const sight = (owned: OwnerFilter) => `WITH scopes AS (
         JOIN buildings t ON t.id=sh.telescope_id
        WHERE NOT $6::boolean AND sh.guest_id ${owned} AND sh.kind='telescope'
       UNION ALL
-      SELECT x,y,radius,telescope_level,0 FROM (${hullScopes(owned)}) watch
+      SELECT x,y,radius,telescope_level,0 FROM (${hullScopes(owned, clock)}) watch
     )`;
 export const sightScopes = sight('= $1');
+// Keep the ordinary, precomputed SQL. Only a moving calendar needs a
+// new timestamp expression at the time the query actually runs.
+export const liveSight = () => currentClock() ? sight('= $1', 'calendar') : sightScopes;
 
 /** What the captain sees now, as the chart does: positions and radii, never the instrument. */
 export async function sightCircles(db: pg.Pool | pg.PoolClient, playerId: string): Promise<SightCircle[]> {
   const { rows } = await db.query<SightCircle>(
-    `${sightScopes} SELECT DISTINCT x::float8 AS x, y::float8 AS y, radius::float8 AS radius FROM scopes ORDER BY radius DESC, x, y`,
+    `${liveSight()} SELECT DISTINCT x::float8 AS x, y::float8 AS y, radius::float8 AS radius FROM scopes ORDER BY radius DESC, x, y`,
     [playerId, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC, false],
   );
   return rows;
@@ -170,7 +176,7 @@ export function strategicAt(site: 'b' | 'j') {
 const commonSight = sight('IS NOT NULL');
 export async function pointInSight(db: pg.Pool | pg.PoolClient, x: number, y: number) {
   const { rowCount } = await db.query(
-    `${commonSight}
+    `${currentClock() ? sight('IS NOT NULL', 'calendar') : commonSight}
      SELECT 1 FROM scopes WHERE $1::float8 IS NOT NULL
        AND (scopes.x - $1)^2 + (scopes.y - $7)^2 <= scopes.radius^2 LIMIT 1`,
     [x, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC, true, y],
@@ -214,7 +220,7 @@ export interface VisibleBody {
 }
 
 /** Same current sight for the chart and its skies. $7 optionally narrows it to a body. */
-export const visibleBodyIds = `${sightScopes}, coverage AS (
+const coverage = `, coverage AS (
       SELECT found.id, s.weather_level FROM scopes s CROSS JOIN LATERAL (
         SELECT b.id FROM bodies b WHERE
         floor(b.x / ${width}) BETWEEN floor((s.x-s.radius)/${width}) AND floor((s.x+s.radius)/${width})
@@ -229,6 +235,8 @@ export const visibleBodyIds = `${sightScopes}, coverage AS (
     ), visible AS (
       SELECT id, max(weather_level) AS weather_level FROM coverage GROUP BY id
     )`;
+const visibleSql = sightScopes + coverage;
+export const visibleBodyIds = () => currentClock() ? liveSight() + coverage : visibleSql;
 
 /**
  * Corps visibles par un joueur. Les champs cachés (stock d'étoile…) ne
@@ -239,10 +247,10 @@ export async function visibleBodies(
   playerId: string,
   options: { ownSourcesOnly?: boolean; bodyId?: string; atMs?: number } = {},
 ): Promise<VisibleBody[]> {
-  const nowMs = options.atMs ?? Date.now();
+  const nowMs = options.atMs ?? gameNow();
   const { rows } = await pool.query(
     `
-    ${visibleBodyIds}
+    ${visibleBodyIds()}
     SELECT DISTINCT ON (b.id)
            b.id, b.body_type, b.name, b.x, b.y, b.size, b.climate, b.quality,
            b.awaiting_founders, v.weather_level, b.line_toll,

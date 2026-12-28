@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
@@ -9,6 +10,7 @@
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { gameNow } from '../../hooks/devClock';
 import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
@@ -194,7 +196,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     if (hit && hit.r) return hit;
     const course = followed();
     if (!course) return null;
-    const p = interpolatedShip(course, Date.now());
+    const p = interpolatedShip(course, gameNow());
     return { ...rig.project(p.x, p.y), r: 0 };
   }
   function release() {
@@ -208,7 +210,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     if (!tracking || !active || targeting || planned) return;
     const course = followed();
     if (!course) return;
-    const p = interpolatedShip(course, Date.now());
+    const p = interpolatedShip(course, gameNow());
     if (glide) {
       const step = glideStep(glide, p, performance.now());
       if (step.done) glide = null;
@@ -316,7 +318,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     pace = scale;
     recovery.update(fleet, dead, scale);
     const changed = bodies !== next;
-    const stamp = links.map((g) => [g.id,g.aBodyId,g.bBodyId,gateState(g,Date.now()),g.lostBodyId].join(':')).join();
+    const stamp = links.map((g) => [g.id,g.aBodyId,g.bBodyId,gateState(g,gameNow()),g.lostBodyId].join(':')).join();
     const lightsChanged = junk !== scrap || wrecks !== dead;
     if (changed || lightsChanged || links !== gates || stamp !== gateProgress) {
       gateProgress = stamp;
@@ -417,7 +419,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
         settled.push({ ...rig.project(world.x, world.y), r: reach });
       }
     }
-    const at = Date.now(),
+    const at = gameNow(),
       positions = new Map<string, number>(),
       occupied = settled.slice();
     for (const s of ships) {
@@ -484,13 +486,13 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       w.tick(rig.camera, seconds, w.root.scale.x * rig.scale * renderer.getPixelRatio(),winching.has(w.root.name));
     const sweep = scene.getObjectByName('tele-scan-sweep');
     if (sweep) sweep.rotation.z = sweepAngle(seconds);
-    carryScope(sweep, ships, formation.leaders, Date.now());
+    carryScope(sweep, ships, formation.leaders, gameNow());
     tickShips(seconds);
     if (planned) {
       const { course, line } = planned;
       line.tick(rig, course.from(), course.to, screenRadius.get(course.id ?? '') ?? 3, seconds);
     }
-    const at = Date.now();
+    const at = gameNow();
     recovery.tick(markers, at, seconds, !motion, aids.ties);
     const transmit = !!actions.listen && (!motion || now - acousticAt >= 75);
     const points: Emission[] = [];
@@ -600,7 +602,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     transit,nova,
     scoop(ship: string, field: JunkFieldView) {
       if (!pref.matches) {
-        recovery.scoop(ship, field, Date.now());
+        recovery.scoop(ship, field, gameNow());
         invalidate();
       }
     },

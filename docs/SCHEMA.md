@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
+<!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -1266,3 +1267,18 @@ functions called by CHECK constraints name other functions, `trades_fit`,
 calls and that names another one follows the same rule, and
 `dumpReturn.test.ts` refuses it otherwise. A dump taken before this
 migration needs the detour of DAT §14.178.
+
+### 157 — Development clock (O6.91)
+
+<!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 -->
+
+`157_dev_clock.sql` creates `dev_clock`, empty until a development
+server with explicit permission first samples time. One segment per
+revision, in ascending order. `base` is the fixed calendar scale and
+`speed` the selected game seconds per real second, including zero.
+`wall_ms`, `world_ms` and `remainder` anchor the segment. Only the
+latest segment's `seen_ms` advances between turns. Earlier segments let a
+reader map a past human date to the game calendar and back. No game row,
+event, formula, column default or production datum changes on a turn.
+Keep the register with its save. A rollback after use restores the
+pre-activation backup with the matching version.

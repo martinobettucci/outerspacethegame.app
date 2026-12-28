@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/MANUAL_PLAN.md §10.84 */
 /** What leaves with a Crusader: its berths, its escorts and, by default,
  * every other own hull hovering there that could be ordered into escort. */
+import { gameNow } from '../sim/devClock.js';
 import type pg from 'pg';
 import {
   ESCORT_RANGE_PC, isCrusader, takenLines, travelsWith, type CompanyHull, type Notice,
@@ -193,7 +195,7 @@ export async function nameFoundingSupplies(
 /** Read only: the database refuses any write made while describing. */
 export async function readCompany(
   pool: pg.Pool, playerId: string, shipId: string,
-  { planetBound, timeScale, to, keepBehind = new Set(), nowMs = Date.now() }: {
+  { planetBound, timeScale, to, keepBehind = new Set(), nowMs = gameNow() }: {
     planetBound: boolean; timeScale: number; to?: string; keepBehind?: ReadonlySet<string>; nowMs?: number;
   },
 ): Promise<{ hulls: CompanyHull[] }> {

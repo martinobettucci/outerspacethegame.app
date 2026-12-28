@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
@@ -7,11 +8,11 @@
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
+import { formatDeadline } from '../i18n/devClock';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { term } from '../i18n/catalogue';
 import { resourceName } from '../i18n/terms';
 import { detailText, problemText } from '../i18n/problems';
-import { formatWatch } from '../i18n/displayUnits';
 import {jointFlight} from '../watch/fleetIndex'
 import {useLanguage,useLanguageControl} from '../i18n/session';
 import { useState, useRef, useMemo, useEffect } from 'react';
@@ -708,7 +709,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
                 steps={roll}
                 leg={t.progress.index}
                 busy={busy}
-                deadline={t.due !== null ? formatWatch(lang, new Date(t.due).getTime(), true) : null}
+                deadline={t.due !== null ? formatDeadline(lang, new Date(t.due).getTime(), true) : null}
                 reason={t.blocked&&groupReason?groupReason:detailText(t.blockedDetail, lang)??t.blocked}
                 onEdit={() => goTo(receipt.current)}
                 onReview={() => goTo(receipt.current)}

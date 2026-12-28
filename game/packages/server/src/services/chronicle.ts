@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { calendarSql, currentClock } from '../sim/devClock.js';
 import { observe } from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7.3 | docs/SCHEMA.md §074–075 | docs/DAT.md §14.5–14.6 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21–14.22 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/SCHEMA.md §128 | docs/DAT.md §14.109 */
@@ -44,7 +46,7 @@ export async function chronicleGovernors(
 export async function chronicleCharter(c: pg.PoolClient, id: string) {
   await c.query(
     `INSERT INTO news_events(kind,occurred_at,actor_id,faction_id)
- SELECT 'charter',minted_at,owner_id,id FROM factions WHERE id=$1 AND minted_at IS NOT NULL`,
+ SELECT 'charter',${currentClock() ? calendarSql() : 'minted_at'},owner_id,id FROM factions WHERE id=$1 AND minted_at IS NOT NULL`,
     [id],
   );
 }
@@ -72,7 +74,7 @@ export async function chroniclePrice(
   await c.query(
     `INSERT INTO news_events(kind,occurred_at,actor_id,body_id,peer_body_id,gate_id,
    previous_amount,toll_resource,toll_amount)
- VALUES ('toll',clock_timestamp(),$1,$2,$3,$4,$5,$6,$7)`,
+ VALUES ('toll',${calendarSql('clock_timestamp()')},$1,$2,$3,$4,$5,$6,$7)`,
     [gate.owner_id, gate.a_body_id, gate.b_body_id, gate.id, before, after ? next.resource : null, after],
   );
 }

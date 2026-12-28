@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
+<!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -79,7 +80,7 @@ alerts — with zero simulation drift vs. a player who watched live.
   `TIME_SCALE` is one deployment constant shared by API and worker, so
   `evalLazy` stays a pure, reader-independent function of `(value, rate, t0,
   scale)`. Dev instance runs `TIME_SCALE=3600` (1 real second = 1 game-hour)
-  with a `TICK_MS=1000` worker cadence. Only development operators see or
+  with a `TICK_MS=1000` worker cadence. In an explicitly enabled development save, the clock of DAT §14.174 advances on this same fixed calendar. Only development operators see or
   set the factor. Player instruments pair game duration with elapsed real
   time.
 

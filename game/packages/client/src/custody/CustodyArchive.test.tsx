@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
+/** @verifies docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @verifies docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/DESIGN_SYSTEM_APP.md §14.121 | docs/MANUAL_PLAN.md §10.102 */
 /** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 // @vitest-environment node
@@ -5,6 +7,7 @@ import { isValidElement, useState } from 'react';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+import { acceptReading, forgetClock } from '../hooks/devClock';
 import { CustodyArchive } from './CustodyArchive';
 import type { CustodyArchiveProps, CustodyEntry, CustodyKind, CustodyPhase } from './CustodyArchive';
 
@@ -243,6 +246,22 @@ describe('CustodyArchive privacy', () => {
 });
 
 describe('CustodyArchive states', () => {
+  it('changes the packing forecast while a transfer stays on its human calendar', () => {
+    const clock = { speed: 240, base: 60, revision: 1, nowMs: NOW, wallMs: NOW - 2 * DAY, remainder: 0 };
+    const packing = makeEntry({ phase: 'packing', dueMs: NOW + 4 * HOUR, sealedMs: null, unlockMs: null });
+    try {
+      acceptReading('owner', clock);
+      const html = render([packing, makeEntry({ id: OTHER_ID })]);
+      expect(html).toContain(`Seal due in 1${NBSP}h`);
+      expect(html).toContain(new Date(clock.wallMs + HOUR).toISOString());
+      expect(html).toContain(`Other recipients in 52${NBSP}d`);
+      acceptReading('owner', { ...clock, revision: 2, speed: 0 });
+      const stopped = render([packing]);
+      expect(stopped).toContain('Paused');
+      expect(stopped).not.toContain(new Date(packing.dueMs).toISOString());
+    } finally { forgetClock(); }
+  });
+
   it('counts down real time while packing', () => {
     const html = render([
       makeEntry({

@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-20 | docs/DESIGN_GUIDE.md §§16, 19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+import { currentClock, worldAtWall } from '../sim/devClock.js';
 import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
 import {
@@ -114,7 +116,7 @@ export async function listCharters(pool: pg.Pool, owner: string, before?: string
     pool,
     async (c) => {
       const k = await bind(c, owner, false),
-        now = Date.now();
+        now = currentClock()?.wallMs ?? Date.now();
       const page = await c.query<Filed>(
         `SELECT * FROM world_charters WHERE ${scope}
      AND (phase<>'pending' OR expires_ms <= $3)
@@ -132,7 +134,7 @@ export async function listCharters(pool: pg.Pool, owner: string, before?: string
         viewer: owner,
         simulated: true,
         clockMs: now,
-        offers: localOffers((await readRegulator(c, now)).percent),
+        offers: localOffers((await readRegulator(c, worldAtWall(now))).percent),
         pending: pending ?? null,
         history,
         more: page.rows.length > CHARTER_PAGE ? history.at(-1)!.id : null,
@@ -147,7 +149,7 @@ export async function listCharters(pool: pg.Pool, owner: string, before?: string
 export async function requestCharter(pool: pg.Pool, owner: string, input: NewCharter, at?: number) {
   return exchangeTransaction(pool, async (c) => {
     const k = await bind(c, owner, true),
-      now = at ?? Date.now();
+      now = at ?? currentClock()?.wallMs ?? Date.now();
     await expire(c, k, now);
     const {
       rows: [stored],
@@ -165,7 +167,7 @@ export async function requestCharter(pool: pg.Pool, owner: string, input: NewCha
         .rowCount
     )
       unavailable(notices.openSurveyAwaitsDecisionRefresh);
-    const { percent } = await readRegulator(c, now);
+    const { percent } = await readRegulator(c, worldAtWall(now));
     const q = price({ worlds: input.worlds, minimumGrade: input.minimumGrade }, percent);
     const {
       rows: [r],
@@ -210,7 +212,7 @@ export async function resolveCharter(
       input.id,
     ]);
     if (!r) missing(notices.noLocalDocket);
-    const now = at ?? Date.now(),
+    const now = at ?? currentClock()?.wallMs ?? Date.now(),
       q = terms(r),
       depositPercent = shareOf(r.terms);
     if (
@@ -260,7 +262,7 @@ export async function resolveCharter(
     if (decision.kind !== 'settle' || decision.outcome !== (paid ? 'awarded' : 'cancelled'))
       unavailable(notices.cannotAuthoriseOrder);
     const grant = paid
-      ? await grantWorlds(c, owner, r.id, k.realm, order, depositPercent, now)
+      ? await grantWorlds(c, owner, r.id, k.realm, order, depositPercent, worldAtWall(now))
       : { origin: null, worlds: [] };
     const applied = audit.commit(
       state,

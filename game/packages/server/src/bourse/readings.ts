@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
@@ -7,6 +8,7 @@
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { gameNow } from '../sim/devClock.js';
 import { notices } from '../messages/catalogue.js';
 import {
   bourseRules as rules, flightDrive, planTrip, gateExitPoint, gateTollMult, isExchangeResource, ROLE_TO_ARCHETYPE, stargateExitOffset,
@@ -150,7 +152,7 @@ async function portfolio(c: Client, player: string, now: number): Promise<Pick<B
 
 export function bourseDesk(pool: pg.Pool, player: string): Promise<BourseDesk> {
   return exchangeTransaction(pool, async (c) => {
-    const now = Date.now();
+    const now = gameNow();
     const worlds = await known(c, player);
     const places: BoursePlaceRow[] = [], depots: BourseDesk['depots'] = [];
     const owned = worlds.filter((w) => w.owner_id === player && w.active).map((w) => w.id);
@@ -174,7 +176,7 @@ export function bourseDesk(pool: pg.Pool, player: string): Promise<BourseDesk> {
         : s.status === 'hovering' ? s.hover_body_id : null, freeContainers: freeContainers(s),
     }));
     return { places, depots, ships, ...await portfolio(c, player, now), ...await manifest(c, player, now),
-      serverNow: iso(Date.now()), timeScale: config.TIME_SCALE };
+      serverNow: iso(gameNow()), timeScale: config.TIME_SCALE };
   }, true);
 }
 
@@ -211,7 +213,7 @@ export function readBook(
   pool: pg.Pool, player: string, body: string, base: string, quote: string, termDays?: rules.BourseTermDays,
 ): Promise<BourseBook> {
   return exchangeTransaction(pool, async (c) => {
-    const now = Date.now();
+    const now = gameNow();
     const world = await visibleWorld(c, player, body);
     if (world.is_open == null && world.owner_id !== player) missing(notices.unknownExchange);
     const pair = rules.boursePair(base, quote);
@@ -309,7 +311,7 @@ export function comparePlaces(
   shipId?: string, termDays?: rules.BourseTermDays,
 ) {
   return exchangeTransaction(pool, async (c) => {
-    const now = Date.now();
+    const now = gameNow();
     const pair = rules.boursePair(give, get);
     if (!pair) unavailable(notices.chooseTwoDifferentExchangeResources);
     const ship = shipId && (await c.query(

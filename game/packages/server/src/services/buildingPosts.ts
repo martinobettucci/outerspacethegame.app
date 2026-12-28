@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/SCHEMA.md §143 | docs/DAT.md §14.134 | docs/GAME_BOOK.md §12 */
+import { gameNow } from '../sim/devClock.js';
 import { BUILDING_POSTS, type BuildingKey } from '@atg/shared';
 import type pg from 'pg';
 import { assertMovable } from '../custody/mobileGuard.js';
@@ -53,7 +55,7 @@ export function assignBuildingPost(
 
     // Take the clock after the waits. The old slopes on the stock and the
     // deposit are materialised up to this same instant by the rebase.
-    const at = clock ?? Date.now();
+    const at = clock ?? gameNow();
     await c.query("UPDATE npcs SET bound_host_type='building',bound_host_id=$2 WHERE id=$1", [npc, building]);
     await recomputePlanetRates(c, world, at);
     return { ok: true, buildingId: building, npcId: npc };

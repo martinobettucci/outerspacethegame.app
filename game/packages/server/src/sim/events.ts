@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
@@ -31,6 +32,7 @@
  * tolérer un état déjà avancé (reprise sur crash = at-least-once).
  */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
+import { atDeadline, currentClock, gameNow } from './devClock.js';
 import type pg from 'pg';
 import { isWorkId, noteQueued, runWork, type LinkSink } from '../operations/requestLink.js';
 
@@ -41,7 +43,7 @@ export function lockTimeline(client: pg.PoolClient, mode: 'worker' | 'order' = '
   return client.query('SELECT pg_advisory_xact_lock(727002)');
 }
 
-/** Use the same real instant for all the chart inputs changed by an
+/** Use the same calendar instant for all the chart inputs changed by an
  * order. A local setting cannot escape the owning transaction. */
 export function chartInstant(client: pg.PoolClient, nowMs: number) {
   return client.query("SELECT set_config('atg.probe_ms',$1,true)", [String(nowMs)]);
@@ -189,7 +191,8 @@ export async function processDueEvents(
 ): Promise<{ processed: number; failed: number }> {
   const size = opts.batchSize ?? 100;
   if (!Number.isSafeInteger(size) || size <= 0) throw new RangeError('Invalid event batch size');
-  const horizon = new Date(opts.nowMs ?? Date.now());
+  const horizon = new Date(opts.nowMs ?? gameNow());
+  const dated = currentClock();
   const unhandled: string[] = [];
   let processed = 0;
   let exhausted = false;
@@ -249,7 +252,10 @@ export async function processDueEvents(
           continue;
         }
         try {
-          await runWork(event.id, opts.queued ?? discard, () => handler(client, event));
+          const handle = () => handler(client, event);
+          await runWork(event.id, opts.queued ?? discard, dated
+            ? () => atDeadline(event.dueAt.getTime(), handle)
+            : handle);
           await client.query('UPDATE events SET processed_at = now() WHERE id = $1', [event.id]);
           processed++;
         } catch (reason) {

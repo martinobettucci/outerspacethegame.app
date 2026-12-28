@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 -->
+<!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -138,6 +139,7 @@ aucun service déployé, aucun secret provisionné.
 | 154 | `154_other_works.sql` | Travaux des mondes et des vaisseaux (O5.29, SCHEMA §154). Vérifier que les reçus de réparation antérieurs gardent leur acier et ne portent aucun identifiant de travail. Arrêter les écritures, sauvegarder, migrer et livrer ensemble simulation, API et client. Contrôler les soldes partiels, les échéances déjà payées, une suspension et une reprise après livraison. Aucune variable. | 032, 077, 139, 147, 149 | Arrêter les écritures et restaurer ensemble données, schéma et versions précédentes. |
 | 155 | `155_ground_operations.sql` | Prise au sol (O4.23). Arrêter les écritures et sauvegarder. Livrer ensemble API, traitement des événements et client. Contrôler une descente ordinaire en cours, les deux recensements, la reprise et la réouverture. Aucune variable. | 013, 060, 061, 116, 133, 147, 149 | Avant usage, suivre la fin de la migration. Après usage, restaurer ensemble la sauvegarde et le code correspondant. |
 | 156 | `156_industrial_shifts.sql` | Arrêt des industries sans équipe (O5.38, SCHEMA §156). Traiter les événements échus, arrêter les écritures et sauvegarder. Employer le migrateur du jeu à la vitesse de cet univers pour solder les anciens taux. Livrer ensemble simulation, API et client. Contrôler stocks, gisements, commandes payées, mondes scellés et index du propriétaire. Aucune nouvelle variable. | 126, 146, 147, 149, 154, 155 | Restaurer ensemble la sauvegarde et le code correspondant. |
+| 157 | `157_dev_clock.sql` | Registre vide de l’horloge locale (O6.91). En préproduction et en production il reste vide. Vérifier le refus de la commande et l’absence du cadran. | 155 | Retirer la table si elle est vide. En développement, après utilisation, rétablir ensemble la sauvegarde et le code d’avant activation. |
 | 159 | `159_own_search_path.sql` | Les sauvegardes se remettent en place (O6.92, SCHEMA §159, DAT §14.178). Trois fonctions reçoivent leur chemin de recherche, aucune donnée ne change. Refaire ensuite une sauvegarde et la restaurer dans une base vide. Une sauvegarde prise entre 133 et 158 suit le détour du DAT §14.178. Aucune variable. | 133, 155 | `ALTER FUNCTION … RESET search_path` sur les trois fonctions. |
 
 **Retrait de 153 avant usage**, écritures et simulation arrêtées. Vérifier
@@ -236,6 +238,7 @@ Pour les prévisions de population (O1.100), déployer ensemble les trois servic
 | `SESSION_SECRET` | signature des cookies de session (≥ 32 car., dédié) | oui |
 | `UNIVERSE_SEED` | graine de l'univers de production (fixée UNE fois, ne change jamais) | oui |
 | `LUCK_PEPPER` | secret du tirage de pocket-luck §2.2b (≥ 16 car., dédié) — anti-farming multi-starter ; **rotatable** sans re-générer les poches | oui |
+| `ATG_DEV_CLOCK` | Laisser absente sur tous les services déployés. Seul `NODE_ENV=development` avec la valeur exacte `1` permet le réglage de la partie locale. | non |
 | `TIME_SCALE` | vitesse de l’horloge du jeu, la même pour l’API et le worker. En préproduction et en production : 4, soit un jour de jeu en six heures réelles. Absente, elle vaut 4 ; toute autre valeur refuse le démarrage (O6.54) | non |
 | `NODE_ENV` | `staging` ou `production` sur les environnements déployés : impose l’horloge ci-dessus et des secrets propres. Sans elle, la vitesse retombe à 1 et les secrets du développement sont acceptés | oui |
 | `API_PORT`, `CLIENT_ORIGIN`, `TICK_MS` | voir `game/.env.example` | non (défauts) |

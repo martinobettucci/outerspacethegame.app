@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 */
+import { gameNow } from '../sim/devClock.js';
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import {
@@ -184,7 +186,7 @@ export function orderAtStop(
     const ships = await lockedWave(c, route.wave, route.held.world.id, true);
     const chosen = ships.find(s => s.id === shipId);
     if (!chosen || ships.some(s => s.owner_id !== player || s.line_course.held?.ticket !== order.ticket)) throw stale();
-    const now = at ?? Date.now();
+    const now = at ?? gameNow();
     await chartInstant(c, now);
     const hold = chosen.line_course.held!;
     if (now >= hold.until && !hold.opened) throw new CommandError('not_available', notices.courseClockBehind);

@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
+import { wallAt } from '../sim/devClock.js';
 import { notices } from '../messages/catalogue.js';
 import type { PoolClient } from 'pg';
 import type { ConversionState } from '../services/conversions.js';
@@ -112,7 +114,7 @@ export async function inspectMobile(
           people: n.people, role: n.role, rarity: n.rarity, gender: n.gender, face: n.face,
           rolls: n.stat_rolls, until,
         },
-        blocked: until !== null && until > at ? 'bound' : null,
+        blocked: until !== null && until > wallAt(at) ? 'bound' : null,
       });
     }
     if (pick) return result;
@@ -282,7 +284,7 @@ export async function restoreMobile(
     const res = await c.query(
       `UPDATE npcs SET owner_id=$3 WHERE id=$1 AND owner_id=$2
   AND bound_host_type IS NULL AND bound_host_id IS NULL AND (account_bound_until IS NULL OR account_bound_until<=$4)`,
-      [pick.id, actor, recipient, new Date(at)],
+      [pick.id, actor, recipient, new Date(wallAt(at))],
     );
     if (res.rowCount !== 1) unavailable(notices.personnelRecordChanged);
   } else {

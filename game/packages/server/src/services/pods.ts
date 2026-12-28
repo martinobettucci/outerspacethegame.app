@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { gameNow, reachedAt, wallAt, worldAtWall } from '../sim/devClock.js';
 import { followWorks } from './works.js';
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5 */
@@ -63,7 +65,7 @@ export interface PodEligibility {
 export async function podEligibility(
   db: pg.Pool | pg.PoolClient,
   playerId: string,
-  nowMs = Date.now(),
+  nowMs = gameNow(),
   options: { lock?: boolean } = {},
 ): Promise<PodEligibility> {
   const { rows } = await db.query(
@@ -73,7 +75,7 @@ export async function podEligibility(
     [playerId],
   );
   if (!rows[0]) throw new CommandError('not_found', notices.sovereignNotFound);
-  const eligibleAtMs = podEligibleAtMs(new Date(rows[0].created_at).getTime(), config.TIME_SCALE);
+  const eligibleAtMs = podEligibleAtMs(worldAtWall(new Date(rows[0].created_at).getTime()), config.TIME_SCALE);
   return {
     eligible: nowMs >= eligibleAtMs,
     minAccountAgeDays: POD_MIN_ACCOUNT_AGE_DAYS,
@@ -103,7 +105,7 @@ export async function podPricing(
   const { rows: sinceRows } = await db.query(
     `SELECT resource, sum(tons_paid) AS paid FROM pod_openings
      WHERE opened_at > $1 GROUP BY resource`,
-    [takenAt],
+    [new Date(reachedAt(takenAt.getTime()))],
   );
   const paidSince = new Map(
     sinceRows.map((r) => [r.resource as string, Number(r.paid)]),
@@ -150,7 +152,7 @@ export async function openPod(
   }
   const resource = input.resource as ResourceId;
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const eligibility = await podEligibility(client, playerId, nowMs, {
       lock: true,
     });
@@ -161,11 +163,11 @@ export async function openPod(
         notices.recruitmentAge(eligibility.minAccountAgeDays),
       );
     }
-    // Cap quotidien (10/jour [TUNE] — jour de jeu = jour réel, DG §0).
+    // Plafond sur les dernières 24 heures réelles.
     const { rows: dayCount } = await client.query(
       `SELECT count(*)::int AS n FROM pod_openings
        WHERE player_id = $1 AND opened_at > to_timestamp($2 / 1000.0) - interval '24 hours'`,
-      [playerId, nowMs],
+      [playerId, wallAt(nowMs)],
     );
     if (dayCount[0].n >= POD_DAILY_CAP) {
       throw new CommandError(
@@ -231,7 +233,7 @@ export async function openPod(
     const roll = rollPodNpc(new SeededStream(opts.universeSeed, drawKey));
     const look = drawLook(opts.universeSeed, drawKey);
     const boundUntil = new Date(
-      nowMs + POD_NPC_ACCOUNT_BIND_DAYS * GAME_DAY_SECONDS * 1000,
+      wallAt(nowMs) + POD_NPC_ACCOUNT_BIND_DAYS * GAME_DAY_SECONDS * 1000,
     );
     const { rows: npcRows } = await client.query(
       `INSERT INTO npcs (owner_id, people, role, rarity, stat_rolls,
@@ -251,7 +253,7 @@ export async function openPod(
     await client.query(
       `INSERT INTO pod_openings (player_id, resource, tons_paid, npc_id, opened_at)
        VALUES ($1, $2, $3, $4, to_timestamp($5 / 1000.0))`,
-      [playerId, resource, price, npcRows[0].id, nowMs],
+      [playerId, resource, price, npcRows[0].id, wallAt(nowMs)],
     );
     await observe(client,'personnel','pod:'+npcRows[0].id,nowMs,{kind:'pod',resource,tons:price});
     return {

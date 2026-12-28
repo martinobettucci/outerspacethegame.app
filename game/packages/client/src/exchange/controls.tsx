@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
@@ -7,6 +8,7 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+import { deadlineIso, humanTime } from '../hooks/devClock';
 import type { PurposeKind } from '@atg/shared';
 import { About, GearAbout, PurposeLine } from '../components/About';
 import { characterTitle } from '@atg/shared';
@@ -183,8 +185,9 @@ export function Countdown({ until, label, human = false }: { until: string; labe
   const basis = useTimeBasis();
   const {exchangeText: t, date, timeLeft}=usePortText();
   const { nowMs } = useDesk();
-  return <time className="ex-time" dateTime={until} title={date(until)}>
-    {label??t.closes} · {timeLeft(until, nowMs, human ? null : basis)}
+  const stamp = human ? until : deadlineIso(until);
+  return <time className="ex-time" dateTime={stamp} title={stamp && date(stamp)}>
+    {label??t.closes} · {timeLeft(until, human ? humanTime(nowMs) : nowMs, human ? null : basis)}
   </time>;
 }
 

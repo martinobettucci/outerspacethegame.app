@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§1, 5, 29–30 | docs/DAT.md §§14.138, 14.141, 14.151 */
 import { AMMO_GOODS, ammunition, type AmmoStock, type ShotBill } from './ammunition.js';
@@ -13,6 +14,8 @@ import type { HullSize } from './types.js';
 /** Server facts for an owned, foreign target. Check at admission and again at
  * transfer. No guns, hidden buildings or crew enter a review or a refusal. */
 export interface GroundRights {
+  /** Account protection and the founding bond count real days. */
+  wallMs?: number;
   nowMs: number;
   scale: number;
   worlds: number;
@@ -32,8 +35,8 @@ export function groundAllowed(r: GroundRights) {
   if (r.hold ? !r.hold.sameWar || !r.hold.occupier : r.pendingTruce) return false;
   if (r.siege && !r.hold?.posts) return false;
   return r.worlds > 1 && r.authority && !r.sanctuary && !r.truce &&
-    (!r.starter || (r.starter.boundUntilMs !== null && r.starter.boundUntilMs <= r.nowMs)) &&
-    !protectedAt(createdMs, voided, distancePc, r.nowMs) &&
+    (!r.starter || (r.starter.boundUntilMs !== null && r.starter.boundUntilMs <= (r.wallMs ?? r.nowMs))) &&
+    !protectedAt(createdMs, voided, distancePc, r.wallMs ?? r.nowMs) &&
     (r.colonizedMs === undefined || !isInColonyGrace(r.colonizedMs, r.nowMs, r.scale));
 }
 

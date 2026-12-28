@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11.1–§11.5 */
+import { gameNow } from '../sim/devClock.js';
 import {
   EXCHANGE_MAX_RECENT, tradableAboveFloor, type InnateOffer, type ResourceId,
   type ExchangeBoard, type ExchangeClaim, type ExchangeListing,
@@ -152,7 +154,7 @@ async function knownSovereigns(c: Reader, player: string) {
 }
 
 export function exchangeBoard(
-  pool: pg.Pool, player: string, bodyId?: string, nowMs = Date.now(),
+  pool: pg.Pool, player: string, bodyId?: string, nowMs = gameNow(),
 ): Promise<ExchangeBoard> {
   return exchangeTransaction(pool, async (c) => {
     const quote = saleRates(c);

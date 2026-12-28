@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
@@ -10,6 +11,9 @@
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { calendarSql, currentClock, gameNow, setDevSpeed, withGameClock } from '../sim/devClock.js';
+import { chartInstant } from '../sim/events.js';
+import { orderTransaction } from '../services/orderTransaction.js';
 import { commandAboard } from '../services/orderActions.js';
 import { tradeTargets } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DAT.md §14.106 */
@@ -491,6 +495,35 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       expires: expiresAt,
     });
 
+  app.post('/dev-clock', async (req, reply) => {
+    if (!deps.config.ATG_DEV_CLOCK) return reply.status(403).send({ error: 'forbidden' });
+    const player = await requirePlayer(req);
+    const viewer = req.headers['x-atg-viewer'];
+    if (viewer !== undefined && viewer !== player.id) return reply.code(403).send({ error: 'session_changed' });
+    const order = z.object({
+      speed: z.number().int().safe().nonnegative(),
+      revision: z.number().int().safe().positive(),
+    }).strict().safeParse(req.body);
+    if (!order.success) return reply.status(400).send({ error: 'invalid_input' });
+    return withGameClock(deps.pool, deps.config, async () => {
+      const result = await setDevSpeed(order.data.speed, order.data.revision);
+      if (result === 'invalid') return reply.status(400).send({ error: 'invalid_input' });
+      if (result === 'stale') return reply.status(409).send({ error: 'stale_clock', devClock: currentClock() });
+      return result;
+    });
+  });
+
+  // One instant for all services called by a route, including the other
+  // route modules below. Health checks and the session cookie stay real.
+  if (deps.config.ATG_DEV_CLOCK) {
+    app.addHook('onRoute', route => {
+      const handle = route.handler;
+      route.handler = function (request, reply) {
+        return withGameClock(deps.pool, deps.config, async () => handle.call(this, request, reply));
+      };
+    });
+  }
+
   app.post('/auth/register', async (req, reply) => {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -545,7 +578,8 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     return { ok: true };
   });
 
-  app.get('/me', async (req) => {
+  app.get('/me', async (req, reply) => {
+    if (deps.config.ATG_DEV_CLOCK) reply.header('Cache-Control', 'private, no-store');
     const player = await requirePlayer(req);
     const { rows } = await deps.pool.query(
       `SELECT id, name, awaiting_founders AS "awaitingFounders", climate='poison' AS orbital,
@@ -561,6 +595,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       },
       planets: rows,
       localRegistry:localRegistry(deps.config),
+      ...(deps.config.ATG_DEV_CLOCK ? { devClock: currentClock() } : {}),
       timeScale: deps.config.TIME_SCALE,
     };
   });
@@ -1443,6 +1478,13 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
   // Instrumentation de TEST (§15) — grants de ressources, propriétaire
   // seulement, et UNIQUEMENT si ATG_TEST_ENDPOINTS=1 (jamais en prod).
   if (deps.config.ATG_TEST_ENDPOINTS) {
+    // These fixture writes also fire the chart triggers. Give them the same
+    // transaction-local date as a live order when the dial is enabled.
+    function fixtureWrite<Row extends pg.QueryResultRow>(sql: string, values: unknown[]) {
+      return deps.config.ATG_DEV_CLOCK
+        ? orderTransaction(deps.pool, client => client.query<Row>(sql, values))
+        : deps.pool.query<Row>(sql, values);
+    }
     // §15 v2 : mûrir la population d'un monde possédé (la natalité réelle
     // prendrait ~J+40 — chemin déterministe de test, jamais en prod).
     app.post('/test/grant-population', async (req, reply) => {
@@ -1459,7 +1501,8 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         const client = await deps.pool.connect();
         try {
           await client.query('BEGIN');
-          const nowMs = Date.now();
+          const nowMs = gameNow();
+          if (deps.config.ATG_DEV_CLOCK) await chartInstant(client, nowMs);
           const { rows: owned } = await client.query(
             `SELECT owner_id FROM bodies
              WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
@@ -1484,7 +1527,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
             }
             await client.query(
               `UPDATE bodies SET population = $2, pop_children = $3,
-                  pop_seniors = $4, pop_as_of = now(), peoples = $5, trades = '{}' WHERE id = $1`,
+                  pop_seniors = $4, pop_as_of = ${calendarSql()}, peoples = $5, trades = '{}' WHERE id = $1`,
               [planetId, total, children, seniors, otherPeoples(shares)],
             );
             await recomputePlanetRates(client, planetId, nowMs);
@@ -1519,9 +1562,9 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (!rows[0]) return reply.status(403).send({ error: 'forbidden' });
       await deps.pool.query(
         `INSERT INTO planet_stock (body_id, resource, amount_t, as_of)
-         VALUES ($1, $2, GREATEST(0, $3::numeric), now())
+         VALUES ($1, $2, GREATEST(0, $3::numeric), ${calendarSql()})
          ON CONFLICT (body_id, resource)
-         DO UPDATE SET amount_t = GREATEST(0, planet_stock.amount_t + $3::numeric), as_of = now()`,
+         DO UPDATE SET amount_t = GREATEST(0, planet_stock.amount_t + $3::numeric), as_of = ${calendarSql()}`,
         [planetId, resource, tons],
       );
       return { ok: true };
@@ -1535,7 +1578,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         .object({ days: z.number().int().min(1).max(3650) })
         .safeParse(req.body);
       if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
-      await deps.pool.query(
+      await fixtureWrite(
         `UPDATE players SET created_at = created_at - make_interval(days => $2)
          WHERE id = $1`,
         [player.id, parsed.data.days],
@@ -1618,7 +1661,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         // Instrumentation §15 : un PNJ non hébergé pour le compte COURANT
         // (les rolls de pods sont seedés par playerId — non précomputables
         // dans un spec E2E). Champs identiques au vrai flux d'ouverture.
-        const { rows } = await deps.pool.query<{ id: string }>(
+        const { rows } = await fixtureWrite<{ id: string }>(
           `INSERT INTO npcs (owner_id, people, role, rarity, stat_rolls, gender, face)
            VALUES ($1, $5, $2, $3, $4, $6, $7) RETURNING id`,
           [player.id, role, rarity, JSON.stringify(rolls), people, gender, face],
@@ -1695,15 +1738,15 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         if (!planet[0] || planet[0].owner_id !== player.id) {
           throw new CommandError('forbidden', notices.chooseOwnedWorld);
         }
-        const { rows } = await deps.pool.query<{ id: string }>(
+        const { rows } = await fixtureWrite<{ id: string }>(
           `INSERT INTO ships (owner_id, hull_category, hull_size, name, x, y,
               status, fuel, engine_type, crusader_stock, crusader_pop,
-              crusader_infra, cargo, accessories)
+              crusader_infra, cargo, accessories${currentClock() ? ', created_at' : ''})
            VALUES ($1, 'combat', 'l', $2, $3, $4, 'idle',
               '{"cold": 400}', 'cold',
               '{"steel_l": 300, "ore": 120, "silicon": 120, "gold": 40, "fuel_cells": 60, "fuel_cold": 120}',
               '{"children": 100, "actives": 300, "seniors": 100}',
-              '{"residential": 3, "factoriesL3": true}', '{}', '[]')
+              '{"residential": 3, "factoriesL3": true}', '{}', '[]'${currentClock() ? ', ' + calendarSql() : ''})
            RETURNING id`,
           [player.id, parsed.data.name, planet[0].x, planet[0].y],
         );
@@ -2009,7 +2052,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     const player = await requirePlayer(req);
     const { id } = req.params as { id: string };
     return wrap(reply, async () => ({
-      intel: await bodyIntel(deps.pool, player.id, id, Date.now()),
+      intel: await bodyIntel(deps.pool, player.id, id, gameNow()),
     }));
   });
 

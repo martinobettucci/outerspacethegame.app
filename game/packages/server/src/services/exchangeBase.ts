@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { currentClock, gameNow } from '../sim/devClock.js';
 import { settleStore } from './shipWorks.js';
 import { followWorks } from './works.js';
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §125 | docs/DAT.md §14.106 */
@@ -21,7 +23,7 @@ import { holdCapacity } from './hold.js';
 export { holdCapacity };
 import {requireWorldService} from '../custody/worldAccess.js'
 import { deniedDuring, type Access } from '../custody/holdPolicy.js';
-import { WorldBusy } from '../sim/events.js';
+import { chartInstant, WorldBusy } from '../sim/events.js';
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.3b, §6, §7, §11, §18 */
@@ -82,6 +84,8 @@ export function exchangeTransaction<T>(
       for (let attempt = 0; ; attempt++) {
         try {
           await c.query(readOnly ? 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY' : 'BEGIN');
+          const instant = currentClock();
+          if (instant && !readOnly) await chartInstant(c, instant.nowMs);
           const result = await operation(c);
           await c.query('COMMIT');
           return result;
@@ -177,7 +181,7 @@ export function autoTradeRefusals(ship: Row): AutoTradeRefusals {
 }
 
 /** `quay_rate` and `quay_berth` come with the board only: the other readers do not show the quay. */
-export function shipView(ship: Row,nowMs=Date.now()): ExchangeShip {
+export function shipView(ship: Row,nowMs=gameNow()): ExchangeShip {
   const opensAt = quayOpensAt(ship, ship.quay_rate ?? 1, nowMs);
   return {
     id: ship.id,
@@ -375,7 +379,7 @@ export async function grantExchangeClaim(
 export function collectExchangeClaim(
   pool: pg.Pool, playerId: string,
   input: { claimId: string; shipId?: string; targetBodyId?: string; tons?: number },
-  nowMs = Date.now(),
+  nowMs = gameNow(),
 ) {
   return exchangeTransaction(pool, async (c) => {
     const { rows: [location] } = await c.query(

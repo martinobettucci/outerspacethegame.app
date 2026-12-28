@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§5, 8, 14.45, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
+import { DueTime } from './DueTime';
 import { AlertTriangle, CircleCheck } from 'lucide-react';
 import type { BuildingKey } from '@atg/shared';
 import { colonyLabels } from '../i18n/colonyLabels';
-import { formatWatch } from '../i18n/displayUnits';
 import { textFor } from '../i18n/language';
 import { useLanguage } from '../i18n/session';
 import { term } from '../i18n/catalogue';
@@ -31,7 +32,7 @@ export function GracePlaque({ until }: { until: string }) {
         fontSize: 11,
       }}
     >
-      {planet.graceBadge} <time dateTime={until}>{formatWatch(lang, Date.parse(until), false, false)}</time>
+      {planet.graceBadge} <DueTime lang={lang} at={until} seconds={false} year={false} />
     </span>
   );
 }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -11,6 +12,7 @@
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
 /** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
+import { gameNow, scheduleCalendar } from '../../../hooks/devClock';
 import * as T from 'three';
 import { isGenerator } from '@atg/shared';
 import { BuildingDrive, hasDrive } from '../architecture/buildingDrive';
@@ -97,7 +99,7 @@ export async function inspectWorksite(
     started = false,
     first = true,
     pending = 0,
-    alarm: ReturnType<typeof setTimeout> | undefined,
+    alarm: (() => void) | undefined,
     previous: number | undefined,
     seconds = 0;
   let frame = initial;
@@ -113,7 +115,7 @@ export async function inspectWorksite(
   const machinery = siteMachinery(true);
   let berth: T.Group | undefined, stores: T.Group | undefined;
   let crew: ReturnType<typeof deckCrew> | undefined, dust: ReturnType<typeof dustBurst> | undefined;
-  let heldTime = Date.now(),
+  let heldTime = gameNow(),
     exposure = performance.now() + 500;
 
   let tap: PointerEvent | undefined;
@@ -141,7 +143,7 @@ export async function inspectWorksite(
     dead = true;
     if (motor) motor.still = false;
     cancelAnimationFrame(pending);
-    clearTimeout(alarm);
+    alarm?.();
     stop.removeEventListener('abort', dispose);
     document.removeEventListener('visibilitychange', visibility);
     canvas.removeEventListener('webglcontextlost', fail);
@@ -189,7 +191,7 @@ export async function inspectWorksite(
     }
     if (!frozen) {
       seconds += Math.min(0.1, (now - (previous ?? now)) * 0.001);
-      heldTime = Date.now();
+      heldTime = gameNow();
       exposure = now;
     }
     previous = frozen ? undefined : now;
@@ -210,9 +212,9 @@ export async function inspectWorksite(
     }
     if (!frozen || motor?.changing) invalidate();
     // A calm picture draws nothing by itself. It wakes for the next stage.
-    clearTimeout(alarm);
-    const due = frame.reduced && !frame.still ? progressOf(frame.site, Date.now()).turnsAt : null;
-    if (due !== null) alarm = setTimeout(invalidate, Math.min(2 ** 31 - 1, Math.max(0, due - Date.now()) + 20));
+    alarm?.();
+    const due = frame.reduced && !frame.still ? progressOf(frame.site, gameNow()).turnsAt : null;
+    if (due !== null) alarm = scheduleCalendar(due, invalidate, 20);
   }
   stop.addEventListener('abort', dispose, { once: true });
   canvas.addEventListener('webglcontextlost', fail);
@@ -280,8 +282,8 @@ export async function inspectWorksite(
       return tall;
     };
     scene.add(machinery.root);
-    const opening = progressOf(site, Date.now());
-    const height = Math.max(raise(Date.now()), opening.stage === 'finished' ? 0 : surveyed(b.key, opening.goal ?? b.level, plantRecipe(b), cropsOf(b)).top + OVERHEAD);
+    const opening = progressOf(site, gameNow());
+    const height = Math.max(raise(gameNow()), opening.stage === 'finished' ? 0 : surveyed(b.key, opening.goal ?? b.level, plantRecipe(b), cropsOf(b)).top + OVERHEAD);
     /** Covers a change with dust, then makes it. */
     const turnPage = (at: number, dt: number, still: boolean) => {
       const quiet = still || frame.site.building.works?.state === 'suspended';
@@ -307,7 +309,7 @@ export async function inspectWorksite(
     berth = dockMachine(actor);
     actor.tick(0, site.load, initial.reduced, site.worldId && actor.group.userData.skyMachine
       ? skyNow({ id: site.worldId, climate, artificial: orbital }, initial.reduced) : undefined, motor);
-    berth.visible = equipped(site, Date.now());
+    berth.visible = equipped(site, gameNow());
     const top = machineTop(berth);
     camera = new WorkLens(height, top);
     camera.select(frame.angle);
@@ -358,7 +360,7 @@ export async function inspectWorksite(
         const weather = frame.site.worldId && (lamps || actor!.group.userData.skyMachine)
           ? skyNow({ id: frame.site.worldId, climate, artificial: orbital }, still) : undefined;
         drive(seconds, load, still, frame.site.building, weather, motor);
-        turnPage(still ? Date.now() : heldTime, Math.min(0.1, seconds - elapsed), still);
+        turnPage(still ? gameNow() : heldTime, Math.min(0.1, seconds - elapsed), still);
         elapsed = seconds;
         signal(seconds, weather, still, load, motor);
         const night = frame.site.building.key === 'residential' ? 1 - dayShare(weather?.sun.height ?? .4)

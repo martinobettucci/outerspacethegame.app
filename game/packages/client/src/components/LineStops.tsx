@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
+import { formatDeadline } from '../i18n/devClock';
 import { useId, useState } from 'react';
 import { ArrowRight, CornerUpLeft, MapPin, Pause, Play } from 'lucide-react';
 import {
-  ALL_RESOURCE_IDS, GAME_DAY_SECONDS, KG_PER_TONNE, LINE_STOP_DAYS, formatWatch,
+  ALL_RESOURCE_IDS, GAME_DAY_SECONDS, KG_PER_TONNE, LINE_STOP_DAYS,
   isExchangeResource, validExchangeQuantity, portMass, resourceName, type Language, type LineJourney, type LineOrder, type LineToll,
   type LineWorld, type lineReserves, type ResourceId,
 } from '@atg/shared';
@@ -37,7 +39,7 @@ export function StopList({ lang, stops, reserve, scale, warning, arrival, crew =
         <span>{w.toll ? linePrice(w.toll, lang) + ' ' + t.each : t.free}</span>
       </li>)}</ol>
     </>}
-    {arrival != null && <span>{t.eta} · {formatWatch(lang, arrival, true)}</span>}
+    {arrival != null && <span>{t.eta} · {formatDeadline(lang, arrival, true)}</span>}
     {reserve && <StopSupplies lang={lang} reserve={reserve} scale={scale} crew={crew} />}
   </section>;
 }
@@ -59,7 +61,7 @@ export function StopSummary({ line, lang, now }: { line: LineJourney; lang: Lang
     {held && <>
       <strong>{t.at} {held.world.name}</strong>
       {now < held.until && <>
-        <span>{t.until} · {formatWatch(lang, held.until, true)}</span>
+        <span>{t.until} · {formatDeadline(lang, held.until, true)}</span>
         <span>{remainingPair(held.until - now, scale, lang)}</span>
         {held.surprise && <span>{t.protected}</span>}
       </>}
