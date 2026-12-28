@@ -96,6 +96,9 @@ describe('the words of the water hall', () => {
   it('names the product and the pace under the title', () => {
     expect(roomLine(read(), 'en')).toBe('Water · 60% of full pace');
     expect(roomLine(read(), 'fr')).toMatch(/^Eau · 60\s%\s?du plein rythme$/u);
+    expect(roomLine(read({}, {}, 0.004), 'en')).toBe('Water · less than 1% of full pace');
+    expect(roomLine(read({}, {}, 0.004), 'fr')).toMatch(/^Eau · moins de 1\u202f%\sdu plein rythme$/u);
+    expect(roomLine(read({}, {}, 0), 'en')).toBe('Water · 0% of full pace');
     expect(roomLine(read({ recipe: 'heavy_water' }), 'en')).toMatch(/^Heavy water/);
     expect(objectName(read().objects.find((o) => o.id === 'bulk-water')!, 'fr')).toMatch(/Eau.*30/);
   });

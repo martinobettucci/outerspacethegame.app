@@ -3224,7 +3224,7 @@ loading bay. What a level had stays.
 | Works | Scaffold, pallets, barrier and work lamps on the part being built |
 | Refit | A length of pipe rests on trestles behind a barrier, red tags on the valves |
 | Paused | The crew is there, the line stands with its glasses as they are, a blue lamp |
-| Damage | A clamped pipe, a puddle, a barrier and a beacon while the rest runs |
+| Damage | A clamped pipe, a puddle, a barrier and a beacon while the rest runs. A trickle reads « less than 1% », never 0% |
 | Repair | A scaffold with work lamps behind the barrier of the same place, the rest dark |
 
 A column of four lamps on the pump desk names the state of the line. Each
