@@ -1,4 +1,8 @@
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
+
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
+
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
@@ -12,11 +16,15 @@
 ## [Non publié]
 
 - Depuis la Flotte ou les commandes de votre Crusader, vous pouvez parcourir ses ponts en 3D, voir les vaisseaux amarrés et lancer une fabrication, même en vol.
+- Dans Défense, les alertes et les rapports vous signalent un débarquement, les bâtiments pris ou repris et le sort de votre planète.
+
+- Vos travaux prennent les matières à mesure qu’ils avancent. En cas de manque, ils attendent la livraison. Vous pouvez les suspendre ou les abandonner pour récupérer la moitié des matières utilisées.
 
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 | docs/MANUAL_PLAN.md §10.145 -->
 - À la station de pompage, suivez l’eau du canal à la citerne et réglez l’effectif pour voir et entendre les machines s’arrêter ou repartir.
 
 - Vos vaisseaux font escale au moins un jour de jeu sur les mondes rencontrés en route. Si un péage reste dû, vous pouvez le régler ou faire demi-tour sans payer de péage au retour.
+
 
 - Pour chaque vaisseau et chaque ordre, vous pouvez limiter le prix payé en carburant et garder de quoi rentrer. La facture vous avertit si vous dépassez une limite.
 

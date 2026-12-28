@@ -1,5 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
 <!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
 
@@ -12280,3 +12282,41 @@ and 529,476 triangles in the offline check. The heavier case counts 248 and
 661,706. These are geometry estimates. The database checks at both speeds,
 six visits with renderer readings, inspection of the pictures and the
 browser campaign remain open. The rooms belong to O1.82.
+
+## 2026-12-28 · The other works (O5.29)
+
+The inventory in DAT §14.164 identifies the orders on worlds and ships. Rounds 77 to 79 keep the first-hour test as a warning and the oldest work first. A production line only limits which job can run. The same clock accounts for each job and each end of a shared gate. Migration 154 keeps paid deliveries and the share already used by unfinished workshops. Ordinary instant probes and free changes stay immediate.
+
+The port takes steel above its private floor as the visitor's hull recovers. The receipt holds the agreed payment and returns the unearned share to the buyer. A boosted winch takes fuel from the active tank after station keeping. A fitting holds the original copy until installation or withdrawal.
+
+The first database replay found that no gate could be ordered. Its announcement was written before the works existed, and a gate that waits for goods has no end date, which the news table refused. The announcement now follows the works, and a planned gate may have no date. The replay also found two pairs of galaxy map lines sharing one key since O2.47; each layer now has its own prefix.
+
+Several older tests expected the whole price at the order, one shared due date or a refusal on a short store. They now read the account of the works. The yard shows a hull in the account of its panel, above the order form, so seven hull journeys look for it there. The orbital career lends its spare hull a place in a cargo ship while the ten colony kits fill the store: the finished article now waits for room.
+
+The unit suites, the database tests at both speeds and the six visits in the two languages pass, and their pictures have been reviewed.
+
+## 2026-12-28 — Ground operations (O4.23)
+
+The server uses the measured rules of COMBAT §29. The party travels on
+the Civil as a marked part of the passenger roll. The M reserves the
+corridor. Its deadline cannot award a second title. The live census supplies
+each call and receives survivors once. The commanders see separate orders
+and alerts. DAT §14.166 and SCHEMA §155 define this part. Command screens
+and surrender remain separate.
+
+<!-- @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/BALANCE_LOG.md Rounds 53, 80–82 | docs/DAT.md §14.166 -->
+The calculation matches the winner and final hour of all 4,096 prepared
+orders in Round 53. The separate 512-seed sample checks the two rolls,
+each stock line, repeated hours and catch-up. The edge tests cover hours
+24, 36 and 120. The unit suites pass for shared (3,132), server (3,915)
+and client (11,102). All 91 campaign configuration checks pass.
+
+The database tests pass at both clock speeds, as do the six visits in the
+two languages, and their pictures have been reviewed. The four integration
+files cover orders, private requests, rights and the worker.
+
+The paid career first failed on the crossing. A Civil with people aboard
+calls only at worlds. No world lies on the 218.5 pc between Velix and Rysh,
+and a full small tank carries the loaded ship about 150 pc. The career now
+fits the larger tank, tops it up from a probe beside the port before the
+party boards, then crosses in one leg.

@@ -1,4 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -37,6 +39,7 @@
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.2 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { OrderAccount } from './OrderAccount';
 import { yardExitOf } from '@atg/shared';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
@@ -173,7 +176,7 @@ export function BuildingPanel({
   lang: selectedLanguage, bodyId, refresh,
   storage,
   world,
-  building,climate='temperate',partial=false,launchWorld,civilTools,
+  building,climate='temperate',launchWorld,civilTools,
   colony,
   printDesk,
   probes,
@@ -218,7 +221,6 @@ export function BuildingPanel({
   /** The world whose stock pays the orders of this panel. */
   world?: PlanetDetail;
   climate?:PlanetDetail['climate'];
-  partial?:boolean;
   civilTools?:import('react').ReactNode;
   launchWorld?:LaunchWorld;
   colony?: PlanetDetail['colony'];
@@ -409,7 +411,7 @@ export function BuildingPanel({
     .map((d) => ({ d, study: studyOf(d.key) }))
     // What this world will never learn closes the catalogue.
     .sort((a, b) => Number(a.study?.learnable === false) - Number(b.study?.learnable === false));
-  const localOrders = gearInventory?.fabricating.filter((item) => item.hostId === building.id) ?? [];
+  const localOrders = gearInventory?.fabricating.filter(item => item.hostId === building.id && (!item.order || !world?.orders)) ?? [];
   const isIndustry = !!def.batchesPerDayByLevel;
   const generator = world?.power?.sites.find(s => s.buildingId === building.id);
   const {limit:crewLimit}=shiftBudget(building.workforce,workforceAssigned,workforceAssignable);
@@ -490,8 +492,11 @@ export function BuildingPanel({
 
       <RoomKey interior={interior} />
       {building.condition&&<BuildingCondition key={building.condition.revision} site={building.condition}
-        building={building} scale={scale} ore={ore} blocked={repairBlocked} onRepair={onRepair} onLocate={onLocate}
-        notice={<FirstMineNotice world={world} oreT={building.condition.repairOre}/>}/>}
+        building={building} scale={scale} ore={ore} store={world?.worksStore}
+        paced={world?.orders?.some(w => w.kind === 'repair' && w.subject?.hostId === building.id)} blocked={repairBlocked} onRepair={onRepair} onLocate={onLocate}
+        notice={<FirstMineNotice world={world} instalments oreT={building.condition.repairOre}/>}/>}
+      {world?.orders?.filter(w => w.subject?.hostId === building.id).map(work =>
+        <OrderAccount key={work.id} work={work} owner={world} refresh={refresh} />)}
       {civilTools}
       {building.key==='spaceport'&&<ColonyGrant quote={colony}/>}
       {building.key==='probe_pad'&&probes&&<section className="colony-grant" aria-label={legends.probeAssembly}>
@@ -508,7 +513,8 @@ export function BuildingPanel({
         {openChart?<button className="ls-button" type="button" onClick={openChart}>{legends.openOrbitalChart}</button>:<span/>}
         <HelpMark topic="telescope" />
       </div>}
-      {building.completesAt && building.status !== 'active' && (
+      {building.completesAt && building.status !== 'active' &&
+        !world?.orders?.some(w => w.kind === 'retool' && w.subject?.hostId === building.id) && (
         <OperationTimer
           completesAt={building.completesAt}
           label={
@@ -852,7 +858,7 @@ export function BuildingPanel({
               {legends.configureAHullAndCommit}
             </p>
 
-            {partial&&<Installments/>}
+            <Installments/>
             {shipBuilds && shipBuilds.length > 0 && (
               <div className="ls-queue">
                 <span className="ls-panel-kicker">{t.planet.yardPending}</span>
@@ -990,7 +996,7 @@ export function BuildingPanel({
             <FirstMineNotice
               id="yard-first-mine"
               world={world}
-              instalments={partial}
+              instalments
               oreT={shipBuildCost(
                 HULLS[`${yardCategory}_${yardSize}` as `${HullCategory}_${HullSize}`],
                 building.level as 1 | 2 | 3,
@@ -1105,7 +1111,7 @@ export function BuildingPanel({
                       {reason
                         ? <span className="cmd-gear-unavailable" id={d.key + '-limit'}>{reason}</span>
                         : study ? null
-                        : <FirstMineNotice id={d.key + '-first-mine'} world={world} instalments={partial}
+                        : <FirstMineNotice id={d.key + '-first-mine'} world={world} instalments
                             oreT={(colonizer && colony ? colony.cost : d.fabricationCost).ore ?? 0} />}
                     </div>
                     {study?.learnable ? (
@@ -1555,7 +1561,7 @@ export function BuildingPanel({
           type="button"
           className="ls-button ls-button--danger"
           onClick={onDemolish}
-          disabled={building.status === 'demolishing'||!!building.condition?.repairDueAt}
+          disabled={building.status === 'demolishing'||building.status === 'occupied'||!!building.condition?.repairDueAt}
         >
           <Trash2 size={13} aria-hidden />
           {t.planet.demolish}

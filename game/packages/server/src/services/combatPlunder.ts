@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { divideStock } from './groundSteps.js';
 import { burnFreight } from '../bourse/deadlines.js';
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { loseHost } from '../custody/incidents.js';
@@ -12,7 +14,7 @@ import { stored,display } from '../observatory/clocks.js';
 import { settleClimate } from '../services/civilEngineering.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§5 | docs/DESIGN_GUIDE.md §6/§10.3/§11.5 | docs/MANUAL_PLAN.md §6 */
-import { COMBAT, GEAR, censusValue, plunderSelection, unitBuildCost } from '@atg/shared';
+import { GEAR, censusValue, plunderSelection, unitBuildCost } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { evalLazy } from '../sim/lazy.js';
@@ -37,8 +39,7 @@ async function plunderStock(c: pg.PoolClient, hold: Hold, nowMs: number) {
     const total = evalLazy({
       amount: Number(stock.amount_t), ratePerDay: Number(stock.rate_t_per_day), asOfMs: combatMs(stock.as_of),
     }, nowMs, config.TIME_SCALE, { min: 0 });
-    const kept = total * COMBAT.plunderFraction;
-    const returned = total - kept;
+    const { kept, returned } = divideStock(total);
     if(kept>0)retained[stock.resource]=kept
     keptT += kept;
     returnedT += returned;

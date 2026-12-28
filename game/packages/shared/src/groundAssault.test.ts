@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§29.3–4 | docs/DAT.md §14.141
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§29.3–4 | docs/DAT.md §§14.141, 14.166
  * @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§1, 4–5, 29 | docs/BALANCE_LOG.md Round 53 */
 import { expect, it } from 'vitest';
 import { ALL_BUILDING_KEYS } from './buildings.js';
@@ -72,6 +72,26 @@ it('posts both sides in priority order, caps each site and idles only what is co
   expect(at('a').idleHours).toBe(0);
   expect(advanceGround(start({ sites: sites.reverse(), party: party(45), priority: ['m', 'b'], standing: order }), 1))
     .toEqual(hour);
+});
+
+it('remembers an answered call without repeating it on the next posting', () => {
+  const before = start();
+  const command = { priority:['m'], leaflet:'accept' as const };
+  const answered = advanceGround(before,1,[{hour:1,command,call:soldiers(9)}]);
+  expect(answered.order).toEqual({ ...command, call:soldiers(9) });
+  expect(advanceGround(answered,2).reserve).toEqual(answered.reserve);
+  expect(before.order).toEqual(standing);
+});
+
+it('withdraws cover during a power cut and keeps the frozen link when it comes back', () => {
+  const linked = start({ sites:[{ ...mine,guns:['t1'] }] });
+  const unarmed = advanceGround(start(),1);
+  const stopped = advanceGround(linked,1,[{hour:1,unpoweredGuns:['t1']}]);
+  expect(stopped.posts[0]!.control).toBe(unarmed.posts[0]!.control);
+  expect(stopped.posts[0]!.guns).toEqual(['t1']);
+  const restored = advanceGround(stopped,2);
+  expect(restored.posts[0]!.control-stopped.posts[0]!.control).toBe(advanceGround(linked,1).posts[0]!.control);
+  expect(restored).toEqual(advanceGround(linked,2,[{hour:1,unpoweredGuns:['t1']}]));
 });
 
 it('silences only linked guns of a taken site, which can be retaken', () => {

@@ -1,5 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/DAT.md §14.166 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
 <!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -235,6 +237,13 @@ injecting fictitious demographic history.
 
 ## Tests (game, from `game/`)
 
+For timed orders (O5.29), apply migration 154 before starting the development services. The order review shows the pace, free stock and what may run short. Use the works list to suspend, resume or give up an order. The shared balance cases are in `balance/otherWorks.test.ts`, the server inventory in `test/unit/paymentInventory.test.ts` and the database scenarios in `test/integration/otherWorks.test.ts` (run separately at ×1 and ×3600).
+
+For `proof/otherWorks.play.ts`, prepare `prepareCareer.ts otherWorks` at
+`TIME_SCALE=1` on a fresh local proof database for each visit. The flight
+captain has a partly built cargo hull and no heavy steel. Run the six
+entries of the campaign, or pick one with e.g. `--grep "phone fr"`.
+
 ```bash
 pnpm test               # shared, server unit and client tests, no running services
 pnpm test:config        # local port and browser configuration, no browser launch
@@ -296,11 +305,11 @@ pnpm --filter @atg/server exec tsx src/db/prepareCareer.ts orbital
 pnpm --filter @atg/e2e exec playwright test --config playwright.proof.ts proof/orbital.play.ts --output=test-results/orbital
 ```
 
-This starts with the purchase of the last materials. Sixty game days of
-assembly take 24 minutes at this speed. To inspect deployment and travel
-from an already funded hull, use `orbital standing` in the preparation
-command on a new database. The test discovers the assembly state on
-arrival. Leave the client on the same display while waiting for completion.
+This visit agrees the last part of the assembly bill, observes the first
+materials leaving the store and checks the account after reconnecting.
+For deployment and travel, use `orbital standing` on a new database. That
+preparation makes the supplies while the yard works, fits each colonizer
+and opens with a completed hull. The visit follows the state of the yard.
 
 For the last census on a different fresh database, use `TIME_SCALE=1`,
 the preparation argument `evacuation`, `proof/evacuation.play.ts` and a
@@ -691,18 +700,25 @@ asset leaves the development universe.
   | Stage | TIME_SCALE | Played proof | What it shows |
   |---|---|---|---|
   | `occupation` | 600 | occupation.play.ts, landing.play.ts | the review of an unknown approach (landing), a forced landing held for a day, the captured reserve, the founder's claims |
+  | `ground` | 1 | groundAssault.play.ts | Battalion’s Civil party ashore against Ringwright on Rysh, both private alerts and the rules of the hold in the Codex |
   | `raider` | 120 | boarding.play.ts | a defenceless hull that changes fleet after two hours |
   | `raider` | 120 | wreck.play.ts | a destroyed hull, its debris and the steel made from them |
   | `council` | 1 | voices.play.ts, specialities.play.ts, characterFaces.play.ts | the same building order with no voice, then one to four; the cards of the recruits and the time of a building before and after one appointment; the gender of a character in the words and the picture of each screen, one copy of the base per view |
   | `posts` | 1 | depotRoom.play.ts | visit the first and the last of the three depots on Rysh, inspect a tank and find the crew and storage controls. If the first depot is idle, visit it at rest and assign the available crew before recording. Use a fresh copy for each language and view. The wide French visit uses the sound setup of the other rooms and writes `depot.mp4` with stereo sound. |
   | `posts` | 1 | buildingPosts.play.ts | a keeper at a depot, a recruit for the ore mine, the change in output, demolition warning and duty on the card |
 
+  For `ground`, use `prepareCareer.ts conquest ground` on a fresh local
+  database. Use the same language and view settings as for `posts`. The two
+  captains join an operation in progress. Use a copy per visit and play
+  within one game day. The Civil has met a tanker on the way and already
+  put the party ashore. Both captains can read Defense and Reports.
+
   For `posts`, keep a fresh copy for each appointment. Choose `ATG_PROOF_LANG=en` or
   `ATG_PROOF_LANG=fr` for each of the three views (wide, `ATG_SMALL_VIEW=1`,
   `ATG_PHONE=1`). The server integration suite exercises the same orders at
   `TIME_SCALE=1` and `TIME_SCALE=3600` on separate development databases.
 
-  Play `occupation` as soon as its preparation ends: the invader carries rations for about four more days of the game. The other stages keep. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720 and `ATG_PHONE=1` on a phone held sideways. `tests/governor-voices.spec.ts` checks the first voices and the refusal of a stranger on a new account.
+  Play `occupation` as soon as its preparation ends: the invader carries rations for about four more days of the game. The council, posts and raider stages keep. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720 and `ATG_PHONE=1` on a phone held sideways. `tests/governor-voices.spec.ts` checks the first voices and the refusal of a stranger on a new account.
 * Use `proof/access.play.ts` on a new local development universe
   at `TIME_SCALE=1` or `TIME_SCALE=3600`. Use `ATG_SMALL_VIEW=1`
   to follow the device's reduced motion setting. Use

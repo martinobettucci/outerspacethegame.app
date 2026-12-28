@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/MANUAL_PLAN.md §10.76 */
@@ -6,6 +7,9 @@
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import { HABITAT } from '@atg/shared';
+import { forecastOrder } from '../unlock/worksForecast';
+import { OrderQuote } from '../unlock/OrderQuote';
 import { readProject, tellProject, type ProjectNotice } from './projectNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import type { Language } from '../i18n/terms';
@@ -87,6 +91,14 @@ export function ResearchDelivery({
   const [reservation] = useState(hull?.id);
   const [quote] = useState(current);
   const { project, labels, lines, payable, need } = quote;
+  const yard = hullSite ? world.buildings.find(b => b.id === hullSite) : undefined;
+  const assembly = hull && yard && forecastOrder(world.worksStore, {
+    steel_h: hull.total.steel - (hull.prepaid?.steel ?? 0),
+    fuel_cells: hull.total.cells - (hull.prepaid?.cells ?? 0),
+    [current.climate]: hull.total.crystal - (hull.prepaid?.crystal ?? 0),
+  }, HABITAT.buildingDays * 24 / (yard.service?.effective ?? 1));
+  const missingCores = hull ? Math.max(0, hull.total.cores - (hull.prepaid?.cores ?? 0) - current.stock.cores) : 0;
+  const verb = hullSite ? legends.assemblyOffer : legends.deliver;
   const [values, set] = useState<Record<Line, string>>({
     steel: String(payable.steel),
     cells: String(payable.cells),
@@ -116,7 +128,7 @@ export function ResearchDelivery({
   const stale =
     (!!hullSite &&
       (!hull ||
-        !!hull.readyAt ||
+        !!hull.readyAt || !!hull.assembling ||
         reservation !== hull.id ||
         !world.buildings.some((b) => b.id === hullSite && b.status === 'active'))) ||
     current.project.revision !== project.revision ||
@@ -159,7 +171,7 @@ export function ResearchDelivery({
           total: project.total,
           delivery,
         });
-        await complete(!!result.readyAt);
+        await complete(!!result.assembling || !!result.readyAt);
       } else {
         const result = await api.delivery(world.id, proposal);
         await complete(result.unlocked);
@@ -202,11 +214,11 @@ export function ResearchDelivery({
         <div className="project-lights">
           <span>
             <i />
-            {legends.invested}
+            {hullSite ? legends.assemblyPaid : legends.invested}
           </span>
           <span>
             <i />
-            {legends.thisDelivery}
+            {hullSite ? legends.assemblyOffer : legends.thisDelivery}
           </span>
           <b>
             {discount ? discount + legends.researchSaving : legends.standardRate}
@@ -250,14 +262,14 @@ export function ResearchDelivery({
                     {unit}
                   </span>
                   <b>
-                    {legends.dueAfter} {quantity(need[k] - v, lang)}
+                    {hullSite ? legends.assemblyDue : legends.dueAfter} {quantity(need[k] - v, lang)}
                     {unit}
                   </b>
                 </div>
               </div>
               <div className="project-charge">
                 {review ? (
-                  <strong>{v ? `${legends.deliver} ` + quantity(v, lang) + unit : legends.noTransfer}</strong>
+                  <strong>{v ? `${verb} ` + quantity(v, lang) + unit : legends.noTransfer}</strong>
                 ) : (
                   <>
                     <Analog
@@ -267,7 +279,7 @@ export function ResearchDelivery({
                       step={1}
                       value={v}
                       onValue={(value) => change(k, String(value))}
-                      name={'Adjust ' + name}
+                      name={verb + ' · ' + name}
                       disabled={!max || busy}
                     />
                     <label>
@@ -276,7 +288,7 @@ export function ResearchDelivery({
                         step={1}
                         min={0}
                         max={max}
-                        aria-label={`${legends.deliver} ` + name}
+                        aria-label={`${verb} ` + name}
                         value={values[k]}
                         disabled={!max || busy}
                         onChange={(event) => change(k, event.currentTarget.value)}
@@ -289,6 +301,7 @@ export function ResearchDelivery({
             </section>
           );
         })}
+        {review && assembly && final && <OrderQuote works={assembly} />}
         {review && !hullSite && (
           <div className="unlock-body">
             <UnlockOutcome
@@ -315,7 +328,7 @@ export function ResearchDelivery({
                 : legends.partPaymentTheProtocolStays}
           </b>
           <span>
-            {legends.goodsAreSpentPermanentlyOn} {world.name}.{' '}
+            {hullSite ? legends.assemblyTerms : legends.goodsAreSpentPermanentlyOn + ' ' + world.name + '.'}{' '}
             {hullSite
               ? legends.theHullStaysHereIf
               : legends.researchPassesToItsNext}
@@ -323,6 +336,7 @@ export function ResearchDelivery({
           {(hullSite || node === 'terraformer') && (
             <span>{legends.onlyCompletedColonizersStoredHere}</span>
           )}
+          {review && final && missingCores > 0 && <span role="note">{legends.assemblyMissing(missingCores)}</span>}
           {answer && <span role="alert">{readProject(lang, answer)}</span>}
         </div>
         <footer>
@@ -344,7 +358,8 @@ export function ResearchDelivery({
             }}
           >
             <ConsentKey armed={review} pressed={busy} />
-            {busy ? legends.transferring : review ? legends.confirmDelivery : legends.reviewDelivery}
+            {busy ? legends.transferring : hullSite ? (review ? legends.assemblyOrder : legends.assemblyReview)
+              : review ? legends.confirmDelivery : legends.reviewDelivery}
           </button>
         </footer>
       </div>

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §12 | docs/DAT.md §14.150 (a wreck settles its converters) */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -18,6 +20,7 @@ import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { setConversion } from '../../src/services/conversions.js';
 import { fabricateGear } from '../../src/services/gear.js';
+import { CombatSite } from './combatFixtures.js';
 import { moveShip } from '../../src/services/ships.js';
 import { rebaseShipSurvival, shipMaxHp, survivalDeadline } from '../../src/sim/shipDrain.js';
 import { config } from '../../src/config.js';
@@ -115,7 +118,7 @@ describe('W9b — électrolyse CONTINUE (correction 2026-07-22)', () => {
 });
 
 describe('W9b — BATCH cell_decompressor (immobile, efficace, zéro fuel)', () => {
-  it('intrants À L\'ACTIVATION, moveShip refusé pendant, +50 fuel moteur au terme, aucun fuel brûlé', async () => {
+  it('intrants le long du travail, moveShip refusé pendant, +50 fuel moteur au terme, aucun fuel brûlé', async () => {
     const before = await ship(bigId);
     const fuelBefore = Number(before.fuel.cold);
     expect(Number(before.cargo.fuel_cells)).toBe(2);
@@ -128,8 +131,8 @@ describe('W9b — BATCH cell_decompressor (immobile, efficace, zéro fuel)', () 
       { timeScale: 1 },
     );
     const mid = await ship(bigId);
-    expect(Number(mid.cargo.fuel_cells ?? 0)).toBe(1); // consommé à l'activation
-    expect(mid.conversions.cell_decompressor.processEndsAtMs).toBeTruthy();
+    expect(mid.cargo.fuel_cells).toBe(2);
+    expect(mid.conversions.cell_decompressor.workId).toBeTruthy();
     await expect(
       moveShip(pool, owner, bigId, { x: 0, y: 0 }, FAST),
     ).rejects.toMatchObject({ code: 'not_available' }); // immobilisée
@@ -137,22 +140,10 @@ describe('W9b — BATCH cell_decompressor (immobile, efficace, zéro fuel)', () 
     await expect(
       setConversion(pool, owner, bigId, { itemKey: 'cell_decompressor', runPct: 100 }, { timeScale: 1 }),
     ).rejects.toMatchObject({ code: 'not_available' });
-    // Fixture §15 : on avance le TERME à maintenant puis on traite.
-    await pool.query(
-      `UPDATE ships SET conversions = jsonb_set(conversions,
-         '{cell_decompressor,processEndsAtMs}', to_jsonb($2::bigint))
-       WHERE id = $1`,
-      [bigId, Date.now() - 1000],
-    );
-    await pool.query(
-      `UPDATE events SET due_at = now() - interval '1 second'
-       WHERE processed_at IS NULL AND kind = 'conversion_edge'
-         AND payload->>'shipId' = $1`,
-      [bigId],
-    );
-    await processDueEvents(pool, baseHandlers(1));
+    await new CombatSite(pool).edge('conversion_edge', { shipId: bigId, itemKey: 'cell_decompressor' });
     const after = await ship(bigId);
     expect(after.conversions.cell_decompressor).toBeUndefined();
+    expect(after.cargo.fuel_cells).toBe(1);
     // +50 u de fuel MOTEUR (cold), rien brûlé par le procédé.
     expect(Number(after.fuel.cold)).toBeCloseTo(
       Math.min(400 * 1, fuelBefore + 50),
@@ -173,7 +164,7 @@ describe('W9b — BATCH cell_decompressor (immobile, efficace, zéro fuel)', () 
     expect(r.arrivesAt).toBeTruthy();
   });
 
-  it('abandon (runPct 0) : intrants PERDUS, immobilisation levée', async () => {
+  it('abandon (runPct 0) : moitié des intrants utilisés rendue, immobilisation levée', async () => {
     // Re-park à l'arrêt.
     for (let i = 0; i < 40; i++) {
       await new Promise((r) => setTimeout(r, 60));
@@ -188,11 +179,12 @@ describe('W9b — BATCH cell_decompressor (immobile, efficace, zéro fuel)', () 
       { timeScale: 1 },
     );
     const mid = await ship(bigId);
-    expect(mid.cargo.fuel_cells ?? 0).toBe(0);
-    await setConversion(pool, owner, bigId, { itemKey: 'cell_decompressor', runPct: 0 }, { timeScale: 1 });
+    expect(mid.cargo.fuel_cells).toBe(1);
+    const half = mid.conversions.cell_decompressor.startedAtMs + 12 * 3600000;
+    await setConversion(pool, owner, bigId, { itemKey: 'cell_decompressor', runPct: 0 }, { timeScale: 1, nowMs: half });
     const after = await ship(bigId);
     expect(after.conversions.cell_decompressor).toBeUndefined();
-    expect(after.cargo.fuel_cells ?? 0).toBe(0); // perdus (annoncé)
+    expect(after.cargo.fuel_cells).toBe(0.75);
   });
 });
 

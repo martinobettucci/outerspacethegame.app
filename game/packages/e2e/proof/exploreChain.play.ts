@@ -207,7 +207,8 @@ async function discover(page: Page, shot: Shot) {
   const card = await inspectWorld(page);
   await press(card.getByText('480/480 T', { exact: false }));
   await shot(page, '07-deep-sight');
-  await expect(visible).toHaveCount(0, { timeout: 50_000 });
+  // The probe holds one day above the world it met, then crosses its sight.
+  await expect(visible).toHaveCount(0, { timeout: 90_000 });
   await expect(plate(page)).toHaveCount(0);
   await expect(card).toHaveCount(0);
   await expect(page.locator('.galaxy-notice')).toContainText(world + (fr ? ' · Aucun instrument' : ' · No instrument'));
@@ -242,7 +243,7 @@ async function discover(page: Page, shot: Shot) {
   await expect(plate(page)).toBeInViewport();
   await expect(turn(page)).toBeVisible();
   await shot(page, '10b-contact-restored');
-  await expect(send(page)).toBeEnabled({ timeout: 45_000 });
+  await expect(send(page)).toBeEnabled({ timeout: 90_000 });
   await expect(page.locator('.helm-signal span')).toHaveText(fr ? 'Espace profond' : 'Deep space');
   await press(frame(page));
   await expect(plate(page)).toBeInViewport();

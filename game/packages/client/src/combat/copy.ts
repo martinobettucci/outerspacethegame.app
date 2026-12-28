@@ -426,7 +426,7 @@ function messages(french: boolean) {
     history: french ? 'Historique des rapports' : 'Report history',
     reportKinds: (french
       ? { contact: 'Contact', round: 'Salve', lost: 'Perte', escape: 'Repli', victory: 'Issue', board: 'Abordage',
-          occupy: 'Occupation', ground: 'Garnison', world: 'Colonie', cancel: 'Annulation', hazard: 'Danger' }
+          occupy: 'Occupation', ground: 'Sol', world: 'Colonie', cancel: 'Annulation', hazard: 'Danger' }
       : { contact: 'Contact', round: 'Round', lost: 'Lost', escape: 'Escape', victory: 'Victory', board: 'Board',
           occupy: 'Occupy', ground: 'Ground', world: 'Colony', cancel: 'Cancel', hazard: 'Hazard' }) satisfies Record<ReportKind, string>,
     reportDetail: french ? 'Détail de l’événement' : 'Event detail',
@@ -612,8 +612,8 @@ function messages(french: boolean) {
     returned: french ? 'Renvoyer au dépôt' : 'Return to storage',
     award: french ? 'Déployer depuis la réserve' : 'Deploy from reserve',
     noOperations: french
-      ? 'Aucun abordage ni aucune occupation en cours.'
-      : 'No boarding or occupation underway.',
+      ? 'Aucun abordage ni atterrissage forcé en cours.'
+      : 'No boarding or forced landing underway.',
     encounter: french ? 'Rencontre' : 'Encounter',
     inspector: french ? 'Inspection du modèle' : 'Model inspection',
     camera: french ? 'Caméra de rencontre' : 'Encounter camera',

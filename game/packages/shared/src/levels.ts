@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §§14.142, 14.150 */
@@ -57,7 +58,7 @@ export type LevelGain =
   | { id: 'makes'; items: string[] }
   | {
       id:
-        | 'instalments' | 'pools' | 'auctions' | 'bulkM' | 'hullL' | 'probeSight' | 'probeTanker'
+        | 'machiningLine' | 'pools' | 'auctions' | 'bulkM' | 'hullL' | 'probeSight' | 'probeTanker'
         | 'readingDeeper' | 'weather' | 'scanReports' | 'sanctuary' | 'exitM' | 'exitL';
     };
 
@@ -204,7 +205,7 @@ function gains(key: BuildingKey, to: 2 | 3): LevelGain[] {
     .filter((def) => !def.design && def.fabricator === key && (def.fabricatorMinLevel ?? 1) === to)
     .map((def) => def.key);
   if (items.length) found.push({ id: 'makes', items });
-  if (to === 3 && BUILDINGS[key].batchesPerDayByLevel) found.push({ id: 'instalments' });
+  if (to === 3 && BUILDINGS[key].batchesPerDayByLevel) found.push({ id: 'machiningLine' });
   if (key === 'market' && to === AUCTION_MARKET_LEVEL) found.push({ id: 'pools' }, { id: 'auctions' });
   if (key === 'shipyard') {
     const bigger = buildableSizes(to).filter((size) => !buildableSizes((to - 1) as 1 | 2).includes(size));

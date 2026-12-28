@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { joinTrades, type Trades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
@@ -71,7 +72,7 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
     const ids = [...desired.keys()];
     const { rows: ships } = await c.query(
       `SELECT * FROM ships WHERE id=ANY($1::uuid[]) AND owner_id=$2
-      AND docked_body_id=$3 AND status='docked' AND hull_category='civil' AND follow_ship_id IS NULL ORDER BY id FOR UPDATE`,
+      AND docked_body_id=$3 AND status='docked' AND hull_category='civil' AND follow_ship_id IS NULL AND ground_party IS NULL ORDER BY id FOR UPDATE`,
       [ids, owner, bodyId],
     );
     if (ships.length !== ids.length) invalid();

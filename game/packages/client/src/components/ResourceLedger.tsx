@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -8,6 +9,8 @@
  * for the ledger of the planet, the monitor of the supplies and the flying colony. Every figure comes from the
  * server; this screen only rounds them together.
  */
+import { workTitle } from '../i18n/workTitle';
+import type { WorkReading } from '../api';
 import { useId, useMemo, useState } from 'react';
 import { Sun, Wind, ChevronDown, Crosshair, Factory, Fuel, GraduationCap, Hammer, HelpCircle, Package, Shield, Users, Wrench, type LucideIcon } from 'lucide-react';
 import { GENERIC_MINE } from '@atg/shared';
@@ -31,7 +34,7 @@ import './resourceLedger.css';
 type Lang = 'en' | 'fr';
 /** The part of a world that this reading needs. A flying colony has no building
  * and adds its orders, which also take from its stores. */
-export type LedgerWorld = Pick<PlanetDetail, 'stock' | 'ledger' | 'buildings'> & { aboard?: Aboard };
+export type LedgerWorld = Pick<PlanetDetail, 'stock' | 'ledger' | 'buildings' | 'orders'> & { aboard?: Aboard };
 type Aboard = { orders: readonly MachiningOrder[] };
 
 export function orderName(lang: Lang, order: MachiningOrder): string {
@@ -48,10 +51,12 @@ export function limitingText(lang: Lang, limiting: string | null): string {
 export const balanceTone = (reading: ResourceReading) =>
   reading.balance < 0 ? 'danger' : reading.balance > 0 ? 'success' : 'idle';
 
-function describe(lang: Lang, resource: ResourceId, line: PrintedLine, buildings: readonly PlanetBuilding[], aboard?: Aboard): { icon: LucideIcon; name: string; note?: string } {
+function describe(lang: Lang, resource: ResourceId, line: PrintedLine, buildings: readonly PlanetBuilding[], aboard?: Aboard, orders?: readonly WorkReading[]): { icon: LucideIcon; name: string; note?: string } {
   const words = ledgerLabels[lang], names = peopleLabels[lang].names, { source } = line;
   switch (source.kind) {
     case 'order': {
+      const work = orders?.find(w => w.id === source.id);
+      if (work) return { icon: Hammer, name: words.aboard.order(workTitle(work, lang)) };
       const order = aboard?.orders.find((o) => o.id === source.id);
       return { icon: Hammer, name: order ? words.aboard.order(orderName(lang, order)) : words.other,
         note: line.tPerDay === 0 ? words.aboard.waiting : undefined };
@@ -67,6 +72,8 @@ function describe(lang: Lang, resource: ResourceId, line: PrintedLine, buildings
     }
     // @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149
     case 'works': {
+      const work = orders?.find(w => w.id === source.id);
+      if (work) return { icon: Hammer, name: accountLabels[lang].ledger(workTitle(work, lang)) };
       const site = buildings.find((b) => b.id === source.id);
       return { icon: Hammer, name: site ? accountLabels[lang].ledger(worksName(site, lang)) : words.other };
     }
@@ -83,9 +90,9 @@ function describe(lang: Lang, resource: ResourceId, line: PrintedLine, buildings
   }
 }
 
-function Lines({ title, empty, lines, total, reading, resource, buildings, aboard, lang }: {
+function Lines({ title, empty, lines, total, reading, resource, buildings, aboard, orders, lang }: {
   title: string; empty: string; lines: readonly PrintedLine[]; total: number; reading: ResourceReading;
-  resource: ResourceId; buildings: readonly PlanetBuilding[]; aboard?: Aboard; lang: Lang;
+  resource: ResourceId; buildings: readonly PlanetBuilding[]; aboard?: Aboard; orders?: readonly WorkReading[]; lang: Lang;
 }) {
   const heading = useId();
   return (
@@ -94,7 +101,7 @@ function Lines({ title, empty, lines, total, reading, resource, buildings, aboar
       {lines.length === 0 ? <p>{empty}</p> : (
         <ul>
           {lines.map((line, i) => {
-            const { icon: Icon, name, note } = describe(lang, resource, line, buildings, aboard);
+            const { icon: Icon, name, note } = describe(lang, resource, line, buildings, aboard, orders);
             return (
               <li key={i} data-source={line.source.kind}>
                 <Icon size={15} aria-hidden />
@@ -112,15 +119,15 @@ function Lines({ title, empty, lines, total, reading, resource, buildings, aboar
 const DAILY_ICON: Record<DailyTake['by'], LucideIcon> = { workshop: Wrench, garrison: Shield };
 
 /** Sources, uses, and what is taken in one payment a day. */
-export function ResourceBreakdown({ resource, reading, buildings, aboard, lang }: {
-  resource: ResourceId; reading: ResourceReading; buildings: readonly PlanetBuilding[]; aboard?: Aboard; lang: Lang;
+export function ResourceBreakdown({ resource, reading, buildings, aboard, orders, lang }: {
+  resource: ResourceId; reading: ResourceReading; buildings: readonly PlanetBuilding[]; aboard?: Aboard; orders?: readonly WorkReading[]; lang: Lang;
 }) {
-  const words = ledgerLabels[lang], side = { reading, resource, buildings, aboard, lang }, heading = useId();
+  const words = ledgerLabels[lang], side = { reading, resource, buildings, aboard, orders, lang }, heading = useId();
   return (
     <div className="ledger-breakdown" data-testid="resource-breakdown">
       <Lines title={words.sources} empty={words.noSource} lines={reading.made} total={reading.madeGrains} {...side} />
       <Lines title={words.uses} empty={words.noUse} lines={reading.used} total={reading.usedGrains} {...side} />
-      <WorksTakes good={resource} buildings={buildings} lang={lang} />
+      <WorksTakes orders={orders} good={resource} buildings={buildings} lang={lang} />
       {reading.fired && (
         <section className="ledger-side ledger-side--daily" aria-labelledby={heading + 'fired'}>
           <h5 id={heading + 'fired'}>{words.fired}</h5>
@@ -158,7 +165,7 @@ export function ResourceLedger({ world, lang }: { world: LedgerWorld; lang: Lang
   const words = ledgerLabels[lang], id = useId(), { perDay } = textFor(lang).planet;
   const [open, setOpen] = useState<ReadonlySet<ResourceId>>(new Set());
   const { moving, still } = useMemo(
-    () => orderResources(world.ledger, world.stock, awaitedGoods(world.buildings)), [world.ledger, world.stock, world.buildings]);
+    () => orderResources(world.ledger, world.stock, awaitedGoods(world.buildings, world.orders)), [world.ledger, world.stock, world.buildings, world.orders]);
   const toggle = (resource: ResourceId) => setOpen((now) => {
     const next = new Set(now);
     if (!next.delete(resource)) next.add(resource);
@@ -195,7 +202,7 @@ export function ResourceLedger({ world, lang }: { world: LedgerWorld; lang: Lang
                 <ChevronDown size={18} aria-hidden />
               </button>
               {shown && <div id={panel}>
-                <ResourceBreakdown resource={resource} reading={reading} buildings={world.buildings} aboard={world.aboard} lang={lang} />
+                <ResourceBreakdown resource={resource} reading={reading} buildings={world.buildings} aboard={world.aboard} orders={world.orders} lang={lang} />
               </div>}
             </li>
           );

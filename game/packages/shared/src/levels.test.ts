@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @verifies docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -109,8 +111,8 @@ describe('levelChanges', () => {
   it('names the abilities that only one level opens', () => {
     const gains = (key: Parameters<typeof levelChanges>[0], from: 1 | 2) =>
       levelChanges(key, from, world).gains.map((g) => g.id);
-    expect(gains('mine', 2)).toContain('instalments');
-    expect(gains('mine', 1)).not.toContain('instalments');
+    expect(gains('mine', 2)).toContain('machiningLine');
+    expect(gains('mine', 1)).not.toContain('machiningLine');
     expect(gains('market', 1)).toEqual(expect.arrayContaining(['pools', 'auctions']));
     expect(gains('shipyard', 1)).toContain('bulkM');
     expect(gains('shipyard', 2)).toContain('hullL');

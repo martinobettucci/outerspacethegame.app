@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
@@ -5,13 +7,14 @@
 /** @verifies docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8,10 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { bourseRules as rules, COMBAT, engineTravel, MACHINING_STEPS, type BourseQuoteRow, type BourseReceipt } from '@atg/shared';
+import { bourseRules as rules, COMBAT, engineTravel, type BourseQuoteRow, type BourseReceipt } from '@atg/shared';
 import { inspectWorld } from '../../src/custody/worldAccess.js';
 import { config } from '../../src/config.js';
 import { gameDaysToRealMs } from '../../src/sim/lazy.js';
 import { exchangeTransaction } from '../../src/services/exchangeBase.js';
 import { executeTrade, setMarketSlot } from '../../src/services/market.js';
-import { payStep } from '../../src/services/workOrders.js';
+import { recomputePlanetRates } from '../../src/sim/rebase.js';
+import { createWorkOrder } from '../../src/services/workOrders.js';
 import { tradeAllowance } from '../../src/services/combatRules.js';
 import { BourseSite, exchangeLab, world } from './bourseFixtures.js';
 
@@ -178,7 +181,7 @@ describe('Known places, signing and atomic custody', () => {
     expect(await s.oreCensus()).toBeCloseTo(initial);
   });
 
-  it('prevents a second debit by local fixed barter and by an atomic factory step', async () => {
+  it('prevents a second debit by local fixed barter and by a paced factory order', async () => {
     const { place, visitor, owner } = s;
     const market = await s.building(place, 'market');
     await setMarketSlot(lab.pool, owner.id, place, market, 0,
@@ -190,12 +193,19 @@ describe('Known places, signing and atomic custody', () => {
     expect(deal.receipt).toMatchObject({ ok: true, bondMt: 0 });
     await expect(executeTrade(lab.pool, visitor.id, market, 0, visitor.ship, 1))
       .rejects.toMatchObject({ code: 'insufficient_resources' });
-    const pay = () => exchangeTransaction(lab.pool, (c) =>
-      payStep(c, place, { ore: MACHINING_STEPS, carbon: MACHINING_STEPS }, Date.now()));
-    expect(await pay()).toBe(false);
+    const { orderId } = await exchangeTransaction(lab.pool, c => createWorkOrder(c, {
+      bodyId: place, kind: 'item', payload: { bodyId: place, itemKey: 'cargo_netting' },
+      cost: { ore: 1, carbon: 1 }, totalMs: 1000, nowMs: Date.now(),
+    }));
+    const work = async () => (await lab.pool.query('SELECT state,due_at FROM works WHERE id=$1', [orderId])).rows[0];
+    expect((await work()).state).toBe('waiting');
     expect(await s.tons(place, 'carbon')).toBeCloseTo(20);
     await s.post(owner, 'cancel', { orderId: deal.orderId });
-    expect(await pay()).toBe(true);
+    await exchangeTransaction(lab.pool, c => recomputePlanetRates(c, place, Date.now()));
+    const next = await work();
+    expect(next.state).toBe('running');
+    await exchangeTransaction(lab.pool, c => recomputePlanetRates(c, place, +next.due_at));
+    expect(await s.tons(place, 'carbon')).toBeCloseTo(19);
     expect(await s.tons(place)).toBeCloseTo(0);
   });
 

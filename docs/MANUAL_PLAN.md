@@ -1,7 +1,9 @@
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
@@ -243,7 +245,7 @@ constants and the player's current context.
 
 ### 10.3. The artificial planet
 
-Teach the protocol, yard, four costs, instalments, delay, final crew
+Teach the protocol, yard, four costs, materials used as assembly progresses, delay, final crew
 and provisions, placement, opening of the parent gate and dependence
 on imports. Explain the reduced ceiling, exposure to capture and
 what happens to docked, hovering and inbound craft on departure.
@@ -899,7 +901,7 @@ In the chapters on founding, the supplies are those of the people who travel, an
 
 ## 10.99 — What a Crusader builds
 
-Chapter Flying colony, part Plans, vehicles and probes on board, both languages. The chapter stays closed to a captain without a Crusader. Say where the plans are in the list and how a finished one leaves. Say that vehicles share the queue and the instalments, how long one takes, that places are separate by size and held from the order on, how a docked hold takes a vehicle out and back, and that stored vehicles follow the fate of the ship. Give the daily probes, the fuel they take, where they wait and why an order without star-fuel is refused, and that fuel cells do not count. Numbers come from `crusaderVehicleCapacity`, `CRUSADER_UNIT_HOURS`, `CRUSADER.infra.probePads` and `PROBE`. Name no plan and no crystal.
+Chapter Flying colony, part Plans, vehicles and probes on board, both languages. The chapter stays closed to a captain without a Crusader. Say where the plans are in the list and how a finished one leaves. Say that vehicles share the queue and pay as work progresses, how long one takes, that places are separate by size and held from the order on, how a docked hold takes a vehicle out and back, and that stored vehicles follow the fate of the ship. Give the daily probes, the fuel they take, where they wait and why an order without star-fuel is refused, and that fuel cells do not count. Numbers come from `crusaderVehicleCapacity`, `CRUSADER_UNIT_HOURS`, `CRUSADER.infra.probePads` and `PROBE`. Name no plan and no crystal.
 
 ## 10.100 — A missing governor and the first recruitment (O5.22, O6.54)
 
@@ -978,7 +980,7 @@ No new passage. The Codex names the five sources of a field and describes no col
 
 ## 10.114 — The stores of a flying colony (O1.77)
 
-Chapter Flying colony, both languages, chapter closed to a captain without a Crusader. Say that the ledger in Systems reads like the one of a world, that figures are what the stores give over the coming day (the daily service, then the instalments of the orders), that nothing is made aboard so deliveries are the only way in, and that a resource under No movement is simply held. Say that a single act (a probe, an installation, a transfer) is not a line. Name no resource.
+Chapter Flying colony, both languages, chapter closed to a captain without a Crusader. Say that the ledger in Systems reads like the one of a world, that figures are what the stores give over the coming day (daily service and the draw of the works), that nothing is made aboard so deliveries are the only way in, and that a resource under No movement is simply held. Say that a single act (a probe or a transfer) is not a line. Name no resource.
 
 ## 10.115 — Fuel on proposals, sealed bids and the Exchange (O3.8)
 
@@ -1126,7 +1128,7 @@ figures in both languages and keep this paragraph out of earlier discoveries.
 
 ## 10.133 — Services of a port (O3.10)
 
-Trade and flight, both languages, DESIGN_SYSTEM_APP §14.156. Show where to read prices before landing and where to post them. Explain a day begun, ordinary eviction, collection, alliance, private reserve, explicit gifts, earnings and use. Explain that an owner's automatic repairs and a visitor's prepaid work differ. Give the way to find the return in Claims. Show how a pilot of another people receives water, meals, cells and air before taking out a bought hull. With an empty hold, sign a fuel maximum only after reading the return fuel. With a dry tank, a second ship can pay, or bring supplies and carry a stored hull away. Read every figure from the shared rules. Give no terms of the fair value.
+Trade and flight, both languages, DESIGN_SYSTEM_APP §14.156. Show where to read prices before landing and where to post them. Explain a day begun, ordinary eviction, collection, alliance, private reserve, explicit gifts, earnings and use. Explain that an owner's automatic repairs and a visitor's order differ. The counter holds the quoted ceiling. Steel is taken as each point is repaired. Explain whose store receives the steel on abandon. Give the way to find the return in Claims. Show how a pilot of another people receives water, meals, cells and air before taking out a bought hull. With an empty hold, sign a fuel maximum only after reading the return fuel. With a dry tank, a second ship can pay, or bring supplies and carry a stored hull away. Read every figure from the shared rules. Give no terms of the fair value.
 
 ## 10.138 — Changing production (O5.36)
 
@@ -1219,3 +1221,16 @@ stop the plant and how to recognise work in a still picture.
 ## 10.147. Walking the upper decks (O1.70)
 
 Only the existing Crusader chapter, visible and searchable when the captain has the craft, explains **Upper decks** in Fleet and at the ship instrument. In both languages it leads from the bridge to a working tool and the order behind it, to housing, supplies, full and empty locks, escorts, stores, the vehicle bay and the probe pad. A case on the roof opens the count for a kind of article across all the stores. Distinguish the eligible shift, jobs and crew, promises and stored machines, carried and nearby probes. Explain the shown count, damage, movement, register, camera, ship orders, return key and Escape. Give the names of the camera and work keys in the instrument's language. Explain how to find a key outside the narrow strip. Read the resident share at launch, as well as the exact figures, from the shared rules. No other chapter, search term or hint announces the ship in advance.
+## 10.144 — The work and its store (O5.29)
+
+In both languages expand Goods of the works. Explain how to read the time, pace, next shortage and amount used, where the oldest order gets its turn and how to give it up or suspend it. Include a hull, an item or printed plan, a unit, a repair, a free change and an instant probe. Explain the article kept during a refit, a ship's hold, the engine tank of a boosted winch, visitor steel and the separate stores of a flying colony in their own chapters. Show the two ends of a gate, module fittings and the cells used as a habitat travels only where those subjects are known. Use the shared figures through the manual facts.
+
+## 10.146 — Ground alerts (O4.23)
+
+Defense, conquest. Distinguish the Civil party's landing from the ordinary
+hold. Name the two thresholds, the two minimum times and the last hour
+from the shared rules. Explain standing instructions and the cost in working
+adults, relief, a site lost and won back, the fate of survivors and reopening.
+Reports and the alarm use the bridge language. Show a site name only when
+visible. Never turn an alert into a count of the eligible sites or a reading
+of the other commander's order. Controls for the new orders follow separately.

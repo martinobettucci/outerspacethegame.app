@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O5-6e | docs/OPTIONAL_SERVICES.md §3/4/7.5 | docs/GAME_BOOK.md §7/10/16 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24 */
 import type { PoolClient } from 'pg';
@@ -15,7 +16,9 @@ import { custodyClock } from '@atg/shared';
 const DOMESTIC = `
  SELECT e.id::text, e.kind FROM events e
  WHERE e.processed_at IS NULL AND (
-   (e.kind IN ('pop_clock','pop_daily','structure_mended','orbital_step','terraform_complete')
+   (e.payload ? 'workId' AND EXISTS (SELECT FROM works w WHERE w.id::text=e.payload->>'workId'
+        AND w.body_id=$1 AND w.closed_at IS NULL))
+   OR (e.kind IN ('pop_clock','pop_daily','structure_mended','orbital_step','terraform_complete')
     AND lower(e.payload->>'bodyId')=$1::uuid::text)
    -- itemFabricated routes to the planet whenever a body is present.
    OR (e.kind='item_fabricated' AND lower(e.payload->>'bodyId')=$1::uuid::text)
@@ -24,9 +27,6 @@ const DOMESTIC = `
    OR (e.kind IN ('construction_complete','demolition_complete','retool_complete')
        AND EXISTS(SELECT 1 FROM buildings b WHERE b.body_id=$1
            AND lower(e.payload->>'buildingId')=b.id::text))
-   OR (e.kind='work_step' AND EXISTS(
-         SELECT 1 FROM work_orders w WHERE w.body_id=$1 AND w.ship_id IS NULL
-           AND lower(e.payload->>'orderId')=w.id::text))
    OR (e.kind='combat_ground' AND (
        (e.payload->>'phase'='build' AND EXISTS(
          SELECT 1 FROM unit_queue q JOIN buildings d ON d.id=q.district_id
@@ -91,6 +91,8 @@ async function shiftWork(c: PoolClient, r: Receipt, elapsed: number, atMs: numbe
    WHERE body_id=$1 AND (completes_at IS NOT NULL OR repair_due_at IS NOT NULL)`,
     params,
   );
+  await c.query(`UPDATE works SET due_at=due_at+$2::bigint*interval '1 millisecond'
+    WHERE body_id=$1 AND closed_at IS NULL AND due_at IS NOT NULL`, params);
   await shiftFarmRefits(c, r.hostId, elapsed);
   for (const table of ['terraform_cycles', 'orbital_courses', 'orbital_projects'] as const) {
     const due = table === 'orbital_projects' ? 'ready_at' : 'due_at';

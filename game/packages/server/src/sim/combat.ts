@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -9,6 +10,7 @@ import { onContact, onCrossing, staleSafe } from '../services/combatWatch.js';
 import { onMuster } from '../services/expeditions.js';
 import { onPursuitScan } from '../services/pursuitWatch.js';
 import { onRound } from '../services/combatRound.js';
+import { onGroundDescent, onGroundHour, onGroundReopen } from '../services/groundEvents.js';
 import { onOperation } from '../services/combatOperations.js';
 import { onGroundEdge } from '../services/combatGround.js';
 
@@ -21,6 +23,9 @@ export const combatHandlers = {
   structure_mended: finishSiteRepair,
   combat_operation: onOperation,
   combat_ground: onGroundEdge,
+  ground_descent: onGroundDescent,
+  ground_hour: onGroundHour,
+  ground_reopen: onGroundReopen,
   combat_crossing: onCrossing,
   combat_contact: async (c, event) => staleSafe(c, () => onContact(c, event)),
 } satisfies Partial<Record<EventKind, EventHandler>>;

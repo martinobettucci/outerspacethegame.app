@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/GAME_BOOK.md §25 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/MANUAL_PLAN.md §10.103 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -5,6 +6,12 @@
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+import { resourceName } from '../i18n/terms';
+import { forecastOrder } from '../unlock/worksForecast';
+import { OrderQuote } from '../unlock/OrderQuote';
+import { OrderAccount } from '../components/OrderAccount';
+import { crewWords } from '../i18n/construction';
+import { accountLabels } from '../i18n/accountLabels';
 import { readProject, tellProject, type ProjectNotice } from './projectNotice';
 import { cabinIssue } from './projects';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -63,9 +70,10 @@ type Props = {
   fleet?: ShipView[] | null;
   close: () => void;
   complete: (id?: string) => Promise<void>;
+  refresh?: () => Promise<unknown>;
 };
 
-export function OrbitalNavigator({ world, yard, scale, fleet = null, close, complete }: Props) {
+export function OrbitalNavigator({ world, yard, scale, fleet = null, close, complete, refresh }: Props) {
   const lang = usePanelLanguage();
   const format = (n: number) => n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US', { maximumFractionDigits: 6 });
   const legends = industryLabels[lang];
@@ -74,6 +82,10 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
   const desk = world.orbital!;
   const deploy = !!yard;
   const live = deploy ? null : desk.course;
+  const job = live && world.orders?.find(w => w.kind === 'course');
+  const held = job && job.state !== 'running';
+  const stateLabel = held ? job.state === 'suspended' ? crewWords[lang].suspended
+    : accountLabels[lang].waiting(job.waitingFor.map(r => resourceName(lang, r)).join(', ')) : '';
   const { cabins, hull } = desk;
   const min = deploy ? HABITAT.clearancePc : HABITAT.minTripPc;
   const [start] = useState<Plot>({ x: world.x, y: world.y });
@@ -133,8 +145,8 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
         warn(null);
         stamp(false);
       }
-    } else if (!deploy && issued && now >= Date.parse(issued.dueAt)) stamp(true);
-  }, [deploy, issued, live, now]);
+    } else if (!deploy && issued && !busy) stamp(true);
+  }, [deploy, issued, live, busy]);
   const trip = live ?? issued;
   const from: Plot = trip?.from ?? review?.from ?? start;
   const dest: Plot = trip ?? review?.order ?? { x: Number(x), y: Number(y) };
@@ -193,9 +205,7 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
                     : !name.trim() || /[\p{Cc}\p{Cf}]/u.test(name)
                       ? tellProject('unnamed')
                       : null
-            : cells < expected
-              ? tellProject('fuel', expected - cells)
-              : null;
+            : null;
   const refusedPlace = deploy && !trip && (!ok || !validDeployment(from, dest) || blocked || unseen);
   const reason = obstacle ? readProject(lang, obstacle) : (deploy && !trip && cabins.issue && cabinIssue(world, lang)) || '';
   const using = !!live || !!issued || receipt;
@@ -260,7 +270,10 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
       panel.current?.querySelector<HTMLButtonElement>('footer button')?.focus();
   }, [busy, using, panel]);
   const locked = !!review || using || busy;
-  const timeLeft = Math.max(0, Date.parse(trip?.dueAt ?? '') - now);
+  const end = job ? job.endsAt : trip?.dueAt;
+  const timeLeft = end ? Math.max(0, Date.parse(end) - now) : null;
+  const bill = !deploy && !using && q && world.worksStore &&
+    forecastOrder(world.worksStore, { fuel_cells: q.cells }, q.days * 24);
   const arrived = distancePc(world, dest) < 1e-8;
   const lasts = cabinEndurance(cabins.peoples, cabins.supplies);
   const inDays = (days: number) => durationPair(days * GAME_DAY_SECONDS * 1000, scale, lang);
@@ -460,7 +473,7 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
                   {legends.impulseControl}{' '}
                   <b>
                     {live
-                      ? legends.engaged
+                      ? stateLabel || legends.engaged
                       : receipt
                         ? arrived
                           ? legends.arrived
@@ -489,9 +502,11 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
                   <dd>{q ? format(q.days) : '—'}</dd>
                   <dt>{using ? legends.timeLeft : legends.realDuration}</dt>
                   <dd>
-                    {receipt ? '—' : using ? remainingTime(timeLeft) : q ? remainingTime(duration) : '—'}
+                    {receipt || held || (using && timeLeft === null) ? '—' : using ? remainingTime(timeLeft!) : q ? remainingTime(duration) : '—'}
                   </dd>
                 </dl>
+                {bill && review && <OrderQuote works={bill} />}
+                {job && <OrderAccount work={job} owner={world} refresh={refresh ?? complete} />}
                 {live && <progress value={live.done} max={live.steps} aria-label={legends.courseProgress} />}
                 <p>
                   {legends.oneDepartureAtATime}
@@ -509,7 +524,7 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
               : live?.interrupted
                 ? legends.stoppingAtNextCheck
                 : using
-                  ? legends.underWayMonitoringTheNext
+                  ? stateLabel || legends.underWayMonitoringTheNext
                   : review
                     ? deploy
                       ? `${legends.confirmDepartureOf} ` + name.trim()

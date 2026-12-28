@@ -1,12 +1,13 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/GAME_BOOK.md §14 */
 /**
  * What takes from the stores of a Crusader during the coming game day, for its
- * owner. The daily service and the instalments of the orders are paid in the
+ * owner. The daily service and the orders are paid in the
  * order of their hours, on a copy of the stores, by the functions that pay them.
  */
 import type pg from 'pg';
 import {
-  emptyWatch,
+  emptyWatch, usedGrams, workDone, toTonnes,
   gatherFlows,
   sharedNeeds,
   type Eater,
@@ -23,7 +24,8 @@ import { gameDaysToRealMs } from '../sim/lazy.js';
 import { splitShares } from '../sim/production.js';
 import { readCrews, type ShipRow } from '../sim/shipDrain.js';
 import { shipPosition } from './ships.js';
-import { payStepFrom } from './workOrders.js';
+import { projectShipWorks } from './shipWorks.js';
+import { workRow } from './works.js';
 
 type Flows = ResourceFlow[];
 const use = (flows: Flows, resource: ResourceId, tPerDay: number, source: FlowSource) =>
@@ -63,56 +65,43 @@ export async function readCrusaderLedger(
   const { rows: guests } = await client.query(
     "SELECT * FROM ships WHERE follow_ship_id=$1 AND status IN ('hovering','docked') ORDER BY id", [host.id]);
   const { rows: orders } = await client.query(
-    'SELECT * FROM work_orders WHERE ship_id=$1 ORDER BY created_at,id', [host.id]);
+    'SELECT * FROM works WHERE ship_id=$1 AND NOT cargo AND closed_at IS NULL ORDER BY started_at,seq', [host.id]);
   const { rows: events } = await client.query(
-    `SELECT kind,due_at,payload FROM events WHERE processed_at IS NULL AND (
-       (kind='crusader_daily' AND payload->>'shipId'=$1) OR
-       (kind='work_step' AND payload->>'orderId'=ANY($2::text[])))`,
-    [host.id, orders.map((o) => o.id)]);
+    `SELECT due_at FROM events WHERE processed_at IS NULL AND kind='crusader_daily'
+       AND payload->>'shipId'=$1 ORDER BY due_at LIMIT 1`, [host.id]);
 
-  const end = nowMs + gameDaysToRealMs(1, config.TIME_SCALE);
-  const due = (event: { due_at: Date | string }) => Math.max(nowMs, new Date(event.due_at).getTime());
-  const daily = events.find((e) => e.kind === 'crusader_daily');
-  // With no alarm, or one put off past the window, the day takes no daily service.
-  let dailyAt = daily ? due(daily) : Infinity;
-  const queue = orders.map((order) => {
-    const event = events.find((e) => e.kind === 'work_step' && e.payload.orderId === order.id);
-    return { order, done: Number(order.steps_done), at: event ? due(event) : Infinity,
-      stepMs: event ? Math.ceil(Number(event.payload.stepMs)) : 0 };
-  });
-  const stock: Record<string, number> = { ...(host.crusader_stock ?? {}) };
+  const end = nowMs + Math.ceil(gameDaysToRealMs(1, config.TIME_SCALE));
+  let dailyAt = events.length ? Math.max(nowMs, new Date(events[0].due_at).getTime()) : Infinity;
   const flows: Flows = [];
-  const waiting = new Set<string>();
-
-  for (;;) {
-    const next = queue.filter((q) => q.stepMs > 0 && q.at <= end).sort((a, b) => a.at - b.at)[0];
-    // One millisecond of room: the alarm hour is rounded up to a whole one.
-    if (dailyAt <= Math.min(end + 1, next?.at ?? Infinity)) {
-      await dailyService(client, host, guests, stock, dailyAt, flows);
+  let view = projectShipWorks(host, orders.map(workRow), 'ship', nowMs);
+  const opening = view.served.works.map(w => usedGrams(w));
+  // Between meals and launches the workshop is the only consumer.
+  // Stop at each launch so that its fuel comes out before the next bill.
+  while (view.now < end) {
+    const { served, stock, now } = view;
+    const at = Math.min(end, dailyAt, ...served.works.filter(w => w.kind === 'ship' &&
+      w.state === 'running' && !workDone(w)).map(w => now + w.totalMs - w.doneMs));
+    view = projectShipWorks({ ...host, crusader_stock: stock }, served.works, 'ship', at);
+    if (at === dailyAt) {
+      await dailyService(client, host, guests, view.stock, dailyAt, flows);
       dailyAt = Infinity;
-      continue;
     }
-    if (!next) break;
-    const { order } = next;
-    const at = next.at;
-    next.at += next.stepMs;
-    if (queue[0] !== next) continue;
-    if (!payStepFrom(stock, order.cost)) {
-      waiting.add(order.id);
-      continue;
+    for (const [i, w] of view.served.works.entries()) {
+      if (w.kind !== 'ship' || !workDone(w) || workDone(served.works[i]!)) continue;
+      const p = w.order!.payload, engine = String(p.engine ?? host.engine_type ?? 'cold');
+      const units = drawBirthFuel(view.stock, String(p.category), String(p.size), engine);
+      if (units > 0) use(flows, `fuel_${engine}` as ResourceId, units, { kind: 'order', id: w.id });
     }
-    for (const [resource, total] of Object.entries(order.cost as Record<string, number>))
-      use(flows, resource as ResourceId, total / Number(order.steps_total), { kind: 'order', id: order.id });
-    if (++next.done < Number(order.steps_total)) continue;
-    queue.shift();
-    if (order.kind !== 'ship') continue;
-    const engine = String(order.payload.engine ?? host.engine_type ?? 'cold');
-    const units = drawBirthFuel(stock, String(order.payload.category), String(order.payload.size), engine);
-    if (units > 0) use(flows, `fuel_${engine}` as ResourceId, units, { kind: 'order', id: order.id });
+    view = projectShipWorks({ ...host, crusader_stock: view.stock }, view.served.works, 'ship', at);
   }
-  // An order that could not pay keeps its bill in sight, at nothing.
-  for (const order of orders.filter((o) => waiting.has(o.id)))
-    for (const resource of Object.keys(order.cost))
-      use(flows, resource as ResourceId, 0, { kind: 'order', id: order.id });
+  for (const [i, w] of view.served.works.entries()) {
+    if (w.prepaid || w.state === 'suspended' || w.state === 'held') continue;
+    const bill = usedGrams(w);
+    for (const key of Object.keys(w.price) as ResourceId[]) {
+      const grams = (bill[key] ?? 0) - (opening[i]![key] ?? 0);
+      if (grams || w.state === 'waiting')
+        use(flows, key, toTonnes({ [key]: grams })[key] ?? 0, { kind: 'order', id: w.id });
+    }
+  }
   return gatherFlows(flows);
 }

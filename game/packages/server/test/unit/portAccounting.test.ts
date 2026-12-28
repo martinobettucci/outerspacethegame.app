@@ -1,8 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @verifies docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 import { describe, expect, it } from 'vitest';
+import { advanceWorks, newWork, steelChoices, toTonnes, usedGrams } from '@atg/shared';
 import type { PortLine, ResourceBundle } from '@atg/shared';
-import { allocation, balanceAt, combine, fraction, less, type Advance } from '../../src/services/portAccounting.js';
+import { allocation, balanceAt, workBalance, combine, fraction, less, type Advance } from '../../src/services/portAccounting.js';
 
 const line: PortLine = { service: 'repair', quantity: 10, price: { resource: 'ore', unitT: 1, heavyT: 2 } };
 const paid = { ore: 6, fuel_hot: 7 };
@@ -20,6 +23,36 @@ function conserved(before: ResourceBundle, ...parts: ResourceBundle[]) {
 
 describe.each([1, 3600])('workshop and berth at ×%i', (speed) => {
   const day = 86_400_000 / speed;
+  it('only earns the steel actually fitted, even on a late turn and a repeated reading', () => {
+    const w = { ...newWork({ steel_l: 1 }, day), ...steelChoices(10, {}), asOfMs: start,
+      state: 'running' as const, limitMs: 3 * day / 10 };
+    const stop = workBalance(order, w, start + 10 * day);
+    expect(stop).toMatchObject({ delivered: 3, done: false, used: { steel_l: 0.3 }, unused: {} });
+    expect(stop.earned.ore).toBeCloseTo(paid.ore * 3 / 20);
+    expect(stop.end).toBe(start + w.limitMs);
+    expect(workBalance(order, w, stop.end)).toEqual(stop);
+    expect(workBalance(order, { ...w, state: 'suspended' }, stop.end).delivered).toBe(0);
+    conserved(paid, stop.earned, stop.unearned);
+  });
+  it('uses the same metal changes as the store and returns only the unearned payment', () => {
+    const w = { ...newWork({ steel_l: 1 }, day), ...steelChoices(10, {}) };
+    const store = { stock: { steel_l: 0.3, steel_h: 0.1 }, base: {}, kept: {} };
+    const served = advanceWorks([w], store, day, day);
+    const held = { ...served.works[0]!, asOfMs: start + day };
+    const stop = workBalance(order, held, start + day * 2);
+    // A work keeps the same one-minute margin on each steel as a site.
+    expect(stop).toMatchObject({ done: false, used: toTonnes(usedGrams(held)), unused: {} });
+    expect(stop.delivered).toBeGreaterThan(4.98);
+    expect(stop.delivered).toBeLessThan(5);
+    const heavy = ((held.bill!.taken.steel_h ?? 0) + (held.bill!.rest.steel_h ?? 0) / day) / 50000;
+    expect(heavy).toBeGreaterThan(1.99);
+    expect(stop.earned.ore).toBeCloseTo(paid.ore * (stop.delivered + heavy) / 20, 10);
+    const more = advanceWorks([held], { stock: { steel_l: 1 }, base: {}, kept: {} }, day, day);
+    const b = workBalance(order, { ...more.works[0]!, asOfMs: start + 3 * day }, start + 4 * day);
+    expect(b).toMatchObject({ done: true, delivered: 10, used: toTonnes(usedGrams(more.works[0]!)), unused: {} });
+    expect(b.earned.ore).toBeCloseTo(paid.ore * (10 + heavy) / 20, 10);
+    conserved(paid, stop.earned, less(b.earned, stop.earned), b.unearned);
+  });
   it('keeps the floor in each steel, light before heavy, and stops short without inventing supplies', () => {
     const steel = allocation(10, { steel_l: 2, steel_h: 2 }, { steel_l: 1.7, steel_h: 1.9 });
     expect(steel.steel_l).toBeCloseTo(0.3);

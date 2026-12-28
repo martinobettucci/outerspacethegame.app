@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.94 | docs/MANUAL_PLAN.md §§5, 10.76 */
@@ -50,7 +51,7 @@ const en = {
     accessory: 'Still to pay for one copy',
   },
   alongTheWay: 'Taken while it is built. If something is missing, the works wait for it.',
-  instalments: 'Your machining line takes this in instalments while it builds. Nothing is due at the start.',
+  instalments: 'The store supplies this as work advances. A shortage stops the work until supplies arrive.',
   site: {
     building: 'Where it goes', unit: 'Where it is built', programme: 'Where it arrives', accessory: 'Where it is made',
   },
@@ -127,7 +128,7 @@ const fr: typeof en = {
   },
   alongTheWay: 'Pris pendant les travaux. S’il manque quelque chose, les travaux l’attendent.',
   instalments:
-    'Votre ligne d’usinage prélève ce montant par étapes pendant la construction. Rien n’est dû au départ.',
+    'Le stock alimente les travaux à mesure qu’ils avancent. En cas de manque, ils attendent le ravitaillement.',
   site: { building: 'Où le placer', unit: 'Où la construire', programme: 'Où il arrive', accessory: 'Où le fabriquer' },
   plots: (free, total) =>
     free

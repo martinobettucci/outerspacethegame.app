@@ -210,7 +210,7 @@ it.each([['en', 'Fabricate'], ['fr', 'Fabriquer']] as const)(
     work.stepsDone = 2;
     update();
     await screen.wait(5100);
-    expect(paid()).toBe('2');
+    expect(paid()).toBe('10');
     expect(screen.all('[data-thing="ticket-o-item"]')[0]!.getAttribute('aria-pressed')).toBe('true');
     update(true);
     await screen.wait(5100);

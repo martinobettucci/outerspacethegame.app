@@ -1,5 +1,7 @@
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # SCHEMA — PostgreSQL authoritative schema (ATG)
@@ -242,7 +244,7 @@ exact command time.
 
 - `stargate_proposals` — 50/50 consent (canon): pinned proposal
   (open/accepted/declined/cancelled/expired), TTL of 48 real hours swept
-  lazily. Acceptance pays both halves and creates the gate (table stargates).
+  lazily. Acceptance creates the gate and the works of the two ends (§154).
 
 ## 021_auto_trade.sql
 
@@ -1145,7 +1147,7 @@ DAT §14.156 for timing and cost.
 `workers` counts the extra adults on site. `requested_workers` keeps
 the last order so a loss remains visible. Both start at zero. The
 `suspended` state admits neither workers nor awaited goods. Only a
-construction or a level accepts workers or this state. `terms` keeps
+construction or a level accepts workers. §154 allows suspension of the other works. `terms` keeps
 the target level, normal clock and industrial and character terms at
 signature. Older quotes allow NULL until their first settlement. A crew
 requires signed terms with a valid level, a positive day and industry
@@ -1207,3 +1209,33 @@ to wake each affected wave at the chart instant. Only a pending watch for
 that wave is replaced, using `line_watches`. An unstamped leg continues
 on its existing `ship_arrival`.
 Rollback is described in PROD_MIGRATIONS, row 153.
+
+### 154 — Orders on worlds and ships (O5.29)
+
+`154_other_works.sql` extends `works` (§§139 and 149). A row belongs to one world or one ship. A ship has separate cargo and colony stores. The tank fuel key in the payload identifies a boosted winch, whose input comes from that engine tank alone. The unique open `building_id` remains the construction slot. Other orders use their own identifiers and may name a producer, a receiving ship and a production line. The price is whole grams, the duration and progress whole milliseconds. The private payload identifies the delivery, including the subject of a fitting, district ticket, gate, orbital receipt or course point. The announced date is nullable. Only construction and levels accept workers. Suspension clears the next turn. Closed rows keep an idempotent receipt.
+
+One world can have many orders on a yard and on separate farm lines. A lost producer or hull removes its open orders. An old terminal event without a work identifier represents a paid order. It retains its original date and price. A visitor repair links `port_receipts.work_id` to its physical work. A null link on an older repair keeps its funded steel bin. The receipt survives delivery. A new receipt holds the purchase ceiling alone. Outstanding workshop steps move to `works`, with real climate goods, their order, paid share and remaining time. Their alarms leave both the live and sleeping queues. Staged orbital agreements distinguish already paid material from the new price. Deploy with writers stopped and a verified backup. The relay check `news_events_check5` lets a planned gate have no end date. A gate waiting for its goods has none yet, and the relay reads the date of the gate itself. Restore schema, data and writers together on rollback.
+
+### 155 — Ground operations (O4.23)
+
+`155_ground_operations.sql` leaves existing holds and passengers untouched.
+`ships.ground_party` marks a subset of the passenger roll. The occupied
+containers count in `vehicle_containers`. Whole counts by people and trade
+must agree. `ground_reviews` binds the confirmation to one captain and hull.
+`ground_orders` keeps a world's standing call, priorities, answer and revision.
+A new owner starts without the former commander's instructions.
+
+`ground_operations` reserves one open assault per world, under the same
+identifier as the ordinary hold. Its record survives the loss of the M.
+It keeps the two commanders, war, separate revisions, landing time, hour,
+floor, pending calls, private rolls and outcome. `ground_landings` records
+the actual Civil, preparation, step, due time, trip losses and survivors.
+`ground_sites` keeps the stable site and gun links, opening crews, control
+and whole losses with a remainder per side in ten-thousandths. A building
+has status `occupied` while `ground_stop` points to a fight or
+`ground_reopens_at` records a recovery deadline. Each condition ends
+independently. A completed generic mine can close under the same rule.
+Storage and assigned jobs remain recorded. `ground_descent`, `ground_hour` and `ground_reopen` use the
+ordinary queue. No backfill or new setting. Stop writes for migration.
+Before use remove the additions in reverse order as described in the SQL.
+After use restore code and backup together to preserve the two censuses.

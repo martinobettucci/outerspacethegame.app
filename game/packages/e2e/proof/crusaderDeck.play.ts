@@ -167,7 +167,9 @@ test('visit the upper decks, order an article and watch the departure', async ({
   const ticket = paper.locator('[data-thing^="ticket-"]');
   await expect(ticket).toHaveCount(1);
   await expect(ticket).toHaveAttribute('aria-pressed', 'true');
-  await expect(paid).toHaveAttribute('aria-valuenow', /^[1-9]\d*$/);
+  // The order opens its own account, with what the stores gave and its controls.
+  await expect(paper.locator('.order-account')).toHaveCount(1);
+  await expect(paper.locator('.order-account').getByTestId('work-toggle')).toBeVisible();
   await shot('06-order');
   await use(paper.locator('.upper-workshop'));
   await seen('article');

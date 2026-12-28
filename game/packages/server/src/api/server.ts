@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
@@ -8,6 +9,7 @@
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { commandAboard } from '../services/orderActions.js';
 import { tradeTargets } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
@@ -824,6 +826,17 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       throw err;
     }
   });
+
+  for (const action of ['suspend', 'resume', 'abandon'] as const) {
+    app.post(`/ships/:id/works/:workId/${action}`, async (req, reply) => {
+      const player = await requirePlayer(req);
+      const target = z.object({ id: z.string().uuid(), workId: z.string().uuid() }).safeParse(req.params);
+      if (!target.success || !z.object({}).strict().optional().safeParse(req.body).success)
+        return reply.status(400).send({ error: 'invalid_input' });
+      const { id, workId } = target.data;
+      return wrap(reply, () => commandAboard(deps.pool, player.id, id, workId, action));
+    });
+  }
 
   for (const action of ['workers', 'suspend', 'resume'] as const) {
     app.post(`/planets/:id/works/:workId/${action}`, async (req, reply) => {

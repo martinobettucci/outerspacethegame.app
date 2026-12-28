@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/BALANCE_LOG.md Rounds 64–66 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** Each world has one counter. Neither the origin of a price nor the
@@ -6,7 +7,7 @@ import type pg from 'pg';
 import {
   DOCK_DWELL_HOURS_DEFAULT, EXCHANGE_MAX_T, isExchangeResource, isPortSupply,
   PORT_MARGIN, PORT_MATERIALS, PORT_SERVICES, portPriceFor, REPAIR_STEEL_H_T_PER_HP,
-  REPAIR_STEEL_T_PER_HP, validExchangeQuantity, type FuelRates, type PortBoard,
+  repairHpPerDay, REPAIR_STEEL_T_PER_HP, validExchangeQuantity, type FuelRates, type PortBoard,
   type PortPrice, type PortService, type PortSetting, type ResourceBundle,
 } from '@atg/shared';
 import { notices } from '../messages/catalogue.js';
@@ -16,6 +17,8 @@ import { exchangeTransaction, missing, ownWorld, unavailable, type Reader, type 
 import { proposedRates, worldFuelRates } from './fuelRates.js';
 import { lockGround } from './hullLocks.js';
 import { portReading } from './portLedger.js';
+import { recomputePlanetRates } from '../sim/rebase.js';
+import { serviceRateOf } from './serviceRates.js';
 import { visibleBodies } from './world.js';
 
 type Management = NonNullable<PortBoard['management']>;
@@ -57,6 +60,15 @@ export async function portReserves(c: Reader, body: string): Promise<ResourceBun
   return Object.fromEntries(rows.map(row => [row.resource, Number(row.tons)]));
 }
 
+// Post the rate of the job without publishing the port's stock or floor.
+export async function dockWorkshop(c: Reader, id: string) {
+  const { rows: [site] } = await c.query(`SELECT id,level FROM buildings
+    WHERE body_id=$1 AND key='workshop' AND status='active' ORDER BY level DESC,id LIMIT 1`, [id]);
+  if (!site) return null;
+  const rate = repairHpPerDay(1, site.level) * await serviceRateOf(c, id, 'workshop');
+  return rate > 0 ? { id: String(site.id), rate } : null;
+}
+
 export function portBoard(pool: pg.Pool, actor: string, id: string, now = Date.now()): Promise<PortBoard> {
   return exchangeTransaction(pool, async c => {
     const { rows: [world] } = await c.query(
@@ -80,6 +92,10 @@ export function portBoard(pool: pg.Pool, actor: string, id: string, now = Date.n
       board.management = { proposed: terms.proposed, settings: terms.settings,
         reserves: await portReserves(c, id), reading: await portReading(c, id, actor, now) };
     } else if (world.present) {
+      if (rule.canRepair) {
+        board.repairRate = (await dockWorkshop(c, id))?.rate;
+        board.canRepair = !!board.repairRate;
+      }
       board.rates = Object.fromEntries(Object.values(board.prices).map(p => [p.resource, terms.rates[p.resource]]));
     }
     return board;
@@ -93,9 +109,18 @@ export async function setPortTerms(pool: pg.Pool, actor: string, body: string, i
     if ('reserve' in input) {
       if (!PORT_MATERIALS.includes(input.reserve) || !Number.isFinite(input.tons) ||
           input.tons < 0 || input.tons > EXCHANGE_MAX_T) unavailable(notices.invalidAmount);
+      const steel = (input.reserve === 'steel_l' || input.reserve === 'steel_h') && (await c.query(
+        "SELECT FROM works WHERE body_id=$1 AND kind='port' AND closed_at IS NULL LIMIT 1", [body])).rowCount;
+      const at = Date.now();
+      if (steel) await recomputePlanetRates(c, body, at);
       await c.query(
         `INSERT INTO port_reserves(body_id,resource,tons) VALUES($1,$2,$3)
          ON CONFLICT(body_id,resource) DO UPDATE SET tons=EXCLUDED.tons`, [body, input.reserve, input.tons]);
+      if (steel) {
+        await c.query(`UPDATE works SET payload=jsonb_set(payload, '{floor}', $2)
+          WHERE body_id=$1 AND kind='port' AND closed_at IS NULL`, [body, await portReserves(c, body)]);
+        await recomputePlanetRates(c, body, at);
+      }
       return;
     }
     const { service, mode, ally } = input;

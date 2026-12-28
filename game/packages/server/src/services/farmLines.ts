@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.98 | docs/SCHEMA.md §138 */
 /**
  * The orders given to the lines of a farm: fit a food, change it, stop it, start
@@ -7,7 +8,7 @@
 import { farmLineLimit, farmLines, RECIPES, type FarmLine, type FoodId, type RecipeId } from '@atg/shared';
 import type pg from 'pg';
 import { notices } from '../messages/catalogue.js';
-import { enqueue } from '../sim/events.js';
+import { createWorkOrder } from './workOrders.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { CommandError } from './planets.js';
 
@@ -39,13 +40,21 @@ export async function fitFarmLine(
   if (fitted?.readyAt) throw new CommandError('not_available', notices.farmLineRefitting);
   if (fitted?.recipe === recipe) throw new CommandError('recipe_invalid', notices.farmLineSame);
   if (lines.some((other) => other.recipe === recipe)) throw new CommandError('recipe_invalid', notices.farmLineTwice);
+  // The old recipe must still be free if the captain abandons the change.
+  if (lines.some(l => l.readyAt) && (await client.query(
+    `SELECT 1 FROM works WHERE host_id=$1 AND kind='retool' AND closed_at IS NULL
+      AND payload->>'previous'=$2`, [farm.id, recipe])).rowCount)
+    throw new CommandError('recipe_invalid', notices.farmLineTwice);
   const food = recipe as FoodId;
   const span = fitted ? Math.round(await refitMs()) : 0;
   const completesAt = span > 0 ? new Date(nowMs + span) : null;
   lines[line] = { recipe: food, on: fitted?.on ?? true,
     ...(completesAt && { readyAt: completesAt.toISOString(), worksMs: span }) };
   await write(client, farm.id, lines);
-  if (completesAt) await enqueue(client, 'retool_complete', completesAt, { buildingId: farm.id, line: food });
+  if (completesAt) await createWorkOrder(client, {
+    bodyId: farm.body_id, hostId: farm.id, kind: 'retool', totalMs: span, cost: {}, nowMs,
+    payload: { bodyId: farm.body_id, buildingId: farm.id, line: food, previous: fitted!.recipe, recipe: food, site: farm.key },
+  });
   return { instant: !completesAt, completesAt };
 }
 

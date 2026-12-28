@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 # Artificial worlds
 
 O5, GAME_BOOK §§3, 6, 9–11, 25–26, DESIGN_GUIDE §§3, 9, 13,
@@ -9,21 +10,9 @@ Retain the price and the Industrialist chain of DG §13. The local T5
 protocol is distinct from placing a yard and from financing its first
 habitat. A living world, an active artificial planet yard, local
 knowledge and an Industrialist council are needed for every delivery
-and for commissioning. Allow one hull per world. Like the climate
-protocol a delivery consumes a player-confirmed nonempty subset of
-the remaining bill. Use whole tonnes of heavy steel (15,000), cells
-(8,000) and the local crystal denomination (2,000), plus ten physical
-colony modules in the local warehouse as the derived cores. This fixed
-industrial bill receives no research discount. No oversized warehouse,
-free credit, warehoused ship cargo or virtual cores. Prices and the
-agreed revision cross the wire. Reject stale or repeated payments.
+and for commissioning. Allow one hull per world. Assembly takes **60 game days** at full service. The same clock as the other works (DESIGN_GUIDE §6.0) takes 15,000 tonnes of heavy steel, 8,000 of cells and 2,000 of local crystal during that time. Fit ten physical colony modules at successive equal shares of the work. Short materials or a missing module stop the work until delivery. A contribution specifies the share agreed, without reserving or debiting goods. The full agreement starts assembly. Retain the price and revision check, deduct any deliveries already paid before the change and reject duplicate orders. No research discount applies.
 
-The final instalment starts **60 game days** of assembly. The hull is
-an invested project of the parent world, accessible to its successor
-after sale or conquest. Losing power, a yard or the required government
-blocks further payments and deployment. Materials already in orbit
-remain, including a completed hull. Destruction of the world loses them.
-Read the absolute due instant at any later visit. A completed hull
+The work stays with the world after sale or conquest. Losing the yard ends unfinished work. Abandoning returns half the materials used and half the fitted modules rounded down. The completed hull stays with its world until deployment or destruction. A completed hull
 can wait indefinitely for its crew and supplies. There is no population
 in transit and no extra charge before explicit commissioning. The player
 may select a free position at that time. A second commission cannot reuse
@@ -99,11 +88,10 @@ Announce genuine settlement and opening only to authorized observers.
 
 An owner may set a straight course between 0.1 and 10 pc [TUNE],
 within unaided sight. The start and end coordinates, duration,
-distance and fuel are reviewed together. Reserve the entire route
-from spendable local stock on acceptance at **0.5 pc per game day**
+distance and fuel are reviewed together. Keep the route clear and draw cells from the world as it moves at **0.5 pc per game day**
 and **200 T of fuel cells per moving day**. Quantize cost upward
 to the microtonne, without an extra increment on an exact boundary.
-No refund on arrival. Reject infeasible or overlapping courses.
+A short store stops progress until supplied. Manual suspension holds until resumed. Giving up releases the route and returns half the cells used. Reject overlapping courses.
 Clearance applies over the segment. Serialize course changes and
 deployment so that two new routes cannot claim the same space.
 Reserve a one-parsec clearance around other bodies and the remaining

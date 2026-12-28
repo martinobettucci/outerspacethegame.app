@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { motionSignal, setMotion } from '../access/motionSignal';
 import type { AudioManager } from '../audio/audioManager';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
-import { combat, fullFleet, nearby, flagship } from '../testkit/crusader';
+import type { ShipView, WorkReading } from '../api';
+import { combat, fullFleet, nearby, flagship, order } from '../testkit/crusader';
 import { readDeck } from './manifest';
 import { areas, inPicture, register, type Area, type Place } from './layout';
 import { CrusaderView } from './CrusaderView';
@@ -168,7 +169,7 @@ it.each([['en', 'Awaiting stock'], ['fr', 'En attente de stock']] as const)(
     screen = await open(lang).start();
     await visit('article');
     expect(detail()).toContain(state);
-    expect(screen.all('.upper-values [role="progressbar"]')[0]?.getAttribute('aria-valuenow')).toBe('6');
+    expect(screen.all('.upper-values [role="progressbar"]')[0]?.getAttribute('aria-valuenow')).toBe('30');
     await screen.press(screen.all('.upper-ticket')[0]!);
     expect(screen.all('[data-thing="ticket-o-item"]')[0]!.getAttribute('aria-pressed')).toBe('true');
     expect(screen.all('.upper-reading [role="progressbar"]')).toHaveLength(1);
@@ -250,3 +251,25 @@ it('reveals both keys of a pick on a short screen without taking keyboard focus'
   expect(screen.focused()).toBe(focus);
   expect(screen.orders()).toEqual([]);
 });
+
+it.each([['en', 'Suspend'], ['fr', 'Suspendre']] as const)(
+  'opens the account of the selected order alone, with its own controls, in %s', async (lang, word) => {
+    const account = (id: string, name: string): WorkReading => ({
+      id, kind: 'item', state: 'waiting', doneMs: 6000, totalMs: 24000, subject: { store: 'ship', name },
+      asOf: new Date().toISOString(), price: { ore: 4 }, taken: { ore: 1 }, prepaid: false, waitingFor: ['ore'],
+      perDay: { ore: 1 }, stop: null, endsAt: null, returns: { ore: 0.5 },
+    });
+    const ark = {
+      ...flagship({ orders: [{ ...order('item', 'starved'), id: 'one' }, { ...order('item', 'queued'), id: 'two' }] }),
+      aboard: { works: [account('one', 'cargo_netting'), account('two', 'electrolysis_vat')],
+        cargo: { queue: [], stock: {}, kept: {}, base: {}, dayMs: 86400000 } },
+    } as ShipView;
+    screen = await open(lang, [ark]).start();
+    await visit('orders');
+    await part('ticket-two');
+    expect(screen.all('.order-account')).toHaveLength(1);
+    const toggle = screen.all('[data-testid=work-toggle]')[0]!;
+    expect(toggle.getAttribute('aria-label')).toContain(word);
+    await screen.press(toggle);
+    expect(screen.orders().map(({ path }) => path)).toEqual(['/ships/Sillage/works/two/suspend']);
+  });

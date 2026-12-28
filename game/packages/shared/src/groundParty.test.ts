@@ -119,3 +119,12 @@ it('rejects invalid losses, unrecognised peoples and an invalid route fraction b
   for (const carry of [-1, 1, NaN, Infinity]) expect(() => crossWithParty(party, [], carry)).toThrow(RangeError);
   expect(() => partyLosses(party, tradeCounts({ soldier: 96 }, 96))).toThrow(RangeError);
 });
+
+it('respects the weighted freight already recorded on a served Civil and the two local shields on travel', () => {
+  expect(landingCapacity({ hull: 'civil_m', vehicleContainers: 1 })).toBe(60);
+  const loaded = { people: { human: 100, forged: 0, vess: 0 },
+    trades: { soldier: 100, medic: 0, engineer: 0, official: 0, civilian: 0 } };
+  const trip = crossWithParty(loaded, [], 0.1, 0.5);
+  expect(trip.dead.people.human).toBe(2);
+  expect(trip.carry).toBeCloseTo(0.6);
+});

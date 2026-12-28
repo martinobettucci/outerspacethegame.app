@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/ARTIFICIAL_WORLDS.md §3 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.104 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/GAME_BOOK.md §25 | docs/DESIGN_GUIDE.md §13 */
@@ -50,6 +51,8 @@ export function samePosition(a: Plot, b: Plot) {
 }
 
 export interface HabitatProject extends Project {
+  assembling?: boolean;
+  prepaid?: Partial<Contributions>;
   id: string | null;
   startedAt: string | null;
   readyAt: string | null;

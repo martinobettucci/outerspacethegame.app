@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -10,6 +11,8 @@
  * Every order of the colony screen that spends goods or cannot be undone.
  * The screen records what was asked; only the key of the review sends it.
  */
+import { forecastOrder, workshopLine } from '../unlock/worksForecast';
+import { orderWords } from '../i18n/orderWorks';
 import { characterName, postWords } from '../i18n/buildingPosts';
 import { Coins, Clock } from 'lucide-react';
 import {
@@ -240,7 +243,7 @@ function RetoolReview({ planet, building, asked, scale, industrial, close, pay }
     return type ? tankLabel(lang, type) : recipe ? recipeName(lang, recipe) : '—';
   };
   const effects = [words.from(label(line ? line.recipe : building.recipe), label(asked.recipe))];
-  if (!instant) effects.push(!line ? words.retoolStops : others ? words.lineStops : words.lineStopsAlone);
+  if (!instant) effects.push(!line ? words.retoolStops : others ? words.lineStops : words.lineStopsAlone, orderWords[lang].noCost);
   return (
     <SpendReview where={planet.name} close={close} pay={pay}
       title={words.retool(term(lang, building.key) + ' ' + levelMark(lang, building.level))}
@@ -260,11 +263,9 @@ function RetoolReview({ planet, building, asked, scale, industrial, close, pay }
   );
 }
 
-export function PlanetSpends({ planet, asked, instalments, scale, close, accepted }: {
+export function PlanetSpends({ planet, asked, scale, close, accepted }: {
   planet: PlanetDetail;
   asked: ColonyAsk;
-  /** The world has a line that pays hulls and equipment in steps. */
-  instalments?: boolean;
   scale: number;
   close: () => void;
   accepted: (result: ColonyAccepted) => Promise<void> | void;
@@ -280,7 +281,8 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
   const happens = (lines: string[], title?: string) => <HappensBlock lines={lines} title={title} />;
   const time = (hours: number, note?: string) => <TimeBlock hours={hours} scale={scale} note={note} />;
   const common = { where: planet.name, pay, close };
-  const spend = (cost: CostBundle) => ({ cost, held, instalments });
+  const spend = (cost: CostBundle, hours: number, line?: string) =>
+    ({ works: forecastOrder(planet.worksStore, resolveCost(cost, planet.climate), hours, line) });
 
   switch (asked.kind) {
     case 'generic':
@@ -384,7 +386,8 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
       const stopped = def.fabricator === 'weapon_foundry' && !hours && (host?.runPct === 0 ? refusals.notices.raiseFoundryProductionRate
         : refusals.notices.militaristGovernmentRequiredWeaponProduction);
       return (
-        <SpendReview {...common} {...spend(cost)} title={order.make(name)} action={order.makeKey}
+        <SpendReview {...common} {...spend(cost, hours ?? def.fabricationHours,
+          def.fabricator === 'weapon_foundry' ? host?.id : workshopLine(planet))} title={order.make(name)} action={order.makeKey}
           refusal={stopped ? stopped[lang] : null}
           before={<AboutSection kind="gear" itemKey={asked.itemKey}>
             {def.design && <About kind="building" itemKey={def.design} />}
@@ -415,31 +418,34 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
       const yard = planet.buildings.find((b) => b.id === input.yardId);
       if (!yard) return null;
       const hull = HULLS[`${input.category}_${input.size}`];
+      const hours = SHIP_BUILD_HOURS[input.size] * industrial / (yard.service?.effective ?? 1);
       const name = input.name.trim() || term(lang, input.category) + ' ' + input.size.toUpperCase();
       return (
-        <SpendReview {...common} {...spend(shipBuildCost(hull, yard.level as 1 | 2 | 3))}
+        <SpendReview {...common} {...spend(shipBuildCost(hull, yard.level as 1 | 2 | 3), hours, workshopLine(planet))}
           title={order.hull(name)} action={order.hullKey}
           before={<AboutSection kind="hull" itemKey={`${input.category}_${input.size}`}>
             {input.engine && <p>{words.hullAbout(term(lang, input.category), input.size.toUpperCase(), tankLabel(lang, input.engine))}</p>}
           </AboutSection>}
         >
-          {time(SHIP_BUILD_HOURS[input.size] * industrial / (yard.service?.effective ?? 1))}
+          {time(hours)}
         </SpendReview>
       );
     }
-    case 'gate':
+    case 'gate': {
+      const hours = gateBuildHours(industrial,
+        planet.buildings.find(b => b.key === 'stargate_yard' && b.status === 'active')?.service?.effective ?? 1);
       return (
-        <SpendReview {...common} cost={resolveCost(STARGATE_COST, planet.climate)} held={held}
+        <SpendReview {...common} {...spend(STARGATE_COST, hours)}
           title={words.gate(asked.name)} action={words.gateKey} before={about(words.gateAbout)}
         >
-          {time(gateBuildHours(industrial,
-            planet.buildings.find((b) => b.key === 'stargate_yard' && b.status === 'active')?.service?.effective ?? 1))}
+          {time(hours)}
         </SpendReview>
       );
+    }
     case 'gateAccept':
       return (
-        <SpendReview {...common} cost={resolveCost(STARGATE_SPLIT_COST, planet.climate)} held={held}
-          title={words.gateFrom(asked.from)} action={words.gateKey} before={about(words.gateShared)}
+        <SpendReview {...common} {...spend(STARGATE_SPLIT_COST, asked.hours)}
+          title={words.gateFrom(asked.from)} action={words.gateKey} before={about(words.gateShared + ' ' + orderWords[lang].gate)}
         >
           {time(asked.hours)}
         </SpendReview>

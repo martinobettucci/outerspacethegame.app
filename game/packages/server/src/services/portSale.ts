@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** The movement and its payment share the caller's transaction. No route
  * supplies a price to settlePayment without matching today's tariff. */
+import { settleStore } from './shipWorks.js';
 import type pg from 'pg';
 import {
   isPortSupply, occupiesDock, portLineDue, portOrderMatches, PORT_MAX_DAYS, PORT_SERVICES,
@@ -80,6 +82,7 @@ export async function settleBill(c: pg.PoolClient, ship: Row, order: PortOrder, 
      ((status='docked' AND docked_body_id=$3) OR (status='hovering' AND hover_body_id=$3)) FOR UPDATE`,
     [order.payerId, player, bodyId])).rows[0];
   if (!payer) unavailable(notices.portPayer);
+  await settleStore(c, payer, now);
   await requirePortMovement(c, payer, now);
   await requireClearLines(c, payer === ship ? [ship] : [ship, payer]);
   await followWorks(c, bodyId, now);
@@ -99,11 +102,11 @@ export async function settleBill(c: pg.PoolClient, ship: Row, order: PortOrder, 
     gave += paid.receivedT;
     if (isPortSupply(service)) got += quantity;
     const change = await openReceipt(c, order, player, order.freightId ?? ship.id, line, paid, now,
-      service === 'repair' ? delivery?.steel : undefined);
+      service === 'repair' ? delivery?.workId : undefined);
     delta = combine(delta, change);
   }
   if (gave || got) await recordExchange(c, player, rule.ownerId, gave, got, now);
-  if (gave) await writeHold(c, payer);
+  if (gave) await writeHold(c, payer, now);
   if (items(delta).length) await postStock(c, bodyId, delta, now);
   await delivery?.deliver();
 }

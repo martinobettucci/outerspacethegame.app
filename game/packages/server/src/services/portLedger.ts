@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** Stock still committed to a visitor belongs to this port, out of reach
  * of other orders, until the service is earned or given back in kind. */
@@ -16,24 +17,49 @@ import { visitorRules } from './diplomacyAccess.js';
 import { exchangeTransaction, grantExchangeClaim, iso, ms, postStock, unavailable, type Reader, type Row } from './exchangeBase.js';
 import type { Payment } from './fuelPayment.js';
 import { lockGround } from './hullLocks.js';
-import { balanceAt, combine, fraction, items, less, type Advance } from './portAccounting.js';
+import { workRow } from './works.js';
+import { balanceAt, workBalance, combine, fraction, items, less, type Advance } from './portAccounting.js';
 
 export function advance(r: Row): Advance {
   return { line: r.line, paid: r.payment.received, materials: r.materials, served: r.delivered,
     started: ms(r.started_at), at: ms(r.as_of), rate: r.rate };
 }
 
+/** Load only the public receipt's own clock. NULL means a paid bin
+ * predating the change. A lost workshop has no work left. */
+async function attachWorks(c: Reader, receipts: Row[]) {
+  const ids = receipts.filter(r => r.work_id && r.state === 'open').map(r => r.work_id);
+  if (!ids.length) return;
+  const { rows } = await c.query("SELECT * FROM works WHERE kind='port' AND id=ANY($1::uuid[])", [ids]);
+  for (const r of receipts) {
+    const row = rows.find(w => w.id === r.work_id && w.body_id === r.body_id && w.target_ship_id === r.ship_id);
+    if (!row) continue;
+    r.work = workRow(row);
+    r.withdrawn = !!row.closed_at || !row.host_id;
+  }
+}
+
+function balance(r: Row, at: number) {
+  const a = advance(r);
+  if (!r.work_id) return balanceAt(a, at, r.day_ms);
+  if (r.work) return workBalance(a, r.work, at);
+  return { delivered: r.delivered as number, used: r.used as ResourceBundle, earned: r.earned as ResourceBundle,
+    unused: {}, unearned: less(a.paid, r.earned), done: false, end: at, next: at };
+}
+
 function statement(r: Row, at: number): PortReceipt {
-  const reading = r.state === 'open' ? balanceAt(advance(r), at, r.day_ms) : null;
+  const reading = r.state === 'open' ? balance(r, at) : null;
   return { id: r.id, ref: r.ref, bodyId: r.body_id, port: r.port_name, shipId: r.ship_id, payerId: r.payer_id,
     at: iso(r.started_at), line: r.line, paid: r.payment.received, fromTankT: r.payment.fuel?.fromTankT ?? 0,
     delivered: reading?.delivered ?? r.delivered, state: r.state, returned: r.returned,
-    ...(Number.isFinite(r.until_ms) && { until: iso(Math.ceil(r.until_ms)) }) };
+    ...(reading && r.work_id && r.work && !r.withdrawn && { workId: r.work_id }),
+    ...(!r.work_id && Number.isFinite(r.until_ms) && { until: iso(Math.ceil(r.until_ms)) }) };
 }
 
 export async function signedReceipts(c: Reader, player: string, ref: string, now: number) {
   const { rows } = await c.query(
     'SELECT * FROM port_receipts WHERE player_id=$1 AND ref=$2 ORDER BY service', [player, ref]);
+  await attachWorks(c, rows);
   return rows.map(r => statement(r, now));
 }
 
@@ -43,13 +69,14 @@ export function portReceipts(pool: pg.Pool, player: string, ship?: string, now =
       `SELECT * FROM port_receipts WHERE player_id=$1 AND ($2::uuid IS NULL OR ship_id=$2 OR payer_id=$2)
         AND ($3::uuid IS NULL OR (started_at,id)<(SELECT started_at,id FROM port_receipts WHERE player_id=$1 AND id=$3))
        ORDER BY started_at DESC,id DESC LIMIT $4`, [player, ship, before, PORT_RECEIPTS_PER_PAGE]);
+    await attachWorks(c, rows);
     return rows.map(r => statement(r, now));
   }, true);
 }
 
 function changes(r: Row, at: number) {
   const a = advance(r);
-  const b = balanceAt(a, at, r.day_ms);
+  const b = balance(r, at);
   const lines: (PortTotals & { from: number; to: number })[] = [];
   if (a.line.service === 'repair') {
     // When the workshop switched steel during this interval, split the
@@ -59,7 +86,7 @@ function changes(r: Row, at: number) {
       if (items(earned).length || items(used).length) lines.push({ from, to, earned, used });
     };
     const to = Math.min(at, b.end);
-    if (b.used.steel_h && !r.used.steel_h && (b.used.steel_l ?? 0) > (r.used.steel_l ?? 0)) {
+    if (!r.work_id && b.used.steel_h && !r.used.steel_h && (b.used.steel_l ?? 0) > (r.used.steel_l ?? 0)) {
       // Use the physical boundary itself. Recomputing work from the
       // absolute timestamp of the turn mixes traces of the two steels.
       const light = a.materials.steel_l!;
@@ -100,6 +127,7 @@ export async function portReading(c: Reader, body: string, host: string, at: num
   for (const r of rows) count(r.service, r.started_ms, r.posted_ms, { earned: r.earned, used: r.used });
   const active = await c.query(
     "SELECT * FROM port_receipts WHERE body_id=$1 AND host_id=$2 AND state='open'", [body, host]);
+  await attachWorks(c, active.rows);
   for (const r of active.rows) {
     for (const delta of changes(r, at).lines) count(r.service, delta.from, delta.to, delta);
   }
@@ -116,7 +144,7 @@ async function post(c: pg.PoolClient, r: Row, from: number, to: number, totals: 
 /** A payment reaches the host now. Return the change in spendable stock.
  * The remainder is held in the receipt, never in both places. */
 export async function openReceipt(c: pg.PoolClient, order: PortOrder, player: string,
-  ship: string, line: PortLine, payment: Payment, now: number, materials: ResourceBundle = {}) {
+  ship: string, line: PortLine, payment: Payment, now: number, workId?: string) {
   const type = line.service;
   const day = gameDaysToRealMs(1, config.TIME_SCALE);
   const ongoing = type === 'repair' || ((type === 'berth' || type === 'parking') && payment.receivedT > 0);
@@ -126,22 +154,23 @@ export async function openReceipt(c: pg.PoolClient, order: PortOrder, player: st
   const until = ongoing && type !== 'repair' ? now + line.quantity * day : null;
   const { rows: [r] } = await c.query(
     `INSERT INTO port_receipts(ref,body_id,host_id,player_id,ship_id,payer_id,service,ally,line,payment,
-       started_at,day_ms,state,as_of,delivered,materials,earned,used,until_ms,port_name,first_line)
+       started_at,day_ms,state,as_of,delivered,materials,earned,used,until_ms,port_name,first_line,work_id)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$11,$14,$15,$16,$17,$18,
-       (SELECT name FROM bodies WHERE id=$2),$19) ON CONFLICT DO NOTHING RETURNING *`,
+       (SELECT name FROM bodies WHERE id=$2),$19,$20) ON CONFLICT DO NOTHING RETURNING *`,
     [order.ref, order.bodyId, order.hostId, player, ship, order.payerId, type, order.ally, line, payment,
-      new Date(now), day, ongoing ? 'open' : 'done', delivered, materials, earned, used, until, order.lines[0]?.service === type]);
+      new Date(now), day, ongoing ? 'open' : 'done', delivered, {}, earned, used, until, order.lines[0]?.service === type, workId]);
   if (!r) unavailable(notices.portDuplicate);
   if (delivered) await post(c, r, now, now, { earned, used });
   if (until != null) await enqueue(c, 'port_day', crossingTime(now + day, now),
     { receiptId: r.id, shipId: ship, bodyId: order.bodyId });
-  return combine(earned, fraction(used, -1), fraction(materials, -1));
+  return combine(earned, fraction(used, -1));
 }
 
 /** The paid share less what the host has already received, and the steel
  * not yet fitted. Also used by the single-snapshot census. */
 export function heldAtPort(r: Row, now: number) {
   const a = advance(r);
+  if (r.work_id) return less(a.paid, r.earned);
   const { unused } = balanceAt(a, now, r.day_ms);
   return combine(less(a.paid, r.earned), unused);
 }
@@ -149,7 +178,7 @@ export function heldAtPort(r: Row, now: number) {
 async function settle(c: pg.PoolClient, r: Row, now: number, stop?: 'left' | 'closed' | 'done') {
   const at = Math.max(now, ms(r.as_of));
   const { b, lines } = changes(r, at);
-  const state = b.done ? r.service === 'repair' && b.delivered + 1e-9 < r.line.quantity ? 'steel' : 'done'
+  const state = b.done ? !r.work_id && r.service === 'repair' && b.delivered + 1e-9 < r.line.quantity ? 'steel' : 'done'
     : stop ?? 'open';
   const closed = state !== 'open';
   if (!closed && b.delivered === r.delivered && (r.service !== 'repair' || at === ms(r.as_of))) return r;
@@ -166,7 +195,11 @@ async function settle(c: pg.PoolClient, r: Row, now: number, stop?: 'left' | 'cl
   return closed ? null : updated;
 }
 
-export async function timeWorkshop(c: pg.PoolClient, r: Row, rate: number) {
+export async function timeWorkshop(c: pg.PoolClient, r: Row, rate: number, turn?: number | null) {
+  if (r.work_id) {
+    await c.query('UPDATE port_receipts SET rate=$2,until_ms=$3 WHERE id=$1', [r.id, rate, turn]);
+    return turn ?? null;
+  }
   const a = { ...advance(r), rate };
   const { end } = balanceAt(a, a.at, r.day_ms);
   await c.query('UPDATE port_receipts SET rate=$2,until_ms=$3 WHERE id=$1', [r.id, rate, end]);
@@ -175,12 +208,13 @@ export async function timeWorkshop(c: pg.PoolClient, r: Row, rate: number) {
 
 /** Called under the world lock, immediately before reading the free stock
  * and computing the next rates. Every departure rebases its original port. */
-export async function settlePort(c: pg.PoolClient, body: string, now: number, shutdown = false) {
+export async function settlePort(c: pg.PoolClient, body: string, now: number, shutdown = false, ended = new Set<string>()) {
   const jobs = new Map<string, Row>();
   const { rows } = await c.query(
     `SELECT * FROM port_receipts WHERE body_id=$1 AND state='open'
      AND ($2 OR service<>'parking') ORDER BY ship_id,service FOR UPDATE`, [body, shutdown]);
   if (!rows.length) return jobs;
+  await attachWorks(c, rows);
   const rules = await visitorRules(c, body, rows.map(r => r.player_id));
   const { rows: hulls } = await c.query(
     `SELECT * FROM ships WHERE id=ANY($1::uuid[]) AND docked_body_id=$2 AND status='docked'`,
@@ -192,19 +226,27 @@ export async function settlePort(c: pg.PoolClient, body: string, now: number, sh
     const rule = rules.get(r.player_id);
     const ship = hulls.find(h => h.id === r.ship_id && h.owner_id === r.player_id);
     const repair = r.service === 'repair';
-    const closed = shutdown || rule?.ownerId !== r.host_id || (repair &&
+    const closed = shutdown || (r.work_id && (!r.work || r.withdrawn)) || rule?.ownerId !== r.host_id || (repair &&
       (!workshop || !rule?.canRepair || (r.ally && !rule.ally)));
     const hull = ship && repair && evalShipHull(ship, now);
     const active = await settle(c, r, now, closed ? 'closed' : !ship ? 'left'
       : hull && hull.hp >= hull.maxHp - 1e-9 ? 'done' : undefined);
+    if (r.work_id && !active) ended.add(r.work_id);
     if (repair && active) jobs.set(r.ship_id, active);
     if (shutdown && ship && repair) await rebaseShipHull(c, ship, now, { portUntilMs: null });
   }
   return jobs;
 }
 
+/** Keep an abandonment receipt for an idempotent retry. */
+export async function clearRepairs(c: pg.PoolClient, ids: string[]) {
+  await c.query("DELETE FROM works WHERE id=ANY($1::uuid[]) AND kind='port' AND closed_at IS NULL", [ids]);
+}
+
 export async function retireCounter(c: pg.PoolClient, body: string, now: number) {
-  await settlePort(c, body, now, true);
+  const ended = new Set<string>();
+  await settlePort(c, body, now, true, ended);
+  if (ended.size) await clearRepairs(c, [...ended]);
   await c.query('DELETE FROM port_prices WHERE body_id=$1', [body]);
   await c.query('DELETE FROM port_reserves WHERE body_id=$1', [body]);
 }

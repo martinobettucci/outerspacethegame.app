@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/DESIGN_SYSTEM_APP.md §14.102 | docs/MANUAL_PLAN.md §10.85 */
 /** @verifies docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/DESIGN_SYSTEM_APP.md §14.102 | docs/MANUAL_PLAN.md §10.85 */
 /**
@@ -97,7 +99,7 @@ test('a deep scan is a dated picture', async ({ browser }, info) => {
       // The pulse, started from the ship's own panel.
       const helm = page.getByRole('complementary', { name: SHIP, exact: true });
       await contact(page, SHIP, helm);
-      const start = button(/^(Start process \(inputs consumed, hull held\)|Lancer la fabrication et consommer les ressources en immobilisant la coque)$/, helm);
+      const start = button(/^(Start process and hold the ship|Lancer le procédé et immobiliser le vaisseau)$/, helm);
       // On a phone the panel is short: its own tab, then the wheel over it.
       await openTab(helm, 'Systems');
       await wheelIn(helm.locator('.helm-scroll'), start);

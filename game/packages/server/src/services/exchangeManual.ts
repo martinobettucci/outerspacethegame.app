@@ -1,10 +1,12 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+import { settleStore } from './shipWorks.js';
 import { notices } from '../messages/catalogue.js';
 import {display} from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -190,6 +192,7 @@ async function settleProposal(
       ship.docked_body_id !== world.id) {
     unavailable(legacy ? notices.buyerShipNoLongerDocked : notices.namedShipLeftDock);
   }
+  await settleStore(c, ship, nowMs);
   await publicPort(c, world, offer.buyer_id);
   await assertOffSiege(c, world.id);
   const { get, give } = terms(offer);
@@ -237,7 +240,7 @@ async function settleProposal(
   if (give.kind === 'item') await putGear(c, world.id, give.key, offeredId ?? undefined);
   // Check supply before final packing. A missing resource is distinct from a full hold.
   if (Object.keys(delta).length) await moveStock(c, world.id, delta, nowMs);
-  await writeHold(c, ship);
+  await writeHold(c, ship, nowMs);
   await recordExchange(c, offer.buyer_id, world.owner_id, paid?.receivedT ?? weight(give), weight(get), nowMs);
   if (paid?.fuel) await c.query('UPDATE manual_offers SET paid=$2 WHERE id=$1', [offer.id, paid.received]);
   const {rows:[sale]} = await c.query(

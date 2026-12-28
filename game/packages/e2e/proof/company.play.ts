@@ -130,7 +130,7 @@ test('a flying colony leaves with its orbit', async ({ browser }, info) => {
   await enter('Ship name', HOST);
   await button('Lay the keel', yard).click();
   await confirmSpend(page);
-  await expect(yard).toContainText(/Under construction|Northlight/);
+  await expect(page.getByRole('region', { name: 'Hull · Northlight' })).toBeVisible();
   await page.keyboard.press('Escape');
 
   await fleet(page, HOST);

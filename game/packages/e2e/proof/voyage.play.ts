@@ -109,7 +109,7 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await shot('04-keel');
   await button('Lay the keel', assay).click();
   await confirmSpend(page);
-  await expect(assay).toContainText(/Under construction|Calyptra/);
+  await expect(page.getByRole('region', { name: 'Hull · Calyptra' })).toBeVisible();
   await shot('05-build');
   await key('Escape');
   await button('Market', nav).click();

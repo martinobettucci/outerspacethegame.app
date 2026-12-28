@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  COMBAT, GAME_DAY_SECONDS, HULLS, planetTechAvailability, TECH_NODES, unitBuildCost,
+  COMBAT, GAME_DAY_SECONDS, HULLS, planetTechAvailability, TECH_NODES, toTonnes, unitBuildCost,
   type CombatBoard, type GroundWorld,
 } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
@@ -239,7 +239,11 @@ describe('O4.18 · one price for a unit card', () => {
          ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=$2,as_of=now(),rate_t_per_day=0`, [bodyId, cost]);
       const districtId = (await read<GroundWorld>(`/combat/world/${bodyId}`)).lines[0]!.id;
       expect((await order({ action: 'unit_build', bodyId, districtId, key: 'turret_light', level: 1 })).statusCode).toBe(200);
-      expect((await read<GroundWorld>(`/combat/world/${bodyId}`)).supplies.steel_l).toBeCloseTo(0, 6);
+      // The works take the whole ordinary price as they advance, and nothing at the order.
+      const { rows } = await pool.query("SELECT price FROM works WHERE body_id=$1 AND payload ? 'queue'", [bodyId]);
+      expect(rows).toHaveLength(1);
+      expect(toTonnes(rows[0].price)).toEqual({ steel_l: cost });
+      expect((await read<GroundWorld>(`/combat/world/${bodyId}`)).supplies.steel_l).toBeCloseTo(cost, 1);
     } finally { await app.close(); }
   });
 });

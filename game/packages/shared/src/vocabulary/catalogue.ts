@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
@@ -69,6 +70,7 @@ const french = {
   ruined: 'en ruine',
   repairing: 'en réparation',
   retooling: 'en rééquipement',
+  occupied: 'fermé par les combats',
   upgrading: 'en amélioration',
   installing: 'en déploiement',
   installed: 'en position',
@@ -115,6 +117,7 @@ const french = {
 
 /** The English words of the same states. Only these differ from their key. */
 const english: Record<string, string> = {
+  occupied: 'closed by fighting',
   obs: 'OBS',
   colony_program: 'colony program',
   prefabrication_1: 'prefabrication I',

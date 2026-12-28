@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.114 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -13,6 +14,8 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
+import { OrderAccount } from './OrderAccount';
+import { forecastOrder, stockOnly } from '../unlock/worksForecast';
 import { SpendReview, TimeBlock } from '../unlock/SpendReview';
 import { About, AboutSection } from './About';
 import { spendCopy } from '../unlock/spendCopy';
@@ -44,7 +47,6 @@ import {
   type EngineType,
   FOOD_RESOURCES,
   ALL_GEAR_KEYS,
-  type ResourceId,
   GEAR,
   CRUSADER,
   crusaderDocks,
@@ -150,9 +152,10 @@ export function CarrierOperations({
     }
   }
   const order = spendCopy[lang].order;
-  const aboard = (resource: ResourceId) => c.stock[resource] ?? 0;
+  const works = ship.aboard?.works.filter(w => w.kind !== 'port' && w.subject?.store === 'ship');
+  const store = ship.aboard?.colony ?? stockOnly(c.stock, scale);
   const review = asked && {
-    where: ship.name, held: aboard, pay: () => submit(asked), close: () => setAsked(null),
+    where: ship.name, pay: () => submit(asked), close: () => setAsked(null),
   };
   return (
     <section aria-label={label.cruTitle} className="mobile-port">
@@ -202,7 +205,7 @@ export function CarrierOperations({
         ))}
       </div>}
       {(!page || page === 'stores') && <>
-      <ResourceLedger world={{ stock: readings, ledger: c.ledger, buildings: [], aboard: { orders: c.orders } }} lang={lang} />
+      <ResourceLedger world={{ stock: readings, ledger: c.ledger, buildings: [], orders: works, aboard: { orders: c.orders } }} lang={lang} />
       <button type="button" className="chart-key" onClick={openHull}>
         <Boxes size={16} /> {refitWorld ? `${legends.holdRefit} ` + refitWorld : legends.openCarrierHold}
       </button>
@@ -262,11 +265,13 @@ export function CarrierOperations({
       <strong>
         <Hammer size={15} /> {legends.onboardWorkshops}{' '}
         <small>
-          {c.orders.length} {c.orders.length === 1 ? legends.order : legends.orders}
+          {works?.length ?? c.orders.length} {(works?.length ?? c.orders.length) === 1 ? legends.order : legends.orders}
         </small>
         <HelpMark topic="workshops" />
       </strong>
-      {c.orders.filter((order) => !orderId || order.id === orderId).map((order) => (
+      {works ? works.filter((work) => !orderId || work.id === orderId)
+        .map((work) => <OrderAccount key={work.id} work={work} owner={ship} refresh={refresh} />)
+        : c.orders.filter((order) => !orderId || order.id === orderId).map((order) => (
         <ProgressLine
           key={order.id}
           order={order}
@@ -456,19 +461,19 @@ export function CarrierOperations({
       </>}
       {review && asked === 'item' && (
         <SpendReview {...review} title={order.make(term(lang, item))} action={order.makeKey}
-          cost={resolveCost(def.fabricationCost, CRUSADER.climate)} instalments="ship" before={<AboutSection kind="gear" itemKey={item} />}>
+          works={forecastOrder(store, resolveCost(def.fabricationCost, CRUSADER.climate), def.fabricationHours, ship.id)} before={<AboutSection kind="gear" itemKey={item} />}>
           <TimeBlock hours={def.fabricationHours} scale={scale} />
         </SpendReview>
       )}
       {review && asked === 'unit' && (
         <SpendReview {...review} title={order.unit(vehicle.format.variant(unit, level))} action={order.unitKey}
-          cost={unitBuildCost(unit, level)} instalments="ship" before={<AboutSection kind="unit" itemKey={unit} level={level} />}>
+          works={forecastOrder(store, unitBuildCost(unit, level), CRUSADER_UNIT_HOURS, ship.id)} before={<AboutSection kind="unit" itemKey={unit} level={level} />}>
           <TimeBlock hours={CRUSADER_UNIT_HOURS} scale={scale} />
         </SpendReview>
       )}
       {review && asked === 'hull' && (
         <SpendReview {...review} title={order.hull(name.trim())} action={order.hullKey}
-          cost={shipBuildCost(hull, 3)} instalments="ship" before={<AboutSection kind="hull" itemKey={`${category}_${size}`} />}>
+          works={forecastOrder(store, shipBuildCost(hull, 3), SHIP_BUILD_HOURS[size], ship.id)} before={<AboutSection kind="hull" itemKey={`${category}_${size}`} />}>
           <TimeBlock hours={SHIP_BUILD_HOURS[size]} scale={scale} />
         </SpendReview>
       )}
