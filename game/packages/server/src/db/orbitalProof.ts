@@ -37,7 +37,7 @@ import {
   landShip,
 } from '../services/ships.js';
 import { openPod, podPricing } from '../services/pods.js';
-import { loadItemCargo, fabricateGear } from '../services/gear.js';
+import { loadItemCargo, unloadItemCargo, fabricateGear } from '../services/gear.js';
 import { transferSettlers, colonizeShip } from '../services/colonization.js';
 import { deliverHabitat } from '../services/orbitalWorlds.js';
 import { visibleBodies } from '../services/world.js';
@@ -512,6 +512,11 @@ async function train(s: Settlement, standing: boolean) {
   await s.close((b) => b.id === depot.id);
   await s.build(['mine', 1, 'extract:silicon']);
   // Store the actual modules. Agreeing to a bill no longer clears a slot.
+  // The ten places of the ground are then all needed: the part that the
+  // founders left behind waits in the hold of the hauler.
+  const hauler = (await fleet(s.pool, playerId, s.host.nowMs)).find((v) => v.hullCategory === 'cargo')!;
+  const spare = 'metamorphic_hull';
+  await loadItemCargo(s.pool, playerId, hauler.id, spare);
   for (let n = (await s.world).colony.stored; n < HABITAT.price.cores; n++) {
     await campaign(s, { carbon: 230, hydrogen: 130 });
     await crewService(s.pool, s.host, 'workshop');
@@ -532,6 +537,7 @@ async function train(s: Settlement, standing: boolean) {
   if (standing) {
     if (!bill.assembling) throw Error('Assembly unavailable');
     await campaign(s, {}, 3600, undefined, true);
+    await unloadItemCargo(s.pool, playerId, hauler.id, spare);
     await s.mark('habitat delivered');
   } else {
     await s.mark('bill awaiting agreement');
