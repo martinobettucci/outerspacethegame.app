@@ -1080,7 +1080,7 @@ Spec: `DESIGN_SYSTEM_APP.md` §14.148. Flight chapter, both languages, a heading
 
 ## 10.127 — The goods of the works (O5.28)
 
-Buildings chapter, both languages, a heading « Goods of the works » / « Matières des travaux », opened by the help mark of the plate in the panel of a building. Nothing is paid at the start and the goods go at the pace of the works. The works can be ordered on an empty store: they wait, then begin once the first hour of goods is there. How to read the total, the pace, what is available and the amber line. The people come first. A missing good stops the works, which start again by themselves, oldest first. Where the state, the expected end and the report are. What abandoning gives back, and what becomes of the plot or of the level. Figures read from `WORK_START_HOURS`, `WORK_KEPT_DAYS`, `ABANDON_RETURN` and `DEMOLISH_HOURS`. The passage on instalments speaks of hulls and equipment only. No good is named that the captain has not met.
+Buildings chapter, both languages, a heading « Goods of the works » / « Matières des travaux », opened by the help mark of the plate in the panel of a building. Nothing is paid at the start and the goods go at the pace of the works. The works can be ordered on an empty store: they wait, then begin once the first hour of goods is there, at the pace without workers: a crew does not raise that amount, except by a little when production almost covers the works (O5.42). How to read the total, the pace, what is available and the amber line. The people come first. A missing good stops the works, which start again by themselves, oldest first. Where the state, the expected end and the report are. What abandoning gives back, and what becomes of the plot or of the level. Figures read from `WORK_START_HOURS`, `WORK_KEPT_DAYS`, `ABANDON_RETURN` and `DEMOLISH_HOURS`. The passage on instalments speaks of hulls and equipment only. No good is named that the captain has not met.
 
 ## 10.128 — Three foods, and the lines of a farm (O5.27)
 
@@ -1193,8 +1193,10 @@ back, shortages of hands and of goods, where to see these adults in the
 population, and the difference between a trade and a character. A study
 is explained where the branch is visible. Describe the panel and list
 keys, a suspension without payment, refund or end, the building that
-stays out of service, manual resume without a crew and the ordinary
-abandonment. No name or promise of an undiscovered benefit.
+stays out of service, the crew that returns on resume or as many as are
+free, a crew that does not raise what the works need to start unless
+production almost covers them, and the
+ordinary abandonment. No name or promise of an undiscovered benefit.
 
 ## 10.140 — What the school takes (O2.54)
 

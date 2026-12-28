@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -54,6 +55,18 @@ export function takenNow(w: WorkReading, good: ResourceId, doneMs: number) {
   return Math.min(price, Math.max(w.taken[good] ?? 0, now));
 }
 
+/** On the panel of a waiting work: the amount that starts it, and when. A good
+ * that an older work claims while the store holds enough keeps its name alone. */
+function toStartLabel(w: WorkReading, lang: Language, time: (at: string) => string) {
+  const figured = w.waitingFor.filter(good => w.toStart?.[good]);
+  if (!figured.length) return waitLabel(w, lang);
+  const words = accountLabels[lang];
+  const amounts = figured.map(good => words.tonsOf(workMass(w.toStart![good]!, lang, 'price'), resourceName(lang, good)));
+  const line = words.toStart(w.doneMs > 0, new Intl.ListFormat(lang).format(amounts), w.startsAt ? time(w.startsAt) : '');
+  const others = w.waitingFor.filter(good => !w.toStart![good]);
+  return others.length ? `${line}. ${words.waiting(goodsList(others, lang))}` : line;
+}
+
 function waitLabel(w: WorkReading, lang: Language) {
   const words = orderWords[lang];
   if (w.kind === 'port') return words.waitSteel;
@@ -70,12 +83,14 @@ export function WorksAccount({ works: w, lang }: { works: WorkReading; lang: Lan
   const time = (at: string) => remainingPair(Math.max(0, Date.parse(at) - now), basis, lang);
   const crew = crewWords[lang], posted = w.workers ?? 0;
   const wanted = w.requestedWorkers ?? 0;
-  const loss = wanted > posted ? crew.fewer(formatPeople(lang, posted), formatPeople(lang, wanted)) : '';
+  // A suspended work holds nobody: its crew is not missing.
+  const loss = face !== 'suspended' && wanted > posted ? crew.fewer(formatPeople(lang, posted), formatPeople(lang, wanted)) : '';
   const state = {
     suspended: crew.suspended, running: words.running, prepaid: words.prepaid, held: words.held,
-    waiting: waitLabel(w, lang),
+    waiting: toStartLabel(w, lang, time),
     short: w.stop ? words.runsShort(goodsList(w.stop.goods, lang), time(w.stop.at)) : '',
   }[face];
+  const spoken = face === 'waiting' ? toStartLabel(w, lang, () => '') : state;
   return (
     <section className="works-account" aria-label={words.plate} data-state={face} data-testid="works-account">
       <div className="ls-help-row"><h4>{words.plate}</h4><HelpMark topic="works" /></div>
@@ -83,20 +98,20 @@ export function WorksAccount({ works: w, lang }: { works: WorkReading; lang: Lan
         <Icon size={15} aria-hidden />
         <span>
           <strong>{state}</strong>
-          {face === 'suspended' && <small>{crew.paused} {w.kind === 'level' && crew.level}</small>}
+          {face === 'suspended' && <small>{crew.paused(wanted ? formatPeople(lang, wanted) : '')} {w.kind === 'level' && crew.level}</small>}
           {loss ? (
             <small className="crew-dial__limit">{loss}</small>
           ) : posted > 0 && <small>{crew.posted(formatPeople(lang, posted))}</small>}
           {face === 'waiting' && posted > 0 && <small>{crew.waiting}</small>}
           {face === 'waiting' && !w.waitingFor.length && !w.subject?.parts?.waiting && !w.subject?.missingLine && w.doneMs < w.totalMs &&
             <small>{orderWords[lang].queueHint} {w.endsAt && words.end(time(w.endsAt))}</small>}
-          {face === 'waiting' && w.waitingFor.length > 0 && <small>{w.endsAt ? `${words.waitingHint} ${words.end(time(w.endsAt))}` : `${words.waitingHint} ${words.noEnd}`}</small>}
+          {face === 'waiting' && w.waitingFor.length > 0 && <small>{!w.startsAt && words.waitingHint} {w.endsAt ? words.end(time(w.endsAt)) : words.noEnd}</small>}
           {face === 'short' && <small>{w.endsAt ? words.end(time(w.endsAt)) : words.noEnd}</small>}
         </span>
       </p>
       {/* The state is said once when it changes. The clock is never read aloud. */}
       <span className="site-stage__spoken" aria-live="polite" aria-atomic="true">
-        {face === 'short' ? words.shortSoon(goodsList(w.stop!.goods, lang)) : state}{loss && ' · ' + loss}
+        {face === 'short' ? words.shortSoon(goodsList(w.stop!.goods, lang)) : spoken}{loss && ' · ' + loss}
       </span>
       {w.subject?.parts && <small>{orderWords[lang].module(w.subject.parts.fitted, w.subject.parts.total)}</small>}
       {w.subject?.store === 'tank' && <small>{orderWords[lang].tank}</small>}

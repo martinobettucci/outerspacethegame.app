@@ -142,7 +142,7 @@ describe('manual suspension', () => {
     expect(after.works[0]).toEqual(a);
     expect(after.stock.ore).toBeCloseTo(0);
     expect(after.turns.every(t => t.id === 'next')).toBe(true);
-    expect(outlook([a], store, 24000).get('old')).toEqual({ endMs: null, stop: null });
+    expect(outlook([a], store, 24000).get('old')).toEqual({ endMs: null, startMs: null, stop: null });
     expect(advanceWorks([a], store, day, 24000).stock.ore).toBe(8);
     expect(abandonReturns(a)).toEqual({ ore: 1.333333 });
   });

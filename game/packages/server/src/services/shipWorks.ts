@@ -55,7 +55,7 @@ export function guestRepair(w: SiteWork, at: number): WorkReading {
   const now = Math.max(w.asOfMs, at);
   const doneMs = builtMs({ ...w, asOf: new Date(w.asOfMs).toISOString() }, now);
   const endMs = w.state === 'running' && w.limitMs === w.totalMs ? w.totalMs - doneMs : null;
-  const reading = workReading({ ...w, doneMs }, now, { endMs, stop: null });
+  const reading = workReading({ ...w, doneMs }, now, { endMs, startMs: null, stop: null });
   return { ...reading, subject: { store: 'ship', name: 'workshop' } };
 }
 

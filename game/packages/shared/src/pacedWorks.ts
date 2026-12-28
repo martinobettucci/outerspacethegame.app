@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
@@ -16,9 +17,13 @@ import { DINERS, FOOD_VALUE, FOODS } from './meals.js';
 import { REPAIR_STEEL_T_PER_HP, REPAIR_STEEL_H_T_PER_HP } from './wear.js';
 import type { ResourceBundle, ResourceId } from './resources.js';
 
-/** Store that a stopped work asks for before it starts again, in game hours.
- * A new work asks for the same. [TUNE] */
+/** Store that a stopped work asks for before it starts again, in game hours at
+ * the pace it would have without workers. A new work asks for the same. [TUNE] */
 export const WORK_START_HOURS = 1;
+/** A start gives a crewed work at least this long at its own pace, in game
+ * minutes. It only weighs when production nearly feeds the works: without it
+ * the work would turn at each reading. [TUNE] */
+export const WORK_CREW_RUN_MINUTES = 15;
 /** A work stops while the store still covers this long, in game minutes, so that
  * nothing is ever taken from an empty store. [TUNE] */
 export const WORK_STOP_MINUTES = 1;
@@ -67,6 +72,12 @@ export interface PacedWork {
   state: WorkState;
   /** Goods the store is short of, while it waits. */
   waitingFor: ResourceId[];
+  /** Length the whole work would have without workers, same terms otherwise.
+   * A start is measured at that pace. Absent for a work that takes no crew. */
+  noCrewMs?: number;
+  /** While it waits: the free store that each lacking good needs to start, in
+   * tonnes. Answered by `serveWorks`, never stored. */
+  toStart?: Tonnes;
   /** Paid in full before this rule: it takes nothing more. */
   prepaid?: boolean;
   /** Only a visitor's work leaves this much for the owner, in tonnes. */
@@ -221,23 +232,43 @@ export function workPerDay(w: PacedWork, dayMs: number): ResourceBundle {
   const { totalMs } = workClock(w);
   return Object.fromEntries(goodsOf(w).map((r) => [r, (w.price[r]! / GRAMS / totalMs) * dayMs]));
 }
-/** What a new work takes in its first hour, in tonnes. */
+/** How many times longer the work would last without its crew. */
+const crewSpeed = (w: PacedWork) => (w.noCrewMs ?? w.totalMs) / w.totalMs;
+
+/** What a new work takes in its first hour without workers, in tonnes. */
 export function firstHour(w: PacedWork, dayMs: number): ResourceBundle {
   if (w.state === 'suspended') return {};
-  const share = Math.min(leftMs(w), (WORK_START_HOURS / 24) * dayMs) / Math.max(1, workClock(w).totalMs);
+  const slow = crewSpeed(w);
+  const share = Math.min(leftMs(w) * slow, (WORK_START_HOURS / 24) * dayMs) / Math.max(1, workClock(w).totalMs * slow);
   return Object.fromEntries(goodsOf(w).map((r) => [r, (w.price[r]! / GRAMS) * share]));
+}
+
+/** Tonnes of a good that the store needs before a new or stopped work sets
+ * off: its first hour without workers, less what comes in meanwhile, so a crew
+ * never raises it (DESIGN_GUIDE §6.0). Only when production nearly feeds the
+ * works does the run of the crew ask for more. `flow` is the net flow without
+ * this work, in tonnes a real millisecond. `shared`: a work already at work
+ * takes the good too, and may outlast this one. */
+function startNeed(w: PacedWork, grams: number, flow: number, dayMs: number, shared: boolean): number {
+  const slow = crewSpeed(w), { totalMs } = workClock(w);
+  const start = Math.max(4, (WORK_START_HOURS / 24) * dayMs), run = Math.max(3, (WORK_CREW_RUN_MINUTES / 1440) * dayMs);
+  const need = (lasts: number, pace: number) => Math.max(0, (grams / GRAMS) * (lasts / (totalMs * pace)) - flow * lasts);
+  return Math.max(need(shared ? start : Math.min(start, leftMs(w) * slow), slow), need(Math.min(run, leftMs(w)), 1));
 }
 
 /** A work that nothing has begun: its price, and its whole length. */
 export const newWork = (price: ResourceBundle, totalMs: number, id = ''): PacedWork =>
   ({ id, price: toGrams(price), totalMs, doneMs: 0, state: 'waiting', waitingFor: [] });
 
-/** Goods whose first hour is not in the store once the people are served. A new
- * work then waits from the start: a warning, never a refusal. */
+/** Goods that the store, once the people are served, lacks for a start. A new
+ * work then waits from the start: a warning, never a refusal. `base`, when
+ * given, counts what comes in meanwhile, as the server does. */
 export function startShortfall(
-  work: PacedWork, { stock, kept }: Pick<WorkStore, 'stock' | 'kept'>, dayMs: number,
+  work: PacedWork, { stock, kept, base }: Pick<WorkStore, 'stock' | 'kept'> & { base?: WorkStore['base'] }, dayMs: number,
 ): { good: ResourceId; have: number; need: number }[] {
-  return (Object.entries(firstHour(work, dayMs)) as [ResourceId, number][]).flatMap(([good, need]) => {
+  if (work.state === 'suspended') return [];
+  return goodsOf(work).flatMap((good) => {
+    const need = startNeed(work, work.price[good]!, (base?.[good] ?? 0) / dayMs, dayMs, false);
     const have = Math.max(0, (stock[good] ?? 0) - (kept[good] ?? 0));
     return have + EPS < need ? [{ good, have, need }] : [];
   });
@@ -294,7 +325,7 @@ function serveShift(works: readonly PacedWork[], { stock, base, kept }: WorkStor
   }
   const room = (r: ResourceId) => (stock[r] ?? 0) - (begun[r] ?? 0) - (kept[r] ?? 0) - (reserved[r] ?? 0);
   // Two milliseconds at least: an instant is read at whole milliseconds.
-  const stop = Math.max(2, (WORK_STOP_MINUTES / 1440) * dayMs), start = Math.max(4, (WORK_START_HOURS / 24) * dayMs);
+  const stop = Math.max(2, (WORK_STOP_MINUTES / 1440) * dayMs);
   const awaited = new Set<ResourceId>();
   /** Levels at which a waiting work changes, read at the flows of the end. */
   const marks: Mark[] = [];
@@ -326,7 +357,7 @@ function serveShift(works: readonly PacedWork[], { stock, base, kept }: WorkStor
     if (workDone(w) || w.state === 'held' || w.state === 'suspended') return w;
     const { totalMs } = workClock(w);
     if (queued.has(w) || (w.limitMs !== undefined && w.doneMs >= w.limitMs))
-      return { ...w, state: 'waiting', waitingFor: [] };
+      return { ...w, state: 'waiting', waitingFor: [], toStart: undefined };
     const lesson = !!w.menus && !w.portFloor;
     const free = (good: ResourceId) => room(good) - Math.max(0, (w.portFloor?.[good] ?? 0) - (kept[good] ?? 0));
     if (lesson && waiting) {
@@ -339,11 +370,9 @@ function serveShift(works: readonly PacedWork[], { stock, base, kept }: WorkStor
       marks.push(...waiting.marks);
       return waiting.work;
     }
-    const required = (r: ResourceId, grams: number, running: boolean) => {
-      const lasts = running ? Math.min(stop, Math.max(longest[r] ?? 0, leftMs(w)))
-        : longest[r] ? start : Math.min(start, leftMs(w));
-      return Math.max(0, grams / GRAMS / totalMs - flow(r)) * lasts;
-    };
+    const required = (r: ResourceId, grams: number, running: boolean) => running
+      ? Math.max(0, grams / GRAMS / totalMs - flow(r)) * Math.min(stop, Math.max(longest[r] ?? 0, leftMs(w)))
+      : startNeed(w, grams, flow(r), dayMs, !!longest[r]);
     if (w.menus?.length && !w.prepaid) {
       // Watch preferred alternatives even while another one is in use.
       // Cells cost the same on every meal and are checked with the whole bill.
@@ -386,7 +415,8 @@ function serveShift(works: readonly PacedWork[], { stock, base, kept }: WorkStor
       // A port's own reserves remain available to the owner.
       for (const r of short) if (!w.portFloor?.[r]) awaited.add(r);
       marks.push(...own);
-      const work: PacedWork = { ...w, state: 'waiting', waitingFor: short };
+      const toStart = Object.fromEntries(short.filter(r => free(r) + tolerance(r) < needs[r]!).map(r => [r, needs[r]]));
+      const work: PacedWork = { ...w, state: 'waiting', waitingFor: short, toStart };
       if (lesson) waiting = { work, needs, marks: [...marks, ...earlier] };
       return work;
     }
@@ -398,7 +428,7 @@ function serveShift(works: readonly PacedWork[], { stock, base, kept }: WorkStor
       floor[r] = Math.min(floor[r] ?? Infinity, free(r));
     }
     nextMs = Math.min(nextMs, leftMs(w), (w.limitMs ?? w.totalMs) - w.doneMs);
-    return { ...w, state: 'running', waitingFor: [] };
+    return { ...w, state: 'running', waitingFor: [], toStart: undefined };
   });
   const at = (ms: number) => { nextMs = Math.min(nextMs, Math.max(1, Math.ceil(ms - 1e-3))); };
   for (const r of Object.keys(longest) as ResourceId[]) {
@@ -470,6 +500,8 @@ export function advanceWorks(works: readonly PacedWork[], store: WorkStore, span
 export interface WorkOutlook {
   /** Real milliseconds before the end. Null when a good never comes. */
   endMs: number | null;
+  /** Real milliseconds before a waiting work starts. Null when none is foreseen. */
+  startMs: number | null;
   /** First stop, and what the store is then short of. */
   stop: { atMs: number; goods: ResourceId[] } | null;
 }
@@ -477,7 +509,7 @@ export interface WorkOutlook {
 const OUTLOOK_TURNS = 600;
 /** Where the works go if nothing else changes on the world. */
 export function outlook(works: readonly PacedWork[], store: WorkStore, dayMs: number): Map<string, WorkOutlook> {
-  const seen = new Map<string, WorkOutlook>(works.map((w) => [w.id, { endMs: workDone(w) ? 0 : null, stop: null }]));
+  const seen = new Map<string, WorkOutlook>(works.map((w) => [w.id, { endMs: workDone(w) ? 0 : null, startMs: null, stop: null }]));
   // Forecast the price through the last point if the route stays clear
   // and each module can be fitted. An actual blockage already reached
   // stays a stop. Only the authoritative clock can pass such a point.
@@ -492,7 +524,10 @@ export function outlook(works: readonly PacedWork[], store: WorkStore, dayMs: nu
     at += nextMs;
     now = step.works;
     stock = step.stock;
-    for (const { id, turn } of step.turns) if (turn === 'finished') seen.get(id)!.endMs = at;
+    for (const { id, turn } of step.turns) {
+      if (turn === 'finished') seen.get(id)!.endMs = at;
+      if (turn === 'started') seen.get(id)!.startMs ??= at;
+    }
     if (now.every(workDone)) break;
   }
   return seen;

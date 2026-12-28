@@ -1,9 +1,11 @@
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
+/** @verifies docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 */
 import { describe, expect, it } from 'vitest';
 import {
   abandonReturns, advanceWorks, begunGram, firstHour, keptForPeople, newWork, outlook, serveWorks, startShortfall, toGrams, usedGrams, workDone, workPerDay,
-  type PacedWork, type WorkStore,
+  WORK_CREW_RUN_MINUTES, type PacedWork, type WorkStore,
 } from './pacedWorks.js';
+import { constructionPace } from './constructionPace.js';
 import type { ResourceBundle, ResourceId } from './resources.js';
 
 const DAY = 86_400_000, HOUR = DAY / 24;
@@ -25,6 +27,8 @@ function run(works: PacedWork[], world: WorkStore, spanMs: number, cuts: () => n
   }
   return { works: now, stock, turns };
 }
+const usedGramsTonnes = (w: PacedWork): ResourceBundle =>
+  Object.fromEntries(Object.entries(usedGrams(w)).map(([r, g]) => [r, g! / 1e6]));
 /** Same sequence at each run. */
 function seeded(seed: number) {
   return () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
@@ -188,7 +192,7 @@ describe('what the player is told before a work starts', () => {
   it('names the first stop, its goods and the end', () => {
     const w = work('a', { steel: 24, copper: 6 }, 6);
     const enough = outlook([w], store({ steel: 24, copper: 6 }), DAY).get('a')!;
-    expect(enough).toEqual({ endMs: 6 * HOUR, stop: null });
+    expect(enough).toEqual({ endMs: 6 * HOUR, startMs: null, stop: null });
     const never = outlook([w], store({ steel: 12, copper: 6 }), DAY).get('a')!;
     expect(never.endMs).toBeNull();
     expect(never.stop!.goods).toEqual(['steel']);
@@ -208,5 +212,93 @@ describe('what the player is told before a work starts', () => {
   it('a world that nobody runs lets its works wait', () => {
     const w = work('a', { steel: 24 }, 6, { state: 'held' });
     expect(advanceWorks([w], store({ steel: 99 }), DAY, DAY).works[0]).toEqual(w);
+  });
+});
+
+describe('a crew never delays a start (O5.42)', () => {
+  const terms = { industry: 1, engineer: 0, trade: 0, rank: 0 };
+  const noCrewMs = constructionPace(1, terms, 0, DAY).totalMs;
+  /** A level 1 spaceport, 20 T of ore, with the crew given. */
+  const port = (workers: number, over: Partial<PacedWork> = {}): PacedWork => ({
+    ...newWork({ ore: 20 }, constructionPace(1, terms, workers, DAY).totalMs, 'port'), noCrewMs, ...over,
+  });
+  /** One hour of ore without a crew: 20 T over 6 h. */
+  const hourT = 20 / 6;
+  const state = (w: PacedWork, ore: number, perDay = 0) => serveWorks([w], store({ ore }, { ore: perDay }), DAY).works[0]!;
+
+  it('asks the same store with 20 workers as with none', () => {
+    expect(port(20).totalMs).toBeLessThan(noCrewMs);
+    for (const workers of [0, 7, 20]) {
+      expect(state(port(workers), hourT + 1e-3).state).toBe('running');
+      const short = state(port(workers), hourT - 1e-3);
+      expect(short).toMatchObject({ state: 'waiting', waitingFor: ['ore'] });
+      expect(short.toStart!.ore).toBeCloseTo(hourT, 9);
+      expect(firstHour(port(workers), DAY).ore).toBeCloseTo(hourT, 9);
+    }
+  });
+
+  it('starts the spaceport seen in play: 0.8 T of ore a day and less than its crewed hour', () => {
+    const crewedHour = 20 / (port(20).totalMs / HOUR);
+    const stock = (hourT + crewedHour) / 2;
+    expect(state(port(20), stock, 0.8).state).toBe('running');
+    // Production counts over that hour, the same with and without a crew.
+    const need = hourT - 0.8 / 24;
+    for (const workers of [0, 20]) {
+      expect(state(port(workers), need - 1e-3, 0.8).toStart!.ore).toBeCloseTo(need, 9);
+      expect(state(port(workers), need + 1e-3, 0.8).state).toBe('running');
+      expect(startShortfall(port(workers), { stock: { ore: need - 1e-3 }, kept: {}, base: { ore: 0.8 } }, DAY))
+        .toEqual([{ good: 'ore', have: need - 1e-3, need: expect.closeTo(need, 9) }]);
+      expect(startShortfall(port(workers), { stock: { ore: need + 1e-3 }, kept: {}, base: { ore: 0.8 } }, DAY)).toEqual([]);
+    }
+  });
+
+  it('measures what is left by the hours it would take without a crew', () => {
+    const half = port(20);
+    half.doneMs = half.totalMs - Math.round(half.totalMs / 12);
+    // A twelfth of the work: half an hour without a crew.
+    expect(state(half, 20 / 12 - 1e-3).toStart!.ore).toBeCloseTo(20 / 12, 6);
+    expect(state(half, 20 / 12 + 1e-3).state).toBe('running');
+  });
+
+  it('keeps the stop of the crew pace, and says nothing to start once at work', () => {
+    const running = port(20, { state: 'running' });
+    const minute = 20 / (running.totalMs / 60_000);
+    expect(state(running, minute + 1e-4).state).toBe('running');
+    expect(state(running, minute + 1e-4).toStart).toBeUndefined();
+    expect(state(running, minute - 1e-4).state).toBe('waiting');
+  });
+
+  it('names no figure for a good that an older work waits for while the store holds enough', () => {
+    const elder = work('elder', { ore: 200 }, 6);
+    const [, young] = serveWorks([elder, port(20, { id: 'young' })], store({ ore: 10 }), DAY).works;
+    expect(young).toMatchObject({ state: 'waiting', waitingFor: ['ore'] });
+    expect(young!.toStart).toEqual({});
+  });
+
+  it('foresees when the store reaches the amount, and nothing when it never does', () => {
+    const need = hourT - 0.8 / 24;
+    const at = (perDay: number) => outlook([port(20)], store({ ore: need - 0.4 }, { ore: perDay }), DAY).get('port')!.startMs;
+    expect(at(0.8)! / DAY).toBeCloseTo(0.5, 3);
+    expect(at(0)).toBeNull();
+  });
+
+  it('does not turn at each reading when the store refills between the two paces', () => {
+    // 20 T over 6 h is 80 T a day without a crew, about 114 with 20 workers.
+    // A hundredfold work keeps the rate and does not end within ten days.
+    const long = (workers: number) => ({ ...port(workers), price: toGrams({ ore: 2000 }),
+      totalMs: port(workers).totalMs * 100, noCrewMs: noCrewMs * 100 });
+    for (const perDay of [0.8, 40, 72, 80, 90, 110, 114]) {
+      for (const workers of [0, 20]) {
+        const { turns, works, stock } = advanceWorks([long(workers)], store({}, { ore: perDay }), 10 * DAY, DAY);
+        // Each run lasts at least what the start gives, less the minute of the stop.
+        const runs = turns.flatMap((turn, i) => turn.turn === 'stopped' && i ? [turn.atMs - turns[i - 1]!.atMs] : []);
+        if (runs.length) expect(Math.min(...runs), `${perDay} ${workers}`)
+          .toBeGreaterThanOrEqual((WORK_CREW_RUN_MINUTES - 1) * 60_000 - 100);
+        expect(turns.length, `${perDay} ${workers}`)
+          .toBeLessThanOrEqual(Math.ceil(2 * 10 * 1440 / (WORK_CREW_RUN_MINUTES - 1)));
+        // Nothing is ever taken from an empty store.
+        expect(grams(usedGramsTonnes(works[0]!), 'ore')).toBeLessThanOrEqual(Math.round((perDay * 10 - (stock.ore ?? 0)) * 1e6) + 1);
+      }
+    }
   });
 });

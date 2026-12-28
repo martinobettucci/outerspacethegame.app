@@ -544,6 +544,8 @@ describe('Public sales, sealed custody and title transfer', () => {
       for (const key of PREFABRICATION) expect(JSON.stringify(disclosure)).not.toContain(key);
       await buy(first, offer.id);
       expect(await row('SELECT done_ms,state,workers FROM works WHERE id=$1', [a])).toEqual(saved);
+      // The new owner keeps the suspension, not the crew of the seller (O5.42).
+      expect(await row('SELECT requested_workers FROM works WHERE id=$1', [a])).toEqual({ requested_workers: 0 });
       expect(await row('SELECT workers FROM works WHERE id=$1', [b])).toEqual({ workers: 4 });
       await expect(commandWork(pool, owner.id, port, a, { action: 'resume' })).rejects.toMatchObject({ code: 'forbidden' });
       expect(await commandWork(pool, first.id, port, b, { action: 'workers', workers: 0 })).toMatchObject({ workers: 0 });
