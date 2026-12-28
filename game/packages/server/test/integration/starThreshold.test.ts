@@ -66,7 +66,8 @@ describe('the draw', () => {
     const c = await pool.connect();
     try {
       await c.query('BEGIN');
-      await c.query('ALTER TABLE bodies DROP COLUMN star_flare_fraction');
+      // Later migrations watch this column. The rollback restores them.
+      await c.query('ALTER TABLE bodies DROP COLUMN star_flare_fraction CASCADE');
       await c.query(sql);
       const { rows: [n] } = await c.query(`SELECT
         (SELECT count(*) FROM bodies WHERE body_type='star')::int AS stars,

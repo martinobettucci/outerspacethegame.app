@@ -12006,4 +12006,10 @@ Keep a separate weather level on each existing circle. A probe can carry
 optics and a crewless service keeps some sight, so ordinary intelligence
 would overgrant access. Use the same chart intersections for every direct
 request. Leave all production readings with the owner, even on a world
-covered by a shared telescope. Database and played proofs are pending.
+covered by a shared telescope. The database cases pass at both speeds and
+the six played visits are seen.
+
+The replay of migration 118 failed since migration 150, whose watch of the
+probe journal hangs on the column that the test removes. The test now drops
+the watch with it and its rollback restores both. The twelve files that
+replay an old migration pass at both speeds.
