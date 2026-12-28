@@ -455,6 +455,7 @@ export const fr = {
     cardHandEmpty: 'Aucune carte de construction utilisable pour le moment.',
     perDay: '/jour',
     dryOn: 'épuisement le',
+    dryStopped: 'épuisement plus tard : le temps est arrêté',
     chooseRecipe:
       'Choisissez la production de cette industrie. Elle restera fixe jusqu’au prochain changement d’outillage.',
     recipeDeposit: 'gisement',
@@ -525,6 +526,7 @@ export const fr = {
     statsLimiting: 'Facteur limitant',
     statsService: 'service',
     graceBadge: 'Protection de la colonie jusqu’au',
+    graceStopped: 'Protection de la colonie : le temps est arrêté',
     graceHint: 'Cette colonie naissante est à l’abri des conquêtes et des bombardements.',
     statsPlanetRow: 'Planète (population)',
     statsStorageRow: 'Stockage',

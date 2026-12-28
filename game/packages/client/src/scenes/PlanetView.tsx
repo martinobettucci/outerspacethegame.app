@@ -43,7 +43,7 @@
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { formatDeadline } from '../i18n/devClock';
-import { scheduleCalendar } from '../hooks/devClock';
+import { scheduleCalendar, wallDeadline } from '../hooks/devClock';
 import { OrderAccount } from '../components/OrderAccount';
 import { formatPeople } from '../i18n/displayUnits';
 import { BuildingPost } from '../components/BuildingPost';
@@ -1028,7 +1028,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         {(d.dryAt || d.ratePerDay < 0) && (
                           <small>
                             {d.dryAt
-                              ? `${t.planet.dryOn} ${formatDeadline(lang, Date.parse(d.dryAt), false)}`
+                              ? wallDeadline(Date.parse(d.dryAt)) === null ? t.planet.dryStopped
+                                : `${t.planet.dryOn} ${formatDeadline(lang, Date.parse(d.dryAt), false)}`
                               : `${d.ratePerDay.toLocaleString(localeFor(lang))}${t.planet.perDay}`}
                           </small>
                         )}

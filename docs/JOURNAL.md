@@ -12583,3 +12583,12 @@ The full campaign remains.
 its `pnpm` function found itself instead of the program and never fell back to
 corepack. The game stayed closed from 12:57 to 13:00. The script now looks for
 a program only. The restart that followed had no `pnpm` on its path.
+
+## 2026-12-28 · Whole sentences while the clock is paused (O6.91)
+
+Every place that prints a due date or a wait was read again. Most are a
+label followed by « Paused », which reads well. Four were sentences: the
+next stage of the works, the colony grace, the day a store runs dry and the
+length of an auction. Each now has its own sentence, or drops its last
+words, while the clock is stopped. The first correction, by a delegated
+model, changed the text shown while the clock runs and was redone.

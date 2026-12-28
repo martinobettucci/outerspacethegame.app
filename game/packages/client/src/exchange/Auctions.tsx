@@ -11,6 +11,7 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { formatDeadline } from '../i18n/devClock';
+import { clockSetting } from '../hooks/devClock';
 import { levelMark } from '../i18n/catalogue';
 import { useState } from 'react';
 import { BadgeDollarSign, Gavel, History, ReceiptText, ShoppingBag, Tag } from 'lucide-react';
@@ -124,7 +125,7 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
       <span>{t.duration}</span>
       <select value={hours} onChange={(e) => setHours(Number(e.target.value) as ExchangeDuration)}>
         {AUCTION_HOURS.map((h) => <option value={h} key={h}>
-          {h} {t.gameHours} · {wallDuration(h, scale)} {t.realTime}
+          {h} {t.gameHours} · {wallDuration(h, scale)}{clockSetting()?.speed !== 0 && ` ${t.realTime}`}
         </option>)}
       </select>
     </label>}

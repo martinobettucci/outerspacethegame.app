@@ -3070,6 +3070,11 @@ language. Keep the accepted clock on every other instrument until the
 answer. A screen reader hears a setting or refusal, never every second.
 Keep the dial, the key and both languages within the glass on a phone.
 
+A label can stand before the lone word Paused. A sentence built around a
+date or a wait cannot: while the clock is stopped, the whole sentence
+changes (the next stage of the works, the colony grace, the day a store
+runs dry), in both languages.
+
 On a phone, a native range also moves by the finger's horizontal position.
 Every shared control (§14.4) refuses that second reading, so the arc or
 the track alone decides. Before this, a tap on the first stop chose ×1.

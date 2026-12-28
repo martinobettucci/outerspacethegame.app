@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§5, 8, 14.45, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
 import { DueTime } from './DueTime';
+import { useClockSetting } from '../hooks/devClock';
 import { AlertTriangle, CircleCheck } from 'lucide-react';
 import type { BuildingKey } from '@atg/shared';
 import { colonyLabels } from '../i18n/colonyLabels';
@@ -32,7 +33,8 @@ export function GracePlaque({ until }: { until: string }) {
         fontSize: 11,
       }}
     >
-      {planet.graceBadge} <DueTime lang={lang} at={until} seconds={false} year={false} />
+      {useClockSetting()?.speed === 0 ? planet.graceStopped
+        : <>{planet.graceBadge} <DueTime lang={lang} at={until} seconds={false} year={false} /></>}
     </span>
   );
 }
