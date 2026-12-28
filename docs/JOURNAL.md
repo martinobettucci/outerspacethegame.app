@@ -12280,7 +12280,12 @@ each stock line, repeated hours and catch-up. The edge tests cover hours
 24, 36 and 120. The unit suites pass for shared (3,132), server (3,915)
 and client (11,102). All 91 campaign configuration checks pass.
 
-Database checks at both clock speeds, the paid career and inspection of
-the two bridges remain pending. The four integration files cover orders,
-private requests, rights and the worker. Use the ground stage of the
-conquest career for the played visit described in the README.
+The database tests pass at both clock speeds, as do the six visits in the
+two languages, and their pictures have been reviewed. The four integration
+files cover orders, private requests, rights and the worker.
+
+The paid career first failed on the crossing. A Civil with people aboard
+calls only at worlds. No world lies on the 218.5 pc between Velix and Rysh,
+and a full small tank carries the loaded ship about 150 pc. The career now
+fits the larger tank, tops it up from a probe beside the port before the
+party boards, then crosses in one leg.
