@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 */
 /** @spec docs/BACKLOG.md#O1-94 | docs/VARIANTS.md */
 /** @verifies docs/BACKLOG.md#O1-94 | docs/VARIANTS.md */
 import { describe, expect, it } from 'vitest';
@@ -67,8 +68,9 @@ describe('docs/VARIANTS.md matches the catalogue', () => {
   });
 
   it('Printed plans: every plan is listed, true count in the title', () => {
-    const plans = Object.keys(GEAR).filter(isPlan)
-      .map((key) => buildingNames.en[key.slice('plan_'.length) as (typeof ALL_BUILDING_KEYS)[number]]);
+    // The three level limits of a design share its token.
+    const plans = Object.values(GEAR).filter((def) => def.design && def.designLevel === 1)
+      .map((def) => buildingNames.en[def.design!]);
     const { title, count } = section('Printed plans');
     const list = /in the hold\. ([^.]+)\. State/.exec(PAGE)?.[1]?.split(', ') ?? [];
     expect(list.sort()).toEqual(plans.sort());

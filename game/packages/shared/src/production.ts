@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
@@ -31,6 +32,7 @@
  * - la satisfaction de la population est évaluée à la matérialisation
  *   quotidienne (pas d'intégrale intra-jour).
  */
+import { landPower, type LandPower } from './artificialLand.js';
 import { generatorOutput, powerStop, type Generation } from './skyPower.js';
 import { industryEfficiency, POP_NEEDS_PER_1000_PER_DAY, storageBrake, TRACE_MINING_T_PER_DAY } from './formulas.js';
 import { GENERIC_MINE } from './genericMine.js';
@@ -99,6 +101,8 @@ export interface IndustryRate {
 export interface RatesInput {
   /** Sites with no recipe or posts. Current reading only. */
   generation?: Generation;
+  /** The energy of the artificial land, for the plots open now. */
+  land?: LandPower;
   /** An orbital platform has neither ore nor trace extraction. */
   artificial?:boolean;
   /** Gouvernance G ; 0 est le verrou explicite d'un monde sauvage. */
@@ -158,6 +162,8 @@ export interface RatesResult {
   maintained: number;
   /** Tonnes of each food that each people of the world eats (T/day). */
   eaten: Plates;
+  /** Does the artificial land have its power? Null on a world without any. */
+  landPowered: boolean | null;
   /** Drain de loitering SERVI par le stock, par fuel_x (T/jour). */
   hoverConsumption: Partial<Record<ResourceId, number>>;
   /** Survie d'équipage en survol SERVIE par le stock (T/jour), la nourriture
@@ -601,6 +607,15 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
     parts: popNeeds.parts * table.awake * table.maintained,
   };
 
+  // @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4
+  // After the residents and before the ships. All of it, or nothing at all.
+  let landPowered: boolean | null = null;
+  if (input.land) {
+    const { buildingId, cells } = input.land;
+    landPowered = landPower(input.land, input.stocks.fuel_cells ?? 0).on && offer('fuel_cells', cells) >= cells - EMPTY;
+    post('fuel_cells', landPowered ? cells : 0, false, only({ kind: 'building', id: buildingId }));
+  }
+
   // Drain de loitering des coques en survol (GB §7) : après les consommations
   // de la population, même règle « puise si stock > 0 OU arrivage ».
   const hoverConsumption: Partial<Record<ResourceId, number>> = {};
@@ -683,6 +698,7 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
     forgedLacks: table.lacks,
     maintained: table.maintained,
     eaten: table.eaten,
+    landPowered,
     hoverConsumption,
     hoverSurvivalConsumption,
     hoverFed,

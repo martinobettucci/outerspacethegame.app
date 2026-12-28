@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
@@ -141,7 +142,7 @@ import {
   NATALITY_BY_RESIDENTIAL,
   survivalDrainMult,
   GEAR,
-  afterGearRemoval, containersUsedTotal,
+  afterGearRemoval, armourAt, containersUsedTotal,
   HULLS,
   type HullSize,
   SHIELD_KINDS,
@@ -174,6 +175,7 @@ import { dispatchFlight, settleAnchorTransfer, shipPosition } from '../services/
 import { maybeGrantFreeColonizer } from '../services/planets.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { dayMs, finishSite, schoolClock } from '../services/works.js';
+import { lastLevelPaid } from '../services/demolitionAccount.js';
 import { settleConversion } from '../services/conversions.js';
 import { deliverOrder, releasePaidFoundry, workStep } from '../services/orderDelivery.js';
 import { settleStore } from '../services/shipWorks.js';
@@ -702,13 +704,27 @@ export const demolitionComplete: EventHandler = async (client, event) => {
   const buildingId = String(event.payload.buildingId ?? '');
   if (!buildingId) return;
   const { rows: target } = await client.query(
-    "SELECT body_id,key,config FROM buildings WHERE id=$1 AND status='demolishing' FOR UPDATE",
+    "SELECT b.body_id,b.key,b.level,b.config,w.climate FROM buildings b JOIN bodies w ON w.id=b.body_id WHERE b.id=$1 AND b.status='demolishing' FOR UPDATE OF b",
     [buildingId],
   );
   if (!target[0] || await deferSiegeEvent(client, event, target[0].body_id)) return;
   await keepRetoolMark(client, target[0].body_id, target[0].config?.lastInstantRetoolMs);
   if (['warehouse','market'].includes(target[0].key)) {
     await voidExchangeBuilding(client, buildingId, event.dueAt.getTime());
+  }
+  // @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4. One plot of the
+  // artificial land is gone. The levels under it stay, with their damage.
+  const downTo = Number(target[0].config?.downTo ?? 0);
+  if (downTo > 0) {
+    const { rest } = lastLevelPaid(target[0].key, target[0].level, target[0].config, target[0].climate);
+    await client.query(
+      `UPDATE buildings SET status='active',completes_at=NULL,level=$2,combat_hp=greatest(1,combat_hp-$3),
+         condition_revision=condition_revision+1,
+         config=(config-'downTo'-'worksMs'-'worksFrom')||jsonb_build_object('investedPaid',$4::jsonb)
+       WHERE id=$1`,
+      [buildingId, downTo, armourAt(target[0].level) - armourAt(downTo), JSON.stringify(rest)]);
+    await recomputePlanetRates(client, target[0].body_id, event.dueAt.getTime());
+    return;
   }
   const { rows } = await client.query(
     `DELETE FROM buildings WHERE id = $1 AND status = 'demolishing'

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
@@ -13,7 +14,7 @@
  * les arêtes marquées [TUNE-GAP] ci-dessous sont des propositions,
  * listées dans TECH_TUNE_GAPS et en attente d'un tour d'équilibrage.
  *
- * Canon intangible : telescope, probe_pad, depot, mine, solar_field, wind_turbine, colony_program ET
+ * Canon intangible : telescope, probe_pad, depot, mine, solar_field, wind_turbine, artificial_land, colony_program ET
  * spaceport ne sont JAMAIS masqués par le seed (garantie du démarrage,
  * GB §18/§19 ; spaceport ajouté par la réforme colonisation anti-soft-lock,
  * décision responsable 2026-07-24 — tout monde possédable peut toujours
@@ -69,7 +70,7 @@ const b = (key: BuildingKey, prerequisites: readonly TechNodeKey[]): TechNodeDef
   tier: BUILDINGS[key].tier,
   prerequisites,
   politics: BUILDINGS[key].politics,
-  neverMasked: ['telescope', 'probe_pad', 'depot', 'mine', 'spaceport', 'solar_field', 'wind_turbine'].includes(key),
+  neverMasked: ['telescope', 'probe_pad', 'depot', 'mine', 'spaceport', 'solar_field', 'wind_turbine', 'artificial_land'].includes(key),
   unlockCost: BUILDINGS[key].unlockCost,
 });
 
@@ -91,6 +92,8 @@ const NEVER_CAPPED = new Set<TechNodeKey>([
   'mine',
   'solar_field',
   'wind_turbine',
+  // The size of the world caps it, never the seed.
+  'artificial_land',
   'colony_program',
 ]);
 
@@ -200,6 +203,7 @@ export const TECH_NODES: Record<TechNodeKey, TechNodeDef> = {
   // Append after existing draws. Inserting a T0 above would reroll every later study.
   solar_field: b('solar_field', []),
   wind_turbine: b('wind_turbine', []),
+  artificial_land: b('artificial_land', []),
   ...(Object.fromEntries(ACCESSORY_NODES.map(a)) as Record<AccessoryNodeKey, TechNodeDef>),
 };
 

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @verifies docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
@@ -5,7 +6,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import {
-  ALL_BUILDING_KEYS, ALL_RESOURCE_IDS, BUILD_HOURS_BY_LEVEL, BUILDINGS, purposeOf, resolveCost, type BuildingKey,
+  ALL_BUILDING_KEYS, ALL_RESOURCE_IDS, buildHours, BUILDINGS, purposeOf, resolveCost, type BuildingKey,
 } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { durationPair } from '../hooks/durations';
@@ -59,7 +60,7 @@ describe('LevelUpReview', () => {
           expect(words('.unlock-confirm'), where).toContain(amount!.toLocaleString('en-US'));
           expect(resource).toBeTruthy();
         }
-        expect(words('.unlock-review'), where).toContain(durationPair(BUILD_HOURS_BY_LEVEL[level]! * 3_600_000, 1, 'en').replace(/\s/gu, ' '));
+        expect(words('.unlock-review'), where).toContain(durationPair(buildHours(key, level + 1) * 3_600_000, 1, 'en').replace(/\s/gu, ' '));
         expect(pay, where).not.toHaveBeenCalled();
         await screen.press(screen.all('.unlock-cancel')[0]!);
         expect(close, where).toHaveBeenCalledTimes(1);

@@ -80,3 +80,8 @@
 .ls-card-body .purpose-line {
   line-height: 1.25;
 }
+
+/* @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_SYSTEM_APP.md §14.183 */
+.schema-note {
+  padding-block-start: 6px;
+}

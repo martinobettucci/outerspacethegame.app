@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @verifies docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @verifies docs/BACKLOG.md#O6-71 | docs/MANUAL_PLAN.md §5 */
@@ -129,9 +130,9 @@ describe('French capitals', () => {
 
 describe('A French name after « de »', () => {
   it('loses the vowel of « de » before a vowel, and keeps it before « hangar »', () => {
-    expect(term('fr', 'plan_warehouse')).toBe('plan d’entrepôt');
-    expect(term('fr', 'plan_residential')).toBe('plan d’habitations');
-    expect(term('fr', 'plan_mine')).toBe('plan de mine');
+    expect(term('fr', 'plan_warehouse')).toBe('plan d’entrepôt\u00a0N1');
+    expect(term('fr', 'plan_residential')).toBe('plan d’habitations\u00a0N1');
+    expect(term('fr', 'plan_mine')).toBe('plan de mine\u00a0N1');
     expect(frenchOf('eau')).toBe('d’eau');
     expect(frenchOf('hangar')).toBe('de hangar');
   });

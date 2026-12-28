@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.135 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 | docs/DESIGN_GUIDE.md §5.1 */
@@ -57,6 +58,8 @@ export interface GearDef {
   freightOnly?: boolean;
   /** Single-use plan issued from this learned node. */
   design?: BuildingKey;
+  /** Level limit of the world that printed it. */
+  designLevel?: 1 | 2 | 3;
   note: string;
 }
 
@@ -106,22 +109,29 @@ function enhanced(base: GearDef): GearDef {
 
 export const PLAN_PRINT_HOURS=6
 export const PLAN_DESIGNS=(Object.keys(BUILDINGS) as BuildingKey[]).filter(key=>!isProgramme(key))
-export const planStockKey=(building:BuildingKey)=>'plan_'+building
+/** A schema carries the level limit of the world that printed it. The key alone
+ * travels in holds, stores and offers, so the level is part of the key. */
+export const SCHEMA_LEVELS=[1,2,3] as const
+export type SchemaLevel=(typeof SCHEMA_LEVELS)[number]
+export const planStockKey=(building:BuildingKey,level:SchemaLevel=1)=>'plan_'+building+(level>1?'_l'+level:'')
 
 /** A print becomes an individual freight article when its fabrication
  * completes. A research entry itself never leaves the originating world. */
 const transferableDesigns:Record<string,GearDef>=Object.fromEntries(
-  PLAN_DESIGNS.map(design=>{
-    const key=planStockKey(design)
+  PLAN_DESIGNS.flatMap(design=>SCHEMA_LEVELS.map(designLevel=>{
+    const key=planStockKey(design,designLevel)
     const plate:GearDef={
-      key, design, kind:'accessory',slot:'cargo',fabricator:'spaceport',
+      key, design, designLevel, kind:'accessory',slot:'cargo',fabricator:'spaceport',
       freightOnly:true, fabricationCost:BUILDINGS[design].unlockCost,
       fabricationHours:PLAN_PRINT_HOURS,installCost:{},installHours:0,
-      note:'One use in Technology DNA on an eligible world. Pay for construction separately.',
+      note:'One use in Technology DNA on an inhabited world. Pay for construction separately.',
     }
     return [key,plate]
-  })
+  }))
 )
+
+/** The level limit that a schema carries, or null for any other article. */
+export const schemaLevel=(key:string):SchemaLevel|null=>transferableDesigns[key]?.designLevel??null
 
 export const GEAR: Record<string, GearDef> = {
   ...transferableDesigns,

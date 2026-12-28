@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -6,7 +7,7 @@
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, it, expect } from 'vitest';
-import { PLAN_PRINT_HOURS, BUILDINGS, planetTechAvailability } from '@atg/shared';
+import { PLAN_PRINT_HOURS, BUILDINGS, planetTechAvailability, planStockKey } from '@atg/shared';
 import { createTestPool, staffServices, LUCK_PEPPER } from './helpers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import {
@@ -32,9 +33,15 @@ async function player() {
   });
   return { id: p.playerId, body: p.spawn.starterPlanetId, ship: p.spawn.cargoShipId };
 }
+/** The key of a mine schema printed here: it carries the limit of this world. */
+async function printed(p: { id: string; body: string }) {
+  const { tech } = await planetDetail(pool, p.id, p.body);
+  return planStockKey('mine', tech.maxLevel.mine as 1 | 2 | 3);
+}
+/** Every level of a design. */
 async function copies(body: string, design = 'plan_mine') {
   const { rows } = await pool.query(
-    'SELECT id FROM planet_items WHERE body_id=$1 AND item_key=$2 ORDER BY created_at,id',
+    "SELECT id FROM planet_items WHERE body_id=$1 AND item_key ~ ('^'||$2||'(_l[23])?$') ORDER BY created_at,id",
     [body, design],
   );
   return rows.map((r) => r.id as string);
@@ -96,15 +103,16 @@ describe('A plan travels as a single freight article', () => {
     const after = await planetDetail(pool, p.id, p.body);
     expect(after.tech.plans.mine).toBe(1);
     expect(after.tech.unlocked).toContain('mine');
-    await expect(disassembleGear(pool, p.id, p.body, 'plan_mine')).rejects.toMatchObject({
+    const key = await printed(p);
+    await expect(disassembleGear(pool, p.id, p.body, key)).rejects.toMatchObject({
       code: 'not_available',
     });
     await expect(useBuildingPlan(pool, p.id, p.body, 'mine')).rejects.toMatchObject({
       code: 'already_unlocked',
     });
-    await loadItemCargo(pool, p.id, p.ship, 'plan_mine');
+    await loadItemCargo(pool, p.id, p.ship, key);
     expect(await copies(p.body)).toHaveLength(0);
-    await unloadItemCargo(pool, p.id, p.ship, 'plan_mine');
+    await unloadItemCargo(pool, p.id, p.ship, key);
     expect(await copies(p.body)).toEqual([id]);
   });
   it('must have local knowledge, a planetary port and a suitable surface', async () => {
@@ -244,9 +252,9 @@ describe('A plan travels as a single freight article', () => {
     const before = await listPlanetGear(racingPool, p.id, p.body);
     expect(completed).toBe(true);
     expect(before.items).toEqual([]);
-    expect(before.fabricating.map((row) => row.itemKey)).toEqual(['plan_mine']);
+    expect(before.fabricating.map((row) => row.itemKey)).toEqual([await printed(p)]);
     const after = await listPlanetGear(pool, p.id, p.body);
-    expect(after.items).toEqual([{ itemKey: 'plan_mine', count: 1 }]);
+    expect(after.items).toEqual([{ itemKey: await printed(p), count: 1 }]);
     expect(after.fabricating).toEqual([]);
   });
 

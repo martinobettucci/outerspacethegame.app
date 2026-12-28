@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 */
@@ -263,7 +264,7 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await press(page, bridge, 'en', ark, true, (follow) => follow.click());
   await openTab(helm(ark), 'Systems');
   await expect(desk).toContainText('0 orders', { timeout: 60_000 });
-  await expect(desk.locator('.carrier-ledger')).toContainText('depot plan ×1');
+  await expect(desk.locator('.carrier-ledger')).toContainText('depot plan L1 ×1');
   await expect(desk).toContainText('Light turret · L1 ×1');
   await wheelTo(rooms);
   await shot('03-vehicle-stored');

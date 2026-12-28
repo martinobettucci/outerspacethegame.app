@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
@@ -102,7 +103,9 @@ export const AUDIO_BGM: Record<BgmContext, string> = {
   planet: 'planet',
 };
 
-export const AUDIO_AMBIENCE = Object.fromEntries(ALL_BUILDING_KEYS.map((k) => [k, k])) as Record<
+/** A building without a recording of its own borrows one that fits its machines. */
+const BORROWED: Partial<Record<BuildingKey, BuildingKey>> = { artificial_land: 'waterworks' };
+export const AUDIO_AMBIENCE = Object.fromEntries(ALL_BUILDING_KEYS.map((k) => [k, BORROWED[k] ?? k])) as Record<
   BuildingKey,
   string
 >;
@@ -244,6 +247,8 @@ export const LOOP_LOUDNESS: Readonly<
   gate: [-24.1, -15.3],
   orbital: [-24.1, -14.5],
   dome: [-26.0, -16.1],
+  // The recording of the water plant.
+  artificial_land: [-22.0, -12.7],
   artificial_planet_yard: [-24.5, -10.3],
   casino: [-22.9, -4.6],
   clinic: [-23.2, -10.3],

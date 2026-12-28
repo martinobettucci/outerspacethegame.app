@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
+<!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -1340,6 +1341,17 @@ and the graph which applies a share to those still working. Read the
 warning threshold from the shared rules. Lead to the workshop, explain
 overhauls and new builds and say whose children the birth figures count.
 
+## 10.158 — Inside the water plant (O1.59)
+
+In both languages extend the page of the interiors. Follow the water from
+the feeds to the loading arm, say how to tell both recipes apart by their
+vessels and the return bend, and read a glass, the curtain and the beam.
+Explain each stop by what the hall shows: nobody, an empty feed, full
+tanks, works, a refit or damage. Say which object opens the stock, the
+recipe, the pace, the crew and the level, and that a click on the picture
+changes nothing by itself. Take the days shown by a feed glass, the
+ingredients and the crew from the shared rules. Give no undiscovered name.
+
 ## 10.159 — Meeting in deep space (O3.15)
 
 From a direct conversation explain offering a meeting, answering or
@@ -1356,13 +1368,12 @@ the number docked cross the channel. Give the way home, even without
 escorts. Keep the limits, distance, window and supply interval in shared.
 Cover these readings and the help link in English and French.
 
-## 10.158 — Inside the water plant (O1.59)
+## 10.160 — Artificial land and plans (O5.40)
 
-In both languages extend the page of the interiors. Follow the water from
-the feeds to the loading arm, say how to tell both recipes apart by their
-vessels and the return bend, and read a glass, the curtain and the beam.
-Explain each stop by what the hall shows: nobody, an empty feed, full
-tanks, works, a refit or damage. Say which object opens the stock, the
-recipe, the pace, the crew and the level, and that a click on the picture
-changes nothing by itself. Take the days shown by a feed glass, the
-ingredients and the crew from the shared rules. Give no undiscovered name.
+Two passages in both languages, in the colony chapter, and one entry in the building guide.
+
+**Artificial land.** What the platform is, one per world and outside the plots. The last level for each size and the two kinds of world that refuse it. The time of each level and the goods taken as the works advance. The marks A1 to A3 and the three ways to pick a plot. What its plots refuse. The cells used by each open plot, where to read the time left, what stops without power, what is kept and what starts it again. The dismantling, one level at a time, and the empty plot it asks for. What Machinery shows.
+
+**Plans.** How to read the level of a plan. What a world can read and where it can then build. The limit given by the plan and how a better one raises it. The technologies still required. What needs natural ground. What the screen says before a purchase or a reading.
+
+Take the levels, hours, cells and shares from the shared rules (`codex/landCopy.ts`). The help button of the panel opens the first passage. Name no design that a world lacks: the reader meets it in the tree or at the market.

@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 import type * as T from 'three';
 import { Atelier, paint as enamel } from './atelier';
 import { padSpur, padCollar, deckScale } from './orbitalPlatform';
 import { servicePier, type Field } from './planetRelief';
-import { onLot } from '../lots';
+import { allPlots, onLot, shoreLand } from '../lots';
+import { quayReserve } from './quay';
 
 function caisson() {
   const frame = new Atelier(16, 3.8);
@@ -30,21 +32,29 @@ function caisson() {
 export type ParcelPoint = { x: number; z: number };
 export function moorings(grid: Field, artificial: boolean, count: number) {
   const uniform = artificial ? deckScale(grid.cols, grid.rows) : 1;
-  return Array.from({ length: count }, (_, i) =>
-    artificial ? padSpur(i, uniform) : servicePier(grid, i),
-  );
+  if (artificial) return Array.from({ length: count }, (_, i) => padSpur(i, uniform));
+  const free: ParcelPoint[] = [];
+  for (let i = 0; free.length < count; i++) {
+    const berth = servicePier(grid, i);
+    if (quayReserve(grid, berth.x, berth.z)) free.push(berth);
+  }
+  return free;
 }
 
-/** The slot of each building: its own lot, or a service pier after the lots.
- * A record outside the grid has no place to stand. It is left out, so that the
- * rest of the colony is still drawn. */
-export function boardPlan<B extends { tileIndex: number | null }>(buildings: readonly B[], tiles: number) {
+/** The slot of each building: its own plot, natural or artificial, then the
+ * service piers, then the structure that carries the artificial plots. A record
+ * outside the plots has no place to stand. It is left out, so that the rest of
+ * the colony is still drawn. */
+export function boardPlan<B extends { key?: string; tileIndex: number | null; status?: string; level?: number; upgradeTo?: number | null }>(buildings: readonly B[], tiles: number) {
+  const ground = allPlots(buildings, tiles), land = shoreLand(buildings);
   const plan = new Map<number, B>();
   for (const b of buildings)
-    if (onLot(b.tileIndex, tiles)) plan.set(b.tileIndex, b);
-  const extra = buildings.filter((b) => b.tileIndex === null);
-  extra.forEach((b, i) => plan.set(tiles + i, b));
-  return { plan, piers: extra.length };
+    if (onLot(b.tileIndex, ground)) plan.set(b.tileIndex, b);
+  const moored = buildings.filter((b) => b.tileIndex === null && b !== land);
+  moored.forEach((b, i) => plan.set(ground + i, b));
+  const landSlot = land ? ground + moored.length : -1;
+  if (land) plan.set(landSlot, land);
+  return { plan, piers: moored.length, moored, ground, land, landSlot };
 }
 
 /** The centre of the octagonal deck is a target even between the struts
@@ -60,13 +70,14 @@ export function placeParcel(
   piers: readonly ParcelPoint[],
   i: number,
   artificial: boolean,
+  shore: readonly ParcelPoint[] = [],
 ) {
-  const pos = grid.sites[i];
+  const pos = grid.sites[i] ?? shore[i - grid.sites.length];
   if (pos) {
     mesh.position.set(pos.x, 0, pos.z);
     return;
   }
-  const pier = i - grid.sites.length;
+  const pier = i - grid.sites.length - shore.length;
   const berth = piers[pier];
   if (!berth) return;
   mesh.position.set(berth.x, pierDeck, berth.z);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
 import { useId } from 'react';
@@ -20,6 +21,8 @@ export interface PlanReaderProps {
   stock: number;
   /** Localized explanation. When present, it blocks reading. */
   reason?: string;
+  /** What the plan carries and what reading it brings to this world. */
+  facts?: readonly string[];
   /** Full cost of placing one building, with localized material labels. */
   placement: readonly PlacementCost[];
   /** Opens the unlock review. Nothing is spent by this call. */
@@ -110,6 +113,7 @@ export function PlanReader({
   stock,
   reason,
   placement,
+  facts = [],
   onReview,
 }: PlanReaderProps) {
   const id = useId();
@@ -140,6 +144,8 @@ export function PlanReader({
       <p className="plan-reader__status" id={`${id}-status`} role="status">
         {status === 'blocked' ? reason : copy.status[status]}
       </p>
+
+      {facts.length > 0 && <ul className="plan-reader__facts">{facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>}
 
       <h4 className="plan-reader__cost-title">{copy.cost}</h4>
       <dl className="plan-reader__cost">

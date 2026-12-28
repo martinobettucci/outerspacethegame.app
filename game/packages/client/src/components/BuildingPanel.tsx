@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -42,6 +43,9 @@
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.2 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { gearPicture } from './gearPicture';
+import { DarkPlot, LandDesk } from './LandDesk';
+import { landLabels } from '../i18n/landLabels';
 import { OrderAccount } from './OrderAccount';
 import { yardExitOf } from '@atg/shared';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -86,7 +90,8 @@ import {
   X,
 } from 'lucide-react';
 import {
-  isGenerator,
+  ARTIFICIAL_LAND,
+  runsAlone,
   accessoryNode,
   percentSign,
   technologySubject,
@@ -194,6 +199,7 @@ export function BuildingPanel({
   workforceAssignable,
   workforceAssigned,
   maxLevelBySeed,
+  openSite,
   onApply,
   onSaveMarketSlot,
   onSeedAmm,
@@ -266,6 +272,8 @@ export function BuildingPanel({
   workforceAssignable: number;
   workforceAssigned: number;
   maxLevelBySeed: number;
+  /** Selects another building of this world. */
+  openSite?: (id: string) => void;
   onApply: (settings: {
     workforce?: number;
     runPct?: number;
@@ -545,7 +553,7 @@ export function BuildingPanel({
         {onAbandon && <WorkActions work={building.works} lang={lang} name={siteName(lang, building)}
           onOrder={onWork} onAbandon={onAbandon} busy={workBusy} />}
         {world && onWork && <CrewEditor key={building.works.id + (building.works.state === 'suspended' ? '-paused' : '')}
-          work={building.works} world={world} onOrder={onWork} busy={workBusy} lang={lang} scale={scale} />}
+          work={building.works} building={building.key} world={world} onOrder={onWork} busy={workBusy} lang={lang} scale={scale} />}
       </>}
 
       {building.status === 'retooling' && (
@@ -586,8 +594,11 @@ export function BuildingPanel({
       {post}
       {generator && <GeneratorPanel site={generator} lang={lang}
         onRun={building.status === 'active' ? pct => onApply({ runPct: pct }) : undefined} />}
-      {!isGenerator(building.key) && <ServiceReading building={building} world={world} />}
-      {!isIndustry && !isGenerator(building.key) && building.status==='active'&&
+      {building.status === 'unpowered' && <DarkPlot world={world} lang={lang}
+        locate={world?.land?.buildingId && openSite ? () => openSite(world.land!.buildingId!) : undefined} />}
+      {building.key === ARTIFICIAL_LAND && world && <LandDesk world={world} lang={lang} />}
+      {!runsAlone(building.key) && <ServiceReading building={building} world={world} />}
+      {!isIndustry && !runsAlone(building.key) && building.status==='active'&&
         <ServiceShift current={building.workforce} optimal={building.workforceOptimal}
          rule={serviceRule(building.key)} pooled={(building.service?.standby??0)>=.05
            ||(world?.buildings.filter(b=>b.key===building.key&&b.status==='active').length??1)>1}
@@ -1111,7 +1122,7 @@ export function BuildingPanel({
                     <img
                       className="cmd-fabrication-portrait"
                       alt=""
-                      src={'/generated/models/gear-' + d.key + '.webp'}
+                      src={gearPicture(d.key)}
                       width={64}
                       height={64}
                       loading="lazy"
@@ -1581,7 +1592,8 @@ export function BuildingPanel({
           disabled={building.status === 'demolishing'||building.status === 'occupied'||!!building.condition?.repairDueAt}
         >
           <Trash2 size={13} aria-hidden />
-          {t.planet.demolish}
+          {building.key === ARTIFICIAL_LAND
+            ? landLabels[lang].dismantleLevel(levelMark(lang, building.level)) : t.planet.demolish}
         </button>
       </div>}
     </section>

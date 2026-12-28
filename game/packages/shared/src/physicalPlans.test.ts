@@ -1,16 +1,17 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import { describe, it, expect } from 'vitest';
 import { compareShipping } from './balance/planEconomics.js';
 import { HULLS, containersUsedTotal } from './ships.js';
 import { BUILDINGS } from './buildings.js';
-import { GEAR, PLAN_DESIGNS, PLAN_PRINT_HOURS, planStockKey } from './items.js';
+import { GEAR, PLAN_DESIGNS, PLAN_PRINT_HOURS, SCHEMA_LEVELS, planStockKey } from './items.js';
 import { PROJECTS } from './civil.js';
 import { resolveCost } from './resources.js';
 
 describe('one physical copy per ordinary design', () => {
-  it('excludes the two projects and does not change ordinary catalogue keys', () => {
+  it('excludes the two projects and has one key for each level limit', () => {
     expect([...PLAN_DESIGNS, ...PROJECTS].sort()).toEqual(Object.keys(BUILDINGS).sort());
-    expect(PLAN_DESIGNS.map(planStockKey)).toEqual(
+    expect(PLAN_DESIGNS.flatMap((design) => SCHEMA_LEVELS.map((level) => planStockKey(design, level)))).toEqual(
       Object.values(GEAR)
         .filter((g) => g.design)
         .map((g) => g.key),

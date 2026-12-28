@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -87,6 +89,24 @@ describe('unlockBrief', () => {
     expect(unlockBrief(world(place as never), 'workshop', 'plan')).toMatchObject({ plans: 0, payable: false });
   });
 
+  it('puts a foreign design on the shore only, and reads the best plan held', () => {
+    const land = site('artificial_land', null, { id: 'land', level: 2 });
+    const shore = { limit: 2, buildingId: 'land', plots: 2, used: 0, powered: true, cutAt: null, upkeepCells: 8, restartCells: 1, outAt: null };
+    const tech = { available: ['mine', 'depot', 'artificial_land'], plans: { workshop: 3 }, schemas: { workshop: { 1: 2, 2: 1 } } };
+    const open = unlockBrief(world(place as never, { tech, buildings: [land], land: shore } as never), 'workshop', 'plan');
+    expect(open).toMatchObject({ payable: true, waits: [], site: { kind: 'shore', free: 2, total: 2 }, schema: { level: 2 } });
+    expect(open.schema!.lines('en')).toContain('Only on artificial land here.');
+    const bare = unlockBrief(world(place as never, { tech, land: { ...shore, buildingId: null, plots: 0 } } as never), 'workshop', 'plan');
+    expect(bare.waits).toEqual(['shore']);
+    const none = unlockBrief(world(place as never, { tech, land: null } as never), 'workshop', 'plan');
+    expect(none.waits).toContain('never');
+  });
+
+  it('agrees again when another plan would be read', () => {
+    const at = (schemas: object) => termsOf(unlockBrief(world(place as never, { tech: { available: ['mine'], plans: { workshop: 1 }, schemas: { workshop: schemas } } }), 'workshop', 'plan'));
+    expect(at({ 1: 1 })).not.toBe(at({ 3: 1 }));
+  });
+
   it('needs a military district for a unit and a spaceport for colonizers', () => {
     const rich = { ore: 999, steel_l: 999, fuel_cells: 999 };
     const open = { tech: { unlocked: ['mine', 'workshop'] } };
@@ -131,7 +151,7 @@ describe('unlockBrief', () => {
   });
 
   it.each([
-    [{ available: [] }, { why: 'dna' }, 'This world cannot learn this technology.'],
+    [{ available: [] }, { why: 'dna' }, 'The DNA of this world lacks this technology.'],
     [{ maskAllowed: [] }, { why: 'governance' }, 'The government of this world does not allow it.'],
     [{ unlocked: [] }, { why: 'prerequisite', needs: ['mine'] }, 'First unlock: Mine.'],
   ])('explains what forbids the unlock %#', (tech, bar, words) => {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -15,6 +16,8 @@ import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 import { PlanReader } from '../plans/PlanReader';
+import { foreignCap, foreignCount, heldSchemas, placeLines, readerLines, schemaHere } from '../plans/schemaHere';
+import { landLabels } from '../i18n/landLabels';
 import { UnlockReview } from '../unlock/UnlockReview';
 import { FirstMineNotice } from './FirstMineNotice';
 import { currentPlan, pressCopy, acceptsSurface, type PlanLanguage } from '../plans/designs';
@@ -41,6 +44,7 @@ import {
   GitBranch,
   LockKeyhole,
   Puzzle,
+  ScrollText,
   Shield,
   Sparkles,
   X,
@@ -48,7 +52,11 @@ import {
 import {
   ALL_TECH_KEYS,
   CLIMATE_CRYSTAL,
+  ARTIFICIAL_LAND,
   BUILDINGS,
+  PLAN_DESIGNS,
+  type BuildingKey,
+  type SchemaLevel,
   discountedUnlockCost,
   GEAR,
   TECH_NODES,
@@ -186,12 +194,16 @@ function canPay(planet: PlanetDetail, node: TechNodeKey): boolean {
 
 function nodeState(planet: PlanetDetail, key: TechNodeKey): TechState {
   if (key === 'wind_turbine' && !acceptsSurface(planet, key)) return 'no-wind';
-  if (!planet.tech.available.includes(key)) return 'dna-absent';
+  if (key === ARTIFICIAL_LAND && !acceptsSurface(planet, key)) return 'no-shore';
+  const lacking = !planet.tech.available.includes(key);
+  // A plan held here opens a design that the DNA lacks.
+  if (lacking && !currentPlan(planet, key)) return 'dna-absent';
   if (planet.tech.unlocked.includes(key)) return 'unlocked';
   if (!planet.tech.maskAllowed.includes(key)) return 'governance-blocked';
   if (TECH_NODES[key].prerequisites.some((prerequisite) => !planet.tech.unlocked.includes(prerequisite))) {
     return 'prereq-blocked';
   }
+  if (lacking) return 'readable';
   if (isProgramme(key)) return projectData(planet, key).blocked ? 'resource-blocked' : 'unlockable';
   return canPay(planet, key) ? 'unlockable' : 'resource-blocked';
 }
@@ -205,6 +217,7 @@ function NodeGlyph({ kind }: { kind: (typeof TECH_NODES)[TechNodeKey]['kind'] })
 
 function StateGlyph({ state }: { state: TechState }) {
   if (state === 'unlocked') return <Check size={12} aria-hidden />;
+  if (state === 'readable') return <ScrollText size={12} aria-hidden />;
   if (state === 'unlockable') return <Sparkles size={12} aria-hidden />;
   if (state === 'resource-blocked') return <Coins size={12} aria-hidden />;
   if (state === 'prereq-blocked') return <GitBranch size={12} aria-hidden />;
@@ -223,7 +236,8 @@ export function TechTree({
   /** Sends the order once the review is confirmed. Throws when it is refused. */
   onUnlock: (node: TechNodeKey) => Promise<void> | void;
   lang?: PlanLanguage;
-  readPlan?: (node: TechNodeKey) => Promise<void>;
+  /** The copy named in the review, never a better or worse one. */
+  readPlan?: (node: TechNodeKey, level?: SchemaLevel) => Promise<void>;
   onClose: () => void;
 }) {
   const noticeLang = usePanelLanguage(lang);
@@ -240,7 +254,7 @@ export function TechTree({
     return (
       BUILT_KEYS.find(
         (key) =>
-          !!currentPlan(planet, key) && ['unlockable', 'resource-blocked'].includes(states.get(key) ?? ''),
+          !!currentPlan(planet, key) && ['unlockable', 'resource-blocked', 'readable'].includes(states.get(key) ?? ''),
       ) ??
       BUILT_KEYS.find((key) => states.get(key) === 'unlockable') ??
       planet.tech.unlocked.findLast((key) => BUILT_KEYS.includes(key)) ??
@@ -294,7 +308,10 @@ export function TechTree({
     ...accessories,
   ]);
   const unlockedCount = ALL_TECH_KEYS.filter((key) => states.get(key) === 'unlocked').length;
-  const dnaCount = planet.tech.available.length;
+  const dnaCount = planet.tech.available.length - foreignCount(planet);
+  const heldHere = selectedPlan && heldSchemas(planet, selectedPlan.design);
+  const gain = selectedPlan && heldHere && schemaHere(planet, selectedPlan.design, heldHere.reads).gain;
+  const learnedCap = foreignCap(planet, selectedKey);
 
   const submitUnlock = () => {
     if (selectedState !== 'unlockable') return;
@@ -306,7 +323,7 @@ export function TechTree({
   const payUnlock = async () => {
     if (!review) return;
     const { node, withPlan } = review;
-    if (withPlan) await readPlan?.(node);
+    if (withPlan) await readPlan?.(node, heldSchemas(planet, node as BuildingKey)?.reads);
     else await onUnlock(node);
     setMessage(withPlan ? { learned: node } : { accepted: node });
   };
@@ -362,7 +379,7 @@ export function TechTree({
                 <span>{legends.t0RootsT5Singularities}</span>
               </div>
               <ul className="tech-tree-legend" aria-label={legends.technologyStates}>
-                {(Object.keys(stateCopy) as TechState[]).filter(s => s !== 'no-wind' || planet.civil?.artificial).map((state) => (
+                {(Object.keys(stateCopy) as TechState[]).filter(s => s === 'no-wind' ? planet.civil?.artificial : s !== 'no-shore' || planet.land === null).map((state) => (
                   <li key={state} data-state={state}>
                     <StateGlyph state={state} />
                     {stateCopy[state].short}
@@ -506,12 +523,13 @@ export function TechTree({
                 key={selectedKey}
                 {...selectedPlan}
                 title={displayName(selectedKey)}
+                facts={readerLines(planet, selectedPlan.design, noticeLang)}
                 reason={
                   !acceptsSurface(planet, selectedPlan.design)
                     ? copy.invalid
-                      : selectedState === 'unlockable' || selectedState === 'resource-blocked'
+                      : ['unlockable', 'resource-blocked', 'readable'].includes(selectedState) || (selectedState === 'unlocked' && gain)
                         ? undefined
-                        : stateCopy[selectedState].description
+                        : selectedState === 'unlocked' ? landLabels[noticeLang].schema.nothing : stateCopy[selectedState].description
                 }
                 onReview={() => {
                   setMessage(null);
@@ -541,6 +559,14 @@ export function TechTree({
                   <>
                     <strong>{stateCopy[selectedState].title}</strong>
                     <p>{stateCopy[selectedState].description}</p>
+                    {selectedState === 'dna-absent' && PLAN_DESIGNS.some((key) => key === selectedKey)
+                      && <p>{landLabels[noticeLang].schema.elsewhere}</p>}
+                    {learnedCap !== undefined && (
+                      <p data-testid="foreign-design">
+                        {landLabels[noticeLang].schema.foreignMark(levelMark(noticeLang, learnedCap))}.{' '}
+                        {placeLines(planet, selectedKey as BuildingKey, noticeLang).join(' ')}
+                      </p>
+                    )}
                   </>
                 )}
               </div>

@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+import { gearPicture } from '../components/gearPicture';
 import { gameNow, useClockSetting } from '../hooks/devClock';
 import { useEffect, useState } from 'react';
 import { LockedInventory } from './LockedInventory';
@@ -62,7 +64,7 @@ export default function WarehouseLane({ lang, close }: { lang: Lang; close: () =
               id: g.id,
               label: labels[index]!.label,
               kind: g.kind,
-              image: '/generated/models/gear-' + g.key + '.webp',
+              image: gearPicture(g.key),
               phase: g.receipt.phase,
               dueMs: g.receipt.dueMs,
               unlockMs: g.receipt.unlockMs,

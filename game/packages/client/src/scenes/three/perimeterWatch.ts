@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -8,6 +9,7 @@ import { Atelier, disposeTree, paint as alloy, seedOf } from './atelier';
 import { buildUnit } from './colonyModels';
 import type { Field } from './planetRelief';
 import type { Standing } from './settlementPlot';
+import { clearOf, type Rect } from './quay';
 
 type Unit = NonNullable<PlanetDetail['groundUnits']>[number];
 type Point = { x: number; z: number };
@@ -28,6 +30,7 @@ export function perimeterPosts(
   units: readonly Unit[],
   piers: readonly Point[] = [],
   dome?: Standing,
+  shore: readonly Rect[] = [],
 ): Emplacement[] {
   const pending = [...new Set(units.map((u) => u.id))].sort();
   const posts: Emplacement[] = [];
@@ -41,6 +44,7 @@ export function perimeterPosts(
       if (posts.length === pending.length || piers.some((p) => Math.hypot(p.x - x, p.z - z) < 0.79))
         return;
       if (dome && Math.hypot(dome.x - x, dome.z - z) < dome.reach + 0.21) return;
+      if (!clearOf(shore, x, z, 0.21)) return;
       posts.push({ x, z, y: 0.134, id: pending[posts.length]!, yaw });
     }
     for (const side of [1, -1]) {
@@ -71,14 +75,15 @@ export function perimeterWatch(
     piers: readonly Point[],
     sealed: boolean,
     actors: ReadonlySet<string> = new Set(),
+    shore: readonly Rect[] = [],
   ) {
-    const key = JSON.stringify([sealed, units, piers, [...actors]]);
+    const key = JSON.stringify([sealed, units, piers, [...actors], shore]);
     if (key === signature) return false;
     signature = key;
     animations.length = 0;
     if (root) disposeTree(root);
     root = undefined;
-    posts = perimeterPosts(grid, units, piers, dome);
+    posts = perimeterPosts(grid, units, piers, dome, shore);
     if (!posts.length) return true;
     root = new T.Group();
     root.name = 'Perimeter watch';

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
@@ -176,7 +177,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
         await items.click();
         await page.keyboard.type('mine plan');
         await key('Enter');
-        await expect(items).toHaveValue('plan_mine');
+        await expect(items).toHaveValue(/^plan_mine(_l[23])?$/);
         await button('Load item', hold).click();
         await expect(hold).toContainText(/Item hold\s*:\s*mine plan/);
       } else {

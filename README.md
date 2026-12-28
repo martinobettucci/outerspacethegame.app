@@ -386,6 +386,17 @@ For the separate recording, use `--grep "site recording"` on a fresh
 career with the local sound setup of `proof/workshopEar.play.ts`.
 Compare the same site under way, suspended and resumed.
 
+<!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
+For artificial land (O5.40), use `prepareCareer.ts land` at
+`TIME_SCALE=3600` on a fresh local proof database. Shorewright
+(`shore-builder@atg.local`, usual local password) opens on a bare shore
+with the goods for the structure and two plans of a design that the DNA
+lacks. Long Quay carries that design on its artificial land. Low Tide has
+run out of cells. Then run `proof/artificialLand.play.ts` with
+`--grep "wide en"` for one visit. Each combination of `wide`, `small`,
+`phone` and `en`, `fr` starts afresh. The direct requests and the return of
+162 are in `test/integration/artificialLand.test.ts`.
+
 For market announcements (O3.14), run `announcements.test.ts` and
 `announcementSeed.test.ts` in `packages/server/test/integration/` at
 `TIME_SCALE=1` and `3600`. They check the first and second seed, exercise

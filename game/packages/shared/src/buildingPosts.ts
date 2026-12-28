@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** One catalogue for the simulation, the decisions in the panel and the manual. */
 import type { BuildingKey } from './buildings.js';
@@ -33,8 +34,8 @@ export const BUILDING_POSTS = {
   residential: post('births', 'diplomat', 'merchant'),
   diplomatic_district: post('hails', 'diplomat'),
   faction_hq: null,
-  // Both run with nobody on site: a holder would have nothing to improve.
-  solar_field: null, wind_turbine: null,
+  // They run with nobody on site: a holder would have nothing to improve.
+  solar_field: null, wind_turbine: null, artificial_land: null,
   stargate_yard: post('gates', 'engineer', 'scientist'),
   artificial_planet_yard: post('habitats', 'engineer', 'scientist'),
   terraformer: post('cycles', 'scientist', 'engineer'),

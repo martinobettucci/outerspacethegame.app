@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @verifies docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/MANUAL_PLAN.md §10.100 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/MANUAL_PLAN.md §10.100 */
@@ -8,7 +9,7 @@ import { keepPrivate, playPrivateEntries } from './privateEntries';
 import { printMine } from './printMine';
 const planTrade = process.env.ATG_PLAN_TRADE === '1';
 const purchaseLabel = planTrade ? 'Mine plan' : 'Hull patch kit';
-const purchaseKey = planTrade ? 'plan_mine' : 'hull_patch_kit';
+const purchaseKey = planTrade ? /^item\/plan_mine(_l[23])?$/ : 'item/hull_patch_kit';
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§7 | docs/OVERHAUL.md §O6.1
  * @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§7 | docs/MANUAL_PLAN.md §5/§6 | docs/DESIGN_SYSTEM_APP.md §5/§7/§9 | docs/OVERHAUL.md §O6.1/§O6.2 */
@@ -23,7 +24,9 @@ const button = (where: Scope, name: string | RegExp) =>
 const heading = (where: Scope, name: string) => where.getByRole('heading', { name, exact: true });
 const select = (where: Scope, name: string) => where.getByRole('combobox', { name, exact: true });
 const number = (where: Scope, name: string) => where.getByRole('spinbutton', { name, exact: true });
-const text = (where: Scope, value: string) => where.getByText(value, { exact: true });
+/** The name of a printed plan ends with the level of the world that made it. */
+const text = (where: Scope, value: string) =>
+  value === 'Mine plan' ? where.getByText(/^Mine plan L[123]$/) : where.getByText(value, { exact: true });
 const dialog = (page: Page) => page.getByRole('dialog');
 const panel = (page: Page) => page.getByRole('tabpanel');
 const card = (page: Page, name: string | RegExp) =>
@@ -43,7 +46,7 @@ async function enter(field: Locator, value: string) {
   await field.pressSequentially(value);
 }
 
-async function choose(field: Locator, key: string, value: string) {
+async function choose(field: Locator, key: string, value: string | RegExp) {
   // Type-ahead and Home/End change a closed HTML selector without opening
   // an operating-system popup (and preserve Escape for the order dialog).
   if (key === 'c') await field.press('Home');
@@ -370,13 +373,13 @@ async function seal(host: Page, guest: Page, proof: TestInfo) {
   if (planTrade) await shot(guest, proof, '15-plan-hold');
 }
 
-async function returnForOre(host: Page, guest: Page, key: string, label: string) {
+async function returnForOre(host: Page, guest: Page, key: string | RegExp, label: string) {
   await guest.bringToFront();
   await main(guest, 'Trading').click();
   await tab(guest, 'Warehouse').click();
   await click(panel(guest), /\bOre$/);
   const d = dialog(guest);
-  await choose(select(d, 'Offered from your hold'), 'End', 'item/' + key);
+  await choose(select(d, 'Offered from your hold'), 'End', key);
   await enter(number(d, 'You receive · Ore (T)'), '0.25');
   await order(guest, 'Review transfer', 'Send proposal', 'Proposal sent.');
   await refresh(host);
@@ -415,7 +418,7 @@ async function tradeDuringSale(host: Page, guest: Page, proof: TestInfo) {
   await expect(button(card(host, purchaseLabel), 'List an asset')).toBeDisabled();
   await expect(card(host, purchaseLabel)).toContainText('Relisting opens');
   await shot(host, proof, '17-same-item-cooldown');
-  await returnForOre(host, guest, 'junk_collector', 'Junk collector');
+  await returnForOre(host, guest, 'item/junk_collector', 'Junk collector');
   await expect(text(port(guest), '0.5 T')).toBeVisible();
 }
 

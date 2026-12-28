@@ -1,10 +1,11 @@
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
-import { WEATHER_TELESCOPE_LEVEL, TERRAFORM_HOURS, TERRAFORM_CORES, PROBE } from '@atg/shared'
+import { LAND_UPKEEP_CELLS, WEATHER_TELESCOPE_LEVEL, TERRAFORM_HOURS, TERRAFORM_CORES, PROBE } from '@atg/shared'
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
 /** Every building has a role and an instance policy matching the catalogue. */
 export type CodexInstances = 'single' | 'multiple';
@@ -27,6 +28,11 @@ export const BUILDING_CODEX: Record<string, CodexBuildingEntry> = {
     role: 'Turns stronger winds into more fuel cells. A storm can make up for a dim sky.',
     instances: 'single',
     note: 'One per planet with weather, on a plot. No crew or crystals needed.',
+  },
+  artificial_land: {
+    role: 'A platform off the shore: each level opens one more plot for other buildings.',
+    instances: 'single',
+    note: `One per planet, no tile needed. No crew. It uses ${LAND_UPKEEP_CELLS} fuel cells a day for each open plot.`,
   },
   telescope: {
     role: 'Opens your sky: each level extends how far this world can see and read other worlds.',

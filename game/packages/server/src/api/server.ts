@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
@@ -248,6 +249,7 @@ const loginSchema = z.object({
 const unlockSchema = z.object({
   node: z.enum(ALL_TECH_KEYS as [TechNodeKey, ...TechNodeKey[]]),
   usePlan:z.literal(true).optional(),
+  schemaLevel:z.union([z.literal(1),z.literal(2),z.literal(3)]).optional(),
 }).strict();
 const projectAmount = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 const cargoLines = z.object({
@@ -754,7 +756,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       return reply.status(400).send({ error: 'invalid_input' });
     }
     try {
-      if(parsed.data.usePlan)await useBuildingPlan(deps.pool,player.id,id,parsed.data.node)
+      if(parsed.data.usePlan)await useBuildingPlan(deps.pool,player.id,id,parsed.data.node,undefined,parsed.data.schemaLevel)
       else await unlockNode(deps.pool, player.id, id, parsed.data.node);
       return { ok: true };
     } catch (err) {

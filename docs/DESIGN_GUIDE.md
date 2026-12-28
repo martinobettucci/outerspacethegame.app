@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
+<!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
@@ -582,9 +583,9 @@ E(u) = max(0.12, exp( −(u−μ)² / (2σ(u)²) ))
 - Every staffed building: `u = workforcePresent / jobsOptimal`, with
   `jobsOptimal = baseJobs[type] × levelMult(1/2.4/5) ×
   clamp(√(P/2000), 1, 2)` [TUNE]. Assignable workforce is the ACTIVES cohort.
-  Industry has a 50/120/250 optimum at `popScale = 1`; 29 of the 31
-  building types participate in employment and Ē. The solar field and the
-  wind turbine have no posts (§§6.1–6.3).
+  Industry has a 50/120/250 optimum at `popScale = 1`; 29 of the 32
+  building types participate in employment and Ē. The solar field, the
+  wind turbine and the artificial land have no posts (§§6.1–6.4).
 - Storage acts through the one-sided brake of §3.3b. Markets and depots use the
   service rule in §3.4.1.
 - There is **no planet-wide `E_planet` multiplier**. Effective production is
@@ -628,7 +629,7 @@ The solar field and wind turbine work without people under their own rules.
 **Services without a recipe.**
 
 Owner decision, 2026-12-25: a service slows down when people are missing and
-never stops. 21 of the 31 buildings are services without a recipe. The two automatic generators use §§6.1–6.3. The rate of a service is
+never stops. 21 of the 32 buildings are services without a recipe. The two automatic generators use §§6.1–6.3 and the artificial land §6.4. The rate of a service is
 
 ```
 needed  = floor(0.7 × jobsOptimal)                 # the crew the panel recommends
@@ -1270,15 +1271,27 @@ Same role and same level outputs as the solar field: 0.25, 0.35 and 0.42 cells a
 
 ### 6.4 Artificial land and foreign schemas (O5.40)
 
-Not coded yet. Decided with the owner on 2026-12-28 (OWNER_DIRECTIVES).
+Decided with the owner on 2026-12-28 (OWNER_DIRECTIVES).
 
-**The structure.** Artificial land is always in the DNA. It stands on the shore, outside the plots, one per world. Each level adds one plot beside the main land, joined by a small bridge. A small world stops at level 1, a medium one at level 2, a large one at level 3. Its price is late game: heavy steel, fuel cells and gold, several game days per plot, with people and energy [TUNE]. It then draws energy for good [TUNE].
+**The structure.** Artificial land is always in the DNA. It stands on the shore, outside the plots, one per world. Each level adds one plot beside the main land, joined by a small bridge. A small world stops at level 1, a medium one at level 2, a large one at level 3. Poison worlds and artificial worlds cannot have it. It needs no staff once built. Its works take a crew like any other.
 
-**The plots.** They hold ordinary buildings, never a crystal extractor or a mine, which need natural ground. Poison worlds and artificial worlds cannot have them. When energy runs out, the buildings on them stop, with lights out. Nothing is lost and they start again with the power. The structure cannot be dismantled or lose a level while a building stands on the plot concerned. Dismantling returns half of the materials spent. A conquered world passes with its land.
+| Level | Materials [TUNE] | Normal time [TUNE] | Upkeep [TUNE] |
+|---|---|---|---|
+| 1 | 1,000 T heavy steel, 500 T fuel cells, 40 T gold | 96 h | 4 cells a game day |
+| 2 | 1,500 T, 750 T, 60 T | 144 h | 8 cells |
+| 3 | 2,000 T, 1,000 T, 80 T | 192 h | 12 cells |
 
-**Foreign schemas.** Any world can read any schema, where the import was refused when its DNA lacked the design. A design the DNA lacks is then built only on an artificial plot. A design the DNA holds keeps its rules and can stand on either ground. The technologies that come before a design remain required. When the world lacks those too, their own schemas can be read, without building them. A design that needs no plot, or needs natural ground, stays refused where the DNA lacks it.
+The study costs half of level 1: it is paid at once and must fit the 800 T store of a small world. Level 1 costs the price of a stargate yard study in steel and cells. The three levels together cost 4,500 T of heavy steel, below the 10,000 T that a terraformer takes to its third level. Four cells feed 20 deployed units. The best sun and wind pair gives less than one, so a plot needs a real cell industry.
 
-**Level.** A schema carries the level limit of the world that printed it, and a foreign design never rises above it. The market, the stock and the hold show that level. A better schema of the same design raises the limit. Schemas printed before this rule take the limit of the world that printed them, or level 1 when it is unknown.
+**The plots.** They hold ordinary buildings, never a crystal extractor or a mine, which need natural ground. The plot of a level opens when its works end.
+
+**Power.** The upkeep is served after the residents. It is all or nothing for the whole structure. When the store of cells is empty and what arrives does not cover it, the structure and every building on its plots stop with their lights out. They make nothing and lose nothing. Their staff stay assigned and wait. They start again once the store holds one game hour of upkeep. Works already open on those plots go on.
+
+**Dismantling.** One level at a time, from the last plot. It is refused while a building stands on the plot concerned, and returns half of the materials of that level. A conquered world passes with its land. If the structure falls in battle, the buildings on its plots fall with it.
+
+**Foreign schemas.** Any world can read any schema. A design the DNA lacks is then built only on an artificial plot. A design the DNA holds keeps its rules and can stand on either ground. The technologies that come before a design remain required. When the world lacks those too, their own schemas can be read. A design that needs natural ground can be learned that way as a step towards another, but never built where the DNA lacks it.
+
+**Level.** A schema carries the level limit of the world that printed it, and a foreign design never rises above it. The market, the stock and the hold show that level. A better schema of the same design raises the limit. One that teaches nothing new is refused and kept. A Crusader prints schemas of level 1. Schemas printed before this rule and still in a world's store take the limit of that world when its DNA holds the design. All others are level 1.
 
 **Said to the player.** Before a purchase or a reading, the screen says that the design can only be built on artificial land here, and how many of those plots are free.
 

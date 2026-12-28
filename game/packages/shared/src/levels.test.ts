@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
@@ -20,7 +21,7 @@ const row = (key: Parameters<typeof levelChanges>[0], from: 1 | 2, id: string, c
 
 describe('levelChanges', () => {
   it('reads both level changes of every building and lists only what changes', () => {
-    expect(ALL_BUILDING_KEYS).toHaveLength(31);
+    expect(ALL_BUILDING_KEYS).toHaveLength(32);
     for (const key of ALL_BUILDING_KEYS) {
       for (const from of [1, 2] as const) {
         const reading = levelChanges(key, from, world);

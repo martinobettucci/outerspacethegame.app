@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { plannedEnd } from './finishWorks.js';
@@ -13,7 +14,7 @@ import { plannedEnd } from './finishWorks.js';
 import type pg from 'pg';
 import {randomUUID} from 'node:crypto'
 import {custodyInventory,packSubject} from '../custody/deposit.js'
-import { DOCK_DWELL_HOURS_MAX } from '@atg/shared';
+import { DOCK_DWELL_HOURS_MAX, GEAR } from '@atg/shared';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { exchangeBoard } from '../services/exchangeBoard.js';
@@ -53,7 +54,7 @@ export async function seedCommerce(pool: pg.Pool, sealed=false, rooms=false) {
     const {completesAt}=await fabricateGear(pool,host.playerId,host.bodyId,'plan_mine',options())
     await host.tick(+completesAt)
     const reserve=()=>custodyInventory(pool,host.playerId,host.bodyId,host.nowMs)
-    const card=(await reserve()).goods.find(g=>g.key==='plan_mine')
+    const card=(await reserve()).goods.find(g=>GEAR[g.key]?.design==='mine')
     if(!card)throw Error('No printed plan at this port.')
     const order=await packSubject(pool,host.playerId,{hostId:host.bodyId,subjectId:card.id,kind:'card',requestId:randomUUID()},{at:host.nowMs,scale:timeScale})
     await host.tick(order.dueMs)

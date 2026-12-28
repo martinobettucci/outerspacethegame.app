@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @verifies docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O6-73 | docs/DAT.md §14.100 */
@@ -90,7 +91,8 @@ export class CombatSite {
   async building(bodyId: string, key: string, level = 1): Promise<string> {
     const row = await this.row(
       `INSERT INTO buildings(body_id,key,level,status,workforce,tile_index)
-       VALUES ($1,$2,$3,'active',50,CASE WHEN $2::text<>'probe_pad' THEN
+       VALUES ($1,$2,$3,'active',CASE WHEN $2::text='artificial_land' THEN 0 ELSE 50 END,
+         CASE WHEN $2::text NOT IN ('probe_pad','artificial_land') THEN
          (SELECT coalesce(max(tile_index),-1)+1 FROM buildings WHERE body_id=$1) END)
        RETURNING id`, [bodyId, key, level],
     );

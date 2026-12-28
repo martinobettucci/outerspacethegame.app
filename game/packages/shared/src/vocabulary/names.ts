@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §5 */
@@ -21,6 +22,7 @@ export const buildingNames: Names<BuildingKey> = {
   en: {
     solar_field: 'solar field',
     wind_turbine: 'wind turbine',
+    artificial_land: 'artificial land',
     telescope: 'telescope',
     probe_pad: 'probe pad',
     depot: 'depot',
@@ -54,6 +56,7 @@ export const buildingNames: Names<BuildingKey> = {
   fr: {
     solar_field: 'champ solaire',
     wind_turbine: 'éolienne',
+    artificial_land: 'terre artificielle',
     telescope: 'télescope',
     probe_pad: 'rampe de sondes',
     depot: 'dépôt',

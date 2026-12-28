@@ -505,3 +505,9 @@
     display: none;
   }
 }
+
+/* @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_SYSTEM_APP.md §14.183 */
+.tech-tree-map [data-state='readable'],
+.tech-dossier__status[data-state='readable'] {
+  --lamp: #8fdcff;
+}

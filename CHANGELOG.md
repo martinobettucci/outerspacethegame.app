@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
+
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
 
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
@@ -35,6 +37,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Construisez une terre artificielle au bord du rivage pour gagner une à trois parcelles selon la taille du monde. Lisez-y des plans que l’ADN de votre monde n’a pas et bâtissez-les sur ces parcelles. Sans piles, elles s’éteignent et rien n’est perdu.
 
 - La mine générique s’arrête sans équipe. Avant de transformer la mine, vous voyez l’effectif conseillé et ce que produira votre équipe actuelle.
 

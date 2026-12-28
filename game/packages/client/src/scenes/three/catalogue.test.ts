@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @verifies docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -8,7 +9,7 @@ import { Box3, Mesh, Vector3, type Group } from 'three';
 import {
   ALL_BUILDING_KEYS,
   ALL_UNIT_KEYS,
-  ALL_GEAR_KEYS,
+  ALL_GEAR_KEYS, GEAR,
   ALL_HULL_KEYS,
   ALL_RESOURCE_IDS,
   UNITS,
@@ -63,7 +64,7 @@ describe('Three-dimensional artwork', () => {
       ALL_BUILDING_KEYS.length * 3 +
       3 * 3 + 1 +
       ALL_UNIT_KEYS.reduce((s, k) => s + UNITS[k].levels, 0) +
-      ALL_GEAR_KEYS.length +
+      ALL_GEAR_KEYS.filter((k) => (GEAR[k]!.designLevel ?? 1) === 1).length +
       ALL_RESOURCE_IDS.length +
       ALL_HULL_KEYS.length +
       4;

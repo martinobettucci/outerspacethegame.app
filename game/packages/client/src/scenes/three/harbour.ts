@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.92 */
@@ -9,7 +10,10 @@ import { airCargo, AIR_CARGO } from './airCargo';
 import { cityWindows } from './cityWindows';
 import type { SeaSurface } from './sky/swell';
 import { kelvinWash } from './kelvinWash';
-import { servicePier, type Climate, type Field } from './planetRelief';
+import { type Climate, type Field } from './planetRelief';
+import { moorings } from './parcelLayout';
+import { offRect, QUAY, quayPlots, quayRects, quayState } from './quay';
+import { shoreLand } from '../lots';
 import { shippingLanes, type HeightSampler } from './shippingLanes';
 import { siteActivity } from './siteActivity';
 
@@ -66,7 +70,8 @@ export function harbour(
   let flotilla: ReturnType<typeof kelvinWash> | undefined;
   let landing: Group | undefined;
   let berth: { id: string; deck: Group; ship: Flight; load: number } | undefined;
-  let piers = 0;
+  let piers = 0, cells = 0;
+  const shore = quayPlots(grid);
   let demand = 0;
   let disposed = false;
 
@@ -76,11 +81,12 @@ export function harbour(
     if (landing) disposeTree(landing);
     landing = undefined;
     const depth = seabed;
-    const pylons = Array.from({ length: piers }, (_, i) => servicePier(grid, i));
+    const pylons = moorings(grid, false, piers), decks = quayRects(grid, cells);
     const lanes = shippingLanes(grid.cols, grid.rows, seed, (x, z) => {
       for (const post of pylons) {
         if (Math.abs(x - post.x) < 0.49 && Math.abs(z - post.z) < 0.49) return 0;
       }
+      if (decks.some((deck) => offRect(deck, x, z) < QUAY.water)) return 0;
       return depth(x, z);
     });
     if (lanes.length) {
@@ -116,6 +122,7 @@ export function harbour(
   function reconcile(reading: Reading) {
     if (disposed) return;
     let extra = 0;
+    const land = shoreLand(reading.buildings), deck = quayState(land).cells;
     let served = 0,
       activity = 0;
     let selected: { id: string; index: number; load: number } | undefined;
@@ -123,20 +130,21 @@ export function harbour(
     for (const b of reading.buildings) {
       const index = b.tileIndex;
       if (index === null) {
-        extra++;
+        if (b !== land) extra++;
         continue;
       }
-      if (!grid.sites[index]) continue;
+      if (!grid.sites[index] && index - grid.sites.length >= deck) continue;
       const { load } = siteActivity(b, reading);
-      loads[index] = load;
+      if (index < loads.length) loads[index] = load;
       served++;
       activity += load;
       if (b.key !== 'spaceport' || b.status !== 'active' || !(load > 0)) continue;
       if (!selected || load > selected.load || (load === selected.load && index < selected.index))
         selected = { id: b.id, index, load };
     }
-    if (extra !== piers) {
+    if (extra !== piers || deck !== cells) {
       piers = extra;
+      cells = deck;
       chart();
     }
     // A few hundred residents can run a launch. Whole flotillas need a busy coast.
@@ -154,7 +162,7 @@ export function harbour(
       root.add(scenery(deck));
       berth = { id: selected.id, deck, ship, load: selected.load };
     }
-    const plot = grid.sites[selected.index]!;
+    const plot = grid.sites[selected.index] ?? shore[selected.index - grid.sites.length]!;
     berth.load = selected.load;
     berth.deck.position.set(plot.x + 0.17, 0, plot.z - 0.18);
     // Head for the closest side of the plateau after clearing the mast.

@@ -1,10 +1,11 @@
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
-import { WEATHER_TELESCOPE_LEVEL, TERRAFORM_HOURS, TERRAFORM_CORES, PROBE } from '@atg/shared';
+import { LAND_UPKEEP_CELLS, WEATHER_TELESCOPE_LEVEL, TERRAFORM_HOURS, TERRAFORM_CORES, PROBE } from '@atg/shared';
 import type { CodexBuildingEntry } from './codexBuildings';
 export const buildingGuideFr: Record<string, CodexBuildingEntry> = {
   solar_field: {
@@ -16,6 +17,11 @@ export const buildingGuideFr: Record<string, CodexBuildingEntry> = {
     role: 'Plus le vent souffle, plus elle produit de piles. Une tempête peut compenser le manque de soleil.',
     instances: 'single',
     note: 'Une seule par planète dotée d’une météo, sur une case. Aucun personnel ni cristal nécessaire.',
+  },
+  artificial_land: {
+    role: 'Une plateforme au bord du rivage\u00a0: chaque niveau ouvre une parcelle de plus pour d’autres bâtiments.',
+    instances: 'single',
+    note: `Une seule par planète, sans case. Aucune équipe. Elle consomme ${LAND_UPKEEP_CELLS} piles par jour pour chaque parcelle ouverte.`,
   },
   telescope: {
     role: 'Étend à chaque niveau la distance à laquelle ce monde voit les autres planètes et peut les observer.',

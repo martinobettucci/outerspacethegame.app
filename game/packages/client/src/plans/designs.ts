@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -5,6 +6,7 @@ import { titleTerm } from '../i18n/catalogue';
 import { resourceName } from '../i18n/terms';
 import type { PlanetDetail } from '../api';
 import {
+  ARTIFICIAL_LAND,
   BUILDINGS,
   GEAR,
   planStockKey,
@@ -44,7 +46,9 @@ export function localBill(planet: PlanetDetail, cost: CostBundle, lang: PlanLang
     label: resourceName(lang, key),
   }));
 }
-export function acceptsSurface(p: Pick<PlanetDetail, 'civil'>, k: BuildingKey) {
+export function acceptsSurface(p: Pick<PlanetDetail, 'civil' | 'land'>, k: BuildingKey) {
+  // The server sends no reading of artificial land to a world that has no shore for it.
+  if (k === ARTIFICIAL_LAND && p.land === null) return false;
   return !p.civil?.artificial || !['mine', 'crystal_extractor', 'terraformer', 'wind_turbine'].includes(k);
 }
 export function currentPlan(p: PlanetDetail, k: TechNodeKey, lang: PlanLanguage = 'en') {

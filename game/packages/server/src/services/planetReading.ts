@@ -1,7 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/BACKLOG.md §P3 “Telescope intel” | docs/GEAR_CATALOG.md §3 | docs/DAT.md §14.85 */
 import {
+  ARTIFICIAL_LAND,
   floorCents,
+  landLevelLimit,
+  landPlots,
   normalizeDemographicCounters,
   projectPlanetIntel,
   INTEL_TIER_STRATEGIC,
@@ -109,6 +113,13 @@ export function planetFromRows(
     };
   });
   const availability = drawnTechDna({ seed: body.seed, config: body.config });
+  const landLimit = landLevelLimit({ size: body.size, climate: body.climate, artificial: body.artificial === true || body.config?.artificial === true });
+  if (landLimit) availability.maxLevel.set(ARTIFICIAL_LAND, landLimit);
+  else availability.available.delete(ARTIFICIAL_LAND);
+  // A journal keeps no target level. A site above level 1 can only be a rise.
+  const land = buildingRows.find((b) => b.key === ARTIFICIAL_LAND);
+  const plots = landPlots(land && { level: Number(land.level), status: land.status,
+    upgradeTo: land.config?.upgradeTo ?? (land.level > 1 ? land.level + 1 : null) });
   return {
     id: body.id,
     bodyType: body.body_type,
@@ -120,7 +131,7 @@ export function planetFromRows(
     ownerId: body.owner_id,
     ownerName: body.owner_name,
     isStarter: !!body.is_starter,
-    tiles: Number(body.tiles ?? 0),
+    tiles: Number(body.tiles ?? 0) + plots,
     tilesUsed: buildingRows.filter((b) => b.tile_index !== null).length,
     population: Number(body.population ?? 0),
     spaceportOpen,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -7,6 +8,7 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”; docs/GAME_BOOK.md §8/§9/§26; docs/DESIGN_GUIDE.md §6–§8.8; docs/DESIGN_SYSTEM_APP.md §5.1/§9. */
+import { gearPicture } from './gearPicture';
 import {term} from '../i18n/catalogue';
 import {resourceName} from '../i18n/terms';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -177,7 +179,7 @@ export function ItemIcon({
       aria-label={`${term(lang,itemKey.replace(/_enhanced$/, ''))}${enhanced ? legends.enhanced : ''}, ${term(lang,state)}`}
     >
       {definition ? (
-        <img src={'/generated/models/gear-'+itemKey+'.webp'} alt="" width={size}
+        <img src={gearPicture(itemKey)} alt="" width={size}
           height={size} loading="lazy" decoding="async" />
       ) : <>
         <SlotIcon size={Math.max(15, Math.round(size * .38))} aria-hidden />

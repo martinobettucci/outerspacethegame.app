@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 */
+/** @spec docs/BACKLOG.md#O5-40 | docs/SCHEMA.md §162 | docs/DESIGN_GUIDE.md §6.4 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Migrations framework”; docs/SCHEMA.md §Conventions; CLAUDE.md §24. */
@@ -60,6 +61,36 @@ export async function settleIndustrialShifts(
   for (const { id } of rows) await recomputePlanetRates(client, id, at);
 }
 
+/** @spec docs/BACKLOG.md#O5-40 | docs/SCHEMA.md §162 | docs/DESIGN_GUIDE.md §6.4
+ * The schemas printed before the rule and still in the store of a world take
+ * the level that this world can reach, when it holds the design. One that is
+ * under an open offer or a receipt keeps its key, which both sides have read. */
+export async function gradeStoredSchemas(client: pg.PoolClient) {
+  const { PLAN_DESIGNS, planStockKey } = await import('@atg/shared');
+  const { worldTechAvailability } = await import('../services/planets.js');
+  const keys = PLAN_DESIGNS.map(design => planStockKey(design));
+  const { rows } = await client.query<{ id: string; seed: string; config: unknown }>(
+    `SELECT id,seed,config FROM bodies b WHERE body_type='planet' AND (
+       EXISTS (SELECT FROM planet_items WHERE body_id=b.id AND item_key=ANY($1::text[]))
+       OR EXISTS (SELECT FROM works WHERE body_id=b.id AND kind='item' AND closed_at IS NULL
+                    AND payload->>'itemKey'=ANY($1::text[]))) ORDER BY id`, [keys]);
+  for (const body of rows) {
+    const { maxLevel } = await worldTechAvailability(client, body);
+    for (const design of PLAN_DESIGNS) {
+      const level = maxLevel.get(design) ?? 1;
+      if (level === 1) continue;
+      const change = [body.id, planStockKey(design), planStockKey(design, level)];
+      await client.query(
+        `UPDATE planet_items p SET item_key=$3 WHERE body_id=$1 AND item_key=$2
+           AND NOT EXISTS (SELECT FROM custody_receipts r WHERE r.subject_id=p.id AND r.phase IN ('packing','sealed'))
+           AND NOT EXISTS (SELECT FROM manual_offers o WHERE o.status='open' AND o.get_asset->>'id'=p.id::text)`, change);
+      await client.query(
+        `UPDATE works SET payload=jsonb_set(payload,'{itemKey}',to_jsonb($3::text))
+          WHERE body_id=$1 AND kind='item' AND closed_at IS NULL AND payload->>'itemKey'=$2`, change);
+    }
+  }
+}
+
 export async function runMigrations(
   pool: pg.Pool,
   dir: string = MIGRATIONS_DIR,
@@ -91,6 +122,7 @@ export async function runMigrations(
           await client.query(sql);
           if (file === '146_port_services.sql') await settleLegacyPorts(client, Date.now());
           if (file === '156_industrial_shifts.sql') await settleIndustrialShifts(client, Date.now());
+          if (file === '162_artificial_land.sql') await gradeStoredSchemas(client);
           // @spec docs/BACKLOG.md#O5-41 | docs/SCHEMA.md §163 | docs/DAT.md §14.185
           if (file === '163_generic_mine_shifts.sql') {
             await withSavedClock(pool, client, config.TIME_SCALE,

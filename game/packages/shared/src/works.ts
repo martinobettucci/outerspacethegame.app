@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/DAT.md §14.143 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 | docs/MANUAL_PLAN.md §10.120 */
 import type { WorkState } from './pacedWorks.js';
-import { BUILD_HOURS_BY_LEVEL, DEMOLISH_HOURS, RETOOL_HOURS } from './buildings.js';
+import { buildHours, DEMOLISH_HOURS, RETOOL_HOURS } from './buildings.js';
 
 /** What stands on a plot, from the least built to the whole model. */
 export const WORKS_STAGES = ['grounds', 'structure', 'semi', 'finished'] as const;
@@ -87,9 +88,9 @@ export function nextStageAt(b: WorksReading, nowMs: number): number | null {
 }
 
 /** Real duration of works whose start was not kept, by the rule of duration. */
-export function ruleWorksMs(b: { status: string; level: number; upgradeTo?: number | null }, timeScale: number) {
+export function ruleWorksMs(b: { key?: string; status: string; level: number; upgradeTo?: number | null }, timeScale: number) {
   const hours = b.status === 'demolishing' ? DEMOLISH_HOURS
     : b.status === 'retooling' ? RETOOL_HOURS
-    : BUILD_HOURS_BY_LEVEL[(b.upgradeTo ?? b.level) - 1] ?? BUILD_HOURS_BY_LEVEL[0];
+    : buildHours(b.key, b.upgradeTo ?? b.level);
   return (hours * 3_600_000) / Math.max(timeScale, 1e-9);
 }

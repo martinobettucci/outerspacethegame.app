@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
@@ -7,12 +8,12 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Building catalog” and “Card hand”; docs/GAME_BOOK.md §9/§25; docs/DESIGN_GUIDE.md §5.1/§6. */
 /**
- * Catalogue des bâtiments — DESIGN_GUIDE §5/§5.1/§6 (v0.10), COMPLET (31).
+ * Catalogue des bâtiments — DESIGN_GUIDE §5/§5.1/§6 (v0.10), COMPLET (32).
  * Clés = contrat d'assets (`building_{key}_l{n}.gif`).
  *
  * Règles transverses (canon/§6) :
- * - 1 bâtiment = 1 tuile exactement, sauf `probe_pad` (infrastructure,
- *   0 tuile) ; `telescope` est unique et sur tuile depuis la décision
+ * - 1 bâtiment = 1 tuile exactement, sauf `probe_pad` et `artificial_land`
+ *   (infrastructure, 0 tuile) ; `telescope` est unique et sur tuile depuis la décision
  *   responsable 2026-07-20 ;
  * - 3 niveaux, montée de niveau sur place ;
  * - HP par niveau : 1 500 / 3 000 / 6 000 [round 4b] ;
@@ -69,7 +70,8 @@ export type BuildingKey =
   | 'terraformer'
   | 'artificial_planet_yard'
   | 'solar_field'
-  | 'wind_turbine';
+  | 'wind_turbine'
+  | 'artificial_land';
 
 export type Tier = 0 | 1 | 2 | 3 | 4 | 5;
 
@@ -80,7 +82,7 @@ export interface BuildingDef {
   politics: Archetype | null;
   /** Politique requise à partir d'un niveau donné (ex. market L2+ Mercantile). */
   politicsFromLevel?: { level: 2 | 3; archetype: Archetype };
-  /** Consomme une tuile ? (`probe_pad` seul : non — infrastructure). */
+  /** Consomme une tuile ? (`probe_pad` et `artificial_land` : non — infrastructure). */
   usesTile: boolean;
   /** Coût d'unlock du nœud tech (une fois par planète). [TUNE] */
   unlockCost: CostBundle;
@@ -88,6 +90,8 @@ export interface BuildingDef {
   placementCost: CostBundle;
   /** Coûts de montée de niveau [L2, L3]. */
   levelUpCost: [CostBundle, CostBundle];
+  /** Hours of the works by level, when they are not those of every building. [TUNE] */
+  buildHoursByLevel?: readonly [number, number, number];
   /** Nombre maximal d'instances par planète (telescope/clinic : 1). */
   maxInstances?: number;
   /**
@@ -476,7 +480,23 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     unlockCost: { ore: 6, carbon: 2 },
     effects: 'a few fuel cells from the wind. One per planet with weather, no crew',
   }),
+  // The study is paid at once: it fits the 800 T store of a small world.
+  artificial_land: def({
+    key: 'artificial_land', tier: 4, politics: null, usesTile: false, maxInstances: 1,
+    unlockCost: { steel_h: 500, fuel_cells: 250, gold: 20 },
+    placementCost: { steel_h: 1_000, fuel_cells: 500, gold: 40 },
+    levelUpCost: [
+      { steel_h: 1_500, fuel_cells: 750, gold: 60 },
+      { steel_h: 2_000, fuel_cells: 1_000, gold: 80 },
+    ],
+    buildHoursByLevel: [96, 144, 192],
+    effects: 'one more plot per level beside the main land. One per planet, no crew, uses fuel cells every day',
+  }),
 };
+
+/** Normal hours of the works that open this level. */
+export const buildHours = (key: string | null | undefined, level: number): number =>
+  (BUILDINGS[key as BuildingKey]?.buildHoursByLevel ?? BUILD_HOURS_BY_LEVEL)[level - 1] ?? BUILD_HOURS_BY_LEVEL[0];
 
 export const ALL_BUILDING_KEYS = Object.keys(BUILDINGS) as BuildingKey[];
 

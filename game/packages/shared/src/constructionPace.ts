@@ -1,5 +1,6 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
-import { BUILD_HOURS_BY_LEVEL } from './buildings.js';
+import { buildHours } from './buildings.js';
 import { tradeBenefit } from './trades.js';
 
 /** Round 63 [TUNE]. Counts are simulation seats, like a building's shift. */
@@ -54,8 +55,9 @@ export interface PaceLine {
  * The clock rounds once. The price is independent of every term here. */
 export function constructionPace(
   level: WorkLevel, terms: ConstructionTerms, workers: number, dayMs = 86_400_000,
+  building?: string,
 ) {
-  const normalHours = BUILD_HOURS_BY_LEVEL[level - 1]!;
+  const normalHours = buildHours(building, level);
   const x = Math.min(1, Math.max(0, workers) / WORK_CREWS[level - 1]!);
   const crew = 2 * x / (1 + x);
   const lines: PaceLine[] = [];

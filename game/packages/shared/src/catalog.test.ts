@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -48,8 +49,8 @@ describe('complétude des catalogues (GB §24/§25, DG §5.1/§8.1/§10.1)', () 
     expect(ALL_RESOURCE_IDS).toHaveLength(31);
   });
 
-  it('31 bâtiments, tous avec coûts, niveaux et effets', () => {
-    expect(ALL_BUILDING_KEYS).toHaveLength(31);
+  it('32 bâtiments, tous avec coûts, niveaux et effets', () => {
+    expect(ALL_BUILDING_KEYS).toHaveLength(32);
     for (const key of ALL_BUILDING_KEYS) {
       const def = BUILDINGS[key];
       expect(Object.keys(def.unlockCost).length, key).toBeGreaterThan(0);
@@ -59,9 +60,9 @@ describe('complétude des catalogues (GB §24/§25, DG §5.1/§8.1/§10.1)', () 
     }
   });
 
-  it('seul probe_pad reste sans tuile ; telescope est unique sur tuile', () => {
+  it('probe_pad et artificial_land restent sans tuile ; telescope est unique sur tuile', () => {
     const noTile = ALL_BUILDING_KEYS.filter((k) => !BUILDINGS[k].usesTile);
-    expect(noTile).toEqual(['probe_pad']);
+    expect(noTile).toEqual(['probe_pad', 'artificial_land']);
     expect(BUILDINGS.telescope.usesTile).toBe(true);
     expect(BUILDINGS.telescope.maxInstances).toBe(1);
   });
@@ -126,14 +127,14 @@ describe('complétude des catalogues (GB §24/§25, DG §5.1/§8.1/§10.1)', () 
 });
 
 describe('arbre technologique (GB §18, DG §5)', () => {
-  it('87 nœuds dont 31 bâtiments, 6 cartes-unités, colony_program, 46 accessoires et 3 études', () => {
+  it('88 nœuds dont 32 bâtiments, 6 cartes-unités, colony_program, 46 accessoires et 3 études', () => {
     const kinds = ALL_TECH_KEYS.map((key) => TECH_NODES[key].kind);
-    expect(kinds.filter((kind) => kind === 'building')).toHaveLength(31);
+    expect(kinds.filter((kind) => kind === 'building')).toHaveLength(32);
     expect(kinds.filter((kind) => kind === 'unit_card')).toHaveLength(6);
     expect(kinds.filter((kind) => kind === 'program')).toHaveLength(1);
     expect(kinds.filter((kind) => kind === 'accessory')).toHaveLength(46);
     expect(kinds.filter((kind) => kind === 'study')).toHaveLength(3);
-    expect(kinds).toHaveLength(87);
+    expect(kinds).toHaveLength(88);
   });
 
   it('la clinique est T2, apolitique, unique et dépend du lab', () => {
@@ -159,12 +160,13 @@ describe('arbre technologique (GB §18, DG §5)', () => {
     for (const key of ALL_TECH_KEYS) visit(key);
   });
 
-  it('le set jamais-masqué est exactement {telescope, probe_pad, depot, mine, colony_program, spaceport, solar_field, wind_turbine}', () => {
+  it('le set jamais-masqué est exactement {telescope, probe_pad, depot, mine, colony_program, spaceport, solar_field, wind_turbine, artificial_land}', () => {
     // Réforme colonisation anti-soft-lock (2026-07-24, GB §19.3) : le spaceport
     // rejoint l'ensemble jamais-masqué (tout monde possédable pose un spaceport
     // L1 : embarque les settlers ET fabrique le colonisateur).
     const never = ALL_TECH_KEYS.filter((k) => TECH_NODES[k].neverMasked);
     expect(never.sort()).toEqual([
+      'artificial_land',
       'colony_program',
       'depot',
       'mine',

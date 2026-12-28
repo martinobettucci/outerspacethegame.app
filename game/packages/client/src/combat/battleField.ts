@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 */
@@ -12,6 +13,7 @@ import { Atelier, disposeTree, paint as alloy, seedOf } from '../scenes/three/at
 import { battleRange, weaponRanges, type BattleRange, type OrbitGround } from './battleRange';
 import { landingSpots } from './rangeView';
 import { coastline } from '../scenes/three/landscape';
+import { quayFloor } from '../scenes/three/quay';
 import { lightWeather } from '../scenes/three/sky/wind';
 import { ocean } from '../scenes/three/ocean';
 import type { SkyLook } from '../scenes/three/sky/skyLook';
@@ -149,7 +151,7 @@ export function createBattlefield(
   const town = fieldTown(grid, field.terrain, field.posts ?? [], field.rate ?? 1, seed, !preview, field.range);
   const post = focused ? town.posts.find((p) => p.id === focused) : undefined;
   const scale = post ? 6.65 : Math.min(8.76 / Math.max(1, grid.cols), 7.26 / Math.max(1, grid.rows));
-  const spots = landingSpots(grid, seed, artificial, landings, [...town.posts, ...town.piers], town.plot);
+  const spots = landingSpots(grid, seed, artificial, landings, [...town.posts, ...town.piers], town.plot, town.rects);
   const globe = new T.Group();
   globe.scale.setScalar(scale);
   root.add(globe);
@@ -188,6 +190,7 @@ export function createBattlefield(
       }
       scans = maps;
       const land = coastline(grid, climate, seed, maps, town.plot, light);
+      land.dig(floor);
       land.clear([...town.posts, ...(town.plot ? [town.plot] : []), ...spots]);
       // Both the shoal texture and the waves are addressed in plot space.
       water.chart(Math.max(grid.cols, grid.rows) + 6.65, relief);
@@ -196,7 +199,10 @@ export function createBattlefield(
       mask.visible = false;
       redraw();
     };
-    const relief = reliefField(grid, seed, (x, z) => scans?.ground.sample(x, z) ?? 0.42, town.plot).height;
+    // Around the artificial land the ground makes room, as on the colony.
+    const floor = quayFloor(town.rects);
+    const natural = reliefField(grid, seed, (x, z) => scans?.ground.sample(x, z) ?? 0.42, town.plot).height;
+    const relief = (x: number, z: number) => Math.min(natural(x, z), floor?.(x, z) ?? Infinity);
     void scanClimate(climate).then(build, () => build());
   } else {
     // Old reports do not identify a planet. Use a neutral landing apron.
@@ -236,7 +242,7 @@ export function createBattlefield(
     ) {
       if (retired) return;
       const t = still ? 0 : clock;
-      town.tick(t, still, sky?.look.lamps ?? 0);
+      town.tick(t, still, sky?.look.lamps ?? 0, water?.surface);
       if (sky) {
         water?.weather(sky.look);
         surface?.weather(sky.look, sky.seconds ?? t, t, still);

@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 -->
+<!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
@@ -1343,6 +1344,22 @@ that leaving and returning on a different course conveys no docking right.
 A change of owner, wreck, storage or carriage clears an escort's stamp.
 The saved simulation queue owns the deadlines. A return migration refuses
 while any commander is away. Run it with writers stopped and a backup.
+
+### 162 — Artificial land and foreign schemas (O5.40)
+
+`162_artificial_land.sql` changes `buildings` and `tech_unlocks`.
+
+| Column or rule | Contract |
+|---|---|
+| `buildings.key='artificial_land'` | At most one per world (`buildings_one_land_per_body`). `tile_index` is NULL, as for the probe pad. No staff, no recipe, never `occupied`. |
+| `buildings.tile_index` ≥ `bodies.tiles` | A plot of the structure. The unique index on world and plot covers it. |
+| `buildings.status='unpowered'` | A building on such a plot without power. Only a row with a plot can take it. |
+| `buildings.power_cut_at` | Game instant of the cut. On the structure only. NULL with power. |
+| `tech_unlocks.level_cap` | NULL for a design of the DNA. 1, 2 or 3 for one read on a schema that the DNA lacks. |
+
+The key of a stored schema ends with `_l2` or `_l3` above level 1. After the SQL, `gradeStoredSchemas` in `db/migrate.ts` gives the schemas in store and under print the level that their world can reach, when its DNA holds the design. The DNA is drawn by the code. A schema in a hold, under an open offer or behind a custody receipt keeps its key, which means level 1.
+
+Apply API, worker and client together, writers stopped, after a backup. `migrations/return/162_artificial_land.sql` refuses while a structure stands, while a graded schema is under print, on offer, at auction or aboard a Crusader. It gives back the single key, forgets the foreign designs and restores the former constraints. The levels of the schemas are lost there: restore the backup to recover them.
 
 ### 163 — Generic mine shifts (O5.41)
 

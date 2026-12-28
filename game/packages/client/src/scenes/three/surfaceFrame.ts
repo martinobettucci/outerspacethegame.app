@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 import { PlanCamera } from './orbit';
 import type { ParcelPoint } from './parcelLayout';
@@ -13,7 +14,7 @@ export const pierMast = .9;
  * when a new berth arrives, a window changes shape or the language changes. */
 export function frameColony(
   rig: PlanCamera, grid: Field, dome: SettlementPlot, piers: readonly ParcelPoint[],
-  width: number, height: number, header: number,
+  width: number, height: number, header: number, shore: readonly ParcelPoint[] = [],
 ) {
   const home = new PlanCamera({ yaw: rig.home.yaw, tilt: rig.home.tilt });
   home.resize(1, 1, 1, -.5, -.5); // Unit scale and origin (0, 0).
@@ -33,6 +34,7 @@ export function frameColony(
   };
   for (const p of grid.sites) include(p, parcelMast, Math.SQRT1_2);
   for (const p of piers) include(p, pierMast, .54);
+  for (const p of shore) include(p, parcelMast, .95);
 
   // The keyboard diamonds measure 54 × 28. Leave space on either side
   // even when a short picture needs a smaller scale than the desk.

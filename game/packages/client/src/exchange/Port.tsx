@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
@@ -97,7 +98,7 @@ export function HoldTransfer({ ship }: { ship: ExchangeShip }) {
         fill={Math.min(available, unload ? available : Math.max(0,
           ship.capacity - ship.occupied + Math.ceil(ship.cargo[key as ResourceId] ?? 0) - (ship.cargo[key as ResourceId] ?? 0)))} />}
     </div>}
-    {gear && <GearAbout itemKey={key} />}
+    {gear && <GearAbout itemKey={key} worldId={port.own ? port.id : null} />}
     <Balance label={t.capacity} used={after} max={ship.capacity} />
   </Form>;
 }

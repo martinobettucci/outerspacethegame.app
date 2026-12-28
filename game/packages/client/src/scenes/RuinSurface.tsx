@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 | docs/DAT.md §14.82 */
+import { ARTIFICIAL_LAND } from '@atg/shared';
 import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import type { PlanetIntel } from '@atg/shared';
@@ -17,6 +19,10 @@ import { hasRuins, type SurfaceWorld } from './settlement';
  * state: they are laid out in reading order and nothing runs. */
 export function ruinedWorld(survey: PlanetIntel): SurfaceWorld {
   const tiles = survey.tiles ?? 0;
+  // Its plots come after the natural ones, and it lies on none of them.
+  const all = survey.buildings ?? [], land = all.find((b) => b.key === ARTIFICIAL_LAND);
+  const plots = tiles + (land?.level ?? 0);
+  const rows = [...all.filter((b) => b !== land), ...(land ? [land] : [])];
   return {
     id: survey.id,
     name: survey.name,
@@ -29,12 +35,12 @@ export function ruinedWorld(survey: PlanetIntel): SurfaceWorld {
     planetEfficiency: 0,
     workforceAssigned: 0,
     workforceAssignable: 0,
-    buildings: (survey.buildings ?? []).map(
+    buildings: rows.map(
       ({ key, level }, i): PlanetBuilding => ({
         id: survey.id + '-ruin-' + i,
         key: key as PlanetBuilding['key'],
         level,
-        tileIndex: i < tiles ? i : null,
+        tileIndex: key !== ARTIFICIAL_LAND && i < plots ? i : null,
         status: 'active',
         completesAt: null,
         recipe: null,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { expect, test, type Locator } from '@playwright/test';
@@ -86,10 +87,10 @@ test('Keep one of two identical plans under seal, embark the other and return fo
   await items.click();
   await page.keyboard.type('mine plan');
   await key('Enter');
-  await expect(items).toHaveValue('plan_mine');
+  await expect(items).toHaveValue(/^plan_mine(_l[23])?$/);
   await button('Load item', hold).click();
   await expect(hold).toContainText(/Item hold\s*:\s*mine plan/);
-  await expect(items.locator('option[value="plan_mine"]')).toHaveCount(0);
+  await expect(items.locator('option[value^="plan_mine"]')).toHaveCount(0);
   await shot('05-other');
   await button(/Ormir/, nav).click();
   const board = page.getByRole('group', { name: 'Planet surface tiles' });

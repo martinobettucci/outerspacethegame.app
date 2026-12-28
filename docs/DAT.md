@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 -->
+<!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
@@ -4286,6 +4287,26 @@ for an appointment eight game days ahead. Prefer a clear route to avoid
 a stop on the demonstration flight. Both captains fuel their first hauler
 at their home port. An answered announcement opens the channel, its author
 withdraws the notice, and neither side has signed a meeting.
+
+## 14.183 — Artificial land and foreign schemas (O5.40)
+
+**Rules.** `shared/artificialLand.ts` holds the last level for each size, the plots open at a level, the ground under a plot number, the upkeep, the wait before a restart and what a schema brings. The simulation, the requests, the drawing and the Codex read it. DESIGN_GUIDE §6.4 has the figures.
+
+**Plots.** The structure has no `tile_index`. Its plots are the numbers from `bodies.tiles` upwards, so every rule and index on a plot also covers them. A plot is open from the end of the works of its level to the start of its dismantling. `placeBuilding` refuses a plot that is not open, a mine or a crystal extractor on one of them, a foreign design on natural ground, a second structure, a world with poison climate and an artificial world. The two last refusals also cover the study.
+
+**Power.** `loadProductionSnapshot` reads the structure with the buildings. Its upkeep comes after the residents and before the other uses of the cells, all or nothing. The state of the plots follows from the store at that instant: a status `unpowered` in memory for each active building on them, then a second reading of the world when the answer changes. `switchPlots` writes the turn before a world is settled and stamps `power_cut_at` with the instant of the game. The dated event of the world covers the end of the cells and the instant when the store holds one game hour of upkeep. A site that ends its works in the dark becomes `unpowered`, not active. Storage and reserved posts of a dark building stay counted.
+
+**Schemas.** A stock key carries the level: `plan_farm`, `plan_farm_l2`, `plan_farm_l3` (`planStockKey`, `schemaLevel`). Holds, stores, markets, auctions and claims carry that key and need no other field. The press takes the last level that the DNA of its world gives the design. A Crusader prints level 1. `useBuildingPlan` reads one copy of the level named by the request, or the best copy that teaches something. It writes the limit in `tech_unlocks.level_cap` when the DNA lacks the design. NULL there means a design of the DNA. A level-up reads the lower of this limit and of the ordinary one.
+
+**Interfaces.** `POST /planets/:id/unlock` accepts `schemaLevel` 1, 2 or 3 with `usePlan`. `GET /planets/:id` gives its owner `land` (last level, open and used plots, power, start of the cut, cells a day, cells for a restart, end of the cells), the limit of each foreign design and the copies in store by level. Another captain reads none of it. The colony plan of a battle or a ruin gives `upgradeTo` and `dark`, the two facts that change what is drawn.
+
+**Dismantling, conquest and loss.** A dismantling takes one level and refuses while a row stands on the last plot, a site included. The account returns half of what that level took. A new owner takes the structure, its plots and the known designs with their limits. A structure destroyed in battle destroys the buildings of its plots through the same function as any loss.
+
+**Drawing.** `scenes/three/quay.ts` places the structure from the grid alone: off the far end of the near bank, outside the dome, with room kept for three plots. A service pier, a gun, an apron and a boat ask `quayReserve` or `quayRects` before they take a place. `quayDeck.ts` draws the piles, plates, bridge, pumps, lights, buoys and each stage of the works. The colony, a battle, a ruin and the study yard call the same deck. `scenes/lots.ts` adds its plots to the board, so pointer, finger and keyboard pick them like the others. The inside is `machinery/jackHouse.ts` (MOVEMENTS sheet 32).
+
+**Seed.** `prepareCareer.ts land` (`db/landProof.ts`) makes three worlds with the commands of the player: a bare shore with two schemas and the goods for the structure, Long Quay with a foreign observation station on a level 2 structure, and Low Tide whose cells have run out.
+
+**Compromise.** The state is written on each building when the power turns. A flag on the structure alone would have asked every reading of an active building to look at the plot under it.
 
 ## 14.185 — A crew for the generic mine (O5.41)
 

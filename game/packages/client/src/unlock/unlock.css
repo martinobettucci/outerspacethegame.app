@@ -298,3 +298,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_SYSTEM_APP.md §14.183 */
+.unlock-schema {
+  margin: 0;
+}

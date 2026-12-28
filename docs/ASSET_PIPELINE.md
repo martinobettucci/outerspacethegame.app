@@ -77,7 +77,7 @@ AUDIO_PLAN §§8–11.
 - **Layout:** shipped under `game/packages/client/public/audio/{bgm,ambience,
   select}/`. The id↔building/unit/context mapping is `@atg/shared/audio.ts`
   (anti-drift), not the filenames alone. No raw WAV is kept.
-- **Enumerable coverage:** one loop per `BuildingKey` (31), one stinger per
+- **Enumerable coverage:** one loop per `BuildingKey` (31 recordings for 32 keys, AUDIO_PLAN §3), one stinger per
   unit/hull (15), three BGM contexts — verified by a shared completeness test.
 
 ## 10. Live geometry (O1)

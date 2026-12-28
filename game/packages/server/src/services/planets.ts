@@ -1,4 +1,10 @@
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/SCHEMA.md §162 | docs/DAT.md §14.183 */
+import {
+  ARTIFICIAL_LAND, foreignPlot, isArtificialPlot, landLevelLimit, landPlots, needsNaturalGround, plotGround, schemaGain,
+  type LandReading, type SchemaLevel,
+} from '@atg/shared';
+import { darkenPlots, landReading, type LandRow } from '../sim/landPower.js';
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
@@ -44,12 +50,12 @@ import { yardExits } from './hullExit.js';
 import { postedHails, postedRoll } from './speciality.js';
 import type { ResourceLedger, YardExits } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
-import { demolitionAccount, type DemolitionAccount } from './demolitionAccount.js';
+import { demolitionAccount, dismantled, type DemolitionAccount } from './demolitionAccount.js';
 import { requireWorldService,worldTimetable } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import {assertUnreservedStore} from '../custody/mobileGuard.js';
 import { recordGift } from '../custody/makers.js';
-import {countedPlans,readPlan} from './plans.js'
+import {countedPlans,readPlan,schemaCopies} from './plans.js'
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
@@ -252,6 +258,8 @@ export interface PlanetDetail extends StorageReading {
   climate: Climate;
   quality: Quality;
   tiles: number;
+  /** Null on a world that cannot have artificial land. */
+  land: LandReading | null;
   isStarter: boolean;
   power: PowerSummary;
   awaitingFounders:boolean;
@@ -380,6 +388,10 @@ export interface PlanetDetail extends StorageReading {
   tech: {
     plans:Partial<Record<BuildingKey,number>>;
     available: TechNodeKey[];
+    /** Copies in store, by design then by the last level that they allow. */
+    schemas: Awaited<ReturnType<typeof schemaCopies>>;
+    /** Designs that this DNA lacks, with the last level read on a schema. */
+    foreign: Partial<Record<TechNodeKey, SchemaLevel>>;
     maxLevel: Record<string, number>;
     unlocked: TechNodeKey[];
     maskAllowed: TechNodeKey[];
@@ -401,7 +413,7 @@ export function worksStart(b: pg.QueryResultRow, nowMs: number, startedAtMs?: nu
   if (!b.completes_at) return null;
   const end = new Date(b.completes_at).getTime();
   const start = kept > 0 ? end - kept : Math.min(nowMs, end - ruleWorksMs(
-    { status: b.status, level: b.level, upgradeTo: b.config?.upgradeTo }, config.TIME_SCALE));
+    { key: b.key, status: b.status, level: b.level, upgradeTo: b.config?.upgradeTo }, config.TIME_SCALE));
   return new Date(start).toISOString();
 }
 
@@ -448,6 +460,8 @@ export async function planetDetail(
        FROM buildings WHERE body_id = $1 ORDER BY created_at, id`,
       [bodyId],
     );
+    // The rows can be behind the last cell used by the artificial land.
+    if (snap.land) darkenPlots(buildingRows, body.tiles, snap.land.powered);
     // This transaction is read-only. When the delivery event is still in
     // the queue, match its projected shift, including the demolition bill.
     if (snap.deliveredMine) {
@@ -461,16 +475,19 @@ export async function planetDetail(
       snap.rates.industries.map((i) => [i.buildingId, i]),
     );
 
-    const { rows: unlockRows } = await client.query<{ node_key: TechNodeKey }>(
-      'SELECT node_key FROM tech_unlocks WHERE body_id = $1',
+    const { rows: unlockRows } = await client.query<LearnedNode>(
+      'SELECT node_key, level_cap FROM tech_unlocks WHERE body_id = $1',
       [bodyId],
     );
     const availability = await worldTechAvailability(
       client,
       body,
-      buildingRows.map((b) => ({ key: b.key, level: b.level })),
-      unlockRows.map((row) => row.node_key),
+      buildingRows.filter((b) => !isArtificialPlot(b.tile_index, body.tiles)).map((b) => ({ key: b.key, level: b.level })),
+      unlockRows,
     );
+    const landLimit = landLevelLimit({ size: snap.size, climate: body.climate, artificial: snap.artificial });
+    if (landLimit) availability.maxLevel.set(ARTIFICIAL_LAND, landLimit);
+    else availability.available.delete(ARTIFICIAL_LAND);
     const archetypes = await governingArchetypes(client, bodyId, playerId);
     const mask = effectiveMask(archetypes);
     const governance = await governanceOf(client, bodyId, snap.size, playerId);
@@ -619,6 +636,7 @@ export async function planetDetail(
       climate: body.climate,
       quality: snap.quality,
       tiles: body.tiles,
+      land: landReading(snap, buildingRows, body.tiles, landLimit, nowMs),
       isStarter: body.is_starter,
       awaitingFounders:body.awaiting_founders,
       foundingStock:body.awaiting_founders?{
@@ -797,6 +815,8 @@ export async function planetDetail(
       }),
       tech: {
         plans:await countedPlans(client,bodyId),
+        schemas:await schemaCopies(client,bodyId),
+        foreign:Object.fromEntries(availability.foreign),
         available: [...availability.available],
         maxLevel: Object.fromEntries(availability.maxLevel),
         unlocked: unlockRows.map((r) => r.node_key),
@@ -903,19 +923,25 @@ export async function loadOwnedPlanet(
  * Un accessoire tiré par la graine s'apprend dès que son bâtiment hôte est
  * dans cet ADN, et un accessoire déjà connu y figure toujours (O2.41).
  */
+interface LearnedNode { node_key: TechNodeKey; level_cap: SchemaLevel | null }
+export interface WorldTech extends PlanetTechAvailability {
+  /** Designs learned from a schema that the DNA lacks, with their last level. */
+  foreign: Map<TechNodeKey, SchemaLevel>;
+}
 export async function worldTechAvailability(
   client: pg.PoolClient,
   body: { id: string; seed: string; config?: unknown },
   prefetched?: { key: string; level: number }[],
-  learned?: string[],
-): Promise<PlanetTechAvailability> {
-  const availability = drawnTechDna(body);
+  learned?: LearnedNode[],
+): Promise<WorldTech> {
+  const foreign: WorldTech['foreign'] = new Map();
+  const availability = { ...drawnTechDna(body), foreign };
   const standing =
     prefetched ??
     (
       await client.query<{ key: string; level: number }>(
-        `SELECT key, max(level)::int AS level FROM buildings
-         WHERE body_id = $1 GROUP BY key`,
+        `SELECT b.key, max(b.level)::int AS level FROM buildings b JOIN bodies w ON w.id = b.body_id
+         WHERE w.id = $1 AND (b.tile_index IS NULL OR b.tile_index < w.tiles) GROUP BY b.key`,
         [body.id],
       )
     ).rows;
@@ -929,9 +955,10 @@ export async function worldTechAvailability(
       Math.max(cap, Math.min(3, Number(row.level))) as 1 | 2 | 3,
     );
   }
-  const known = learned ?? (await client.query<{ node_key: string }>(
-    'SELECT node_key FROM tech_unlocks WHERE body_id = $1', [body.id],
-  )).rows.map((row) => row.node_key);
+  const nodes = learned ?? (await client.query<LearnedNode>(
+    'SELECT node_key, level_cap FROM tech_unlocks WHERE body_id = $1', [body.id],
+  )).rows;
+  const known: string[] = nodes.filter((row) => row.level_cap === null).map((row) => row.node_key);
   if (known.includes('smelter') && !availability.available.has('smelter')) {
     availability.available.add('smelter');
     availability.maxLevel.set('smelter', 1);
@@ -941,6 +968,13 @@ export async function worldTechAvailability(
   for (const key of ACCESSORY_NODES.filter((node) => known.includes(node))) {
     availability.available.add(key);
     availability.maxLevel.set(key, 1);
+  }
+  // Read on a schema that this DNA lacks: only on artificial land (DG §6.4).
+  for (const { node_key: key, level_cap: cap } of nodes) {
+    if (cap === null || availability.available.has(key)) continue;
+    availability.available.add(key);
+    availability.maxLevel.set(key, cap);
+    foreign.set(key, cap);
   }
   return availability;
 }
@@ -1035,8 +1069,9 @@ export async function unlockNode(
   await settleResearch(pool, playerId, bodyId, nodeKey, nowMs);
 }
 
-export function useBuildingPlan(pool:pg.Pool,playerId:string,bodyId:string,node:TechNodeKey,clock?:number){
-  return settleResearch(pool,playerId,bodyId,node,clock,undefined,true)
+/** Without a chosen copy, a design of the DNA takes the lowest and a foreign one the highest. */
+export function useBuildingPlan(pool:pg.Pool,playerId:string,bodyId:string,node:TechNodeKey,clock?:number,level?:SchemaLevel){
+  return settleResearch(pool,playerId,bodyId,node,clock,undefined,{level})
 }
 
 export function deliverResearch(pool: pg.Pool, playerId: string, bodyId: string, offer: Delivery, at?: number) {
@@ -1044,8 +1079,16 @@ export function deliverResearch(pool: pg.Pool, playerId: string, bodyId: string,
   return settleResearch(pool,playerId,bodyId,offer.node,at,offer);
 }
 
+const landWorld = (planet: { size: PlanetSize; climate: Climate; config: unknown }) =>
+  ({ size: planet.size, climate: planet.climate, artificial: manufactured(planet.config) });
+
+async function heldSchema(client: pg.PoolClient, bodyId: string, node: TechNodeKey, inDna: boolean): Promise<SchemaLevel> {
+  const levels = Object.keys((await schemaCopies(client, bodyId))[node as BuildingKey] ?? {}).map(Number);
+  return (levels.length ? (inDna ? Math.min : Math.max)(...levels) : 1) as SchemaLevel;
+}
+
 async function settleResearch(
-  pool:pg.Pool,playerId:string,bodyId:string,nodeKey:TechNodeKey,clock?:number,offer?:Delivery,fromPlan=false,
+  pool:pg.Pool,playerId:string,bodyId:string,nodeKey:TechNodeKey,clock?:number,offer?:Delivery,fromPlan?:{level?:SchemaLevel},
 ): Promise<{unlocked:boolean}> {
   const node = TECH_NODES[nodeKey];
   if (!node) throw new CommandError('not_found', notices.unknownTechnology(nodeKey));
@@ -1058,7 +1101,9 @@ async function settleResearch(
       seed: planet.seed,
       config: planet.config,
     });
-    if (!availability.available.has(nodeKey)) {
+    if (nodeKey === ARTIFICIAL_LAND && !landLevelLimit(landWorld(planet)))
+      throw new CommandError('not_available', notices.artificialLandNotHere);
+    if (!availability.available.has(nodeKey) && !fromPlan) {
       throw new CommandError(
         'not_available',
         notices.technologyMissingPlanetTechDna,
@@ -1069,9 +1114,13 @@ async function settleResearch(
       [bodyId],
     );
     const unlockedSet = new Set(unlocked.map((r) => r.node_key));
-    if (unlockedSet.has(nodeKey)) {
-      throw new CommandError('already_unlocked', notices.technologyAlreadyUnlocked);
-    }
+    const cap = availability.foreign.get(nodeKey) ?? null;
+    const known = unlockedSet.has(nodeKey);
+    // Knowledge from before the schemas had a level counts as that of the DNA.
+    const inDna = known ? cap === null : availability.available.has(nodeKey);
+    const level = fromPlan && (fromPlan.level ?? await heldSchema(client, bodyId, nodeKey, inDna));
+    if (known && !(level && schemaGain({ inDna, known, cap }, level)))
+      throw new CommandError('already_unlocked', fromPlan ? notices.schemaTeachesNothing : notices.technologyAlreadyUnlocked);
     for (const p of node.prerequisites) {
       if (!unlockedSet.has(p)) {
         throw new CommandError('prereq_missing', notices.missingPrerequisite(p));
@@ -1086,8 +1135,8 @@ async function settleResearch(
     }
     const discount = await localResearchPrice(client, bodyId, archetypes);
     const nowMs = clock ?? gameNow();
-    if(fromPlan){
-      await readPlan(client,bodyId,nodeKey,nowMs)
+    if(level){
+      await readPlan(client,bodyId,nodeKey,level,nowMs)
     }else if(isProgramme(nodeKey)){
       const complete = await fund(client,bodyId,planet,nodeKey,discount,nowMs,offer);
       if(!complete){
@@ -1098,8 +1147,9 @@ async function settleResearch(
       await payCost(client, bodyId, planet.climate, studyCost(nodeKey, discount), nowMs);
     }
     await client.query(
-      'INSERT INTO tech_unlocks (body_id, node_key) VALUES ($1, $2)',
-      [bodyId, nodeKey],
+      `INSERT INTO tech_unlocks (body_id, node_key, level_cap) VALUES ($1, $2, $3)
+       ON CONFLICT (body_id, node_key) DO UPDATE SET level_cap = excluded.level_cap`,
+      [bodyId, nodeKey, level && !inDna ? level : null],
     );
     // Réforme colonisation 2026-07-24 (GB §19.3) : déverrouiller colony_program
     // peut compléter la condition du colonisateur offert (si un spaceport L1 est
@@ -1209,7 +1259,7 @@ async function currentTerms(
 
 async function quoteConstruction(
   client: pg.PoolClient, playerId: string, bodyId: string, nowMs: number, timeScale: number,
-  archetypes: Archetype[], level: WorkLevel, workers: number,
+  archetypes: Archetype[], key: BuildingKey, level: WorkLevel, workers: number,
 ) {
   const snap = await loadProductionSnapshot(client, bodyId, nowMs);
   if (!snap) throw new CommandError('not_found', notices.planetNotFound);
@@ -1219,9 +1269,16 @@ async function quoteConstruction(
     'SELECT node_key FROM tech_unlocks WHERE body_id=$1 AND node_key=ANY($2::text[])', [bodyId, PREFABRICATION]);
   const terms = await currentTerms(client, snap, playerId, archetypes, rows.map(r => r.node_key));
   const day = GAME_DAY_SECONDS * 1000 / Math.max(timeScale, 1e-9);
-  const signed = { level, dayMs: day, industry: terms.industry, engineer: terms.engineer };
-  const { totalMs } = constructionPace(level, terms, workers, day);
+  const signed = { key, level, dayMs: day, industry: terms.industry, engineer: terms.engineer };
+  const { totalMs } = constructionPace(level, terms, workers, day, key);
   return { totalMs, signed, available: available - workers };
+}
+
+/** The plots that the artificial land of this world offers now. */
+async function openPlots(client: pg.PoolClient, bodyId: string): Promise<number> {
+  const { rows: [land] } = await client.query<LandRow>(
+    'SELECT id, level, status, config FROM buildings WHERE body_id = $1 AND key = $2', [bodyId, ARTIFICIAL_LAND]);
+  return landPlots(land && { ...land, upgradeTo: land.config?.upgradeTo });
 }
 
 /** Place un bâtiment (GB §18 phase 2) : coût + tuile + chantier + événement. */
@@ -1242,14 +1299,16 @@ export async function placeBuilding(
     await chartInstant(client, nowMs);
     if (buildingKey === 'wind_turbine' && manufactured(planet.config))
       throw new CommandError('unbuildable', notices.turbineNeedsWind);
+    if (buildingKey === ARTIFICIAL_LAND && !landLevelLimit(landWorld(planet)))
+      throw new CommandError('unbuildable', notices.artificialLandNotHere);
     if (planet.tiles === 0) {
       throw new CommandError(
         'unbuildable',
         notices.poisonWorldsNoBuildableTiles,
       );
     }
-    const { rows: unlocked } = await client.query(
-      'SELECT 1 FROM tech_unlocks WHERE body_id = $1 AND node_key = $2',
+    const { rows: unlocked } = await client.query<LearnedNode>(
+      'SELECT node_key, level_cap FROM tech_unlocks WHERE body_id = $1 AND node_key = $2',
       [bodyId, buildingKey],
     );
     if (!unlocked[0]) {
@@ -1271,15 +1330,16 @@ export async function placeBuilding(
         throw new CommandError('max_instances', notices.buildingCap(def.maxInstances));
       }
     }
+    // A design read on a foreign schema has one place: artificial land.
+    const foreign = unlocked[0].level_cap !== null &&
+      (await worldTechAvailability(client, { id: bodyId, seed: planet.seed, config: planet.config })).foreign.has(buildingKey);
+    if (foreign && !foreignPlot(buildingKey)) throw new CommandError('unbuildable', notices.designNeverBuiltHere);
     if (def.usesTile) {
-      if (
-        tileIndex === null ||
-        !Number.isInteger(tileIndex) ||
-        tileIndex < 0 ||
-        tileIndex >= planet.tiles
-      ) {
-        throw new CommandError('tile_invalid', notices.chooseValidTilePlanet);
-      }
+      const ground = tileIndex === null ? null : plotGround(tileIndex, planet.tiles, await openPlots(client, bodyId));
+      if (!ground) throw new CommandError('tile_invalid', notices.chooseValidTilePlanet);
+      if (ground === 'natural' && foreign) throw new CommandError('tile_invalid', notices.onlyOnArtificialLand);
+      if (ground === 'artificial' && needsNaturalGround(buildingKey))
+        throw new CommandError('tile_invalid', notices.buildingNeedsNaturalGround);
       const { rows: taken } = await client.query(
         'SELECT 1 FROM buildings WHERE body_id = $1 AND tile_index = $2',
         [bodyId, tileIndex],
@@ -1294,7 +1354,7 @@ export async function placeBuilding(
     // Crew first, then the future building's ordinary 0.7 shift from the remainder.
     const workers = opts.workers ?? 0;
     const { totalMs, signed, available } = await quoteConstruction(
-      client, playerId, bodyId, nowMs, timeScale, archetypes, 1, workers);
+      client, playerId, bodyId, nowMs, timeScale, archetypes, buildingKey, 1, workers);
     const workforce = Math.min(available, Math.round(0.7 * jobsOptimal(buildingKey, 1, Number(planet.population))));
     const { rows: created } = await client.query<{ id: string }>(
       `INSERT INTO buildings (body_id, key, level, tile_index, status, recipe, workforce, config)
@@ -1351,6 +1411,7 @@ export async function retoolBuilding(
     if (!def?.batchesPerDayByLevel && !isYard) {
       throw new CommandError('not_available', notices.productionBuildingsShipyardsBeRetooled);
     }
+    if (b.status === 'unpowered') throw new CommandError('not_available', notices.plotWithoutPower);
     if (b.status !== 'active') {
       throw new CommandError(
         'not_available',
@@ -1556,6 +1617,8 @@ export async function setBuildingSettings(
     const runPct = settings.runPct ?? rows[0].run_pct;
     if (isGenerator(rows[0].key) && (workforce !== 0 || (runPct !== 0 && runPct !== 100)))
       throw new CommandError('workforce_invalid', notices.automaticGenerator);
+    if (rows[0].key === ARTIFICIAL_LAND && (workforce !== 0 || runPct !== 100))
+      throw new CommandError('workforce_invalid', notices.landRunsAlone);
     if (
       !Number.isInteger(workforce) ||
       workforce < 0 ||
@@ -1696,6 +1759,7 @@ export async function levelUpBuilding(
     const nowMs = opts.nowMs ?? gameNow();
     if(rows[0].key==='terraformer')await settleClimate(client,bodyId,nowMs);
     if (rows[0].repair_due_at) throw new CommandError('not_available', notices.repairsAreProgress);
+    if (rows[0].status === 'unpowered') throw new CommandError('not_available', notices.plotWithoutPower);
     if (rows[0].status !== 'active') {
       throw new CommandError('not_available', notices.waitUntilBuildingActiveUpgrading);
     }
@@ -1714,11 +1778,12 @@ export async function levelUpBuilding(
       seed: planet.seed,
       config: planet.config,
     });
-    const cap = availability.maxLevel.get(key) ?? 3;
+    const cap = key === ARTIFICIAL_LAND ? landLevelLimit(landWorld(planet)) : availability.maxLevel.get(key) ?? 3;
     if (targetLevel > cap) {
       throw new CommandError(
         'max_level',
-        notices.technologyCap(key, cap),
+        key === ARTIFICIAL_LAND ? notices.landLevelBySize(cap)
+          : (availability.foreign.has(key) ? notices.schemaLevelLimit : notices.technologyCap)(key, cap),
       );
     }
     // Politique de niveau (ex. market L2+ Mercantile) : intersection —
@@ -1736,7 +1801,7 @@ export async function levelUpBuilding(
     const stepCost = def.levelUpCost[targetLevel - 2]!;
     const workers = opts.workers ?? 0;
     const { totalMs, signed } = await quoteConstruction(
-      client, playerId, bodyId, nowMs, timeScale, archetypes, targetLevel, workers);
+      client, playerId, bodyId, nowMs, timeScale, archetypes, key, targetLevel, workers);
     // Montée EN PLACE : la production s'interrompt pendant le chantier
     // [TUNE interp — JOURNAL session 30].
     await client.query(
@@ -1809,6 +1874,12 @@ export async function demolishBuilding(
       );
       if (pending.length) throw new CommandError('not_available', notices.finishAssemblyRefittingOrDeployment);
     }
+    if (def.key === ARTIFICIAL_LAND) {
+      if (rows[0].config?.upgradeTo) throw new CommandError('not_available', notices.landUnderWorks);
+      const { rowCount } = await client.query(
+        'SELECT FROM buildings WHERE body_id = $1 AND tile_index = $2', [bodyId, planet.tiles + rows[0].level - 1]);
+      if (rowCount) throw new CommandError('not_available', notices.landPlotInUse);
+    }
     // The works under way reach this instant before their account is read.
     await recomputePlanetRates(client, bodyId, nowMs);
     const work = await workOf(client, buildingId);
@@ -1823,7 +1894,8 @@ export async function demolishBuilding(
       demolitionAccount(planet.climate, def.key, rows[0].level, rows[0].config, work).returns,
       nowMs,
     );
-    const completesAt = await bringDown(client, buildingId, standingShare(work), nowMs, timeScale);
+    const completesAt = await bringDown(client, buildingId, standingShare(work), nowMs, timeScale,
+      dismantled(def.key, rows[0].level));
     await client.query('DELETE FROM works WHERE building_id=$1 AND closed_at IS NULL', [buildingId]);
     await recomputePlanetRates(client, bodyId, nowMs);
     return { completesAt, refunded };
@@ -1833,15 +1905,16 @@ export async function demolishBuilding(
 /** Takes a building down from the share of it that stands. Every order that it
  * carried ends here. */
 async function bringDown(
-  client: pg.PoolClient, buildingId: string, worksFrom: number, nowMs: number, timeScale: number,
+  client: pg.PoolClient, buildingId: string, worksFrom: number, nowMs: number, timeScale: number, downTo = 0,
 ): Promise<Date> {
   const completesAt = new Date(nowMs + (DEMOLISH_HOURS * 3_600_000) / Math.max(timeScale, 1e-9));
   await client.query(
     `UPDATE buildings SET status = 'demolishing', completes_at = $2,
        config = (coalesce(config,'{}'::jsonb) - 'genericMine') ||
-                jsonb_build_object('worksMs',$3::bigint,'worksFrom',$4::numeric)
+                jsonb_build_object('worksMs',$3::bigint,'worksFrom',$4::numeric) ||
+                CASE WHEN $5::int>0 THEN jsonb_build_object('downTo',$5::int) ELSE '{}'::jsonb END
      WHERE id = $1`,
-    [buildingId, completesAt, completesAt.getTime() - nowMs, worksFrom],
+    [buildingId, completesAt, completesAt.getTime() - nowMs, worksFrom, downTo],
   );
   await loseOfficers(client, nowMs, 'building', buildingId, 'demolition');
   await closeProductionAt(client, buildingId, nowMs);

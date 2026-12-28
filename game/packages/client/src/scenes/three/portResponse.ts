@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 import * as T from 'three';
 import { Atelier, paint as p, disposeTree } from './atelier';
@@ -6,10 +7,11 @@ import type { ParcelPoint } from './parcelLayout';
 import { shelterLights } from './shelterLights';
 import { deckCrew } from './deckCrew';
 import { electricFreight } from './electricFreight';
+import { meetsAny, type Rect } from './quay';
 
 /** Use only a free bank alongside an inhabited military site. A gangway
  * is part of the scenery. No extra construction lot, target or reservation. */
-export function clearBank(grid: Field, posts: readonly ParcelPoint[], piers: readonly ParcelPoint[]) {
+export function clearBank(grid: Field, posts: readonly ParcelPoint[], piers: readonly ParcelPoint[], shore: readonly Rect[] = []) {
   for (const edge of [1, -1, 2, -2]) {
     const vertical = Math.abs(edge) === 2;
     const length = vertical ? grid.rows : grid.cols;
@@ -21,6 +23,9 @@ export function clearBank(grid: Field, posts: readonly ParcelPoint[], piers: rea
       Math.abs((vertical ? q.x : q.z) - depth) < 0.215 + r &&
       Math.abs(vertical ? q.z : q.x) < 1.9 * fit + r;
     if (posts.some((q) => close(q, 0.213)) || piers.some((q) => close(q, 0.775))) continue;
+    const along = 1.9 * fit, x = vertical ? depth : 0, z = vertical ? 0 : depth;
+    const halfX = vertical ? 0.215 : along, halfZ = vertical ? along : 0.215;
+    if (meetsAny(shore, { minX: x - halfX, maxX: x + halfX, minZ: z - halfZ, maxZ: z + halfZ })) continue;
     return { x: vertical ? depth : 0, z: vertical ? 0 : depth, yaw: vertical ? Math.PI / 2 : 0, fit };
   }
   return null;
@@ -78,8 +83,8 @@ export function portResponse(root: T.Group | T.Scene, grid: Field, seed: number)
     yard = undefined;
   }
   return {
-    reconcile(manned: boolean, posts: readonly ParcelPoint[], piers: readonly ParcelPoint[]) {
-      const bank = manned && clearBank(grid, posts, piers);
+    reconcile(manned: boolean, posts: readonly ParcelPoint[], piers: readonly ParcelPoint[], shore: readonly Rect[] = []) {
+      const bank = manned && clearBank(grid, posts, piers, shore);
       if (!bank) {
         retire();
         return;

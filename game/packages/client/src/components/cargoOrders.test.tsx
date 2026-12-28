@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -23,7 +24,7 @@ function panel(key: BuildingKey, level = 3, status: PlanetBuilding['status'] = '
     dwellHours: null, reservedForSelf: null, visibility: null, marketSlots: null,
   };
   const planet = {
-    climate: 'temperate', tech: { unlocked: [...PLAN_DESIGNS], maskAllowed: [...PLAN_DESIGNS] },
+    climate: 'temperate', tech: { unlocked: [...PLAN_DESIGNS], maskAllowed: [...PLAN_DESIGNS], maxLevel: {} },
   } as PlanetDetail;
   const idle = () => {};
   return renderToStaticMarkup(
@@ -64,12 +65,13 @@ describe('Local fabrication orders', () => {
         expect(html).not.toMatch(/<select[^>]*class="design-press__select"[^>]*disabled/);
         expect(html).toMatch(/<button[^>]*>Review print<\/button>/);
       }
-      const expected = Object.values(GEAR).filter((d) => d.fabricator === host);
+      // One line for each design. The world adds its level to what it prints.
+      const expected = Object.values(GEAR).filter((d) => d.fabricator === host && (d.designLevel ?? 1) === 1);
       expect.soft(keys.sort(), host).toEqual(expected.filter((d) => !d.design).map((d) => d.key).sort());
       expect.soft(plans.sort(), host).toEqual(expected.filter((d) => d.design).map((d) => d.key).sort());
       found.push(...keys, ...plans);
     }
-    expect(found.sort()).toEqual(Object.keys(GEAR).sort());
+    expect(found.sort()).toEqual(Object.keys(GEAR).filter((k) => (GEAR[k]!.designLevel ?? 1) === 1).sort());
   });
 
   it('never announces an unbuilt recipe as an item in storage', () => {

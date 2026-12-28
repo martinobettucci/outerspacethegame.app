@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 # World charters and custodial deeds
 
 ## 1. Scope and development boundary
@@ -272,11 +273,16 @@ permanent tech node in a warehouse.
   resources. No charges for handing it to the next owner beyond
   the ordinary commercial terms. A pending listing removes it
   from use. All transfer and settlement rules remain in force.
+* The copy carries the level limit of the world that printed it (O5.40,
+  DESIGN_GUIDE §6.4). A world whose DNA lacks the design can read it and
+  then builds it on artificial land only, never above that limit. A
+  Crusader prints copies of level 1.
 * On the destination's technology screen, make the standard
   materials and the physical copy two distinct commands. Explicitly
   offer an in-stock copy even when the local research bill could
-  not be paid. Check ownership, inhabited surface, tech DNA, mask,
-  prerequisite nodes, location and stock again at use. The normal
+  not be paid. Say first where the design can go there and what the
+  copy teaches. Check ownership, inhabited surface,
+  prerequisite nodes, the level of the copy, location and stock again at use. The normal
   research path never consumes a plan. The card path never falls
   back to local stock. Roll back item use on every failure, including
   parallel attempts, and preserve the original item on refusal.

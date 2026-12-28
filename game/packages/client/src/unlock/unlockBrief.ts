@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
@@ -12,12 +13,14 @@ import {
   BUILDINGS,
   CLIMATE_CRYSTAL,
   discountedUnlockCost,
+  foreignPlot,
   GEAR,
   resolveCost,
   TECH_NODES,
   technologySubject,
   unitBuildCost,
   type BuildingKey,
+  type SchemaLevel,
   type CostBundle,
   type ResourceBundle,
   type ResourceId,
@@ -25,13 +28,15 @@ import {
   type UnitKey,
 } from '@atg/shared';
 import type { PlanetDetail } from '../api';
-import { occupiedLots } from '../scenes/lots';
+import { allPlots, freeShorePlots, occupiedLots, plotsFor } from '../scenes/lots';
+import { foreignCap, heldSchemas, readerLines, schemaHere } from '../plans/schemaHere';
+import type { Language } from '../i18n/terms';
 import { acceptsSurface } from '../plans/designs';
 import { forecastWorks } from './worksForecast';
 
 export type BriefWorld = Pick<
   PlanetDetail,
-  'climate' | 'worksStore' | 'ledger' | 'stock' | 'tiles' | 'buildings' | 'deposits' | 'tech' | 'colony' | 'civil'
+  'climate' | 'worksStore' | 'ledger' | 'stock' | 'tiles' | 'buildings' | 'deposits' | 'tech' | 'colony' | 'civil' | 'land'
 >;
 
 export interface MaterialLine {
@@ -45,13 +50,17 @@ export interface MaterialLine {
 export type Site =
   | { kind: 'plot'; free: number; total: number }
   | { kind: 'none' }
+  /** A design that the DNA lacks: only on artificial land. */
+  | { kind: 'shore'; free: number; total: number }
+  /** Learned as a step: this world has no place for it. */
+  | { kind: 'never' }
   | { kind: 'district'; open: boolean; free: number }
   | { kind: 'port'; open: boolean }
   /** The building that makes an accessory, at the level the recipe asks for. */
   | { kind: 'host'; key: BuildingKey; level: number; open: boolean };
 
 /** Reasons why building must wait. None of them forbids the unlock. */
-export type Wait = 'materials' | 'copy' | 'host' | 'plot' | 'district' | 'port' | 'deposit' | 'surface' | 'max';
+export type Wait = 'materials' | 'copy' | 'host' | 'plot' | 'district' | 'port' | 'deposit' | 'surface' | 'max' | 'shore' | 'never';
 
 /** What forbids the unlock itself, whatever is paid. */
 export type Bar = { why: 'dna' | 'governance' } | { why: 'prerequisite'; needs: TechNodeKey[] };
@@ -62,6 +71,8 @@ export interface UnlockBrief {
   bar: Bar | null;
   /** Printed plans here, when a plan pays for this unlock. */
   plans: number | null;
+  /** The plan that pays, by the level it carries, and what it brings here. */
+  schema: { level: SchemaLevel; lines: (lang: Language) => string[] } | null;
   price: MaterialLine[];
   payable: boolean;
   /** Paid later, for one building, one unit, one further colonizer or one copy. */
@@ -87,8 +98,8 @@ export function unlockPrice(node: TechNodeKey, factor?: number): CostBundle {
   return discountedUnlockCost(TECH_NODES[node].unlockCost, factor);
 }
 
-export function unlockBar({ tech }: Pick<BriefWorld, 'tech'>, node: TechNodeKey): Bar | null {
-  if (!tech.available.includes(node)) return { why: 'dna' };
+export function unlockBar({ tech }: Pick<BriefWorld, 'tech'>, node: TechNodeKey, withPlan = false): Bar | null {
+  if (!withPlan && !tech.available.includes(node)) return { why: 'dna' };
   if (!tech.maskAllowed.includes(node)) return { why: 'governance' };
   const needs = TECH_NODES[node].prerequisites.filter((key) => !tech.unlocked.includes(key));
   return needs.length ? { why: 'prerequisite', needs } : null;
@@ -112,6 +123,8 @@ export function unlockBrief(
   const subject = technologySubject(node);
   const recipe = kind === 'accessory' ? GEAR[subject]! : null;
   const plans = payment === 'plan' ? (world.tech.plans?.[node as BuildingKey] ?? 0) : null;
+  const held = payment === 'plan' ? heldSchemas(world, node as BuildingKey) : undefined;
+  const read = held && schemaHere(world, node as BuildingKey, held.reads);
   const price = payment !== 'materials' ? [] : lines(unlockPrice(node, world.tech.researchCostFactor), world, new Map());
   const spent = new Map<string, number>(Object.entries(delivery));
   for (const line of price) spent.set(line.key, line.need);
@@ -126,7 +139,15 @@ export function unlockBrief(
           : kind === 'study' ? {} : (world.colony?.cost ?? {});
   const build = lines(cost, world, spent);
 
-  const free = Math.max(0, world.tiles - occupiedLots(world.buildings, world.tiles).size);
+  const plots = allPlots(world.buildings, world.tiles);
+  const free = Math.max(0, plots - occupiedLots(world.buildings, plots).size);
+  const natural = kind === 'building' && !foreignPlot(node as BuildingKey);
+  const place = (key: BuildingKey): Site =>
+    read?.place === 'shore' || foreignCap(world, key) !== undefined && foreignPlot(key)
+      ? { kind: 'shore', free: freeShorePlots(world.buildings, world.tiles).length, total: plots - world.tiles }
+      : read?.place === 'never' || read?.place === 'refused' ? { kind: 'never' }
+      : !BUILDINGS[key].usesTile ? { kind: 'none' }
+      : { kind: 'plot', free: plotsFor(world, key).size, total: natural ? world.tiles : plots };
   const open = (key: BuildingKey, level = 1) =>
     world.buildings.some((b) => b.key === key && b.status === 'active' && b.level >= level);
   const hostLevel = recipe?.fabricatorMinLevel ?? 1;
@@ -137,9 +158,7 @@ export function unlockBrief(
         ? { kind: 'port', open: open('spaceport') }
         : recipe
           ? { kind: 'host', key: recipe.fabricator, level: hostLevel, open: open(recipe.fabricator, hostLevel) }
-          : kind === 'building' && BUILDINGS[node as BuildingKey].usesTile
-            ? { kind: 'plot', free, total: world.tiles }
-            : { kind: 'none' };
+          : kind === 'building' ? place(node as BuildingKey) : { kind: 'none' };
 
   const instalments = kind === 'accessory' || kind === 'unit';
   const waits: Wait[] = [];
@@ -150,6 +169,8 @@ export function unlockBrief(
     : kind !== 'programme' && build.some((line) => line.missing);
   if (lacking) waits.push(recipe ? 'copy' : 'materials');
   if (site.kind === 'plot' && !site.free) waits.push('plot');
+  if (site.kind === 'shore' && !site.free) waits.push('shore');
+  if (site.kind === 'never') waits.push('never');
   if (site.kind === 'district' && !site.open) waits.push('district');
   if (site.kind === 'port' && !site.open) waits.push('port');
   if (site.kind === 'host' && !site.open) waits.push('host');
@@ -167,9 +188,11 @@ export function unlockBrief(
 
   return {
     kind,
-    known: world.tech.unlocked.includes(node),
-    bar: unlockBar(world, node),
+    // A better plan still teaches something to a world that knows the design.
+    known: world.tech.unlocked.includes(node) && !read?.gain,
+    bar: unlockBar(world, node, payment === 'plan'),
     plans,
+    schema: held ? { level: held.reads, lines: (lang) => readerLines(world, node as BuildingKey, lang) } : null,
     price,
     payable: payment === 'plan' ? !!plans : price.every((line) => !line.missing),
     build,
@@ -181,4 +204,4 @@ export function unlockBrief(
 
 /** The prices agreed to. Stock moves all the time and is not part of it. */
 export const termsOf = (brief: UnlockBrief) =>
-  JSON.stringify([brief.plans === null, ...[brief.price, brief.build].map((part) => part.map((l) => [l.key, l.need]))]);
+  JSON.stringify([brief.plans === null, brief.schema?.level, ...[brief.price, brief.build].map((part) => part.map((l) => [l.key, l.need]))]);

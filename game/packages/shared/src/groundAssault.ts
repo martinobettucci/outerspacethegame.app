@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§4–5, 29 | docs/DAT.md §14.141 | docs/BALANCE_LOG.md Round 53 */
 import type { BuildingKey } from './buildings.js';
@@ -11,7 +12,7 @@ import {
 import { RARITY_TIER_INDEX } from './pods.js';
 import { headcount, residentTotals } from './residents.js';
 import { crewNeeded } from './serviceCrew.js';
-import { isGenerator } from './skyPower.js';
+import { runsAlone } from './artificialLand.js';
 import { tradeCounts, tradeTotal, TRADES, type TradeTargets } from './trades.js';
 import type { NpcRole, Rarity } from './types.js';
 
@@ -135,7 +136,7 @@ export function groundTurn({ limit, level, armed, attack, defence, heroes }: Con
 // Nobody works at a solar field or a wind turbine (DESIGN_GUIDE §6.3): there is
 // no post to hold there and no gun to silence. The site follows the world.
 const standingSite = (s: GroundSite) =>
-  s.status === 'active' && !s.abandoned && (s.hp ?? 1) > 0 && !isGenerator(s.key);
+  s.status === 'active' && !s.abandoned && (s.hp ?? 1) > 0 && !runsAlone(s.key);
 
 /** Neither the order of a query nor an extra unfinished building changes the
  * control point of an emplacement. Store this map once, at touchdown. */

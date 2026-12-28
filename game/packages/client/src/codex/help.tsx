@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
@@ -63,6 +64,8 @@ export const HELP_TOPICS = {
   recruit: { section: 'exchange', en: 'Recruitment', fr: 'Recrutement' },
   specialities: { section: 'exchange', en: 'Specialities', fr: 'Spécialités' },
   pairs: { section: 'exchange', en: 'Pairs and pools', fr: 'Paires et fonds' },
+  land: { section: 'buildings', en: 'Artificial land', fr: 'Terre artificielle' },
+  schemas: { section: 'buildings', en: 'Plans from other worlds', fr: 'Plans venus d’autres mondes' },
   interior: { section: 'buildings', en: 'Go inside', fr: 'Entrer dans un bâtiment' },
   warehouse: { section: 'exchange', en: 'Warehouse', fr: 'Entrepôt' },
   proposals: { section: 'exchange', en: 'Barter proposals', fr: 'Propositions de troc' },

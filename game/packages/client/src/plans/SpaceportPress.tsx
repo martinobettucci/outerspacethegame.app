@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
-import { governancePrivileges } from '@atg/shared';
+import { GEAR, governancePrivileges } from '@atg/shared';
+import { printedKey } from './schemaHere';
 import { OrderQuote } from '../unlock/OrderQuote';
 import { forecastOrder, workshopLine } from '../unlock/worksForecast';
 import { GearAbout } from '../components/About';
@@ -73,7 +75,7 @@ export default function SpaceportPress({
   return (
     <DesignPress
       designs={printingDesk(planet, lang).map(d => ({ ...d, hours: d.hours * factor / speed }))}
-      about={(key) => <GearAbout itemKey={key} />}
+      about={(key) => <GearAbout itemKey={printedKey(planet, GEAR[key]!.design!)} printed />}
       locale={lang}
       onPrint={order}
       outlook={(design) => (<>
