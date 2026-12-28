@@ -27,6 +27,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/training-food-u/MISSION.md` | `training-food` (O2.54 : la formation coûte de la nourriture, le réel avant le demandé, Round 70, migration 151 au besoin) | livrée le 28/12 à 02:41, intégration en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/explore-chain-u/MISSION.md` | `explore-chain` (O1.102 et O1.103 : la chaîne d’exploration jouée par deux capitaines, de l’envoi de la sonde à sa destruction) | livrée le 28/12 à 02:36, intégration en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/fuel-limits-u/MISSION.md` | `fuel-limits` (O3.9 : limites du paiement en carburant, Rounds 71 à 73, migration 152) | lancée le 28/12 à 02:30 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/line-stops-u/MISSION.md` | `line-stops` (O2.47 : un monde de la route devient une escale, Rounds 74 à 76, migration 153) | lancement le 28/12 à 02:49 (charge prévue : 80 min, 5 % de la semaine Codex, 1 Go, essais unitaires ; bases et parcours par le coordinateur) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
