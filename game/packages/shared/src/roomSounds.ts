@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/ASSET_PIPELINE.md §10.17 */
 
@@ -15,6 +16,8 @@ export const ROOM_HITS = {
   case: { files: takes('case', 3), gain: 0.55, gapMs: 200 },
   pallet: { files: takes('pallet', 3), gain: 0.7, gapMs: 300 },
   scale: { files: takes('scale', 3), gain: 0.75, gapMs: 300 },
+  discharge: { files: takes('discharge', 1, 'machine'), gain: .85, gapMs: 200 },
+  press: { files: takes('press', 1, 'machine'), gain: 1, gapMs: 250 },
   tip: { files: takes('tip', 3, 'machine'), gain: 1, gapMs: 240 },
   coupling: { files: takes('coupling', 3, 'machine'), gain: 1, gapMs: 180 },
   dip: { files: takes('dip', 3, 'machine'), gain: 1, gapMs: 160 },

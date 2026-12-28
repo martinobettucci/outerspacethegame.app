@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
@@ -38,6 +39,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Dans les cinq usines, on entend le métal couler, la scie mordre le cristal et la presse frapper. À la station de pompage, on distingue le râteau, le jet d’eau et le volant de vanne.
 
 - La fonderie, la raffinerie, l’extracteur de cristaux, l’usine de piles et l’atelier travaillent sous vos yeux. Ouvrez Machines pour suivre le métal, le cristal, les piles ou la pièce de votre commande. Chaque niveau ajoute une machine.
 

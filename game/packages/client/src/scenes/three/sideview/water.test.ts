@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import { roomCrewSize } from '@atg/shared';
@@ -181,7 +183,8 @@ describe('the sound of the line', () => {
       }
       for (const s of heard!.strikes) hits.add(s.hit);
     }
-    for (const clip of ['pump', 'sampler', 'fan', 'channel', 'return', 'draw', 'slide', 'gate', 'irrigation']) expect(clips, clip).toContain(clip);
+    for (const clip of ['pump', 'sampler', 'fan', 'channel', 'return', 'draw', 'slide', 'wheel', 'jet', 'rake']) expect(clips, clip).toContain(clip);
+    for (const clip of ['gate', 'irrigation']) expect(clips).not.toContain(clip);
     for (const hit of ['dip', 'coupling', 'release', 'step', 'lift', 'case']) expect(hits, hit).toContain(hit);
     // The basin is heard on the left once the view has gone to the arm.
     const basin = [(BASIN.from + BASIN.to) / 2, BASIN.low, BASIN.near] as const, first = hear(basin, near, room).x;

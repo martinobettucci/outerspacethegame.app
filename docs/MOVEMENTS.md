@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -111,7 +112,7 @@ A rail coordinate of 0.93 times 0.52 gives 0.4836 before rotation. This is a rea
 
 **Today.** The two figures on each sheet are the recording's integrated loudness and peak from `LOOP_LOUDNESS` (`audio.ts`), before mixing. `game/packages/client/src/audio/locations.ts` siteVoices and localIndustry place the building by id and each food by its own suffix, follow the brake of the drive where fitted, reduce power with damage and add fire, repair or building work separately. `worksite/microphone.ts` monitorMix places process and emergency at the machine and house respectively. See [AUDIO_PLAN §§9 and 14](AUDIO_PLAN.md#14-a-working-place-is-heard-o190).
 
-**Working parts.** At a distance leave the building or its fitted foods. Close up, `audio/machineParts.ts` reads the bearing at its drawn position on the active pad. A common stroke can have different origins and travel in the two views. The microphone follows the exposed instrument or passing load in the open view. A moving shaft keeps its own pitch, load and brake. A contact sounds on a crossing between two frames. A gap or a held picture owes no contact. [AUDIO_PLAN §15](AUDIO_PLAN.md#15-the-sound-of-each-working-part-o190-o191) gives the order and the reasons for sharing. `machineCoverage.test.ts` checks the moving names on sheets 01–03 in both views. Gauges move with their fluid, leaves with the vault air and passive vanes with the sky. None has a motor of its own.
+**Working parts.** At a distance leave the building or its fitted foods. Close up, `audio/machineParts.ts` reads the bearing at its drawn position on the active pad. A common stroke can have different origins and travel in the two views. The microphone follows the exposed instrument or passing load in the open view. A moving shaft keeps its own pitch, load and brake. A contact sounds on a crossing between two frames. A gap or a held picture owes no contact. [AUDIO_PLAN §15](AUDIO_PLAN.md#15-the-sound-of-each-working-part-o190-o191) gives the common order. AUDIO_PLAN §16 covers sheets 04–07 and 23 and the three tools inside the water hall. `machineCoverage.test.ts` checks the moving names on sheets 01–03 in both views. Gauges move with their fluid, leaves with the vault air and passive vanes with the sky. None has a motor of its own.
 
 **Proposal for the remaining sheets.** Use one site loop per independent chain. Start with the first authorised drive, follow A and fall to silence with the last brake within about 1.5 s. Preserve the sample offset on polls. Project each id separately, favour focus among at most eight local voices and let the city dominate at distance. Keep Machines independent of Ambience, respect mute and background suspension. A stopped line has no residual motor. Fire, repair and construction follow their own readings. Compare near and far against score and nature at default settings in both views. Keep the distance and pan rules of [AUDIO_PLAN §9.1](AUDIO_PLAN.md#91-listening-model) and the near gain of §14.1. Use distinct starts for duplicate loops. The existing trim aims at −21.5 LUFS with a +1 dBFS peak bound before final limiting (`audio.ts:264–272`). The clip figures alone do not prove audibility.
 
@@ -244,7 +245,7 @@ The compressor strokes 0.062 on X in 2.5 s, the second in opposition. Cooling tu
 
 **Recipe.** Light steel has dark carbon in a share of one third, a mould with three grooves and three bars. Heavy steel has green uranium ore in a share of one quarter, one wide groove and a plate. On the plot five narrow moulds hold bars or slabs.
 
-**Sound.** `ambience/smelter` at the furnace, then the cable of the skip, the stone that tips, the bell and the gate on their guides, the driven rollers, the squeeze of the rolls, the fan and the pulses. The melt, the pour and the hot length only shine. No recording exists for them.
+**Sound.** Hear the blast at the hearth over `ambience/smelter`, the skip cable, stone at the throat, the bell and gate on their guides. Follow the steel down the wet runners, into and out of the ladle or from the tap into the mould. Hear the rollers and the loaded pass, the fan and the filter pulses.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
@@ -277,7 +278,7 @@ The compressor strokes 0.062 on X in 2.5 s, the second in opposition. Cooling tu
 
 **Recipe.** The facets, the proportions and the two colours of the crystal come from one table for the two views (`cuts`). Ignis has five sides and a tall cap, Glace six and a low cap, Virid eight, Nox four with a twist.
 
-**Sound.** `ambience/crystal_extractor` at the bed, the shaker, each disc and its carriage, the lift, the closing jaws, the slide of the piece and the rollers. The beams, the sparks and the coolant only shine. A saw in crystal has no recording. The rock drill stands in for it at a low share.
+**Sound.** Hear the bed shake over `ambience/crystal_extractor`, the lift, jaws, guides, slide and rollers. The saw sounds only in the cut marked by the beam or sparks. The L3 comb shakes independently.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
@@ -312,7 +313,7 @@ The compressor strokes 0.062 on X in 2.5 s, the second in opposition. Cooling tu
 
 **Recipe.** The feed has the facets and colour of the crystal, the liquid has its tint. The tray has two seats, or four with Nox.
 
-**Sound.** `ambience/refinery` at the columns, the stirrer, the cup, the returns, the heads that seat, the bottle that fills, the tray, the fans and the relief. Levels, bubbles and drops only show the state. The flame has no recording. Hear its blower and its relief.
+**Sound.** Hear the stirrer, cup, returns, heads, filling, tray and fans over `ambience/refinery`. The flare follows the flame above the stack. On the plot a pilot stays lit between surges. In section the flame dies between burns.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
@@ -346,7 +347,7 @@ The compressor strokes 0.062 on X in 2.5 s, the second in opposition. Cooling tu
 
 **Recipe.** The plates and the charge have the colour of the crystal. The tray and the table have two seats, or four with Nox.
 
-**Sound.** `ambience/fuelcell_plant` at the cores, each press, the feed, the blade that closes, the turntable, the rollers and the fans. The charge, the coil and its points only shine. No recording of an electric arc or of a transformer exists.
+**Sound.** Hear the feed, closing blade, table, rollers and fans over `ambience/fuelcell_plant`. Each press strikes once at the bottom. The transformer hum follows the live bridge. The high coil discharges at the flash of the bank on the plot or each successive point in section.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
@@ -772,7 +773,7 @@ Crew targets 50/120/250 (`popv2.ts:318`). Follow researchers and visible study a
 | L2 | A press bends flat metal into a plate. The magnet of a rail hoist takes it from the die, carries it along the rail and lays it in a bin. |
 | L3 | A third welder follows the top seam from a beam. Its reel turns as the wire is drawn. |
 
-**Sound.** `ambience/workshop` at the fixture, the turning heads, each carriage on its guide, the press, the hoist cable, the hook that seats, the reel and the fans. Sparks and work lights have no sound. No recording of an electric arc exists.
+**Sound.** Hear the heads, guides, cable, hook, reel and fans over `ambience/workshop`. Each arc travels on the seam while lit. The ram strikes at the end of the fold. A fixture without an order is silent.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|

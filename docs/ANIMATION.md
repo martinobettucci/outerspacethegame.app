@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
@@ -398,4 +399,4 @@ The smelter, refinery, crystal extractor, fuel cell plant and workshop use the s
 
 **Contacts.** Every tool rests before it changes direction or hands over a load. Light and sparks appear only while the tool is seated. A gate opens before its product passes and closes after it. No solid enters another during the whole cycle. Two parts of one crystal may touch until the cut parts them. The check reads the posed triangles of both views, bounds the travel between two readings, and refuses faults put there on purpose.
 
-**Silence.** The operator, the gauges and the marks of light have no recording of their own. Hear the machine that drives them. No recording exists for a furnace blast, metal poured into a mould, a rolling pass, an electric arc, a transformer, a flare or a saw in crystal. The list with the nearest voice in use stands in DAT §14.184.
+**Sound.** The operator, gauges and indicator lights share their machine’s sound. The flame, the stream, the cutting and welding sparks and the flash of the coil mark the audible part of each stroke. See AUDIO_PLAN §16 and DAT §14.188.

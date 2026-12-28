@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with waterRoom.sql, at
@@ -206,8 +208,11 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await fold();
       await first();
       await move(right);
-      const heavy = await hear('18-heavy-water', 20_000);
-      for (const clip of ['return', 'pump']) expect(clips(heavy), clip).toContain(clip);
+      // This team has a hand at all three tools. Include the walk
+      // between jobs and the stretch when the valve is being read.
+      const heavy = await hear('18-heavy-water', 35_000);
+      for (const clip of ['return', 'pump', 'wheel', 'rake', 'jet'])
+        expect(heavy.sources.some(s => s.clip === clip && s.rms > -80 && s.gain > 0), clip).toBe(true);
       await toTheEnd();
       await picture('19-last-wing');
       await unfold();

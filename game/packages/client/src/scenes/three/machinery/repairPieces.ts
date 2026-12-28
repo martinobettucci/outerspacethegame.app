@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM_APP.md §14.184 */
 import { paint as p, TAU, type Atelier, type XYZ } from '../atelier';
 import type { WorkshopJob } from '../architecture/workshopJob';
@@ -5,14 +6,6 @@ import { across, towards } from './sectionDetails';
 import { jigY as y, jigZ as z } from './factoryBearings';
 
 const sides = [-1, 1], k = Math.SQRT1_2;
-/** Radius of the seams about the axis, radius of the top seam, and half of the
- * way that a tool follows. A part keeps its true size. */
-export const seams: Record<WorkshopJob, { rim: number; top: number; run: number }> = {
-  hull: { rim: .124, top: .124, run: .14 },
-  item: { rim: .081, top: .075, run: .07 },
-  vehicle: { rim: .099, top: .075, run: .06 },
-  frame: { rim: .0325, top: .034, run: .022 },
-};
 const at = (x: number, r: number, t: number): XYZ => [x, y + r * Math.cos(t), z + r * Math.sin(t)];
 
 /** Two centres close the gap between the plates of the fixture and a shorter part. */

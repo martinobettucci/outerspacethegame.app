@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
@@ -189,7 +190,8 @@ export const PART_LOOPS = [
   'compressor', 'fan', 'relief', 'bottle', 'separator', 'irrigation',
   'dose', 'shutter', 'tray', 'vent', 'channel', 'tap',
   'sampler', 'draw', 'pump', 'return', 'gate', 'orbital',
-  'dome',
+  'dome', 'furnace', 'pour', 'rolling', 'arc', 'transformer',
+  'flare', 'saw', 'shaker', 'rake', 'jet', 'wheel', 'platform',
 ] as const;
 export type PartSound = (typeof PART_LOOPS)[number];
 export type MachineSound = ActorSound | DriveSound | PartSound | RoomLoop;
@@ -219,6 +221,18 @@ export const UNIT_WATCH = 0.6;
 export const LOOP_LOUDNESS: Readonly<
   Record<ActorSound | DriveSound | PartSound, readonly [number, number]>
 > = {
+  arc: [-25.4, -7.1],
+  flare: [-25.0, -16.4],
+  furnace: [-24.1, -14.7],
+  jet: [-25.4, -14.0],
+  platform: [-26.0, -16.6],
+  pour: [-24.3, -7.8],
+  rake: [-26.4, -18.2],
+  rolling: [-23.4, -13.9],
+  saw: [-25.4, -17.4],
+  shaker: [-24.3, -10.9],
+  transformer: [-26.0, -17.4],
+  wheel: [-26.3, -11.1],
   drill: [-23.3, -11.2],
   cable: [-24.1, -13.1],
   crusher: [-22.9, -13.3],

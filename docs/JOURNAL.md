@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
@@ -12893,3 +12894,23 @@ Their own tests still pass. Removing them is a separate tidy-up.
 The unit checks pass. The service checks and the six visits are written
 and wait for a database and a browser.
 
+## 2026-12-28 — Factory strokes and water tools (O1.90, O1.91, O1.59)
+
+The recording order in AUDIO_PLAN §16 gives the five factories ten effects,
+the water hall three and the deck over water one. The two impacts share
+one master. The first rake exceeds the 100 and 250 ms limits at 9.275
+and 6.786 dB. The second keeps both below 0.7 dB. The rolling pass uses
+the steady end of the take at lower speed. ASSET_PIPELINE §10.19 gives
+both decodes of every cut. Their 28 files take 3,606,520 bytes.
+
+The visible joint determines the timing. One bank of tips flashes on the
+plot. In section they flash in turn. Each hydraulic head strikes once when
+it seats. The welding points follow the dimensions of the actual job from
+the same list as the drawing. The room keeps its own listener. The platform
+has its catalogue entry and files while its site connection remains open.
+
+The initial checks fail on the missing effects. The targeted checks then
+pass. The catalogue decodes 4,408 files with none missing. The saved-world
+checks cover both views at either clock speed. The visit measures each
+factory through a cycle long enough for the team on duty. Running the
+service checks and visits, reviewing the films and listening remain open.

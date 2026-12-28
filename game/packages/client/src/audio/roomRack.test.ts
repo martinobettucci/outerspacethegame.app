@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §§8.3, 13 */
@@ -70,7 +72,7 @@ describe('short sounds of a room', () => {
     const d = device();
     d.rack.prime(['tip']);
     expect(d.read.mock.calls.map(([p]) => p[0])).toEqual(ROOM_HITS.tip.files.map(file => '/audio/' + file + '.ogg'));
-    for (const hit of ['tip', 'scale', 'tread', 'coupling', 'step', 'dip', 'hook'] as const) await d.rack.play(hit, full);
+    for (const hit of ['press', 'discharge', 'tip', 'scale', 'tread', 'coupling', 'step', 'dip', 'hook'] as const) await d.rack.play(hit, full);
     expect(d.sources).toHaveLength(6);
   });
   it('ships both codecs for the rooms and the sky, with every room sound in the build', () => {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 import { paint as p, TAU, type Atelier, type XYZ } from '../atelier';
 import { beat, biting, passage, repair, slide, wound } from '../architecture/factoryCycles';
@@ -5,9 +6,9 @@ import { face } from '../architecture/motionPlan';
 import { ProductionLine, type ProcessPose } from '../architecture/stroke';
 import type { WorkshopJob } from '../architecture/workshopJob';
 import { factory } from './factoryStation';
-import { pieces, seams } from './repairPieces';
+import { pieces } from './repairPieces';
 import { across, desk, towards } from './sectionDetails';
-import { hoistY, hoistZ, jigY, jigZ, pressX, reelX } from './factoryBearings';
+import { hoistY, hoistZ, jigY, jigZ, pressX, reelX, seams } from './factoryBearings';
 
 const sides = [-1, 1], along: XYZ = [1, 0, 0], k = Math.SQRT1_2;
 /** Without a reading the catalogue shows a hull repair. With no order the

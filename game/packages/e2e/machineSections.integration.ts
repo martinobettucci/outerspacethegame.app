@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
@@ -7,6 +9,7 @@
 import { expect, test, type APIRequestContext, type TestInfo } from '@playwright/test';
 import { GENERATOR_KEYS, isGenerator, type SkyObservation } from '@atg/shared';
 import type { Me, PlanetBuilding, PlanetDetail } from '../client/src/api';
+import { machineParts } from '../client/src/audio/machineParts';
 import { sectionReading } from '../client/src/scenes/three/sectionReading';
 import { BuildingDrives } from '../client/src/scenes/three/architecture/buildingDrive';
 import { isFactory } from '../client/src/scenes/three/colonyModels';
@@ -182,10 +185,42 @@ test('factory sections follow their recipes, crews, orders and works', async ({ 
     expect(plant(raised, 0)).toMatchObject({ level: 2, recipe: 'steel_l' });
     keep(raised, 0, true);
   }
+  const takes = {
+    smelter: ['furnace', 'pour', 'rolling'], refinery: ['flare'], crystal_extractor: ['shaker', 'saw'],
+    fuelcell_plant: ['transformer', 'press', 'discharge'], workshop: ['arc', 'press'],
+  };
+  const sounds = [];
   const mechanisms = { smelter: 'castHouse', refinery: 'crystalStills', crystal_extractor: 'gemBench', fuelcell_plant: 'coreHall', workshop: 'repairBay' };
   for (const [world, b, active] of seen) {
     const row = await inspect(world, b, active);
-    if (isFactory(b.key)) expect(row.mechanism).toBe(mechanisms[b.key]);
+    if (!isFactory(b.key)) continue;
+    expect(row.mechanism).toBe(mechanisms[b.key]);
+    const bank = new BuildingDrives(world.id);
+    bank.observe(world);
+    const drive = bank.get(b.id)!;
+    drive.sample(0, row.load, false, b);
+    drive.sample(2, row.load, false, b);
+    expect(drive.activity).toBe(row.load);
+    // Inspect the same saved order through one complete turn of the drive.
+    // No real-time wait for the slowest crew at either calendar speed.
+    for (const inspect of [false, true]) {
+      const clips = new Set<string>();
+      const camera = { inspect, selected: true, detail: 1, project: (x: number, y: number) => ({ x, y }) };
+      for (let i = 0; i <= 160; i++) {
+        const parts = machineParts(b, { ...drive, seconds: drive.seconds + i / 10 }, camera);
+        for (const v of parts.sources) if (v.power > 0) clips.add(v.clip);
+        for (const c of parts.contacts) if (c.mark > 0) clips.add(c.hit);
+      }
+      expect(clips.size > 0, b.key).toBe(active);
+      if (active && b.level === 3) for (const name of takes[b.key]) {
+        const sectionOnly = name === 'rolling' || (b.key === 'workshop' && name === 'press');
+        expect(clips.has(name), b.key + ' / ' + name).toBe(inspect || !sectionOnly);
+      }
+      sounds.push({ plot: b.tileIndex, inspect, active, clips: [...clips] });
+    }
   }
+  await info.attach('factory-sounds-' + scale + '.json', {
+    body: JSON.stringify(sounds), contentType: 'application/json',
+  });
   await record();
 });

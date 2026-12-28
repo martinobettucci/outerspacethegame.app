@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 -->
@@ -4338,23 +4339,12 @@ The former front machines took 7 to 10 draws and 17,028 to 19,260 triangles, one
 
 A yard that is held or stopped sends nothing. `factoryCost.test.ts` keeps these under the ceilings of the forty mixed plots. Rates on a real phone remain to be measured.
 
-**Sounds.** Every voice takes an existing recording. The nearest one stands in where the true one is missing.
-
-| Part | Recording in use | Recording that is missing |
-|---|---|---|
-| Skip, ladle, hoist, crane and wire | `cable` | — |
-| Bell, gate, valves, carriages, jaws, lift and chutes | `slide` | — |
-| Rollers, moulds, trays and turntable | `belt`, `tray` | — |
-| Fans | `fan` | — |
-| Rolls on the hot length | `crusher` | A rolling pass on hot steel |
-| Stirrer, columns, pump, filling and feeds | `channel`, `return`, `pump`, `bottle`, `dose`, `tap` | — |
-| Bed and comb | `separator` | A bed shaken by uneven weights |
-| Cutting discs and bridge saw | `drill` | A saw in crystal |
-| Pressing heads and forming press | `compressor` | A hydraulic press |
-| Filter pulses, cap and relief | `relief` | — |
-| Furnace blast, melt and pour | none | A furnace blast, metal poured into a mould |
-| Welding, high coil and transformer | none | An electric arc, a discharge, a transformer |
-| Flame of the flare | `relief` for its gas | A flare |
+**Sounds.** The skip, ladle, hoist and crane share the cable. The guides
+share the slide, the carriers use the belt and tray, and fans use the fan.
+The refinery keeps its water, pump and filling sounds. The smelter filter
+and cap use gas relief. The ten distinct factory sounds are in AUDIO_PLAN
+§16. The loaded rolls and forming press belong to the section. The ladle
+belongs to the plot. A welding point follows the seam of the part on order.
 
 **Proofs.** `clearanceSmelter`, `clearanceRefinery`, `clearanceExtractor`, `clearanceCells` and `clearanceWorkshop` read every level, recipe and order in both views, with the four climates at level 3. `factoryFaults.test.ts` moves a part of each factory out of place and shortens the time of a thin plate through a wall. `factoryDrive`, `factoryPick`, `factoryScale`, `factoryVoices` and `FactoryTools` cover the stops, the touch, the size of people and goods, the sounds and the words. `machineSections.integration.ts` reads the saved world at both speeds. `factoryMoves.play.ts` is the played visit.
 
@@ -4386,3 +4376,11 @@ the saved rates through this instant before replacing them and their
 next events. Keep the roster unchanged, including empty posts. A sealed
 world keeps its clock until wake-up. A conversion in progress uses the
 same rule at delivery.
+
+## 14.188 — Factory and water tool sounds
+
+[AUDIO_PLAN §16](AUDIO_PLAN.md#16-five-factories-three-water-tools-and-artificial-land)
+uses §14.170 in both views. Read the contact edge of the press and coil
+once, even when a head stays down. Each other source follows its own joint
+on Machines. The three hand tools use the room microphone of §14.181.
+Artificial land has a separate catalogue entry from the orbital deck.

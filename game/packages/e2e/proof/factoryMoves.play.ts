@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** Each title gets its own fresh seed with factoryMoves.sql. A game day lasts
@@ -23,11 +25,11 @@ const expect = assertion.configure({ timeout: 20_000 });
 const label = { smelter: 'smelter', refinery: 'refinery', crystal_extractor: 'extractor', fuelcell_plant: 'cells', workshop: 'workshop' } as const;
 /** The recordings of one full cycle at the third level. */
 const strokes = {
-  smelter: ['cable', 'slide', 'belt', 'crusher', 'fan', 'relief', 'machine/tip'],
-  refinery: ['channel', 'return', 'slide', 'bottle', 'tray', 'fan', 'relief', 'machine/dip'],
-  crystal_extractor: ['separator', 'drill', 'slide', 'belt', 'machine/coupling'],
-  fuelcell_plant: ['compressor', 'dose', 'tray', 'belt', 'slide', 'machine/coupling'],
-  workshop: ['belt', 'slide', 'compressor', 'cable', 'machine/hook'],
+  smelter: ['cable', 'slide', 'belt', 'furnace', 'pour', 'rolling', 'fan', 'relief', 'machine/tip'],
+  refinery: ['channel', 'return', 'slide', 'bottle', 'tray', 'fan', 'flare', 'machine/dip'],
+  crystal_extractor: ['shaker', 'saw', 'slide', 'belt', 'machine/coupling'],
+  fuelcell_plant: ['transformer', 'machine/discharge', 'machine/press', 'dose', 'tray', 'belt', 'slide', 'machine/coupling'],
+  workshop: ['belt', 'slide', 'arc', 'machine/press', 'cable', 'exchange/load-1'],
 } as const;
 const shop = 8, cells = 7;
 
@@ -75,7 +77,11 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await press(monitor.locator('.work-tool button'));
         if (level === 3) {
           // A small crew works slower than a full one. Leave time for a whole cycle.
-          const turn = await hear(tag + '-cycle', 60_000);
+          const bed = (await places(page)).find(p => p.id === id && p.clip === key)!;
+          expect(bed.power).toBeGreaterThan(0);
+          // The bed has 0.88 of shaft speed. Allow an extra two drive
+          // seconds for the first contact and the tail of the final one.
+          const turn = await hear(tag + '-cycle', Math.max(60_000, Math.ceil(18_000 * .88 / bed.power)));
           recorded(turn, id, [...strokes[key]]);
         }
         return id;
@@ -94,6 +100,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))[0]!;
       await approach(page, nearest.id, press);
       const near = await hear('03-smelter-close', 6000);
+      recorded(near, nearest.id, ['furnace']);
       expect(near.machines).toBeGreaterThan(far.machines);
       expect(near.machines).toBeGreaterThan(near.music);
       for (let i = 0; i < 8; i++) await press(out);
