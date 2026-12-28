@@ -24,7 +24,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/faster-works-u/MISSION.md` | `faster-works` (O5.35 et O5.37 : ce qui raccourcit un chantier, suspendre et reprendre, Round 63, migration 149) | lancement le 28/12 à 00:47 (charge prévue : 110 min, 7 % de la semaine Codex, 3 Go) |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/faster-works-u/MISSION.md` | `faster-works` (O5.35 et O5.37 : ce qui raccourcit un chantier, suspendre et reprendre, Round 63, migration 149) | livrée le 28/12 à 02:12, intégration en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/training-food-u/MISSION.md` | `training-food` (O2.54 : la formation coûte de la nourriture, le réel avant le demandé, Round 70, migration 151 au besoin) | lancement le 28/12 à 01:14 (charge prévue : 70 min, 4 % de la semaine Codex, 1 Go, essais unitaires ; bases et parcours par le coordinateur) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/explore-chain-u/MISSION.md` | `explore-chain` (O1.102 et O1.103 : la chaîne d’exploration jouée par deux capitaines, de l’envoi de la sonde à sa destruction) | lancement le 28/12 à 01:52 (charge prévue : 60 min, 4 % de la semaine Codex, 1 Go ; parcours joué par le coordinateur) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/sky-sounds-u/MISSION.md` | `sky-sounds` (O1.96 : les sons du ciel, de la météo et de la nuit) | lancée le 28/12 après publication des prix du port |
