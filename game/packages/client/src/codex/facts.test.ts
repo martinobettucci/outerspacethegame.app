@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
+/** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @verifies docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/MANUAL_PLAN.md §10.126 */
 /** @verifies docs/BACKLOG.md#O1-81 | docs/MANUAL_PLAN.md §10.120 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/MANUAL_PLAN.md §§5/10.111 */
@@ -62,6 +64,7 @@ import {
   minimumEmbarkation,
   TRACE_MINING_T_PER_DAY,
   EFFICIENCY_FLOOR,
+  industryEfficiency,
   EFFICIENCY_MU,
   UNIT_UPKEEP_CELLS_PER_DAY,
   STORAGE_BRAKE_START,
@@ -151,6 +154,8 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
   it('efficiency & employment', () => {
     expect(CODEX_FACTS.efficiencyPeakU).toBe(EFFICIENCY_MU);
     expect(CODEX_FACTS.efficiencyFloor).toBe(EFFICIENCY_FLOOR);
+    expect(CODEX_FACTS.emptyIndustry).toBe(industryEfficiency(0));
+    expect(CODEX_FACTS.emptyIndustry).toBeLessThan(CODEX_FACTS.serviceFloor);
     expect(CODEX_FACTS.unitUpkeep).toBe(UNIT_UPKEEP_CELLS_PER_DAY);
     expect(CODEX_FACTS.storageBrakeStart).toBe(STORAGE_BRAKE_START);
     expect(CODEX_FACTS.storageCheck).toBe(STORAGE_EDGE_FRACTIONS[1]);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O5-20 | docs/DESIGN_GUIDE.md §§16, 19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Efficiency engine” and “Fungible storage”; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.3b/§3.4. */
@@ -34,6 +35,14 @@ export function efficiency(u: number): number {
   const sigma = u < EFFICIENCY_MU ? EFFICIENCY_SIGMA_UNDER : EFFICIENCY_SIGMA_OVER;
   const d = u - EFFICIENCY_MU;
   return Math.max(EFFICIENCY_FLOOR, Math.exp(-(d * d) / (2 * sigma * sigma)));
+}
+
+/** Use the unrounded share actually at work. Ordinary trace extraction
+ * runs at its flat rate as soon as somebody works. Automatic equipment,
+ * service crews and the storage brake have their own rules. */
+export function industryEfficiency(u: number, trace = false): number {
+  if (!Number.isFinite(u) || u <= 0) return 0;
+  return trace ? 1 : efficiency(u);
 }
 
 /* ------------------------------------------------------------------ */

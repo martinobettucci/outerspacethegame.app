@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
+/** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @verifies docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2/§5.1 | docs/DAT.md §14.98 */
@@ -5,7 +7,7 @@
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Industry”/“Efficiency engine” and §P2.pop; docs/GAME_BOOK.md §9/§10; docs/DESIGN_GUIDE.md §3.2-v2/§3.3/§3.4/§6. */
 import { describe, expect, it } from 'vitest';
 import { emptyResidents,
-  efficiency,
+  efficiency, EFFICIENCY_MU, jobsOptimal,
   FOOD_VALUE,
   hasFullMedicineSupply,
   TRACE_MINING_T_PER_DAY,
@@ -78,14 +80,15 @@ describe('computeRates — extraction (DG §3.3)', () => {
     expect(r.industries[0]!.limiting).toBe('deposit_dry');
   });
 
-  it('minage de trace (aucun gisement) : 2 T/jour plat, EXEMPT d\'efficacité', () => {
-    const r = computeRates(base({ industries: [mine(0)] }));
-    // workforce 0 ⇒ E ≈ plancher, mais la trace est exempte : 2 T/jour.
-    expect(r.stockRates.ore).toBeCloseTo(TRACE_MINING_T_PER_DAY, 6);
+  it('needs a hand even for traces, then gives the full flat rate', () => {
+    const trace = (n: number) => computeRates(base({ industries: [mine(n)] }));
+    expect(trace(0).stockRates.ore).toBe(0);
+    expect(trace(0).industries[0]!.limiting).toBe('no_team');
+    for (const n of [1, 35, 100]) expect(trace(n).stockRates.ore).toBe(TRACE_MINING_T_PER_DAY);
   });
 
   it('monde sauvage : même le minage de trace reste à zéro', () => {
-    const r = computeRates(base({ planetMultiplier: 0, industries: [mine(0)] }));
+    const r = computeRates(base({ planetMultiplier: 0, industries: [mine(1)] }));
     expect(r.stockRates.ore ?? 0).toBe(0);
   });
 
@@ -227,14 +230,16 @@ describe('computeRates — silicon, parts and teams (O2.39)', () => {
     human: { children: 0, actives: 1000, seniors: 0 },
     forged: { children: 0, actives: 1000, seniors: 0 }, vess: { children: 0, actives: 1000, seniors: 0 } };
   // Arrivals of silicon, a farm for the Vess and a cell plant share one shortage.
-  const plant = (id: string, key: string, recipe: string, perDay: number): IndustryState =>
-    ({ buildingId: id, key, level: 1, recipe, baseBatchesPerDay: perDay, workforce: 0, runPct: 100 });
+  // Set a real peak shift at each population to preserve the requested flow before sharing.
+  const plant = (id: string, key: string, recipe: string, perDay: number, population = 3000): IndustryState =>
+    ({ buildingId: id, key, level: 1, recipe, baseBatchesPerDay: perDay,
+      workforce: EFFICIENCY_MU * jobsOptimal(key, 1, population), runPct: 100 });
   const dry = (arrivals: number, silicon = 0) => computeRates(base({
     population: 3000, residents: colony,
     stocks: { carbon: 100, water: 100, crystal_hot: 100, food_1: 100, fuel_cells: 100, silicon },
     deposits: { silicon: 1e6 },
-    industries: [plant('mine', 'mine', 'extract:silicon', arrivals / efficiency(0)),
-      plant('farm', 'farm', 'food_3', 2 / efficiency(0)), plant('cells', 'refinery', 'cells_from_hot', 5 / efficiency(0))],
+    industries: [plant('mine', 'mine', 'extract:silicon', arrivals),
+      plant('farm', 'farm', 'food_3', 2), plant('cells', 'refinery', 'cells_from_hot', 5)],
   }));
   const batches = (r: ReturnType<typeof computeRates>, id: string) => r.industries.find((i) => i.buildingId === id)!.effBatchesPerDay;
 
@@ -261,8 +266,8 @@ describe('computeRates — silicon, parts and teams (O2.39)', () => {
   it('shares silicon between industries as before on a world of humans', () => {
     const r = computeRates(base({ population: 100, stocks: { carbon: 100, water: 100, crystal_hot: 100, food_1: 100 },
       deposits: { silicon: 1e6 },
-      industries: [plant('mine', 'mine', 'extract:silicon', 3.5 / efficiency(0)),
-        plant('farm', 'farm', 'food_3', 2 / efficiency(0)), plant('cells', 'refinery', 'cells_from_hot', 5 / efficiency(0))] }));
+      industries: [plant('mine', 'mine', 'extract:silicon', 3.5, 100),
+        plant('farm', 'farm', 'food_3', 2, 100), plant('cells', 'refinery', 'cells_from_hot', 5, 100)] }));
     expect(batches(r, 'farm')).toBeCloseTo(1, 6);
     expect(batches(r, 'cells')).toBeCloseTo(2.5, 6);
   });

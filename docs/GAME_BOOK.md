@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -312,8 +313,8 @@ apart from a founding expedition (§12).
   can be built as soon as you can pay. You may **convey resources from your other
   owned planets** (via freighters) to accelerate the planet you're focused on.
 - **An ordinary industry mints one thing.** Each industry building has a single
-  recipe: it consumes exactly its required inputs and produces its one output
-  **every time the inputs are available** (throttled by its efficiency %). To
+  recipe. With a team at work, materials and room in store, it consumes its
+  inputs and makes its output at the chosen rate and efficiency (§10). To
   produce three different outputs you need **three industries** = three tiles —
   another reason large planets matter for diversity (§18).
 - **Everything is paid as it is used** (owner, 2026-12-27). A trip burns its
@@ -321,13 +322,14 @@ apart from a founding expedition (§12).
   missing good stops the works, which start again when it is there. The owner can suspend a work, which then waits for a manual restart. Abandoning it returns half of what it has taken. What
   has no duration is paid at once (DESIGN_GUIDE §6.0).
 - **One level 3 mine per planet can become a generic mine for good.**
-  It keeps its plot, level and crew. It supplies all twelve basic materials
+  It keeps its plot and level. Its team can stay or leave. It supplies all twelve basic materials
   at trace rate, including those with a deposit, even a dry one. It takes
   nothing from the deposits and makes no crystal. The former deposit
   becomes free when the works finish (DESIGN_GUIDE §3.3).
 - **The farm can make several foods at once** (owner,
   2026-12-27). One food at level 1, two at level 2, three at level 3, each
   consuming its own resources. A food whose resources are missing stops alone.
+  The foods share one team and stop together when it leaves.
 - **Three foods, not equal, all eaten by Humans and Vess** (owner, 2026-12-27).
   Staple rations are the reserve of both peoples: they feed less per tonne.
   Preserved food is the fine food of the Humans, cultured meals that of the
@@ -362,7 +364,7 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
 - Efficiency follows a **right-shifted bell curve**: you never want to
   overstaff or max out any single stock — the optimum leaves headroom on
   every axis. **The curve is per-domain AND per-resource**, and it is kept
-  whole: under-staffing is punished too. This is a survival game — keeping
+  whole for each working shift. Under-staffing is punished too. This is a survival game — keeping
   balance is the craft, and over-expansion leaks everywhere (the "Roman
   Empire" effect).
 - **A world's population is a mix of peoples** (§12), each drawing its own
@@ -388,12 +390,20 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   *through employment*, never through a global multiplier. Leave a grown
   planet un-rebalanced and every building drifts left on its bell —
   neglect **erodes**.
-- **A service slows down without its people and never stops.** A port, a
+- **An industry needs a team.** With nobody at work the recipe takes
+  nothing and makes nothing. The machine stops, its working lights go out
+  and it falls silent. A team away at school or entirely on standby is absent
+  until it returns. A farm stops all its foods together. The first hand
+  restores the usual curve. An ordinary mine needs hands even for traces.
+  A generic mine works alone. A running order follows its own terms, including
+  aboard a Crusader.
+- **A service slows down without its people and never stops for lack of staff.** A port, a
   market, a warehouse, a clinic, a telescope and every other service without
   a recipe keeps its full service as soon as its recommended crew is present.
   Below that crew it follows the same bell as the industries. With nobody at
   all it still gives the bottom of the curve, about an eighth of its service.
-  A larger crew never harms a service and never improves it. Food can always
+  A larger crew adds nothing. The military district and weapon foundry
+  keep the whole curve, including the loss for a crowded line. Food can always
   be landed and bought, whatever the crews. The list of what slows down in
   each building is in DESIGN_GUIDE §3.4.
 - **Natality needs residential districts** (L1 establishes it, higher

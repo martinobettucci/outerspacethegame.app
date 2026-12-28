@@ -1,5 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
+/** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
+import { BUILDINGS, emptyResidents, jobsOptimal, settleShift, type ShiftInput } from '@atg/shared';
+import { noTeam } from '../i18n/noTeam';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { specimen } from '../../studies/yard/specimen';
@@ -53,9 +57,21 @@ describe.each(['en', 'fr'] as const)('Water plant controls in %s', lang => {
   const apply = vi.fn(), idle = () => {};
   const open = async (crew: number, scale: number) => {
     apply.mockClear();
-    const building = { ...site.building, workforce: crew };
+    const shift: ShiftInput = {
+      world: { population: 100, planetMultiplier: 1, stocks: { hydrogen: 80, oxygen: 60, water: 2 },
+        residents: { ...emptyResidents(), human: { actives: 100, children: 0, seniors: 0 } }, deposits: {} },
+      posts: [{ buildingId: site.building.id, key: 'waterworks', level: 1, recipe: 'water', runPct: 100,
+        baseBatchesPerDay: BUILDINGS.waterworks.batchesPerDayByLevel![0], workforce: crew }],
+      services: [{ key: 'residential', level: 1, workforce: 70 }], repairs: [], storageBaseT: 1000, depotBonusT: 0,
+      actives: 100, assigned: 70 + crew, attending: 0,
+    };
+    const { workforceU, effBatchesPerDay, limiting } = settleShift(shift).rates.industries[0]!;
+    const building = { ...site.building, workforce: crew, workforceU, effBatchesPerDay, limiting,
+      workforceOptimal: jobsOptimal('waterworks', 1, shift.world.population) };
+    const planet = { id: 'home', buildings: [building], shift, idle: [], tiles: 4, deposits: [],
+      stock: { ore: { amount: 100, ratePerDay: 0 } }, tech: { unlocked: [], available: [] } } as unknown as PlanetDetail;
     screen = await mountScreen(<LanguageScope lang={lang}>
-      <BuildingPanel lang={lang} bodyId="home" refresh={async () => {}}
+      <BuildingPanel lang={lang} bodyId="home" world={planet} refresh={async () => {}}
         site={{ ...site, building, scale }} building={building} scale={scale} ore={0} repairBlocked={false}
         gearInventory={{ items: [], capacity: 50, privateFree: 50, fabricating: [] }}
         storage={{ storageUsedT: 0, storageCapT: 100, storagePooledT: 0, storageU: 0, storageNext: null }}
@@ -75,7 +91,24 @@ describe.each(['en', 'fr'] as const)('Water plant controls in %s', lang => {
     expect(hands!.getAttribute('aria-label')).toContain(fr ? 'Effectif' : 'Crew');
     expect(hands!.getAttribute('max')).toBe('30');
     expect(hands!.value).toBe(String(crew));
+    const words = noTeam[lang];
+    const reason = () => page.all('.ls-limiting-line')[0]!.textContent;
+    const draft = () => page.all('.shift-forecast')[0]!.textContent;
+    const curve = () => page.all('.production-tuning .ls-efficiency__readout')[0]!.textContent;
+    expect(reason()!.includes(words.stop)).toBe(crew === 0);
+    expect(draft()!.includes(words.stop)).toBe(crew === 0);
+    expect(curve()!.includes('E = 0')).toBe(crew === 0);
     await page.type(hands!, String(next));
+    // The preview moves with the slider. The confirmed setting does not move before Apply.
+    expect(reason()!.includes(words.stop)).toBe(crew === 0);
+    expect(draft()!.includes(words.stop)).toBe(next === 0);
+    expect(curve()!.includes('E = 0')).toBe(next === 0);
+    const rows = page.all('.shift-forecast tbody tr');
+    expect(rows.length).toBe(3);
+    for (const row of rows) {
+      expect(row.children[1]!.textContent === '0').toBe(crew === 0);
+      expect(row.children[2]!.textContent === '0').toBe(next === 0);
+    }
     const box = page.all('.production-workforce input')[0]!;
     expect(box.value).toBe(String(next));
     expect(rate!.value).toBe('100');

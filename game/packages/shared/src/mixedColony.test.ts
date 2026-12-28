@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
+/** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 */
@@ -8,7 +10,7 @@ import { CHASSIS_COST, CHASSIS_PARTS_T, chassisCapacity, OVERHAUL_COST, serviceC
 import { NEW_TEAM_LOSS, nextTeamDay, teamMix, teamWork } from './mixedTeams.js';
 import { jobsOptimal } from './popv2.js';
 import { emptyResidents, residentTotals, type Residents } from './residents.js';
-import { efficiency } from './formulas.js';
+import { EFFICIENCY_MU } from './formulas.js';
 import { computeRates, type IndustryState } from './production.js';
 import { SeededStream } from './rng.js';
 
@@ -79,16 +81,17 @@ describe('teams', () => {
 });
 
 describe('silicon sharing at an empty store', () => {
-  const industry = (key: string, recipe: string, batches: number): IndustryState => ({
-    buildingId: key, key, recipe, level: 1, baseBatchesPerDay: batches / efficiency(0), workforce: 0, runPct: 100,
-  });
   const world = (arrivals: number, forged = 1000, farm = 2, cells = 5, several = false, storedCells = 100) => {
     const residents = emptyResidents();
     residents.forged.actives = forged;
     residents.vess.actives = 1000;
-    const field = industry('farm', 'food_3', farm);
+    // Fix each effective shift at the peak so these tests isolate the silicon allocation.
+    const industry = (key: string, recipe: string, batches: number, level: 1 | 3 = 1): IndustryState => ({
+      buildingId: key, key, recipe, level, baseBatchesPerDay: batches,
+      workforce: jobsOptimal(key, level, forged + 1000) * EFFICIENCY_MU, runPct: 100,
+    });
+    const field = industry('farm', 'food_3', farm, several ? 3 : 1);
     if (several) {
-      field.level = 3;
       field.lines = [{ recipe: 'food_3', on: true }, { recipe: 'food_1', on: true }, { recipe: 'food_2', on: true }];
     }
     return computeRates({

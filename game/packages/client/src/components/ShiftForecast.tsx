@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** What a team makes and uses now, beside what Apply will give. The figures are
@@ -10,6 +11,7 @@ import { routeValue } from '../i18n/issuedNames';
 import { useLanguage } from '../i18n/session';
 import { resourceName, type Language } from '../i18n/terms';
 import { formatPeople } from '../i18n/displayUnits';
+import { noTeam, teamAdvice } from '../i18n/noTeam';
 import { forecastCopy } from './forecastCopy';
 import './shiftForecast.css';
 
@@ -22,6 +24,8 @@ export interface ShiftForecastProps {
   buildingId: string;
   /** What the panel shows, applied or not. */
   order: Order;
+  /** Also used by the marker on the curve. */
+  preview?: RatesResult;
   /** The best team of this building, and how many people can be posted to it. */
   optimal?: number;
   limit?: number;
@@ -44,40 +48,46 @@ function goods(rates: RatesResult, id: string): Map<string, Line> {
     .map((f) => [`${f.made}:${f.resource}`, { made: f.made, resource: f.resource, tPerDay: f.tPerDay }]));
 }
 
-export function ShiftForecast({ shift, idle, buildingId, order, optimal, limit, limitWords }: ShiftForecastProps) {
+export function previewShift(shift: ShiftInput, buildingId: string, order: Order, idle?: IndustryState, trained = false) {
+  const input = draftShift(shift, { buildingId, ...order }, idle);
+  return settleShift(!trained ? input : { ...input,
+    posts: input.posts.map(p => p.buildingId === buildingId ? { ...p, staffedDays: Infinity } : p) }).rates;
+}
+
+export function ShiftForecast({ shift, idle, buildingId, order, preview, optimal, limit, limitWords }: ShiftForecastProps) {
   const lang = useLanguage();
   const copy = forecastCopy[lang];
   const post = shift?.posts.find((p) => p.buildingId === buildingId);
   const line = post ?? idle.find((p) => p.buildingId === buildingId);
   if (!shift || !line) return null;
 
-  const run = (given: Order, trained = false) => {
-    const input = draftShift(shift, { buildingId, ...given }, line);
-    return settleShift(!trained ? input : { ...input,
-      posts: input.posts.map((p) => (p.buildingId === buildingId ? { ...p, staffedDays: Infinity } : p)) }).rates;
-  };
+  const run = (given: Order, trained = false) => previewShift(shift, buildingId, given, line, trained);
+  const draft = preview ?? run(order);
+  const empty = draft.industries.find(i => i.buildingId === buildingId)?.limiting === 'no_team';
   // A new stop costs the mine its current output on every line. Once
   // stopped, the standing forecast shows the potential at full speed.
   const stopping = post?.recipe === GENERIC_MINE.recipe && post.runPct > 0 && order.runPct === 0;
-  const paused = order.runPct === 0 && !stopping;
-  // A trace still runs at the same setting when its team changes.
-  const empty = order.workforce === 0 && line.recipe !== GENERIC_MINE.recipe;
-  const standing = !post || paused || empty;
-  const best = Math.min(optimal ?? line.workforce, limit ?? Infinity);
-  const shown = { workforce: empty ? best : order.workforce, runPct: paused ? 100 : order.runPct };
+  const paused = order.runPct === 0 && !stopping && !empty;
+  const standing = !post || paused;
+  const shown = paused ? { ...order, runPct: 100 } : order;
+  // A recovery example must never replace the zero on the actual order.
+  const best = Math.min(optimal ?? 0, limit ?? Infinity);
+  const example = empty && best > 0
+    ? [...goods(run({ workforce: best, runPct: 100 }), buildingId).values()].filter(g => g.made && g.tPerDay > 0)
+    : [];
 
   const now = goods(settleShift(shift).rates, buildingId);
-  const rates = run(shown);
+  const rates = paused ? run(shown) : draft;
   const next = goods(rates, buildingId);
-  const later = goods(run(shown, true), buildingId);
+  const later = empty ? next : goods(run(shown, true), buildingId);
   const keys = [...new Set([...now.keys(), ...next.keys()])];
   const of = (map: Map<string, Line>, key: string) => map.get(key)?.tPerDay ?? 0;
   const good = (key: string) => (next.get(key) ?? now.get(key))!;
-  const limiting = run(order.runPct === 0 || empty ? shown : order).industries
+  const limiting = rates.industries
     .find((i) => i.buildingId === buildingId)?.limiting;
   const grows = keys.filter((key) => Math.abs(of(later, key) - of(next, key)) >= 0.005);
-  const why = !post ? copy.works
-    : empty ? copy.empty(formatPeople(lang, best))
+  const why = empty ? teamAdvice(lang, order.workforce, limit)
+    : !post ? copy.works
     : paused ? copy.paused : null;
 
   return (
@@ -108,7 +118,11 @@ export function ShiftForecast({ shift, idle, buildingId, order, optimal, limit, 
           </tbody>
         </table>
       )}
-      {limiting && limiting !== 'ok' && limitWords && (
+      {example.length > 0 && <p className="shift-forecast__example">
+        {noTeam[lang].example(formatPeople(lang, best))} · {example.map(g =>
+          resourceName(lang, g.resource) + ' ' + figure(g.tPerDay, lang)).join(', ')}
+      </p>}
+      {!empty && limiting && limiting !== 'ok' && limitWords && (
         <p className="shift-forecast__limit">{copy.limit} {limitWords(limiting)}</p>
       )}
       {grows.length > 0 && (

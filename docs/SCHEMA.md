@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -1239,3 +1240,19 @@ Storage and assigned jobs remain recorded. `ground_descent`, `ground_hour` and `
 ordinary queue. No backfill or new setting. Stop writes for migration.
 Before use remove the additions in reverse order as described in the SQL.
 After use restore code and backup together to preserve the two censuses.
+
+### 156 — Empty industrial shifts (O5.38)
+
+`bodies.uncrewed_industries text[] NOT NULL DEFAULT '{}'` is the sorted
+set of active building kinds stopped for lack of hands at settlement.
+The index reads it for the owner. It never sets a rate. New worlds start
+empty and the normal first settlement fills it.
+
+Back up the universe, finish due events and stop writes. Use the same
+time scale as the running universe. In the migration transaction take
+the timeline lock and settle open owned worlds with active recipes in
+lock order, all at the same instant. The stored rates pay through that
+instant. Paid orders, stock, deposits and future edges use the normal
+rebase. Sealed worlds stay frozen. A failed migration rolls back as a
+unit. After use restore code and backup together, since dropping the
+column cannot restore the former rates or events.

@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O6-19 | docs/OVERHAUL.md §O6.19 | docs/BALANCE_LOG.md §18 | docs/GAME_BOOK.md §10/12 | docs/GAME_BIBLE.md §3 | docs/POP_V2_PLAN.md | docs/DESIGN_GUIDE.md §3.2-v2 */
 /** Candidate values, independent of production. One shift is one game day. */
 import { type Census, type People, transfer, employees, total, PEOPLES } from './cohorts.js';
-import { efficiency, EFFICIENCY_MU } from '../formulas.js';
+import { industryEfficiency, EFFICIENCY_MU } from '../formulas.js';
 import { jobsOptimal } from '../popv2.js';
 const none = { child: 0, active: 0, senior: 0 };
 export function emptyCensus(): Census {
@@ -40,15 +41,14 @@ export function compareShop(
     vacancies -= assigned;
   }
   const assigned = target - vacancies;
-  // No reassignment modifier on an unattended building's residual automation.
-  const basic = efficiency(assigned / nominal);
+  const basic = industryEfficiency(assigned / nominal);
   const yieldAt = Array.from({ length: 12 }, (_, i) => {
     const d = i % period;
     const h = jobs.human;
     const f = jobs.forged * (d === 0 ? 0.9 : 1.04);
     const v = jobs.vess * (d === 0 ? 0.9 : 1);
     const work = h + v + f;
-    const output = assigned > 0 ? (basic * work) / assigned : basic;
+    const output = basic === 0 ? 0 : (basic * work) / assigned;
     const materials = output * (1 - (d >= 4 && work > 0 ? (0.06 * v) / work : 0));
     return { output, materials };
   });

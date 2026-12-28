@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -141,7 +142,8 @@ import { FarmLines, type FarmOrders } from './FarmLines';
 import { mineWords, siteName } from '../i18n/genericMine';
 import { sitePicture } from '../scenes/three/siteActivity';
 import { MineOrder, MineOutputs } from './GenericMine';
-import { ShiftForecast } from './ShiftForecast';
+import { previewShift, ShiftForecast } from './ShiftForecast';
+import { teamAdvice } from '../i18n/noTeam';
 import { routeValue } from '../i18n/issuedNames';
 
 function costText(cost: CostBundle, lang:Language): string {
@@ -418,6 +420,10 @@ export function BuildingPanel({
   const {limit:crewLimit}=shiftBudget(building.workforce,workforceAssigned,workforceAssignable);
   const illegalShift=!Number.isSafeInteger(workforce)||workforce<0||workforce>crewLimit;
   const applyKey=useRefusedKey(illegalShift,workforce);
+  const preview = isIndustry && !illegalShift && world?.shift
+    ? previewShift(world.shift, building.id, { workforce, runPct }, world.idle?.find(b => b.buildingId === building.id))
+    : undefined;
+  const forecast = preview?.industries.find(b => b.buildingId === building.id);
   const levelCap = Math.min(3, maxLevelBySeed);
   const canLevelUp =
     building.status === 'active' && !building.condition?.repairDueAt && building.level < levelCap;
@@ -597,7 +603,7 @@ export function BuildingPanel({
               />
             </span>
           ) : (
-            <span>{limitingText}</span>
+            <span>{building.limiting === 'no_team' ? teamAdvice(lang, building.workforce, crewLimit) : limitingText}</span>
           )}
         </p>
       )}
@@ -1459,8 +1465,8 @@ export function BuildingPanel({
           </p>}
           {!generic && !converting && building.workforceU !== null && (
             <EfficiencyCurve
-              u={workforce !== building.workforce && building.workforceOptimal > 0
-                ? workforce/building.workforceOptimal : building.workforceU}
+              u={forecast?.workforceU ?? (workforce !== building.workforce && building.workforceOptimal > 0
+                ? workforce / building.workforceOptimal : building.workforceU)}
               label={term(lang, building.key)}
             />
           )}
@@ -1500,7 +1506,8 @@ export function BuildingPanel({
           </label>
           {!illegalShift && world && (
             <ShiftForecast shift={world.shift ?? null} idle={world.idle ?? []} buildingId={building.id}
-              order={{ workforce, runPct }} optimal={building.workforceOptimal} limit={crewLimit}
+              order={{ workforce, runPct }} preview={preview}
+              optimal={Math.round(building.workforceOptimal * EFFICIENCY_MU)} limit={crewLimit}
               limitWords={limitWords}/>
           )}
           <button

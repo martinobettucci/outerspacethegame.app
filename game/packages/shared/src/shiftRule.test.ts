@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
+/** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/DAT.md §14.145 */
@@ -6,11 +8,13 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDINGS, ALL_BUILDING_KEYS, type BuildingKey } from './buildings.js';
 import { computeRates, type IndustryState, type RatesInput } from './production.js';
+import { efficiency } from './formulas.js';
 import { jobsOptimal } from './popv2.js';
 import { recipesForBuilding } from './recipes.js';
 import { emptyResidents } from './residents.js';
 import { ALL_RESOURCE_IDS, type ResourceId } from './resources.js';
-import { articleRate, siteRate } from './serviceCrew.js';
+import { chassisCapacity, workshopCrew } from './chassis.js';
+import { articleRate, lineCrew, siteRate } from './serviceCrew.js';
 import { draftShift, settleShift, type ShiftInput } from './shiftRule.js';
 
 const plenty = Object.fromEntries(ALL_RESOURCE_IDS.map((r) => [r, 10_000])) as Record<ResourceId, number>;
@@ -147,5 +151,97 @@ describe('The forecast of a team (§14.140)', () => {
     const next = draftShift(input, { buildingId: 'b', workforce: 100, runPct: 100 }, line);
     expect(next.posts).toHaveLength(1);
     expect(next.assigned).toBe(100);
+  });
+});
+
+describe('An industry needs a team (O5.38)', () => {
+  it.each(industries)('takes the last hand off $key ($recipe.id) and brings one back', ({ key, recipe }) => {
+    for (const level of [1, 2, 3] as const) {
+      const input = world([{ ...post(key, level, recipeOf(recipe)), postBonus: 0.1 }]);
+      const draft = (workforce: number) => settleShift(draftShift(input, { buildingId: 'b', workforce, runPct: 100 })).rates;
+      const off = draft(0);
+      expect(off.industries[0]).toMatchObject({ limiting: 'no_team', effBatchesPerDay: 0, workforceU: 0 });
+      const entries = off.flows.filter(f => f.source.kind === 'building');
+      expect(entries.some(f => f.made)).toBe(true);
+      expect(entries.every(f => f.tPerDay === 0)).toBe(true);
+      expect(Object.values(off.depositRates).every(n => n === 0)).toBe(true);
+      for (const count of [1, 30, 5000]) {
+        const working = draft(count).industries[0]!;
+        const bell = efficiency(count / jobsOptimal(key, level, input.world.population));
+        expect(working.effBatchesPerDay).toBeCloseTo(input.posts[0]!.baseBatchesPerDay * 1.1 * bell, 10);
+      }
+    }
+  });
+
+  it('does not staff a saved post with residents who have all retired', () => {
+    const input = world([{ ...post('waterworks', 3, 'water'), workforce: 1 }], { actives: 0 }, {
+      population: 10, residents: { ...emptyResidents(), human: { children: 0, actives: 0, seniors: 10 } },
+    });
+    const off = settleShift(input);
+    expect(off.hands).toBe(0);
+    expect(off.rates.industries[0]).toMatchObject({ limiting: 'no_team', effBatchesPerDay: 0 });
+  });
+
+  it('uses presence at work, keeps the service floor and preserves a fractional shift', () => {
+    const input = world([post('waterworks', 3, 'water')], {
+      services: [{ key: 'spaceport', level: 1, workforce: 0 }], attending: 100,
+    });
+    const lesson = settleShift(input);
+    expect(lesson.crewed.rates.spaceport).toBeCloseTo(efficiency(0));
+    expect(lesson.rates.industries[0]).toMatchObject({ limiting: 'no_team', effBatchesPerDay: 0 });
+    const part = settleShift({ ...input, attending: 99.9 }).rates.industries[0]!;
+    expect(part.workforceU).toBeLessThan(0.0005);
+    expect(part.effBatchesPerDay).toBeGreaterThan(0);
+    const forged = { ...emptyResidents(), forged: { children: 0, actives: 100, seniors: 0 } };
+    const away = world([post('waterworks', 3, 'water')], { actives: 100 }, {
+      population: 100, residents: forged, stocks: { ...plenty, fuel_cells: 0 },
+    });
+    const sleep = settleShift(away);
+    expect(sleep.hands).toBe(0);
+    expect(sleep.rates.industries[0]).toMatchObject({ limiting: 'no_team', effBatchesPerDay: 0 });
+    expect(settleShift({ ...away, world: { ...away.world, stocks: plenty } }).rates.industries[0]!.effBatchesPerDay).toBeGreaterThan(0);
+  });
+
+  it('keeps military orders and repairs at the bottom of their curve, separately from chassis', () => {
+    const shop = { key: 'workshop' as const, level: 1 as const, workforce: 28 };
+    const away = settleShift(world([], { services: [shop], assigned: 28, attending: 28 }));
+    const { team, rates } = away.crewed;
+    for (const key of ['military_district', 'weapon_foundry'] as const) {
+      expect(lineCrew({ ...shop, key }, team).rate).toBe(efficiency(0));
+    }
+    expect(siteRate(rates, 'workshop')).toBe(efficiency(0));
+    expect(chassisCapacity([{ ...shop, workforce: shop.workforce * away.hands }], team.population)).toBe(0);
+    expect(workshopCrew([shop], team.population, away.hands)).toMatchObject({ state: 'empty', crew: 28 });
+  });
+
+  it('keeps a second, empty smelter from taking a share of scarce ore in transit', () => {
+    const feed = { ...post('mine', 1, 'extract:ore'), buildingId: 'seam', runPct: 10 };
+    const staff = post('smelter', 3, 'steel_l');
+    const empty = { ...staff, buildingId: 'other', workforce: 0 };
+    const run = (posts: IndustryState[]) => settleShift(world(posts, {}, { stocks: { carbon: 100 } })).rates;
+    const solo = run([feed, staff]);
+    expect(solo.industries[1]!.effBatchesPerDay).toBeGreaterThan(0);
+    expect(solo.industries[1]!.limiting).toBe('input:ore');
+    for (const next of [run([feed, staff, empty]), run([empty, feed, staff])]) {
+      expect(next.stockRates).toEqual(solo.stockRates);
+      expect(next.industries.find(i => i.buildingId === staff.buildingId)).toEqual(solo.industries[1]);
+      expect(next.industries.find(i => i.buildingId === empty.buildingId)).toMatchObject({
+        limiting: 'no_team', effBatchesPerDay: 0,
+      });
+    }
+  });
+
+  it('stops every running food, keeping the choice of lines and both sides of their ledger', () => {
+    const field = post('farm', 3, 'food_1');
+    field.lines = [{ recipe: 'food_1', on: true }, { recipe: 'food_2', on: true }, { recipe: 'food_3', on: false }];
+    const input = world([field], { attending: 100 });
+    const result = settleShift(input).rates;
+    expect(result.industries[0]!.lines!.map(l => [l.effBatchesPerDay, l.limiting]))
+      .toEqual([[0, 'no_team'], [0, 'no_team'], [0, 'stopped']]);
+    const entries = result.flows.filter(f => f.source.kind === 'building');
+    expect(entries.map(f => f.resource).sort()).toEqual(['carbon', 'food_1', 'food_2', 'phosphor', 'sulfur', 'water']);
+    expect(entries.every(f => f.tPerDay === 0)).toBe(true);
+    const lines = settleShift({ ...input, attending: 0 }).rates.industries[0]!.lines!;
+    expect(lines.map(l => l.effBatchesPerDay > 0)).toEqual([true, true, false]);
   });
 });

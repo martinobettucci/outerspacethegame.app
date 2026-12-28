@@ -1,11 +1,15 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
+/** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @verifies docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O1-100 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 */
 import { config } from '../../src/config.js';
 import { colonyPeoples } from '../../src/services/mixedColony.js';
-import { ageForecast, readAgeForecast } from '../../src/sim/ageForecast.js';
-import { populationLimit, residentTotals, stableSplit, starterResidents } from '@atg/shared';
+import { survivingShifts } from '../../src/sim/staffing.js';
+import { gameDaysToRealMs } from '../../src/sim/lazy.js';
+import { ageForecast, readAgeForecast, populationDay } from '../../src/sim/ageForecast.js';
+import { assignableAdults, BUILDINGS, type BuildingKey, settleShift, populationLimit, residentTotals, stableSplit, starterResidents } from '@atg/shared';
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 */
@@ -28,6 +32,11 @@ function snapshot(
   return {
     bodyId: 'body',
     ownerId: 'owner',
+    // No attendance, waiting orders or service settlement in the reference
+    // reading. The boundary cases below supply the actual posts and rates.
+    artificial: false, trades: {}, chassisOrder: 0, holders: {}, shift: null, idle: [],
+    works: { works: [], kept: {}, base: {}, nextMs: null },
+    formerPort: { rate: 1, openQuays: undefined }, formerSight: 0, serviceSettles: null,
     size: 's',
     quality: 'F',
     climate: 'hot',
@@ -59,7 +68,7 @@ function snapshot(
         status: 'active',
         workforce: 21,
         runPct: 100,
-        recipe: null,
+        recipe: null, lines: null,
       },
     ],
     serviceRates: {},
@@ -78,7 +87,8 @@ function snapshot(
       forgedAwake: 1,
       forgedLacks: [],
       hoverConsumption: {},
-      hoverSurvivalConsumption: { food: 0, water: 0 },
+      hoverSurvivalConsumption: { food: 0, water: 0, oxygen: 0 },
+      hoverFed: [], maintained: 1,
       repairSteelConsumption: 0,
       storageU: 0.2,
     },
@@ -141,8 +151,10 @@ describe('the next shortage of parts', () => {
 
   it('does not announce a parts shortage if the mine covers them after the store empties', () => {
     const mine: IndustryState = { buildingId: 'mine', key: 'mine', level: 1, recipe: 'extract:silicon',
-      baseBatchesPerDay: 1, workforce: 0, runPct: 100 };
+      // A working trace mine covers parts. Its last hand leaving must restore the warning.
+      baseBatchesPerDay: 1, workforce: 1, runPct: 100 };
     const uses = [mine, farm('food_3', 10)];
+    expect(read(1, [{ ...mine, workforce: 0 }, uses[1]!]).next?.supply).toBe('parts');
     expect(read(1, uses).next?.supply).not.toBe('parts');
     expect(read(0, uses).forged.maintained).toBeCloseTo(1, 10);
   });
@@ -584,9 +596,20 @@ describe('population by age', () => {
       rates: computeRates({ population: 490, residents, stocks, storageCapT: 10000, planetMultiplier: 1,
         deposits: {}, industries: [] }),
       buildings: (housing ? ['residential', 'workshop'] as const : ['workshop'] as const).map(key =>
-        ({ id: key, key, level: 1, status: 'active', workforce: key === 'workshop' ? 28 : 10, runPct: 100, recipe: null })),
+        ({ id: key, key, level: 1, status: 'active', workforce: key === 'workshop' ? 28 : 10, runPct: 100, recipe: null, lines: null })),
     });
   }
+
+  it('keeps chassis in the queue while every hand is away and pays only upon return', () => {
+    const workshop = mixed(false);
+    const off = populationDay({ ...workshop, hands: 0 }, now + 86_400_000, 1, 1);
+    expect(off.shop).toMatchObject({ overhauled: 0, built: 0 });
+    expect(Object.values(off.shop.bill).every(n => n === 0)).toBe(true);
+    expect(workshop.chassisOrder).toBe(1);
+    const back = populationDay(workshop, now + 86_400_000, 1, 1);
+    expect(back.shop.built).toBe(1);
+    expect(back.shop.bill.steel_l).toBeGreaterThan(0);
+  });
 
   it('reports the gross movements, keeps the workshop order finite and leaves the snapshot alone', () => {
     const snap = mixed(true);
@@ -660,4 +683,108 @@ it('carries extinction through later dates and does not add other losses to deat
   expect(movements.human.seniorDeaths).toBeCloseTo(1 / 30, 10);
   expect(points.map(p => p.population)).toEqual([1, 0, 0, 0, 0]);
   expect(points[4]!.residents).toEqual(emptyResidents());
+});
+
+describe('Reserves with no team (O5.38)', () => {
+  it('keeps the jobs of pupils without counting a working shift', () => {
+    const base = snapshot();
+    const shift = {
+      world: { population: base.population, residents: base.residents, stocks: base.stocks,
+        deposits: {}, planetMultiplier: 1 }, posts: [], repairs: [], storageBaseT: 800, depotBonusT: 0,
+      services: [{ key: 'clinic' as const, level: 1 as const, workforce: 21 }],
+      actives: base.pyramid.actives, attending: 21, assigned: 21,
+    };
+    const { hands, rates, rateInput } = settleShift(shift);
+    const snap = snapshot({ hands, rates, rateInput, shift });
+    expect(populationIndicators(snap)).toMatchObject({ employedActives: 21, onShift: 0 });
+  });
+
+  it.each([1, 3600])('dates both shortages before the stores empty at ×%i', (speed) => {
+    const at = Date.UTC(2026, 11, 28);
+    const plant: IndustryState = { buildingId: 'water', key: 'waterworks', recipe: 'water',
+      level: 3, workforce: 0, baseBatchesPerDay: 40, runPct: 100 };
+    const field: IndustryState = { ...plant, key: 'farm', buildingId: 'farm', recipe: 'food_2' };
+    const supplies = { ...ingredients, water: 10, food_2: 10, hydrogen: 100, oxygen: 100 };
+    const stopped = world(['human'], supplies, [plant, field]);
+    const without = world(['human'], supplies);
+    const alarms = (snap: ProductionSnapshot) => survivalForecasts(snap, at, speed);
+    for (const kind of CLOCK_FAMILIES) {
+      const reading = alarms(stopped)[kind]!;
+      expect(reading).toEqual(alarms(without)[kind]);
+      expect(reading.state).toBe('projected');
+      expect(Date.parse(reading.dryAt!)).toBeGreaterThan(at);
+      expect(Date.parse(reading.deathAt!) - Date.parse(reading.dryAt!)).toBeCloseTo(86_400_000 * CLOCK_DAYS[kind] / speed, 0);
+    }
+    const staffed = world(['human'], supplies, [{ ...plant, workforce: 175 }, { ...field, workforce: 175, runPct: 35 }]);
+    for (const kind of CLOCK_FAMILIES) expect(alarms(staffed)[kind]!.state).toBe('stable');
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O5-38 | docs/BALANCE_LOG.md Round 83 */
+describe.each([1, 3600])('Round 83 at ×%i', speed => {
+  const at = Date.UTC(2026, 11, 28);
+  const day = gameDaysToRealMs(1, speed);
+  const supplies = { water: 10, food_2: 10, med_2: 10, hydrogen: 100, oxygen: 100, carbon: 100, sulfur: 100 };
+  // One team per site, no school, imports, service bonus or construction.
+  function colony(actives: number, water: number, food: number, seniors = 0) {
+    const pyramid = { children: 0, actives, seniors }, population = actives + seniors;
+    const residents = residentsOf(pyramid, null);
+    const posts: (IndustryState & { key: BuildingKey })[] = [{
+      buildingId: 'a', key: 'waterworks', recipe: 'water', level: 3, runPct: 100, workforce: water,
+      baseBatchesPerDay: BUILDINGS.waterworks.batchesPerDayByLevel![2]!,
+    }, {
+      buildingId: 'b', key: 'farm', recipe: 'food_2', level: 3, runPct: 35, workforce: food,
+      baseBatchesPerDay: BUILDINGS.farm.batchesPerDayByLevel![2]!,
+    }];
+    const shift = { world: { residents, population, stocks: supplies, planetMultiplier: 1, deposits: {} },
+      posts, services: [], repairs: [], storageBaseT: 10_000, depotBonusT: 0, actives,
+      assigned: water + food, attending: 0 };
+    const { rates, rateInput, workforce, hands } = settleShift(shift);
+    return snapshot({ residents, population, pyramid, rates, rateInput, shift, workforce, hands, stocks: supplies,
+      industries: posts, illness: 0, chassisOrder: 0, storageCapT: shift.storageBaseT,
+      buildings: posts.map(b => ({ ...b, id: b.buildingId, status: 'active', lines: null })) });
+  }
+  const days = (iso: string | null) => (Date.parse(iso!) - at) / day;
+  const alarms = (s: ProductionSnapshot) => survivalForecasts(s, at, speed);
+  const crews = (s: ProductionSnapshot, adults: number) => survivingShifts(
+    s.buildings, s.pyramid.actives, adults, 0)!.retained;
+
+  it('gives a returning owner a dated warning and a way to restore both supplies', () => {
+    const stopped = colony(1000, 0, 0);
+    expect(stopped.rates.stockRates).toMatchObject({ food_2: -1, water: -1 });
+    const { food, water } = alarms(stopped);
+    expect([days(water!.dryAt), days(food!.dryAt)]).toEqual([10, 10]);
+    expect([days(water!.deathAt), days(food!.deathAt)]).toEqual([13, 20]);
+    const back = colony(1000, 1, 1);
+    expect(back.rates.stockRates.food_2).toBeCloseTo(.938373, 5);
+    expect(back.rates.stockRates.water).toBeCloseTo(2.599836, 5);
+    expect(alarms(back)).toMatchObject({ water: { state: 'stable' }, food: { state: 'stable' } });
+  });
+
+  it('charges a single adult lost in an assault and breaks equal shares by site id', () => {
+    const before = colony(100, 1, 1);
+    const retained = crews(before, 99);
+    expect(retained).toEqual([{ id: 'a', workforce: 1 }, { id: 'b', workforce: 0 }]);
+    const after = colony(99, retained[0]!.workforce, retained[1]!.workforce);
+    expect(after.rates.industries[1]).toMatchObject({ limiting: 'no_team', effBatchesPerDay: 0 });
+    expect(days(alarms(after).food!.dryAt)).toBeCloseTo(10 / .099, 4);
+    // Reverse the site order. A running farm can now empty the water tank.
+    const other = colony(99, 0, 1);
+    expect(other.rates.stockRates.water).toBeCloseTo(-2.0373734, 6);
+    expect(days(alarms(other).water!.dryAt)).toBeCloseTo(10 / 2.0373734, 4);
+    expect(alarms(colony(99, 1, 1))).toMatchObject({ water: { state: 'stable' }, food: { state: 'stable' } });
+  });
+
+  it('needs a settler to fill the last whole post after retirement on a small world', () => {
+    const before = colony(1, 1, 0, 9);
+    expect(before.rates.industries[0]!.effBatchesPerDay).toBeCloseTo(5.53821, 5);
+    const { census } = populationDay(before, at + day, speed, .1);
+    const { actives, seniors } = census.pyramid;
+    expect(census.pyramid).toEqual({ children: 0, actives: .983, seniors: 8.717 });
+    expect(crews(before, actives).every(b => b.workforce === 0)).toBe(true);
+    expect(assignableAdults(actives, actives, 0)).toBe(0);
+    expect(colony(actives, 0, 0, seniors).rates.stockRates.water).toBeCloseTo(-.0062132, 7);
+    expect(assignableAdults(actives + 1, actives + 1, 0)).toBe(1);
+    expect(colony(actives + 1, 1, 0, seniors).rates.stockRates.water).toBeCloseTo(5.5309965, 6);
+  });
 });

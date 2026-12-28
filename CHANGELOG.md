@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
@@ -18,6 +19,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Sans équipe, une industrie s’arrête et ne consomme plus rien. L’Index des mondes vous indique où affecter du personnel et une alerte vous prévient si l’eau ou la nourriture risque de manquer.
 
 - Dans Défense, embarquez un groupe, choisissez les bâtiments à prendre, envoyez des renforts ou repliez-vous. Préparez la défense de vos planètes et répondez directement depuis l’alerte ou les rapports.
 - Sur petit écran, la Flotte et la Défense tiennent en largeur. Vous voyez les pontons, l’étape du chantier et les munitions dès l’ouverture. Les moteurs portent leur nom et les comptes des travaux indiquent les quantités inférieures à un kilo.

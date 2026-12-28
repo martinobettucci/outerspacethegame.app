@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
+/** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @verifies docs/BACKLOG.md#O6-18 | docs/OVERHAUL.md §O6.18 | docs/BALANCE_LOG.md §17 | docs/GAME_BOOK.md §12 | docs/GAME_BIBLE.md §3 | docs/DESIGN_GUIDE.md §4.2 */
 /** @verifies docs/BACKLOG.md#O6-19 | docs/OVERHAUL.md §O6.19 | docs/BALANCE_LOG.md §18 | docs/GAME_BOOK.md §10/12 | docs/GAME_BIBLE.md §3 | docs/POP_V2_PLAN.md | docs/DESIGN_GUIDE.md §3.2-v2 */
 import { describe, it, expect } from 'vitest';
@@ -75,7 +77,9 @@ describe('O6.19 • one raw stock, three different services', () => {
       expect([r.recovery, r.fullReserve]).toEqual([13, 14]);
       expect(r.report.finalBuffers).toEqual(r.demand);
       expect(r.report.rawEnd).toBe(70);
-      expect(r.lostShifts).toBeCloseTo(p === 'meals' ? 5.188 : p === 'shared' ? 2.361 : 0, 3);
+      // Six days without a single hand cost the entire shift each day.
+      if (p === 'meals') expect(r.online.filter(d => d.parts === 0)).toHaveLength(6);
+      expect(r.lostShifts).toBeCloseTo(p === 'meals' ? 6 : p === 'shared' ? 2.361 : 0, 3);
     });
   }
 });

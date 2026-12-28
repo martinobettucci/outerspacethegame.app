@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
@@ -2564,7 +2565,7 @@ The study price takes the level of the research centre times its rate, as a frac
 **Known limits.**
 - A district or a foundry takes an order with nobody at work, at the bottom of the curve. It refuses only a production rate of 0 %, and the refusal names that setting.
 - A work keeps the duration of its order, like a district. A captain can therefore staff a yard for the order and release the crew afterwards.
-- Inherited or captured buildings without a crew run at the floor until somebody staffs them, except the spaceports and depots that a founding takes over.
+- Inherited or captured services without a crew run at the floor until somebody staffs them, except the spaceports and depots that a founding takes over.
 - An automatic order that waits reads the quay again at the opening it was given: a crew that arrives meanwhile does not wake it earlier.
 
 ## 14.111 — The parts of a resource rate (O1.77)
@@ -2943,8 +2944,10 @@ both are part of the shared package.
   those inputs; `settleShift` gives the figures. No request is sent while a
   slider moves. A new strength sets `staffedDays` to 0, as the server does on
   Apply; the figures of the trained team are shown below.
-- **No migration, no new write.** An older server serves no `shift`, and the
-  new client then shows no forecast.
+- **Preview.** Reading the forecast writes nothing. Without `shift` the
+  client shows no forecast. An order for zero hands shows zero for the
+  recipe and its inputs. Any example of a staffed shift stands apart.
+  For the first settlement of existing worlds see §14.173.
 
 ## 14.146 — The hour and the weather of a world (O1.95, O1.99)
 
@@ -3522,7 +3525,7 @@ as specified in [MOVEMENTS](MOVEMENTS.md#forty-buildings-in-view).
 
 Use §14.165 for both views. The building id owns the drive. The chosen recipe, level and ordered list of fitted foods own the geometry. A change of load, a line switch or a shortage leaves the geometry in place. In a farm the building reading supplies common services and each fitted food takes its share of the same visible interval. A food that is off, refitting or without effective output takes zero. An input restriction on one food can coexist with positive output on another. Never use a global shortage as a stop for its neighbours.
 
-Use served effective batches over nominal capacity, square root capped at one, then multiply by remaining integrity once. Reject a closed, empty, abandoned, repairing or unstaffed site, including the positive floor for an absent crew pending O5.38. The automatic separator uses the shared daily total without a crew gate. No production calculation, deposit debit or simulated delivery is added. A works crew never powers a production tool. For sound, identify each food by site and food, place the automatic rotor over its outlet at close range and let the existing listener choose the view.
+Use served effective batches over nominal capacity, square root capped at one, then multiply by remaining integrity once. Reject a closed, empty, abandoned or repairing site. An absent team gives zero served batches (§14.173). The automatic separator uses the shared daily total without a crew gate. No production calculation, deposit debit or simulated delivery is added. A works crew never powers a production tool. For sound, identify each food by site and food, place the automatic rotor over its outlet at close range and let the existing listener choose the view.
 
 For an active farm with output on several lines, take the site speed times the square root of the share of each line in total delivered output. The squares sum to the squared site speed. A line with no supply holds its phase and goes dark. A switch can leave the total unchanged. Advance the listener revision when any one bearing changes activity. Keep the pose and read the sound and lights even under Reduce. See [AUDIO_PLAN §14.2](AUDIO_PLAN.md#142-what-sounds-and-where).
 
@@ -3826,3 +3829,37 @@ The two pads share the accepted reading and bearing. The rear pad uses the plot 
 Verify distinctness on the actual mounted triangles. Compare the overlap of geometric parts at a common scale independently of names, finish and draw batches. Compare the occupied silhouettes after centring, uniform scaling and searching for the best turn. Test both a transformed copy and a different mesh with the same outline. This geometric rejection complements the side-by-side review. Keep each front assembly within ten batches and 20,000 triangles, including people, stock and lamps.
 
 For repeatable inspection, the existing development yard accepts a `scene` query from the nine entries of `serviceTargets.ts`. Open the specified building and level on temperate ground, with the usual language switch. Other values open the catalogue. This selects only the cutaway to study. It grants no inventory, initiates no order and never connects a store to a fictitious deposit. The played proof uses a migrated local comparison fixture. Only the fixture sets the three home levels side by side. Ordinary play allows one home per world.
+
+## 14.173 — A recipe needs hands (O5.38)
+
+The only test for an empty industrial shift is `industryEfficiency(u)` in
+the shared formulas. Use the actual utilisation after `settleShift` counts
+attendance and standby, before display rounding. A zero result closes the
+recipe, including ordinary trace extraction. The generic separator uses its
+own flat rate. Both generators and the service bell are independent.
+
+`computeRates` returns zero batches, zero inputs and outputs, no deposit
+draw and `no_team` on a runnable recipe with no hands. A dry seam stays dry.
+Disabled and refitting foods keep their own reasons. Other enabled foods
+share the same stop. The ledger keeps the sides of each good. A staffed
+team can still hit a pause, a full store or a missing good.
+
+At a change of shift, class, supply, census, departure, transfer or combat,
+the world lock covers settlement through the change and the next rates.
+The existing apportionment includes workers on orders. Settle the stored
+stock and vein lines up to the boundary, retain paid progress, then replace
+rates and rearm stock, deposit and survival events. An arriving resident
+fills no vacant post automatically. Food and water projections use the
+same arrivals and rations, including when a dry store is tested.
+
+The owner detail returns the exact industrial `workforceU` alongside the
+assigned workforce. A preview uses `draftShift` and the same settlement.
+A confirmed shutdown drives the site, the working lights and its sound.
+The index reads distinct building kinds with `no_team` from the last
+settlement in `GET /me`. No staff count or rate is inferred by that route.
+
+**Deployment.** Use migration 156 with the universe clock before serving
+the first request (SCHEMA §156). The migration is the first settlement of
+existing open worlds. It uses the same transaction and rates as the game.
+No read-only detail request writes a stock. A sealed world keeps its own
+clock and settles when it wakes.

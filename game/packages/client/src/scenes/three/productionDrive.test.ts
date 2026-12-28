@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
+/** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -45,7 +47,12 @@ describe.each([pit, well, auto, farm])('Production at $recipe', site => {
       expect(reading({ status, completesAt: new Date(5000).toISOString() })).toBe(0);
     expect(reading({}, { population: 0 })).toBe(0);
     expect(reading({}, { hibernation: { mode: 'sealed', sealedMs: 200 } } as PlanetDetail)).toBe(0);
-    for (const patch of [{ workforce: 0 }, { workforceU: 0 }]) expect(reading(patch)).toBe(site === auto ? 1 : 0);
+    // Both an empty roster and a reserved post without hands carry the settled reason.
+    for (const workforce of [0, site.workforce]) {
+      const readingAtRest = { workforce, workforceU: 0,
+        ...(site !== auto && { limiting: 'no_team', effBatchesPerDay: 0 }) };
+      expect(reading(readingAtRest)).toBe(site === auto ? 1 : 0);
+    }
     if (site === pit || site === well) expect(reading({ limiting: 'deposit_dry' })).toBe(0);
   });
   it('fits a new machine only for a new plan', () => {
@@ -108,8 +115,11 @@ it.each([1, 3600])('holds the braked food and its own voice beside a live line a
   expect(food.food_1!.seconds).toBe(braked);
   expect(food.food_2!.seconds).toBeGreaterThan(running);
   const held = food.food_2!.seconds;
-  step({ ...next, workforce: 0 }, 3, true);
-  expect(step({ ...next, workforce: 0 }, 4, true).audible).toEqual([]);
+  // The missing shift stops every food in the same reading, even while held.
+  const empty = { ...next, workforce: 0, workforceU: 0, limiting: 'no_team', effBatchesPerDay: 0,
+    lines: next.lines.map(line => ({ ...line, effBatchesPerDay: 0, limiting: 'no_team' })) };
+  step(empty, 3, true);
+  expect(step(empty, 4, true).audible).toEqual([]);
   expect(step(farm, 4, true).audible).toEqual([]);
   expect(step(farm, 5, true).audible).toEqual(full.audible);
   expect(food.food_2!.seconds).toBe(held);
@@ -137,4 +147,14 @@ it('staggered lots retain their phase and do not advance twice across cameras', 
       expect(clocks.get('m4')).toBe(centre);
     }
   }
+});
+
+it('does not light a smelter for a paid order when no hands work its recipe', () => {
+  const building = { ...specimen('smelter', 'hot', 'steel_l', 1, 1).building,
+    limiting: 'no_team', workforceU: 0, effBatchesPerDay: 0 };
+  const planet = { ...world, buildings: [building], machining: [{ status: 'running', hostId: building.id }] } as PlanetDetail;
+  expect(siteActivity(building, planet)).toEqual({ use: 'industry', load: 0 });
+  expect(readWorksite(planet, building, 1).load).toBe(0);
+  expect(siteActivity({ ...building, limiting: 'understaffed', workforceU: .01, effBatchesPerDay: .1 }, planet).load)
+    .toBeGreaterThan(0);
 });

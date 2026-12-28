@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
+/** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -56,9 +58,10 @@ test('The saved crew and rate drive the same water plant on the colony and the s
       const site = readWorksite(planet, b, me.timeScale, motors);
       expect(mechanismFor(b)).toBe('waterStation');
       expect(site.load).toBe(plot.load);
-      // The curve of the shifts keeps a floor without a crew (O5.38). The
-      // machines stop with their team, the output only at a rate of zero.
-      expect((b.effBatchesPerDay ?? 0) > 0).toBe(b.id !== target.id || rate > 0);
+      // The heavy water line and the two views stop together when the team leaves.
+      expect((b.effBatchesPerDay ?? 0) > 0).toBe(running);
+      if (b.id === target.id && workers === 0)
+        expect(b).toMatchObject({ limiting: 'no_team', workforceU: 0, effBatchesPerDay: 0 });
       expect(plot.load > 0).toBe(running);
       const drive = site.drives!.get(b.id)!;
       if (b.id === target.id) expect(drive).toBe(motor);

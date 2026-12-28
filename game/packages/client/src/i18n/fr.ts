@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
@@ -19,6 +20,7 @@
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/DESIGN_SYSTEM_APP.md §14.143 */
+import { noTeam } from './noTeam';
 import {
   INSTANT_RETOOL_WINDOW_HOURS, AUTO_TRADE_MAX_COST_PER_T, FREE_GROUND_BUFFER, PROBE, FUEL_TRANSFER_RADIUS_PC, STORAGE_BRAKE_START, type Archetype,
 } from '@atg/shared';
@@ -465,6 +467,7 @@ export const fr = {
     limiting: {
       ok: 'Fonctionnement normal',
       paused: 'Production suspendue',
+      no_team: noTeam.fr.stop,
       understaffed: 'Sous-effectif. Affectez du personnel.',
       storage_brake: `Stockage supérieur à ${routeValue(STORAGE_BRAKE_START * 100, 'fr')} %. Production ralentie.`,
       storage_full: 'Stockage plein. Production arrêtée.',

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -384,10 +385,10 @@ The optimum of an industry is 50 at level 1 and `popScale = 1`.
 
 #### f) Production formula
 ```
-flow = batches(level) × E(staff / jobsOptimal) × runPct × brake × G
+flow = batches(level) × I(workforcePresent / jobsOptimal) × runPct × brake × G
 ```
-The tilted bell `E(u)` of §3.4 is kept **whole** (under-staffing is
-punished too). There is no planet-wide multiplier by population: crowding is
+For industry, `I` is zero without a team and follows the full tilted bell
+`E(u)` with any hands at work (§3.4.1). There is no planet-wide multiplier by population: crowding is
 handled by h), scale by `popScale`. Governance `G` is in §4.1 and the storage
 `brake` in §3.3b.
 
@@ -518,19 +519,19 @@ Each planet rolls 3–7 deposits [TUNE] from its seed (starter minimums: §2.2):
 - Crystal deposit: matches climate; poison worlds always roll a Nox deposit.
 - **Deposit stock:** `S0 = 2 000 × sizeMult × qMult × U(0.6, 1.4)` T,
   sizeMult ∈ {1, 3, 10} [TUNE].
-- **Extraction:** a mine extracts `rate = baseRate(level) × E × runPct`/day; **max 1 extractor/mine per deposit** (no stacking on one vein);
+- **Extraction:** a mine extracts `rate = baseRate(level) × I × runPct × brake × G`/day. **max 1 extractor/mine per deposit** (no stacking on one vein);
   baseRate: basic mine 10/20/40 T/day [TUNE]; crystal extractor **8/16/32**
   T/day [TUNE].
 - Deposit hits 0 ⇒ **dry forever** (canon). UI must show projected dry date.
 - **Trace mining** (no deposit): flat **2 T/day** [TUNE], exempt from
-  efficiency — a bootstrap floor, never an industry.
+  the bell. An ordinary mine still needs somebody at work (§3.4.1).
 - **Generic mine** (O5.34). Owner decision,
   2026-12-27. A level 3 mine can be restructured into a generic mine, for good.
   It then gives the trace rate of **each of the 12 basic materials at the same
   time**: 2 T/day × 12 = 24 T/day [TUNE]. A material counts whether its deposit
   exists, is worked by another mine or is exhausted, and no deposit is drawn.
-  Crystals never. **One per planet**, the works of a second one count. Crew of
-  a level 3 mine. Like every trace rate it is exempt from efficiency, follows
+  Crystals never. **One per planet**, the works of a second one count. The
+  separator can keep a level 3 crew and also runs alone. Its rate follows
   the run setting and the storage brake, and gives nothing on an artificial
   world. The works follow §6.0: paid as they progress, mine stopped, an
   abandoned work gives half back and leaves the level 3 mine as it was. The
@@ -562,7 +563,8 @@ depots**. Numbers from BALANCE_LOG round 6b [TUNE]:
   ~d20 is enough for a colony in 32–45 d.
 
 ### 3.4 Efficiency (the tilted bell) — THE formula
-Every producing/consuming unit has an efficiency `E ∈ [0.12, 1]`:
+The bell `E ∈ [0.12, 1]` sets the efficiency of a working shift. The
+industrial stop and the service floor are defined in §3.4.1.
 
 ```
 E(u) = max(0.12, exp( −(u−μ)² / (2σ(u)²) ))
@@ -572,16 +574,16 @@ E(u) = max(0.12, exp( −(u−μ)² / (2σ(u)²) ))
 ```
 
 `u` is the **domain utilization** relevant to the unit:
-- Every staffed building: `u = workforceAssigned / jobsOptimal`, with
+- Every staffed building: `u = workforcePresent / jobsOptimal`, with
   `jobsOptimal = baseJobs[type] × levelMult(1/2.4/5) ×
   clamp(√(P/2000), 1, 2)` [TUNE]. Assignable workforce is the ACTIVES cohort.
   Industry has a 50/120/250 optimum at `popScale = 1`; 29 of the 31
   building types participate in employment and Ē. The solar field and the
   wind turbine have no posts (§§6.1–6.3).
 - Storage acts through the one-sided brake of §3.3b. Markets and depots use the
-  same staffing curve as every other building.
+  service rule in §3.4.1.
 - There is **no planet-wide `E_planet` multiplier**. Effective production is
-  `E_unit × G`; industry additionally applies the player throttle `runPct`.
+  `I(u) × G` for an ordinary recipe before the run setting and storage brake.
   Population scale lives in `jobsOptimal`; crowding lives in the §3.2-v2
   illness/mortality parabola.
 
@@ -591,7 +593,34 @@ every unit's jobs/optimum, `u`, `E`, output and dominant limiting factor, plus
 the demographic pyramid, employment, illness/natality factors, signed net
 flows and projected survival-loss alarms.
 
-#### 3.4.1 Services without a recipe (O5.23)
+#### 3.4.1 Industry and services (O5.38, O5.23)
+
+**Industry.** On a building with a recipe, use `I(u) = 0` with nobody
+at work and `I(u) = E(u)` for every positive utilisation. A mine,
+crystal extractor, waterworks, smelter, refinery, fuel cell plant, laboratory
+or farm then makes and uses nothing at zero. No deposit moves. Stock already
+made stays available. A foreman, a trade bonus and a high run setting cannot
+stand in for a team. An ordinary mine on traces needs a team and then gives
+its flat rate (§3.3). The generic mine, solar field and wind turbine work
+without people under their own rules.
+
+- A post contributes its assigned strength times the share actually working.
+  A pupil attending class keeps a job and leaves the shift. A waiting class
+  releases its pupils to work. A Forged on standby keeps the post and needs
+  supplies to wake. If everyone is away, the recipe stops. Keep fractional
+  shares before rounding for display. The census caps the share even if a
+  saved roster still includes retirees. One returning worker brings back the
+  same bell, subject to inputs, storage, government and the running order.
+- A farm has one team. Every enabled food stops together. The choice of foods,
+  disabled lines and refits survive. A timed order keeps its own workers, bill
+  and clock. No work already paid is charged again.
+- A military district and a weapon foundry produce by order, with the whole
+  service bell including its bottom and the loss from excess staff. A Crusader
+  has its own queue and workshop clock, without a planetary shift. A planetary
+  workshop keeps its service for repairs. Its daily chassis work needs hands
+  (§3.2-v2).
+
+**Services without a recipe.**
 
 Owner decision, 2026-12-25: a service slows down when people are missing and
 never stops. 21 of the 31 buildings are services without a recipe. The two automatic generators use §§6.1–6.3. The rate of a service is
@@ -603,8 +632,7 @@ rate    = 1                                        if present ≥ needed
         = E(0.7 × present / needed)                otherwise
 ```
 
-- **No new number.** The curve, its sweet spot and its bottom are those of the
-  industries. The floor of every service is `E(0) = 0.135`.
+- **Service floor.** The bell gives `E(0) ≈ 0.135` with nobody present.
 - **Peoples, standby, first day.** `hands` and `teamWork` come from the same
   reading of the world as its industries and its military district. A crew that
   is exactly the recommended one can therefore lose a few thousandths during
@@ -1014,7 +1042,7 @@ carry that accessory in its DNA; a study already paid stays listed.
 | smelter | T1 | — | steel 10/20/40 batches/day |
 | crystal_extractor | T1 | — | climate crystal 8/16/32 T/day |
 | refinery | T1 | — | fuel cells 20/40/80 batches/day |
-| fuelcell_plant | T2 | — | own line: **40/80/160 batches/day × E** (2× same-level refinery); recipe yields unchanged |
+| fuelcell_plant | T2 | — | own line: **40/80/160 batches/day × I** (2× same-level refinery); recipe yields unchanged |
 | spaceport | T1 | — | **base node never seed-masked (§5)**; docks cumulative: **L1 = 2 S; L2 = +2 M; L3 = +2 L** [TUNE]; a dock accepts hulls ≤ its size; docks = max simultaneous grounded visitors, reservable; **mints colonizer accessories — first per world free, rest basics-priced (§6/§12)** |
 | workshop | T1 | — | repair 5%/h ×1/2/4; L2+: crafts accessories; builds and overhauls Forged (§3.2-v2 n) |
 | market | T1 | — (L2+: Mercantile) | **trade slots = level (1/2/3)**; L1 fixed-rate; L2 AMM pools + auctions; L3 **LP fee 25→20 bp** |
@@ -1098,7 +1126,7 @@ Every amount follows from the start, the pace and the stops, computed in closed 
   A new level opens a free line: the player fits any food in it at once.
   Replacing a fitted food follows the retool. A line can be stopped and
   started again at will. The crew is that of the farm, whatever the lines.
-- **Throughput (generic):** **10/20/40 batches/day × E** by level [TUNE];
+- **Throughput (generic):** **10/20/40 batches/day × I** by level [TUNE];
   refinery: 20 batches/day base [TUNE].
 - **Recipes:**
   - steelL = 2 ore + 1 carbon; steelH = 3 ore + 1 uranium [TUNE]

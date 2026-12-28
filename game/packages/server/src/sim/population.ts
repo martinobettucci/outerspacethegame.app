@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -12,9 +13,9 @@
  */
 import {
   afterSchool, schoolPlan, type SchoolReading, type SchoolUse, CLINIC_REDUCTION, siteRate, workDone,
-  CLOCK_DAYS,
+  BUILDINGS, CLOCK_DAYS,
   effectiveIllness,
-  efficiency,
+  efficiency, industryEfficiency,
   FOOD_RESOURCES,
   mealOutlook,
   GROWTH_EFF_FLOOR,
@@ -36,6 +37,8 @@ import { isBreathless, isStarving } from './survival.js';
 
 export interface PopulationIndicators {
   employedActives: number;
+  /** Present in buildings only. A pupil still counts as employed. */
+  onShift: number;
   onWorks: number;
   waitingOnWorks: number;
   employmentRate: number;
@@ -79,7 +82,7 @@ export function populationIndicators(
   const posted = snap.shift?.attending && snap.shift.assigned
     ? Math.min(1, snap.workforce / snap.shift.assigned) : snap.hands;
   for (const building of snap.buildings) {
-    if (building.status !== 'active' || building.workforce <= 0) continue;
+    if (building.status !== 'active') continue;
     const optimal = jobsOptimal(
       building.key,
       building.level,
@@ -89,7 +92,8 @@ export function populationIndicators(
     const staff = building.workforce * snap.hands;
     employedActives += building.workforce * posted;
     onShift += staff;
-    weightedEfficiency += efficiency(staff / optimal) * staff;
+    const curve = BUILDINGS[building.key]?.batchesPerDayByLevel && building.recipe ? industryEfficiency : efficiency;
+    weightedEfficiency += curve(staff / optimal) * staff;
   }
   const meanEfficiency =
     onShift > 0
@@ -170,7 +174,7 @@ export function populationIndicators(
   const actives = snap.workforce;
 
   return {
-    employedActives, onWorks, waitingOnWorks,
+    employedActives, onShift, onWorks, waitingOnWorks,
     employmentRate:
       actives > 0 ? Math.min(1, employedActives / actives) : 0,
     unemploymentRate: unemploymentRate(employedActives, actives),

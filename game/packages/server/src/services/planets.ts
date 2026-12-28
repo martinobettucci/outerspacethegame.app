@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
@@ -747,10 +748,9 @@ export async function planetDetail(
           // The owner reads what was paid and what would come back (§14.142).
           demolition: demolitionAccount(body.climate as Climate, b.key as BuildingKey, b.level, b.config,
             snap.deliveredMine?.buildingId === b.id ? snap.deliveredMine : site),
-          workforceU:
-            workforceU === null
-              ? null
-              : Math.round(workforceU * 1000) / 1000,
+          // Keep the paid shift and the assigned posts separate. Rounding
+          // a small positive shift here would turn it off on the screen.
+          workforceU: r?.workforceU ?? workforceU,
           service: snap.serviceCrews[b.id] ? { ...snap.serviceCrews[b.id]!,
             ...(lineMs && { lineHours: lineMs * config.TIME_SCALE / 3_600_000 }),
             articleRate: articleRate(snap.serviceRates, b.key, b.id),

@@ -1,4 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
+import type { BuildingKey } from '@atg/shared';
+import { term } from '../i18n/catalogue';
+import { noTeam } from '../i18n/noTeam';
 import { Flag, Hourglass, Orbit, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import './worldFinder.css';
@@ -12,6 +16,7 @@ export interface FinderWorld {
   name: string;
   orbital?: boolean;
   awaitingFounders?: boolean;
+  uncrewedIndustries?: readonly BuildingKey[];
 }
 
 export interface WorldFinderProps {
@@ -265,6 +270,11 @@ export function WorldFinder({ worlds, language, activeId, onSelect, onPreview }:
     }
   }
 
+  const warning = (world: FinderWorld) => {
+    const kinds = world.uncrewedIndustries;
+    const words = noTeam[language];
+    return kinds?.length ? kinds.map(key => term(language, key)).join(', ') + ' · ' + words.stop + '. ' + words.index : '';
+  };
   const emptyMessage = worlds.length === 0 ? copy.noWorlds : copy.noMatch;
 
   // A focused row is already read by assistive technology, so the live region stays silent.
@@ -275,6 +285,7 @@ export function WorldFinder({ worlds, language, activeId, onSelect, onPreview }:
     announcement = [
       highlightedRow.world.name,
       copy.states[highlightedRow.state],
+      ...[warning(highlightedRow.world)].filter(Boolean),
       ...(highlightedRow.world.id === activeId ? [copy.current] : []),
       copy.position(highlightedIndex + 1, rows.length),
     ].join(', ');
@@ -321,6 +332,7 @@ export function WorldFinder({ worlds, language, activeId, onSelect, onPreview }:
           {rows.map(({ world, state, primary }) => {
             const StateIcon = STATE_ICONS[state];
             const current = world.id === activeId;
+            const notice = warning(world);
             // The {' '} separators keep words apart in the button's accessible name.
             return (
               <li key={world.id}>
@@ -346,6 +358,7 @@ export function WorldFinder({ worlds, language, activeId, onSelect, onPreview }:
                     <StateIcon size={15} strokeWidth={2} aria-hidden="true" />
                     {copy.states[state]}
                   </span>
+                  {notice && <span className="wf-team">{notice}</span>}
                 </button>
               </li>
             );

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -77,6 +78,7 @@ import '../styles/engineering.css';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { TeamAlert, teamAlerts } from '../components/teamWatch';
 import { DamageAlarm, useSiteSound } from '../components/DamageAlarm';
 import { ColonyGrant } from '../components/ColonyGrant';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
@@ -622,6 +624,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const refreshOrders = () => Promise.all([refresh(), refreshGear(), refreshShipBuilds()]);
   const alerts = planet.buildings.filter(b => !!b.condition?.repairOre &&
     !orders.some(w => w.kind === 'repair' && w.subject?.hostId === b.id));
+  const shortages = teamAlerts(planet);
+  const alertCount = alerts.length + shortages.length;
   const activeWorkCount = activeBuildingWorks.length + production.length + orders.length;
 
   return (
@@ -713,22 +717,26 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
         </header>
 
         {planet.hibernation?.mode==='packing'&&<HoldWatch world={planet} lang={lang}/>}
-        {(activeWorkCount > 0 || alerts.length > 0) && (
+        {(activeWorkCount > 0 || alertCount > 0) && (
           <section
             className="planet-active-works"
-            aria-label={alerts.length ? legends.surfaceWatch : legends.activeWorks}
+            aria-label={alertCount ? legends.surfaceWatch : legends.activeWorks}
           >
             <header>
               <span>
-                <Clock3 size={13} aria-hidden /> {alerts.length ? legends.surfaceWatch : legends.activeWorks}
+                <Clock3 size={13} aria-hidden /> {alertCount ? legends.surfaceWatch : legends.activeWorks}
               </span>
               <strong>
-                {alerts.length
-                  ? alerts.length + (alerts.length === 1 ? ` ${legends.alert}` : ` ${legends.alerts}`)
+                {alertCount
+                  ? alertCount + (alertCount === 1 ? ` ${legends.alert}` : ` ${legends.alerts}`)
                   : activeWorkCount}
               </strong>
             </header>
             <WorksList>
+              {shortages.map(({ b, good, alarm, free }) => (
+                <TeamAlert key={'team-' + b.id} b={b} good={good} alarm={alarm} free={free} code={sites.get(b.id)} lang={lang}
+                  locate={() => { setSelectedCard(null); setSelectedBuildingId(b.id); locate({ id: b.id }); }} />
+              ))}
               {alerts.map((b) => (
                 <DamageAlarm
                   key={'incident-' + b.id}

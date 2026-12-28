@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
@@ -30,7 +31,7 @@
  *   quotidienne (pas d'intégrale intra-jour).
  */
 import { generatorOutput, powerStop, type Generation } from './skyPower.js';
-import { efficiency, POP_NEEDS_PER_1000_PER_DAY, storageBrake, TRACE_MINING_T_PER_DAY } from './formulas.js';
+import { industryEfficiency, POP_NEEDS_PER_1000_PER_DAY, storageBrake, TRACE_MINING_T_PER_DAY } from './formulas.js';
 import { GENERIC_MINE } from './genericMine.js';
 import { hostMenus, NEED_RESOURCE, TABLE_ORDER, type Watch } from './crewSupplies.js';
 import { FARM_KEY, farmLines, lineRuns, shareBatches, type FarmLine } from './farmLines.js';
@@ -68,6 +69,7 @@ export interface IndustryState {
 export type LimitingFactor =
   | 'ok'
   | 'paused'
+  | 'no_team'
   | 'understaffed'
   | 'storage_brake'
   | 'storage_full'
@@ -249,12 +251,8 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
     // (DG §3.2-v2 e — le « point qui shifte »).
     const optimal = jobsOptimal(ind.key, ind.level, input.population);
     const workforceU = optimal > 0 ? ind.workforce / optimal : 0;
-    const eWork = efficiency(workforceU);
     const base = ind.baseBatchesPerDay * (1 + (ind.postBonus ?? 0));
     const runFrac = Math.min(100, Math.max(0, ind.runPct)) / 100;
-    const team = ind.workforce > 0
-      ? teamWork(input.team ?? { forged: 0, vess: 0 }, ind.staffedDays ?? Infinity, input.maintained ?? 1)
-      : { output: 1, inputs: 1 };
 
     let limiting: LimitingFactor = 'ok';
     if (brake === 0) limiting = 'storage_full';
@@ -277,10 +275,13 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
       continue;
     }
 
-    if (ind.recipe.startsWith('extract:')) {
-      const resource = ind.recipe.slice('extract:'.length) as ResourceId;
+    const resource = ind.recipe.startsWith('extract:') ? ind.recipe.slice('extract:'.length) as ResourceId : null;
+    const isTrace = resource !== null && !(resource in input.deposits);
+    const eWork = industryEfficiency(workforceU, isTrace);
+    if (eWork === 0) limiting = 'no_team';
+    const team = teamWork(input.team ?? { forged: 0, vess: 0 }, ind.staffedDays ?? Infinity, input.maintained ?? 1);
+    if (resource !== null) {
       const hasDeposit = (input.deposits[resource] ?? 0) > EMPTY;
-      const isTrace = !(resource in input.deposits);
       if (input.artificial || (!hasDeposit && !isTrace)) {
         // Gisement existant mais à sec : à jamais (canon GB §3).
         flows.push({
@@ -294,10 +295,9 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
         });
         continue;
       }
-      // Minage de trace : 2 T/jour, EXEMPT d'efficacité (DG §3.3), mais
-      // jamais d'activité sur un monde sauvage (planetMultiplier = 0).
+      // An ordinary mine needs hands even on traces (§3.3).
       const rate = isTrace
-        ? trace
+        ? trace * eWork
         : base * eWork * runFrac * input.planetMultiplier * brake * team.output;
       flows.push({
         buildingId: ind.buildingId,
@@ -517,7 +517,8 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
     const made: Partial<Record<ResourceId, number>> = {}, used: Partial<Record<ResourceId, number>> = {};
     farm.running.forEach((rank, i) => {
       const { inputs, outputs } = RECIPES[farm.lines[rank]!.recipe];
-      if (!(batches[i]! > 0)) return;
+      // Keep zero lines for a missing team so the forecast can show both sides.
+      if (!(batches[i]! > 0) && farm.limiting !== 'no_team') return;
       for (const [r, q] of Object.entries(outputs) as [ResourceId, number][]) made[r] = (made[r] ?? 0) + q * batches[i]!;
       for (const r of Object.keys(inputs) as ResourceId[]) used[r] = (used[r] ?? 0) + farm.perBatch[i]![r]! * batches[i]!;
     });

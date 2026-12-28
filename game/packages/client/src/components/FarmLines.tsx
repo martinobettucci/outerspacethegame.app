@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
 /**
  * The foods of a farm, one by line: what goes in, what comes out, what is
@@ -9,6 +10,7 @@ import { farmLineLimit, FOODS, RECIPES } from '@atg/shared';
 import type { FarmLineReading, PlanetBuilding } from '../api';
 import { HelpMark } from '../codex/help';
 import { weight } from '../i18n/displayUnits';
+import { noTeam } from '../i18n/noTeam';
 import { mealWords } from '../i18n/mealWords';
 import { resourceName, type Language } from '../i18n/terms';
 import { FoodValue } from './FoodValue';
@@ -27,6 +29,7 @@ export function lineState(line: FarmLineReading, others: boolean, lang: Language
   const words = mealWords[lang].lines;
   if (line.readyAt) return { tone: 'warning', text: words.refit };
   if (!line.on) return { tone: 'idle', text: words.stopped };
+  if (line.limiting === 'no_team') return { tone: 'warning', text: noTeam[lang].stop };
   const made = line.effBatchesPerDay ?? 0;
   if (line.limiting?.startsWith('input:')) {
     const good = resourceName(lang, line.limiting.slice(6));

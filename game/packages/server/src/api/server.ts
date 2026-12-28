@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
@@ -547,7 +548,8 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
   app.get('/me', async (req) => {
     const player = await requirePlayer(req);
     const { rows } = await deps.pool.query(
-      `SELECT id, name, awaiting_founders AS "awaitingFounders", climate='poison' AS orbital
+      `SELECT id, name, awaiting_founders AS "awaitingFounders", climate='poison' AS orbital,
+              uncrewed_industries AS "uncrewedIndustries"
          FROM bodies WHERE owner_id = $1 ORDER BY awaiting_founders, (starter_primary AND starter_owner_id=$1) DESC NULLS LAST, created_at,id`,
       [player.id],
     );

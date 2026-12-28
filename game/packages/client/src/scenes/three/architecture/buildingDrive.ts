@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -25,10 +26,8 @@ export type DriveFrame = Readonly<{
 
 export const unit = (value: number) => Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
 
-function crewed(b: PlanetBuilding, staffing: number) {
-  // Served output already includes labour and supply. Even with the old
-  // production floor, a stopped team must not work a visible machine.
-  if (!(b.workforce > 0) || !(staffing > 0)) return 0;
+function crewed(b: PlanetBuilding) {
+  // Served output already includes actual presence, attendance and supply.
   const nominal = BUILDINGS[b.key].batchesPerDayByLevel?.[b.level - 1] ?? 0;
   return Math.sqrt(unit((b.effBatchesPerDay ?? 0) / nominal));
 }
@@ -55,14 +54,14 @@ const processes: Partial<Record<BuildingKey, Demand>> = {
   depot: handling,
   warehouse: handling,
   waterworks: crewed,
-  mine(b, staffing) {
+  mine(b) {
     if (b.recipe === GENERIC_MINE.recipe)
       return Math.sqrt(unit((b.effBatchesPerDay ?? 0) / GENERIC_MINE.totalPerDay));
-    return b.limiting === 'deposit_dry' ? 0 : crewed(b, staffing);
+    return b.limiting === 'deposit_dry' ? 0 : crewed(b);
   },
-  farm(b, staffing) {
+  farm(b) {
     if (b.lines?.length && !b.lines.some(delivered)) return 0;
-    return crewed(b, staffing);
+    return crewed(b);
   },
 };
 export const hasDrive = (key: BuildingKey) => !!processes[key];

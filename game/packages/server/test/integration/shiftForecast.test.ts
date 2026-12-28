@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
+/** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/DAT.md §14.145 */
 /** @verifies docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
 /** The owner reads the inputs of the rule; after Apply, the server serves the
@@ -76,6 +78,15 @@ describe('The forecast of a team (§14.140)', () => {
     const served = after.buildings.find((b: { id: string }) => b.id === ids[key]);
     expect(served.effBatchesPerDay).toBeCloseTo(line.effBatchesPerDay, 1);
     expect(served.limiting).toBe(line.limiting);
+    if (order.workforce === 0) {
+      expect(served).toMatchObject({ limiting: 'no_team', workforceU: 0, effBatchesPerDay: 0 });
+      const holdings = async (cookie: string) =>
+        (await app.inject({ method: 'GET', url: '/me', headers: { cookie } })).json().planets;
+      expect(await holdings(owner.cookie)).toContainEqual(expect.objectContaining({
+        id: owner.world, uncrewedIndustries: ['mine'],
+      }));
+      expect(await holdings(other.cookie)).not.toContainEqual(expect.objectContaining({ id: owner.world }));
+    }
     const now = settleShift(after.shift as ShiftInput).rates;
     for (const [resource, rate] of Object.entries(announced.stockRates)) {
       expect(now.stockRates[resource as keyof typeof now.stockRates]).toBeCloseTo(rate!, 6);
