@@ -24,11 +24,11 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/no-crew-u/MISSION.md` | `no-crew` (O5.38, une industrie sans personne au travail s’arrête) | livrée le 28/12 à 12:14, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/hidden-machines-u/MISSION.md` | `hidden-machines` (O1.105, la vue agrandie des cinq premiers bâtiments montre leur intérieur) | en cours depuis le 28/12, base 606bc3f9 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/dev-clock-u/MISSION.md` | `dev-clock` (O6.91, cadran de vitesse de l’horloge, en développement seulement) | en cours depuis le 28/12, base 606bc3f9 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/weather-ground-u/MISSION.md` | `weather-ground` (O1.104, la météo se voit sur le sol, les arbres et l’eau) | en cours depuis le 28/12, base 6dbe9d08 |
-| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-lamp-code-u/MISSION.md` | `gm-lamp-code` (O6.90, le code d’un site ne se coupe jamais) | en cours depuis le 28/12, copie de 4d7acd34 |
+| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/save-return-u/MISSION.md` | `save-return` (O6.92, une sauvegarde se remet en place ; migration 159, DAT §14.178) | en cours depuis le 28/12, copie de bdb53af2 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/radar-ships-u/MISSION.md` | `radar-ships` (O2.55, les vaisseaux vus au radar sur la carte et l’alerte par instrument) | en cours depuis le 28/12, base bdb53af2 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -289,6 +289,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `engine-words` (O6.90) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 1 min | 0 $ | acceptée |
 | 28/12 | `narrow-works` (O6.90) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 1 min | 0 $ | acceptée, styles dictés |
 | 28/12 | `store-moves` (O1.91, O1.94) | Astra 6.3, persistant | forfait Codex | deux passages, le second pour montrer l’intérieur | forfait | retouchée, visites corrigées |
+| 28/12 | `no-crew` (O5.38) | Astra 6.3, persistant | forfait Codex | 64 min | 6 % de semaine environ | acceptée ; un essai de bourse au monde trop peu peuplé corrigé à l’intégration |
+| 28/12 | `gm-lamp-code` (O6.90) | Gemini Flash Lite | OpenCode | 3 min | gratuit | acceptée telle quelle |
 
 ## Preuves du coordinateur
 
