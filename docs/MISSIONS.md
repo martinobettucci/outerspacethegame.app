@@ -24,7 +24,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/announcements-u/MISSION.md` | `announcements` (O3.14, les annonces du marché, filtres « connu » et « accessible ») | livrée le 28/12 à 14 h 07, intégration en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/forged-loss-u/MISSION.md` | `forged-loss` (O5.39, l’usure des Forgés lisible sur chaque écran) | en cours |
 | `scripts/opencode-sandbox`, DeepSeek V4.1 Flash, gratuit (Gemini Flash Lite en cas de refus) | `.tmp/claude/ds-stale-tests-u/MISSION.md` | `ds-stale-tests` (registre, quatre essais en base devenus faux : continuity, retool, courseLeg, courseSecrecy) | à relancer sur Sonnet au forfait à 16 h : relevé de Gemini refusé (verdicts supposés, valeur fautive recopiée comme attendue, aucun essai corrigé) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/meeting-u/MISSION.md` | `meeting` (O3.15, convenir d’un rendez-vous et y aller avec le vaisseau commandant) | en cours |
@@ -297,6 +296,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `hidden-machines` (O1.105) | Astra 6.3, persistant | forfait Codex | 1 h 44 | forfait | acceptée sans retouche |
 | 28/12 | `weather-ground` (O1.104) | Astra 6.3, persistant | forfait Codex | 1 h 23 | forfait | retouchée : gouttes trop serrées sur la mer, contrôle du cadre au téléphone |
 | 28/12 | `radar-ships` (O2.55) | Astra 6.3, persistant | forfait Codex | 1 h 23 | forfait | retouchée : trois lectures ramenées à l’horloge du jeu, un essai corrigé |
+| 28/12 | `announcements` (O3.14) | Astra 6.3, persistant | forfait Codex | 1 h 06 | forfait | retouchée : migration retour déplacée, lignes de biens écrasées, Communications en une colonne au téléphone ; code et essais bons du premier coup |
 
 ## Preuves du coordinateur
 
