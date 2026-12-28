@@ -4,6 +4,8 @@
 ## [Non publié]
 
 - Dans le panneau du dépôt, choisissez « Entrer » pour voir les stocks et la place libre. Sélectionnez une cuve pour examiner son contenu. Les autres bâtiments indiquent si leur intérieur est encore fermé.
+<!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
+- Ouvrez le journal d’une sonde pour revoir sur la carte ce qu’elle a vu et à quelle date. Si vous perdez la sonde, son journal disparaît avec elle.
 
 - Avant de changer la production, vous voyez si le changement est immédiat ou combien de temps le bâtiment s’arrête. Les industriels accordent un changement immédiat par monde toutes les 24 heures de jeu.
 

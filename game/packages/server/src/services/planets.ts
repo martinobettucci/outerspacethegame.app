@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/SCHEMA.md §147 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -132,7 +133,7 @@ import { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL } from './world.js';
 import { config } from '../config.js';
 import { evalLazy, whenReaches } from '../sim/lazy.js';
 import { storageReading } from '../sim/production.js';
-import { enqueue } from '../sim/events.js';
+import { chartInstant, enqueue } from '../sim/events.js';
 import { closeProductionAt,listWorkOrders } from './workOrders.js';
 // Cycle planets↔governance assumé : governance n'emprunte que
 // CommandError (liaison vive, usage différé) — sûr en ESM.
@@ -1178,6 +1179,7 @@ export async function placeBuilding(
   if (!def) throw new CommandError('not_found', notices.unknownBuilding(buildingKey));
   return orderTransaction(pool, async (client) => {
     const nowMs = opts.nowMs ?? Date.now();
+    await chartInstant(client, nowMs);
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
     if (buildingKey === 'wind_turbine' && manufactured(planet.config))
       throw new CommandError('unbuildable', notices.turbineNeedsWind);

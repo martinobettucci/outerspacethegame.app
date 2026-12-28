@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
+<!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # ATG — Decision JOURNAL (raw log)
 
@@ -11975,3 +11976,23 @@ at ×900 with picture and sound review remain with the coordinator.
 The owner looks for the entrance on a world that has neither a port nor a warehouse. The depot opens first. A building without a room says so at the same place. The water plant follows. The model gives the loading gantry and the rising transfer tiers. Behind them, one sight glass per bulk good and one scale show the private world stock, including the place occupied by market pools. This is the same stock at every depot. A closed weighing round samples goods without inventing production or a sale. The visitor reaches the existing inspection, storage, crew and level controls. DESIGN_SYSTEM_APP §14.115, DAT §14.96, ANIMATION §18 and AUDIO_PLAN §13.
 
 The nine ten-minute checks cover every level empty, half full and full. No contact, slide or jump is reported. The full third level has 224 parts and 284,794 triangles. Each resource has a target in the ten layouts checked by projection. A tablet or phone can put the keeper on a second row, so the camera takes the measured height of the plate into account. The French notice fits the narrow panel. Browser timing, pictures, the private readings at both clock speeds and the sound of the filmed visit on Rysh await the campaign. The geared rollers and the settling click still need recordings.
+
+### 2026-12-28 · O1.103 · Le journal de la sonde
+
+La simulation calcule les passages entre deux réveils en tenant compte des
+changements de vitesse des deux mobiles. Le calendrier propre aux passages
+évite de charger la file des ordres et traite les rencontres par lots de 256.
+La sonde conserve la première date et remplace le relevé à la dernière sortie.
+Le cap, la protection et le détail viennent du côté encore visible de la limite.
+Une autre veille peut masquer le souvenir sur la carte sans rafraîchir le relevé.
+
+Le journal suit la sonde dans son berceau et chez son acheteur. La perte de
+la sonde l’efface. Seul le détenteur le lit. Les marques à 25 % laissent
+passer les gestes. La démonstration fait partir une sonde du second monde
+de Sovereign Lucky.
+
+À l’intégration, les suites unitaires passent (3 073 règles partagées, 3 783
+serveur, 10 933 interface). Les cas en base passent à ×1 et ×3600, avec un essai
+de panne sèche corrigé, qui lisait la dernière milliseconde de carburant. Les
+quatre vues du parcours passent et leurs images sont vues. Au téléphone, le texte
+du journal défile sous son introduction.

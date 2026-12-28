@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
+<!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # MANUAL / CODEX — plan & architecture (player-facing help)
 
@@ -1127,3 +1128,12 @@ the single privilege shared across the world, the vote of the docked
 personal ship and the wait for the next instant change. Give both the
 normal duration and the window from shared. Explain the stopped output
 and the exception for the other foods of a farm.
+
+## 10.137 — A probe remembers (O1.103)
+
+On the galaxy screen, Discovery tells both crews how to open and close a
+selected probe's journal, what the dates and faint marks mean, why those
+marks cannot be hailed or used to plot a course, and how to see the place
+again. A second visit replaces the reading. Storage and a cradle suspend
+the watch. A sale passes the book on. Loss, including an empty tank, takes
+the book with the probe. Read opacity from the shared rule.

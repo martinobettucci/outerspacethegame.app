@@ -1,0 +1,80 @@
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
+.helm .journal-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font: 500 14px/1.35 var(--font-body);
+}
+.helm .journal-key[aria-pressed='true'] {
+  background: var(--smoke);
+  color: var(--light-warm);
+  box-shadow: var(--well), inset 0 -3px var(--light-warm);
+}
+.helm .helm-scroll[hidden] { display: none; }
+.helm .journal-reading {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  padding: 8px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+  border-radius: 4px;
+  font: 13px/1.45 var(--font-body);
+}
+.helm .journal-reading:focus-visible {
+  outline: 2px solid var(--light-warm);
+  outline-offset: -2px;
+}
+.journal-reading ol, .journal-reading p { padding: 0; margin: 0; }
+.journal-reading ol { list-style: none; }
+.journal-reading li {
+  border-top: 1px solid var(--helm-muted);
+  padding-block: 10px 4px;
+  margin-top: 10px;
+}
+.journal-reading li p { margin-top: 3px; }
+.journal-reading h3 {
+  color: var(--light-warm);
+  font: 500 15px/1.35 var(--font-display);
+  margin: 0 0 4px;
+}
+.journal-reading .journal-position, .journal-time {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 6px;
+  font: 12px/1.5 var(--font-mono);
+  color: var(--light-blue);
+}
+.journal-time { color: var(--helm-muted); font-family: var(--font-body); }
+.journal-time time { font-variant-numeric: tabular-nums; }
+.journal-marks, .journal-marks * {
+  pointer-events: none;
+  user-select: none;
+}
+.journal-marks {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--light-blue);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.journal-marks [data-memory='star'], .journal-marks [data-memory='wreck'] { color: var(--light-warm); }
+.journal-marks text {
+  font: 600 13px/1.2 var(--font-mono);
+  fill: var(--text-primary);
+  stroke: var(--surface-glass);
+  stroke-width: 3;
+  paint-order: stroke;
+}
