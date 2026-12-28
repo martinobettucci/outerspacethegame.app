@@ -22,7 +22,7 @@ import { placeBuilding, setBuildingSettings } from '../services/planets.js';
 import { registerPlayer } from '../services/players.js';
 import { landShip, moveShip, refuelShip, transferCargo } from '../services/ships.js';
 import { visibleBodies } from '../services/world.js';
-import { careers, LOCAL_CAREER_PASSWORD, seedIndustry } from './proofIndustry.js';
+import { awaitArrival, careers, LOCAL_CAREER_PASSWORD, seedIndustry } from './proofIndustry.js';
 
 /** The two buildings with a room are paid up to their last level before the opening.
  * The technology of the usual world stops its warehouse at level 2: this captain
@@ -87,7 +87,7 @@ export async function seedCommerce(pool: pg.Pool, sealed=false, rooms=false) {
   await transferCargo(pool, guest.playerId, shipId,
     { resource: 'ore', tons: sealed?2:3, direction: 'load' }, { nowMs: host.nowMs });
   const flight = await moveShip(pool, guest.playerId, shipId, { bodyId: destination.id }, options());
-  await host.tick(flight.arrivesAt.getTime());
+  await awaitArrival(pool, host, shipId);
   await landShip(pool, guest.playerId, shipId, options());
   await host.tick(Date.now());
 
