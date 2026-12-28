@@ -174,4 +174,19 @@ describe('windows over a station', () => {
   it('has its handbook text in both languages', () => {
     for (const book of [codexEn, codexFr]) expect(book.buildings.tree.length).toBeGreaterThan(200);
   });
+
+  // @verifies docs/BACKLOG.md#O6-94 | docs/DESIGN_SYSTEM_APP.md §14.172
+  it('stacks the dossier under the chart in a narrow window', () => {
+    const css = read('styles/tech-tree.css');
+    const narrowIndex = css.indexOf('@media (max-width: 900px)');
+    const wideIndex = css.indexOf('@media (max-width: 1300px)');
+    expect(narrowIndex).toBeGreaterThan(-1);
+    expect(wideIndex).toBeGreaterThan(-1);
+    expect(narrowIndex).toBeGreaterThan(wideIndex);
+    const narrowSection = css.slice(narrowIndex);
+    expect(narrowSection).toContain('grid-template-columns: minmax(0, 1fr);');
+    expect(narrowSection).toContain('grid-template-rows:');
+    expect(narrowSection).toContain('flex-wrap: wrap;');
+    expect(narrowSection).toContain('flex: 1 0 100%;');
+  });
 });
