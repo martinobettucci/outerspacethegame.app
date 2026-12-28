@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -136,6 +137,7 @@ aucun service déployé, aucun secret provisionné.
 | 153 | `153_line_stops.sql` | Escales en vol (O2.47, SCHEMA §153). Sauvegarder et suspendre les écritures. Appliquer les colonnes, les index et les trois déclencheurs, puis livrer ensemble simulation, API et client. Vérifier les dates des vols en cours, une découverte au radar, le crédit unique du péage et un retour gratuit. Aucune variable. | 095, 101, 125, 148, 150 | Après usage, restaurer ensemble la sauvegarde et les versions précédentes. Avant tout premier ordre, suivre le retrait ci-dessous. |
 | 154 | `154_other_works.sql` | Travaux des mondes et des vaisseaux (O5.29, SCHEMA §154). Vérifier que les reçus de réparation antérieurs gardent leur acier et ne portent aucun identifiant de travail. Arrêter les écritures, sauvegarder, migrer et livrer ensemble simulation, API et client. Contrôler les soldes partiels, les échéances déjà payées, une suspension et une reprise après livraison. Aucune variable. | 032, 077, 139, 147, 149 | Arrêter les écritures et restaurer ensemble données, schéma et versions précédentes. |
 | 155 | `155_ground_operations.sql` | Prise au sol (O4.23). Arrêter les écritures et sauvegarder. Livrer ensemble API, traitement des événements et client. Contrôler une descente ordinaire en cours, les deux recensements, la reprise et la réouverture. Aucune variable. | 013, 060, 061, 116, 133, 147, 149 | Avant usage, suivre la fin de la migration. Après usage, restaurer ensemble la sauvegarde et le code correspondant. |
+| 157 | `157_dev_clock.sql` | Registre vide de l’horloge locale (O6.91). En préproduction et en production il reste vide. Vérifier le refus de la commande et l’absence du cadran. | 155 | Retirer la table si elle est vide. En développement, après utilisation, rétablir ensemble la sauvegarde et le code d’avant activation. |
 
 **Retrait de 153 avant usage**, écritures et simulation arrêtées. Vérifier
 l’absence de `ships.line_course` et de `bodies.line_toll` non nuls et de
@@ -233,6 +235,7 @@ Pour les prévisions de population (O1.100), déployer ensemble les trois servic
 | `SESSION_SECRET` | signature des cookies de session (≥ 32 car., dédié) | oui |
 | `UNIVERSE_SEED` | graine de l'univers de production (fixée UNE fois, ne change jamais) | oui |
 | `LUCK_PEPPER` | secret du tirage de pocket-luck §2.2b (≥ 16 car., dédié) — anti-farming multi-starter ; **rotatable** sans re-générer les poches | oui |
+| `ATG_DEV_CLOCK` | Laisser absente sur tous les services déployés. Seul `NODE_ENV=development` avec la valeur exacte `1` permet le réglage de la partie locale. | non |
 | `TIME_SCALE` | vitesse de l’horloge du jeu, la même pour l’API et le worker. En préproduction et en production : 4, soit un jour de jeu en six heures réelles. Absente, elle vaut 4 ; toute autre valeur refuse le démarrage (O6.54) | non |
 | `NODE_ENV` | `staging` ou `production` sur les environnements déployés : impose l’horloge ci-dessus et des secrets propres. Sans elle, la vitesse retombe à 1 et les secrets du développement sont acceptés | oui |
 | `API_PORT`, `CLIENT_ORIGIN`, `TICK_MS` | voir `game/.env.example` | non (défauts) |

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
@@ -41,7 +42,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Isolation | Distance separates new players, no special starter zone | 2026-07-11 | [DESIGN_GUIDE §2.2](DESIGN_GUIDE.md#22-new-player-spawn-the-fermi-pocket) | served | – |
 | Shield of a new account | For a time, near the first world, with a limit on goods received | 2026-07-12 | [DESIGN_GUIDE §2.2](DESIGN_GUIDE.md#22-new-player-spawn-the-fermi-pocket) | served | – |
 | Time | One clock for the whole simulation. Social delays stay in real time | 2026-07-24 | [DESIGN_GUIDE §1](DESIGN_GUIDE.md#1-time--simulation-model) | served | – |
-| Speed factor | Never shown or named in play. In production one game day lasts six real hours | 2026-12-25 | [OVERHAUL §O6.34](OVERHAUL.md#o634-player-time-and-the-development-clock) | served | O6.54 |
+| Speed factor | Players see paired durations. A development server can enable the shared dial in Time. The deployed day stays six real hours | 2026-12-28 | [OVERHAUL §O6.34](OVERHAUL.md#o634-player-time-and-the-development-clock), [DAT §14.174](DAT.md) | development proof open | O6.54, O6.91 |
 | Currency | None is invented. Prices are in goods, and fuel is accepted everywhere | 2026-12-25 | [EXCHANGE §11](EXCHANGE.md#11-fuel-is-always-accepted) | twenty payments served, ship and order limits | O3.8, O3.9 |
 
 ## Start and frontier

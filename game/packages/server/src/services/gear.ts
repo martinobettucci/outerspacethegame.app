@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
@@ -11,6 +12,7 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { gameNow } from '../sim/devClock.js';
 import { cradleCapacity } from '@atg/shared';
 import { notices } from '../messages/catalogue.js';
 import { orderTransaction } from './orderTransaction.js';
@@ -201,7 +203,7 @@ export async function fabricateGear(
     if (!available) throw new CommandError('not_available', notices.itemStorageFull);
     // Admission follows both physical locks. Waiting for a port to
     // finish commissioning cannot grant production time on that port.
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const hostId = host[0].id;
     const privileges = governancePrivileges(await governingArchetypes(client, planetId, playerId));
     let hours = def.fabricationHours * privileges.industrialDuration /
@@ -241,7 +243,7 @@ export async function fabricateGearAboard(
   const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const ship = await commandWorkshops(client, playerId, crusaderId, notices.crusaderFabricateItemsAboard);
     // Every design is known aboard, so a plan prints like any article. The
     // colonizer alone stays with the worlds (owner decision, 2026-12-25).
@@ -288,7 +290,7 @@ export async function installGear(
   const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const ship: Row | undefined = await lockWithCarrier(
       client, shipId, notices.storeHullOrDockCrusader, { owner: playerId, port: true },
     );
@@ -477,7 +479,7 @@ export async function loadItemCargo(
         notices.dockOneWorldsOrCrusader,
       );
     }
-    await requireOpenQuay(client, ship, Date.now());
+    await requireOpenQuay(client, ship, gameNow());
     const capacity = holdCapacity(ship);
     const itemCargo: string[] = Array.isArray(ship.item_cargo) ? [...ship.item_cargo] : [];
     const used = containersUsedTotal(
@@ -532,7 +534,7 @@ export async function loadItemCargo(
       if (!taken[0]) {
         throw new CommandError('insufficient_resources', notices.itemOutStockHere);
       }
-      await display(client,ship.docked_body_id,Date.now())
+      await display(client,ship.docked_body_id,gameNow())
       ids.push(taken[0].id);
     }
     itemCargo.push(itemKey);
@@ -581,7 +583,7 @@ export async function unloadItemCargo(
         notices.dockOneWorldsOrCrusaderUnload,
       );
     }
-    await requireOpenQuay(client, ship, Date.now());
+    await requireOpenQuay(client, ship, gameNow());
     const ids = cargoItemIds(ship);
     const itemId = ids.splice(at, 1)[0] ?? null;
     if (aboardCrusaderId) {
@@ -638,7 +640,7 @@ export async function uninstallGear(
     throw new CommandError('not_found', notices.unknownAccessory);
   }
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const ship: Row | undefined = await lockWithCarrier(
       client, shipId, notices.storeHullOrDockCrusader, { owner: playerId, port: true },
     );
@@ -706,7 +708,7 @@ export async function disassembleGear(
   const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const { rows: planet } = await client.query(
       `SELECT owner_id FROM bodies WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
       [planetId],

@@ -1,15 +1,24 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Deterministic sim core”; docs/GAME_BOOK.md §15; docs/DESIGN_GUIDE.md §1. */
-import { useSyncExternalStore } from 'react';
+import { clockReceipts, clockSetting, gameNow, onClockChange, useClockSetting, wallDeadline, wallNow } from './devClock';
+import { createContext, useContext, useMemo, useSyncExternalStore } from 'react';
+
+const Relative = createContext(false);
+export const ReceiptClock = Relative.Provider;
 
 const TICK_MS = 1_000;
 
-let snapshot = Date.now();
+// A slow or stopped calendar can keep the same whole millisecond across
+// ticks. Real deadlines (e.g. the life of a signature) must still count down.
+const read = () => clockSetting() ? { now: gameNow() } : gameNow();
+let snapshot = read();
 let ticker: number | null = null;
+let leaveClock: (() => void) | undefined;
 const listeners = new Set<() => void>();
 
 function publishNow() {
-  snapshot = Date.now();
+  snapshot = read();
   listeners.forEach((listener) => listener());
 }
 
@@ -43,7 +52,8 @@ function subscribe(listener: () => void) {
   listeners.add(listener);
 
   if (listeners.size === 1 && typeof document !== 'undefined') {
-    snapshot = Date.now();
+    snapshot = read();
+    if (import.meta.env.DEV) leaveClock = onClockChange(publishNow);
     document.addEventListener('visibilitychange', handleVisibilityChange);
     startTicker();
   }
@@ -52,6 +62,7 @@ function subscribe(listener: () => void) {
     listeners.delete(listener);
     if (listeners.size === 0 && typeof document !== 'undefined') {
       stopTicker();
+      leaveClock?.();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     }
   };
@@ -65,9 +76,23 @@ function getSnapshot() {
  * A single shared client clock for presentation-only countdowns. The ticker
  * sleeps while the page is hidden and immediately catches up on return.
  */
-export function useGameClock(): number {
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+export function useCalendarClock(): number {
+  useClockSetting();
+  const value = useSyncExternalStore(subscribe, getSnapshot, gameNow);
+  return typeof value === 'number' ? value : value.now;
 }
+
+// Some readouts subtract the device time at receipt from the ticker.
+// Give them elapsed calendar time from that receipt, even across a pause.
+// Absolute deadlines in the same window stay on useCalendarClock.
+function useReportClock() {
+  const now = useCalendarClock();
+  const origin = useContext(Relative) ? clockReceipts()?.origin : undefined;
+  const device = useMemo(() => origin == null ? 0 : Date.now(), [origin]);
+  return origin == null ? now : device + Math.max(0, now - origin);
+}
+
+export const useGameClock = import.meta.env.DEV ? useReportClock : useCalendarClock;
 
 export interface RemainingDuration {
   milliseconds: number;
@@ -127,6 +152,17 @@ export function describeRemaining(
     display,
     accessible: `${accessibleParts.join(', ')} remaining`,
   };
+}
+
+/** The calendar remainder is the input to the game counter. The other
+ * display follows the wall deadline, including the fractional tick. */
+export function readDeadline(target: Date, now: number) {
+  const countdown = describeRemaining(target, now);
+  const at = target.getTime();
+  if (!countdown) return { countdown, due: null, real: null };
+  if (!clockSetting()) return { countdown, due: at, real: countdown };
+  const due = wallDeadline(at);
+  return { countdown, due, real: due == null ? null : describeRemaining(due, wallNow()) };
 }
 
 /** Concise physical duration of an order once the server scale is applied. */

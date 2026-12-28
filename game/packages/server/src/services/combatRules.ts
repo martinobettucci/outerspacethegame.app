@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14.31 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§3–§5 | docs/DESIGN_GUIDE.md §2.2/§4.1/§6/§10/§18 | docs/MANUAL_PLAN.md §6 */
+import { gameNow, wallAt } from '../sim/devClock.js';
 import { guards } from '../messages/catalogue.js';
 import { orderTransaction } from './orderTransaction.js';
 import { notices, type Notice } from '../messages/catalogue.js';
@@ -50,7 +52,7 @@ export async function canSettleStarter(
   );
   const b = rows[0];
   return !!b && (!b.is_starter || b.starter_owner_id === playerId ||
-    (!!b.account_bound_until && combatMs(b.account_bound_until) <= nowMs));
+    (!!b.account_bound_until && combatMs(b.account_bound_until) <= wallAt(nowMs)));
 }
 
 export async function isSanctuary(c: CombatReader, bodyId: string): Promise<boolean> {
@@ -133,7 +135,7 @@ export async function worldTitle(c: CombatReader, bodyId: string): Promise<Title
 
 export function titleGuard(t: Title | undefined, nowMs: number): Notice | null {
   if (!t?.owner_id) return guards.missingRuler;
-  if (t.is_starter && (!t.account_bound_until || combatMs(t.account_bound_until) > nowMs)) {
+  if (t.is_starter && (!t.account_bound_until || combatMs(t.account_bound_until) > wallAt(nowMs))) {
     return guards.initialBond;
   }
   if (t.is_starter && t.worlds <= 1) return guards.lastHome;
@@ -141,7 +143,7 @@ export function titleGuard(t: Title | undefined, nowMs: number): Notice | null {
 }
 
 export async function assertWorldTransferable(
-  c: pg.PoolClient, bodyId: string, nowMs = Date.now(),
+  c: pg.PoolClient, bodyId: string, nowMs = gameNow(),
 ): Promise<void> {
   // Lock the seller too. Two simultaneous sales cannot both see two worlds.
   await c.query(
@@ -194,29 +196,29 @@ export async function shieldsFor(
 
 export function shieldCovers(shield: ShieldState | undefined, point: Vec2, nowMs: number): boolean {
   return !!shield?.primary &&
-    protectedAt(shield.createdMs, shield.voided, combatDistance(shield.primary, point), nowMs);
+    protectedAt(shield.createdMs, shield.voided, combatDistance(shield.primary, point), wallAt(nowMs));
 }
 
 export async function voidShield(c: pg.PoolClient, playerId: string, nowMs: number): Promise<void> {
   await c.query(
     `UPDATE players SET shield_voided_at = $2
       WHERE id = $1 AND shield_voided_at IS NULL`,
-    [playerId, new Date(nowMs)],
+    [playerId, new Date(wallAt(nowMs))],
   );
 }
 
 /** One snapshot of the caller's own position, on the real UTC day.
  * Never expose the other party's protection or remaining quota. */
 export async function tradeAllowance(
-  c:CombatReader,playerId:string,nowMs=Date.now(),
+  c:CombatReader,playerId:string,nowMs=gameNow(),
 ):Promise<TradeAllowance>{
-  const utcDay=new Date(nowMs).toISOString().slice(0,10);
+  const utcDay=new Date(wallAt(nowMs)).toISOString().slice(0,10);
   const {rows:[account]}=await c.query(
     `SELECT p.created_at,p.shield_voided_at,r.tons FROM players p
      LEFT JOIN combat_receipts r ON r.player_id=p.id AND r.utc_day=$2::date WHERE p.id=$1`,
     [playerId,utcDay]);
   if(!account)throw new CommandError('not_found',notices.noActiveSovereign);
-  const limited=nowMs<shieldDeadlineMs(combatMs(account.created_at));
+  const limited=wallAt(nowMs)<shieldDeadlineMs(combatMs(account.created_at));
   return {
     protected:limited&&account.shield_voided_at===null,
     remainingT:limited?Math.max(0,COMBAT.receiptLimitT-Number(account.tons??0)):null,
@@ -227,7 +229,7 @@ export async function tradeAllowance(
 export async function receivedToday(c: CombatReader, playerId: string, nowMs: number): Promise<number> {
   const { rows } = await c.query(
     `SELECT tons FROM combat_receipts WHERE player_id = $1 AND utc_day = $2::date`,
-    [playerId, new Date(nowMs).toISOString().slice(0, 10)],
+    [playerId, new Date(wallAt(nowMs)).toISOString().slice(0, 10)],
   );
   return Number(rows[0]?.tons ?? 0);
 }
@@ -239,7 +241,7 @@ export async function recordTradeTransfer(
   fromPlayerId: string,
   toPlayerId: string,
   tons: number,
-  nowMs = Date.now(),
+  nowMs = gameNow(),
 ): Promise<void> {
   if (fromPlayerId === toPlayerId) return;
   await recordTradeReceipts(c, new Map([[fromPlayerId, 0], [toPlayerId, tons]]), nowMs);
@@ -259,10 +261,10 @@ export async function recordTradeReceipts(
   for (const account of rows) {
     const tons = receipts.get(account.id)!;
     if (!Number.isFinite(tons) || tons < 0) throw new CommandError('not_available', notices.invalidTransferQuantity);
-    if (tons > 0 && nowMs < shieldDeadlineMs(combatMs(account.created_at))) limited.push(account.id);
+    if (tons > 0 && wallAt(nowMs) < shieldDeadlineMs(combatMs(account.created_at))) limited.push(account.id);
   }
   if (limited.length) {
-    const day = new Date(nowMs).toISOString().slice(0, 10);
+    const day = new Date(wallAt(nowMs)).toISOString().slice(0, 10);
     const { rows: balances } = await c.query(
       'SELECT player_id,tons FROM combat_receipts WHERE player_id=ANY($1::uuid[]) AND utc_day=$2::date',
       [limited, day],
@@ -286,6 +288,6 @@ export async function recordTradeReceipts(
   }
   await c.query(
     `UPDATE players SET shield_voided_at = $2
-      WHERE id = ANY($1::uuid[]) AND shield_voided_at IS NULL`, [ids, new Date(nowMs)],
+      WHERE id = ANY($1::uuid[]) AND shield_voided_at IS NULL`, [ids, new Date(wallAt(nowMs))],
   );
 }

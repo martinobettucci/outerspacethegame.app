@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -21,6 +22,7 @@
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
+import { gameNow } from '../../hooks/devClock';
 import { harbour } from './harbour';
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { motionSignal } from '../../access/motionSignal';
@@ -389,7 +391,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       if (b.id === chosen) selected = i;
       const { load } = siteActivity(b, reading);
       if (i < loads.length) loads[i] = load;
-      const works = siteProgress(b, reading, Date.now());
+      const works = siteProgress(b, reading, gameNow());
       changing ||= works.turnsAt !== null;
       const cycle = !held && reading.civil?.cycle?.buildingId === b.id ? reading.civil.cycle : null;
       const hull =
@@ -537,7 +539,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     (terrain ?? standby)?.sway?.blow(lee, look.gale);
     (terrain ?? standby)?.sway?.tick(t, movement.matches);
     (terrain ?? standby)?.herd?.tick(t, movement.matches);
-    const utc = Date.now();
+    const utc = gameNow();
     turnStages(utc, lapse);
     let changed = false;
     coasting = false;

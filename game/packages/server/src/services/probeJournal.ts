@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
+import { calendarSql } from '../sim/devClock.js';
 import type pg from 'pg';
 import { evalJunkAmount, isLiveJunk, type ProbeJournal } from '@atg/shared';
 import { config } from '../config.js';
@@ -41,7 +43,7 @@ export async function readProbeJournal(
   try {
     await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
     const { rows: [holder] } = await c.query(
-      `SELECT s.*,b.probe_id,now() AS observed FROM probe_books b JOIN ships s ON s.id=b.bearer_id
+      `SELECT s.*,b.probe_id,${calendarSql()} AS observed FROM probe_books b JOIN ships s ON s.id=b.bearer_id
        WHERE b.probe_id=$1 AND s.owner_id=$2 AND s.status<>'derelict' AND (
          (s.id=b.probe_id AND s.hull_category='probe') OR
          s.cradled_probes @> jsonb_build_array(jsonb_build_object('id',b.probe_id::text)))`, [id, viewer],

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { gameNow } from '../sim/devClock.js';
 import { notices } from '../messages/catalogue.js';
 import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
@@ -122,7 +124,7 @@ export async function restartImpounds(
 
 /** Diplomacy calls this from the same transaction that revoked access.
  * No newly hostile allied unit gets a round of free fire. */
-export async function refreshAllyUnits(c: pg.PoolClient, nowMs = Date.now()) {
+export async function refreshAllyUnits(c: pg.PoolClient, nowMs = gameNow()) {
   const { rows } = await c.query(
     `SELECT u.id,u.body_id,u.owner_id FROM ground_units u JOIN bodies b ON b.id=u.body_id
        WHERE u.owner_id<>b.owner_id AND u.status IN ('installing','installed','returning')

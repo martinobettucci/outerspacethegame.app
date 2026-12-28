@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -16,6 +17,7 @@
  * s'arrête, annoncé) et star_supernova (stock 0 → annihilation, handler).
  * Only the flare is visible. The star's reserve is private.
  */
+import { gameNow } from '../sim/devClock.js';
 import { notices } from '../messages/catalogue.js';
 import { orderTransaction } from './orderTransaction.js';
 import {
@@ -138,7 +140,7 @@ export async function startHarvest(
   opts: { nowMs?: number } = {},
 ): Promise<{ netPerDay: number; yieldPerDay: number; distancePc: number }> {
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     await lockGround(client, { hulls: [shipId], worlds: [starId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.harvest_rig) {
@@ -235,7 +237,7 @@ export async function stopHarvest(
   opts: { nowMs?: number } = {},
 ): Promise<void> {
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     await lockGround(client, { hulls: [shipId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.harvesting_star_id) {
@@ -323,7 +325,7 @@ export async function setStarStockForTest(
   opts: { nowMs?: number } = {},
 ): Promise<void> {
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const { rows } = await client.query(
       `SELECT * FROM bodies WHERE id = $1 AND body_type = 'star' FOR UPDATE`,
       [starId],

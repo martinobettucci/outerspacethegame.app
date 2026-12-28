@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Deterministic sim core” / “Unified game clock”; docs/GAME_BOOK.md §15; docs/DESIGN_GUIDE.md §1. */
 /**
@@ -6,16 +7,10 @@
  * l'instant t est une fonction PURE (déterminisme canon : re-calcul
  * bit-identique quel que soit le lecteur, API ou worker).
  *
- * Horloge de jeu unifiée (JOURNAL 2026-07-24, DG §1) : le temps de JEU
- * s'écoule `timeScale` fois plus vite que le temps réel (game-secondes par
- * seconde réelle ; 1 en production). Les horodatages restent stockés en ms
- * RÉELLES ; l'échelle s'applique à la DURÉE écoulée au calcul, exactement
- * comme les minuteries d'action divisent leur durée réelle par `timeScale`.
- * `timeScale` est explicite (contrat pur) et provient d'UNE constante de
- * déploiement (`config.TIME_SCALE`) partagée par l'API et le worker : à
- * `timeScale` fixé, `evalLazy` reste bit-identique quel que soit le lecteur.
- * À `timeScale = 1`, toutes les formules se réduisent au comportement réel
- * (rétro-compatibilité par construction ; prod inchangée).
+ * Le calendrier de la sauvegarde compte des millisecondes. Chaque unité
+ * en représente `config.TIME_SCALE` dans le jeu. Le cadran de développement
+ * ne change que la lecture de t, jamais cette base, les taux ou les dates.
+ * En déploiement le calendrier est le temps réel et la base vaut quatre.
  */
 import { GAME_DAY_SECONDS } from '@atg/shared';
 
@@ -29,9 +24,7 @@ export interface LazyQuantity {
 const GAME_DAY_MS = GAME_DAY_SECONDS * 1000;
 
 /**
- * Valeur à l'instant réel t (ms), bornée [min, max]. `timeScale` convertit
- * la durée réelle écoulée en durée de JEU (`timeScale` jours-jeu par jour
- * réel).
+ * Valeur à t (ms du calendrier), bornée [min, max].
  */
 export function evalLazy(
   q: LazyQuantity,
@@ -48,10 +41,10 @@ export function evalLazy(
 }
 
 /**
- * Instant RÉEL (ms) où la quantité atteint `target`, ou null si jamais
+ * Instant du calendrier (ms) où la quantité atteint `target`, ou null si jamais
  * (taux nul ou dans la mauvaise direction). Sert à planifier les
  * événements de bord : deposit-dry, stock-cap, seuils de frein. Le résultat
- * est déjà en temps réel (durée-jeu ÷ `timeScale`) : il se branche
+ * est déjà sur ce calendrier (durée-jeu ÷ `timeScale`) : il se branche
  * directement sur `enqueue(due_at)` sans conversion supplémentaire.
  */
 export function whenReaches(
@@ -67,17 +60,17 @@ export function whenReaches(
 }
 
 /**
- * Durée RÉELLE (ms) d'un intervalle exprimé en jours de JEU, sous l'horloge
+ * Durée du calendrier (ms) d'un intervalle exprimé en jours de JEU, sous l'horloge
  * unifiée : `days` jours-jeu s'écoulent en `days × 86 400 000 ÷ timeScale`
- * ms réelles. Sert à planifier les cadences quotidiennes de la simulation
+ * ms du calendrier. Sert à planifier les cadences quotidiennes de la simulation
  * (pop_daily, crusader_daily, horloges de mort eau/vivres) au même rythme
- * que l'économie continue. À `timeScale = 1` : durée réelle inchangée.
+ * que l'économie continue.
  */
 export function gameDaysToRealMs(days: number, timeScale: number): number {
   return (days * GAME_DAY_MS) / Math.max(timeScale, 1e-9);
 }
 
-/** Matérialise la quantité à t (temps réel) et applique un nouveau taux. */
+/** Matérialise la quantité à t (calendrier) et applique un nouveau taux. */
 export function rebase(
   q: LazyQuantity,
   atMs: number,

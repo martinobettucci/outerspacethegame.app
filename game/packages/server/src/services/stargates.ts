@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
@@ -9,6 +10,7 @@
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { gameNow } from '../sim/devClock.js';
 import { notices } from '../messages/catalogue.js';
 import { orderTransaction } from './orderTransaction.js';
 import { worlds } from '../messages/catalogue.js';
@@ -57,7 +59,7 @@ import { releaseClaim } from './junk.js';
 import { releaseHarvest } from './harvest.js';
 import { CommandError } from './planets.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
-import { sightScopes } from './world.js';
+import { liveSight } from './world.js';
 import { isPlanetAlly, isExcluded } from './diplomacyAccess.js';
 import { privilegesAt } from './diplomacyCore.js';
 import { serviceRateOf } from './serviceRates.js';
@@ -104,7 +106,7 @@ export async function buildStargate(
     throw new CommandError('not_available', notices.chooseTwoDifferentWorldsGate);
   }
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     // Verrou des deux mondes par id CROISSANT (anti-deadlock).
     const ids = [yardBodyId, destBodyId].sort();
     const { rows: bodies } = await client.query(
@@ -250,7 +252,7 @@ export async function gateOnClient(
   gateId: string,
   opts: { nowMs?: number; tickMs?: number; tender?: Tender; spendable?: ResourceBundle } = {},
 ): Promise<{ x: number; y: number; scatterPc: number; paid?: Payment }> {
-  const nowMs = opts.nowMs ?? Date.now();
+  const nowMs = opts.nowMs ?? gameNow();
   const tickMs = Math.max(1, opts.tickMs ?? 500);
   // Both endpoint worlds, then the carrier and its passengers, then the
   // gate. A concurrent transfer cannot deliver the toll to a stale host.
@@ -404,7 +406,7 @@ export async function visibleStargates(
   }[]
 > {
   const { rows } = await pool.query(
-    `${sightScopes}
+    `${liveSight()}
     SELECT g.*, $1 IN (a.owner_id,b.owner_id) AS stakeholder,
       CASE WHEN a.config->>'annihilated'='true' THEN a.id
            WHEN b.config->>'annihilated'='true' THEN b.id END AS lost_body_id,
@@ -557,7 +559,7 @@ export async function respondStargateProposal(
 ): Promise<{ gateId: string | null }> {
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     await expireStaleProposals(client);
     const { rows: props } = await client.query(
       `SELECT * FROM stargate_proposals WHERE id = $1 FOR UPDATE`,

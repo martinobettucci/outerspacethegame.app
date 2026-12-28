@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
+import { gameNow } from '../sim/devClock.js';
 import type { GroundReply, GroundRequest, PartyDraft } from '@atg/shared';
 import type pg from 'pg';
 import { guards } from '../messages/catalogue.js';
@@ -78,7 +80,7 @@ async function commitLanding(c: Client, player: string, order: Extract<GroundReq
 }
 
 export function groundCommand(pool: pg.Pool, player: string, order: GroundRequest,
-  at: number | CombatClock = Date.now): Promise<GroundReply> {
+  at: number | CombatClock = gameNow): Promise<GroundReply> {
   const clock = typeof at === 'number' ? () => at : at;
   return combatTransaction<GroundReply>(pool,async c => {
     switch (order.action) {

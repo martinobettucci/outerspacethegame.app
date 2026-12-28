@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DIPLOMACY.md §4 | docs/SCHEMA.md §132 | docs/DAT.md §14.135 */
+import { gameNow } from '../sim/devClock.js';
 import type pg from 'pg';
 import { orderTransaction } from './orderTransaction.js';
 import { carriesTransponder, transponderAudience, type TransponderBeacon } from '@atg/shared';
@@ -13,7 +15,7 @@ export async function transponderBeacons(
   db: pg.Pool | pg.PoolClient,
   playerId: string,
   known: readonly { id: string; name: string }[],
-  nowMs = Date.now(),
+  nowMs = gameNow(),
 ): Promise<TransponderBeacon[]> {
   const { rows } = await db.query(
     `WITH friends AS (

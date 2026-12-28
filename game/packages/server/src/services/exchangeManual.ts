@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+import { gameNow, wallAt } from '../sim/devClock.js';
 import { settleStore } from './shipWorks.js';
 import { notices } from '../messages/catalogue.js';
 import {display} from '../observatory/clocks.js';
@@ -123,7 +125,7 @@ async function publicPort(c: Reader, world: Row, buyer: string) {
 }
 
 export function postProposal(
-  pool: pg.Pool, buyer: string, input: Proposal, nowMs = Date.now(), legacy = false,
+  pool: pg.Pool, buyer: string, input: Proposal, nowMs = gameNow(), legacy = false,
 ) {
   return exchangeTransaction(pool, async (c) => {
     checkTerms(input.get, input.give);
@@ -150,13 +152,13 @@ export function postProposal(
     await c.query('SELECT id FROM players WHERE id=$1 FOR UPDATE', [buyer]);
     await c.query(
       `UPDATE manual_offers SET status='expired',resolved_at=$2
-       WHERE buyer_id=$1 AND status='open' AND expires_at <= $2`, [buyer, new Date(nowMs)],
+       WHERE buyer_id=$1 AND status='open' AND expires_at <= $2`, [buyer, new Date(wallAt(nowMs))],
     );
     const { rows: [usage] } = await c.query(
       `SELECT count(*) FILTER (WHERE status='open' AND body_id=$2 AND get_resource=$3)::int AS active,
               count(*) FILTER (WHERE created_at>$4::timestamptz-interval '24 hours')::int AS recent
          FROM manual_offers WHERE buyer_id=$1`,
-      [buyer, world.id, identity(get), new Date(nowMs)],
+      [buyer, world.id, identity(get), new Date(wallAt(nowMs))],
     );
     const limits={ openForItem: usage.active, createdLast24h: usage.recent };
     const refusal = canOpenOffer(limits);
@@ -175,7 +177,7 @@ export function postProposal(
         give_asset,created_at,expires_at,fuel)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
       [world.id, buyer, world.owner_id, ship.id, identity(get), amount(get), typed(get),
-        identity(give), amount(give), typed(give), new Date(nowMs), new Date(offerExpiresAtMs(nowMs)), fuel],
+        identity(give), amount(give), typed(give), new Date(wallAt(nowMs)), new Date(offerExpiresAtMs(wallAt(nowMs))), fuel],
     );
     return row;
   });
@@ -254,7 +256,7 @@ async function settleProposal(
 }
 
 export async function answerProposal(
-  pool: pg.Pool, player: string, input: Reply, nowMs = Date.now(), legacy = false,
+  pool: pg.Pool, player: string, input: Reply, nowMs = gameNow(), legacy = false,
 ): Promise<{ status: string }> {
   const result = await exchangeTransaction(pool, async (c) => {
     const { rows: [location] } = await c.query('SELECT body_id,ship_id,get_asset FROM manual_offers WHERE id=$1', [input.id]);
@@ -276,9 +278,9 @@ export async function answerProposal(
     if (offer.status !== 'open' || offer.revision !== input.revision) {
       unavailable(notices.termsChangedRefreshProposal);
     }
-    if (ms(offer.expires_at) <= nowMs) {
+    if (ms(offer.expires_at) <= wallAt(nowMs)) {
       await c.query(
-        "UPDATE manual_offers SET status='expired',resolved_at=$2 WHERE id=$1", [input.id, new Date(nowMs)],
+        "UPDATE manual_offers SET status='expired',resolved_at=$2 WHERE id=$1", [input.id, new Date(wallAt(nowMs))],
       );
       return { status: 'expired' };
     }
@@ -314,7 +316,7 @@ export async function answerProposal(
     const status = input.action === 'cancel' ? 'cancelled'
       : input.action === 'accept' ? 'accepted' : 'declined';
     await c.query(
-      'UPDATE manual_offers SET status=$2,resolved_at=$3 WHERE id=$1', [input.id, status, new Date(nowMs)],
+      'UPDATE manual_offers SET status=$2,resolved_at=$3 WHERE id=$1', [input.id, status, new Date(wallAt(nowMs))],
     );
     return { status };
   });
@@ -336,7 +338,7 @@ export async function listProposals(c: Reader, player: string, nowMs: number): P
        SELECT * FROM visible WHERE state<>'open' ORDER BY created_at DESC,id LIMIT $3
      ) SELECT * FROM (
         SELECT * FROM visible WHERE state='open' UNION ALL SELECT * FROM recent
-     ) ordered ORDER BY (state='open') DESC,created_at DESC,id`, [player, new Date(nowMs), EXCHANGE_MAX_RECENT],
+     ) ordered ORDER BY (state='open') DESC,created_at DESC,id`, [player, new Date(wallAt(nowMs)), EXCHANGE_MAX_RECENT],
   );
   return rows.map((row) => ({
     id: row.id, bodyId: row.body_id, port: row.port, shipId: row.ship_id, ship: row.ship,

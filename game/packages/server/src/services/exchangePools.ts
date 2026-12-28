@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3, §5 | docs/DESIGN_GUIDE.md §4.1, §5.1, §11.1–§11.2 */
+import { gameNow, wallAt } from '../sim/devClock.js';
 import { settleStore } from './shipWorks.js';
 import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
@@ -83,15 +85,16 @@ export async function registerFixedPrice(
     [marketId, index],
   );
   const last = prior?.priced_at ? ms(prior.priced_at) : previous?.rateUpdatedAtMs;
-  if (last !== undefined && nowMs - last < REPRICE_MIN_INTERVAL_MS) {
+  const pricedAt = wallAt(nowMs);
+  if (last !== undefined && pricedAt - last < REPRICE_MIN_INTERVAL_MS) {
     unavailable(notices.recentPriceChange);
   }
   await c.query(
     `INSERT INTO exchange_slot_policy(market_id,slot_index,priced_at) VALUES ($1,$2,$3)
      ON CONFLICT(market_id,slot_index) DO UPDATE SET priced_at=EXCLUDED.priced_at,visitor_lp=false`,
-    [marketId, index, new Date(nowMs)],
+    [marketId, index, new Date(pricedAt)],
   );
-  return nowMs;
+  return pricedAt;
 }
 
 export async function registerPool(
@@ -149,7 +152,7 @@ async function providers(c: pg.PoolClient, marketId: string, index: number) {
 
 export function changeLiquidity(
   pool: pg.Pool, playerId: string, input: PortSlot & LiquidityAction,
-  nowMs = Date.now(), ownerOnly = false,
+  nowMs = gameNow(), ownerOnly = false,
 ) {
   return exchangeTransaction(pool, async (c) => {
     const world = (await lockWorlds(c, [input.bodyId])).get(input.bodyId)!;

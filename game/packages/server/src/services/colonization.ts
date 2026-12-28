@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { gameNow } from '../sim/devClock.js';
 import { joinTrades, splitTrades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -118,7 +120,7 @@ export async function transferSettlers(
   const count = settlerManifestTotal(manifest);
   if (count <= 0) throw new CommandError('not_available', notices.selectLeastOneSettlerTransfer);
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const ship = await lockStationedShip(client, playerId, shipId);
     await requirePortMovement(client, ship, nowMs);
     if (ship.ground_party) throw new CommandError('not_available', guards.groundReturn);
@@ -314,7 +316,7 @@ export async function colonizeShip(
 ): Promise<{ completesAt: Date; bodyId: string }> {
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const ship = await lockStationedShip(client, playerId, shipId);
     if (ship.line_course?.held) throw new CommandError('not_available', notices.lineHeld);
     await requirePortMovement(client, ship, nowMs);

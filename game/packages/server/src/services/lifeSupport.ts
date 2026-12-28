@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
+import { gameNow } from '../sim/devClock.js';
 import { settleStore } from './shipWorks.js';
 import { notices } from '../messages/catalogue.js';
 import {
@@ -120,7 +122,7 @@ export async function transferStores(
   owner: string,
   fromId: string,
   input: { shipId: string; resource: string; tons: number },
-  nowMs = Date.now(),
+  nowMs = gameNow(),
 ) {
   if (!isExchangeResource(input.resource) || !validExchangeQuantity(input.tons))
     throw new CommandError('not_available', notices.chooseCargoResourcePositiveAmountHere);

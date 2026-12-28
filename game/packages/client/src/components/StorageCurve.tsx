@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.110 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
-import { formatWatch } from '../i18n/displayUnits';
+import { DueTime } from './DueTime';
 import { STORAGE_EDGE_FRACTIONS, storageBrake, type StorageReading } from '@atg/shared';
 import { useId } from 'react';
 import { defineCopy, formatTonnes, LOCALES, type Lang } from '../access/bridgeCopy';
@@ -137,7 +138,7 @@ export function StorageCurve({ storage, lang = 'en' }: { storage: StorageReading
             <b>{copy(lang, 'next', { edge: percent.format(next.u) })}</b>
             <span>{copy(lang, at ? 'forecast' : 'none')}</span>
             {/* At accelerated development speeds two crossings can be less than a minute apart. */}
-            {at && <time dateTime={at.toISOString()}>{formatWatch(lang, at.getTime(), true)}</time>}
+            {at && <DueTime lang={lang} at={at.getTime()} seconds />}
           </>
         ) : copy(lang, 'limit')}
       </div>

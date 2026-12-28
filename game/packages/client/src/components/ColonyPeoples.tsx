@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DESIGN_SYSTEM_APP.md §14.134 | docs/MANUAL_PLAN.md §10.117 */
@@ -7,12 +8,13 @@
  * runs out first and the workshop of the Forged. The world figures come from
  * the server and the daily needs from the shared table, people by people.
  */
+import { formatDeadline } from '../i18n/devClock';
 import { useState } from 'react';
 import { Hourglass, Users, Wrench } from 'lucide-react';
 import { breathesFromStock, CHASSIS_COST, CHASSIS_ORDER_MAX, emptyResidents, foodOrder, headcount, OVERHAUL_COST, PEOPLE_UNIT, PEOPLES,
   residentNeeds, type Climate, type Diner, type People } from '@atg/shared';
 import { api, type PlanetDetail } from '../api';
-import { formatMetric, formatPeople, formatWatch, peopleFieldName, weight } from '../i18n/displayUnits';
+import { formatMetric, formatPeople, peopleFieldName, weight } from '../i18n/displayUnits';
 import { TradeMap } from './TradeMap';
 import { mealWords } from '../i18n/mealWords';
 import { peopleLabels } from '../i18n/peopleLabels';
@@ -88,7 +90,7 @@ export function ColonyPeoples({ planet, onOrdered }: { planet: PlanetDetail; onO
           <strong>{words.nextShortage}{next && ` · ${words.goods[next.supply]}`}</strong>
           {next ? <>
             <span className="ls-survival-alert__deadline">
-              {next.now ? words.since : formatWatch(lang, Date.parse(next.at), false)}
+              {next.now ? words.since : formatDeadline(lang, Date.parse(next.at), false)}
             </span>
             <span>{words.effects[next.supply]}</span>
           </> : <span>{words.none}</span>}

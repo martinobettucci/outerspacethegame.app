@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 (accessories that the demo worlds can learn) */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
@@ -19,6 +20,7 @@
  * Idempotent : ne recrée pas les comptes existants.
  * Refusé en staging et en production : ces mots de passe sont publics.
  */
+import { gameNow, withGameClock } from '../sim/devClock.js';
 import { ACCESSORY_NODES, PROBE_SCAN_PC } from '@atg/shared';
 import { buildProbe, sendProbe } from '../services/ships.js';
 import { readProbeJournal } from '../services/probeJournal.js';
@@ -112,7 +114,7 @@ async function firstWatch(
   const handlers = { ...baseHandlers(timeScale),
     census_run: censusRun(day / config.CENSUS_PER_DAY, event => event.dueAt.getTime()) };
   async function advance(nowMs: number) {
-    if (nowMs > Date.now()) throw new Error('Demonstration flight ahead of the clock');
+    if (nowMs > gameNow()) throw new Error('Demonstration flight ahead of the clock');
     const result = await processDueEvents(pool, handlers, { nowMs });
     if (result.failed) throw new Error('Unsettled events during the first watch');
   }
@@ -131,8 +133,7 @@ async function firstWatch(
 export async function seed(databaseUrl?: string): Promise<void> {
   refuseDeployedAccounts('Seed');
   const pool = createPool(databaseUrl);
-  try {
-    await runMigrations(pool);
+  const prepare = async () => {
     const accounts = [
       ...DEMO_ACCOUNTS,
       {
@@ -162,7 +163,7 @@ export async function seed(databaseUrl?: string): Promise<void> {
         }
         continue;
       }
-      const start = Date.now() - (account.politics === 'civic' ? Math.ceil(gameDaysToRealMs(1, config.TIME_SCALE)) : 0);
+      const start = gameNow() - (account.politics === 'civic' ? Math.ceil(gameDaysToRealMs(1, config.TIME_SCALE)) : 0);
       const result = await registerPlayer(pool, {
         ...account,
         universeSeed: config.UNIVERSE_SEED,
@@ -205,6 +206,10 @@ export async function seed(databaseUrl?: string): Promise<void> {
         console.log(`Seed : ${account.email} — taux de carburant fixé (1 T ore = 0,5 T fuel_hot).`);
       }
     }
+  };
+  try {
+    await runMigrations(pool);
+    await withGameClock(pool, config, prepare);
   } finally {
     await pool.end();
   }

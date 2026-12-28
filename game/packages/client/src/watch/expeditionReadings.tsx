@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
@@ -10,6 +11,8 @@
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
+import { formatDeadline } from '../i18n/devClock';
+import { humanTime } from '../hooks/devClock';
 import { lineWords } from '../i18n/lineStops';
 import { StopList, StopSupplies } from '../components/LineStops';
 import { levelMark } from '../i18n/catalogue';
@@ -219,7 +222,7 @@ export function CheckFlight({
   const slot = entryWindow(plan, now);
   // The primer runs out while the captain reads.
   const delay = flightDelay(plan, now);
-  const waited = basis ? Math.max(0, now - (plan.expiresAt - FLEET_REVIEW_MS)) * basis / (GAME_DAY_SECONDS * 1000) : 0;
+  const waited = basis ? Math.max(0, now - (plan.reviewedAt ?? plan.expiresAt - FLEET_REVIEW_MS)) * basis / (GAME_DAY_SECONDS * 1000) : 0;
   const boost = plan.paces && boostSummary(pacesAfter(plan.paces, waited), plan.distance, lang);
   const fmt = (n: number, p = 2) => count(n, lang, p);
   return (
@@ -246,7 +249,7 @@ export function CheckFlight({
           {boost && <span>{primerLabels[lang].boost} · {boost}</span>}
           <strong>{remainingPair(delay, basis, lang)}</strong>
           <span>
-            {t('Arrival if sent now', 'Arrivée si départ immédiat')} · {stamp(now + delay, lang)}
+            {t('Arrival if sent now', 'Arrivée si départ immédiat')} · {formatDeadline(lang, now + delay, true, false)}
           </span>
         </>
       )}
@@ -256,7 +259,7 @@ export function CheckFlight({
             'Earliest entry if fighting continues. Ships already in line go first.',
             'Entrée possible si le combat se poursuit. Les tireurs déjà en attente passent en premier.',
           )}{' '}
-          · {t('Turn', 'Tour')} {slot.round} · {stamp(slot.at, lang)}
+          · {t('Turn', 'Tour')} {slot.round} · {formatDeadline(lang, slot.at, true, false)}
         </p>
       )}
       {plan.charges.map((r) => (
@@ -297,7 +300,7 @@ export function CheckFlight({
       )}
       <small>
         <Hourglass size={13} /> {t('Review expires', 'Visa valable encore')} ·{' '}
-        {asReal(Math.min(FLEET_REVIEW_MS, Math.max(0, plan.expiresAt - now)), lang)}
+        {asReal(Math.min(FLEET_REVIEW_MS, Math.max(0, plan.expiresAt - humanTime(now))), lang)}
       </small>
     </div>
   );

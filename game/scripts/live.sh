@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# @spec docs/BACKLOG.md#O6-87 | docs/DAT.md §14.137 | README.md §Play on the local network
+# @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/BACKLOG.md#O6-87 | docs/DAT.md §14.137 | README.md §Play on the local network
 # The version that the owner plays: a copy of the published branch, its own
 # database, and a follower that takes each publication. Development only.
 #   live.sh up      prepares what is missing, then plays and follows (foreground)
@@ -142,7 +142,7 @@ up() {
   if [[ ! -s "$HOME_DIR/session.key" ]]; then
     (umask 077; head -c 32 /dev/urandom | base64 -w0 >"$HOME_DIR/session.key")
   fi
-  export NODE_ENV=development TIME_SCALE="$SPEED" TICK_MS=1000 API_PORT DATABASE_URL SESSION_SECRET CLIENT_ORIGIN
+  export NODE_ENV=development ATG_DEV_CLOCK=1 TIME_SCALE="$SPEED" TICK_MS=1000 API_PORT DATABASE_URL SESSION_SECRET CLIENT_ORIGIN
   API_PORT="$API_PORT"
   DATABASE_URL="postgres://atg:atg@127.0.0.1:$DB_PORT/atg"
   SESSION_SECRET="$(<"$HOME_DIR/session.key")"
@@ -159,7 +159,7 @@ up() {
   server src/db/seed.ts >>"$LOG" 2>&1 || say "Comptes de démonstration incomplets."
   launch
   ready || { say "Le jeu ne démarre pas."; exit 1; }
-  say "Jeu ouvert : $CLIENT_ORIGIN, version $(played | cut -c1-8), temps ×$SPEED."
+  say "Jeu ouvert : $CLIENT_ORIGIN, version $(played | cut -c1-8), base ×$SPEED."
 
   local refused='' next
   while sleep "$PAUSE"; do

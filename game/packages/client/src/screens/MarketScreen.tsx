@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5 */
@@ -11,6 +12,8 @@
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md §P4 | docs/EXCHANGE.md §1–§6 | docs/GAME_BOOK.md §9/§12/§13 | docs/DESIGN_GUIDE.md §11.1–§11.5 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7–§9/§14 | docs/MANUAL_PLAN.md §5–§6 */
+import { formatDeadline, waitForRecruitment } from '../i18n/devClock';
+import { clockSetting, scheduleCalendar } from '../hooks/devClock';
 import { problemText } from '../i18n/problems';
 import { addressOf, characterName, postWords } from '../i18n/buildingPosts';
 import { specialityLabels } from '../i18n/specialityLabels';
@@ -136,6 +139,11 @@ const legends = bridgeLabels[lang];
     if (tab === 'recruit') refreshRecruit();
   }, [tab, refreshRecruit]);
 
+  useEffect(() => {
+    if (!import.meta.env.DEV || !clockSetting() || tab !== 'recruit' || !eligibility || eligibility.eligible) return;
+    return scheduleCalendar(Date.parse(eligibility.eligibleAt), () => void refreshRecruit(), 150);
+  }, [tab, eligibility, refreshRecruit]);
+
   const load = useCallback(() => {
     setState({ kind: 'loading' });
     api
@@ -239,9 +247,9 @@ const legends = bridgeLabels[lang];
                   <span>
                     <strong>{t.market.recruitAgeLockTitle}</strong>
                     <span>
-                      {t.market.recruitAgeLockHint(
+                      {import.meta.env.DEV && clockSetting()?.speed === 0 ? waitForRecruitment[lang] : t.market.recruitAgeLockHint(
                         durationPair(eligibility.minAccountAgeDays * GAME_DAY_SECONDS * 1000, timeBasis, lang),
-                        formatWatch(lang, Date.parse(eligibility.eligibleAt), false),
+                        formatDeadline(lang, Date.parse(eligibility.eligibleAt), false),
                       )}
                     </span>
                   </span>

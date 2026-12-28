@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §3 | docs/SCHEMA.md §077 | docs/DAT.md §14.104 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+import { gameNow } from '../sim/devClock.js';
 import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
 import { driftQuote, HABITAT, stepPosition, stepDeadline, type BurnOrder, type Plot } from '@atg/shared';
@@ -59,7 +61,7 @@ export function moveHabitat(
       if (await immobilized(c, world))
         throw new CommandError('not_available', notices.resolveBattleOrOccupationMoving);
       await assertCourseClear(c, player, body, proposal, world);
-      const start = clock ?? Date.now();
+      const start = clock ?? gameNow();
       const due = new Date(
         start + Math.max(q.steps, Math.ceil(gameDaysToRealMs(q.days, config.TIME_SCALE))),
       );

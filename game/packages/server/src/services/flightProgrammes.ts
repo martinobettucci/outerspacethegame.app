@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
+import { gameNow } from '../sim/devClock.js';
 import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
 import {
@@ -75,7 +77,7 @@ export function signFlight(
   player: string,
   id: string,
   value: FlightProgramme,
-  now = Date.now(),
+  now = gameNow(),
 ) {
   const validation = flightSignature.safeParse(value);
   if (!validation.success) denied(notices.checkApprovedRouteAmountsConditions);
@@ -120,7 +122,7 @@ export function amendFlight(
   player: string,
   id: string,
   value: ProgrammeChange,
-  now = Date.now(),
+  now = gameNow(),
 ) {
   const change = programmeControl.safeParse(value);
   if (!change.success) denied(notices.readCurrentOrderIssuingCommand);

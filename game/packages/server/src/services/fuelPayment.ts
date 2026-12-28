@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
@@ -7,6 +8,7 @@
  * `settlePayment`, with the ship and the world locked, and the caller credits
  * what it returns. A world pays the game through `settleFromStock`.
  */
+import { gameNow } from '../sim/devClock.js';
 import {
   coversCrossing, crossedLimits, fuelLimits, paymentLimits,
   type FuelDelivery, type FuelLimits,
@@ -225,7 +227,7 @@ export async function signingTerms(
       [shipId, player, bodyId],
     );
     if (!ship) forbidden(notices.fuelRatesOnSite);
-    const guard = await fuelGuard(c, ship, Date.now());
+    const guard = await fuelGuard(c, ship, gameNow());
     return { ...terms, guard, reserveT: fuelLimits(guard.previousU ?? guard.reserveU, guard.limits).reserveU };
   }, true);
 }

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
@@ -209,7 +210,7 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    deadlines returned in real ms = game duration ÷ scale), and the
    daily-cadence sim (`pop_daily`, `crusader_daily`, `pop_clock` death
    clocks, colony grace) reschedules via `gameDaysToRealMs(days, scale)`.
-   Timestamps stay stored in REAL ms. Only SOCIAL/real-world timers stay
+   Timestamps use real milliseconds on the fixed calendar. The development dial changes the instant read on it (§14.174). Only SOCIAL/real-world timers stay
    real: the shield and the bonds of a new account, manual-offer TTL/quota, sessions. Dev runs
    `TIME_SCALE=3600` + `TICK_MS=1000` via `runDev.sh`; the value is one
    deployment constant shared by API and worker, preserving the
@@ -2716,7 +2717,7 @@ An order which the database cancels runs again (§14.140), so `lockOrder.test.ts
 
 - **Copy.** A clone in `.tmp/live/repo`, checked out on the published commit without a branch. The follower reads the remote-tracking reference of the shared repository, never its working tree, so unpublished work is never played.
 - **Database.** Container `atg-live-db`, a named volume, bound to 127.0.0.1. Docker starts it again with the machine.
-- **Processes.** API, worker and Vite client, without a watcher: a file that changes during an update must not start new code on the old schema. The API starts with `ATG_PROOF=1`, which binds it to this machine only. Vite listens on the network (`ATG_LAN=1`, §14.69) and forwards `/api`. The key that signs the sessions is drawn at the first start and kept outside the repository, readable by its owner only.
+- **Processes.** API, worker and Vite client, without a watcher: a file that changes during an update must not start new code on the old schema. The API and worker enable the development dial (§14.174) on the same initial base. The API starts with `ATG_PROOF=1`, which binds it to this machine only. Vite listens on the network (`ATG_LAN=1`, §14.69) and forwards `/api`. The key that signs the sessions is drawn at the first start and kept outside the repository, readable by its owner only.
 - **Update.** A publication that changes nothing under `game/` moves the copy without a stop. Otherwise the three processes stop, the database is dumped when the list of migrations changes, dependencies follow the lock file, `shared` is built, migrations run, and the game must answer through its network port before the version is said playable. The last ten dumps are kept in `.tmp/live/saves`.
 - **Failure.** The previous commit is checked out again and the dump restored. What was played after the start of the failed version is lost with it, a few seconds at most, since that version never answered. The refused commit is not tried again. If the dump itself cannot be restored, the follower stops and keeps it.
 - **Life.** A transient `systemd --user` service. A process that stops is started again. The service ends with the session of the user, and `start` opens it again.
@@ -3826,3 +3827,133 @@ The two pads share the accepted reading and bearing. The rear pad uses the plot 
 Verify distinctness on the actual mounted triangles. Compare the overlap of geometric parts at a common scale independently of names, finish and draw batches. Compare the occupied silhouettes after centring, uniform scaling and searching for the best turn. Test both a transformed copy and a different mesh with the same outline. This geometric rejection complements the side-by-side review. Keep each front assembly within ten batches and 20,000 triangles, including people, stock and lamps.
 
 For repeatable inspection, the existing development yard accepts a `scene` query from the nine entries of `serviceTargets.ts`. Open the specified building and level on temperate ground, with the usual language switch. Other values open the catalogue. This selects only the cutaway to study. It grants no inventory, initiates no order and never connects a store to a fictitious deposit. The played proof uses a migrated local comparison fixture. Only the fixture sets the three home levels side by side. Ordinary play allows one home per world.
+
+## 14.174 — Set the development clock from Time (O6.91)
+
+<!-- @spec docs/BACKLOG.md#O6-91 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
+
+**Choose a virtual instant.** Keep the save's positive `TIME_SCALE` B, including
+the live world's 60. One millisecond on the stored calendar still represents B
+milliseconds of play. A rate change neither visits worlds nor consumes an
+event. The alternative, converting dates on every turn, has to find both ends
+of every interval, lazy origins, exact guards in event payloads, flight bends,
+receipts, frozen queues and dates in JSON. Repeating the rounding can move a
+threshold past its guard. A missed origin charges a stock twice. Even a
+complete conversion would lock the whole world and rewrite its history.
+Changing B alone has both faults.
+
+**One clock per database.** Migration 157 installs an empty register. On first
+use the virtual instant equals the database's real UTC millisecond and the
+speed S equals B. Each change records the wall millisecond W, virtual
+millisecond V and remainder R. At a wall reading t, take the later of t and the
+last wall reading saved by the server, then divide `R + (t − W) × S` by B
+with integer quotient q and remainder r. The instant is V + q. A turn anchors
+the next segment at (t, V + q, r) with the new speed. Even ten turns within
+one stored millisecond lose no time. Zero freezes the instant, including the
+remainder. It never replaces B in a divisor. The worker can finish events
+already due. Sessions and orders remain usable. Restart continues at the last
+speed through the elapsed downtime, including zero. A different B is refused.
+Keep this switch and the original base together for the life of that local save.
+
+**Ordering.** Only on this development path, take one database advisory lock
+(727091) before sampling a request, a seed or a worker pass. Keep it through the
+operation, ahead of the ordinary timeline and world locks. Queue callers before
+borrowing a connection. Persist the high water mark before serving the reading.
+A failed change leaves the previous speed. A process that dies releases its
+lock with its connection. Scope the reading to the operation, never replace the
+process clock. Service defaults, SQL positions and trigger inputs, lazy values,
+work, movement, fuel, weather, the daily population count, battles, auctions
+and all due checks use this same calendar. Explicit historical instants and
+the worker's ordered (due_at, id) edges stay exact. No rescheduling occurs on
+a turn. A paused queue cannot consume a future event. The worker sleeps and
+checks again in real time.
+
+**Two domains.** The stored date of a game event is a point on this calendar.
+The server converts between calendars at their boundaries, retaining completed
+segments for past readings. Keep the following uses of real time (§14.101).
+
+- Account registration, sessions and cookies, the new account shield and
+  its UTC receipt allowance, the starter and recruit bonds, the daily
+  recruitment limit, custody age and the first holder's transfer lock.
+  Recruitment eligibility counts game days from the registration instant.
+  Packing and work held under seal count game time.
+- Hails, pings, messages, channels, memberships and banner grace, gate
+  proposals, manual offer life and quota, UTC dumps, repricing, charter
+  quotes and the lifetime of a fleet signature. A signed flight itself,
+  auction, stock movement or Exchange order uses the game calendar.
+- Log timestamps, request latency, retry and shutdown, worker wake-ups,
+  event processing and other audit marks, migration history, offline
+  preparation and measurements. Browser polling, input, picture blending,
+  motion and sound use elapsed device time. They never drive the simulation.
+
+**Clock inventory.** In the server tree the independent sources of time
+are as follows. A bare game instant outside an enabled operation still
+reads the original clock. This includes the fixed test harness.
+
+| Source | Reads kept on the real clock |
+| --- | --- |
+| `sim/devClock` | Database UTC for the common origin, elapsed time and high water mark. The fixed path reads the host clock. |
+| `services/sessions`, `api/server` | Session expiry, cookie and checks against database UTC. |
+| `services/charters` | Local quote, decision and expiry. The grant joins the game calendar. |
+| `services/comms`, `diplomacyCore`, `diplomacyCharts`, `diplomacyTables`, `diplomacyFactions` | Commands by people. Count pings, date replies, settle reports, close rooms, record founding and role changes, end banner grace. |
+| `services/manual`, `stargates` | Close offers, expire or answer proposals. The building of a gate has a game deadline. |
+| `sim/events`, `sim/handlers` | Processing receipts and the update mark on settler routes. |
+| `worker/index`, operations and HTTP instrumentation | Elapsed runtime, retry, shutdown, logs and response latency. |
+| `db` | Migration audit, campaign measures, career preparation and its proof fixtures. The live seed uses the calendar. |
+| Client `hooks/devClock`, `hooks/useGameClock`, `exchange/ExchangeDeck`, `custody/useCustody`, `WarehouseLane` | Device ticks, report receipt and network offsets. An enabled clock estimates elapsed time from a monotonic reading. |
+| Client `audio`, `interior`, `DamageAlarm`, `workStage`, `skyClock`, `combat/FlightDeck`, `fieldTown`, `ground/Readings` | Sound, visual blending and device time at receipt. Frame cadence, focus, gestures, polling, visibility and retries stay local. |
+
+Creation and audit defaults in SQL date sessions, messages, channels,
+offers, requests, memberships, items, records of ownership and history.
+The fallback mark on an abandoned site (§073) records the change of
+owner. The site reads its presence alone. Neither these marks nor the
+one-time dates of past migrations move a work or trigger a delivery.
+The clock expressions in
+`services/world`, `chronicle`, `probeJournal` and `worker/census` keep
+their SQL spelling only on a fixed calendar. During play the probe
+triggers receive a transaction-local instant. A dated handler runs at its
+own due millisecond, including when a worker wakes after a stop. Its
+human checks use the first wall instant that reached that deadline.
+A request uses the current wall reading even while stopped.
+
+The bridge measures a relative ground watch from the receipt of its
+report. An absolute order in that window still uses the saved calendar.
+A report comparing a founder's bond or an account shield to its game
+instant gets the remaining real interval for this comparison. The
+instrument keeps the original UTC deadline. No order uses a displayed
+date.
+
+For §082, keep the stored interval between seal and release intact. The
+holder's real interval starts at the first wall instant of sealing. Compare
+and record a release relative to that instant, then translate it back for
+the archive. Packing, the sealed world's frozen agenda and delivery of
+its goods stay on the game calendar. All other human rules above take
+their instant from the wall side of the same reading.
+
+**Authority.** Only exact `NODE_ENV=development` with `ATG_DEV_CLOCK=1`
+enables the dial. No default, query parameter, local registry, fixture
+endpoint or client flag grants it. The API and worker share both settings.
+Outside this mode there is no clock register read or write, no new field
+on `/me`, no dial and no extra polling. The fixed path reads the system
+clock directly. Only the first enabled operation installs a reader for
+the current scope. A callback created at startup takes its reading when it
+runs. Deployment keeps §14.101. An authenticated development session
+receives the base, speed, revision and sampled instant.
+`POST /dev-clock` takes only the speed and the revision seen. Refuse an
+unknown stop or stale revision. Concurrent captains share the same world,
+the first valid turn wins and the other captain reads the new setting
+before choosing again. The initiating bridge applies the answer immediately.
+Other visible bridges check once a second and on return to the page. A late
+answer cannot replace a newer revision. The private reading is not cached.
+The dial sends its viewer's identity with the session. A change of account
+in another window invalidates that order. Closing a window leaves the
+speed in the save.
+
+**Proof.** Compare a fixed run and a sequence of turns at the same game
+instant, including fractional milliseconds, a pause, two sessions and a
+restart. Check work payments and completion, flight, balances, weather,
+population, the last millisecond before a volley, event order and
+refusals at bases 1 and 3600. Compare the
+disabled path with the original worker statements and clock arithmetic.
+Play a new construction on the live starting ratio in both languages on
+desk and phone. See DESIGN_SYSTEM_APP §14.175 and README.

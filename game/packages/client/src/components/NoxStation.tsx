@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
+import { gameNow, scheduleCalendar } from '../hooks/devClock';
 import { readChart, tellChart, winchMass, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
@@ -89,9 +91,11 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
       await synchronise.current();
       if (!done) timer = window.setTimeout(check, 1500);
     }
-    let timer = window.setTimeout(check, Math.max(50, Math.min(2147483000, deadline + 140 - Date.now())));
+    let timer: number | undefined;
+    const cancel = scheduleCalendar(deadline, () => void check(), 140, 50);
     return () => {
       done = true;
+      cancel();
       window.clearTimeout(timer);
     };
   }, [deadline]);
@@ -129,7 +133,7 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
           paint={(ctx, time, still) =>
             paintAssay(ctx, 260, 68, {
               seconds: time,
-              fraction: work ? winchProgress(work, Date.now()) : 0,
+              fraction: work ? winchProgress(work, gameNow()) : 0,
               reduced: still,
               running: !!work,
               adapted: s.shields.radio,

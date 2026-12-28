@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
+import { DueTime } from './DueTime';
+import { formatDeadline } from '../i18n/devClock';
 import {
   GAME_DAY_SECONDS, SCHOOL_WORK, builtMs, isFood, tradeTotal, workDone,
   type ResourceId, type SchoolPlan,
@@ -6,7 +9,7 @@ import {
 import type { PlanetDetail } from '../api';
 import { durationPair, useTimeBasis } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
-import { formatPeople, formatWatch } from '../i18n/displayUnits';
+import { formatPeople } from '../i18n/displayUnits';
 import { useLanguage } from '../i18n/session';
 import { resourceName } from '../i18n/terms';
 import { percentText, tradeLabels } from '../i18n/tradeLabels';
@@ -77,7 +80,7 @@ export function SchoolReview({ planet, plan, housed, draft, compact }: ReviewPro
         {waiting && work && <span>{words.paused(count, progress)}</span>}
       </p>
       {!compact && school && (pupils > 0 || (housed && plan.people > 0)) && <p>{words.due}{' '}
-        <time dateTime={new Date(school.nextCountMs).toISOString()}>{formatWatch(lang, school.nextCountMs, true)}</time>
+        <DueTime lang={lang} at={school.nextCountMs} seconds />
       </p>}
       {!compact && goods.length > 0 && <>
         <dl className="trade-review__goods">
@@ -92,7 +95,7 @@ export function SchoolReview({ planet, plan, housed, draft, compact }: ReviewPro
         <p>{words.cover(durationPair(plan.coverDays * GAME_DAY_SECONDS * 1000, scale, lang))}</p>
         <p className={stop ? 'trade-school__idle' : undefined} data-testid="trade-shortage">
           {stop ? words.short(words.wait[lack(stop.goods)],
-            until == null || stop.atMs === 0 ? words.now : formatWatch(lang, until, true))
+            until == null || stop.atMs === 0 ? words.now : formatDeadline(lang, until, true))
             : !housed && pupils > 0 ? words.untilCount : words.enough}
         </p>
         <p className="ls-window-note">{words.estimate}</p>

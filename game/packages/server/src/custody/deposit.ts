@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/OPTIONAL_SERVICES.md §3 | docs/DESIGN_GUIDE.md §1 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { currentClock, gameNow, reachedAt, wallAt } from '../sim/devClock.js';
 import { notices } from '../messages/catalogue.js';
 import { admitWorld, inspectWorld, worldTimetable } from './worldAccess.js';
 import { parkWorld, wakeWorld } from './planetTime.js';
@@ -32,13 +34,18 @@ import {
 import { groundItemSpace } from '../services/itemStorage.js';
 import { enqueue, processDueEvents, type GameEvent } from '../sim/events.js';
 import { advanceReceipt, newReceipt, lockReceipt, type Receipt, ReceiptError } from './receiptWrites.js';
-import { readReceipts, type ReceiptListOptions } from './receiptList.js';
+import { readReceipts, type ReceiptEntry, type ReceiptListOptions } from './receiptList.js';
 import { claimsNaming, originOf, originsOf, termsFor } from './makers.js';
 import type { OrderSubjectBody, ReleaseSubjectBody } from './receiptInput.js';
 import { config } from '../config.js';
 
 // Real days, at every clock speed: a holding can leave the account.
 const minimum = custodyClock.MIN_ACCOUNT_AGE_DAYS * GAME_DAY_SECONDS * 1000;
+// The receipt stores its transfer interval relative to the official seal
+// (082). On a moving calendar only the packing interval is game time.
+function unlockAt(seal: number, stored: number) {
+  return reachedAt(seal) + (stored - seal);
+}
 type Conn = PoolClient;
 type Clock = { at?: number; scale?: number };
 type Stored = {
@@ -80,15 +87,34 @@ async function listed(c: Conn, id: string) {
     )
   ).rowCount;
 }
+/** The register keeps its exact relative lock (082). Once sealed, display
+ * the holder's chronology on one real calendar, including a late release. */
+export function sealedHistory(entry: ReceiptEntry): ReceiptEntry {
+  if (!currentClock() || entry.kind === 'world' || entry.sealedMs == null) return entry;
+  const seal = entry.sealedMs;
+  const physical = reachedAt(seal);
+  const closed = (phase: ReceiptEntry['phase'], at: number) =>
+    phase === 'released' ? physical + (at - seal) : reachedAt(at);
+  return {
+    ...entry,
+    orderedMs: reachedAt(entry.orderedMs),
+    dueMs: physical,
+    sealedMs: physical,
+    unlockMs: entry.unlockMs == null ? null : unlockAt(seal, entry.unlockMs),
+    endedMs: entry.endedMs == null ? null : closed(entry.phase, entry.endedMs),
+    events: entry.events.map(e => ({ ...e, atMs: closed(e.phase, e.atMs) })),
+  };
+}
+
 async function privateJournal(c: Conn, actor: string, universe: string, options: ReceiptListOptions) {
   const history = await readReceipts(c, actor, universe, options);
   return {
     ...history,
     namedIn: await claimsNaming(c, actor, universe),
-    entries: history.entries.map(({ recipientId, ...ticket }) => ({
-      ...ticket,
-      transferred: !!recipientId && recipientId !== actor,
-    })),
+    entries: history.entries.map(entry => {
+      const { recipientId, ...ticket } = sealedHistory(entry);
+      return { ...ticket, transferred: !!recipientId && recipientId !== actor };
+    }),
   };
 }
 export function archiveCustody(pool: Pool, actor: string, query: ReceiptListOptions) {
@@ -110,7 +136,7 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
         [id, actor],
       );
       if (!b) missing(notices.selectOwnedWorld);
-      const now = at ?? Date.now();
+      const now = at ?? gameNow();
       const stock = await physical(c, id);
       const reserves = await inspectMobile(c, actor, id, now);
       const { rows: held } = await c.query<{
@@ -169,7 +195,7 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
             orderedMs: Number(x.ordered_ms),
             dueMs: Number(x.due_ms),
             sealedMs: x.sealed_ms === null ? null : Number(x.sealed_ms),
-            unlockMs: x.unlock_ms === null ? null : Number(x.unlock_ms),
+            unlockMs: x.unlock_ms === null ? null : unlockAt(Number(x.due_ms), Number(x.unlock_ms)),
           },
         ]),
       );
@@ -191,7 +217,7 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
           ? 'empty'
           : (await listed(c, id))
             ? 'listed'
-            : now < access.eligibleMs
+            : wallAt(now) < access.eligibleMs
               ? 'age'
               : null;
       const goods = stock.flatMap((row) => {
@@ -212,7 +238,7 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
       });
       const recipients = held.some(
         (h) =>
-          h.kind !== 'world' && h.phase === 'sealed' && h.unlock_ms !== null && Number(h.unlock_ms) <= now,
+          h.kind !== 'world' && h.phase === 'sealed' && h.unlock_ms !== null && unlockAt(Number(h.due_ms), Number(h.unlock_ms)) <= wallAt(now),
       )
         ? (
             await c.query<{ id: string; name: string }>(
@@ -234,7 +260,7 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
           maker: maker(id),
           population: Math.floor(Number(b.population)),
           calendar,
-          blocked: worldReceipt ? null : now < access.eligibleMs ? 'age' : problem,
+          blocked: worldReceipt ? null : wallAt(now) < access.eligibleMs ? 'age' : problem,
         },
         capacity: available.capacity,
         used: summary.used,
@@ -242,7 +268,7 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
         goods,
         reserves: reserves.map((v) => {
           const receipt = map.get(v.kind + ':' + v.id) ?? null;
-          const refusal = v.kind === 'npc' ? (now < access.eligibleMs ? 'age' : null) : blocked;
+          const refusal = v.kind === 'npc' ? (wallAt(now) < access.eligibleMs ? 'age' : null) : blocked;
           return { ...v, receipt, maker: maker(v.id), blocked: receipt ? null : (refusal ?? v.blocked) };
         }),
         recipients,
@@ -261,7 +287,7 @@ async function guard<T>(pool: Pool, clock: Clock, body: (c: Conn, at: number) =>
   // The worker commits between batches. Drain earlier events before a command,
   // then make sure no older event appeared while waiting for the timeline lock.
   // Historical commands run against the same cursor as the rest of the career.
-  const at = clock.at ?? Date.now();
+  const at = clock.at ?? gameNow();
   const horizon = new Date(at);
   const due = 'SELECT 1 FROM events WHERE processed_at IS NULL AND due_at <= $1 LIMIT 1';
   if ((await pool.query(due, [horizon])).rowCount) {
@@ -340,7 +366,7 @@ export function packSubject(pool: Pool, actor: string, input: OrderSubjectBody, 
         unavailable(notices.usePrivateArticleWorld);
       label = titleTerm('en', p.item_key);
     }
-    if (time < account.eligibleMs) forbidden(notices.accountStillTooYoungStore);
+    if (wallAt(time) < account.eligibleMs) forbidden(notices.accountStillTooYoungStore);
     const { receipt: r, created } = await newReceipt(c, {
       ...input,
       ownerId: actor,
@@ -453,8 +479,11 @@ export function releaseSubject(pool: Pool, actor: string, input: ReleaseSubjectB
       return acknowledgment(await wakeWorld(c, r, now));
     }
     if (r.kind !== 'npc') await assertOffSiege(c, r.hostId);
+    // After sealing, a non-world receipt records elapsed real time from
+    // its seal. The inventory, physical handover and balances keep game time.
+    const receiptNow = r.dueMs + (wallAt(now) - reachedAt(r.dueMs));
     if (recipient !== actor) {
-      if (now < r.unlockMs) forbidden(notices.originalOwnerMayReleaseReserve);
+      if (receiptNow < r.unlockMs) forbidden(notices.originalOwnerMayReleaseReserve);
       const docked = await c.query(
         r.kind === 'npc'
           ? `SELECT 1 FROM ships s JOIN bodies w ON w.id=s.docked_body_id WHERE w.owner_id=$1 AND s.owner_id=$2
@@ -469,7 +498,7 @@ export function releaseSubject(pool: Pool, actor: string, input: ReleaseSubjectB
     if (mobileKind(r.kind)) {
       await restoreMobile(c, actor, r.hostId, now, { kind: r.kind, id: r.subjectId }, recipient);
       return acknowledgment(
-        await advanceReceipt(c, r, { phase: 'released', recipientId: recipient, atMs: now }),
+        await advanceReceipt(c, r, { phase: 'released', recipientId: recipient, atMs: receiptNow }),
       );
     }
     const [p] = await physical(c, r.hostId, r.subjectId);
@@ -477,7 +506,7 @@ export function releaseSubject(pool: Pool, actor: string, input: ReleaseSubjectB
     const decision = custodyGoods.decideGroundReturn({
       actor,
       recipient,
-      nowMs: now,
+      nowMs: receiptNow,
       expectedVersion: input.revision,
       shipment: {
         id: r.subjectId,
@@ -516,7 +545,7 @@ export function releaseSubject(pool: Pool, actor: string, input: ReleaseSubjectB
       );
     }
     return acknowledgment(
-      await advanceReceipt(c, r, { phase: 'released', recipientId: recipient, atMs: now }),
+      await advanceReceipt(c, r, { phase: 'released', recipientId: recipient, atMs: receiptNow }),
     );
   });
 }

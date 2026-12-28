@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -3023,3 +3024,26 @@ Use the controls and accessible list of §14.169. Keep the exterior on the rear 
 - Warehouse. Keep the lift truck, doors and crane on the plot. Open an aisle from the sorting belt to the rack. A travelling mast raises a case to the transfer shelf. An extra tier adds a packing press. The high tier has a cold room with an insulated shutter and cooler.
 
 The stock belongs to the world. The same change starts and ends one illustration in both views. Keep the supports and readings visible at rest. The working glow and site loop fade with the drive. A still frame keeps both live.
+
+### 14.175 · The development dial in Time (O6.91)
+
+<!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 -->
+
+Only the development session of DAT §14.174 adds this instrument. The
+ordinary window, including its accessible tree, stays free of any setting
+or factor (§14.56). Keep the same window and its hour, day and week display.
+Put a labelled rotary control (§14.4) above the readings. Its engraved
+stops run from pause through ×1, ×4, ×60, ×240, ×600, ×1200 to ×3600.
+Include the starting speed when it differs. Show the selected number, the
+real duration of a day and one key to restore the starting speed. A stopped
+clock reads Pause and has no promised real wait. Say that the setting is
+shared. Changing the speed never restarts the work.
+
+Click or tap the arc, drag the knob, turn the wheel one stop at a time,
+or use the native range keys, including arrows, Home and End. Keep the
+pointer inside its stops. Capture the drag, keep the map still and leave
+page zoom available. The readout separates a selection being sent from the
+accepted speed. A refusal next to the knob states why, in the bridge
+language. Keep the accepted clock on every other instrument until the
+answer. A screen reader hears a setting or refusal, never every second.
+Keep the dial, the key and both languages within the glass on a phone.

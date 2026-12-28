@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.140 */
 /** La base arrête une transaction qui en attend une autre en cercle, qui ne veut pas
  * attendre un verrou, ou qui ne peut pas être mise en série. Rien n'en est écrit : la
  * transaction entière repart, un nombre borné de fois. Tout ce qui ne doit arriver
  * qu'une fois reste hors d'elle. */
+import { currentClock } from '../sim/devClock.js';
 import type pg from 'pg';
+import { chartInstant } from '../sim/events.js';
 import { notices, type Notice } from '../messages/catalogue.js';
 import { CommandError } from './planets.js';
 
@@ -68,6 +71,8 @@ export function orderTransaction<T>(
     let broken = false;
     try {
       await client.query('BEGIN');
+      const instant = currentClock();
+      if (instant) await chartInstant(client, instant.nowMs);
       const result = await work(client);
       await client.query('COMMIT');
       return result;

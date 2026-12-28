@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
+import { gameNow } from '../sim/devClock.js';
 import {
   emptyParty, groundDepartureLimit, landingCapacity, residentsOf, tradeCounts, type GroundContact, type GroundDesk, type GroundPost, type GroundReading,
 } from '@atg/shared';
@@ -77,7 +79,7 @@ export async function reviewCarrier(c: pg.PoolClient, player: string, craft: Fig
     ...(hovering && {descent:await reviewDescent(c,craft,at)}) };
 }
 
-export async function groundDesk(c: pg.PoolClient, player: string, at = Date.now()): Promise<GroundDesk> {
+export async function groundDesk(c: pg.PoolClient, player: string, at = gameNow()): Promise<GroundDesk> {
   const carriers: GroundDesk['carriers'] = [];
   const own = await hullRows(c,"s.owner_id=$1 AND s.hull_category='civil'",[player]);
   const worlds: GroundDesk['worlds'] = [];

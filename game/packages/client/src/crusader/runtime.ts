@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
+import { gameNow } from '../hooks/devClock';
 import * as T from 'three';
 import { motionSignal } from '../access/motionSignal';
 import type { AudioManager } from '../audio/audioManager';
@@ -132,7 +134,7 @@ function attach(
     dirty = false;
     try {
       const t0 = performance.now();
-      const burn = space.step(Date.now(), elapsed * 0.001, still, renderer.getPixelRatio());
+      const burn = space.step(gameNow(), elapsed * 0.001, still, renderer.getPixelRatio());
       if (fresh || now - listen > 85) {
         manager.listener.field(mount, emissions(deck, rig, burn, current.area), rig.view.zoom * 1.38, 12);
         manager.action.visible(mount, deck.active ? 'work' : null);

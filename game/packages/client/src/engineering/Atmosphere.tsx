@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -17,7 +18,7 @@ import { Crosshair, Wind } from 'lucide-react';
 import { TERRAFORM_HOURS, climateProgress, climatePlan } from '@atg/shared';
 import { api, type PlanetDetail, type PlanetBuilding } from '../api';
 import { OperationTimer } from '../components/OperationTimer';
-import { asReal } from '../hooks/durations';
+import { realWait } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
 import { useDialogFocus } from '../components/useDialogFocus';
 import { QualityMeter, CapacityMeter, ConsentKey } from './Gauges';
@@ -102,7 +103,7 @@ function Review({ world, site, refresh, scale, close }: { close: () => void } & 
           <span>
             {legends.onlyCapacityChangesResidentsDeposits}
           </span>
-          <span>{asReal((hours * 3_600_000) / scale, lang)}</span>
+          <span>{realWait((hours * 3_600_000) / scale, lang)}</span>
           {answer && <span role="alert">{readProject(lang, answer)}</span>}
         </div>
         <footer>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/MANUAL_PLAN.md §10.9 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81, 14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
+import { formatDeadline } from '../i18n/devClock';
 import type { ShipView } from '../api';
 import { SUPPLY_KEYS, type Supplies, type SupplyKey } from '@atg/shared';
 import { supplyName, supplyNoun } from '../watch/crewReserves';
@@ -15,7 +17,7 @@ import type { PortLine } from '../exchange/desk';
 import { exchangeText } from '../exchange/en';
 import { marketFr } from '../exchange/fr';
 import { localeFor, term } from '../i18n/catalogue';
-import { formatWatch, tankLabel } from '../i18n/displayUnits';
+import { tankLabel } from '../i18n/displayUnits';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { routeValue } from '../i18n/issuedNames';
 import { textFor } from '../i18n/language';
@@ -59,7 +61,7 @@ function shared(lang: Language) {
   const port = lang === 'fr' ? marketFr : exchangeText;
   const recovery = fleetLabels[lang];
   const reason = (error: unknown) => problemText(error, lang, true);
-  const arrival = (at: string) => t.eta + ' ' + formatWatch(lang, Date.parse(at), true);
+  const arrival = (at: string) => t.eta + ' ' + formatDeadline(lang, Date.parse(at), true);
   const course = (at: string, burned: number) =>
     `${arrival(at)} · ${routeValue(burned, lang)} u ${t.fuelCost}`;
   return {

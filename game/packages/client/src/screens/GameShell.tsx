@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
@@ -9,6 +10,8 @@
 /** @spec docs/BACKLOG.md#O6-31 | docs/DAT.md §14.30 | docs/DESIGN_SYSTEM_APP.md §5/§8 */
 /** @spec docs/BACKLOG.md §P1 “Monorepo/app scaffolding” | docs/DAT.md §2/§14 | docs/DESIGN_SYSTEM_APP.md §5/§8 | CLAUDE.md §21/22 */
 import '../styles/bridgeCascade';
+import { useClockSetting } from '../hooks/devClock';
+import { ReceiptClock } from '../hooks/useGameClock';
 import { bridgeStations } from '../stations/bridgeStations';
 import { StationGate } from '../stations/StationGate';
 import { warmUp } from '../stations/station';
@@ -129,7 +132,8 @@ export function GameShell() {
 function CrewedBridge({me}:{me:Me}) {
   const {manager:audio,snapshot:{mood,prefs}}=useAudio()
   const { view, setView, logout } = useAppState();
-  useSkyFeed(view, me.player.id, me.timeScale);
+  const dial = useClockSetting();
+  useSkyFeed(view, me.player.id, dial?.speed ?? me.timeScale);
   const openWorld=(p:Me['planets'][number])=>setView(p.awaitingFounders&&me.localRegistry?{kind:'registry',world:p.id}:p.orbital?{kind:'galaxy',bodyId:p.id}:{kind:'planet',planetId:p.id})
   const school=useFlightSchool(me,setView);
   const [directory, showDirectory]=useState(false)
@@ -244,7 +248,7 @@ function CrewedBridge({me}:{me:Me}) {
           </span>
         </div>
 
-        <SimulationClock lang={lang} speed={me.timeScale} />
+        <SimulationClock lang={lang} speed={me.timeScale} viewer={me.player.id} />
         <HailIndicator />
         <Relay key={me.player.id} viewer={me.player.id} shortcuts={allow.hotkeys}
           lang={lang} />
@@ -381,7 +385,11 @@ function CrewedBridge({me}:{me:Me}) {
             {(Comms)=><Comms initialTab={view.tab} bodyId={view.bodyId} />}
           </StationGate>
         ) : view.kind === 'combat' ? (
-          <StationGate station={bridgeStations.combat} lang={lang}>{(Combat)=><Combat />}</StationGate>
+          <StationGate station={bridgeStations.combat} lang={lang}>{(Combat) =>
+            import.meta.env.DEV && dial
+              ? <ReceiptClock value={view.tab === 'assaults'}><Combat /></ReceiptClock>
+              : <Combat />
+          }</StationGate>
         ) : view.kind === 'ruins' ? (
           <StationGate station={bridgeStations.ruins} lang={lang}>
             {(Ruins)=><Ruins key={view.bodyId} bodyId={view.bodyId} lang={lang}/>}

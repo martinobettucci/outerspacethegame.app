@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+import { gameNow } from '../sim/devClock.js';
 import { reviewDescent, landingRights } from './combatDescent.js';
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
@@ -59,7 +61,7 @@ import { ammoStore, ammoView } from './garrisonAmmo.js';
 import { contactTier,instruments,paintHostiles,type Scope } from './fleetRadar.js';
 
 export async function visibleShipOwner(
-  c: CombatReader, playerId: string, shipId: string, nowMs = Date.now(),
+  c: CombatReader, playerId: string, shipId: string, nowMs = gameNow(),
 ): Promise<string | null> {
   const [ship] = await hullRows(c, `${EXPOSED_HULL} AND s.owner_id<>$1 AND s.id=$2`, [playerId, shipId]);
   if (!ship) return null;
@@ -294,7 +296,7 @@ export async function visibleBuilding(
     .some((world) => world.id === bodyId && world.buildings?.some((building) => building.id === buildingId));
 }
 
-export async function combatBoard(c: CombatReader, playerId: string, nowMs = Date.now()): Promise<CombatBoard> {
+export async function combatBoard(c: CombatReader, playerId: string, nowMs = gameNow()): Promise<CombatBoard> {
   const scopes = await instruments(c, playerId, nowMs);
   const shield = (await shieldsFor(c, [playerId])).get(playerId);
   if (!shield) throw new CommandError('not_found', notices.noActiveSovereign);
@@ -326,7 +328,7 @@ export async function combatBoard(c: CombatReader, playerId: string, nowMs = Dat
 }
 
 export async function garrisonWorld(
-  c: CombatReader, playerId: string, bodyId: string, nowMs = Date.now(),
+  c: CombatReader, playerId: string, bodyId: string, nowMs = gameNow(),
 ): Promise<GroundWorld> {
   const world = (await managedWorlds(c, playerId)).find((candidate) => candidate.id === bodyId);
   if (!world) throw new CommandError('not_found', notices.noLocalGarrisonOrDocked);

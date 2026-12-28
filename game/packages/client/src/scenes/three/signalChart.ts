@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -7,6 +8,7 @@
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
+import { gameNow } from '../../hooks/devClock';
 import { hiddenArc, hitSignal, plotDiscs, type Plot } from './signalBerths';
 import { arcPoint } from '../debrisField';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
@@ -73,7 +75,7 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     for (const [ship, mark] of marks) if (ship.id === active) return mark;
     const fix = followedFix();
     if (!fix) return null;
-    const p = interpolatedShip(fix, Date.now());
+    const p = interpolatedShip(fix, gameNow());
     return { ...rig.project(p.x, p.y), r: 0 };
   }
   function stopGlide() {
@@ -88,7 +90,7 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     });
   }
   function draw() {
-    const at = Date.now();
+    const at = gameNow();
     const followed = active && tracking && !targeting && !course && followedFix();
     if (followed) {
       let xy = interpolatedShip(followed, at);

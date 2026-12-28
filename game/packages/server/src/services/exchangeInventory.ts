@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
@@ -9,6 +10,7 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
+import { gameNow, wallAt } from '../sim/devClock.js';
 import { guards } from '../messages/catalogue.js';
 import { notices, type Notice } from '../messages/catalogue.js';
 import {assertMovable,mobileKind,activeSubjects} from '../custody/mobileGuard.js';
@@ -150,7 +152,7 @@ export async function warehouseAssets(
       : (ship.settlers > 0 || ship.vehicle_containers > 0 || ship.item_cargo?.length ||
           Object.values(ship.cargo ?? {}).some((n) => Number(n) > 0))
         ? notices.saleHoldOccupied
-        : ship.bound_until && ms(ship.bound_until) > nowMs
+        : ship.bound_until && ms(ship.bound_until) > wallAt(nowMs)
           ? notices.crewMemberStillAccountBound
           : null;
     add(ship, {
@@ -198,7 +200,7 @@ async function ensureRoom(
 export function assignDisplay(
   pool: pg.Pool, playerId: string,
   input: { bodyId: string; kind: 'ship' | 'unit' | 'item'; assetId: string; warehouseId: string | null },
-  nowMs = Date.now(),
+  nowMs = gameNow(),
 ) {
   return exchangeTransaction(pool, async (c) => {
     const world = await ownWorld(c, input.bodyId, playerId);
@@ -228,7 +230,7 @@ export async function releaseSaleCrew(c: pg.PoolClient, shipId: string, seller: 
     "SELECT * FROM npcs WHERE bound_host_type='ship' AND bound_host_id=$1 ORDER BY id FOR UPDATE",
     [shipId],
   );
-  if (rows.some((r) => r.owner_id !== seller || (r.account_bound_until && ms(r.account_bound_until) > nowMs))) {
+  if (rows.some((r) => r.owner_id !== seller || (r.account_bound_until && ms(r.account_bound_until) > wallAt(nowMs)))) {
     forbidden(notices.crewMemberStillAccountBound);
   }
   await c.query(
@@ -263,7 +265,7 @@ export async function worldLot(
   const { rows: [bound] } = await c.query(
     `SELECT 1 FROM npcs n JOIN buildings b ON b.id=n.bound_host_id
      WHERE b.body_id=$1 AND n.bound_host_type='building' AND n.account_bound_until>$2 LIMIT 1`,
-    [world.id, new Date(nowMs)],
+    [world.id, new Date(wallAt(nowMs))],
   );
   if (lock) await assertWorldTransferable(c, world.id, nowMs);
   const title = await worldTitle(c, world.id);
@@ -275,10 +277,10 @@ export async function worldLot(
     blocked = guards.keepOneWorld;
   }
   if (world.owner_id !== seller) forbidden(notices.currentOwnerListWorld);
-  if (bound || governors.some((g) => g.account_bound_until && ms(g.account_bound_until) > nowMs)) {
+  if (bound || governors.some((g) => g.account_bound_until && ms(g.account_bound_until) > wallAt(nowMs))) {
     blocked = guards.boundGovernment;
   }
-  if (world.account_bound_until && ms(world.account_bound_until) > nowMs) {
+  if (world.account_bound_until && ms(world.account_bound_until) > wallAt(nowMs)) {
     blocked = guards.boundPlanet;
   }
   if (lock && blocked) forbidden(blocked);
@@ -344,7 +346,7 @@ export async function saleAssets(
       if(held.has('npc:'+row.id)) continue;
       assets.push({
         kind: 'npc', key: row.role, id: row.id, name: row.role, bond: 0, relistAt: null,
-        ...obstacle(row.account_bound_until && ms(row.account_bound_until) > nowMs
+        ...obstacle(row.account_bound_until && ms(row.account_bound_until) > wallAt(nowMs)
           ? notices.characterStillAccountBound : null),
         npc: { role: row.role, people: row.people, rarity: row.rarity, rolls: row.stat_rolls,
           gender: row.gender, face: row.face },

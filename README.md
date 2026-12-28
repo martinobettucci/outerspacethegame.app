@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -145,13 +146,18 @@ then starts the game again. A session and a career survive an update. A
 publication that does not start is refused: the previous code and database come
 back, and `status` says so. After a restart of the machine, run `start` again.
 
-The game clock runs at ×60: a game hour takes a minute, a game day 24 minutes,
-also while nobody plays. Use this version only on a trusted network, because the
+The clock starts at ×60. A game hour takes a minute, a game day 24 minutes.
+In **Time**, turn the knob to pause, change the speed or go back to the
+starting speed. All signed-in captains on this development world share the
+setting. A second window follows within one poll (one second while visible).
+The last speed persists across updates and restarts, also while nobody plays.
+After updating the launcher itself, stop and start the local follower once
+so its private copy uses the new switch. Use this version only on a trusted network, because the
 demonstration accounts have public passwords. Contract: docs/DAT.md §14.137.
 
 | Variable | Role | Default |
 |---|---|---|
-| `ATG_LIVE_SPEED` | Game seconds in a real second. | `60` |
+| `ATG_LIVE_SPEED` | Initial game seconds per real second. Keep this base with the save. | `60` |
 | `ATG_LIVE_PORT` | Port of the client on the network. | `5180` |
 | `ATG_LIVE_API_PORT`, `ATG_LIVE_DB_PORT` | Ports of the API and the database on this machine. | `8180`, `55480` |
 | `ATG_LIVE_PAUSE` | Seconds between two looks at the branch. | `20` |
@@ -183,14 +189,20 @@ demonstration accounts have public passwords.
 The launcher uses a separate database for each clock speed. For example,
 `TIME_SCALE=1 ./runDev` and `TIME_SCALE=3600 ./runDev` from the repository
 root resume `atg_dev_clock_1` and `atg_dev_clock_3600` respectively.
-The ribbon shows game time. Click it for real-time equivalents. The factor is
-printed only in the development terminal.
+The ribbon shows game time. Click it for real-time equivalents. The
+terminal prints the initial factor. To enable the dial for a local career,
+use `ATG_DEV_CLOCK=1 TIME_SCALE=60 ./runDev` and keep those
+settings for that save. `live.sh` sets the switch itself. Only a
+development API and worker with the same explicit setting can run that
+clock. The dial preserves the database name and every order. A turn in a
+second window can reach the same world before yours. In that case, check
+the new reading and choose again.
 At ×3600 an hour takes a second and a day takes 24 seconds. Supplies,
 industry, journeys and the daily population simulation continue between
-logins. Session expiry, account age and limits on messages use wall time.
+logins. Session expiry, account protections and message quotas use wall time. First recruitment counts game days.
 `TICK_MS` controls how often the worker checks the queue.
 
-Stop the launcher with Ctrl-C before changing speeds. To resume an older
+Stop the launcher with Ctrl-C before switching to a different base. To resume an older
 development save, export its local `DATABASE_URL` in the shell before
 launch (database `atg` or `atg_dev_…` on loopback) and use the speed it
 was created with. The launcher leaves the PostgreSQL volume in place.
@@ -239,6 +251,19 @@ colonies likewise receive the exact manifest carried by their ship, without
 injecting fictitious demographic history.
 
 ## Tests (game, from `game/`)
+
+For the development clock (O6.91), run the server integration file
+`test/integration/devClock.test.ts` at each base, 1 and 3600. The suite
+compares a day at fixed speed with the same day after ten changes. It
+also stops a combat round one millisecond before its deadline and checks
+the reports after resuming. Refusal checks use configuration data.
+The played campaign entry
+`devClock.play.ts` uses a fresh migrated proof database for each of
+`wide en`, `wide fr`, `phone en`, `phone fr`. Use `TIME_SCALE=60`,
+`ATG_DEV_CLOCK=1` and `ATG_TEST_ENDPOINTS=0`. From the repository root
+with the local campaign settings run
+`node game/scripts/browserCampaign.mjs run --only devClock`. Check the
+work in progress, pause, speed, day length, delivery and reset in each visit.
 
 For timed orders (O5.29), apply migration 154 before starting the development services. The order review shows the pace, free stock and what may run short. Use the works list to suspend, resume or give up an order. The shared balance cases are in `balance/otherWorks.test.ts`, the server inventory in `test/unit/paymentInventory.test.ts` and the database scenarios in `test/integration/otherWorks.test.ts` (run separately at ×1 and ×3600).
 
@@ -893,6 +918,7 @@ dev placeholders — staging/production get their own dedicated values.
 | `CENSUS_PER_DAY` | Supply-census snapshots per game-day (GB §13) | No | `4` `[TUNE]` |
 | `TIME_SCALE` | Game-clock accelerator (game-seconds per real second) — scales the **whole** simulation: action timers, continuous economy AND daily population sim (social/session timers excluded) | No | `1` in development and tests; **`pnpm runDev` uses `3600`** (1 real s = 1 game-hour); `staging` and `production` run at `4` and refuse another value (O6.54) |
 | `NODE_ENV` | `staging` or `production` marks a deployed environment: it fixes the game clock at 4, requires own values for the three secrets above, and refuses the seed and the demonstration program | Yes on a deployed environment | unset |
+| `ATG_DEV_CLOCK` | Enable the shared Time dial and persisted calendar on both API and worker. Requires `NODE_ENV=development` and value `1`. The starting `TIME_SCALE` is a positive whole number. Keep both settings with this development database. | No | Off by default. `live.sh` enables it. Never set on a deployment. |
 | `ATG_TEST_ENDPOINTS` | Enables E2E-only test instrumentation (`/test/grant`) | Never in production | Set to `1` by the Playwright config only |
 
 ### Tooling / asset generation (root `.env`, preproduction only)

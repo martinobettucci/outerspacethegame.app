@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+import { humanTime, useClockSetting, wallDeadline, wallDelay } from '../hooks/devClock';
 import type { CSSProperties, ReactElement } from "react";
 import { legProgress, type LegBend } from "@atg/shared";
 import "./FleetOrders.css";
@@ -331,10 +333,12 @@ function Arrival({
   lang: FleetOrdersLang;
 }): ReactElement {
   if (!isTimestamp(arrivalMs)) return <>{COPY[lang].unavailable}</>;
-  const farAway = !isTimestamp(nowMs) || Math.abs(arrivalMs - nowMs) >= SHOW_YEAR_AFTER_MS;
-  const { date, time } = formatUtc(arrivalMs, lang, farAway);
+  const due = wallDeadline(arrivalMs);
+  if (due == null) return <>{COPY[lang].paused}</>;
+  const farAway = !isTimestamp(nowMs) || Math.abs(due - humanTime(nowMs)) >= SHOW_YEAR_AFTER_MS;
+  const { date, time } = formatUtc(due, lang, farAway);
   return (
-    <time dateTime={new Date(arrivalMs).toISOString()} title={`${date} ${time} UTC`}>
+    <time dateTime={new Date(due).toISOString()} title={`${date} ${time} UTC`}>
       {date}
       <span className={farAway ? "fleet-orders__hour fleet-orders__hour--far" : "fleet-orders__hour"}>
         {` ${time}`}
@@ -357,10 +361,11 @@ function ActiveOrder({
 }): ReactElement {
   const copy = COPY[lang];
   const range = formatRange(order.rangePc, lang);
+  const delay = reading.realMsLeft == null ? null : wallDelay(reading.realMsLeft);
   const realTime =
-    reading.realMsLeft !== null
-      ? formatRealMinutes(reading.realMsLeft)
-      : reading.paused
+    delay !== null
+      ? formatRealMinutes(delay)
+      : reading.paused || reading.realMsLeft != null
         ? copy.paused
         : copy.unavailable;
 
@@ -450,6 +455,7 @@ function ActiveOrder({
 
 /** Compact, read-only voyage instrument. The host re-renders it as `nowMs` advances. */
 export function FleetOrders({ lang, focus, nowMs, speed }: FleetOrdersProps): ReactElement {
+  useClockSetting();
   const copy = COPY[lang];
   const reading = focus === null ? null : readVoyage(focus, nowMs, speed);
   const announcement =

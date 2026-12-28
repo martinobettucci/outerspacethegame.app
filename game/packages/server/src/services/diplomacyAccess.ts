@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { gameNow } from '../sim/devClock.js';
 import { refreshTracking } from './pursuitWatch.js';
 import { notices } from '../messages/catalogue.js';
 import { stored } from '../observatory/clocks.js';
@@ -151,7 +153,7 @@ export async function canUseTrade(
 /** Settle a loss of workshop permission at the same instant as a change
  * to the orders of an installed garrison. */
 export async function refreshDiplomaticRights(
-  client: pg.PoolClient, players: string[], nowMs = Date.now(),
+  client: pg.PoolClient, players: string[], nowMs = gameNow(),
 ) {
   const { refreshAllyUnits } = await import('./combatGround.js');
   await refreshAllyUnits(client, nowMs);
@@ -168,7 +170,7 @@ export async function refreshDiplomaticRights(
 }
 
 export async function declareHostility(
-  client: pg.PoolClient, attackerId: string, defenderId: string, nowMs = Date.now(),
+  client: pg.PoolClient, attackerId: string, defenderId: string, nowMs = gameNow(),
 ): Promise<void> {
   if (!attackerId || !defenderId || attackerId === defenderId) return;
   await lockSovereigns(client,[attackerId,defenderId]);
@@ -217,7 +219,7 @@ export async function respondHostility(
       }
       await client.query('DELETE FROM hostilities WHERE player_a=$1 AND player_b=$2',
         [war.player_a, war.player_b]);
-      await refreshTracking(client,playerId,Date.now())
+      await refreshTracking(client,playerId,gameNow())
       await refreshDiplomaticRights(client, [playerId, peerId]);
       return;
     }

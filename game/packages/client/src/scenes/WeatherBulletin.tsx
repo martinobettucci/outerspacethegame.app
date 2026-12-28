@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.95, 14.145, 14.151 | docs/DAT.md §14.146 | docs/MANUAL_PLAN.md §10.125 */
+import { gameNow, useClockSetting } from '../hooks/devClock';
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CloudSun, Moon, Sun, Sunrise, Sunset, Wind, X } from 'lucide-react';
@@ -144,6 +146,7 @@ function LiveReading({ id, account, scale, lang, lost }: {
 }) {
   const [reading, set] = useState<Receipt | 'failed' | null>(null);
   const [attempt, retry] = useState(0);
+  const speed = useClockSetting()?.speed ?? scale;
   const now = useGameClock(), words = skyLabels[lang];
   useEffect(() => {
     let closed = false, busy = false;
@@ -152,7 +155,7 @@ function LiveReading({ id, account, scale, lang, lost }: {
       busy = true;
       try {
         const bulletin = await api.weather(account.player.id, id);
-        if (!closed && !document.hidden) set(bulletin.id === id ? { bulletin, account, received: Date.now() } : 'failed');
+        if (!closed && !document.hidden) set(bulletin.id === id ? { bulletin, account, received: gameNow() } : 'failed');
       } catch (error) {
         if (closed) return;
         const status = (error as ApiError)?.status;
@@ -167,14 +170,14 @@ function LiveReading({ id, account, scale, lang, lost }: {
       else void read();
     };
     void read();
-    const timer = window.setInterval(read, skyPollMs(scale));
+    const timer = window.setInterval(read, skyPollMs(speed));
     document.addEventListener('visibilitychange', visible);
     return () => {
       closed = true;
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', visible);
     };
-  }, [id, account, scale, attempt, lost]);
+  }, [id, account, speed, attempt, lost]);
   if (reading === 'failed') return (
     <div className="hw-block">
       <p role="status">{words.unavailable}</p>

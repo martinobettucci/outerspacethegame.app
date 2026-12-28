@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -40,8 +41,10 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { formatDeadline } from '../i18n/devClock';
+import { scheduleCalendar } from '../hooks/devClock';
 import { OrderAccount } from '../components/OrderAccount';
-import { formatPeople, formatWatch } from '../i18n/displayUnits';
+import { formatPeople } from '../i18n/displayUnits';
 import { BuildingPost } from '../components/BuildingPost';
 import { characterTerm, nextBerthUpgrade, isGovernorGrade } from '@atg/shared';
 import { CrewPortrait } from '../components/CrewPortrait';
@@ -471,13 +474,13 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const atmosphericDeadline = held?undefined:planet?.civil?.cycle?.dueAt;
   useEffect(() => {
     if (!atmosphericDeadline) return;
-    const ms = Date.parse(atmosphericDeadline) - Date.now();
+    const ms = Date.parse(atmosphericDeadline);
     if (!Number.isFinite(ms)) return;
     const fallbacks = [340, 1170].map((after) =>
-      setTimeout(() => void refresh(), Math.max(0, ms) + after),
+      scheduleCalendar(ms, () => void refresh(), after),
     );
     return () => {
-      for (const task of fallbacks) clearTimeout(task);
+      for (const cancel of fallbacks) cancel();
     };
   }, [atmosphericDeadline, refresh]);
   const drive = planet?.orders?.find(w => w.kind === 'course');
@@ -489,7 +492,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     if (!active.length) return;
     const tasks = active.flatMap((d) =>
       [220, 1030].map((after) =>
-        setTimeout(() => void refresh(), Math.max(0, Date.parse(d) - Date.now()) + after),
+        scheduleCalendar(Date.parse(d), () => void refresh(), after),
       ),
     );
     const wake = () => {
@@ -497,7 +500,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     };
     document.addEventListener('visibilitychange', wake);
     return () => {
-      tasks.forEach(clearTimeout);
+      tasks.forEach(cancel => cancel());
       document.removeEventListener('visibilitychange', wake);
     };
   }, [arrival, ready, refresh]);
@@ -511,8 +514,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   );
   useEffect(() => {
     if (!Number.isFinite(nextRepair)) return;
-    const edge = setTimeout(() => void refresh(), Math.max(180, nextRepair - Date.now() + 180));
-    return () => clearTimeout(edge);
+    return scheduleCalendar(nextRepair, () => void refresh(), 180);
   }, [nextRepair, refresh]);
 
   const placeAt = useCallback((tileIndex: number) => {
@@ -1018,7 +1020,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         {(d.dryAt || d.ratePerDay < 0) && (
                           <small>
                             {d.dryAt
-                              ? `${t.planet.dryOn} ${formatWatch(lang, Date.parse(d.dryAt), false)}`
+                              ? `${t.planet.dryOn} ${formatDeadline(lang, Date.parse(d.dryAt), false)}`
                               : `${d.ratePerDay.toLocaleString(localeFor(lang))}${t.planet.perDay}`}
                           </small>
                         )}

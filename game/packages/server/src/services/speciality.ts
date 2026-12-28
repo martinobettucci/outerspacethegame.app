@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.97 */
 /**
@@ -6,6 +7,7 @@
  * of specialists never adds up. What each figure does is in `speciality.ts`
  * of the shared package.
  */
+import { gameNow } from '../sim/devClock.js';
 import { specialityHails, specialityRoll, type NpcRole } from '@atg/shared';
 import type pg from 'pg';
 import { postSql } from './serviceRates.js';
@@ -32,7 +34,7 @@ type ShipHolder = ShipRow & { holder_people: string; holder_rolls: Holder['stat_
 
 /** Statistics of a crew at this instant. A Forged on standby holds no post. */
 const awakeRolls = (rows: ShipHolder[]) => rows
-  .filter((r) => !(r.holder_people === 'forged' && forgedAsleep(r, Date.now())))
+  .filter((r) => !(r.holder_people === 'forged' && forgedAsleep(r, gameNow())))
   .map((r) => r.holder_rolls);
 
 /** The crew of the ships that this player has at the docks of this world. */

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O1-73 | docs/DESIGN_SYSTEM_APP.md §14.103 | docs/DAT.md §14.92 */
@@ -22,6 +23,7 @@
  * Pas de bibliothèque d'état : la surface est petite et explicite (§19 —
  * pas de dépendance sans nécessité).
  */
+import { acceptReading, forgetClock } from './hooks/devClock';
 import {
   createContext,
   useCallback,
@@ -77,11 +79,20 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     try {
       const current=await api.me()
       // The same answer keeps the same account: an idle bridge is not drawn again.
-      if(version===refreshVersion.current)setMe(held=>JSON.stringify(held)===JSON.stringify(current)?held:current)
+      if (version === refreshVersion.current) {
+        if (import.meta.env.DEV) {
+          const setting = acceptReading(current.player.id, current.devClock);
+          if (setting) current.devClock = setting;
+        }
+        setMe(held => JSON.stringify(held) === JSON.stringify(current) ? held : current);
+      }
     } catch (reason) {
       // A dropped refresh does not establish that the account signed out.
       // Keep the crew on their current screen unless authentication failed.
-      if (version===refreshVersion.current && (reason as {status?:number})?.status===401) setMe(null);
+      if (version===refreshVersion.current && (reason as {status?:number})?.status===401) {
+        if (import.meta.env.DEV) forgetClock();
+        setMe(null);
+      }
     } finally {
       reading.current--
       if(version===refreshVersion.current)setAuthChecked(true);
@@ -95,24 +106,26 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   // A title can change hands on any station: a conquest, a sale, a charter. The
   // world keys come from the account, so the account watches them for every station.
   const signedIn=!!me
+  const watchMs = import.meta.env.DEV && me?.devClock ? 1000 : ACCOUNT_WATCH_MS;
   useEffect(() => {
     if (!signedIn) return;
     const look = () => {
       // A reading that someone awaits is never superseded by the watch.
       if (!document.hidden && !reading.current) void refreshMe();
     };
-    const timer = window.setInterval(look, ACCOUNT_WATCH_MS);
+    const timer = window.setInterval(look, watchMs);
     document.addEventListener('visibilitychange', look);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', look);
     };
-  }, [signedIn, refreshMe]);
+  }, [signedIn, refreshMe, watchMs]);
 
   const logout = useCallback(async () => {
     await api.logout();
     groundEntries.clear();
     ++refreshVersion.current
+    if (import.meta.env.DEV) forgetClock();
     setMe(null);
     setView({ kind: 'galaxy' });
   }, [groundEntries]);

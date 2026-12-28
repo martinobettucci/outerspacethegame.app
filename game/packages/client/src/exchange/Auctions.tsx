@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.132 | docs/MANUAL_PLAN.md §10.106 */
@@ -9,6 +10,7 @@
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+import { formatDeadline } from '../i18n/devClock';
 import { levelMark } from '../i18n/catalogue';
 import { useState } from 'react';
 import { BadgeDollarSign, Gavel, History, ReceiptText, ShoppingBag, Tag } from 'lucide-react';
@@ -137,7 +139,7 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
 }
 
 function Seller() {
-  const messages=usePortText(); const {exchangeText: t, date, lotBlock}=messages;
+  const messages=usePortText(); const {exchangeText: t, lotBlock}=messages;
   const lang = useLanguage();
   const { port, local, board, trade, visit, open, nowMs } = useDesk();
   const homes = board.ports.filter((p) => p.own);
@@ -152,7 +154,7 @@ function Seller() {
   </Empty> : null;
   if (!local.assets.length) return noSlot ?? <Empty icon={Tag} title={t.unlisted} message={t.unlistedHelp} />;
   const reason = (lot: ExchangeAsset) => detailText(lot.blockedDetail, lang) || (lot.blocked && lotBlock(lot.blocked)) ||
-    (lot.relistAt && Date.parse(lot.relistAt) > nowMs ? `${t.unlock} · ${date(lot.relistAt)}` : '');
+    (lot.relistAt && Date.parse(lot.relistAt) > nowMs ? `${t.unlock} · ${formatDeadline(lang, Date.parse(lot.relistAt), false, false)}` : '');
   /** Fuel can replace the missing cells: the port says it, and the sale stays open. */
   const caution = (lot: ExchangeAsset) => reason(lot) || ((local.stock.fuel_cells ?? 0) < lot.bond ? t.noBond : '');
   return <>
@@ -175,7 +177,7 @@ function Seller() {
 
 function Buyer({ sale: initial }: { sale: ExchangeListing }) {
   const [sale, setSale] = useState(initial);
-  const messages=usePortText(); const {exchangeText: t, tonnes, date}=messages;
+  const messages=usePortText(); const {exchangeText: t, tonnes}=messages;
   const words = fuelLabels[messages.lang];
   const parcels = useParcelList();
   const { port, ship, review, nowMs, sales, claims } = useDesk();
@@ -207,7 +209,7 @@ function Buyer({ sale: initial }: { sale: ExchangeListing }) {
   const submit = () => {
     const receipt: ReviewRow[] = [[t.asset, lotName(messages, lot)], [t.port, sale.port], [t.seller, sale.seller],
       [t.vessel, ship?.name], ...quote, [t.debit, <Resource id={resource} amount={tender.goodT} />], ...fuelRows];
-    if (endsAt) receipt.push([t.myBid, <Resource id={resource} amount={amountT} />], [t.closes, date(endsAt)]);
+    if (endsAt) receipt.push([t.myBid, <Resource id={resource} amount={amountT} />], [t.closes, formatDeadline(messages.lang, Date.parse(endsAt), false, false)]);
     review({
       title: endsAt ? t.reviewBid : t.reviewPurchase, rows: receipt, transfer: !endsAt,
       note: endsAt ? <>{help} {t.sealedHelp} {!!(tender.signature || sale.myDeposit) && words.depositNote}{' '}
@@ -292,7 +294,7 @@ function SaleCard({ sale, history = false }: { sale: ExchangeListing; history?: 
   if (status === 'open' && sale.myDeposit) info.push([fuelLabels[messages.lang].deposit, parcels(sale.myDeposit)]);
   if (paidT !== null) info.push([t.paid, <Resource id={sale.resource} amount={paidT} />]);
   if (closedAt) info.push([t.settle, date(closedAt)]);
-  if (!closedAt && endsAt) info.push([t.closes, date(endsAt)]);
+  if (!closedAt && endsAt) info.push([t.closes, formatDeadline(messages.lang, Date.parse(endsAt), false, false)]);
   return <article className="ex-card ex-sale">
     <div className="ex-between">
       <span className="ex-kicker">{endsAt ? t.auction : t.buyNow} · {history ? sale.port : `${t.slot} ${sale.slotIndex + 1}`}</span>

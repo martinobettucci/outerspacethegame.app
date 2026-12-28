@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
+import { gameNow } from '../sim/devClock.js';
 import type { GroundRequest } from '@atg/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
@@ -59,7 +61,7 @@ export function registerGround(app: FastifyInstance, pool: pg.Pool,
     if (!player) return reply;
     const parsed = z.object({operationId:id}).strict().safeParse(req.params);
     if (!parsed.success) return reply.code(400).send(invalidInput(reply,guards.groundInvalid));
-    return wrap(reply,() => read(async c => (await groundReadings(c,player,Date.now(),parsed.data.operationId))[0]));
+    return wrap(reply,() => read(async c => (await groundReadings(c,player,gameNow(),parsed.data.operationId))[0]));
   });
   app.post('/combat/ground/orders',async (req,reply) => {
     const player = await viewer(req,reply);

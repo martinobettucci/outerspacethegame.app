@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+import { gameNow } from '../sim/devClock.js';
 import { PORT_LEAVE_HOURS, type PortOrder } from '@atg/shared';
 import { collectVisit } from './portSale.js';
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
@@ -66,7 +68,7 @@ export async function lockStationedShip(
  * and the Sovereign is always aboard the personal craft. A flight lives on its
  * own reserve, so a Forged without cells or coolant is not a hand (O2.38). */
 export async function requireCrewForFlight(
-  client: Db, ship: pg.QueryResultRow, nowMs = Date.now(),
+  client: Db, ship: pg.QueryResultRow, nowMs = gameNow(),
 ): Promise<void> {
   if (ship.hull_category === 'probe' || ship.hull_category === 'personal') return;
   const required = MIN_CREW[ship.hull_size as HullSize];
@@ -186,7 +188,7 @@ export async function portBrief(db: Db, actor: string, bodyId: string): Promise<
   if (!body?.ownerId || body.bodyType !== 'planet') throw new CommandError('not_found', notices.noPortSight);
   const { visitor, ports, admission } = await dockingBay(db, bodyId, actor);
   // A port notice follows live sight: an old scan says nothing of the dock (O2.42).
-  const intel = await bodyIntel(db, actor, bodyId, Date.now(), { liveOnly: true });
+  const intel = await bodyIntel(db, actor, bodyId, gameNow(), { liveOnly: true });
   const detailed = intel.tier >= INTEL_TIER_DEVELOPMENT || visitor.ally;
   const { neutralGround } = await privilegesAt(db, bodyId, body.ownerId);
   const charter = body.banner

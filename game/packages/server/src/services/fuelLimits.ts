@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
+import { gameNow } from '../sim/devClock.js';
 import type pg from 'pg';
 import {
   containersUsed, FUEL_HOVER_DAYS, hoverDrainMult, hoverIdleFuelUPerDay,
@@ -118,7 +120,7 @@ export function readFuelGuard(pool: pg.Pool, player: string, shipId: string, gat
   return exchangeTransaction(pool, async c => {
     const { rows: [ship] } = await c.query('SELECT * FROM ships WHERE id=$1 AND owner_id=$2', [shipId, player]);
     if (!ship) forbidden(notices.doNotCommandShip);
-    return fuelGuard(c, ship, Date.now(), { gateId });
+    return fuelGuard(c, ship, gameNow(), { gateId });
   }, true);
 }
 

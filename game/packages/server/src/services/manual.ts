@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md §P4 | docs/EXCHANGE.md §2 | docs/DESIGN_GUIDE.md §6 */
 /** Backward-compatible dock forms use the same quota and physical settlement as Market. */
+import { gameNow, wallAt } from '../sim/devClock.js';
 import { notices } from '../messages/catalogue.js';
 import { retryStopped } from './orderTransaction.js';
 import { isExchangeResource, validateManualOffer, type ManualOfferBundle } from '@atg/shared';
@@ -53,18 +55,18 @@ async function sweepExpired(
   await client.query(
     `UPDATE manual_offers SET status = 'expired', resolved_at = now()
      WHERE status = 'open' AND expires_at <= to_timestamp($1 / 1000.0)`,
-    [nowMs],
+    [wallAt(nowMs)],
   );
 }
 
 export function browseWarehouse(
-  pool: pg.Pool, viewerId: string, bodyId: string, nowMs = Date.now(),
+  pool: pg.Pool, viewerId: string, bodyId: string, nowMs = gameNow(),
 ) {
   return browsePublicStock(pool, viewerId, bodyId, nowMs);
 }
 
 export async function createManualOffer(
-  pool: pg.Pool, buyerId: string, bodyId: string, bundle: ManualOfferBundle, nowMs = Date.now(),
+  pool: pg.Pool, buyerId: string, bodyId: string, bundle: ManualOfferBundle, nowMs = gameNow(),
 ): Promise<ManualOfferView> {
   const invalid = validateManualOffer(bundle, isExchangeResource);
   if (invalid) throw new CommandError('not_available', invalid);
@@ -80,7 +82,7 @@ export async function listPlanetOffers(
   pool: pg.Pool,
   playerId: string,
   bodyId: string,
-  nowMs = Date.now(),
+  nowMs = gameNow(),
 ): Promise<ManualOfferView[]> {
   const { rows: bodies } = await pool.query(
     `SELECT owner_id FROM bodies WHERE id = $1 AND body_type = 'planet'`,
@@ -106,7 +108,7 @@ export async function listPlanetOffers(
 export async function listMyOffers(
   pool: pg.Pool,
   buyerId: string,
-  nowMs = Date.now(),
+  nowMs = gameNow(),
 ): Promise<ManualOfferView[]> {
   await sweepExpired(pool, nowMs);
   const { rows } = await pool.query(
@@ -139,7 +141,7 @@ export async function cancelManualOffer(
 }
 
 export function respondManualOffer(
-  pool: pg.Pool, ownerId: string, offerId: string, action: 'accept' | 'decline', nowMs = Date.now(),
+  pool: pg.Pool, ownerId: string, offerId: string, action: 'accept' | 'decline', nowMs = gameNow(),
 ): Promise<{ status: string }> {
   return answerProposal(pool, ownerId, { id: offerId, revision: 0, action }, nowMs, true);
 }

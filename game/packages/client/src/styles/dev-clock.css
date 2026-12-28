@@ -1,0 +1,68 @@
+/* @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
+.dev-dial {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 16px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--bezel);
+  box-shadow: var(--raised);
+}
+.dev-dial__ring {
+  width: 112px;
+  aspect-ratio: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, #101c23 52%, #334957 54%, #0c151d 70%);
+  box-shadow: var(--well);
+  touch-action: none;
+}
+.dev-dial__ring .hw-rotary { width: 100%; height: 100%; }
+.dev-dial__ring .hw-rotary .hw-grip { inset: 11%; width: 78%; height: 78%; }
+.dev-dial__ring .hw-range:has(input:focus-visible) { border-radius: 50%; }
+.dev-dial__ring i {
+  position: absolute;
+  width: 2px;
+  height: 7%;
+  top: 3%;
+  left: calc(50% - 1px);
+  transform-origin: 50% 671.43%;
+  transform: rotate(var(--cut));
+  background: #c1d3d9;
+  pointer-events: none;
+}
+.dev-dial__ring i[data-on=true] {
+  background: var(--light-warm);
+  box-shadow: var(--phosphor-amber);
+  width: 4px;
+  margin-left: -1px;
+}
+.dev-dial__plate { display: grid; min-width: 0; gap: 5px; }
+.dev-dial__plate label { color: #d3e2e8; font-weight: 650; }
+.dev-dial__plate output {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 8px;
+  font: 600 18px/1.3 var(--font-mono);
+  overflow-wrap: anywhere;
+  color: var(--light-blue);
+  text-shadow: var(--phosphor);
+  background: var(--smoke);
+  box-shadow: var(--well);
+  border-radius: 4px;
+}
+.dev-dial__plate output small { font: 500 13px/1.3 var(--font-body); }
+.dev-dial__plate .hw-key { padding-inline: 5px; overflow-wrap: anywhere; }
+.dev-dial__plate .hw-key[aria-disabled=true] { color: #bdcdd5; cursor: default; }
+.dev-dial p { grid-column: 1 / -1; color: #d3e2e8; }
+.dev-dial [role=alert] { color: var(--light-warm); }
+@media (max-width: 400px) {
+  .dev-dial { padding: 9px; gap: 8px; }
+  .dev-dial__ring { width: 94px; }
+  .dev-dial__plate .hw-key { gap: 4px; }
+}

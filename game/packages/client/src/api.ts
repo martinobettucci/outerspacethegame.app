@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
@@ -46,6 +47,7 @@
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
+import { clockReceipts, gameNow } from './hooks/devClock';
 import type { CrusaderWorkshops, Gender, ProbeLevel, UnitKey } from '@atg/shared';
 import type { ChassisHold, OtherPeoples, People, ResidentNeeds, Residents, WorkshopCrew } from '@atg/shared';
 import type { FlightDestination, FlightPayment, FlightTurn, StorageReading, Supplies, SupplyKey, Watch } from '@atg/shared';
@@ -76,6 +78,7 @@ import { acknowledge } from './audio/orders';
  */
 import type {
   Archetype,
+  DevClockReading,
   BuildingKey,
   PlanetIntel,
   TechNodeKey,
@@ -83,6 +86,7 @@ import type {
 
 import { languageHeader, readProblem, replyLanguage, type BridgeProblem } from './i18n/problems';
 export type ApiError = BridgeProblem & {
+  devClock?: DevClockReading;
   current?: Pick<import('@atg/shared').PortBoard, 'prices' | 'rates' | 'ally'>;
 };
 
@@ -108,7 +112,7 @@ export async function call<T>(
     throw unavailable();
   }
   if (!res.ok) {
-    let payload: { error?: string; message?: string; current?: ApiError['current'] } = {};
+    let payload: { error?: string; message?: string; current?: ApiError['current']; devClock?: DevClockReading } = {};
     try {
       payload = await res.json();
     } catch {
@@ -117,6 +121,9 @@ export async function call<T>(
     const err = readProblem(res.status, payload, res.headers?.get?.('Content-Language'), replyLanguage(), write);
     const cue = method !== 'GET' && orderCue(path,false);
     if (cue) sound(cue);
+    if (import.meta.env.DEV && res.status === 409 && payload.devClock) {
+      throw Object.assign(err, { devClock: payload.devClock });
+    }
     if (res.status === 409 && path.endsWith('/port-services') && payload.current?.prices) {
       throw Object.assign(err, { current: payload.current });
     }
@@ -128,6 +135,13 @@ export async function call<T>(
   } catch {
     throw unavailable();
   }
+  if (import.meta.env.DEV && method === 'GET' && path.startsWith('/combat')) {
+    const receipts = clockReceipts(viewer);
+    if (receipts) {
+      const { recordStationTime } = await import('./hooks/stationClock');
+      recordStationTime(receipts, path, value);
+    }
+  }
   const cue = method !== 'GET' && orderCue(path,true);
   if (cue) { sound(cue); acknowledge(path,body); }
   return value;
@@ -135,6 +149,7 @@ export async function call<T>(
 
 import type {ItemTicket,HullTicket,MachiningOrder} from '@atg/shared';
 export interface Me {
+  devClock?: DevClockReading;
   timeScale: number;
   player: { id: string; displayName: string; politics: Archetype };
   localRegistry?:boolean;
@@ -658,7 +673,7 @@ export const api = {
   sight: () => call<{ circles: import('@atg/shared').SightCircle[] }>('GET', '/galaxy/sight'),
   planet: async (id: string, viewer?: string) => {
     const planet = await call<PlanetDetail>('GET', `/planets/${id}`, undefined, viewer);
-    planet.receivedAtMs = Date.now();
+    planet.receivedAtMs = gameNow();
     return planet;
   },
   orbitalDelivery:(world:string,payload:import('@atg/shared').OrbitalContribution)=>

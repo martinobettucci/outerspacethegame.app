@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7.3 | docs/SCHEMA.md §074–075 | docs/DAT.md §14.5–14.6 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21–14.22 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+import { gameNow } from '../sim/devClock.js';
 import type pg from 'pg';
 /** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/SCHEMA.md §128 | docs/DAT.md §14.109 */
 import { peoplesByNumber, RELAY_CAPACITY, type Bulletin, type Broadcast } from '@atg/shared';
@@ -58,7 +60,7 @@ export async function visibleNews(
     await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
     // Acquire the connection before dating the snapshot. At high simulation
     // speeds even a short pool wait can encompass a whole appointment.
-    const asOf = referenceTime ?? Date.now();
+    const asOf = referenceTime ?? gameNow();
     const visible = await visibleBodies(c, viewer);
     const mine = await currentBanner(c, viewer);
     const flags = new Set<string>();
@@ -118,7 +120,7 @@ export async function visibleNews(
     );
     const items = rows.map(toBulletin);
     await c.query('COMMIT');
-    return { asOf: referenceTime ?? Date.now(), timeScale, items };
+    return { asOf: referenceTime ?? gameNow(), timeScale, items };
   } catch (e) {
     await c.query('ROLLBACK').catch(() => undefined);
     throw e;

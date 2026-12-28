@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+import { gameNow, useClockSetting } from '../hooks/devClock';
 import { useEffect, useState } from 'react';
 import { LockedInventory } from './LockedInventory';
 import { inventory, type Magazine, register } from './useCustody';
@@ -11,7 +13,8 @@ export default function WarehouseLane({ lang, close }: { lang: Lang; close: () =
   const id = me?.localRegistry ? me.player.id : null;
   const [data, set] = useState<Magazine>();
   const [error, warn] = useState(false);
-  const [now, tick] = useState(Date.now);
+  const [stamp, tick] = useState(Date.now);
+  const now = useClockSetting() ? gameNow() : stamp;
   useEffect(() => {
     if (!id || !host) return;
     let active = true,

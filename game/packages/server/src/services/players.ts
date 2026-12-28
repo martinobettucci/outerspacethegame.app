@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
+import { gameNow, wallAt } from '../sim/devClock.js';
 import { chartInstant } from '../sim/events.js';
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -53,19 +55,19 @@ export class RegistrationError extends Error {
 export async function registerPlayer(
   pool: pg.Pool,
   input: RegisterInput,
-  nowMs = Date.now(),
+  nowMs = gameNow(),
   history: 'fresh' | 'returning-local' = 'fresh',
 ): Promise<RegisterResult> {
   // @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.3
   // Only an isolated historical demonstration can separate registration
   // from sector entry. No public register input can select this path.
-  let joinedAt = nowMs;
+  let joinedAt = wallAt(nowMs);
   if (history === 'returning-local') {
     const source = new URL(pool.options.connectionString ?? 'about:blank');
     if (!['localhost', '127.0.0.1', '[::1]'].includes(source.hostname) ||
         source.protocol !== 'postgres:' || source.search ||
         !/^\/atg_dev_proof_(?:returning|voyage|gate|carrier|damage|orbital|nox|conquest)_[a-z0-9_]+$/.test(source.pathname) ||
-        !input.email.endsWith('@atg.local') || nowMs > Date.now()) {
+        !input.email.endsWith('@atg.local') || nowMs > gameNow()) {
       throw new RegistrationError('invalid_input', registration.localCareer);
     }
     // Real days, on purpose: older than every delay of a new account at any clock.

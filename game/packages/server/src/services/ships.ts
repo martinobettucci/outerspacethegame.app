@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
@@ -7,6 +8,7 @@
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+import { gameNow } from '../sim/devClock.js';
 import { type PortOrder, occupiesDock } from '@atg/shared';
 import { visitorRule } from './diplomacyAccess.js';
 import { collectVisit } from './portSale.js';
@@ -389,7 +391,7 @@ async function dropFromCarrier(
 export async function fleet(
   pool: pg.Pool,
   playerId: string,
-  nowMs = Date.now(),
+  nowMs = gameNow(),
 ): Promise<ShipView[]> {
   // Ordre TOTAL et sémantique : le personnel d'abord (c'est le Souverain),
   // puis cargo/civil/combat/sondes — created_at seul est instable (même
@@ -812,7 +814,7 @@ export async function dispatchFlight(
     throw new CommandError('forbidden', notices.doNotCommandShip);
   }
   // A queued order must use the fix after the lock, not the request timestamp.
-  const nowMs = atMs ?? Date.now();
+  const nowMs = atMs ?? gameNow();
   // Every intermediate write of the turn belongs to this fix, including
   // a departure in an automatic order or a historical demonstration.
   await chartInstant(client, nowMs);
@@ -1195,7 +1197,7 @@ export async function buildProbe(
   opts: { nowMs?: number; level?: 1 | 2 | 3; timeScale?: number } = {},
 ): Promise<{ probeId: string; level: 1 | 2 | 3 }> {
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     await chartInstant(client, nowMs);
     const { rows: planet } = await client.query(
       `SELECT id, x, y, owner_id, climate FROM bodies
@@ -1319,7 +1321,7 @@ export async function buildProbeAboard(
   opts: { nowMs?: number; level?: ProbeLevel; timeScale?: number } = {},
 ): Promise<{ probeId: string; level: ProbeLevel }> {
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     await lockGround(client, { hulls: [crusaderId], owner: playerId, port: true });
     const carrier = await commandWorkshops(client, playerId, crusaderId, notices.crusaderBuildProbesAboard);
     if (!atRest(carrier)) throw new CommandError('not_available', notices.waitFlyingColonyStop);
@@ -1358,7 +1360,7 @@ export async function setProbeFuelOrder(
   playerId: string,
   probeId: string,
   order: string[],
-  nowMs=Date.now(),
+  nowMs=gameNow(),
 ): Promise<void> {
   const valid=order.every(t=>(FUEL_ORDER_DEFAULT as readonly string[]).includes(t));
   if(!valid||order.length!==FUEL_ORDER_DEFAULT.length||new Set(order).size!==order.length){
@@ -1388,7 +1390,7 @@ export async function scoopProbeFuel(
   opts: { nowMs?: number; acceptLoss?: boolean } = {},
 ): Promise<{ destroyed: boolean; hp: number; fuelUnits: number }> {
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     await lockGround(client, { hulls: [probeId], owner: playerId, port: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
@@ -1483,7 +1485,7 @@ export async function anchorTransferFuel(
     throw new CommandError('not_available', notices.positiveFuelRequired);
   }
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     await lockGround(client, { hulls: [probeId, opts.toShipId], owner: playerId, port: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`,
@@ -1711,7 +1713,7 @@ export async function cancelAnchorTransfer(
 ): Promise<{ moved: number; fuelType: string }> {
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     await lockGround(client, { hulls: [probeId], owner: playerId, fleet: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
@@ -1752,7 +1754,7 @@ export async function morphShield(
     throw new CommandError('not_available', notices.unknownHullAdaptation);
   }
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     await lockGround(client, { hulls: [shipId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (ship.hull_category === 'probe') {
@@ -1818,7 +1820,7 @@ export async function dockAtCrusader(
     throw new CommandError('not_available', notices.cannotDockWithSelf);
   }
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     await lockGround(client, { hulls: [shipId, crusaderId], owner: playerId, port: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`,
@@ -1914,7 +1916,7 @@ export async function hoverAtCrusader(
     throw new CommandError('not_available', notices.cannotEscortSelf);
   }
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     await lockGround(client, { hulls: [shipId, crusaderId], owner: playerId, port: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`,
@@ -2008,7 +2010,7 @@ export async function undockFromCrusader(
   opts: { nowMs?: number; orbitBodyId?: string; crusaderId?: string } = {},
 ): Promise<{ status: string }> {
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     if (!!opts.orbitBodyId !== !!opts.crusaderId) {
       throw new CommandError('not_available', notices.specifyBothCarrierWorld);
     }
@@ -2121,7 +2123,7 @@ export async function landOnClient(
   shipId: string,
   opts: { nowMs?: number; timeScale?: number; sale?: PortOrder } = {},
 ): Promise<{ bodyId: string }> {
-  const nowMs = opts.nowMs ?? Date.now();
+  const nowMs = opts.nowMs ?? gameNow();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   await lockGround(client, { hulls: [shipId], owner: playerId, port: true });
   // La PROPRIÉTÉ se vérifie avant tout état (§10 : pas d'oracle d'état
@@ -2173,7 +2175,7 @@ export async function undockShip(
     if (ship.status !== 'docked' || !ship.docked_body_id) {
       throw new CommandError('not_available', notices.shipNotDocked);
     }
-    const nowMs = Date.now();
+    const nowMs = gameNow();
     await requirePortMovement(client, ship, nowMs);
     await requireLaunchCrew(client, ship, nowMs);
     await client.query(
@@ -2225,7 +2227,7 @@ export async function refuelOnClient(
   shipId: string,
   opts: { units?: number; nowMs?: number } = {},
 ): Promise<{ loaded: number; fuelType: string; units: number }> {
-  const nowMs = opts.nowMs ?? Date.now();
+  const nowMs = opts.nowMs ?? gameNow();
   await lockGround(client, { hulls: [shipId], owner: playerId, port: true });
   const { rows: pre } = await client.query(
     `SELECT docked_body_id, hover_body_id FROM ships WHERE id = $1`,
@@ -2334,7 +2336,7 @@ export async function provisionShip(
   opts: { nowMs?: number } = {},
 ): Promise<{ loaded: Supplies; stores: ShipStores }> {
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const ship=await lockStationedShip(client,playerId,shipId,notices.noMatchingMobileBerthCheck);
     await requirePortMovement(client,ship,nowMs);
     await requireClearLines(client,[ship]);
@@ -2440,7 +2442,7 @@ export async function shareFuelOnClient(
   fromShipId: string,
   opts: { toShipId: string; units: number; nowMs?: number },
 ): Promise<{ transferred: number; fuelType: string }> {
-  const nowMs = opts.nowMs ?? Date.now();
+  const nowMs = opts.nowMs ?? gameNow();
   if (fromShipId === opts.toShipId) {
     throw new CommandError('not_available', notices.shipCannotRefuelItself);
   }
@@ -2572,7 +2574,7 @@ export async function setShipHullForTest(
   playerId: string,
   shipId: string,
   hp: number,
-  nowMs = Date.now(),
+  nowMs = gameNow(),
 ): Promise<void> {
   return orderTransaction(pool, async (client) => {
     // World before ship, as for the fuel. @spec docs/BACKLOG.md#O6-44 | docs/DAT.md §14.92.
@@ -2602,7 +2604,7 @@ export async function setShipFuelForTest(
   opts: { units: number; nowMs?: number },
 ): Promise<void> {
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     // World before ship, as player orders do: a world recalculation locks in
     // that order. @spec docs/BACKLOG.md#O6-44 | docs/DAT.md §14.92.
     await lockStationedShip(client, playerId, shipId);
@@ -2649,7 +2651,7 @@ export async function warehouseOnClient(
   client: pg.PoolClient, playerId: string, shipId: string,
   opts: { nowMs?: number; warehouseId?: string; sale?: PortOrder },
 ) {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const ship = await lockStationedShip(client, playerId, shipId);
     // W8 : le CRUSADER ne s'entrepose pas (il ne touche jamais le sol).
     if (isCrusader(ship.hull_category, ship.hull_size)) {
@@ -2699,7 +2701,7 @@ export async function retrieveShip(
 ): Promise<{ readyAt: Date }> {
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const ship = await lockStationedShip(client, playerId, shipId);
     if (ship.status !== 'warehoused' || !ship.docked_body_id) {
       throw new CommandError('not_available', notices.shipNotWarehouse);
@@ -2746,7 +2748,7 @@ export async function setShipSurvivalForTest(
   shipId: string,
   opts: Partial<Supplies> & { nowMs?: number },
 ): Promise<void> {
-  const { nowMs = Date.now(), ...set } = opts;
+  const { nowMs = gameNow(), ...set } = opts;
   return orderTransaction(pool, async (client) => {
     await lockGround(client, { hulls: [shipId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
@@ -2777,7 +2779,7 @@ export async function relocateShipForTest(
   playerId: string,
   shipId: string,
   bodyId: string,
-  nowMs = Date.now(),
+  nowMs = gameNow(),
 ): Promise<void> {
   return orderTransaction(pool, async (client) => {
     await lockGround(client, { hulls: [shipId], ports: [bodyId], owner: playerId, port: true });
@@ -2858,7 +2860,7 @@ export async function cargoOnClient(
   input: { resource: string; tons: number; direction: 'load' | 'unload'; carrierId?:string },
   opts: { nowMs?: number } = {},
 ): Promise<{ cargo: Record<string, number> }> {
-  const nowMs = opts.nowMs ?? Date.now();
+  const nowMs = opts.nowMs ?? gameNow();
   const { resource, direction } = input;
   const tons = Number(input.tons);
   if (!ALL_RESOURCE_IDS.includes(resource as ResourceId)) {
@@ -3055,7 +3057,7 @@ export async function buildShipAboard(
     throw new CommandError('not_available', notices.use240CharactersShip);
   }
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const host = await commandWorkshops(client, playerId, crusaderId, notices.crusaderBuildShipsAboard);
     const engine = input.engine ?? String(host.engine_type ?? 'cold');
     const cost = shipBuildCost(hull, 3);
@@ -3110,7 +3112,7 @@ export async function buildShip(
     throw new CommandError('not_available', notices.use240CharactersShip);
   }
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const { rows: planet } = await client.query(
       `SELECT id, owner_id, x, y FROM bodies
        WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
@@ -3289,7 +3291,7 @@ export async function assignCrew(
   opts: { nowMs?: number; escortId?: string } = {},
 ): Promise<void> {
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const ship = opts.escortId
       ? await reliefPair(client, playerId, shipId, opts.escortId, nowMs)
       : await lockStationedShip(client, playerId, shipId, notices.noMatchingMobileBerthCheck);

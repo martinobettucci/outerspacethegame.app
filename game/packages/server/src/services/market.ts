@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { gameNow } from '../sim/devClock.js';
 import { settleStore } from './shipWorks.js';
 import { notices } from '../messages/catalogue.js';
 import { bargain } from '../observatory/business.js';
@@ -52,7 +54,7 @@ export function setMarketSlot(
     await ownWorld(c, bodyId, player);
     const { slot, slots } = await lockSlot(c, { bodyId, marketId, slotIndex });
     if (isAmmSlot(slot)) unavailable(notices.poolStaysOpenUntilEveryProvider);
-    const updated = await registerFixedPrice(c, marketId, slotIndex, slot, input, opts.nowMs ?? Date.now());
+    const updated = await registerFixedPrice(c, marketId, slotIndex, slot, input, opts.nowMs ?? gameNow());
     slots[slotIndex] = { ...input, rateUpdatedAtMs: updated };
     await writeSlots(c, marketId, slots);
     return { slots };
@@ -78,7 +80,7 @@ export interface MarketView {
 }
 
 export function listMarkets(
-  pool: pg.Pool, player: string, bodyId: string, nowMs = Date.now(),
+  pool: pg.Pool, player: string, bodyId: string, nowMs = gameNow(),
 ): Promise<MarketView[]> {
   return exchangeTransaction(pool, async (c) => {
     const { rows: [world] } = await c.query(
@@ -140,7 +142,7 @@ export function seedAmmPool(
     const invalid = validateAmmSeed(input, isExchangeResource);
     if (invalid) unavailable(invalid);
     validateTerms(input);
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     await ownWorld(c, bodyId, player);
     const { market, slot, slots } = await lockSlot(c, { bodyId, marketId, slotIndex });
     if (market.level < 2) unavailable(await worldLevelCap(c, bodyId, 'market') < 2
@@ -243,7 +245,7 @@ export interface InnateOfferView extends InnateOffer {
 }
 
 export function listInnateOffers(
-  pool: pg.Pool, player: string, bodyId: string, nowMs = Date.now(),
+  pool: pg.Pool, player: string, bodyId: string, nowMs = gameNow(),
 ): Promise<InnateOfferView[]> {
   return exchangeTransaction(pool, async (c) => {
     const { rows: [world] } = await c.query(
@@ -276,7 +278,7 @@ export function executeInnateTrade(
 ) {
   return exchangeTransaction(pool, async (c) => {
     if (!validExchangeQuantity(buyT)) unavailable(notices.choosePositiveAmount);
-    const nowMs = opts.nowMs ?? Date.now();
+    const nowMs = opts.nowMs ?? gameNow();
     const world = (await lockWorlds(c, [bodyId])).get(bodyId)!;
     if (!world.owner_id) unavailable(notices.worldNoHost);
     await requireMercantile(c, bodyId, world.owner_id);

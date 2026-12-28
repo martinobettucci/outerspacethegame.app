@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { gameNow } from '../sim/devClock.js';
 import { afterSchool, type SchoolReading, type TradeTargets, type Trades, tradeTargets, tradeSeats } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/OVERHAUL.md §O6.19 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -133,7 +135,7 @@ async function order(pool: pg.Pool, playerId: string, bodyId: string, nowMs: num
 }
 
 /** Chassis still to build. Zero cancels the rest: nothing was paid in advance. */
-export function orderChassis(pool: pg.Pool, playerId: string, bodyId: string, count: number, nowMs = Date.now()) {
+export function orderChassis(pool: pg.Pool, playerId: string, bodyId: string, count: number, nowMs = gameNow()) {
   return order(pool, playerId, bodyId, nowMs, async (client) => {
     if (!Number.isInteger(count) || count < 0 || count > CHASSIS_ORDER_MAX)
       throw new CommandError('workforce_invalid', notices.chassisCount(CHASSIS_ORDER_MAX));
@@ -144,7 +146,7 @@ export function orderChassis(pool: pg.Pool, playerId: string, bodyId: string, co
   });
 }
 
-export function orderTrades(pool:pg.Pool,playerId:string,bodyId:string,target:TradeTargets,nowMs=Date.now()) {
+export function orderTrades(pool:pg.Pool,playerId:string,bodyId:string,target:TradeTargets,nowMs=gameNow()) {
   return order(pool,playerId,bodyId,nowMs,async client=>{
     if(!tradeTargets(target)) throw new CommandError('workforce_invalid',notices.tradeShares);
     if(await worldMode(client,bodyId)!=='active')

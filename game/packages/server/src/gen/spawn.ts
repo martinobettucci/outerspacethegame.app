@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §2.2/§3.2-v2 l/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
@@ -42,6 +43,7 @@
  * l'étoile de la poche est S et placée à 40 pc pile — signalé comme
  * TUNE-GAP au JOURNAL (bande [R_nova, 40] vide pour M/L).
  */
+import { calendarSql, gameNow, wallAt } from '../sim/devClock.js';
 import { recordHull } from '../custody/makers.js';
 import {
   otherPeoples, starterProvisions, starterResidents,
@@ -239,7 +241,7 @@ export async function activeForeignAssets(
 export async function foreignCraft(client: pg.PoolClient, playerId: string): Promise<ActiveAsset[]> {
   const { rows } = await client.query(
     `SELECT x,y,status,origin_x,origin_y,dest_x,dest_y,departed_at,arrives_at,flight_leg,
-            extract(epoch FROM now())::float8*1000 AS now_ms
+            extract(epoch FROM ${calendarSql()})::float8*1000 AS now_ms
        FROM ships WHERE owner_id<>$1 AND status IN ('hovering','idle','stranded','transit','colonizing')`,
     [playerId],
   );
@@ -400,7 +402,7 @@ export async function spawnStarterSystem(
     nowMs?: number;
   },
 ): Promise<SpawnResult> {
-  const now = opts.nowMs ?? Date.now();
+  const now = opts.nowMs ?? gameNow();
   // PATCH 10-6 : sérialise les spawns concurrents (relâché en fin de txn).
   await client.query('SELECT pg_advisory_xact_lock($1)', [
     SPAWN_ADVISORY_LOCK_KEY.toString(),
@@ -462,7 +464,7 @@ export async function spawnStarterSystem(
   // responsable 2026-07-20) ; le primaire reste au centre de la poche, les
   // extras à 18–60 pc hors R_nova (même règle que les sauvages).
   const boundUntil = new Date(
-    now + STARTER_ACCOUNT_BIND_DAYS * GAME_DAY_SECONDS * 1000,
+    wallAt(now) + STARTER_ACCOUNT_BIND_DAYS * GAME_DAY_SECONDS * 1000,
   );
   const starterPlanetIds: string[] = [];
   for (let s = 0; s < luck.starters; s++) {

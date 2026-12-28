@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+import { gameNow } from '../sim/devClock.js';
 import { notices, worlds } from '../messages/catalogue.js';
 import type pg from 'pg';
 import { EMERGENCY_HOURS, isGenerator, siteQuote } from '@atg/shared';
@@ -47,7 +49,7 @@ export function orderSiteRepair(
     const { repairOre } = siteQuote(b.level, b.combat_hp, b.abandoned_at !== null);
     if (!repairOre || quote.revision !== b.condition_revision || quote.ore !== repairOre)
       throw new CommandError('not_available', notices.siteConditionChangedCheckLatest);
-    const now = at ?? Date.now();
+    const now = at ?? gameNow();
     const dueAt = new Date(now + gameHoursMs(EMERGENCY_HOURS));
     const revision = b.condition_revision + 1;
     await c.query(`UPDATE buildings SET repair_due_at=$2,condition_revision=$3 WHERE id=$1`, [

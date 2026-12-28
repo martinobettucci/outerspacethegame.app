@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
@@ -17,6 +18,7 @@
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import { gameNow } from '../hooks/devClock';
 import { FoundingGovernors } from './FoundingGovernors';
 import { HomeWarning, SupplyReview, awaitingSupplies, groupsOf, pantryOf, reservesOf, supplyHold } from './FoundingSupplies';
 import { berthLabels } from '../i18n/berthLabels';
@@ -75,7 +77,7 @@ import {dockForecast} from './dockForecast'
 import { api, type GalaxyBody, type ShipView, type PlanetDetail, type PlanetDocks } from '../api';
 import { StopList } from './LineStops';
 import { chartStops, lineHoverFuel, lineMeetings } from '@atg/shared';
-import { asReal } from '../hooks/durations';
+import { realWait } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
 import { tankLabel } from '../i18n/displayUnits';
 import { useAppState } from '../state';
@@ -96,7 +98,7 @@ import type { DerelictView } from '../api';
 import type { Beacon } from './Rendezvous';
 export type CourseTarget = { x: number; y: number; id?: string; beacon?: Beacon };
 
-export function flightReading(s: ShipView, bodies: GalaxyBody[], timeScale: number, portStock = 0, now = Date.now()) {
+export function flightReading(s: ShipView, bodies: GalaxyBody[], timeScale: number, portStock = 0, now = gameNow()) {
   const fit = {
     hullCategory: s.hullCategory,
     hullSize: s.hullSize,
@@ -400,7 +402,7 @@ export function CourseReview({
             )}
             <dt>{legends.flightTime}</dt>
             <dd>
-              {routeValue(duration, lang, 3) + (lang === 'fr' ? ' j de jeu' : ' game d')} · {asReal(wall, lang)}
+              {routeValue(duration, lang, 3) + (lang === 'fr' ? ' j de jeu' : ' game d')} · {realWait(wall, lang)}
             </dd>
             {leg.slingWear > 0 && (
               <>

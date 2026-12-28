@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174
 # @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–3 | docs/DAT.md §6/14 | README.md §Install & run — game.
 # Local development only. No database or container is removed at shutdown.
 # @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17
@@ -33,8 +34,13 @@ if (DATABASE_URL) {
 }
 JS
 )"
-printf '[runDev] Horloge ×%s, un jour de jeu en %s s, réveil toutes les %s ms, base %s.\n' \
-  "$TIME_SCALE" "$(node -p '86400 / Number(process.env.TIME_SCALE)')" "$TICK_MS" "$clock_db"
+if [[ "$NODE_ENV" == development && "${ATG_DEV_CLOCK:-}" == 1 ]]; then
+  printf '[runDev] Base du calendrier ×%s, rythme conservé dans %s, réveil toutes les %s ms.\n' \
+    "$TIME_SCALE" "$clock_db" "$TICK_MS"
+else
+  printf '[runDev] Horloge ×%s, un jour de jeu en %s s, réveil toutes les %s ms, base %s.\n' \
+    "$TIME_SCALE" "$(node -p '86400 / Number(process.env.TIME_SCALE)')" "$TICK_MS" "$clock_db"
+fi
 
 echo "[runDev] Construction des règles partagées…"
 pnpm --filter @atg/shared build
