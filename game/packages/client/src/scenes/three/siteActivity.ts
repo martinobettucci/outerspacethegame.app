@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
@@ -7,7 +8,7 @@
 import { BUILDINGS, GENERIC_MINE, isGenerator, type MachiningOrder } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
 import type { Point, Site } from './streetTypes';
-import { driveDemand, unit } from './architecture/buildingDrive';
+import { driveDemand, hasDrive, unit } from './architecture/buildingDrive';
 
 // A conversion keeps the old concession until it is paid, but the
 // survey, inspection and motion already belong to the new plant.
@@ -43,14 +44,8 @@ export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, '
     const moving = b.works ? b.works.state === 'running' : b.completesAt !== null;
     return { use: 'works', load: moving && planet.population > 0 ? 1 : 0 };
   }
-  const driven = driveDemand(b, staffing);
+  const driven = driveDemand(b, staffing, planet.population > 0);
   if (driven !== undefined) return { use: 'industry', load: driven };
-  if (b.key === 'mine' && b.recipe === GENERIC_MINE.recipe) {
-    const stopped = !planet.population || b.runPct <= 0 || b.condition?.abandoned ||
-      b.condition?.repairDueAt != null || b.condition?.hp === 0;
-    const output = unit((b.effBatchesPerDay ?? 0) / GENERIC_MINE.totalPerDay);
-    return { use: 'industry', load: stopped ? 0 : Math.sqrt(output) };
-  }
   if (isGenerator(b.key)) {
     const current = planet.power?.sites.find(site => site.buildingId === b.id);
     const off = b.runPct === 0 || b.condition?.hp === 0 || b.condition?.abandoned || b.condition?.repairDueAt != null;
@@ -90,7 +85,7 @@ export function inhabitedLots(planet: Telemetry, layout: readonly Point[]): Site
     sites.push({
       ...plot,
       id: b.tileIndex,
-      ...(b.key === 'waterworks' ? { drawOff: true } : {}),
+      ...(hasDrive(b.key) ? { drawOff: true } : {}),
       use,
       load: load > 0 ? Math.max(0.125, Math.round(load * 8) / 8) : 0,
     });

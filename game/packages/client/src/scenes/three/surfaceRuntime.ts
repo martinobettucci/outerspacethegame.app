@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
@@ -50,7 +51,7 @@ import * as T from 'three';
 import type { PlanetBuilding } from '../../api';
 import { disposeTree, lights, seedOf } from './atelier';
 import { buildStructure, surveyed } from './colonyModels';
-import { cropMark, cropsOf } from './crops';
+import { cropPlan, cropsOf } from './crops';
 import {portResponse} from './portResponse';
 import {perimeterWatch} from './perimeterWatch';
 import { streetLife } from './streetLife';
@@ -394,7 +395,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         b.level,
         active,
         plantRecipe(b),
-        cropMark(crops),
+        cropPlan(crops),
         liveLoad || load > 0, b.works?.state === 'suspended',
         b.condition?.revision,
         b.condition?.repairDueAt,
@@ -530,13 +531,13 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     for (const s of structures.values()) {
       const motor = drives.get(s.building.id);
       if (motor) {
-        motor.sample(now * .001, s.building.status === 'active' ? s.load : 0, movement.matches);
+        motor.sample(now * .001, s.building.status === 'active' ? s.load : 0, movement.matches, s.building);
         // The inspection may have advanced the very same frame already.
-        changed ||= s.heard !== motor.activity;
-        s.heard = motor.activity;
+        changed ||= s.heard !== motor.revision;
+        s.heard = motor.revision;
         coasting ||= motor.changing;
       }
-      const load = s.mesh.userData.waterPlant && motor ? motor.activity : s.load;
+      const load = s.mesh.userData.poweredPlant && motor ? motor.activity : s.load;
       s.lamps(look.lamps, load);
       s.step(t, utc, sky, load, motor);
     }

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 import { describe, expect, it } from 'vitest';
 import * as T from 'three';
@@ -11,16 +13,17 @@ const all: Crop[] = [{ food: 'food_1', works: true }, { food: 'food_2', works: t
 const shape = (level: number, crops?: readonly Crop[]) => {
   const model = buildStructure('farm', level, 'temperate', 'active', crops?.[0]!.food ?? null, undefined, crops);
   const box = new T.Box3().setFromObject(model, true), found: Record<string, number> = {};
-  let triangles = 0;
+  let triangles = 0, lit = 0;
   model.traverse((node) => {
     if (!(node instanceof T.Mesh)) return;
     const { index, attributes } = node.geometry as T.BufferGeometry;
     const count = (index?.count ?? attributes.position!.count) / 3;
     triangles += count;
+    if (node.name === 'lamps') lit += Array.from(attributes.color!.array).reduce((sum, x) => sum + x, 0);
     found[node.name] = (found[node.name] ?? 0) + count;
   });
   disposeTree(model);
-  return { box, found, triangles };
+  return { box, found, triangles, lit };
 };
 
 describe('the foods that a farm shows', () => {
@@ -33,6 +36,8 @@ describe('the foods that a farm shows', () => {
     // A battle carries no rate.
     expect(cropsOf({ key: 'farm', recipe: 'food_1', lines: [{ recipe: 'food_1', on: true }] })![0]!.works).toBe(true);
     expect(cropMark(crops)).toBe('food_1+,food_2-,food_3-');
+    for (const rate of [null, 0, NaN, Infinity])
+      expect(cropsOf({ key: 'farm', recipe: null, lines: [line('food_2', { effBatchesPerDay: rate })] })![0]!.works).toBe(false);
   });
 
   it('gives each food its own shape on the small model, at every level', () => {
@@ -54,10 +59,10 @@ describe('the foods that a farm shows', () => {
       const count: Record<string, number> = {}, at = new T.Vector3();
       model.traverse((node) => {
         if (!(node instanceof T.Mesh)) return;
-        const { position } = (node.geometry as T.BufferGeometry).attributes;
+        const { position, color } = (node.geometry as T.BufferGeometry).attributes;
         for (let i = 0; i < position!.count; i++)
           if (terraces.containsPoint(at.fromBufferAttribute(position as T.BufferAttribute, i).applyMatrix4(node.matrixWorld)))
-            count[node.name] = (count[node.name] ?? 0) + 1;
+            count[node.name] = (count[node.name] ?? 0) + (node.name === 'lamps' ? color!.getX(i) + color!.getY(i) : 1);
       });
       disposeTree(model);
       return JSON.stringify(count);
@@ -72,8 +77,10 @@ describe('the foods that a farm shows', () => {
 
   it('puts out the light of a stopped line and keeps its plants', () => {
     const lit = shape(3, all), dark = shape(3, all.map((crop) => ({ ...crop, works: crop.food !== 'food_3' })));
-    expect(dark.found.lamps).toBeLessThan(lit.found.lamps!);
-    expect(dark.triangles).toBeGreaterThan(lit.triangles * 0.98);
+    // The lamps stay fitted. Only the colours of the switched line go out.
+    expect(dark.lit).toBeLessThan(lit.lit);
+    expect(dark.lit).toBeGreaterThan(0);
+    expect(dark.triangles).toBe(lit.triangles);
   });
 
   it('keeps every plant inside the plot of the farm', () => {

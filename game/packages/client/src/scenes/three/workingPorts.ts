@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.92 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 import type { PlanetBuilding } from '../../api';
@@ -21,7 +22,8 @@ export function outletPositions(plant: Plant, site: Site): Outlet[] {
   if (plant.key === 'smelter')
     for (let i = 0; i < plant.level; i++) add(0.26 - 0.14 * i, 0.746 + 0.08 * i, -0.37, true);
   if (plant.key === 'refinery' && plant.level >= 3) add(0.1, 0.88, -0.4, true);
-  if (plant.key === 'mine' && /^extract:(oxygen|hydrogen|deuterium)$/.test(plant.recipe ?? ''))
+  // The local relief follows its compressor and the site brake, including in inspection.
+  if (!site.drawOff && plant.key === 'mine' && /^extract:(oxygen|hydrogen|deuterium)$/.test(plant.recipe ?? ''))
     for (let i = 0; i < plant.level; i++) add(-0.33 + i * 0.06, 0.475 + i * 0.06, 0.18);
   return set;
 }

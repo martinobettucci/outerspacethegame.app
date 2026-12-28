@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
@@ -7,21 +8,23 @@
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import { GENERIC_MINE, isGenerator, type BuildingKey, type PowerSiteSummary } from '@atg/shared';
+import { productionTools } from '../../../i18n/productionTools';
 import { waterPlant } from '../../../i18n/waterPlant';
 import { powerMachines } from '../../../i18n/powerLabels';
 import type { PlanetBuilding, PlanetDetail } from '../../../api';
-import { cropMark, cropsOf } from '../crops';
+import { cropPlan, cropsOf } from '../crops';
 import { mineWords } from '../../../i18n/genericMine';
-import type { BuildingDrives } from '../architecture/buildingDrive';
+import { hasDrive, type BuildingDrives } from '../architecture/buildingDrive';
 import { plantRecipe, siteActivity } from '../siteActivity';
 import { siteProgress } from '../works/progress';
 
 export const mechanismLabels = {
   traceSeparator: [mineWords.en.separator, mineWords.fr.separator],
+  pitHoist: [productionTools.en.pit, productionTools.fr.pit],
   oreConveyor: ['Crushing line', 'Concassage'],
   retortBank: ['Pressure vessels', 'Séparateurs sous pression'],
   assemblerLine: ['Assembly line', 'Chaîne de montage'],
-  glassOrchard: ['Hydroponic beds', 'Cultures hydroponiques'],
+  glassOrchard: [productionTools.en.farm, productionTools.fr.farm],
   coolingIntake: ['Air intake', 'Prise d’air'],
   groundHandler: ['Freight apron', 'Aire de manutention'],
   sweepArray: ['Tracking array', 'Antenne de poursuite'],
@@ -38,7 +41,7 @@ export const mechanismLabels = {
   trainingRing: ['Flight trainer', 'Simulateur de vol'],
   civicLift: ['Passenger lift', 'Ascenseur'],
   probeDispatch: ['Probe cradle', 'Berceau de sonde'],
-  ionWell: ['Cryogenic traps', 'Pièges cryogéniques'],
+  ionWell: [productionTools.en.well, productionTools.fr.well],
   microwaveField: ['Radio link', 'Liaison radio'],
 } as const;
 export type Mechanism = keyof typeof mechanismLabels;
@@ -55,7 +58,7 @@ export const mechanisms = {
   shipyard: 'yardTrolley',
   market: 'customsArch',
   diplomatic_district: 'microwaveField',
-  mine: 'oreConveyor',
+  mine: 'pitHoist',
   crystal_extractor: 'oreConveyor',
   warehouse: 'groundHandler',
   probe_pad: 'probeDispatch',
@@ -141,7 +144,7 @@ export function progressOf({ building, frozenAt }: SiteReading, nowMs: number) {
 // not replace its geometry or recenter the pilot's camera. Works that turn a
 // page, end or begin change the building on its plot and nothing around it.
 export function siteSignature({ building: b, climate, orbital }: SiteReading) {
-  return JSON.stringify([b.id, b.key, isGenerator(b.key) || b.key === 'waterworks' ? b.level : null, plantRecipe(b), climate, orbital, cropsOf(b)?.map((crop) => crop.food)]);
+  return JSON.stringify([b.id, b.key, isGenerator(b.key) || hasDrive(b.key) ? b.level : null, plantRecipe(b), climate, orbital, cropsOf(b)?.map((crop) => crop.food)]);
 }
 /** The machine of the yard is large equipment: it comes at the semi-finished
  * stage of the first works and leaves with the same stage of a demolition. */
@@ -152,5 +155,5 @@ export function equipped(site: SiteReading, nowMs: number) {
 /** What the building itself shows. */
 export function houseSignature(site: SiteReading, nowMs: number) {
   const { building: b, frozenAt, staffed, load } = site, { stage, goal } = progressOf(site, nowMs);
-  return JSON.stringify([b.level, b.status, stage, goal, site.works, b.works?.state === 'suspended', b.condition?.revision, b.condition?.repairDueAt, frozenAt, staffed, isGenerator(b.key) || b.key === 'waterworks' || load > 0, cropMark(cropsOf(b))]);
+  return JSON.stringify([b.level, b.status, stage, goal, site.works, b.works?.state === 'suspended', b.condition?.revision, b.condition?.repairDueAt, frozenAt, staffed, isGenerator(b.key) || hasDrive(b.key) || load > 0, cropPlan(cropsOf(b))]);
 }

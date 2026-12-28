@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
@@ -123,6 +124,7 @@ import { useBook } from './language';
 import { Passage } from './help';
 import { CODEX_FACTS } from './facts.ts';
 import { mineWords } from '../i18n/genericMine';
+import { productionTools } from '../i18n/productionTools';
 import { waterPlant } from '../i18n/waterPlant';
 import { mealsCopy } from './mealsCopy';
 import { peoplesCopy } from './peoplesCopy';
@@ -570,6 +572,10 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <section data-part="water-plant">
         <h4>{titleTerm(lang, 'waterworks')}</h4>
         {waterPlant[lang].guide.map(text => <p key={text}>{text}</p>)}
+      </section>
+      <section data-part="mine-farm">
+        <h4>{titleTerm(lang, 'mine')} · {titleTerm(lang, 'farm')}</h4>
+        {productionTools[lang].guide.map(text => <p key={text}>{text}</p>)}
       </section>
       <p>{c.buildings.stages(CODEX_FACTS.worksShares.structure, CODEX_FACTS.worksShares.semi)}</p>
       {import.meta.env.DEV && (

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
@@ -9,10 +10,10 @@
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
-import { separatorDrive } from './architecture/genericMine';
+import { siteLamps } from './sky/siteLamps';
 import type { SkyPicture } from '@atg/shared';
-import { waterDrive } from './architecture/waterDrive';
-import { BuildingDrive, type DriveFrame } from './architecture/buildingDrive';
+import { machineMotion } from './architecture/motionPlan';
+import { BuildingDrive, type DriveFrame, type LineSupply } from './architecture/buildingDrive';
 import { skyDrive } from './architecture/skyDrive';
 import type { Machines } from './works/stages';
 import { halo, randomFrom, seedOf, TAU } from './atelier';
@@ -76,13 +77,13 @@ export function surveySite(x: number, z: number) {
   return { frame, paint };
 }
 
-export function utilitySignals(model: T.Group, b: {id:string;status:string}, working: boolean) {
-  const water = waterDrive(model);
+export function utilitySignals(model: T.Group, b: { id: string; status: string } & LineSupply, working: boolean) {
+  const process = machineMotion(model);
   // A new return bend can arrive during braking. Seat the replacement
   // geometry on the current bearings, even when it starts up cold.
-  if (!water && b.status === 'retooling') return () => {};
+  if (!process && b.status === 'retooling') return () => {};
   const pulse = halo(
-    b.status === 'demolishing' ? 0xfe4a28 : water || b.status === 'active' ? 0x83deff : 0xff9f24,
+    b.status === 'demolishing' ? 0xfe4a28 : process || b.status === 'active' ? 0x83deff : 0xff9f24,
     0.46,
     0.5,
   );
@@ -91,14 +92,14 @@ export function utilitySignals(model: T.Group, b: {id:string;status:string}, wor
   const active = working && b.status === 'active';
   const base = (seedOf(b.id) % 1388) * 0.005;
   const motor = model.getObjectByName('pivot');
-  const separator = motor?.userData.separator ? separatorDrive(motor, seedOf(b.id)) : null;
+  let studyLights: ReturnType<typeof siteLamps> | undefined;
   const drive = model.userData.skyMachine ? skyDrive(model) : undefined;
   // A standalone study has no shared world or listener.
   let local: BuildingDrive | undefined;
   // Welding under the crane, where the last load was laid. Bare ground has none.
   const site = model.userData.machines as Machines | undefined, joint = site?.crane;
   const hub =
-    !water && working && b.status !== 'active' && b.status !== 'demolishing' && (!site || joint)
+    !process && working && b.status !== 'active' && b.status !== 'demolishing' && (!site || joint)
       ? halo(0xff9e32, joint ? 0.15 : 0.36, 0.91)
       : undefined;
   if (hub) model.add(hub);
@@ -106,39 +107,46 @@ export function utilitySignals(model: T.Group, b: {id:string;status:string}, wor
     const { yaw, out, top } = joint.place;
     hub.position.set(joint.x + Math.cos(yaw) * out, top + 0.012, joint.z - Math.sin(yaw) * out);
   }
-  const atlas = halo(0xffdea6, 0.68, 0.44);
-  atlas.position.set(0, 0.092, 0.402);
-  model.add(atlas);
-  if (water) {
+  const paired = !process || model.name.startsWith('waterworks');
+  const atlas = paired ? halo(0xffdea6, 0.68, 0.44) : undefined;
+  if (atlas) {
+    atlas.position.set(0, 0.092, 0.402);
+    model.add(atlas);
+  } else pulse.position.set(0, .068, .459);
+  if (atlas && process) {
     pulse.position.set(.366, .155, .332);
     atlas.position.set(0, .5, .046);
   }
-  if ((drive || water) && !active) pulse.visible = atlas.visible = false;
+  if ((drive || process) && !active) {
+    pulse.visible = false;
+    if (atlas) atlas.visible = false;
+  }
   return (time: number, sky?: SkyPicture, still = false, load = working ? 1 : 0, reading?: DriveFrame) => {
-    if (water) {
+    if (process) {
       const frame = reading ?? (local ??= new BuildingDrive(seedOf(b.id) / 4294967296))
-        .sample(time, b.status === 'active' ? load : 0, still);
-      water(frame, sky?.wind.speed ?? 0, still);
-      pulse.visible = atlas.visible = frame.activity > 0;
+        .sample(time, b.status === 'active' ? load : 0, still, b);
+      process(frame, sky?.wind.speed ?? 0, still);
+      if (!reading) (studyLights ??= siteLamps(model))(Math.max(0, -(sky?.sun.height ?? 0)), frame.activity);
+      pulse.visible = frame.activity > 0;
+      if (atlas) atlas.visible = pulse.visible;
       pulse.material.opacity = .24 * frame.activity;
-      atlas.material.opacity = .29 * frame.activity;
+      if (atlas) atlas.material.opacity = .29 * frame.activity;
       return;
     }
     // A brake holds the bearings. Keep the rig and update its lights in place.
     const live = drive ? b.status === 'active' && load > 0 : active;
     if (drive) {
-      pulse.visible = atlas.visible = live;
+      pulse.visible = atlas!.visible = live;
       if (sky) drive(time, sky, live ? load : 0, still);
     }
     const t = time + base;
-    if (separator) separator(time, active ? load : 0, still);
-    else if (motor)
+    if (motor)
       motor.rotation[motor.userData.axis as 'z' | 'y'] = active ? motor.userData.angularSpeed * t : 0;
     pulse.material.opacity = drive && still ? .19 : working || drive ? 0.075 + 0.45 * Math.max(0, Math.sin(t * 2.7)) ** 7 : 0.025;
     if (hub && joint) hub.material.opacity = 0.7 * Math.max(0, Math.sin(t * 1.7)) ** 3;
     else if (hub)
       hub.position.set(0.401, 0.235 + 0.45 * (0.5 + 0.5 * Math.sin(5.1 * t)), 0.401 * Math.sin(t * 3));
-    atlas.material.opacity = drive && still ? .28 : live ? 0.28 + 0.13 * Math.cos(t * 2.2) : 0.035;
+    atlas!.material.opacity = drive && still ? .28 : live ? 0.28 + 0.13 * Math.cos(t * 2.2) : 0.035;
   };
 }
 

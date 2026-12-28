@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 # AUDIO PLAN — music, ambience & selection SFX (player-facing sound)
@@ -899,6 +900,8 @@ recording takes a new line there.
 |---|---|---|
 | 31 buildings | `ambience/<building>` | colony, site monitor, room |
 | Water plant (O1.91) | One existing `ambience/waterworks` loop per station, with its motor | colony or site monitor, same id and priority given to the open monitor |
+| Pit or gas well (O1.91) | One `ambience/mine` loop for extraction and handling | colony or site monitor, same site id |
+| Farm (O1.91) | `ambience/farm` at a different pitch per fitted food | colony or site monitor, same site and food ids |
 | Generic mine (O5.34) | `ambience/mine` at a lower pitch with the lighter `ambience/workshop` drive, one local mix at the separator | colony and site monitor |
 | 9 hulls, personal ship, probe | `machine/<hull>` | chart, hull monitor, colony (hulls drawn on the ground and at berths), rooms, unit and hull profile |
 | 6 ground units | `machine/<unit>` | colony (posts of the garrison), unit profile, replayed encounter of Defense |
@@ -919,6 +922,17 @@ without another spin down. Keep the line audible under Reduce or Still.
 Keep fire, repair and construction on their own strips. Pump strokes, taps,
 splashes and footsteps have no individual recordings.
 
+Pits and gas wells follow the same brake, level and rate as water. The
+automatic sorter uses the site activity even without a team. Its two voices
+take 0.8 and 0.6 of that level. They run at 0.74 + 0.13 × A and 0.96 + 0.18 × A.
+
+Each food follows [its own bearing](ANIMATION.md#23-from-the-face-and-the-growing-bed-to-the-loading-bay-o191).
+With line activity L, the level is 0.88 × L. Add 0.16 × L to the starting
+rates of 0.82 for staples, 0.86 for preserves and 0.90 for cultures. A
+line at rest gives no voice. The same voice keys follow the camera
+through a visit. Keep the existing limit of eight nearby voices. See
+[MOVEMENTS](MOVEMENTS.md#02--mine) for the individual sounds still missing.
+
 ### 14.3. Evidence
 
 `client/src/audio/nearSound.test.ts` computes, for every building, hull and
@@ -927,6 +941,9 @@ score and nature; it also proves the silence at zero, the voice limit and the
 separate faders. `proof/nearSound.play.ts` measures the same families at the
 output of the browser. The journey `proof/waterMoves.play.ts` also records
 the approach, inspection, stop and restart in both languages and keeps
-each measured level beside the film. The meter compares families with the ear weighting of loudness
+each measured level beside the film. The mine and farm journey
+`proof/mineMoves.play.ts` shares its capture and level meters. It also checks
+the sorter’s pair, the dry pit and the individual voices before, during and
+after a stop of the preserves line. The meter compares families with the ear weighting of loudness
 measurement (a high shelf at 1.7 kHz, a high-pass at 38 Hz) and prints the plain
 levels beside it: the score carries far more low energy than the loops.

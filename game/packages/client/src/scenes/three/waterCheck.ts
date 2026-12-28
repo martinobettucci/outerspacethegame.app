@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import { Box3, Vector3, type Object3D } from 'three';
@@ -6,12 +8,12 @@ import { coupling, sampling, waterSweeps, type Sweep } from './architecture/wate
 import { walk } from './architecture/waterShift';
 
 const epsilon = 1e-6;
-type Body = { part: Part; rest: Box3; box: Box3; sweep?: Sweep };
+export type Body = { part: Part; rest: Box3; box: Box3; sweep?: Sweep };
 const size = (n: number) => Math.round(n * 1e4) / 1e4;
 const label = ({ part, rest }: Body) =>
   part.name + '@' + rest.getCenter(new Vector3()).toArray().map(size).join(',');
 
-function vertices(p: Part) {
+export function vertices(p: Part) {
   return p.rest ?? p.geometry.getAttribute('position').array.subarray(p.first * 3, 3 * (p.first + p.count));
 }
 
@@ -21,15 +23,14 @@ function arc(c: number, a: number, b: number, low: number, high: number) {
   const proj = (t: number) => c + a * Math.cos(t) + b * Math.sin(t);
   const u = proj(low), v = proj(high), peak = Math.atan2(b, a);
   let min = Math.min(u, v), max = Math.max(u, v);
-  for (const t of [peak, peak - Math.PI, peak + Math.PI]) {
-    if (t < low || t > high) continue;
+  for (let t = peak + Math.ceil((low - peak) / Math.PI) * Math.PI; t <= high; t += Math.PI) {
     min = Math.min(min, proj(t));
     max = Math.max(max, proj(t));
   }
   return { min, max };
 }
 
-function swept(part: Part, sweep?: Sweep): Body[] {
+export function swept(part: Part, sweep?: Sweep): Body[] {
   const points = vertices(part), rest = new Box3().setFromArray(points), box = rest.clone();
   if (sweep?.kind === 'turn') {
     const pivot = new Vector3(...sweep.pivot), axis = new Vector3(...sweep.axis);
@@ -67,7 +68,7 @@ function swept(part: Part, sweep?: Sweep): Body[] {
   return [{ part, rest, box, sweep }];
 }
 
-function overlap(a: Body, b: Body) {
+export function overlap(a: Body, b: Body) {
   const x = a.box.clone().intersect(b.box);
   if (x.isEmpty()) return false;
   const span = x.getSize(new Vector3());
@@ -76,7 +77,7 @@ function overlap(a: Body, b: Body) {
 
 /** Try a separating face of the actual support before reporting an
  * overlap of swept boxes. Bounds include all angles, not just the tips. */
-function outsideSupport(a: Body, support: Body) {
+export function outsideSupport(a: Body, support: Body) {
   const shape = a.sweep, pts = vertices(a.part), fixed = vertices(support.part);
   if (!shape || support.part.mobile) return false;
   const point = new Vector3(), centre = new Vector3(), perp = new Vector3();
