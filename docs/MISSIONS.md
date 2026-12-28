@@ -27,6 +27,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/hidden-machines-u/MISSION.md` | `hidden-machines` (O1.105, la vue agrandie des cinq premiers bâtiments montre leur intérieur) | livré 12:54, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/weather-ground-u/MISSION.md` | `weather-ground` (O1.104, la météo se voit sur le sol, les arbres et l’eau) | en cours depuis le 28/12, base 6dbe9d08 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/radar-ships-u/MISSION.md` | `radar-ships` (O2.55, les vaisseaux vus au radar sur la carte et l’alerte par instrument) | en cours depuis le 28/12, base bdb53af2 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/announcements-u/MISSION.md` | `announcements` (O3.14, les annonces du marché, filtres « connu » et « accessible ») | en cours depuis 13:02 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
