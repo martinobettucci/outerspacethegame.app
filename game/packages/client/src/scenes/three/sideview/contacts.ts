@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 
 /** What may touch what in a room, by name, and how deep in centimetres. Everything else may
@@ -32,6 +33,13 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['own/belly', 'own/thigh *', 2, 'somebody who kneels bends over their knee'],
   ['person/shin *', 'stairs', 1.6, 'a trouser leg brushes the edge of a step'],
   ['person/hand *', '*/steering wheel', 3.2, 'the fingers close round the rim'],
+  ['person/hand *', '*/rim', 3.2, 'the fingers close round the wheel of a valve'],
+  ['person/hand *', '*/handle', 3.2, 'the fingers close round the bar of a tool'],
+  ['feed *', 'tank *', 7, 'the necks and the lamp of a feed are let into its shell'],
+  ['burning lens', 'pump desk', 8, 'a lit lens closes round its lamp'],
+  ['burning lens', 'feed lamp *', 14, 'a lit lens closes round its lamp'],
+  ['burning lens', 'tank lamp *', 14, 'a lit lens closes round its lamp'],
+  ['*/probe', 'bed water', 60, 'the probe goes down into the water'],
   ['person/hand *', 'Torch', 4, 'the fingers close round the grip'],
   ['person/hand *', 'Small case*', 3, 'the fingers hold the edges of the case'],
   ['person/forearm *', 'Small case*', 2.2, 'the sleeves lie against the case'],

@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
-import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, WAREHOUSE_L1_CAPACITY, type FreightVehicle, type HullSize, type UnitKey } from '@atg/shared';
+import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, WAREHOUSE_L1_CAPACITY, type FreightVehicle, type HullSize, type ResourceId, type UnitKey } from '@atg/shared';
 import type { ShipView } from '../../../api';
 import { roomPlan, type RoomKey, type RoomPlan, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
@@ -28,6 +29,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
     } as unknown as RoomState['planet'];
     return roomPlan({ building, planet, craft: null, gear: null, vehicles: null });
   }
+  if (key === 'waterworks') return sampleWater(level, fill, { id, active, workforce });
   const vehicles: FreightVehicle[] = [], stored: ShipView[] = [];
   for (const s of ['s', 'm', 'l'] as const) for (let i = 0; i < n(s); i++) {
     if (s === 's' && i % 6 === 3) stored.push(ship('st-' + i, 'combat', 's'));
@@ -52,5 +54,24 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
     building, planet: { buildings: [building], vehicles: { stored: { s: n('s'), m: n('m'), l: n('l') }, capacity: { s: cap('s'), m: cap('m'), l: cap('l') } } } as unknown as RoomState['planet'],
     craft: { docked, stored, ports: [{ id, level, open: active }], plan: { berths: plan, overflow: [] } } as unknown as RoomState['craft'],
     gear: { items, capacity: WAREHOUSE_L1_CAPACITY.items * level, fabricating: [] }, vehicles,
+  });
+}
+
+/** A water plant at a pace, with its stock half full. `patch` changes the site, `planet` the world. */
+export function sampleWater(level: number, pace: number, { id = 'a', active = true, workforce = 100, recipe = 'water', stock = {}, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; recipe?: 'water' | 'heavy_water'; stock?: Partial<Record<ResourceId, number>>; patch?: object; planet?: object;
+} = {}): RoomPlan {
+  const building = {
+    id, key: 'waterworks', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: active ? workforce : 0, workforceOptimal: 100,
+    recipe, limiting: pace ? 'ok' : 'paused', runPct: pace ? 100 : 0, ...patch,
+  } as RoomState['building'];
+  const held = { hydrogen: 60 * level, oxygen: 20 * level, water: 40 * level, deuterium: 15 * level, heavy_water: 200, ...stock };
+  const workers = (actives: number) => ({ children: 0, actives, seniors: 0 });
+  return roomPlan({
+    building, craft: null, gear: null, vehicles: null, load: pace,
+    planet: {
+      buildings: [building], stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 700, storagePooledT: 0,
+      peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,
+    } as unknown as RoomState['planet'],
   });
 }

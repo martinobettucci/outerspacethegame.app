@@ -218,6 +218,8 @@ O1.78. These rules serve every room seen from the side (DESIGN_SYSTEM_APP §14.1
 
 **Loads.** A small case is one object. It lies on a stand, is lifted with bent knees, travels against the body, goes up above a rail or a knee when it must, and is set down. The forks slide under a pallet, take its weight, rise, and carry it low. The crane comes down on its load, locks, takes the rope tight, then rises. Every load comes back by the same way before the round ends.
 
+**Tools at their post (O1.59).** A valve wheel, a rake and a lance stay where they are used. Both hands reach the tool before it moves and leave it after it has stopped. A long bar passes beside the body, never through it, and the hands keep their place on it while it travels. The tool rests in the same pose at the end of each round.
+
 **Weighing in the depot (O1.59).** A sealed lot rolls from the loading end to the scale. The rollers turn with it and stop before the lifting head comes down. The head meets the lot before the ropes draw tight. The lot hangs for the reading, returns to the rollers and travels back only after the head clears it. The weighing vessel stays on its supports when empty. Without goods the line stops where it stands, even between two movements. Weighing never changes the ledger.
 
 **Weight.** A machine gains and loses its speed over half a metre, and stops before it changes direction. It turns around its fixed axle and its other wheels steer. A walker slows before a stop and turns before leaving in a new direction. In a sharp corner they stop and turn on the spot. The crane swings its load a little when it starts and when it stops.

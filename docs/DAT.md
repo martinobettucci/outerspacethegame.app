@@ -2184,10 +2184,11 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 |---|---|
 | `stage.ts` | One renderer and one canvas: lights, picking, signs, quality, loop, end of life |
 | `view.ts` | Pure camera: slide, zoom, rise, first view set on the height of a person |
-| `sidePlan.ts`, `depotPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks and rooms |
+| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks and rooms, with the motions of a line |
 | `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
-| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts` | Pure work of each room: who does what, which machines, which loads |
-| `store.ts`, `port.ts`, `depot.ts` | Models of each room and the marks of its objects |
+| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts` | Pure work of each room: who does what, which machines, which loads |
+| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts` | Models of each room and the marks of its objects |
+| `tools.ts` | Tools that stay at their post and are worked with both hands: valve wheel, rake, lance |
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `gait.ts`, `limbs.ts`, `drive.ts` | Pure movement: feet that hold the ground, arms solved from the hand, wheels that follow their fixed axle (ANIMATION §18) |
 | `chorus.ts`, `microphone.ts` | What sounds and where; what the camera hears of it |
@@ -2197,7 +2198,7 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 | `pace.ts` | Work cut in slices of 12 ms, waits that do not hold the page |
 | `../corners.ts`, `../decodedPicture.ts` | Shared with every 3D view: the arithmetic of the parts, and pictures decoded away from the main thread |
 
-- The stage opens again when the level or the service changes. When `contentSignature` changes, the room is built again in the same renderer and the camera stays where it is. Fuel, damage or a changed action rebuild nothing. The depot updates its gauges in place on a stock reading, even if it comes in while the room opens. The camera, walks and lifting cycle continue.
+- The stage opens again when the level or the service changes. When `contentSignature` changes, the room is built again in the same renderer and the camera stays where it is. Fuel, a changed action or damage rebuild nothing, except in the water plant, where damage puts a leak in the hall (§14.181). The depot updates its gauges in place on a stock reading, even if it comes in while the room opens. The camera, walks and lifting cycle continue.
 - **Opening.** `openStage` works in slices and gives the page its turn between two of them. (1) The first step of the builder hangs the lamps, since a drawing of the card is prepared for a number of lamps. One sample of each way of drawing, shadows included, goes to the card, which prepares them on its own threads while the walls are built. (2) The pictures go up one by one. A fence says, without holding the page, when the card has caught up. The empty shell is then drawn under a third of its light. (3) The contents are built the same way, a hull or a body at a time. The crew lives thirty seconds before the first picture, so that nobody starts in the way of another: `Traffic.open` plays them in small pieces. The room takes its own reflection, and the whole room is drawn while its lamps come up. Leaving stops the work at the next slice and frees everything. Until the shell is drawn, `data-wait` keeps the last picture of the colony in view behind a dark glass, and `inert` keeps the keys away from it.
 - **One program for the matters.** Every solid matter is the same drawing for the card, and its numbers tell concrete from steel. A room asks for 44 to 48 programs, shadows included, prepared together and not one by one. No program may appear after the first full picture: a new way of drawing adds its sample in `matter.samples`, or in `samples` and `wares` of `stage.ts`. In the built client the notes of the card about each program are not read, because reading them holds the page.
 - One room at a time. While it is open, `rest(true)` stops the drawing of the colony, which stays in memory. Leaving disposes geometry, materials, textures, observers and the WebGL context. A lost context or a failed load gives the list and a key to retry. The browser remembers a module that did not arrive, so `interior/scene.ts` asks for it again at a new address.
@@ -4178,6 +4179,52 @@ and daily wear, null without a census. The shift and this reading share
 one service on a copy of the stores. A day cut short for lack of oxygen
 has no wear. There is no workshop aboard. No change to orders, storage,
 daily settlement or the public view.
+
+## 14.181 — Inside the water plant (O1.59)
+
+Client only. No route, table or field is added. The room uses the
+owner's existing planet reading and the frame of §14.96.
+
+**Facts.** `waterworks()` in `interior/roomPlan.ts` reads the recipe, the
+crew present, the level, the condition, the stop cause and the stock. The
+pace is the `load` of the `SiteReading` that the surface view plays
+(`readWorksite`), handed to the plan, so both pictures move and stop together. Ingredients, product,
+batches and the size of the crew come from `RECIPES` and `BUILDINGS`.
+
+- `state` is one of `works`, `refit`, `repair`, `closed`, `unstaffed`,
+  `paused`, `missing`, `full` and `running`, read in that order. Each one but
+  the last adds its note. A damaged structure adds its own over any state.
+- A feed glass shows the days of work held at the nominal pace of the
+  level, full at `FEED_DAYS` in `shared/src/buildings.ts` [TUNE], which the
+  Codex reads too. An empty ingredient gives an empty glass.
+- The product glass shows the product over product and free room of the
+  world. A full store therefore reads full at any amount.
+- No hand gives no pace, no lamp, no person and no voice.
+
+**Live and rebuilt.** Recipe, level, works, refit, repair, damage, crew and
+service build the room again. Pace, amounts and the four states of a
+standing structure (`running`, `paused`, `missing`, `full`) go through
+`read()`: they move the glasses, the basin, the curtain and the lamps in
+place, and `contentSignature` leaves them out. The clock of the machines
+advances by the pace, so a change of pace never makes a part jump, and a
+stop leaves each part where it is.
+
+**Files.** In `scenes/three/sideview/`: `waterPlan.ts` holds the places in metres and the pure
+motions, `waterCrew.ts` the work, `water.ts` the hall and its marks,
+`waterLine.ts` the feeds, filters, pumps, tanks and arm, `waterWorks.ts`
+the props of each state and the lamps of the line (`lineLamps`). `tools.ts`
+holds the tools that stay at their post and are worked with both hands:
+valve wheel, rake and lance. Their deeds `valve`, `rake` and `hose` live in
+`rounds.ts` and `people.ts` for every later room.
+
+**Checks.** `roomCheck.water.test.ts` plays each level with each recipe,
+stopped, at half and at full pace. `water.test.ts` compares the picture with
+the facts, `waterPlan.test.ts` the places, `tools.test.ts` the hands on each
+tool, `traffic.test.ts` twelve minutes of work without contact, and
+`rooms.test.ts` the budget of DESIGN_SYSTEM_APP §14.115.
+`proof/waterRoom.play.ts` plays the visit on its own seeded world
+(`waterRoom.sql`) and `interiorPrivacy.test.ts` keeps the facts to the owner. See DESIGN_SYSTEM_APP §14.181 and
+MANUAL_PLAN §10.158.
 
 ## 14.182 — Appointments and private passages (O3.15)
 

@@ -37,8 +37,9 @@ export function useRoomSound(site: SiteReading, served: boolean) {
   const { load, works, staffed, building } = site;
   useEffect(() => {
     if (served && staffed && !site.frozenAt) {
-      manager.prepareHits(building.key === 'depot'
-        ? ['step', 'tread', 'scale', 'hook', 'rest', 'release']
+      manager.prepareHits(building.key === 'waterworks'
+        ? ['step', 'tread', 'lift', 'case', 'dip', 'coupling', 'rest', 'release']
+        : building.key === 'depot' ? ['step', 'tread', 'scale', 'hook', 'rest', 'release']
         : ['step', 'tread', 'lift', 'case', 'pallet', 'hook', 'rest', 'release']);
     }
   }, [manager, building.key, served, staffed, site.frozenAt]);

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §§5, 10.158 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
@@ -81,7 +82,7 @@ import { supplyName } from '../watch/crewReserves';
 import { massOf } from '../watch/supplyScale';
 import { asGame, durationPair, useTimeBasis } from '../hooks/durations';
 import {
-  MAX_ROOM_CREW, type CostBundle, type ResourceId,
+  FEED_DAYS, MAX_ROOM_CREW, type CostBundle, type ResourceId,
   ABANDON_RETURN, DEMOLISH_HOURS, DEMOLISH_REFUND_RATIO, GOVERNORS_MAX, PLAN_PRINT_HOURS, WAREHOUSE_LEVEL_MULT, WORK_KEPT_DAYS, WORK_START_HOURS,
 } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -616,7 +617,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       )}
       <p>{c.buildings.berths}</p>
       <Passage topic="interior" />
-      {c.buildings.interior(MAX_ROOM_CREW).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      {c.buildings.interior(MAX_ROOM_CREW, FEED_DAYS).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       <p>{c.buildings.traffic}</p>
       <p>{c.buildings.lead}</p>
       <p>{c.buildings.partial}</p>

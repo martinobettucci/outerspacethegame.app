@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 import type { Desk, RoomKey } from '../interior/roomPlan';
@@ -11,7 +12,7 @@ const en = {
   excess: (mass: string) => `${mass} over capacity`,
   openingStock: 'Opening stock inspection…',
   leave: 'Back to the colony',
-  inside: { spaceport: 'Inside the spaceport', warehouse: 'Inside the warehouse', depot: 'Inside the depot' } as Record<RoomKey, string>,
+  inside: { spaceport: 'Inside the spaceport', warehouse: 'Inside the warehouse', depot: 'Inside the depot', waterworks: 'Inside the water plant' } as Record<RoomKey, string>,
   fold: 'Fold the panel',
   unfold: 'Show the panel',
   objects: 'Objects in this room',
@@ -40,6 +41,8 @@ const en = {
     store: 'Reserve desk: whole warehouse',
     scale: 'Scales · colony storage',
     level: 'Level plate · view upgrade',
+    recipe: 'Valve board · recipe',
+    pace: 'Pump desk · production rate',
   } as Record<Desk, string>,
   bank: (size: string, stored: number, capacity: number) => `Size ${size} bays: ${stored} stored, ${capacity} places`,
   itemBank: (stored: number, capacity: number) => `Articles: ${stored} stored, ${capacity} places`,
@@ -57,6 +60,14 @@ const en = {
     `More is stored than this picture can hold: ${[vehicles && `${vehicles} ${vehicles === 1 ? 'vehicle' : 'vehicles'}`, articles && `${articles} ${articles === 1 ? 'article' : 'articles'}`].filter(Boolean).join(', ')}. The reserve desk lists everything.`,
   sale: (n: number) => (n === 1 ? '1 vehicle is held for a sale. The reserve desk lists it.' : `${n} vehicles are held for a sale. The reserve desk lists them.`),
   unread: 'The list of ground vehicles did not arrive. The counts are correct.',
+  works: 'Work on the building is under way. The line stands until it is done.',
+  refit: 'The pipes are being changed for another recipe. The line stands until then.',
+  repair: 'The building is under repair. The line stands until it is done.',
+  damaged: 'The building is damaged. The leaking pipe is behind the barrier.',
+  paused: 'The line is paused. The production rate starts it again.',
+  full: 'The colony storage is full. The tanks have no room for another batch.',
+  missing: (goods: string) => `An empty feed holds back the line. Missing: ${goods}.`,
+  waterLine: (product: string, share: string) => `${product} · ${share} of full pace`,
 };
 const fr: typeof en = {
   enter: 'Entrer',
@@ -67,7 +78,7 @@ const fr: typeof en = {
   excess: (mass) => `${mass} en excédent`,
   openingStock: 'Ouverture de l’inspection des stocks…',
   leave: 'Retour à la colonie',
-  inside: { spaceport: 'Dans le spatioport', warehouse: 'Dans l’entrepôt', depot: 'Dans le dépôt' },
+  inside: { spaceport: 'Dans le spatioport', warehouse: 'Dans l’entrepôt', depot: 'Dans le dépôt', waterworks: 'Dans la station d’eau' },
   fold: 'Replier le panneau',
   unfold: 'Afficher le panneau',
   objects: 'Objets de la pièce',
@@ -96,6 +107,8 @@ const fr: typeof en = {
     store: 'Comptoir de la réserve : tout l’entrepôt',
     scale: 'Balance · stockage de la colonie',
     level: 'Plaque de niveau · voir l’amélioration',
+    recipe: 'Tableau de vannes · recette',
+    pace: 'Pupitre des pompes · rythme de production',
   },
   bank: (size, stored, capacity) => `Baies de taille ${size} : ${stored} en réserve, ${capacity} places`,
   itemBank: (stored, capacity) => `Articles : ${stored} en réserve, ${capacity} places`,
@@ -113,5 +126,13 @@ const fr: typeof en = {
     `La réserve dépasse ce que l’image peut montrer : ${[vehicles && `${vehicles} ${vehicles > 1 ? 'véhicules' : 'véhicule'}`, articles && `${articles} ${articles > 1 ? 'articles' : 'article'}`].filter(Boolean).join(', ')}. Le comptoir liste tout.`,
   sale: (n) => (n === 1 ? '1 véhicule est retenu pour une vente. Le comptoir le liste.' : `${n} véhicules sont retenus pour une vente. Le comptoir les liste.`),
   unread: 'La liste des véhicules au sol n’est pas arrivée. Les nombres sont justes.',
+  works: 'Des travaux sont en cours sur le bâtiment. La ligne est arrêtée jusqu’à la fin.',
+  refit: 'Les conduites sont changées pour une autre recette. La ligne est arrêtée en attendant.',
+  repair: 'Le bâtiment est en réparation. La ligne est arrêtée jusqu’à la fin.',
+  damaged: 'Le bâtiment est endommagé. La conduite qui fuit est derrière la barrière.',
+  paused: 'La ligne est en pause. Le rythme de production la relance.',
+  full: 'Le stockage de la colonie est plein. Les cuves n’ont plus de place pour un lot.',
+  missing: (goods) => `Une cuve vide retient la ligne. Il manque : ${goods}.`,
+  waterLine: (product, share) => `${product} · ${share} du plein rythme`,
 };
 export const interiorLabels = { en, fr };

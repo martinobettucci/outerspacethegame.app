@@ -1478,7 +1478,7 @@ export function BuildingPanel({
               label={siteName(lang, building)}
             />
           )}
-          <label className="ls-field production-workforce">
+          <label className="ls-field production-workforce" data-room-desk="shift">
             <span>
               {t.planet.workforce} <small>({formatPeople(lang, workforceAssigned)}/
               {formatPeople(lang, workforceAssignable)} {legends.assignedPlanetWide}</small>
@@ -1505,7 +1505,7 @@ export function BuildingPanel({
               formatted={formatPeople(lang, Math.min(crewLimit, Math.floor(workforce)))} />
           )}
           {illegalShift&&<small id={noticeId} className="shift-limit" role="alert">{legends.chooseUpTo} {formatPeople(lang, crewLimit)} {legends.wholeWorkers}</small>}
-          <label className="ls-field">
+          <label className="ls-field" data-room-desk="pace">
             <span>
               {t.planet.runPct} {runPct}{percentSign(lang)}
             </span>
@@ -1532,6 +1532,7 @@ export function BuildingPanel({
               <button
                 type="button"
                 className="ls-button ls-button--violet ls-button--block"
+                data-room-desk="recipe"
                 onClick={onRetool}
               >
                 <Gauge size={13} aria-hidden /> {t.planet.retool}

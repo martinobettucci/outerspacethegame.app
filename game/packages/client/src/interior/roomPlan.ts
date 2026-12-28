@@ -1,8 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 import {
   ALL_RESOURCE_IDS,
+  BUILDINGS,
+  FEED_DAYS,
   GEAR,
+  RECIPES,
   ROOM_CREW_STEPS,
   roomCrewSize,
   type ResourceId,
@@ -20,14 +24,15 @@ import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
 import { isStanding, portBerths } from '../scenes/berthPlan';
 import type { ColonyCraft } from '../scenes/colonyCraft';
 
-const roomKeys = ['spaceport', 'warehouse', 'depot'] as const;
+const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks'] as const;
 export type RoomKey = (typeof roomKeys)[number];
-type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>;
+type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
+  & Partial<Pick<PlanetBuilding, 'recipe' | 'limiting' | 'runPct'>>;
 /** A first construction site has no inside yet. */
 export const hasInterior = (b: Pick<Site, 'key' | 'status' | 'upgradeTo'>) =>
   roomKeys.some((key) => key === b.key) && isStanding(b);
 
-export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level';
+export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' | 'recipe' | 'pace';
 /** What the selection of an object opens. Every one of these already exists. */
 export type Action =
   | { open: 'ship'; ship: ShipView }
@@ -53,7 +58,24 @@ export type RoomNote =
   | { say: 'shared' | 'sharedDepot' | 'unstaffed' }
   /** More is stored than this building has places: the picture shows a part. */
   | { say: 'beyond'; vehicles: number; articles: number }
-  | { say: 'sale'; count: number };
+  | { say: 'sale'; count: number }
+  | { say: 'works' | 'refit' | 'repair' | 'paused' | 'full' | 'damaged' }
+  | { say: 'missing'; goods: ResourceId[] };
+
+export type WaterRecipe = 'water' | 'heavy_water';
+export type WaterState = 'works' | 'refit' | 'repair' | 'closed' | 'unstaffed' | 'paused' | 'missing' | 'full' | 'running';
+/** What the hall of the water plant shows, apart from its objects. */
+export interface WaterFacts {
+  recipe: WaterRecipe;
+  state: WaterState;
+  /** The structure is hurt and still stands. */
+  damaged: boolean;
+  /** From 0 to 1, the same as on the surface. */
+  pace: number;
+  /** In the order of the vessels. `share` is the height of the glass. */
+  feeds: { resource: ResourceId; share: number; short: boolean }[];
+  product: { resource: ResourceId; share: number };
+}
 export interface RoomPlan {
   /** Identity of the building: its crew keeps the same habits. */
   id: string;
@@ -67,6 +89,7 @@ export interface RoomPlan {
   climate: PlanetDetail['climate'];
   /** The scale reads the whole world, in tonnes, including market pools. */
   storage?: { used: number; cap: number; pooled: number; free: number };
+  water?: WaterFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }
@@ -80,6 +103,8 @@ export interface RoomState {
   vehicles: readonly FreightVehicle[] | null;
   /** The last reading of the vehicles failed. */
   unread?: boolean;
+  /** How fast the building works on the surface view, from 0 to 1. */
+  load?: number;
 }
 
 export const crewShown = roomCrewSize;
@@ -105,7 +130,7 @@ function eighths(at: number[]): [number, number, number] {
   return out as [number, number, number];
 }
 
-const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'press', 'shift'], warehouse: ['store', 'shift'], depot: ['scale', 'shift', 'level'] };
+const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'press', 'shift'], warehouse: ['store', 'shift'], depot: ['scale', 'shift', 'level'], waterworks: ['shift', 'recipe', 'pace', 'level'] };
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
   desksOf[key]
@@ -194,9 +219,9 @@ function warehouse({ building, planet, craft, gear, vehicles, unread }: RoomStat
   return { objects: [...objects, ...deskObjects('warehouse', building.status === 'active')], notes };
 }
 
-/** A service total belongs to all depots. Only the hands assigned here, less
- * absences on this shift, work this line. All crews have the world's mix. */
-function depot({ building: b, planet: w }: RoomState) {
+/** Who is at work in this building. Only the hands assigned here, less the
+ * absences on this shift. All crews have the world's mix. */
+function onDuty({ building: b, planet: w }: RoomState) {
   const { condition, service } = b;
   const open = b.status === 'active' && !condition?.abandoned && condition?.hp !== 0 &&
     condition?.repairDueAt == null && w.hibernation?.mode !== 'sealed';
@@ -207,8 +232,14 @@ function depot({ building: b, planet: w }: RoomState) {
   const trained = shift?.assigned ? Math.max(0, 1 - shift.attending / shift.assigned) : 1;
   const staffed = shift?.assigned ? Math.min(1, shift.actives / shift.assigned) : 1;
   const present = Math.min(b.workforce * trained, b.workforce * staffed - (service?.standby ?? 0));
-  const nobody = w.population === 0 || workers?.every((n) => n <= 0) || service?.present === 0;
-  const crew = open && !nobody ? crewCount({ ...b, workforce: present }) : 0;
+  const nobody = w.population === 0 || workers?.every((n) => n <= 0) || service?.present === 0 || b.limiting === 'no_team';
+  return { open, crew: open && !nobody ? crewCount({ ...b, workforce: present }) : 0, folk: eighths(workers ?? []) };
+}
+const canRise = ({ building: b, planet: w }: RoomState) =>
+  !b.works && b.level < Math.min(3, w.tech?.maxLevel[b.key] ?? 3);
+
+function depot(state: RoomState): Reading {
+  const { planet: w } = state, { open, crew, folk } = onDuty(state);
   const used = w.storageUsedT ?? 0, cap = w.storageCapT ?? 0, pooled = w.storagePooledT ?? 0;
   const storage = { used, cap, pooled, free: Math.max(0, cap - used) };
   const notes: RoomNote[] = [];
@@ -216,18 +247,52 @@ function depot({ building: b, planet: w }: RoomState) {
   if (!open) notes.push({ say: 'closed' });
   else if (!crew) notes.push({ say: 'unstaffed' });
 
-  const level = !b.works && b.level < Math.min(3, w.tech?.maxLevel.depot ?? 3);
-  const objects = deskObjects('depot', open).filter((o) => o.kind !== 'desk' || o.desk !== 'level' || level);
+  const objects = deskObjects('depot', open).filter((o) => o.id !== 'desk-level' || canRise(state));
   for (const resource of ALL_RESOURCE_IDS) {
     const amount = Math.max(0, w.stock?.[resource]?.amount ?? 0);
     objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount, action: { open: 'stock', resource } });
   }
-  return { storage, objects, notes, crew, active: open && crew > 0, folk: eighths(workers ?? []) };
+  return { storage, objects, notes, crew, active: open && crew > 0, folk };
+}
+
+/** Its recipe says what comes in and what goes out, its site what stops it. */
+function waterworks(state: RoomState): Reading {
+  const { building: b, planet: w } = state, { open, crew, folk } = onDuty(state);
+  const recipe: WaterRecipe = b.recipe === 'heavy_water' ? 'heavy_water' : 'water', { inputs: needs, outputs } = RECIPES[recipe];
+  const batches = BUILDINGS.waterworks.batchesPerDayByLevel![Math.min(3, Math.max(1, b.level)) - 1]!;
+  const held = (r: ResourceId) => Math.max(0, w.stock?.[r]?.amount ?? 0);
+  const limit = b.limiting ?? 'ok', wants = limit.startsWith('input:') ? limit.slice(6) : null;
+  const works = b.works || b.status === 'constructing' || b.status === 'demolishing';
+  const waterState: WaterState = b.status === 'retooling' ? 'refit' : works ? 'works' : b.condition?.repairDueAt != null ? 'repair'
+    : !open ? 'closed' : !crew ? 'unstaffed' : b.runPct === 0 || limit === 'paused' || limit === 'stopped' ? 'paused'
+    : wants ? 'missing' : limit === 'storage_full' ? 'full' : 'running';
+  const goods = Object.keys(needs) as ResourceId[], product = Object.keys(outputs)[0] as ResourceId;
+  // Hydrogen, or water, stands on the left as in the plan of the hall.
+  const feeds = goods.map((resource) => ({
+    resource, short: waterState === 'missing' && (wants === resource || held(resource) <= 0),
+    share: Math.min(1, held(resource) / (needs[resource]! * batches * FEED_DAYS)),
+  }));
+  const free = Math.max(0, (w.storageCapT ?? 0) - (w.storageUsedT ?? 0)), made = held(product);
+  // A starved line may still turn slowly on what arrives.
+  const pace = open && crew ? Math.min(1, Math.max(0, state.load ?? 0)) : 0;
+  const { hp, maxHp } = b.condition ?? {};
+  const damaged = waterState !== 'repair' && hp !== undefined && maxHp !== undefined && hp < maxHp;
+  const notes: RoomNote[] = [];
+  if (waterState === 'missing') notes.push({ say: 'missing', goods: feeds.filter((f) => f.short).map((f) => f.resource) });
+  else if (waterState !== 'running') notes.push({ say: waterState });
+  if (damaged) notes.push({ say: 'damaged' });
+  const objects: RoomObject[] = deskObjects('waterworks', open).filter((o) => o.id !== 'desk-level' || canRise(state));
+  for (const resource of [...goods, product])
+    objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: held(resource), action: { open: 'stock', resource } });
+  return {
+    water: { recipe, state: waterState, damaged, pace, feeds, product: { resource: product, share: made ? made / (made + free) : 0 } },
+    objects, notes, crew, active: open && crew > 0, folk,
+  };
 }
 
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk'>>;
-const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot };
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water'>>;
+const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,
     key = building.key as RoomKey;

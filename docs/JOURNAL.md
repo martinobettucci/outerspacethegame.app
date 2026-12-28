@@ -12797,3 +12797,34 @@ at work the next rate is zero. The 3,250 shared, 4,058 server and
 configuration checks pass. A review of the 1,986 voice transcripts
 finds no claim to correct. The database runs, the two played journeys,
 picture review, listening and the whole campaign remain open.
+
+## 2026-12-28 · Composition of the water hall (O1.59)
+
+The second building of the register opens after the depot. Decisions:
+
+- **A hall, not the section.** O1.105 already opens the machines. The room
+  shows the same parts whole, from a person's height, with their glasses.
+- **Left to right.** Feeds, aqueduct, beds, pumps, tanks, arm. The loading
+  bay always stands at the right end and each wing goes in before it, so
+  the places of level one never move.
+- **One pace.** The room reads the load of the surface view. A second
+  formula would let the two pictures disagree.
+- **Glasses.** A feed is read in days of work because the stock has no quota
+  per good. Five days is a full glass [TUNE]. The product is read against
+  the free room of the world, since a full store is what stops the line.
+- **Rebuild or move.** Pace and stock change several times a minute and
+  move parts in place. Recipe, works, refit, repair and damage change the
+  parts themselves.
+- **Three deeds for all.** Rake, hose and valve join the kit, not this room,
+  because the farm, the mine and the refineries need them too.
+- **Each desk has its own control.** The panel already holds the pace, the
+  crew, the recipe key and the level key in one section. The room names
+  them for `showDesk` and adds no control of its own.
+- **A stop keeps its hall.** Pause, empty feed and full store change lamps
+  and glasses only. Building the room again would put every machine back to
+  its first position at the moment when the player looks at it. Four lamps
+  exist at all times and one is shown.
+- **Five days live in the shared rules.** The hall and the Codex read the
+  same `FEED_DAYS`, so the page cannot promise another glass.
+- **No crew during a repair.** The depot closes in the same case. The
+  barrier, the clamp and the beacon tell it without inventing hands.
