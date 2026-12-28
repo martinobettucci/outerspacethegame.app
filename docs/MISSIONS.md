@@ -28,6 +28,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/artificial-land-u/MISSION.md` | `artificial-land` (O5.40, terre artificielle et plans étrangers) | livrée, à intégrer |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/exchange-table-u/MISSION.md` | `exchange-table` (O3.16, la table d’échange entre deux capitaines) | livrée à 20 h 19, à intégrer |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/meeting-attack-u/MISSION.md` | `meeting-attack` (O3.17, attaquer l’autre flotte à une rencontre), base e4bd8521 (table d’échange à publier) | en cours, lancée le 28/12 à 21 h 12, prévue 75 min |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-follow-name-u/MISSION.md` | `oc-follow-name` (O1.98, le nom lu de la touche de suivi contient son mot visible) | en cours, lancée le 28/12 à 21 h 16, prévue 5 min |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
