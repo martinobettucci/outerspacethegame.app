@@ -27,7 +27,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/forged-loss-u/MISSION.md` | `forged-loss` (O5.39, l’usure des Forgés lisible sur chaque écran) | livrée, à intégrer |
 | `scripts/opencode-sandbox`, DeepSeek V4.1 Flash, gratuit (Gemini Flash Lite en cas de refus) | `.tmp/claude/ds-stale-tests-u/MISSION.md` | `ds-stale-tests` (registre, quatre essais en base devenus faux : continuity, retool, courseLeg, courseSecrecy) | en cours sur Sonnet au forfait (Gemini refusé) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/meeting-u/MISSION.md` | `meeting` (O3.15, convenir d’un rendez-vous et y aller avec le vaisseau commandant) | livrée, à intégrer |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/gm-transfer-facts-u/MISSION.md` | `gm-transfer-facts` (préparation O3.16, relevé des transferts existants) | livrée, à relire |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/water-room-u/MISSION.md` | `water-room` (O1.59, intérieur de la station de pompage) | en cours |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/artificial-land-u/MISSION.md` | `artificial-land` (O5.40, terre artificielle et plans étrangers) | en cours |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/furnace-machines-u/MISSION.md` | `furnace-machines` (O1.91 et O1.94, cinq usines ouvertes et animées) | en cours |
@@ -302,6 +301,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `weather-ground` (O1.104) | Astra 6.3, persistant | forfait Codex | 1 h 23 | forfait | retouchée : gouttes trop serrées sur la mer, contrôle du cadre au téléphone |
 | 28/12 | `radar-ships` (O2.55) | Astra 6.3, persistant | forfait Codex | 1 h 23 | forfait | retouchée : trois lectures ramenées à l’horloge du jeu, un essai corrigé |
 | 28/12 | `announcements` (O3.14) | Astra 6.3, persistant | forfait Codex | 1 h 06 | forfait | retouchée : migration retour déplacée, lignes de biens écrasées, Communications en une colonne au téléphone ; code et essais bons du premier coup |
+| 28/12 | `gm-transfer-facts` (O3.16) | Gemini 3.5 Flash Lite | OpenCode | 5 min | gratuit | refusée : « introuvable » partout, alors que le séquestre des enchères existe |
 
 ## Preuves du coordinateur
 
