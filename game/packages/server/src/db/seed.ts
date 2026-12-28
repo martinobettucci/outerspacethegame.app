@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 (accessories that the demo worlds can learn) */
@@ -31,6 +32,7 @@ import { config, refuseDeployedAccounts } from '../config.js';
 import { createPool } from './pool.js';
 import { runMigrations } from './migrate.js';
 import { registerPlayer } from '../services/players.js';
+import { postAnnouncement } from '../services/announcements.js';
 import { setInnateOffers } from '../services/market.js';
 import { setFuelRates } from '../services/fuelRates.js';
 import { placeBuilding, planetDetail, setBuildingSettings } from '../services/planets.js';
@@ -191,6 +193,13 @@ export async function seed(databaseUrl?: string): Promise<void> {
           { timeScale: config.TIME_SCALE });
         await setBuildingSettings(pool, result.playerId, result.spawn.starterPlanetId, buildingId, { workforce: 2 });
         console.log(`Seed : ${account.email} — télescope commandé avec 2 personnes (service réduit).`);
+      }
+      // Only new accounts post. A later seed respects withdrawal and expiry.
+      if (account.politics === 'industrialist') {
+        await postAnnouncement(pool, result.playerId, { kind: 'looking', good: 'fuel_cells', amount: 0.125, days: 3 });
+      }
+      if (account.politics === 'mercantile') {
+        await postAnnouncement(pool, result.playerId, { kind: 'offering', good: 'water', amount: 2, days: 7 });
       }
       // Le monde marchand de démonstration publie son hospitalité (GB §9)
       // via la VRAIE commande — le seed démontre chaque fonctionnalité (§8).

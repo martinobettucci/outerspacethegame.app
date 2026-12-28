@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
@@ -11,7 +12,7 @@
 /** These labels describe visible rules only. No account or map lookups. */
 export const diplomacyEn = {
   title: 'Comms & diplomacy',
-  lead: 'Hail a visible inhabited world or a ship you can see. A faction hail through a member’s world goes to the founder. The antenna in the command bar shows hails and charter invitations.',
+  lead: 'Hail a visible inhabited world or a ship you can see. You can also hail the author of a market announcement. A reply brings a copy into the channel. A faction hail through a member’s world goes to the founder. The antenna in the command bar shows hails and charter invitations.',
   signals: 'In Comms, open Signals. Ping back to start a private channel, or dismiss the hail. Only a reply establishes contact. The same pair can keep talking even at war.',
   typing: 'Use Enter to send and Shift + Enter for a new line. Drafts stay with their conversation while you switch tabs. Leaving Comms clears them.',
   tableTitle: 'Mediation tables',

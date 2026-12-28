@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
+/** @verifies docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
@@ -8,7 +10,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentProps, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { EXCHANGE_MIN_T, INSTANT_RETOOL_WINDOW_HOURS, KG_PER_TONNE, PORT_PROVISION_KG, PORT_MARGIN, PORT_MAX_DAYS, PORT_READING_DAYS, PORT_REDUCTION,
+import { ANNOUNCEMENT_DAYS, ANNOUNCEMENT_LIMIT, ANNOUNCEMENT_PAGE, EXCHANGE_MIN_T, INSTANT_RETOOL_WINDOW_HOURS, KG_PER_TONNE, PORT_PROVISION_KG, PORT_MARGIN, PORT_MAX_DAYS, PORT_READING_DAYS, PORT_REDUCTION,
   RETOOL_HOURS, WORK_KEPT_DAYS, type ExchangeBoard } from '@atg/shared';
 import type { View } from '../state';
 import type { Language } from '../i18n/terms';
@@ -79,6 +81,15 @@ describe('each topic leads to one titled part of its chapter', () => {
     expect(plain(chapter('exchange', lang))).toContain(HELP_TOPICS.portServices[lang]);
   });
 
+  it.each(LANGS)('reads announcement limits, mass and dates from the shared rules · %s', lang => {
+    const { count } = bookFor(lang);
+    const part = plain(chapter('exchange', lang).split('data-passage="announcements"')[1]!.split('<details')[0]!);
+    for (const n of [ANNOUNCEMENT_LIMIT, ANNOUNCEMENT_PAGE, KG_PER_TONNE]) expect(part).toContain(count(n));
+    expect(part).toContain(ANNOUNCEMENT_DAYS.map(n => count(n)).join(' · '));
+    for (const word of lang === 'fr' ? ['Connus', 'À portée', 'réponse', 'citation'] : ['Known', 'Reachable', 'reply', 'quote'])
+      expect(part).toContain(word);
+  });
+
   it('follows the order of the Market tabs', () => {
     const order = [...chapter('exchange', 'en').matchAll(/data-passage="(\w+)"/g)].map((m) => m[1]);
     const tabs = [
@@ -86,6 +97,7 @@ describe('each topic leads to one titled part of its chapter', () => {
       'recruit',
       'specialities',
       ...Object.values(PANEL_TOPICS).flatMap((page) => Object.values(page)),
+      'announcements',
     ];
     expect(order.filter((topic) => topic !== 'orders')).toEqual([...new Set(tabs)]);
     expect(order).toContain('orders');
@@ -225,6 +237,8 @@ describe('the station names the tab in use', () => {
     contacts: [], proposals: [], history: [], claims: [], positions: [],
   } as unknown as ExchangeBoard;
   const service: Service = (r) => {
+    if (r.path.startsWith('/exchange/announcements'))
+      return { body: { entries: [], open: 0, serverTime: new Date().toISOString() } };
     if (r.path.startsWith('/exchange')) return { body: board };
     if (r.path.includes('npcs')) return { body: { npcs: [] } };
     if (r.path.includes('census')) return { body: { perDay: 4, census: { takenAt: '2026-01-01T00:00:00Z', totals: {} } } };
@@ -265,6 +279,8 @@ describe('the station names the tab in use', () => {
         await check(topic);
       }
     }
+    await screen.press(screen.find('button', 'Announcements'));
+    await check('announcements');
     await screen.press(screen.find('button', 'Census'));
     await check('census');
   });

@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
+<!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
@@ -1303,3 +1304,26 @@ Stop writes and back up first. Apply API, worker and client together.
 The transaction in `migrations/return/158_radar_watch.sql` removes only
 this watch and its pending events. The ordinary report text remains.
 Restore the matching backup to recover preferences and structured fixes.
+
+### 160 — Market announcements (O3.14)
+
+`160_announcements.sql` creates `market_announcements`. Public UUIDs
+are independent of the indexed order of publication. The author index
+serves the open count and expiry cleanup. An entry has a direction,
+family, catalogue key, amount in tonnes or pieces and two real dates.
+Only the three allowed intervals qualify. The read excludes expired
+rows at the deadline. Withdrawn rows leave the table.
+
+`announcement_reach` keeps the last game day and one boolean per unordered
+pair of distinct player IDs, stored with the smaller ID first. No point, fleet, radius or
+secret is stored. The first reader advances the day under the unique key
+and finishes the answer in its transaction. The announcement ID has no
+part in that key.
+
+`pings` admits the announcement target without a body. Its structured
+quote and the copy in `messages` survive removal of the announcement.
+The ordinary text of a quoted message keeps a readable fallback.
+The return script in `migrations/return/160_announcements.sql` removes
+announcement pings, structured quotes, notices, readings and the ledger
+entry. Existing channels, plain messages and other hails survive. Restore
+a matching backup to recover discarded entries.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§5–8 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM_APP.md §14.95 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
@@ -56,12 +57,12 @@ html[data-picture="crt"] .ex-port__vessel::before {
 .market-screen .market-hero .ex-kicker { color:var(--ex-gold); }
 .market-screen .market-tabs {
   position:sticky;top:calc(-1 * var(--ex-padding));z-index:4;
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;
+  display:grid;grid-template-columns:repeat(6, minmax(0,auto));align-items:stretch;
   width:100%;max-width:none;gap:4px;padding:5px;margin:0 0 var(--ex-gap);
   border-radius:0 0 6px 6px;
 }
 .market-screen .market-tabs .ops-tab {
-  min-width:0;min-height:44px;padding:8px;
+  min-width:0;min-height:44px;padding:8px;white-space:normal;overflow-wrap:anywhere;
   color:var(--ex-copy);border-radius:3px;
   font:570 clamp(13px,1vw,15px)/1.3 var(--font-body);
 }
@@ -523,3 +524,81 @@ button.ex-armed>span:last-child{margin-inline-start:auto;color:var(--light-blue)
 .ex-switchboard {display:flex;align-items:center;gap:8px;min-width:0}
 .ex-switchboard>.ex-switch {flex:1 1 auto}
 .market-screen .ex-deck .ls-help-mark {width:44px;height:44px}
+
+/* Public board. The register follows the width of the market window,
+   even where the whole bridge scales as one on a phone. */
+.ex-announcements {container:announcement-board / inline-size}
+.ex-announcements .ex-heading>div {flex-wrap:wrap}
+.ex-announcements .ex-heading>p {max-width:none;color:var(--ex-copy)}
+.ex-announcements .ex-heading .ex-chip {max-width:100%;white-space:normal}
+.ex-announcements .ex-status {flex-wrap:wrap;margin:0}
+.ex-announcements .ex-status>span {flex-basis:16em}
+.ex-announcement-filters .ex-choice {flex:1 1 345px;max-width:510px}
+.ex-announcement-filters .ex-choice button {flex-basis:90px}
+.ex-announcement-filters p {font-size:13px}
+.ex-announcement-terms {
+  display:grid;gap:12px;min-width:0;align-items:start;
+  grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.35fr);
+}
+.ex-dialog .ex-announcement-terms {grid-template-columns:repeat(2,minmax(0,1fr))}
+.ex-dialog .ex-goods,.ex-announcement-terms:has(.ex-good-list) .ex-goods {grid-column:1/-1}
+.ex-announcement-terms:has(.ex-good-list) {grid-template-columns:repeat(2,minmax(0,1fr))}
+.ex-announcement-amount {display:flex;align-items:end;gap:8px;min-width:0}
+.ex-announcement-amount>label:first-child {flex:1}
+.ex-announcement-amount select {min-width:72px}
+.ex-announcement-amount input {font-family:var(--font-mono)}
+.ex-announcements .ex-good-pick {
+  justify-content:start;text-align:start;padding:6px 11px;white-space:normal;
+}
+.ex-good-pick>svg:last-child {margin-left:auto}
+.ex-good-pick[aria-expanded=true]>svg:last-child {transform:rotate(180deg)}
+.ex-good-list {
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(126px,100%),1fr));
+  align-items:stretch;gap:7px;min-width:0;max-height:min(350px,38dvh);overflow-y:auto;
+  padding:7px;background:var(--smoke);box-shadow:var(--well);border-radius:5px;
+  scrollbar-color:var(--ex-muted) var(--smoke);scroll-padding:8px;
+}
+.ex-good-list>button {
+  display:grid;align-content:center;justify-items:center;gap:5px;min-width:0;
+  white-space:normal;overflow-wrap:anywhere;padding:8px;border:0;border-radius:4px;
+  background:var(--cap);box-shadow:var(--raised);color:var(--ex-ink);cursor:pointer;
+}
+.ex-good-list>button[aria-selected=true] {
+  background:var(--latched);color:var(--ex-gold);box-shadow:inset 0 -2px var(--ex-gold),var(--raised);
+}
+.ex-good-list>button:active {box-shadow:var(--well)}
+.ex-announcements .announcement-picture {display:inline-flex;flex:none;justify-content:center}
+.ex-announcements .announcement-picture>img {object-fit:contain}
+.ex-announcements .ex-announcement {
+  display:grid;grid-template-columns:52px minmax(0,1.1fr) minmax(0,1fr) minmax(0,.8fr) auto;
+}
+.ex-announcement>div {min-width:0}
+.ex-announcement .ex-kicker[data-kind=looking] {color:var(--ex-gold)}
+.ex-announcement .ex-chip {margin-inline-start:6px}
+.ex-announcement small {display:block;margin-top:3px}
+.ex-announcement .ex-announcement-quantity {font:550 14px/1.5 var(--font-mono);color:var(--ex-cyan)}
+.ex-announcement .ex-time {color:var(--ex-copy)}
+.ex-row.ex-announcement>button {max-width:100%;justify-content:center;min-width:108px}
+@container announcement-board (max-width:740px) {
+  .ex-announcement-terms {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ex-goods {grid-column:1/-1}
+  .ex-announcements .ex-announcement {grid-template-columns:52px minmax(0,1fr) auto;gap:9px}
+  .ex-announcement>div:nth-of-type(2) {grid-column:2}
+  .ex-announcement .ex-time {grid-column:1/-1;grid-row:3}
+  .ex-row.ex-announcement>button {grid-column:3;grid-row:1/3}
+}
+@container announcement-board (max-width:470px) {
+  .ex-announcements .ex-announcement-terms {grid-template-columns:minmax(0,1fr)}
+  .ex-announcements .ex-announcement {grid-template-columns:52px minmax(0,1fr);padding:12px}
+  .ex-row.ex-announcement>button {grid-column:1/-1;grid-row:4;width:100%}
+  .ex-announcement .ex-chip {margin-inline:0}
+}
+@media (max-width:980px) {
+  .market-screen .market-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .market-screen.operations-page {scroll-padding-top:155px}
+}
+@media (max-width:540px) {
+  .market-screen .market-tabs .ops-tab {font-size:12px;gap:4px}
+  .ex-announcements .ex-dialog .ex-announcement-terms {grid-template-columns:minmax(0,1fr)}
+  .ex-announcements .ex-dialog .ex-submit>.ex-action {width:100%}
+}

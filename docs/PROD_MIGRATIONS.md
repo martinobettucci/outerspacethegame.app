@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
+<!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
@@ -143,6 +144,7 @@ aucun service déployé, aucun secret provisionné.
 | 157 | `157_dev_clock.sql` | Registre vide de l’horloge locale (O6.91). En préproduction et en production il reste vide. Vérifier le refus de la commande et l’absence du cadran. | 155 | Retirer la table si elle est vide. En développement, après utilisation, rétablir ensemble la sauvegarde et le code d’avant activation. |
 | 158 | `158_radar_watch.sql` | Veille radar privée, passages et rapports de Défense. Solder les événements, arrêter les écritures et sauvegarder. Livrer simulation, API et client ensemble. Vérifier le départ silencieux et les réglages des trois familles. | 003, 043, 061, 090, 140, 150 | À l’arrêt, appliquer `migrations/return/158_radar_watch.sql` et le code correspondant. Les textes restent. Restaurer la sauvegarde pour retrouver les choix et les positions structurées. |
 | 159 | `159_own_search_path.sql` | Les sauvegardes se remettent en place (O6.92, SCHEMA §159, DAT §14.178). Trois fonctions reçoivent leur chemin de recherche, aucune donnée ne change. Refaire ensuite une sauvegarde et la restaurer dans une base vide. Une sauvegarde prise entre 133 et 158 suit le détour du DAT §14.178. Aucune variable. | 133, 155 | `ALTER FUNCTION … RESET search_path` sur les trois fonctions. |
+| 160 | `160_announcements.sql` | Annonces, estimation par paire et citation dans les communications (O3.14). Livrer l’API et le client ensemble. Aucune variable supplémentaire. Vérifier la lecture hors port et la réponse à un appel. | 003, 043, 159 | Sauvegarder et arrêter les écritures. Exécuter `migrations/return/160_announcements.sql` en transaction puis remettre le code précédent. Les annonces, leurs appels et les estimations disparaissent. Les canaux gardent les citations sous forme de texte. |
 
 **Retrait de 153 avant usage**, écritures et simulation arrêtées. Vérifier
 l’absence de `ships.line_course` et de `bodies.line_toll` non nuls et de

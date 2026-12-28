@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2 | docs/GAME_BOOK.md §4/§25 | docs/DESIGN_GUIDE.md §13 | docs/DAT.md §14.104 */
 
 /** One circle of the sight of a captain: an owned sky, a telescope, a ship or a probe. */
@@ -13,7 +14,7 @@ const TOUCH = 1e-9;
 const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** The two points where the edges cross, or none. */
-function crossings(a: SightCircle, b: SightCircle): Point[] {
+export function circleCrossings(a: SightCircle, b: SightCircle): Point[] {
   const d = gap(a, b);
   if (d === 0 || d > a.radius + b.radius || d < Math.abs(a.radius - b.radius)) return [];
   const along = (d * d + a.radius ** 2 - b.radius ** 2) / (2 * d);
@@ -41,7 +42,7 @@ export function discSeen(centre: Point, radius: number, sight: readonly SightCir
   const covered = (p: Point) => circles.some((c) => gap(p, c) < c.radius - TOUCH);
   const rims = [disc, ...circles];
   return rims.every((rim, i) => {
-    const marks = rims.flatMap((other, j) => (i === j ? [] : crossings(rim, other)))
+    const marks = rims.flatMap((other, j) => (i === j ? [] : circleCrossings(rim, other)))
       .filter((p) => gap(p, disc) <= radius + TOUCH);
     if (marks.length) return marks.every(covered);
     const free = { x: rim.x + rim.radius, y: rim.y };

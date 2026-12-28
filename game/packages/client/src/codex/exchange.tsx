@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
@@ -16,7 +17,7 @@
 import { lineGuide } from '../i18n/lineStops';
 import { useState } from 'react';
 import { Scale } from 'lucide-react';
-import { clearSealedSale, validExchangeQuantity } from '@atg/shared';
+import { ANNOUNCEMENT_DAYS, ANNOUNCEMENT_LIMIT, ANNOUNCEMENT_PAGE, KG_PER_TONNE, clearSealedSale, validExchangeQuantity } from '@atg/shared';
 import { levelMark, term, titleTerm } from '../i18n/catalogue';
 import { useBook } from './language';
 import { fuelGuide } from '../i18n/fuelLimitLabels';
@@ -228,6 +229,12 @@ function ExchangeBody() {
       <p>{text.vehicles}</p>
       <Passage topic="positions" />
       <p>{text.shares}</p>
+      <Passage topic="announcements" />
+      <p>{text.announcements.post(ANNOUNCEMENT_DAYS.map(n => book.count(n)).join(' · '), book.count(ANNOUNCEMENT_LIMIT))}</p>
+      <p>{text.announcements.mass(book.count(KG_PER_TONNE))}</p>
+      <p>{text.announcements.find(book.count(ANNOUNCEMENT_PAGE))}</p>
+      <p>{text.announcements.reach}</p>
+      <p>{text.announcements.hail}</p>
       <details className="ls-codex-exact">
         <summary>{c.exactRuleToggle}</summary>
         <div className="ls-codex-exact__body">

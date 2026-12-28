@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
@@ -11,11 +12,10 @@ Execution contract for [O3](BACKLOG.md#O3) and P4. See [Game Book](GAME_BOOK.md)
 
 ## 1. Scope and authority
 
-A Sovereign manages owned worlds remotely. Foreign business is local to an
-owned vessel on site. The board projects only owned, visited and claim-linked
+A Sovereign manages owned worlds remotely. Foreign port business requires an
+owned vessel on site. The port board projects only owned, visited and claim-linked
 worlds. A former visitor with a claim sees its pickup point and their own
-property. Neither a system-wide order book nor a list of unrelated traders is
-published. Planet access, permission, cargo space, ownership and quantities
+property. The public announcements in §13 carry no port, inventory or order book. Planet access, permission, cargo space, ownership and quantities
 are rechecked together in each server transaction. A ban or war stops new
 business. A guest with both ally status and a share may browse public
 warehouses from orbit. Actual barter needs the named ship still at the dock.
@@ -227,7 +227,8 @@ outstanding bids, uncollected fungible claims and physical pools once each.
    Conquest, extinction, building loss and owner changes call the custody
    routines inside their existing transactions. Settlements that lose
    authority roll back their effects before refunding.
-3. The Market rail keeps Census and Recruitment. Trading presents a port,
+3. The Market rail includes Census, Recruitment and Announcements (§13).
+   Trading presents a port,
    actual ships, displayed inventory, direct swaps, pool depth, market terms
    and proposals. Auctions presents owned and available lots, time, bond,
    seller disclosures and acquisition. Claims presents property awaiting
@@ -763,13 +764,40 @@ does a poor newcomer still find a way home.
 
 ## 13. Announcements and trade in person (O3.14)
 
-Approved by the owner on 2026-12-28 (OWNER_DIRECTIVES). Not coded yet. Units O3.14 to O3.17.
+Approved on 2026-12-28 (OWNER_DIRECTIVES). O3.14 serves the board and first contact.
 
-**Announcement.** The market has a place for announcements, read by everyone in the universe. One names a good, an amount and a mandatory expiry. It is « looking for » or « offering ». A reader opens a chat from it.
+**Announcement.** Every captain can read and write in Market → Announcements
+without a port, market or ship. Choose « looking for » or « offering », one
+resource, freight item, accessory, ship part, printed schema or packed ground
+vehicle, its amount and a lifetime of 1, 3 or 7 real days [TUNE]. At most
+five can be open at once [TUNE]. The author may withdraw at any time. At
+expiry the notice leaves immediately, even during a game pause. No free
+text, stock check, reservation, deposit or obligation. No whole ships.
 
-**Filters.** They combine: « known » (visible in my radar), « reachable », and any resource, item, accessory or schema. « Reachable » answers yes or no, and never shows where the other is, not even roughly.
+**Reading.** The public entry gives the author, faction, pictured good,
+quantity and remaining time. It never gives a location, even roughly.
+Use kg below a tonne, T from a tonne and whole counts for objects.
+Combine direction of trade, family or exact good, own notices, Known and
+Reachable. Known needs a world or visible hull in the reader's radar now.
+A contact record or a shared planet alone does not count. The two sight
+and range filters act on each page, so an empty page can have a next page.
 
-**Reachable.** Yes when a point allowed for a meeting lies within the there-and-back range of one fleet of each captain. The range is that of the weakest ship, for its fuel and its food. The answer is worked out once per game day, with a small secret error fixed for the pair, so that nobody can find a position by asking repeatedly.
+**Reachable.** Between two different captains, one fleet each must be able
+to fly to the same point in deep space and back on the fuel and supplies
+aboard. The weakest member limits the fleet. The point must be in at least
+one captain's radar. The server keeps one yes or no for the pair for the
+game day, with a small secret error fixed for that pair. The filter only
+selects rows. There is no bearing, distance, proposed point or reason for
+a miss. It is an estimate, never permission to fly.
+
+**First contact.** The reader hails the author from a live notice. A reply
+opens or reuses the ordinary conversation with a copy of the notice as
+sent, even after expiry or withdrawal. A ban on either side or hostilities
+block that contact. The limits and silence of DIPLOMACY §1 apply.
+
+### 13.1 Further units O3.15 to O3.17
+
+The following rules describe the meeting, table and attack still to come.
 
 **The meeting.** In the chat, the announcer proposes a point, a date and a maximum number of ships. The other accepts or proposes another, and the roles turn round until both accept. The point is in deep space and inside the radar of one of the two. The one who proposes picks it inside their own radar, probes included. Each sends a fleet that holds their commander ship. The maximum applies to the ships that dock; others may lurk nearby.
 

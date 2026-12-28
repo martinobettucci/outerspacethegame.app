@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§5–8 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /* @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
@@ -499,3 +500,13 @@
   .dip-screen button[aria-selected=true], .dip-screen button[aria-pressed=true],
   .dip-seals label[data-active] { outline: 2px solid Highlight; outline-offset: -4px; }
 }
+
+.dip-screen .dip-announcement {
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;
+  min-width:0;padding:7px;box-shadow:var(--well);border-radius:4px;
+  color:var(--text-primary);background:var(--smoke);overflow-wrap:anywhere;white-space:normal;
+}
+.dip-announcement > span:last-child {display:grid;min-width:0;gap:3px}
+.dip-announcement time {font:500 12px/1.4 var(--font-mono);color:var(--text-secondary)}
+.dip-receipt:has(.dip-announcement) {flex-wrap:wrap}
+.dip-receipt:has(.dip-announcement) .dip-contact {flex:1 1 190px}

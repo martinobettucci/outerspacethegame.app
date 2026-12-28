@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
+<!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
@@ -387,8 +388,8 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   world; "Transfer fuel" mini-form (target select limited to own hulls
   within 1 pc + units + accent Transfer) on tank-bearing hulls.
 - **Market screen: Census tab** — Market rail
-  entry opens a tabbed screen: Census, Recruitment, Trading,
-  Auctions and Claims. Census = meta line (snapshot timestamp + "4× per game day"),
+  entry opens Census, Recruitment, Trading, Auctions, Claims and
+  Announcements. Census = meta line (snapshot timestamp + "4× per game day"),
   the canon-rule chip ("Global totals only — per-planet breakdowns are
   never published", violet chip), and a semantic <table> (th scope,
   row headers) of the FULL resource catalog grouped by tier — zeros
@@ -1759,7 +1760,7 @@ None since 2026-12-26.
 | Login and refused login | Site home | screens/LoginScreen.tsx |
 | Credits (§14.131) | Login screen or Bridge settings > Credits | credits/CreditsKey.tsx |
 | Registration, politics cards, refused registration | Login > No account | screens/LoginScreen.tsx |
-| Market: Census, Recruitment, Trading, Auctions, Claims | Rail > Market | screens/MarketScreen.tsx, exchange/* |
+| Market: Census, Recruitment, Trading, Auctions, Claims, Announcements | Rail > Market | screens/MarketScreen.tsx, exchange/* |
 | Fuel rates of a port, and the plate that pays the missing part in fuel | Market > Trading > Fuel rates; a price, gate, charter or report short of the asked good | exchange/FuelRates.tsx, payment/FuelTender.tsx |
 | Recruit pod reveal (seen with sample answers only) | Market > Recruitment > Open pod | screens/MarketScreen.tsx:316 |
 | Comms: Signals and conversation | Comms > Signals | diplomacy/Signals.tsx, Conversation.tsx |
@@ -3121,3 +3122,23 @@ lists the instruments by kind with individual and group controls. Show
 off, on, mixed groups, inactive instruments, waiting for confirmation,
 refusal and retry in words. Keep controls at least 44 px across and high.
 Use the same readings on a phone and with reduced motion.
+
+### 14.179 · Announcements in Market (O3.14)
+
+The Market rail opens Announcements independently of the port and vessel
+selectors. Keep the hardware keys, selected tab, arrow keys, Home and End.
+A line tells every reader that posting is public and reserves nothing.
+Show the number of open notices and the limit. Keep a direct way to post,
+filter, reset, change page, refresh and reach the market guide.
+
+Each row pairs the picture with the full name and grade, request or offer,
+amount, author, faction and one real countdown. No chart action or
+location. The author sees Withdraw, other readers see Hail. Use one market
+dialog for review, correction, signature and refusal. Keep a previous
+reading on a failed refresh, mark it and offer a retry. Distinguish an
+empty board from an empty filtered page. Remove expired entries without
+moving focus away from a surviving control or reading every tick aloud.
+
+Use the same picture and translated terms in Comms. Long names wrap and
+controls reflow with the available width. Check keyboard, touch and both
+languages at 1440, 1152 and 390 pixels.

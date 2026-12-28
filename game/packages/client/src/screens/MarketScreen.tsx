@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
@@ -28,6 +29,7 @@ import {
   Database,
   Gavel,
   LockKeyhole,
+  Megaphone,
   PackageCheck,
   PackageOpen,
   ScanLine,
@@ -48,13 +50,15 @@ import '../styles/operations.css';
 import { CrewPortrait } from '../components/CrewPortrait';
 import { ResourceIcon } from '../components/InventoryVisuals';
 import { FirstMineNotice } from '../components/FirstMineNotice';
+import { Announcements } from '../exchange/Announcements';
+import { announcementLabels } from '../i18n/announcementLabels';
 import { ExchangeDeck } from '../exchange/ExchangeDeck';
 import { usePortText } from '../exchange/portText';
 
 import type { MarketPage } from '../exchange/desk';
 import { HelpMark, useStationTopic } from '../codex/help';
 
-type Section = 'census' | 'recruit' | MarketPage;
+type Section = 'census' | 'recruit' | 'announcements' | MarketPage;
 const TIER_ORDER: ResourceTier[] = ['basic', 'crystal', 'refined', 'propulsion', 'salvage'];
 
 type CensusState =
@@ -87,12 +91,13 @@ const legends = bridgeLabels[lang];
     { id: 'trading', title: t.market.tradingTab, icon: ArrowLeftRight },
     { id: 'auctions', title: t.market.auctionsTab, icon: Gavel },
     { id: 'claims', title: copy.claims, icon: PackageCheck },
+    { id: 'announcements', title: announcementLabels[lang].title, icon: Megaphone },
   ] as const;
   const { me, view, setView } = useAppState();
   const from = view.kind === 'market' ? view.returnShipId : undefined;
   const [tab, setTab] = useState<Section>(view.kind === 'market' && view.tab || 'census');
   // The exchange tabs report their own inner tab.
-  useStationTopic(tab === 'census' || tab === 'recruit' ? tab : null);
+  useStationTopic(tab === 'census' || tab === 'recruit' || tab === 'announcements' ? tab : null);
   const [opening, setOpening] = useState(false);
   const surface = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<CensusState>({ kind: 'loading' });
@@ -213,7 +218,8 @@ const legends = bridgeLabels[lang];
       )}
 
       <div className="market-content">
-        {tab !== 'census' && tab !== 'recruit' && <ExchangeDeck page={tab} onPage={setTab} />}
+        {tab === 'announcements' && <Announcements />}
+        {tab !== 'census' && tab !== 'recruit' && tab !== 'announcements' && <ExchangeDeck page={tab} onPage={setTab} />}
         {tab === 'recruit' && (
           <section aria-label={t.market.recruitTab} className="recruit-workspace">
             <div className="recruit-intro ops-panel">

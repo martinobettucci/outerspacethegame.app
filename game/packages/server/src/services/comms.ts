@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DIPLOMACY.md §1 | docs/SCHEMA.md §160 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§3 | docs/GAME_BOOK.md §4/§5/§23 | docs/DESIGN_GUIDE.md §15 | docs/MANUAL_PLAN.md §5. */
 import { notices } from '../messages/catalogue.js';
 import { retryStopped } from './orderTransaction.js';
-import { MESSAGE_HISTORY, MESSAGE_MAX_CHARS, type HailKind, type SignalDesk, type Transmission } from '@atg/shared';
+import { announcementLine, type AnnouncementQuote, MESSAGE_HISTORY, MESSAGE_MAX_CHARS, type HailKind, type SignalDesk, type Transmission } from '@atg/shared';
 import type pg from 'pg';
 import { CommandError } from './planets.js';
 import { visibleBodies } from './world.js';
@@ -23,6 +24,18 @@ export function sendPing(pool: pg.Pool, playerId: string, bodyId: string) {
   return sendHail(pool, playerId, 'planet', bodyId);
 }
 
+/** Apply the transponder's bilateral exclusion at both ends of a
+ * public contact. A refusal names neither a world nor a cause. */
+async function allowAnnouncement(c: pg.PoolClient, left: string, right: string) {
+  const { rowCount } = await c.query(
+    `SELECT 1 FROM hostilities WHERE player_a=$1 AND player_b=$2
+     UNION ALL SELECT 1 FROM planet_permits p JOIN bodies b ON b.id=p.body_id
+       WHERE p.banned AND ((b.owner_id=$1 AND p.guest_id=$2) OR (b.owner_id=$2 AND p.guest_id=$1))
+     LIMIT 1`, canonicalPair(left, right),
+  );
+  if (rowCount) throw new CommandError('forbidden', notices.announcementBlocked);
+}
+
 /** A faction is hailed through a visible member world. A ship hail carries
  * no bearing, owner name, manifest or location beyond the caller's intel. */
 export function sendHail(pool: pg.Pool, playerId: string, kind: HailKind, targetId: string) {
@@ -30,8 +43,16 @@ export function sendHail(pool: pg.Pool, playerId: string, kind: HailKind, target
     await lockSovereigns(client, [playerId]);
     let toPlayer: string | null;
     let label: string;
+    let announcement: AnnouncementQuote | undefined;
     const obscured = new CommandError('not_available', notices.noSignalRangeInstruments);
-    if (kind === 'ship') {
+    if (kind === 'announcement') {
+      const { hailTarget } = await import('./announcements.js');
+      const target = await hailTarget(client, targetId);
+      toPlayer = target.author;
+      announcement = target.announcement;
+      label = announcement.author;
+      await allowAnnouncement(client, playerId, toPlayer);
+    } else if (kind === 'ship') {
       const { visibleShipOwner } = await import('./combatIntel.js');
       toPlayer = await visibleShipOwner(client, playerId, targetId);
       label = 'Ship contact';
@@ -62,9 +83,9 @@ export function sendHail(pool: pg.Pool, playerId: string, kind: HailKind, target
     );
     if (rowCount) throw new CommandError('not_available', notices.hailAlreadyAwaitingTheirReply);
     const { rows } = await client.query(
-      `INSERT INTO pings(from_player,to_player,body_id,target_kind,target_label)
-       VALUES ($1,$2,$3,$4,$5) RETURNING id`,
-      [playerId, toPlayer, kind === 'ship' ? null : targetId, kind, label],
+      `INSERT INTO pings(from_player,to_player,body_id,target_kind,target_label,announcement)
+       VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
+      [playerId, toPlayer, kind === 'ship' || announcement ? null : targetId, kind, label, announcement ?? null],
     );
     return { pingId: String(rows[0]!.id), toPlayer };
   });
@@ -77,9 +98,10 @@ async function answerHail(client: pg.PoolClient, playerId: string, pingId: strin
     throw new CommandError('forbidden', notices.recipientAnswerHail);
   }
   if (ping.status !== 'sent') throw new CommandError('not_available', notices.hailAlreadyBeenHandled);
+  if (accept && ping.announcement) await allowAnnouncement(client, playerId, ping.from_player);
   await client.query('UPDATE pings SET status=$2,answered_at=now() WHERE id=$1',
     [pingId, accept ? 'answered' : 'ignored']);
-  return String(ping.from_player);
+  return { sender: String(ping.from_player), announcement: ping.announcement as AnnouncementQuote | null };
 }
 
 export function ignoreHail(pool: pg.Pool, playerId: string, pingId: string) {
@@ -90,13 +112,18 @@ export function ignoreHail(pool: pg.Pool, playerId: string, pingId: string) {
 
 export function pingBack(pool: pg.Pool, playerId: string, pingId: string) {
   return diplomaticCommand(pool, async (client) => {
-    const sender = await answerHail(client, playerId, pingId, true);
+    const { sender, announcement } = await answerHail(client, playerId, pingId, true);
     const { rows } = await client.query(
       `INSERT INTO channels (player_a,player_b) VALUES ($1,$2)
          ON CONFLICT (player_a,player_b) DO UPDATE SET player_a=EXCLUDED.player_a
          RETURNING id`, canonicalPair(sender, playerId),
     );
-    return { channelId: String(rows[0]!.id) };
+    const channelId = String(rows[0]!.id);
+    if (announcement) await client.query(
+      'INSERT INTO messages(channel_id,author,body,announcement) VALUES ($1,$2,$3,$4)',
+      [channelId, sender, announcementLine('en', announcement), announcement],
+    );
+    return { channelId };
   });
 }
 
@@ -112,7 +139,7 @@ export async function hailIndicator(db: Db, playerId: string) {
 
 export async function listComms(db: Db, playerId: string): Promise<SignalDesk> {
   const { rows: incoming } = await db.query(
-    `SELECT p.id,p.created_at,p.target_kind,pl.display_name AS from_name,
+    `SELECT p.id,p.created_at,p.target_kind,p.announcement,pl.display_name AS from_name,
             COALESCE(p.target_label,b.name) AS body_name, to_jsonb(banner) AS banner
        FROM pings p JOIN players pl ON pl.id=p.from_player
        LEFT JOIN bodies b ON b.id=p.body_id
@@ -122,7 +149,7 @@ export async function listComms(db: Db, playerId: string): Promise<SignalDesk> {
     [playerId],
   );
   const { rows: outgoing } = await db.query(
-    `SELECT p.id,p.status,p.created_at,p.target_kind,COALESCE(p.target_label,b.name) AS body_name
+    `SELECT p.id,p.status,p.created_at,p.target_kind,p.announcement,COALESCE(p.target_label,b.name) AS body_name
        FROM pings p LEFT JOIN bodies b ON b.id=p.body_id
       WHERE p.from_player=$1 ORDER BY p.created_at DESC,p.id LIMIT 20`, [playerId],
   );
@@ -135,10 +162,12 @@ export async function listComms(db: Db, playerId: string): Promise<SignalDesk> {
   );
   return {
     incoming: incoming.map((r) => ({
+      ...(r.announcement && { announcement: r.announcement }),
       id: r.id, fromName: r.from_name, bodyName: r.body_name, banner: asBanner(r.banner),
       createdAt: new Date(r.created_at).toISOString(), kind: r.target_kind,
     })),
     outgoing: outgoing.map((r) => ({
+      ...(r.announcement && { announcement: r.announcement }),
       id: r.id, status: r.status, bodyName: r.body_name,
       createdAt: new Date(r.created_at).toISOString(), kind: r.target_kind,
     })),
@@ -159,6 +188,7 @@ async function requireMember(db: Db, playerId: string, channelId: string) {
 
 export function transmissions(rows: pg.QueryResultRow[]): Transmission[] {
   return rows.reverse().map((r) => ({
+    ...(r.announcement && { announcement: r.announcement }),
     id: String(r.id), body: r.body, authorName: r.author_name, mine: r.mine,
     createdAt: new Date(r.created_at).toISOString(),
   }));
@@ -167,7 +197,7 @@ export function transmissions(rows: pg.QueryResultRow[]): Transmission[] {
 export async function listMessages(db: Db, playerId: string, channelId: string) {
   await requireMember(db, playerId, channelId);
   const { rows } = await db.query(
-    `SELECT m.id,m.body,m.created_at,p.display_name AS author_name,m.author=$2 AS mine
+    `SELECT m.id,m.body,m.announcement,m.created_at,p.display_name AS author_name,m.author=$2 AS mine
        FROM messages m JOIN players p ON p.id=m.author
       WHERE m.channel_id=$1 ORDER BY m.id DESC LIMIT $3`,
     [channelId, playerId, MESSAGE_HISTORY],

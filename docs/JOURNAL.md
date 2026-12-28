@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
+<!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
@@ -12653,3 +12654,26 @@ The type checks and build passed. The full unit runs passed 3,195 shared,
 16 player input checks passed. The fifteen database cases at both clock
 speeds, the six played views with two captains, picture review and the
 campaign remain with the coordinator. O2.55 stays open for this work.
+
+## 2026-12-28 · Announcements in the market (O3.14)
+
+Every captain can publish a dated request or offer, filter the public
+board and call an author. A reply quotes the original terms in the pair
+channel. No port or inventory is needed. The seed uses both directions.
+Migration 160 keeps the expiry on the wall clock and one private answer
+per pair and game day. The estimate uses the departure review and a
+common point in deep space inside either radar. EXCHANGE §13, DAT
+§14.179, SCHEMA §160, DESIGN_SYSTEM_APP §14.179 and MANUAL_PLAN §10.156.
+
+Types, build, 18,935 unit tests and 95 configuration checks pass.
+A moving reader receives one answer over 1,000 reads in a game day.
+The direction of the reading makes no difference on 12,000 skies.
+With in-memory rows for 2,000 announcements, 500 captains and 3,000
+probes, Reachable takes 4.80 ms for the first page and 110.42 ms for
+all 100 pages. The service calculates 499 pairs and issues at most
+nine data queries per page. These times exclude the database and network.
+
+The database cases at both speeds, the return of 160 and the six visits
+from login with two captains and picture review await integration.
+O3.14 stays open. Meetings, exchanges in person and attacks have their
+own units.

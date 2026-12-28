@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
+
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
 
 <!-- @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 -->
@@ -29,11 +31,14 @@
 
 ## [Non publié]
 
+- Dans le Marché, publiez ce que vous cherchez ou proposez et contactez les autres capitaines sans révéler votre position.
+
 - La carte montre les vaisseaux à portée de radar. Activez « Me prévenir » sur un monde, un vaisseau ou une sonde pour retrouver chaque entrée dans les rapports de Défense.
 
 - Voyez les rafales traverser les arbres et les cultures. Les flaques sèchent après la pluie, la neige fond sur les toits et le sable s’accumule contre les murs. Quand la mer se lève, les bateaux restent au port.
 
 - Ouvrez Machines pour voir les pompes et les filtres, descendre au fond de la mine, suivre les racines des cultures ou découvrir comment le soleil et le vent produisent des piles. Touchez une pièce pour comprendre son rôle.
+
 
 - En développement, ouvrez Durées pour accélérer la partie, la mettre en pause ou revenir à la vitesse de départ sans perdre vos travaux en cours.
 

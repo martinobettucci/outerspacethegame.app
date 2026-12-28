@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
+<!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 <!-- @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 -->
@@ -187,7 +188,7 @@ they have discovered.
 5. Movement, travel & fuel — chapter `flight`.
 6. Discovery & telescopes (systems only) — chapter `discovery` (§10.89).
 7. Governance & the personal ship — chapter `governance` (§10.89).
-8. Economy — chapters `exchange` and `bourse`. `exchange` covers census, recruitment, pairs, warehouse, proposals, hospitality, automatic orders, auctions, claims and pool shares, with one headed part per tab in tab order (§10.75).
+8. Economy — chapters `exchange` and `bourse`. `exchange` covers census, recruitment, pairs, warehouse, proposals, hospitality, automatic orders, auctions, claims, pool shares and announcements, with one headed part per tab in tab order (§10.75 and §10.156).
 9. Combat resolution — chapter `combat`.
 10. Getting started (first session flow) — the first watch, FIRST_HOUR.
 11. **Audio** (owner request 2026-07-24) — explains only what the player sees
@@ -749,7 +750,7 @@ In both languages the Buildings chapter explains how to change what a running bu
 | Market slots, automated pool, Pairs, market offers of a ship | Market: pairs |
 | Warehouse visibility | Market: warehouse |
 | Public warehouse offers of a ship, direct offers of a world | Market: proposals |
-| Census, Recruitment, Warehouse, Proposals, Auctions, Claims, Pool shares | Market: part of the same name |
+| Census, Recruitment, Warehouse, Proposals, Auctions, Claims, Pool shares, Announcements | Market: part of the same name |
 | Hospitality tab, hospitality form of a world, hospitality offers of a ship | Market: hospitality |
 | Automatic orders of a ship, at the port or at the helm | Market: automatic orders |
 
@@ -1309,3 +1310,13 @@ instructions show the private switch and group controls, initial and
 transferred settings, dormant instruments, the silent start, shared sight,
 friends, faction, handoffs, formation counts and the short quiet interval.
 Read the levels and duration from the shared rules.
+
+## 10.156 — Announcements in the market (O3.14)
+
+In both languages show where a captain without a market can ask for or
+offer a good, read its amount, choose a real lifetime, find and withdraw
+their own entries. Explain that the list is public, stock stays free and
+neither side owes anything. Distinguish current radar from the daily
+estimate of a common round trip. Explain sparse pages, expiry while open,
+a hail, silence, a reply and the lasting quote in Comms. Take the cap,
+lifetimes and mass boundary from shared.
