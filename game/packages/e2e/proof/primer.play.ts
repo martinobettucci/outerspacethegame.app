@@ -107,7 +107,7 @@ test('Charge the primer, read a two-speed trip, launch, turn on the way and dock
   await equipement.getByRole('spinbutton').click();
   await key('Control+a');
   await page.keyboard.type('6');
-  await equipement.getByRole('button', { name: /Lancer la fabrication et consommer les ressources en immobilisant la coque/ }).click();
+  await equipement.getByRole('button', { name: /Lancer le procédé et immobiliser le vaisseau/ }).click();
   await confirmSpend(page);
   await expect(equipement.getByText(/Accélération restante/)).toBeVisible({ timeout: 60_000 });
   await wheelTo(equipement.getByText(/Accélération restante/));

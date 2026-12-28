@@ -125,7 +125,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await shot('02-quote');
   await button('Lay the keel', yard).click();
   await confirmSpend(page);
-  await expect(yard).toContainText(/Under construction|Northlight/);
+  await expect(page.getByRole('region', { name: 'Hull · Northlight' })).toBeVisible();
   await wait(4900);
   await shot('03-keel');
   await key('Escape');
