@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DESIGN_GUIDE.md §10.1.1 | docs/DAT.md §14.151 | docs/MANUAL_PLAN.md §10.130 */
@@ -16,7 +17,7 @@ import { routeValue } from '../i18n/issuedNames';
 
 export const combatFr = {
   title: 'Défense et conquête',
-  lead: 'Ouvrez Défense pour repérer les forces à portée. Contacts assure la veille, Garnison gère les armes de chaque monde, Assauts permet de commander au sol et Rapports retrace les combats.',
+  lead: 'Ouvrez Défense pour repérer les forces à portée. Suivez les vaisseaux proches dans Contacts, un engagement en cours dans Combats, les armes du monde dans Garnison, le combat au sol dans Assauts et les échanges passés dans Rapports. Sur un écran étroit, descendez sous la liste pour lire la fiche de l’unité. Un grand tableau de dégâts défile de côté dans son cadre.',
   contacts:
     'Sélectionnez un vaisseau, puis une trace sur le radar ou un nom dans la liste. Appuyez plusieurs fois pour parcourir les vaisseaux au même endroit. Élargissez la carte pour voir les contacts lointains. Le cercle intérieur en surbrillance représente la portée réelle de vos armes.',
   theater:
@@ -97,7 +98,7 @@ export const combatFr = {
   armor: 'Réduction des dégâts par amélioration de blindage',
   ammoTitle: 'Munitions',
   ammo: (half: string, more: string) => `Une unité de garnison tire avec les matériaux des stocks du monde. Chaque tir prend du minerai, et le minerai seul donne ${half} de la puissance de feu. Avec le deuxième matériau de l’unité en stock, le tir donne ${more}. Avec le troisième, la pleine puissance. Un tir prend le meilleur des deux, jamais les deux. Sans minerai, l’unité ne tire pas : son tour passe à l’arme suivante, et un ordre manuel lui est refusé. L’hôte paie, même pour l’unité d’un allié. Les piles à combustible restent nécessaires au service.`,
-  ammoRead: 'Dans Garnison, sélectionnez une unité pour lire son feu actuel, les tirs possibles et le matériau qui le renforce. Les rapports de combat donnent les tonnes de chaque tir. Les ressources du monde indiquent ce que la garnison a tiré au dernier jour de jeu. Un allié lit la part de puissance et le matériau manquant de sa propre unité, jamais le stock de l’hôte.',
+  ammoRead: 'Dans Combats, choisissez une pièce et lisez ses munitions au-dessus de la carte du combat. La molette règle le zoom de la carte. Pour faire défiler la veille, placez le pointeur hors de la carte. Dans Garnison, sélectionnez une unité pour lire son feu actuel, les tirs possibles et le matériau qui le renforce. Les rapports de combat donnent les tonnes de chaque tir. Les ressources du monde indiquent ce que la garnison a tiré au dernier jour de jeu. Un allié lit la part de puissance et le matériau manquant de sa propre unité, jamais le stock de l’hôte.',
   ammoShots: 'Un tir au niveau 1. Un niveau supérieur consomme davantage, selon le coefficient ci-dessus.',
   ammoRow: (ore: string, mid: string, full: string, other: string, share: string) => `minerai ${ore} · ${mid} ${other} (${share}) ou ${full} ${other} (plein feu)`,
   shot: 'À chaque impact',

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
+/** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 | docs/MANUAL_PLAN.md §10.120 */
 /** @verifies docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 | docs/MANUAL_PLAN.md §10.120 */
 /** A waterworks is seen being built: four stages on the planet and in the
@@ -9,6 +11,7 @@ import { expect, test, type Browser, type Page, type TestInfo } from '@playwrigh
 import { planetTechAvailability } from '@atg/shared';
 import { awaken, VIEWS, type Lang } from './views';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
+import { openingReading } from './phoneReadings';
 
 const words = {
   en: {
@@ -168,6 +171,7 @@ async function reading(browser: Browser, info: TestInfo, view: (typeof VIEWS)[nu
   await s.press();
   for (const n of [0, 1, 2]) {
     await s.stage(n);
+    if (n === 0) await openingReading(page, s.plot, String(PLOT).padStart(2, '0'));
     await page.waitForTimeout(1500);
     await s.shot(`${n + 1}-panel`);
     const box = (await s.works.boundingBox())!;

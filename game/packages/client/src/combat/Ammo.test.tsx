@@ -1,8 +1,11 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
+/** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @verifies docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
-import { afterEach, describe, expect, it } from 'vitest';
-import type { GroundAmmo, UnitKey } from '@atg/shared';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { CombatBoard, GroundAmmo, UnitKey } from '@atg/shared';
 import { mountScreen } from '../testkit/liveScreen';
+import { EngagementWatch } from './fleet/EngagementWatch';
 import { AmmoLine, AmmoReadout, AmmoTag, shotBill } from './Ammo';
 
 let screen: Awaited<ReturnType<typeof mountScreen>> | null = null;
@@ -54,7 +57,7 @@ describe('The ammunition of one unit (O4.25)', () => {
       .toContain('Ore is missing to fire.');
   });
 
-  it('reads in one line under a battle, and prints a bill in the order of the goods', async () => {
+  it('reads in one line above a battle, and prints a bill in the order of the goods', async () => {
     const shown = await read(<AmmoLine kind="turret_light"
       ammo={{ power: 1, shots: 8, atPower: 8, missing: null }} />);
     expect(shown).toBe('Full fire · 8 shots left');
@@ -66,5 +69,43 @@ describe('The ammunition of one unit (O4.25)', () => {
     expect(await read(<AmmoTag ammo={{ power: 0.5, missing: null }} />)).toBe('Fire at 50%');
     expect(await read(<AmmoTag ammo={{ power: 0, missing: null }} />)).toBe('No ore');
     expect(await read(<AmmoTag ammo={undefined} />)).toBe('');
+  });
+});
+
+vi.mock('../state', () => ({ useAppState: () => ({ setView() {} }) }));
+// Keep the real watch, its selection and both banks. No drawing surface is needed.
+vi.mock('./fleet/fleetStage', () => ({ fleetStage: () => ({
+  pose() {}, update() {}, roster() {}, dispose() {},
+}) }));
+
+describe.each(['en', 'fr'] as const)('the opening watch · %s', (lang) => {
+  it.each([1, 3600])('reads the selected gun before the map and only its disclosed figures at ×%i', async timeScale => {
+    const nowMs = Date.now();
+    const board: CombatBoard = {
+      nowMs, timeScale, shieldUntil: 0, shieldVoided: false, primary: null,
+      receivedToday: 0, militaryAuthority: false, ships: [], contacts: [], worlds: [],
+      targets: [], operations: [], dumping: [], harvesting: [],
+      battles: [{
+        id: 'fire', mode: 'screen', side: 'attack', round: 1, nextAt: nowMs + 60000,
+        world: { id: 'bank', name: 'Velix', altitude: 'hover' }, ready: 'a',
+        ships: [], contacts: [], targets: [], ground: [
+          { id: 'a', key: 'turret_light', level: 1, hp: 100, ready: true,
+            ammo: { power: 1, shots: 8, atPower: 8, missing: null } },
+          { id: 'b', key: 'turret_light', level: 1, hp: 100, ready: false },
+        ],
+      }],
+    };
+    screen = await mountScreen(<EngagementWatch board={board} controls={{ busy: false, send() {}, confirm() {} }} />,
+      undefined, lang);
+    const line = '[data-testid="ammunition-line"]';
+    const order = screen.all(line + ', .fw-field, .fw-log');
+    expect(order.map(node => node.getAttribute('data-testid') ?? node.className))
+      .toEqual(['ammunition-line', 'fw-field', 'fw-log']);
+    expect(order[0]!.textContent).toBe(lang === 'fr' ? 'Plein feu · 8 tirs possibles' : 'Full fire · 8 shots left');
+    await screen.press(screen.all('.fw-bank.own .fw-hull')[1]!);
+    expect(screen.all(line)).toHaveLength(0);
+    await screen.press(screen.all('.fw-bank.own .fw-hull')[0]!);
+    expect(screen.all(line)).toHaveLength(1);
+    expect(screen.orders()).toEqual([]);
   });
 });

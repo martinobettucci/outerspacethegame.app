@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
+/** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
@@ -225,6 +227,17 @@ describe('PlanetSpends', () => {
       endsAt: null, returns: { ore: 10, carbon: 1.75 },
     };
     const asked = { kind: 'abandon', buildingId: 'b', workId: 'w1' } as const;
+
+    it('shortens the paid and returned columns without losing a positive return', async () => {
+      await open(asked, world({ status: 'constructing', works: { ...works,
+        taken: { ore: 0.329947, carbon: 0.0012 }, returns: { ore: 0.164973, carbon: 0.0006 } } }));
+      expect(rows().join(' ')).toContain('0.33 T');
+      expect(rows().join(' ')).toContain('less than 1 kg');
+      await screen.speak('fr');
+      expect(rows().join(' ')).toContain('0,165 T');
+      expect(rows().join(' ')).toContain('moins de 1 kg');
+      expect(screen.orders()).toEqual([]);
+    });
 
     it('shows what was taken and what comes back, and gives up the named work once', async () => {
       const { close, accepted } = await open(asked, world({ status: 'constructing', works }));

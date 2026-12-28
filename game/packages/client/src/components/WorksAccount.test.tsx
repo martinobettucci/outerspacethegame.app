@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
+/** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/DAT.md §14.143 | docs/MANUAL_PLAN.md §10.127 */
@@ -5,7 +7,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { WorkReading } from '../api';
 import { DurationProvider } from '../hooks/durations';
-import { StillWorks, WorksAccount } from './WorksAccount';
+import { startsWaitingText, takeAtPace } from '../unlock/WorksPrice';
+import { StillWorks, WorksAccount, WorksTakes, takenNow } from './WorksAccount';
 
 // One instant for the shared clock and for the readings.
 vi.hoisted(() => vi.useFakeTimers({ now: 1_800_000_000_000, toFake: ['Date'] }));
@@ -85,5 +88,47 @@ describe('the goods of a work under way', () => {
     expect(html).toContain('33% built');
     expect(html).not.toContain('role="timer"');
     expect(line(work({ state: 'held' }), 'fr')).toContain('À l’arrêt avec ce monde');
+  });
+});
+
+describe.each(['en', 'fr'] as const)('short readings in %s', lang => {
+  const kg = lang === 'fr' ? 'moins de 1 kg' : 'less than 1 kg';
+  const rounded = lang === 'fr' ? '0,33 T' : '0.33 T';
+
+  it.each([1, 3600])('keeps a gram in both accounts at ×%i and leaves the exact progress alone', scale => {
+    const w = work({ state: 'waiting', doneMs: 0, waitingFor: ['ore'], endsAt: null, price: { ore: 15, silicon: 1 },
+      taken: { ore: 0.329947, silicon: 0.999999 } });
+    for (const card of [<WorksAccount works={w} lang={lang} />, <WorksTakes good="ore" buildings={[]} orders={[w]} lang={lang} />]) {
+      const html = renderToStaticMarkup(<DurationProvider value={scale}>{card}</DurationProvider>);
+      const text = html.replace(/<[^>]*>/g, ' ').replace(/\s/gu, ' ');
+      expect.soft(text).toContain(rounded);
+      expect.soft(text).not.toMatch(/[.,]\d{4}/);
+    }
+    const silicon = renderToStaticMarkup(<WorksTakes good="silicon" buildings={[]} orders={[w]} lang={lang} />);
+    expect(silicon.replace(/\s/gu, ' ')).toContain(kg);
+    expect(takenNow(w, 'ore', 0)).toBe(0.329947);
+    expect(show(w, lang)).toContain('value="0.329947"');
+  });
+
+  it('keeps an exact kilo boundary after adding or reserving goods', () => {
+    const shortage = (need: number, have: number) => startsWaitingText({ short: [{ good: 'ore', need, have }] }, lang)!
+      .replace(/\s/gu, ' ');
+    const exact = shortage(0.1 + 0.2, 0.3 - 0.1);
+    expect(exact).toContain(lang === 'fr' ? '0,3 T' : '0.3 T');
+    expect(exact).toContain(lang === 'fr' ? '0,2 T' : '0.2 T');
+    const gram = shortage(0.300001, 0.199999);
+    expect(gram).toContain(lang === 'fr' ? '0,301 T' : '0.301 T');
+    expect(gram).toContain(lang === 'fr' ? '0,199 T' : '0.199 T');
+  });
+
+  it('separates zero, a trace and exactly a kilo in the quote and the rate', () => {
+    const pace = (n: number) => takeAtPace(n, HOUR, HOUR, lang).replace(/\s/gu, ' ');
+    expect(pace(0)).toMatch(/^0 T /);
+    for (const trace of [0.0000001, 0.000001, 0.000999]) expect(pace(trace)).toContain(kg);
+    expect(pace(0.001)).toContain(lang === 'fr' ? '0,001 T' : '0.001 T');
+    expect(pace(0.329947)).toContain(rounded);
+    const shortage = startsWaitingText({ short: [{ good: 'ore', need: 0.0011, have: 0.0006 }] }, lang)!;
+    expect(shortage.replace(/\s/gu, ' ')).toContain(kg);
+    expect(shortage.replace(/\s/gu, ' ')).toContain(lang === 'fr' ? '0,002 T' : '0.002 T');
   });
 });

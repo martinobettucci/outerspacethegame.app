@@ -53,11 +53,23 @@ async function assaults(b:Bridge) {
 async function number(b:Bridge,name:string,amount:number) {
   const box = station(b).getByRole('textbox',{name,exact:true});
   await reach(b,box);
+  await expect(box).toBeEditable();
   await b.page.keyboard.press('Control+a');
   await b.page.keyboard.type(String(amount));
   await expect(box).toHaveValue(String(amount));
 }
-async function sign(b:Bridge,done:string) {
+/** A game day lasts 72 seconds here. When it turns during a review the world
+ * recounts its people and the window asks for a new reading: a player closes
+ * it and opens the review `again` with the entry still in place. */
+async function sign(b:Bridge,done:string,again?:string) {
+  if (again) await expect(async () => {
+    if (await review(b).getByText(labels.changed).isVisible()) {
+      await b.page.keyboard.press('Escape');
+      await expect(review(b)).toBeHidden();
+      await reach(b,key(b,again));
+    }
+    await expect(confirm(b)).toBeEnabled({timeout:3_000});
+  }).toPass({timeout:30_000});
   await b.press(confirm(b));
   await expect(review(b)).toBeHidden();
   await expect(b.page.locator('.gd-notice')).toContainText(done,{timeout:20_000});
@@ -95,14 +107,14 @@ async function prepare(b:Bridge) {
   await inspect(b,b.page.locator('section.def'),'02-at-port');
   await b.page.keyboard.press('Enter');
   await expect(review(b)).toHaveAccessibleName(labels.confirmLoad);
-  await sign(b,labels.done.load);
+  await sign(b,labels.done.load,labels.action.load);
   await reach(b,key(b,labels.action.return));
   await expect(review(b)).toHaveAccessibleName(labels.confirmReturn);
   await expect(review(b)).toContainText(labels.returnHint);
   await inspect(b,review(b),'03-return');
-  await sign(b,labels.done.return);
+  await sign(b,labels.done.return,labels.action.return);
   await embark(b);
-  await sign(b,labels.done.load);
+  await sign(b,labels.done.load,labels.action.load);
   await expect(key(b,labels.action.return)).toBeEnabled();
 }
 

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
@@ -83,6 +84,7 @@ export function ReportDetail({ report, entries, choose, openShip, openGround }: 
         <Readout label={copy.round} icon={Clock3}>{report.round ?? '—'}</Readout>
       </div>
       {shot && <EncounterStage shot={shot} />}
+      <div className="def-report-frame" role="region" aria-label={copy.damage} tabIndex={0}>
       <table className="def-report">
         <caption>{copy.damage}</caption>
         <thead><tr><th>{copy.firedBy}</th><th>{copy.firedOn}</th><th>{copy.impact}</th>
@@ -112,6 +114,7 @@ export function ReportDetail({ report, entries, choose, openShip, openGround }: 
           </tr>)}
         </tbody>
       </table>
+      </div>
     </>}
     {events.length > 1 && <>
       <div className="def-actions">

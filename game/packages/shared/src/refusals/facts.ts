@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/DESIGN_SYSTEM_APP.md §5 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -27,9 +28,6 @@ const vocabulary = new Map([
   ['cold', 'froid'],
   ['hot', 'chaud'],
   ['obs', 'observation'],
-  ['cold_engine', 'moteur froid'],
-  ['hot_engine', 'moteur chaud'],
-  ['gas_engine', 'moteur à gaz'],
   ['cargo', 'soute'],
   ['fuel', 'carburant'],
   ['accessory', 'accessoire'],

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §§14.92, 14.99 */
 import type { PlanView } from './three/orbit';
 import type { Projected } from './three/surfaceRuntime';
@@ -8,7 +9,7 @@ const signTop = 84;
 /** Half a sign, and the margin it keeps to the sides and the foot of the picture. */
 const signAside = 30, signFoot = 14;
 
-type Frame = { width: number; height: number };
+type Frame = { width: number; height: number; header?: number };
 
 export function signPlace(at: Projected, frame: Frame, busy: boolean, pose: Pick<PlanView, 'yaw' | 'tilt'>) {
   // The numbered work plate keeps the mast. The sign stands above it.
@@ -24,7 +25,8 @@ export function signPlace(at: Projected, frame: Frame, busy: boolean, pose: Pick
   if (below || at.y + deep <= 0 || at.x + wide <= 0 || at.x - wide >= frame.width)
     return { x: at.x, y: below ? at.y : mast };
   // While any of its building shows, the sign is held inside the picture.
-  const y = Math.min(Math.max(signTop, mast), frame.height - signFoot);
+  const ceiling = frame.header === 0 ? signFoot : Math.max(signTop, (frame.header ?? 0) + signFoot);
+  const y = Math.min(Math.max(ceiling, mast), frame.height - signFoot);
   // Under the header of a short screen the sign comes down beside the
   // building, clear of the berths. A back row hidden there keeps its signs.
   const x = at.x - Math.max(0, Math.min(y - mast, (at.y - at.top) * .95));

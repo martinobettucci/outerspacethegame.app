@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -14,11 +15,10 @@ import { siteName } from '../i18n/genericMine';
 import { crewWords } from '../i18n/construction';
 import { percentText } from '../i18n/tradeLabels';
 import { formatPeople } from '../i18n/displayUnits';
-import { accountLabels } from '../i18n/accountLabels';
+import { accountLabels, workMass } from '../i18n/accountLabels';
 import { levelMark } from '../i18n/catalogue';
 import { ledgerLabels } from '../i18n/ledgerLabels';
 import { resourceName, type Language } from '../i18n/terms';
-import { tonnes } from '../unlock/unlockCopy';
 import { paceOf } from '../unlock/worksForecast';
 import { goodsList } from '../unlock/WorksPrice';
 import { HelpMark } from '../codex/help';
@@ -111,11 +111,11 @@ export function WorksAccount({ works: w, lang }: { works: WorkReading; lang: Lan
             <li key={good} data-short={w.waitingFor.includes(good) || undefined}>
               <ResourceIcon resource={good} size={22} decorative />
               <span>{resourceName(lang, good)}</span>
-              <strong>{words.taken(tonnes(taken, lang), tonnes(price, lang))}</strong>
+              <strong>{words.taken(workMass(taken, lang), workMass(price, lang))}</strong>
               {!w.prepaid && (
                 <small>
-                  {words.left(tonnes(Math.max(0, Math.round((price - taken) * 1e6) / 1e6), lang))}
-                  {amount > 0 && face !== 'suspended' && face !== 'held' && <> · {words.pace[unit](tonnes(Math.round(amount * 1e6) / 1e6, lang))}</>}
+                  {words.left(workMass(Math.max(0, Math.round((price - taken) * 1e6) / 1e6), lang))}
+                  {amount > 0 && face !== 'suspended' && face !== 'held' && <> · {words.pace[unit](workMass(amount, lang))}</>}
                 </small>
               )}
               {price > 0 && <progress max={price} value={taken} aria-hidden />}
@@ -172,12 +172,12 @@ export function WorksTakes({ good, buildings, orders, lang }: {
               <Icon size={15} aria-hidden />
               <span>
                 <span className="ledger-source">{site ? worksName(site, lang) : workTitle(w, lang)}</span>
-                <small>{words.taken(tonnes(taken, lang), tonnes(price, lang))}</small>
+                <small>{words.taken(workMass(taken, lang), workMass(price, lang))}</small>
                 <small>{face === 'suspended' ? crewWords[lang].suspended
                   : face === 'waiting' ? waitLabel(w, lang) : face === 'held' ? words.held
                   : w.endsAt ? words.end(remainingPair(Math.max(0, Date.parse(w.endsAt) - now), basis, lang)) : words.noEnd}</small>
               </span>
-              <strong>{tonnes(Math.max(0, Math.round((price - taken) * 1e6) / 1e6), lang)}</strong>
+              <strong>{workMass(Math.max(0, Math.round((price - taken) * 1e6) / 1e6), lang)}</strong>
             </li>
           );
         })}

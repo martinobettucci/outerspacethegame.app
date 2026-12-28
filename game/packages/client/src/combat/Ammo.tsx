@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DESIGN_GUIDE.md §10.1.1 | docs/COMBAT.md §30 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 | docs/MANUAL_PLAN.md §10.130 */
 /** The ammunition of a garrison unit: its fire now, what the next shot takes,
  * what raises it and the shots left. The server decides which figures a reader
@@ -72,7 +73,7 @@ export function AmmoTag({ ammo }: { ammo: GroundAmmo | undefined }) {
   return <small className="def-ammo-tag" data-risk={!ammo.power || undefined}>{fireShare(lang, ammo.power)}</small>;
 }
 
-/** The same in one line, for the bar under a battle. */
+/** The same in one line, for the bar above the map. */
 export function AmmoLine({ kind, ammo }: { kind: UnitKey; ammo: GroundAmmo }) {
   const lang = useLanguage();
   const parts = [fireShare(lang, ammo.power), shotsLeft(lang, ammo), lack(lang, kind, ammo)].filter(Boolean);

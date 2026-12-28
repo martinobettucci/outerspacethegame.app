@@ -1,0 +1,268 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
+/* A long hull name, a fourth instrument or another battle must not set
+   the width of the station. These bands can gain a line on any desk. */
+.atg-fleet-heading h2,
+.atg-roster .fleet-choice :is(small, em, .watch-location),
+.atg-flight-readout strong,
+.def .fw-log > span,
+.def .fw-bay .fw-withdraw b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+}
+.atg-fleet .fleet-watch-line:not(:empty),
+.atg-fleet-actions,
+.def-header,
+.fw-tuner,
+.fw-log {
+  flex-wrap: wrap;
+}
+.atg-flight-readout > div,
+.atg-fleet-actions > div,
+.fw-tuner > button > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.atg-fleet-actions > div { flex-basis: 12rem; }
+.atg-fleet-actions p { max-height: none; }
+.def .fw-log > span { flex-basis: 16rem; }
+.fw-tuner > button { max-width: 100%; }
+.def-report-frame {
+  min-width: 0;
+  overflow-x: auto;
+}
+.def-report-frame:focus-visible { outline: 2px solid var(--light-warm); }
+.def-report-frame .def-report { min-width: 22rem; }
+
+/* The phone that scales the whole bridge still uses the desktop tracks.
+   This is for windows which actually offer fewer CSS pixels. */
+@media (max-width: 960px) {
+  .ls-shell { grid-template-rows: auto minmax(0, 1fr); }
+  .ls-shell .ls-ribbon {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 5px;
+  }
+  .ls-ribbon__brand { flex-basis: 46px; height: 44px; }
+  .ls-ribbon__pilot { flex: 1 1 8rem; padding: 0; }
+  .ls-ribbon .sim-clock, .ls-shell .ls-ribbon .atg-signal { flex: none; }
+  .ls-shell .ls-ribbon .ots-open { flex-basis: 44px; height: 44px; }
+  .ls-shell .relay-toggle { min-height: 44px; }
+
+  /* One vertical reading order. Cap the ship list, not the ship sheet. */
+  .atg-fleet {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max-content minmax(max-content, 1fr);
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
+  .atg-fleet .atg-roster { padding: 9px; gap: 6px; overflow: visible; }
+  .atg-roster .atg-fleet-list { margin-block: 0; flex: auto; max-height: 20dvh; }
+  .atg-roster .wing-open { margin: 0; min-height: 44px; }
+  .atg-roster .fleet-watch-search { grid-template-columns: minmax(0, 1fr) 44px; }
+  .atg-roster .fleet-watch-search input { min-width: 0; min-height: 44px; }
+  .atg-roster .fathom-watch-mode {
+    height: auto;
+    min-width: 0;
+    grid-template-rows: repeat(2, minmax(44px, auto));
+  }
+  .atg-roster .fathom-watch-mode__label { white-space: normal; overflow: visible; }
+  .atg-roster #fleet-watch-guide { font-size: 11px; padding: 0; }
+  .atg-fleet .atg-vessel {
+    grid-template-rows: auto minmax(290px, 1fr) auto;
+    overflow: visible;
+  }
+  .atg-fleet .atg-fleet-heading { padding: 12px 10px 0; flex-wrap: wrap; }
+  .atg-fleet .atg-fleet-heading .atg-signal-position { max-width: 100%; text-align: left; }
+  .atg-fleet :is(.atg-turn, .atg-hold) {
+    inset-inline: 0;
+    margin-inline: auto;
+    transform: none;
+  }
+  .atg-fleet .atg-turn { width: max-content; max-width: 100%; flex-wrap: wrap; gap: 3px; padding: 4px; }
+  .atg-fleet .atg-turn button { flex: none; }
+  .atg-fleet .motion-hold-key { min-height: 44px; }
+  .atg-fleet .atg-fleet-details { padding: 8px; }
+  .atg-flight-readout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+  .atg-flight-readout > div { padding: 0 7px; grid-template-columns: minmax(0, 1fr); }
+  .atg-flight-readout span { letter-spacing: normal; }
+  .atg-flight-readout strong { font-size: 14px; }
+  .atg-fleet .fleet-watch-line:not(:empty) { padding-inline: 0; align-items: stretch; }
+  .fleet-watch-line .watch-supplies,
+  .fleet-watch-line .supply-strip,
+  .fleet-watch-line .fleet-orders {
+    min-width: 0;
+    flex: 1 1 100%;
+    margin-inline: 0;
+  }
+  .fleet-watch-line .trip-fuel { width: 100%; }
+  .fleet-watch-line .fleet-orders__panel {
+    block-size: auto;
+    min-block-size: 64px;
+    grid-template-rows: auto 16px auto;
+  }
+  .fleet-watch-line :is(.fleet-orders__heading, .fleet-orders__footer, .fleet-orders__readouts) {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  .fleet-watch-line :is(.fleet-orders__title, .fleet-orders__destination, .fleet-orders__idle) {
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+  .fleet-watch-line .supply-strip__gauge {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) auto;
+  }
+  .fleet-watch-line .supply-strip__amount { white-space: normal; }
+  .atg-fleet-actions { padding-left: 0; gap: 9px; }
+  .atg-fleet-actions > :is(button, div) { flex: 1 1 100%; max-width: 100%; white-space: normal; }
+  .atg-fleet .action-inset { inline-size: 100%; }
+  .atg-fleet .action-inset :is(.action-inset__name, .action-inset__line) { white-space: normal; }
+  .atg-fleet .action-inset__line { flex-wrap: wrap; }
+
+  .wing-top, .wing-right footer, .crew-board > :is(header, footer) { flex-wrap: wrap; }
+  .wing-work, .crew-columns {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    overflow: auto;
+  }
+  .wing-work > *, .crew-columns section { min-height: min-content; }
+  .wing-top h1 { flex-basis: 100%; }
+  .wing-pick { max-height: 30dvh; }
+  .wing-line > div { flex-wrap: wrap; }
+  .wing-line > div > button:first-child { flex-basis: 100%; }
+  .wing-desk { overflow-wrap: anywhere; }
+  .crew-board h2 { white-space: normal; overflow-wrap: anywhere; }
+
+  /* No minimum desktop lane survives in the flight, ground or report grid. */
+  .ls-shell .def { overflow: auto; overflow-anchor: none; }
+  .def .def-header nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(124px, 1fr));
+    width: 100%;
+  }
+  .def .def-header nav .def-btn { padding-inline: 4px; gap: 4px; }
+  .def-header > .def-inline { width: 100%; justify-content: space-between; }
+  .def-shield { flex: 1; min-width: 0; }
+  .def-shield > div { left: 0; width: min(335px, 100%); }
+  .def .def-grid {
+    flex: 1 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .def .def-lane { overflow: visible; }
+  .def .def-roster { max-height: 32dvh; overflow: auto; }
+  .def .def-center-error { grid-column: 1; }
+  .def .def-machines, .def .def-triple { grid-template-columns: repeat(auto-fit, minmax(114px, 1fr)); }
+  .def .def-machine img { max-width: 100%; object-fit: contain; }
+  .def .def-dial { height: min(100%, 55vw); }
+  .def .def-camera-name strong, .def .def-camera-type b, .def .def-ammo-tag {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .def .def-cover { grid-template-columns: minmax(0, 1fr); }
+  .def .def-confirm, .def .def-btn, .def .def-approach { max-width: 100%; }
+  .def .def-banner, .def .def-notice { flex-wrap: wrap; }
+  .def .fw-bay { flex: 1 0 auto; overflow: visible; padding: 6px; }
+  .def .fw-field, .def .fw-order {
+    grid-template-columns: minmax(0, 1fr);
+    flex: none;
+  }
+  .def .fw-field { grid-template-rows: auto 290px auto; }
+  .fw-bank > div { max-height: 23dvh; flex-basis: auto; }
+  .def .fw-hull { max-height: none; }
+  .def .fw-switches { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+  .def .fw-glass[data-expanded] { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .def .fw-dial, .def .fw-monitor-foot { flex-wrap: wrap; padding: 8px; }
+  .def .fw-dial .ls-operation-timer--compact { min-width: 0; }
+  .def .fw-dial > strong { max-width: 100%; white-space: normal; }
+}
+
+/* Below the width of a map and inspector together, the picture, selected
+   sheet and other desks share the column. All projected layers use the
+   very same grid cell, including the keyboard targets and the roof lights. */
+@media (max-width: 860px) {
+  .planet-scene:has(> .ls-card-dock):not(:has([data-inside])) {
+    display: block;
+    overflow: auto;
+    scrollbar-width: thin;
+    overflow-anchor: none;
+  }
+  .planet-scene:has(> .ls-card-dock) .planet-stage:not([data-inside]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'heading' 'picture' 'sheet' 'message' 'plot' 'works' 'keys' 'ledger';
+    grid-template-rows: auto clamp(235px, 30dvh, 360px);
+    overflow-wrap: anywhere;
+  }
+  .planet-scene:has(> .ls-card-dock) .planet-stage:not([data-inside]) > :is(
+    .planet-canvas, .planet-tile-keyboard-layer, .planet-emplacements, .surface-fallback
+  ) {
+    grid-area: picture;
+    inset: 0;
+  }
+  .planet-scene:has(> .ls-card-dock) .planet-stage:not([data-inside]) > :is(
+    .planet-plaque, .ls-building-panel, .planet-inspector, .planet-active-works, .surface-console,
+    .planet-placement-hint, .planet-notice, .surface-plot, .surface-sight
+  ) {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .planet-scene:has(> .ls-card-dock) .planet-stage:not([data-inside]) {
+    > .planet-plaque {
+      grid-area: heading;
+      display: grid;
+      /* The world and sky share the first line. The last line leaves
+         more room for the name and counter of the technology tree. */
+      grid-template-columns: 44px minmax(0, .55fr) minmax(0, .45fr) minmax(0, 1fr);
+      gap: 5px;
+    }
+    .planet-plaque .back-caption { display: none; }
+    .planet-plaque .plaque-name { display: grid; grid-column: 2 / 4; max-width: none; min-width: 0; }
+    .planet-plaque .plaque-name h2 { max-width: 100%; }
+    .planet-plaque .plaque-name h2 + span, .sky-reading small { white-space: normal; }
+    .planet-plaque :is(.grace-plaque, .orbit-trigger, .orbit-stopped) { grid-column: 1 / -1; }
+    .planet-plaque button:nth-last-child(2) { grid-column: 1 / 3; margin: 0; }
+    .planet-plaque .planet-tech-trigger { grid-column: 3 / -1; }
+    .planet-plaque button { min-width: 0; }
+    .ls-building-panel { grid-area: sheet; max-height: 60dvh; }
+    .ls-building-panel > .ls-inspector-header { padding-block: 6px; }
+    .ls-building-panel .site-stage { min-width: 0; gap: 5px; }
+    > :is(.planet-placement-hint, .planet-notice) { grid-area: message; }
+    > :is(.surface-plot, .surface-sight) { grid-area: plot; }
+    > .planet-active-works { grid-area: works; }
+    > .surface-console { grid-area: keys; }
+    > .planet-inspector { grid-area: ledger; max-height: 48dvh; }
+  }
+  .planet-scene:has(> .planet-stage:not([data-inside])) > .ls-card-dock[data-fan=true] {
+    margin-right: 0;
+    padding-inline: 8px;
+  }
+}
+
+/* The first reading belongs to the selected gun. Leave the wheel and
+   the whole drawing surface to the map below it. */
+.fw-bay { overflow-anchor: none; }
+.fw-bay .fw-tuner { max-height: min(22dvh, 154px); }
+.fw-tuner > button { flex-wrap: wrap; }
+.fw-bay .fw-fire {
+  display: flex;
+  align-items: center;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 5px 9px;
+  padding: 7px 10px;
+  color: var(--d-ink);
+  background: var(--wash);
+  box-shadow: var(--rail);
+  border-left: 3px solid var(--sea);
+  font-size: 13px;
+}
+.fw-fire strong { color: var(--sea); }
+.fw-fire [data-risk] { color: var(--d-risk); }

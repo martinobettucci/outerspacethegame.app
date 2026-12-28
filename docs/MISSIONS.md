@@ -26,8 +26,9 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-desk-u/MISSION.md` | `ground-desk` (O4.23, seconde partie : commander un assaut au sol et sa défense depuis les écrans) | livrée le 28/12 à 08:25, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/machine-sounds-u/MISSION.md` | `machine-sounds` (O1.90 et O1.91, un son propre à chaque machine en mouvement, base : la mine et la ferme pas encore publiées, 015ba442) | lancée le 28/12 à 07:42 |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/phone-fit-u/MISSION.md` | `phone-fit` (O6.90, sept défauts du registre : largeur au téléphone, aide, étape du chantier, premier cadrage, munitions, noms de moteur, décimales) | lancée le 28/12 à 07:55 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/phone-fit-u/MISSION.md` | `phone-fit` (O6.90, sept défauts du registre : largeur au téléphone, aide, étape du chantier, premier cadrage, munitions, noms de moteur, décimales) | livrée le 28/12, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/store-moves-u/MISSION.md` | `store-moves` (O1.91, O1.94, trois bâtiments suivants : habitations, dépôt en vrac et entrepôt en mouvement, trois niveaux visibles) | lancée le 28/12 à 08:06 |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/grid-stable-u/MISSION.md` | `grid-stable` (essai d’index instable des vols, second essai après le refus de DeepSeek) | livrée le 28/12 à 09:08, à éprouver |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -279,6 +280,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `ground-serve` (O4.23, partie servie) | Astra 6.3, persistant | forfait Codex | 103 min | environ 8 % de la semaine | retouchée : traversée de la carrière au sol, essais d’alerte, deux textes des rapports |
 | 28/12 | `crusader-deck` (O1.70) | Astra 6.3, persistant | forfait Codex | 121 min | forfait | retouchée : touche de caméra perdue, bande des ponts sur téléphone, compte des travaux payés |
 | 28/12 | `mine-moves` (O1.91, O1.94) | Astra 6.3, persistant | forfait Codex | 95 min | forfait | retouchée : sélecteur du parcours, capitale du badge de chantier |
+| 28/12 | `no-crew-facts` (O5.38) | DeepSeek V4.1 Flash | OpenCode | 1 min | gratuit | refus immédiat, limite gratuite encore atteinte à 09 h 08 ; travail remis à Codex avec la règle entière |
 
 ## Preuves du coordinateur
 

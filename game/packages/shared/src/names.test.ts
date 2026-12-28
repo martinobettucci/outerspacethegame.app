@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
+/** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O6-71 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -10,6 +12,7 @@ import {
   ALL_TECH_KEYS,
   ALL_UNIT_KEYS,
   buildingEffect,
+  ENGINE_TYPES,
   GEAR,
   gearNote,
   knownTerm,
@@ -29,6 +32,7 @@ const catalogues = {
   units: ALL_UNIT_KEYS,
   hulls: ALL_HULL_KEYS,
   fittings: Object.keys(GEAR),
+  engines: ENGINE_TYPES.map((type) => type + '_engine'),
   recipes: ALL_RECIPE_IDS,
   resources: ALL_RESOURCE_IDS,
   technologies: ALL_TECH_KEYS.map(technologySubject),

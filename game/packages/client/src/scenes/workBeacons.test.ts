@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
+/** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
@@ -121,7 +123,10 @@ describe('Live language of work messages', () => {
   it('re-reads each confirmation in the active language, without filing a second order', () => {
     expect(describeNotice('fr', 'buildSuccess')).toBe('Construction lancée.');
     expect(describeNotice('en', 'buildSuccess')).toBe('Construction started.');
-    expect(describeNotice('fr', { paidOre: 20.5 })).toContain('20,5 T de minerai');
+    expect(describeNotice('fr', { paidOre: 20.5 }).replace(/\s/g, ' ')).toContain('20,5 T de minerai');
+    expect(describeNotice('fr', { abandoned: { ore: 0.000964 } }).replace(/\s/g, ' ')).toContain('moins de 1 kg');
+    expect(describeNotice('en', { demolished: { ore: 0.329947 } }).replace(/\s/g, ' ')).toContain('0.33 T');
+    expect(describeNotice('en', { paidOre: 0.00004 }).replace(/\s/g, ' ')).toContain('less than 1 kg ore');
     expect(describeNotice('fr', { disassembled: 'depot' })).toContain('dépôt');
     expect(describeNotice('fr', { abandoned: { ore: 4 } })).toBe('Travaux abandonnés. Rendu au stock\u00a0: 4\u00a0T Minerai.');
     expect(describeNotice('en', { abandoned: {} })).toBe('Works abandoned. Nothing came back.');
@@ -137,4 +142,10 @@ describe('Live language of work messages', () => {
     expect(describeNotice('fr', { error, lead: 'dismantle' })).toMatch(/^Démontage refusé/);
     expect(describeNotice('fr', { error })).not.toContain('Another');
   });
+});
+
+it('allows a light on the selected mast when the header and works are outside the picture', () => {
+  const frame = { width: 309, height: 253, header: 0 };
+  expect(placeBeacons([point(116, 72)], map, codes, 'A', -1, [], frame))
+    .toMatchObject([{ code: '01', x: 116, y: 72, priority: 1 }]);
 });

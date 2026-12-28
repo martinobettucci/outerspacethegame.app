@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
+<!-- @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
@@ -3744,3 +3745,28 @@ unfinished number. Never substitute a different ship, front or contact on a
 refresh. Re-read on refusal. A newer order or a change of meaning requires
 the player to compare and explicitly reuse the entry before signing again.
 Never replay an uncertain write. A completed operation is read-only.
+
+## 14.171 — Reading a narrow or short station (O6.90)
+
+Keep the phone viewport of §14.69. A window that gives the client only
+390 CSS pixels must also work. Give each band of Fleet and Defense the
+available width after the rail, padding and borders. Only long tables have
+a local horizontal scroll. Measure the bands as well as the window, since
+a clipped child can leave the document width unchanged.
+
+Give help its own row above the colony picture. Subtract the part of the
+heading that covers the picture. Project the lots, dome and service piers
+at unit scale, fit their extent in the remaining space and keep the keyboard
+targets whole. The drawing, signs and picks use the same transform. A pick
+between the struts of a pier can land on its deck. When the rack sits
+below the map, give the map focus after the recipe picker returns it to
+the plan. Opening a building shows its stage and progress before the long
+account. In battle the first reading includes the state of fire. Keep the
+map's own wheel handler.
+
+Fleet reads the engine of a bare hull from the bilingual catalogue. Work
+accounts share a single display rule in tonnes. Round to at most three
+decimal places. For positive amounts strictly below a kilogram, name
+the bound in the bridge language. Test the bound before rounding. For a quote,
+round the requirement up and the available stock down. Keep actual amounts,
+rates, comparisons and times intact.

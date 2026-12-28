@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
@@ -23,7 +24,7 @@ import { harbour } from './harbour';
 import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
-import {boardPlan,moorings,placeParcel} from './parcelLayout';
+import {boardPlan,moorings,pierAt,pierDeck,placeParcel} from './parcelLayout';
 import { orbitalPlatform, deckScale } from './orbitalPlatform';
 import { lattice } from './lattice';
 import { reactorHoist } from './reactorHoist';
@@ -73,12 +74,13 @@ import { SurfaceLibrary } from './surfaces';
 import { groundCraft, type PortPlot } from './groundCraft';
 import type { ColonyCraft } from '../colonyCraft';
 import { DOME, settlementLook, type SurfaceWorld } from '../settlement';
-import { domeLift, settlementPlot } from './settlementPlot';
+import { frameColony, parcelMast, pierMast } from './surfaceFrame';
+import { settlementPlot } from './settlementPlot';
 import { settlementDome } from './settlementDome';
 import { createRenderer } from './renderer';
 
 export type Projected = { x: number; y: number; top: number };
-export const initialScale = 148 / Math.SQRT2;
+export { initialScale } from './surfaceFrame';
 /** Pixels from the top of the picture that the planet header may cover. */
 const headerFloor = 100;
 export const surfaceLimits = { minZoom: 0.5, maxZoom: 4.5 };
@@ -98,6 +100,7 @@ type Events = {
     craft: ProjectedPost[],
     dome: Projected | null,
     moored: ProjectedPost[],
+    header: number,
   ) => void;
 };
 type Placed = {
@@ -261,20 +264,23 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     paint();
   }, 1200);
   let piers: { x: number; z: number }[] = [];
+  const plaque = mount.parentElement?.querySelector<HTMLElement>(':scope > .planet-plaque');
+  let header = 0;
   function layout() {
-    const pins = grid.sites.map(({ x, z }) => ({ ...rig.project(x, z), top: rig.project(x, z, 0.76).y }));
-    for (const { x, z } of piers) pins.push({ ...rig.project(x, z, 0.22), top: rig.project(x, z, 0.9).y });
+    const pins = grid.sites.map(({ x, z }) => ({ ...rig.project(x, z), top: rig.project(x, z, parcelMast).y }));
+    for (const { x, z } of piers) pins.push({ ...rig.project(x, z, pierDeck), top: rig.project(x, z, pierMast).y });
+    const craftFloor = header ? Math.max(headerFloor, header + 20) : 20;
     events.view(pins, { ...rig.view },garrison.posts().map(p=>{const {x,y}=rig.project(p.x,p.z,p.y+.13);return {id:p.id,x,y}}),
       parked.aprons().map((a) => {
         const { x, y } = rig.project(a.x, a.z, 0.2);
         // A craft hidden behind the planet header keeps its marker just below it.
-        return { id: a.id, x, y: y > 0 ? Math.max(headerFloor, y) : y };
+        return { id: a.id, x, y: y > 0 ? Math.max(craftFloor, y) : y };
       }),
       dome.root ? { ...rig.project(plot.x, plot.z, 0.1), top: rig.project(plot.x, plot.z, plot.radius * 1.2).y } : null,
       parked.moored().map((m) => {
         const { x, y } = rig.project(m.x, m.z, m.y);
         return { id: m.id, x, y };
-      }));
+      }), header);
     dome.detail(rig.scale);
     fog.near = Number(rig.camera.far) * 0.5 + 2.6;
     fog.far = Number(rig.camera.far) * 0.5 + 13;
@@ -286,7 +292,10 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     if (!width || !height) return;
     renderer.setPixelRatio(Math.min(1.6, window.devicePixelRatio, Math.sqrt(4_000_000 / width / height)));
     renderer.setSize(width, height);
-    rig.resize(width, height, initialScale, 0, -20 - domeLift(plot, height / 2 + 20, initialScale * rig.home.zoom));
+    // The title and the map share an offset parent. On a narrow window
+    // the title has its own row and covers no part of the picture.
+    header = plaque ? Math.max(0, plaque.offsetTop + plaque.offsetHeight - mount.offsetTop) : 0;
+    frameColony(rig, grid, plot, piers, width, height, header);
     layout();
   }
   /** Covers the change of a site for a moment. A calm picture changes at once. */
@@ -348,7 +357,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         bounds.maxZ = Math.max(bounds.maxZ, p.z);
       }
       rig.bounds = bounds;
-      layout();
+      resize();
     }
     const watched = garrison.reconcile(reading.groundUnits??[],piers,held);
     const ports: PortPlot[] = buildings.flatMap((b) => {
@@ -561,6 +570,10 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     const p = rig.ground(x, y),
       tile = grid.site(p.x, p.z);
     if (atDome(x, y)) return DOME;
+    if (tile < 0 && piers.length) {
+      const pier = pierAt(piers, rig.ground(x, y, pierDeck));
+      if (pier >= 0) return tiles + pier;
+    }
     if (tile >= 0 && (placing || structures.has(tile))) return tile;
     // A roof may stand taller than the projected plot. If the ground at
     // that point is unused, allow the actual visible roof to be selected.
@@ -611,6 +624,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   );
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(mount);
+  if (plaque) resizeObserver.observe(plaque);
   const visibility = () => { drives.suspend(); paint(); };
   document.addEventListener('visibilitychange', visibility);
   movement.addEventListener('change', paint);

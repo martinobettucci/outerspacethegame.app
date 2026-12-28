@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
+/** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/BACKLOG.md#O5-26 | docs/COMBAT.md §30 | docs/DESIGN_SYSTEM_APP.md §§14.152–14.153 | docs/MANUAL_PLAN.md §§10.130/10.132 */
 /** @verifies docs/BACKLOG.md#O4-25 | docs/BACKLOG.md#O5-26 | docs/COMBAT.md §30 | docs/DESIGN_GUIDE.md §§3.4.1/10.1.1 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §§14.152–14.153 | docs/MANUAL_PLAN.md §§10.130/10.132 */
 /**
@@ -193,12 +195,25 @@ async function orderFire(page: Page, at: Awaited<ReturnType<typeof host>>) {
   await press(page.locator('.fw-bank.own .fw-hull').filter({ hasText: say(/turret/i, /ourelle/) }).first());
   const line = page.getByTestId('ammunition-line');
   await expect(line).toContainText(say('Full fire', 'Plein feu'));
-  // The middle of the watch is the map, which keeps the wheel for itself:
-  // read further down from the row of orders.
-  const orders = (await page.locator('.fw-log').boundingBox())!;
-  await page.mouse.move(orders.x + orders.width / 2, orders.y + 20);
-  await page.mouse.wheel(0, 500);
-  await expect(line).toBeInViewport({ ratio: 0.99 });
+  // Before any wheel event, the whole line is above the map. A wheel
+  // over the picture moves the fixed gun's projected tag, never the watch.
+  const bay = page.locator('.fw-bay');
+  const map = bay.locator('.fleet-optics canvas');
+  await expect(line).toBeInViewport({ ratio: .99 });
+  await expect.poll(() => bay.evaluate(node => node.scrollTop)).toBe(0);
+  const reading = (await line.boundingBox())!;
+  const field = (await map.boundingBox())!;
+  expect(reading.y + reading.height).toBeLessThanOrEqual(field.y);
+  await at.shot('first-fire');
+  const gun = bay.locator('.fleet-optics-tags .is-current');
+  await expect(gun).toHaveAttribute('style', /translate3d/);
+  const before = (await gun.boundingBox())!;
+  const side = before.x + before.width / 2 < field.x + field.width / 2 ? .72 : .28;
+  await page.mouse.move(field.x + field.width * side, field.y + field.height / 2);
+  await page.mouse.wheel(0, 120);
+  await expect.poll(async () => Math.abs((await gun.boundingBox())!.x - before.x)).toBeGreaterThan(2);
+  expect(await bay.evaluate(node => node.scrollTop)).toBe(0);
+  await expect(line).toBeInViewport({ ratio: .99 });
   return line;
 }
 
