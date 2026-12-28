@@ -12278,12 +12278,14 @@ On forty water plots the same assembly change brings the median from
 [measurement](MOVEMENTS.md#forty-buildings-in-view) for variation,
 triangle counts and data transfers.
 
-Workspace types and build, 11,253 client tests, 91 campaign checks and
-seven catalogue checks pass. Local shift tests cover ×1 and ×3600. The
-service checks at both speeds and the six recorded visits are prepared
-and await execution. The pictures, sound and graphics cost on real
-devices await review. The water journey shares the capture code and
-also needs a repeat.
+On the version joined with the Crusader decks, types pass with 11,386
+client tests and 92 campaign checks. The service checks pass at ×1 and
+×3600. The six recorded visits pass on wide, small and phone screens in
+both languages, and so do two water visits. Pictures of the three sizes
+were reviewed. The sound of the film measures −16 LUFS with a peak of
+−1.4 dBFS and no clipping. A capital was restored at the head of the
+work badge. The cost on a real device and the full browser campaign are
+left, with the separate sounds of the machines.
 
 ## 2026-12-28 · The upper decks of a Crusader (O1.70)
 
