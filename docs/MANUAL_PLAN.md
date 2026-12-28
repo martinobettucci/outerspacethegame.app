@@ -179,8 +179,8 @@ they have discovered.
 10. Getting started (first session flow) — the first watch, FIRST_HOUR.
 11. **Audio** (owner request 2026-07-24) — explains only what the player sees
     and does on the audio control: the mute toggle and the master/music/
-    ambience/sfx sliders, that music plays low under gameplay, that ambience
-    reflects the buildings on the planet, and that a selection sound plays when
+    ambience/machines/sfx sliders, that music plays low under gameplay, that ambience
+    follows the sky and machines follow work, and that a selection sound plays when
     a unit is picked. Spoiler-free: no unrevealed content. Numbers (default bus
     levels) render **live** from `@atg/shared` `AUDIO_BUS_DEFAULTS` — never
     hardcoded. Spec: `docs/AUDIO_PLAN.md`. Backlog §P0.3-audio.
@@ -1048,7 +1048,7 @@ chapter says that the key opens the unlock. Never list the accessories.
 
 ## 10.125 — The hour and the weather of a world (O1.95, O1.99)
 
-Population chapter, both languages, a heading « Hour and weather of a world » / « Heure et météo d’un monde », opened by the help key in the weather bulletin. The hour in the header opens that window. Read the present weather and wind, today’s and tomorrow’s dawn and sunset, the real time to the next crossing, the hours of sun and the strip of night, daylight and weather for the coming game day. An artificial world has no weather. The owner and telescope observers (§10.141) see the forecast. Only the owner sees production. One clock for everybody and an hour of its own for each world. Explain the fixed share of daylight and noon halfway between dawn and sunset. Figures come from the shared sky rules. The same sky for every captain who looks at it. The climate decides what can come, the character of the world how often. Sun and weather affect the two fuel cell buildings. Flight, combat and the other buildings keep their rules. No list of the weathers of a climate that the captain has not met, and no word about the speed of the clock.
+Population chapter, both languages, a heading « Hour and weather of a world » / « Heure et météo d’un monde », opened by the help key in the weather bulletin. The hour in the header opens that window. Read the present weather and wind, today’s and tomorrow’s dawn and sunset, the real time to the next crossing, the hours of sun and the strip of night, daylight and weather for the coming game day. An artificial world has no weather. The owner and telescope observers (§10.141) see the forecast. Only the owner sees production. One clock for everybody and an hour of its own for each world. Explain the fixed share of daylight and noon halfway between dawn and sunset. Figures come from the shared sky rules. The same sky for every captain who looks at it. Explain how Ambience follows the hour and weather, thunder follows visible lightning and the room shuts out the sky. Machines keeps its own control (O1.96). The climate decides what can come, the character of the world how often. Sun and weather affect the two fuel cell buildings. Flight, combat and the other buildings keep their rules. No list of the weathers of a climate that the captain has not met, and no word about the speed of the clock.
 
 ### 10.125.1 — A few fuel cells from the sky (O5.30, O5.31)
 

@@ -8,8 +8,10 @@
 
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
 - Les élèves prennent des vivres ou des piles au fil du cours. Si la réserve manque, la formation attend puis reprend seule. Le bilan distingue les gains actuels de ceux que vous visez.
+- Sur votre planète, l’ambiance suit le jour, la nuit et la météo. Le tonnerre arrive après l’éclair. Dans un bâtiment, les bruits du dehors s’effacent.
 
 - Vous voyez ce qui raccourcit vos chantiers et les matières qu’ils prennent chaque jour. Vous pouvez y affecter des adultes libres, étudier la préfabrication et suspendre ou reprendre les travaux sans perdre ce qui est construit.
+
 
 - Au port, vous entrez les prix et les réserves en kilos, au gramme près. Les provisions se vendent au poids, avec un prix pour 100 kg. Les tarifs proposés pour les fournitures et les réparations incluent une marge de 19 %. Vos prix restent inchangés (O3.13).
 

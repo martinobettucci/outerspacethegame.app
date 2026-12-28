@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -124,7 +125,7 @@ export const codexFr = {
     ruins: (level: number) =>
       `Un dôme sombre aux vitres brisées marque un monde libre dont les habitants sont partis ou morts. Avec un relevé de niveau ${level} d’un tel monde, Voir les ruines apparaît sous son rapport sur la carte et montre sa surface. La place des bâtiments est estimée et vous ne pouvez y donner aucun ordre. Quand des gens y vivent de nouveau, le dôme est propre et éclairé.`,
     sky:
-      'Sélectionnez l’heure et la météo dans l’en-tête du monde pour ouvrir le bulletin météo. La première ligne indique le temps qu’il fait et la direction du vent. Tous les Souverains qui regardent ce monde voient le même ciel. Le climat détermine les temps possibles. Certains mondes reçoivent plus de pluie ou de vent que d’autres.',
+      'Sélectionnez l’heure et la météo dans l’en-tête du monde pour ouvrir le bulletin météo. La première ligne indique le temps qu’il fait et la direction du vent. Tous les Souverains qui regardent ce monde voient le même ciel. Le climat détermine les temps possibles. Certains mondes reçoivent plus de pluie ou de vent que d’autres. Dehors, les sons changent avec la lumière et la météo. Plus l’orage est loin, plus le tonnerre tarde après l’éclair. Quand vous entrez dans un bâtiment, les bruits du dehors s’effacent. Le curseur Ambiance règle les sons du dehors et le curseur Machines règle les bruits des installations.',
     daylight: (min: string, max: string, noon: string) =>
       `Chaque monde a sa propre heure. Le soleil l’éclaire pendant une part fixe de la journée de jeu, de ${min} à ${max}. L’aube et le coucher du soleil sont à égale distance du midi local, à ${noon}. Même un monde artificiel connaît le jour et la nuit, sans météo.`,
     bulletin: (hours: number) =>
@@ -531,7 +532,7 @@ Jusqu’à ${crew} personnes travaillent ici, en proportion de l’équipe de se
     receiver:
       'Quand un écran attend son relevé, un récepteur affiche une onde bleue en mouvement. Une ligne ambre brisée signale une absence de réponse. Appuyez sur la touche placée dessous pour rappeler. Si un monde ne répond pas, une seconde touche ramène à la carte. Une ligne plate indique qu’il n’y a encore rien à afficher.',
     signal:
-      'La touche CRT alterne entre écran au phosphore et image directe. Les commandes restent nettes dans les deux modes. Quand les animations sont réduites, l’ambiance et les interférences s’arrêtent. Le réglage du signal reste sur cet appareil.',
+      'La touche CRT alterne entre écran au phosphore et image directe. Les commandes restent nettes dans les deux modes. Quand les animations sont réduites, les mouvements de fond et les interférences s’arrêtent. Le réglage du signal reste sur cet appareil.',
     title: 'Son',
     lead: 'Le mélangeur se trouve dans le bandeau supérieur. Le haut-parleur coupe ou rétablit tout le son. Ouvrez le panneau voisin pour équilibrer cinq voies indépendantes accessibles au clavier. Quand tout le son, les machines ou l’ambiance sont coupés, une courte ligne près du haut-parleur le signale.',
     sounds:

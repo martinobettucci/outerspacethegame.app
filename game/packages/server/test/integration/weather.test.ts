@@ -1,7 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
+/** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @verifies docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
 /** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/DAT.md §14.146 */
+import { SOUND_VISITS, soundAddress } from '../../src/db/soundWeather.js';
+import { presentSkies } from '../../src/services/weather.js';
+import { vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
@@ -69,6 +74,29 @@ afterAll(async () => {
 });
 
 describe('private weather and visible skies', () => {
+  it('gives the mixer the prepared day, dusk and storm without a forecast or private seed', async () => {
+    const at = Date.UTC(2026, 11, 28, 12);
+    for (const scene of SOUND_VISITS) {
+      const email = soundAddress(config.UNIVERSE_SEED, scene, at, config.TIME_SCALE);
+      const response = await app.inject({
+        method: 'POST', url: '/auth/register',
+        payload: { email, password: 'Test-orbit-477', displayName: 'Listen ' + scene, politics: 'civic' },
+      });
+      expect(response.statusCode).toBe(201);
+      const { playerId, starterPlanetId: id } = response.json();
+      const seed = skySeed(config.UNIVERSE_SEED, config.UNIVERSE_SEED + ':starter:' + email);
+      const expected = observedSky(worldSky({ id, seed, climate: 'temperate', artificial: false }, at, config.TIME_SCALE));
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(at);
+      try {
+        const frame = await presentSkies(db, playerId, config, id);
+        expect(frame.skies).toEqual({ [id]: expected });
+        expect(frame.skies[id]?.parts[0]?.weather).toBe(scene === 'storm' ? 'thunderstorm' : 'clear');
+      } finally {
+        clock.mockRestore();
+      }
+    }
+  }, 60000);
+
   it('uses the instant of each response even when the game clock runs fast', async () => {
     const reply = await get(owner, url(owner.home));
     expect(reply.statusCode).toBe(200);

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -212,8 +213,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const room = useInterior(selectedBuildingId);
   const inside = room.open ? planet?.buildings.find((b) => b.id === selectedBuildingId && hasInterior(b)) : undefined;
   // The wind of the world stays outside a room (AUDIO_PLAN §13.2).
-  const outdoors = inside ? null : planet?.climate ?? null;
-  useEffect(() => audio.setSpace(outdoors), [audio, outdoors]);
+  const outdoors = !inside && planet?.id === planetId && !planet.civil?.artificial ? planet.climate : null;
+  useEffect(() => audio.setSpace(outdoors, outdoors ? planetId : undefined), [audio, outdoors, planetId]);
   function setSelectedBuildingId(id: string | null) {
     const site = planet?.buildings.find((b) => b.id === id);
     if (site) audio.respond(site.key, 'select', audio.listener.identify(site.id).pan);

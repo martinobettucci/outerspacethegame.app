@@ -1538,7 +1538,7 @@ A heading click followed by reverse tab must stay in the instrument, including o
 
 ## 14.67 — Local listening
 
-Use the existing optical controls to move the listening position. Keep full picture controls without sound. Changing the camera never sets a player preference or changes a mixer fader. Motion preferences and still frames affect the picture. The ambience fader controls the machinery.
+Use the existing optical controls to move the listening position. Keep full picture controls without sound. Changing the camera never sets a player preference or changes a mixer fader. Motion preferences and still frames affect the picture. The Machines fader controls the machinery.
 
 ## 14.68 — Command scope in combat
 
@@ -2504,7 +2504,7 @@ A part keeps clear of its neighbours: none crosses another, whatever the combina
 
 **Effect on the rules.** The length of the day and the weather set the output of the solar field (O5.30). Wind sets the output of the turbine (O5.31), DESIGN_GUIDE §§6.1–6.3. Flight, combat and all other buildings keep their rules.
 
-**Sound.** The ambience follows the same reading: day and night of each climate, rain, wind, snow, dust and storm by their strength, thunder after the lightning. The passage from one to the next is a slow fade. It stays on the ambience setting, apart from the machines (O1.90), and steps back near a working building.
+**Sound.** The ambience follows the same reading: day and night of each climate, rain, wind, snow, dust and storm by their strength, thunder after the lightning. The passage from one to the next is a slow fade. It stays on the ambience setting, apart from the machines (O1.90), and steps back near a working building. Thunder answers a flash seen on the surface, later for a distant strike. In reduced motion there is no flash or thunder. A room shuts out the sky. Stepping outside brings back the current hour and weather. Neither the chart nor an artificial world has outdoor sound.
 
 ### 14.146 · The five trades are set on a radial map (O1.97)
 
