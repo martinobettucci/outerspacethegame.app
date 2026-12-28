@@ -272,9 +272,10 @@ test('site recording · sound', async ({}, info) => {
     const press = (key: Locator) => key.click();
     await land(page, 'en', press);
     await press(button(page, 'Audio mixer'));
-    for (const bus of ['music', 'sfx', 'ambience', 'machines']) {
+    // The machines stay at the level a player finds on arrival.
+    for (const bus of ['music', 'sfx', 'ambience']) {
       await press(page.getByTestId('audio-slider-' + bus));
-      await page.keyboard.press(bus === 'machines' ? 'End' : 'Home');
+      await page.keyboard.press('Home');
     }
     await page.keyboard.press('Escape');
     await press(active(page).locator('[data-work-site]'));

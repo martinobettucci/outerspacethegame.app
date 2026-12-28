@@ -94,3 +94,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : la ligne des munitions de la veille de combat demande de défiler, et la molette au-dessus de la carte agit sur la carte.
 - Mesure : `garrisonAmmo.play.ts`, vue téléphone, 27 décembre.
 - Issue retenue : l’état du tir remonte dans la première partie visible de la veille.
+
+### Curseur des machines au maximum, le son touche la pleine échelle
+
+- Status: open
+- Constat : dans la vue rapprochée d’un chantier, curseur des machines au maximum, le limiteur laisse passer des crêtes jusqu’à la pleine échelle.
+- Mesure : prise de `fasterWorks.play.ts`, 28 décembre. Crêtes de −0,1 à −1,9 dB, un échantillon à 0 dB en 22 s. La règle du limiteur est antérieure à cette livraison.
+- Issue retenue : baisser la sortie du limiteur général de 1 à 2 dB, puis reprendre les prises de son des pièces et des chantiers.

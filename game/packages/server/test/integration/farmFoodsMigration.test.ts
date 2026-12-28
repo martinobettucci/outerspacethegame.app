@@ -22,6 +22,8 @@ import { localFixtures } from './reservation.js';
 
 const MIGRATIONS = path.resolve(import.meta.dirname, '../../migrations');
 const FILE = '138_farm_foods.sql';
+// Its rule names the column that 138 writes. It never runs before.
+const SKY = '145_sky_power.sql';
 const NAME = 'atg_dev_farm_foods_migration';
 const day = gameDaysToRealMs(1, config.TIME_SCALE);
 let pool: pg.Pool, admin: pg.Client, folder: string, sql: string;
@@ -38,7 +40,7 @@ beforeAll(async () => {
   folder = await mkdtemp(path.join(tmpdir(), 'before-138-'));
   for (const file of await readdir(MIGRATIONS))
     // The later ones are there: a base that received 139 first gets 138 now.
-    if (file !== FILE) await symlink(path.join(MIGRATIONS, file), path.join(folder, file));
+    if (file !== FILE && file !== SKY) await symlink(path.join(MIGRATIONS, file), path.join(folder, file));
   await runMigrations(pool, folder);
   // Only the events of these careers run, not the standing ones of the server.
   await pool.query('DELETE FROM events');
@@ -138,6 +140,7 @@ describe('migration 138', () => {
     }
 
     await pool.query(sql);
+    await pool.query(await readFile(path.join(MIGRATIONS, SKY), 'utf8'));
 
     let gained = 0;
     for (const c of [flying, docked, guest, waiting, ...many]) {

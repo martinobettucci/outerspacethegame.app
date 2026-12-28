@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DAT.md §14.154 */
 /** @verifies docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P1 “Deterministic sim core”; docs/GAME_BOOK.md §15; docs/DESIGN_GUIDE.md §1. */
@@ -25,7 +26,7 @@ afterAll(async () => {
   await pool.end();
 });
 
-async function makePlanetWithConstruction(): Promise<{
+async function makePlanetWithConstruction(completesAt = new Date(Date.now() - 60_000)): Promise<{
   bodyId: string;
   buildingId: string;
 }> {
@@ -43,9 +44,9 @@ async function makePlanetWithConstruction(): Promise<{
   const bodyId = bodyRows[0]!.id;
   const { rows: bRows } = await pool.query<{ id: string }>(
     `INSERT INTO buildings (body_id, key, tile_index, status, completes_at)
-     VALUES ($1, 'mine', 0, 'constructing', now() - interval '1 minute')
+     VALUES ($1, 'mine', 0, 'constructing', $2)
      RETURNING id`,
-    [bodyId],
+    [bodyId, completesAt],
   );
   // @spec docs/BACKLOG.md#O5-28. A free work, finished ten seconds ago.
   await pool.query(
@@ -58,8 +59,10 @@ async function makePlanetWithConstruction(): Promise<{
 
 describe("file d'événements (DG §1)", () => {
   it('traite un événement échu et le marque processed exactement une fois', async () => {
-    const { buildingId } = await makePlanetWithConstruction();
-    await enqueue(pool, 'construction_complete', new Date(Date.now() - 1000), {
+    // The deadline of the site is that of its event. Any other is stale (O5.35).
+    const dueAt = new Date(Date.now() - 1000);
+    const { buildingId } = await makePlanetWithConstruction(dueAt);
+    await enqueue(pool, 'construction_complete', dueAt, {
       buildingId,
     });
 
@@ -76,6 +79,14 @@ describe("file d'événements (DG §1)", () => {
     // Re-passage : plus rien d'échu.
     const r2 = await processDueEvents(pool, baseHandlers());
     expect(r2.processed).toBe(0);
+  });
+
+  it("une échéance qui n'est plus celle du chantier ne l'achève pas", async () => {
+    const { buildingId } = await makePlanetWithConstruction(new Date(Date.now() + 3_600_000));
+    await enqueue(pool, 'construction_complete', new Date(Date.now() - 1000), { buildingId });
+    await processDueEvents(pool, baseHandlers());
+    const { rows } = await pool.query('SELECT status FROM buildings WHERE id = $1', [buildingId]);
+    expect(rows[0].status).toBe('constructing');
   });
 
   it("un événement futur n'est pas traité", async () => {
@@ -119,8 +130,10 @@ describe("file d'événements (DG §1)", () => {
   });
 
   it('handler idempotent : rejouer construction_complete ne casse rien', async () => {
-    const { buildingId } = await makePlanetWithConstruction();
-    await enqueue(pool, 'construction_complete', new Date(Date.now() - 1000), {
+    // The deadline of the site is that of its event. Any other is stale (O5.35).
+    const dueAt = new Date(Date.now() - 1000);
+    const { buildingId } = await makePlanetWithConstruction(dueAt);
+    await enqueue(pool, 'construction_complete', dueAt, {
       buildingId,
     });
     await enqueue(pool, 'construction_complete', new Date(Date.now() - 900), {
