@@ -153,10 +153,14 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
 
     // Keep the depot teams. This starter is below the population threshold
     // where the staffing curve changes, so the posted crew fixes the rate.
-    const posted = Math.min(initial, Number(await crew.getAttribute('max')));
+    // People age during the visit, so each posting follows the current limit.
+    const available = async () => Math.min(initial, Number(await crew.getAttribute('max')));
+    const rate = (workers: number) =>
+      GENERIC_MINE.totalPerDay * industryEfficiency(workers / jobsOptimal('mine', GENERIC_MINE.level, STARTER_POP));
+    const posted = await available();
     expect(posted).toBeGreaterThan(0);
     await staff(posted);
-    const daily = GENERIC_MINE.totalPerDay * industryEfficiency(posted / jobsOptimal('mine', GENERIC_MINE.level, STARTER_POP));
+    let daily = rate(posted);
     await wheelTo(action);
     await press(action);
     await expect(compare).toContainText(w.permanent);
@@ -236,7 +240,10 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     await expect(crew).toBeInViewport();
     await expect(crew).toHaveValue('0');
     await shot('11-crew-from-alert');
-    await staff(posted);
+    const returned = await available();
+    expect(returned).toBeGreaterThan(0);
+    await staff(returned);
+    daily = rate(returned);
     await expect(alarm).toHaveCount(0);
     await outputs(panel, daily);
     await readMachine(true, '11-restarted');
