@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/AUDIO_PLAN.md §11 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §5/14 | docs/DESIGN_SYSTEM_APP.md §13/14.143 */
@@ -200,6 +201,11 @@ export class AudioManager {
       this.emit();
     },
     (near) => this.stepBack(near),
+    {
+      prime: hits => this.prepareHits(hits),
+      play: (hit, how, owner) => this.roomHit(hit, how, owner),
+      stop: () => this.silenceRoom(),
+    },
   );
   readonly action = new ActionState((cue) => {
     this.syncScore();
@@ -308,7 +314,7 @@ export class AudioManager {
     }
     if (this.bgm && !this.bgmVoice && this.audible('music')) this.startBgm(this.bgm);
     this.syncBackground();
-    this.listener.enable(this.audible('machines'));
+    this.syncMachines();
     this.syncScore();
     this.emit();
   }
@@ -323,10 +329,14 @@ export class AudioManager {
     limiter.ratio.value = 16;
     limiter.attack.value = 0.002;
     limiter.release.value = 0.15;
-    this.master.connect(limiter).connect(this.ctx.destination);
     const ctx = this.ctx;
+    // Leave room for transients that get through during the attack.
+    // The meter and the speakers must hear the same sum.
+    const output = ctx.createGain();
+    output.gain.value = 10 ** (-1.5 / 20);
+    this.master.connect(limiter).connect(output).connect(ctx.destination);
     const splitter = ctx.createChannelSplitter(2);
-    limiter.connect(splitter);
+    output.connect(splitter);
     this.masterMeter = [ctx.createAnalyser(), ctx.createAnalyser()];
     this.masterMeter.forEach((meter, i) => {
       meter.fftSize = this.meterBlock.length;
@@ -359,9 +369,13 @@ export class AudioManager {
     this.natureStep.connect(this.buses.ambience!);
     this.sky = new SkyPlayer(ctx, this.natureStep, this.library);
     ctx.addEventListener?.('statechange', this.syncSky);
-    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.syncSky);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.syncSky);
+      document.addEventListener('visibilitychange', this.syncMachines);
+    }
     this.thingsBus = ctx.createGain();
     this.thingsBus.connect(this.buses.machines!);
+    this.things = new RoomRack(ctx, this.thingsBus, this.library, this.seed);
     this.listener.attach(ctx, this.buses.machines!, this.library);
     this.score = new Score(ctx, music, this.library, this.seed, (v, s) => {
       if (this.bed) this.ramp(this.bed, v, s * 1000);
@@ -373,13 +387,12 @@ export class AudioManager {
 
   /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13
    * A short sound of a thing in the room that the player looks at. */
-  roomHit(hit: RoomHit, how: Struck) {
+  roomHit(hit: RoomHit, how: Struck, owner?: string) {
     if (!this.ctx || !this.library || !this.thingsBus || !this.audible('machines') || this.ctx.currentTime < this.urgentUntil) return;
-    if (!this.things) {
-      this.things = new RoomRack(this.ctx, this.thingsBus, this.library, this.seed);
-      this.things.prime();
-    }
-    void this.things.play(hit, how);
+    void this.things?.play(hit, how, owner);
+  }
+  prepareHits(hits: RoomHit[]) {
+    if (this.audible('machines')) this.things?.prime(hits);
   }
   silenceRoom() {
     this.things?.stop();
@@ -507,8 +520,7 @@ export class AudioManager {
       this.transmissions?.stop();
       this.responses?.stop();
     }
-    if (!this.audible('machines')) this.things?.stop();
-    this.listener.enable(this.audible('machines'));
+    this.syncMachines();
     if (!this.audible('ambience')) {
       this.syncSky();
       this.stopVoice(this.roomVoice);
@@ -620,6 +632,10 @@ export class AudioManager {
   }
 
   /** @spec docs/BACKLOG.md#O1-96 | docs/DAT.md §14.161 */
+  private syncMachines = () => {
+    this.listener.enable(this.audible('machines') &&
+      (typeof document === 'undefined' || !document.hidden));
+  };
   private syncSky = () => {
     const quiet = !this.audible('ambience') || this.ctx?.state !== 'running' ||
       (typeof document !== 'undefined' && document.hidden);
@@ -693,7 +709,10 @@ export class AudioManager {
     this.disposed = true;
     this.listener.dispose();
     this.action.dispose();
-    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', this.syncSky);
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.syncSky);
+      document.removeEventListener('visibilitychange', this.syncMachines);
+    }
     this.ctx?.removeEventListener?.('statechange', this.syncSky);
     this.sky?.listen(null, 0, true);
     this.library?.dispose();

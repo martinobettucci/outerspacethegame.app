@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
@@ -16,6 +18,7 @@ import { ALL_UNIT_KEYS } from './units.js';
 import { ALL_HULL_KEYS } from './ships.js';
 import {
   AUDIO_AMBIENCE,
+  MACHINE_LOOPS, PART_LOOPS, LOOP_LOUDNESS, loopTrim,
   AUDIO_SELECTION,
   AUDIO_BGM,
   ALL_BGM_CONTEXTS,
@@ -188,7 +191,13 @@ describe('the file of a spoken line', () => {
 describe('sounds of the rooms', () => {
   it('names each recording once, in the family of the rooms, and the crane uses what exists', () => {
     expect(new Set(ROOM_FILES).size).toBe(ROOM_FILES.length);
-    expect(ROOM_FILES).toHaveLength(ROOM_LOOPS.length + 21);
+    expect(ROOM_FILES).toHaveLength(ROOM_LOOPS.length + 24);
+    expect(ROOM_LOOPS).toContain('rollers');
+    expect(ROOM_HITS.scale.files).toEqual(['room/scale-1','room/scale-2','room/scale-3']);
+    for (const hit of ['tip', 'coupling', 'dip'] as const) {
+      expect(ROOM_HITS[hit].files).toEqual([1, 2, 3].map(n => 'machine/' + hit + '-' + n));
+      expect(ROOM_HITS[hit].files.some(file => ROOM_FILES.includes(file))).toBe(false);
+    }
     expect(ROOM_FILES.every((f) => /^room\/[a-z]+(-\d)?$/.test(f))).toBe(true);
     for (const hit of ['hook', 'rest', 'release'] as const) expect(ROOM_HITS[hit].files[0]).toMatch(/^exchange\//);
   });
@@ -196,4 +205,17 @@ describe('sounds of the rooms', () => {
     expect(machineSources('room/crane')).toEqual(['/audio/room/crane.ogg', '/audio/room/crane.mp3']);
     expect(machineSources('repair')).toEqual(['/audio/machine/repair.ogg', '/audio/machine/repair.mp3']);
   });
+});
+
+it('keeps the twenty-five part loops distinct from speech, contacts and selection sounds', () => {
+  expect(new Set(MACHINE_LOOPS).size).toBe(47);
+  expect(new Set(PART_LOOPS).size).toBe(25);
+  for (const clip of PART_LOOPS) {
+    expect(MACHINE_LOOPS).toContain(clip);
+    expect(loopTrim(clip)).toBeGreaterThan(0);
+    expect(LOOP_LOUDNESS[clip][1]).toBeLessThan(0);
+    expect(machineSources(clip)).toEqual(['/audio/machine/' + clip + '.ogg', '/audio/machine/' + clip + '.mp3']);
+    expect(ALL_SELECTABLE_KEYS).not.toContain(clip);
+  }
+  expect(VOICE_LANGUAGES).toEqual(['en', 'fr']);
 });

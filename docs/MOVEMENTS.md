@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/DAT.md §14.165 -->
 # What moves when a building works
@@ -14,7 +15,7 @@ O1.91 · Study for review · [Rule](DESIGN_SYSTEM_APP.md#14143--what-works-moves
 - Shared sources start in `game/packages/shared/src/`. Crew figures give optimal posts at population factor one, in level order. Multiply by `popScale` (1 to 2). The level factors are 1, 2.4 and 5 (`popv2.ts:297–352`). Draw only the staff actually present. Daily recipe figures are nominal before efficiency (`buildings.ts:80–86`). A cycle on screen shows the sequence of work. It never counts out a day's goods.
 - Each sheet includes the common parts below, its placed table, and the named inspection rows in **The front machines**. The ground plan also appears behind the front machine. The three changes in **Inspection proposal** are cumulative, in L1, L2, L3 order. A copy gets its own bearing at its new mount and the same stroke as the named part. A repeated tool works only on a live line. A new lane represents capacity, never an extra order.
 - In the placed frame X crosses the plot, Y rises from the slab and Z runs toward the front edge. Dimensions are local units. A point given by a part name is the centre of that part at the cited call, including each loop's offset. A shaft passes through the centre of its hub along the named axis. For a hinge use the named edge or pin. For travel use the authored centre as zero unless two stops are named. Transform children with the carrier. A rail never follows its car.
-- The six short entries at the foot of a sheet refine the common stop rules. Every part inherits the sheet's one loop, phase and stops. A fixed part makes no separate sound.
+- The six short entries at the foot of a sheet refine the common stop rules. Every part follows its listed drive and stops. Sheets 01–03 give close sounds by bearing. A fixed part makes no separate sound.
 
 ## One drive for both views
 
@@ -103,7 +104,9 @@ A rail coordinate of 0.93 times 0.52 gives 0.4836 before rotation. This is a rea
 
 ### Sound for every row
 
-**Today.** The two figures on each sheet are the recording's integrated loudness and peak from `LOOP_LOUDNESS` (`audio.ts`), before mixing. `game/packages/client/src/audio/locations.ts` siteVoices and localIndustry place the building by id and each food by its own suffix, follow the brake of the drive where fitted, reduce power with damage and add fire, repair or building work separately. `worksite/microphone.ts:10–35` monitorMix places process and emergency at the machine and house respectively. See [AUDIO_PLAN §§9 and 14](AUDIO_PLAN.md#14-a-working-place-is-heard-o190).
+**Today.** The two figures on each sheet are the recording's integrated loudness and peak from `LOOP_LOUDNESS` (`audio.ts`), before mixing. `game/packages/client/src/audio/locations.ts` siteVoices and localIndustry place the building by id and each food by its own suffix, follow the brake of the drive where fitted, reduce power with damage and add fire, repair or building work separately. `worksite/microphone.ts` monitorMix places process and emergency at the machine and house respectively. See [AUDIO_PLAN §§9 and 14](AUDIO_PLAN.md#14-a-working-place-is-heard-o190).
+
+**Working parts.** At a distance leave the building or its fitted foods. Close up, `audio/machineParts.ts` reads each bearing at its drawn position. The plot and the enlarged view project the same local point. Hearing passes to the open view. A moving shaft keeps its own pitch, load and brake. A contact sounds on a crossing between two frames. A gap or a held picture owes no contact. [AUDIO_PLAN §15](AUDIO_PLAN.md#15-the-sound-of-each-working-part-o190-o191) gives the order and the reasons for sharing. `machineCoverage.test.ts` checks the moving names on each plot and on the machine stand. Gauges move with their fluid, leaves with the vault air and passive vanes with the sky. None has a motor of its own.
 
 **Proposal for the remaining sheets.** Use one site loop per independent chain. Start with the first authorised drive, follow A and fall to silence with the last brake within about 1.5 s. Preserve the sample offset on polls. Project each id separately, favour focus among at most eight local voices and let the city dominate at distance. Keep Machines independent of Ambience, respect mute and background suspension. A stopped line has no residual motor. Fire, repair and construction follow their own readings. Compare near and far against score and nature at default settings in both views. Keep the distance and pan rules of [AUDIO_PLAN §9.1](AUDIO_PLAN.md#91-listening-model) and the near gain of §14.1. Use distinct starts for duplicate loops. The existing trim aims at −21.5 LUFS with a +1 dBFS peak bound before final limiting (`audio.ts:264–272`). The clip figures alone do not prove audibility.
 
@@ -133,7 +136,7 @@ Crew targets 50/120/250 (`popv2.ts:304`). 10/20/40 batches a day. Follow the cho
 
 **Inspection.** A pump jack rocks ±16° about +Z every 2.5 s, feeding the exposed condenser and channel. L2 adds a second pump in opposition on the left. L3 adds the meter and a third sampling stop. The sampler, cooling pair and recipe bend use the same parts as the plot. A tap on a visible triangle or the Parts key identifies each fitted machine. A stopped motor holds its bearings. Pressure and the working lamps fall with the drive.
 
-**People and traffic.** A captive tanker takes the draw on the front strip in place of the generic crate rack. There is no local tank reading or road order. Show the flow in a sight tube and keep the vehicle at the coupling. Never empty a tank to suggest a delivery. **Existing loop** · `ambience/waterworks` (−22.0 LUFS, −12.7 dBFS peak). It covers the whole process. Separate pump, valve, splash and footstep recordings are absent. The water room belongs to O1.59.
+**People and traffic.** A captive tanker takes the draw on the front strip in place of the generic crate rack. There is no local tank reading or road order. Show the flow in a sight tube and keep the vehicle at the coupling. Never empty a tank to suggest a delivery. **Existing loop** · `ambience/waterworks` (−22.0 LUFS, −12.7 dBFS peak). Close up hear the channel, the two condenser fans, the taps and the moving bridge. The probe splashes only as it enters the water. Each foot lands on a steel tread. The sleeve slides and seats before the draw. The meter carries the draw when fitted on the front stand. Hear the open pump cases on that stand and the return only on the heavy line. The water room belongs to O1.59.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
@@ -174,7 +177,7 @@ The compressor strokes 0.062 on X in 2.5 s, the second in opposition. Cooling tu
 
 **Generic mine, L3 only (O5.34).** `genericMine.ts` and `traceSeparator.ts` share one vertical bearing. The distributor, downpipe, vanes, lamps and counterweight turn together over twelve fixed mouths. Light the flow at radius 0.322 across the gap from Y 0.3435 to 0.38, only within 0.045 radian of the matching mouth. The 7.5 s turn at 24 T/day illustrates the simultaneous flows. It never debits a deposit. Use the square root of the actual fraction and the common brake even without a crew. The conversion shows the separator in place of the old concession and the front machine arrives locked at semi.
 
-**Inspection** · `extractionStation.ts` and `traceSeparator.ts`. The plot and the machine read the same phase. **Existing loops** · `ambience/mine` (−21.2 LUFS, −5.6 dBFS peak) on pits and wells. The sorter pairs it at a lower pitch with `ambience/workshop` (−21.6 LUFS, −10.1 dBFS peak). There are no separate recordings for boring, cable, jaw, relief, coupling, discharge or tyres.
+**Inspection** · `extractionStation.ts` and `traceSeparator.ts`. The plot and the machine read the same phase. **Existing loops** · `ambience/mine` (−21.2 LUFS, −5.6 dBFS peak) on pits and wells. The automatic mine pairs a lower pitch with `machine/separator` at the lip over the twelve mouths. Hear the bit at the face, the cable at the winding gear, each jaw under its load and the running belts. Follow the slide and the stone fall at the chosen outlet. A well has its own compressor, fans and relief. The hose slides down, the coupling seats and the gas flows into the bottle. Tyres follow the truck in either direction and stop while parked.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
@@ -200,7 +203,7 @@ The compressor strokes 0.062 on X in 2.5 s, the second in opposition. Cooling tu
 
 **Timing at full demand.** The vent swings from zero to 0.48 radian and back in 8 s. The stems swing by 0.083 radian in either direction over 4 s. The shutter rises 0.092 in seconds 1–3. The tray travels 0.196 in seconds 3.5–7, rests until 9 and returns by 12.5. The shutter descends in seconds 13–15. Each fitted food reads its own 16 s cycle. Its speed is the site speed times the square root of that food’s share of delivered batches. Zero share brakes the line even if site output holds steady.
 
-**Inspection** · `extractionStation.ts`. The cutaway keeps a separate path and a touch target for each food. **Existing loop** · `ambience/farm` (−21.2 LUFS, −10.4 dBFS peak) at the output of each fitted line. The pitch identifies the food. See [AUDIO_PLAN §14.2](AUDIO_PLAN.md#142-what-sounds-and-where). Separate wet feed, crop conveyor, dosing, vent and shutter sounds are missing.
+**Inspection** · `extractionStation.ts`. The cutaway keeps a separate path and a touch target for each food. **Existing loop** · `ambience/farm` (−21.2 LUFS, −10.4 dBFS peak) at the output of each fitted line. The pitch identifies the food. See [AUDIO_PLAN §14.2](AUDIO_PLAN.md#142-what-sounds-and-where). Each line has its own wet feed, shutter and tray. Use the bearing of the plant that owns each roof flap and the two dosing tubes. The rails fall silent at either end of travel. The feed continues while that food has water.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
@@ -360,7 +363,7 @@ Crew targets 10/24/50 (`popv2.ts:300`). Follow staffed dispatch and known change
 
 **Inspection today** · supplySilo (`worksite/site.ts:54,79–84`, all levels). **Inspection proposal** · Metered hopper over a flatbed → travelling scale and second bin → third bin with a covered return belt.
 
-**People and traffic.** A checker walks from the office to the bay after the fork stops. The driver leaves only after the load locks. **Existing loop** · `ambience/depot` (-23.2 LUFS, -6.4 dBFS peak, `audio.ts:217`).
+**People and traffic.** A checker walks from the office to the bay after the fork stops. The driver leaves only after the load locks. **Existing loop** · `ambience/depot` (−23.2 LUFS, −6.4 dBFS peak). In the side room the moving lot carries `room/rollers` on both journeys (1–8 and 23–30 s). The scale strikes at the dial when the lift reaches the top at 14.5 s.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
@@ -1115,4 +1118,4 @@ Count one row for each named part or group in a placed table, once per level whe
 
 **567 populated part-by-level cells.** The 31 keys give 93 building levels. Including the gas alternative gives 32 placed tables and 96 plan readings. The sheets contain 31 crew triples, 31 loop references, 31 inspection descriptions and 186 state entries.
 
-**Today.** Six placed plans have separate pivots. Water, pits, wells and farms carry joints inside their finish batches. The 25 front mechanisms include the gas rig and the generic separator. Seven shared choices cover 15 buildings at L1. Sheets 04–29 still need 52 upper-level front variants ([VARIANTS](VARIANTS.md#buildings-31-types-three-levels-93-variants)). The count alone certifies no motion, clearance, sound balance or performance limit. The new mine and farm shapes await picture and sound review.
+**Today.** Six placed plans have separate pivots. Water, pits, wells and farms carry joints inside their finish batches. The 25 front mechanisms include the gas rig and the generic separator. Seven shared choices cover 15 buildings at L1. Sheets 04–29 still need 52 upper-level front variants ([VARIANTS](VARIANTS.md#buildings-31-types-three-levels-93-variants)). The count alone certifies no motion, clearance, sound balance or performance limit. The mine and farm shapes await picture review. The moving parts on sheets 01–03 and the depot scale and rollers await listening with the picture.

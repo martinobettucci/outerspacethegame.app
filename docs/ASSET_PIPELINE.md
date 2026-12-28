@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 # ASSET PIPELINE — geometry, materials, stills and recordings
 
@@ -149,7 +150,7 @@ directory and Git. Build new geometry, decals and materials for ATG.
   The yard adds guards, inspection catches and an exposed feed head.
   Its fallback is `public/generated/models/generic-mine-3.webp`, a transparent
   512 px portrait from the same geometry, camera and crop as §10.1.
-  The two local loops reuse the mine and workshop recordings (AUDIO_PLAN §14).
+  The mine bed and rotor have their own recordings (AUDIO_PLAN §§14–15).
 * Preserve warm windows, indigo ceramic, turquoise navigation glass,
   amber freight paint and occasional saturated livery under realistic
   illumination. Hangars, access stairs, guard rails, loading equipment,
@@ -496,16 +497,16 @@ A missing map leaves the model visible: its worn tint, or one plain colour for c
 
 ### 10.17. Sounds of the rooms
 
-O1.78, AUDIO_PLAN §13. All 28 recordings have a Vorbis `.ogg` and an `.mp3`
+O1.78, O1.90, O1.91, AUDIO_PLAN §§13 and 15. All 32 recordings have a Vorbis `.ogg` and an `.mp3`
 in `game/packages/client/public/audio/room/`. The build reads the pairs.
 `node game/scripts/checkAudio.mjs` requires all of them. See the
-[recording log](ROOM_SKY_TAKES.md) for the original prompts and the cuts.
+[room log](ROOM_SKY_TAKES.md) and [machine log](MACHINE_TAKES.md) for the orders and cuts.
 
 Dry close recordings, almost no room, no music, no voice unless asked, no other
 machine behind. 48 kHz, stereo with the sound in the middle. The game adds
 place, distance and level.
 
-**Depot (O1.59).** The building, winch, locks, people and keyboards use the existing recordings. The roller conveyor still needs a dry loop of geared steel rollers under a sealed lot, recorded from 3 m, −24 LUFS. The mechanical scale needs a short settling click at the end of the lift, three takes from 2 m, −20 dB peak. Until these exist the rollers and indicator stay silent. The existing surface plates and skies cover the room.
+**Depot (O1.59).** The building, winch, locks, people and keyboards use the same recordings as the other rooms. The roller bed and the scale have their own recordings in §10.18. The surface plates and skies cover the room.
 
 **Loops**, 10 to 12 seconds each, even from end to end, with no event that the
 ear would recognise when it comes back. The game welds the join, starts and stops
@@ -541,3 +542,38 @@ by hand would be more exact, but this is not an order.
 ### 10.18. The Crusader from above (O1.70)
 
 The upper works use the room kit's existing plate, steel, service and thermal finishes, the craft and equipment builders, the walking crew, the chart sky and its known bodies. Use existing selection and distance recordings only. No new image or recording. There is no separate sound for a flying collar, a carrier turret turning, shield formation or the shipyard hoist, and no painted damage map for an individual plate. These have no substitute event or invented location. DESIGN_SYSTEM_APP §14.168 lists the unavailable state. The room inspection is separate in O1.82.
+
+### 10.18. Sounds of working parts
+
+O1.90 and O1.91. [AUDIO_PLAN §15](AUDIO_PLAN.md#15-the-sound-of-each-working-part-o190-o191)
+orders the matter, distance, level, duration and stroke for each file.
+The [recording log](MACHINE_TAKES.md) gives the master, cut, size and measurements.
+Keep the original WAVs outside the game. The two public formats together take
+7,134,394 bytes. There are 25 loops and nine short contacts in `machine/`,
+one roller loop and three scale strikes in `room/`. The existing steel steps
+also serve the water operator.
+
+Run `game/scripts/editMachines.mjs` with the private master directory. Its
+second argument selects one order by public path without extension. Leave it
+empty for all. Give an empty output directory as the third argument for a
+comparison. It refuses to overwrite a take. The shared cut in
+`cutRecordings.mjs` serves §10.17 too. Work in stereo at 48 kHz. Keep both
+channels together through gain changes. Overlap the two ends of the twelve
+second cut over two seconds at equal power. Move the join to neighbouring
+samples of similar energy. Apply the corrections listed for the take before
+the level check. For a strike cut close to the onset, soften the first
+millisecond and keep its natural decay. Use Vorbis quality 7 and MP3 quality
+0 on this order’s short impulses to retain the brief transient. Loops use
+quality 5 and 2 respectively. Never weld a contact.
+
+Measure both decoded files with `measureMachines.ts`. Check the 10 s length,
+loudness, peak, longest quiet stretch, 50 and 60 Hz levels, narrow peaks and
+both sides of the wrap before and after the game’s weld. Screen for a
+repeating knock or lull. Compare the energy in sliding windows to their
+median across the circular take. Rework a change over 5 dB at 100 ms or
+4 dB at 250 ms in either direction. Require the first
+tenth of the maximum amplitude within 5 ms on a single. Listen through
+several wraps for a recognisable pulse, a note or an identifiable incident.
+Measurements alone cannot settle those questions. Register the Ogg levels
+in `LOOP_LOUDNESS`, list both formats in the catalogue check and compare
+the played stems with the visible parts in the stereo recording.

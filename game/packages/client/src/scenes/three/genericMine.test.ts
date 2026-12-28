@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -148,7 +150,7 @@ describe('The generic mine in the settlement and at the machine', () => {
       built ? mine : construction.building, staffed, load, !built, at, at, 0, 3600,
     ).sources.filter(s => s.power > 0);
     const voices = hear(1);
-    expect(voices.map(s => s.clip)).toEqual(['mine', 'workshop']);
+    expect(voices.map(s => s.clip)).toEqual(['mine', 'separator']);
     expect(voices[0]?.id).not.toBe(voices[1]?.id);
     expect(voices[0]?.rate).not.toBe(voices[1]?.rate);
     expect(voices.every(s => s.selected && s.x === at.x && s.y === at.y)).toBe(true);

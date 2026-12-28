@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
@@ -18,7 +20,8 @@ import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
 import { ALL_BUILDING_KEYS } from '../packages/shared/dist/buildings.js';
-import { ROOM_FILES, ROOM_LOOPS } from '../packages/shared/dist/roomSounds.js';
+import { MACHINE_LOOPS, PART_LOOPS } from '../packages/shared/dist/audio.js';
+import { MACHINE_HIT_FILES, ROOM_FILES, ROOM_LOOPS } from '../packages/shared/dist/roomSounds.js';
 
 const root = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL('../packages/client/public/audio/', import.meta.url));
 const width = Math.min(8, availableParallelism());
@@ -30,13 +33,15 @@ const sky = [
   ...['temperate', 'cold', 'hot', 'poison'].flatMap(c => [c + '-day', c + '-night']),
   'rain', 'acid-rain', 'wind', 'snow-wind', 'sand', 'thunder-1', 'thunder-2', 'thunder-3',
 ];
-const catalogue = {bgm: 3, ambience: ALL_BUILDING_KEYS.length, select: 15, effects: 18, environment: 6, program: 12, machine: 22,
+const machines = [...MACHINE_LOOPS, ...MACHINE_HIT_FILES.map(file => file.slice('machine/'.length))];
+const catalogue = {bgm: 3, ambience: ALL_BUILDING_KEYS.length, select: 15, effects: 18, environment: 6, program: 12, machine: machines.length,
   radio: 1968, relay: 18, exchange: 15, room: ROOM_FILES.length, sky: sky.length};
 // A voice file bears the identifier of its line, the presenters under relay/.
 const table = readFileSync(new URL('../content/voices/lines.jsonl', import.meta.url), 'utf8')
   .trimEnd().split('\n').map((row) => JSON.parse(row));
 const lines = {
   ambience: ALL_BUILDING_KEYS,
+  machine: machines,
   room: ROOM_FILES.map(file => file.slice('room/'.length)),
   sky,
   radio: table.filter((line) => line.occasion !== 'ident').map((line) => line.id),
@@ -119,7 +124,8 @@ for (const [family,count] of Object.entries(catalogue)) {
       const { seconds, rms, peak, bad } = result;
       levels.push({ file, seconds, rms: db(rms), peak: db(peak), overs: bad });
       if (!Number.isFinite(peak) || !Number.isFinite(rms) || db(rms) < -58 ||
-          seconds < ({ bgm: 25, ambience: 6, select: 0.1, environment: 13.95, program: 23.95, machine: 7.95,
+          seconds < ({ bgm: 25, ambience: 6, select: 0.1, environment: 13.95, program: 23.95,
+            machine: MACHINE_HIT_FILES.includes('machine/' + id) ? 0.15 : PART_LOOPS.includes(id) ? 10 : 7.95,
             radio: 0.5, relay: 2, exchange: 0.1, room: ROOM_LOOPS.includes(id) ? 10 : 0.15,
             sky: id.startsWith('thunder-') ? 0.1 : 13.95 }[family] ?? 0.012)) {
         failures.push(file + ' silent, invalid or truncated');
@@ -133,7 +139,7 @@ for (const [family,count] of Object.entries(catalogue)) {
   }
 }
 if (!levels.length) failures.push('No recordings');
-const awaited = [...ROOM_FILES, ...sky.map(id => 'sky/' + id)].filter(f =>
+const awaited = [...machines.map(id => 'machine/' + id), ...ROOM_FILES, ...sky.map(id => 'sky/' + id)].filter(f =>
   ['ogg', 'mp3'].some(ext => !existsSync(join(root, f + '.' + ext))));
 console.log(JSON.stringify({files: levels.length, failures, awaited, levels}, null, 2));
 process.exitCode = failures.length ? 1 : 0;

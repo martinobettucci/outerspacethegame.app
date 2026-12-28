@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
@@ -12417,3 +12418,38 @@ worlds from one plot to twenty-four, with pointer and touch after a resize.
 The coordinator still has to run the integration tests at both speeds and
 visit the six views of `phoneFit`, then check `buildStages`, `onePad`,
 `garrisonAmmo` and `crusaderDeck`. The six visual entries await the pictures.
+
+## 2026-12-28 · The sound at each bearing (O1.90, O1.91)
+
+The plot and the enlarged view follow the same working time. The near
+listener places the bit, cable, jaws, belts, gas equipment, rotor, truck,
+growing lines and water tools at their bearings. The ring, artificial deck
+and dome use the states visible to the player. The depot sounds its rollers
+under the moving lot and strikes at the dial. A contact needs a new crossing
+in the audible view. A food can brake on its own. The limit stays at eight
+loops and six strikes. A failed pair leaves the picture running.
+
+[AUDIO_PLAN §15](AUDIO_PLAN.md#15-the-sound-of-each-working-part-o190-o191)
+orders the 26 loops and twelve short sounds. The [cuts](MACHINE_TAKES.md)
+take 7,134,394 bytes for both formats. All 76 files match the repeat cuts.
+The lowest raw join score is 0.522. The lowest welded score is 0.905.
+Contact attacks lie between 1.917 and 2.833 ms. The decoded catalogue
+contains 4,380 files with none missing. Three faulty inputs check the
+meter. It finds a 2 kHz tone in the right channel at 2,001 Hz, a 380 ms
+gap and an attack at 42 ms. It rejects all three.
+
+The 22 s recording of construction with Machines at maximum contains
+one full-scale sample. A common −1.5 dB output stage after compression
+feeds the speakers and meter. A four-bus sample
+test checks both polarities at unity and the resulting ±0.841395 output.
+The browser compressor and new stereo peaks still need recordings of the
+rooms and construction with Machines at maximum.
+
+Shared and client builds and types, campaign types, 3,137 shared tests,
+11,276 client tests and 91 configuration checks pass. The local checks
+cover 70 pairs of mounted models, all fitted crops, both clock scales,
+voice limits and phase edges. The `mineMoves`, `waterMoves` and
+`depotRoom` journeys measure each audible take alongside the stereo
+recording. The peak time uses the unrounded reading. Service runs at
+both speeds, films, human review of picture and sound, real device costs
+and the full campaign remain open.

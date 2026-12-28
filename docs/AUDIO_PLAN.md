@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
@@ -19,10 +20,10 @@ The client uses the public catalogue in `game/packages/client/public/audio/`.
 Its files are used directly, with no external generation step at startup.
 New audio follows Sound and the edit and verification procedure of
 §§10.4–10.5. One Ogg and one MP3 for the same recording count as one sound.
-The catalogue consists of 31 buildings, 3 background contexts, 15 selections,
-18 interface and event cues, 6 environments, 22 machines, 12 musical passages
-the Exchange sounds of §11 and the voices of each people, specified in §12
-(1,968 `radio` and 18 `relay` recordings). The rooms add 28 recordings (§13). The sky adds 16 recordings (§8.4). The procedural director chooses
+The 2,190 pairs (4,380 files) cover 31 buildings, 3 background contexts, 15 selections,
+18 interface and event cues, 6 environments, 47 machine loops, 9 machine contacts,
+12 musical passages, the 15 Exchange sounds of §11 and the voices of each people, specified in §12
+(1,968 `radio` and 18 `relay` recordings). The rooms add 32 recordings (§13). The sky adds 16 recordings (§8.4). The procedural director chooses
 passages and adjusts their transitions according to play (§10). The files in
 `assets/tunes` stay outside the game: no input, playback, build or
 regeneration step uses them.
@@ -798,16 +799,17 @@ it into what the player hears. All of it is machine sound: it follows the
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
 | Crane | The bridge travels, the winch turns | `room/crane`, `room/hoist` |
 | Weighing gantry (O1.59) | The winch winds, the head locks and releases, the lot rests on the rollers | `room/hoist`, `exchange/load-1`, `delivery-1`, `load-3` |
+| Depot rollers and scale | Travel with the lot and strike at the top of the lift | `room/rollers`, `room/scale` |
 | Forklift, cart | They roll. Faster is louder and higher | `room/forklift`, `room/cart` |
 | Forks | They rise or come down with their load, and the pallet meets the floor | `room/forks`, `room/pallet` |
 | Somebody who walks | Each time a foot lands, on concrete or on steel | `room/step`, `room/tread` |
 | Somebody who carries | The case leaves its stand, the case is set down | `room/lift`, `room/case` |
 | Desk, two people who talk | While the hands type, while one of them speaks | `room/keys`, `room/talk` |
 
-The build finds seven loops and 21 single sounds in `public/audio/room/`.
-Steps and treads each have six takes. Lifts, cases and pallets each have three.
+The build finds eight loops and 24 single sounds in `public/audio/room/`.
+Steps and treads each have six takes. Lifts, cases, pallets and the scale each have three.
 The short names in the table stand for these numbered takes. See ASSET_PIPELINE
-§10.17 for levels and [the recording log](ROOM_SKY_TAKES.md) for cuts.
+§§10.17–10.18 for levels and the [room](ROOM_SKY_TAKES.md) and [machine](MACHINE_TAKES.md) logs for cuts.
 A missing pair stays silent in play and fails the catalogue check.
 
 ### 13.2. Who listens
@@ -847,9 +849,9 @@ takes its load, right when it sets it down and takes it again, left when it
 brings it back, about 12 dB apart, in the port and warehouse.
 `depotRoom.play.ts` records the wide French visit on Rysh with the music down.
 It measures both channels on either side of the weighing gantry, checks the
-recordings of the building and hoist, and keeps the visit with its stereo sound.
+recordings of the building, hoist, roller bed and scale, and keeps the visit with its stereo sound.
 The depot scene test checks the side and height of each strike at the lock,
-landing and release.
+landing, weighing and release.
 
 Reference mix before adding the 28 room recordings, RMS: colony −30 dB, warehouse −37 dB, spaceport −41 dB,
 colony again −30 dB. The crane reaches −14 dB at the peak in that reference. The complete room mix still needs a recorded visit and a listening pass.
@@ -891,22 +893,24 @@ the master limiter holds the sum. The energy budget of §9 is applied before the
 lift.
 
 `LOOP_LOUDNESS` keeps the integrated loudness and the peak of each shipped loop,
-read with `ffmpeg -i <file>.ogg -af ebur128` and `astats`. A new or replaced
-recording takes a new line there.
+read from its Ogg. For §15 use the game’s loudness meter on both decoded channels.
+Other series use the procedure in §10. A new or replaced loop takes a line there.
 
 ### 14.2. What sounds, and where
 
 | Thing | Recording | Submitted by |
 |---|---|---|
 | 31 buildings | `ambience/<building>` | colony, site monitor, room |
-| Water plant (O1.91) | One existing `ambience/waterworks` loop per station, with its motor | colony or site monitor, same id and priority given to the open monitor |
-| Pit or gas well (O1.91) | One `ambience/mine` loop for extraction and handling | colony or site monitor, same site id |
-| Farm (O1.91) | `ambience/farm` at a different pitch per fitted food | colony or site monitor, same site and food ids |
-| Generic mine (O5.34) | `ambience/mine` at a lower pitch with the lighter `ambience/workshop` drive, one local mix at the separator | colony and site monitor |
+| Water plant (O1.91) | `ambience/waterworks` per station and the parts in §15 on the two pads | colony or site monitor, same id and priority given to the open monitor |
+| Pit or gas well (O1.91) | `ambience/mine` and the working pit or well parts in §15 | colony or site monitor, same site id |
+| Farm (O1.91) | `ambience/farm` at a different pitch per fitted food and its own working parts in §15 | colony or site monitor, same site and food ids |
+| Generic mine (O5.34) | `ambience/mine` at a lower pitch and `machine/separator` at the rotating mouth | colony and site monitor |
 | 9 hulls, personal ship, probe | `machine/<hull>` | chart, hull monitor, colony (hulls drawn on the ground and at berths), rooms, unit and hull profile |
 | 6 ground units | `machine/<unit>` | colony (posts of the garrison), unit profile, replayed encounter of Defense |
 | Crusader | `machine/civil_l`, the recording of the large civil hull | as a hull |
-| Gate, artificial world, settlement dome | none | not heard: their recordings are not made |
+| Gate | `machine/gate` while charging or active | chart and gate inspection |
+| Artificial world | `machine/orbital` near a claimed platform | chart and colony |
+| Settlement dome | `machine/dome` on a living site | colony |
 | Fire, repair, construction, thrust, braking | `machine/fire`, `repair`, `building`, `hot`, `coast` | colony, monitor, chart |
 
 A thing whose activity is zero is silent: an idle or closed building, an
@@ -919,19 +923,20 @@ With activity A, its level before the camera is 0.88 × A and its playback
 rate is 0.86 + 0.16 × A. Below A = 0.2, ease the near floor and the retreat
 of nature down to zero with the same cubic curve. At rest release the voice
 without another spin down. Keep the line audible under Reduce or Still.
-Keep fire, repair and construction on their own strips. Pump strokes, taps,
-splashes and footsteps have no individual recordings.
+Keep fire, repair and construction on their own strips. The moving pumps,
+taps, sampler, footsteps and water contacts follow §15.
 
 Pits and gas wells follow the same brake, level and rate as water. The
-automatic sorter uses the site activity even without a team. Its two voices
-take 0.8 and 0.6 of that level. They run at 0.74 + 0.13 × A and 0.96 + 0.18 × A.
+automatic sorter uses the site activity even without a team. Its building loop takes
+0.8 of that level at 0.74 + 0.13 × A. In the close view the rotor follows
+its moving mouth at 1.14 × (0.74 + 0.26 × A) and rises at each discharge.
 
 Each food follows [its own bearing](ANIMATION.md#23-from-the-face-and-the-growing-bed-to-the-loading-bay-o191).
 With line activity L, the level is 0.88 × L. Add 0.16 × L to the starting
 rates of 0.82 for staples, 0.86 for preserves and 0.90 for cultures. A
 line at rest gives no voice. The same voice keys follow the camera
 through a visit. Keep the existing limit of eight nearby voices. See
-[MOVEMENTS](MOVEMENTS.md#02--mine) for the individual sounds still missing.
+[MOVEMENTS](MOVEMENTS.md#02--mine) and §15 for the part on each shaft.
 
 ### 14.3. Evidence
 
@@ -944,6 +949,117 @@ the approach, inspection, stop and restart in both languages and keeps
 each measured level beside the film. The mine and farm journey
 `proof/mineMoves.play.ts` shares its capture and level meters. It also checks
 the sorter’s pair, the dry pit and the individual voices before, during and
-after a stop of the preserves line. The meter compares families with the ear weighting of loudness
+after a stop of the preserves line. Take one reading per audible source and
+recording after its pan, with its first, last and strongest time in the stereo
+section. Check the maximum number of voices and both channels after the trim.
+The meter compares families with the ear weighting of loudness
 measurement (a high shelf at 1.7 kHz, a high-pass at 38 Hz) and prints the plain
 levels beside it: the score carries far more low energy than the loops.
+
+## 15. The sound of each working part (O1.90, O1.91)
+
+### 15.1. Recording order
+
+One centred, dry effect per row. Keep the listener still at the stated distance.
+No music, speech, siren, whistle or neighbouring machine. Run the loops under
+steady load throughout, with no identifiable event. Take 14 s for a 10 s loop,
+including handles and a 2 s overlap. For each family of singles record three
+different contacts with at least two seconds of silence between them. Start
+each cut within 5 ms of its attack and keep the decay. Figures are integrated
+LUFS for loops and dBFS at the peak for singles. The paths start in
+`public/audio/`. Both formats carry the same cut.
+
+| Order | File | Moving matter and perspective | Cut | Level | Place and phase at full output |
+|---:|---|---|---|---:|---|
+| 01 | `machine/drill` | Rotary carbide bit grinding gritty rock, 3 m | loop 10 s | −23 | Pit drill and L3 counter-drill while turning, bite during dust at 1–2 and 9–10 s |
+| 02 | `machine/cable` | Taut steel cable on a grooved winding drum, 4 m | loop 10 s | −24 | Pit crown while the skip rises 2–5 and lowers 6.8–9.8 s |
+| 03 | `machine/crusher` | Heavy toothed steel rolls, gravel under pressure, 4 m | loop 10 s | −23 | Pit jaw, one turn in 2.5 s, loaded at the rock transfer to the throat |
+| 04 | `machine/belt` | Rubber conveyor and small steel idlers, 2 m | loop 10 s | −25 | Pit main belt 5–7.5 and 8–14 s, outlet belts 8–9.4 and 10–14 s including the empty return |
+| 05 | `machine/slide` | Steel hopper slide rubbing its guides, 2 m | loop 10 s | −25 | Pit outlet slide 8.4–9.3 and 11–11.8 s, alternate outlets from L2 |
+| 06 | `machine/tyres` | Loaded rubber tyres on gritty concrete, 3 m | loop 10 s | −24 | Pit and gas truck axles, out 3–8 and back 12–15.5 s, at the chassis |
+| 07 | `machine/compressor` | Gas piston and packed steel cylinder, 3 m | loop 10 s | −23 | Gas well compressor, L3 opposed cooler, each 2.5 s stroke |
+| 08 | `machine/fan` | Axial cooling blades moving air through a steel guard, 2 m | loop 10 s | −25 | Well fans at 72 rpm, water condenser pair at 72 and −69 rpm, while turning |
+| 09 | `machine/relief` | Dry turbulent gas escaping a relief stack, 4 m | loop 10 s | −25 | Each well vent follows its own flare and plume, cycle fractions 0–0.67 with offsets 0, 0.12, 0.5 |
+| 10 | `machine/bottle` | Compressed gas flowing through a braided hose, 2 m | loop 10 s | −25 | Well outlet, sealed flow 9.3–11 s only |
+| 11 | `machine/separator` | Rotary steel bearing carrying a skirt of mineral grains, 3 m | loop 10 s | −23 | Automatic mine distributor, one revolution in 7.5 s, grain over each of twelve mouths within 0.045 rad |
+| 12 | `machine/irrigation` | Thin wet feed running through planted gutters, 2 m | loop 10 s | −24 | Each farm line at the terraces it feeds, including liquid culture, while supplied |
+| 13 | `machine/dose` | Small peristaltic doser and viscous fluid in narrow tubes, 2 m | loop 10 s | −25 | Farm L3 paired dosing heads while their feed moves, third fitted food or first if fewer |
+| 14 | `machine/shutter` | Ribbed metal shutter in rubber guides, 2 m | loop 10 s | −24 | At each farm door, lift 1–3 and close 13–15 s |
+| 15 | `machine/tray` | Short steel tray running on brass rails, 1.5 m | loop 10 s | −24 | At each farm tray, out 3.5–7 and home 9–12.5 s |
+| 16 | `machine/vent` | Window gear and hinged greenhouse flap, 2 m | loop 10 s | −26 | Farm vault and L2 nursery while turning, reverse every 4 s on their own lines |
+| 17 | `machine/channel` | Moving sheet of water over a concrete lip, 3 m | loop 10 s | −24 | Water gallery, riser and rake as long as water circulates |
+| 18 | `machine/tap` | Bronze valve stem in a packed seal, 2 m | loop 10 s | −26 | Water tank taps, six-second swings offset by their X coordinates |
+| 19 | `machine/sampler` | Light electric bogie on twin brass rails, 2 m | loop 10 s | −24 | Water bridge, travel at 3–12 and 15–24 s, extra L3 stop 18–21 s |
+| 20 | `machine/draw` | Water under pressure filling a closed metal tank, 2 m | loop 10 s | −24 | Water receiver and L3 meter, 5–9 s of each 12 s delivery |
+| 21 | `machine/pump` | Water pump gland, rocking beam and wet piston, 2 m | loop 10 s | −23 | Water inspection pump and opposed L2 pump, one cycle in 2.5 s |
+| 22 | `machine/return` | Bubbling liquid in a narrow folded pipe, 2 m | loop 10 s | −25 | Heavy-water return bend only, both views, with the second pass |
+| 23 | `room/rollers` | Geared steel rollers under a sealed lot, 3 m | loop 10 s | −24 | Depot weighing bed under the load, 1–8 and 23–30 s of the 32 s traverse |
+| 24 | `machine/gate` | Broad electrical corona and loaded induction coils, 6 m | loop 10 s | −24 | Gate ring charging and open on chart and in gate inspection |
+| 25 | `machine/orbital` | Massive lift ring bearing and circulating coolant, 8 m | loop 10 s | −24 | Artificial world's deck while inhabited or propelled, at its visible centre |
+| 26 | `machine/dome` | Filtered recirculating air and a quiet motor behind glass, 5 m | loop 10 s | −26 | Living settlement dome with cabin and watch dish in service |
+| 27 | `machine/tip-1` | Broken stone striking a lined truck bed, 3 m | single 0.5–1.2 s | −14 | Pit stream opens at 9.4 s, at the receiving outlet |
+| 28 | `machine/tip-2` | Second fall of stone into steel, 3 m | single 0.5–1.2 s | −14 | Same outlet contact on a subsequent load |
+| 29 | `machine/tip-3` | Third fall of stone into steel, 3 m | single 0.5–1.2 s | −14 | Same outlet contact on a subsequent load |
+| 30 | `machine/coupling-1` | Steel socket clicks into a rubber collar, 2 m | single 0.15–0.5 s | −17 | Gas bottle seats at 9.3 s, water filler seats at 5 s |
+| 31 | `machine/coupling-2` | Second sealed steel coupling, 2 m | single 0.15–0.5 s | −17 | Same contact at the nozzle |
+| 32 | `machine/coupling-3` | Third sealed steel coupling, 2 m | single 0.15–0.5 s | −17 | Same contact at the nozzle |
+| 33 | `machine/dip-1` | Slim metal probe breaks the water, 1.5 m | single 0.15–0.55 s | −19 | Water sampler tip crosses the surface on entry at each stop |
+| 34 | `machine/dip-2` | Second small splash of a metal probe, 1.5 m | single 0.15–0.55 s | −19 | Same downward contact under the bridge |
+| 35 | `machine/dip-3` | Third small splash of a metal probe, 1.5 m | single 0.15–0.55 s | −19 | Same downward contact under the bridge |
+| 36 | `room/scale-1` | Short brass settling click in a steel scale, 2 m | single 0.12–0.4 s | −20 | Depot scale at the top of the lift, 14.5 s |
+| 37 | `room/scale-2` | Second brass scale click, 2 m | single 0.12–0.4 s | −20 | Same end of lift at the dial |
+| 38 | `room/scale-3` | Third brass scale click, 2 m | single 0.12–0.4 s | −20 | Same end of lift at the dial |
+
+### 15.2. What shares a recording
+
+Use the existing steel tread for each water operator foot plant. The operator's
+limbs have no separate drive. The winch and lock sounds in §13 stay on the
+weighing head. A skip, its sheaves and the wound rope have one speed and one
+cable. Slats, idlers and their load travel together. Truck axles have one
+chassis. Dust and fragments belong to the drill or jaw. The separator head,
+arms and discharge turn on one shaft. The pressure dial and sight glasses
+indicate flow without another motor. The gas risers and heat exchanger belong
+to the compressor. The steel guides of the pit door, the bottle hose and the tanker nozzle
+share the slide. Both couplings strike when seated. Shoots
+bend in the vault air. Lamps, needles and highlights add no impact. Wind on
+passive sails and vanes belongs to the sky. A gate under assembly has no
+energised passage. A closed gate, a ruin, a sealed colony and a wreck are
+quiet. Do not invent a crossing, a cargo delivery or a new occupation.
+Catalogues and distant symbols supply no private activity.
+
+### 15.3. Hearing the movement
+
+Use the same visible seconds and phase as the joint, including each food's
+own brake. Keep one position for a part in the active view. At distance leave
+only the building mix. Close up, ease in the working parts on Machines with
+their own travel speed, projected side and distance. Keep the eight strongest
+steady sources and the common six short voices. Take contacts on the crossing
+between two visible readings. An opening view, held movement, another view
+taking the ear or a gap never owes the player a contact. Under Reduce and
+Still keep the live service and line levels, with the phase held. In rooms
+apply §13.3. A missing recording leaves the picture and other voices running.
+Keep 1.5 dB of headroom after the general limiter, including on the meter.
+
+The [cut and measurement log](MACHINE_TAKES.md) covers 26 loops and 12 singles.
+The three Ogg and three MP3 files for each contact family carry the same three
+performances. Ask for the takes only while a visible part can make the sound.
+
+### 15.4. Where and how loud
+
+On the map, use the same proximity curve and edge fade as the near lift in
+§14.1. In the monitor, use full detail on both shots, with the same edge fade
+for each part. At full detail keep 57% of the station loop or 70% of each
+food loop. A shared bed must leave room for the workings of a quieter line.
+Each working part takes its own fraction of 0.88 × shaft activity, weighted by
+detail and by its present speed before the listener chooses the eight voices.
+The eased slides take the derivative of their stroke. Compare the distance
+per second of each leg with that of the fastest leg. The empty return of the
+truck runs faster, and the last part of each belt turn creeps. The drill and
+jaws keep running between loads. At the top and bottom of a rocking stroke
+the pump packing rests. A short contact takes its pan at the crossing.
+
+Use the visible public state of the model. The ring takes 0.4 while charging
+and 0.86 while open, with the ignition of the inspection. A claimed artificial
+world on the chart takes 0.72. On the surface use the greater of the visible
+platform load and engine drive. The living dome takes 0.52. A sealed surface
+gives neither voice. These figures precede distance, movement and the mixer.

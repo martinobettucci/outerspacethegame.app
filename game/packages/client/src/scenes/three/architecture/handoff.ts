@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 import { paint as p, type Atelier, type XYZ } from '../atelier';
 import { stroke, type Knot, type ProcessPose, type ProductionLine, type Track } from './stroke';
@@ -100,6 +101,13 @@ function truck(line: ProductionLine, twin: boolean, gas: boolean) {
   }
 }
 
+export function oreStream(i: number, twin: boolean): Track {
+  const d = i * 16, x = outlets[i]!;
+  return { flow: true, anchor: [x, .208, lane], keys: [[0, 0, 0, 0, 0],
+      [9.4+d, 0, 0, 0, 0], [9.6+d, 0, 0, 0, 1], [10.6+d, 0, 0, 0, 1],
+      [10.9+d, 0, 0, 0, 0], [twin ? 32 : 16, 0, 0, 0, 0]] };
+}
+
 /** Crushed granules fall inside the loading mouth. The visible charge
  * builds upwards on the bed and disappears under the terminal cover. */
 export function oreBay(line: ProductionLine, colour: number, close: boolean) {
@@ -121,10 +129,7 @@ export function oreBay(line: ProductionLine, colour: number, close: boolean) {
       a.box(p.terra, [x, .216, lane], [.036, .01, .04]);
       a.lamp(p.amber, [x, .216, lane + .02], [.03, .006, .002]);
     });
-    const d = i * 16;
-    line.travel(id + '/stream', { flow: true, anchor: [x, .208, lane], keys: [[0, 0, 0, 0, 0],
-      [9.4+d, 0, 0, 0, 0], [9.6+d, 0, 0, 0, 1], [10.6+d, 0, 0, 0, 1],
-      [10.9+d, 0, 0, 0, 0], [twin ? 32 : 16, 0, 0, 0, 0]] },
+    line.travel(id + '/stream', oreStream(i, twin),
     () => a.as('detail', () => a.drum(colour, [x, .189, lane], .009, .038, .013, 6)));
   });
 }

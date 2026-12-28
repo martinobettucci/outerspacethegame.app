@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -17,11 +19,11 @@ const stations = async (page: Page) => (await places(page)).filter(p => p.clip =
 
 for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
   test(`Water from the channel to the tanker · ${size} ${lang}`, async ({}, info) => {
-    test.setTimeout(520_000);
+    test.setTimeout(600_000);
     const fr = lang === 'fr', words = waterPlant[lang];
     await plantFilm(info, 'water', size, lang, options, async page => {
       await expect.poll(async () => (await stations(page)).filter(p => p.power > 0).length).toBe(3);
-    }, async ({ page, press, picture, sample, hear, out, panel, monitor, marker, openPlot, closePanel, back, fits, inspectSite }) => {
+    }, async ({ page, press, picture, hear, recorded, out, panel, monitor, marker, openPlot, closePanel, back, fits, inspectSite }) => {
       await picture('01-colony');
       for (let i = 0; i < 4; i++) await press(out);
       const far = await hear('02-far');
@@ -30,6 +32,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const near = await hear('03-close', 6000);
       const gain = (reading: Gauge) => reading.loops.find(voice => voice.id === closest.id)?.gain ?? 0;
       expect(gain(near)).toBeGreaterThan(gain(far));
+      expect(near.sources.some(v => v.id.startsWith(closest.id + '.'))).toBe(true);
       expect(near.machines).toBeGreaterThan(near.music);
       expect(near.machines).toBeGreaterThan(near.nature);
       expect(near.machines).toBeGreaterThan(far.machines);
@@ -38,19 +41,26 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const open = (level: number) =>
         openPlot(level - 1, new RegExp(' — (station de pompage|waterworks) ' + marker(level), 'i'));
       const look = async (level: number, tag: string, active: boolean) => {
-        await inspectSite(level, active, tag);
+        await inspectSite(level, active, tag, tag === '04-level-3' ? async () => {
+          // The operator, valves and trailer remain on the back pad.
+          const full = await hear('04-both-pads', 42_000);
+          const [station] = await stations(page);
+          recorded(full, station!.id, ['tap', 'slide', 'room/tread', 'machine/coupling', 'draw']);
+        } : undefined);
         await expect.poll(async () => (await stations(page)).length).toBe(1);
         await expect(monitor.locator('.work-frame canvas')).toHaveAccessibleName(words.machine);
         const recording = await hear(tag + '-machine', active ? 6000 : 2800);
         const source = (await stations(page))[0]!;
         if (active) {
           expect(source.power).toBeGreaterThan(0);
-          expect(recording.loops.map(loop => loop.id)).toEqual([source.id]);
+          recorded(recording, source.id, ['waterworks', 'fan', 'pump', 'channel']);
+          expect(recording.sources.some(s => s.clip === 'return')).toBe(level === 3);
           expect(recording.machines).toBeGreaterThan(recording.music);
           expect(recording.machines).toBeGreaterThan(recording.nature);
         } else {
           expect(source.power).toBe(0);
           expect(recording.loops).toHaveLength(0);
+          expect(recording.sources).toEqual([]);
           expect(recording.machines).toBeLessThan(-90);
         }
         return source.id;
@@ -83,13 +93,15 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
           await press(button(monitor, fr ? 'Arrêt sur image' : 'Still frame'));
           await expect(monitor).toHaveAttribute('data-motion', 'hold');
           const held = await hear('06-held');
-          expect(held.loops.map(loop => loop.id)).toEqual([last]);
+          recorded(held, last, ['waterworks', 'return']);
+          expect(held.maxHits).toBe(0);
           expect(held.machines).toBeGreaterThan(-70);
           await press(button(monitor, fr ? 'Reprendre' : 'Resume'));
           await expect(monitor).toHaveAttribute('data-motion', 'live');
           await press(button(monitor, fr ? 'Monter la caméra' : 'Raise camera'));
           await press(button(monitor, fr ? 'Tourner à gauche' : 'Turn left'));
-          await sample('07-sampling-round', 42_000);
+          const round = await hear('07-sampling-round', 42_000);
+          recorded(round, last, ['fan', 'pump', 'channel', 'return', 'sampler', 'machine/dip', 'draw']);
           await picture('07-fans-and-probe');
         }
         await back();
@@ -136,7 +148,9 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
 
       await change(0, '08-stop');
       await closePanel();
-      expect(audible(await hear('08-stopped-on-map'))).toBe(false);
+      const stopped = await hear('08-stopped-on-map');
+      expect(audible(stopped)).toBe(false);
+      expect(stopped.sources.some(v => v.id.startsWith(last + '.'))).toBe(false);
       await open(3);
       expect(await look(3, '09-off', false)).toBe(last);
       await back();

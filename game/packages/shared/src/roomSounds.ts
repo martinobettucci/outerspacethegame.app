@@ -1,18 +1,23 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/ASSET_PIPELINE.md §10.17 */
 
 /** Steady sounds of the things in a room, one recording each. */
-export const ROOM_LOOPS = ['crane', 'hoist', 'forklift', 'forks', 'cart', 'keys', 'talk'] as const;
+export const ROOM_LOOPS = ['crane', 'hoist', 'forklift', 'forks', 'cart', 'keys', 'talk', 'rollers'] as const;
 export type RoomLoop = `room/${(typeof ROOM_LOOPS)[number]}`;
 export const isRoomLoop = (s: string): s is RoomLoop => ROOM_LOOPS.some((k) => s === 'room/' + k);
 
-const takes = (name: string, n: number) => Array.from({ length: n }, (_, i) => `room/${name}-${i + 1}`);
-/** Short sounds of a room: their takes, their trim before the Effects fader, and the least time between two. */
+const takes = (name: string, n: number, family = 'room') => Array.from({ length: n }, (_, i) => `${family}/${name}-${i + 1}`);
+/** Short contacts share the Machines fader and the same six voices in every view. */
 export const ROOM_HITS = {
   step: { files: takes('step', 6), gain: 0.4, gapMs: 90 },
   tread: { files: takes('tread', 6), gain: 0.42, gapMs: 90 },
   lift: { files: takes('lift', 3), gain: 0.5, gapMs: 200 },
   case: { files: takes('case', 3), gain: 0.55, gapMs: 200 },
   pallet: { files: takes('pallet', 3), gain: 0.7, gapMs: 300 },
+  scale: { files: takes('scale', 3), gain: 0.75, gapMs: 300 },
+  tip: { files: takes('tip', 3, 'machine'), gain: 1, gapMs: 240 },
+  coupling: { files: takes('coupling', 3, 'machine'), gain: 1, gapMs: 180 },
+  dip: { files: takes('dip', 3, 'machine'), gain: 1, gapMs: 160 },
   /** The crane, with recordings that the exchange already has. */
   hook: { files: ['exchange/load-1'], gain: 0.65, gapMs: 600 },
   rest: { files: ['exchange/load-3'], gain: 0.7, gapMs: 600 },
@@ -25,5 +30,7 @@ export const ROOM_FILES: readonly string[] = [
   ...ROOM_LOOPS.map((k) => 'room/' + k),
   ...ALL_ROOM_HITS.flatMap((k) => ROOM_HITS[k].files.filter((f: string) => f.startsWith('room/'))),
 ];
-/** Short sounds of a room that may ring together. */
+export const MACHINE_HIT_FILES = ALL_ROOM_HITS.flatMap(k =>
+  ROOM_HITS[k].files.filter((f: string) => f.startsWith('machine/')));
+/** Short contacts that may ring together. */
 export const ROOM_HIT_VOICES = 6;

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** Service integration, separate from the input-only film. Use the same
@@ -5,10 +7,14 @@
 import { expect, test } from '@playwright/test';
 import type { Me, PlanetDetail } from '../client/src/api';
 import { BuildingDrives } from '../client/src/scenes/three/architecture/buildingDrive';
+import { localIndustry } from '../client/src/audio/locations';
+import { hearing } from '../client/src/audio/listeningDesk';
+import { WorkLens } from '../client/src/scenes/three/worksite/workLens';
+import { monitorMix } from '../client/src/scenes/three/worksite/microphone';
 import { siteActivity } from '../client/src/scenes/three/siteActivity';
 import { mechanismFor, readWorksite } from '../client/src/scenes/three/worksite/site';
 
-test('The saved crew and rate drive the same water plant on the colony and the site camera', async ({ request }) => {
+test('The saved crew and rate drive the same water plant on the colony and the site camera', async ({ request }, info) => {
   const login = await request.post('/api/auth/login', {
     data: { email: 'demo@atg.local', password: 'demo-password-1' },
   });
@@ -35,6 +41,9 @@ test('The saved crew and rate drive the same water plant on the colony and the s
   const target = line[2]!, motors = new BuildingDrives(home.id);
   motors.reconcile(home.buildings, home.tiles);
   const motor = motors.get(target.id)!;
+  const evidence: unknown[] = [];
+  const lens = new WorkLens(.85, .8);
+  lens.resize(900, 600);
   let time = 0;
   function verify(planet: PlanetDetail, workers: number, rate: number) {
     const plants = ordered(planet);
@@ -56,6 +65,27 @@ test('The saved crew and rate drive the same water plant on the colony and the s
       drive.sample(time, plot.load, false);
       drive.sample(time + 1, site.load, false);
       expect(drive.activity).toBe(site.load);
+      const map = localIndustry(planet, plants.map(() => ({ x: 1, y: 1, top: 0 })),
+        2, 2, b.id, planet.serverNowMs, me.timeScale, id => motors.get(id),
+        { zoom: 4, project: (_i, x, y) => ({ x: 1 + x, y: 1 - y }) });
+      const inPlot = map.sources.filter(p => p.id.startsWith(b.id + '.'));
+      const close = monitorMix(site, lens, planet.serverNowMs, drive);
+      const heard = hearing(close.points, close.zoom, new Set(), true).voices;
+      expect(heard.length > 0).toBe(running);
+      const front = close.points.filter(p => p.id !== b.id);
+      for (const parts of [inPlot, front]) {
+        expect(parts.some(p => p.clip === 'channel')).toBe(running);
+        expect(parts.some(p => p.clip === 'return')).toBe(running && b.recipe === 'heavy_water');
+        expect(parts.filter(p => p.clip === 'fan')).toHaveLength(running ? 2 : 0);
+        expect(parts.every(p => p.motor === drive.activity && p.power > 0)).toBe(true);
+        if (!running) expect(parts).toEqual([]);
+      }
+      const strikes = map.contacts.filter(p => p.id.startsWith(b.id + '.'));
+      const pins = (p: typeof strikes) => p.map(v => [v.hit, v.seconds, v.mark]);
+      expect(pins(strikes)).toEqual(pins(close.contacts));
+      expect(strikes).toHaveLength(running ? 3 : 0);
+      evidence.push({ level: b.level, rate, workers, load: drive.activity, contacts: pins(strikes),
+        plot: inPlot.map(p => p.id), inspection: front.map(p => p.id), heard: heard.map(p => p.id) });
     }
     time++;
   }
@@ -68,4 +98,7 @@ test('The saved crew and rate drive the same water plant on the colony and the s
     expect(saved.ok()).toBe(true);
     verify(await read(home.id), workforce, runPct);
   }
+  await info.attach('water-' + me.timeScale + '.json', {
+    contentType: 'application/json', body: JSON.stringify(evidence),
+  });
 });

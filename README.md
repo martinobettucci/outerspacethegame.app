@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
@@ -412,7 +413,10 @@ and French. For one visit select `--grep "wide en"`. The recording uses the
 same isolated playback sink as the depot visit and needs `pactl`, `parec`
 and `ffmpeg`. Keep the MP4, pictures and the levels in `water/levels.json`.
 Compare the three levels, including the heavy water return, and listen for
-the stop and restart. The technical `tests/water-moves.spec.ts` checks the
+the stop and restart. In the view of both pads match the steps, the coupling
+and the draw. In the close view match the pump strokes and the probe entering
+the water. Each recording section lists its starting time, stereo peak and
+the voices measured after panning, with their own time offsets. The technical `tests/water-moves.spec.ts` checks the
 camera and reduced motion on the development deck. Client tests
 `waterIntegration.test.ts` exercise the shared shift rule at ×1 and ×3600,
 `waterClearance.test.ts` checks swept volumes and `waterCost.test.ts` prints
@@ -434,7 +438,10 @@ stereo take, MP4 and `production/levels.json`. Follow a load, a gas coupling and
 the automatic separator. Compare the three levels of each process. Stop one
 food beside two working beds, then restart it. Compare the close machines with
 music and nature on the map and in the inspection, including a held picture. The film and sound capture are shared
-with the water visit.
+with the water visit. Keep both pit outlets in the long recording. Match
+the measured takes to the fall of stone, the truck, the gas coupling and each
+food’s shutter and tray. Use `machineCoverage.test.ts` for the inventory of
+moving parts and [MACHINE_TAKES](docs/MACHINE_TAKES.md) for recording checks.
 
 For the API proof apply the same SQL on another fresh local proof database
 at each speed, `TIME_SCALE=1` and `TIME_SCALE=3600`. From `game/` run
@@ -724,7 +731,7 @@ asset leaves the development universe.
   | `raider` | 120 | boarding.play.ts | a defenceless hull that changes fleet after two hours |
   | `raider` | 120 | wreck.play.ts | a destroyed hull, its debris and the steel made from them |
   | `council` | 1 | voices.play.ts, specialities.play.ts, characterFaces.play.ts | the same building order with no voice, then one to four; the cards of the recruits and the time of a building before and after one appointment; the gender of a character in the words and the picture of each screen, one copy of the base per view |
-  | `posts` | 1 | depotRoom.play.ts | visit the first and the last of the three depots on Rysh, inspect a tank and find the crew and storage controls. If the first depot is idle, visit it at rest and assign the available crew before recording. Use a fresh copy for each language and view. The wide French visit uses the sound setup of the other rooms and writes `depot.mp4` with stereo sound. |
+  | `posts` | 1 | depotRoom.play.ts | visit the first and the last of the three depots on Rysh, inspect a tank and find the crew and storage controls. If the first depot is idle, visit it at rest and assign the available crew before recording. Use a fresh copy for each language and view. The wide French visit uses the sound setup of the other rooms and writes `depot.mp4` with stereo sound. Match the roller bed to both journeys and the scale to the top of the lift. |
   | `posts` | 1 | buildingPosts.play.ts | a keeper at a depot, a recruit for the ore mine, the change in output, demolition warning and duty on the card |
 
   For `ground`, use `prepareCareer.ts conquest ground` on a fresh local

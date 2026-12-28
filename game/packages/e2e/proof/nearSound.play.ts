@@ -1,8 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 /** The « combat » career, from the home page, with mouse and keyboard only. The levels are
  * read at the output of the browser, with the default sound settings and the music on. */
 import { devices, test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { AUDIO_AMBIENCE } from '@atg/shared';
 import { aboard, button, shot } from './channelSteps';
 import { gauge, places, type Gauge } from './earGauge';
 
@@ -80,7 +83,7 @@ test('A working place is heard when one comes close', async ({ page }, proof) =>
   await shot(page, proof, '02-colony-far');
 
   const site = heardHere
-    .filter((p) => p.power > 0 && !['residential', 'turret_light', 'personal'].includes(p.clip))
+    .filter((p) => p.power > 0 && Object.hasOwn(AUDIO_AMBIENCE, p.clip) && p.clip !== 'residential')
     .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))[0]!;
   await approach(page, colony(page), site.id, 13);
   const close = await gauge(page);
@@ -115,7 +118,10 @@ test('A working place is heard when one comes close', async ({ page }, proof) =>
   say('inspection-machine', await gauge(page));
 
   await proof.attach('levels', { body: report.join('\n'), contentType: 'text/plain' });
-  expect(close.loops[0]!.clip).toBe(site.clip);
+  // A working tool may be closer than the building's bearing.
+  const lead = close.loops[0]!;
+  expect(lead.id === site.id || lead.id.startsWith(site.id + '.')).toBe(true);
+  expect(close.sources.some(v => v.id === site.id && v.clip === site.clip)).toBe(true);
   expect(close.machines - close.music, 'over the score').toBeGreaterThan(3);
   expect(close.machines - close.nature, 'far over nature').toBeGreaterThan(10);
   expect(close.machines - far.machines, 'grows on the way').toBeGreaterThan(8);

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** Run against proof/mineMoves.sql on a fresh world at each clock speed.
@@ -9,6 +11,9 @@ import { BuildingDrives } from '../client/src/scenes/three/architecture/building
 import { siteActivity } from '../client/src/scenes/three/siteActivity';
 import { mechanismFor, readWorksite } from '../client/src/scenes/three/worksite/site';
 import { siteVoices } from '../client/src/audio/locations';
+import { hearing } from '../client/src/audio/listeningDesk';
+import { WorkLens } from '../client/src/scenes/three/worksite/workLens';
+import { monitorMix } from '../client/src/scenes/three/worksite/microphone';
 
 const plans = [
   ['pitHoist', 1, 'extract:carbon'], ['pitHoist', 2, 'extract:lithium'], ['pitHoist', 3, 'extract:ore'],
@@ -47,6 +52,10 @@ test('Saved production, stops and line changes reach both views and the listener
   motors.reconcile(initial, home.tiles);
   const bearings = initial.map(b => motors.get(b.id)!);
   const evidence: unknown[] = [];
+  const lens = new WorkLens(.85, .8);
+  lens.select('machine');
+  lens.resize(900, 600);
+  const camera = { inspect: false, selected: true, detail: 1, project: (x: number, y: number) => ({ x, y }) };
   let time = 0;
   function verify(planet: PlanetDetail, action: string) {
     const plants = byPlot(planet);
@@ -68,24 +77,41 @@ test('Saved production, stops and line changes reach both views and the listener
       motor.sample(time + 1, site.load, false, b);
       expect(motor.activity).toBe(site.load);
       const sources = siteVoices(b, site.staffed, site.load, false, point, point,
-        planet.serverNowMs, me.timeScale, motor).sources;
+        planet.serverNowMs, me.timeScale, motor, camera).sources;
+      const monitor = monitorMix(site, lens, planet.serverNowMs, motor);
+      const signature = (points: typeof sources) => points.map(p => [p.id, p.clip, p.power, p.rate, p.weight]);
+      expect(signature(monitor.points)).toEqual(signature(sources));
+      const audible = hearing(monitor.points, monitor.zoom, new Set(), true).voices;
+      expect(audible.length > 0).toBe(active);
+      if (!active) expect(monitor.contacts).toEqual([]);
+      const details = sources.filter(p => p.clip !== b.key);
+      expect(details.length > 0).toBe(active);
+      if (active && !b.lines) {
+        const tool = automatic ? 'separator' : mechanismFor(b) === 'ionWell' ? 'fan' : 'drill';
+        expect(details.some(p => p.clip === tool && p.motor === motor.activity)).toBe(true);
+      }
       expect(sources.some(p => p.power > 0)).toBe(active);
       if (automatic) {
-        expect(sources.map(p => p.clip)).toEqual(['mine', 'workshop']);
+        expect(sources.map(p => p.clip)).toEqual(active ? ['mine', 'separator'] : ['mine']);
         expect(motor.activity).toBeCloseTo(Math.sqrt(rate / GENERIC_MINE.totalPerDay), 4);
       }
       if (b.lines) {
-        expect(sources).toHaveLength(b.lines.length);
+        expect(sources.filter(p => p.clip === 'farm')).toHaveLength(b.lines.length);
         const live = b.lines.filter(l => l.on && !l.readyAt).map(l => l.recipe);
         for (const l of b.lines) {
           const running = active && live.includes(l.recipe);
           expect((l.effBatchesPerDay ?? 0) > 0).toBe(running);
           const power = motor.lines![l.recipe]!.activity;
           expect(power > 0).toBe(running);
+          const parts = details.filter(p => p.id.startsWith(b.id + '.' + l.recipe + '.'));
+          expect(parts.some(p => p.clip === 'irrigation')).toBe(running);
+          expect(parts.every(p => p.motor === power && p.power > 0)).toBe(true);
+          if (!running) expect(parts).toEqual([]);
           expect(sources.find(s => s.id === b.id + '.' + l.recipe)!.power > 0).toBe(running);
         }
       }
-      return { plot: i, recipe: b.recipe, crew: b.workforce, rate, load: plot.load, lines: b.lines };
+      return { plot: i, recipe: b.recipe, crew: b.workforce, rate, load: plot.load, lines: b.lines,
+        parts: signature(details), heard: audible.map(v => v.id) };
     });
     time++;
     evidence.push({ action, readings });

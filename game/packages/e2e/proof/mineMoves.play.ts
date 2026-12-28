@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** Normal speed. Each title gets its own fresh seed with mineMoves.sql.
@@ -26,7 +28,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     await plantFilm(info, 'production', size, lang, options, async page => {
       await expect.poll(async () => (await places(page)).filter(p => p.clip === 'farm' && p.power > 0).length).toBe(6);
       await expect.poll(async () => (await places(page)).filter(p => p.clip === 'mine' && p.power > 0).length).toBe(7);
-    }, async ({ page, press, picture, sample, hear, out, panel, monitor, marker, openPlot, closePanel, back, fits, inspectSite }) => {
+    }, async ({ page, press, picture, hear, recorded, out, panel, monitor, marker, openPlot, closePanel, back, fits, inspectSite }) => {
       const field = (plot: number) => visits[plot]!.recipe.startsWith('food_');
       const open = async (plot: number) => {
         const { level, recipe } = visits[plot]!;
@@ -40,20 +42,27 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         const name = automatic ? mineWords[lang].separator : farm ? words.farm :
           /^extract:(hydrogen|oxygen|deuterium)$/.test(recipe) ? words.well : words.pit;
         await expect(canvas).toHaveAccessibleName(name);
-        await expect.poll(async () => (await places(page)).length).toBe(farm ? level : automatic ? 2 : 1);
+        const beds = async () => (await places(page)).filter(p => p.clip === (farm ? 'farm' : 'mine'));
+        await expect.poll(async () => (await beds()).length).toBe(farm ? level : 1);
         const reading = await hear(tag + '-machine', active ? 6000 : 2800);
-        const points = await places(page);
+        const points = await beds();
         const id = points[0]!.id.split('.')[0]!;
-        const ids = !active ? [] : automatic ? [id, id + '.sorter'] : !farm ? [id] :
+        const ids = !active ? [] : !farm ? [id] :
           foods.slice(0, level).filter(f => preserves || f !== 'food_2').map(food => id + '.' + food);
         expect(points.filter(p => p.power > 0).map(p => p.id).sort()).toEqual([...ids].sort());
-        expect(reading.loops.map(loop => loop.id).sort()).toEqual([...ids].sort());
+        const heard = reading.sources.filter(s => s.clip === 'mine' || s.clip === 'farm');
+        expect(heard.map(loop => loop.id).sort()).toEqual([...ids].sort());
+        if (!preserves) expect(reading.sources.some(p => p.id.startsWith(id + '.food_2.'))).toBe(false);
         if (active) {
+          recorded(reading, id, [automatic ? 'separator' : farm ? 'irrigation' : name === words.well ? 'fan' : 'drill']);
           expect(reading.machines).toBeGreaterThan(-70);
           expect(reading.machines).toBeGreaterThan(reading.music);
           expect(reading.machines).toBeGreaterThan(reading.nature);
           expect(reading.loops.every(loop => loop.gain > 0)).toBe(true);
-        } else expect(reading.machines).toBeLessThan(-90);
+        } else {
+          expect(reading.machines).toBeLessThan(-90);
+          expect(reading.sources).toEqual([]);
+        }
         return { canvas, id };
       };
 
@@ -66,8 +75,9 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       expect(near.machines).toBeGreaterThan(near.music);
       expect(near.machines).toBeGreaterThan(near.nature);
       expect(near.machines).toBeGreaterThan(far.machines);
-      expect(near.loops.find(v => v.id === nearest.id)!.gain)
-        .toBeGreaterThan(far.loops.find(v => v.id === nearest.id)?.gain ?? 0);
+      expect(near.sources.find(v => v.id === nearest.id)!.gain)
+        .toBeGreaterThan(far.sources.find(v => v.id === nearest.id)?.gain ?? 0);
+      expect(near.sources.some(v => v.id.startsWith(nearest.id + '.'))).toBe(true);
       for (let i = 0; i < 8; i++) await press(out);
 
       const ids: string[] = [];
@@ -103,7 +113,15 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         if (level === 3) {
           await press(button(monitor, fr ? 'Monter la caméra' : 'Raise camera'));
           await press(button(monitor, fr ? 'Tourner à gauche' : 'Turn left'));
-          await sample(tag + '-handoff', plot === 2 ? 110_000 : plot === 6 ? 10_000 : 75_000);
+          const turn = await hear(tag + '-handoff', plot === 2 ? 110_000 : plot === 6 ? 10_000 : 75_000);
+          const parts = recorded(turn, id, plot === 2
+            ? ['drill', 'cable', 'crusher', 'belt', 'slide', 'tyres', 'machine/tip']
+            : plot === 5 ? ['compressor', 'fan', 'relief', 'slide', 'tyres', 'bottle', 'machine/coupling']
+            : plot === 6 ? ['separator'] : ['irrigation', 'dose', 'shutter', 'tray', 'vent']);
+          if (plot === 2) for (const suffix of ['slide0', 'slide1'])
+            expect(parts.some(p => p.id === id + '.' + suffix), suffix).toBe(true);
+          if (plot === 9) for (const food of foods)
+            expect(parts.some(p => p.id.startsWith(id + '.' + food + '.')), food).toBe(true);
           await picture(tag + '-side');
         }
         await back();
@@ -133,7 +151,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect.poll(async () => (await places(page)).some(p =>
           p.id === ids[2] && (active ? p.power > 0 : p.power === 0))).toBe(true);
         const map = await hear(tag + '-plot');
-        expect(map.loops.some(v => v.id === ids[2])).toBe(active);
+        expect(map.sources.some(v => v.id === ids[2])).toBe(active);
+        expect(map.sources.some(v => v.id.startsWith(ids[2]! + '.'))).toBe(active);
         await open(2);
         expect((await focus(2, tag, active)).id).toBe(ids[2]);
         await back();
@@ -155,22 +174,29 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(row).toHaveAttribute('data-tone', active ? 'success' : 'idle');
         await picture(tag + '-setting');
         await closePanel();
-        await expect.poll(async () => (await places(page)).filter(p => p.id.startsWith(farm + '.') && p.power > 0)
+        await expect.poll(async () => (await places(page)).filter(p => p.clip === 'farm' && p.id.startsWith(farm + '.') && p.power > 0)
           .map(p => p.id).sort()).toEqual(foods.filter(f => active || f !== 'food_2').map(f => farm + '.' + f));
-        const map = await hear(tag + '-plot');
-        const heard = map.loops.filter(v => v.id.startsWith(farm + '.')).map(v => v.id).sort();
+        // At low output on a phone all three motors can be heard while a
+        // shutter is parked. Leave room for its next stroke and the tray.
+        const map = await hear(tag + '-plot', active ? 24_000 : 6000);
+        const heard = map.sources.filter(v => v.clip === 'farm' && v.id.startsWith(farm + '.')).map(v => v.id).sort();
+        expect(map.sources.some(v => v.id.startsWith(farm + '.food_2.'))).toBe(active);
         expect(heard).toEqual(foods.filter(f => active || f !== 'food_2').map(f => farm + '.' + f));
         await open(9);
         const { id } = await focus(9, tag, true, active);
         expect(id).toBe(farm);
         if (!active) {
-          await sample(tag + '-beside-live-trays', 60_000);
+          const beside = await hear(tag + '-beside-live-trays', 60_000);
+          expect(beside.sources.some(v => v.id.includes('.food_2'))).toBe(false);
+          for (const food of ['food_1', 'food_3']) recorded(beside, farm + '.' + food, ['shutter', 'tray']);
           await press(button(monitor, fr ? 'Arrêt sur image' : 'Still frame'));
           await expect(monitor).toHaveAttribute('data-motion', 'hold');
           const held = await hear(tag + '-hold');
           expect(held.machines).toBeGreaterThan(held.music);
           expect(held.machines).toBeGreaterThan(held.nature);
-          expect(held.loops.map(v => v.id).sort()).toEqual([farm + '.food_1', farm + '.food_3']);
+          expect(held.loops.filter(v => v.clip === 'farm').map(v => v.id).sort())
+            .toEqual([farm + '.food_1', farm + '.food_3']);
+          expect(held.sources.some(v => v.id.includes('.food_2'))).toBe(false);
           await press(button(monitor, fr ? 'Reprendre' : 'Resume'));
           await expect(monitor).toHaveAttribute('data-motion', 'live');
         }

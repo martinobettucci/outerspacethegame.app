@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/DESIGN_SYSTEM_APP.md §14.143 */
@@ -5,7 +6,7 @@
 import type { DriveFrame } from '../architecture/buildingDrive';
 import type { ListeningDesk } from '../../../audio/listeningDesk';
 import { project, siteVoices } from '../../../audio/locations';
-import { houseX, rigX } from './mount';
+import { deckY, houseX, rigX, yardWidth } from './mount';
 import type { SiteReading } from './site';
 import type { WorkLens } from './workLens';
 
@@ -20,7 +21,7 @@ export function monitorMix(
     ...project(rig.project(x, 0, y), rig.width, rig.height),
     selected: true,
   });
-  const { sources } = siteVoices(
+  const { sources, contacts } = siteVoices(
     building,
     staffed && frozenAt === null,
     works ?? load,
@@ -30,12 +31,18 @@ export function monitorMix(
     ms,
     scale,
     motor,
+    typeof motor === 'object' ? {
+      inspect: true, selected: true, detail: 1,
+      project: (x, y, z, house) => project(house
+        ? rig.project(houseX + x, z, .061 + y)
+        : rig.project(rigX + yardWidth * x, yardWidth * z, deckY + yardWidth * y), rig.width, rig.height),
+    } : undefined,
   );
-  return { points: sources, zoom: rig.view.zoom * (lens.angle === 'machine' ? 3.88 : 1.55) };
+  return { points: sources, contacts, zoom: rig.view.zoom * (lens.angle === 'machine' ? 3.88 : 1.55) };
 }
 
 /** Restore the previous listener on exit. Steady sources have no
- * per-frame work. Only transitions, events and lens changes resubmit. */
+ * per-frame work. A moving shaft carries the phases of its parts. */
 export function sitePickup(desk: ListeningDesk, token: object) {
   let last = '',
     closed = false;
@@ -48,6 +55,8 @@ export function sitePickup(desk: ListeningDesk, token: object) {
         site.load,
         typeof motor === 'object' ? motor.revision : motor,
         typeof motor === 'object' ? motor.activity : undefined,
+        typeof motor === 'object' ? motor.seconds : undefined,
+        b.level, b.recipe, b.lines?.map(row => row.recipe).join(','),
         site.works,
         site.staffed,
         b.status,
@@ -65,7 +74,7 @@ export function sitePickup(desk: ListeningDesk, token: object) {
       if (last === key) return;
       last = key;
       const mix = monitorMix(site, lens, ms, motor);
-      desk.field(token, mix.points, mix.zoom, 15, true);
+      desk.field(token, mix.points, mix.zoom, 15, true, mix.contacts);
     },
     release() {
       if (!closed) desk.clear(token);

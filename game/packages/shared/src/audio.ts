@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/ASSET_PIPELINE.md §10.17 */
@@ -183,7 +184,15 @@ export function ambienceVoiceGain(distinctCount: number): number {
 /** A recorded point source belongs to one installation or actor. */
 export type ActorSound = BuildingKey | SelectableKey | 'personal' | 'probe';
 export type DriveSound = 'fire' | 'repair' | 'building' | 'coast' | 'hot';
-export type MachineSound = ActorSound | DriveSound | RoomLoop;
+export const PART_LOOPS = [
+  'drill', 'cable', 'crusher', 'belt', 'slide', 'tyres',
+  'compressor', 'fan', 'relief', 'bottle', 'separator', 'irrigation',
+  'dose', 'shutter', 'tray', 'vent', 'channel', 'tap',
+  'sampler', 'draw', 'pump', 'return', 'gate', 'orbital',
+  'dome',
+] as const;
+export type PartSound = (typeof PART_LOOPS)[number];
+export type MachineSound = ActorSound | DriveSound | PartSound | RoomLoop;
 /** How a working thing comes forward when one is close to it (AUDIO_PLAN §14.1). */
 export const NEARNESS = {
   /** Proximity of a voice where its lift starts, just over the middle of a room. [TUNE] */
@@ -205,11 +214,36 @@ export const NEARNESS = {
 } as const;
 /** Power of a powered unit on watch. [TUNE] */
 export const UNIT_WATCH = 0.6;
-/** Integrated loudness (LUFS) and peak (dBFS) of each shipped loop, read with
- * ffmpeg. A new or replaced recording takes a new line here. */
+/** Integrated loudness (LUFS) and peak (dBFS) of each shipped loop, measured on
+ * the decoded Ogg samples. A new or replaced recording takes a new line here. */
 export const LOOP_LOUDNESS: Readonly<
-  Record<BuildingKey | SelectableKey | 'personal' | 'probe' | DriveSound, readonly [number, number]>
+  Record<ActorSound | DriveSound | PartSound, readonly [number, number]>
 > = {
+  drill: [-23.3, -11.2],
+  cable: [-24.1, -13.1],
+  crusher: [-22.9, -13.3],
+  belt: [-25.2, -15.5],
+  slide: [-25.4, -15.1],
+  tyres: [-24.2, -11.4],
+  compressor: [-23.1, -13.7],
+  fan: [-25.2, -14.9],
+  relief: [-25.2, -15.1],
+  bottle: [-25.1, -14.7],
+  separator: [-23.2, -14.0],
+  irrigation: [-24.4, -7.7],
+  dose: [-25.0, -15.4],
+  shutter: [-24.1, -14.2],
+  tray: [-24.1, -8.8],
+  vent: [-26.2, -15.7],
+  channel: [-24.3, -15.1],
+  tap: [-26.2, -12.4],
+  sampler: [-24.3, -14.9],
+  draw: [-24.4, -13.7],
+  pump: [-23.2, -13.1],
+  return: [-25.3, -10.5],
+  gate: [-24.1, -15.3],
+  orbital: [-24.1, -14.5],
+  dome: [-26.0, -16.1],
   artificial_planet_yard: [-24.5, -10.3],
   casino: [-22.9, -4.6],
   clinic: [-23.2, -10.3],
@@ -274,7 +308,8 @@ export function loopTrim(id: MachineSound): number {
   const [loudness, peak] = LOOP_LOUDNESS[id];
   return 10 ** (Math.min(LOOP_REFERENCE - loudness, LOOP_PEAK - peak) / 20);
 }
-export const MACHINE_LOOPS: readonly (SelectableKey | 'personal' | 'probe' | DriveSound)[] = [
+export const MACHINE_LOOPS: readonly (SelectableKey | 'personal' | 'probe' | DriveSound | PartSound)[] = [
+  ...PART_LOOPS,
   ...ALL_SELECTABLE_KEYS,
   'personal',
   'probe',

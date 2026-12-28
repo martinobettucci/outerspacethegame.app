@@ -5,7 +5,7 @@
 
 
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
-
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
@@ -20,6 +20,7 @@
 
 - Dans Défense, embarquez un groupe, choisissez les bâtiments à prendre, envoyez des renforts ou repliez-vous. Préparez la défense de vos planètes et répondez directement depuis l’alerte ou les rapports.
 - Sur petit écran, la Flotte et la Défense tiennent en largeur. Vous voyez les pontons, l’étape du chantier et les munitions dès l’ouverture. Les moteurs portent leur nom et les comptes des travaux indiquent les quantités inférieures à un kilo.
+- Approchez-vous pour entendre le foret, les pompes et les plateaux de la ferme au rythme de leur travail. Au dépôt, les rouleaux s’arrêtent et la balance clique à la pesée.
 
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 - Suivez la roche jusqu’au camion, regardez le puits remplir ses bouteilles et, à la ferme, voyez et entendez chaque ligne s’arrêter ou repartir.

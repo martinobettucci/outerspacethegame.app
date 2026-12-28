@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import { ALL_RESOURCE_IDS, roomCrewSize } from '@atg/shared';
@@ -129,10 +131,15 @@ describe('the sound that belongs to a movement', () => {
     const head = part('Lifting head'), load = part('Lot');
     const steps = new Set<string>();
     for (let i = 0; i < WEIGH.seconds * 30; i++) {
-      const was = head.position.y;
+      const was = head.position.y, before = load.position.x;
       tick(1 / 30, () => true);
       for (const v of heard!.voices) {
         clips.add(v.clip);
+        if (v.clip === 'room/rollers') {
+          expect(load.position.x).not.toBe(before);
+          expect(v.at).toEqual([load.position.x, WEIGH.deck - WEIGH.radius, WEIGH.z]);
+          expect(v.rate).toBeGreaterThan(.82);
+        }
         if (v.clip === 'room/hoist') {
           expect(head.position.y).not.toBe(was);
           expect(v.at).toEqual([WEIGH.scale, WEIGH.winch, WEIGH.z]);
@@ -141,14 +148,20 @@ describe('the sound that belongs to a movement', () => {
       for (const s of heard!.strikes) {
         if (s.hit === 'step' || s.hit === 'tread') { steps.add(s.hit); continue; }
         hits.push(s.hit);
+        if (s.hit === 'scale') {
+          expect((i + 1) / 30).toBeCloseTo(14.5, 1);
+          expect(s.at).toEqual(part('Needle').position.toArray());
+          expect(load.position.y).toBeCloseTo(WEIGH.deck + 1.15);
+          continue;
+        }
         expect(s.at).toEqual([load.position.x, s.hit === 'rest' ? WEIGH.deck : head.position.y, load.position.z]);
         expect(hear(s.at, left, room).x).toBeGreaterThan(0);
         expect(hear(s.at, right, room).x).toBeLessThan(0);
       }
     }
-    expect(hits).toEqual(['hook', 'rest', 'release']);
+    expect(hits).toEqual(['hook', 'scale', 'rest', 'release']);
     expect(steps).toEqual(new Set(['step', 'tread']));
-    expect(clips).toEqual(new Set(['room/hoist', 'room/keys', 'room/talk']));
+    expect(clips).toEqual(new Set(['room/rollers', 'room/hoist', 'room/keys', 'room/talk']));
     tick(0, () => true);
     expect(heard!.voices).toEqual([]);
     expect(heard!.strikes).toEqual([]);

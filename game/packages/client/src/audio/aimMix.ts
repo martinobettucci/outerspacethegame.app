@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.1 | docs/DESIGN_SYSTEM_APP.md §14.143 */
@@ -15,6 +16,8 @@ export interface LocalSound {
   readonly trim?: number;
   /** A source that already brakes with the visible drive. */
   readonly motor?: number;
+  /** A part's share of its machine, retained even under the near lift. */
+  readonly weight?: number;
 }
 
 export type Voice = {
@@ -91,6 +94,15 @@ function nearness(proximity: number): number {
   return t * t * (3 - 2 * t);
 }
 
+// The same lens opens detail and lifts the building. A distant plot does
+// no work on its bearings for sound and asks for no close recordings.
+export function detailAt(x: number, y: number, zoom: number) {
+  const close = closeness(zoom);
+  const reach = WIDE_REACH * (NEAR_REACH / WIDE_REACH) ** close;
+  const r = Math.hypot(x, y) / (reach * NEARNESS.spread);
+  return nearness(WIDE_PROXIMITY ** (1 - close) / (1 + r*r)) * edgeFade(x, y);
+}
+
 /** Total order over audible output, so input order can never affect the result. */
 function compareCandidates(a: Candidate, b: Candidate): number {
   if (a.rank !== b.rank) return b.rank - a.rank;
@@ -127,8 +139,8 @@ export function aimMix(
   const reach = WIDE_REACH * (NEAR_REACH / WIDE_REACH) ** near;
 
   const candidates: Candidate[] = [];
-  for (const { id, x, y, power, selected, trim = 1, motor } of sources) {
-    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(power)) continue;
+  for (const { id, x, y, power, selected, trim = 1, motor, weight = 1 } of sources) {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(power) || !Number.isFinite(weight)) continue;
 
     const fade = edgeFade(x, y);
     if (fade === 0) continue;
@@ -136,7 +148,7 @@ export function aimMix(
     const radius = Math.hypot(x, y) / reach;
     const proximity = listen === 'inspect' ? focusLevel ** NEARNESS.inspect : focusLevel / (1 + radius * radius);
     const boost = selected ? SELECTED_BOOST : 1;
-    const gain = clamp(power, 0, 1) * NEAR_GAIN * proximity * fade * boost;
+    const gain = clamp(power, 0, 1) * clamp(weight, 0, 1) * NEAR_GAIN * proximity * fade * boost;
     if (gain < AUDIBLE_FLOOR) continue;
 
     // Close to a working thing, its activity counts for less and its recording

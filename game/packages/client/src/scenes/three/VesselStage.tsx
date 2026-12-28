@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
@@ -18,6 +19,7 @@ import { winchProgress } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import { hangExtractor } from './ventral';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import { gateNoise } from '../../audio/civicSound';
 import { engineNoise } from '../../audio/locations';
 import { useAudio } from '../../audio/useAudio';
 import { jetMeter } from './jetMeter';
@@ -233,6 +235,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
     let drones:ReturnType<typeof serviceTooling>;
     let winch: ReturnType<typeof hangExtractor>;
     let relay: ReturnType<typeof gateModel> | undefined;
+    let mode: GateState | undefined;
     let sample: ReturnType<typeof specimen> | undefined;
     let selection = 0;
     function releaseSubject() {
@@ -241,7 +244,9 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
         sample = undefined;
       } else if (vessel) disposeTree(vessel);
       vessel = undefined;
+      if (relay) manager.listener.clear(layer);
       relay = undefined;
+      mode = undefined;
     }
     const drive = new EngineLog();
     let lastListen = -Infinity;
@@ -346,7 +351,15 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       // Only part of a fitting cycle, not tied to polling or travel time.
       drones?.tick(seconds,Date.now(),reduced.matches);
       vessel.userData.pose?.(seconds, reduced.matches ? 1 : (seconds - ignitionAt) / 3.45);
-      relay?.tick(seconds, reduced.matches ? 1 : Math.min(1, (seconds - ignitionAt) / 1.4),reduced.matches);
+      if (relay && mode) {
+        const ignition = reduced.matches ? 1 : Math.min(1, (seconds - ignitionAt) / 1.4);
+        relay.tick(seconds, ignition, reduced.matches);
+        if (ignition < 1 || performance.now() - lastListen >= 75 || reduced.matches) {
+          lastListen = performance.now();
+          manager.listener.field(layer, gateNoise('inspection', mode, { x: 0, y: 0 }, undefined, ignition),
+            zoom * 2.7, 10, true);
+        }
+      }
       sample?.tick(seconds - ignitionAt, reduced.matches,pitch);
       picture.draw(scene, camera);
     }
@@ -402,7 +415,8 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
     };
     function install(next: Subject) {
       const cargo = 'stockKey' in next;
-      relay = cargo && next.gate ? gateModel(next.gate,next.oneWay) : undefined;
+      mode = cargo ? next.gate : undefined;
+      relay = cargo && mode ? gateModel(mode, next.oneWay) : undefined;
       ignitionAt = seconds;
       vessel = sample?.group ?? relay?.model ?? (cargo ? stockSculpture(next) : buildVessel(next, true, true));
       if (relay) vessel.scale.setScalar(3.54);

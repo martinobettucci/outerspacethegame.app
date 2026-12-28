@@ -1,5 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §§4, 12 | docs/ASSET_PIPELINE.md §10.17 | docs/DAT.md §14.96 */
-import { ALL_ROOM_HITS, fileSources, ROOM_HIT_VOICES, ROOM_HITS, type RoomHit } from '@atg/shared';
+import { fileSources, ROOM_HIT_VOICES, ROOM_HITS, type RoomHit } from '@atg/shared';
 import type { CueBag } from './cueBag';
 import type { SoundLibrary } from './soundLibrary';
 
@@ -12,11 +13,11 @@ export const shipped = (file: string) => !file.startsWith('room/') || found.has(
 /** Side, level and dullness of a short sound where it happens. */
 export interface Struck { pan: number; level: number; ceiling: number }
 
-/** Short sounds of the things in a room, on the Effects fader. They have their own
+/** Short contacts in every view, on the Machines fader. They have their own
  * limit, so that a crowd never takes the place of a key of the console. */
 export class RoomRack {
-  private last = new Map<RoomHit, number>();
-  private voices = new Map<AudioBufferSourceNode, GainNode>();
+  private last = new Map<string, number>();
+  private voices = new Map<AudioBufferSourceNode, { trim: GainNode; side: StereoPannerNode; file: string; owner: string }>();
   private visit = 0;
   constructor(
     private ctx: AudioContext,
@@ -26,14 +27,16 @@ export class RoomRack {
     private ready: (file: string) => boolean = shipped,
   ) {}
   /** Reads the recordings before the first of them is due. */
-  prime() {
-    for (const hit of ALL_ROOM_HITS) for (const file of ROOM_HITS[hit].files) if (this.ready(file)) void this.library.read(fileSources(file));
+  prime(wanted: readonly RoomHit[]) {
+    for (const hit of wanted) for (const file of ROOM_HITS[hit].files) if (this.ready(file)) void this.library.read(fileSources(file));
   }
-  async play(hit: RoomHit, { pan, level, ceiling }: Struck) {
+  async play(hit: RoomHit, { pan, level, ceiling }: Struck, owner: string = hit) {
     const { files, gain, gapMs } = ROOM_HITS[hit], takes = files.filter(this.ready), due = this.ctx.currentTime;
     if (!takes.length || !(level > 0.01) || this.ctx.state !== 'running') return;
-    if (due - (this.last.get(hit) ?? -Infinity) < gapMs / 1000 || this.voices.size >= ROOM_HIT_VOICES) return;
-    this.last.set(hit, due);
+    if (due - (this.last.get(owner) ?? -Infinity) < gapMs / 1000 || this.voices.size >= ROOM_HIT_VOICES) return;
+    this.last.set(owner, due);
+    if (this.last.size > 64)
+      for (const [id, at] of this.last) if (due - at > 1) this.last.delete(id);
     const visit = this.visit, take = this.bag.pick('room/' + hit, takes.length, 'machine', 1);
     const buffer = await this.library.read(fileSources(takes[take.index]!));
     // A sound that comes after its picture is worse than none.
@@ -47,7 +50,7 @@ export class RoomRack {
     veil.frequency.value = Math.min(ceiling, this.ctx.sampleRate * 0.49);
     side.pan.value = Math.min(1, Math.max(-1, pan));
     source.connect(trim).connect(veil).connect(side).connect(this.bus);
-    this.voices.set(source, trim);
+    this.voices.set(source, { trim, side, file: takes[take.index]!, owner });
     source.onended = () => {
       this.voices.delete(source);
       for (const n of [source, trim, veil, side]) n.disconnect();
@@ -59,7 +62,7 @@ export class RoomRack {
     this.visit++;
     this.last.clear();
     const now = this.ctx.currentTime;
-    for (const [source, trim] of this.voices) {
+    for (const [source, { trim }] of this.voices) {
       trim.gain.setTargetAtTime(0, now, 0.012);
       source.stop(now + 0.07);
     }

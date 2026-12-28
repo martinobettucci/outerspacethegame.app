@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -6,6 +8,7 @@ import { expect as assertion, type BrowserContextOptions, type Locator, type Pag
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { button, shot } from './channelSteps';
+import { AMBIENCE_MAX_VOICES, ROOM_HIT_VOICES } from '@atg/shared';
 import { gauge, places, type Gauge } from './earGauge';
 import { studio, type Recording } from './studio';
 import type { Lang } from './views';
@@ -72,15 +75,29 @@ async function visit(page: Page, capture: () => Promise<Recording>, folder: stri
   await ready(page);
   await page.waitForTimeout(1800);
   const sample = await capture();
-  const log: Record<string, Gauge> = {};
+  const log: Record<string, Gauge & { from: number; seconds: number; stereoPeak: number }> = {};
   const hear = async (label: string, ms = 3200) => {
     await page.waitForTimeout(1800);
     const [audio, level] = await Promise.all([sample(label, ms), gauge(page, ms)]);
-    log[label] = level;
+    log[label] = { ...level, from: audio.from, seconds: audio.seconds, stereoPeak: audio.peak };
     writeFileSync(folder + '/levels.json', JSON.stringify(log, null, 2));
     expect(audio.peak).toBeGreaterThan(-80);
+    expect(audio.peak).toBeLessThan(0);
+    expect(level.peak).toBeLessThan(0);
+    expect(level.maxLoops).toBeLessThanOrEqual(AMBIENCE_MAX_VOICES);
+    expect(level.maxHits).toBeLessThanOrEqual(ROOM_HIT_VOICES);
     await picture(label);
     return level;
+  };
+  // Test actual nonzero samples in these takes, not a loaded buffer, an
+  // intended source or the eight voices that happened to end the interval.
+  const recorded = (level: Gauge, id: string, clips: string[]) => {
+    const heard = level.sources.filter(v => v.id === id || v.id.startsWith(id + '.'));
+    for (const name of clips) {
+      const heardClip = heard.filter(v => v.clip === name || v.clip.startsWith(name + '-'));
+      expect(heardClip.some(v => v.rms > -80 && v.gain > 0), id + ' / ' + name).toBe(true);
+    }
+    return heard;
   };
   const out = page.locator('.surface-zoom button').first();
   const panel = page.getByRole('region', { name: fr ? 'Réglages du bâtiment' : 'Building settings', exact: true });
@@ -111,7 +128,7 @@ async function visit(page: Page, capture: () => Promise<Recording>, folder: stri
   const fits = async (node: Locator) => {
     expect(await node.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   };
-  const inspectSite = async (level: number, active: boolean, tag: string) => {
+  const inspectSite = async (level: number, active: boolean, tag: string, bothPads?: () => Promise<void>) => {
     await wheelTo(inspect);
     await press(inspect);
     await expect(monitor.locator('.work-frame')).toHaveAttribute('data-signal', 'on', { timeout: 40_000 });
@@ -119,10 +136,11 @@ async function visit(page: Page, capture: () => Promise<Recording>, folder: stri
     await expect(monitor.locator('.work-duty')).toHaveAttribute('data-on', String(active));
     await fits(monitor);
     await picture(tag + '-site');
+    await bothPads?.();
     await press(button(monitor, fr ? 'Machines' : 'Machinery'));
     return monitor.locator('.work-frame canvas');
   };
-  return { page, press, picture, sample, hear, out, panel, monitor, marker, openPlot, closePanel, back, fits, inspectSite };
+  return { page, press, picture, sample, hear, recorded, out, panel, monitor, marker, openPlot, closePanel, back, fits, inspectSite };
 }
 
 /** One isolated stereo capture, one time reference and one synchronised

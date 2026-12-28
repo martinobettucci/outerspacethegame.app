@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 -->
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 # INCONSISTENCY REPORT
 
 Audit date: 2026-07-21  
@@ -103,10 +104,11 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 
 ### Curseur des machines au maximum, le son touche la pleine échelle
 
-- Status: open
+- Status: fixed, visit pending
 - Constat : dans la vue rapprochée d’un chantier, curseur des machines au maximum, le limiteur laisse passer des crêtes jusqu’à la pleine échelle.
 - Mesure : prise de `fasterWorks.play.ts`, 28 décembre. Crêtes de −0,1 à −1,9 dB, un échantillon à 0 dB en 22 s. La règle du limiteur est antérieure à cette livraison.
 - Issue retenue : baisser la sortie du limiteur général de 1 à 2 dB, puis reprendre les prises de son des pièces et des chantiers.
+- Preuve O1.90 — Sortie baissée de 1,5 dB après le limiteur, éprouvée sur un signal de quatre bus. Les prises de son des pièces et des chantiers restent à mesurer.
 
 ### Pied de la Flotte, noms de moteur bruts
 

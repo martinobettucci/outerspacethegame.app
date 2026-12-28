@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** A fresh conquest posts career, at real speed, for each of the six views.
@@ -7,6 +9,7 @@ import { expect, test, type Locator, type Page, type TestInfo } from '@playwrigh
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { board, french, screen, t } from './conquestBridge';
+import { gauge as soundLevels } from './earGauge';
 import { studio, type Recording } from './studio';
 import { tabTo } from './tabTo';
 
@@ -140,15 +143,22 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
   if (sample) {
     // At real speed a short shift takes up to 55 seconds. Hear the load on
     // both sides by moving past the gantry, leaving time on a slower display.
-    const a = await sample('Balance à droite', 70_000);
+    const [a, east] = await Promise.all([sample('Balance à droite', 70_000), soundLevels(page, 70_000)]);
     await move(right);
     await move(right);
-    const c = await sample('Balance à gauche', 70_000);
+    const [c, west] = await Promise.all([sample('Balance à gauche', 70_000), soundLevels(page, 70_000)]);
+    await info.attach('balance.json', {
+      contentType: 'application/json', body: JSON.stringify([{ ...east, from: a.from }, { ...west, from: c.from }]),
+    });
+    for (const reading of [east, west]) {
+      expect(reading.sources.some(p => p.clip === 'room/rollers')).toBe(true);
+      expect(reading.sources.some(p => p.clip.startsWith('room/scale-'))).toBe(true);
+    }
     for (const take of [a, c]) {
       expect(Math.min(take.left, take.right)).toBeGreaterThan(-70);
       expect(take.peak).toBeLessThan(0);
     }
-    for (const track of ['ambience/depot', 'room/hoist', 'exchange/load-1', 'exchange/load-3', 'exchange/delivery-1'])
+    for (const track of ['ambience/depot', 'room/hoist', 'room/rollers', 'exchange/load-1', 'exchange/load-3', 'exchange/delivery-1'])
       expect(sounds.has('/audio/' + track), track).toBe(true);
     await firstView();
   }
