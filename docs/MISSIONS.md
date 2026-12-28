@@ -29,6 +29,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/furnace-machines-u/MISSION.md` | `furnace-machines` (O1.91 et O1.94, cinq usines ouvertes et animées) | livrée le 28/12 à 18 h 13, à intégrer : essai `factory sections` aux deux vitesses, six visites `factoryMoves` |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/exchange-table-u/MISSION.md` | `exchange-table` (O3.16, la table d’échange entre deux capitaines) | livrée à 20 h 19, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait (son) | `.tmp/claude/factory-sounds-u/MISSION.md` | `factory-sounds` (O1.90, O1.91, O1.59, quatorze sons qui manquent aux usines, à la station d’eau et à la terre artificielle) | livrée le 28/12, à intégrer avec les usines |
+| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/oc-plate-stop-u/MISSION.md` | `oc-plate-stop` (O5.38, la plaque d’un bâtiment arrêté dit sa cause) | lancée le 28/12 à 20 h 45 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
