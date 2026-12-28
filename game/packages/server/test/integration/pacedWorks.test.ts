@@ -441,6 +441,9 @@ describe('works paid before the migration', () => {
         ALTER TABLE works ADD CONSTRAINT works_kind_check CHECK (kind IN ('build','level','generic'))`);
       await c.query(await readFile(new URL('../../migrations/149_construction_pace.sql', import.meta.url), 'utf8'));
       await c.query(await readFile(new URL('../../migrations/154_other_works.sql', import.meta.url), 'utf8'));
+      // The trigger of 164 lives on the worlds and is still there: only its rule on this table is remade.
+      const suspended = await readFile(new URL('../../migrations/164_suspended_crew.sql', import.meta.url), 'utf8');
+      await c.query(suspended.slice(0, suspended.indexOf('-- A new owner')));
       await c.query('COMMIT');
 
       const work = async (id: string) => (await pool.query('SELECT * FROM works WHERE building_id=$1', [id])).rows[0];
@@ -925,7 +928,8 @@ describe.each([1, 3600])('crews and manual suspension at ×%i', timeScale => {
       expect(level).toMatchObject({ kind: 'level', state: 'waiting', workers: raise });
       for (const action of ['suspend', 'suspend', 'resume', 'resume', 'suspend']) {
         const response = await app.inject({ method: 'POST', url: url(level.id, action), headers: { cookie: ours } });
-        expect(response.json()).toMatchObject({ state: action === 'suspend' ? 'suspended' : 'waiting', workers: 0 });
+        expect(response.json()).toMatchObject(action === 'suspend'
+          ? { state: 'suspended', workers: 0 } : { state: 'waiting', workers: raise });
       }
       const at = Date.now();
       await s.give(PRICE, at);
