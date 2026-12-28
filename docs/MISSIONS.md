@@ -32,6 +32,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/clear-table-u/MISSION.md` | `clear-table` (O3.16 et O1.107, la table d’échange claire : offres toujours visibles, rien en double), base 9971465b (repo2) ; pas de gratuit : mise en page à regarder en images | livrée le 28/12 à 23 h 56, retouchée et fondue dans repo2, images vues, visites à jouer |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-building-notes-u/MISSION.md` | `oc-building-notes` (O1.106, la seule limite utile de chaque bâtiment, sans chiffre répété) | livrée le 28/12 à 23 h 02, à intégrer avec la table des bâtiments (O1.106) |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/tech-search-u/MISSION.md` | `tech-search` (O1.109, recherche et filtres dans l’arbre des technologies), base 49f8e769 (repo3) ; pas de gratuit : grand fichier et mise en page à regarder | livrée 00 h 30, à intégrer après le curseur des équipes, visites à jouer |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/debris-rules-u/MISSION.md` | `debris-rules` (O4.26, débris qui durent et gênent sans punir ; ronde d’équilibrage d’abord), base c86a1a6b | lancée le 29/12 à 0 h 45, prévue 70 min |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/forged-recycle-u/MISSION.md` | `forged-recycle` (O5.44, recycler des Forgés) ; pas de gratuit : serveur, migration et écran ensemble, base c86a1a6b | lancée le 29/12 à 0 h 45, prévue 45 min |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
