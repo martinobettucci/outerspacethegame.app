@@ -47,7 +47,9 @@ test('The saved crew and rate drive the same water plant on the colony and the s
       const site = readWorksite(planet, b, me.timeScale, motors);
       expect(mechanismFor(b)).toBe('waterStation');
       expect(site.load).toBe(plot.load);
-      expect((b.effBatchesPerDay ?? 0) > 0).toBe(running);
+      // The curve of the shifts keeps a floor without a crew (O5.38). The
+      // machines stop with their team, the output only at a rate of zero.
+      expect((b.effBatchesPerDay ?? 0) > 0).toBe(b.id !== target.id || rate > 0);
       expect(plot.load > 0).toBe(running);
       const drive = site.drives!.get(b.id)!;
       if (b.id === target.id) expect(drive).toBe(motor);
