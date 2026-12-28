@@ -218,7 +218,7 @@
 }
 
 /* @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_SYSTEM_APP.md §14.183 */
-.plan-reader__facts {
+.plan-reader .plan-reader__facts {
   display: grid;
   gap: 4px;
   margin: 0;
