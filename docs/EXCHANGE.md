@@ -760,3 +760,23 @@ stops being one, war, conquest, sanctuary, payment in a good and in each fuel,
 direct request without payment, both clocks, Codex, played journey with two
 accounts, both languages. Balance round: can a world live on its services, and
 does a poor newcomer still find a way home.
+
+## 13. Announcements and trade in person (O3.14)
+
+Awaiting the owner's approval. No code before it. The lines marked (P) are proposals; the others are the owner's decisions of 2026-12-28.
+
+**Announcement.** The market has a place for announcements, read by everyone in the universe. One names a good, an amount and a mandatory expiry. It is « looking for » or « offering » (P). A reader opens a chat from it.
+
+**Filters.** They combine: « known » (visible in my radar), « reachable », and any resource, item, accessory or schema. « Reachable » answers yes or no, and never shows where the other is, not even roughly.
+
+**Reachable.** Yes when a point allowed for a meeting lies within the there-and-back range of one fleet of each captain. The range is that of the weakest ship, for its fuel and its food. The answer is worked out once per game day, with a small secret error fixed for the pair, so that nobody can find a position by asking repeatedly (P).
+
+**The meeting.** In the chat, the announcer proposes a point, a date (P) and a maximum number of ships. The other accepts or proposes another, and the roles turn round until both accept. The point is in deep space and inside the radar of one of the two. The one who proposes picks it inside their own radar, probes included (P). Each sends a fleet that holds their commander ship. The maximum applies to the ships that dock; others may lurk nearby.
+
+**The commander ship.** It enters open space only for a meeting. Its long sight is off and the world it governed loses its help until it returns (P).
+
+**The table.** Both captains are present at the same time (P). Resources, items (accessories, ship parts, schemas, packed vehicles), people and characters can change hands, never whole ships. Residents need berths and food on the ship that takes them. Governors and assigned characters stay out (P). For each side the screen says « fits » or « short by 12 t », without showing the rest of the hold (P). Any change to an offer cancels both agreements (P). The exchange happens whole or not at all.
+
+**The attack.** Either captain can attack instead, after a confirmation. This opens the assault for both. The commander ship attacked escapes home at once and is never lost: the cargo is what is at stake. Only the victim knows who attacked. There is no public record.
+
+**New accounts.** The worlds stay protected. The docked ships of a new account are at risk until they leave, after a clear warning.
