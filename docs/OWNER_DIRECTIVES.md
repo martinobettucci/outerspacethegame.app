@@ -392,3 +392,7 @@ with the owner.
   (3) After an attack during a meeting, only the victim knows. No public record.
   (4) A new account that docks for a trade: accepted proposal, « its docked ships are at risk ». After a clear warning only the ships at the meeting lose the shield, until they leave. Its worlds stay protected.
 - **10:20 · Filters of the announcements (O3.14, still in discussion).** Three filters that combine: « known », someone visible in my radar; « reachable », someone within reach of any of my fleets; and any chosen resource, item, accessory or plan that I am looking for. Example: this item, reachable.
+- **10:31 · Trade in person, second answers of the owner (O3.14, still in discussion).**
+  (1) « Reachable » is a filter and nothing more: the board never shows where an announcer is, not even roughly. A place appears only once two captains have talked and agreed on a meeting point. The owner asks how the game computes that two captains can reach each other.
+  (2) On an attack the commander ship escapes home at once. Accepted proposal: it stays impossible to lose, the other ships fight and the cargo is the stake.
+  (3) The number of ships is agreed with the point. Accepted proposal: the proposal states a maximum, applied by the server to the ships that dock; others may lurk nearby and be caught by a radar.
