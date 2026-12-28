@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
@@ -446,7 +447,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   } | null>(null);
   const scopeSource = selected?.owned && selected.bodyType === 'planet' ? 'planet:'+selected.id : '';
   // The selected hull shows its own reach, by the rule the server applies.
-  const radarHull=!selected&&selectedShip&&radarRunning(selectedShip.status,selectedShip.followShipId)?selectedShip:null;
+  const radarHull=!selected&&selectedShip&&!selectedShip.meetingAway&&radarRunning(selectedShip.status,selectedShip.followShipId)?selectedShip:null;
   const source=radarHull?{shipId:radarHull.id,x:radarHull.x,y:radarHull.y,radiusPc:hullRadar(radarHull).radiusPc}
     :readingHalo?.owner===scopeSource?readingHalo:null;
   // One instrument per hull or world: a new reading of the sky never rebuilds it.
@@ -682,7 +683,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   // The personal craft lands on a friendly world, never on a bare fix.
   const contacts=subject&&subject.hullCategory!=='personal'?rendezvous(ships,derelicts,junkFields,subject.id,codes,lang):[];
   useEffect(()=>{
-    if(targeting&&!subject){setTargeting(null);setCourse(null);setNotice(tellChart('lost'));}
+    if(targeting&&(!subject||subject.meetingAway)){setTargeting(null);setCourse(null);setNotice(tellChart('lost'));}
   },[subject,targeting]);
   useEffect(()=>{
     if(!notice||targeting)return;
@@ -1422,7 +1423,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
              </div>}
             {selectedShip.hullCategory==='personal'&&!grounded(selectedShip,bodies)&&<small>{legends.theSovereignCanTravelTo}</small>}
             {scanHalo&&<div className="helm-coords"><b>{hullRadar(selectedShip).telescopeLevel?legends.probeTelescope:legends.shipRadar}</b>{scopeButton}</div>}
-            {viewer && <RadarSwitch key={viewer + selectedShip.id} viewer={viewer}
+            {viewer && !selectedShip.meetingAway && <RadarSwitch key={viewer + selectedShip.id} viewer={viewer}
               kind={selectedShip.hullCategory === 'probe' ? 'probe' : 'ship'} id={selectedShip.id} settings={openWatches} />}
             <Meters ship={selectedShip} bodies={bodies} />
             {selectedShip.hullCategory!=='personal'&&(

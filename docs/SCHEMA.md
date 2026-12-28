@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
@@ -1327,3 +1328,17 @@ The return script in `migrations/return/160_announcements.sql` removes
 announcement pings, structured quotes, notices, readings and the ledger
 entry. Existing channels, plain messages and other hails survive. Restore
 a matching backup to recover discarded entries.
+
+### 161 — Meetings (O3.15)
+
+`161_meetings.sql` separates current terms in `meetings`, private ordered
+lists, progress and pending departure clearance in `meeting_sides`, and dated
+terms and decisions in `meeting_history` for the two captains alone.
+A partial unique index admits one live
+meeting per canonical pair. The two captain indexes count live appointments.
+Ship references in the lists are historical identities. Losing a ship never
+deletes a passage. Ships carry a meeting stamp and an arrival instant so
+that leaving and returning on a different course conveys no docking right.
+A change of owner, wreck, storage or carriage clears an escort's stamp.
+The saved simulation queue owns the deadlines. A return migration refuses
+while any commander is away. Run it with writers stopped and a backup.

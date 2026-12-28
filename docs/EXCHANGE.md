@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -795,13 +796,40 @@ opens or reuses the ordinary conversation with a copy of the notice as
 sent, even after expiry or withdrawal. A ban on either side or hostilities
 block that contact. The limits and silence of DIPLOMACY §1 apply.
 
-### 13.1 Further units O3.15 to O3.17
+### 13.1 Meeting in deep space (O3.15)
 
-The following rules describe the meeting, table and attack still to come.
+**Agreeing.** Either captain in an open channel can offer a point, a date and
+a number of berths per side. One live offer or agreement per pair, at most
+three per captain [TUNE]. Reply with agreement or change the terms and pass the
+decision back. A ban on either side or hostilities bars the meeting. Keep
+the earlier terms in the conversation. Either captain can end it. An order
+to leave after setting out is a return flight from the actual position.
 
-**The meeting.** In the chat, the announcer proposes a point, a date and a maximum number of ships. The other accepts or proposes another, and the roles turn round until both accept. The point is in deep space and inside the radar of one of the two. The one who proposes picks it inside their own radar, probes included. Each sends a fleet that holds their commander ship. The maximum applies to the ships that dock; others may lurk nearby.
+**Place and date.** At offer and agreement the point must be in the universe,
+at least 0.5 pc from every body and in sight of a world, hull or probe of
+the current proposer. A loan grants no right. The other captain learns the
+point, never how it is seen. Pick a date on the saved calendar that both
+fleets can reach at their slowest pace. Each reads only their own estimate.
+Docking opens one game day before the date and closes one game day after
+it [TUNE]. Time lists the appointment.
 
-**The commander ship.** It enters open space only for a meeting. Its long sight is off and the world it governed loses its help until it returns.
+**Going.** Muster the commander and available independent ships together
+at one of your worlds. Each captain reviews and confirms departure separately.
+The ship list belongs to that captain. Read fuel and supplies aboard for
+the outward flight, wait and return. A shortage is a warning. A fleet
+unable to pay for departure waits for supplies. Ordinary ships still pay
+for their passage and take line stops. The commander enters open space
+only on this round trip. Its long sight and its help on the world stop
+until it returns. It remains hidden from foreign instruments and invulnerable.
+
+**Meeting.** Inside the window the commander takes the first berth. Present
+escorts take their reserved berths in the order chosen. An absent ship's
+berth stays empty. Ships beyond the signed limit always stay nearby.
+Only the two captains see who has docked. Either can turn home. At closure
+the commander comes home even without an escort, without the other captain
+or while its owner is away. An escort can change course as usual.
+
+### 13.2 Table and attack (O3.16 and O3.17, planned)
 
 **The table.** Both captains are present at the same time. Resources, items (accessories, ship parts, schemas, packed vehicles), people and characters can change hands, never whole ships. Residents need berths and food on the ship that takes them. Governors and assigned characters stay out. For each side the screen says « fits » or « short by 12 t », without showing the rest of the hold. Any change to an offer cancels both agreements. The exchange happens whole or not at all.
 

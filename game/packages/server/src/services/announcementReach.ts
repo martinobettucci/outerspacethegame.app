@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/SCHEMA.md §160 | docs/FLIGHT.md §§12, 24 | docs/GAME_BOOK.md §4 */
 import { createHmac } from 'node:crypto';
 import type pg from 'pg';
@@ -107,7 +108,8 @@ async function fleetSkies(c: pg.PoolClient, ids: string[], at: number) {
   });
   const ships = await hullRows(c, 's.owner_id=ANY($1::uuid[])', [ids]);
   for (const ship of ships) {
-    if (!radarRunning(ship.status, ship.follow_ship_id)) continue;
+    if (!radarRunning(ship.status, ship.follow_ship_id) ||
+        (ship.hull_category === 'personal' && ship.meeting_id)) continue;
     const radar = hullRadar({ hullCategory: ship.hull_category, probeLevel: ship.probe_level, accessories: ship.accessories });
     skies.get(ship.owner_id)!.radar.push({ ...hullPoint(ship, at), radius: radar.radiusPc });
   }

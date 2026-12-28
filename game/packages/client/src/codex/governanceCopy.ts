@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/MANUAL_PLAN.md §10.101 | docs/GAME_BOOK.md §12 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O5-22 | docs/DESIGN_GUIDE.md §4.1 | docs/MANUAL_PLAN.md §10.100 */
 /** Words of the governance chapter. Every number arrives from the shared rules. */
+import { meetingGuide } from '../i18n/meetingGuide';
 export const governanceCopy = {
   en: {
     title: 'Governance',
@@ -28,8 +30,7 @@ export const governanceCopy = {
       `The personal ship carries you, with the politics you chose when you arrived. Land it on one of your own worlds: it adds your voice and covers ${seats} required seat while it stays. Orbit is not enough.`,
     brings:
       'Your voice counts like a governor’s for every benefit and every service that asks for it. It can also close technologies when it differs from the governors in place. It never stands in for the appointed governor that sanctuary requires, explained under Defense & conquest.',
-    travel:
-      'It goes only to your worlds and those of your allies, so Send ship stays locked until there is another one. It needs no crew and no fuel and takes no berth. At an ally’s world it adds nothing.',
+    travel: meetingGuide.en.ordinary,
     absence: (medium: string, large: string) =>
       `When it leaves, your voice and its seat leave with it. A world then short of governors runs at ${medium} if medium and ${large} if large. New unlocks and construction follow the voices that remain, and services that needed yours stop. Buildings already standing stay.`,
     absenceHint: 'To see what a voice like yours would open, land there before you appoint anyone for good.',
@@ -80,8 +81,7 @@ export const governanceCopy = {
       `Le vaisseau personnel vous transporte, avec la politique choisie à votre arrivée. Posez-le sur un de vos mondes : il y ajoute votre voix et couvre ${seats} siège requis tant qu’il reste. L’orbite ne suffit pas.`,
     brings:
       'Votre voix compte comme celle d’un gouverneur pour chaque avantage et chaque service qui la demande. Elle peut aussi fermer des technologies quand elle diffère des gouverneurs en place. Elle ne remplace jamais le gouverneur nommé qu’exige le sanctuaire, expliqué au chapitre Poste de défense.',
-    travel:
-      'Il ne visite que vos mondes et ceux de vos alliés. Envoyer le vaisseau reste donc verrouillé tant qu’il n’y en a pas d’autre. Il se passe d’équipage et de carburant et n’occupe aucun quai. Chez un allié, il n’ajoute rien.',
+    travel: meetingGuide.fr.ordinary,
     absence: (medium: string, large: string) =>
       `Quand il part, votre voix et son siège partent avec lui. Un monde qui manque alors de gouverneurs tourne à ${medium} s’il est moyen, à ${large} s’il est grand. Les nouveaux déblocages et chantiers suivent les voix restantes, et les services qui demandaient la vôtre s’arrêtent. Les bâtiments en place restent.`,
     absenceHint: 'Pour voir ce qu’ouvrirait une voix comme la vôtre, posez-vous avant de nommer quiconque à vie.',

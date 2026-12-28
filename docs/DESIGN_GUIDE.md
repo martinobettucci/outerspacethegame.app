@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
@@ -1293,6 +1294,12 @@ Master list per GAMEBOOK §24. Carriage:
 
 ## 8. Ships
 
+An agreed meeting in a direct channel is the sole open-space voyage
+available to the personal ship (§15 and EXCHANGE §13.1). Its help and long
+sight cease on departure. Help requires a fresh landing. The commander
+keeps its protection and comes home on its own. Independent escorts
+spend fuel and supplies and keep ordinary stops and course controls.
+
 ### 8.1 Hull table (Category × Size) [TUNE all numbers]
 
 | Hull | Speed pc/day | Armor HP | Tank (u) | Burn u/pc | Containers | Slots (E/A/F/OBS/W/Acc/C) | Survival (crew-days) | Build cost (sketch) |
@@ -1844,6 +1851,15 @@ Per canon §5/§23. Concrete:
   moderators invite/ban; banner on all member planets (canon); leave/ban =
   24 h banner grace [TUNE].
 - Planet-view & telescope shares are revocable grants [TUNE].
+- **Deep space meetings.** One current proposal or agreement per pair,
+  three per captain [TUNE]. Only the proposer's own radar counts. Leave
+  the minimum free-flight distance from every body. A new offer passes
+  the choice back. Each side signs its own list, commander first, up to
+  64 ships [TUNE]. Allow for the slowest ship and known stops. Confirm
+  each departure separately after the review of fuel, food and absence.
+  The window opens one game day before the date and closes one game day
+  after it [TUNE]. Each side keeps its chosen berths. Extra ships wait
+  nearby. The card names the commanders only once present.
 
 ---
 

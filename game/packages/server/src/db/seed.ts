@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
@@ -18,6 +19,7 @@
  *   BALAYÉ déterministiquement (même flux de luck que la prod, §2.2b)
  *   jusqu'au premier e-mail à ≥ 2 starters : le multi-starter est
  *   démontré par le vrai flux, jamais fabriqué.
+ * - horizon@atg.local et meridian-N@atg.local, un canal et deux cargos prêts.
  * Idempotent : ne recrée pas les comptes existants.
  * Refusé en staging et en production : ces mots de passe sont publics.
  */
@@ -33,6 +35,7 @@ import { createPool } from './pool.js';
 import { runMigrations } from './migrate.js';
 import { registerPlayer } from '../services/players.js';
 import { postAnnouncement } from '../services/announcements.js';
+import { meetingPair } from './meetingPair.js';
 import { setInnateOffers } from '../services/market.js';
 import { setFuelRates } from '../services/fuelRates.js';
 import { placeBuilding, planetDetail, setBuildingSettings } from '../services/planets.js';
@@ -215,6 +218,7 @@ export async function seed(databaseUrl?: string): Promise<void> {
         console.log(`Seed : ${account.email} — taux de carburant fixé (1 T ore = 0,5 T fuel_hot).`);
       }
     }
+    await meetingPair(pool);
   };
   try {
     await runMigrations(pool);

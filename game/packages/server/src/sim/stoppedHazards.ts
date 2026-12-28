@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.95 | docs/SCHEMA.md §118 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
@@ -24,7 +25,7 @@ import { evalShipHull, rebaseShipHull, shipMaxHp, type ShipRow } from './shipDra
 // A command can acquire the ship lock before a pending worker edge. Split
 // at each ignition since its last settled instant, without moving that edge
 // for any of the other ships in the same disc.
-function catchUpFlares(ship: ShipRow, bodies: HazardBody[], nowMs: number): ShipRow {
+export function catchUpFlares(ship: ShipRow, bodies: HazardBody[], nowMs: number): ShipRow {
   if (ship.shield_radio) return ship;
   const since = new Date(ship.hull_as_of ?? ship.created_at ?? nowMs).getTime();
   const onsets = bodies.filter(b => b.flaring && b.flareAtMs !== undefined && b.flareAtMs > since &&

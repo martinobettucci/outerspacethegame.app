@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 */
 import type pg from 'pg';
 import {
@@ -21,7 +22,9 @@ export async function radarInstruments(c: pg.Pool | pg.PoolClient, owner: string
       FROM bodies b LEFT JOIN buildings t ON t.body_id=b.id AND t.key='telescope' AND t.status='active'
      WHERE b.owner_id=$1 AND b.body_type='planet' AND ($2::uuid IS NULL OR b.id=$2) GROUP BY b.id
     UNION ALL
-    SELECT 'ship',id,name,radar_warn,0,1,hull_category,status,follow_ship_id,accessories,issued_name
+    SELECT 'ship',id,name,radar_warn,0,1,hull_category,
+           CASE WHEN hull_category='personal' AND meeting_id IS NOT NULL THEN 'away' ELSE status END,
+           follow_ship_id,accessories,issued_name
       FROM ships WHERE owner_id=$1 AND hull_category<>'probe' AND ($2::uuid IS NULL OR id=$2)
     UNION ALL
     SELECT 'probe',p.probe_id,coalesce(stowed->>'name',s.name),p.radar_warn,

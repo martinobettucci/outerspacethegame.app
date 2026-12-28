@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
@@ -97,6 +98,7 @@ export type EventKind =
   | 'sky_change'
   | 'deposit_dry'
   | 'ship_arrival'
+  | 'meeting'
   | 'line_watch'
   | 'line_ready'
   | 'fleet_instruction'
@@ -180,6 +182,26 @@ export async function enqueue(
   );
   noteQueued(rows[0]!.id);
   return rows[0]!.id;
+}
+
+export type ScheduledEdge = Pick<GameEvent, 'kind' | 'dueAt' | 'payload'>;
+
+/** Several vessels can depart together. Keep the receipt of each leg,
+ * independently of the order in which the database returns the rows. */
+export async function enqueueGroup(c: pg.PoolClient, edges: ScheduledEdge[]) {
+  const receipts = new Map<string, string>();
+  if (!edges.length) return receipts;
+  const { rows } = await c.query<{ id: string; kind: string; leg: string }>(
+    `INSERT INTO events(due_at,kind,payload)
+       SELECT "dueAt",kind,payload FROM jsonb_to_recordset($1)
+       AS e("dueAt" timestamptz,kind text,payload jsonb)
+       RETURNING id,kind,payload->>'legId' AS leg`, [JSON.stringify(edges)],
+  );
+  for (const row of rows) {
+    noteQueued(row.id);
+    if (row.kind === 'ship_arrival') receipts.set(row.leg, row.id);
+  }
+  return receipts;
 }
 
 /** A watch can meet a whole wing at once. Keep the fractional contact

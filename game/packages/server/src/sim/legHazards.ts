@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/21 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -18,6 +19,15 @@ export function hazardLeg(ship: ShipRow): HazardLeg {
     end: { x: Number(ship.dest_x), y: Number(ship.dest_y) },
     startMs: new Date(ship.departed_at).getTime(), endMs: new Date(ship.arrives_at).getTime(),
     timeScale: config.TIME_SCALE, bends: ship.flight_leg?.bends,
+  };
+}
+
+export function hazardHull(ship: ShipRow, hp: number, maxHp: number) {
+  return {
+    hp, maxHp, accessories: ship.accessories ?? [],
+    // Each hull pays with its own engine, escorts included (DESIGN_GUIDE §8.3).
+    fieldWear: engineTravel(ship.hull_category, ship.engine_type).wear,
+    shields: { hot: ship.shield_hot, cold: ship.shield_cold, radio: ship.shield_radio },
   };
 }
 
@@ -68,12 +78,7 @@ export async function chargeLeg(
   for (const { id, snapshot } of rows) if (snapshot) fields.set(id, snapshot);
   for (const { id, paid } of rows) if (paid) fields.delete(id);
 
-  const result = assessHazards(leg, {
-    hp, maxHp, accessories: ship.accessories ?? [],
-    // Each hull pays with its own engine, escorts included (DESIGN_GUIDE §8.3).
-    fieldWear: engineTravel(ship.hull_category, ship.engine_type).wear,
-    shields: { hot: ship.shield_hot, cold: ship.shield_cold, radio: ship.shield_radio },
-  }, bodies, [...fields.values()], from, to);
+  const result = assessHazards(leg, hazardHull(ship, hp, maxHp), bodies, [...fields.values()], from, to);
   const at = result.destroyedAtMs ?? to;
   if (ship.crusader_infra && !ship.follow_ship_id) {
     for (const guest of await formation(c, ship)) {

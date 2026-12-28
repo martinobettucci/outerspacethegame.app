@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
@@ -234,11 +235,23 @@ universe creates no account in advance: each player registers in the game.
 | `demo@atg.local` | `demo-password-1` | industrialist | main demo Sovereign |
 | `neighbor@atg.local` | `demo-password-2` | mercantile | guaranteed 150–240 pc neighbor; publishes an innate hospitality offer (water @ 2 ore/T, floor 10 T); sets one fuel rate (1 T ore = 0.5 T hot star-fuel) and leaves the others to the proposal |
 | `lucky-N@atg.local` | `demo-password-3` | civic | §2.2b pocket-luck demo: `N` is scanned deterministically (same secret luck stream `HMAC(LUCK_PEPPER, email)` as production) until the first e-mail rolling **≥ 2 starter planets** — the multi-starter spawn is demonstrated through the real flow, never fabricated; its first world orders a telescope with 2 people out of the 7 it needs, so the short service of O5.23 can be read on its panel (with the default `LUCK_PEPPER`, `N = 142`) |
+| `horizon@atg.local` | `demo-password-4` | industrialist | Host for a deep space meeting, with a commander and a fuelled hauler |
+| `meridian-N@atg.local` | `demo-password-5` | mercantile | Guest. Use the number N in the seed output or the channel name Meridian N on Horizon's bridge |
 
 On first registration Demo looks for 125 kg of fuel cells for three real
 days and Neighbor offers 2 T of water for seven. Read them in Market →
 Announcements. Each uses the same service as a player. Running the seed
 again leaves any withdrawals or expiries in place.
+
+For a meeting, sign in as Horizon and Meridian N in two separate browser
+profiles. The seed picks N by the usual pocket draw, equips both haulers
+at home and opens the channel through an answered announcement. The
+notice is withdrawn. No meeting has been signed. In Comms, Horizon can
+offer the point printed by the seed, 192 game hours ahead with two
+berths per side. Select the hauler beside each commander, accept as
+Meridian N, then review and confirm each departure separately. Durations
+leads back to the appointment. When both fleets are present, either
+captain can send the ships home.
 
 On a fresh seed the second world of Sovereign Lucky builds a probe pad.
 It launches a level-one probe to a point beyond the radar range of the
@@ -385,6 +398,21 @@ captain sees it expire, publishes another and withdraws it after a hail.
 The two captains read the same quote after the reply. The six campaign
 entries select `wide en`, `wide fr`, `small en`, `small fr`, `phone en`
 and `phone fr` separately. Inspect each set of pictures.
+
+For deep space meetings (O3.15), run `meetings.test.ts` and
+`meetingSeed.test.ts` in `packages/server/test/integration/` at
+`TIME_SCALE=1` and `3600`. These cover direct requests, competing orders,
+changes of terms and of sight, shortage, absence, restart, the return of
+migration 161 and the cost of 500 calendars with 200 meetings. The unit
+test `meetingCost.test.ts` counts statements separately from database time.
+
+Each visit in `proof/meeting.play.ts` starts with a fresh migrated and
+seeded local proof database at `TIME_SCALE=1200`. Apply
+`proof/meeting.sql` once before the visit. It brings the two home worlds
+12 pc apart for a short journey, leaving the pilots and their orders to
+the game. The six campaign entries select `wide en`, `wide fr`, `small en`,
+`small fr`, `phone en` and `phone fr` separately. Inspect both captains'
+pictures from login to return, including the 390 px upright view.
 
 For the school (O2.54), play `proof/tradeMap.play.ts` at
 `TIME_SCALE=3600`. The visits selected by `--grep "a captain sets the trades"`

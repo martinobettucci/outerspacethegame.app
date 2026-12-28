@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
@@ -6,6 +7,8 @@
 /** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { meetingGuide } from '../i18n/meetingGuide';
+import { Passage } from './help';
 import { lineGuide } from '../i18n/lineStops';
 import {STARGATE_EXIT_SCATTER_MAX_PC} from '@atg/shared';
 import { useState } from 'react';
@@ -127,6 +130,13 @@ export function DiplomacyBody() {
       <p>{lineGuide[book.lang].visit}</p>
       <p>{text.signals}</p>
       <p>{text.typing}</p>
+      <Passage topic="meetings" />
+      <p>{meetingGuide[book.lang].agree}</p>
+      <p>{meetingGuide[book.lang].plot}</p>
+      <p>{meetingGuide[book.lang].date}</p>
+      <p>{meetingGuide[book.lang].fleet}</p>
+      <p>{meetingGuide[book.lang].stores}</p>
+      <p>{meetingGuide[book.lang].home}</p>
       <h4>{text.tableTitle}</h4>
       <p>{text.tables}</p>
       <p>{text.neutral}</p>

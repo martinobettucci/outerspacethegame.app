@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
@@ -21,7 +22,7 @@ import type pg from 'pg';
 import { fieldsAlong, movingGrid } from '../sim/hazardGrid.js';
 import { chargeLeg, hazardLeg } from '../sim/legHazards.js';
 import { crossingWindows } from '../sim/probePassages.js';
-import { enqueue, enqueueContacts, type GameEvent } from '../sim/events.js';
+import { enqueue, enqueueContacts, enqueueGroup, type ScheduledEdge, type GameEvent } from '../sim/events.js';
 import { type ShipRow } from '../sim/shipDrain.js';
 import { CommandError } from './planets.js';
 import { combatMs } from './combatRules.js';
@@ -58,7 +59,7 @@ function routeMatches(ship: ShipRow, event: GameEvent) {
   return Object.entries(routeStamp(ship)).every(([key, value]) => Number(event.payload[key]) === value);
 }
 
-async function observeRoute(c: pg.PoolClient, watcher: ShipRow, ship: ShipRow, nowMs: number) {
+function routeEntry(watcher: ShipRow, ship: ShipRow, nowMs: number) {
   if (!watches(watcher) || watcher.owner_id === ship.owner_id || ship.status !== 'transit'
       || !ship.departed_at || !ship.arrives_at) return;
   const stamp = routeStamp(ship);
@@ -71,9 +72,37 @@ async function observeRoute(c: pg.PoolClient, watcher: ShipRow, ship: ShipRow, n
     ...leg.start, flight: { to: leg.end, departMs: stamp.start, arriveMs: stamp.finish, bends: [...(leg.bends ?? [])] },
   }, engagementRadius(watcher.upgrades ?? {}), t0, stamp.finish);
   if (!visit) return;
-  await enqueueContacts(c, [{
-    watcher: watcher.id, target: ship.id, crossing: visit.first, ...stamp, legId: ship.flight_leg?.id,
-  }]);
+  return { watcher: watcher.id, target: ship.id, crossing: visit.first, ...stamp, legId: ship.flight_leg?.id };
+}
+
+async function observeRoute(c: pg.PoolClient, watcher: ShipRow, ship: ShipRow, nowMs: number) {
+  const entry = routeEntry(watcher, ship, nowMs);
+  if (entry) await enqueueContacts(c, [entry]);
+}
+
+/** A freshly written wing shares a route, one patrol search and one field
+ * search. Its new leg ids cannot have pre-existing impact events. */
+export async function planWingPath(c: pg.PoolClient, ships: ShipRow[], start: Vec2, end: Vec2, now: number) {
+  const targets = ships.filter(s => exposed(s) && s.status === 'transit');
+  if (!targets.length) return;
+  const owner = targets[0]!.owner_id;
+  await refreshTracking(c, owner, now);
+  const watchers = await hullRows(c, patrolGrid, [...sweptBox(start, end, MAX_RADIUS), owner]);
+  const fields = await fieldsAlong(c, start, end);
+  const edges: ScheduledEdge[] = [];
+  for (const ship of targets) {
+    for (const watcher of watchers) {
+      const payload = routeEntry(watcher, ship, now);
+      if (payload) edges.push({ kind: 'combat_contact', dueAt: new Date(Math.ceil(payload.crossing)), payload });
+    }
+    const leg = hazardLeg(ship);
+    for (const field of fields) {
+      const when = debrisPassage(leg, field);
+      if (when !== null && when >= now) edges.push({ kind: 'combat_crossing', dueAt: new Date(when),
+        payload: { ship: ship.id, field: field.id, ...routeStamp(ship), legId: ship.flight_leg.id } });
+    }
+  }
+  await enqueueGroup(c, edges);
 }
 
 /** Attach watches to a newly written leg. There is no leg on a gate exit.

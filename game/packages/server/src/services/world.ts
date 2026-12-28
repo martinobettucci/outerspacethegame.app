@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
@@ -59,7 +60,7 @@ export { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC 
  * Same piecewise linear motion as legProgress. Dates and speed changes
  * are on the saved millisecond calendar. Only moving hulls with bends
  * need to expand JSON. Keep one fraction for both axes and all readers. */
-type SightTime = 'now()' | '$8::timestamptz' | 'calendar';
+type SightTime = 'now()' | '$7::timestamptz' | '$8::timestamptz' | 'calendar';
 const hullPosition = (clock: SightTime) => `
   CROSS JOIN LATERAL (
     SELECT floor(extract(epoch FROM ${clock === 'calendar' ? calendarSql() : clock}) * 1000)::float8 AS ms,
@@ -111,7 +112,8 @@ export const hullScopes = (owned: OwnerFilter, clock: SightTime = 'calendar') =>
   SELECT pos.x, pos.y, s.hull_category, s.accessories, ${hullReach}
   FROM ships s JOIN ships r ON r.id=COALESCE(s.follow_ship_id,s.id) AND r.owner_id=s.owner_id
   ${hullPosition(clock)}
-  WHERE s.owner_id ${owned} AND s.status IN ('${RADAR_STATUSES.join("','")}')
+  WHERE s.owner_id ${owned} AND (s.hull_category<>'personal' OR s.meeting_id IS NULL)
+    AND s.status IN ('${RADAR_STATUSES.join("','")}')
     AND (s.follow_ship_id IS NULL OR s.status <> 'docked')
     ${owned === 'IS NOT NULL' ? `AND r.owner_id IS NOT NULL
       AND (CASE WHEN r.status='transit' AND r.origin_x IS NOT NULL AND r.dest_x IS NOT NULL
@@ -151,6 +153,13 @@ const sight = (owned: OwnerFilter, clock: SightTime = 'now()') => `WITH scopes A
       SELECT x,y,radius,telescope_level,0 FROM (${hullScopes(owned, clock)}) watch
     )`;
 export const sightScopes = sight('= $1');
+
+/** The same moving scopes as the chart, evaluated at an explicit saved
+ * instant for the worker. The sixth argument always excludes loans. */
+export const ownSightAt = sight('= $1', '$7::timestamptz');
+export const ownSightValues = (player: string, now: number) => [
+  player, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC, true, new Date(now),
+];
 // Keep the ordinary, precomputed SQL. Only a moving calendar needs a
 // new timestamp expression at the time the query actually runs.
 export const liveSight = () => currentClock() ? sight('= $1', 'calendar') : sightScopes;

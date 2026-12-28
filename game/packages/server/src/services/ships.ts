@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
@@ -174,6 +175,7 @@ function mobileCensus(pop: Record<string, unknown>): Record<People, number> {
 }
 
 export interface ShipView {
+  meetingAway?: boolean;
   /** Who answers for this hull. Null without an awake character aboard. */
   voice: import('@atg/shared').Voice | null;
   issuedName?: import('@atg/shared').IssuedName;
@@ -550,6 +552,7 @@ export async function fleet(
       ...(r.visit_check_at ? { visitCheckAt: new Date(r.visit_check_at).toISOString() } : {}),
       ...(opensAt !== null && { quayOpensAt: new Date(opensAt).toISOString() }),
       ...(r.custody?{custody:r.custody}:{}),
+      ...(r.meeting_id && r.hull_category === 'personal' && { meetingAway: true }),
       dockedBodyId: r.docked_body_id,
       hoverBodyId: r.hover_body_id,
       cargo: aboard.get(r.id)?.cargo.stock ?? r.cargo ?? {},
@@ -813,6 +816,8 @@ export async function dispatchFlight(
   if (ship.owner_id !== playerId) {
     throw new CommandError('forbidden', notices.doNotCommandShip);
   }
+  if (ship.meeting_id && ship.hull_category === 'personal')
+    throw new CommandError('not_available', notices.meetingAway);
   // A queued order must use the fix after the lock, not the request timestamp.
   const nowMs = atMs ?? gameNow();
   // Every intermediate write of the turn belongs to this fix, including
@@ -1131,9 +1136,10 @@ export async function dispatchFlight(
        hover_body_id = NULL, docked_at = NULL,
        origin_x = $2, origin_y = $3, dest_x = $4, dest_y = $5,
        dest_body_id = $6, departed_at = to_timestamp($7 / 1000.0),
-       arrives_at = $8, flight_leg = $9, line_course = $10, hazard_as_of = to_timestamp($7 / 1000.0)
+       arrives_at = $8, flight_leg = $9, line_course = $10, hazard_as_of = to_timestamp($7 / 1000.0),
+       meeting_id = CASE WHEN $11 THEN meeting_id END, meeting_arrived_at = NULL
      WHERE id = $1`,
-    [shipId, origin.x, origin.y, destX, destY, destBodyId, nowMs, arrivesAt, payment, line],
+    [shipId, origin.x, origin.y, destX, destY, destBodyId, nowMs, arrivesAt, payment, line, !!continued],
   );
   // The departure trigger normally records the berth we just left. A
   // compulsory hover cannot buy new neighbour rights for the same leg.

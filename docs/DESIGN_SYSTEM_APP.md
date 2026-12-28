@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -3151,3 +3152,24 @@ height of its own. The page scrolls. All its tabs share this rule.
 Use the same picture and translated terms in Comms. Long names wrap and
 controls reflow with the available width. Check keyboard, touch and both
 languages at 1440, 1152 and 390 pixels.
+
+## 14.182 — In the conversation, choose a meeting (O3.15)
+
+Keep the channel and its draft in place. The meeting card opens a single
+bridge window. Keep the title and close key still, the reading scrollable
+and the action keys within reach. Escape steps back and returns focus.
+Read earlier terms in order. Pick inside one's own radar with the place
+chart, by click, tap, drag or the arrows and Enter. Show the crosshair,
+zoom, home and typed coordinates. Accept either decimal separator. Show
+the saved date and the wait in game and real time. Read only the local
+fleet, commander first, with fuel and food warnings in words. Review
+lost help, lost sight and the return before the separate departure key.
+Start confirmation on Cancel. A refusal keeps the draft and explains
+what this captain can fix. When together, show presence and the way home.
+A change during a supply wait that needs another review is shown only
+to the affected captain. Time leads back to the appointment. The world
+and fleet show the absence.
+
+At 390 px upright stack terms, list rows, quantities and keys on a single
+axis. Keep words whole, wrap labels, give bounded grids max-content rows
+and retain the chart gestures without taking the page's scroll.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
@@ -11,6 +12,7 @@ import { Passage } from './help';
 import { CODEX_FACTS } from './facts.ts';
 import { durationPair, useTimeBasis } from '../hooks/durations';
 import { discoveryCopy } from './discoveryCopy.ts';
+import { meetingGuide } from '../i18n/meetingGuide';
 import { radarGuide } from '../i18n/radarGuide';
 import { lineGuide } from '../i18n/lineStops';
 
@@ -57,6 +59,7 @@ export function DiscoveryBody() {
       <p>{radarGuide[lang].sight}</p>
       <p>{radarGuide[lang].instrument}</p>
       <p>{text.signals}</p>
+      <p>{meetingGuide[lang].plot}</p>
       <Passage topic="probes" />
       <p>{text.probes(f.probeTelescope)}</p>
       <p>{lineGuide[lang].probe}</p>

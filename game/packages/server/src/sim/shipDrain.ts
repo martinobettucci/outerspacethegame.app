@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
 /** @spec docs/FLIGHT.md §12 */
@@ -53,7 +54,7 @@ import { chargeLeg } from './legHazards.js';
 import { scheduleLoss, stoppedRates } from './stoppedHazards.js';
 import { config } from '../config.js';
 import { burnRate, tankInFlight } from './paidLeg.js';
-import { enqueue } from './events.js';
+import { enqueue, type ScheduledEdge } from './events.js';
 import { holdsRig, releaseClaim } from './claimLinks.js';
 import { crossingTime, evalLazy, gameDaysToRealMs, whenReaches } from './lazy.js';
 
@@ -304,7 +305,7 @@ export function forgedAsleep(ship:ShipRow,nowMs:number):boolean {
 }
 
 /** The trading desk and flight commander see the same lazy amounts. */
-export function projectReserves(ship:ShipRow,crewPeople:Watch,nowMs:number):ReserveGauge{
+export function projectReserves(ship:ShipRow,crewPeople:Watch,nowMs:number):ReserveGauge & { survival: ShipStores } {
   const fuel=evaluatedSlots(ship,nowMs);
   const {type}=shipFuelState({...ship,fuel});
   const hull=HULLS[(ship.hull_category+'_'+ship.hull_size) as keyof typeof HULLS];
@@ -445,13 +446,15 @@ export async function rebaseShipSurvival(
        AND payload->>'shipId' = $1`,
     [ship.id],
   );
-  if (watch && view) await scheduleCrewEdges(client, ship, view, accessories, nowMs, opts.checkLowNow);
+  if (watch && view) for (const edge of crewEdges(ship, view, accessories, nowMs, opts.checkLowNow))
+    await enqueue(client, edge.kind, edge.dueAt, edge.payload);
   return stores;
 }
 
-async function scheduleCrewEdges(
-  client: pg.PoolClient, ship: ShipRow, view: CrewOutlook, accessories: string[], nowMs: number, checkLowNow?: boolean,
-) {
+export function crewEdges(
+  ship: ShipRow, view: CrewOutlook, accessories: string[], nowMs: number, checkLowNow?: boolean,
+): ScheduledEdge[] {
+  const edges: ScheduledEdge[] = [];
   const alarm = { shipId: ship.id, legId: ship.status === 'transit' ? ship.flight_leg?.id : undefined };
   const hull = HULLS[`${ship.hull_category}_${ship.hull_size}` as keyof typeof HULLS];
   // W9d cryo_larder (capacité ×) + escape_thrusters (alarme relevée), in the
@@ -461,15 +464,16 @@ async function scheduleCrewEdges(
   if (view.next && alarmDays > 0) {
     const early = view.next.days - alarmDays;
     if (checkLowNow && ship.flee_armed && early <= 0) {
-      await enqueue(client, 'survival_low', new Date(nowMs), alarm);
+      edges.push({ kind: 'survival_low', dueAt: new Date(nowMs), payload: alarm });
     } else if (early > 0) {
-      await enqueue(client, 'survival_low', edgeAfter(nowMs, early)!, alarm);
+      edges.push({ kind: 'survival_low', dueAt: edgeAfter(nowMs, early)!, payload: alarm });
     }
   }
   if (view.standbyDays !== null)
-    await enqueue(client, 'crew_watch', edgeAfter(nowMs, view.standbyDays)!, { shipId: ship.id });
+    edges.push({ kind: 'crew_watch', dueAt: edgeAfter(nowMs, view.standbyDays)!, payload: { shipId: ship.id } });
   if (view.lossDays !== null)
-    await enqueue(client, 'survival_out', edgeAfter(nowMs, view.lossDays)!, alarm);
+    edges.push({ kind: 'survival_out', dueAt: edgeAfter(nowMs, view.lossDays)!, payload: alarm });
+  return edges;
 }
 
 /** HP max de la coque (0 si inconnu — sondes : exemptes d'usure v1). */

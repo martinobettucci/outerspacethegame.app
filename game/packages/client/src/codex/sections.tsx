@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
@@ -71,6 +72,7 @@
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { cradleCapacity } from '@atg/shared';
 import { DINERS, FOODS, NEED_KEYS, PEOPLES, peopleNames, type Needs } from '@atg/shared';
+import { meetingGuide } from '../i18n/meetingGuide';
 import { radarGuide } from '../i18n/radarGuide';
 import { lineGuide } from '../i18n/lineStops';
 import { resourceName } from '../i18n/terms';
@@ -130,7 +132,7 @@ import { PREFABRICATION, PREFABRICATION_SAVING, SCHOOL, WORK_CREWS, WORK_CREW_SA
 import { constructionGuide } from '../i18n/construction';
 import { visibleStudies } from '../unlock/worksForecast';
 import { useBook } from './language';
-import { Passage } from './help';
+import { HELP_TOPICS, Passage } from './help';
 import { CODEX_FACTS } from './facts.ts';
 import { mineWords } from '../i18n/genericMine';
 import { generatorTools } from '../i18n/generatorTools';
@@ -753,6 +755,10 @@ function FlightBody() {
       <p>{copy.recover}</p>
       <p>{copy.callsign}</p>
       <p>{copy.fleetWatch}</p>
+      <h4>{HELP_TOPICS.meetings[lang]}</h4>
+      <p>{meetingGuide[lang].fleet}</p>
+      <p>{meetingGuide[lang].stores}</p>
+      <p>{meetingGuide[lang].home}</p>
       <p>{copy.salvage(f.rescue.collectorLevel)}</p>
       <ul>
         <li>
