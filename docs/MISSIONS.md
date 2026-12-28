@@ -29,7 +29,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/port-prices-u/MISSION.md` | `port-prices` (O3.13 : prix du port en kilogrammes, prix proposé pesé par l'équilibrage, Rounds 64 et suivants) | lancement le 28/12 à 00:38 (charge prévue : 80 min, 5 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/faster-works-u/MISSION.md` | `faster-works` (O5.35 et O5.37 : ce qui raccourcit un chantier, suspendre et reprendre, Round 63, migration 149) | lancement le 28/12 à 00:47 (charge prévue : 110 min, 7 % de la semaine Codex, 3 Go) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/clone-reading-u/MISSION.md` | `clone-reading` (O6.89 : le relevé des places lit la racine même lancé depuis un clone, code dicté) | session de l'outillage ; lancée le 28/12 à 00:49 (charge prévue : 10 min, 0 $, 1 Go) |
-| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/telescope-facts-u/MISSION.md` | `telescope-facts` (O2.53 : relevé pour la météo lue au télescope, lecture seule) | lancement le 28/12 à 01:04 (charge prévue : 15 min, 0 $, 1 Go) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
