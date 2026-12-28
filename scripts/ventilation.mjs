@@ -1,14 +1,21 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.94, §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-89 | docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.94, §14.105 | CLAUDE_PROJECT.md
 // Dit quoi lancer et par quelle voie. Lit seulement, ne lance rien.
 // Usage : node scripts/ventilation.mjs [--json] [--memoire-go=N] [--echecs-gemini=N]
 import { execFile } from 'node:child_process';
 import { closeSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
 import { cpus, homedir, loadavg } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { snapshot, takesPlace } from './dashboard.mjs';
 import { CODEX_MODEL, PURSE, monthly, parisDay, providerCost, readPurse, stats, until } from './openai-purse.mjs';
+
+/** Racine du projet. Un clone sous `.tmp/` lit le registre et les missions du projet qui le contient. */
+export function projectRoot(folder) {
+  const cut = folder.indexOf(`${sep}.tmp${sep}`);
+  return cut < 0 ? folder : folder.slice(0, cut);
+}
+const ROOT = projectRoot(resolve(import.meta.dirname, '..'));
 
 const MIN = 60_000, WEEK = 7 * 24 * 60 * MIN;
 export const LIMITS = {
@@ -324,7 +331,7 @@ export async function readClaude() {
 export const readMachine = () => ({ load: loadavg()[0], cores: cpus().length, freeGb: Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))[1]) / 1048576 });
 
 /** Places prises, comme le tableau de bord les compte. */
-export function readRunning({ jobs } = snapshot()) {
+export function readRunning({ jobs } = snapshot({ root: ROOT })) {
   const live = jobs.filter(takesPlace);
   const pending = jobs.filter((j) => j.state === 'livre' && j.note != null);
   const count = (list) => Object.fromEntries(Object.keys(LIMITS.agents).map((tool) => [tool, list.filter((j) => j.tool === tool).length]));
@@ -352,7 +359,7 @@ export async function readPlans() {
     readApi(now),
   ]);
   const log = attempt(() => tail(join(homedir(), '.local/share/opencode/log/opencode.log')));
-  const stamp = (name) => attempt(() => statSync(join(import.meta.dirname, '../.tmp/claude', name)).mtimeMs);
+  const stamp = (name) => attempt(() => statSync(join(ROOT, '.tmp/claude', name)).mtimeMs);
   return {
     now, claude, media, purse, codex: attempt(readCodex),
     freeLimitAt: Math.max(stamp('.deepseek-refus'), attempt(() => parseFreeLimit(log))) || null,
@@ -363,14 +370,13 @@ export async function readPlans() {
 }
 
 async function main() {
-  const root = join(import.meta.dirname, '..');
   const option = (name) => Number(process.argv.find((a) => a.startsWith(name + '='))?.split('=')[1] ?? 0);
   const input = {
     geminiFailures: option('--echecs-gemini'),
     ...await readPlans(),
     machine: { ...readMachine(), neededGb: option('--memoire-go') },
     running: attempt(readRunning),
-    missions: attempt(() => parseMissions(readFileSync(join(root, 'docs/MISSIONS.md'), 'utf8'))),
+    missions: attempt(() => parseMissions(readFileSync(join(ROOT, 'docs/MISSIONS.md'), 'utf8'))),
   };
   const result = decide(input);
   if (process.argv.includes('--json')) return console.log(JSON.stringify({ input, result }, null, 2));

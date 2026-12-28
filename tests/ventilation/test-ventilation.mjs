@@ -1,9 +1,10 @@
-// @spec docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75
-// @verifies docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-89 | docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75
+// @verifies docs/BACKLOG.md#O6-89 | docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.105 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/ventilation/test-ventilation.mjs
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { apiReason, readApi } from '../../scripts/ventilation.mjs';
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { apiReason, projectRoot, readApi } from '../../scripts/ventilation.mjs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -519,4 +520,23 @@ test('images et voix : le reste annoncé est le plus petit des deux plafonds', (
   assert(has(at(30).free, "Images et voix par l'API : 17 $ libres sur sept jours."));
   assert(has(at(2.5).free, "Images et voix par l'API : 2.5 $ libres dans la bourse OpenAI."));
   assert(has(at(0).refused, 'bourse OpenAI épuisée') && !has(at(-1).free, 'Images et voix'));
+});
+
+test('lancé depuis un clone, le relevé lit le registre et les missions du projet', (t) => {
+  assert.equal(projectRoot('/a/projet'), '/a/projet');
+  assert.equal(projectRoot('/a/projet/.tmp/claude/essai-u/repo'), '/a/projet');
+  assert.equal(projectRoot('/a/projet/.tmp/copie/.tmp/autre'), '/a/projet');
+
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'clone-')));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const clone = join(dir, '.tmp/claude/essai-u/repo'), empty = join(dir, 'vide');
+  const register = (rows) => ['| Run | Script | Missions et unités | État |', '|---|---|---|---|', ...rows, ''].join('\n');
+  for (const folder of [join(dir, 'docs'), join(clone, 'docs'), empty]) mkdirSync(folder, { recursive: true });
+  writeFileSync(join(dir, 'docs/MISSIONS.md'), register(['| `scripts/mission`, `codex exec` | `.tmp/claude/vraie-u/MISSION.md` | `vraie` (O6.89) | livré, à intégrer |']));
+  writeFileSync(join(clone, 'docs/MISSIONS.md'), register([]));
+  cpSync(join(import.meta.dirname, '../../scripts'), join(clone, 'scripts'), { recursive: true });
+  const out = execFileSync(process.execPath, [join(clone, 'scripts/ventilation.mjs'), '--json'], { cwd: clone, encoding: 'utf8', env: { HOME: empty, PATH: empty } });
+  const { missions, running } = JSON.parse(out).input;
+  assert.equal(missions.waiting, 1);
+  assert.equal(running.delivered.codex, 1);
 });

@@ -28,7 +28,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/depot-room-u/MISSION.md` | `depot-room` (O1.59 : la pièce du dépôt, première salle visitable) | livrée le 28/12 à 00:58, intégration en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/port-prices-u/MISSION.md` | `port-prices` (O3.13 : prix du port en kilogrammes, prix proposé pesé par l'équilibrage, Rounds 64 et suivants) | lancement le 28/12 à 00:38 (charge prévue : 80 min, 5 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/faster-works-u/MISSION.md` | `faster-works` (O5.35 et O5.37 : ce qui raccourcit un chantier, suspendre et reprendre, Round 63, migration 149) | lancement le 28/12 à 00:47 (charge prévue : 110 min, 7 % de la semaine Codex, 3 Go) |
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/clone-reading-u/MISSION.md` | `clone-reading` (O6.89 : le relevé des places lit la racine même lancé depuis un clone, code dicté) | session de l'outillage ; lancée le 28/12 à 00:49 (charge prévue : 10 min, 0 $, 1 Go) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -263,6 +262,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `start-anyway` (O5.32) | Qwen 3.6 | OpenCode | 3 h pour 1 h prévue | 0 $ | retouchée : textes dictés réécrits par le modèle, remis tels quels |
 | 28/12 | `sun-wind` (O5.30, O5.31) | Astra 6.3 persistant | Codex, forfait | 1 h 45 | forfait | retouchée : poste de personnage et assaut au sol corrigés à la fusion, chiffres coupés sur deux lignes |
 | 28/12 | `refit-truth` (O5.36) | Astra 6.3 élevé | Codex, forfait | 24 min pour 40 prévues | forfait | acceptée, conflits résolus à la fusion |
+| 28/12 | `clone-reading` (O6.89) | Qwen 3.6 | OpenCode | 20 min, pour 10 prévues | 0 $ | acceptée telle quelle, code dicté au mot près |
 
 ## Preuves du coordinateur
 
