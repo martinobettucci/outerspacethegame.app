@@ -59,6 +59,7 @@ function attach(
   renderer.info.autoReset = false;
   let closed = false, drawing = false, dirty = true, started = false, editing = false, sized = false;
   let last = 0, listen = 0, frame = 0, n = 0, revision = deck, current = selected;
+  const waiting: (() => void)[] = [];
   const pace = new Pace(() => !closed);
   const lens = own(new Picture(renderer, {
     bloom: 0.35, exposure: 0.96, contact: 1.55, samples: Math.min(2, grades[governor.grade].samples),
@@ -166,10 +167,18 @@ function attach(
     canvas.style.cursor = p ? 'pointer' : 'grab';
     paint();
   }
+  /** A command given while the kit is being assembled waits for the new
+   * picture. Commands keep their order, so none is silently lost. */
+  function command(run: () => void) {
+    if (closed || !drawing) return;
+    if (editing) waiting.push(run);
+    else run();
+  }
   function choose(x: number, y: number) {
-    if (!drawing || editing) return;
-    const p = space.pick(x, y);
-    if (p) events.choose(p);
+    command(() => {
+      const p = space.pick(x, y);
+      if (p) events.choose(p);
+    });
   }
   const detach = rig.attach(canvas, paint, {
     wheel: true, pinch: true, select: choose,
@@ -219,6 +228,7 @@ function attach(
     void works.matter.ready.then(paint);
     drawing = true;
     editing = false;
+    waiting.splice(0).forEach((run) => run());
     paint();
   }
 
@@ -238,10 +248,11 @@ function attach(
       }
     },
     key(k: string) {
-      if (closed || !drawing || editing) return;
-      if (k === 'inspect') space.look(current);
-      else rig.key(k);
-      hover();
+      command(() => {
+        if (k === 'inspect') space.look(current);
+        else rig.key(k);
+        hover();
+      });
     },
   };
 }

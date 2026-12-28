@@ -146,16 +146,18 @@ export function CrusaderView({ deck, delayed, manager, close, panel, defence, ..
   const { area } = entry, Icon = icons[area];
   const slots = entries.filter((p) => p.area === area && p.kind !== area);
   const route = routes[area];
+  function showDeck() {
+    const strip = directory.current;
+    const active = strip?.querySelector('button[aria-pressed="true"]');
+    if (!strip || !active) return;
+    const row = strip.getBoundingClientRect(), key = active.getBoundingClientRect();
+    if (key.left < row.left) strip.scrollLeft += key.left - row.left;
+    else if (key.right > row.right) strip.scrollLeft += key.right - row.right;
+  }
   useEffect(() => {
     // A pick can be beyond the visible end of either directory on a phone.
     // Move only the strips, leaving the page and keyboard focus untouched.
-    const strip = directory.current;
-    const active = strip?.querySelector('button[aria-pressed="true"]');
-    if (strip && active) {
-      const row = strip.getBoundingClientRect(), key = active.getBoundingClientRect();
-      if (key.left < row.left) strip.scrollLeft += key.left - row.left;
-      else if (key.right > row.right) strip.scrollLeft += key.right - row.right;
-    }
+    showDeck();
     const group = list.current;
     if (!group) return;
     const selected = group.querySelector('button[aria-pressed="true"]');
@@ -193,7 +195,11 @@ export function CrusaderView({ deck, delayed, manager, close, panel, defence, ..
     </header>
     <div className="upper-picture-bay">
       <Picture deck={deck} entry={entry} entries={entries} choose={choose} manager={manager} />
-      <div ref={directory} className="upper-bank" role="group" aria-label={t.directory} onKeyDown={move}>
+      <div ref={directory} className="upper-bank" role="group" aria-label={t.directory} onKeyDown={move}
+        onBlur={(event) => {
+          // Tabbing through the strip scrolls it. Leaving it shows the open deck again.
+          if (!event.currentTarget.contains(event.relatedTarget)) showDeck();
+        }}>
         {areas.map((a) => {
           const KeyIcon = icons[a];
           return <button key={a} type="button" data-deck-area={a} aria-pressed={a === area}

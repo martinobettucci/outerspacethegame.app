@@ -121,6 +121,36 @@ it('holds one picture, steers on demand, swaps the manifest and retires the list
   expect(pending.size).toBe(0);
 });
 
+it('keeps camera keys and picks made while a changed manifest is being assembled, in their order', async () => {
+  setMotion('reduce');
+  const { canvas, events, start, ready, run } = instrument();
+  picture = start();
+  await ready();
+  run(100);
+  const home = canvas.dataset.zoom;
+  const other = readDeck('Sillage', [flagship({ orders: [order('unit', 'starved')] })])!;
+  const bridge = first(register(other), 'bridge');
+  picture.key('inspect');
+  run(200);
+  expect(canvas.dataset.zoom).not.toBe(home);
+  picture.update(other, bridge);
+  picture.key('Home');
+  await ready();
+  run(300);
+  expect(canvas.dataset.zoom).toBe(home);
+  picture.update(readDeck('Sillage', fullFleet(), [], combat())!, bridge);
+  picture.key('Home');
+  picture.key('inspect');
+  await ready();
+  run(400);
+  expect(canvas.dataset.zoom).not.toBe(home);
+  picture.update(other, bridge);
+  canvas.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Enter' }));
+  expect(events.choose).not.toHaveBeenCalled();
+  await ready();
+  expect(events.choose).toHaveBeenCalledOnce();
+});
+
 it('never declares an empty frame open before the first positive size', async () => {
   const { box, renderer, start, run, events, pending, resize, ready } = instrument();
   box.height = 0;

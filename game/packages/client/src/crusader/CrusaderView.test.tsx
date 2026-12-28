@@ -238,6 +238,15 @@ it('reveals both keys of a pick on a short screen without taking keyboard focus'
   vi.spyOn(bridge, 'getBoundingClientRect').mockReturnValue({ ...rect, left: -284, right: -212 });
   await pick('bridge');
   expect(strip.scrollLeft).toBe(0);
+  // Tabbing through the strip scrolls it. Leaving it shows the pressed key again.
+  const leave = (to: unknown) => act(async () => {
+    battery.dispatchEvent({ type: 'focusout', target: battery, bubbles: true, defaultPrevented: false, relatedTarget: to } as never);
+  });
+  strip.scrollLeft = 289;
+  await leave(bridge);
+  expect(strip.scrollLeft).toBe(289);
+  await leave(null);
+  expect(strip.scrollLeft).toBe(0);
   expect(screen.focused()).toBe(focus);
   expect(screen.orders()).toEqual([]);
 });
