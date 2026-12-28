@@ -511,3 +511,34 @@
 .tech-dossier__status[data-state='readable'] {
   --lamp: #8fdcff;
 }
+
+/* @spec docs/BACKLOG.md#O6-94 | docs/DESIGN_SYSTEM_APP.md §§7, 14.172 */
+/* A narrow window: the counts pass under the title and the dossier under the chart. */
+@media (max-width: 900px) {
+  .tech-tree-shell .hw-window__header {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding-inline: 12px;
+  }
+  .tech-tree-shell .hw-window__name {
+    flex: 1 1 0;
+  }
+  .tech-tree-counts {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .tech-tree-counts span {
+    flex: 1;
+    min-width: 0;
+  }
+  .tech-tree-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 11fr) minmax(0, 9fr);
+  }
+  .tech-tree-map__toolbar {
+    flex-wrap: wrap;
+  }
+  .tech-tree-legend {
+    justify-content: flex-start;
+  }
+}

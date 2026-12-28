@@ -32,7 +32,7 @@ export function monitorMix(
     scale,
     motor,
     typeof motor === 'object' ? {
-      inspect: true, selected: true, detail: 1,
+      inspect: true, selected: true, detail: 1, aim: { x: 0, y: 0 },
       project: (x, y, z, house) => project(house
         ? rig.project(houseX + x, z, .061 + y)
         : rig.project(rigX + yardWidth * x, yardWidth * z, deckY + yardWidth * y), rig.width, rig.height),

@@ -71,7 +71,8 @@ export function storeShift(level: number, stocked: boolean, seed: string): Shift
       blocks.push({ ...dropOf(s), hx: 0.66, hz: 0.96 }, { ...dockOf(s), hx: 0.96, hz: 0.66 });
     }
     then.push(...([0, 1] as const).map((side): Walker => ({ stops: [{ x: a - 3.9 + side * 1.3, z: -2.55 + side * 0.1, face: side ? LEFT + 0.08 : RIGHT - 0.1, rest: 1e5 }], talk: { seed: s, side } })));
-    then.push({ stops: tasks([[{ x: a - 2.05, z: F - 4.4, deed: 'read', face: LEFT, rest: 11 }], [{ x: a - 2.05, z: F - 7.6, deed: 'read', face: LEFT, rest: 8 }], [{ x: a - 2.05, z: F - 2.6, deed: 'read', face: LEFT, rest: 9 }]], roll), pace: 1.05, slate: true, late: late() });
+    // Far enough from the racks for the slate to clear the goods that stand out from them.
+    then.push({ stops: tasks([[{ x: a - 1.95, z: F - 4.4, deed: 'read', face: LEFT, rest: 11 }], [{ x: a - 1.95, z: F - 7.6, deed: 'read', face: LEFT, rest: 8 }], [{ x: a - 1.95, z: F - 2.6, deed: 'read', face: LEFT, rest: 9 }]], roll), pace: 1.05, slate: true, late: late() });
     last.push({ stops: tasks([[read(q + 52.9)], leg(q + 55.6), [read(q + 54.1)]], roll), pace: 1.05, late: late() });
     last.push({ stops: tasks([[{ x: a - 4, z: -STORE.depth + 1.8, y: GALLERY + 0.05, rest: 7, face: 0 }], [{ x: a + 4, z: -STORE.depth + 1.8, y: GALLERY + 0.05, rest: 9, face: 0.2 }], [{ x: a + 11, z: -STORE.depth + 1.8, y: GALLERY + 0.05, rest: 6, face: 0 }]], roll), pace: 1.05, late: late() });
   }
