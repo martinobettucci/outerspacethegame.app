@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/21 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §20/21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
@@ -44,7 +45,7 @@ export function flownLeg(ship: ShipView, untilMs: number, timeScale: number): Re
   const m = ship.status === 'transit' ? ship.mission : null;
   return m ? {
     start: { x: m.originX, y: m.originY }, end: { x: m.destX, y: m.destY },
-    startMs: Date.parse(m.departedAt), endMs: Date.parse(m.arrivesAt), timeScale, untilMs, bends: m.payment?.bends,
+    startMs: Date.parse(m.departedAt), endMs: Date.parse(m.flightEndsAt ?? m.arrivesAt), timeScale, untilMs, bends: m.payment?.bends,
   } : undefined;
 }
 

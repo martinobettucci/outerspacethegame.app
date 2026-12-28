@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 import type pg from 'pg';
 import type { CommandFleet, DraftFleet, FleetDesk, FleetRevision, SortieLog } from '@atg/shared';
+import { missionArrival } from '../sim/lineCourse.js';
 import { notices } from '../messages/catalogue.js';
 import { combatBoard } from './combatIntel.js';
 import { combatMs, combatTransaction, type CombatReader } from './combatRules.js';
@@ -89,7 +91,7 @@ export async function missionLog(
   active: string[] = [],
 ): Promise<SortieLog[]> {
   const { rows } = await c.query(
-    `SELECT id,name,kind,coalesce(battle_id,joined_engagement_id) AS battle_id,started_at,due_at,leg,outcome FROM fleet_expeditions
+    `SELECT id,name,kind,coalesce(battle_id,joined_engagement_id) AS battle_id,started_at,${missionArrival} AS due_at,leg,outcome FROM fleet_expeditions
   WHERE owner_id=$1 ORDER BY (outcome='flying') DESC,started_at DESC,id LIMIT 80`,
     [player],
   );
@@ -98,7 +100,7 @@ export async function missionLog(
     name: r.name,
     kind: r.kind,
     startedAt: combatMs(r.started_at),
-    dueAt: combatMs(r.due_at),
+    dueAt: r.due_at == null ? null : combatMs(r.due_at),
     leg: r.leg,
     result: r.outcome,
     ...(r.battle_id && active.includes(r.battle_id) && { battleId: r.battle_id }),

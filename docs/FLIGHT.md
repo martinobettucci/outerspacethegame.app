@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 # Flight, relief and settlement
 
 O2 execution contract for GAME_BOOK §§4–10, 12, 14–15, 18–22,
@@ -822,7 +823,7 @@ O2.24, O2.36 and O6.36. Follow GAME_BOOK §6 and DESIGN_GUIDE §9.3. After the l
 
 ## 29. A world on the line
 
-O2.47. Owner decision, 2026-12-25. Specified, not served.
+O2.47. A flight already under way keeps its course and dates.
 
 **Which worlds.** A leg meets a world when its straight line passes within
 1 pc of it [TUNE], the smallest distance between two bodies. The world at
@@ -841,24 +842,36 @@ delay or refusal may differ because of a world outside the player's sight. The
 same holds for a direct request.
 
 **On the way.** When the sight of the ship reaches the world, the world joins
-the chart, the stop is announced and the arrival date moves.
+the chart, the stop is announced and the arrival date moves. A probe
+keeps this discovery in its own journal. Its stop orders stay aboard
+and leave no message that could outlive the probe.
 
 **The stop.** The hull hovers for one day of game time at the very least
 [TUNE]. The usual rules of a hover apply: consumption, automatic trades,
-contacts, attack. The player may prolong the stop or give a new course.
+contacts, attack. The player may prolong the stop. After the day a ship with
+passage can leave this mission to choose a new course. An exposed escort
+stops with the carrier. Its own toll applies. A ship docked aboard pays none.
 
 **The toll.** The owner of a world may ask one toll per hull that stops on its
 way, with the same exemptions as a gate (DIPLOMACY §4). Off by default. The
-ship pays from its hold, then in fuel within the limit set by its
-owner (EXCHANGE §11). The payment and the right to go on are one transaction.
-One payment covers the stop, whatever its length.
+ship pays from its hold, then in fuel under the shared automatic rule
+(EXCHANGE §11). It keeps fuel for the onward flight or the way back and
+protects the cargo and reserves of a signed delivery. The payment and
+the right to go on are one transaction. One payment covers the stop,
+whatever its length. An unpaid bill follows the current price of the
+same owner. A change of owner, loss of the world or departure of the
+world from the ship clears the bill. A world moving into the line can
+only stop the part of the trip still ahead.
 
 **Going on.** After the day, the ship leaves by itself when the toll is paid, no
 battle holds it, and its fuel and provisions still cover the rest of the
 trip. Otherwise the mission waits, with a notice that names the reason and
-the possible actions: pay with another good, change the fuel limit, refuel, or turn back. An
-unpaid toll closes every course but the way back to the start of the leg.
-Turning back is always free, so that a toll never holds a ship.
+the possible actions. Bring the good, sign the balance in a fuel, refuel
+or turn back. An unpaid toll closes every course but the way back to the
+start of the leg. The order can be given during the day. The ship leaves
+when the day ends and it can fly. There is no toll anywhere on this
+return. Its hover days and fuel still count. A scheduled return in a
+programme is a separate leg with ordinary tolls.
 
 **One stop per world and per leg.** A new course that leaves from the world does
 not stop there again. Several worlds on one line make several stops.
@@ -873,7 +886,13 @@ nearest players and a third of the trips to the player's own far world
 (BALANCE_LOG Round 32). A leg of 1,000 pc meets about 0.2 world. The radius
 stays at 1 pc: at 2 pc, half of the trips to a far world would stop. A probe at
 the range of the best telescope comes back with fuel for eleven days of stops.
-Still to measure before serving: settlers lost.
+A stop is not a new passenger journey. Assess the settlers only at the
+final destination. A crew with one spare day can run out precisely at
+arrival after a surprise. The compulsory first day at each world unseen
+at launch therefore uses no crew stores. No stores are added. Fuel and
+other hover effects continue. Any further wait uses ordinary stores.
+Advise one spare day of hover fuel too. BALANCE_LOG Rounds 74–76 measure
+the risk and the effect on generated galaxies.
 
 Proof: geometry at both limits, a stop at a known and an unknown world, a
 review and a direct request that reveal nothing, two worlds on one line, a

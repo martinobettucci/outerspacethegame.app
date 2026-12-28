@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
@@ -12,6 +13,7 @@
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
+import { lineWords } from '../../i18n/lineStops';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   Maximize,
@@ -525,9 +527,9 @@ function Theater({
       </div>
       {!!battle.relief?.length && (
         <div className="fw-observe">
-          {battle.relief.map((r) => (
-            <Deadline key={r.id} at={r.dueAt} label={t('Relief · ', 'Renfort · ') + r.name} />
-          ))}
+          {battle.relief.map((r) => r.dueAt == null
+            ? <span key={r.id}>{t('Relief · ', 'Renfort · ')}{r.name} · {lineWords[fr ? 'fr' : 'en'].hold}</span>
+            : <Deadline key={r.id} at={r.dueAt} label={t('Relief · ', 'Renfort · ') + r.name} />)}
         </div>
       )}
       <div className="fw-log">

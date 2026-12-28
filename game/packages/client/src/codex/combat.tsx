@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DESIGN_GUIDE.md §10.1.1 | docs/DAT.md §14.151 | docs/MANUAL_PLAN.md §10.130 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DESIGN_SYSTEM_APP.md §14.135 | docs/MANUAL_PLAN.md §10.118 */
+import { lineGuide } from '../i18n/lineStops';
 import { DESCENT, COMBAT, percentSign, RARITY_TIER_INDEX } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §5/§10.91 | docs/DAT.md §14.91 */
@@ -158,6 +160,8 @@ export function ExpeditionOrders() {
             ? '. Seul le dernier visa est valable, une fois. Si les conditions changent, vérifiez de nouveau avant d’envoyer la flotte.'
             : '. Only the latest review can be used, once. If conditions change, review again before dispatching.'}
         </p>
+        <p>{lineGuide[lang].formation}</p>
+        <p>{lineGuide[lang].reports}</p>
         <h4>{fr ? 'Rejoindre une bataille' : 'Join a battle'}</h4>
         <p>
           {fr

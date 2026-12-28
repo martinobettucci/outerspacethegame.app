@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { joinTrades, splitTrades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -309,6 +310,7 @@ export async function colonizeShip(
   return orderTransaction(pool, async (client) => {
     const nowMs = opts.nowMs ?? Date.now();
     const ship = await lockStationedShip(client, playerId, shipId);
+    if (ship.line_course?.held) throw new CommandError('not_available', notices.lineHeld);
     await requirePortMovement(client, ship, nowMs);
     if (ship.status !== 'hovering' || !ship.hover_body_id) {
       throw new CommandError('not_available', notices.hoverOverWorldWantColonize);

@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
+/** @verifies docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/EXCHANGE.md §11.7 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 import { it, expect, describe } from 'vitest';
 import {
-  tollManifest,
+  tollManifest, programmeSpare,
   currentManoeuvre,
   programmePoints,
   programmeTape,
@@ -42,6 +44,18 @@ const route = (p: FlightProgramme) =>
   programmeTape(p)
     .map((s) => s.kind + ('port' in s ? '.' + s.port.id : ''))
     .join(' ');
+it('protects the freight, its proceeds and later gate tolls during an unplanned stop', () => {
+  const cargo = { ore: 1.25, water: 3, fuel_cells: 4 };
+  const returning = programmeTape(freight).findIndex(s => s.kind === 'load' && s.leg === 'back') + 1;
+  expect(programmeSpare(freight, { index: 2 }, cargo)).toEqual({ ...cargo, ore: 0.25 });
+  expect(programmeSpare(freight, { index: returning }, cargo)).toEqual({ ...cargo, water: 2 });
+  const gates = { ...trade, gate: { id: 'g', resource: 'ore' as const, tollCap: 0.25, via: { entry, exit } } };
+  expect(programmeSpare(gates, { index: 2 }, cargo).ore).toBe(0);
+  const index = programmeTape(gates).findIndex(s => s.kind === 'buy') + 1;
+  expect(programmeSpare(gates, { index, cells: 3, bought: 2.5 }, cargo)).toEqual({ ore: 1, water: 0.5, fuel_cells: 1 });
+  expect(cargo.ore).toBe(1.25);
+});
+
 function begin(signature: FlightProgramme, anchor = 1_800_000_000_000): FlightRecord {
   return {
     shipId: 'ship',

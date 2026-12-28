@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
@@ -9,6 +10,7 @@
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–10 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { lineWords } from '../i18n/lineStops';
 import { JournalKey, JournalList, type JournalPanel } from './ProbeJournal';
 import { HelpMark } from '../codex/help';
 import { bankHeadings,bankKeys,establishing,lampNotes,type Bank } from '../i18n/banks';
@@ -160,7 +162,7 @@ export function ShipInstrument({ship,contacts,fleet,hidden,journal,bank:chosen,c
       <button type="button" className="chart-close" aria-label={legends.closeShip} onClick={close}><X size={16}/></button>
     </header>
     <div className="helm-signal" data-alert={alert}>
-      <strong title={alert?t.galaxy.strandedHint:undefined}><Indicator on={!alert}/>{alert?t.galaxy.stranded:stageLabel(ship.status,lang)}</strong>
+      <strong title={alert?t.galaxy.strandedHint:undefined}><Indicator on={!alert}/>{alert?t.galaxy.stranded:ship.line?.held?lineWords[lang].hold:stageLabel(ship.status,lang)}</strong>
       <span>{position}</span>
     </div>
     {ship.mission&&<OperationTimer completesAt={ship.mission.arrivesAt} label={t.galaxy.eta+' · '+ship.name} tone="violet"/>}
@@ -184,7 +186,14 @@ export function ShipInstrument({ship,contacts,fleet,hidden,journal,bank:chosen,c
       onBlur={e=>{if(e.target.isConnected&&!e.target.closest('[hidden]'))held.current=null}}>
       <Panel.Provider value={{open:shown,tabs}}>{children}</Panel.Provider>
     </div>
-    {!journal?.open&&(ship.noxWork?
+    {!journal?.open&&(ship.line?.held?
+      <button type="button" className="chart-key chart-key--hot chart-launch line-orders-key"
+        onClick={()=>{
+          flushSync(()=>chooseBank('Flight'));
+          scope.current?.querySelector<HTMLElement>('.line-panel')?.focus();
+        }}>
+        <Send size={16} aria-hidden/> {lineWords[lang].orders}
+      </button>:ship.noxWork?
       <button type="button" className="chart-key chart-key--hot chart-launch"
         onClick={()=>{
           flushSync(()=>chooseBank('Systems'));

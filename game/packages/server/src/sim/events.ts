@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
@@ -92,6 +93,8 @@ export type EventKind =
   | 'sky_change'
   | 'deposit_dry'
   | 'ship_arrival'
+  | 'line_watch'
+  | 'line_ready'
   | 'fleet_instruction'
   | 'ship_built'
   | 'ship_fuel_out'

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
@@ -45,6 +46,8 @@ import { attachEscort, carriesCompany, companyHulls, musterCompany, type Company
 import { merchantDeparted } from '../bourse/places.js';
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20/21 | docs/DESIGN_GUIDE.md §9.1 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
+import { chartStops, lineHoverFuel, LINE_STOP_DAYS } from '@atg/shared';
+import { lineEta, lineView, type LineCourse, type LineLaunch } from '../sim/lineCourse.js';
 import { canKeepPace, legPoint, legProgress, planTrip, MIN_FLIGHT_PC, planBurn, type FlightPayment, type FlightTurn, type LegBend, type ScoopArc, type TripPace } from '@atg/shared';
 import { checkCourse, settleFlownLeg } from '../sim/courseLeg.js';
 import { burnRate, ownerPayment, type PaidLeg } from '../sim/paidLeg.js';
@@ -278,7 +281,9 @@ export interface ShipView {
   crewPeople: Watch;
   crewCount: number;
   fleeArmed: boolean;
+  line?: import('@atg/shared').LineJourney;
   mission: {
+    flightEndsAt?: string;
     payment?: FlightPayment;
     originX: number;
     originY: number;
@@ -384,6 +389,12 @@ export async function fleet(
   // déplaçait les marqueurs de l'éventail).
   const { rows } = await pool.query(
     `SELECT s.*,
+      CASE WHEN s.line_course->'held'->>'paid'='false' THEN (
+        SELECT b.line_toll FROM bodies b WHERE b.id=coalesce(s.hover_body_id,
+          (SELECT host.hover_body_id FROM ships host WHERE host.id=s.follow_ship_id))
+        AND b.owner_id::text=s.line_course->'held'->>'creditor'
+        AND b.config->>'annihilated' IS NULL
+      ) END AS stop_price,
       CASE WHEN s.accessories ?| ARRAY['probe_cradle','probe_cradle_enhanced'] THEN EXISTS (
         SELECT FROM bodies b JOIN buildings pad ON pad.body_id=b.id
         WHERE b.id=coalesce(s.docked_body_id,s.hover_body_id) AND b.owner_id=s.owner_id
@@ -649,6 +660,7 @@ export async function fleet(
               : null,
           }
         : null,
+      ...(r.line_course && { line: lineView(r.line_course, r.stop_price, nowMs) }),
       mission:
         r.status === 'transit' && r.departed_at
           ? {
@@ -659,7 +671,9 @@ export async function fleet(
               destY: r.dest_y,
               destBodyId: r.dest_body_id,
               departedAt: new Date(r.departed_at).toISOString(),
-              arrivesAt: new Date(r.arrives_at).toISOString(),
+              ...(r.line_course?.arrival && r.line_course.arrival !== new Date(r.arrives_at).getTime() &&
+                { flightEndsAt: new Date(r.arrives_at).toISOString() }),
+              arrivesAt: new Date(r.line_course?.arrival ?? r.arrives_at).toISOString(),
             }
           : null,
     };
@@ -695,7 +709,7 @@ export type KnownStars=Awaited<ReturnType<typeof knownStars>>;
 
 /** Read-only propulsion snapshot, shared with the departure review.
  * The ship and any berth or attached craft are locked by the caller. */
-export async function effectiveDrive(client:pg.PoolClient,ship:ShipRow,origin:Plot,nowMs:number,timeScale:number,stars?:KnownStars) {
+export async function effectiveDrive(client:pg.PoolClient,ship:ShipRow,origin:Plot,nowMs:number,timeScale:number,stars?:KnownStars,paidSling = 1) {
   const moveAccessories: string[]=Array.isArray(ship.accessories)?ship.accessories:[];
   const moveConvs = (ship.conversions??{}) as Record<string,{runPct?:number;boostUntilMs?:number}>;
   const slingKey=moveAccessories.includes('gravity_sling_enhanced')?'gravity_sling_enhanced':'gravity_sling';
@@ -709,9 +723,14 @@ export async function effectiveDrive(client:pg.PoolClient,ship:ShipRow,origin:Pl
     accessories:moveAccessories,conversions:moveConvs,
   },nowMs,inStarWindow,gameDaysToRealMs(1,timeScale));
   if(!stats)throw new CommandError('not_found',notices.unknownAirframe);
+  if (paidSling > 1) {
+    stats.speed *= paidSling;
+    stats.paces = stats.paces.map(pace => ({ ...pace, speed: pace.speed * paidSling }));
+  }
   return {moveAccessories,moveConvs,stats}
 }
 export interface WingDeparture {
+  line?: LineLaunch
   maxLoad?:number
   /** Successive speeds of the group, set by its slowest hull. */
   paces:readonly TripPace[]
@@ -759,8 +778,8 @@ export async function dispatchFlight(
   const targetId='bodyId' in dest ? dest.bodyId.toLowerCase() : null
   await lockGround(client,{hulls:()=>companyHulls(client,playerId,[shipId]),worlds:[targetId],owner:playerId,port:true,
     moved:notices.berthChangedReviewDepartureAgain});
-  const {rows:worlds}=await client.query<Plot & {id:string; owner_id:string|null;body_type:string;mobile:boolean;origin:boolean}>(
-    `SELECT b.id,b.x,b.y,b.owner_id,b.body_type,
+  const {rows:worlds}=await client.query<Plot & {id:string; name:string; owner_id:string|null;body_type:string;mobile:boolean;origin:boolean}>(
+    `SELECT b.id,b.name,b.x,b.y,b.owner_id,b.body_type,
             b.config @> '{"artificial":true}' AS mobile,
             b.id=coalesce(h.docked_body_id,h.hover_body_id) AS origin
      FROM ships h JOIN bodies b ON b.id=coalesce(h.docked_body_id,h.hover_body_id) OR b.id=$3::uuid
@@ -778,6 +797,9 @@ export async function dispatchFlight(
   // Every intermediate write of the turn belongs to this fix, including
   // a departure in an automatic order or a historical demonstration.
   await chartInstant(client, nowMs);
+  const launch = wing?.line;
+  const continued = launch?.continued;
+  if (ship.line_course?.held && !launch?.leaving) throw new CommandError('not_available', notices.lineHeld);
   const turning = !wing && checkCourse(ship, dest, nowMs, mode === 'console');
   if (!turning && !['docked', 'hovering', 'idle'].includes(ship.status)) {
     throw new CommandError('not_available', notices.departureState(ship.status));
@@ -789,9 +811,9 @@ export async function dispatchFlight(
   await assertShipUnlisted(client, shipId);
   if ((source?.id??null)!==(ship.docked_body_id??ship.hover_body_id??null))
     throw new CommandError('not_available',notices.berthChangedReviewDepartureAgain);
-  if (targetId && (!target || (target.mobile && !(await visibleBodies(client,playerId,{bodyId:targetId})).length)))
+  if (targetId && (!target || (!launch?.leaving && target.mobile && !(await visibleBodies(client,playerId,{bodyId:targetId})).length)))
     throw new CommandError('not_found',notices.destinationNotFoundSelectContact);
-  if (mode!=='survival'){
+  if (mode!=='survival' && !launch?.leaving){
     const to='bodyId' in dest?dest.to:undefined;
     if(target && (to ? !samePosition(target,to) : target.mobile))
       throw new CommandError('not_available',notices.destinationMovedSelectAgainChart);
@@ -867,13 +889,13 @@ export async function dispatchFlight(
   if(!turning)await checkDeparture(client,ship,nowMs);
   /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.84 */
   const choice:CompanyChoice=wing?.company??{keepBehind:new Set(keepBehind)};
-  if(carriesCompany(ship) && !wing?.checkOnly) await musterCompany(client,ship,nowMs,{...choice,
+  if(carriesCompany(ship) && !wing?.checkOnly && !launch?.leaving) await musterCompany(client,ship,nowMs,{...choice,
     planetBound:'bodyId' in dest && target?.body_type==='planet',
     release:hull=>keepAtDeparture(client,playerId,hull,ship,nowMs)});
   // A review changes nothing, so it leaves the kept escorts out by hand.
   const followers=(await prepareConvoy(client,ship,nowMs,false,wing?.checkOnly))
     .filter(g=>!wing?.checkOnly||!choice.keepBehind.has(g.id));
-  const origin = shipPosition(ship, nowMs);
+  const origin = continued ? legPoint(continued.from, continued.to, continued.share) : shipPosition(ship, nowMs);
   const carriesSettlers=ship.settlers>0||followers.some(g=>g.settlers>0);
   // Résolution de la destination.
   let destX: number;
@@ -902,7 +924,7 @@ export async function dispatchFlight(
     if (ship.hull_category === 'personal') {
       throw new CommandError('forbidden', notices.personalCraftNeedsFriendlyPort);
     }
-    if (carriesSettlers) {
+    if (carriesSettlers && !launch?.leaving) {
       // v1 [décision annoncée] : des settlers à bord imposent une
       // destination planétaire — pas de cohorte abandonnée dans le vide.
       throw new CommandError(
@@ -931,17 +953,31 @@ export async function dispatchFlight(
 
   // The settlers take the supplies of their future world with them. A leg
   // to one of the captain's own worlds founds nothing.
-  if (!turning && source?.owner_id === playerId && target && target.owner_id !== playerId)
+  if (!turning && !launch?.leaving && source?.owner_id === playerId && target && target.owner_id !== playerId)
     await loadFoundingSupplies(client, source.id, [ship, ...followers], nowMs, wing?.checkOnly ? 'check' : 'take');
   const turn = turning ? await settleFlownLeg(client, ship, origin, nowMs) : undefined;
   const payment: PaidLeg = { id: randomUUID(), draws: [] };
-  const {moveAccessories,moveConvs,stats}=await effectiveDrive(client,ship,origin,nowMs,timeScale,wing?.stars);
-  const trip=scheduleTrip(distance,wing?.paces??stats.paces,nowMs,timeScale);
+  const {moveAccessories,moveConvs,stats}=await effectiveDrive(client,ship,origin,nowMs,timeScale,wing?.stars,continued?.sling);
+  const paces = wing?.paces ?? stats.paces;
+  const trip=scheduleTrip(distance,paces,nowMs,timeScale);
   if(wing){
     if(!canKeepPace(stats.paces,wing.paces))throw new CommandError('not_available',notices.fleetCheck)
     if(wing.checkOnly)return {arrivesAt:trip.arrivesAt,fuelBurned:distance*stats.burnPerPc,distancePc:distance}
   }
-  let extraWearHp=stats.slingWear;
+  const line: LineCourse | null = ship.hull_category === 'personal' ? null : {
+    wave: launch?.wave ?? payment.id,
+    from: continued?.from ?? { x: origin.x, y: origin.y, ...(!turning && source && { id: source.id, name: source.name }) },
+    to: continued?.to ?? { x: destX, y: destY, ...(target && { id: target.id, name: target.name }) },
+    known: launch?.known ?? chartStops(origin, { x: destX, y: destY }, await visibleBodies(client, playerId, { atMs: nowMs })),
+    share: continued?.share ?? 0, served: continued?.served ?? [],
+    ...(paces.length > 1 && { paces }),
+    ...(stats.slingWear > 0 || continued?.sling ? { sling: stats.paces.at(-1)!.speed / stats.ordinarySpeed } : {}),
+    dayMs: gameDaysToRealMs(1, timeScale), arrival: trip.arrivesAt.getTime(),
+    reserve: wing?.reserve ?? 0, free: !!launch?.free,
+    ...(continued?.receipt && { receipt: continued.receipt }),
+  };
+  if (line) line.arrival = lineEta(line, line.arrival);
+  let extraWearHp=continued ? 0 : stats.slingWear;
   // W9e ram_scoop : STANCE — la traversée des champs stellaires du
   // TYPE MOTEUR récolte du carburant ∝ runPct contre une usure de
   // traversée (réglée AU DÉPART — interp
@@ -952,7 +988,10 @@ export async function dispatchFlight(
     ? 'ram_scoop_enhanced'
     : 'ram_scoop';
   const scoopPct = moveConvs[scoopKey]?.runPct ?? 0;
-  if (scoopPct > 0 && ship.engine_type) {
+  if (continued?.held?.scoop) {
+    scoopFuel = continued.held.scoop.credited;
+    arcs.push(...continued.held.scoop.arcs);
+  } else if (!continued && scoopPct > 0 && ship.engine_type) {
     const fieldStars = wing?.stars ?? await knownStars(client, playerId);
     const scoop = scoopAlong(origin, { x: destX, y: destY }, fieldStars, {
       engineType: ship.engine_type, runPct: scoopPct, enhanced: scoopKey.endsWith('_enhanced'),
@@ -1030,7 +1069,12 @@ export async function dispatchFlight(
         }
       }
     }
-    if (wing&&inTank+1e-9<needed+wing.reserve) throw new CommandError('insufficient_resources',notices.fleetFuel(ship.name));
+    const hover = line ? lineHoverFuel({ hullCategory: ship.hull_category, hullSize: ship.hull_size,
+      probeLevel: ship.probe_level, accessories: ship.accessories }) * LINE_STOP_DAYS *
+      line.known.filter(w => !line.served.includes(w.id)).length : 0;
+    if (wing&&inTank+1e-9<needed+wing.reserve+hover) throw new CommandError('insufficient_resources',notices.fleetFuel(ship.name));
+    if (!wing && hover > 0 && inTank + 1e-9 < needed + hover)
+      throw new CommandError('insufficient_resources', notices.flightRange(Math.floor(inTank), Math.ceil(needed + hover), fuelType));
     const paid = planBurn(fuelObj, ship.engine_type, ship.fuel_order, needed);
     if (!paid) {
       throw new CommandError(
@@ -1065,10 +1109,14 @@ export async function dispatchFlight(
        hover_body_id = NULL, docked_at = NULL,
        origin_x = $2, origin_y = $3, dest_x = $4, dest_y = $5,
        dest_body_id = $6, departed_at = to_timestamp($7 / 1000.0),
-       arrives_at = $8, flight_leg = $9, hazard_as_of = to_timestamp($7 / 1000.0)
+       arrives_at = $8, flight_leg = $9, line_course = $10, hazard_as_of = to_timestamp($7 / 1000.0)
      WHERE id = $1`,
-    [shipId, origin.x, origin.y, destX, destY, destBodyId, nowMs, arrivesAt, payment],
+    [shipId, origin.x, origin.y, destX, destY, destBodyId, nowMs, arrivesAt, payment, line],
   );
+  // The departure trigger normally records the berth we just left. A
+  // compulsory hover cannot buy new neighbour rights for the same leg.
+  if (continued) await client.query('UPDATE ships SET flight_origin_id=$2 WHERE id=$1',
+    [shipId, ship.flight_origin_id]);
   if (ship.hull_category === 'personal' && ship.docked_body_id) {
     await merchantDeparted(client, ship.docked_body_id, nowMs);
   }
@@ -1094,17 +1142,20 @@ export async function dispatchFlight(
   }
   // Horloge de survie : l'équipage mange AUSSI en transit (GB §6 — le
   // vol a une horloge de mort).
-  const moving = { ...ship, status: 'transit', flight_leg: payment };
+  const moving = { ...ship, status: 'transit', flight_leg: payment, line_course: line };
   const stores=await rebaseShipSurvival(client, moving, nowMs);
   const receipt=await enqueue(client, 'ship_arrival', arrivesAt, { shipId, legId: payment.id });
   if(wing)wing.eventId=receipt;
-  if(!['personal','probe'].includes(ship.hull_category)){
+  // Same alarm for empty space and unknown worlds. The worker surveys after the order.
+  if (line && (!launch || launch.first))
+    await enqueue(client, 'line_watch', new Date(nowMs), { wave: line.wave });
+  if(!continued && !['personal','probe'].includes(ship.hull_category)){
    await observe(client,'voyage','depart:'+receipt,nowMs,{kind:'depart',ship:shipId,owner:playerId,trip:String(receipt),
     from:ship.docked_body_id??ship.hover_body_id??null,to:destBodyId,
     spent:expenses,stores,escorts:followers.length})
   }
   if (mode === 'survival') await leaveProgramme(client, shipId);
-  return { arrivesAt, fuelBurned, distancePc: distance, ...(turn && { turn }) };
+  return { arrivesAt: line ? new Date(line.arrival) : arrivesAt, fuelBurned, distancePc: distance, ...(turn && { turn }) };
 }
 
 /** Cap de sondes : 5/jour/pad actif [TUNE, DG §8.1]. */
@@ -1754,6 +1805,7 @@ export async function dockAtCrusader(
     if (guest.owner_id !== playerId || host.owner_id !== playerId) {
       throw new CommandError('forbidden', notices.commandBothShipsDockCrusader);
     }
+    if (guest.line_course?.held) throw new CommandError('not_available', notices.lineHeld);
     if (guest.follow_ship_id) throw new CommandError('not_available',notices.leaveCarrierFirst);
     await requirePortMovement(client,guest,nowMs);
     await requirePortMovement(client,host,nowMs);
@@ -1889,6 +1941,7 @@ async function leaveCarrier(
   client: pg.PoolClient, ship: pg.QueryResultRow, nowMs: number,
   orbit?: pg.QueryResultRow,
 ) {
+  if (ship.line_course?.held) throw new CommandError('not_available', notices.lineHeld);
   if (orbit) {
     await client.query(
       `UPDATE ships SET status='hovering',follow_ship_id=NULL,docked_at=NULL,
@@ -1978,6 +2031,7 @@ export async function sendProbe(
     `SELECT id FROM ships
      WHERE owner_id = $1 AND hull_category = 'probe'
        AND status = 'hovering' AND hover_body_id = $2
+       AND line_course->'held' IS NULL
      ORDER BY created_at, id LIMIT 1`,
     [playerId, planetId],
   );
@@ -2078,6 +2132,7 @@ export async function landOnClient(
     throw new CommandError('not_available', notices.hoverOverPlanetLanding);
   }
   await requirePortMovement(client, ship, nowMs);
+  if (ship.line_course?.held) throw new CommandError('not_available', notices.lineHeld);
   await completeLanding(client, ship, body.id, nowMs, timeScale, opts.sale);
   return { bodyId: body.id };
 }

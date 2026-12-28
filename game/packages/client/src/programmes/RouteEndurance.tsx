@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
+import type { LineWorld, lineReserves } from '@atg/shared';
 import { useId } from 'react';
 import './endurance.css';
 
@@ -11,6 +13,8 @@ export interface RangeLeg {
   /** Drive burn in fuel units. Never charged on a gate passage. */
   burn: number;
   gate?: boolean;
+  stops?: LineWorld[];
+  reserve?: ReturnType<typeof lineReserves>;
 }
 
 type Lang = 'fr' | 'en';

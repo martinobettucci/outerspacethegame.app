@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -14,6 +15,7 @@ import {
   refusalDetail,
 } from '@atg/shared';
 import { config } from '../config.js';
+import { meetingAt } from '../sim/lineCourse.js';
 import { enqueue, type EventHandler } from '../sim/events.js';
 import { combatTransaction } from './combatRules.js';
 import { CommandError } from './planets.js';
@@ -35,7 +37,8 @@ function record(row: pg.QueryResultRow): FlightRecord {
     completed: Number(row.completed),
     anchor: row.anchor.getTime(),
     slot: Number(row.slot),
-    due: row.due_at?.getTime() ?? null,
+    due: row.waiting || (row.phase === 'meet' && meetingAt(row.progress.course, row.leader_line) === null)
+      ? null : row.due_at?.getTime() ?? null,
     blocked: row.blocked,
     blockedDetail: row.blocked_detail,
     lastAction: row.last_action,
@@ -53,7 +56,9 @@ function shipKey(id: string) {
 
 export async function fleetProgrammes(pool: pg.Pool, player: string) {
   const { rows } = await pool.query(
-    `SELECT p.* FROM ship_programmes p JOIN ships s ON p.ship_id=s.id AND s.owner_id=p.player_id
+    `SELECT p.*, l.line_course AS leader_line, (s.line_course->'held'->>'reason'<>'day' OR s.line_course->'held'->>'returning'='true') AS waiting
+     FROM ship_programmes p JOIN ships s ON p.ship_id=s.id AND s.owner_id=p.player_id
+     LEFT JOIN ships l ON p.phase='meet' AND l.id=(p.signature->>'leader')::uuid AND l.owner_id=p.player_id
      WHERE p.player_id=$1 ORDER BY p.anchor,p.ship_id`,
     [player],
   );
@@ -141,6 +146,8 @@ export function amendFlight(
       return null;
     }
     await assertIndependentFlight(c,shipId);
+    if ((await c.query("SELECT FROM ships WHERE id=$1 AND line_course ? 'held'", [shipId])).rowCount)
+      denied(notices.lineHeld);
     if (!r.blocked) denied(notices.currentOrderAlreadyActive);
     const resumed = { ...r, blocked: null, blockedDetail: null, wake: r.wake + 1, due: Math.max(now, r.lastAt ?? r.anchor) };
     await save(c, resumed, r.wake);
@@ -195,13 +202,23 @@ export const fleetInstruction: EventHandler = async (c, event) => {
   ]);
   if (!preview) return;
   const ctx = await lockFlight(c, preview.player_id, shipId, preview.signature, now);
-  if (!ctx) return;
+  if (!ctx || ctx.ship.line_course?.held) return;
   const {
     rows: [current],
   } = await c.query('SELECT * FROM ship_programmes WHERE ship_id=$1 AND id=$2 FOR UPDATE', [shipId, id]);
   if (!current) return;
   const r = record(current);
   if (!programmeMatches(r, ctx.ship.owner_id, current.player_id, id, wake, now)) return;
+  if (r.phase === 'meet' && ctx.leader?.line_course) {
+    const leader = ctx.leader.line_course;
+    const at = meetingAt(r.progress.course, leader);
+    if (at === null || (at !== undefined && at > now)) {
+      // A departure will replace this wake. Keep a check if the captain
+      // cancels the leader's leg or loses the ship while it is waiting.
+      await save(c, { ...r, wake: r.wake + 1, due: at ?? now + leader.dayMs }, r.wake);
+      return;
+    }
+  }
   await c.query('SAVEPOINT flight_service');
   let next: FlightRecord;
   try {

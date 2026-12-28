@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -8,6 +9,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, Camera, Clock3, FileText, Radar, ShieldAlert, Swords } from 'lucide-react';
 import type { CombatBoard, CombatReport } from '@atg/shared';
 import { call } from '../api';
+import { useAppState } from '../state';
+import { lineWords } from '../i18n/lineStops';
 import { useLanguage } from '../i18n/session';
 import {doctrineText} from './fleet/tacticsCopy';
 import { useCombatText } from './copy';
@@ -23,7 +26,8 @@ import { mergeReports, useDefenseFeed, type Controls } from './useDefense';
 
 const pageSize = 40;
 
-export function ReportDetail({ report, entries, choose }: {
+export function ReportDetail({ report, entries, choose, openShip }: {
+  openShip?: () => void;
   report: CombatReport; entries: CombatReport[]; choose: (id: string) => void;
 }) {
   const {copy, format}=useCombatText();
@@ -50,6 +54,9 @@ export function ReportDetail({ report, entries, choose }: {
     </div>
     <h2>{report.title}</h2>
     <p>{report.detail}</p>
+    {openShip && <button type="button" className="def-btn" onClick={openShip}>
+      {lineWords[fr ? 'fr' : 'en'].openShip} <ArrowRight size={17} aria-hidden />
+    </button>}
     {!!report.hits.length && <>
       <div className="def-stats def-dual">
         <Readout label={copy.impact} icon={Swords} tone="warm">{format.numeric(total)} {copy.hp}</Readout>
@@ -114,6 +121,7 @@ export function CombatReports({ board, revision, retry, controls }: {
   board: CombatBoard; revision: number; retry: () => void; controls: Controls;
 }) {
   const lang = useLanguage();
+  const { setView } = useAppState();
   const {copy, format}=useCombatText();
   const feed = useDefenseFeed<CombatReport[]>('/combat/reports', revision, 4500);
   const [received, setEntries] = useState<CombatReport[]>([]);
@@ -130,6 +138,7 @@ export function CombatReports({ board, revision, retry, controls }: {
     if (incoming.length < pageSize) setEnded(true);
   }, [feed.value]);
   const selected = entries.find((item) => item.id === focus) ?? entries[0];
+  const own = board.ships.find(s => s.id === selected?.stopShipId);
   const last = entries.at(-1);
   async function older() {
     if (fetching.current || !last) return;
@@ -168,7 +177,8 @@ export function CombatReports({ board, revision, retry, controls }: {
         <ArrowDown size={16} aria-hidden />{busy ? copy.loading : failed ? copy.retry : copy.older}
       </button>}
     </section>
-    {selected ? <ReportDetail report={selected} entries={entries} choose={choose} />
+    {selected ? <ReportDetail report={selected} entries={entries} choose={choose}
+      openShip={own && (() => setView({ kind: 'galaxy', shipId: own.id, bank: 'Flight' }))} />
       : <section className="def-lane def-cockpit">
         <State title={feed.error ?? (feed.value ? copy.absentReports : copy.loading)} icon={FileText}>{copy.reportHint}</State>
       </section>}

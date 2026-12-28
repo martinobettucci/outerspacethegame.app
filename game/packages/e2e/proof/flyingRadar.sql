@@ -1,3 +1,6 @@
+-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29
+-- @verifies docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29
+-- A pass through radar only, two parsecs off the line so no stop falls due.
 -- @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92
 -- @verifies docs/BACKLOG.md#O1-102 | docs/DESIGN_SYSTEM_APP.md §14.97
 -- Fresh seeded proof only. One idle scout and an unowned world halfway
@@ -14,4 +17,4 @@ WITH home AS (
   SELECT owner_id,'probe','Farwatch',x+direction*270,y,'idle',1,'{"cold":17.5}' FROM home
 )
 INSERT INTO bodies(body_type,name,x,y,seed,size,climate,quality,tiles)
-SELECT 'planet','Aster Vale',x+direction*135,y,'flying-radar-world','m','temperate','B',12 FROM home;
+SELECT 'planet','Aster Vale',x+direction*135,y+2,'flying-radar-world','m','temperate','B',12 FROM home;

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -175,6 +176,8 @@ import { useAppState } from '../state.tsx';
 import { useAudio } from '../audio/useAudio.tsx';
 import { useShipCast } from '../audio/useShipCast';
 import type { SelectableKey } from '@atg/shared';
+import { LinePanel, WorldToll } from '../components/LineStops';
+import { lineWords } from '../i18n/lineStops';
 import { FleetOperations } from '../components/FleetOperations.tsx';
 import { OperationTimer } from '../components/OperationTimer.tsx';
 import { GatePassage } from '../diplomacy/GatePassage.tsx';
@@ -237,6 +240,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const codes=useMemo(()=>callSigns([...ships,...derelicts,...junkFields].map(s=>s.id)),[ships,derelicts,junkFields]);
   const [selection, setSelectedShip] = useState<ShipView | null>(null);
   const selectedShip = selection ? ships.find(ship => ship.id === selection.id) ?? selection : null;
+
+  const stopTicket = selectedShip?.line?.held?.ticket;
+  useEffect(() => { if (stopTicket) chooseBank('Flight'); }, [stopTicket]);
 
   // Stable ids prevent selection sounds on a polling refresh.
   const selectedHullKey: SelectableKey | null =
@@ -1128,6 +1134,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               {ships.map((ship) => (
                 <option key={ship.id} value={`ship:${ship.id}`}>
                   {ship.hullCategory==='probe'||ships.some(o=>o.id!==ship.id&&o.name===ship.name)?identity(ship,codes,lang):ship.name}
+                  {ship.line?.held && ' · ' + lineWords[lang].hold}
                 </option>
               ))}
             </optgroup>
@@ -1243,6 +1250,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             setNotice(tellChart('line','sendHint'));
           }}>
           <ShipBank bank="Flight">
+            <LinePanel key={stopTicket ?? selectedShip.id} ship={selectedShip} refresh={refreshShips}/>
             <div className="helm-coords"><b>Position</b><span>{chartPc(selectedShip.x)} · {chartPc(selectedShip.y)} pc</span></div>
             {selectedShip.formation&&<div className="helm-formation-info">
                <b>{selectedShip.formation.name} · {selectedShip.formation.size}</b>
@@ -1531,8 +1539,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             })()}
           <CarrierBerth key={selectedShip.id} ship={selectedShip} fleet={ships} bodies={bodies}
             openHull={()=>setOpenHullId(selectedShip.id)} refresh={refreshShips} feedback={setNotice} scale={me?.timeScale??1} />
-          <GatePassage fleet={ships} key={'passage-'+selectedShip.id} ship={selectedShip} gates={stargates}
-            bodies={bodies} onNotice={setNotice} onPassed={(from,to) => {sceneRef.current?.transit(from,to);setFreeFrom(null);void refreshShips();}} />
+          {!selectedShip.line?.held && <GatePassage fleet={ships} key={'passage-'+selectedShip.id} ship={selectedShip} gates={stargates}
+            bodies={bodies} onNotice={setNotice} onPassed={(from,to) => {sceneRef.current?.transit(from,to);setFreeFrom(null);void refreshShips();}} />}
           </ShipBank>
           <ShipBank bank="Hold">
           <SupplyLine ship={selectedShip} fleet={ships} refresh={refreshShips} feedback={setNotice}/>
@@ -2494,6 +2502,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             <h2>{selected.name}</h2>
             <button type="button" className="chart-close" aria-label={legends.closeContact} onClick={closeContact}><X size={16}/></button>
           </header>
+          {selected.bodyType === 'planet' && !selected.annihilated && selected.ownerId &&
+            <WorldToll key={selected.id} world={selected} refresh={() => reloadPositions(n => n + 1)} />}
           {!selected.owned && selected.bodyType === 'planet' &&
             <ChartWeather key={selected.id} world={selected} lang={lang} />}
           {roster.length>0&&<section className="world-craft" aria-label={whereLabels[lang].craftHere} aria-busy={portPending}>

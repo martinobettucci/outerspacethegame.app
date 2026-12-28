@@ -37,6 +37,8 @@ export type Tender =
   | { unattended: {
     reserveT?: number;
     limits?: FuelLimits;
+    /** Fuel already promised to the course under way, above any other reserve. */
+    floorU?: number;
     accepts: (asked: ResourceBundle, paid: ResourceBundle) => boolean;
     lacking?: Notice;
   } };
@@ -94,7 +96,7 @@ export async function settlePayment(c: pg.PoolClient, order: {
   const tank = tankOf(ship, nowMs);
   const signed = 'fuel' in tender ? tender.fuel : undefined;
   const automatic = 'unattended' in tender ? tender.unattended : undefined;
-  const service = order.channel === 'toll' || order.channel === 'report' || order.channel.startsWith('port_');
+  const service = order.channel === 'toll' || order.channel === 'line' || order.channel === 'report' || order.channel.startsWith('port_');
   const earlier = 'signed' in tender ? tender : undefined;
   const inGood = splitPayment({ resource, dueT, cargo, fuel: 'fuel_cold', rate: 1, tankT: 0 });
   let fuel: StarFuel | undefined;
@@ -143,7 +145,8 @@ export async function settlePayment(c: pg.PoolClient, order: {
     const guard = trip !== undefined ? { limits: ship.fuel_limits ?? {}, tripU: trip }
       : await fuelGuard(c, ship, nowMs, { gateId: order.delivery?.gateId });
     const { crossed } = paymentLimits(guard, { cargo: ship.cargo ?? {}, resource, fuel, parts }, {
-      rate, tankU: tank.units, service, delivery: order.delivery, order: automatic?.limits,
+      rate, tankU: tank.units, service, delivery: order.delivery,
+      order: automatic && { ...automatic.limits, reserveU: Math.max(automatic.limits?.reserveU ?? 0, automatic.floorU ?? 0) },
       keepCurrent: !!earlier || (!!automatic && automatic.limits === undefined),
     });
     if (!coversCrossing(crossed, signed?.cross)) {
@@ -263,12 +266,12 @@ function bundle(resource: ResourceId, parts: PaymentParts, fuel?: StarFuel): Res
 /** The gross price stays in the named good. A prior signature also
  * requires the basket comparison on the raw fuel it authorised. */
 export async function unattendedTender(
-  c: pg.PoolClient, input: { get: ResourceId; gotT: number; reserveT?: number; limits?: FuelLimits; lacking?: Notice },
+  c: pg.PoolClient, input: { get: ResourceId; gotT: number; reserveT?: number; limits?: FuelLimits; floorU?: number; lacking?: Notice },
 ): Promise<Tender> {
   const prices = podPrices(await censusTotals(c));
   const accepts = (payment: ResourceBundle) => acceptsPayment(prices, payment, input.get, input.gotT);
   return { unattended: {
-    reserveT: input.reserveT, limits: input.limits, lacking: input.lacking,
+    reserveT: input.reserveT, limits: input.limits, floorU: input.floorU, lacking: input.lacking,
     accepts: (asked, paid) => accepts(asked) && (input.limits !== undefined || accepts(paid)),
   } };
 }

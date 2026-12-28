@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
+<!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
@@ -34,7 +35,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Shield of a new account | For a time, near the first world, with a limit on goods received | 2026-07-12 | [DESIGN_GUIDE §2.2](DESIGN_GUIDE.md#22-new-player-spawn-the-fermi-pocket) | served | – |
 | Time | One clock for the whole simulation. Social delays stay in real time | 2026-07-24 | [DESIGN_GUIDE §1](DESIGN_GUIDE.md#1-time--simulation-model) | served | – |
 | Speed factor | Never shown or named in play. In production one game day lasts six real hours | 2026-12-25 | [OVERHAUL §O6.34](OVERHAUL.md#o634-player-time-and-the-development-clock) | served | O6.54 |
-| Currency | None is invented. Prices are in goods, and fuel is accepted everywhere | 2026-12-25 | [EXCHANGE §11](EXCHANGE.md#11-fuel-is-always-accepted) | nineteen payments, ship and order limits, O2.47 toll pending | O3.8, O3.9 |
+| Currency | None is invented. Prices are in goods, and fuel is accepted everywhere | 2026-12-25 | [EXCHANGE §11](EXCHANGE.md#11-fuel-is-always-accepted) | twenty payments served, ship and order limits | O3.8, O3.9 |
 
 ## Start and frontier
 
@@ -138,7 +139,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Personal ship | Cannot be destroyed, visits owned and allied worlds only | 2026-07-12 | [GAME_BOOK §21](GAME_BOOK.md#21-personal-ship) | served | – |
 | Probes | Unlimited in number. One pad per planet, 5, 10 or 15 starts a game day by level (O5.25). Lost when dry | 2026-12-27 | [DESIGN_GUIDE §8.1](DESIGN_GUIDE.md#81-hull-table-category--size-tune-all-numbers) | served | – |
 | Probe of level 3 | Refuels a stopped hull in open space | 2026-07-21 | [DESIGN_GUIDE §8.1](DESIGN_GUIDE.md#81-hull-table-category--size-tune-all-numbers) | served | – |
-| Worlds met on the way | A stop of a day at least, even at an unknown world, with its toll | 2026-12-25 | [FLIGHT §29](FLIGHT.md#29-a-world-on-the-line) | specified | O2.47 |
+| Worlds met on the way | A stop of a day at least, even at an unknown world, with its toll | 2026-12-25 | [FLIGHT §29](FLIGHT.md#29-a-world-on-the-line) | implemented, database and played proofs pending | O2.47 |
 | New course in flight | Allowed, the unspent fuel returns | 2026-12-24 | [FLIGHT §20](FLIGHT.md#20-a-new-course-in-flight) | served | O2.25 |
 | Dangers on the way | A crossing costs what it costs at rest | 2026-12-24 | [FLIGHT §21](FLIGHT.md#21-what-a-course-crosses) | served, proof open | O2.26 |
 | Way out of a course | A selected Sovereign can always cancel | 2026-12-25 | [FLIGHT §27.1](FLIGHT.md#271-a-course-always-has-a-way-out) | served, proof open | O1.56 |

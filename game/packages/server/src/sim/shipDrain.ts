@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
 /** @spec docs/FLIGHT.md §12 */
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/SCHEMA.md §095 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §6/§12 | docs/SCHEMA.md §116 | docs/DAT.md §14.90 */
@@ -26,7 +27,7 @@ import {noxWearPerDay} from '@atg/shared'
  */
 import {
   activeFuelSlot, converterTank, effectiveTankU, FUEL_ORDER_DEFAULT, totalFuelUnits, type ReserveGauge,
-  crewOutlook, crewSize, drawsStores, scaleWatch, storesAfter, watchOf,
+  crewOutlook, crewSize, drawsStores, lineStoresClosed, scaleWatch, storesAfter, watchOf,
   type CrewOutlook, type People, type Supplies, type Watch,
   armorHpMult,
   PROBE,
@@ -267,6 +268,8 @@ export type Fed = boolean | readonly People[];
 /** Who eats from the hull in this state, or null when nobody does: a berth, an
  * owned world that serves, a carrier or stasis. The purifier saves on everyone. */
 export function shipRation(ship:ShipRow,crew:Watch,nowMs:number,fed:Fed=false):Watch|null {
+  // A compulsory surprise day consumes no stores, even after a trade or service rebase.
+  if (lineStoresClosed(ship.line_course?.held, nowMs)) return null;
   const drawn={...crew};
   if(Array.isArray(fed)&&ship.status==='hovering')for(const people of fed as readonly People[])drawn[people]=0;
   if(!crewSize(drawn)||cryoStasisActive(ship,nowMs)||ship.follow_ship_id||

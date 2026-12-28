@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
@@ -85,6 +86,8 @@ import { lockFleets, lockGround } from '../services/hullLocks.js';
 import { companyHulls } from '../services/orbitCompany.js';
 import { debrisLoss, hazardRebase, starFlare, starThreshold } from './stoppedHazards.js';
 import {formation,arriveInFormation,wakeCarrier} from './convoy.js';
+import { lineWatch } from './lineStops.js';
+import { lineReady } from '../services/lineOrders.js';
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
@@ -1092,7 +1095,7 @@ export const shipArrival: EventHandler = async (client, event) => {
            status = CASE WHEN dest_body_id IS NULL THEN 'idle' ELSE 'hovering' END,
            hover_body_id = dest_body_id,
            origin_x = NULL, origin_y = NULL, dest_x = NULL, dest_y = NULL,
-           departed_at = NULL, arrives_at = NULL, dest_body_id = NULL, flight_leg = NULL
+           departed_at = NULL, arrives_at = NULL, dest_body_id = NULL, flight_leg = NULL, line_course = NULL
      WHERE id = $1 AND status = 'transit' AND arrives_at <= $2`,
     [shipId, event.dueAt, arrivedHp],
   );
@@ -1108,7 +1111,7 @@ export const shipArrival: EventHandler = async (client, event) => {
   }
   if(!['personal','probe'].includes(ship.hull_category)){
    await observe(client,'voyage','arrive:'+event.id,event.dueAt.getTime(),{kind:'arrive',ship:shipId,owner:ship.owner_id,
-      trip:String(event.id),to:ship.dest_body_id??null,stores:evalShipSurvival(ship,event.dueAt.getTime())})
+      trip:String(ship.line_course?.receipt ?? event.id),to:ship.dest_body_id??null,stores:evalShipSurvival(ship,event.dueAt.getTime())})
   }
 
   // Armement du drain de loitering (GB §7) : survol de SON monde ⇒ le
@@ -2152,6 +2155,8 @@ export function baseHandlers(timeScale = 1): Record<string, EventHandler> {
     deposit_dry: depositDry,
     pop_daily: popDaily,
     ship_arrival: shipArrival,
+    line_watch: lineWatch,
+    line_ready: lineReady,
     fleet_instruction: fleetInstruction,
     ship_built: shipBuilt,
     ship_fuel_out: shipFuelOut,

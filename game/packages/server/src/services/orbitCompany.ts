@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
@@ -70,6 +71,7 @@ async function refused(check: () => Promise<unknown>): Promise<Notice | null> {
 
 /** Why a hovering hull would stay. It is never a reason to hold the carrier. */
 async function stays(c: pg.PoolClient, hull: Row, nowMs: number, planetBound: boolean): Promise<Notice | null> {
+  if (hull.line_course?.held) return notices.lineHeld;
   if (['probe', 'personal'].includes(hull.hull_category)) return notices.hullCannotEscortCrusader;
   if (isCrusader(hull.hull_category, hull.hull_size as never)) return notices.crusaderCannotEscortAnotherCrusader;
   if (hull.status === 'stranded') return notices.companyStranded;
@@ -101,6 +103,7 @@ async function blocks(c: pg.PoolClient, hull: Row, nowMs: number): Promise<Notic
 
 /** Escort order and default departure attach a hull in the same way. */
 export async function attachEscort(c: pg.PoolClient, guest: pg.QueryResultRow, host: pg.QueryResultRow, nowMs: number) {
+  if (guest.line_course?.held) throw new CommandError('not_available', notices.lineHeld);
   await c.query(
     `UPDATE ships SET status='hovering', hover_body_id=NULL, docked_body_id=NULL, docked_at=NULL,
        follow_ship_id=$2, x=$3, y=$4 WHERE id=$1`,

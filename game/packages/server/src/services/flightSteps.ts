@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/FLEET_INSTRUCTIONS.md §4 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
@@ -101,8 +102,10 @@ async function accompany(ctx: FlightContext, p: Wing, r: FlightRecord): Promise<
   const goal = inFlight ? { x: Number(leader.dest_x), y: Number(leader.dest_y) } : position(leader);
   const close = distance(position(ship), goal) <= FUEL_TRANSFER_RADIUS_PC;
   if (r.phase === 'intercept') {
-    const eta = inFlight ? new Date(leader.arrives_at).getTime() : now;
-    const intercept: Receipt = close ? { text: 'At rendezvous' } : await fly(ctx, goal);
+    const eta = inFlight ? (leader.line_course?.arrival ?? new Date(leader.arrives_at).getTime()) : now;
+    const intercept: Receipt = close
+      ? { text: 'At rendezvous', changes: { course: { ...goal, at: now, body: null } } }
+      : await fly(ctx, goal);
     return { ...intercept, arrival: Math.max(now, eta, intercept.arrival ?? 0) };
   }
   if (inFlight || !close || !['idle', 'docked', 'hovering', 'stranded'].includes(leader.status))

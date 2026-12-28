@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -7,6 +8,9 @@
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 import { limitSummary, recordedLimits } from '../payment/FuelFields';
 import { fuelLimitLabels } from '../i18n/fuelLimitLabels';
+import { StopList, StopSummary } from '../components/LineStops';
+import { useTimeBasis } from '../hooks/durations';
+import { useGameClock } from '../hooks/useGameClock';
 import { detailText } from '../i18n/problems';
 import { firingOrder } from './PatrolEditor';
 import { resourceName } from '../i18n/terms';
@@ -117,6 +121,7 @@ export function Reviewed({
   busy: boolean;
 }) {
   const fr = lang === 'fr';
+  const scale = useTimeBasis(), now = useGameClock();
   const budget =
     !record || (record.blocked && record.progress.index === 0)
       ? projectPath(p, ship, bodies, fleet, lang, stock)
@@ -266,6 +271,14 @@ export function Reviewed({
           {firingOrder(p.engage, lang)}
         </p>
       )}
+      {record && ship.line && <StopSummary line={ship.line} lang={lang} now={now}/>}
+      {(!record || budget) && <StopList lang={lang} scale={scale} warning stops={[]} />}
+      {budget?.legs.map((leg, index) => leg.stops?.length ? (
+        <div key={index}>
+          <strong>{index + 1} · {leg.name}</strong>
+          <StopList lang={lang} scale={scale} stops={leg.stops} reserve={leg.reserve} crew={budget.crewDays != null}/>
+        </div>
+      ) : null)}
       {budget && <RouteEndurance {...budget} lang={lang} />}
       {budget && p.kind === 'trade' && (
         <small>{fr ? 'Retour estimé à pleine charge.' : 'Return calculated at full load.'}</small>

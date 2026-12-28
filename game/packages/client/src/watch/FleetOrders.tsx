@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
@@ -17,6 +18,7 @@ export type Order = {
   destination?: string;
   departMs?: number;
   arrivalMs: number;
+  flightEndMs?: number;
   rangePc?: number;
   /** Changes of speed on the way, as recorded by the leg. */
   bends?: LegBend[];
@@ -154,7 +156,7 @@ function localiseDecimal(value: string, lang: FleetOrdersLang): string {
 
 /** Derives everything the instrument shows. Missing inputs yield null, never a guess. */
 export function readVoyage(
-  order: Pick<Order, "departMs" | "arrivalMs" | "bends">,
+  order: Pick<Order, "departMs" | "arrivalMs" | "flightEndMs" | "bends">,
   nowMs: number,
   speed: number,
 ): VoyageReading {
@@ -195,7 +197,7 @@ export function readVoyage(
   return {
     phase: elapsedMs !== null && elapsedMs < 0 ? "scheduled" : "underway",
     progress:
-      departMs === null ? null : legProgress(departMs, arrivalMs, nowMs, order.bends),
+      departMs === null ? null : legProgress(departMs, order.flightEndMs ?? arrivalMs, nowMs, order.bends),
     elapsedMs,
     gameMsLeft,
     realMsLeft: valid ? arrivalMs-nowMs : null,

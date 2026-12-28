@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
@@ -92,7 +93,7 @@ export function interpolatedShip(s: Pick<ShipView, 'x' | 'y' | 'mission'>, at: n
   const m = s.mission;
   if (!m) return { x: s.x, y: s.y };
   const t0 = Date.parse(m.departedAt),
-    t1 = Date.parse(m.arrivesAt);
+    t1 = Date.parse(m.flightEndsAt ?? m.arrivesAt);
   return legPoint(
     { x: m.originX, y: m.originY }, { x: m.destX, y: m.destY }, legProgress(t0, t1, at, m.payment?.bends),
   );
