@@ -25,7 +25,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/artificial-land-u/MISSION.md` | `artificial-land` (O5.40, terre artificielle et plans étrangers) | livrée, à intégrer |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/exchange-table-u/MISSION.md` | `exchange-table` (O3.16, la table d’échange entre deux capitaines) | livrée à 20 h 19, à intégrer |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/exchange-table-u/MISSION.md` | `exchange-table` (O3.16, la table d’échange entre deux capitaines) | livrée, six visites passées, refusée à l’image : reprise par clear-table |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/meeting-attack-u/MISSION.md` | `meeting-attack` (O3.17, attaquer l’autre flotte à une rencontre), base e4bd8521 (table d’échange à publier) | livrée le 28/12 à 21 h 58, à intégrer : base et visites à jouer |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/near-sound-u/MISSION.md` | `near-sound` (O1.91 et O1.59, le four s’entend sur la carte, l’ardoise du dépôt) ; pas de gratuit : mesures et essais à lancer dans une copie du dépôt | livrée et fondue dans repo3, visites à jouer après O1.107 |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-narrow-tech-u/MISSION.md` | `oc-narrow-tech` (O6.94, la fenêtre des technologies dans une fenêtre étroite) | livrée le 28/12 à 22 h 19, à intégrer : visite à jouer |
@@ -33,6 +33,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/clear-stats-u/MISSION.md` | `clear-stats` (O1.107, les statistiques de la planète remises au clair) ; conception d’écran, demande pressante du responsable | en cours, lancée le 28/12 à 22 h 45, prévue 60 min |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/crew-start-u/MISSION.md` | `crew-start` (O5.42, un chantier avec équipe démarre, la reprise rend l’équipe) ; pas de gratuit : essais sur une base à lancer | lancée le 28/12 à 22 h 50 |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/crew-slider-u/MISSION.md` | `crew-slider` (O5.43, un seul curseur pour les équipes, repère et bouton), base 61739ed7 ; pas de gratuit : grands fichiers au-delà du quota de Gemini par minute | lancée le 28/12 à 22 h 58 |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/clear-table-u/MISSION.md` | `clear-table` (O3.16 et O1.107, la table d’échange claire : offres toujours visibles, rien en double), base 9971465b (repo2) ; pas de gratuit : mise en page à regarder en images | lancée le 28/12 à 22 h 55 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
