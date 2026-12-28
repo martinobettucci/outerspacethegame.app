@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
+<!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 
 <!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
@@ -12101,3 +12102,19 @@ Migration 149 and the database and HTTP scenarios at both speeds await
 the coordinator. The six visits in the two languages and the separate
 recording need a fresh crews career each. Picture and sound review and
 the campaign remain open.
+
+## 2026-12-28 — A pupil eats at school (O2.54)
+
+The school uses the food of each people and the clock of the works. A class
+shares one progress record on the world. The absence of that record on an
+existing class identifies a paid course without migrating any world. The desk
+leads with the actual roll and its gain. An empty store leaves the order visible
+and waiting. The whole queue uses the harvest made by the hands on duty.
+When the class stops, pupils return to their posts and keep their progress.
+The reserve and the restart hour are those of the works.
+
+Round 70 measures 6,006 allocations. The best gains range from 5.70 to
+6.51 % with no common winner. Food lasts at least 105.76 days with a farm
+and 84.95 without a harvest at a fixed opening census. The ration and class
+size stay at the values of §4.4. The database checks at both speeds, the
+visits in both languages and the picture review remain with the campaign.

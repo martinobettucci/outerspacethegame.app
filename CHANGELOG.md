@@ -6,6 +6,9 @@
 
 ## [Non publié]
 
+<!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
+- Les élèves prennent des vivres ou des piles au fil du cours. Si la réserve manque, la formation attend puis reprend seule. Le bilan distingue les gains actuels de ceux que vous visez.
+
 - Vous voyez ce qui raccourcit vos chantiers et les matières qu’ils prennent chaque jour. Vous pouvez y affecter des adultes libres, étudier la préfabrication et suspendre ou reprendre les travaux sans perdre ce qui est construit.
 
 - Au port, vous entrez les prix et les réserves en kilos, au gramme près. Les provisions se vendent au poids, avec un prix pour 100 kg. Les tarifs proposés pour les fournitures et les réparations incluent une marge de 19 %. Vos prix restent inchangés (O3.13).
@@ -14,6 +17,7 @@
 
 
 - Dans le panneau du dépôt, choisissez « Entrer » pour voir les stocks et la place libre. Sélectionnez une cuve pour examiner son contenu. Les autres bâtiments indiquent si leur intérieur est encore fermé.
+
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 - Ouvrez le journal d’une sonde pour revoir sur la carte ce qu’elle a vu et à quelle date. Si vous perdez la sonde, son journal disparaît avec elle.
 
@@ -63,7 +67,7 @@
 - **Le dernier tir d’un combat nomme votre vaisseau comme sa fiche (O1.48).** En français, la ligne sous le combat écrivait encore « First hauler » pour le premier cargo.
 - **Trois nourritures, et une ferme qui en fait plusieurs (O5.27).** Les rations de base valent 75 % pour tous ; les conserves nourrissent les Humains à 100 % et les Vess à 50 % ; les repas de culture, l’inverse. La ferme ouvre une deuxième puis une troisième nourriture avec son niveau, dit ce que chacune demande, donne et à qui elle convient ; si une ressource manque, les autres prennent sa part. Le bilan montre ce que mange chaque peuple, et les réserves se comptent en jours de vrais repas, à terre comme à bord. Les Vess n’ont plus besoin de silicium pour manger : celui de secours revient en soute ou au port. Les provisions d’un nouveau monde ne changent pas, elles durent environ un quart de temps en moins pour les Humains. Migration 138 ; déployer l’API, la boucle du jeu et le client ensemble.
 - **Le stock affiché ne perd plus un centième de tonne (O6.83).** Après une dépense, l’écran retirait parfois 0,01 T de trop. Le stock réel était juste. Aucune migration ; déployer l’API.
-- **Les métiers se règlent sur une carte à cinq branches (O1.97).** Une poignée par métier, à tirer, toucher ou déplacer au clavier par pas de 5 % ; les cinq parts font toujours 100 %. La touche annonce les personnes à former, l’acier et la durée, et les facteurs des naissances sont écrits en mots.
+- **Les métiers se règlent sur une carte à cinq branches (O1.97).** Une poignée par métier, à tirer, toucher ou déplacer au clavier par pas de 5 % ; les cinq parts font toujours 100 %. La touche annonce les personnes à former et la durée, et les facteurs des naissances sont écrits en mots.
 - **Chaque monde a son heure et sa météo (O1.95).** Au même instant, il fait nuit sur un monde et plein jour sur un autre, et tous les joueurs y voient le même ciel. Le soleil traverse la journée, les lampes s’allument le soir, nuages, pluie, neige, brume, sable et orages passent selon le climat. L’heure et le temps sont écrits dans l’en-tête du monde ; la bataille et le globe les suivent. Rien ne change dans les règles. Aucune migration ; déployer le client.
 - **On entend les lieux qui travaillent quand on s’approche (O1.90).** De loin, on entend la ville ; près d’un bâtiment, d’un vaisseau posé ou d’un poste de la garnison qui travaille, sa boucle passe devant la musique et la nature recule. Un nouveau curseur « Machines » règle tout ce qui travaille, à côté d’« Ambiance » ; votre ancien réglage d’ambiance est donné aux deux. Une activité nulle est silencieuse, après un court ralentissement. Une courte ligne près du haut-parleur dit quand le son est coupé. Le Codex l’explique en français et en anglais. Aucune migration.
 - **Les carrières de démonstration se préparent de nouveau.** Station orbitale, conquête, ouvrage civil, porte avec convoi et soute de vol vont au bout de leur histoire par les commandes du joueur ; les preuves jouées `gate` et `civil` suivent l’écran actuel.

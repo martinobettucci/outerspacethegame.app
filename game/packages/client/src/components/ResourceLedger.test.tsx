@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
+/** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @verifies docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.5, 14.129 | docs/MANUAL_PLAN.md §10.111 */
@@ -37,6 +39,17 @@ const open = (resource: ResourceId, entry: ResourceLedgerEntry | undefined, rate
 
 describe.each(['en', 'fr'] as const)('resource ledger in %s', (lang) => {
   const words = ledgerLabels[lang];
+
+  it('lists the training flow separately from ordinary rations', () => {
+    const html = open('food_2', { made: [], used: [
+      { source: { kind: 'people', people: 'human' }, tPerDay: 0.1 },
+      { source: { kind: 'training' }, tPerDay: 0.005 },
+    ], daily: [] }, -0.105, lang);
+    expect(html).toContain('data-source="people"');
+    expect(html).toContain('data-source="training"');
+    expect(text(html)).toContain(lang === 'fr' ? 'Formation' : 'Training');
+    expect(html).not.toContain(words.other);
+  });
 
   it('gives a key per resource that moves, and a plain tile to the others', () => {
     const html = show(<ResourceLedger world={world} lang={lang} />, lang);

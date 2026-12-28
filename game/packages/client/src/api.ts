@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
@@ -366,6 +367,7 @@ export interface PlanetDetail extends StorageReading {
     needs: ResidentNeeds;
     next: { supply: 'water' | 'food' | 'oxygen' | 'cells' | 'parts'; at: string; now: boolean } | null;
     trades?: import('@atg/shared').Trades;
+    school?: import('@atg/shared').SchoolReading;
     workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew };
   };
   /** What the residents eat a day and what each food receives, for the days of
@@ -426,7 +428,7 @@ export interface PlanetDetail extends StorageReading {
   buildings: PlanetBuilding[];
   machining?:MachiningOrder[];
   /** @spec docs/BACKLOG.md#O5-28. What the forecast of a new work reads. */
-  worksStore: import('@atg/shared').WorkStore & { queue: import('@atg/shared').PacedWork[]; dayMs: number; freeWorkers?: number };
+  worksStore: import('@atg/shared').SchoolStore & { freeWorkers?: number };
   docks: PlanetDocks | null;
   yardExits: import('@atg/shared').YardExits;
   /** Entrepôt de véhicules (GB §9) : balances par taille, séparées. */

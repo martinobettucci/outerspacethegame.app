@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -24,8 +25,8 @@ import { readAgeForecast } from '../sim/ageForecast.js';
 import { FARM_KEY, farmLines, worldTable, type FoodId, type IndustryRate, type IndustryState, type ShiftInput, type WorldTable } from '@atg/shared';
 import { fitFarmLine, switchFarmLine } from './farmLines.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
-import { abandonReturns, type PacedWork, type WorkStore } from '@atg/shared';
-import { countdownEnd, dayMs, followWorks, startWork, workOf, worksReadings, type WorkReading } from './works.js';
+import { abandonReturns, tradeTotal, type PacedWork, type SchoolStore } from '@atg/shared';
+import { countdownEnd, followWorks, startWork, workOf, worksReadings, worksStore, type WorkReading } from './works.js';
 import { resourceLedger } from './resourceLedger.js';
 import { firedToday } from './garrisonAmmo.js';
 import { keepRetoolMark, worldRetoolMs } from './retool.js';
@@ -148,6 +149,7 @@ import {
 } from '../sim/rebase.js';
 import {
   populationIndicators,
+  schoolReading, schoolUse,
   survivalForecasts,
   type PopulationIndicators,
   type SurvivalFamily,
@@ -281,7 +283,7 @@ export interface PlanetDetail extends StorageReading {
   idle: IndustryState[];
   /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. What the review of a new
    * work needs to forecast it with the rule of the server. */
-  worksStore: WorkStore & { queue: PacedWork[]; dayMs: number; freeWorkers: number };
+  worksStore: SchoolStore & { freeWorkers: number };
   deposits: {
     resource: string;
     remainingT: number;
@@ -428,7 +430,8 @@ export async function planetDetail(
       calendar:await worldTimetable(client,seal.id)}:undefined
     const demographics = populationIndicators(snap);
     if (snap.sealedMs != null) demographics.meanEfficiency = 0;
-    const survival = survivalForecasts(snap, nowMs, config.TIME_SCALE);
+    const school = schoolReading(snap, nowMs);
+    const survival = survivalForecasts(snap, nowMs, config.TIME_SCALE, school);
 
     const { rows: buildingRows } = await client.query(
       `SELECT id, key, level, tile_index, status, completes_at, recipe, lines,
@@ -622,8 +625,8 @@ export async function planetDetail(
         actives: tradeSeats(snap.pyramid.actives),
         seniors: tradeSeats(snap.pyramid.seniors),
       },
-      peoples: colonyPeoples(snap, survival, cap, nowMs),
-      table: worldTable(snap.rates),
+      peoples: colonyPeoples(snap, survival, cap, nowMs, school),
+      table: { ...worldTable(snap.rates), training: schoolUse(snap, school) },
       clockDeadlines: snap.clockDeadlines,
       popCap: cap,
       illness: snap.illness,
@@ -643,12 +646,7 @@ export async function planetDetail(
       shift: snap.shift,
       power,
       idle: snap.idle,
-      worksStore: {
-        stock: snap.stocks, base: snap.works.base, kept: snap.works.kept, dayMs: dayMs(),
-        freeWorkers: spareHands(snap),
-        queue: snap.works.works.map(({ id, price, totalMs, doneMs, step, state, waitingFor, prepaid }) =>
-          ({ id, price, totalMs, doneMs, step, state, waitingFor, prepaid })),
-      },
+      worksStore: { ...worksStore(snap.works, snap.stocks), freeWorkers: spareHands(snap) },
       colonizedAt: body.colonized_at
         ? new Date(body.colonized_at).toISOString()
         : null,
@@ -1178,11 +1176,12 @@ async function validateRecipe(
 }
 
 /** Only unposted, awake adults. Use the same budget for preview, opening
- * and replacement. A waiting site keeps its reservation. */
+ * and replacement. A waiting site keeps its reservation, and the pupils
+ * of a class that waits for food keep theirs. */
 function spareHands(snap: ProductionSnapshot) {
   if (!snap.shift) return 0;
   const onWorks = snap.works.works.reduce((sum, w) => sum + (w.workers ?? 0), 0);
-  return freeWorkers(snap.workforce, snap.shift.assigned, snap.shift.attending, onWorks);
+  return freeWorkers(snap.workforce, snap.shift.assigned, tradeTotal(snap.trades.training), onWorks);
 }
 
 function checkCrew(level: WorkLevel, wanted: number, spare: number) {

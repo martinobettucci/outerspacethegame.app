@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -694,15 +695,16 @@ export function storedTonnes(input: Pick<RatesInput, 'stocks' | 'pooledT'>): num
 
 /** The table of a world, as `mealDays` reads it: what its residents need, what
  * each food receives a day before anyone eats, and what the crews in orbit eat. */
-export interface WorldTable { needs: Meals; arrivals: FoodStock; guests: Meals }
+export interface WorldTable { needs: Meals; arrivals: FoodStock; guests: Meals; training?: import('./school.js').SchoolUse }
 export function worldTable(rates: Pick<RatesResult, 'stockRates' | 'eaten' | 'popNeeds' | 'flows'>): WorldTable {
   const guests: Meals = { human: 0, vess: 0 };
   const arrivals: FoodStock = Object.fromEntries(FOODS.map((food) =>
     [food, (rates.stockRates[food] ?? 0) + (rates.eaten.human[food] ?? 0) + (rates.eaten.vess[food] ?? 0)]));
   for (const { resource, made, tPerDay, source } of rates.flows) {
-    if (made || source.kind !== 'hoverCrew' || !isFood(resource)) continue;
+    if (made || !isFood(resource) || (source.kind !== 'hoverCrew' && source.kind !== 'training')) continue;
     arrivals[resource] = (arrivals[resource] ?? 0) + tPerDay;
-    guests[source.people as Diner] += tPerDay * FOOD_VALUE[resource][source.people as Diner];
+    // A finite class is neither a loss of harvest nor a permanent passenger.
+    if (source.kind === 'hoverCrew') guests[source.people as Diner] += tPerDay * FOOD_VALUE[resource][source.people as Diner];
   }
   return { needs: rates.popNeeds.meals, arrivals, guests };
 }

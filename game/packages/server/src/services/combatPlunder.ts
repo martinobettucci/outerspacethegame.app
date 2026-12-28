@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { burnFreight } from '../bourse/deadlines.js';
@@ -15,6 +16,7 @@ import { COMBAT, GEAR, censusValue, plunderSelection, unitBuildCost } from '@atg
 import type pg from 'pg';
 import { config } from '../config.js';
 import { evalLazy } from '../sim/lazy.js';
+import { followWorks } from './works.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { rebaseShipDrain } from '../sim/shipDrain.js';
 import { censusTotals } from './exchangeBase.js';
@@ -142,6 +144,8 @@ export async function conquer(c: pg.PoolClient, hold: Hold, worldName: string, n
      ORDER BY s.id FOR UPDATE`, [hold.body_id, hold.owner_id],
   );
   for (const { id } of freighters) await burnFreight(c, id, nowMs);
+  // A class may have stopped before this reading. Split only what was left.
+  await followWorks(c, hold.body_id, nowMs);
   const stock = await plunderStock(c, hold, nowMs);
   const articles = await plunderReserves(c, hold, nowMs);
   const captured = await transferHosts(c, hold);

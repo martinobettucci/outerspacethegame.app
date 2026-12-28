@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
+/** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §§5/10.128 */
@@ -5,7 +7,7 @@
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §§5/10.98 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { CHASSIS_PARTS_T, emptyResidents, PEOPLE_NEEDS, type Trade, type Trades } from '@atg/shared';
+import { CHASSIS_PARTS_T, emptyResidents, keptForPeople, PEOPLE_NEEDS, residentNeeds, type Trade, type Trades } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { CODEX_FACTS } from '../codex/facts';
 import { peoplesCopy } from '../codex/peoplesCopy';
@@ -190,9 +192,12 @@ describe('the peoples in the Codex', () => {
 /** @verifies docs/BACKLOG.md#O2-48 | docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM_APP.md §§14.134, 14.146 */
 describe('the trades of a world', () => {
   const housing = [{ key: 'residential', status: 'active' }];
-  const school = (lang: Lang, roll: Trades = {}, buildings: unknown[] = housing, stock?: Record<string, { amount: number; ratePerDay: number }>) => panel(lang, { trades: roll },
-    { pyramid: { children: 60, actives: 190, seniors: 60 }, buildings, ...(stock ? { stock } : {}) } as unknown as Partial<PlanetDetail>)
-    .split('data-testid="trade-school"')[1]!;
+  const counts = { ...peoples().counts, human: { ...peoples().counts.human, actives: 120 } };
+  const needs = residentNeeds(counts, false, 0);
+  const school = (lang: Lang, roll: Trades = {}, buildings: unknown[] = housing, stock = {}) =>
+    panel(lang, { trades: roll, counts, needs }, { pyramid: { children: 80, actives: 190, seniors: 53 }, buildings,
+      worksStore: { stock, base: {}, kept: keptForPeople(needs), queue: [], dayMs: 86400000 } } as unknown as Partial<PlanetDetail>)
+      .split('data-testid="trade-school"')[1]!;
   const handles = (html: string) => html.match(/<[^>]*role="slider"[^>]*>/g)!;
   const corner = (html: string, trade: Trade) => html.split(`data-corner="${trade}"`)[1]!.split('data-corner="')[0]!.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
   const mixed: Trades = { active: { engineer: 57 }, senior: { engineer: 3 }, training: { medic: 2 },
@@ -205,16 +210,16 @@ describe('the trades of a world', () => {
       ['Civilians', 'Engineers', 'Medics', 'Officials', 'Soldiers'].map((name) => `${name} · Target share`));
     for (const handle of handles(html)) expect(handle).toMatch(/tabindex="0".*aria-valuemin="0".*aria-valuemax="100"/);
     expect(handles(html)[1]).toContain('aria-valuenow="60"');
-    expect(handles(html)[1]).toContain('aria-valuetext="Engineers: 60%, mining +10%"');
-    expect(handles(school('fr', mixed))[0]).toMatch(/aria-valuetext="Civils : 40\s%, tous les travaux"/);
+    expect(handles(html)[1]).toContain('aria-valuetext="Engineers today 30%, mining +5%. Once trained 60%, mining +10%."');
+    expect(handles(school('fr', mixed))[0]).toMatch(/aria-valuetext="Civils aujourd’hui 70\s%, tous les travaux. Après formation 40\s%, tous les travaux."/);
   });
 
-  it('gives each corner the wanted share, the present one and the gain of the live rule', () => {
+  it('puts present figures first and names the gain after training', () => {
     const html = school('en', mixed);
-    expect(corner(html, 'engineer')).toMatch(/Engineers 60% .*now 30% · 57k .*mining \+10%/);
+    expect(corner(html, 'engineer')).toMatch(/Engineers 30% Today · 57k mining \+5% Once trained 60% mining \+10%/);
     expect(corner(html, 'medic')).toContain('food, medicine: no gain');
-    expect(corner(html, 'civilian')).toMatch(/Civilians 40% .*now 70% · 133k .*every job/);
-    expect(corner(school('fr', mixed), 'engineer')).toMatch(/Ingénieurs 60 % .*aujourd’hui 30 % · 57k .*extraction \+10 %/);
+    expect(corner(html, 'civilian')).toMatch(/Civilians 70% Today · 133k every job Once trained 40%/);
+    expect(corner(school('fr', mixed), 'engineer')).toMatch(/Ingénieurs 30 % Aujourd’hui · 57k extraction \+5 % Après formation 60 % extraction \+10 %/);
   });
 
   it('starts from the shares of the day when no order has been given', () => {
@@ -233,7 +238,7 @@ describe('the trades of a world', () => {
     expect(plain(school('en', mixed).replace(/<[^>]*>/g, ' '))).toContain('Engineers: 3k retired');
     expect(plain(school('fr', mixed).replace(/<[^>]*>/g, ' '))).toContain('En formation 2k');
     expect(school('en')).not.toMatch(/in training|retired/);
-    expect(school('en')).toContain('1 kg');
+    expect(school('en')).toContain('an extra ration');
   });
 
   it('says that the order waits for housing when none is in service', () => {
@@ -244,17 +249,14 @@ describe('the trades of a world', () => {
     expect(school('en')).not.toContain(waits);
   });
 
-  it('says that the training waits when the store has no light steel', () => {
-    const noteEn = 'Training waits for light steel: the store is empty.';
-    const noteFr = 'La formation attend l’acier léger : la réserve est vide.';
-    const steel = (amount: number) => ({ steel_l: { amount, ratePerDay: 0 } });
-    // An order in force with people left to train.
-    expect(school('en', mixed)).toContain(noteEn);
-    expect(school('fr', mixed, housing, steel(0))).toContain(noteFr);
-    expect(school('en', mixed, housing, steel(5))).not.toContain(noteEn);
-    // No order: retired specialists alone wait for nothing.
-    expect(school('en', { active: { engineer: 57 }, senior: { engineer: 3 } })).not.toContain(noteEn);
-    // The order is filled.
-    expect(school('en', { active: { engineer: 114 }, target: mixed.target! })).not.toContain(noteEn);
+  it('reads the real shortage for each people or both, and stops warning once seats are filled', () => {
+    const ordered = { target: mixed.target! };
+    expect(school('en', ordered)).toContain('Waiting for food and fuel cells');
+    expect(school('fr', ordered, housing, { fuel_cells: 5 })).toContain('En attente de vivres · 0 sur 114k formés');
+    expect(school('en', ordered, housing, { food_1: 5 })).toContain('Waiting for fuel cells · 0 of 114k trained');
+    expect(school('en', ordered, housing, { food_1: 5, fuel_cells: 5 })).toContain('Enough through the last class');
+    expect(school('en', { active: { engineer: 57 }, senior: { engineer: 3 } })).not.toContain('Waiting for');
+    expect(school('en', { active: { engineer: 114 }, target: mixed.target! })).toContain('Targets met · 114k of 114k trained');
+    expect(school('en', mixed)).toContain('Course paid in full');
   });
 });

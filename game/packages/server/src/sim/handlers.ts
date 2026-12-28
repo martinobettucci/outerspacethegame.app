@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
@@ -9,7 +10,7 @@ import { leaveParking, portDay } from '../services/portLedger.js';
 /** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { keepRetoolMark } from '../services/retool.js';
-import { advanceTrades, censusTrades, splitTrades, type Trades } from '@atg/shared';
+import { advanceSchool, censusTrades, splitTrades, type Trades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
@@ -166,7 +167,7 @@ import { CommandError } from '../services/planets.js';
 import { dispatchFlight, settleAnchorTransfer, shipPosition } from '../services/ships.js';
 import { maybeGrantFreeColonizer } from '../services/planets.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
-import { finishSite } from '../services/works.js';
+import { dayMs, finishSite, schoolClock } from '../services/works.js';
 import { settleConversion } from '../services/conversions.js';
 import { pickL3Factory,orderMaterials,payStep, payStepAboard, WORK_ORDER_RETRY_HOURS } from '../services/workOrders.js';
 import {refreshOrbit} from '../services/lifeSupport.js';
@@ -880,16 +881,15 @@ export const popDaily: EventHandler = async (client, event) => {
     return;
   }
   const rolls = censusTrades(snap.trades, snap.pyramid, census.pyramid, retired, shop.overhauled);
-  const steel = Math.max(0,(snap.stocks.steel_l ?? 0) - (shop.bill.steel_l ?? 0));
-  const school = snap.buildings.some(b=>b.key==='residential' && b.status==='active');
-  const lesson = advanceTrades(rolls,census.pyramid.actives,Math.floor(steel*1000+1e-8),school,1);
-  if(lesson.kg) await client.query(
-    `UPDATE planet_stock SET amount_t=greatest(0,amount_t-$2) WHERE body_id=$1 AND resource='steel_l'`,
-    [bodyId,lesson.kg/1000]);
+  const housed = snap.buildings.some(b => b.key === 'residential' && b.status === 'active');
+  const lesson = advanceSchool(rolls, census.residents, housed, dayMs(), snap.works.school);
+  const clock = lesson.work && schoolClock(lesson.work, nowMs, lesson.continuing ? snap.works.school : undefined);
   await client.query(
     `UPDATE bodies SET population = $2, pop_children = $3, pop_seniors = $4,
             illness = $5, clock_deadlines = $6, demo_counters = $7,
-            unemp_over_days = $8, pop_as_of = to_timestamp($9 / 1000.0), peoples = $10, trades = $11
+            unemp_over_days = $8, pop_as_of = to_timestamp($9 / 1000.0), peoples = $10, trades = $11,
+            config = CASE WHEN $12::jsonb IS NULL THEN config-'school'
+                          ELSE jsonb_set(coalesce(config,'{}'),'{school}',$12::jsonb) END
      WHERE id = $1`,
     [
       bodyId,
@@ -901,7 +901,7 @@ export const popDaily: EventHandler = async (client, event) => {
       JSON.stringify(counters),
       unempOverDays,
       nowMs,
-      otherPeoples(census.residents), lesson.state,
+      otherPeoples(census.residents), lesson.trades, clock ?? null,
     ],
   );
   // Use the saved census, including its millesimal rounding. One loss

@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
-import { type TradeTargets, type Trades, tradeTargets, tradeSeats } from '@atg/shared';
+import { afterSchool, type SchoolReading, type TradeTargets, type Trades, tradeTargets, tradeSeats } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/OVERHAUL.md §O6.19 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /**
@@ -18,7 +19,7 @@ import { config } from '../config.js';
 import { notices } from '../messages/catalogue.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { computeRates } from '../sim/production.js';
-import type { SurvivalFamily, SurvivalForecast } from '../sim/population.js';
+import { schoolReading, schoolUse, type SurvivalFamily, type SurvivalForecast } from '../sim/population.js';
 import { recomputePlanetRates, type ProductionSnapshot } from '../sim/rebase.js';
 import { CommandError, loadOwnedPlanet } from './planets.js';
 
@@ -26,6 +27,7 @@ import { CommandError, loadOwnedPlanet } from './planets.js';
 export type ColonySupply = SurvivalFamily | 'cells' | 'parts';
 export interface ColonyPeoples {
   trades: Trades;
+  school: SchoolReading;
   /** Whole people by age class. Their sums are the figures of the pyramid. */
   counts: Record<People, Pyramid>;
   /** Whole people of each people who can board now. */
@@ -68,7 +70,7 @@ export function workshopToday(snap: ProductionSnapshot, popCap: number) {
 }
 
 export function colonyPeoples(snap: ProductionSnapshot, survival: Record<SurvivalFamily, SurvivalForecast | null>,
-  popCap: number, nowMs: number): ColonyPeoples {
+  popCap: number, nowMs: number, school = schoolReading(snap, nowMs)): ColonyPeoples {
   const { rates, residents } = snap;
   const needs = rates.popNeeds;
   const counts = wholeCensus(residents);
@@ -84,7 +86,9 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
     else if (rate < -1e-9) shortages.push({ supply, atMs: nowMs + gameDaysToRealMs(Math.max(0, left) / -rate, config.TIME_SCALE) });
   };
   if (snap.sealedMs == null) {
-    runsOut('cells', snap.stocks.fuel_cells ?? 0, rates.stockRates.fuel_cells ?? 0, rates.forgedAwake);
+    const use = schoolUse(snap, school);
+    runsOut('cells', afterSchool(snap.stocks, use).fuel_cells ?? 0,
+      (rates.stockRates.fuel_cells ?? 0) + (use?.cellsPerDay ?? 0), rates.forgedAwake);
     const parts = partsDate(snap);
     if (parts !== null) shortages.push({ supply: 'parts', atMs: nowMs + gameDaysToRealMs(parts, config.TIME_SCALE) });
   }
@@ -96,7 +100,7 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
   const standby = Math.min(counts.forged.actives, Math.round(counts.forged.actives * (1 - rates.forgedAwake)));
   const floors = (p: Pyramid): Pyramid => ({ children: Math.floor(p.children + 1e-9), actives: Math.floor(p.actives + 1e-9), seniors: Math.floor(p.seniors + 1e-9) });
   return {
-    trades: snap.trades,
+    trades: snap.trades, school,
     counts,
     boardable: { human: floors(residents.human), forged: floors(residents.forged), vess: floors(residents.vess) },
     forged: { awake: counts.forged.actives - standby, standby, maintained: rates.maintained },

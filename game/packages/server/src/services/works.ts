@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/SCHEMA.md §147 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/BACKLOG.md#O5-32 | docs/DESIGN_GUIDE.md §6.0 | docs/SCHEMA.md §139 | docs/DAT.md §14.143 */
 /**
@@ -9,8 +10,8 @@
  */
 import {
   armourAt, GENERIC_MINE, abandonReturns, advanceWorks, begunGram, GAME_DAY_SECONDS, outlook, resolveCost, serveWorks, term, toGrams,
-  toTonnes, usedGrams, workClock, workDone, workPerDay, changePace, constructionPace, constructionTerms,
-  PREFABRICATION, type ConstructionTerms, type WorkLevel,
+  studyChange, toTonnes, usedGrams, workClock, workDone, workPerDay, changePace, constructionPace, constructionTerms,
+  PREFABRICATION, workGoods, type ConstructionTerms, type WorkLevel, type SchoolStore,
   type Climate, type CostBundle, type PacedWork, type ResourceBundle, type ResourceFlow, type ResourceId,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -19,6 +20,7 @@ import { enqueue } from '../sim/events.js';
 import { evalLazy, type LazyQuantity } from '../sim/lazy.js';
 import { addBundles, paidSoFar, readInvestedPaid } from './demolitionAccount.js';
 import { reportCombat } from './combatReports.js';
+import { schoolStop } from '../messages/combatMail.js';
 
 type Goods = Partial<Record<ResourceId, number>>;
 export interface SignedPace extends Pick<ConstructionTerms, 'industry' | 'engineer' | 'agreed'> {
@@ -26,7 +28,25 @@ export interface SignedPace extends Pick<ConstructionTerms, 'industry' | 'engine
   dayMs: number;
 }
 
-export interface SiteWork extends PacedWork {
+interface TimedWork extends PacedWork {
+  asOfMs: number;
+  /** Next change foreseen when the row was written. */
+  turnAtMs: number | null;
+  /** State on the row, before this reading. */
+  wasRunning: boolean;
+  startedAtMs: number;
+  toldAtMs: number | null;
+}
+export interface SchoolClock extends TimedWork {
+  kind: 'school';
+  /** Changes in the output of the shifts while pupils are away. A late
+   * reading must apply them only to the time actually spent in class. */
+  study?: Goods;
+  studyDeposits?: Goods;
+}
+export type WorldWork = SiteWork | SchoolClock;
+
+export interface SiteWork extends TimedWork {
   /** Absent on a mine conversion. */
   signed?: SignedPace;
   learned?: string[];
@@ -37,13 +57,6 @@ export interface SiteWork extends PacedWork {
   kind: 'build' | 'level' | 'generic';
   /** Calculated from the actual turns when a late reading crosses delivery. */
   paidAtMs?: number;
-  asOfMs: number;
-  /** Next change foreseen when the row was written. */
-  turnAtMs: number | null;
-  /** State on the row, before this reading. */
-  wasRunning: boolean;
-  startedAtMs: number;
-  toldAtMs: number | null;
   /** End announced on the building. */
   endsAtMs: number | null;
 }
@@ -83,10 +96,11 @@ function priorTerms(level: WorkLevel, totalMs: number): SignedPace {
  * sites keep their workers. If there are fewer adults now, the oldest crews
  * keep their places first. Only the player's order can increase a crew. */
 export function paceSites(
-  works: readonly SiteWork[], local: { available: number; engineers: number; adults: number },
-): SiteWork[] {
+  works: readonly WorldWork[], local: { available: number; engineers: number; adults: number },
+): WorldWork[] {
   let left = local.available;
-  return works.map((w): SiteWork => {
+  return works.map((w): WorldWork => {
+    if (w.kind === 'school') return w;
     const signed = w.signed;
     if (!signed || w.kind === 'generic') return w;
     const released = workDone(w) || w.state === 'suspended';
@@ -101,20 +115,38 @@ export function paceSites(
   });
 }
 
+/** The clock and the pupils of a new class are written at the same count.
+ * No clock on an existing class means it is already paid. */
+export function schoolClock(work: PacedWork, nowMs: number, previous?: SchoolClock): SchoolClock {
+  return { ...work, kind: 'school', asOfMs: nowMs, startedAtMs: previous?.startedAtMs ?? nowMs,
+    turnAtMs: null, toldAtMs: previous?.toldAtMs ?? null, wasRunning: work.state === 'running' };
+}
+
+/** The sites already come in order of start, then sequence. The daily
+ * count comes after sites opened at exactly the same instant. */
+export function workQueue(sites: SiteWork[], school?: SchoolClock): WorldWork[] {
+  return school ? [...sites, school].sort((a, b) => a.startedAtMs - b.startedAtMs) : sites;
+}
+
 /** Brings the works to an instant. `stocks` holds the store at that instant as
  * its lines read it; the goods of the works are corrected in place. */
-export function bringWorks(
-  works: readonly SiteWork[], lines: Partial<Record<ResourceId, LazyQuantity>>, stocks: Goods, kept: Goods, nowMs: number,
-): SiteWork[] {
+export function bringWorks<T extends WorldWork>(
+  works: readonly T[], lines: Partial<Record<ResourceId, LazyQuantity>>, stocks: Goods, kept: Goods, nowMs: number,
+  deposits?: { lines: Partial<Record<ResourceId, LazyQuantity>>; amounts: Goods },
+): T[] {
   if (!works.length) return [];
   const day = dayMs();
-  const goods = new Set(works.flatMap((w) => Object.keys(w.price) as ResourceId[]));
+  const goods = new Set(works.flatMap(workGoods).filter(r => lines[r] || stocks[r] !== undefined));
   const turn = Math.min(...works.map((w) => w.turnAtMs ?? Infinity));
   const until = Math.min(nowMs, turn);
-  const begun = (list: readonly SiteWork[], r: ResourceId) => list.reduce((sum, w) => sum + begunGram(w, r), 0);
+  const school = works.find(w => w.kind === 'school');
+  const study = school?.kind === 'school' ? school.study : undefined;
+  const inClass = school?.state === 'running' && !workDone(school);
+  if (nowMs > until && study) for (const r of Object.keys(study) as ResourceId[]) goods.add(r);
+  const begun = (list: readonly T[], r: ResourceId) => list.reduce((sum, w) => sum + begunGram(w, r), 0);
   // Until the next change foreseen the lines already hold the takes: only the
   // fraction of a gram that is begun has to be moved.
-  const linear = works.map((w): SiteWork => w.state !== 'running' ? w
+  const linear = works.map((w): T => w.state !== 'running' ? w
     : { ...w, doneMs: Math.min(w.totalMs, w.doneMs + Math.max(0, Math.round(until - w.asOfMs))),
       ...(w.kind === 'generic' && w.asOfMs + w.totalMs - w.doneMs <= until &&
         { paidAtMs: w.asOfMs + w.totalMs - w.doneMs }) });
@@ -131,12 +163,22 @@ export function bringWorks(
   }
   // The change was due and nobody has seen it: the worker is behind.
   const base: Goods = {};
-  for (const r of goods) base[r] = lines[r]?.ratePerDay ?? 0;
+  for (const r of goods) base[r] = (lines[r]?.ratePerDay ?? 0) - (inClass ? study?.[r] ?? 0 : 0);
   // A fully paid work can still await its event. Its flow already ended.
   for (const w of works) if (w.state === 'running' && !w.prepaid && !workDone(w))
-    for (const [r, t] of Object.entries(workPerDay(w, day)) as [ResourceId, number][]) base[r]! += t;
-  const next = advanceWorks(linear, { stock, base, kept }, Math.round(nowMs - until), day);
+    for (const [r, t] of Object.entries(workPerDay(w, day)) as [ResourceId, number][]) base[r] = (base[r] ?? 0) + t;
+  const span = Math.round(nowMs - until);
+  const next = advanceWorks(linear, { stock, base, kept, study }, span, day);
   for (const r of goods) stocks[r] = next.stock[r] ?? 0;
+  if (deposits && school?.kind === 'school' && school.studyDeposits) {
+    for (const [r, change] of Object.entries(school.studyDeposits) as [ResourceId, number][]) {
+      const line = deposits.lines[r];
+      if (!line) continue;
+      const left = evalLazy(line, until, config.TIME_SCALE, { min: 0 });
+      const normal = line.ratePerDay - (inClass ? change : 0);
+      deposits.amounts[r] = Math.max(0, left + (normal * span + change * next.studyMs) / day);
+    }
+  }
   return next.works.map((w, i) => {
     const prior = linear[i]!;
     const end = prior.kind === 'generic' && next.turns.find(t => t.id === w.id && t.turn === 'finished');
@@ -144,37 +186,73 @@ export function bringWorks(
   });
 }
 
-export interface ServedWorks { works: SiteWork[]; kept: Goods; base: Goods; nextMs: number | null }
+export interface ServedWorks {
+  works: SiteWork[]; school?: SchoolClock; kept: Goods; base: Goods; nextMs: number | null;
+}
 
-/** Serves the works with what the world leaves, and adds their takes to its
- * rates and to its ledger. `open` is false while nobody runs the world. */
+/** The same unrounded store and queue for every review. */
+export function worksStore(served: ServedWorks, stock: Goods): SchoolStore {
+  return { stock, base: served.base, kept: served.kept, study: served.school?.study, dayMs: dayMs(),
+    queue: workQueue(served.works, served.school).map(({ id, price, totalMs, doneMs, step, state, waitingFor, prepaid, menus, bill }) =>
+      ({ id, price, totalMs, doneMs, step, state, waitingFor, prepaid, menus, bill })) };
+}
+
+type ShiftRates = { stockRates: Goods; flows: ResourceFlow[]; depositRates?: Goods };
+
+/** Serves the queue with what the world leaves, and adds each take to the
+ * rates and ledger of the shift actually on duty. An unowned, uninhabited
+ * or sealed world is held. */
 export function serveSites(
-  works: readonly SiteWork[], stocks: Goods, kept: Goods,
-  rates: { stockRates: Goods; flows: ResourceFlow[] }, open: boolean,
+  works: readonly WorldWork[], stocks: Goods, kept: Goods,
+  normal: ShiftRates, open: boolean, lesson?: ShiftRates,
 ): ServedWorks {
-  const base = { ...rates.stockRates };
-  if (!open) return {
-    works: works.map((w) => w.state === 'suspended' ? w : { ...w, state: 'held', waitingFor: [] }),
-    kept, base, nextMs: null,
-  };
+  const base = { ...normal.stockRates };
+  const study = lesson && studyChange(base, lesson.stockRates);
+  const studyDeposits = lesson && studyChange(normal.depositRates, lesson.depositRates);
   const day = dayMs();
-  const awake = works.map((w): SiteWork => (w.state === 'held' ? { ...w, state: 'waiting' } : w));
-  const served = serveWorks(awake, { stock: stocks, base, kept }, day);
+  const awake = works.map((w): WorldWork => {
+    if (w.state === 'suspended') return w;
+    if (!open) return { ...w, state: 'held', waitingFor: [] };
+    return w.state === 'held' ? { ...w, state: 'waiting' } : w;
+  });
+  const served = serveWorks(awake, { stock: stocks, base, kept, study }, day);
+  const rates = served.studying && lesson ? lesson : normal;
   Object.assign(rates.stockRates, served.rates);
-  const next = served.works.map((w, i) => ({ ...awake[i]!, ...w }));
+  const next = served.works.map((w, i): WorldWork => {
+    const row = { ...awake[i]!, ...w };
+    return row.kind === 'school' ? { ...row, study, studyDeposits } : row;
+  });
   for (const w of next) {
     if (w.state !== 'running' || w.prepaid || workDone(w)) continue;
+    const source = w.kind === 'school' ? { kind: 'training' as const } : { kind: 'works' as const, id: w.buildingId };
     for (const [resource, tPerDay] of Object.entries(workPerDay(w, day)) as [ResourceId, number][])
-      rates.flows.push({ resource, made: false, tPerDay, source: { kind: 'works', id: w.buildingId } });
+      rates.flows.push({ resource, made: false, tPerDay, source });
   }
-  return { works: next, kept, base, nextMs: served.nextMs };
+  return { works: next.filter((w): w is SiteWork => w.kind !== 'school'), kept, base, nextMs: served.nextMs,
+    school: next.find((w): w is SchoolClock => w.kind === 'school') };
 }
 
 /** Writes the works back. Moves the end of each building whose end changed. */
 export async function writeWorks(
-  client: pg.PoolClient, world: { bodyId: string; ownerId: string | null; sealed: boolean }, served: ServedWorks, nowMs: number,
+  client: pg.PoolClient, world: { bodyId: string; ownerId: string | null; sealed: boolean; hadSchool?: boolean }, served: ServedWorks, nowMs: number,
 ) {
   const turnAt = served.nextMs === null ? null : new Date(nowMs + served.nextMs);
+  const school = served.school;
+  if (school) {
+    const tell = school.wasRunning && school.state === 'waiting' &&
+      (school.toldAtMs === null || nowMs - school.toldAtMs >= dayMs());
+    school.turnAtMs = turnAt?.getTime() ?? null;
+    if (tell) {
+      school.toldAtMs = nowMs;
+      const { rows: [body] } = await client.query('SELECT name FROM bodies WHERE id=$1', [world.bodyId]);
+      await reportCombat(client, [world.ownerId], { incident: world.bodyId, when: nowMs, kind: 'world',
+        ...schoolStop(body.name, school.waitingFor) });
+    }
+    await client.query(`UPDATE bodies SET config=jsonb_set(coalesce(config,'{}'),'{school}',$2::jsonb) WHERE id=$1`,
+      [world.bodyId, school]);
+  } else if (world.hadSchool) {
+    await client.query("UPDATE bodies SET config=config-'school' WHERE id=$1", [world.bodyId]);
+  }
   const stopped: SiteWork[] = [];
   for (const w of served.works) {
     // One alert a game day for the same work: a store that is fed slowly stops
@@ -268,7 +346,9 @@ export async function finishSite(client: pg.PoolClient, buildingId: string, at: 
  * change of the works, they are brought up to date first. */
 export async function followWorks(client: pg.PoolClient, bodyId: string, nowMs: number) {
   const { rowCount } = await client.query(
-    `SELECT 1 FROM works WHERE body_id=$1 AND closed_at IS NULL AND (turn_at<$2 OR (kind='generic' AND turn_at=$2)) LIMIT 1`, [bodyId, new Date(nowMs)]);
+    `SELECT 1 FROM works WHERE body_id=$1 AND closed_at IS NULL AND (turn_at<$2 OR (kind='generic' AND turn_at=$2))
+     UNION ALL SELECT 1 FROM bodies WHERE id=$1 AND (config->'school'->>'turnAtMs')::bigint < $3
+     LIMIT 1`, [bodyId, new Date(nowMs), nowMs]);
   if (rowCount) await (await import('../sim/rebase.js')).recomputePlanetRates(client, bodyId, nowMs);
 }
 
@@ -317,7 +397,9 @@ export const countdownEnd = (w: WorkReading): string | null =>
 export function worksReadings(served: ServedWorks, stocks: Goods, nowMs: number): Map<string, WorkReading> {
   if (!served.works.length) return new Map();
   const day = dayMs();
-  const ahead = outlook(served.works, { stock: stocks, base: served.base, kept: served.kept }, day);
+  const ahead = outlook(workQueue(served.works, served.school), {
+    stock: stocks, base: served.base, kept: served.kept, study: served.school?.study,
+  }, day);
   return new Map(served.works.map((w): [string, WorkReading] => {
     const { endMs, stop } = ahead.get(w.id)!;
     return [w.buildingId, {

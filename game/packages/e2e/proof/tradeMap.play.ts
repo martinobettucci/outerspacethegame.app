@@ -1,14 +1,18 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
+/** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.146 | docs/DESIGN_GUIDE.md §4.4 | docs/MANUAL_PLAN.md §10.117 */
 /** @verifies docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.146 | docs/DESIGN_GUIDE.md §4.4 | docs/MANUAL_PLAN.md §10.117 */
 /**
  * A new captain sets the trades on the radial map of the first world. It has no
  * housing yet: the order is given, sent once and read again after a reload. The
- * captain then builds housing, finds the order no longer waits and changes it. A
- * new world holds no light steel, so no class is played here.
+ * captain then builds housing, finds the order no longer waits and changes it.
+ * The journey on an empty store starts from the local seed and tradeSchool.sql,
+ * once per view and language at 3600. The hauler brings the missing rations.
  * From the home page, with the mouse and the keyboard, or a finger on a phone.
  */
 import { devices, expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
+import { openTab } from './shipTabs';
 import { wheelTo } from './wheelTo';
 import { planetTechAvailability } from '@atg/shared';
 
@@ -196,13 +200,15 @@ async function live(page: Page, info: TestInfo, view: View) {
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowDown');
   await me.expectShares([30, 60, 10, 0, 0]);
-  await expect(me.handle('medic')).toHaveAttribute('aria-valuetext', /Medics: 10%, food, medicine \+/);
+  await expect(me.handle('medic')).toHaveAttribute('aria-valuetext', /Medics today 0%, food, medicine: no gain.*Once trained 10%, food, medicine \+/);
   await me.shot('en-3-keyboard');
 
   // The order leaves once, and is read again after a reload.
   const key = school.getByTestId('trade-send');
   await wheelTo(key);
-  await expect(key).toContainText(/to train · .* light steel · .* in game/);
+  await expect(key).toContainText(/to train · .* in game.*of lessons/);
+  await expect(school.getByTestId('trade-draft')).toContainText('Extra per game day');
+  await expect(school.getByTestId('trade-draft')).toContainText('Left to take');
   await me.shot('en-4-key');
   expect(orders).toBe(0);
   await me.send();
@@ -264,7 +270,9 @@ async function live(page: Page, info: TestInfo, view: View) {
   await me.showMap();
   await me.shot('fr-7-changed');
   await wheelTo(key);
-  await expect(key).toContainText(/à former · .* d’acier léger · .* en jeu/);
+  await expect(key).toContainText(/à former · .* en jeu.*de cours/);
+  await expect(school.getByTestId('trade-draft')).toContainText('En plus par jour de jeu');
+  await expect(school.getByTestId('trade-draft')).toContainText('Reste à prendre');
   await me.shot('fr-8-key');
   await me.send();
   expect(orders).toBe(2);
@@ -299,9 +307,147 @@ async function live(page: Page, info: TestInfo, view: View) {
   expect(errors).toEqual([]);
 }
 
+async function emptyStore(page: Page, info: TestInfo, view: View, lang: keyof typeof WORDS) {
+  test.setTimeout(300_000);
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const me = captain(page, view, info), fr = lang === 'fr';
+  const school = me.school(), corner = school.locator('[data-corner="engineer"]');
+  const state = school.getByTestId('trade-state'), order = school.getByTestId('trade-order');
+  const due = order.locator('time');
+  const stamp = async () => Date.parse((await due.getAttribute('datetime'))!);
+  const shot = (n: string) => me.shot(lang + '-course-' + n);
+  const fresh = async () => {
+    await page.reload();
+    await expect(me.nav()).toBeVisible({ timeout: 60_000 });
+  };
+  const still = async () => {
+    await me.expectShares([40, 60, 0, 0, 0]);
+    await expect(state).toContainText(fr ? /En attente de vivres · 0 sur [^·]+ formés/ : /Waiting for food · 0 of [^·]+ trained/);
+    await expect(corner.locator('b')).toHaveText(/^0\s*%$/);
+    await expect(corner.locator('.trade-map__gain')).toContainText(fr ? 'aucun gain' : 'no gain');
+    await expect(corner.locator('.trade-map__future')).toContainText(fr
+      ? /Après formation 60\s*%.*\+\d/ : /Once trained 60%.*\+\d/);
+    await expect(school.locator('[data-corner="civilian"] b')).toHaveText(/^100\s*%$/);
+    await expect(page.getByTestId('table-human').locator('.people-table__none')).toBeAttached();
+    await expect(page.getByTestId('school-forecast')).toHaveCount(0);
+  };
+
+  await page.goto('/');
+  for (const [label, value] of [['E-mail', 'demo@atg.local'], ['Password', 'demo-password-1']] as const) {
+    await me.press(page.getByLabel(label, { exact: true }));
+    await page.keyboard.type(value);
+  }
+  await page.keyboard.press('Enter');
+  await expect(me.nav()).toBeVisible({ timeout: 60_000 });
+  if (fr) {
+    await me.press(me.button('Bridge settings'));
+    await me.press(page.getByRole('radio', { name: 'Français', exact: true }));
+    await expect(me.nav()).toHaveAccessibleName('Navigation principale');
+    await page.keyboard.press('Escape');
+  }
+  await me.openStats(lang);
+  await me.showMap();
+  await me.touchRung('engineer', 60);
+  await still();
+  const draft = school.getByTestId('trade-draft');
+  await expect(draft).toContainText(fr ? 'En plus par jour de jeu' : 'Extra per game day');
+  await expect(draft).toContainText(fr ? 'Reste à prendre' : 'Left to take');
+  await expect(draft.locator('time')).toContainText('UTC');
+  await expect(draft.getByTestId('trade-shortage')).toContainText(fr
+    ? /En attente de vivres · (.*UTC|maintenant)/ : /Waiting for food · (.*UTC|now)/);
+  await expect(school.getByTestId('trade-send')).toHaveAttribute('aria-disabled', 'false');
+  await wheelTo(state);
+  await shot('01-review');
+  await me.send();
+  await expect(order).toBeAttached();
+  await still();
+  await wheelTo(state);
+  await shot('02-accepted');
+  let next = await stamp();
+  expect(Number.isFinite(next)).toBe(true);
+  await fresh();
+  await me.openStats(lang);
+  await still();
+  // Check that two actual counts have passed, by the date the desk gives.
+  // Reopen the window if the worker has yet to reach the due count.
+  for (let count = 1; count <= 2; count++) {
+    await page.waitForTimeout(Math.max(0, next - Date.now() + 700));
+    await expect.poll(async () => {
+      await fresh();
+      await me.openStats(lang);
+      return stamp();
+    }, { timeout: 45_000, intervals: [900, 1500] }).toBeGreaterThan(next);
+    next = await stamp();
+    await still();
+    await wheelTo(state);
+    await shot('03-wait-' + count);
+  }
+  await me.showMap();
+  await shot('04-no-gain');
+
+  // Take the first hauler to its cargo containers and unload the full hold.
+  await fresh();
+  await me.press(me.nav().getByRole('button', { name: fr ? 'Flotte' : 'Fleet' }));
+  const roster = page.getByRole('complementary', { name: fr ? 'Liste des vaisseaux' : 'Fleet roster' });
+  await me.press(me.button(/First hauler|Premier cargo/, roster));
+  await me.press(me.button(fr ? 'Commander le vaisseau' : 'Command ship'));
+  const helm = page.getByRole('complementary', { name: /^(First hauler|Premier cargo)$/ });
+  await openTab(helm, 'Flight', { press: me.finger ? 'tap' : 'click' });
+  const hullKey = me.button(fr ? /^Examiner la coque/ : /^Open hull/, helm);
+  await wheelTo(hullKey);
+  await me.press(hullKey);
+  const hull = page.getByRole('dialog', { name: fr ? /^Examiner la coque/ : /^Open hull/ });
+  await me.press(me.button(fr ? /Rations de base/i : /Staple rations/i, hull).first());
+  const meter = hull.getByRole('region', { name: fr ? 'Transfert à quai' : 'Quayside transfer' });
+  const all = me.button(fr ? /^Tout / : /^All /, meter);
+  await wheelTo(all);
+  await me.press(all);
+  await me.press(me.button(fr ? /^Décharger 3 T/ : /^Unload 3 T/, meter));
+  await expect(meter.getByRole('status')).toContainText(fr ? 'Déchargé' : 'Unloaded', { timeout: 25_000 });
+  await shot('05-delivery');
+
+  await fresh();
+  await me.openStats(lang);
+  await expect(state).toContainText(fr ? /en cours · .*% accomplis/ : /studying · .*% complete/);
+  await expect(corner.locator('b')).toHaveText(/^0\s*%$/);
+  await wheelTo(state);
+  await shot('06-studying');
+  const stats = page.getByRole('dialog', { name: WORDS[lang].stats });
+  const forecast = stats.getByTestId('school-forecast');
+  await expect(forecast).toContainText(fr ? /Formation.*Rations de base/ : /Training.*Staple rations/);
+  await wheelTo(forecast);
+  await shot('06-forecast');
+  await me.press(stats.getByRole('tab', { name: fr ? 'Ressources' : 'Resources' }));
+  const food = stats.getByTestId('net-production').locator('[data-resource="food_1"]');
+  await me.press(food.getByRole('button').first());
+  const flow = food.locator('[data-source="training"]');
+  await expect(flow).toContainText(fr ? 'Formation' : 'Training');
+  await wheelTo(flow);
+  await shot('07-ledger');
+
+  // A full day of lessons, then a daily count. Reading the map never grants
+  // a specialist. Wait until the count itself changes the big blue figures.
+  await expect.poll(async () => {
+    await fresh();
+    await me.openStats(lang);
+    return parseInt((await corner.locator('b').innerText()).trim(), 10);
+  }, { timeout: 90_000, intervals: [8000, 8000, 6000] }).toBeGreaterThan(0);
+  await expect(corner.locator('.trade-map__gain')).toContainText(fr ? /extraction \+\d/ : /mining \+\d/);
+  await expect(state).toContainText(fr ? /[1-9]\d*k sur .* formés/ : /[1-9]\d*k of .* trained/);
+  await me.showMap();
+  await shot('08-qualified');
+  await wheelTo(state);
+  await shot('09-count');
+  expect(errors).toEqual([]);
+}
+
 for (const [view, options] of Object.entries(views) as [View, (typeof views)[View]][]) {
   test.describe(view, () => {
     test.use({ ...options, contextOptions: { reducedMotion: 'reduce' } });
     test(`${view}: a captain sets the trades on the map`, ({ page }, info) => live(page, info, view));
+    for (const lang of ['en', 'fr'] as const) {
+      test(`empty store ${view} ${lang}`, ({ page }, info) => emptyStore(page, info, view, lang));
+    }
   });
 }

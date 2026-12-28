@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
+/** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29.1 | docs/BALANCE_LOG.md Round 53
  * @verifies docs/BACKLOG.md#O4-23 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/BALANCE_LOG.md Round 53 */
 import { expect, it } from 'vitest';
@@ -19,7 +21,7 @@ it('prices a real shift, counts lost jobs and measures recovery with and without
   const price = recover(origin, home, 2);
   expect(price.adults).toBeGreaterThan(0);
   expect(price.skills).toBeGreaterThanOrEqual(price.adults!);
-  expect(price.steelKg).toBeGreaterThan(0);
+  expect(price.rationKg).toBeGreaterThan(0);
   expect(recover(origin, home, 0).adults).toBeNull();
 });
 

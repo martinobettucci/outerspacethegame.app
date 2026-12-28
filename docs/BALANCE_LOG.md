@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
+<!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # BALANCE_LOG — simulated-campaign findings & applied patches
 
@@ -3229,3 +3230,63 @@ ask for 6.8 days and 204 T of ore besides the ore smelted. A first
 shipyard and its study compete for 60 T of that steel. The ranks cost
 enough to postpone while the player builds a fleet. No extra seed draw
 can break the chain or change an older discovery.
+
+## Round 70 — The extra ration at school (O2.54) [TUNE]
+
+Criteria set before measuring. Repeat the 60 days and 1,001 allocations of
+Round 50, with the same four lines and peak staffing. The best gain must exceed
+2 % and stay at or below 10 %, with no common winner. At the default class size
+an opening colony must keep feeding every people for at least 60 days. This
+covers the entire comparison, including the first cycle of classes and more
+than four times the 14-day employment grace. Use the opening provisions and
+one level-one farm without replenishing its ingredients. Check mixed colonies
+and the Forged on their own.
+
+From shared after building, run `node src/balance/trades.mjs`. Seed
+`balance-round-v1`, primary grants and the independent mix of peoples of
+`gen/spawn.ts`. Hold the census fixed as in Round 50. Take the first 128
+captains who can study and place housing and a farm with carbon left for at
+least one batch. The studies and placements use 53 T of carbon. Use one
+level-one farm making cultured meals, with the crew nearest its peak and the
+real shift and ingredients. Serve the residents during construction. Compare
+the civilian order with a full conversion to engineers, which fills every
+available class until the last. For the smaller grants, also take the first
+128 captains who can open housing, including grants at the minimum of 32 T
+before the split between peoples. Credit no harvest in this second test.
+
+Days to the first short ration or the first missing cells, minimum / median /
+maximum. Each run spends the actual grams of the course on top of residents'
+meals and cells. After the 60 days, the remaining stocks give the remaining
+days at the same census. The farm has exhausted its carbon by then.
+
+| Opening | Food, civilian | Food, training | Cells, civilian | Cells, training |
+|---|---:|---:|---:|---:|
+| One farm, 1–4 T harvested | 106.34 / 113.62 / 125.84 | 105.76 / 113.03 / 125.31 | 135.71 / 140 / 147 | 134.49 / 138.81 / 145.93 |
+| No harvest | 85.54 / 98.62 / 112.48 | 84.95 / 98.00 / 111.95 | 111.43 / 126.25 / 143.48 | 110.41 / 125.23 / 142.54 |
+
+All 191 adults finish by count 23. Water lasts at least 128.43 days in
+both arms. The full search also tests the first eligible opening, captain
+2, with 28.26 T of staple rations, 6.99 T of cultured meals, 1 T of cells,
+41 T of water and 3 T of carbon left. Housing opens before the first count.
+The other rows have housing from the start and ample provisions. The mixed
+medium world has 600 Human, 300 Vess and 300 Forged adults.
+
+As in Round 50, compare a fixed portfolio of 100 batches a day at peak
+staffing, allowing for the posts left empty. Count the farm's harvest only in
+the store. The four weights and the winning shares follow the same order as
+Round 50. The equal order gives each trade, including civilians, 20 %.
+The civilian result is 6,000 batches in every row.
+
+| World | Weights | Equal | Best | Winning shares | Best gain | Extra cost of winner, kg |
+|---|---|---:|---:|---|---:|---|
+| Opening with farm | 10/65/20/5 | 6162.58 | 6382.71 | 0/60/40/0 | 6.38 % | 169.333 staple, 33.6 cultured, 5.25 cells |
+| Starting, 191 | 10/65/20/5 | 6165.90 | 6390.51 | 0/60/40/0 | 6.51 % | 190 preserved |
+| Medium, 1200 | 55/20/15/10 | 6172.85 | 6341.88 | 60/40/0/0 | 5.70 % | 1200 preserved |
+| Old, 4000 | 10/5/30/55 | 6152.95 | 6350.97 | 0/0/40/60 | 5.85 % | 4000 preserved |
+| Mixed, 1200 | 55/20/15/10 | 6172.85 | 6341.88 | 60/40/0/0 | 5.70 % | 600 preserved, 240 cultured, 75 cells |
+| Forged, 4000 | 10/5/30/55 | 6152.95 | 6350.97 | 0/0/40/60 | 5.85 % | 1000 cells |
+
+The 6,006 allocations leave no common winner, including ties. Keep the
+extra ration at 1 kg of Human fine food and the class at 5 %. This study
+measures batches and stores at fixed population. Births, ageing, prices and
+later decisions of players are outside the comparison.

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 import { crewWords } from '../i18n/construction';
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
@@ -48,6 +49,7 @@ import { siteName } from '../i18n/genericMine';
 import { limitingText, ResourceLedger } from './ResourceLedger';
 import { WindowTabs } from './WindowTabs';
 import { ColonyPeoples, countsOf, weight } from './ColonyPeoples';
+import { SchoolForecast } from './SchoolReview';
 import { peopleLabels } from '../i18n/peopleLabels';
 import { StorageCurve } from './StorageCurve';
 import { ToneIcon } from './SurfaceNotes';
@@ -492,6 +494,7 @@ export function PlanetStats({
             ))}
           </section>
 
+          <SchoolForecast planet={planet} lang={lang} />
           <WindowTabs label={words.tabs} open={tab} choose={setTab} tabs={[
             { key: 'resources', label: words.tab.resources, icon: Package, content: resources },
             { key: 'population', label: words.tab.population, icon: Users, content: population },
