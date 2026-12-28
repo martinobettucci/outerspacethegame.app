@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/MANUAL_PLAN.md §10.165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
@@ -329,6 +330,7 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
         'diplomacy',
         'meeting',
         'deep space',
+        'table of exchange',
         'treaties',
         'alliances',
         'negotiation',
@@ -344,6 +346,7 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
         'diplomatie',
         'rendez-vous',
         'espace libre',
+        'table des échanges',
         'traités',
         'alliances',
         'négociation',

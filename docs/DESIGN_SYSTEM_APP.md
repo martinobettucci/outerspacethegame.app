@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
@@ -1775,6 +1776,7 @@ None since 2026-12-26.
 | Comms: Factions, with owner view, charter editor, invitation | Rail > Factions | diplomacy/Charters.tsx, Roster.tsx |
 | Comms: Charts | Comms > Charts | diplomacy/Charts.tsx, Report.tsx |
 | Comms: Access, with visitors, ports, gates, war and peace | Comms > Access | diplomacy/Access.tsx, Facilities.tsx |
+| Table of exchange, with its records and the receipt in a conversation (not yet opened on screen) | Comms > channel > Deep space meeting, both fleets docked | diplomacy/ExchangeTable.tsx, TableHolds.tsx, TableGoods.tsx |
 | Comms notices and delay banner | Comms after an action | diplomacy/Pieces.tsx |
 | Codex | Codex or ? | codex/Codex.tsx, HandbookMatches.tsx |
 | Bridge settings: Display and Commands | Ribbon > settings | access/BridgeAccess.tsx, BridgeCommands.tsx |
@@ -3277,3 +3279,52 @@ and retain the chart gestures without taking the page's scroll.
 **Reviews.** The review of a level names the plot that opens and the cells used before and after. The review of a dismantling names the plot that closes, the cells used after and the goods returned. When a building stands on that plot it says so and has no command.
 
 **Schemas.** The interface says « plan ». Its level is part of its name everywhere: L1 to L3 in English, N1 to N3 in French. Before a purchase, an unloading or a reading, one line says where the design can go here, one how many artificial plots are free, one what the copy teaches. A copy that teaches nothing new says it and has no command. In the tree a design read this way carries a mark with its limit and stays out of the count of the DNA.
+
+## 14.186 — The table of exchange (O3.16)
+
+One window of §14.95 over the meeting, opened by its amber key once both
+fleets are docked. The header names the other captain and the time left.
+
+**The table.** Two sides face each other: mine at the start, theirs at the
+end, with the same rows at the same height. Each side has its offer as
+pictures with a name and an amount, its value, and « fits » or what is
+missing. My holds lie below, ship by ship, over the full width. The other
+captain's side has no key and names no ship. An empty side says who can
+fill it.
+
+**Goods.** The picture is the one used everywhere else: resource, piece,
+unit, hull, or the face of a character. A whole piece goes on the table and
+comes off with one click, Enter or Space. A resource, several identical
+pieces and people open a small editor in place, with the amount, kg or T, and
+one key for everything. The cell in the hold stays where it is and shows
+what lies on the table, so the focus never drops. Removing from the offer
+moves the focus to the next good, then to the title of the offer.
+
+**What stays aboard.** Each ship ends with the things it cannot give, and why
+in one short line each. Only the owner has this list.
+
+**Agreement.** The footer holds one large key and one large plate, side by
+side at every width. My key is amber while it commits. Once given it is
+sunk, carries a check and says that a second press takes it back. The plate
+of the other captain has no raised edge: a check and « agrees », an empty
+ring and « has not agreed », or an empty chair and « away ». When I cannot
+agree the key says why under itself and takes no order.
+
+**Changes.** A lost agreement stands in an amber line above the table with
+its cause until the next agreement. A finished exchange stands in a blue line
+with what was given and received. Warnings for the way home name my ships
+and stop nothing. Each of these is announced once.
+
+**Readings.** The table is read every two seconds. Keys, fields and drafts keep their
+place and the scroll does not move. A lost connection keeps the last
+reading and says so. The end of the docking replaces the table with one line and the
+key back.
+
+**Widths.** Above 900 px the two offers face each other and the ships lie in
+two columns. Below, one column: my offer, theirs, my holds. The two halves
+of the footer stay side by side down to 390 px. Targets are 44 px,
+the main key 56 px. Whole words, no sideways scroll.
+
+**In the conversation.** The exchange takes the place of a message: a title,
+then given and received with pictures, names and amounts, and both values.
+The meeting window lists the earlier ones.

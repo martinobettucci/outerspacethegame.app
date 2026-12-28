@@ -14,7 +14,7 @@ const meeting = {
 } as Meeting;
 const pilots = ['a', 'b'].map((player_id, i): Side => ({
   meeting_id: 'm', player_id, passage: 'away', home_id: 'world-' + i, home_name: 'Home', blocked: false,
-  home_x: i * 20, home_y: 1, roster: [player_id + '-c', player_id + '-e'], clearance: null,
+  home_x: i * 20, home_y: 1, roster: [player_id + '-c', player_id + '-e'], clearance: null, seen_at: null,
 }));
 
 /** No escort survives. Both commanders have flown half the distance.

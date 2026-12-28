@@ -25,10 +25,12 @@ export function hearSignals(play: (key: EffectKey, pan: number) => void) {
   return () => window.removeEventListener(channel, receive);
 }
 
-/** Translate a **settled** command, never an optimistic button press.
+/** @spec docs/BACKLOG.md#O3-16 | docs/DAT.md §14.186
+ * The table of exchange repeats a sign of presence, and sounds its own orders.
+ * Translate a **settled** command, never an optimistic button press.
  * A GET error during polling cannot trigger a refusal cue. */
 export function orderCue(path: string, ok: boolean): EffectKey | null {
-  if (/^\/(auth|test)(\/|$)/.test(path) || /\/(read|seen|preview|quote|estimate)$/.test(path)) return null;
+  if (/^\/(auth|test)(\/|$)/.test(path) || /\/(read|seen|preview|quote|estimate|table)$/.test(path)) return null;
   if (!ok) return 'reject';
   if (/\/(land|dock-crusader|warehouse)$/.test(path)) return 'dock';
   if (/\/(move|undock|undock-crusader|send-probe|probes\/send|jump)$/.test(path)) return 'thrust';

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
@@ -75,6 +76,7 @@ export const HELP_TOPICS = {
   sales: { section: 'exchange', en: 'Listings and sealed bids', fr: 'Annonces et enchères sous pli fermé' },
   collect: { section: 'exchange', en: 'Collecting at the port', fr: 'Récupérer ses biens au port' },
   meetings: { section: 'diplomacy', en: 'Deep space meeting', fr: 'Rendez-vous en espace libre' },
+  table: { section: 'diplomacy', en: 'Table of exchange', fr: 'Table d’échange' },
   announcements: { section: 'exchange', en: 'Announcements', fr: 'Annonces' },
   positions: { section: 'exchange', en: 'Pool shares', fr: 'Parts du fonds' },
 } as const satisfies Record<string, { section: CodexSectionId; en: string; fr: string }>;

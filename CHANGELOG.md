@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 -->
+
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
@@ -37,6 +39,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Au rendez-vous, asseyez-vous à la table avec l’autre capitaine. Posez ressources, pièces, plans, véhicules, passagers ou personnages, lisez les deux offres et ce qui manque de place. Quand vous êtes tous deux d’accord, tout change de main d’un coup.
 
 - Construisez une terre artificielle au bord du rivage pour gagner une à trois parcelles selon la taille du monde. Lisez-y des plans que l’ADN de votre monde n’a pas et bâtissez-les sur ces parcelles. Sans piles, elles s’éteignent et rien n’est perdu.
 

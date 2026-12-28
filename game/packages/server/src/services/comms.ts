@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DIPLOMACY.md §1 | docs/SCHEMA.md §160 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§3 | docs/GAME_BOOK.md §4/§5/§23 | docs/DESIGN_GUIDE.md §15 | docs/MANUAL_PLAN.md §5. */
 import { notices } from '../messages/catalogue.js';
 import { retryStopped } from './orderTransaction.js';
-import { announcementLine, type AnnouncementQuote, MESSAGE_HISTORY, MESSAGE_MAX_CHARS, type HailKind, type SignalDesk, type Transmission } from '@atg/shared';
+import { announcementLine, exchangeFor, type AnnouncementQuote, MESSAGE_HISTORY, MESSAGE_MAX_CHARS, type HailKind, type SignalDesk, type Transmission } from '@atg/shared';
 import type pg from 'pg';
 import { CommandError } from './planets.js';
 import { visibleBodies } from './world.js';
@@ -194,6 +195,7 @@ async function requireMember(db: Db, playerId: string, channelId: string) {
 export function transmissions(rows: pg.QueryResultRow[]): Transmission[] {
   return rows.reverse().map((r) => ({
     ...(r.announcement && { announcement: r.announcement }),
+    ...(r.exchange && { exchange: exchangeFor(r.exchange, r.viewer) }),
     id: String(r.id), body: r.body, authorName: r.author_name, mine: r.mine,
     createdAt: new Date(r.created_at).toISOString(),
   }));
@@ -202,7 +204,7 @@ export function transmissions(rows: pg.QueryResultRow[]): Transmission[] {
 export async function listMessages(db: Db, playerId: string, channelId: string) {
   await requireMember(db, playerId, channelId);
   const { rows } = await db.query(
-    `SELECT m.id,m.body,m.announcement,m.created_at,p.display_name AS author_name,m.author=$2 AS mine
+    `SELECT m.id,m.body,m.announcement,m.exchange,$2::uuid AS viewer,m.created_at,p.display_name AS author_name,m.author=$2 AS mine
        FROM messages m JOIN players p ON p.id=m.author
       WHERE m.channel_id=$1 ORDER BY m.id DESC LIMIT $3`,
     [channelId, playerId, MESSAGE_HISTORY],

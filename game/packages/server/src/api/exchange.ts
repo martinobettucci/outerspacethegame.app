@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
+import { registerExchangeTable } from './exchangeTable.js';
 import { registerMeetings } from './meetings.js';
 import { registerAnnouncements } from './announcements.js';
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
@@ -86,6 +88,7 @@ export function registerExchangeRoutes(
 ) {
   registerAnnouncements(app, pool, requirePlayer, wrap);
   registerMeetings(app, pool, requirePlayer, wrap);
+  registerExchangeTable(app, pool, requirePlayer, wrap);
   app.get('/exchange/allowance', async (req,reply)=>{
     const player=await requirePlayer(req);
     if(!z.object({}).strict().safeParse(req.query).success)return invalid(reply);

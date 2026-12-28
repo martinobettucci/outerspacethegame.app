@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
@@ -815,7 +816,8 @@ it [TUNE]. Time lists the appointment.
 
 **Going.** Muster the commander and available independent ships together
 at one of your worlds. Each captain reviews and confirms departure separately.
-The ship list belongs to that captain. Read fuel and supplies aboard for
+The ship list belongs to that captain. Passengers may come along, a ground
+party may not. Read fuel and supplies aboard for
 the outward flight, wait and return. A shortage is a warning. A fleet
 unable to pay for departure waits for supplies. Ordinary ships still pay
 for their passage and take line stops. The commander enters open space
@@ -829,9 +831,59 @@ Only the two captains see who has docked. Either can turn home. At closure
 the commander comes home even without an escort, without the other captain
 or while its owner is away. An escort can change course as usual.
 
-### 13.2 Table and attack (O3.16 and O3.17, planned)
+### 13.2 The table of exchange (O3.16)
 
-**The table.** Both captains are present at the same time. Resources, items (accessories, ship parts, schemas, packed vehicles), people and characters can change hands, never whole ships. Residents need berths and food on the ship that takes them. Governors and assigned characters stay out. For each side the screen says « fits » or « short by 12 t », without showing the rest of the hold. Any change to an offer cancels both agreements. The exchange happens whole or not at all.
+**Opening.** The table opens while both fleets are docked at their agreed
+meeting, inside its window. Each captain sits down at it. A captain who
+closes the window or stops answering for 30 real seconds [TUNE] has left:
+agreements fall and neither sees the other's offer. A lost connection
+inside that time changes nothing. Offers come back without agreement when
+both sit again. The end of the docking ends the table. Nothing is held,
+before or after: goods stay in use until the exchange itself.
+
+**What can change hands.** From the docked ships of each captain:
+
+| Goods | Limits |
+|---|---|
+| Every resource | Up to the hold of one ship, in kg or T |
+| Freight items, accessories, ship parts, schemas with their level | Whole pieces, never a mounted one |
+| Packed ground units and packed vehicles, with their condition | In the hold, never those stored in a Crusader |
+| Passengers, by people and age | Their trades follow by the share of the group. Not those who leave to found a world, nor a ground party |
+| Characters without a post | Not under account lock, seal or sale |
+
+A ship, a governor, a character at a post, a crew, a mounted part, sealed
+freight and the stores of a Crusader stay aboard. The owner alone reads
+why, line by line. The crew of a hull is its exact minimum, so nobody in it
+is ever spare.
+
+**Agreeing.** Each captain fills only their own side and sees both. One
+large key gives agreement. The two agreements bear on the same revision.
+Any change to an offer cancels both. What leaves a hold, or the ship that
+carries it, leaves the table on its own and cancels both. A ship that
+arrives or goes does too. The screen says which of these happened. The
+second agreement checks everything again and moves all goods at once, or
+nothing.
+
+**Fitting.** Goods given first free their places. The server then looks for
+places in the docked ships of the captain who receives: one container for
+each started tonne of a resource, for each piece, and one, two or four for a
+vehicle. Passengers need seats on a civil hull that is empty or already carries
+people from the same world, without founding supplies. The fleet that takes
+them must also hold, in any of its docked ships, water, food and air for all
+its passengers until home, the goods received included. These supplies are
+checked, not taken, since passengers draw nothing in flight. Each captain reads for either side only « fits », or what
+is missing: « short by 12 T », « short of 3 berths ». A captain left without
+the fuel or crew supplies to go home is warned and may still agree.
+
+**Value.** Both sides show their reference value from the census in one unit,
+T of fuel cells, as advice. Passengers have none. An unequal exchange is allowed, without fee.
+The limits of §1 apply: a new account cannot receive more than its daily
+tonnage, and the first exchange ends the initial protection of both.
+
+**Trace.** The conversation keeps for each captain what was given and
+received, with the date and the two values. Nothing is public.
+
+### 13.3 Attack at the meeting (O3.17, planned)
 
 **The attack.** Either captain can attack instead, after a confirmation. This opens the assault for both. The commander ship attacked escapes home at once and is never lost: the cargo is what is at stake. Only the victim knows who attacked. There is no public record.
 
