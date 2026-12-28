@@ -24,11 +24,10 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/paced-rest-u/MISSION.md` | `paced-rest` (O5.29 : tous les autres travaux payés au fil de leur avancement, Rounds 77 à 79, migration 154) | lancement le 28/12 à 03:12 (charge prévue : 100 min, 6 % de la semaine Codex, 1 Go, essais unitaires ; bases et parcours par le coordinateur) |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/paced-rest-u/MISSION.md` | `paced-rest` (O5.29 : tous les autres travaux payés au fil de leur avancement, Rounds 77 à 79, migration 154) | coupé à 05 h 13 par la durée maximale du terminal du coordinateur, repris le 28/12 à 05:14 dans la même session (reste : suites serveur et client, livraison) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-serve-u/MISSION.md` | `ground-serve` (O4.23, première partie servie : ordres, horloge, règlement et vues privées de la prise d’un monde par le sol) | lancement le 28/12 à 04:06 (charge prévue : 120 min, 8 % de la semaine Codex, 1,5 Go ; essais en base par le coordinateur) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/crusader-deck-u/MISSION.md` | `crusader-deck` (O1.70, le Crusader montré comme une planète mobile, dans une vue à lui) | lancement le 28/12 à 04:53 (charge prévue : 120 min, 8 % de la semaine Codex, 1,5 Go ; parcours joués par le coordinateur) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/mine-moves-u/MISSION.md` | `mine-moves` (O1.91, deux bâtiments suivants : la mine et la ferme en mouvement, même moteur que la station de pompage) | lancement le 28/12 à 05:11 (charge prévue : 110 min, 7 % de la semaine Codex, 1,5 Go ; parcours filmés par le coordinateur) |
-| `scripts/opencode-sandbox`, DeepSeek V4.1 Flash | `.tmp/claude/grid-stable-u/MISSION.md` | `grid-stable` (essai d’index de `courseHazards.test.ts` instable selon les statistiques de la base) | lancement le 28/12 à 05:12, essai de retour de DeepSeek (charge prévue : 10 min, gratuit) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -275,6 +274,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `fuel-limits` (O3.9) | Astra 6.3, persistant | forfait Codex | 74 min | environ 5 % de la semaine | acceptée après retouche : trois essais en base corrigés, case trop haute sur téléphone |
 | 28/12 | `line-stops` (O2.47) | Astra 6.3, persistant | forfait Codex | 88 min | 5 % de semaine environ | acceptée, retouchée : croisement avec les limites de prix (O3.9), péage jamais vu, trois essais plus anciens |
 | 28/12 | `water-moves` (O1.91, station de pompage) | Astra 6.3, persistant | forfait Codex | 91 min | 5 % de semaine environ | acceptée ; le contrôle de service supposait une production nulle sans équipe, la règle existante laisse 12 % (O5.38) |
+| 28/12 | `grid-stable` (essai d’index instable) | DeepSeek V4.1 Flash | OpenCode | 1 min | gratuit | refus immédiat, limite gratuite encore atteinte à 05 h 14 ; travail à confier à Gemini |
 
 ## Preuves du coordinateur
 
