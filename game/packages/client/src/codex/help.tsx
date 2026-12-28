@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -51,6 +52,7 @@ export const HELP_TOPICS = {
   workshops: { section: 'crusader', en: 'Workshops on board', fr: 'Ateliers de bord' },
   hangar: { section: 'crusader', en: 'Plans, vehicles and probes on board', fr: 'Plans, véhicules et sondes à bord' },
   sky: { section: 'population', en: 'Hour and weather of a world', fr: 'Heure et météo d’un monde' },
+  ground: { section: 'combat', en: 'Landing party', fr: 'Groupe de débarquement' },
   units: { section: 'combat', en: 'Production and deployment', fr: 'Production et déploiement' },
   census: { section: 'exchange', en: 'Census', fr: 'Recensement' },
   recruit: { section: 'exchange', en: 'Recruitment', fr: 'Recrutement' },

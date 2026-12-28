@@ -1,12 +1,14 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
+/** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 */
 import { expect, it } from 'vitest';
 import { BUILD_FUEL_FRACTION, flightDrive, GEAR, HULLS, MIN_FLIGHT_PC, LANDING_SEATS, PROBE,
-  advanceTrades, BUILDINGS, landingCapacity, probeBuildCost, rollSize, tradeTargets, tradeCounts, TRADES, type Trades,
+  fitsInDocks, spaceportDocks, advanceTrades, BUILDINGS, landingCapacity, probeBuildCost, rollSize, tradeTargets, tradeCounts, TRADES, type Trades,
   type ResourceId } from '@atg/shared';
 import { STARTER_FUEL_U } from '../../src/gen/spawn.js';
 import { careers } from '../../src/db/proofIndustry.js';
-import { groundCruise, groundTank, groundDrill, groundSchool, groundCall, groundReserve } from '../../src/db/groundCourse.js';
+import { groundDeskCourse, groundCruise, groundTank, groundDrill, groundSchool, groundCall, groundReserve } from '../../src/db/groundCourse.js';
 
 it.each(['hot', 'cold', 'gas'])('pays both crossings from the same stock and a tanker, %s', engineType => {
   const civil = HULLS.civil_s, watch = HULLS.combat_m;
@@ -53,4 +55,45 @@ it('can pay for the two hulls, the larger tank, pad upgrades and tanker even aft
     const amount = (careers.combat.reserve[key] ?? 0) + (groundReserve[key] ?? 0);
     expect(amount,key).toBeGreaterThanOrEqual(bills.reduce((n,b) => n + (b[key] ?? 0),0));
   }
+});
+
+it('prepares two independent Civils with seats, recruits, materials and both berths for the played command',() => {
+  const {relief,first,reserve} = groundDeskCourse;
+  expect(fitsInDocks(['s','s','m'],spaceportDocks(2))).toBe(true);
+  for (const trades of [first,relief]) expect(rollSize(trades)).toBe(LANDING_SEATS.s);
+  let school:Trades = {target:groundSchool.velix};
+  for (let day=0;day<8;day++) school = advanceTrades(school,80,true,true).trades;
+  const available = tradeCounts(school.active,80);
+  for (const k of TRADES) expect(available[k],k).toBeGreaterThanOrEqual(first[k]+relief[k]);
+  const pad = BUILDINGS.probe_pad;
+  const ferry = [HULLS.civil_s.buildCost,GEAR[groundTank]!.fabricationCost,GEAR[groundTank]!.installCost];
+  const bills = [pad.placementCost,...pad.levelUpCost,HULLS.combat_m.buildCost,probeBuildCost(3),...ferry,...ferry];
+  for (const key of new Set(bills.flatMap(b => Object.keys(b) as ResourceId[]))) {
+    const budget = (careers.combat.reserve[key] ?? 0) + (reserve[key] ?? 0);
+    expect(budget,key).toBeGreaterThanOrEqual(bills.reduce((n,b) => n + (b[key] ?? 0),0));
+  }
+});
+
+it.each(['hot','cold','gas'])('brings both loaded ferries and their M to Rysh with one tanker, %s',engineType => {
+  const {units} = groundDeskCourse;
+  const distance = 218.5;
+  const drive = (used:number) => flightDrive({ hullCategory:'civil',hullSize:'s',engineType,
+    containers:HULLS.civil_s.containers,used,upgrades:{fuel:2},accessories:[],conversions:{} },0,false,86400000)!;
+  const empty = drive(0), loaded = drive(1);
+  const watch = HULLS.combat_m;
+  const birth = HULLS.civil_s.tankU * BUILD_FUEL_FRACTION;
+  const first = STARTER_FUEL_U - watch.tankU - PROBE.tankU * BUILD_FUEL_FRACTION - birth;
+  expect(first).toBeGreaterThan(birth);
+  expect(PROBE.maxHp).toBeGreaterThan(PROBE.scoopHullDamage * units.length);
+  const {station,meeting} = groundCruise({x:0,y:0},{x:-40,y:0});
+  const pump = (meeting.x-station.x)*PROBE.burnUPerPc;
+  const hop = meeting.x*empty.burnPerPc;
+  expect(watch.tankU).toBeGreaterThan(distance*watch.burnUPerPc);
+  for (const [i,fuel] of [first,birth].entries()) {
+    const supplied = Math.min(units[i]!,loaded.tank-fuel+hop);
+    expect(PROBE.tankU - pump - supplied).toBeGreaterThan(i ? 1 : pump+1);
+    expect(fuel+supplied-2*hop).toBeGreaterThan(distance*loaded.burnPerPc);
+  }
+  expect(distance / loaded.speed + 2).toBeLessThan(HULLS.civil_s.survivalCrewDays);
+  expect(distance / watch.speedPcPerDay + 2).toBeLessThan(watch.survivalCrewDays);
 });

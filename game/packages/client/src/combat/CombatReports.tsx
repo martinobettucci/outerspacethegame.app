@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
@@ -15,6 +16,9 @@ import { lineWords } from '../i18n/lineStops';
 import { useLanguage } from '../i18n/session';
 import {doctrineText} from './fleet/tacticsCopy';
 import { useCombatText } from './copy';
+import { GroundLink, GroundSignal, type GroundFeed } from './ground/GroundStation';
+import { activeFront } from './ground/model';
+import { useGroundText } from './ground/Readings';
 import { shotBill } from './Ammo';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/COMBAT.md §7 | docs/MANUAL_PLAN.md §5 */
 import { hazardReport } from '../i18n/hazardLabels';
@@ -23,27 +27,29 @@ import { localReport } from '../i18n/combatMail';
 import { EncounterStage } from './EncounterStage';
 import { replayEncounter } from './encounter';
 import { Operation, Readout, State } from './Instruments';
-import { mergeReports, useDefenseFeed, type Controls } from './useDefense';
+import { mergeReports, sessionDenied, useDefenseFeed, type Controls } from './useDefense';
 
 const pageSize = 40;
 
 export function GroundAlert({ report, open }: { report: CombatReport; open: () => void }) {
-  const { copy } = useCombatText();
+  const { t } = useGroundText();
   const receipt = localReport(report, useLanguage());
   return <button type="button" className="def-banner def-ground-alert" onClick={open}>
     <ShieldAlert size={18} aria-hidden />
     <strong role="status">{receipt.title}</strong>
-    <FileText size={17} aria-hidden />{copy.tabs.reports}
+    <ArrowRight size={17} aria-hidden />{t.open}
   </button>;
 }
 
-export function ReportDetail({ report, entries, choose, openShip }: {
+export function ReportDetail({ report, entries, choose, openShip, openGround }: {
+  openGround?: () => void;
   openShip?: () => void;
   report: CombatReport; entries: CombatReport[]; choose: (id: string) => void;
 }) {
   const {copy, format}=useCombatText();
   const fr = useLanguage()==='fr';
   const actions=doctrineText(fr);
+  const { t } = useGroundText();
   const hits=fr?{drive:'Repli retardé',guns:'Armement affaibli',sensors:'Visée perturbée',breach:'Soute touchée'}
     :{drive:'Escape delayed',guns:'Weapons impaired',sensors:'Aim disrupted',breach:'Hold hit'};
   const events = entries.filter((entry) => entry.incident === report.incident);
@@ -65,6 +71,9 @@ export function ReportDetail({ report, entries, choose, openShip }: {
     </div>
     <h2>{report.title}</h2>
     <p>{report.detail}</p>
+    {openGround && <button type="button" className="def-btn" onClick={openGround}>
+      {t.open} <ArrowRight size={17} aria-hidden/>
+    </button>}
     {openShip && <button type="button" className="def-btn" onClick={openShip}>
       {lineWords[fr ? 'fr' : 'en'].openShip} <ArrowRight size={17} aria-hidden />
     </button>}
@@ -128,14 +137,21 @@ export function ReportDetail({ report, entries, choose, openShip }: {
   </section>;
 }
 
-export function CombatReports({ board, revision, retry, controls, opened }: {
+export function CombatReports({ board, revision, retry, controls, opened, ground, openGround, loseSession, boardStale }: {
+  loseSession?:() => void; boardStale?:boolean;
+  ground?:GroundFeed;
+  openGround?:(id:string,report?:CombatReport) => void;
   opened?: CombatReport;
   board: CombatBoard; revision: number; retry: () => void; controls: Controls;
 }) {
   const lang = useLanguage();
-  const { setView } = useAppState();
+  const { setView, me } = useAppState();
+  const viewer = me?.player.id;
+  const { t } = useGroundText();
+  const assaults = ground?.value?.operations.filter(activeFront) ?? [];
+  const count = board.operations.length + assaults.length;
   const {copy, format}=useCombatText();
-  const feed = useDefenseFeed<CombatReport[]>('/combat/reports', revision, 4500);
+  const feed = useDefenseFeed<CombatReport[]>('/combat/reports', revision, 4500,viewer,loseSession);
   const [received, setEntries] = useState<CombatReport[]>([]);
   const entries = useMemo(() => received.map((r) => localReport(hazardReport(r, lang), lang)), [received, lang]);
   const [focus, choose] = useState(opened?.id);
@@ -161,16 +177,18 @@ export function CombatReports({ board, revision, retry, controls, opened }: {
     setBusy(true);
     setFailed(false);
     try {
-      const page = await call<CombatReport[]>('GET', '/combat/reports?before=' + last.id);
+      const page = await call<CombatReport[]>('GET', '/combat/reports?before=' + last.id,undefined,viewer);
       setEntries((items) => mergeReports(page, items));
       if (page.length < pageSize) setEnded(true);
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      if (sessionDenied(error)) loseSession?.();
+      else setFailed(true);
     } finally {
       fetching.current = false;
       setBusy(false);
     }
   }
+  if (ground?.denied || feed.denied) return <GroundSignal failure={t.session} retry={retry}/>;
   return <div className="def-grid def-reports">
     <section className="def-lane def-roster" aria-label={copy.history}>
       <h2 className="def-kicker"><FileText size={17} aria-hidden />{copy.logs} <b>{entries.length}</b></h2>
@@ -193,14 +211,18 @@ export function CombatReports({ board, revision, retry, controls, opened }: {
       </button>}
     </section>
     {selected ? <ReportDetail report={selected} entries={entries} choose={choose}
+      openGround={openGround && (selected.kind === 'ground' || ground?.value?.operations.some(f => f.id === selected.incident))
+        ? () => openGround(selected.incident,selected) : undefined}
       openShip={own && (() => setView({ kind: 'galaxy', shipId: own.id, bank: 'Flight' }))} />
       : <section className="def-lane def-cockpit">
         <State title={feed.error ?? (feed.value ? copy.absentReports : copy.loading)} icon={FileText}>{copy.reportHint}</State>
       </section>}
     <section className="def-lane def-right" aria-label={copy.activity}>
-      <h2 className="def-kicker"><Radar size={17} aria-hidden />{copy.activity} <b>{board.operations.length}</b></h2>
+      <h2 className="def-kicker"><Radar size={17} aria-hidden />{copy.activity} <b>{ground?.value ? count : '—'}</b></h2>
       {board.operations.map((hold) => <Operation key={hold.id} hold={hold} controls={controls} />)}
-      {!board.operations.length && <State icon={Radar} title={copy.noOperations} />}
+      {assaults.map(front => <GroundLink front={front} key={front.id} select={s => openGround?.(s.id)}/>)}
+      {(!ground?.value || ground.error) && <GroundSignal failure={ground?.error} retry={retry}/>}
+      {ground?.value && !ground.stale && !boardStale && !count && <State icon={Radar} title={copy.noOperations} />}
       <p className="def-hint">{copy.reportsNote}</p>
     </section>
   </div>;

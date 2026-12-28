@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DESIGN_SYSTEM_APP.md §14.135 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DAT.md §14.107 */
@@ -15,6 +16,7 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
+import { groundLabels } from '../i18n/groundLabels';
 import { formatWatch } from '../i18n/displayUnits';
 import { term, titleTerm } from '../i18n/catalogue';
 import { useLanguage } from '../i18n/session';
@@ -111,6 +113,7 @@ function messages(french: boolean) {
       contacts: 'Contacts',
       battles: french ? 'Combats' : 'Battles',
       garrison: french ? 'Garnison' : 'Garrison',
+      assaults: groundLabels(french?'fr':'en').tab,
       reports: french ? 'Rapports' : 'Reports',
     },
     refresh: french ? 'Actualiser la défense' : 'Refresh defense',
@@ -611,9 +614,7 @@ function messages(french: boolean) {
     availableToLoad: french ? 'Prêt au transfert' : 'Ready to transfer',
     returned: french ? 'Renvoyer au dépôt' : 'Return to storage',
     award: french ? 'Déployer depuis la réserve' : 'Deploy from reserve',
-    noOperations: french
-      ? 'Aucun abordage ni atterrissage forcé en cours.'
-      : 'No boarding or forced landing underway.',
+    noOperations: groundLabels(french?'fr':'en').noOperations,
     encounter: french ? 'Rencontre' : 'Encounter',
     inspector: french ? 'Inspection du modèle' : 'Model inspection',
     camera: french ? 'Caméra de rencontre' : 'Encounter camera',

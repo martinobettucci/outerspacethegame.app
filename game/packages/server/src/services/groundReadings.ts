@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 import {
-  emptyParty, landingCapacity, tradeCounts, type GroundContact, type GroundDesk, type GroundPost, type GroundReading,
+  emptyParty, groundDepartureLimit, landingCapacity, residentsOf, tradeCounts, type GroundContact, type GroundDesk, type GroundPost, type GroundReading,
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -10,6 +11,7 @@ import { fighters, hullRows, type Fighter } from './combatHulls.js';
 import { knownPriority, surveyed } from './groundAccess.js';
 import { noInstructions, readPosts, type Front, type Landing } from './groundStore.js';
 import { passengerFit } from './groundTravel.js';
+import { quayOpensAt, rateSql } from './serviceRates.js';
 import { CommandError } from './planets.js';
 
 /** Whitelist the projection. Every contact is from the survey, including
@@ -29,6 +31,7 @@ export function projectFront(player: string, front: Front, posts: GroundPost[], 
     roll:battle ? (attack ? battle.attacker : battle.defender) : emptyParty(),
     lost:battle ? (attack ? battle.attackDead : battle.defenceDead) : emptyParty(),
     priority, ...(order && {instructions:{call:order.call,leaflet:order.leaflet,priority}}),
+    ...(!attack && (front.phase === 'descent' || front.phase === 'fighting') && {callPending:!!front.command}),
     contacts:contacts.map(({id,key,level}) => {
       const p = known.get(id);
       return {id,key,level,control:p?.control ?? 0,lost:(attack ? p?.attackLost : p?.defenceLost) ?? 0,
@@ -77,19 +80,32 @@ export async function reviewCarrier(c: pg.PoolClient, player: string, craft: Fig
 export async function groundDesk(c: pg.PoolClient, player: string, at = Date.now()): Promise<GroundDesk> {
   const carriers: GroundDesk['carriers'] = [];
   const own = await hullRows(c,"s.owner_id=$1 AND s.hull_category='civil'",[player]);
-  for (const craft of await fighters(c,own,at)) {
-    carriers.push(await reviewCarrier(c,player,craft,at));
-  }
   const worlds: GroundDesk['worlds'] = [];
   const { rows } = await c.query(
     `SELECT b.id,b.x,b.y,b.name,b.population-b.pop_children-b.pop_seniors AS adults,b.trades,
+          b.pop_children,b.pop_seniors,b.peoples,
+          NOT b.awaiting_founders AND EXISTS (SELECT FROM buildings d WHERE d.body_id=b.id
+            AND d.key='spaceport' AND d.status='active') AS port,
+          ${rateSql('b','spaceport')} AS rate,b.config->'open_quays' AS opened,
           o.revision,o.instructions FROM bodies b LEFT JOIN ground_orders o ON o.body_id=b.id AND o.owner_id=$1
       WHERE b.owner_id=$1 AND b.body_type='planet' ORDER BY b.id`,[player]);
+  const ports = new Map(rows.map(w => [w.id,w]));
+  for (const craft of await fighters(c,own,at)) {
+    const s = craft.row;
+    const port = ports.get(s.docked_body_id);
+    const opens = port?.port && quayOpensAt({ ...s, quay_berth:port.opened?.[s.id] },port.rate,at);
+    const carrier = await reviewCarrier(c,player,craft,at);
+    if (opens) carrier.quayOpensAt = opens;
+    carriers.push(carrier);
+  }
   for (const world of rows) {
     const contacts = await surveyed(c,player,world.id,{x:world.x,y:world.y},true,at);
     const order = world.instructions ?? noInstructions();
     worlds.push({ bodyId:world.id,name:world.name,version:world.revision ?? 0,
       instructions:{...order,priority:knownPriority(order.priority,contacts)},
+      portLimit:world.port ? groundDepartureLimit(residentsOf({
+        children:world.pop_children, actives:world.adults, seniors:world.pop_seniors,
+      },world.peoples)) : null,
       available:tradeCounts(world.trades.active,world.adults), contacts });
   }
   return {nowMs:at,timeScale:config.TIME_SCALE,carriers,worlds,operations:await groundReadings(c,player,at)};

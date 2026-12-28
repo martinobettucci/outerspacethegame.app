@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/VEHICLE_FREIGHT.md | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -150,6 +151,8 @@ export function registerCombatRoutes(
   app.get('/combat', async (req, reply) => {
     const player = await requirePlayer(req);
     reply.header('Cache-Control', 'private, no-store');
+    if (req.headers['x-atg-viewer'] !== undefined && req.headers['x-atg-viewer'] !== player.id)
+      return reply.code(403).send({ error: 'session_changed' });
     return wrap(reply, () => readBoard(pool, (c) => combatBoard(c, player.id)));
   });
   app.get('/combat/world/:bodyId', async (req, reply) => {
@@ -164,6 +167,8 @@ export function registerCombatRoutes(
     const parsed = z.object({ before: z.string().regex(/^[1-9]\d{0,17}$/).optional() }).strict().safeParse(req.query);
     if (!parsed.success) return invalid(reply);
     reply.header('Cache-Control', 'private, no-store');
+    if (req.headers['x-atg-viewer'] !== undefined && req.headers['x-atg-viewer'] !== player.id)
+      return reply.code(403).send({ error: 'session_changed' });
     return wrap(reply, () => combatReports(pool, player.id, parsed.data.before));
   });
   app.post('/combat/orders', async (req, reply) => {

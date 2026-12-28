@@ -1,12 +1,15 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
+/** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/DAT.md §14.166 | docs/SCHEMA.md §155
  * @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§1, 5, 29–30 | docs/DESIGN_GUIDE.md §4.4 | docs/MANUAL_PLAN.md §10.146 */
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { partySize, type CombatReport, type GroundDesk, type GroundReading, type PartyReview } from '@atg/shared';
+import { partySize, quayWaitHours, type CombatReport, type GroundDesk, type GroundReading, type PartyReview } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
+import { gameDaysToRealMs } from '../../src/sim/lazy.js';
 import { createSession } from '../../src/services/sessions.js';
 import { createTestPool } from './helpers.js';
 import { district, ordered } from './groundFixtures.js';
@@ -35,7 +38,16 @@ it('takes a single reviewed manifest from the actual port and refuses a forged o
   const own = await session(a), foreign = await session(b);
   vi.spyOn(Date,'now').mockReturnValue(s.now);
   expect((await app.inject({method:'GET',url})).statusCode).toBe(401);
-  expect((await own.get(url,b)).statusCode).toBe(403);
+  for (const path of [url,'/combat','/combat/reports']) {
+    expect((await own.get(path,b)).statusCode).toBe(403);
+  }
+  const port = (await own.get()).json() as GroundDesk;
+  expect(port.worlds.find(w => w.bodyId === base)?.portLimit).toBeGreaterThanOrEqual(120);
+  expect(port.carriers.find(c => c.shipId === shipId)?.quayOpensAt).toBeUndefined();
+  const visitor = (await foreign.get()).json() as GroundDesk;
+  expect(visitor.worlds.some(w => w.bodyId === base)).toBe(false);
+  expect(visitor.worlds.every(w => w.portLimit === null)).toBe(true);
+  expect(visitor.carriers.some(c => c.shipId === shipId)).toBe(false);
   const before = await census(base);
   const form = {action:'review',draft:draft()};
   const bad = await own.post({...form,draft:{...form.draft,trades:{...form.draft.trades,soldier:1.5}}});
@@ -76,6 +88,30 @@ it('takes a single reviewed manifest from the actual port and refuses a forged o
   const bands = (peoples: Record<string,object>) => Object.fromEntries(Object.entries(peoples)
     .map(([people,counts]) => [people,{children:0,seniors:0,...counts}]));
   expect(bands(after!.peoples)).toEqual(bands(before!.peoples));
+});
+
+it('shows a real berth opening only to its owner and honours an already open quay',async () => {
+  const {s,a,b,base,shipId} = await district(pool);
+  const own = await session(a), foreign = await session(b);
+  const clock = vi.spyOn(Date,'now').mockReturnValue(s.now);
+  const rate = 0.5;
+  await pool.query('UPDATE bodies SET service_rates=$2 WHERE id=$1',[base,{spaceport:rate}]);
+  await pool.query('UPDATE ships SET docked_at=$2 WHERE id=$1',[shipId,new Date(s.now)]);
+  const at = Math.ceil(s.now + gameDaysToRealMs(quayWaitHours('m',rate) / 24,config.TIME_SCALE));
+  const read = async () => ((await own.get()).json() as GroundDesk).carriers.find(c => c.shipId === shipId);
+  expect((await read())?.quayOpensAt).toBe(at);
+  const outsider = await foreign.get();
+  expect(outsider.statusCode).toBe(200);
+  expect(outsider.body).not.toContain('quayOpensAt');
+  expect(outsider.body).not.toContain(shipId);
+  clock.mockReturnValue(at-1);
+  expect((await read())?.quayOpensAt).toBe(at);
+  await pool.query(`UPDATE bodies SET config=coalesce(config,'{}'::jsonb)||$2::jsonb WHERE id=$1`,
+    [base,{open_quays:{[shipId]:s.now}}]);
+  expect(await read()).not.toHaveProperty('quayOpensAt');
+  await pool.query(`UPDATE bodies SET config=config-'open_quays' WHERE id=$1`,[base]);
+  clock.mockReturnValue(at);
+  expect(await read()).not.toHaveProperty('quayOpensAt');
 });
 
 it('keeps the two versions, exact rolls, private gun and reports apart on authenticated requests', async () => {
@@ -125,14 +161,15 @@ it('keeps the two versions, exact rolls, private gun and reports apart on authen
   }
   expect((await attack.post(defend)).statusCode).toBe(404);
   expect((await defence.post(attackDraft)).statusCode).toBe(404);
-  expect(await get(defence)).toMatchObject({instructions:standing.instructions,version:0});
+  expect(await get(defence)).toMatchObject({instructions:standing.instructions,version:0,callPending:false});
   const blind = await get(attack);
   expect(blind).toMatchObject({side:'attack',version:0,priority:[],contacts:[]});
   expect(JSON.stringify(blind)).not.toContain(post);
+  expect(blind).not.toHaveProperty('callPending');
   expect((await defence.post(defend)).statusCode).toBe(200);
   expect(await get(attack)).toEqual(blind);
   const live = await get(defence);
-  expect(live).toMatchObject({instructions:defend.instructions,version:1});
+  expect(live).toMatchObject({instructions:defend.instructions,version:1,callPending:true});
   expect((await attack.post(attackDraft)).statusCode).toBe(200);
   expect((await attack.post(attackDraft)).statusCode).toBe(409);
   expect(await get(defence)).toEqual(live);
@@ -149,6 +186,9 @@ it('keeps the two versions, exact rolls, private gun and reports apart on authen
   expect(partySize(right.roll)).toBe(11);
   expect(left.instructions).toBeUndefined();
   expect(right.landings).toBeUndefined();
+  expect(left).not.toHaveProperty('callPending');
+  expect(right.callPending).toBe(false);
+  expect(right.instructions?.call).toEqual(defend.instructions.call);
   expect(JSON.stringify(right)).not.toContain(shipId);
   for (const side of [attack,defence,friend,stranger]) {
     const desk = await side.get(), board = await side.get('/combat'), reports = await side.get('/combat/reports');

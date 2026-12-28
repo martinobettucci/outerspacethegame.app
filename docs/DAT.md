@@ -1,6 +1,6 @@
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
-<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -3605,6 +3605,8 @@ outcomes. Both routes use private, non-cacheable responses. On the attacking
 side only, `actorId` identifies the M and each landing identifies its Civil.
 Match those IDs with the same captain's ships in `GET /combat` for current
 status, HP, mitigation, fuel and crew. No hull list is sent to the defender.
+Section 14.169 specifies the private port limits, the outstanding defence
+call and the checks on the bridge before a signature.
 
 `POST /combat/ground/orders` takes the following strict `GroundRequest`
 objects. IDs are UUIDs. A roll gives non-negative whole counts for
@@ -3701,3 +3703,44 @@ priorities vanish silently. The mailbox stores the projection at the edge,
 including the existing per-reader salvo receipts. No private link, opposing
 roll, eligible count, unobserved stock, presence or award clock goes to
 the other side. The alert uses the same localized receipt.
+
+## 14.169 — Ground command on the bridge (O4.23)
+
+**One reading per captain.** Defense reads the desk of §14.166, matching ships
+and targets by ID against the same captain's combat board. The ground list
+contains the live operations on both sides. A ground alert, an Operations
+key and a ground report open their own incident, even for an older outcome
+outside the desk. Use the single-operation route for a missing reading.
+Only a successful empty reading together with an empty combat list allows
+Reports to say there are no operations. Send the viewer on all these reads,
+including older reports, and on ground orders. Refuse a different session
+with 403. Discard private readings on loss of rights and late replies on a
+change of station, captain or order.
+
+The owner's trade census rounds the aggregate. It cannot say how many whole
+adults of each people can leave together. An owned world's `portLimit` is null
+without an active spaceport or before founding. Otherwise it gives the most
+whole adults who can leave after keeping the home reserve and a working adult.
+A Civil at its owner's quay can also give `quayOpensAt` in real milliseconds
+while the ordinary wait runs. These are limits from the same reading, never
+a reservation. Review and signature still recheck all conditions. A live
+defender alone receives `callPending`. The standing roll before touchdown
+and the last spent call afterwards are distinct from an order waiting for
+the next posting. No change of the other side's order affects a reading.
+
+**Commands.** Load by trade on an owned quay, optionally for a specific
+fighting front. Review both directions with the returned roll, daily needs,
+lost lessons, vacancies, adults left by trade and changes in net daily output.
+Only the reviewed ship and single-use receipt can sign. Fly in Fleet. Before
+landing identify the manifest, target, war, corridor ship, priorities and the
+Civil's own descent risk. A relief order uses its own transport and the open
+attack's version. Confirm withdrawal with the fate of people ashore.
+
+Standing instructions and the reply to a particular attack have independent
+versions. Copy the served instructions, changing only trades and priorities.
+After touchdown start additional calls empty unless replacing a waiting
+call. Keep input by viewer and subject in the open bridge, including an
+unfinished number. Never substitute a different ship, front or contact on a
+refresh. Re-read on refusal. A newer order or a change of meaning requires
+the player to compare and explicitly reuse the entry before signing again.
+Never replay an uncertain write. A completed operation is read-only.

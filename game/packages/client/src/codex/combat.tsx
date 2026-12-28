@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DESIGN_GUIDE.md §10.1.1 | docs/DAT.md §14.151 | docs/MANUAL_PLAN.md §10.130 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DESIGN_SYSTEM_APP.md §14.135 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 import { lineGuide } from '../i18n/lineStops';
-import { BPS_BASE, GROUND, HABITAT, LANDING_SEATS, DESCENT, COMBAT, percentSign, RARITY_TIER_INDEX } from '@atg/shared';
+import { groundManual } from '../i18n/groundManual';
+import { DESCENT, COMBAT, percentSign, RARITY_TIER_INDEX } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §5/§10.91 | docs/DAT.md §14.91 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -482,11 +484,8 @@ export function CombatBody() {
       <p>{fr
         ? `Au plus un tir par manche de ${COMBAT.roundSeconds} secondes de jeu : survol puis ${DESCENT.bands.length - 1} manches de descente. Le dernier tir perd ${pct(DESCENT.finalProtection)} de sa puissance. Le meilleur pilote en survol et le meilleur scientifique en descente évitent chacun jusqu’à ${pct(DESCENT.savingPerGrade * RARITY_TIER_INDEX.legendary)} des dégâts de leur phase. Aucun n’est requis. Si la coque cède, tous les occupants et tout le chargement sont perdus. Se poser ne suffit pas pour conquérir.`
         : `At most one shot every ${COMBAT.roundSeconds} game seconds: hover, then ${DESCENT.bands.length - 1} descent rounds. The last shot loses ${pct(DESCENT.finalProtection)} of its power. The best pilot in hover and scientist on descent each save up to ${pct(DESCENT.savingPerGrade * RARITY_TIER_INDEX.legendary)} of damage in their phase. Neither is required. A wreck takes everyone and everything aboard. Landing alone does not win the world.`}</p>
-      <h4>{c.groundParty}</h4>
-      <p>{c.groundLoad(sizes(LANDING_SEATS), LANDING_SEATS.s, HABITAT.leaveAtHome, GROUND.unprepared, DESCENT.armour)}</p>
-      <p>{c.groundPosts(pct(GROUND.threshold / BPS_BASE))}</p>
-      <p>{c.groundHold(r.occupationHours, GROUND.absentHours, GROUND.hours)}</p>
-      <p>{c.groundEnd(GROUND.restart)}</p>
+      <Passage topic="ground"/>
+      {groundManual(lang).map(([label,body]) => <p key={label}><strong>{label}</strong> · {body}</p>)}
       <p>{c.transfer}</p>
       <Rules
         pairs={[

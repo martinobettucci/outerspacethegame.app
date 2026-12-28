@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -35,14 +36,23 @@ function refusal(error: unknown, copy:typeof english.copy,write=false) {
   return copy===english.copy && err.message || copy.refused;
 }
 
+export function sessionDenied(error: unknown) {
+  return [401,403].includes((error as ApiError)?.status);
+}
+
 /** One active read per projection. Late responses from a previous world
  * or a previous order cannot replace the selection that followed it. */
-export function useDefenseFeed<T>(path: string | null, revision: number, interval: number) {
+export function useDefenseFeed<T>(path: string | null, revision: number, interval: number,
+  viewer?: string, loseSession?: () => void) {
   const {copy}=useCombatText();
   const [snapshot, setSnapshot] = useState<{ path: string; value: T; revision: number }>();
   const [problem, setProblem] = useState<{ path: string; error: unknown }>();
   useEffect(() => {
-    if (!path) return;
+    if (!path) {
+      setSnapshot(undefined);
+      setProblem(undefined);
+      return;
+    }
     let active = true;
     let timer: number | undefined;
     let reading = false;
@@ -51,14 +61,17 @@ export function useDefenseFeed<T>(path: string | null, revision: number, interva
       reading = true;
       window.clearTimeout(timer);
       try {
-        const value = await call<T>('GET', path);
+        const value = await call<T>('GET', path, undefined, viewer);
         if (!active) return;
         setSnapshot({ path, value, revision });
         setProblem(undefined);
       } catch (error) {
         if (active) {
           setProblem({ path, error });
-          if ([401,403,404].includes((error as ApiError)?.status)) setSnapshot(undefined);
+          if (sessionDenied(error)) {
+            setSnapshot(undefined);
+            loseSession?.();
+          } else if ((error as ApiError)?.status === 404) setSnapshot(undefined);
         }
       } finally {
         reading = false;
@@ -76,8 +89,9 @@ export function useDefenseFeed<T>(path: string | null, revision: number, interva
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', visible);
     };
-  }, [path, revision, interval]);
+  }, [path, revision, interval, viewer, loseSession]);
   return {
+    denied: problem?.path === path && sessionDenied(problem?.error),
     value: snapshot && snapshot.path === path ? snapshot.value : null,
     error: problem && problem.path === path ? refusal(problem.error, copy) : null,
     stale: !snapshot || snapshot.path !== path || snapshot.revision !== revision || problem?.path === path,

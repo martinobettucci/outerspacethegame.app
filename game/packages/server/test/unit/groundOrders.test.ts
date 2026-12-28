@@ -1,12 +1,14 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
+/** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @verifies docs/BACKLOG.md#O4-23 | docs/DAT.md §§14.141, 14.166 | docs/COMBAT.md §29.6 */
 import { expect, it } from 'vitest';
-import { emptyParty, tradeCounts, type GroundPost } from '@atg/shared';
+import { emptyParty, HABITAT, tradeCounts, type GroundPost } from '@atg/shared';
 import { actorReason } from '../../src/services/combatOperations.js';
 import { groundSchema } from '../../src/api/ground.js';
 import type pg from 'pg';
 import type { Fighter } from '../../src/services/combatHulls.js';
-import { projectFront, reviewCarrier } from '../../src/services/groundReadings.js';
+import { groundDesk, projectFront, reviewCarrier } from '../../src/services/groundReadings.js';
 import type { Front } from '../../src/services/groundStore.js';
 
 const id = '1c23ea76-a2c2-48ce-bbc2-ad8d23a3dfc5';
@@ -40,6 +42,12 @@ it('never projects an opponent, private clock, hidden site, count, instruction o
   expect(d).not.toHaveProperty('actorId');
   expect(a.version).toBe(3);
   expect(d.version).toBe(17);
+  expect(d.callPending).toBe(true);
+  expect(a).not.toHaveProperty('callPending');
+  const spent = see('owner',{ ...operation, command:null })!;
+  expect(spent.callPending).toBe(false);
+  expect(spent.instructions?.call).toEqual(defender.trades);
+  expect(see('owner',{...operation,phase:'repelled'})).not.toHaveProperty('callPending');
   expect(a.roll).toEqual(attacker);
   expect(d.roll).toEqual(defender);
   expect(a.priority).toEqual(['front']);
@@ -48,6 +56,7 @@ it('never projects an opponent, private clock, hidden site, count, instruction o
   const before = { ...operation,battle:null,phase:'descent' as const,command:null,
     standing:{call:defender.trades,priority:['front'],leaflet:'accept' as const} };
   expect(see('owner',before)!.instructions).toEqual(before.standing);
+  expect(see('owner',before)!.callPending).toBe(false);
   expect(see('captain',before)!.instructions).toBeUndefined();
   expect(see('guest')).toBeUndefined();
   expect(see('stranger')).toBeUndefined();
@@ -89,4 +98,38 @@ it('rejects a dead occupier before it can commit a party or declare war, even be
   expect(reason({ ...vessel, hp:0 })).toBeTruthy();
   expect(reason({ ...vessel, row:{ ...vessel.row, survival_as_of:new Date(1),
     survival_watch:{ human:3, forged:0, vess:0 }, survival:{ water:0, food_2:0 } } })).toBeTruthy();
+});
+
+it('reads the private limit and the opening of this stay only, even when a Civil is at a foreign port', async () => {
+  const birth = 10_000, now = birth + 1;
+  const ferry = {id,owner_id:'captain',name:'Morning Ferry',hull_category:'civil',hull_size:'s',x:1,y:0,
+    status:'docked',docked_body_id:'home',docked_at:new Date(birth),crew:1,members:[],fuel:{hot:12},engine_type:'hot',hp:50};
+  const colony = {id:'home',name:'Velix',x:1,y:0,port:true,rate:0.5,
+    adults:25.8,pop_children:HABITAT.leaveAtHome,pop_seniors:0,trades:{active:{}},
+    peoples:{forged:{actives:8.9},vess:{actives:8.95}}};
+  async function read(berth?:number,port=true) {
+    const source = {query:async (sql:string,params:unknown[]) => {
+      if (sql.includes("s.owner_id=$1 AND s.hull_category='civil'")) {
+        expect(params).toEqual(['captain']);
+        return {rows:[{...ferry},{...ferry,id:'abroad',docked_body_id:'other'}]};
+      }
+      if (sql.includes('LEFT JOIN ground_orders o')) {
+        expect(sql).toContain('WHERE b.owner_id=$1');
+        expect(params).toEqual(['captain']);
+        return {rows:[{...colony,port,opened:{[id]:berth,wrong:birth}}]};
+      }
+      return {rows:[]};
+    }} as unknown as pg.PoolClient;
+    return groundDesk(source,'captain',now);
+  }
+  const timed = await read(birth-1);
+  expect(timed.carriers[0]?.quayOpensAt).toBeGreaterThan(now);
+  expect(timed.carriers[1]).not.toHaveProperty('quayOpensAt');
+  expect(timed.worlds[0]?.portLimit).toBe(23);
+  expect(JSON.stringify(timed)).not.toMatch(/opened|wrong|peoples|docked_at/);
+  const served = await read(birth);
+  expect(served.carriers[0]).not.toHaveProperty('quayOpensAt');
+  const inactive = await read(undefined,false);
+  expect(inactive.worlds[0]?.portLimit).toBeNull();
+  expect(inactive.carriers[0]).not.toHaveProperty('quayOpensAt');
 });

@@ -2,7 +2,7 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
-<!-- @spec docs/BACKLOG.md#O4-23 | docs/DAT.md §14.166 | docs/MANUAL_PLAN.md §10.146 -->
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
 <!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -720,6 +720,7 @@ asset leaves the development universe.
   |---|---|---|---|
   | `occupation` | 600 | occupation.play.ts, landing.play.ts | the review of an unknown approach (landing), a forced landing held for a day, the captured reserve, the founder's claims |
   | `ground` | 1 | groundAssault.play.ts | Battalion’s Civil party ashore against Ringwright on Rysh, both private alerts and the rules of the hold in the Codex |
+  | `ground desk` | 1200 | groundDesk.play.ts | embark, return, embark again, cross the sector, land, answer, redirect, reinforce and withdraw from two bridges |
   | `raider` | 120 | boarding.play.ts | a defenceless hull that changes fleet after two hours |
   | `raider` | 120 | wreck.play.ts | a destroyed hull, its debris and the steel made from them |
   | `council` | 1 | voices.play.ts, specialities.play.ts, characterFaces.play.ts | the same building order with no voice, then one to four; the cards of the recruits and the time of a building before and after one appointment; the gender of a character in the words and the picture of each screen, one copy of the base per view |
@@ -731,6 +732,18 @@ asset leaves the development universe.
   captains join an operation in progress. Use a copy per visit and play
   within one game day. The Civil has met a tanker on the way and already
   put the party ashore. Both captains can read Defense and Reports.
+
+  For the ground commands, use `prepareCareer.ts conquest ground desk`
+  at `TIME_SCALE=1200` and start `proof/groundDesk.play.ts` immediately
+  at that speed. Prepare a fresh local career for each language and view
+  listed below. Two fitted Civils meet a tanker separately. Comet Watch and
+  Evening Ferry are on their way. Morning Ferry waits at Velix. In Defense
+  open Assaults and select it. Review and confirm the party, return it,
+  embark again and use Open in Fleet to provision it and set course for Rysh.
+  Allow about twelve minutes for the flight. While it flies, the owner of
+  Rysh saves standing orders. The Velix telescope supplies the survey.
+  Check the alert, the Operations list, the two sides' private readings and
+  the final report. The campaign entry lists all six visits.
 
   For `posts`, keep a fresh copy for each appointment. Choose `ATG_PROOF_LANG=en` or
   `ATG_PROOF_LANG=fr` for each of the three views (wide, `ATG_SMALL_VIEW=1`,

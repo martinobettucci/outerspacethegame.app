@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O1-73 | docs/DESIGN_SYSTEM_APP.md §14.103 | docs/DAT.md §14.92 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
@@ -33,19 +34,22 @@ import {
 } from 'react';
 import { api, type Me } from './api.js';
 import type { Bank } from './i18n/banks';
+import type { Entry } from './combat/ground/model';
 
 export type View =
   | { kind: 'galaxy'; fleet?: boolean; formations?: boolean; reinforce?: string; vengeance?: string; shipId?: string; bank?: Bank; bodyId?: string; deck?: 'fleet' | 'chart' | 'back' }
   | { kind: 'planet'; planetId: string; guide?:'telescope'|'curve'|'farm'|'mine'|'home'|'probe_pad'|'crew' }
   | { kind:'registry'; world?:string; custody?:boolean; subject?:string; drawer?:'ship'|'unit'|'world' }
   | { kind: 'comms'; tab?: 'signals' | 'tables' | 'charters' | 'charts' | 'access'; bodyId?: string }
-  | { kind: 'combat'; unitId?:string; shipId?: string; bodyId?: string; tab?: 'contacts' | 'garrison' | 'reports' | 'battles'; battleId?:string }
+  | { kind: 'combat'; unitId?:string; shipId?: string; bodyId?: string; tab?: 'contacts' | 'garrison' | 'reports' | 'battles' | 'assaults'; battleId?:string }
   | { kind: 'market'; tab?: 'recruit'; returnShipId?: string }
   | { kind: 'bourse' }
   /** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 — a free world and its ruins, read only. */
   | { kind: 'ruins'; bodyId: string };
 
 interface AppState {
+  /** In this bridge only. Keys include the viewer, world, ship or operation. */
+  groundEntries: Map<string,Entry>;
   me: Me | null;
   authChecked: boolean;
   view: View;
@@ -60,6 +64,7 @@ const Ctx = createContext<AppState | null>(null);
 export const ACCOUNT_WATCH_MS = 5_000;
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
+  const [groundEntries] = useState(() => new Map<string,Entry>());
   const [me, setMe] = useState<Me | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [view, setView] = useState<View>({ kind: 'galaxy' });
@@ -106,14 +111,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await api.logout();
+    groundEntries.clear();
     ++refreshVersion.current
     setMe(null);
     setView({ kind: 'galaxy' });
-  }, []);
+  }, [groundEntries]);
 
   const value = useMemo(
-    () => ({ me, authChecked, view, setView, refreshMe, logout }),
-    [me, authChecked, view, refreshMe, logout],
+    () => ({ me, authChecked, view, setView, refreshMe, logout, groundEntries }),
+    [me, authChecked, view, refreshMe, logout, groundEntries],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

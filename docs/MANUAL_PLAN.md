@@ -1,6 +1,6 @@
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
-<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -1237,4 +1237,17 @@ from the shared rules. Explain standing instructions and the cost in working
 adults, relief, a site lost and won back, the fate of survivors and reopening.
 Reports and the alarm use the bridge language. Show a site name only when
 visible. Never turn an alert into a count of the eligible sites or a reading
-of the other commander's order. Controls for the new orders follow separately.
+of the other commander's order. The controls are in §10.149.
+
+## 10.149 — Commanding a ground assault (O4.23)
+
+Defense and conquest, Landing party. Lead from Assaults to a Civil or an
+owned world and from a ground alert, Operations or a receipt to the right
+fight. Explain the five trades, whole thousands, port and ship limits,
+review, confirmation, return and the ordinary flight. Distinguish the Civil's
+risk from the M's duty, the declaration of war and the ordinary Force landing.
+Teach the survey, selection and order of sites, both inclusive tests, the
+reader's roll, losses and the next game hour. Explain a standing call,
+a live first call, replacing a pending call, extra residents after touchdown
+and the two protection rules. Cover relief, withdrawal, a refusal and reuse
+after a new reading. Use shared values throughout. Leave unknowns unknown.
