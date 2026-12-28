@@ -12724,4 +12724,3 @@ O3.15 stays open for the 18 database cases at ×1 and ×3600, including
 the return of migration 161 and database timings, the six played visits
 with picture review, and the full campaign. The table and the attack
 remain separate units.
-
