@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
@@ -20,7 +21,8 @@ import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { nameCanvas } from '../i18n/canvasNames';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { useAudio } from '../audio/useAudio';
-import { berthedNoise, garrisonNoise, localIndustry } from '../audio/locations';
+import { settlementNoise } from '../audio/civicSound';
+import { berthedNoise, garrisonNoise, localIndustry, project } from '../audio/locations';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
@@ -103,6 +105,7 @@ export function ColonyBoard(props: BoardProps) {
   const parcelRadar = useRef<HTMLElement>(null);
   const surface = useRef<ReturnType<typeof createSurface> | null>(null);
   const refreshSound = useRef<() => void>();
+  const followsParts = useRef(false);
   const latest = useRef(props);
   latest.current = props;
   const { planet, card, selected, craft } = props;
@@ -135,6 +138,7 @@ export function ColonyBoard(props: BoardProps) {
         const live = createSurface(host, initial, {
           drives: latest.current.drives,
           sound: () => refreshSound.current?.(),
+          followsParts: () => followsParts.current,
           speed: () => latest.current.scale,
           flash: (id, at, storm) => manager.flash(id, at, storm),
           aim: setTarget,
@@ -199,8 +203,10 @@ export function ColonyBoard(props: BoardProps) {
   useEffect(() => {
     const layer = mount.current;
     if (!layer) return;
+    let lastWork: boolean | undefined;
     const place = () => {
-      const { sources, working } = localIndustry(
+      const live = surface.current, zoom = pose.zoom * 1.38;
+      const { sources, contacts, working, follow } = localIndustry(
         planet,
         positions,
         layer.clientWidth,
@@ -208,20 +214,28 @@ export function ColonyBoard(props: BoardProps) {
         selected,
         Date.now(),
         props.scale,
-        id => props.drives?.get(id),
+        id => (props.drives ?? live?.drives)?.get(id),
+        live && !props.covered && !error ? { zoom, project: live.projectPart } : undefined,
       );
       // @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2
       sources.push(
         ...garrisonNoise(planet.groundUnits ?? [], posts, layer.clientWidth, layer.clientHeight),
         ...berthedNoise(craft ? [...craft.ground, ...craft.docked] : [], moored, layer.clientWidth, layer.clientHeight),
       );
-      manager.listener.field(layer, sources, pose.zoom * 1.38);
-      manager.action.visible(layer, working ? 'work' : null);
+      followsParts.current = follow;
+      const deck = planet.civil?.artificial ? live?.deck() : null;
+      const position = (p: { x: number; y: number }) => project(p, layer.clientWidth, layer.clientHeight);
+      if (!props.covered && !error)
+        sources.push(...settlementNoise(planet, dome && position(dome),
+          deck ? { ...deck, centre: position(deck.centre) } : null, zoom));
+      manager.listener.field(layer, sources, zoom, 0, false, contacts);
+      if (working !== lastWork) manager.action.visible(layer, working ? 'work' : null);
+      lastWork = working;
     };
     refreshSound.current = place;
     place();
-    return () => { refreshSound.current = undefined; };
-  }, [manager, planet, pose, positions, posts, moored, craft, selected, props.scale, props.drives]);
+    return () => { refreshSound.current = undefined; followsParts.current = false; };
+  }, [manager, planet, pose, positions, posts, moored, craft, selected, props.scale, props.drives, props.covered, dome, error]);
   useEffect(() => {
     const layer = mount.current;
     return () => {

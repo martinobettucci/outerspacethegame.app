@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
-import { AUDIO_TAKE_COUNT, isRoomLoop, recordingBank, recordingSources, type RecordedCue } from '@atg/shared';
+import { AUDIO_TAKE_COUNT, MACHINE_HIT_FILES, isRoomLoop, recordingBank, recordingSources, type RecordedCue } from '@atg/shared';
 import type { CueBag } from './cueBag';
 import { weldLoop } from './lab/weldLoop';
 /** Constrain decoded seconds, not the size of compressed network responses.
@@ -106,7 +107,8 @@ export class SoundLibrary {
         if (signal.aborted) return null;
         const buf = await this.ctx.decodeAudioData(bytes);
         if (signal.aborted) return null;
-        if (/\/audio\/(ambience|machine|environment|sky)\/(?!thunder-)/.test(path) || isRoomLoop(path.replace(/^\/audio\/|\.\w+$/g, ''))) {
+        const file = path.replace(/^\/audio\/|\.\w+$/g, '');
+        if (isRoomLoop(file) || (/^(ambience|machine|environment|sky)\/(?!thunder-)/.test(file) && !MACHINE_HIT_FILES.includes(file))) {
           const data = Array.from({ length: buf.numberOfChannels }, (_, index) =>
             buf.getChannelData(index),
           );

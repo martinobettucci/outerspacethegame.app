@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 // findSource.ts
 //
@@ -346,7 +347,7 @@ function spectrumOf(
 }
 
 /** In-place iterative radix-2 FFT. Size must be a power of two. */
-function createFft(size: number): Fft {
+export function createFft(size: number): Fft {
   const cos = new Float64Array(size / 2);
   const sin = new Float64Array(size / 2);
   for (let i = 0; i < size / 2; i++) {

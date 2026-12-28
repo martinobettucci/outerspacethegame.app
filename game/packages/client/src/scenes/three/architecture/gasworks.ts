@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 import { paint as p, TAU, type Atelier, type XYZ } from '../atelier';
 import { gasBay, gasDraw } from './handoff';
@@ -131,6 +132,13 @@ function compressor(line: ProductionLine, x: number, second: boolean, close: boo
   });
 }
 
+export function relief(time: number, engaged: number, i: number, plume: boolean) {
+  const t = (time/2.5 + (i === 2 ? .5 : i * .12)) % 1;
+  const u = (t - (plume ? .13 : 0)) / (plume ? .54 : .31);
+  const k = engaged * ease(u * 3) * ease((1-u)*2);
+  return { u, k };
+}
+
 function vents(line: ProductionLine) {
   const a = line.kit;
   line.fixed('relief', () => {
@@ -166,9 +174,7 @@ function vents(line: ProductionLine) {
       line.move('relief/' + (plume ? 'vapour' : 'flare') + i,
         { kind: 'travel', low: [0,0,0], high: [0,plume ? .07 : 0,0] },
         (joint, q) => {
-          const t = (q.time/2.5 + (i === 2 ? .5 : i * .12)) % 1;
-          const u = (t - (plume ? .13 : 0)) / (plume ? .54 : .31);
-          const k = q.engaged * ease(u * 3) * ease((1-u)*2);
+          const { u, k } = relief(q.time, q.engaged, i, plume);
           joint.transform(x*(1-k), y*(1-k) + (plume ? ease(u)*.07 : 0), .18*(1-k), k);
         }, () => a.as('detail', () => a.drum(plume ? p.ice : p.amber,
           [x,y+(plume ? .011 : .019),.18], plume ? .013 : .016, plume ? .022 : .038, plume ? .018 : .002, 7, undefined, true)));

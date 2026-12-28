@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import { Box3, Vector3 } from 'three';
@@ -58,7 +59,7 @@ function strides(progress: number, marks: number, length: number) {
   const before = Math.max(0, index - 1), after = Math.min(marks, index + 1);
   const ahead = before + ease(t) * (after - before);
   const stride = length / marks, swing = (ahead - index) * stride / 2;
-  return { travel: (ahead + index) * stride / 2, side: index % 2 ? -1 : 1,
+  return { step, travel: (ahead + index) * stride / 2, side: index % 2 ? -1 : 1,
     swing, lift: .005 * Math.sin(Math.PI * t) ** 2 };
 }
 
@@ -70,7 +71,11 @@ export function rounds(time: number) {
   const yaw = quarter * (1 - ease(u - 1) + ease(u - 11));
   // Face the ladder to read the head of the gauge, then turn to return.
   const heading = back ? quarter + 2 * quarter * ease(t - 24) - quarter * ease(t - 36) - quarter * ease(t - 46) : yaw;
-  return { ...step, x: first ? start + step.travel : turn,
+  // One new foot on the deck at each whole stride, including the last
+  // half step at a turn. Count in travel order on the way home too.
+  const forward = (first ? 0 : 19) + step.step;
+  const landings = 72 * Math.floor(time / 48) + Math.floor(back ? 72 - forward : forward);
+  return { ...step, landings, x: first ? start + step.travel : turn,
     z: first ? front : front - step.travel, yaw: heading, back };
 }
 

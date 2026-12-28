@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
@@ -15,6 +16,7 @@ import {
   type Voice,
 } from '@atg/shared';
 import { aimMix, type LocalSound } from './aimMix';
+import { crossings, type Contact, type ContactSink } from './machineContacts';
 import { LocalStage } from './localStage';
 import { shipped } from './roomRack';
 import type { SoundLibrary } from './soundLibrary';
@@ -32,7 +34,7 @@ export interface Actor {
   actor: ActorSound;
   voice?: Voice | null;
 }
-type Frame = { points: readonly Emission[]; zoom: number; priority: number; inspecting: boolean };
+type Frame = { owner: object; contacts: readonly Contact[]; points: readonly Emission[]; zoom: number; priority: number; inspecting: boolean };
 /** The voices of one view as they are played, and how close the closest is. */
 export function hearing(
   points: readonly Emission[],
@@ -64,6 +66,7 @@ export class ListeningDesk {
   constructor(
     private changed: () => void,
     private nearby: (near: number) => void = () => {},
+    private strikes?: ContactSink,
   ) {}
   attach(ctx: AudioContext, bus: AudioNode, library: SoundLibrary) {
     this.stage = new LocalStage(
@@ -74,8 +77,10 @@ export class ListeningDesk {
       () => this.render(),
     );
   }
-  field(owner: object, points: readonly Emission[], zoom: number, priority = 0, inspecting = false) {
-    const value = { points, zoom, priority, inspecting };
+  field(owner: object, points: readonly Emission[], zoom: number, priority = 0, inspecting = false,
+    contacts: readonly Contact[] = []) {
+    const visible = contacts.filter(p => Math.abs(p.x) < 1 && Math.abs(p.y) < 1 && p.power > 0);
+    const value = { owner, points, zoom, priority, inspecting, contacts: visible };
     this.frames.set(owner, value);
     this.focus();
   }
@@ -106,7 +111,14 @@ export class ListeningDesk {
     let next: Frame | undefined;
     for (const frame of this.frames.values()) if (!next || frame.priority >= next.priority) next = frame;
     if (next === this.active) return;
+    const prior = this.active;
     this.active = next;
+    if (this.live && this.strikes) {
+      const same = prior?.owner === next?.owner;
+      if (!same && prior) this.strikes.stop();
+      if (next?.contacts.length)
+        crossings(this.strikes, same && prior ? prior.contacts : [], next.contacts, next.zoom, next.inspecting);
+    }
     const keys = new Set<BuildingKey>();
     for (const p of next?.points ?? []) if (isSiteSound(p.clip)) keys.add(p.clip);
     const nextKeys = [...keys].sort().slice(0, AMBIENCE_MAX_VOICES);
@@ -122,8 +134,13 @@ export class ListeningDesk {
     if (!play) {
       this.currents.clear();
       this.stage?.stop();
+      this.strikes?.stop();
       this.tell(0);
-    } else this.render();
+    } else {
+      const active = this.active;
+      if (active && this.strikes) crossings(this.strikes, [], active.contacts, active.zoom, active.inspecting);
+      this.render();
+    }
   }
   private render() {
     if (!this.live || !this.stage) return;
@@ -140,6 +157,7 @@ export class ListeningDesk {
     this.nearby(near);
   }
   dispose() {
+    this.strikes?.stop();
     this.stage?.dispose();
     this.stage = undefined;
     this.frames.clear();

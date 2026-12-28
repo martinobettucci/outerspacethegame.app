@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import type { Chorus } from './chorus';
@@ -129,11 +130,15 @@ export function weighLine(m: Matter, root: T.Group, heard: Chorus, lit: boolean)
     for (const roller of bank) roller.rotation.z = -(p.x - from) / radius;
     const at = [scale, p.head, z] as const;
     const speed = heard.speed('cable', p.head);
+    const travel = heard.speed('roller-bed', p.x);
+    const weighed = heard.passes('top', p.bottom, deck + 1.15);
     const lock = heard.passes('grip', p.locked ? 1 : 0, 1);
     const landed = heard.passes('bed', p.bottom === deck ? 1 : 0, 1);
     const release = heard.passes('free', p.locked ? 0 : 1, 1);
     if (!running || dt <= 0) return;
     heard.motor('weigh', 'room/hoist', [scale, winch, z], speed, 1.15, 0.58);
+    heard.motor('rollers', 'room/rollers', [p.x, deck - radius, z], travel, 1.6, .65);
+    if (weighed) heard.strike('scale', [scale, dial, z + 1.1]);
     if (lock) heard.strike('hook', at);
     if (landed) heard.strike('rest', [scale, deck, z]);
     if (release) heard.strike('release', at);

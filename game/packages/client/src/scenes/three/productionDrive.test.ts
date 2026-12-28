@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 import { describe, expect, it } from 'vitest';
@@ -75,9 +77,14 @@ it.each([1, 3600])('holds the braked food and its own voice beside a live line a
     const frame = motor.sample(time, site.load, hold, b);
     const map = localIndustry(planet, [{ x: 1, y: 1, top: 0 }], 2, 2, b.id, 1000, scale, () => frame);
     const inspection = monitorMix(site, lens, 1000, frame).points;
-    expect(map.sources.map(s => [s.id, s.power, s.rate])).toEqual(inspection.map(s => [s.id, s.power, s.rate]));
-    const audible = hearing(inspection, 4, new Set(), true).voices.map(v => v.id).sort();
-    return { audible, frame, powers: inspection.map(s => s.power) };
+    const beds = inspection.filter(p => p.clip === 'farm');
+    expect(map.sources.map(s => [s.id, s.power, s.rate])).toEqual(beds.map(s => [s.id, s.power, s.rate]));
+    const audible = hearing(inspection, 4, new Set(), true).voices.filter(v => v.clip === 'farm').map(v => v.id).sort();
+    for (const line of b.lines!) {
+      const runs = frame.lines![line.recipe]!.activity > 0;
+      expect(inspection.some(p => p.id.startsWith(b.id + '.' + line.recipe + '.'))).toBe(runs);
+    }
+    return { audible, frame, powers: beds.map(s => s.power) };
   };
   step(farm, 0);
   const full = step(farm, 1);

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /**
  * @verifies docs/BACKLOG.md §P0.3-audio “A — Audio layer”; docs/AUDIO_PLAN.md §4
  * (mix buses, ambience summing + cap, one-shot selection) and §5 (mute,
@@ -138,20 +140,21 @@ function fakeDevice() {
     cancelScheduledValues: vi.fn(),
     setTargetAtTime: vi.fn(),
   });
-  const node = (): Record<string, unknown> => ({
+  const node = (kind = 'gain'): Record<string, unknown> => ({
+    kind, outputs: [] as unknown[],
     gain: param(), pan: param(), frequency: param(), Q: param(), playbackRate: param(),
     threshold: param(), knee: param(), ratio: param(), attack: param(), release: param(),
-    connect: (to: unknown) => to, disconnect: vi.fn(), start: vi.fn(), stop: vi.fn(),
+    connect(this: { outputs: unknown[] }, to: unknown) { this.outputs.push(to); return to; }, disconnect: vi.fn(), start: vi.fn(), stop: vi.fn(),
     getFloatTimeDomainData: vi.fn(), fftSize: 0,
   });
   class Device {
     state = 'running';
     currentTime = 0;
     sampleRate = 48000;
-    destination = node();
+    destination = node('speaker');
     createGain = node;
-    createDynamicsCompressor = node;
-    createChannelSplitter = node;
+    createDynamicsCompressor = () => node('limiter');
+    createChannelSplitter = () => node('meter');
     createAnalyser = node;
     createStereoPanner = node;
     createBiquadFilter = node;
@@ -184,6 +187,36 @@ describe('Nature and machines have their own faders', () => {
     const read = () => Object.fromEntries(Object.entries(inside.buses).map(([k, v]) => [k, v.gain.value]));
     return { mgr, read };
   };
+
+  it('leaves 1.5 dB at the speakers and meter on a full-scale mix, even at maximum Machines', async () => {
+    const { mgr } = await faders();
+    try {
+      for (const bus of ['master', 'music', 'ambience', 'machines', 'sfx'] as const) mgr.setBusVolume(bus, 1);
+      type Wire = { kind: string; outputs: Wire[]; gain: { value: number } };
+      const { buses } = mgr as unknown as { buses: Record<string, Wire> };
+      // Drive every connected path with a short PCM block. Preserve a crest
+      // at unity through the compressor as in the recorded overshoot. This
+      // tests the real routing and gain, without modelling its attack.
+      const inputs = { machines: [.81, -.68, .47, -.6], ambience: [.08, -.12, .02, -.04],
+        music: [.1, -.14, .06, -.22], sfx: [.01, -.06, 0, -.05] };
+      const sums = { limiter: [0,0,0,0], speaker: [0,0,0,0], meter: [0,0,0,0] };
+      const send = (node: Wire, block: number[]) => {
+        if (Object.hasOwn(sums, node.kind)) {
+          const mix = sums[node.kind as keyof typeof sums];
+          block.forEach((v, i) => { mix[i] = mix[i]! + v; });
+          if (node.kind !== 'limiter') return;
+        }
+        const gain = node.kind === 'gain' ? node.gain.value : 1;
+        for (const next of node.outputs) send(next, block.map(v => v * gain));
+      };
+      for (const [bus, block] of Object.entries(inputs)) send(buses[bus]!, block);
+      expect(sums.limiter[0]).toBeCloseTo(1);
+      expect(sums.limiter[1]).toBeCloseTo(-1);
+      expect(sums.meter).toEqual(sums.speaker);
+      for (let i = 0; i < 4; i++)
+        expect(sums.speaker[i]).toBeCloseTo(sums.limiter[i]! * 10 ** (-1.5 / 20), 6);
+    } finally { mgr.dispose(); }
+  });
 
   it('gives the former ambience level of a stored profile to both', async () => {
     const storage = fakeStorage();

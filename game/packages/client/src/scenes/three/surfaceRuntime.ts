@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -87,6 +88,7 @@ import { BuildingDrives, type DriveFrame } from './architecture/buildingDrive';
 type Events = {
   drives?: BuildingDrives;
   sound?: () => void;
+  followsParts?: () => boolean;
   flash: (id: string, struckAt: number, storm: number) => void;
   speed: () => number;
   aim: (index: number) => void;
@@ -541,7 +543,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       s.lamps(look.lamps, load);
       s.step(t, utc, sky, load, motor);
     }
-    if (changed) events.sound?.();
+    if (changed || (!movement.matches && events.followsParts?.())) events.sound?.();
     machinery.tick(t, movement.matches);
     sites.forEach((site, i) => site.paint(!structures.has(i), i === hover || i === selected, placing, t, look.lamps));
     picture.draw(scene, rig.camera, now);
@@ -618,6 +620,14 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   frame = requestAnimationFrame(render);
   return {
     reconcile,
+    drives,
+    deck: () => platform ? { demand, engines, centre: rig.project(0, 0) } : null,
+    projectPart(index: number, x: number, y: number, z: number) {
+      const mesh = structures.get(index)?.mesh;
+      if (!mesh) return;
+      const { position: base, scale } = mesh;
+      return rig.project(base.x + x * scale.x, base.z + z * scale.z, base.y + y * scale.y);
+    },
     inspect(id: string) {
       for (const { mesh, building, accessFace } of structures.values()) {
         if (building.id !== id) continue;

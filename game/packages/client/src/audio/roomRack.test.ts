@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §§8.3, 13 */
 /** @verifies docs/BACKLOG.md#O1-78 | docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §§8.3, 13 | docs/ASSET_PIPELINE.md §10.17 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -45,7 +47,7 @@ describe('short sounds of a room', () => {
   });
   it('uses the takes that exist, and asks for no file that does not', async () => {
     const d = device((f) => f === 'room/step-2');
-    d.rack.prime();
+    d.rack.prime(['step']);
     for (let i = 0; i < 4; i++) { await d.rack.play('step', full); await d.rack.play('tread', full); d.ctx.currentTime += 1; }
     expect(new Set(d.read.mock.calls.map(([p]) => p[0]))).toEqual(new Set(['/audio/room/step-2.ogg']));
     expect(d.sources).toHaveLength(4);
@@ -64,12 +66,19 @@ describe('short sounds of a room', () => {
     expect(d.sources).toHaveLength(1);
     expect(d.sources[0]!.stop.mock.lastCall![0]).toBeLessThan(d.ctx.currentTime + 0.1);
   });
+  it('prepares only the contacts of this place and shares six slots with the room', async () => {
+    const d = device();
+    d.rack.prime(['tip']);
+    expect(d.read.mock.calls.map(([p]) => p[0])).toEqual(ROOM_HITS.tip.files.map(file => '/audio/' + file + '.ogg'));
+    for (const hit of ['tip', 'scale', 'tread', 'coupling', 'step', 'dip', 'hook'] as const) await d.rack.play(hit, full);
+    expect(d.sources).toHaveLength(6);
+  });
   it('ships both codecs for the rooms and the sky, with every room sound in the build', () => {
     const sky = [
       ...['temperate', 'cold', 'hot', 'poison'].flatMap(c => [c + '-day', c + '-night']),
       'rain', 'acid-rain', 'wind', 'snow-wind', 'sand', 'thunder-1', 'thunder-2', 'thunder-3',
     ];
-    expect(new Set(ROOM_FILES).size).toBe(28);
+    expect(new Set(ROOM_FILES).size).toBe(32);
     for (const file of [...ROOM_FILES, ...sky.map(name => 'sky/' + name)]) {
       for (const path of fileSources(file)) expect(existsSync(new URL('../../public' + path, import.meta.url)), path).toBe(true);
     }

@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @verifies docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fileSources, machineSources } from '@atg/shared';
 import { SoundLibrary } from './soundLibrary';
 import { ResponseRack } from './responses';
 import { CueBag } from './cueBag';
@@ -54,6 +57,34 @@ function device() {
 }
 const ok = () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(16) });
 describe('Decode ownership', () => {
+  it('welds a running part but leaves its short contacts untouched in either codec', async () => {
+    const { ctx, host } = device(), books = new SoundLibrary(ctx);
+    const samples = vi.fn(() => new Float32Array(48000));
+    const buffer = { ...data, duration: 1, length: 48000, getChannelData: samples } as AudioBuffer;
+    host.decodeAudioData.mockResolvedValue(buffer).mockRejectedValueOnce(Error('first codec'));
+    const fetch = vi.fn(async (_url: string) => ok());
+    vi.stubGlobal('fetch', fetch);
+    for (const name of ['machine/dip-1', 'machine/coupling-3', 'machine/tip-2', 'room/scale-1'])
+      expect(await books.read(fileSources(name))).toBe(buffer);
+    expect(fetch.mock.calls.slice(0, 2).map(([path]) => path)).toEqual(fileSources('machine/dip-1'));
+    expect(samples).not.toHaveBeenCalled();
+    expect(await books.read(machineSources('drill'))).toBe(buffer);
+    expect(samples).toHaveBeenCalledOnce();
+    books.dispose();
+  });
+  it('keeps a second working part when the first is absent or unreadable and never retries every frame', async () => {
+    const { ctx, host } = device(), books = new SoundLibrary(ctx);
+    const buffer = { ...data, getChannelData: () => new Float32Array(48000) } as AudioBuffer;
+    const fetch = vi.fn(async (_url: string) => ok()).mockResolvedValueOnce({ ...ok(), ok: false });
+    vi.stubGlobal('fetch', fetch);
+    host.decodeAudioData.mockRejectedValueOnce(Error('second codec')).mockResolvedValue(buffer);
+    const lost = machineSources('cable'), kept = machineSources('crusher');
+    expect(await books.read(lost)).toBeNull();
+    for (let frame = 0; frame < 60; frame++) expect(await books.read(lost)).toBeNull();
+    expect(await books.read(kept)).toBe(buffer);
+    expect(fetch.mock.calls.map(([path]) => path)).toEqual([...lost, kept[0]]);
+    books.dispose();
+  });
   it('decodes a pair once, falls through and evicts the least recently heard buffer', async () => {
     const { ctx } = device();
     const fetch = vi.fn(async () => ok()).mockRejectedValueOnce(Error('first codec'));

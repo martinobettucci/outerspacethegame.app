@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
@@ -13,6 +14,9 @@ import { foodDemand, hasDrive, type DriveFrame } from '../scenes/three/architect
 import { siteActivity } from '../scenes/three/siteActivity';
 import type { Projected } from '../scenes/three/surfaceRuntime';
 import type { Burn } from '../scenes/three/burn';
+import { detailAt } from './aimMix';
+import type { Contact } from './machineContacts';
+import { machineParts, type PartCamera } from './machineParts';
 import type { Emission } from './listeningDesk';
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 type Placed = { id: string; x: number; y: number };
@@ -63,8 +67,9 @@ export function siteVoices(
   ms: number,
   scale: number,
   motor?: number | DriveFrame,
+  camera?: PartCamera,
 ) {
-  const sources: Emission[] = [];
+  const sources: Emission[] = [], contacts: Contact[] = [];
   const health = b.condition ? conditionAt(b.condition, ms, scale) : null;
   const open =
     staffed &&
@@ -88,11 +93,18 @@ export function siteVoices(
           power: .88 * level, rate: pitch + .16 * level, motor: level });
       }
     } else if (b.key === 'mine' && b.recipe === GENERIC_MINE.recipe) {
-      sources.push(
-        { ...at, id: b.id, clip: 'mine', power: .88 * a * .8, rate: .74 + .13 * a, motor: a },
-        { ...at, id: b.id + '.sorter', clip: 'workshop', power: .88 * a * .6, rate: .96 + .18 * a, motor: a },
-      );
+      sources.push({ ...at, id: b.id, clip: 'mine', power: .88 * a * .8, rate: .74 + .13 * a, motor: a });
+      // A caller without a projected model hears both shafts at the same spot.
+      if (!camera) sources.push({ ...at, id: b.id + '.sorter', clip: 'separator',
+        power: .88 * a * .6, rate: .96 + .18 * a, motor: a });
     } else sources.push({ ...at, id: b.id, clip: b.key, power: .88 * a, rate: .86 + .16 * a, motor: a });
+    if (camera && camera.detail > 0 && typeof motor === 'object' && a > 0 && b.status === 'active') {
+      const parts = machineParts(b, motor, camera);
+      const weight = 1 - camera.detail * (b.key === 'farm' ? .3 : .43);
+      for (let i = 0; i < sources.length; i++) sources[i] = { ...sources[i]!, weight };
+      sources.push(...parts.sources);
+      contacts.push(...parts.contacts);
+    }
   } else sources.push({ ...at, id: b.id, clip: b.key, power, rate: 0.86 + 0.16 * duty });
   if (health?.hot)
     sources.push({ ...service, id: b.id + '.fire', clip: 'fire', power: Math.sqrt(health.hot) * 0.86 });
@@ -100,7 +112,7 @@ export function siteVoices(
   if (maintenance) sources.push({ ...service, id: b.id + '.crew', clip: 'repair', power: 0.84 });
   else if (staffed && building && duty)
     sources.push({ ...service, id: b.id + '.build', clip: 'building', power: 0.64 * duty });
-  return { sources, working: maintenance || !!(staffed && building && duty) };
+  return { sources, contacts, working: maintenance || !!(staffed && building && duty) };
 }
 export function localIndustry(
   world: SurfaceWorld,
@@ -111,16 +123,25 @@ export function localIndustry(
   ms: number,
   scale: number,
   motor?: (id: string) => number | DriveFrame | undefined,
+  camera?: {
+    zoom: number;
+    project(index: number, x: number, y: number, z: number): { x: number; y: number } | undefined;
+  },
 ) {
-  const sources: Emission[] = [];
+  const sources: Emission[] = [], contacts: Contact[] = [];
   let working = world.machining?.some((o) => o.status === 'running') ?? false;
+  let follow = false;
   let pier = world.tiles;
   for (const b of world.buildings) {
-    const pin = pins[b.tileIndex ?? pier++];
+    const index = b.tileIndex ?? pier++;
+    const pin = pins[index];
     if (!pin) continue;
     const location = project(pin, width, height);
     const common = { ...location, selected: selectedId === b.id };
     const activity = siteActivity(b, world);
+    const shaft = motor?.(b.id);
+    const detail = camera && hasDrive(b.key) ? detailAt(common.x, common.y, camera.zoom) : 0;
+    follow ||= detail > 0 && typeof shaft === 'object' && shaft.activity > 0 && !shaft.still;
     const view = siteVoices(
       b,
       world.population > 0 && world.hibernation?.mode !== 'sealed',
@@ -130,12 +151,18 @@ export function localIndustry(
       common,
       ms,
       scale,
-      motor?.(b.id),
+      shaft,
+      camera && {
+        inspect: false, selected: common.selected,
+        detail,
+        project: (x, y, z) => project(camera.project(index, x, y, z) ?? pin, width, height),
+      },
     );
     sources.push(...view.sources);
+    contacts.push(...view.contacts);
     working ||= view.working;
   }
-  return { sources, working };
+  return { sources, contacts, working, follow };
 }
 
 type Machine = {

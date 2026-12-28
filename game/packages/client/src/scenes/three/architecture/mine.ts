@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 import { paint as p, TAU, type Atelier, type XYZ } from '../atelier';
 import { ease, face, up } from './motionPlan';
@@ -155,20 +156,31 @@ function hoist(line: ProductionLine, cut: Cut, close: boolean) {
   line.travel('lift/rock', rockPath(), () => a.as('detail', () => charge(a, cut, x, .21, z)));
 }
 
+// The sound reads the same distances and times as the marked hubs.
+// The first leg moves the charge, the second makes up a whole number of pitches.
+export const beltRuns = {
+  high: { length: .345, links: 7, pitches: 10, charge: .368, feed: 5, feedTime: 2.5, coast: 8, coastTime: 6 },
+  low: { length: .204, links: 4, pitches: 5, charge: .15, feed: 8, feedTime: 1.4, coast: 10, coastTime: 4 },
+};
+type Run = (typeof beltRuns)[keyof typeof beltRuns];
+export const beltPitch = (run: Run) => (run.length - .036) / run.links;
+export function beltTravel(run: Run, time: number) {
+  const pitch = beltPitch(run), t = time % 16, turns = Math.floor(time / 16);
+  return turns * run.pitches * pitch + run.charge * ease((t - run.feed) / run.feedTime)
+    + (run.pitches * pitch - run.charge) * ease((t - run.coast) / run.coastTime);
+}
+
 /** Strands travel in opposite directions. Each tread disappears inside
  * the end shoe and comes back on the underside. The common displacement
  * also turns the two marked hubs at the pitch radius. */
-function belt(line: ProductionLine, u: number, y: number, v: number, length: number, alongX: boolean, id: string) {
+function belt(line: ProductionLine, u: number, y: number, v: number, alongX: boolean, id: string) {
+  const run = alongX ? beltRuns.high : beltRuns.low, { length } = run;
   const a = line.kit;
   const point = (at: number, rise: number, side = 0): XYZ =>
     alongX ? [u + at, y + rise, v + side] : [u + side, y + rise, v + at];
   const size = (run: number, h: number, width: number): XYZ => alongX ? [run, h, width] : [width, h, run];
-  const mid = length / 2, span = length - .036, pitch = span / (alongX ? 7 : 4);
-  const displacement = (time: number) => {
-    const t = time % 16, turns = Math.floor(time / 16);
-    return alongX ? turns * 10*pitch + .368 * ease((t - 5) / 2.5) + (10*pitch - .368) * ease((t - 8) / 6)
-      : turns * 5*pitch + .15 * ease((t - 8) / 1.4) + (5*pitch - .15) * ease((t - 10) / 4);
-  };
+  const mid = length / 2, span = length - .036, pitch = beltPitch(run);
+  const displacement = (time: number) => beltTravel(run, time);
   line.fixed(id, () => {
     a.box(p.steel, point(mid, -.0015), size(length, .003, .012));
     a.box(p.carbon, point(mid, -.009), size(length, .012, .075));
@@ -214,7 +226,7 @@ function belt(line: ProductionLine, u: number, y: number, v: number, length: num
 
 function crushing(line: ProductionLine, cut: Cut, close: boolean) {
   const a = line.kit, twin = line.level > 1;
-  belt(line, x + .056, .43, z, .345, true, 'belt');
+  belt(line, x + .056, .43, z, true, 'belt');
   line.fixed('jaw', () => {
     const reach = twin ? .319 : .139, u = twin ? .235 : .145;
     // The intake is open on the left. The falling charge is hidden by a
@@ -268,7 +280,7 @@ function crushing(line: ProductionLine, cut: Cut, close: boolean) {
         a.box(j ? p.slate : p.pearl, [cx + .025*Math.cos(t), .402 + .025*Math.sin(t), .006], [.018, .009, .009], [0, 0, t]);
       }
     });
-    belt(line, cx, .355, .012, .204, false, id);
+    belt(line, cx, .355, .012, false, id);
     const offset = i * 16;
     line.travel(id + '/fines', {
       anchor: [cx, .355, .037],

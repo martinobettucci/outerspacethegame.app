@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/DAT.md §14.80 | docs/DESIGN_SYSTEM_APP.md §14.96 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/ANIMATION.md §16 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
@@ -134,16 +135,18 @@ export function navigationAids(
     }
   }
   const relays = Array.from(posts.values(), ({ body, gate }) => {
-    const station = gateModel(gateState(gate, Date.now()),!!gate.lostBodyId);
+    const state = gateState(gate, Date.now());
+    const station = gateModel(state,!!gate.lostBodyId);
     const r = cartographicRadius(body);
     const hit = { x: 0, y: 0, r: 0 };
     group.add(station.model);
-    return { ...station, hit, body, r };
+    return { ...station, hit, body, r, state, id: gate.id + '.' + body.id };
   });
   return Object.assign(group, {
     // At map scale the rings are symbols. Place them in the same screen
     // packing pass as the berthed ships so tilt never hides the aperture.
     ties,
+    rings: relays.map(({ id, state, hit }) => ({ id, state, hit })),
     layOut(
       rig: PlanCamera,
       occupied: Footprint[],
