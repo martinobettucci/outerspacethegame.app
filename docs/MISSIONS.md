@@ -24,7 +24,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-serve-u/MISSION.md` | `ground-serve` (O4.23, première partie servie : ordres, horloge, règlement et vues privées de la prise d’un monde par le sol) | livrée à 05:50 (18 149 essais verts, aucune base ni navigateur), à intégrer après paced-rest |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/crusader-deck-u/MISSION.md` | `crusader-deck` (O1.70, le Crusader montré comme une planète mobile, dans une vue à lui) | livrée le 28/12 à 06:54, à intégrer (coupée pendant sa dernière répétition des tests du client, à rejouer à l'intégration) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/mine-moves-u/MISSION.md` | `mine-moves` (O1.91, deux bâtiments suivants : la mine et la ferme en mouvement, même moteur que la station de pompage) | livrée le 28/12 à 06:46, à intégrer |
 
@@ -275,6 +274,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `water-moves` (O1.91, station de pompage) | Astra 6.3, persistant | forfait Codex | 91 min | 5 % de semaine environ | acceptée ; le contrôle de service supposait une production nulle sans équipe, la règle existante laisse 12 % (O5.38) |
 | 28/12 | `grid-stable` (essai d’index instable) | DeepSeek V4.1 Flash | OpenCode | 1 min | gratuit | refus immédiat, limite gratuite encore atteinte à 05 h 14 ; travail à confier à Gemini |
 | 28/12 | `paced-rest` (O5.29) | Astra 6.3, persistant | forfait Codex | 125 min en deux fois (coupée à 05:13, reprise) | environ 8 % de la semaine | retouchée : annonce des portails, clés de la carte, essais voisins et carrières |
+| 28/12 | `ground-serve` (O4.23, partie servie) | Astra 6.3, persistant | forfait Codex | 103 min | environ 8 % de la semaine | retouchée : traversée de la carrière au sol, essais d’alerte, deux textes des rapports |
 
 ## Preuves du coordinateur
 
