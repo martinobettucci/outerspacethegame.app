@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 */
 /** @verifies docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
+import { AppStateProvider } from '../state';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import type { CombatBoard, CombatOperation, CombatReport } from '@atg/shared';
@@ -48,10 +49,10 @@ it('uses the same private title in the ground alert and report, including after 
     expect(page.split(r.title)).toHaveLength(3);
     expect(page).toContain(r.detail);
     expect(page).toContain('role="status"');
-    const history = renderToStaticMarkup(<LanguageScope lang={lang}>
-      <CombatReports board={{ operations:[] } as unknown as CombatBoard} opened={edge} revision={0}
+    const history = renderToStaticMarkup(<AppStateProvider><LanguageScope lang={lang}>
+      <CombatReports board={{ operations:[], ships:[] } as unknown as CombatBoard} opened={edge} revision={0}
         retry={() => undefined} controls={{busy:false,send:() => undefined,confirm:() => undefined}}/>
-    </LanguageScope>);
+    </LanguageScope></AppStateProvider>);
     expect(history).toContain(r.detail);
     expect(page).not.toContain(localReport(edge, lang === 'fr' ? 'en' : 'fr').title);
   }
