@@ -24,10 +24,10 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/store-moves-u/MISSION.md` | `store-moves` (O1.91, O1.94, trois bâtiments suivants : habitations, dépôt en vrac et entrepôt en mouvement, trois niveaux visibles) | livrée le 28/12 à 10:22, essais des machines réussis, visites en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/no-crew-u/MISSION.md` | `no-crew` (O5.38, une industrie sans personne au travail s’arrête) | en cours depuis le 28/12, base 606bc3f9 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/hidden-machines-u/MISSION.md` | `hidden-machines` (O1.105, la vue agrandie des cinq premiers bâtiments montre leur intérieur) | en cours depuis le 28/12, base 606bc3f9 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/dev-clock-u/MISSION.md` | `dev-clock` (O6.91, cadran de vitesse de l’horloge, en développement seulement) | en cours depuis le 28/12, base 606bc3f9 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/weather-ground-u/MISSION.md` | `weather-ground` (O1.104, la météo se voit sur le sol, les arbres et l’eau) | en cours depuis le 28/12, base 6dbe9d08 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -287,6 +287,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `storm-level` (O1.96) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 2 min | 0 $ | retouchée, calcul du son récrit |
 | 28/12 | `engine-words` (O6.90) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 1 min | 0 $ | acceptée |
 | 28/12 | `narrow-works` (O6.90) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 1 min | 0 $ | acceptée, styles dictés |
+| 28/12 | `store-moves` (O1.91, O1.94) | Astra 6.3, persistant | forfait Codex | deux passages, le second pour montrer l’intérieur | forfait | retouchée, visites corrigées |
 
 ## Preuves du coordinateur
 
