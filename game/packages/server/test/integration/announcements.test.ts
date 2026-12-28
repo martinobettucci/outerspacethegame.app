@@ -286,7 +286,7 @@ it('reverses and reapplies 160 without losing old channels or the plain reading'
   try {
     await c.query('BEGIN');
     await c.query("INSERT INTO pings(from_player,to_player,body_id) VALUES ($1,$2,$3)", [eve.id, alice.id, alice.home]);
-    await c.query(await sql('down/' + file));
+    await c.query(await sql('return/' + file));
     expect((await c.query("SELECT to_regclass('market_announcements') AS name")).rows[0].name).toBeNull();
     expect((await c.query('SELECT target_kind FROM pings')).rows).toEqual([{ target_kind: 'planet' }]);
     expect((await c.query('SELECT body FROM messages WHERE channel_id=$1', [channel])).rows[0].body).toContain('Aurora');
