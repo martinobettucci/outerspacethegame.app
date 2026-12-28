@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
+/** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** Give up a named order once, under the same locks as its delivery. */
 import { gameNow } from '../sim/devClock.js';
@@ -188,11 +189,12 @@ export async function abandonAboardLocked(c: Client, ship: Row, workId: string, 
 }
 
 /** An idempotent change of state. The caller has settled the previous
- * rate and will recalculate this store at the same instant. */
+ * rate and will recalculate this store at the same instant. The ordered crew
+ * stays remembered: a construction resumed gets it back (DAT §14.190). */
 export async function switchOrder(c: Client, w: SiteWork, suspend: boolean) {
   if (suspend === (w.state === 'suspended')) return;
   await c.query(
-    `UPDATE works SET state=$2, workers=0, requested_workers=0, waiting_for='{}', turn_at=NULL
+    `UPDATE works SET state=$2, workers=0, waiting_for='{}', turn_at=NULL
       WHERE id=$1 AND closed_at IS NULL`, [w.id, suspend ? 'suspended' : 'waiting']);
 }
 

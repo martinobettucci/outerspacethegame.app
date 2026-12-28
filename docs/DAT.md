@@ -2897,7 +2897,7 @@ The last line holds 1.5 % more triangles than the finished level 2, in 5 % fewer
 **Rule.** `shared/src/pacedWorks.ts` is the only place that knows how a work is paid (DESIGN_GUIDE §6.0). It is pure and closed. Constructions, levels, mine conversions (§14.153) and courses (§14.159) use it. All other timed orders draw on it too (§14.164). The fuel of a trip follows the distance instead (§14.150).
 
 - The clock measures whole real milliseconds. The price is a whole number of grams. What is taken is `floor(price × built share)` (§14.154), so it depends on the progress alone and never on how often somebody looked.
-- `serveWorks` decides, oldest first, who can go on. A running work needs one minute of its goods in the store, a stopped or new one needs an hour of them (or the rest of its price if less), at the flows of the moment. Without that gap a work would stop and start at each gram. It also gives the next instant when something changes: an end, a good that runs short, a good that is back.
+- `serveWorks` decides, oldest first, who can go on. A running work needs one minute of its goods in the store, a stopped or new one needs an hour of them at the pace it would have without workers (or the rest of its price if less, §14.190), at the flows of the moment. Without that gap a work would stop and start at each gram. It also gives the next instant when something changes: an end, a good that runs short, a good that is back.
 - A good that a work waits for goes to nobody younger. The start it already holds of its other goods is kept for it too, or a younger work would eat it and the elder would never start again. A younger work that needs neither goes on.
 - `advanceWorks` lets time pass from change to change. One long step equals many short ones: the goods to the gram, the instants to the millisecond.
 - `outlook` runs the same rule forward and names the first stop, its goods and the end. `abandonReturns` gives half of what was used, and all that a work paid before the rule had not used.
@@ -3331,9 +3331,9 @@ mine warning ignores the ore of suspended jobs. When two ore mines are
 under construction it uses the one that can still run. If every mine
 is suspended, it still warns of a shortage for the first one on resume.
 The building stays under construction. No countdown or completion event
-remains. A seal preserves this state. On manual resume it returns with
-zero workers to the ordinary start check, so a shortage can still hold
-it. Abandon uses the ordinary receipt even during suspension. All changes
+remains. A seal preserves this state. On manual resume its crew comes
+back with it (§14.190) and it goes to the ordinary start check, so a
+shortage can still hold it. Abandon uses the ordinary receipt even during suspension. All changes
 and the replacement stock flows and events commit together.
 
 ## 14.159 — Rations for a class (O2.54)
@@ -4506,3 +4506,34 @@ once, even when a head stays down. Each other source follows its own joint
 on Machines. The three hand tools use the room microphone of §14.181.
 The ambience of the artificial land reads `machine/platform`, apart from
 the orbital deck.
+
+## 14.190 — A crew never delays a start (O5.42)
+
+**Start.** A stopped or new work needs what it would draw in
+`WORK_START_HOURS` at the pace it would have without workers, less what
+the flows bring meanwhile. The paced work carries that length as
+`noCrewMs`: the same price, terms and research with nobody. The server
+computes it from the signed terms at each reading and never stores it.
+The forecast of the client takes it from `constructionPace`. An order
+that takes no crew has one length. `serveWorks` answers the short goods
+and their amounts in `toStart`, which `worksStore` serves. `outlook` gives
+the first instant the store reaches them (`startMs`), served as `startsAt`. The panel, the
+warning of the review (`startShortfall`) and the first stop (`outlook`)
+read this one rule. The stop threshold stays `WORK_STOP_MINUTES` at the
+pace of the crew.
+
+**Minimum run.** When production nearly feeds the works, that amount is
+too small for a crew, which takes faster: the work would turn between
+running and waiting without end, down to runs of a few milliseconds. A
+crewed work therefore also needs what it takes beyond production in
+`WORK_CREW_RUN_MINUTES` [TUNE] at its own pace. With a full crew and no
+engineers this only counts above about 86 % of the pace without workers.
+
+**Suspension and resume.** Suspending frees the adults (`workers` is
+zero) and keeps `requested_workers`. On `resume`, `commandWork` posts the
+least of that number, the free adults of the world and the full crew of
+the level, after `checkCrew`, in the same transaction. The number asked
+stays, so a short or repeated resume loses nothing and the ordinary line
+about fewer workers names the gap. A change of title clears the number
+on the suspended works of the world (SCHEMA §164): the new owner posts
+only the crews that they order.

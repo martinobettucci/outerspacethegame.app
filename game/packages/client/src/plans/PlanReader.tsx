@@ -19,6 +19,8 @@ export interface PlanReaderProps {
   image: string;
   /** Physical plans held at this location, as reported by the game state. */
   stock: number;
+  /** The same plans with their levels, when they are known. */
+  held?: string;
   /** Localized explanation. When present, it blocks reading. */
   reason?: string;
   /** What the plan carries and what reading it brings to this world. */
@@ -111,6 +113,7 @@ export function PlanReader({
   title,
   image,
   stock,
+  held,
   reason,
   placement,
   facts = [],
@@ -136,7 +139,7 @@ export function PlanReader({
             <span className="plan-reader__instrument">{copy.instrument}</span> <span>{title}</span>
           </h3>
           <p className="plan-reader__held">
-            <span>{copy.held}</span> <strong>{isStock(stock) ? stock : UNKNOWN}</strong>
+            <span>{copy.held}</span> <strong>{held ?? (isStock(stock) ? stock : UNKNOWN)}</strong>
           </p>
         </div>
       </header>

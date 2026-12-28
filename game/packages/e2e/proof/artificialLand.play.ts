@@ -105,7 +105,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       // The structure takes no plot: its card opens the review at once.
       await raise(ARTIFICIAL_LAND);
       await expect(spend).toBeVisible();
-      await expect(spend).toContainText(say('It uses fuel cells every day', 'consomme des piles chaque jour'));
+      await expect(spend).toContainText(say('Without fuel cells, their buildings stop', 'Sans piles, leurs bâtiments s’arrêtent'));
       await photo('03-land-review', spend.locator('.unlock-body'));
       await pay(spend);
       const works = page.locator('.planet-active-works__list .work-row').filter({ hasText: new RegExp(term(lang, ARTIFICIAL_LAND), 'i') });

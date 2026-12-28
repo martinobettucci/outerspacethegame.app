@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
+/** @verifies docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 */
 import type pg from 'pg';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { constructionComplete } from '../../src/sim/handlers.js';
@@ -58,6 +59,23 @@ describe.each([1, 3600])('world account at ×%i', speed => {
     const relieved = paceSites([finished, ...queue.slice(1)], adults);
     expect(relieved.map(w => w.workers)).toEqual([0, 20, 10]);
     expect(relieved[0]!.requestedWorkers).toBe(0);
+  });
+
+  it('remembers the crew of a suspended site, and asks the hour without a crew of every site', () => {
+    config.TIME_SCALE = speed;
+    const paused: SiteWork = { ...site('a', 20), workers: 0, state: 'suspended' };
+    const [held, busy] = paceSites([paused, site('b', 20)], adults);
+    // Nobody is reserved: the next site gets all the hands it asked for.
+    expect(held).toMatchObject({ workers: 0, requestedWorkers: 20, noCrewMs: dayMs() / 4 });
+    expect(busy).toMatchObject({ workers: 20, noCrewMs: dayMs() / 4 });
+    expect(busy!.totalMs).toBeLessThan(busy!.noCrewMs!);
+    const read = worksReadings(serve([held as SiteWork]), { ore: 100 }, 0).get('a')!;
+    expect(read).toMatchObject({ state: 'suspended', workers: 0, requestedWorkers: 20 });
+    // Eight tonnes over six hours: one hour without a crew, whatever the crew.
+    const short = serveSites([{ ...busy as SiteWork, state: 'waiting' }], { ore: 1 }, {},
+      { stockRates: {}, flows: [] }, true);
+    expect(worksReadings(short, { ore: 1 }, 0).get('b')!.toStart!.ore).toBeCloseTo(8 / 6, 9);
+    expect(works.worksStore(short, { ore: 1 }).queue[0]!.noCrewMs).toBe(dayMs() / 4);
   });
 
   it('keeps an explicit suspension during a seal and on waking, across new studies and deliveries', () => {

@@ -549,7 +549,7 @@ The reference window is 1280×800. Tablets get touch pan and zoom on the
 canvas scenes. A phone shows the whole bridge at 1280 px scaled to its
 screen (O6.46). Landscape leaves more room and a pinch enlarges a detail.
 When the window itself offers fewer CSS pixels, the bands wrap and the
-columns of Fleet, Defense and the colony stack (§14.172). The page keeps
+columns of Fleet, Defense, the colony and the Technology window stack (§14.172). The page keeps
 its width. Long tables scroll within their own frame.
 
 ## 8. Accessibility
@@ -2583,7 +2583,7 @@ DESIGN_GUIDE §6.0, FLIGHT §20. The fuel gauge of a ship in flight falls with t
 
 A construction and a level take their goods while they are built (DESIGN_GUIDE §6.0). The screens answer four questions with the same words: how much was taken, how much is still to take, what is waited for, when it ends. Every amount and every instant is computed by the shared rule or served; the screen never makes its own sum.
 
-**The review.** The price block is titled « Taken while it is built ». Each good has its total, what goes each day (also each hour for works shorter than a day), and what the store holds above the reserve of the residents. One sentence under it says what the store covers at the present flows: the whole work, or how long before it runs short and of what. Running short is an amber strip with an icon, read as a note, never a refusal: « The store runs short of ore in 14 hours. The works will stop, then start again by themselves when it comes back. » When the end is later than the plain duration, the same strip gives the expected end; when a good never comes, it says that no end can be foreseen. The same warning stands in short beside the key that orders, « Runs short in 14 hours: Ore », because a phone hides the price block under the fold. The line above the title says « Before you confirm », since nothing is paid yet. When the store does not cover the first hour, the same strip says it (O5.32), with each missing good, what it needs and what is available: the works can be ordered now, wait, then begin by themselves. Beside the key: « Will wait for: Light steel ». The key stays open, and so does the card of the building. The forecast counts the works already open, because the oldest is served first.
+**The review.** The price block is titled « Taken while it is built ». Each good has its total, what goes each day (also each hour for works shorter than a day), and what the store holds above the reserve of the residents. One sentence under it says what the store covers at the present flows: the whole work, or how long before it runs short and of what. Running short is an amber strip with an icon, read as a note, never a refusal: « The store runs short of ore in 14 hours. The works will stop, then start again by themselves when it comes back. » When the end is later than the plain duration, the same strip gives the expected end; when a good never comes, it says that no end can be foreseen. The same warning stands in short beside the key that orders, « Runs short in 14 hours: Ore », because a phone hides the price block under the fold. The line above the title says « Before you confirm », since nothing is paid yet. When the store does not cover the first hour at the pace without workers (O5.42), the same strip says it (O5.32), with each missing good, what it needs and what is available: the works can be ordered now, wait, then begin by themselves. Beside the key: « Will wait for: Light steel ». The key stays open, and so does the card of the building. The forecast counts the works already open, because the oldest is served first.
 
 **The panel of the building.** Under the state and the stage, one plate « Goods of the works »: a line per good with its icon, « 12 T of 30 T », the daily take, and a bar. Above the lines, one state:
 
@@ -2858,6 +2858,16 @@ amounts. Remove every date, active take, work light, movement and machine
 sound. A level keeps the building closed. Resume with an empty store
 shows the ordinary amber wait. A sealed world and a manual suspension
 have distinct wording. The current language also applies to refusals.
+
+A suspended site says once that it uses no workers or goods, then how many
+workers return on resume, or nothing when it had none (O5.42). The line
+about fewer workers than asked belongs to a work that is not suspended. A
+waiting work says on the panel at what amount it starts, and when: « Restarts
+at 4.2 T of ore, in 7 hours » (owner, 2026-12-28), or « Starts at » when
+nothing is done yet. Without a foreseeable time, the amount stands alone. The
+line replaces « Waits for » and the sentence about starting by itself. The
+figure is live and the same as in the review. The spoken line has no clock.
+The work list and the ledger name the goods alone.
 
 ### 14.163 · The class and its rations (O2.54)
 
@@ -3294,11 +3304,11 @@ and retain the chart gestures without taking the page's scroll.
 
 **Plots.** They carry the marks A1, A2 and A3 on the map, in the list of plots and in the works list. The structure itself reads A. They take the pointer, the finger, the arrows and Enter like the natural plots. A design with no place on natural ground here lights only these plots.
 
-**Panel.** The panel of the structure shows the plots used and open, the cells used a day, the store and the time left. In a cut it says what stops, that nothing is lost and what the store must hold. A building on a dark plot says so in place of its output and links to the structure. The works list keeps an alert until the restart, with the hour of the cut.
+**Panel.** The panel of the structure shows the plots used and open, the cells used a day, the store and the time left. In a cut it says what stops, that nothing is lost and what the store must hold. A building on a dark plot says so in place of its output and links to the structure. The works list keeps an alert until the restart, with the hour of the cut. The amount that restarts it stands in the panel alone (§14.190).
 
 **Reviews.** The review of a level names the plot that opens and the cells used before and after. The review of a dismantling names the plot that closes, the cells used after and the goods returned. When a building stands on that plot it says so and has no command.
 
-**Schemas.** The interface says « plan ». Its level is part of its name everywhere: L1 to L3 in English, N1 to N3 in French. Before a purchase, an unloading or a reading, one line says where the design can go here, one how many artificial plots are free, one what the copy teaches. A copy that teaches nothing new says it and has no command. In the tree a design read this way carries a mark with its limit and stays out of the count of the DNA.
+**Schemas.** The interface says « plan ». Its level is part of its name everywhere: L1 to L3 in English, N1 to N3 in French. Before a purchase, an unloading or a reading, one line says where the design can go here, one how many artificial plots are free, one what the copy teaches. In the review of a reading the place stands only under « Where it goes ». The reader gives the copies held once, with their levels, and replaces the state and the lower button of the dossier when a plan is the only way to learn a design. A copy that teaches nothing new says it and has no command. In the tree a design read this way carries a mark with its limit and stays out of the count of the DNA.
 
 ### 14.184 The five factories (O1.91, O1.94)
 
@@ -3332,8 +3342,8 @@ cross: one press takes the good off. A ship is named on a chip only when two of
 my lines carry the same name. A long list scrolls inside itself, which is the
 one exception to the single glass of §14.95: an offer is read apart from my
 goods, and both must stay on the screen. Under each list, one line: the value
-as a fuel cell drawing and its mass, then « fits » or what is missing for those
-goods on the other side. Nothing offered writes neither. An empty chair drawn
+as a fuel cell drawing and its mass, then « fits » or what is too much, and in
+whose holds: « 2 T too much for their holds ». Nothing offered writes neither. An empty chair drawn
 large stands for a captain who is away.
 
 **Agreement.** Under each offer: my large key under mine, the plate of the other
@@ -3341,7 +3351,8 @@ captain under theirs. My key is amber while it commits. Once given it is sunk,
 carries a check and says that a second press takes it back. The plate has no
 raised edge: a check and « agrees », an empty ring and « has not agreed », or an
 empty chair and « away ». When I cannot agree the key takes no order and says
-under itself what to do. Refusals, a lost connection, a lost agreement with its
+under itself what to do, except when the line of an offer already shows what
+does not fit. Refusals, a lost connection, a lost agreement with its
 cause, the warnings for the way home and the end of an exchange stand under
 these two keys, each announced once. The end of an exchange is one blue line;
 it leaves with the first good of a new offer. The head never scrolls, so the
@@ -3350,7 +3361,8 @@ key never leaves the screen.
 **My goods.** The only part that scrolls is one grid over the full width,
 grouped by ship under one short heading: the drawing, the name and the hold.
 A ship with nothing to give is not listed. Characters without a bar close the
-grid. What stays aboard is one count beside the title, with no list.
+grid. What cannot be given is one count beside the title, « Not for exchange », with
+no list.
 
 **Goods.** The picture is the one used everywhere else: resource, piece,
 unit, hull, or the face of a character. A whole piece goes on the table and
@@ -3375,3 +3387,139 @@ row of the grid. Whole words, no sideways scroll.
 **In the conversation.** The receipt takes the place of a message: a title,
 then given and received with pictures, names and amounts, and both values. It
 is not written in the table window. The meeting window lists the earlier ones.
+
+## 14.190 — One fact, one place (O1.107)
+
+Owner rule, 2026-12-28. It applies to every screen, old or new, and is checked
+before each publication.
+
+1. **One fact appears once** in a window with all its tabs, and once in a
+   review. A total and its breakdown share one block. An alarm shows the fact
+   in the alarm, not again below it.
+2. **Each fact stands where the player looks for it.** What one building makes
+   belongs to the panel of that building. The tabs of a world hold what
+   concerns the whole world.
+3. **One style.** Two graphs of the same kind have the same shape, colors and
+   legend. A new kind of resident adds a row to the present graph, never a
+   graph of its own.
+4. **Drawing before figure, figure before sentence.** A sentence stays only
+   when the drawing cannot say it. It is short and plain.
+5. **Nothing for one case only.** A subject gets the room that its weight in
+   the game deserves, not the room of the last question about it.
+6. **Review of the whole.** The person who integrates lists every fact of the
+   screen from its pictures and looks for doubles before publishing.
+
+### Planet stats (O1.107)
+
+**Frame.** The title is the name of the window and of the world, with no line
+above or below it. Above the tabs stand only the supplies that will run out:
+icon, name, how long is left, who suffers. One line each. A stable supply says
+nothing there. Its stock and flow are in Resources.
+
+**Population.** Four blocks, in this order.
+
+1. *Residents.* The total and the capacity of the world, once. Then one line
+   for each people present, all drawn alike: icon, name, total, then the flow
+   of its ages from left to right. Boxes sized by count hold the numbers of
+   children, adults and seniors. Between them an arrow holds how many pass each
+   day, with births entering on the left and deaths leaving on the right. The
+   Forged use the same line: built, in service, wearing out, worn out, and an
+   arrow back for the overhauled. This drawing replaces the ages block, the
+   daily changes, the cards of the peoples and every separate Forged reading.
+2. *Forecast.* The columns chosen by the owner, the same for all three peoples:
+   same shapes, same shades from young to old, same legend, nothing opened at
+   first. No sentence repeats the numbers.
+3. *Meals and needs.* One table, a row for each people, a column for each need,
+   the icon of the good in the heading. A cell gives what is received against
+   the need and turns red when short.
+4. *Births and health*, one line for each factor that changes them, then the
+   trades with the cost of training inside their block.
+
+**Work** (people only, O1.108). It answers who works, where and how.
+
+1. One bar for all adults: in buildings, on construction sites, in training,
+   as crews of ships, free. The number stands on each part. A building crew
+   splits into awake and resting where shifts exist.
+2. Where they work: one line for each kind of employer (extraction, food and
+   water, industry, services, defense, sites), a bar of people, split by people
+   with the icons and colors of the Population tab.
+3. The workers to come: the adults of the forecast at 30, 60, 90 and 120 days
+   against the posts now filled and the posts at the best crews, in the column
+   style the owner chose. It shows a lack or an excess before it happens.
+
+No output, input or efficiency of a building stands here.
+
+**Industry** (O1.108). One table, a row for each building, service and
+generator, in the groups Extraction, Food and water, Industry, Energy,
+Services, Defense, Sites excepted: a site has its own watch.
+
+| Column | Content |
+|---|---|
+| Building | icon, name, level, a mark for its state |
+| Takes | icon and amount a day of each input, red when short |
+| Gives | icon and amount a day, or what the service gives (docks, range, births) |
+| Crew | now / best |
+| Service level | 0 to 100 % of what this level can give, a bar and its figure |
+
+- The service level of an industry is its real output over the output of its
+  level at full rate and best crew. That of a service is its coverage as the
+  server counts it. When it is under 100 %, a short word names the first cause:
+  crew, rate, input, store full, energy, damage.
+- The whole row is a button. It closes the window and opens the panel of that
+  building, camera on it. Keyboard and finger alike.
+- Troubles first inside each group, then by name. On a phone the row takes two
+  lines, name and level of service first.
+- A generic mine shows « 12 basic materials » and its total, never the twelve.
+
+**Resources.** Unchanged, less anything already said in the frame.
+
+**Moved.** The order of new Forged and its costs go to the panel of the
+workshop. The outputs of a generic mine stay in its own panel, and once there:
+the forecast of a new setting gives the total before and after, not the twelve
+goods a second time.
+
+**Panel at the right of the map.** The population block keeps one line for each
+people, icon, name and total, the Forged like the others.
+
+### 14.191 One slider for the workforce (O5.43)
+
+> @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.169
+
+Owner request, 2026-12-28 22:47. Every building with a crew uses one control.
+
+- A horizontal slider from 0 to the workers the building has plus those free on
+  the world. The number stands once, beside it, and can also be typed.
+- A mark on the track, with its number, at the best crew. It replaces the
+  sentence that gave this number. When the best crew is beyond the end of the
+  track, the mark stands at the end and the button says how many can be had.
+- One button: « Best crew 70 », or « Fit 40 of 70 » when too few are free. It
+  moves the slider and orders nothing. The usual order button applies it.
+- Past the mark stays allowed. The curve and the forecast show what it does.
+- A building whose crew changes nothing has no mark and no button.
+
+### 14.192 Search and filter in the technology tree (O1.109)
+
+> @spec docs/BACKLOG.md#O1-109 | docs/MANUAL_PLAN.md §10.170
+
+Owner request, 2026-12-28 23:15: search and filter the tree by kind.
+
+- One line above the chart: a search field, then the kinds as keys with their
+  icon and their number: buildings, units, accessories, studies. Several kinds
+  can be held together. None held means all.
+- The legend of the states is the second filter: a press on « Can be studied »
+  keeps only these keys. No other list of states is added.
+- The search reads the name and the sentence of purpose, without accents or
+  capitals. It adds up with the held keys.
+- The chart keeps its columns and closes up: what does not match leaves, so the
+  results are read without scrolling through the rest. The building that makes
+  a found accessory stays, dimmed, because the accessory hangs under it. The
+  links join only the keys that stay.
+- The first result is not opened by itself. The open sheet stays open even
+  when its key leaves the chart.
+- Nothing found: one sentence and a key that clears everything. The same cross
+  clears the search field.
+- The search is kept while the window is open and nowhere else.
+- On a phone the kinds are icons with their number, the search has its own line,
+  and the chart keeps at least half of the height.
+- The sentence that describes the window (« a deterministic map… ») and the
+  tier note of the toolbar leave: they take the room and explain nothing.

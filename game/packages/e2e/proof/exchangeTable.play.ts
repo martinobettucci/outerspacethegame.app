@@ -156,8 +156,8 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
       await press(button(cell(page, ore), word('Put on the table', 'Poser sur la table')));
       await expect(mine(page)).toContainText(word('1.4 T', '1,4 T'));
       // Under my offer, the room of the captain who would receive it.
-      await expect(mine(page).locator('.table-room')).toContainText(word('Short by', 'Il manque'));
-      await expect(theirs(guest).locator('.table-room')).toContainText(word('Short by', 'Il manque'));
+      await expect(mine(page).locator('.table-room')).toContainText(word('too much for their holds', 'de trop pour ses soutes'));
+      await expect(theirs(guest).locator('.table-room')).toContainText(word('too much for my holds', 'de trop pour mes soutes'));
       await expect(theirs(guest)).toContainText(plan);
       await expect(panel(guest)).not.toContainText('Packhorse');
       await read(page, '03-too-much');

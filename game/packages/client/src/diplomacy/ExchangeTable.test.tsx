@@ -105,9 +105,9 @@ describe('my holds', () => {
 describe('room, agreement and news', () => {
   it.each(LANGS)('says « fits » or each thing that is missing · %s', lang => {
     const t = tableWords[lang];
-    expect(show(lang, <Room short={{}} />)).toContain(t.fits);
+    expect(show(lang, <Room short={{}} mine />)).toContain(t.fits);
     const short: Required<TableShortage> = { tons: 12, vehicles: 2, berths: 3, food: 5, water: 0.2, oxygen: 1, allowance: 4 };
-    const html = show(lang, <Room short={short} />);
+    const html = show(lang, <Room short={short} mine />);
     expect(html).not.toContain(t.fits + '<');
     for (const part of ['12 T', '3k', '200 kg', '4 T']) expect(html).toContain(part);
     expect(html.match(/<li>/g)).toHaveLength(Object.keys(short).length);
@@ -205,8 +205,9 @@ describe('the two offers', () => {
       .map(part => part.split('</section>')[0]!);
     // Their holds lack room for my goods.
     const [mine, theirs] = sides({ ...reading, theirs: { ...reading.theirs!, short: { tons: 3 } } });
-    expect(mine).toContain(t.missing.tons('3 T'));
-    expect(theirs).not.toContain(t.missing.tons('3 T'));
+    expect(mine).toContain(t.missing.tons('3 T', false));
+    expect(theirs).not.toContain(t.missing.tons('3 T', false));
+    expect(theirs).not.toContain(t.missing.tons('3 T', true));
     expect(theirs).toContain(t.fits);
     for (const part of [mine, theirs]) {
       expect(part).toContain(t.worth);

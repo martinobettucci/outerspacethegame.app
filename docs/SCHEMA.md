@@ -1153,8 +1153,9 @@ DAT §14.156 for timing and cost.
 
 `149_construction_pace.sql` extends `works` (§139, DAT §14.154).
 `workers` counts the extra adults on site. `requested_workers` keeps
-the last order so a loss remains visible. Both start at zero. The
-`suspended` state admits neither workers nor awaited goods. Only a
+the last order so a loss remains visible and a resume can send it back.
+Both start at zero. The `suspended` state admits neither workers nor
+awaited goods, and keeps the number asked (§164). Only a
 construction or a level accepts workers. §154 allows suspension of the other works. `terms` keeps
 the target level, normal clock and industrial and character terms at
 signature. Older quotes allow NULL until their first settlement. A crew
@@ -1374,6 +1375,17 @@ No new column or assignment. Keep sleeping worlds, waiting founders
 and work in progress on their own clocks. Finish due events, stop writes
 and back up before migration. Use the universe time scale. Roll back by
 restoring that backup with its matching code.
+
+### 164 — The crew of a suspended work (O5.42)
+
+`164_suspended_crew.sql` rewrites the constraint `works_crew`: a
+suspended work has no worker, no awaited good and no next turn, and may
+keep `requested_workers`. A trigger on `bodies.owner_id` sets that number
+to zero on the suspended works of a world that changes hands, by any
+path. No row changes at the migration: works suspended before it hold
+zero and resume without a crew. To roll back, drop the trigger and its
+function, set `requested_workers` to zero on suspended works, then restore
+the constraint of migration 154.
 
 ### 165 — Table of exchange (O3.16)
 

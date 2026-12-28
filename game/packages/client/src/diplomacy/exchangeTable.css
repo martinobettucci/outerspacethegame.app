@@ -194,10 +194,12 @@ button.table-chip:hover { filter: brightness(1.2); }
   .table-window .table-chips { max-height: 66px; }
   .table-chips > li { flex-basis: 170px; }
   .table-window .table-mine-accord { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
-  .table-mine-accord > :only-child { grid-column: 1 / -1; }
+  .table-mine-accord > :only-child, .table-mine-accord:has(> .table-sr) > .table-agree { grid-column: 1 / -1; }
   .table-window .table-mine-accord p { font-size: 12px; }
   .table-window .table-agree, .table-window .table-plate { min-height: 44px; }
-  .table-alerts { max-height: 56px; }
+  .table-alerts { max-height: 56px; gap: 2px; }
+  .table-news { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); grid-auto-rows: auto; gap: 2px 6px; }
+  .table-alerts :is(p, .meet-warning), .table-news > p { padding: 3px 8px; font-size: 12px; line-height: 1.3; }
   .table-window .hw-window__glass { margin-bottom: 8px; padding: 8px; }
 }
 @media (forced-colors: active) {

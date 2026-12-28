@@ -21,8 +21,8 @@ import { useTable, withLine, withoutLine } from './tableLink';
 import './meetings.css';
 import './exchangeTable.css';
 
-/** « Fits », or what is missing and nothing else of the hold. */
-export function Room({ short }: { short: TableShortage }) {
+/** « Fits », or what does not go through and in whose ships. */
+export function Room({ short, mine }: { short: TableShortage; mine: boolean }) {
   const lang = useLanguage(), t = tableWords[lang];
   const amount = (key: keyof TableShortage, n: number) =>
     key === 'berths' ? formatPeople(lang, n) : key === 'vehicles' ? plain(lang, n) : portMass(lang, n);
@@ -30,13 +30,13 @@ export function Room({ short }: { short: TableShortage }) {
   return <div className="table-room" data-short={!fits(short) || undefined}>
     <span className="table-sr">{t.room}</span>
     {fits(short) ? <strong><Check size={16} aria-hidden /> {t.fits}</strong>
-      : <ul>{lacks.map(key => <li key={key}>{t.missing[key](amount(key, short[key]!))}</li>)}</ul>}
+      : <ul>{lacks.map(key => <li key={key}>{t.missing[key](amount(key, short[key]!), mine)}</li>)}</ul>}
   </div>;
 }
 
 /** The one line under an offer: what it is worth, and whether it goes into the
  * holds of the captain who receives it. */
-function Sum({ value, goods, short }: { value: number; goods: number; short?: TableShortage }) {
+function Sum({ value, goods, short, mine }: { value: number; goods: number; short?: TableShortage; mine: boolean }) {
   const lang = useLanguage(), t = tableWords[lang];
   const room = short && (goods > 0 || !fits(short)) ? short : undefined;
   if (!goods && !room) return null;
@@ -47,7 +47,7 @@ function Sum({ value, goods, short }: { value: number; goods: number; short?: Ta
       <strong>{value > 0 ? portMass(lang, value) : t.worthless}</strong>
       {value > 0 && <span className="table-sr">{resourceName(lang, 'fuel_cells')}</span>}
     </p>}
-    {room && <Room short={room} />}
+    {room && <Room short={room} mine={mine} />}
   </div>;
 }
 
@@ -98,7 +98,7 @@ function MyOffer({ reading, keys }: { reading: TableReading; keys: HoldKeys }) {
       const id = lineId(good.line);
       return <Chip key={id} good={good} ship={source(good, i)} take={() => void drop(id, i)} />;
     })}</ul> : <p className="table-none">{t.nothing}</p>}
-    <Sum value={reading.mine.value} goods={offer.length} short={reading.theirs?.short} />
+    <Sum value={reading.mine.value} goods={offer.length} short={reading.theirs?.short} mine={false} />
   </section>;
 }
 
@@ -112,7 +112,7 @@ function TheirOffer({ reading }: { reading: TableReading }) {
       : goods.length ? <ul className="table-chips" tabIndex={0} aria-labelledby="table-theirs">{goods.map((good, i) =>
         <Chip key={'key' in good ? good.kind + good.key + i : good.kind + i} good={good} />)}</ul>
         : <p className="table-none">{t.nothingYet}</p>}
-    {theirs && <Sum value={theirs.value} goods={goods.length} short={reading.mine.short} />}
+    {theirs && <Sum value={theirs.value} goods={goods.length} short={reading.mine.short} mine />}
   </section>;
 }
 
@@ -135,7 +135,8 @@ export function Agreements({ reading, agree }: { reading: TableReading; agree: (
         onClick={() => { if (!stop) agree(!mine.agreed); }}>
         {mine.agreed && <Check size={22} aria-hidden />}{mine.agreed ? t.agreed : t.agree}
       </button>
-      {note && <p id="table-note">{note}</p>}
+      {/* The amber line under the offer already shows what does not fit. */}
+      {note && <p id="table-note" className={stop === 'short' ? 'table-sr' : undefined}>{note}</p>}
     </div>
     <p className="table-plate" role="status" data-agreed={theirs?.agreed || undefined}>
       {!theirs ? <Armchair size={22} aria-hidden /> : theirs.agreed ? <Check size={22} aria-hidden /> : <Circle size={20} aria-hidden />}

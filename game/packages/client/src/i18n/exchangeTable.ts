@@ -1,7 +1,8 @@
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 */
 import { TABLE_LINES, type TableCancel, type TableShortage } from '@atg/shared';
 
-type Missing = Record<keyof TableShortage, (amount: string) => string>;
+/** What does not go through, and in whose ships: `mine` when the goods come to me. */
+type Missing = Record<keyof TableShortage, (amount: string, mine: boolean) => string>;
 type Cause = { mine: string; theirs: string; any: string };
 
 const english = {
@@ -21,7 +22,7 @@ const english = {
   heads: (most: string) => `Enter whole numbers, up to ${most} in all.`,
   full: `The table is full: ${TABLE_LINES} lines. Take one off first.`,
   containers: (used: string, all: string) => `Hold ${used} / ${all} containers`, emptyHold: 'Nothing to give.',
-  kept: 'Stays aboard', keptCount: (n: string) => `Stays aboard: ${n}`,
+  kept: 'Not for exchange', keptCount: (n: string) => `Not for exchange: ${n}`,
   condition: 'Condition', carries: 'Equipped with',
   agree: 'Agree to this exchange', agreed: 'You agree',
   takeBack: 'Press again to take it back.',
@@ -36,12 +37,12 @@ const english = {
   others: (n: number) => `and ${n} more`,
   history: 'Earlier exchanges', older: 'Earlier', newest: 'Latest', retry: 'Read again',
   missing: {
-    tons: (n) => `Short by ${n}`,
-    vehicles: (n) => `Short of room for vehicles: ${n}`,
-    berths: (n) => `Short of ${n} berths`,
-    food: () => 'Short of food for the passengers until home',
-    water: (n) => `Short of ${n} of water for the passengers until home`,
-    oxygen: (n) => `Short of ${n} of oxygen for the passengers until home`,
+    tons: (n, mine) => `${n} too much for ${mine ? 'my' : 'their'} holds`,
+    vehicles: (n, mine) => `Vehicles without room in ${mine ? 'my' : 'their'} holds: ${n}`,
+    berths: (n, mine) => `Passengers without a berth in ${mine ? 'my' : 'their'} ships: ${n}`,
+    food: (_, mine) => `${mine ? 'I' : 'They'} lack food to take the passengers home`,
+    water: (n, mine) => `${mine ? 'I' : 'They'} lack ${n} of water to take the passengers home`,
+    oxygen: (n, mine) => `${mine ? 'I' : 'They'} lack ${n} of oxygen to take the passengers home`,
     allowance: (n) => `${n} above what a new captain can receive today`,
   } as Missing,
   cancelled: {
@@ -69,7 +70,7 @@ const french: typeof english = {
   heads: most => `Saisissez des nombres entiers, ${most} au plus en tout.`,
   full: `La table est pleine\u00a0: ${TABLE_LINES} lignes. Retirez-en d’abord une.`,
   containers: (used, all) => `Soute ${used} / ${all} conteneurs`, emptyHold: 'Rien à donner.',
-  kept: 'Reste à bord', keptCount: n => `Reste à bord\u00a0: ${n}`,
+  kept: 'Non échangeables', keptCount: n => `Non échangeables\u00a0: ${n}`,
   condition: 'État', carries: 'Équipement',
   agree: 'Accepter cet échange', agreed: 'Vous êtes d’accord',
   takeBack: 'Appuyez encore pour revenir sur votre accord.',
@@ -84,12 +85,12 @@ const french: typeof english = {
   others: n => `et ${n} de plus`,
   history: 'Échanges précédents', older: 'Plus anciens', newest: 'Derniers', retry: 'Relire',
   missing: {
-    tons: n => `Il manque ${n} de place`,
-    vehicles: n => `Il manque de la place pour des véhicules : ${n}`,
-    berths: n => `Il manque ${n} places pour les passagers`,
-    food: () => 'Il manque de la nourriture pour les passagers jusqu’au retour',
-    water: n => `Il manque ${n} d’eau pour les passagers jusqu’au retour`,
-    oxygen: n => `Il manque ${n} d’oxygène pour les passagers jusqu’au retour`,
+    tons: (n, mine) => `${n} de trop pour ${mine ? 'mes' : 'ses'} soutes`,
+    vehicles: (n, mine) => `Véhicules sans place dans ${mine ? 'mes' : 'ses'} soutes\u00a0: ${n}`,
+    berths: (n, mine) => `Passagers sans place dans ${mine ? 'mes' : 'ses'} vaisseaux\u00a0: ${n}`,
+    food: (_, mine) => `Il ${mine ? 'me' : 'lui'} manque de quoi nourrir les passagers jusqu’au retour`,
+    water: (n, mine) => `Il ${mine ? 'me' : 'lui'} manque ${n} d’eau pour ramener les passagers`,
+    oxygen: (n, mine) => `Il ${mine ? 'me' : 'lui'} manque ${n} d’oxygène pour ramener les passagers`,
     allowance: n => `${n} de trop pour ce qu’un nouveau capitaine peut recevoir aujourd’hui`,
   },
   cancelled: {
