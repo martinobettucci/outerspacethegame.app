@@ -334,6 +334,8 @@ it('turns at the real in-flight fix after the other captain declines, through an
 });
 
 it('goes home on expiry if the other never comes, even after losing every escort', async () => {
+  // Without water the home world would die on the third day and leave no berth to return to.
+  for (const good of ['water', 'food_1', 'food_2']) await site.stock(a.home, good, 500);
   const signed = await agree();
   await depart(a, signed);
   await until(start + day);
