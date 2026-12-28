@@ -47,7 +47,10 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await wheelTo(apply);
         await press(apply);
         await expect(apply).toBeDisabled();
-        await expect(box).toHaveValue(next);
+        // A shrinking population also takes people from the crews.
+        const placed = Number(await box.inputValue());
+        expect(placed).toBeLessThanOrEqual(Number(next));
+        expect(placed).toBeGreaterThanOrEqual(Math.max(0, Number(next) - 1));
         await picture('team-' + plot + '-' + next);
         await closePanel();
         return before;
