@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
 
 <!-- @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 -->
@@ -28,6 +29,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Les Forgés gardent le même total quand ils s’usent. Vous voyez combien restent en service, combien s’usent chaque jour et quand ouvrir l’atelier pour les réviser.
 
 - La carte montre les vaisseaux à portée de radar. Activez « Me prévenir » sur un monde, un vaisseau ou une sonde pour retrouver chaque entrée dans les rapports de Défense.
 

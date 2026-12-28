@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
+/** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -12,10 +14,11 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import {
-  SCHOOL_WORK, tradeFactor, tradeTotal, usedGrams, workPerDay, AGE_KEYS, CLOCK_DAYS, COLONIZER_ITEM_KEY, headcount, mealDays, worldTable, otherPeoples, PEOPLES, peopleCounts, residentsOf, residentTotals,
+  forgedPace, forgedParts, SCHOOL_WORK, tradeFactor, tradeTotal, usedGrams, workPerDay, AGE_KEYS, CLOCK_DAYS, COLONIZER_ITEM_KEY, headcount, mealDays, worldTable, otherPeoples, PEOPLES, peopleCounts, residentsOf, residentTotals,
   type OtherPeoples, type Pyramid, type Residents,
 } from '@atg/shared';
 import { config } from '../../src/config.js';
+import { fleet } from '../../src/services/ships.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { transferSettlers } from '../../src/services/colonization.js';
 import { buildServer } from '../../src/api/server.js';
@@ -260,6 +263,10 @@ describe('mobile world', () => {
     expect(one.s.food_1).toBeCloseTo(500 - 0.001 * (200 + 0.6 * 140) / 0.75, 9);
     expect(one.p.peoples.forged).toEqual({ children: 0, actives: 99, seniors: 1 });
     expect(one.s.silicon).toBeCloseTo(500 - 0.04, 9);
+    const privateReading = (await fleet(pool, playerId, at)).find(s => s.id === ship.id)!.crusader!;
+    expect(privateReading.forgedCensus).toMatchObject({ actives: 99, seniors: 1 });
+    expect(privateReading.forgedCensus!.worn).toBeCloseTo(0.99, 9);
+    expect(await read()).toEqual(one);
     for (const age of AGE_KEYS) expect(one.p[age]).toBeGreaterThanOrEqual(one.p.peoples.vess[age]);
     await pool.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1', [ship.id, { ...plenty, oxygen: 0 }]);
     await run1('crusader_daily', { shipId: ship.id }, at + DAY);
@@ -505,6 +512,52 @@ describe('the ages in the private planet detail', () => {
     const { rows: [written] } = await pool.query('SELECT demo_counters, chassis_order FROM bodies WHERE id=$1', [home]);
     expect(written.demo_counters.deaths.seniors).toBeCloseTo(m.human.seniorDeaths + m.vess.seniorDeaths, 8);
     expect(Number(written.chassis_order)).toBe(0);
+  });
+
+  it('reads the same 54k through births, a day of wear and the opening of a workshop', async () => {
+    const { home, playerId } = await player();
+    await pool.query('DELETE FROM buildings WHERE body_id=$1', [home]);
+    await settle(home, ages, { ...mix, forged: { actives: 28.4, seniors: 25.6 } }, { ...plenty, steel_l: 100 });
+    await pool.query(`INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,config)
+      VALUES($1,'residential',1,1,'active',10,'{}')`, [home]);
+    const at = Date.now();
+    await pool.query(`UPDATE bodies SET pop_as_of=to_timestamp($2/1000.0), colonized_at=to_timestamp($2/1000.0),
+      unemp_over_days=0 WHERE id=$1`, [home, at]);
+    await rebase(home, at);
+    const initial = await census(home);
+    const view = await planetDetail(pool, playerId, home, at);
+    expect(await census(home)).toEqual(initial);
+    const { movements, points } = view.ageForecast;
+    expect(view.peoples.forged.awakeShare).toBe(1);
+    expect(view.demographics.birthsPerDay).toBeGreaterThan(0);
+    expect(view.demographics.birthsPerDay).toBe(movements.human.born + movements.vess.born);
+    expect(movements.forged).toMatchObject({ built: 0, overhauled: 0 });
+    expect(movements.forged.worn).toBeCloseTo(0.284, 9);
+    expect(forgedPace(initial.forged, movements.forged)).toMatchObject({ daysLeft: 100, warn: true });
+    const graph = points.map(p => forgedParts(p.residents.forged, p.forgedTotal));
+    expect(graph.map(p => p.total)).toEqual([54, 54, 54, 54, 54]);
+    for (const [i, p] of graph.entries()) if (i) {
+      expect(p.inService).toBeLessThan(graph[i - 1]!.inService);
+      expect(p.wornOut).toBeGreaterThan(graph[i - 1]!.wornOut);
+    }
+
+    await run1('pop_daily', { bodyId: home }, at + DAY);
+    const worn = (await census(home)).forged;
+    expect(forgedParts(worn)).toEqual({ total: 54, inService: 28.116, wornOut: 25.884 });
+    await pool.query(`INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,config)
+      VALUES($1,'workshop',1,0,'active',28,'{}')`, [home]);
+    await rebase(home, at + DAY);
+    const active = (await planetDetail(pool, playerId, home, at + DAY)).ageForecast;
+    const day = active.movements.forged;
+    expect(day.built).toBe(0);
+    expect(day.overhauled).toBeGreaterThan(day.worn);
+    expect(forgedPace(worn, day)).toMatchObject({ loss: 0, daysLeft: null, warn: false });
+    expect(active.points.map(p => p.forgedTotal)).toEqual([54, 54, 54, 54, 54]);
+    await run1('pop_daily', { bodyId: home }, at + 2 * DAY);
+    const restored = (await census(home)).forged;
+    expect(restored.actives).toBeCloseTo(worn.actives + day.overhauled - day.worn, 2);
+    expect(restored.seniors).toBeLessThan(worn.seniors);
+    expect(headcount(restored)).toBeCloseTo(54, 2);
   });
 
   it('matches thirty real daily events with steady supplies and no housing or crews', async () => {

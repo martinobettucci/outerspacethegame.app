@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
@@ -6,7 +7,17 @@ const en = {
   hint: 'Each people keeps its own needs. Settlers take theirs with them.',
   names: { human: 'Humans', forged: 'Forged', vess: 'Vess' },
   ages: { children: 'Children', actives: 'Working age', seniors: 'Seniors' },
-  chassis: { awake: 'In service', standby: 'On standby', worn: 'Worn out' },
+  chassis: {
+    service: 'In service', worn: 'Worn out', standby: (n: string) => `Those in service include ${n} on standby.`,
+    atPort: 'Forged at the port who can board',
+    work: 'A Forged workshop overhauls worn Forged and builds new ones. Births never add Forged.',
+    wear: 'Wearing out per game day', empty: 'None left in service.',
+    steady: 'No net loss from service.', caught: 'No net loss. Overhauls cover wear.',
+    until: (n: string, span: string) => `If ${n} leave service each day, none will remain in service in ${span}.`,
+    warning: (share: string) => `${share} of the Forged need an overhaul.`, plan: 'Show workshop plan', open: 'Go to workshop',
+    births: 'Births per game day', living: 'Humans and Vess · share of the world',
+    ages: 'Humans and Vess', mixedService: 'Adults and Forged in service', mixedWorn: 'Seniors and worn Forged',
+  },
   nobody: 'None here',
   daily: 'Needs each day',
   goods: { food: 'Food', water: 'Water', oxygen: 'Oxygen', cells: 'Fuel cells',
@@ -53,7 +64,17 @@ const fr: typeof en = {
   hint: 'Chaque peuple garde ses propres besoins. Les colons emportent les leurs.',
   names: { human: 'Humains', forged: 'Forgés', vess: 'Vess' },
   ages: { children: 'Enfants', actives: 'Actifs', seniors: 'Seniors' },
-  chassis: { awake: 'En service', standby: 'En veille', worn: 'Usés' },
+  chassis: {
+    service: 'En service', worn: 'Usés', standby: n => `Parmi les Forgés en service, ${n} sont en veille.`,
+    atPort: 'Forgés au port qui peuvent embarquer',
+    work: 'L’atelier des Forgés révise les Forgés usés et en construit de nouveaux. Les naissances n’ajoutent jamais de Forgés.',
+    wear: 'Usure par jour de jeu', empty: 'Aucun Forgé en service.',
+    steady: 'Aucune perte nette en service.', caught: 'Aucune perte nette. Les révisions compensent l’usure.',
+    until: (n, span) => `À raison de ${n} de moins par jour, il ne restera aucun Forgé en service dans ${span}.`,
+    warning: share => `${share} des Forgés attendent une révision.`, plan: 'Voir le plan de l’atelier', open: 'Ouvrir l’atelier',
+    births: 'Naissances par jour de jeu', living: 'Humains et Vess · part du monde',
+    ages: 'Humains et Vess', mixedService: 'Adultes et Forgés en service', mixedWorn: 'Seniors et Forgés usés',
+  },
   nobody: 'Aucun ici',
   daily: 'Besoins par jour',
   goods: { food: 'Nourriture', water: 'Eau', oxygen: 'Oxygène', cells: 'Piles à combustible',

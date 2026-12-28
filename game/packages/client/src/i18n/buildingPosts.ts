@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.159 | docs/MANUAL_PLAN.md §10.136 */
 import {
@@ -12,7 +13,7 @@ const effects = {
     repairs: 'Hull repair speed', hulls: 'Shipbuilding speed', arms: 'Weapons production speed',
     units: 'Unit production speed', sight: 'Extra range from the telescope', support: 'Support radius',
     probes: 'Materials per probe', studies: 'Cost of studies', limits: 'Daily trade limits',
-    fee: 'House fee earned', births: 'Birth rate', hails: 'Extra hails per day',
+    fee: 'House fee earned', births: 'Human and Vess birth rate', hails: 'Extra hails per day',
     gates: 'Gate construction speed', habitats: 'World assembly speed', cycles: 'Climate work speed',
   },
   fr: {
@@ -22,7 +23,7 @@ const effects = {
     arms: 'Vitesse de fabrication des armes', units: 'Vitesse de fabrication des unités',
     sight: 'Portée ajoutée par le télescope', support: 'Rayon de soutien',
     probes: 'Matières par sonde', studies: 'Coût des études', limits: 'Plafonds quotidiens des échanges',
-    fee: 'Commission de la maison', births: 'Natalité', hails: 'Appels supplémentaires par jour',
+    fee: 'Commission de la maison', births: 'Natalité des Humains et des Vess', hails: 'Appels supplémentaires par jour',
     gates: 'Vitesse de construction des portes', habitats: 'Vitesse d’assemblage du monde', cycles: 'Vitesse de transformation du climat',
   },
 } satisfies Record<Language, Record<BuildingEffect, string>>;

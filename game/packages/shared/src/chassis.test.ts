@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
+/** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O2-39 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/DAT.md §14.98 */
 import { describe, expect, it } from 'vitest';
-import { CHASSIS_COST, chassisCapacity, OVERHAUL_COST, serviceChassis, wearChassis, workshopCrew, workshopDay } from './chassis.js';
+import { chassisWearDay, FORGED_WEAR_WARNING, forgedParts, forgedPace, CHASSIS_COST, chassisCapacity, OVERHAUL_COST, serviceChassis, wearChassis, workshopCrew, workshopDay } from './chassis.js';
 import { emptyResidents, settleResidents, type Residents } from './residents.js';
 
 const plenty = { steel_l: 1000, silicon: 1000, fuel_cells: 1000 };
@@ -113,5 +115,63 @@ describe('the crew of a workshop', () => {
   it('speaks of the workshop that does the least', () => {
     expect(workshopCrew([...workshop(28), ...workshop(40)], 500)).toEqual({ state: 'large', crew: 40, best: 28 });
     expect(workshopCrew([...workshop(40), ...workshop(0)], 500)).toEqual({ state: 'empty', crew: 0, best: 28 });
+  });
+});
+
+describe('reading the Forged census', () => {
+  const day = (worn: number, overhauled = 0, built = 0) => ({ worn, overhauled, built });
+
+  it('rounds the total first and always shows its two non-negative parts', () => {
+    for (const service of [0, 0.0004, 0.0005, 0.0016, 3.9871, 28.4, 239999.999]) {
+      for (const worn of [0, 0.0004, 0.0006, 0.0095, 25.6, 31.7]) {
+        const parts = forgedParts(forged(service, worn).forged);
+        expect(parts.total).toBe(Math.round((service + worn) * 1000) / 1000);
+        expect(parts.inService).toBeGreaterThanOrEqual(0);
+        expect(parts.wornOut).toBeGreaterThanOrEqual(0);
+        expect(Math.round(parts.inService * 1000) + Math.round(parts.wornOut * 1000))
+          .toBe(Math.round(parts.total * 1000));
+      }
+    }
+    expect(forgedParts(forged(22.3, 31.701).forged, 54)).toEqual({ total: 54, inService: 22.3, wornOut: 31.7 });
+  });
+
+  it('keeps the warning before halfway and does not invent a deadline when nobody works', () => {
+    expect(FORGED_WEAR_WARNING).toBeGreaterThan(0);
+    expect(FORGED_WEAR_WARNING).toBeLessThan(0.5);
+    expect(forgedPace(forged(0).forged, day(0))).toMatchObject({ daysLeft: null, warn: false });
+    expect(forgedPace(forged(0, 54).forged, day(0))).toMatchObject({ daysLeft: null, warn: true, caughtUp: false });
+    expect(forgedPace(forged(0, 54).forged, day(0, 4))).toMatchObject({ daysLeft: null, warn: false, caughtUp: true });
+    expect(forgedPace(forged(60.001, 39.999).forged, day(0.6)).warn).toBe(false);
+    expect(forgedPace(forged(60, 40).forged, day(0.6)).warn).toBe(true);
+    // Ten of twenty-five is exactly 40 %, even when the binary ratio falls just short.
+    expect(forgedPace(forged(0.015, 0.010).forged, day(0.00015)).warn).toBe(true);
+    expect(forgedPace(forged(0.016, 0.010).forged, day(0.00016)).warn).toBe(false);
+    expect(forgedPace(forged(60, 40).forged, day(0)).daysLeft).toBeNull();
+  });
+
+  it('reports the amount moved before adding it to a large worn population', () => {
+    const current = forged(0.001, 31.7);
+    for (const [awake, maintained, days] of [[1, 1, 100], [1, 0, 50], [0.25, 1, 400]] as const) {
+      const reading = chassisWearDay(current, awake, maintained);
+      expect(reading.residents).toEqual(wearChassis(current, awake, maintained));
+      expect(reading.residents.forged.actives).toBe(0.001 - 0.001 / days);
+      expect(reading.residents.forged.seniors).toBe(31.7 + 0.001 / days);
+      expect(forgedPace(current.forged, day(reading.worn)).daysLeft).toBe(days);
+    }
+    expect(current).toEqual(forged(0.001, 31.7));
+  });
+
+  it('uses the actual losses from wear and work, never capacity or births', () => {
+    for (const [service, worn] of [[28.4, 25.6], [22.3, 31.7]] as const) {
+      const current = forged(service, worn);
+      const wear = chassisWearDay(current, 1, 1).worn;
+      expect(forgedParts(current.forged).total).toBe(54);
+      expect(forgedPace(current.forged, day(wear))).toMatchObject({ daysLeft: 100, warn: true });
+      expect(forgedPace(current.forged, day(wear, service / 100))).toMatchObject({ daysLeft: null, warn: false });
+      expect(forgedPace(current.forged, day(wear, 4))).toMatchObject({ daysLeft: null, loss: 0, warn: false });
+      expect(forgedPace(current.forged, day(wear, 0.1))).toMatchObject({ daysLeft: Math.ceil(service / (wear - 0.1)), warn: true });
+    }
+    expect(forgedPace(forged(1).forged, day(0.01, 0.009, 0.001)).daysLeft).toBeNull();
+    expect(forgedPace(forged(1).forged, day(0.00001)).daysLeft).toBe(100000);
   });
 });

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
+/** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -21,7 +23,7 @@ import { withStore } from '../testkit/fixtures';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { LanguageScope } from '../i18n/session';
 import { textFor } from '../i18n/language';
-import { CardHand, computeCardStates, firstFreight } from './CardHand.tsx';
+import { CardHand, computeCardStates, firstFreight, canReachWorkshop } from './CardHand.tsx';
 
 /** Planète minimale : on ne renseigne que ce que lit computeCardStates. */
 function planet(over: {
@@ -297,4 +299,15 @@ it.each(['en', 'fr'] as const)('shows both automatic sites with the limit and a 
   expect(html.match(/ls-card-single/g)).toHaveLength(2);
   expect(html).toContain(lang === 'fr' ? '0,063' : '0.063');
   expect(html).toContain(lang === 'fr' ? '0,1' : '0.1');
+});
+
+it('offers the workshop route only to a site or a plan the captain can use', () => {
+  const keys: BuildingKey[] = ['mine', 'workshop'];
+  const ready = { available: keys, unlocked: keys, maskAllowed: keys };
+  expect(canReachWorkshop(planet(ready))).toBe(true);
+  expect(canReachWorkshop(planet({ ...ready, available: [] }))).toBe(false);
+  expect(canReachWorkshop(planet({ ...ready, maskAllowed: [] }))).toBe(false);
+  expect(canReachWorkshop(planet({ ...ready, unlocked: [] }))).toBe(false);
+  expect(canReachWorkshop(planet({ ...ready, tiles: 0 }))).toBe(false);
+  expect(canReachWorkshop(planet({ ...ready, tiles: 1, buildings: [{ key: 'workshop', tileIndex: 0 }] }))).toBe(true);
 });

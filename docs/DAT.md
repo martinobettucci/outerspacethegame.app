@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
@@ -2267,7 +2268,7 @@ The differences go both ways: 0.5 ms at most, about four per cent. On a calmer m
 
 **Ages (O1.100).** Only the owner's read-only planet detail carries the age forecast. The event and the forecast call the same pure daily count. It measures births on the adults after ageing and workshop output after losses, before rounding the census. Only the event pays the bill and writes the result. The forecast holds supply coverage, housing and staffing at today's levels. The age groups, number of parents, illness, unemployment streak, grace, survival deadlines and remaining chassis order advance each day. There are no arrivals or new orders. A sealed world stays still and an extinct world stays empty.
 
-`GET /planets/:id` returns `ageForecast.movements` and `ageForecast.points` with the population and residents of each date. The API keeps one forecast per world for up to 128 worlds. It checks ownership in the read transaction before reuse and compares the census, clock, staffing, health, supply and workshop inputs. Stock beyond a full day of workshop capacity cannot change the forecast under steady supplies.
+`GET /planets/:id` returns `ageForecast.movements` and `ageForecast.points` with the population, residents and the displayed Forged total (§14.180) of each date. The API keeps one forecast per world for up to 128 worlds. It checks ownership in the read transaction before reuse and compares the census, clock, staffing, health, supply and workshop inputs. Stock beyond a full day of workshop capacity cannot change the forecast under steady supplies.
 
 | Shared module | Holds |
 |---|---|
@@ -2280,7 +2281,7 @@ The differences go both ways: 0.5 ms at most, about four per cent. On a calmer m
 
 The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by age for humans and Vess, gives their food in real meals and adds the silicon parts of the Forged. `serveResidents` is the only place that serves a world, in daily flow for `computeRates` and for a mobile world in `crusader_daily`.
 
-**One census.** `residentsOf(totals, peoples)` reads the stored part and gives the rest to the humans. Every write goes through `settleResidents`, which rounds the nine cells once to the thousandth of a person and returns totals equal to their sum. `apportionPeoples` shares whole people by largest remainder. `afterDeparture` removes exactly those who left. The people cards use `wholeCensus`, which rounds to whole people and settles the total of the Forged first: a day of wear moves one from service to worn and never hides one.
+**One census.** `residentsOf(totals, peoples)` reads the stored part and gives the rest to the humans. Every write goes through `settleResidents`, which rounds the nine cells once to the thousandth of a person and returns totals equal to their sum. `apportionPeoples` shares whole people by largest remainder. `afterDeparture` removes exactly those who left. The whole counts use `wholeCensus`, which apportions whole people for the crew and boarding readings. The displayed Forged split uses the precise census (§14.180).
 
 **Flows.** Boarding, landing, founding, conquest, sale and evacuation move the census with the totals in the same transaction. No code draws it again. `spawn.ts` draws the mix of a starting world on the stream `starter-peoples:<player>:<n>`, separate from every other draw.
 
@@ -4090,3 +4091,27 @@ tests indexed deadlines only. A crowded lane can still have quadratic
 overlap. The guard counts calls and times the full worker with simulated
 query results. The database exercise measures the same work with 3,000
 hulls and 300 instruments, including the cost of the queries.
+
+## 14.180 — Counts of the Forged (O5.39)
+
+On the owner's planet, `ageForecast.points[0].residents.forged` gives
+service and wear before whole shares are apportioned. The served
+`peoples.forged.awakeShare` separates standby within service. Each point's
+`forgedTotal` is the starting number plus the workshop builds up to
+that point. Rounding the nine cells together each day can shift a last
+digit between peoples. Only the displayed split uses this total. The
+census, the next day and the bills keep their inputs.
+
+The first day's `movements` gives births by living people and the actual
+wear, overhauls and builds after crew, stocks and room. The wear
+reading uses the amount moved before adding it to the worn count, so
+a small flow beside a large count keeps its precision. The constant
+daily loss gives a conditional number of game days, rounded up. The
+forecast continues to repeat the daily calculation. The notice uses
+the worn share and effective overhauls. It writes no event.
+
+The private fleet reading adds `crusader.forgedCensus` with service, worn
+and daily wear, null without a census. The shift and this reading share
+one service on a copy of the stores. A day cut short for lack of oxygen
+has no wear. There is no workshop aboard. No change to orders, storage,
+daily settlement or the public view.

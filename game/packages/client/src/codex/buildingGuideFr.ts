@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
@@ -78,7 +79,7 @@ export const buildingGuideFr: Record<string, CodexBuildingEntry> = {
     note: 'Les quais de tous les spatioports actifs s’additionnent.',
   },
   workshop: {
-    role: 'Répare automatiquement vos coques à quai. Les visiteurs commandent des points de coque dans Services du port. L’atelier utilise d’abord de l’acier léger, puis du lourd. Il fabrique aussi les accessoires des coques remisées.',
+    role: 'Révise les Forgés usés avant d’en construire de nouveaux. Répare automatiquement vos coques à quai. Les visiteurs commandent des points de coque dans Services du port. L’atelier utilise d’abord de l’acier léger, puis du lourd. Il fabrique aussi les accessoires des coques remisées.',
     instances: 'single',
     note: 'Le meilleur atelier assure les réparations. Un second n’ajoute aucun effet. Si le port use les coques, l’atelier garde vos coques intactes en état et ne facture que l’acier de cette usure.',
   },
@@ -88,7 +89,7 @@ export const buildingGuideFr: Record<string, CodexBuildingEntry> = {
     note: 'Chaque marché apporte ses propres emplacements.',
   },
   residential: {
-    role: 'Permet les naissances. Sans habitations, la colonie vieillit sans se renouveler.',
+    role: 'Permet aux Humains et aux Vess d’avoir des enfants. Les naissances n’ajoutent aucun Forgé.',
     instances: 'single',
     note: 'La natalité dépend du niveau du quartier. Développez le quartier existant.',
   },

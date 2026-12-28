@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
+/** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
@@ -191,4 +193,15 @@ describe.each(['en', 'fr'] as const)('the stores of a Crusader in %s', (lang) =>
     screen = await open(ark(), lang);
     expect(screen.all('section')[0]!.textContent).toContain(words.missing);
   });
+});
+
+it.each(['en', 'fr'] as const)('shows worn residents aboard apart from the eligible shift · %s', async lang => {
+  screen = await open(ark({ pop: { children: 2, actives: 42.3, seniors: 41.7 }, shift: { human: 20, forged: 15, vess: 0 },
+    peoples: { human: 32, forged: 54, vess: 0 }, forgedCensus: { actives: 22.3, seniors: 31.7, worn: 0.15 } }), lang);
+  const reading = screen.find('.carrier-ledger').textContent;
+  expect(reading).toMatch(lang === 'fr'
+    ? /Total 54k.*En service 22,3k.*Usés 31,7k.*0,15k/
+    : /Total 54k.*In service 22.3k.*Worn out 31.7k.*0.15k/);
+  expect(screen.all('.carrier-cohorts span')[2]!.textContent).toContain('10k');
+  expect(screen.requests).toEqual([]);
 });

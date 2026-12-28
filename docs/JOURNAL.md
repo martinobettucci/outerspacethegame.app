@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
@@ -12663,3 +12664,21 @@ wrong. The whole database suite passes at ×1 and ×3600 except the five
 cases already in the register. The complete drain of 3,000 hulls against
 300 watches takes 62 queries and 519 ms at ×1, 494 ms at ×3600. The six
 visits pass and their pictures were reviewed. The full campaign remains.
+
+## 2026-12-28 · The two parts of the Forged total (O5.39)
+
+A rise in the number waiting for an overhaul looked like births.
+The population desk and its graph separate the count from the movements
+of the day. Standby belongs to service. The owner's fleet reading needs
+the split because the eligible shift alone leaves sleeping and worn
+residents indistinguishable. The daily census rules stay in force.
+
+A day transfers the same residents as before in 10,000 comparisons.
+The duration uses the flow before it is added to the worn count. The
+last Forged in service among 31,700 worn ones has the same conditional
+100 days with full supplies as any other fully awake group. The notice
+also holds at the exact threshold for 10 worn out of 25.
+
+Local checks pass for 3,227 shared, 4,033 server and 12,018 client unit
+tests and 96 configuration checks. The database cases at both clock
+speeds, the six played visits, their pictures and the campaign remain open.

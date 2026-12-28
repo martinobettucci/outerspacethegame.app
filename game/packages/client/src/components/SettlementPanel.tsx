@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
@@ -23,6 +24,7 @@ import {call} from '../api'
 import { addResidents, apportionPeoples, breathesFromStock, emptyResidents, headcount, OXYGEN_PER_1000_PER_DAY, percentSign, PEOPLES, peopleCounts, residentsOf, type OtherPeoples, type People } from '@atg/shared'
 import { peopleLabels } from '../i18n/peopleLabels';
 import { partyNeeds } from '../registry/partyNeeds';
+import { ForgedSplit, livingAges } from './ForgedReading';
 import { PEOPLE_ICONS, PeopleMix } from './ColonyPeoples';
 const LandingBerths=loadTemplate(()=>import('../registry/LandingBerths').then(m=>({default:m.LandingBerths})))
 import { LastDeparture } from './LastDeparture';
@@ -141,7 +143,7 @@ export function SettlementPanel({
     actives: t.planet.statsActives,
     seniors: t.planet.statsSeniors,
   };
-  const [sailing, approve] = useState<{ world: string; crew: SettlerManifest; peoples?: OtherPeoples } | null>(null);
+  const [sailing, approve] = useState<{ world: string; crew: SettlerManifest; peoples?: OtherPeoples; forged: SettlerManifest } | null>(null);
   const { refreshMe,me } = useAppState();
   const [detail, setDetail] = useState<PlanetDetail | null>();
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -158,6 +160,13 @@ export function SettlementPanel({
   // Without a choice each people boards in its share of the world.
   const [who, setWho] = useState<People | null>(null);
   const living = world && PEOPLES.filter((people) => headcount(world.peoples.counts[people]) > 0 || headcount(ship.settlerPeoples[people]) > 0);
+  const forged = ship.settlerPeoples.forged;
+  const aboard = livingAges(ship.settlerManifest, forged);
+  const hasForged = headcount(forged) > 0;
+  const chassisOnly = who === 'forged' || (!who && living?.length === 1 && living[0] === 'forged');
+  const fields = chassisOnly ? { ...captions, actives: folk.chassis.service, seniors: folk.chassis.worn }
+    : !who && living?.includes('forged')
+      ? { ...captions, actives: folk.chassis.mixedService, seniors: folk.chassis.mixedWorn } : captions;
   const available = who && world ? world.peoples.boardable[who] : world?.embarkable ?? world?.pyramid;
   const whole = available ? groups.reduce((n, k) => n + Math.floor(available[k]), 0) : 0;
   const max = Math.min(freeSeatCount, whole);
@@ -251,25 +260,20 @@ export function SettlementPanel({
       </strong>
       <div
         role="group"
-        aria-label={
-          t.galaxy.settlersManifest +
-          ': C ' +
-          formatPeople(language, ship.settlerManifest.children) +
-          ', A ' +
-          formatPeople(language, ship.settlerManifest.actives) +
-          ', S ' +
-          formatPeople(language, ship.settlerManifest.seniors)
-        }
+        aria-label={t.galaxy.settlersManifest + (hasForged ? ' · ' + folk.chassis.ages : '') +
+          ': C ' + formatPeople(language, aboard.children) +
+          ', A ' + formatPeople(language, aboard.actives) +
+          ', S ' + formatPeople(language, aboard.seniors)}
         className="passenger-list"
       >
-        <span>{t.galaxy.settlersManifest}</span>
+        <span>{hasForged ? folk.chassis.ages : t.galaxy.settlersManifest}</span>
         {groups.map((key) => (
           <b key={key}>
-            {captions[key][0]} {formatPeople(language, ship.settlerManifest[key])}
+            {captions[key][0]} {formatPeople(language, aboard[key])}
           </b>
         ))}
       </div>
-      {ship.settlers > 0 && <PeopleMix counts={peopleCounts(ship.settlerPeoples)} label={folk.travellers} />}
+      {ship.settlers > 0 && <PeopleMix forged={forged} counts={peopleCounts(ship.settlerPeoples)} label={folk.travellers} />}
       {(world?.awaitingFounders||under?.awaitingFounders)?(<small>{lang==='fr'?'Premiers habitants · Aucun module requis':legends.firstResidentsNoColonizerRequired}</small>):canFound ? (
         <div className="passenger-coupling">
           <Indicator on={loaded} />
@@ -338,13 +342,17 @@ export function SettlementPanel({
                         })}
                       </fieldset>
                     )}
-                    <div className="passenger-ages">
-                      {groups.map((k) => (
+                    {chassisOnly && available && <div>
+                      <span>{folk.chassis.atPort}</span>
+                      <ForgedSplit lang={language} counts={available} />
+                    </div>}
+                    <div className="passenger-ages" data-chassis={chassisOnly || undefined}>
+                      {groups.filter(k => !chassisOnly || k !== 'children').map((k) => (
                         <label key={k}>
-                          {captions[k]}
+                          {fields[k]}
                           <span className="people-field">
                             <input
-                              aria-label={peopleFieldName(language, t.galaxy.settlersLabel + ' — ' + captions[k])}
+                              aria-label={peopleFieldName(language, t.galaxy.settlersLabel + ' — ' + fields[k])}
                               type="number"
                               step={1}
                               min={0}
@@ -395,7 +403,7 @@ export function SettlementPanel({
                         disabled={busy || !canLoad}
                         onClick={() =>
                           leaving
-                            ? approve({ world: world.id, crew: values, peoples })
+                            ? approve({ world: world.id, crew: values, peoples, forged: boarding.forged })
                             : void command(
                                 () => api.transferSettlers(ship.id, { ...values, peoples, direction: 'embark' }),
                                 tellChart('line', 'settlersMoved'),
@@ -408,7 +416,7 @@ export function SettlementPanel({
                       {sailing && (
                         <LastDeparture
                           name={world.name}
-                          crew={sailing.crew}
+                          crew={sailing.crew} forged={sailing.forged}
                           busy={busy}
                           valid={!!unchanged}
                           supplies={!ship.foundingSupplies && (

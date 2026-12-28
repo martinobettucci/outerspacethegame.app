@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 .population-ages {
   container-type: inline-size;
@@ -27,7 +28,7 @@
   border-bottom: 1px solid #7396a9;
   background: repeating-linear-gradient(to top, transparent 0 calc(50% - 1px), #395466 calc(50% - 1px) 50%);
 }
-.ages-groups:has([data-wide]) .ages-plot { margin-top: 76px }
+.ages-groups:has([data-wide]) .ages-plot { margin-top: 98px }
 .ages-graphs { padding-left: 72px }
 .ages-scale { position: absolute; right: calc(100% + 6px); inset-block: 50% 0; font-size: 12px }
 .ages-scale span { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap }
@@ -84,7 +85,10 @@
 @media (pointer: coarse) and (max-height: 600px) {
   .ages-plot { height: 112px }
 }
-@container (max-width: 310px) {
+.population-ages .forged-split { margin-bottom: 4px }
+.population-ages .forged-pace { margin-top: 4px }
+.population-ages .ages-forged-summary { color: #eef5f3 }
+@container (max-width: 320px) {
   .ages-graphs { padding-left: 14px }
   .ages-scale span:first-child { display: none }
 }
