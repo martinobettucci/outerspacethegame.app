@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
@@ -43,29 +45,32 @@ test('the peoples of a colony and their workshop', async ({ page, browser }) => 
   const board = await boardHelpers(page, planetId);
   for (const key of ['mine', 'workshop']) await board.unlockCard(key);
 
-  // Without a workshop the page says what to do, and no order can leave.
+  // Each people has one line, and no order can leave without a workshop.
   await page.getByRole('button', { name: 'Planet stats' }).click();
   const stats = page.getByRole('dialog', { name: 'Planet stats' });
   const residents = stats.getByRole('tab', { name: 'Population' });
   await residents.click();
-  const peoples = stats.getByTestId('colony-peoples'), desk = stats.getByTestId('forged-workshop');
-  await expect(peoples.locator('[data-people]')).toHaveCount(3);
-  await expect(stats.getByTestId('silicon-order')).toHaveCount(0);
+  await expect(stats.getByTestId('residents').locator('[data-people]')).toHaveCount(3);
+  await expect(stats.getByTestId('needs').locator('tr[data-people]')).toHaveCount(3);
   expect(first.peoples).not.toHaveProperty('silicon');
-  await expect(desk).toContainText('Build a workshop.');
-  await expect(desk.getByRole('button', { name: 'Order', exact: true })).toBeDisabled();
+  await expect(stats.getByRole('button', { name: 'Order', exact: true })).toHaveCount(0);
   await shot(page, 'peoples-01-no-workshop');
   await page.keyboard.press('Escape');
 
   await board.placeCard('workshop', board.tilePx(0));
   await expect.poll(async () => (await read()).peoples.workshop.capacity, { timeout: 60_000 }).toBeGreaterThan(0);
-  await page.getByRole('button', { name: 'Planet stats' }).click();
-  await residents.click();
+  // The order is given in the panel of the workshop.
+  const panel = page.getByRole('region', { name: 'Building settings' });
+  const desk = panel.getByTestId('workshop-desk');
+  const openWorkshop = () => expect(async () => {
+    await board.activateTile(board.tilePx(0));
+    await expect(panel).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 40_000 });
+  await openWorkshop();
+  await expect(desk).toBeVisible();
   // The crew placed by default is the best one: the panel has nothing to say about it.
   expect((await read()).peoples.workshop).toMatchObject({ capacity: 4, crew: { state: 'best', crew: 28, best: 28 } });
   await expect(desk).not.toContainText('works best');
-  await expect(peoples.locator(':scope > [data-testid="forged-workshop"]')).toHaveCount(1);
-  expect(Math.abs((await desk.boundingBox())!.width - (await peoples.boundingBox())!.width)).toBeLessThanOrEqual(1);
   await desk.getByRole('spinbutton', { name: /Forged to build/ }).click();
   await page.keyboard.press('ControlOrMeta+A');
   await page.keyboard.type('6');
@@ -77,19 +82,10 @@ test('the peoples of a colony and their workshop', async ({ page, browser }) => 
   expect(heads((await read()).peoples.counts.forged)).toBeCloseTo(before + 6, 3);
 
   // At all its posts the workshop still works, by parts of a thousand, and says which crew is best.
-  await page.keyboard.press('Escape');
-  const panel = page.getByRole('region', { name: 'Building settings' });
-  await expect(async () => {
-    await board.activateTile(board.tilePx(0));
-    await expect(panel).toBeVisible({ timeout: 2_000 });
-  }).toPass({ timeout: 40_000 });
   await panel.locator('summary').filter({ hasText: /crew/ }).first().click();
   await panel.getByRole('spinbutton', { name: /Workforce/ }).fill('40');
   await panel.getByRole('button', { name: 'Apply shift', exact: true }).click();
   await expect.poll(async () => (await read()).peoples.workshop.capacity, { timeout: 30_000 }).toBe(0.541);
-  await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Planet stats' }).click();
-  await residents.click();
   await expect(desk).toContainText('The crew of 40k is too large. The workshop works best with 28k.', { timeout: 20_000 });
   await expect(desk).toContainText('0.541k');
   await shot(page, 'peoples-03-crew-too-large');

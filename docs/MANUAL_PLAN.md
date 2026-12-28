@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 -->
+<!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
@@ -906,7 +907,7 @@ gives up.
 
 ## 10.98 — Three peoples
 
-Population, births and ages (O1.100, §5). Births enter childhood. Give the daily shares becoming adults, retiring and dying of age for Humans and Vess, and wear with and without parts and on standby for the Forged. Read the spans, wear and forecast days from the shared rules. Explain the daily movements, then the columns by people, shade and date, the hatching for worn Forged (§10.157), their common scale and how to open one. Today's birth conditions, supplies, housing and staff are held steady. A forecast can change.
+Population, births and ages (O1.100, §5). Births enter childhood. Give the daily shares becoming adults, retiring and dying of age for Humans and Vess, and wear with and without parts and on standby for the Forged. Read the spans, wear and forecast days from the shared rules. Explain the line of a people and its arrows (§10.168), then the columns by people, shade and date, their common scale and how to open one. Today's birth conditions, supplies, housing and staff are held steady. A forecast can change.
 
 In the chapter Population, both languages, every figure read from `@atg/shared` through `facts.ts`. Say, in this order: who the three peoples are and which ones are born; that a starting world holds all three and that settlers keep their people; what happens when each reserve ends; how a workshop builds and overhauls Forged, that it does its best at 70 % of its posts (read from `EFFICIENCY_MU`), that a day can finish a part of a thousand and pays that part, with the daily figures given for that best crew; that overhauls come before the order and that the panel gives their share of the day; what a mixed team changes; how an empty silicon store leaves the incoming supply to the parts of the Forged first, then to farms and other industries in proportion to their needs. The needs of a person stay in the flight chapter (§10.90) and are not repeated. Name no world, no place and no recipe.
 
@@ -980,8 +981,8 @@ No new passage. The Codex names the five sources of a field and describes no col
 
 ## 10.111 — Reading the resources of a world (O1.77)
 
-- Population chapter, passage on Planet stats, both languages: the three tabs, alarms above them, Resources first. Each alarm gives the stock of its reserve and its change in a day.
-- Same passage: an alarm says stable only when no stock-out is ahead, and never while an empty reserve leaves people short. A stock-out date without a date of loss means that nobody is lost when that store empties: another supply still feeds them, or those who use it can wait. Name no people and no diet.
+- Population chapter, passage on Planet stats, both languages: the four tabs, Resources open first, and above them only the supplies that will run out (§10.168).
+- Same passage: no line means that no stock-out is ahead. A line that says nobody is lost means that another supply still feeds them, or that those who use it can wait. Name no people and no diet.
 - Storage passage, both languages: how to read a row (stock, made, used, balance), how to open it, what the lines are, why a stopped building is still listed, and that lines add up to the balance.
 - Say that workshop and garrison pay once a day, outside the balance, and give the upkeep of one ground unit read live from the shared constant.
 - Say that Supplies opens the same reading. Name no resource or building that the captain has not met.
@@ -1339,11 +1340,10 @@ lifetimes and mass boundary from shared.
 ## 10.157 — Reading wear in Population (O5.39)
 
 In both languages, show how to read the total, service including standby,
-and the hatched worn part. Follow a day of wear from one part to the
-other. Explain the difference between losing the same number each day
-and the graph which applies a share to those still working. Read the
-warning threshold from the shared rules. Lead to the workshop, explain
-overhauls and new builds and say whose children the birth figures count.
+and the worn part, on the same line as the other peoples (§10.168). Follow a
+day of wear from one box to the other and back after an overhaul. Lead to the
+workshop, where new ones are ordered, explain overhauls and new builds and
+say whose children the birth figures count.
 
 ## 10.158 — Inside the water plant (O1.59)
 
@@ -1399,4 +1399,22 @@ in both languages: the search field and what it reads, the kind keys and their
 number, the state words as keys, the dimmed building that holds a found
 accessory, the chart that closes up, the open file that stays, the clear key,
 « / » and Escape. Name no design and no later tier.
+
+## 10.168 — Planet stats (O1.107, O1.108)
+
+Population chapter, both languages, and the help keys of the window.
+
+- **Above the tabs.** Only what will run out: how long is left and who suffers. No line, no shortage ahead.
+- **Residents.** How to read one line: total, boxes, arrows, births on the left and deaths on the right. The Forged on the same line, the arrow back, and what « No workshop » asks for.
+- **Forecast.** Columns, shades and conditions (§10.98).
+- **Meals and needs.** What the two figures of a cell are and what red means.
+- **Births and health.** Which line helps and which one holds back, in the words of the screen.
+- **Work.** People only: what every adult does, where they work, the adults of the coming days against the posts.
+- **Industry.** One row for each building: what it takes and gives, its crew, its service level from zero to all that its level can give, the word that names what holds it back first. A row opens the building.
+- **No team.** The passage on a stopped building sends to Industry.
+- **Solar fields and turbines.** Industry gives their service level, Resources their fuel cells.
+- **Workshop.** Its passage opens from the panel of the building, where the order is.
+- **Generic mine.** Its goods are in its own panel, its total in the forecast (§10.134).
+
+Every figure is read from `@atg/shared`. No more words than the screen needs: the drawing explains itself. Name no people or building that the captain has not met.
 

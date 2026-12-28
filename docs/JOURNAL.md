@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.191 -->
+<!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
@@ -13127,4 +13128,99 @@ could only be read by scrolling. Decisions:
 Checks: the unit and component tests of the filter, the whole client suite, the
 type check, the build and the journey configuration tests pass. The played
 journey and the measures on screen are still to run.
+
+## 2026-12-28 — Planet stats, cleared (O1.107)
+
+**Problem.** The owner finds the window cluttered. The total of the Forged was
+written five times in one tab, the ages three times, the adults at work in two
+tabs, the next shortage twice, and the goods of a generic mine in three places.
+The Forged had a bar, a pace and a chart that no other people had.
+
+**Rule.** One fact once in the window with all its tabs, where the player looks
+for it, in one style for things of the same kind (DESIGN_SYSTEM_APP §14.190).
+
+**Decisions.**
+
+- *Above the tabs*, only what runs out. A stable alarm repeated the ledger. The
+  stock and the flow stay in Resources. The exact stock-out date sits under the
+  pointer of the time left, the date of loss with those who die. The server
+  names one shortage of the Forged, so cells or parts appear when they are the
+  next to fail. The advice for a stopped farm stays on its row in Work only.
+- *One component for every people.* `PeopleFlow` draws the residents, the
+  passengers and the quarters of a mobile world. A Forged differs by its words
+  and its two boxes. The parts are rounded with their total, which costs a last
+  digit on a part and keeps the sum exact on the screen.
+- *No workshop.* One mark on the line of the Forged, from 40 % worn
+  as before, and only when the world has no workshop at all. The older notice
+  also spoke when a workshop lacked a crew or silicon. The panel of the
+  workshop says those two.
+- *Forecast.* The column of today has no figure: it stands in the line above.
+  The three peoples keep one scale, the choice of the owner, so a small people
+  has low columns.
+- *Needs.* Received against needed, from the table of the peoples and from the
+  ledger. The cooling water of the Forged is in their water, as they draw it
+  from the same store.
+- *Adults.* The four parts of the design left out the Forged on standby and the
+  pupils. A fifth part holds them when there are some, because a bar for all
+  adults that leaves some out would be false. The total is not written: it is
+  the sum of the adults in Population.
+- *Generators.* Present output in Work, average in Resources.
+- *Training.* What the supply dates count for the school is written beside the
+  good in the bill of the training, and only when it differs from what is left
+  to take.
+- *Mobile worlds.* The server counts the ages of the living together. The living
+  share one line there. A line for each people would need a new field.
+
+**Figures left out** because the screen already gives what they came from: share
+of the world and share of idle mouths, rates of employment, `u`, the days of
+service left at a constant loss, births of the day for both peoples together.
+
+**Proofs.** A test mounts the window with three peoples, a generic mine, works
+and a shortage, opens each tab and fails on a labelled figure read twice or on a
+good of the mine named in Work. Its eight cases fail on the former window and
+pass on this one. The window was drawn from fixed data in both languages at
+1440, 1152, 1280 on a phone and 390 pixels and its pictures looked at. They
+showed crowded arrows and long prices, both corrected. The played visits and
+browser specs are rewritten and still to run.
+
+## 2026-12-29 — Industry apart from Work (O1.108)
+
+**Problem.** The Work tab mixed two questions: what people do, and how each
+building runs. The words « On works 0 » were not understood, and a row could
+not lead to its building.
+
+**Decisions.**
+
+- *Order of the tabs.* Population, Work, Industry, Resources. Resources still
+  opens first: it is the most frequent question.
+- *Service level.* One figure for an industry, a service and a generator:
+  what it gives over what its level can give. The full output leaves out the
+  days that a crew has served, so a new crew reads under 100 % and the word
+  is Crew. The figures come from the present reading of the world; no field
+  was missing on the server.
+- *First cause.* State, damage, energy, the limit served by the simulation,
+  then the larger loss between crew and run rate. One word only.
+- *Crew column.* Hands at work now, not posts assigned: pupils and Forged on
+  standby are away. The best crew is the one of the building panel.
+- *Kinds.* Only the solar field and the turbine are Energy. Artificial land and
+  the rest without a product are Services. A first construction is a site and
+  has no row.
+- *Construction crews.* One part of the bar, with a mark for those who wait for
+  goods. The standby of the Forged moves from their line in Population to the
+  bar, where the other adults are.
+- *Crews of ships.* The design gave them a part. They are characters outside
+  the census of the world, so a part for them would add people who are not
+  among its adults.
+- *Moved or removed.* The mean efficiency stays with the births that it
+  changes. The levels of housing and clinic are in Industry only. The remedy
+  for a stopped building is in its panel, one press away. The block of the
+  solar field and the turbine leaves Resources: their panels hold it.
+- *Employer figures* share one unit and one precision, so lines compare.
+- *Last departure.* The instrument keeps its lamps and bars without figures;
+  the word of its threshold is translated.
+- *« Manque : Eau ».* A colon needs no elision, whatever the good.
+
+**Proofs.** The window test failed on the former tabs (10 cases) and passes. The
+service level is compared with `computeRates`. The pictures of the four tabs
+showed a level mark cut in two lines and crowded goods on a phone, corrected.
 

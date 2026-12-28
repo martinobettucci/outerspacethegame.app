@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 import { act, useState } from 'react';
@@ -6,12 +8,18 @@ import { emptyResidents, keptForPeople, residentNeeds, schoolWork, type TradeTar
 import type { PlanetDetail } from '../api';
 import { mountScreen } from '../testkit/liveScreen';
 import { peoplesCopy } from '../codex/peoplesCopy';
-import { ColonyPeoples } from './ColonyPeoples';
+import { TradeMap } from './TradeMap';
+import { useWorldOrder } from './useWorldOrder';
 
 const adults = { children: 0, actives: 190, seniors: 0 };
 const counts = { ...emptyResidents(), human: adults };
 const needs = residentNeeds(counts, false, 0);
 const accepted = { civilian: 0, engineer: 100, medic: 0, official: 0, soldier: 0 };
+/** The map with the orders that the window gives it. */
+function School({ planet, onOrdered }: { planet: PlanetDetail; onOrdered?: () => void }) {
+  const { busy, send } = useWorldOrder(onOrdered);
+  return <TradeMap planet={planet} busy={busy} send={send} />;
+}
 function desk(target?: TradeTargets) {
   return {
     id: 'class', climate: 'temperate', population: 190, pyramid: adults,
@@ -29,7 +37,7 @@ it.each(['en', 'fr'] as const)('shows zero trained and the wait before sending, 
   let saved: TradeTargets | undefined;
   function Population() {
     const [planet, setPlanet] = useState(() => desk(saved));
-    return <ColonyPeoples planet={planet} onOrdered={() => setPlanet(desk(saved))} />;
+    return <School planet={planet} onOrdered={() => setPlanet(desk(saved))} />;
   }
   const open = () => mountScreen(<Population />, (request) => {
     if (request.path !== '/planets/class/trades' || request.method !== 'POST') return;
@@ -70,7 +78,7 @@ it.each(['en', 'fr'] as const)('shows zero trained and the wait before sending, 
 it.each(['en', 'fr'] as const)('keeps the warning on an empty order when the next count is overdue (%s)', async lang => {
   const planet = desk(accepted);
   planet.peoples.school = { asOfMs: Date.UTC(2035, 1, 4, 0, 0, 1), nextCountMs: Date.UTC(2035, 1, 4) };
-  const page = await mountScreen(<ColonyPeoples planet={planet} />, () => undefined, lang);
+  const page = await mountScreen(<School planet={planet} />, () => undefined, lang);
   try {
     const state = page.all('[data-testid="trade-state"]')[0]!.textContent;
     expect(state).toContain(lang === 'fr' ? 'En attente de vivres' : 'Waiting for food');
@@ -83,7 +91,7 @@ it.each(['en', 'fr'] as const)('does not round away a real specialist or their s
   const pyramid = { ...adults, actives: 4000 };
   planet.pyramid = pyramid;
   planet.peoples = { ...planet.peoples, counts: { ...counts, human: pyramid }, trades: { active: { engineer: 1 } } };
-  const page = await mountScreen(<ColonyPeoples planet={planet} />, () => undefined, lang);
+  const page = await mountScreen(<School planet={planet} />, () => undefined, lang);
   try {
     const corner = (selector: string) => page.all('[data-corner="engineer"] ' + selector)[0]!.textContent.replace(/\s/g, '');
     expect(corner('b')).toBe(lang === 'fr' ? '0,025%' : '0.025%');
@@ -98,7 +106,7 @@ it.each(['en', 'fr'] as const)('keeps the active lesson visible until the count 
   planet.peoples.school = { asOfMs: Date.UTC(2035, 1, 3), nextCountMs: Date.UTC(2035, 1, 3, 6) };
   planet.worksStore = { stock: { food_2: 2 }, dayMs, base: {}, kept: keptForPeople(needs),
     queue: [{ ...schoolWork(counts, 9, dayMs), doneMs: dayMs / 2, state: 'running' }] };
-  const page = await mountScreen(<ColonyPeoples planet={planet} />, () => undefined, lang);
+  const page = await mountScreen(<School planet={planet} />, () => undefined, lang);
   try {
     const reading = (key: string) => page.all(key)[0]!.textContent.replace(/\s+/g, ' ');
     expect(reading('[data-testid="trade-school"]')).toContain(lang === 'fr' ? 'sans remboursement' : 'without a refund');
@@ -121,7 +129,7 @@ it.each(['en', 'fr'] as const)('shows a real class, its saved progress, a precis
   for (const waiting of [true, false]) {
     planet.worksStore = { stock: { fuel_cells: waiting ? 0 : 1 }, dayMs, base: {}, kept: keptForPeople(needs),
       queue: [{ ...course, state: waiting ? 'waiting' : 'running', waitingFor: waiting ? ['fuel_cells'] : [] }] };
-    const page = await mountScreen(<ColonyPeoples planet={planet} />, () => undefined, lang);
+    const page = await mountScreen(<School planet={planet} />, () => undefined, lang);
     try {
       const reading = (key: string) => page.all(key)[0]!.textContent.replace(/\s+/g, ' ');
       const line = reading('[data-testid="trade-state"]');

@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
+
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 -->
 
 <!-- @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/SCHEMA.md §164 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 -->
@@ -45,6 +47,9 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- **Les statistiques de la planète sont plus claires (O1.107).** Chaque chiffre n’y figure plus qu’une fois. Au-dessus des onglets restent les seules réserves qui vont manquer. Chaque peuple tient sur une ligne, des naissances aux décès, les Forgés comme les autres. Une barre montre ce que font les adultes. La commande de Forgés se passe dans le panneau de l’atelier.
+- **Un onglet Industrie dans les statistiques de la planète (O1.108).** Une ligne par bâtiment : ce qu’il prend et donne en un jour, son équipe, son niveau de service et ce qui le freine. Un clic ouvre le bâtiment. L’onglet Travail ne parle plus que des habitants : ce que fait chaque adulte, où ils travaillent, et combien il en manquera ou il y en aura en trop dans les prochains jours. « Aux travaux » s’appelle maintenant « Équipes de chantier ».
 
 - **On cherche dans les technologies (O1.109).** Un champ de recherche, les quatre types en touches (bâtiments, unités, accessoires, études) et les états de la légende filtrent la carte, qui se resserre sur ce qui reste. La fiche n’écrit plus deux fois l’état d’une technologie.
 

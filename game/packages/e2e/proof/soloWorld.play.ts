@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -12,6 +14,7 @@
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 import { expect as check, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { confirmUnlock } from './confirmUnlock';
+import { readTabs } from './statsTabs';
 
 /**
  * One career in an empty universe, from the registration form to the day
@@ -197,30 +200,34 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
     await key('Escape');
     await expect(stats).toHaveCount(0);
   };
-  const alarm = (family: 'Water' | 'Food') =>
-    stats.locator('.ls-survival-alert').filter({ hasText: family + ' · ' });
-  async function reserve(family: 'Water' | 'Food') {
-    const text = await alarm(family).innerText();
-    const [, amount, rate] = text.match(/([\d.,]+) T · ([+-]?[\d.,]+) \/day/)!;
-    return { amount: num(amount!), rate: num(rate!), text };
-  }
-  async function stock(name: string) {
-    // Stock, made, used and balance, each in its own unit: a balance under a tonne reads in kilograms.
-    const row = stats.locator('.ledger-row').filter({ has: page.getByText(name, { exact: true }) });
+  const alarms = stats.getByTestId('survival-alarms').locator('li');
+  const alarm = (family: 'Water' | 'Food') => alarms.and(stats.locator(`[data-supply="${family.toLowerCase()}"]`));
+  // Stock, made, used and balance, each in its own unit: a balance under a tonne reads in kilograms.
+  async function figures(row: Locator) {
     const [amount, , , rate] = (await row.locator('.ledger-figure b').allTextContents()).map((text) => {
       const [, figure, unit] = text.match(/([+-]?[\d.,]+)\s*(kg|T)/)!;
       return num(figure!) / (unit === 'kg' ? 1000 : 1);
     });
     return { amount: amount!, rate: rate! };
   }
-  // The pyramid writes its bands in thousands, as the whole bridge does (O1.71).
-  const people = async () => {
-    const rows = await stats
-      .getByTestId('population-pyramid')
-      .locator('.ls-pyramid__row strong')
-      .allInnerTexts();
-    return rows.map((row) => num(row.replace(/k$/, '')) * (row.endsWith('k') ? 1_000 : 1));
-  };
+  /** The stock of a supply and its balance for a day, from the rows of the ledger. */
+  async function reserve(family: 'Water' | 'Food') {
+    const sum = { amount: 0, rate: 0 };
+    for (const good of family === 'Water' ? ['water'] : ['food_1', 'food_2', 'food_3']) {
+      const row = stats.locator(`.ledger-rows > li[data-resource="${good}"] > .ledger-row`);
+      if (!(await row.count())) continue;
+      const { amount, rate } = await figures(row);
+      sum.amount += amount;
+      sum.rate += rate;
+    }
+    return sum;
+  }
+  const stock = (name: string) =>
+    figures(stats.locator('.ledger-row').filter({ has: page.getByText(name, { exact: true }) }));
+  // The lines of the peoples write their ages in thousands, as the whole bridge does (O1.71).
+  const people = () => Promise.all(['children', 'actives', 'seniors'].map(async (age) =>
+    (await stats.getByTestId('residents').locator(`[data-age="${age}"] b`).allInnerTexts())
+      .reduce((sum, text) => sum + num(text.replace(/k$/, '')) * (text.endsWith('k') ? 1_000 : 1), 0)));
   const capacity = async () => {
     const text = await page.locator('.planet-inspector').getByTestId('storage-curve').innerText();
     return num(text.match(/ \/ ([\d.,]+)\s*t/i)![1]!);
@@ -266,6 +273,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await openStats();
   const opening = await people();
   await shot('opening-ledger');
+  await readTabs(stats, (key) => hand.press(key), shot);
   await closeStats();
   const before = await capacity();
   await build('mine', 2, /Extract ore/i);
@@ -411,12 +419,13 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await tune(10, 100, 18);
   await openStats();
   const settled = async (family: 'Water' | 'Food') =>
-    expect(alarm(family)).toContainText('Stable at current flow');
+    expect(alarm(family)).toHaveCount(0);
   await settled('Water');
   await settled('Food');
-  await expect(stats.getByTestId('next-shortage')).toContainText('Next shortage · Fuel cells');
-  // One alarm for water, one for the three foods together.
-  await expect(stats.getByTestId('survival-alarms').locator('.ls-survival-alert')).toHaveCount(2);
+  // Water and food hold: only the fuel cells of the Forged will run out.
+  await expect(alarms).toHaveCount(1);
+  await expect(alarms).toHaveAttribute('data-supply', 'cells');
+  await expect(alarms).toContainText('Forged · go on standby');
   const evening = { water: await reserve('Water'), food: await reserve('Food'), people: await people() };
   await shot('balance');
   expect(evening.water.rate).toBeGreaterThan(0);
@@ -471,16 +480,16 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await tune(5, 100);
   await tune(7, 0);
   await openStats();
-  await expect(alarm('Water')).toContainText('Projected depletion');
+  await expect(alarm('Water').locator('time')).toHaveText(/ left$/);
   await shot('projection');
-  await expect(alarm('Water')).toContainText('Death clock active', { timeout: 260_000 });
+  await expect(alarm('Water')).toHaveAttribute('data-tone', 'danger', { timeout: 260_000 });
   // The deadline is three game days after the stock-out, so never later than this.
   const speed = Number(process.env.TIME_SCALE);
   expect(speed).toBeGreaterThan(0);
   const deadline = Date.now() + (3 * 86_400_000) / speed;
   expect((await reserve('Water')).amount).toBe(0);
-  await expect(alarm('Water')).toContainText('Ran out');
-  await expect(alarm('Water')).toContainText('Total loss by');
+  await expect(alarm('Water')).toContainText('None left');
+  await expect(alarm('Water')).toContainText('all lost by');
   await shot('death-clock');
   await closeStats();
 
@@ -488,7 +497,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await tune(7, 40);
   await tune(5, 10);
   await openStats();
-  await expect(alarm('Water')).toContainText('Stable at current flow', { timeout: 30_000 });
+  await expect(alarm('Water')).toHaveCount(0, { timeout: 30_000 });
   expect(Date.now()).toBeLessThan(deadline);
   const survivors = await people();
   await shot('alarm-lifted');

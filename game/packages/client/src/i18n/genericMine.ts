@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -47,7 +48,7 @@ const en = {
     paid: 'The mine stops as soon as you order. The work draws on the store as it goes. You can start with an empty store. Work waits for missing goods and continues when they arrive.',
     returns: (abandon: string, demolish: string) =>
       `Give up before the end to keep the original mine and its deposit and recover ${abandon} of the materials already taken. Once finished, the change is permanent. Dismantling returns ${demolish} of the whole investment, including the conversion.`,
-    read: 'The plot, level, crew and setting stay the same. If nobody is at work, select the alert on the planet to reach Workforce. Check the forecast and choose Apply. The old deposit becomes free when work ends. The run setting and a full store slow all outputs together. Compare each material in the team forecast and open its line in Planet stats to see what the mine adds.',
+    read: 'The plot, level, crew and setting stay the same. If nobody is at work, select the alert on the planet to reach Workforce. Check the forecast and choose Apply. The old deposit becomes free when work ends. The run setting and a full store slow all outputs together. Compare the daily total in the team forecast. The panel of the mine gives each material.',
   },
 };
 const fr: typeof en = {
@@ -92,7 +93,7 @@ const fr: typeof en = {
     paid: 'La mine s’arrête dès la commande. Les travaux puisent dans le stock au fur et à mesure. Vous pouvez les lancer même si le stock est vide. Ils attendent les matières manquantes et reprennent à leur arrivée.',
     returns: (abandon, demolish) =>
       `Si vous abandonnez en cours de route, vous gardez la mine initiale et son gisement et récupérez ${abandon} des matières déjà prises. Une fois les travaux finis, la transformation est définitive. La démolition rend ${demolish} de l’investissement total, transformation comprise.`,
-    read: 'La parcelle, le niveau, l’équipe et le réglage restent les mêmes. Si personne ne travaille, sélectionnez l’alerte sur la planète pour régler le personnel. Vérifiez la prévision puis choisissez Appliquer. L’ancien gisement se libère à la fin des travaux. Le réglage et le remplissage du stock freinent toutes les sorties ensemble. Comparez les matières dans la prévision d’équipe et ouvrez leur ligne dans Bilan planétaire pour voir ce que la mine apporte.',
+    read: 'La parcelle, le niveau, l’équipe et le réglage restent les mêmes. Si personne ne travaille, sélectionnez l’alerte sur la planète pour régler le personnel. Vérifiez la prévision puis choisissez Appliquer. L’ancien gisement se libère à la fin des travaux. Le réglage et le remplissage du stock freinent toutes les sorties ensemble. Comparez le total du jour dans la prévision d’équipe. Le panneau de la mine donne chaque matière.',
   },
 };
 export const mineWords = { en, fr };

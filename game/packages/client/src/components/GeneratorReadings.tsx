@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.151.1 | docs/MANUAL_PLAN.md §10.125.1 */
 import { Pause, Play, Sun, Wind } from 'lucide-react';
@@ -28,22 +30,19 @@ export function GeneratorCard({ id, kind, power, lang }: Frame & { id?: string; 
   );
 }
 
-function Comparison({ sites, lang, levels }: { lang: Language; sites: PowerSiteSummary[]; levels?: boolean }) {
+function Comparison({ sites, lang }: { lang: Language; sites: PowerSiteSummary[] }) {
   const copy = powerLabels[lang];
   return (
     <table className="sky-output">
       <thead><tr><th scope="col">{copy.unit}</th>
         {copy.fields.map(f => <th key={f} scope="col">{f}</th>)}
       </tr></thead>
-      <tbody>{sites.map(site => {
-        const { key, level, reading } = site;
-        return (
-          <tr key={site.buildingId + level} data-output={key}>
-            <th scope="row">{!levels && titleTerm(lang, key) + ' '}{levelMark(lang, level)}</th>
-            {values(reading, lang).map((value, i) => <td key={i}>{value}</td>)}
-          </tr>
-        );
-      })}</tbody>
+      <tbody>{sites.map(({ buildingId, key, level, reading }) => (
+        <tr key={buildingId + level} data-output={key}>
+          <th scope="row">{levelMark(lang, level)}</th>
+          {values(reading, lang).map((value, i) => <td key={i}>{value}</td>)}
+        </tr>
+      ))}</tbody>
     </table>
   );
 }
@@ -62,7 +61,7 @@ export function GeneratorPanel({ site, lang, onRun }: {
   return (
     <section className="ls-section sky-machine" aria-label={copy.now} data-generator={key}>
       <div className="ls-section-heading"><Icon size={16} aria-hidden />{copy.now}<HelpMark topic="power" /></div>
-      <Comparison sites={rows} levels lang={lang} />
+      <Comparison sites={rows} lang={lang} />
       {reasons.stop && <strong role="status">{copy.reasons[reasons.stop]}</strong>}
       <p>{copy.max} · <b>{powerNumber(GENERATOR_CELLS[level - 1]!, lang)} {copy.unit}</b></p>
       {key === 'solar_field' && <p>{copy.sunlight(formatDuration(lang, site.sunMinutes * 60, 'short'),
@@ -75,16 +74,6 @@ export function GeneratorPanel({ site, lang, onRun }: {
       </button>}
     </section>
   );
-}
-
-export function GeneratorStats({ power, lang }: Frame) {
-  if (!power.sites.length) return null;
-  const copy = powerLabels[lang];
-  return <section className="hw-block sky-machine" aria-label={copy.heading}>
-    <h3 className="hw-block__title">{copy.heading}</h3>
-    <Comparison sites={power.sites} lang={lang} />
-    <small>{copy.average} {copy.units(powerNumber(UNIT_UPKEEP_CELLS_PER_DAY, lang))}</small>
-  </section>;
 }
 
 export function SpellOutput({ period, power, lang }: { period: PowerPeriod; power: PowerForecast; lang: Language }) {

@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import type { FarmLineReading, PlanetBuilding, PlanetDetail } from '../api';
+import type { FarmLineReading, PlanetBuilding } from '../api';
 import { WorldFinder } from '../directory/WorldFinder';
 import { term } from '../i18n/catalogue';
 import { formatWatch } from '../i18n/displayUnits';
@@ -15,7 +17,7 @@ import { LanguageScope } from '../i18n/session';
 import { EfficiencyCurve } from './EfficiencyCurve';
 import { lineState } from './FarmLines';
 import { shiftScope } from './shiftScope';
-import { SupplyAdvice, TeamAlert, teamAlerts } from './teamWatch';
+import { TeamAlert, teamAlerts } from './teamWatch';
 
 const line: FarmLineReading = {
   on: true, recipe: 'food_1', readyAt: null, startedAt: null, limiting: 'no_team', effBatchesPerDay: 0,
@@ -70,13 +72,11 @@ describe.each(['en', 'fr'] as const)('Missing team in %s', lang => {
     expect(alert).toContain(mineWords[lang].name);
     expect(alert).toContain(words.stop);
     expect(alert).not.toContain('2027');
-    expect(renderToStaticMarkup(<SupplyAdvice world={stopped} family="oxygen" lang={lang} />)).toBe('');
     const low = { ...stopped, survivalForecasts: { ...stopped.survivalForecasts,
       oxygen: { ...shortage, family: 'oxygen' as const } } };
     expect(teamAlerts(low)).toHaveLength(1);
     expect(renderToStaticMarkup(<TeamAlert {...teamAlerts(low)[0]!} lang={lang} locate={() => {}} />))
       .toContain(formatWatch(lang, Date.parse(dryAt), false));
-    expect(renderToStaticMarkup(<SupplyAdvice world={low} family="oxygen" lang={lang} />)).toContain(mineWords[lang].name);
     expect(teamAlerts({ ...low, buildings: [{ ...mine, limiting: 'ok' }] })).toEqual([]);
   });
 
@@ -89,10 +89,9 @@ describe.each(['en', 'fr'] as const)('Missing team in %s', lang => {
     expect(button).toContain(words.assign);
     const noAdult = teamAlerts({ ...world, workforceAssignable: 2 })[0]!;
     expect(renderToStaticMarkup(<TeamAlert {...noAdult} lang={lang} locate={() => {}} />)).toContain(words.shortage);
-    const advice = renderToStaticMarkup(<SupplyAdvice world={world} family="food" lang={lang} />);
-    expect(advice).toContain(words.stop);
-    expect(advice).toContain(words.away);
-    expect(advice).toContain(words.relief);
+    const held = renderToStaticMarkup(<TeamAlert {...alerts[1]!} lang={lang} locate={() => {}} />);
+    expect(held).toContain(words.stop);
+    expect(held).toContain(words.away);
     expect(teamAlerts({ buildings: [{ ...water, limiting: 'ok' }, { ...farm, limiting: 'stopped' }],
       survivalForecasts: world.survivalForecasts })).toEqual([]);
     expect(teamAlerts({ buildings: world.buildings, survivalForecasts: { oxygen: null, food: null,

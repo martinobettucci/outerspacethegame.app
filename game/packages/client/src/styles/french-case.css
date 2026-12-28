@@ -29,8 +29,6 @@
   .tech-dossier__costs span,
   .fleet-choice small,
   .atg-fleet-actions p,
-  .ls-data-table__unit,
-  .ls-table-status,
   .ls-recipe-modal .hw-window__name h3
 ) {
   text-transform: none;
@@ -61,8 +59,6 @@
 :root:lang(fr) .tech-dossier__costs span::first-letter,
 :root:lang(fr) .fleet-choice small::first-letter,
 :root:lang(fr) .atg-fleet-actions p::first-letter,
-:root:lang(fr) .ls-data-table__unit::first-letter,
-:root:lang(fr) .ls-table-status::first-letter,
 :root:lang(fr) .ls-recipe-modal .hw-window__name h3::first-letter {
   text-transform: uppercase;
 }

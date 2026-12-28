@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
@@ -6,7 +8,6 @@ import { emptyResidents, FORGED_WEAR_WARNING, FORECAST_DAYS, headcount, resident
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import { mountScreen } from '../testkit/liveScreen';
-import { DurationProvider } from '../hooks/durations';
 import { peoplesCopy } from '../codex/peoplesCopy';
 import { PopulationAges } from './PopulationAges';
 
@@ -22,36 +23,32 @@ const render = (data: AgeForecast, lang: 'en' | 'fr') => {
   return renderToStaticMarkup(<PopulationAges forecast={data} lang={lang} />);
 };
 
-it('names an empty world without axes or empty controls', () => {
-  const html = render(forecast(), 'fr');
-  expect(html).toContain('Aucun habitant');
-  expect(html).not.toMatch(/<button|NaN|Infinity/);
+it('draws nothing for an empty world', () => {
+  expect(render(forecast(), 'fr')).toBe('');
 });
 
-it('keeps real zeros distinct from tiny movements and gives every date to readers', () => {
+it('gives every day to come to readers, and leaves today to the residents above', () => {
   const data = forecast();
-  data.points[0]!.residents.human.actives = 240000;
+  for (const point of data.points) point.residents.human.actives = 240000 + point.day;
   const html = render(data, 'en');
-  expect(html).toMatch(/Births<\/dt><dd>0<\/dd>/);
-  expect(html).toContain('&lt;0.001k');
-  expect(html).toContain('240,000k');
-  expect(html.match(/<button/g)).toHaveLength(5);
+  expect(html).toContain('240,030k');
+  expect(html).not.toContain('240,000k');
+  expect(html.match(/<button/g)).toHaveLength(FORECAST_DAYS.length - 1);
   expect(html.match(/<tbody>/g)).toHaveLength(1);
-  expect(html.match(/scope="row"/g)).toHaveLength(5);
+  expect(html.match(/scope="row"/g)).toHaveLength(FORECAST_DAYS.length - 1);
   expect(html).not.toMatch(/Vess|Forged|NaN|Infinity/);
 });
 
-it('includes a future people only in the chart and uses one zero-based scale', () => {
+it('includes a people to come and uses one zero-based scale', () => {
   const data = forecast();
   data.points[0]!.residents.vess.children = 100;
   data.points[1]!.residents.forged.actives = 50;
   const html = render(data, 'fr');
-  expect(html.match(/<button/g)).toHaveLength(10);
+  expect(html.match(/<button/g)).toHaveLength(2 * (FORECAST_DAYS.length - 1));
   expect(html).toContain('50%');
   expect(html).toContain('100%');
   expect(html).toContain('En service');
   expect(html).not.toMatch(/Humains|Construits/);
-  expect(html).toContain('0,02k');
 });
 
 it('opens and closes the selected figures and translates them without a new reading', async () => {
@@ -63,13 +60,13 @@ it('opens and closes the selected figures and translates them without a new read
     const button = screen.find('button', /Humans · 30 d/);
     await screen.press(button);
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    const key = () => screen.all('.ages-key')[0]!.textContent;
-    expect(key()).toMatch(/197k.*Adults120k.*Children45k.*Seniors32k/);
+    const key = () => screen.all('.ages-reading')[0]!.textContent;
+    expect(key()).toMatch(/30 d.*Adults 120k.*Children 45k.*Seniors 32k/);
     await screen.speak('fr');
-    expect(key()).toMatch(/197k.*Adultes120k.*Enfants45k.*Seniors32k/);
+    expect(key()).toMatch(/30 j.*Adultes 120k.*Enfants 45k.*Seniors 32k/);
     await screen.press(screen.find('button', /Humains · 30 j/));
     expect(button.getAttribute('aria-expanded')).toBe('false');
-    expect(key()).not.toContain('120k');
+    expect(key()).toBe('');
     expect(screen.requests).toEqual([]);
   } finally { await screen.close(); }
 });
@@ -96,42 +93,37 @@ function wornWorld(): AgeForecast {
   return data;
 }
 
-it.each([1, 3600])('keeps the same day of loss at ×%i and translates the real wait', scale => {
-  const html = renderToStaticMarkup(<DurationProvider value={scale}><PopulationAges lang="en" forecast={wornWorld()} /></DurationProvider>);
-  expect(html).toContain('0.284k');
-  expect(html).toContain('100 d');
-  expect(html).toContain(scale === 1 ? '100 d' : '40 min');
-  expect(html).toContain('real time');
-  expect(html).toContain('Births never add');
-});
-
-it('reads the same two counts in the daily group, all five keys, selection, summary and table', async () => {
+it('draws the Forged as the other peoples: same columns, same table, two shades', async () => {
   const data = wornWorld();
   const screen = await mountScreen(lang => <PopulationAges lang={lang} forecast={data} />);
   try {
     const text = (selector: string) => screen.all(selector)[0]!.textContent;
-    expect(text('.ages-groups [data-folk="forged"]')).toMatch(/Total.*54k.*In service.*28.4k.*Worn out.*25.6k.*Wearing out.*0.284k/);
     const chart = '.ages-chart[data-folk="forged"] ';
     const buttons = screen.all(chart + 'button');
-    expect(buttons).toHaveLength(5);
-    for (const key of buttons) expect(key.getAttribute('aria-label')).toMatch(/Total 54k.*In service.*Worn out/);
-    expect(text(chart + '.ages-key')).toMatch(/54k.*28.4k.*25.6k/);
-    expect(text(chart + 'thead')).toMatch(/Total.*In service.*Worn out/);
-    expect(text(chart + 'tbody')).toMatch(/30 d54k22.3k31.7k/);
-    await screen.press(buttons[1]!);
-    expect(text(chart + '.ages-key')).toMatch(/54k.*22.3k.*31.7k/);
+    expect(buttons).toHaveLength(FORECAST_DAYS.length - 1);
+    expect(screen.all('.ages-chart[data-folk="human"] button')).toHaveLength(buttons.length);
+    expect(buttons[0]!.getAttribute('aria-label')).toBe('Forged · 30 d · 54k');
+    expect(text(chart + 'thead')).toMatch(/In service.*Worn out.*Total/);
+    expect(text(chart + 'tbody')).toMatch(/30 d22\.3k31\.\d+k54k/);
+    // Nothing is open at first.
+    expect(screen.all('[aria-expanded="true"]')).toHaveLength(0);
+    expect(text(chart + '.ages-reading')).toBe('');
+    await screen.press(buttons[0]!);
+    expect(text(chart + '.ages-reading')).toMatch(/30 d.*In service 22\.3k.*Worn out 31\.\d+k/);
     await screen.speak('fr');
-    expect(text(chart + '.ages-key')).toMatch(/54k.*En service.*22,3k.*Usés.*31,7k/);
-    expect(text('.ages-forged-summary')).toMatch(/54k.*28,4k.*8k/);
+    expect(text(chart + '.ages-reading')).toMatch(/30 j.*En service 22,3k.*Usés 31,\d+k/);
+    // One legend for all the peoples.
+    expect(screen.all('.ages-key')).toHaveLength(1);
+    expect(text('.ages-key')).toMatch(/Adultes · En service.*Enfants.*Seniors · Usés/);
     expect(screen.requests).toEqual([]);
   } finally { await screen.close(); }
 });
 
-it('teaches the threshold, the hatched part and why the graph differs from a constant loss', () => {
+it('teaches the threshold of the workshop mark and why the wear slows down', () => {
   for (const lang of ['en', 'fr'] as const) {
     const text = peoplesCopy(lang).paragraphs.join(' ').replace(/\s+/g, ' ');
     expect(text).toContain(String(FORGED_WEAR_WARNING * 100) + (lang === 'fr' ? ' %' : '%'));
-    expect(text).toMatch(lang === 'fr' ? /hachurée.*même nombre.*recalcule/ : /hatched.*same number.*recalculates/);
+    expect(text).toMatch(lang === 'fr' ? /recalcule l’usure chaque jour/ : /recalculates wear each day/);
     expect(text).toMatch(lang === 'fr' ? /plan de l’atelier/ : /workshop plan/);
   }
 });

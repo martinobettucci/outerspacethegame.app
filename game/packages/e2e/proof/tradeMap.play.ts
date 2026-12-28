@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.146 | docs/DESIGN_GUIDE.md §4.4 | docs/MANUAL_PLAN.md §10.117 */
@@ -329,8 +331,7 @@ async function emptyStore(page: Page, info: TestInfo, view: View, lang: keyof ty
     await expect(corner.locator('.trade-map__future')).toContainText(fr
       ? /Après formation 60\s*%.*\+\d/ : /Once trained 60%.*\+\d/);
     await expect(school.locator('[data-corner="civilian"] b')).toHaveText(/^100\s*%$/);
-    await expect(page.getByTestId('table-human').locator('.people-table__none')).toBeAttached();
-    await expect(page.getByTestId('school-forecast')).toHaveCount(0);
+    await expect(page.getByTestId('needs').locator('[data-people="human"] [data-need="meals"][data-short]')).toBeAttached();
   };
 
   await page.goto('/');
@@ -414,10 +415,12 @@ async function emptyStore(page: Page, info: TestInfo, view: View, lang: keyof ty
   await wheelTo(state);
   await shot('06-studying');
   const stats = page.getByRole('dialog', { name: WORDS[lang].stats });
-  const forecast = stats.getByTestId('school-forecast');
-  await expect(forecast).toContainText(fr ? /Formation.*Rations de base/ : /Training.*Staple rations/);
-  await wheelTo(forecast);
-  await shot('06-forecast');
+  // The cost of the course stands in its own block, good by good.
+  const ration = order.locator('[data-good="food_1"]');
+  await expect(ration).toContainText(fr ? /Rations de base/ : /Staple rations/);
+  await expect(ration.locator('strong').first()).toHaveText(/[1-9].*(kg|T)/);
+  await wheelTo(ration);
+  await shot('06-cost');
   await me.press(stats.getByRole('tab', { name: fr ? 'Ressources' : 'Resources' }));
   const food = stats.getByTestId('net-production').locator('[data-resource="food_1"]');
   await me.press(food.getByRole('button').first());

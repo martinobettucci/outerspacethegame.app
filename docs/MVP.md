@@ -272,7 +272,7 @@ Check the output, the lesson record and the food balance separately.
   available. Throttle the Farm to leave drinking water for residents.
 - **Keyboard** — Use `Esc` to leave the inspector. Activate *Planet stats*,
   press `Enter` on a row of *Resources each day* to read its sources and
-  uses, read the per-site table under *Work*, then return
+  uses, read the row of each building under *Industry*, then return
   to the tile buttons and adjust the sliders with the arrows.
 - **Rule** — GB §§3, 8–10 and DG §§1, 3.2-v2 f, 3.3–3.4, 6.
   [`computeRates`](../game/packages/shared/src/production.ts) scales
@@ -300,13 +300,15 @@ Check the output, the lesson record and the food balance separately.
 
 ## 8. Survive a population update
 
-- **Mouse** — Open *Planet stats* and read *Survival alarms*. For Water
-  and Food compare tonnes, signed daily balance and any *Stock-out
-  projected* and *Total loss by* dates. Under *Population* check the
-  demographic pyramid, illness, housing and births, then *Work* for employment. Use *Simulation clock* to
+- **Mouse** — Open *Planet stats*. A line above the tabs names each supply
+  that will run out, the time left and who is lost. In *Resources* compare
+  the tonnes and the daily balance of water and of the foods. Under
+  *Population* read the line of each people, the needs, then births and
+  health, and in *Work* what the adults do. Use *Simulation clock* to
   allow a full game day between readings and compare the age groups.
-- **Keyboard** — Tab to the stats button and open it. Read the alarm
-  text and the table of limiting factors. Close with `Esc`, inspect a
+- **Keyboard** — Tab to the stats button and open it. Read the
+  lines above the tabs and what holds each building back in *Industry*. Press `Enter` on a
+  row to open that building, close with `Esc`, inspect a
   constrained line and apply a correction before its inputs run out.
 - **Rule** — GB §10, DG §§1, 3.2-v2 a–i and [POP_V2_PLAN BA–BC](POP_V2_PLAN.md).
   `weightedHeads`, `RATION_CS` and `POP_NEEDS_PER_1000_PER_DAY` govern
@@ -316,10 +318,10 @@ Check the output, the lesson record and the food balance separately.
   shields against unemployment deaths while rations still burn. Later,
   `UNEMP_TOLERANCE` and `UNEMP_GRACE_DAYS` govern that risk. Births depend
   on active housing through `NATALITY_BY_RESIDENTIAL`.
-- **Accept when** — This world has Water and Food alarms and no breathing
-  alarm. A falling reserve shows *Projected depletion*. With adequate
-  inputs, adjust the lines until both reserves are positive and neither
-  has negative net flow. After a daily census the world remains inhabited
+- **Accept when** — A falling reserve of water or food has its line above the
+  tabs, and no line speaks of oxygen. With adequate inputs, adjust the
+  crews and recipes until both reserves are positive, neither has a
+  negative balance and no line is left. After a daily census the world remains inhabited
   and under the same name and owner, with no active death clock. This is
   a short survival check. Population and optimum staffing can change.
 - **Evidence** — The technical [population-stats.spec.ts](../game/packages/e2e/tests/population-stats.spec.ts)
@@ -373,7 +375,7 @@ Check the output, the lesson record and the food balance separately.
 
 - **Mouse** — Use the free tile for an unworked input if needed. Restore
   the Waterworks setting and check its hydrogen and oxygen. If the panel
-  says *Starved of*, restore that input. If storage is full, use stock
+  says *Missing:* and the name of a good, restore that input. If storage is full, use stock
   or add capacity. Reduce Farm demand while keeping food supplied. Apply,
   then check both balances. Click *Reconnect to bridge*, open the same
   world and check again. For a wrong build, *Retool* changes a recipe.

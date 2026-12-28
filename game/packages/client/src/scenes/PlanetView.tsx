@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
@@ -145,9 +146,8 @@ import { hasInterior } from '../interior/roomPlan';
 import { InteriorView } from '../interior/InteriorView';
 import { GracePlaque, PlacementHint } from '../components/SurfaceNotes';
 import { WorksList } from '../components/WorksList';
-import { worldForged } from '../components/ForgedReading';
-import { forgedPace } from '@atg/shared';
-import { DeskPeople } from '../components/ColonyPeoples';
+import { countsOf, lacksWorkshop } from '../components/colonyCensus';
+import { PeopleMix } from '../components/ColonyPeoples';
 import { PlanetStats } from '../components/PlanetStats.tsx';
 import { TechTree } from '../components/TechTree.tsx';
 import { OperationTimer } from '../components/OperationTimer.tsx';
@@ -620,9 +620,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   };
   const plots = allPlots(planet.buildings, planet.tiles);
   const freeTiles = plots - occupiedLots(planet.buildings, plots).size;
-  const forged = worldForged(planet);
-  const day = planet.ageForecast?.movements.forged;
-  const onWorkshop = day && forgedPace(forged, day).warn && canReachWorkshop(planet) ? () => {
+  const onWorkshop = lacksWorkshop(planet) && canReachWorkshop(planet) ? () => {
     setStatsOpen(false);
     setView({ kind: 'planet', planetId, guide: 'workshop' });
   } : undefined;
@@ -1022,7 +1020,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 {formatPeople(lang, planet.popCap)}
               </strong>
             </span>
-            <DeskPeople planet={planet} statsOpen={statsOpen} onWorkshop={onWorkshop} />
+            <PeopleMix counts={countsOf(planet.peoples.counts)} />
             <EfficiencyCurve record={planet} label={t.planet.efficiency} />
           </div>
 
@@ -1554,7 +1552,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           }}
         />
       )}
-      {statsOpen && <PlanetStats planet={planet} lang={lang} onWorkshop={onWorkshop} onClose={() => setStatsOpen(false)} onOrdered={refresh} />}
+      {statsOpen && <PlanetStats planet={planet} lang={lang} onWorkshop={onWorkshop} onClose={() => setStatsOpen(false)} onOrdered={refresh}
+        onBuilding={(id) => { setSelectedCard(null); setSelectedBuildingId(id); locate({ id }); }} />}
       {techOpen && (
         <TechTree
           planet={planet}

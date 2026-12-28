@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.150 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.150 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/MANUAL_PLAN.md §10.111 */
@@ -13,19 +15,17 @@ import { LANGUAGES, VIEWS } from './views';
 import { wheelTo } from './wheelTo';
 
 const words = {
-  en: { planets: 'Planets', stats: 'Planet stats', alarms: 'Survival alarms', meals: /Food ·/,
-    state: 'Projected depletion', dry: 'Stock-out projected', stable: /Stable at current flow/, loss: /Total loss/,
-    chapter: 'Efficiency & employment', passage: /An alarm says stable only when its reserve has no stock-out ahead/ },
-  fr: { planets: 'Planètes', stats: 'Bilan planétaire', alarms: 'Alertes de survie', meals: /Nourriture ·/,
-    state: 'Épuisement prévu', dry: 'Rupture prévue', stable: /Stable au rythme actuel/, loss: /Perte totale/,
-    chapter: 'Salle des opérations', passage: /Une alarme ne dit stable que si aucune rupture de sa réserve n’est prévue/ },
+  en: { planets: 'Planets', stats: 'Planet stats', left: / left$/, loss: /Humans, Vess · all lost by/,
+    chapter: 'Efficiency & employment', passage: /one line stands for each supply that will run out/ },
+  fr: { planets: 'Planètes', stats: 'Bilan planétaire', left: /^Reste /, loss: /Humains, Vess · tous perdus avant le/,
+    chapter: 'Salle des opérations', passage: /une ligne nomme chaque réserve qui va manquer/ },
 };
 
 for (const [view, use] of VIEWS) {
   for (const lang of LANGUAGES) {
     test.describe(`${view} ${lang}`, () => {
       test.use(use);
-      test('one alarm counts the three foods and gives the day of the stock-out, and no « stable »', async ({ page }, info) => {
+      test('one line counts the three foods, how long is left and who suffers', async ({ page }, info) => {
         const w = words[lang];
         const errors: string[] = [];
         page.on('pageerror', (error) => errors.push(error.message));
@@ -49,12 +49,11 @@ for (const [view, use] of VIEWS) {
         await nav.getByRole('group', { name: w.planets, exact: true }).getByRole('button').first().click();
         await page.getByRole('button', { name: w.stats, exact: true }).click({ timeout: 90_000 });
         const stats = page.getByRole('dialog');
-        const meals = stats.getByRole('region', { name: w.alarms }).getByRole('article').filter({ hasText: w.meals });
-        await expect(meals).toContainText(w.state);
-        await expect(meals).toContainText(w.dry);
-        await expect(meals).not.toContainText(w.stable);
+        const alarms = stats.getByTestId('survival-alarms').locator('li');
+        const meals = alarms.and(stats.locator('[data-supply="food"]'));
+        await expect(meals).toHaveCount(1);
+        await expect(meals.locator('time')).toHaveText(w.left);
         await expect(meals).toContainText(w.loss);
-        await expect(stats.getByRole('region', { name: w.alarms }).getByRole('article')).toHaveCount(2);
         await expect(meals).toHaveAttribute('data-tone', 'warning');
         await wheelTo(meals);
         await shot('1-alarm');

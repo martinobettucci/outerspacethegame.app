@@ -1,4 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 import { PREFABRICATION, PREFABRICATION_SAVING } from '@atg/shared';
 import { percentText } from './tradeLabels';
@@ -8,13 +10,13 @@ const en = {
   normal: 'Normal duration',
   result: 'With this crew',
   minimum: (limit: string) => `Minimum reached. Works take at least ${limit} of the normal time.`,
-  crew: 'Adults on these works',
+  crew: 'Construction crew',
   available: (free: string, full: string) => `${free} free on this world · ${full} for a full crew`,
   crewRule: 'Workers take no other job. They are free when the works end.',
   noHands: 'All adults are occupied. Free some from a building or another site first.',
   lines: {
     agreed: 'Agreed when work began', industry: 'Industrial government', engineer: 'Engineer at this post',
-    workers: 'Workers on site', trade: 'Engineers by trade', study: 'Prefabrication',
+    workers: 'Construction crew', trade: 'Engineers by trade', study: 'Prefabrication',
   },
   price: 'Each saving applies to the time left by the previous one. The same goods leave the store faster.',
   hints: 'What could shorten the works',
@@ -39,21 +41,18 @@ const en = {
   suspended: 'Suspended by you',
   paused: (back: string) => 'No workers or goods are used.' + (back && ` ${back} workers return when you resume.`),
   level: 'The building stays closed.',
-  working: 'Adults on works',
-  waitingCount: 'Of whom waiting for goods',
-  free: 'Free for works',
 };
 const fr: typeof en = {
   normal: 'Durée normale',
   result: 'Avec cette équipe',
   minimum: limit => `Minimum atteint. Les travaux durent au moins ${limit} du temps normal.`,
-  crew: 'Adultes sur ce chantier',
+  crew: 'Équipe de chantier',
   available: (free, full) => `${free} disponibles sur ce monde · ${full} pour une équipe complète`,
   crewRule: 'Les ouvriers n’occupent aucun autre poste. Ils sont libres à la fin des travaux.',
   noHands: 'Tous les adultes sont occupés. Libérez des postes dans un bâtiment ou sur un autre chantier.',
   lines: {
     agreed: 'Durée convenue au départ', industry: 'Gouvernement industriel', engineer: 'Spécialiste technique en poste',
-    workers: 'Ouvriers sur place', trade: 'Ingénieurs de métier', study: 'Préfabrication',
+    workers: 'Équipe de chantier', trade: 'Ingénieurs de métier', study: 'Préfabrication',
   },
   price: 'Chaque réduction s’applique au temps restant après la précédente. Le chantier prend les mêmes quantités plus vite.',
   hints: 'Comment raccourcir les travaux',
@@ -78,9 +77,6 @@ const fr: typeof en = {
   suspended: 'Suspendu par vous',
   paused: back => 'Aucun ouvrier mobilisé, aucune matière prise.' + (back && ` ${back} ouvriers reviennent à la reprise.`),
   level: 'Le bâtiment reste fermé.',
-  working: 'Adultes sur les chantiers',
-  waitingCount: 'Dont en attente de matières',
-  free: 'Libres pour les chantiers',
 };
 export const crewWords = { en, fr };
 
@@ -99,7 +95,7 @@ const guideEn = {
   trade: (gain: string, share: string) =>
     `Engineers by trade are adults trained on this world. With a full crew they save up to another ${gain} when they make up ${share} of working-age adults. A smaller crew gets less help. Without a crew there is no trade saving. An engineer posted as a character has a separate effect agreed when the works begin.`,
   study: 'Each study takes effect on this world at once, even on works under way. Each line gives the total time saved by that research.',
-  edit: `Population shows who is free, on site or waiting for goods. Workers cannot hold another job. They stay on site during a shortage. Open the building, move the slider and press “${en.apply}”. At zero, press “${en.recall}”. If adults leave, work goes on with fewer hands. Send replacements yourself. The crew is free when the work ends.`,
+  edit: `Work, in Planet stats, shows who is free, and the construction crews with those that wait for goods. Workers cannot hold another job. They stay on site during a shortage. Open the building, move the slider and press “${en.apply}”. At zero, press “${en.recall}”. If adults leave, work goes on with fewer hands. Send replacements yourself. The crew is free when the work ends.`,
   stop: `In the works list or the building panel, press “${en.suspend}” next to abandon. The site goes dark and quiet. Its crew is free. The building stays closed, with no end date. Progress and payments stand. Nothing more leaves the store and nothing comes back. A delivery cannot restart this work.`,
   resume: `Only “${en.resume}” restarts the work. Its crew comes back, or as many adults as are free. It waits if goods are missing. You can also abandon while suspended.`,
 };
@@ -110,7 +106,7 @@ const guideFr: typeof guideEn = {
   trade: (gain, share) =>
     `Les ingénieurs de métier sont des adultes formés sur ce monde. Avec une équipe complète, ils font gagner jusqu’à ${gain} de plus quand ils représentent ${share} des adultes en âge de travailler. Une équipe réduite en profite moins. Sans ouvriers, ce gain disparaît. Le personnage spécialiste en poste apporte un gain distinct, fixé au départ du chantier.`,
   study: 'Chaque étude agit aussitôt sur ce monde, même sur les travaux en cours. Chaque ligne donne le gain total de cette recherche.',
-  edit: `Population distingue les adultes libres, sur les chantiers et en attente de matières. Les ouvriers n’occupent aucun autre poste. Ils restent sur place en cas de pénurie. Ouvrez le bâtiment, déplacez le curseur et choisissez « ${fr.apply} ». À zéro, choisissez « ${fr.recall} ». Si des adultes partent, le chantier continue à effectif réduit. À vous d’envoyer des renforts. Les ouvriers sont libres à la fin des travaux.`,
+  edit: `Travail, dans le Bilan planétaire, distingue les adultes libres et les équipes de chantier, dont celles qui attendent des matières. Les ouvriers n’occupent aucun autre poste. Ils restent sur place en cas de pénurie. Ouvrez le bâtiment, déplacez le curseur et choisissez « ${fr.apply} ». À zéro, choisissez « ${fr.recall} ». Si des adultes partent, le chantier continue à effectif réduit. À vous d’envoyer des renforts. Les ouvriers sont libres à la fin des travaux.`,
   stop: `Dans la liste des travaux ou sur la fiche du bâtiment, choisissez « ${fr.suspend} » à côté de l’abandon. Le chantier s’éteint et se tait. Les ouvriers sont libres. Le bâtiment reste fermé, sans date de fin. Vous gardez l’avancement et les paiements acquis. Le chantier ne prend ni ne rend rien. Une livraison ne le relance pas.`,
   resume: `Seule la touche « ${fr.resume} » relance le chantier. Son équipe revient, ou autant d’adultes qu’il y en a de libres. Il attend si les matières manquent. Vous pouvez aussi abandonner les travaux suspendus.`,
 };

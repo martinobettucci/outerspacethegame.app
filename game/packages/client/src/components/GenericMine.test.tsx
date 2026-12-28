@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -95,8 +97,11 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
       const none = workers === pupils;
       if (none) expect(change).toContain(noTeam[lang].stop);
       if (pupils === 175) expect(change).toContain(noTeam[lang].away);
-      const daily = none ? '0.00' : workers === 250 ? '3.25' : '20.38';
-      expect(text('.mine-yield p')).toContain((lang === 'fr' ? daily.replace('.', ',') : daily) + ' T');
+      const daily = none ? '0' : workers === 250 ? '3.25' : '20.38';
+      // The total stands in the comparison alone, the goods below it.
+      expect(screen!.all('[data-part="mine-change"] tbody tr')[1]!.children[2]!.textContent.replace(/\s/gu, ' '))
+        .toBe((lang === 'fr' ? daily.replace('.', ',') : daily) + ' T');
+      expect(screen!.all('.mine-yield p')).toHaveLength(0);
       expect(screen!.all('.mine-yield li')).toHaveLength(BASIC_RESOURCES.length);
       expect(screen!.orders()).toHaveLength(0);
     },
@@ -122,7 +127,7 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     const people = (row: number) => Array.from(rows[row]!.children).slice(1).map(cell => cell.textContent);
     expect(people(2)).toEqual([formatPeople(lang, 175), formatPeople(lang, 175)]);
     expect(people(3)).toEqual([formatPeople(lang, 0), formatPeople(lang, 175)]);
-    expect(text('.mine-yield p')).toContain(lang === 'fr' ? '24,00 T' : '24.00 T');
+    expect(rows[1]!.children[2]!.textContent).toMatch(/^24\sT$/u);
     expect(screen!.orders()).toHaveLength(0);
   });
 
@@ -141,21 +146,21 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     expect(text('.ls-limiting-line')).toContain(noTeam[lang].stop);
     expect(text('.production-tuning')).toContain(formatPeople(lang, 175));
     expect(text('.ls-efficiency')).toContain('E = 0');
-    expect(text('.mine-yield p')).toContain(lang === 'fr' ? '0,00 T' : '0.00 T');
+    expect(text('.mine-yield li b')).toMatch(lang === 'fr' ? /^(0,00 T ?)+$/ : /^(0\.00 T ?)+$/);
     const edit = screen!.all('[data-action="assign-crew"]')[0]!;
     await screen!.press(edit);
     expect(screen!.focused()).toBe(screen!.all('.production-workforce input')[0]);
     expect(screen!.orders()).toHaveLength(0);
   });
 
-  it('shows the last worker leaving on every line before Apply', async () => {
+  it('shows the last worker leaving on the total before Apply', async () => {
     const planet = world(GENERIC_MINE.recipe);
     screen = await mountScreen(<ShiftForecast shift={planet.shift!} idle={[]} buildingId="site"
       order={{ workforce: 0, runPct: 100 }} limit={1000} />, undefined, lang);
     expect(text('.shift-forecast__why')).toContain(noTeam[lang].stop);
     const forecast = screen.all('.shift-forecast tbody tr');
-    expect(forecast).toHaveLength(BASIC_RESOURCES.length);
-    for (const row of forecast) expect(Array.from(row.children).slice(1).map(cell => cell.textContent)).toEqual(['2', '0', '−2']);
+    expect(forecast).toHaveLength(1);
+    for (const row of forecast) expect(Array.from(row.children).slice(1).map(cell => cell.textContent)).toEqual(['24', '0', '−24']);
   });
 
   it('offers the full cost on dry ground, even with no ore', async () => {
@@ -170,13 +175,13 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     expect(ask).toHaveBeenCalledOnce();
   });
 
-  it('names the blocked work, its stage and the reason and forecasts its twelve outputs', async () => {
+  it('names the blocked work, its stage and the reason and forecasts its total', async () => {
     await panel(changing(), lang);
     const key = screen!.all('[data-testid="generic-mine-review"]')[0]!;
     expect(key.hasAttribute('disabled')).toBe(true);
     expect(text('.mine-refusal')).toContain(refusals.notices.siteBeActiveFreeStructural[lang]);
     expect(text('.site-stage [aria-live]')).toContain(mineWords[lang].name);
-    expect(screen!.all('.shift-forecast tbody tr')).toHaveLength(BASIC_RESOURCES.length);
+    expect(screen!.all('.shift-forecast tbody tr')).toHaveLength(1);
   });
 
   it('gives the old mine back on abandonment, with a receipt for the actual half', async () => {
@@ -194,16 +199,19 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     expect(text('.cmd-building-title')).toContain(mineWords[lang].name);
     expect(screen!.all('.mine-yield li')).toHaveLength(BASIC_RESOURCES.length);
     for (const good of BASIC_RESOURCES) expect(text('.mine-yield')).toContain(resourceName(lang, good));
-    expect(text('.mine-yield p')).toContain(lang === 'fr' ? '12,00 T' : '12.00 T');
+    expect(text('.mine-yield')).not.toContain(lang === 'fr' ? '12,00 T' : '12.00 T');
+    // The forecast of the setting compares the total, never the goods a second time.
+    expect(screen!.all('.shift-forecast tbody tr')).toHaveLength(1);
+    for (const good of BASIC_RESOURCES) expect(text('.shift-forecast')).not.toContain(resourceName(lang, good));
   });
 
-  it('forecasts the stop before Apply and the loss on every line', async () => {
+  it('forecasts the stop before Apply and the loss on the total', async () => {
     const planet = world(GENERIC_MINE.recipe);
     screen = await mountScreen(<ShiftForecast shift={planet.shift!} idle={[]} buildingId="site"
       order={{ workforce: 175, runPct: 0 }} />, undefined, lang);
     const forecast = screen.all('.shift-forecast tbody tr');
-    expect(forecast).toHaveLength(BASIC_RESOURCES.length);
-    for (const row of forecast) expect(Array.from(row.children).slice(1).map(cell => cell.textContent)).toEqual(['2', '0', '−2']);
+    expect(forecast).toHaveLength(1);
+    for (const row of forecast) expect(Array.from(row.children).slice(1).map(cell => cell.textContent)).toEqual(['24', '0', '−24']);
   });
 
   it('reviews the stopped mine, real team, permanent change, deposit, goods and both clocks, even with no ore', async () => {
@@ -254,15 +262,14 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
       <ShiftForecast shift={planet.shift!} idle={[]} buildingId="site" order={{ workforce: 175, runPct: 50 }} />
     </>, undefined, lang);
     const forecast = screen.all('.shift-forecast tbody tr');
-    expect(forecast).toHaveLength(BASIC_RESOURCES.length);
+    expect(forecast).toHaveLength(1);
     expect(screen.all('.shift-forecast__why')).toHaveLength(0);
+    expect(Array.from(forecast[0]!.children).slice(1).map(cell => cell.textContent)).toEqual(['0', '12', '+12']);
     for (const good of BASIC_RESOURCES) {
       const name = resourceName(lang, good);
       const entry = screen.all('.ledger-row').find(node => node.textContent.includes(name))!;
       await screen.press(entry);
       expect(text('.ledger-source').toLowerCase()).toContain(lang === 'fr' ? 'mine générique' : 'generic mine');
-      const cells = forecast.find(tr => tr.textContent.includes(name))!.children;
-      expect(Array.from(cells).slice(1).map(cell => cell.textContent)).toEqual(['0', '1', '+1']);
     }
   });
 });

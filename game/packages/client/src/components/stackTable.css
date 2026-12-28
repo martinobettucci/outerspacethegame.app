@@ -1,0 +1,25 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+.stack-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; color: #c0d2d8 }
+.stack-table :is(th, td) { padding: 7px 8px; text-align: left; border-bottom: 1px solid #7fa6b526; vertical-align: middle }
+.stack-table thead th { font: 600 12px/1.3 var(--font-body); color: #b4cbd2 }
+.stack-table th > :is(svg, .cmd-resource-icon) { display: inline-grid; vertical-align: middle; margin-right: 3px }
+.stack-table tbody th { font: 600 13px/1.3 var(--font-body); color: #eef5f3; white-space: nowrap }
+.stack-table b { font: 650 13px/1.3 var(--font-mono); color: #eef5f3 }
+.stack-table td[data-short], .stack-table td[data-short] b { color: #ff9b84 }
+.stack-table td[data-none] { color: #7f98a1 }
+/* Too narrow for six columns: each people keeps its row, its goods wrap under it. */
+@media (max-width: 720px) {
+  .stack-table thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+  .stack-table :is(tbody, tr) { display: block }
+  .stack-table tr { padding: 6px 0; border-bottom: 1px solid #7fa6b526 }
+  .stack-table tbody :is(th, td) { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0 }
+  .stack-table tbody th { display: block }
+  .stack-table td::before { content: attr(data-label); font-family: var(--font-body) }
+  .stack-table td[data-none] { display: none }
+}
+.stack-table .stack-table__number { text-align: right; font-family: var(--font-mono) }
+.stack-table tbody tr:hover { background: #56c8cd14 }
+.stack-table__line { display: block }
+@media (max-width: 720px) {
+  .stack-table td > span { text-align: right }
+}

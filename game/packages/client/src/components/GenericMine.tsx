@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 import { useId } from 'react';
@@ -23,7 +24,8 @@ export function mineReason(world: PlanetDetail, site: PlanetBuilding, lang: Lang
 export const minePurpose = (lang: Language) => mineWords[lang].purpose(
   BASIC_RESOURCES.length, tonnes(TRACE_MINING_T_PER_DAY, lang), tonnes(GENERIC_MINE.totalPerDay, lang));
 
-/** The rate before local consumers take their share. */
+/** The rate before local consumers take their share. Their total stands in the
+ * forecast of the crew, or in the comparison of the change. */
 export function MineOutputs({ ledger, site, lang }: { ledger?: ResourceLedger; site: PlanetBuilding; lang: Language }) {
   const words = mineWords[lang];
   const made = (good: ResourceId) => ledger?.[good]?.made.find(line =>
@@ -41,7 +43,6 @@ export function MineOutputs({ ledger, site, lang }: { ledger?: ResourceLedger; s
           </li>
         ))}
       </ul>
-      <p>{words.perDay} <b>{amount(BASIC_RESOURCES.reduce((sum, good) => sum + made(good), 0))}</b></p>
     </section>
   );
 }

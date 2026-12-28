@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /* @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14, 14.95 */
 /* @spec docs/BACKLOG.md#O1-52 | docs/DESIGN_SYSTEM_APP.md §14.109 */
 /*
@@ -175,70 +177,11 @@
 .ls-stats-modal {
   max-width: 1500px;
 }
-.ls-stats-content,
-.ls-survival-grid,
-.ls-stats-summary,
-.ls-demographic-grid {
+.ls-stats-content {
   display: grid;
   gap: 9px;
-}
-.ls-survival-grid {
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-}
-.ls-stats-content {
   grid-template-columns: minmax(0, 1fr);
 }
-.ls-stats-summary {
-  grid-template-columns: minmax(180px, 0.6fr) minmax(320px, 1.4fr);
-}
-.ls-demographic-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.ls-demographic-grid[data-cards='2'] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.ls-survival-alert {
-  --lamp: var(--light-blue);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 9px;
-  padding: 10px 12px;
-  border-radius: 5px;
-  background: #0b1b2473;
-  box-shadow: inset 3px 0 var(--lamp), inset 0 0 0 1px #7fa6b52e;
-}
-.ls-survival-alert[data-tone='warning'] {
-  --lamp: #ffbe60;
-  background: #33231066;
-}
-.ls-survival-alert[data-tone='danger'] {
-  --lamp: #ff8868;
-  background: #3a171366;
-}
-.ls-survival-alert > svg {
-  margin-top: 2px;
-  color: var(--lamp);
-}
-.ls-survival-alert__body {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-  font: 500 13px/1.4 var(--font-mono);
-  color: #cfe0e2;
-}
-.ls-survival-alert__body strong {
-  font: 650 14px/1.3 var(--font-body);
-  color: #eef5f3;
-}
-.ls-survival-alert__deadline {
-  color: #ffc9b4;
-}
-.ls-stat-tile__value {
-  font: 650 26px/1.1 var(--font-mono);
-  color: var(--light-warm);
-  text-shadow: var(--phosphor-amber);
-}
-.ls-stat-tile__meta,
 .ls-window-note {
   font-size: 13px;
   line-height: 1.4;
@@ -248,23 +191,16 @@
   font-family: var(--font-mono);
   color: #eef5f3;
 }
-.ls-pyramid {
-  display: grid;
-  gap: 7px;
+/* The one figure of the block of residents. */
+.residents-total {
+  margin-left: auto;
+  font: 650 15px/1.2 var(--font-mono);
+  color: var(--light-warm);
 }
-.ls-pyramid__row {
-  display: grid;
-  grid-template-columns: minmax(84px, auto) minmax(60px, 1fr) minmax(64px, auto) 44px;
-  align-items: center;
-  gap: 10px;
+.order-problem {
+  margin: 0;
   font-size: 13px;
-}
-.ls-pyramid__row :is(strong, small) {
-  text-align: right;
-  font: 600 13px/1.2 var(--font-mono);
-}
-.ls-pyramid__row small {
-  color: #b4cbd2;
+  color: #ffb29c;
 }
 .ls-factor-list {
   display: grid;
@@ -289,16 +225,11 @@
   font: 600 13px/1.35 var(--font-mono);
   color: #eef5f3;
 }
-.ls-factor-list > div[data-tone='success'] dd,
-.ls-table-status[data-tone='success'] {
+.ls-factor-list > div[data-tone='success'] dd {
   color: var(--light-blue);
 }
-.ls-factor-list > div[data-tone='danger'] dd,
-.ls-table-status[data-tone='danger'] {
+.ls-factor-list > div[data-tone='danger'] dd {
   color: #ffb29c;
-}
-.ls-table-status[data-tone='warning'] {
-  color: var(--light-warm);
 }
 .ls-data-table {
   width: 100%;
@@ -316,23 +247,6 @@
 }
 .ls-data-table tbody tr:hover {
   background: #56c8cd14;
-}
-.ls-data-table .ls-data-table__number {
-  text-align: right;
-  font-family: var(--font-mono);
-}
-.ls-data-table__unit {
-  color: #f1f6f4;
-}
-.ls-data-table__unit,
-.ls-table-status {
-  text-transform: capitalize;
-}
-
-/* DESIGN_SYSTEM_APP §14.109: `::first-letter` only paints a block. The unit is
-   a table cell and already is one. */
-.ls-table-status {
-  display: inline-block;
 }
 
 /* Production routing -------------------------------------------------- */
@@ -390,9 +304,6 @@
 }
 
 @media (max-width: 720px) {
-  .ls-stats-summary,
-  .ls-demographic-grid,
-  .ls-demographic-grid[data-cards],
   .ls-recipe-list {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -464,7 +375,7 @@ dialog.ex-dialog :is(.ex-action, .ex-icon):enabled:active {
 .hw-tabs > button[aria-selected='true'] svg {
   color: var(--light-warm);
 }
-/* An upright phone: the name goes under its icon, so three tabs hold in the width of the glass. */
+/* An upright phone: the name goes under its icon, so four tabs hold in the width of the glass. */
 @media (max-width: 480px) {
   .hw-tabs > button {
     flex-direction: column;
@@ -472,6 +383,8 @@ dialog.ex-dialog :is(.ex-action, .ex-icon):enabled:active {
     min-width: 0;
     padding-inline: 4px;
   }
+  .hw-tabs:has(> :nth-child(4)) { gap: 4px }
+  .hw-tabs > button:is(:nth-last-child(n + 4), :nth-last-child(n + 4) ~ button) { padding-inline: 1px; font-size: 12px; letter-spacing: -0.01em }
 }
 .hw-tabpanel {
   scroll-margin-top: 66px;
@@ -494,23 +407,10 @@ dialog.ex-dialog :is(.ex-action, .ex-icon):enabled:active {
 }
 /* A low screen, the bridge on a phone: the first rows must be in sight at once. */
 @media (max-height: 600px) {
-  /* @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129
-     The stock and the flow of an alarm stay: they say why it exists. */
-  .ls-stats-modal .hw-window__name :is(small, p) {
-    display: none;
-  }
   .ls-stats-modal .hw-window__header {
     padding-block: 4px;
-  }
-  .ls-stats-modal .ls-survival-alert {
-    padding: 5px 10px;
   }
   .hw-tabs {
     padding-block: 4px;
   }
-}
-
-/* @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.129. The foods of a farm, one by line. */
-.ls-data-table__line {
-  display: block;
 }

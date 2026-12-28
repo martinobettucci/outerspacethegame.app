@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /* @spec docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM.md §§4–9 | docs/DESIGN_SYSTEM_APP.md §§14.95, 14.146 */
 .trade-school{min-width:0;overflow-wrap:anywhere}
@@ -14,7 +16,8 @@
 .trade-map__wanted{fill:none;stroke:var(--light-warm);stroke-width:2.5;stroke-linejoin:round}
 .trade-map__hub{fill:#24333c;stroke:#8fb4c4}
 .trade-map__corner{position:absolute;display:grid;justify-items:center;text-align:center;pointer-events:none;font:12px/1.18 var(--font-body);color:#c0d2d8}
-.trade-map__corner strong{font-size:13px;color:#eef5f3}
+.trade-map__corner strong{font-size:13px;color:#eef5f3;overflow-wrap:normal}
+.trade-map__corner[data-tight] strong{font-size:12px;letter-spacing:-.02em}
 .trade-map__corner b{font:700 22px/1.15 var(--font-mono);color:var(--light-blue)}
 .trade-map__corner b[data-fine]{font-size:16px}
 .trade-map__corner .trade-map__gain{color:var(--light-blue);font-weight:700}
@@ -55,6 +58,3 @@
 .trade-review__goods dt{display:flex;align-items:center;gap:6px;color:#eef5f3}
 .trade-review__goods dd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;margin:0;font-size:12px}
 .trade-review__goods strong{color:var(--light-blue);font-family:var(--font-mono)}
-.trade-forecast{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0}
-.trade-forecast>span{display:inline-flex;align-items:center;gap:5px}
-.trade-forecast b{color:var(--light-blue);font-family:var(--font-mono)}

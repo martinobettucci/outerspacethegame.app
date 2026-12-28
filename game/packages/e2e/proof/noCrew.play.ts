@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
@@ -108,18 +112,28 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const title = fr ? 'Bilan planétaire' : 'Planet stats';
       await press(button(page, title));
       const stats = page.getByRole('dialog', { name: title });
-      const alarm = stats.getByTestId('survival-alarms').locator('.ls-survival-alert').filter({ hasText: words.stop });
-      await expect(alarm).toContainText(fr ? 'Rupture prévue' : 'Stock-out projected');
-      await expect(alarm).toContainText(words.assign);
+      const alarm = stats.getByTestId('survival-alarms').locator('[data-supply="water"]');
+      await expect(alarm.locator('time')).toHaveText(fr ? /^Reste / : / left$/);
+      // The remedy stands in the panel of the building, one press away.
+      await expect(alarm).not.toContainText(words.assign);
       await picture('07-water');
-      await press(stats.getByRole('tab', { name: fr ? 'Travail' : 'Work', exact: true }));
-      const row = stats.locator('.ls-data-table tbody tr').filter({ hasText: words.stop });
-      await expect(row).toContainText(/0\s*%/);
-      await expect(row).toContainText(words.assign);
-      await wheelTo(row.locator('.ls-data-table__unit'));
-      await picture('08-work');
-      await page.keyboard.press('Escape');
+      await press(stats.getByRole('tab', { name: fr ? 'Industrie' : 'Industry', exact: true }));
+      const row = stats.locator('[data-site][data-building="waterworks"]');
+      await expect(row).toHaveCount(1);
+      await expect(row.locator('.industry-level b')).toHaveText(/^0\s*%$/);
+      await expect(row.locator('.industry-level')).toContainText(fr ? 'Équipe' : 'Crew');
+      await expect(stats).not.toContainText(words.assign);
+      await wheelTo(row);
+      await picture('08-industry');
+
+      // A press on the row leaves the window for the panel of this building.
+      await press(row);
       await expect(stats).toHaveCount(0);
+      await expect(panel).toBeVisible();
+      await expect(crew).toHaveValue('0');
+      await expect(reason).toContainText(words.stop);
+      await picture('08-panel');
+      await closePanel();
 
       // The alarm opens the same station. The first hand already gives output.
       await press(surface);

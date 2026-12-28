@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§5.1 | docs/MANUAL_PLAN.md §§5, 10.128 | docs/DESIGN_SYSTEM_APP.md §14.150 */
 import { FOOD_VALUE } from '@atg/shared';
@@ -17,7 +18,7 @@ export const mealsCopy: Record<L, {
     paragraphs: [
       'Humans and Vess eat at the same table. A food feeds one people better than the other, so the game counts real meals: a tonne of staple rations holds ' + staple + ' of them. The Forged do not eat.',
       'Each people first eats the food that suits it best. Then the staple rations are shared, more of them going to the people that lacks more. Last, each people eats what the other leaves of its best food. A people starves only when a part of its real meals is missing, whatever the food in store.',
-      'The planet stats name what each people eats today, how many tonnes, and what that food is worth for it. The alarm for food, births and every reserve in days count these real meals. Several foods can feed the same people, and the days left take them all into account.',
+      'In Planet stats, Population gives for each people the real meals it receives and needs in a game day. Red marks a shortage. The alarm for food, births and every reserve in days count these real meals. Several foods can feed the same people, and the days left take them all into account.',
     ],
     farm: [
       'A farm grows one food at level 1, and one more at each level. The foods at work share its batches in equal parts, and each uses its own resources. The panel shows for each what goes in, what comes out, what is missing and whom it feeds best.',
@@ -32,7 +33,7 @@ export const mealsCopy: Record<L, {
     paragraphs: [
       'Les Humains et les Vess mangent à la même table. Une nourriture convient mieux à un peuple qu’à l’autre. Le jeu compte donc de vrais repas : une tonne de rations de base en contient ' + staple + '. Les Forgés ne mangent pas.',
       'Chaque peuple mange d’abord la nourriture qui lui convient le mieux. Les rations de base sont ensuite partagées, avec une part plus grande pour le peuple qui manque le plus. Enfin, chacun mange ce que l’autre laisse de sa meilleure nourriture. Un peuple ne meurt de faim que s’il lui manque une part de ses vrais repas, quelle que soit la nourriture en stock.',
-      'Le Bilan planétaire nomme ce que chaque peuple mange aujourd’hui, combien de tonnes, et ce que cette nourriture vaut pour lui. L’alerte de nourriture, les naissances et toutes les réserves en jours comptent ces vrais repas. Plusieurs nourritures peuvent nourrir un même peuple, et les jours restants tiennent compte de toutes.',
+      'Dans le Bilan planétaire, Population donne les vrais repas reçus et nécessaires par peuple. Le rouge marque un manque. L’alerte de nourriture, les naissances et toutes les réserves en jours comptent ces vrais repas. Plusieurs nourritures peuvent nourrir un même peuple, et les jours restants tiennent compte de toutes.',
     ],
     farm: [
       'Une ferme cultive une nourriture au niveau 1, puis une de plus à chaque niveau. Les nourritures en service se partagent ses lots à parts égales, et chacune utilise ses propres ressources. Le panneau montre pour chacune ce qui entre, ce qui sort, ce qui manque et qui elle nourrit le mieux.',

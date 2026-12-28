@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 */
@@ -6,14 +7,15 @@
  * server gives the crew and the rate; the rules shared with it give the figures. */
 import {
   BASE_STORAGE_ALLOWANCE_T, SERVICE_EFFECTS, SHIP_RETRIEVE_HOURS, crewDayLimitT, isService,
-  probeStartsPerDay, quayWaitHours, telescopeRangePc,
+  probeStartsPerDay, quayWaitHours, telescopeRangePc, type AgeMovements,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
-import { BirthSplit } from './ForgedReading';
 import { HelpMark } from '../codex/help';
 import { durationPair, useTimeBasis } from '../hooks/durations';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { formatMetric, formatPeople } from '../i18n/displayUnits';
+import { peopleLabels } from '../i18n/peopleLabels';
+import { dailyFigure } from './PeopleFlow';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 
 const HULL_SIZES = ['s', 'm', 'l'] as const;
@@ -39,12 +41,16 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
   const manned = !asleep && standing === 1 && building.workforce >= needed;
   const short = rate < 1 - 1e-9 && !manned;
   const limit = world && crewDayLimitT(BASE_STORAGE_ALLOWANCE_T[world.size], rate);
+  // Those who have children on this world. The Forged are built, not born.
+  const births = (day: AgeMovements): [string, string][] => (['human', 'vess'] as const).filter((who) => day[who].born > 0)
+    .map((who) => [legends.birthsOf(peopleLabels[lang].names[who]), dailyFigure(lang, day[who].born)]);
   const rows: [string, string][] =
     effect === 'range' ? [[legends.scopeRange, formatMetric(lang, telescopeRangePc(building.level, effective), 'pc', effective === rate ? 0 : 2)]]
     : effect === 'starts' ? [[legends.probeStarts, String(probeStartsPerDay(building.level, rate))]]
     : effect === 'quay' ? HULL_SIZES.map((size) => [legends.quayWait(size.toUpperCase()), hours(quayWaitHours(size, rate))])
     : effect === 'retrieval' ? HULL_SIZES.map((size) => [legends.hullOut(size.toUpperCase()), hours(SHIP_RETRIEVE_HOURS[size] / effective)])
     : building.key === 'market' ? [[legends.pairDay, limit ? formatMetric(lang, limit, 'T', 0) : legends.noCrewLimit]]
+    : effect === 'births' && world?.ageForecast ? births(world.ageForecast.movements)
     : effect === 'works' ? [[legends.workTime, '× ' + formatMetric(lang, 1 / effective, '', 2)]]
     : [];
   return (
@@ -61,7 +67,6 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
           <dd>{formatPeople(lang, Math.floor(present * 10 + 1e-6) / 10, 1)} / {formatPeople(lang, needed)}</dd></>}
         {rows.map(([label, value]) => [<dt key={label}>{label}</dt>, <dd key={label + '='}>{value}</dd>])}
       </dl>
-      {effect === 'births' && world?.ageForecast && <BirthSplit lang={lang} movements={world.ageForecast.movements} />}
       {asleep > 0 && <small>{legends.teamStandby(formatPeople(lang, Math.round(asleep * 10) / 10, 1),
         service.lacks.map((lack) => legends.standbyLacks[lack]).join(legends.and))}</small>}
       {manned && rate < 1 - 1e-9 && <small>{legends.teamSettling}</small>}

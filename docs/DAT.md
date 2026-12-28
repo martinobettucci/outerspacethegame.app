@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
@@ -4184,10 +4185,35 @@ census, the next day and the bills keep their inputs.
 The first day's `movements` gives births by living people and the actual
 wear, overhauls and builds after crew, stocks and room. The wear
 reading uses the amount moved before adding it to the worn count, so
-a small flow beside a large count keeps its precision. The constant
-daily loss gives a conditional number of game days, rounded up. The
-forecast continues to repeat the daily calculation. The notice uses
-the worn share and effective overhauls. It writes no event.
+a small flow beside a large count keeps its precision. The forecast
+repeats the daily calculation. The mark of a missing workshop uses
+`forgedPace.warn`, the worn share against the overhauls, on a world without
+that building. It writes no event.
+
+**Reading (O1.107).** Client only: no route, field or rule is added.
+`colonyCensus.censusOf` gives the ages of each people once, from today's
+point of the forecast, or from `peoples.residents` without a forecast. The
+lines of the residents, the needs and the supplies running out read it.
+`Shortages` takes the dates from `survivalForecasts`, those who are lost
+from `clockPeoples` of `@atg/shared`, and the cells or parts of the Forged
+from `peoples.next`. `NeedsTable` compares `residentNeeds` with the table of
+the peoples for meals and with the ledger for the other goods. `PeopleFlow`
+draws every list of people, with or without movements.
+
+**Work and Industry (O1.108).** Client only as well. `workforce.adultParts`
+splits the adults from `demographics`: hands at work, Forged on standby,
+construction crews with those who wait, pupils, free. `employers` shares the
+hands at work by kind of building (`EMPLOYER_OF`) and by people, rounded
+together. `workersAhead` reads the adults from `ageForecast.points` and the
+posts at the best crews from `bestCrew`. `serviceLevel` divides the served
+`effBatchesPerDay` by the output of the level: base rate, bonus of the post,
+`industryEfficiency` of the best crew, governance and the work of a team used
+to each other. The number of days that a new crew has served is left out, so
+it reads under 100 % until it knows the post. A service reads `service.rate`,
+a generator its power now over `GENERATOR_CELLS`. The first cause is the
+condition, then the served `limiting`, then the larger loss between the run
+rate and the crew. `IndustryReading` takes the goods of each building from
+the ledger. A press calls the selection that a press on the map calls.
 
 The private fleet reading adds `crusader.forgedCensus` with service, worn
 and daily wear, null without a census. The shift and this reading share
