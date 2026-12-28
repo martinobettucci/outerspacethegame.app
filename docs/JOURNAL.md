@@ -12612,3 +12612,12 @@ The weather history tests cover both clock speeds. The daylight selection gives 
 | Poison | 844 × 390 | 14 + 3 → 14 + 3 | 296172 + 189216 → 304362 + 189216 | 0.007 / 0.008 → 0.015 / 0.020 |
 
 The local checks pass 3,188 shared tests, 3,982 server tests, 11,707 client tests and 94 configuration checks. The builds and type checks pass, including the types of the journey and integration test. O1.104 stays open for the two clocks in the database, the 104 pictures and eight return and inspection views, their review, contrast, frame times on a desk and a physical phone, and the full campaign on the joined game.
+
+## 2026-12-28 · The weather played on the joined game (O1.104)
+
+Two findings. On the sea each cell drew a ring at every turn: seen from the
+colony, the rain read as a printed pattern. One cell in three now draws,
+chosen again at each drop, with a centre anywhere in the cell. On the phone
+the comparison of two still pictures failed by one or two shades on the four
+lines of the frame's edge, repainted by the browser. The picture inside was
+the same. The check now reads inside the frame.

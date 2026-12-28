@@ -367,7 +367,7 @@ Read each row with the object table below. The middle column inventories the sky
 | Flying matter | Climate motes and precipitation | Low driven dust and tumbling twigs in storms, appropriate to the local growth |
 | Soil, asphalt, roofs | Common tint, noise spots on upward faces | Dark and reflective when wet. Fill low hollows first, drain along edges, shrink in place. White caps grow first on exposed upper faces and withdraw gradually |
 | Walls, road air | No bank of sand, general shimmer | Build dusty banks at wall bases and clear them slowly. Concentrate hot ripples over paving |
-| Water and ice | Flat sheet, changes of gloss, no frozen margin | Crests travel with the wind, rain draws expanding rings. Ice grows on cold shallows and damps the waves there |
+| Water and ice | Flat sheet, changes of gloss, no frozen margin | Crests travel with the wind, rain draws scattered expanding rings, one cell in three at a time and never a grid. Ice grows on cold shallows and damps the waves there |
 | Launches | Traffic follows activity alone | Ride the surface. Withdraw to the ends of the safe lanes and stop the wash in high seas |
 | People and lights | Road traffic, fixed studs and night lights, no walkers seeking cover | Occupied streets have walkers. Hasten or take cover. In fog raise safety lamps independently of plant power |
 | Herd and flock | Independent loops with shadows | Leave grazers on safe land. Birds and their shadows leave ahead of bad weather and return as it passes. No imported terrestrial wildlife |
