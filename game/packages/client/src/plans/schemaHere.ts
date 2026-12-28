@@ -65,15 +65,17 @@ export function heldSchemas(world: Pick<PlanetDetail, 'tech'>, design: BuildingK
   return { levels, reads: (inDna(world, design) ? levels[0]! : levels.at(-1)!)[0] };
 }
 
-/** For the reader of plans: the copies held, the one it takes, what that one brings. */
+/** For the reader of plans: the copy it takes among several, and what that one brings. */
 export function readerLines(world: SchemaWorld, design: BuildingKey, lang: Language): string[] {
   const held = heldSchemas(world, design), copy = landLabels[lang].schema;
   if (!held) return [];
   const lines = schemaLines(world, design, held.reads, lang);
-  if (held.levels.length < 2) return [copy.carries(levelMark(lang, held.reads)), ...lines];
-  return [copy.held + (lang === 'fr' ? '\u00a0: ' : ': ') + held.levels.map(([level, n]) => copy.copies(levelMark(lang, level), n)).join(', '),
-    copy.reads(levelMark(lang, held.reads)), ...lines];
+  return held.levels.length < 2 ? lines : [copy.reads(levelMark(lang, held.reads)), ...lines];
 }
+
+/** The plans in store with their levels, as the reader shows them once. */
+export const heldText = (world: Pick<PlanetDetail, 'tech'>, design: BuildingKey, lang: Language) =>
+  heldSchemas(world, design)?.levels.map(([level, n]) => landLabels[lang].schema.copies(levelMark(lang, level), n)).join(', ');
 
 /** The press writes the limit of its own world on what it prints. */
 export const printedKey = (world: Pick<PlanetDetail, 'tech'>, design: BuildingKey) =>

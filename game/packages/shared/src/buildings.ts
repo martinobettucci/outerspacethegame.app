@@ -490,7 +490,7 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
       { steel_h: 2_000, fuel_cells: 1_000, gold: 80 },
     ],
     buildHoursByLevel: [96, 144, 192],
-    effects: 'one more plot per level beside the main land. One per planet, no crew, uses fuel cells every day',
+    effects: 'one per planet, no crew',
   }),
 };
 
