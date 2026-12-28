@@ -12699,3 +12699,12 @@ Communications page put two columns side by side and cut both, a defect
 older than this unit. It is now one column for every tab. The six visits
 with two captains pass and their pictures were read. The full campaign
 remains.
+
+## 2026-12-28 · The opened machines seen on every screen (O1.105)
+
+The twelve visits of the waterworks and the mine, and the three of the
+generators, pass with their films. The last one had been cut by the time
+limit of the coordinator's own command and was played again alone. The
+pictures show a stage added at each level, and an opened machine that is
+never the model of the map. Listening, a phone in the hand and the full
+campaign remain.
