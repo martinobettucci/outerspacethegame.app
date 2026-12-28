@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14/19 */
@@ -7,7 +9,7 @@
  * Intégration W6 : pipeline accessoires & upgrades-items (MASTER_PLAN
  * W6, JOURNAL 2026-07-21) sur vraie base — fabrication (bâtiment hôte
  * actif, balance d'items des warehouses AD réveillée, coût payé, bord),
- * installation sur coque ENTREPOSÉE (item consommé à la commande,
+ * installation sur coque ENTREPOSÉE (pièce mise de côté à la commande,
  * immobilisation, retrieve refusé pendant), effets : 2 ancrages
  * (accessoire W3), réservoir ×1,5, armure ×1,6, remplacement L2→L3
  * (jamais l'inverse), autorisation §10.
@@ -19,6 +21,7 @@ import { GEAR } from '@atg/shared';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
+import { abandonWork } from '../../src/services/planets.js';
 import { disassembleGear, fabricateGear, installGear, listPlanetGear, uninstallGear } from '../../src/services/gear.js';
 import {
   anchorTransferFuel,
@@ -172,8 +175,10 @@ describe('W6 — fabrication d\'items (balance AD réveillée)', () => {
       `SELECT amount_t FROM planet_stock WHERE body_id = $1 AND resource = 'steel_l'`,
       [starter],
     );
-    expect(Number(before[0].amount_t) - Number(after[0].amount_t)).toBeCloseTo(30, 3);
+    expect(Number(after[0].amount_t)).toBeCloseTo(Number(before[0].amount_t), 6);
     await drainGear();
+    const bill = await pool.query("SELECT amount_t FROM planet_stock WHERE body_id=$1 AND resource='steel_l'", [starter]);
+    expect(Number(before[0].amount_t) - Number(bill.rows[0].amount_t)).toBeCloseTo(30, 3);
     const inv = await listPlanetGear(pool, owner, starter);
     expect(inv.capacity).toBe(60);
     expect(inv.items).toEqual([{ itemKey: 'advanced_refueling_system', count: 1 }]);
@@ -196,7 +201,7 @@ describe('W6 — installation sur coque ENTREPOSÉE', () => {
     });
     const s = await ship(haulerId);
     expect(s.installing_item).toBe('advanced_refueling_system');
-    // L'item est CONSOMMÉ à la commande (la métamorphose DÉMONTÉE, elle,
+    // La pièce est mise de côté à la commande (la métamorphose DÉMONTÉE, elle,
     // siège en balance — on l'ignore ici).
     const inv = await listPlanetGear(pool, owner, starter);
     expect(inv.items.filter((i) => i.itemKey !== 'metamorphic_hull')).toEqual([]);
@@ -204,18 +209,10 @@ describe('W6 — installation sur coque ENTREPOSÉE', () => {
     await expect(retrieveShip(pool, owner, haulerId, FAST)).rejects.toMatchObject({
       code: 'not_available',
     });
-    // On purge la commande lente et on refait en FAST (fixture §15 : le
-    // bord relit installing_item/started_at — l'idempotence est la garde).
-    await pool.query(
-      `DELETE FROM events WHERE kind = 'item_installed' AND processed_at IS NULL`,
-    );
-    await pool.query(
-      `UPDATE ships SET installing_item = NULL, install_started_at = NULL
-       WHERE id = $1`,
-      [haulerId],
-    );
-    await fabricateGear(pool, owner, starter, 'advanced_refueling_system', FAST);
-    await drainGear();
+    const { rows: [work] } = await pool.query(
+      "SELECT id FROM works WHERE target_ship_id=$1 AND kind='install' AND closed_at IS NULL", [haulerId]);
+    await abandonWork(pool, owner, starter, work.id);
+    expect((await listPlanetGear(pool, owner, starter)).items).toContainEqual({ itemKey: 'advanced_refueling_system', count: 1 });
     await installGear(pool, owner, haulerId, 'advanced_refueling_system', FAST);
     await drainGear();
     const done = await ship(haulerId);

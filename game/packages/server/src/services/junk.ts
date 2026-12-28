@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/DESIGN_GUIDE.md §3.5/§8.2/§10.4 | docs/FLIGHT.md §9 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { settleStore } from './shipWorks.js';
 import { notices } from '../messages/catalogue.js';
 import { orderTransaction } from './orderTransaction.js';
 import { holdLoad } from './hold.js';
@@ -182,6 +184,7 @@ export async function dumpCargo(
         notices.jettisonCargoWhileHoveringStopped,
       );
     }
+    await settleStore(client, ship, nowMs);
     const cargo: Record<string, number> = { ...(ship.cargo ?? {}) };
     const held = Number(cargo[input.resource] ?? 0);
     if (held < tons - 1e-9) {
@@ -249,6 +252,7 @@ export async function dumpCargo(
       await depositJunkAt(client, Number(ship.x), Number(ship.y), tons, nowMs, playerId);
     }
     // Le largueur s'attarde DANS sa propre cellule : l'usure s'arme.
+    await settleStore(client, ship, nowMs);
     await rebaseShipDrain(client, { ...ship, cargo }, nowMs, 'tank');
     return { dumped: tons, sunk };
   });
@@ -298,6 +302,7 @@ export async function collectJunk(
     if (!isLiveJunk(available)) {
       throw new CommandError('not_available', notices.noJunkFieldHere);
     }
+    await settleStore(client, ship, nowMs);
     const cargo: Record<string, number> = { ...(ship.cargo ?? {}) };
     // The same rule announces the load and the remainder on the bridge.
     const { load: scoop } = junkScoop(available, ship.accessories ?? [], holdLoad(ship));
@@ -323,6 +328,7 @@ export async function collectJunk(
       );
     }
     await refreshCell(client, Number(ship.x), Number(ship.y), nowMs);
+    await settleStore(client, ship, nowMs);
     await rebaseShipDrain(client, { ...ship, cargo }, nowMs, 'tank');
     return {
       collected: Math.round(scoop * 100) / 100,

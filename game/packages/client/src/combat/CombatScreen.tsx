@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§5, 7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
@@ -46,7 +47,7 @@ export function CombatScreen() {
   useEffect(() => {
     setCadence(engaged ? 1500 : 4500);
   }, [engaged]);
-  const controls = { busy: actions.busy || feed.stale, send: actions.send, confirm: actions.confirm };
+  const controls = { reload: actions.reload, busy: actions.busy || feed.stale, send: actions.send, confirm: actions.confirm };
   const AlertIcon = actions.notice?.refused ? AlertTriangle : Check;
   const operations = board?.operations.length ?? 0;
   const hostile = !!board?.operations.some((operation) => !operation.own);

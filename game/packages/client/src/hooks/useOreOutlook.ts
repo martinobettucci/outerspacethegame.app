@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-54 | docs/DAT.md §14.68 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §8 */
 /**
@@ -5,7 +6,7 @@
  * Nothing is requested until a notice needs an answer, and every open notice
  * shares one fleet reading.
  */
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { api, type PlanetDetail, type ShipView } from '../api';
 import { ReadingOrder } from './readingOrder';
 
@@ -68,25 +69,37 @@ export function useFleetReading(wanted: boolean): FleetReading {
 
 /** Reads one of the player's worlds for a panel that only knows its id. */
 export function useWorldReading(worldId: string | null | undefined): PlanetDetail | undefined {
+  return useWorkplace(worldId).world;
+}
+
+/** A station away from the surface can still give orders to this store.
+ * A late poll must not undo the immediate reading after a command. */
+export function useWorkplace(worldId: string | null | undefined) {
   const [world, setWorld] = useState<PlanetDetail>();
+  const [requests] = useState(() => new ReadingOrder());
+  const read = useCallback(async () => {
+    if (!worldId || document.hidden) return;
+    const turn = requests.begin();
+    try {
+      const current = await api.planet(worldId);
+      if (requests.settle(turn)) setWorld(current);
+    } catch (reason) {
+      if (requests.settle(turn) && [401, 403, 404].includes((reason as { status: number })?.status))
+        setWorld(undefined);
+    }
+  }, [requests, worldId]);
   useEffect(() => {
     if (!worldId) return;
-    let live = true;
-    const read = () => {
-      if (document.hidden) return;
-      api.planet(worldId).then(
-        (detail) => {
-          if (live) setWorld(detail);
-        },
-        () => undefined, // Without a reading the notice makes no claim.
-      );
-    };
-    read();
+    void read();
     const poll = setInterval(read, READ_MS);
     return () => {
-      live = false;
+      requests.supersede();
       clearInterval(poll);
     };
-  }, [worldId]);
-  return world?.id === worldId ? world : undefined;
+  }, [read, requests, worldId]);
+  const refresh = useCallback(() => {
+    requests.supersede();
+    return read();
+  }, [read, requests]);
+  return { world: world?.id === worldId ? world : undefined, refresh };
 }

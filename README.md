@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
 <!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -234,6 +235,13 @@ injecting fictitious demographic history.
 
 ## Tests (game, from `game/`)
 
+For timed orders (O5.29), apply migration 154 before starting the development services. The order review shows the pace, free stock and what may run short. Use the works list to suspend, resume or give up an order. The shared balance cases are in `balance/otherWorks.test.ts`, the server inventory in `test/unit/paymentInventory.test.ts` and the database scenarios in `test/integration/otherWorks.test.ts` (run separately at ×1 and ×3600).
+
+For `proof/otherWorks.play.ts`, prepare `prepareCareer.ts otherWorks` at
+`TIME_SCALE=1` on a fresh local proof database for each visit. The flight
+captain has a partly built cargo hull and no heavy steel. Run the six
+entries of the campaign, or pick one with e.g. `--grep "phone fr"`.
+
 ```bash
 pnpm test               # shared, server unit and client tests, no running services
 pnpm test:config        # local port and browser configuration, no browser launch
@@ -295,11 +303,11 @@ pnpm --filter @atg/server exec tsx src/db/prepareCareer.ts orbital
 pnpm --filter @atg/e2e exec playwright test --config playwright.proof.ts proof/orbital.play.ts --output=test-results/orbital
 ```
 
-This starts with the purchase of the last materials. Sixty game days of
-assembly take 24 minutes at this speed. To inspect deployment and travel
-from an already funded hull, use `orbital standing` in the preparation
-command on a new database. The test discovers the assembly state on
-arrival. Leave the client on the same display while waiting for completion.
+This visit agrees the last part of the assembly bill, observes the first
+materials leaving the store and checks the account after reconnecting.
+For deployment and travel, use `orbital standing` on a new database. That
+preparation makes the supplies while the yard works, fits each colonizer
+and opens with a completed hull. The visit follows the state of the yard.
 
 For the last census on a different fresh database, use `TIME_SCALE=1`,
 the preparation argument `evacuation`, `proof/evacuation.play.ts` and a

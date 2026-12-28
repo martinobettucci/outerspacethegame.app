@@ -1,8 +1,10 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { settleStore } from './shipWorks.js';
 import { notices } from '../messages/catalogue.js';
 import { bargain } from '../observatory/business.js';
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
@@ -84,6 +86,7 @@ export async function deliverSwap(
   delivery: 'cargo' | 'stores' = 'cargo', orbital = false,
   tender: Tender = {}, spendable?: ResourceBundle,
 ): Promise<Payment> {
+  await settleStore(c, ship, nowMs);
   const first = legs[0]!;
   const last = legs.at(-1)!;
   if (!Number.isFinite(last.gotT) || last.gotT <= 1e-9) unavailable(notices.chooseLargerOrder);
@@ -123,7 +126,7 @@ export async function deliverSwap(
     await bargain(c,nowMs,{id:String(sale.id),trader:ship.owner_id,owner:world.owner_id,world:world.id,ship:ship.id,channel:leg.pool?'liquidity_pool':'posted',
    give:leg.give,take:leg.get,given:leg.gaveT,taken:leg.gotT,fee:leg.pool?leg.houseFeeT:0});
   }
-  await writeHold(c, ship);
+  await writeHold(c, ship, nowMs);
   await recordExchange(c, ship.owner_id, world.owner_id, paid.receivedT, last.gotT, nowMs);
   await moveStock(c, world.id, delta, nowMs);
   return paid;

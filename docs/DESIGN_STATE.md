@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
@@ -101,12 +102,12 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Purpose before the price | Each thing says in one sentence what it is for, then its figures, on every screen where it is chosen | 2026-12-27 | [DESIGN_SYSTEM_APP §14.139](DESIGN_SYSTEM_APP.md) | built, played; full campaign left | O1.85 |
 | Forecast of the settings | The panel gives the output and the use of the previewed team and rate, by the rule of the server | 2026-12-27 | [DESIGN_SYSTEM_APP §14.140](DESIGN_SYSTEM_APP.md) | built, played; full campaign left | O1.86 |
 | Accessories in the constellation | Each accessory a world can study is a small key under the building that makes it, unlocked from there | 2026-12-27 | [DESIGN_SYSTEM_APP §14.141](DESIGN_SYSTEM_APP.md) | built, played; full campaign left | O1.87 |
-| Payment over time | Whatever lasts takes its goods as it progresses, a missing good stops it, abandoning gives back half of what was taken | 2026-12-27 | [DESIGN_GUIDE §6.0](DESIGN_GUIDE.md) | constructions, levels and trips built, played, full campaign left; the other works decided | O5.28, O5.29, O2.52 |
+| Payment over time | Whatever lasts takes its goods as it progresses, a missing good stops it, abandoning gives back half of what was taken | 2026-12-27 | [DESIGN_GUIDE §6.0](DESIGN_GUIDE.md) | served, proof open for other works | O5.28, O5.29, O2.52 |
 | Water plant | One working line per site for both views, light and sound. Heavy water has a return bend. The sight tubes show flow. | 2026-12-28 | [MOVEMENTS §01](MOVEMENTS.md#01--waterworks) · [ANIMATION §21](ANIMATION.md#21-the-water-plant-o191) | served and played, full campaign left | [O1.91](BACKLOG.md#O1-91) |
 | Buildings that stack | Fifteen can be repeated, fourteen are single | 2026-07-20 | [DESIGN_GUIDE §5.1](DESIGN_GUIDE.md#51-building-catalog-v0--complete-every-effect-tune) | served | – |
 | Telescope | One per world, on a plot, range by level | 2026-07-20 | [DESIGN_GUIDE §5.1](DESIGN_GUIDE.md#51-building-catalog-v0--complete-every-effect-tune) | served | – |
 | Building and installing | Made where allowed, installed anywhere | 2026-07-12 | [GAME_BOOK §9](GAME_BOOK.md#9-buildings-autonomous-policy-agents) | served | – |
-| Partial machining | Hulls, items and units, with a factory of level 3, paid in twenty steps | 2026-07-21 | [MASTER_PLAN W7](MASTER_PLAN.md) | served | – |
+| Manufacturing lines | Hulls, items and units take goods as they advance. An active level three factory serves its orders in turn. | 2026-12-28 | [DAT §14.164](DAT.md) | proof open | O5.29 |
 | Warehouses | Separate room by size, no upkeep, factories wait when full | 2026-07-12 | [DESIGN_GUIDE §6](DESIGN_GUIDE.md#6-buildings--industry) | served | – |
 | Allies in a warehouse | Chosen per planet and per warehouse | 2026-07-12 | [DIPLOMACY §4](DIPLOMACY.md#4-gates-landing-and-allied-facilities) | served, campaign open | O3.5 |
 | Berths for new hulls | A hull appears only in a free berth | 2026-12-25 | [DAT §14.88](DAT.md#1488--berths-and-founding-supplies) | served, campaign open | O2.37 |

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DESIGN_GUIDE.md §10.1.1 | docs/DAT.md §14.151 | docs/MANUAL_PLAN.md §10.130 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DESIGN_SYSTEM_APP.md §14.135 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
@@ -42,7 +43,7 @@ export const combatFr = {
   loss: 'Une coque à zéro entraîne l’équipage dans sa perte. Les survivants gardent leurs dégâts. Les débris peuvent endommager un autre voyageur qui traverse la zone. Les vaisseaux personnels sont immunisés. Une sonde peut être détruite mais ne peut ni aborder ni être abordée. Pendant un ravitaillement, le carburant déjà transféré reste chez le destinataire. La destruction d’un vaisseau emporte le carburant encore à bord.',
   units: 'Production et déploiement',
   district:
-    'Dans Garnison, sélectionnez un monde puis ouvrez Production. Utilisez les ressources locales pour débloquer une carte d’unité. Le prix comprend déjà les économies de recherche de ce monde et correspond à celui de l’arbre de recherche. La vérification indique d’abord le prix, puis ce que coûtera chaque unité. Sous un gouvernement militariste, un district militaire doté de personnel construit les modèles jusqu’à son propre niveau. Chaque district a sa file indépendante. Le paiement a lieu à la commande. Un véhicule terminé rejoint d’abord un entrepôt privé actif, puis la réserve au sol. L’espace d’exposition public ne reçoit pas de livraison. Si la chaîne attend, déplacez une unité ou rendez un entrepôt privé. La commande payée reste dans la file.',
+    'Dans Garnison, sélectionnez un monde puis ouvrez Production. Utilisez les ressources locales pour débloquer une carte d’unité. Le prix comprend déjà les économies de recherche de ce monde et correspond à celui de l’arbre de recherche. La vérification indique d’abord le prix, puis ce que coûtera chaque unité. Sous un gouvernement militariste, un district militaire doté de personnel construit les modèles jusqu’à son propre niveau. Chaque district a sa file indépendante. Le district se sert à mesure qu’il construit. Vous pouvez commander avec un stock vide et livrer ensuite ce qui manque. Un véhicule terminé rejoint d’abord un entrepôt privé actif, puis la réserve au sol. L’espace d’exposition public ne reçoit pas de livraison. Si la chaîne attend, déplacez une unité ou rendez un entrepôt privé. La commande payée reste dans la file.',
   deployment:
     'Dans Réserves, choisissez un véhicule puis Déployer. Un véhicule déjà entreposé se déploie plus vite. Une unité en position occupe des places en garnison sans utiliser de case de construction. L’hôte paie l’entretien en piles à combustible locales dès l’activation puis chaque jour de jeu. Une unité impayée reste sur place mais cesse de protéger les bâtiments. Le service réessaie à la prochaine échéance.',
   targets:
@@ -63,7 +64,7 @@ export const combatFr = {
     hours +
     ' heures de jeu. Un site brûlé conserve ses services. Le personnel et la production ont des relevés distincts. Un bâtiment survivant conserve ses dégâts lors d’une amélioration ou d’un changement de propriétaire. Le blindage supplémentaire arrive en fin de chantier.',
   repair: (hp: number, ore: number, hours: number) =>
-    'Quand le site est actif, hors siège et occupation, ouvrez le devis de réparation. Chaque tranche commencée de ' +
+    'Quand le site est actif, hors siège et occupation, ouvrez le devis de réparation. Le site prélève le minerai à mesure que la réparation avance. En cas de manque, l’équipe attend puis repart au ravitaillement. Chaque tranche commencée de ' +
     routeValue(hp, 'fr') +
     ' PV coûte une tonne de minerai. Remettre en état un bâtiment abandonné ajoute ' +
     routeValue(ore, 'fr') +

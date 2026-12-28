@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 */
@@ -217,7 +219,8 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await button('Fabricate', desk).click();
   await confirmSpend(page);
   await expect(desk).toContainText('2 orders', { timeout: 15_000 });
-  await expect(desk).toContainText('Awaiting stock', { timeout: 15_000 });
+  await expect(desk.locator('[data-order="unit"]').getByTestId('works-account')).toContainText('Waits for', { timeout: 15_000 });
+  await expect(desk.locator('[data-order="item"]').getByTestId('works-account')).toContainText('Waiting for the line');
   await wheelTo(desk.getByText('2 orders'));
   await shot('01-orders-await-stock');
   await wheelTo(desk.locator('.probe-rack .probe-cost'));

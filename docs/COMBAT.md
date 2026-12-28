@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 # Defense and conquest · O4
 
 This chapter fixes the implementation contract for [O4](BACKLOG.md#O4),
@@ -143,7 +144,7 @@ card nor the government: it builds every variant in its own queue, 12 game
 hours each (GAME_BOOK §14). Each active military district
 has a single production line. Its own level caps unit level. Apply the
 district's 48/24/12 game-hour interval divided by effective production,
-then the military interval factor ×1/0.85/0.75. Pay on order. Multiply
+then the military interval factor ×1/0.85/0.75. Draw the price while the unit is built (DESIGN_GUIDE §6.0). Multiply
 base cost, attack and HP by 1/1.4/1.9 by level, rounding material costs
 up. A completed full line waits for space. Production never discards
 a unit or gives its owner a second queue.
@@ -367,8 +368,7 @@ quote. Emergency repair is an explicit order on an active surviving
 installation outside a siege or occupation. The yard spends one tonne of
 ore per started 200 missing HP, plus one tonne per level to reclaim an
 abandoned installation, and takes two game hours [TUNE]. Show exact
-remaining time. Recheck the observed condition and stock at payment and
-reserve the work against duplicate spending. A new hit interrupts it
+remaining time. Recheck the observed condition and prevent duplicate work. Draw the ore over the repair time. A shortage stops the clock until delivery. A new hit interrupts it
 without a refund. Never apply an old completion to a replacement, a
 deserted site, a new owner or a different incident. A valid completion
 restores the full current rating and clears scars. A paid repair never

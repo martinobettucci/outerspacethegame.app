@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
 /** @spec docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/SCHEMA.md §095 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §6/§12 | docs/SCHEMA.md §116 | docs/DAT.md §14.90 */
@@ -140,6 +141,15 @@ export function converterFuel(ship:ShipRow,nowMs:number,capacity:number){
   return {opening,...converterTank(flight??{fuel,unburned:{},spare:fuel},type,capacity,flight?.unearned)};
 }
 
+/** An active winch pays from precisely this tank. Its stores and the
+ * ordinary holding rate must both reach a transfer or rate change first. */
+export async function settleWinch(c: pg.PoolClient, ship: ShipRow, now: number) {
+  if (Object.values(ship.conversions ?? {}).some((s: any) => s?.workId && s.boost)) {
+    const { settleShipWorks } = await import('../services/shipWorks.js');
+    await settleShipWorks(c, ship.id, now, ship);
+  }
+}
+
 /**
  * Matérialise le réservoir à nowMs, applique la cible de drain ('tank' =
  * le réservoir paie, 'none' = figé), écrit fuel/taux/as_of, purge les
@@ -160,6 +170,7 @@ export async function rebaseShipDrain(
     portUntilMs?: number | null;
   } = {},
 ): Promise<{ type: string; units: number; ratePerDay: number }> {
+  await settleWinch(client, ship, nowMs);
   const slots=storedSlots(ship,nowMs);
   const evaluated = shipFuelState({...ship,fuel:slots});
   const units = Math.max(0, opts.setUnits ?? evaluated.units);
@@ -188,6 +199,7 @@ export async function rebaseShipDrain(
     ],
   );
   await rescheduleActiveTank(client,ship.id,units,rate,nowMs);
+  await settleWinch(client, ship, nowMs);
   // L'horloge de SURVIE suit chaque rebase de drain (mêmes points de
   // bascule d'état) — elle décide de son taux selon le statut, et le
   // recompute planétaire lui transmet l'état « servi » (GB §7).
@@ -238,6 +250,7 @@ export async function setTankBalance(
   ship.fuel=fuel;
   ship.fuel_as_of=at;
   await rescheduleActiveTank(client,ship.id,fuel[type],Number(ship.fuel_rate_u_per_day??0),nowMs);
+  await settleWinch(client, ship, nowMs);
 }
 
 export function survivalOverdue(ship:ShipRow,nowMs:number) {

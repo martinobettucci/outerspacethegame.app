@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -5,24 +6,19 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+import { orderWords } from '../i18n/orderWorks';
+import { crewWords } from '../i18n/construction';
 import { formatWatch } from '../i18n/displayUnits';
 import { berthLabels } from '../i18n/berthLabels';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
-import { BUILDINGS, MACHINING_STEPS, type MachiningOrder, type ProductionTicket } from '@atg/shared';
-import type { PlanetDetail } from '../api';
+import { type MachiningOrder, type ProductionTicket } from '@atg/shared';
 import { ResourceCost } from './InventoryVisuals';
 import { textFor } from '../i18n/language';
 import { OperationTimer } from './OperationTimer';
 
-export function enablesMachining(planet: Pick<PlanetDetail, 'buildings'>) {
-  return planet.buildings.some(
-    (b) => b.status === 'active' && b.level >= 3 && !!BUILDINGS[b.key].batchesPerDayByLevel,
-  );
-}
 export function Installments() {
-  const legends = colonyLabels[usePanelLanguage()];
-  return <p className="work-rate">{legends.noDeposit} {MACHINING_STEPS} {legends.payments}</p>;
+  return <p className="work-rate">{orderWords[usePanelLanguage()].rule}</p>;
 }
 export function ProgressLine({
   order,
@@ -33,10 +29,10 @@ export function ProgressLine({
   label?: string;
   details?: boolean;
 }) {
-  const legends = colonyLabels[usePanelLanguage()];
-  const progress = order.stepsDone / order.stepsTotal;
+  const lang = usePanelLanguage(), legends = colonyLabels[lang];
+  const progress = Math.floor(order.stepsDone / order.stepsTotal * 100);
   const waiting = order.status === 'no_line' || order.status === 'starved';
-  const state =
+  const state = order.status === 'suspended' ? crewWords[lang].suspended :
     order.status === 'no_line'
       ? legends.lineNeeded
       : order.status === 'starved'
@@ -50,18 +46,18 @@ export function ProgressLine({
       <span className="work-meter__panel">
         <span>{state}</span>
         <b>
-          {order.stepsDone}/{order.stepsTotal}
+          {progress}{lang === 'fr' ? '\u00a0%' : '%'}
         </b>
       </span>
       <span
         role="progressbar"
-        aria-label={legends.paymentsMade}
-        aria-valuenow={order.stepsDone}
+        aria-label={orderWords[lang].progress}
+        aria-valuenow={progress}
         aria-valuemin={0}
-        aria-valuemax={order.stepsTotal}
+        aria-valuemax={100}
         className="work-meter__strip"
       >
-        <span style={{ width: 100 * progress + '%' }} />
+        <span style={{ width: progress + '%' }} />
       </span>
       {details && (
         <>
@@ -69,10 +65,10 @@ export function ProgressLine({
             <small>
               {order.status === 'no_line'
                 ? legends.restoreAnActiveL3Industry
-                : legends.supplyEveryListedMaterialTo}
+                : orderWords[lang].rule}
             </small>
           )}
-          <small>{legends.nextPayment}</small>
+          <small>{orderWords[lang].left}</small>
           <ResourceCost cost={order.nextCost} size={19} />
         </>
       )}

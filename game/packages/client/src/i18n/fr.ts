@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
@@ -305,8 +306,8 @@ export const fr = {
     convStarved: 'ressources épuisées, puissance ramenée à 0 %',
     convBatchLeft: 'reste du lot',
     convProcess: 'Opération en cours jusqu’au',
-    convStart: 'Lancer la fabrication et consommer les ressources en immobilisant la coque',
-    convAbort: 'Interrompre et perdre les ressources',
+    convStart: 'Lancer le procédé et immobiliser le vaisseau',
+    convAbort: 'Arrêter le procédé',
     cruTitle: 'Crusader — colonie volante',
     cruPop: 'À bord',
     cruStock: 'Stock en soute',

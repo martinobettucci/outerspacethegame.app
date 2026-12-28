@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { FREE_GROUND_BUFFER, GEAR, MACHINING_STEPS, WAREHOUSE_L1_CAPACITY } from '@atg/shared';
+import { FREE_GROUND_BUFFER, GEAR, WAREHOUSE_L1_CAPACITY } from '@atg/shared';
+import { recomputePlanetRates } from '../../src/sim/rebase.js';
 import { lockFleets } from '../../src/services/hullLocks.js';
 import { config } from '../../src/config.js';
 import { gameHoursMs } from '../../src/services/combatRules.js';
@@ -367,14 +370,12 @@ describe('Private item capacity', () => {
     const supplies = Object.entries(GEAR[key]!.fabricationCost);
     for (const [resource] of supplies) await s.stock(bodyId, resource, 0);
     await print();
-    const job = await s.row("SELECT id FROM work_orders WHERE body_id=$1 AND kind='item'", [bodyId]);
-    const step = () => s.edge('work_step', { orderId: job!.id });
-    await step();
+    const job = await s.row("SELECT state,done_ms FROM works WHERE body_id=$1 AND kind='item' AND closed_at IS NULL", [bodyId]);
     expect((await gear()).privateFree).toBe(WAREHOUSE_L1_CAPACITY.items - 1);
-    expect(await s.row('SELECT status,steps_done FROM work_orders WHERE id=$1', [job!.id]))
-      .toMatchObject({ status: 'starved', steps_done: 0 });
+    expect(job!.state).toBe('waiting');
+    expect(Number(job!.done_ms)).toBe(0);
     for (const [resource, count] of supplies) await s.stock(bodyId, resource, count * 2);
-    for (let i = 0; i < MACHINING_STEPS; i++) await step();
+    await exchangeTransaction(pool, c => recomputePlanetRates(c, bodyId, s.now));
     const completed = await gear();
     expect(completed.fabricating).toHaveLength(1);
     expect(completed.privateFree).toBe(WAREHOUSE_L1_CAPACITY.items - 1);

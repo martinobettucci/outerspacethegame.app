@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.6 */
@@ -112,7 +114,7 @@ describe('O4 · ground industry and logistics', () => {
     await s.order(owner, order);
     const world = await garrisonWorld(pool, owner, bodyId, s.now);
     expect(world.slots).toBe(48);
-    expect(world.supplies.steel_l).toBeCloseTo(100 - 2 * unitBuildCost('turret_light', 2).steel_l!, 5);
+    expect(world.supplies.steel_l).toBeCloseTo(100, 5);
     expect(world.lines[0]?.jobs).toHaveLength(2);
     const [head, second] = world.lines[0]!.jobs;
     expect(head?.readyAt).toBe(s.now + head!.durationMs);
@@ -125,7 +127,14 @@ describe('O4 · ground industry and logistics', () => {
     await s.edge('combat_ground', { queue: head!.id });
     await s.apply(event);
     expect(await storedGroundCount(pool, bodyId, 's')).toBe(2);
-    expect((await s.row('SELECT ready_at FROM unit_queue WHERE id=$1', [second!.id]))?.ready_at).toBeTruthy();
+    const [remaining] = (await garrisonWorld(pool, owner, bodyId, event.dueAt.getTime())).lines[0]!.jobs;
+    expect(remaining?.readyAt).toBeGreaterThan(event.dueAt.getTime());
+    expect((await s.row("SELECT amount_t FROM planet_stock WHERE body_id=$1 AND resource='steel_l'", [bodyId]))!.amount_t)
+      .toBeCloseTo(100 - unitBuildCost('turret_light', 2).steel_l!, 5);
+    await pool.query('DELETE FROM ground_units WHERE body_id=$1', [bodyId]);
+    await s.edge('combat_ground', { queue: second!.id });
+    expect((await s.row("SELECT amount_t FROM planet_stock WHERE body_id=$1 AND resource='steel_l'", [bodyId]))!.amount_t)
+      .toBeCloseTo(100 - 2 * unitBuildCost('turret_light', 2).steel_l!, 5);
     expect(await s.row('SELECT 1 FROM unit_queue WHERE id=$1', [head!.id])).toBeUndefined();
   });
 

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -62,7 +64,7 @@ describe('the crew of an open work', () => {
     expect(order).not.toHaveBeenCalled();
   });
 
-  it('keeps single timers as direct buttons and adds adjacent orders only for constructions and levels', async () => {
+  it('keeps single timers as direct buttons and adds adjacent keys to every work including a generic mine', async () => {
     const { work } = atSite();
     const order = vi.fn(async () => {});
     const abandon = vi.fn();
@@ -74,10 +76,10 @@ describe('the crew of an open work', () => {
       </div>
     ));
     const list = screen.all('.planet-active-works__list')[0]!;
-    expect([...list.children].map(row => row.tagName)).toEqual(['BUTTON', 'BUTTON', 'DIV', 'DIV']);
-    expect(screen.all('.work-row')).toHaveLength(2);
+    expect([...list.children].map(row => row.tagName)).toEqual(['BUTTON', 'DIV', 'DIV', 'DIV']);
+    expect(screen.all('.work-row')).toHaveLength(3);
     expect(screen.all('[data-work-site]')).toHaveLength(4);
-    expect(screen.all('[data-testid=work-toggle]')).toHaveLength(2);
+    expect(screen.all('[data-testid=work-toggle]')).toHaveLength(3);
     expect(screen.all('button button')).toHaveLength(0);
   });
 

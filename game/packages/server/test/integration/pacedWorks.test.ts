@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
@@ -436,6 +438,7 @@ describe('works paid before the migration', () => {
       await c.query(`ALTER TABLE works DROP CONSTRAINT works_kind_check;
         ALTER TABLE works ADD CONSTRAINT works_kind_check CHECK (kind IN ('build','level','generic'))`);
       await c.query(await readFile(new URL('../../migrations/149_construction_pace.sql', import.meta.url), 'utf8'));
+      await c.query(await readFile(new URL('../../migrations/154_other_works.sql', import.meta.url), 'utf8'));
       await c.query('COMMIT');
 
       const work = async (id: string) => (await pool.query('SELECT * FROM works WHERE building_id=$1', [id])).rows[0];

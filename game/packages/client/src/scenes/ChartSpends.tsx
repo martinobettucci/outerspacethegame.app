@@ -1,11 +1,14 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
 /**
  * Every order given from a ship of the chart that spends goods or cannot be
  * undone. The chart records what was asked; only the key of the review sends it.
  */
+import { forecastOrder, stockOnly } from '../unlock/worksForecast';
+import { orderWords } from '../i18n/orderWorks';
 import {
-  ammQuote, conversionOf, ENHANCED_SUFFIX, GEAR, type AmmQuote, type ResourceId,
+  ammQuote, conversionOf, kedgeFuel, ENHANCED_SUFFIX, GEAR, type AmmQuote, type ResourceId,
 } from '@atg/shared';
 import { api, type ShipView } from '../api';
 import { useWorldReading } from '../hooks/useOreOutlook';
@@ -64,7 +67,6 @@ const copy = {
   en: {
     start: (item: string) => 'Start ' + item,
     startKey: 'Start the process',
-    taken: 'These goods are taken from the hold at once. The hull stays stopped until the process ends.',
     takenNone: 'The hull stays stopped until the process ends.',
     stop: (item: string) => 'Stop ' + item,
     stopKey: 'Stop and lose it',
@@ -83,7 +85,6 @@ const copy = {
   fr: {
     start: (item: string) => 'Lancer\u00a0: ' + item,
     startKey: 'Lancer le procédé',
-    taken: 'Ces matières quittent la soute immédiatement. La coque reste à l’arrêt jusqu’à la fin du procédé.',
     takenNone: 'La coque reste à l’arrêt jusqu’à la fin du procédé.',
     stop: (item: string) => 'Arrêter\u00a0: ' + item,
     stopKey: 'Arrêter et perdre',
@@ -133,7 +134,7 @@ export function ChartSpends({ asked, ships, world, scale, close, done }: ChartSp
         ? (resource: ResourceId) => carrier.crusader!.stock[resource] ?? 0
         : store && ((resource: ResourceId) => store.stock[resource]?.amount ?? 0);
       return <InstallReview itemKey={asked.itemKey} shipName={ship.name} where={carrier?.name ?? world?.name}
-        held={held} note={replacementNotice(ship, GEAR[asked.itemKey], lang)} scale={scale} pay={pay} close={close} />;
+        store={carrier?.aboard?.colony ?? store?.worksStore} held={held} note={replacementNotice(ship, GEAR[asked.itemKey], lang)} scale={scale} pay={pay} close={close} />;
     }
     case 'uninstall':
       return <RemovalReview itemKey={asked.itemKey} shipName={ship.name} scale={scale} pay={pay} close={close} />;
@@ -142,20 +143,27 @@ export function ChartSpends({ asked, ships, world, scale, close, done }: ChartSp
       const def = conversionOf(key);
       if (def?.mode !== 'batch') return null;
       const name = term(lang, key);
-      const inputs = Object.entries(def.input);
+      const units = ship.fuel[ship.fuelType] ?? 0;
+      const fuel = def.kedge && units >= 1e-6 ? kedgeFuel(ship.fuelType, units) : null;
+      const price = fuel ?? def.input;
+      const inputs = Object.entries(price);
       if (asked.stop) {
         const list = inputs.map(([id, t]) => amount(t as number, id, lang)).join(', ');
         return <SpendReview {...common} title={words.stop(name)} action={words.stopKey}
           before={<HappensBlock lines={[list ? words.lost(list) : words.lostWork]} />} />;
       }
+      const tank = ('fuel_' + ship.fuelType) as ResourceId;
+      const source = fuel ? ship.aboard?.tank ?? {
+        ...stockOnly({ [tank]: units }, scale), base: { [tank]: ship.fuelRatePerDay },
+      } : ship.aboard?.cargo ?? stockOnly(ship.cargo, scale);
       const hours = def.charge || (def.stasis && key.endsWith(ENHANCED_SUFFIX))
         ? asked.input.hours ?? def.processHours : def.processHours;
       return (
         <SpendReview {...common} title={words.start(name)} action={words.startKey}
-          cost={inputs.length ? def.input : undefined} held={hold}
+          works={inputs.length ? forecastOrder(source, price, hours) : undefined}
           before={<>
             <AboutSection kind="gear" itemKey={key} />
-            <HappensBlock lines={[inputs.length ? words.taken : words.takenNone]} />
+            <HappensBlock lines={[fuel ? orderWords[lang].tank : inputs.length ? orderWords[lang].hold : words.takenNone]} />
           </>}
         >
           <TimeBlock hours={hours} scale={scale} />

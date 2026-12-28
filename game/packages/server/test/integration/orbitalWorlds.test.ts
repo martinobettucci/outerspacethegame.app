@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/DAT.md §14.109 */
 /** @verifies docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @verifies docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 */
@@ -69,6 +71,14 @@ async function ready() {
   const { s, a, w, buildingId, deliver } = x;
   const receipt = await deliver();
   const at = Date.parse(receipt.readyAt!);
+  expect(receipt.assembling).toBe(true);
+  for (let i = 0; i < receipt.total.cores; i++) await s.edge('work_step', { bodyId: w, projectId: receipt.id });
+  expect(await s.count("SELECT FROM works WHERE kind='habitat' AND body_id=$1", [w])).toBe(0);
+  // Keep the launch test independent of the meals of the assembly days.
+  await s.stock(w, 'water', 500);
+  await s.stock(w, 'food_1', 20);
+  await s.stock(w, 'food_2', 500);
+  await pool.query("UPDATE planet_stock SET as_of=$2 WHERE body_id=$1 AND resource IN ('water','food_1','food_2')", [w, new Date(at)]);
   const cabin = habitatManifest(
     { children: 350, actives: 4530, seniors: 120 },
     { food_1: 100, water: 100, fuel_cells: 200 },
@@ -108,8 +118,8 @@ describe('orbital industry', () => {
     const result = await Promise.allSettled([deliver(order), deliver(order)]);
     expect(result.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     const d = await planetDetail(pool, a, w);
-    expect(d.stock.steel_h?.amount).toBe(13755);
-    expect(d.colony.stored).toBe(7);
+    expect(d.stock.steel_h?.amount).toBe(15000);
+    expect(d.colony.stored).toBe(10);
     const h = d.orbital!.hull;
     expect(h.revision).toBe(1);
     expect(h.readyAt).toBe(null);
@@ -118,16 +128,21 @@ describe('orbital industry', () => {
       'DELETE FROM planet_items WHERE id IN (SELECT id FROM planet_items WHERE body_id=$1 LIMIT 1)',
       [w],
     );
-    await expect(deliver(last)).rejects.toMatchObject({ code: 'insufficient_resources' });
-    expect((await planetDetail(pool, a, w)).stock.steel_h?.amount).toBe(13755);
-    await pool.query('INSERT INTO planet_items(body_id,item_key) VALUES ($1,$2)', [w, COLONIZER_ITEM_KEY]);
     await pool.query("UPDATE buildings SET status='constructing' WHERE id=$1", [buildingId]);
     await expect(deliver(last)).rejects.toThrow(/yard/);
     await pool.query("UPDATE buildings SET status='active' WHERE id=$1", [buildingId]);
     const funded = await deliver(last);
     expect(Date.parse(funded.readyAt!) - s.now).toBe(days(60));
-    expect((await planetDetail(pool, a, w)).colony.stored).toBe(0);
+    expect((await planetDetail(pool, a, w, s.now)).colony.stored).toBe(9);
     await expect(deliver(last)).rejects.toMatchObject({ code: 'not_available' });
+    for (let i = 0; i < 10; i++) await s.edge('work_step', { projectId: h.id });
+    const waiting = (await planetDetail(pool, a, w, Date.parse(funded.readyAt!))).orders[0]!;
+    expect(waiting.subject?.parts).toEqual({ fitted: 9, total: 10, waiting: true });
+    expect(waiting.state).toBe('waiting');
+    await pool.query('INSERT INTO planet_items(body_id,item_key) VALUES ($1,$2)', [w, COLONIZER_ITEM_KEY]);
+    const retry = await s.edge('work_step', { projectId: h.id });
+    expect((await planetDetail(pool, a, w, +retry.dueAt)).colony.stored).toBe(0);
+    expect(await s.count("SELECT FROM works WHERE kind='habitat' AND body_id=$1", [w])).toBe(0);
   });
   it('keeps the hull until ready and checks the chosen coordinate, age roster and provisions', async () => {
     const { s, launch, w, at, proposal } = await ready();
@@ -321,7 +336,7 @@ describe('orbital course', () => {
     },
   );
 
-  it('escrows only one departure, moves visitors and stored craft, detaches observers, and replays the last edge safely', async () => {
+  it('opens only one course, moves visitors and stored craft, detaches observers, and replays the last edge safely', async () => {
     const { s, a, b, id, at, move, tick, read, cells } = await floating();
     const docked = await s.ship(b, 'Visitor', { dock: id, dx: 20 });
     const stored = await s.ship(a, 'Stored', { dock: id, dx: 20, crew: 0, status: 'warehoused' });
@@ -330,7 +345,7 @@ describe('orbital course', () => {
     const crew = await s.unit(a, id, 'turret_light', 1, true);
     const result = await Promise.allSettled([move(), move()]);
     expect(result.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
-    expect(await cells()).toBe(0);
+    expect(await cells()).toBe(200);
     const initial = await tick(false);
     await s.apply({ ...initial, dueAt: new Date(initial.dueAt.getTime() - 1) });
     expect((await read())!.x).toBe(s.x + 20);
@@ -366,10 +381,12 @@ describe('orbital course', () => {
     await expect(
       moveHabitat(pool, a, id, { x: s.x + 19.5, y: s.y, from: point, cells: 199 }, at),
     ).rejects.toThrow(/range/);
-    await expect(move({ x: s.x + 19, y: s.y })).rejects.toMatchObject({ code: 'insufficient_resources' });
+    const accepted = await move({ x: s.x + 19, y: s.y });
+    expect(accepted.cells).toBe(400);
+    expect((await planetDetail(pool, a, id, at)).orders.find(w => w.kind === 'course')?.stop?.goods).toContain('fuel_cells');
     expect(await cells()).toBe(200);
   });
-  it('never resumes an old course after a temporary transfer and releases only the unused reserve', async () => {
+  it('never resumes a course after a temporary transfer and keeps unburnt cells', async () => {
     const { s, read, id, a, b, move, cells, tick } = await floating();
     await move();
     await tick();

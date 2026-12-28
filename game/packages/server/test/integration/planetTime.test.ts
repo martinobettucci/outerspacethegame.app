@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @verifies docs/BACKLOG.md#O5-6e | docs/OPTIONAL_SERVICES.md §3/4/7.5 | docs/GAME_BOOK.md §7/10/16 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24 */
 import { randomUUID } from 'node:crypto';
@@ -244,13 +246,14 @@ describe('domestic calendar', () => {
         "INSERT INTO buildings(body_id,key,level,status,tile_index) VALUES ($1,'workshop',1,'active',2) RETURNING id",
         w,
       );
-      const { id: orderId } = await one(
-        "INSERT INTO work_orders(body_id,factory_building_id,kind,payload,cost,steps_done) VALUES ($1,$2,'item','{}','{}',6) RETURNING id",
-        w,
-        factory.id,
+      const subject = { bodyId: w, hostId: factory.id, itemKey: 'harvest_rig' };
+      const { id: workId } = await one(
+        `INSERT INTO works(body_id,host_id,kind,payload,price,total_ms,done_ms,as_of,started_at,state,due_at)
+         VALUES ($1,$2,'item',$3,'{}',904,600,$4,$5,'running',$6) RETURNING id`,
+        w, factory.id, subject, at(0), at(-600), at(304),
       );
       const construction = await schedule('construction_complete', 250, { buildingId: build.id });
-      const step = await schedule('work_step', 304, { orderId, afterStep: 6, stepMs: 408 });
+      const step = await schedule('item_fabricated', 304, { ...subject, workId });
       const item = await schedule('item_fabricated', 603, { bodyId: w });
       const keel = await schedule('ship_built', 701, { planetId: w });
       const carrier = await schedule('ship_built', 227, { planetId: w, crusaderShipId: randomUUID() });
@@ -311,15 +314,14 @@ describe('domestic calendar', () => {
       expect(+(await one('SELECT completes_at FROM buildings WHERE id=$1', build.id)).completes_at).toBe(
         WAKE + 250,
       );
-      expect((await one('SELECT steps_done FROM work_orders WHERE id=$1', orderId)).steps_done).toBe(6);
-      expect((await one('SELECT payload FROM events WHERE id=$1', step)).payload).toEqual({
-        orderId,
-        afterStep: 6,
-        stepMs: 408,
-      });
+      const active = await one('SELECT * FROM works WHERE id=$1', workId);
+      expect(Number(active.done_ms)).toBe(600);
+      expect(+active.due_at).toBe(WAKE + 304);
+      const live = await c.query(`SELECT due_at,payload FROM events WHERE processed_at IS NULL
+        AND kind='item_fabricated' AND payload->>'workId'=$1`, [workId]);
+      expect(live.rows).toEqual([{ due_at: new Date(WAKE + 304), payload: { ...subject, workId } }]);
       for (const [id, ms] of [
         [construction, 250],
-        [step, 304],
         [item, 603],
         [keel, 701],
       ] as const)

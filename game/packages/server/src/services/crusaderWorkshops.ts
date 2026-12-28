@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/COMBAT.md §4 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.99 */
 /**
  * What a Crusader builds with its own workshops. The orders are the
- * instalments of `workOrders.ts` and the probes those of `buildProbe`: this
+ * paced jobs of `workOrders.ts` and the probes those of `buildProbe`. This
  * file holds what only a ship needs, its authority, its berths and the
  * places of its warehouses.
  */
@@ -23,6 +24,7 @@ import { assertShipUnlisted } from './exchangeInventory.js';
 import { carrierProbeQuotas } from './flightIndustry.js';
 import { lockGround, lockHulls } from './hullLocks.js';
 import { CommandError } from './planets.js';
+import { deliverOrder } from './orderDelivery.js';
 import { createWorkOrder } from './workOrders.js';
 
 type Places = Record<VehicleSize, number>;
@@ -45,7 +47,7 @@ export async function commandWorkshops(
 
 /** The pair moves goods only while both are at rest at the same berth. */
 export async function lockFlyingBerth(
-  c: pg.PoolClient, player: string, shipId: string, carrierId: string, nowMs: number,
+  c: pg.PoolClient, player: string, shipId: string, carrierId: string, nowMs: number, stationaryFreight = false,
 ) {
   await lockGround(c, { hulls: [shipId, carrierId], owner: player });
   const rows = await lockHulls(c, [shipId, carrierId]);
@@ -60,7 +62,7 @@ export async function lockFlyingBerth(
     throw new CommandError('not_available', notices.moorShipSelectedFlyingDock);
   }
   for (const participant of rows) {
-    await requirePortMovement(c, participant, nowMs);
+    await requirePortMovement(c, participant, nowMs, stationaryFreight);
     if (participant.nox_work || participant.claiming_target_id || participant.harvesting_star_id)
       throw new CommandError('not_available', notices.stopCurrentCollectionFirst);
   }
@@ -80,7 +82,7 @@ export function mooredTo(ship: pg.QueryResultRow, carrierId: string) {
 }
 
 /** Every place taken or promised. A vehicle on order holds its place from
- * the first instalment, so a finished one always has somewhere to go. */
+ * the order, so a finished one always has somewhere to go. */
 export async function vehiclePlaces(c: CombatReader, carriers: string[]) {
   const places = new Map(carriers.map((id): [string, Places] => [id, { s: 0, m: 0, l: 0 }]));
   if (!carriers.length) return places;
@@ -88,10 +90,10 @@ export async function vehiclePlaces(c: CombatReader, carriers: string[]) {
     `SELECT ship,size,count(*)::int AS n FROM (
        SELECT ship_id::text AS ship,size FROM ground_units WHERE status='stored' AND ship_id=ANY($1::uuid[])
        UNION ALL
-       SELECT ship_id::text,payload->>'size' FROM work_orders WHERE kind='unit' AND ship_id=ANY($1::uuid[])
+       SELECT ship_id::text,payload->>'size' FROM works WHERE closed_at IS NULL AND kind='unit' AND ship_id=ANY($1::uuid[])
        UNION ALL
        SELECT payload->>'shipId',payload->>'size' FROM events
-         WHERE processed_at IS NULL AND kind='unit_built' AND payload->>'shipId'=ANY($2::text[])
+         WHERE processed_at IS NULL AND kind='unit_built' AND NOT (payload ? 'workId') AND payload->>'shipId'=ANY($2::text[])
      ) taken GROUP BY ship,size`, [carriers, carriers],
   );
   for (const row of rows) places.get(row.ship)![row.size] = row.n;
@@ -105,8 +107,7 @@ export async function hasVehiclePlace(c: CombatReader, carrierId: string, size: 
 
 /**
  * Order one ground vehicle aboard. The ship knows every card and answers to
- * no local government, as it already does for weapons. The stores pay each
- * instalment and the vehicle joins the single queue of the workshops.
+ * no local government, as it already does for weapons. The stores pay as work progresses. The vehicle joins the single queue of the workshops.
  */
 export async function orderUnitAboard(
   pool: pg.Pool, player: string, shipId: string, input: { unit: string; level: number },
@@ -137,6 +138,7 @@ export async function orderUnitAboard(
 /** unit_built { shipId, playerId, unitKey, level, size }: the vehicle takes
  * the place its order kept. A ship lost or taken meanwhile gets nothing. */
 export const unitBuilt: EventHandler = async (c, event) => {
+  if (event.payload.workId) return deliverOrder(c, event, unitBuilt);
   const { shipId, playerId } = event.payload;
   const { rows: [ship] } = await c.query(
     'SELECT name,owner_id FROM ships WHERE id=$1 AND crusader_infra IS NOT NULL FOR UPDATE', [shipId],

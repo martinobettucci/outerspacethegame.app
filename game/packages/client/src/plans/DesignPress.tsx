@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
@@ -93,7 +94,7 @@ const COPY: Readonly<Record<PressLocale, PressCopy>> = {
     empty: 'No plan can be printed here right now.',
     unavailable: 'The selected plan is not available right now. Choose another one.',
     preview: (label) => `Building preview: ${label}`,
-    time: 'Base time',
+    time: 'Production time',
     hour: 'game hour',
     hours: 'game hours',
     recipe: 'Recipe for one plan',
@@ -109,7 +110,7 @@ const COPY: Readonly<Record<PressLocale, PressCopy>> = {
     sending: 'Sending the order…',
     accepted: (label) => `Order accepted: ${label}. Fabrication is pending; the plan is not ready yet.`,
     rejected: (label) =>
-      `Order not accepted: ${label}. Check your materials and current jobs before trying again.`,
+      `Order not accepted: ${label}. Check the press and your current jobs before trying again.`,
   },
   fr: {
     title: 'Presse à plans',
@@ -135,7 +136,7 @@ const COPY: Readonly<Record<PressLocale, PressCopy>> = {
     accepted: (label) =>
       `Commande acceptée\u00a0: ${label}. Fabrication en attente\u00a0; le plan n’est pas encore prêt.`,
     rejected: (label) =>
-      `Commande non acceptée\u00a0: ${label}. Vérifiez vos matériaux et les travaux en cours avant de réessayer.`,
+      `Commande non acceptée\u00a0: ${label}. Vérifiez la presse et les travaux en cours avant de réessayer.`,
   },
 };
 
@@ -275,6 +276,12 @@ export function ReviewPanel({
       ref={panelRef}
       className="design-press__review"
       role="group"
+      onKeyDown={event => {
+        if (event.key === 'Escape' && !sending) {
+          event.stopPropagation();
+          onCancel();
+        }
+      }}
       tabIndex={-1}
       aria-labelledby={`${id}-title`}
       aria-describedby={stale ? undefined : `${id}-summary`}
@@ -329,7 +336,7 @@ export function DesignPress({ locale, designs, onPrint, outlook, stage, about }:
 
   useEffect(() => {
     if (state.phase === 'review') {
-      panelRef.current?.focus();
+      panelRef.current?.querySelector<HTMLButtonElement>('.design-press__actions button:last-child')?.focus();
     } else if (state.phase !== 'sending' && restoreFocus.current) {
       restoreFocus.current = false;
       triggerRef.current?.focus();

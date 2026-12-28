@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
@@ -172,7 +173,9 @@ import { maybeGrantFreeColonizer } from '../services/planets.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { dayMs, finishSite, schoolClock } from '../services/works.js';
 import { settleConversion } from '../services/conversions.js';
-import { pickL3Factory,orderMaterials,payStep, payStepAboard, WORK_ORDER_RETRY_HOURS } from '../services/workOrders.js';
+import { deliverOrder, releasePaidFoundry, workStep } from '../services/orderDelivery.js';
+import { settleStore } from '../services/shipWorks.js';
+export { workStep };
 import {refreshOrbit} from '../services/lifeSupport.js';
 import { evaluatedSlots, shipFuelState,selectFuelReserve, hoverFuelDue, storeSnapshot, cryoStasisActive } from './shipDrain.js';
 import { evalShipFuel, evalShipSurvival, forgedAsleep, survivalDeadline, transitHullHp, rebaseShipDrain, rebaseShipHull, rebaseShipSurvival } from './shipDrain.js';
@@ -214,6 +217,7 @@ export const constructionComplete: EventHandler = async (client, event) => {
  * the food of a farm line: it alone was stopped (docs/BACKLOG.md#O5-27).
  */
 export const retoolComplete: EventHandler = async (client, event) => {
+  if (event.payload.workId) return deliverOrder(client, event, retoolComplete);
   const buildingId = String(event.payload.buildingId ?? '');
   if (!buildingId) return;
   if (event.payload.line) {
@@ -313,6 +317,7 @@ async function producerExists(c:pg.PoolClient,p:Record<string,unknown>,bodyId:st
  * transaction du processeur.
  */
 export const itemFabricated: EventHandler = async (client, event) => {
+  if (event.payload.workId) return deliverOrder(client, event, itemFabricated);
   const bodyId = String(event.payload.bodyId ?? '');
   const itemKey = String(event.payload.itemKey ?? '');
   if (!itemKey || !GEAR[itemKey]) return;
@@ -344,6 +349,7 @@ export const itemFabricated: EventHandler = async (client, event) => {
   const { rows: [world] } = await client.query('SELECT owner_id FROM bodies WHERE id=$1 FOR UPDATE', [bodyId]);
   if (!world) return;
   if (!await producerExists(client, event.payload, bodyId)) return;
+  if (GEAR[itemKey].fabricator === 'weapon_foundry') await releasePaidFoundry(client, event, bodyId);
   // The first completion time survives each retry. It keeps the turn of
   // this item and protects paid work if the factory is lost meanwhile.
   const finishedAtMs = Number(event.payload.finishedAtMs ?? event.dueAt.getTime());
@@ -369,6 +375,7 @@ export const itemFabricated: EventHandler = async (client, event) => {
  * installation.
  */
 export const itemInstalled: EventHandler = async (client, event) => {
+  if (event.payload.workId) return deliverOrder(client, event, itemInstalled);
   const shipId = String(event.payload.shipId ?? '');
   const itemKey = String(event.payload.itemKey ?? '');
   const startedAtMs = Number(event.payload.startedAtMs ?? 0);
@@ -426,113 +433,6 @@ export const itemInstalled: EventHandler = async (client, event) => {
 };
 
 /**
- * work_step { orderId, stepMs } — un palier d'usinage partiel (W7) :
- * l'ordre ne court que s'il est le PLUS ANCIEN inachevé de son usine
- * (FIFO d'insertion) ; 5 % payés ou `starved` (retry 1 h-jeu × stepMs
- * relatif) ; 20e palier → événement terminal EXISTANT.
- */
-export const workStep: EventHandler = async (client, event) => {
-  const orderId = String(event.payload.orderId ?? '');
-  const interval = Number(event.payload.stepMs);
-  if (!orderId || !Number.isFinite(interval) || interval <= 0) return;
-  const stepMs = Math.ceil(interval);
-  const { rows } = await client.query(
-    `SELECT * FROM work_orders WHERE id = $1 FOR UPDATE`,
-    [orderId],
-  );
-  const order = rows[0];
-  if (!order) return;
-  const nowMs = event.dueAt.getTime();
-  if (event.payload.afterStep!=null && Number(event.payload.afterStep)!==Number(order.steps_done))return;
-  if(order.body_id){
-    // W7 predates the concrete stock key. Repair old unpaid orders in the
-    // same transaction as the first successful debit or retry.
-    if('crystal_any' in order.cost){
-      order.cost=await orderMaterials(client,order.body_id,order.cost);
-      await client.query('UPDATE work_orders SET cost=$2 WHERE id=$1',[orderId,order.cost]);
-    }
-    if(!order.factory_building_id){
-      const line=await pickL3Factory(client,order.body_id);
-      if(!line){
-        await enqueue(client,'work_step',new Date(nowMs+stepMs),{orderId,stepMs,afterStep:Number(order.steps_done)});
-        return;
-      }
-      await client.query('UPDATE work_orders SET factory_building_id=$2 WHERE id=$1',[orderId,line]);
-      order.factory_building_id=line;
-    }
-  }
-  // FIFO par usine : un ordre plus ancien inachevé de la même usine
-  // passe d'abord — ce palier se replanifie derrière lui.
-  // W8e : à BORD (ship_id), FIFO strict par Crusader [interp annoncée].
-  if (order.factory_building_id || order.ship_id) {
-    const { rows: elder } = await client.query(
-      order.ship_id
-        ? `SELECT 1 FROM work_orders
-           WHERE ship_id = $1 AND (created_at,id) < (SELECT created_at,id FROM work_orders WHERE id=$2) LIMIT 1`
-        : `SELECT 1 FROM work_orders
-           WHERE factory_building_id = $1 AND (created_at,id) < (SELECT created_at,id FROM work_orders WHERE id=$2) LIMIT 1`,
-      [order.ship_id ?? order.factory_building_id, order.id],
-    );
-    if (elder[0]) {
-      await enqueue(client, 'work_step', new Date(nowMs + stepMs), {
-        orderId,
-        stepMs, afterStep:Number(order.steps_done),
-      });
-      return;
-    }
-  }
-  // W8e : un ordre DE BORD paie ses paliers sur le stock du Crusader.
-  const paid = order.ship_id
-    ? await payStepAboard(
-        client,
-        order.ship_id,
-        order.cost as Record<string, number>,
-        nowMs,
-      )
-    : await payStep(
-        client,
-        order.body_id,
-        order.cost as Record<string, number>,
-        nowMs,
-      );
-  if (!paid) {
-    // Affamé : retry à LA CADENCE DU PALIER (stepMs porte déjà l'échelle
-    // de temps) [TUNE-v1 simplification annoncée — la constante
-    // WORK_ORDER_RETRY_HOURS reste le levier de tuning].
-    void WORK_ORDER_RETRY_HOURS;
-    await client.query(
-      `UPDATE work_orders SET status = 'starved' WHERE id = $1`,
-      [orderId],
-    );
-    await enqueue(client, 'work_step', new Date(nowMs + stepMs), {
-      orderId,
-      stepMs, afterStep:Number(order.steps_done),
-    });
-    return;
-  }
-  const done = Number(order.steps_done) + 1;
-  if (done >= Number(order.steps_total)) {
-    await client.query(`DELETE FROM work_orders WHERE id = $1`, [orderId]);
-    // Naissance par la voie EXISTANTE (exactement-une-fois).
-    const kind =
-      order.kind === 'ship'
-        ? 'ship_built'
-        : order.kind === 'unit' ? 'unit_built' : 'item_fabricated';
-    await enqueue(client, kind, event.dueAt, order.payload);
-    return;
-  }
-  await client.query(
-    `UPDATE work_orders SET steps_done = $2, status = 'running' WHERE id = $1`,
-    [orderId, done],
-  );
-  await enqueue(client, 'work_step', new Date(nowMs + stepMs), {
-    orderId,
-    stepMs, afterStep:done,
-  });
-};
-
-
-/**
  * crusader_daily { shipId } — la fiche pop v2 VIVANTE à bord (W8b,
  * MASTER_PLAN W8) : règlement QUOTIDIEN sur le stock de bord (pas de
  * taux lazy à bord v1 [interp annoncée]) — consommation food/water/
@@ -556,6 +456,7 @@ export const crusaderDaily: EventHandler = async (client, event) => {
   );
   const ship = rows[0];
   if (!ship) return; // coque disparue : plus de bord à simuler
+  await settleStore(client, ship, nowMs);
   const popState = ship.crusader_pop as Record<string, unknown>;
   let residents = residentsAboard(popState);
   const counters = normalizeDemographicCounters(popState.demo_counters);
@@ -573,10 +474,11 @@ export const crusaderDaily: EventHandler = async (client, event) => {
     countDeaths(counters, lost);
   };
   let retired = 0;
-  const save = (rest: Record<string, unknown>) => {
+  const save = async (rest: Record<string, unknown>) => {
     const { pyramid, residents: kept } = settleResidents(residents);
-    return client.query('UPDATE ships SET crusader_pop=$2, crusader_stock=$3 WHERE id=$1',
+    await client.query('UPDATE ships SET crusader_pop=$2, crusader_stock=$3 WHERE id=$1',
       [shipId, { ...pyramid, trades: censusTrades((popState.trades as Trades)??{},before,pyramid,retired), peoples: otherPeoples(kept), demo_counters: counters, ...rest }, stock]);
+    await settleStore(client, ship, nowMs);
   };
 
   const stillAttached=await serveGuests(client,event,ship,stock);
@@ -584,6 +486,7 @@ export const crusaderDaily: EventHandler = async (client, event) => {
     crossingTime(nowMs+gameDaysToRealMs(1,config.TIME_SCALE),nowMs),{shipId});
   if(popBefore<=1e-9){
     await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1',[shipId,stock]);
+    await settleStore(client, ship, nowMs);
     if(stillAttached)await tomorrow();
     return;
   }
@@ -661,6 +564,7 @@ export const crusaderDaily: EventHandler = async (client, event) => {
  * l'adaptation climatique active [interp annoncée]). Idempotent.
  */
 export const itemUninstalled: EventHandler = async (client, event) => {
+  if (event.payload.workId) return deliverOrder(client, event, itemUninstalled);
   const shipId = String(event.payload.shipId ?? '');
   const itemKey = String(event.payload.itemKey ?? '');
   const startedAtMs = Number(event.payload.startedAtMs ?? 0);
@@ -734,11 +638,13 @@ export const itemUninstalled: EventHandler = async (client, event) => {
         [carrier, items, addStoredItem(host, itemKey, itemId)],
       );
     } else {
+      await settleStore(client, host, event.dueAt.getTime());
       const stock = { ...host.crusader_stock };
       for (const [resource, amount] of Object.entries(def.fabricationCost)) {
         stock[resource] = (stock[resource] ?? 0) + Number(amount) * DISASSEMBLE_REFUND_FRACTION;
       }
       await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1', [carrier, stock]);
+      await settleStore(client, host, event.dueAt.getTime());
     }
   } else {
     const { place } = await groundItemDestination(client, world, event.id);
@@ -776,6 +682,7 @@ export const itemUninstalled: EventHandler = async (client, event) => {
 export const conversionEdge =
   (timeScale = 1): EventHandler =>
   async (client, event) => {
+    if (event.payload.workId) return deliverOrder(client, event, conversionEdge(timeScale));
     const shipId = String(event.payload.shipId ?? '');
     const itemKey = String(event.payload.itemKey ?? '');
     if (!shipId || !itemKey) return;
@@ -1167,6 +1074,7 @@ export const shipFuelOut: EventHandler = async (client, event) => {
   );
   const ship = rows[0];
   if (!ship) return;
+  await settleStore(client, ship, nowMs);
   const {type}=shipFuelState(ship);
   const slots=evaluatedSlots(ship,nowMs);
   if((slots[type]??0)>1e-9||Number(ship.fuel_rate_u_per_day)>=0)return;
@@ -1191,6 +1099,7 @@ export const shipFuelOut: EventHandler = async (client, event) => {
      WHERE id = $1`,
     [shipId, JSON.stringify({ [type]: 0 }), nowMs],
   );
+  await settleStore(client, ship, nowMs);
   await rebaseShipSurvival(client,{...ship,status:'stranded'},nowMs);
   if(ship.hover_body_id)await recomputePlanetRates(client,ship.hover_body_id,nowMs);
 };
@@ -1301,6 +1210,7 @@ export const colonyEstablished: EventHandler = async (client, event) => {
  * processed_at commitent ensemble).
  */
 export const shipBuilt: EventHandler = async (client, event) => {
+  if (event.payload.workId) return deliverOrder(client, event, shipBuilt);
   const p = event.payload;
   // W8e : coque née À BORD d'un Crusader — amarrée si un dock de sa
   // taille est libre, sinon en ESCORTE (survol ≤ 1 pc) ; plein de
@@ -1314,6 +1224,7 @@ export const shipBuilt: EventHandler = async (client, event) => {
     );
     const host = hostRows[0];
     if (!host?.owner_id || !host.crusader_infra || (p.playerId && p.playerId !== host.owner_id)) return;
+    await settleStore(client, host, event.dueAt.getTime());
     const fuelType = String(p.engine ?? host.engine_type ?? 'cold');
     const stock = {
       ...((host.crusader_stock ?? {}) as Record<string, number>),
@@ -1324,6 +1235,7 @@ export const shipBuilt: EventHandler = async (client, event) => {
         aboardId,
         JSON.stringify(stock),
       ]);
+      await settleStore(client, host, event.dueAt.getTime());
     }
     const docks = crusaderDocks();
     const { rows: used } = await client.query(
@@ -2020,8 +1932,8 @@ export const starSupernova: EventHandler = async (client, event) => {
 };
 
 /**
- * A full hull or the last prepaid point stops the workshop. An intervening
- * rebase can already have replaced this event and started another job.
+ * A full hull, a change of steel or the end of the job brings the workshop
+ * to this instant. A rebase may already have replaced the event.
  */
 export const hullRepaired: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
@@ -2100,6 +2012,7 @@ export const salvageClaimed: EventHandler = async (client, event) => {
 
 /** stargate_built { gateId } — fin du chantier : le gate s'active. */
 export const stargateBuilt: EventHandler = async (client, event) => {
+  if (event.payload.workId) return deliverOrder(client, event, stargateBuilt);
   const gateId = String(event.payload.gateId ?? '');
   if (!gateId) return;
   const opened = await client.query(

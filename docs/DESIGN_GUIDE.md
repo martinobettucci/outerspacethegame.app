@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
@@ -1014,7 +1015,7 @@ carry that accessory in its DNA; a study already paid stays listed.
 | lab | T2 | — | medicines 10/20/40 batches/day |
 | obs_station | T2 | — | ground OBS umbrella radius 5/8/12 pc |
 | shipyard | T2 | — (L3: Industrialist) | L1 builds S+M hulls; L2 bulk M (−25% cost); L3 builds L hulls |
-| military_district | T3 | Militarist | enables conquest ops; garrison cap +50%/level; **UNIT PRODUCTION: 1 unit / 48·24·12 h × E** by level (one queue; mints unit levels ≤ district level; per-unit cost = §10.1 cost column, paid at queue time) |
+| military_district | T3 | Militarist | enables conquest ops; garrison cap +50%/level; **UNIT PRODUCTION: 1 unit / 48·24·12 h × E** by level (one queue; mints unit levels ≤ district level; per-unit cost = §10.1 cost column, taken as the unit is built, §6.0) |
 | weapon_foundry | T3 | Militarist | **continuous mint: 1 item / 168·84·42 h × E** (no weekly burst buckets) |
 | research_center | T3 | Scientific | unlock costs −10%/level; **discounts multiply, best scientist only, total capped −50%** |
 | diplomatic_district | T3 | Diplomatic | **ping quota +10/day/level; share-grant slots +2/level** (treaty = standing share/route grant; targeting stays telescope-scope-limited — canon) |
@@ -1057,9 +1058,9 @@ sprite contract in `docs/ASSET_PIPELINE.md`.
 
 ### 6.0 Everything is paid as it is used (owner, 2026-12-27; O5.28, O5.29, O2.52)
 
-Constructions and levels (O5.28), courses (O2.54, §4.4) and trips (O2.52, FLIGHT §20) follow this rule. Until O5.29 is published, the other works still take their goods as DAT §14.143 lists them.
+DAT §14.164 lists the works and the store of each. Buildings, hulls, articles, printed plans, units, fittings, emergency repairs, gates, batches, assembly and the course of an artificial world share the rules below. A visitor purchases a repair under EXCHANGE §12. Its steel follows this clock and respects the private reserve of the host. A boosted winch takes the last fraction of fuel from the engine tank as it works. A class takes rations (§4.4). A trip burns with distance (FLIGHT §20). Probes are ready at once. A change of recipe and removal of equipment cost time alone.
 
-A thing that lasts takes its goods all along, never at the signature. It holds for the fuel of a trip, a construction, a level, a ship, a unit, a probe, an item, a repair, a refit, a retool, a training, and for whatever is added later.
+A thing that lasts takes its goods all along, never at the signature. It holds for the fuel of a trip, a construction, a level, a ship, a unit, an item, a repair, a refit, a retool, a training, and for whatever is added later.
 
 - **At the pace of the work.** Half of the works done, half of the price taken. No good is set aside: the store shows what is really there, and the screen shows what the works will still take.
 - **Starting asks for no full store.** The review names the total, the daily take, what the store covers and when it runs short. Missing goods are a warning, never a refusal: the player may plan to bring them from elsewhere (owner, 2026-12-27). An order given on an empty store is accepted; its work waits from the start, takes nothing, names what it lacks and starts by itself when the good arrives.
@@ -1067,12 +1068,12 @@ A thing that lasts takes its goods all along, never at the signature. It holds f
 - **Several works on one store.** The oldest is served first, the others with what is left. Food, water, air and the reserves already protected for people come before any work.
 - **The only source of a good.** A building stops while its level rises or a mine is being restructured. When it alone digs or makes a good that the works take, the works can stop for good. The review says it before the order: no end can be foreseen. Bringing the good or abandoning gets out of it. The same happens when works started together ask more than the store holds (Round 57).
 - **The player can suspend a work** (O5.37, owner, 2026-12-28). It keeps its progress, takes no good, gives none back and leaves its turn to the next works. Only the player's order starts it again: a full store never does. Its workers (O5.35) are free meanwhile. It can be abandoned while suspended, at the usual half. A building whose level rises stays out of service while its works are suspended. No limit of time or number. The suspension follows the world to a new owner.
-- **Abandoning is like demolishing.** Any work can be given up. Half of what it has really taken comes back, and nothing for what it had not taken yet. An abandoned construction frees its plot after the demolition time. An abandoned level gives the building back at its former level, at work again.
+- **Abandoning is like demolishing.** Any work can be given up. Half of what it has really taken comes back, and nothing for what it had not taken yet. Round down to a whole gram or a whole physical module. A fitting releases the article it held. A shared gate opens once both ends are paid. Each end can suspend its share. Giving up closes the two shares and returns each part to its own world. An abandoned construction frees its plot after the demolition time. An abandoned level gives the building back at its former level, at work again.
 - **A trip burns its fuel along the way.** The tank goes down with the distance. A launch is still refused when the tank does not cover the trip: a crew is not sent to be lost. A trip that is cut, diverted or lost keeps in the tank what it had not burned. The fuel that the trip will still burn is promised to it: an order that wants it is refused and says so. Fuel lost on the way for another reason leaves the ship adrift where it runs dry.
 - **What shortens a construction or a level** (O5.35, owner, 2026-12-27). An industrial government and the best engineer character set the starting terms. Assign free adults on a slider at the order or during the works. With x the fraction of a full crew (20, 50, 100 by target level), q = 2x/(1+x), capped at one. Multiply duration by (1 − 0.30q) and by (1 − q times the engineer benefit of §4.4). The latter reaches 10% at 60% trained engineers among adults. No crew means no trade benefit. Multiply by 1 − 0.05 per rank of Prefabrication (one factor of 0.95, 0.90 or 0.85). Never go below one quarter of normal time. All values [TUNE], Round 63. The price stays the same and the daily take rises. The review shows normal time, each reduction, the result, the daily take and the improvements the player knows.
 - **Changing the crew.** Work done and paid stays. Each adult holds one place. A missing good leaves the crew on site until recalled, with no employment credit during the wait. Deaths or departures can thin a crew. The site says so and goes on at its new pace even without helpers. A study or a change of trained share also changes the remaining time. Completion and abandonment free the crew. Suspension frees it too and manual resume sends nobody back without an order.
 - **What has no duration is still paid at once:** a technology, a purchase, a toll, a gift.
-- **Works already paid** when the rule arrives count as fully debited: they finish without paying twice, and give back half of the share already done plus everything not used yet.
+- **Works already paid** keep their date and finish without paying twice. For an order paid in part only the remaining amount is due. A prepaid construction abandoned part way also returns what it has not yet used.
 
 Every amount follows from the start, the pace and the stops, computed in closed form (§1): the same result whether the server looks every minute or after a long absence.
 
@@ -1408,8 +1409,10 @@ docks: its repair path is the
   workshop for accessories, shipyard for engine/armor/fuel/obs, foundry
   for weapons; cost + hours [TUNE]) stored under the warehouses' ITEM
   balance (50 × level-mult), and installed on a WAREHOUSED
-  hull (item consumed on order, install cost + 12 h [TUNE] immobilized;
-  hull slots only, no random slot — canon). Full list: GEAR_CATALOG. Upgrades are items:
+  hull. The shop sets the chosen copy aside and immobilizes the hull for
+  12 h [TUNE]. Fitting materials leave the store as the work advances
+  (§6.0). Abandon releases the same copy and returns half the materials
+  used. Only hull slots can receive an item. Full list in GEAR_CATALOG. Upgrades are items:
   a higher level installs DIRECTLY and replaces (the old one is not
   returned [TUNE]); effects: engine speed ×1.15/×1.30, armor HP
   ×1.3/×1.6, tank ×1.5/×2.0; obs/weapon upgrades act in

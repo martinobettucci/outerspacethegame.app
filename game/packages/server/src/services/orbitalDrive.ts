@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §3 | docs/SCHEMA.md §077 | docs/DAT.md §14.104 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -10,7 +11,9 @@ import { gameDaysToRealMs } from '../sim/lazy.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { rebaseShipDrain, rebaseShipHull } from '../sim/shipDrain.js';
 import { config } from '../config.js';
-import { loadOwnedPlanet, CommandError, payCost } from './planets.js';
+import { createWorkOrder } from './workOrders.js';
+import { earnedWork, nextPoint } from './orderDelivery.js';
+import { loadOwnedPlanet, CommandError } from './planets.js';
 import { manufactured } from './civilEngineering.js';
 import { assertCourseClear, pathClear, asCourse, lockOrbitalSpace, orbitTransaction } from './orbitalWorlds.js';
 import { contactAtRest, watchGarrison } from './combatWatch.js';
@@ -60,7 +63,6 @@ export function moveHabitat(
       const due = new Date(
         start + Math.max(q.steps, Math.ceil(gameDaysToRealMs(q.days, config.TIME_SCALE))),
       );
-      await payCost(c, world, body.climate, { fuel_cells: q.cells }, start);
       const {
         rows: [route],
       } = await c.query(
@@ -70,8 +72,11 @@ export function moveHabitat(
         [world, player, body.x, body.y, proposal.x, proposal.y, q.cells, q.steps, new Date(start), due],
       );
       await c.query("UPDATE bodies SET config=config-'orbital_stop' WHERE id=$1", [world]);
-      await wake(c, route);
-      await recomputePlanetRates(c, world, start);
+      const totalMs = due.getTime() - start;
+      await createWorkOrder(c, {
+        bodyId: world, kind: 'course', nowMs: start, totalMs, limitMs: Math.ceil(totalMs / q.steps),
+        payload: { bodyId: world, courseId: route.id, done: 0 }, cost: { fuel_cells: q.cells },
+      });
       return asCourse(route);
     },
     true,
@@ -124,8 +129,10 @@ export const advanceHabitat: EventHandler = async (c, event) => {
     rows: [r],
   } = await c.query('SELECT * FROM orbital_courses WHERE body_id=$1 AND id=$2 FOR UPDATE', [id, course]);
   if (!r || event.payload.step !== r.done + 1) return;
-  const at = stepDeadline(r.started_at.getTime(), r.due_at.getTime(), r.done + 1, r.step_count);
-  if (event.dueAt.getTime() < at) return;
+  const work = event.payload.workId ? await earnedWork(c, event) : null;
+  if (event.payload.workId && !work) return;
+  const at = work ? work.asOfMs : stepDeadline(r.started_at.getTime(), r.due_at.getTime(), r.done + 1, r.step_count);
+  if (!work && event.dueAt.getTime() < at) return;
   const journey = asCourse(r);
   const expected = stepPosition(journey.from, journey, r.done, r.step_count);
   const halt =
@@ -140,7 +147,10 @@ export const advanceHabitat: EventHandler = async (c, event) => {
     const unburnt =
       Math.floor((Number(r.cells) * 1e6 * (r.step_count - r.done)) / r.step_count + 1e-6) / 1e6;
     await c.query('DELETE FROM orbital_courses WHERE id=$1', [course]);
-    if (unburnt > 0 && !body.config?.annihilated) await moveStock(c, id, { fuel_cells: unburnt }, at);
+    if (work) {
+      await c.query('DELETE FROM works WHERE id=$1', [work.id]);
+      await recomputePlanetRates(c, id, at);
+    } else if (unburnt > 0 && !body.config?.annihilated) await moveStock(c, id, { fuel_cells: unburnt }, at);
     // Private to the owner of this course. It never says what stood in the way.
     if (blocked)
       await c.query(
@@ -152,10 +162,15 @@ export const advanceHabitat: EventHandler = async (c, event) => {
   }
   const next = stepPosition(journey.from, journey, r.done + 1, r.step_count);
   await c.query('UPDATE bodies SET x=$2,y=$3 WHERE id=$1', [id, next.x, next.y]);
+  if (work) {
+    if (r.done + 1 === r.step_count) await c.query('DELETE FROM works WHERE id=$1', [work.id]);
+    else await nextPoint(c, work, { ...work.order!.payload, done: r.done + 1 },
+      Math.ceil((r.done + 2) * work.totalMs / r.step_count));
+  }
   await moveFleet(c, id, next, at);
   if (r.done + 1 === r.step_count) await c.query('DELETE FROM orbital_courses WHERE id=$1', [course]);
   else {
     await c.query('UPDATE orbital_courses SET done=done+1 WHERE id=$1', [course]);
-    await wake(c, { ...r, done: r.done + 1 });
+    if (!work) await wake(c, { ...r, done: r.done + 1 });
   }
 };

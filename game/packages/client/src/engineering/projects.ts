@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -32,7 +33,8 @@ export function projectData(
   const climate = CLIMATE_CRYSTAL[world.climate];
   const stock = siteStock(material, world.climate, world.colony.stored);
   const need = outstanding(project);
-  const payable = availableDelivery(project, stock);
+  // A yard records the agreed bill only. A research grant is an immediate transfer.
+  const payable = hull ? need : availableDelivery(project, stock);
   const labels: Record<keyof Contributions, string> = {
     steel: resourceName(lang, 'steel_h'),
     cells: resourceName(lang, 'fuel_cells'),

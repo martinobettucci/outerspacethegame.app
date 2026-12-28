@@ -1,9 +1,11 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { settleStore } from './shipWorks.js';
 import { notices } from '../messages/catalogue.js';
 import { bargain } from '../observatory/business.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
@@ -282,6 +284,7 @@ export function executeInnateTrade(
     const offer: InnateOffer | undefined = world.config?.innateOffers?.[offerIndex];
     if (!offer) missing(notices.offerClosed);
     const ship = await lockShip(c, bodyId, player, shipId, true);
+    await settleStore(c, ship, nowMs);
     const paidT = buyT * offer.price * innatePriceMult(ship.accessories ?? []);
     const { expected } = opts;
     if(opts.stores&&!expected)unavailable(notices.reviewPriceFillingReservoir);
@@ -304,7 +307,7 @@ export function executeInnateTrade(
       await requireSupplyLine(c,ship,nowMs);
       changeCargo(ship, offer.sell, buyT);
     }
-    await writeHold(c, ship);
+    await writeHold(c, ship, nowMs);
     await recordExchange(c, player, world.owner_id, receivedT, buyT, nowMs);
     await moveStock(c, bodyId, { ...received, [offer.sell]: -buyT }, nowMs);
     const {rows:[sale]} = await c.query(

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -42,6 +43,8 @@
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/EXCHANGE.md §2/10.1 | docs/GAME_BOOK.md §9/13 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+import { useWorkplace } from '../hooks/useOreOutlook';
+import { OrderAccount } from '../components/OrderAccount';
 import { destinations, grounded } from '../components/courseReach';
 import { formatPeople, formatWatch } from '../i18n/displayUnits';
 import { BoostLeft } from '../components/PrimerBoost';
@@ -342,6 +345,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const homeDock=selectedShip&&['docked','warehoused'].includes(selectedShip.status)
     ?bodies?.find(b=>b.owned&&b.id===selectedShip.dockedBodyId):undefined;
   const gearSource=refitWorld??homeDock;
+  const shop = useWorkplace(selectedShip?.installingItem && !guestHost
+    ? gearSource?.id ?? (hoveringAt?.owned ? hoveringAt.id : null) : null);
   const portDesk = usePortDesk();
   const foreignPort = selectedShip && !selectedShip.followShipId && selectedShip.hullCategory !== 'probe'
     ? hoveringAt?.ownerId && !hoveringAt.owned ? hoveringAt.id
@@ -536,6 +541,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       })
       .catch(() => undefined);
 
+  const fit = (guestHost?.aboard?.works ?? shop.world?.orders)?.find(w =>
+    (w.kind === 'install' || w.kind === 'remove') && w.subject?.targetId === selectedShip?.id);
+  const fittingStore = guestHost ?? shop.world;
+  const fittingAccount = fit && fittingStore && <OrderAccount key={fit.id} work={fit} owner={fittingStore}
+    refresh={() => Promise.all([shop.refresh(), refreshShips()])} />;
+
   const sendProcess = async (input: ProcessInput, line: 'convApplied' | 'controlled') => {
     if (!selectedShip) return;
     try {
@@ -546,10 +557,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       setNotice(line === 'controlled' ? tellChart('controlRefused',error) : tellChart('refused','convRefused',error));
     }
   };
-  /** A batch takes its goods at the start and loses them when stopped: both
-   * ask first. Waking a sleeping crew and a continuous rate are settings. */
+  /** Paid batches have their own work controls. Waking a sleeping crew
+   * and a continuous rate remain settings. */
   const orderProcess = (input: ProcessInput, line: 'convApplied' | 'controlled') => {
     const def = conversionOf(input.itemKey);
+    if (selectedShip?.conversions[input.itemKey]?.workId) return;
     const running = !!selectedShip?.conversions[input.itemKey]?.processEndsAtMs;
     if (!selectedShip || def?.mode !== 'batch' || (running && def.stasis)) return void sendProcess(input, line);
     setShipAsk({ kind: 'process', shipId: selectedShip.id, input, stop: running, line });
@@ -1278,6 +1290,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                <TapeIcon size={16} aria-hidden/>{legends.flightProgrammes}
                {signedFlight&&<small>{signedFlight.blocked?legends.paused:recovery.manoeuvres[signedFlight.phase]}</small>}
              </button>}
+            {selectedShip.status !== 'warehoused' && openHullId !== selectedShip.id && fittingAccount}
             <CrewBoard key={'crew-'+selectedShip.id} ship={selectedShip} fleet={ships} refresh={refreshShips}/>
           {selectedShip.anchoredProbeId && (
             <span className="gx-note">
@@ -1750,12 +1763,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           )}
           {/* W6 : installation d'items sur la coque entreposée. */}
           {selectedShip.status === 'warehoused' && !selectedShip.custody && !selectedShip.retrievesAt && (
-              selectedShip.installingItem ? (
+              selectedShip.installingItem ? (fittingAccount ||
                 <span
                   className="gx-note gx-warm"
 >
                   {t.galaxy.gearInstalling} —{' '}
-                  {term(lang, selectedShip.installingItem)}
+                  {term(lang, selectedShip.installingItem.replace(/^uninstall:/, ''))}
                 </span>
               ) : fittings.length > 0 ? (
                 <div className="gx-stack">
@@ -2251,7 +2264,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     </strong>
                     <HelpMark topic="conversions" />
                   </div>
-                  {state && (
+                  {state && !state.workId && (
                     <span className="gx-figure">
                       {def.mode === 'batch'
                         ? state.boostUntilMs
@@ -2284,7 +2297,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       </label>
                     )}
                   {/* W9e kedge_winch : cible du halage. */}
-                  {def.mode === 'batch' && def.kedge && !state?.processEndsAtMs && (
+                  {def.mode === 'batch' && def.kedge && !state?.workId && !state?.processEndsAtMs && (
                     <div className="gx-row">
                       {(['x', 'y'] as const).map((axis) => (
                         <label key={axis} className="gx-label">
@@ -2340,10 +2353,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       <span>{t.galaxy.convReverse}</span>
                     </label>
                   )}
+                  {selectedShip.aboard?.works.filter(w => w.id === state?.workId).map(work =>
+                    <OrderAccount key={work.id} work={work} owner={selectedShip} refresh={refreshShips} />)}
                   <ConversionForecastPanel ship={selectedShip} itemKey={a}
                     runPct={def.mode === 'batch' ? 100 : (convPct[a] ?? state?.runPct ?? 0)}
                     direction={def.mode === 'continuous' && convRev[a] ? 'reverse' : 'forward'} />
-                  <button
+                  {!state?.workId && <button
                     type="button"
                     onClick={() =>
                       orderProcess({
@@ -2351,7 +2366,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                           runPct:
                             def.mode === 'batch'
                               ? state?.processEndsAtMs
-                                ? 0 // abandon (intrants perdus) / réveil cryo
+                                ? 0 // arrêt du procédé / réveil cryo
                                 : 100 // lancement du procédé
                               : (convPct[a] ?? state?.runPct ?? 0),
                           ...(convRev[a] ? { direction: 'reverse' as const } : {}),
@@ -2376,7 +2391,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                           : t.galaxy.convAbort
                         : t.galaxy.convStart
                       : t.galaxy.convApply}
-                  </button>
+                  </button>}
                 </section>
               );
             })}
@@ -2447,6 +2462,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             key={'hold-'+selectedShip.id+'-'+(servicing?.id??'')+'-'+(gearSource?.id??'')}
             availableItems={guestHost?aboardItems:gearSource?installGearList:[]}
             refitWorld={refitWorld?.name}
+            fittingAccount={fittingAccount}
             notice={noticeText}
             carrier={servicing}
             formationLeader={ships.find(s=>s.id===selectedShip.followShipId)}

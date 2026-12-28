@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { finishWorks } from './finishWorks.js';
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 (cultured meals feed Humans by half: larger harvests) */
@@ -341,7 +343,7 @@ export class Settlement {
   }
 
   /** A queue estimate assumes no wait behind another build. Observe the
-   * same instalments as the player before upgrading or staffing a site. */
+   * same queue as the player before upgrading or staffing a site. */
   async settleLine(){
     if(this.career!=='gate')return;
     for(let i=0;i<60;i++){

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 import type pg from 'pg';
@@ -5,6 +7,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { conditionAt, EMERGENCY_HOURS } from '@atg/shared';
 import { config } from '../../src/config.js';
 import { gameHoursMs, isUnderSiege } from '../../src/services/combatRules.js';
+import { recomputePlanetRates } from '../../src/sim/rebase.js';
+import { combatTransaction } from '../../src/services/combatRules.js';
 import { orderSiteRepair } from '../../src/services/structureRepair.js';
 import { demolishBuilding, levelUpBuilding, planetDetail } from '../../src/services/planets.js';
 import { createTestPool } from './helpers.js';
@@ -70,15 +74,15 @@ describe('surviving a bombardment', () => {
     expect(conditionAt((await read(cool)).condition, cool, config.TIME_SCALE).hot).toBe(0);
     expect((await read(cool)).condition.hp).toBe(1280);
     await s.stock(bodyId, 'ore', 1.8);
-    await expect(repair(cool, 1, 2)).rejects.toMatchObject({ code: 'insufficient_resources' });
     expect(await stock()).toBeCloseTo(1.8, 6);
-    await s.stock(bodyId, 'ore', 9);
     await expect(repair(cool, 1, 2, enemy)).rejects.toMatchObject({ code: 'forbidden' });
     await expect(repair(cool, 0, 2)).rejects.toThrow(/condition/);
     await expect(repair(cool, 1, 1)).rejects.toThrow(/condition/);
     const outcomes = await Promise.allSettled([repair(cool, 1, 2), repair(cool, 1, 2)]);
     expect(outcomes.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
-    expect(await stock()).toBe(7);
+    expect(await stock()).toBeCloseTo(1.8, 6);
+    await s.stock(bodyId, 'ore', 9);
+    await combatTransaction(pool, c => recomputePlanetRates(c, bodyId, cool));
     const due = cool + gameHoursMs(EMERGENCY_HOURS);
     const busy = await read(due - 1);
     expect(busy.condition).toMatchObject({ repairDueAt: due, hp: 1280, revision: 2 });
@@ -99,7 +103,7 @@ describe('surviving a bombardment', () => {
     expect(done.workforce).toBe(busy.workforce);
     expect(await stock()).toBe(7);
   });
-  it('invalidates a paid job on the next hit, preserving payment and leaving a later job alone', async () => {
+  it('invalidates the repair on the next hit, preserving only what it took and leaving a later job alone', async () => {
     const { s, bodyId, buildingId, read, repair, stock, hit } = await front();
     await s.stock(bodyId, 'ore', 12);
     const at = await hit(s.now);
@@ -128,7 +132,8 @@ describe('surviving a bombardment', () => {
       hp: 1500,
       repairDueAt: null,
     });
-    expect(await stock()).toBe(7);
+    const spent = Math.floor(2_000_000 * (next - at) / gameHoursMs(EMERGENCY_HOURS));
+    expect(Math.round(await stock() * 1_000_000)).toBe(9_000_000 - spent);
   });
 
   it('keeps lost HP through sale and abandonment, rejects an old owner and charges for a ruin only once', async () => {
@@ -137,9 +142,12 @@ describe('surviving a bombardment', () => {
     const at = await hit(s.now);
     await repair(at, 1, 2);
     const buyer = await s.player();
-    const assign = (who: string | null) =>
-      pool.query('UPDATE bodies SET owner_id=$1 WHERE id=$2', [who, bodyId]);
-    await assign(buyer);
+    const assign = (who: string | null, now: number) => combatTransaction(pool, async c => {
+      await recomputePlanetRates(c, bodyId, now);
+      await c.query('UPDATE bodies SET owner_id=$1 WHERE id=$2', [who, bodyId]);
+      await recomputePlanetRates(c, bodyId, now);
+    });
+    await assign(buyer, at);
     const event = await s.edge('structure_mended', { buildingId });
     const arrived = event.dueAt.getTime();
     expect((await read(arrived, buyer)).condition).toMatchObject({
@@ -151,8 +159,8 @@ describe('surviving a bombardment', () => {
     });
     await expect(repair(arrived, 3, 2, owner)).rejects.toMatchObject({ code: 'forbidden' });
     await repair(arrived, 3, 2, buyer);
-    await assign(null);
-    await assign(owner);
+    await assign(null, arrived);
+    await assign(owner, arrived);
     const second = await s.edge('structure_mended', { buildingId, revision: 4 });
     const when = second.dueAt.getTime();
     await s.apply(event);
@@ -172,7 +180,7 @@ describe('surviving a bombardment', () => {
       revision: 8,
       repairOre: 0,
     });
-    expect(await stock()).toBe(5);
+    expect(await stock()).toBe(9);
   });
   it('never applies an old completion to a replacement on the same tile', async () => {
     const { s, bodyId, buildingId, repair, hit } = await front();

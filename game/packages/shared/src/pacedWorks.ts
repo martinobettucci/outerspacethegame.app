@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
@@ -10,9 +11,9 @@
  * number of grams, so what is taken depends on the progress alone, never on how
  * many times somebody looked. A store and its other flows are in tonnes.
  */
-import { floorCents } from './formulas.js';
 import type { ResidentNeeds } from './residents.js';
 import { DINERS, FOOD_VALUE, FOODS } from './meals.js';
+import { REPAIR_STEEL_T_PER_HP, REPAIR_STEEL_H_T_PER_HP } from './wear.js';
 import type { ResourceBundle, ResourceId } from './resources.js';
 
 /** Store that a stopped work asks for before it starts again, in game hours.
@@ -30,7 +31,30 @@ export const ABANDON_RETURN = 0.5;
 export type WorkState = 'running' | 'waiting' | 'held' | 'suspended';
 type Tonnes = Partial<Record<ResourceId, number>>;
 
+export const ORDER_KINDS = ['ship', 'item', 'unit', 'install', 'remove', 'repair', 'port', 'gate', 'habitat', 'course', 'batch', 'retool'] as const;
+export type OrderKind = typeof ORDER_KINDS[number];
+/** Only public information about a delivery. Never pass an event payload to a client. */
+export interface WorkSubject {
+  name: string;
+  hostId?: string;
+  targetId?: string;
+  queue?: string;
+  level?: number;
+  size?: string;
+  category?: string;
+  shared?: boolean;
+  missingLine?: boolean;
+  prior?: ResourceBundle;
+  parts?: { fitted: number; total: number; waiting: boolean };
+  store: 'world' | 'ship' | 'hold' | 'tank';
+}
+
 export interface PacedWork {
+  /** A production line runs one job at a time. A legacy delivery may still occupy it. */
+  line?: string;
+  blocked?: boolean;
+  /** A physical delivery or the next checked position must precede further progress. */
+  limitMs?: number;
   id: string;
   /** Whole price, in grams. */
   price: Tonnes;
@@ -45,8 +69,10 @@ export interface PacedWork {
   waitingFor: ResourceId[];
   /** Paid in full before this rule: it takes nothing more. */
   prepaid?: boolean;
-  /** A class can change foods. Each menu prices a full course in grams,
-   * in the order of the common table. The other works have one fixed price. */
+  /** Only a visitor's work leaves this much for the owner, in tonnes. */
+  portFloor?: Tonnes;
+  /** A class can change foods and a port can change steel. Each alternative
+   * prices the entire job in grams, in order of preference. */
   menus?: Tonnes[];
   /** At the last menu change, whole grams already taken and the numerator
    * of the fraction begun for each good (denominator totalMs). */
@@ -125,6 +151,16 @@ export const toGrams = (bundle: ResourceBundle): Tonnes =>
   Object.fromEntries(Object.entries(bundle).map(([r, t]) => [r, Math.round((t ?? 0) * GRAMS)]));
 export const toTonnes = (grams: Tonnes): ResourceBundle =>
   Object.fromEntries(Object.entries(grams).map(([r, g]) => [r, (g ?? 0) / GRAMS]));
+
+const STEELS = ['steel_l', 'steel_h'] as const;
+
+/** The two possible prices of a visitor's repair, in order of use. */
+export function steelChoices(points: number, floor: ResourceBundle) {
+  return {
+    portFloor: { steel_l: floor.steel_l ?? 0, steel_h: floor.steel_h ?? 0 },
+    menus: [toGrams({ steel_l: points * REPAIR_STEEL_T_PER_HP }), toGrams({ steel_h: points * REPAIR_STEEL_H_T_PER_HP })],
+  };
+}
 
 /** Foods absent from today's menu can come back before the next reading. */
 export const workGoods = (w: PacedWork) => w.menus
@@ -225,7 +261,7 @@ type WaitingClass = { work: PacedWork; needs: Tonnes; marks: Mark[] };
  * smaller shift. Otherwise everyone keeps working, including the pupils.
  * The harvest of the full shift fills the gap found with the smaller one. */
 export function serveWorks(works: readonly PacedWork[], { stock, base, kept, study }: WorkStore, dayMs: number) {
-  const school = study ? works.findIndex(w => w.menus && !workDone(w) && w.state !== 'held') : -1;
+  const school = study ? works.findIndex(w => w.menus && !w.portFloor && !workDone(w) && w.state !== 'held') : -1;
   if (!study || school < 0)
     return serveShift(works, { stock, base, kept }, dayMs);
   const reduced = { ...base };
@@ -269,6 +305,15 @@ function serveShift(works: readonly PacedWork[], { stock, base, kept }: WorkStor
   // the remaining course. This can make a change possible even at zero flow.
   const changes: { good: ResourceId; short: number; perMs: number }[] = [];
   let nextMs = Infinity, studying = false;
+  // A line grants time, never priority on the store. A suspended job yields
+  // its place. An older job waiting for goods keeps the line, without drawing.
+  const lines = new Set<string>();
+  const queued = new Set<PacedWork>();
+  for (const w of works) {
+    if (workDone(w) || w.state === 'suspended' || w.state === 'held') continue;
+    if (w.blocked || (w.line && lines.has(w.line))) queued.add(w);
+    if (w.line) lines.add(w.line);
+  }
   const served = works.map(function serve(w): PacedWork {
     const markStart = marks.length, changeStart = changes.length;
     const stopped = (): PacedWork => {
@@ -280,7 +325,11 @@ function serveShift(works: readonly PacedWork[], { stock, base, kept }: WorkStor
     };
     if (workDone(w) || w.state === 'held' || w.state === 'suspended') return w;
     const { totalMs } = workClock(w);
-    if (w.menus && waiting) {
+    if (queued.has(w) || (w.limitMs !== undefined && w.doneMs >= w.limitMs))
+      return { ...w, state: 'waiting', waitingFor: [] };
+    const lesson = !!w.menus && !w.portFloor;
+    const free = (good: ResourceId) => room(good) - Math.max(0, (w.portFloor?.[good] ?? 0) - (kept[good] ?? 0));
+    if (lesson && waiting) {
       // Protect the same restart hour from younger orders, even if the
       // hands at their posts could have fed the class immediately.
       for (const r of goodsOf(waiting.work)) {
@@ -296,22 +345,21 @@ function serveShift(works: readonly PacedWork[], { stock, base, kept }: WorkStor
       return Math.max(0, grams / GRAMS / totalMs - flow(r)) * lasts;
     };
     if (w.menus?.length && !w.prepaid) {
-      // Try the same table with successively fewer foods. Keep watching
-      // unavailable better foods even if everybody can eat something else.
-      // Cells cost the same on every menu and are checked with the whole bill.
+      // Watch preferred alternatives even while another one is in use.
+      // Cells cost the same on every meal and are checked with the whole bill.
       const better: typeof changes = [];
       let choice: Tonnes | undefined;
       for (const menu of w.menus) {
         const running = w.state === 'running' && sameMenu(w, menu);
         let fits = true;
-        for (const good of FOODS) {
+        for (const good of w.portFloor ? STEELS : FOODS) {
           if (!menu[good]) continue;
-          const missing = required(good, menu[good]!, running) - room(good);
+          const missing = required(good, menu[good]!, running) - free(good);
           if (missing > tolerance(good) && !awaited.has(good)) {
             marks.push({ good, missing });
             if (!longest[good] && !running) {
               const perMs = Math.max(0, menu[good]! / GRAMS / totalMs - flow(good));
-              better.push({ good, perMs, short: perMs * leftMs(w) - room(good) });
+              better.push({ good, perMs, short: perMs * leftMs(w) - free(good) });
             }
           }
           if (missing > tolerance(good) || awaited.has(good)) fits = false;
@@ -327,28 +375,29 @@ function serveShift(works: readonly PacedWork[], { stock, base, kept }: WorkStor
     for (const r of goods) {
       const need = needs[r] = required(r, w.price[r]!, w.state === 'running');
       if (awaited.has(r)) { short.push(r); continue; }
-      own.push({ good: r, missing: need - room(r) });
-      if (room(r) + tolerance(r) < need) short.push(r);
+      own.push({ good: r, missing: need - free(r) });
+      if (free(r) + tolerance(r) < need) short.push(r);
     }
     if (short.length) {
       if (w.state === 'running' && goods.some(r => menuGoods.has(r))) return stopped();
       // What it lacks goes to nobody younger, and neither does the start it
       // already has of its other goods. Otherwise it would never start again.
       for (const r of goods) if (!short.includes(r)) reserved[r] = (reserved[r] ?? 0) + needs[r]!;
-      for (const r of short) awaited.add(r);
+      // A port's own reserves remain available to the owner.
+      for (const r of short) if (!w.portFloor?.[r]) awaited.add(r);
       marks.push(...own);
       const work: PacedWork = { ...w, state: 'waiting', waitingFor: short };
-      if (w.menus) waiting = { work, needs, marks: [...marks, ...earlier] };
+      if (lesson) waiting = { work, needs, marks: [...marks, ...earlier] };
       return work;
     }
-    if (w.menus) studying = true;
+    if (lesson) studying = true;
     else if (menuGoods.size && !studying) earlier.push(...own);
     for (const r of goods) {
       net[r] = flow(r) - w.price[r]! / GRAMS / totalMs;
       longest[r] = Math.max(longest[r] ?? 0, leftMs(w));
-      floor[r] = room(r);
+      floor[r] = Math.min(floor[r] ?? Infinity, free(r));
     }
-    nextMs = Math.min(nextMs, leftMs(w));
+    nextMs = Math.min(nextMs, leftMs(w), (w.limitMs ?? w.totalMs) - w.doneMs);
     return { ...w, state: 'running', waitingFor: [] };
   });
   const at = (ms: number) => { nextMs = Math.min(nextMs, Math.max(1, Math.ceil(ms - 1e-3))); };
@@ -360,7 +409,7 @@ function serveShift(works: readonly PacedWork[], { stock, base, kept }: WorkStor
     // A work that ends before the store does never stops for it.
     if (floor[r]! + tolerance(r) < -flow(r) * longest[r]!) at(empty - stop);
   }
-  if (studying) {
+  if (changes.length) {
     for (const { good, short, perMs } of changes) {
       const gain = flow(good) + perMs;
       if (gain > 0 && short > tolerance(good)) at(short / gain);
@@ -429,11 +478,15 @@ const OUTLOOK_TURNS = 600;
 /** Where the works go if nothing else changes on the world. */
 export function outlook(works: readonly PacedWork[], store: WorkStore, dayMs: number): Map<string, WorkOutlook> {
   const seen = new Map<string, WorkOutlook>(works.map((w) => [w.id, { endMs: workDone(w) ? 0 : null, stop: null }]));
-  let now = [...works], stock = { ...store.stock }, at = 0;
+  // Forecast the price through the last point if the route stays clear
+  // and each module can be fitted. An actual blockage already reached
+  // stays a stop. Only the authoritative clock can pass such a point.
+  let now = works.map(w => w.limitMs !== undefined && w.doneMs < w.limitMs ? { ...w, limitMs: undefined } : w);
+  let stock = { ...store.stock }, at = 0;
   for (let n = 0; n < OUTLOOK_TURNS; n++) {
     const { works: served, nextMs } = serveWorks(now, { ...store, stock }, dayMs);
     for (const w of served)
-      if (w.state === 'waiting') seen.get(w.id)!.stop ??= { atMs: at, goods: w.waitingFor };
+      if (w.state === 'waiting' && w.waitingFor.length) seen.get(w.id)!.stop ??= { atMs: at, goods: w.waitingFor };
     if (nextMs === null) break;
     const step = advanceWorks(served, { ...store, stock }, nextMs, dayMs);
     at += nextMs;
@@ -446,11 +499,11 @@ export function outlook(works: readonly PacedWork[], store: WorkStore, dayMs: nu
 }
 
 /** What giving a work up brings back, in tonnes: half of what it used, and all
- * it had been given and never used. Never above a hundredth of a tonne. */
+ * it had been given and never used. Round down once, to a whole gram. */
 export function abandonReturns(w: PacedWork): ResourceBundle {
   const used = usedGrams(w), unused = unusedGrams(w);
-  return Object.fromEntries(goodsOf(w).flatMap((r) => {
-    const tons = floorCents((used[r]! * ABANDON_RETURN + (w.prepaid ? unused[r]! : 0)) / GRAMS);
+  return Object.fromEntries(workGoods(w).flatMap((r) => {
+    const tons = (Math.floor((used[r] ?? 0) * ABANDON_RETURN) + (w.prepaid ? unused[r] ?? 0 : 0)) / GRAMS;
     return tons > 0 ? [[r, tons]] : [];
   }));
 }

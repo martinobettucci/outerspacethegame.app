@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @verifies docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W9b; JOURNAL 2026-07-22. */
@@ -99,7 +101,7 @@ test('électrolyse : batch réglé dans l\'UI, sorties au bord', async ({ page }
   await shot(page, 'cv-02-outputs-in-hold');
 });
 
-test('W9e batch UI : hull_patch_kit — intrants à l\'activation, procédé affiché, clos au terme', async ({
+test('W9e batch UI : hull_patch_kit — débit progressif et arrêt au terme', async ({
   page,
 }) => {
   test.setTimeout(420_000);
@@ -141,24 +143,14 @@ test('W9e batch UI : hull_patch_kit — intrants à l\'activation, procédé aff
   await openTab(page, 'Systems');
   await expect(section).toBeVisible();
   await section
-    .getByRole('button', { name: 'Start process (inputs consumed, hull held)' })
+    .getByRole('button', { name: 'Start process and hold the ship' })
     .click();
   await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Active gear engaged');
-  // Intrants consommés À L'ACTIVATION : 1 T d'acier sortie de soute.
-  await expect
-    .poll(async () => {
-      const f = (await page.request.get('/api/fleet').then((r) => r.json())) as {
-        ships: { id: string; cargo: Record<string, number> }[];
-      };
-      return f.ships.find((x) => x.id === haulerId)!.cargo.steel_l ?? 0;
-    })
-    .toBeLessThan(0.1);
-  // Procédé affiché (échéance) + bouton d'abandon.
-  await expect(section.getByText(/Process running — ends/)).toBeVisible();
-  await expect(
-    section.getByRole('button', { name: 'Abort process (inputs lost)' }),
-  ).toBeVisible();
+  const batch = section.locator('.order-account[data-order="batch"]');
+  await expect(batch).toBeVisible();
+  await expect(batch.getByRole('button', { name: /Suspend/ })).toBeVisible();
+  await expect(batch.getByRole('button', { name: /Abandon/ })).toBeVisible();
   await shot(page, 'cv-03-batch-running');
   // Au terme (12 h-jeu @ ×7200 ≈ 6 s réels) : procédé clos.
   await expect
@@ -178,6 +170,7 @@ test('W9e batch UI : hull_patch_kit — intrants à l\'activation, procédé aff
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
+  await expect(batch).toHaveCount(0);
   await shot(page, 'cv-04-batch-done');
 });
 
@@ -220,7 +213,7 @@ test('W9e jump_primer UI : durée de charge choisie, boost armé au terme', asyn
   await section.getByLabel(/Duration \(game-hours\)/).fill('24');
   await shot(page, 'cv-05-primer-charge');
   await section
-    .getByRole('button', { name: 'Start process (inputs consumed, hull held)' })
+    .getByRole('button', { name: 'Start process and hold the ship' })
     .click();
   await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Active gear engaged');
