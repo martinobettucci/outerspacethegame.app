@@ -272,6 +272,18 @@ export async function bestCrew(pool: pg.Pool, owner: IndustryHost, key: Building
     { workforce: Math.min(site.workforce, Math.round(.7 * site.workforceOptimal)) }, owner.nowMs);
 }
 
+/** Follow a ship until it is there. A course that passes a world is written
+ * again at that world, and its last leg can end after the date first announced. */
+export async function awaitArrival(pool: pg.Pool, owner: IndustryHost, shipId: string) {
+  for (let leg = 0; leg < 60; leg++) {
+    const { rows: [ship] } = await pool.query<{ arrives_at: Date }>(
+      "SELECT arrives_at FROM ships WHERE id=$1 AND status='transit'", [shipId]);
+    if (!ship) return;
+    await owner.tick(Math.max(owner.nowMs, ship.arrives_at.getTime()));
+  }
+  throw new Error('The ship never reaches its destination.');
+}
+
 /** Wait at the quay until the port has prepared it. */
 export async function awaitQuay(pool: pg.Pool, owner: IndustryHost, shipId: string) {
   const ship = (await fleet(pool, owner.playerId, owner.nowMs)).find((v) => v.id === shipId);

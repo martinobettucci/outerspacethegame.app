@@ -28,6 +28,7 @@ import { combatBoard, garrisonWorld } from '../services/combatIntel.js';
 import { combatCommand } from '../services/combatOrders.js';
 import { combatReports } from '../services/combatReports.js';
 import { combatTransaction } from '../services/combatRules.js';
+import { snapshotRead } from '../services/orderTransaction.js';
 
 import { moveVehicleFreight, vehicleDeck } from '../services/vehicleFreight.js';
 
@@ -88,10 +89,7 @@ function invalid(reply: FastifyReply) {
 /** Read the rights and their projections in a single snapshot. A world
  * changing hands during a request must never expose the new owner's manifests. */
 export function readBoard<T>(pool: pg.Pool, project: (c: pg.PoolClient) => Promise<T>) {
-  return combatTransaction(pool, async (c) => {
-    await c.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
-    return project(c);
-  });
+  return snapshotRead(pool, project);
 }
 
 export function registerCombatRoutes(
