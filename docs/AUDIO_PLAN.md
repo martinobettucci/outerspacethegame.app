@@ -323,7 +323,11 @@ and electric storms use acid rain. Calm and cloud cover leave the climate
 alone. Each part takes 60 % of the power times its observed strength [TUNE].
 Parts with the same recording share one voice. Divide the remaining power
 between day and night. The gains are square roots, so the sum of their
-squares stays one, even when both crossings coincide.
+squares stays one, even when both crossings coincide. A storm (thunderstorm,
+electric storm, dry thunder, blizzard or sandstorm) then weighs its own
+recording 3.24 times [TUNE] in proportion to its strength. At full strength
+the sky gains 3.7 dB and stands about 3 dB above a calm day. The bed of the
+world and the thunder strikes keep their gain.
 
 The sky uses half the climate trim [TUNE] before the site count and distance
 of §14.1. A flash drawn on the colony triggers one of three strikes. Its

@@ -10,17 +10,25 @@ const layers: Record<SkyWeather, string | null> = {
   acid_rain: 'acid-rain', electric_storm: 'acid-rain',
 };
 
+const STORMS: ReadonlySet<SkyWeather> = new Set(
+  ['thunderstorm', 'electric_storm', 'dry_thunder', 'blizzard', 'sandstorm']);
+
+/** Storm recordings measured 0.7 dB under a calm day. With 60 % of the power
+ * in the weather, 0.4 + 0.6 × 3.24 = 2.34: +3.7 dB, so 3 dB above calm [TUNE]. */
+const STORM_POWER = 3.24;
+
 export const skyLevel = (climate: Climate, sites: number) =>
   0.5 * ENVIRONMENT_TRIM[climate] / Math.sqrt(1 + 0.22 * sites);
 
 /** The public reading has up to two parts. During interpolation merge tails
  * of the same kind before keeping the two strongest distinct recordings. */
 export function skyMix(climate: Climate, height: number, parts: readonly SkyPart[], missing = new Set<string>()) {
-  const weather = new Map<string, number>();
+  const weather = new Map<string, number>(), storms = new Map<string, number>();
   for (const { weather: name, strength } of parts) {
     const layer = layers[name], file = 'sky/' + layer;
-    if (layer && strength > 0 && !missing.has(file))
-      weather.set(file, (weather.get(file) ?? 0) + strength);
+    if (!layer || strength <= 0 || missing.has(file)) continue;
+    weather.set(file, (weather.get(file) ?? 0) + strength);
+    if (STORMS.has(name)) storms.set(file, (storms.get(file) ?? 0) + strength);
   }
   const wet = [...weather].sort((a, b) => b[1] - a[1]).slice(0, 2);
   const total = wet.reduce((sum, [, share]) => sum + share, 0);
@@ -33,7 +41,7 @@ export function skyMix(climate: Climate, height: number, parts: readonly SkyPart
     const bed = missing.has(file) ? 'environment/' + climate : file;
     power.set(bed, (power.get(bed) ?? 0) + share * dry);
   }
-  for (const [file, share] of wet) power.set(file, scale * share);
+  for (const [file, share] of wet) power.set(file, scale * (share + (storms.get(file) ?? 0) * (STORM_POWER - 1)));
   for (const [file, value] of power) power.set(file, Math.sqrt(value));
   return power;
 }
