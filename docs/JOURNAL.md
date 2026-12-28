@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
+<!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
@@ -12121,6 +12123,25 @@ as do the visits in both languages. Joined to the crews of O5.35: a crew never
 counts on the pupils, or a delivery of food would take workers off a site.
 The whole browser campaign remains.
 
+## 2026-12-28 — O1.102 and O1.103 · Two captains and one probe
+
+The first captain flies past an unseen colony and returns to a post in
+open space. A hauler calls at the colony while the captains exchange a
+hail and a message. It leaves again before the attack because a hauler
+within 20 pc would keep the world on the chart. The second captain has
+a crewed warship at the post. Its own battery can hit a probe in space.
+Garrison ammunition belongs to weapons on the ground.
+
+Keep the probe journal open through the shot. On the first captain’s
+bridge, check the chart and fleet before leaving the screen. The loss is
+named in the combat report. No new alert or permanent copy of the
+discovery is part of the rule.
+
+The build, type checks, 17,842 unit tests and 91 configuration tests
+pass. The campaign lists four views of `exploreChain.play.ts`. The joint
+integration case passes at ×1 and ×3600. The four journeys at ×2880 pass
+too, their pictures are reviewed and the wide French film is with the owner.
+
 ## 2026-12-28 · The colony hears the sky it sees (O1.96)
 
 Use the public picture and the flash actually drawn. A second storm clock
@@ -12133,6 +12154,7 @@ skies before registration so that the played visit needs no clock controls.
 
 The offline meter finds at least 30.62 LU between the close turbine and
 the sky over 48 renders, with no warning at the 52 channel seams. The
-client and server unit suites pass (11,027 and 3,810 tests), as do the
-91 campaign configuration checks, workspace types and build. Database
-integration, recorded play, picture review and listening remain open.
+client and server unit suites pass (11,065 and 3,826 tests), as do the
+91 campaign configuration checks, workspace types and build, 17 database
+tests at both speeds and the six recorded visits on each screen. At the
+default faders the storm is as quiet as a calm sky. The owner decides by ear.
