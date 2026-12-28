@@ -12261,4 +12261,8 @@ The inventory in DAT §14.164 identifies the orders on worlds and ships. Rounds 
 
 The port takes steel above its private floor as the visitor's hull recovers. The receipt holds the agreed payment and returns the unearned share to the buyer. A boosted winch takes fuel from the active tank after station keeping. A fitting holds the original copy until installation or withdrawal.
 
-The three unit suites pass 18,149 checks, including the inventory and the six balance cases. The database replay at both speeds and the six visits in the two languages still require execution and inspection.
+The first database replay found that no gate could be ordered. Its announcement was written before the works existed, and a gate that waits for goods has no end date, which the news table refused. The announcement now follows the works, and a planned gate may have no date. The replay also found two pairs of galaxy map lines sharing one key since O2.47; each layer now has its own prefix.
+
+Several older tests expected the whole price at the order, one shared due date or a refusal on a short store. They now read the account of the works. The yard shows a hull in the account of its panel, above the order form, so seven hull journeys look for it there. The orbital career lends its spare hull a place in a cargo ship while the ten colony kits fill the store: the finished article now waits for room.
+
+The unit suites, the database tests at both speeds and the six visits in the two languages pass, and their pictures have been reviewed.
