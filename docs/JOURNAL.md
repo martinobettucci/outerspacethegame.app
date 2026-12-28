@@ -12569,8 +12569,12 @@ they are 19.484 and 19.632 ms. The middle half of the paired ratios
 falls between 0.996 and 1.011. This measures the fixed code path on
 this machine. It does not measure a deployment or database latency.
 
-**Remaining proof.** Run the five database scenarios on both scales,
-including simultaneous orders, restart and the instant of a volley.
-Play all four visits with the same starting speed as the live world,
-check the pictures, then run the campaign. No database or browser
-result is claimed here.
+**Proof on the coordinator's stack, 2026-12-28.** The whole database suite
+ran at ×1 and ×3600. The remaining failures are the four stale tests already
+in INCONSISTENCY_REPORT, the crowded universe test, which reaches its 50 s
+limit with or without the dial, and two random ones that pass when replayed.
+The four visits pass and their pictures were reviewed. On a phone the first
+run chose ×1 when the finger touched the pause: the native range also read the
+finger's horizontal position. The shared control now cancels that reading
+(DESIGN_SYSTEM_APP §14.175), which corrects every knob and fader at once.
+The full campaign remains.

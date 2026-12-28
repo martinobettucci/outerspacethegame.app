@@ -68,3 +68,24 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : ils échouent sur la version publiée, avec ou sans O5.38. `continuity` attend 40 T d’acier après la dépose d’un équipement et en trouve 59,1. `retool` avance la fin d’une conversion à la main, sans son avancement. `courseLeg` donne un ordre que l’horloge du vol refuse. `courseSecrecy` attend un monde dans la galaxie au passage du radar.
 - Mesure : bases neuves, ×1 et ×3600, 28 décembre, commit 6dbe9d08.
 - Issue retenue : établir pour chacun si l’essai ou le jeu a tort, puis corriger la cause.
+
+### L’essai de l’univers bondé atteint sa limite de temps
+
+- Status: open
+- Constat : `spawn-full-sky` (« answers 201 from the public form at the edge of a crowded universe ») insère 100 000 mondes en une commande. Elle prend de 36 à 50 s et la limite est de 50 s.
+- Mesure : quatre bases en parallèle, ×1 et ×3600, 28 décembre. Il échoue ou passe avec le cadran (f3134566) comme sans lui (a015ff65).
+- Issue retenue : mesurer le coût par monde des déclencheurs d’insertion de `bodies`, puis alléger la cause ou préparer la foule plus vite.
+
+### Un essai de péage échoue au hasard
+
+- Status: open
+- Constat : dans `flightTrade`, deux essais différents ont échoué une fois chacun puis réussi : « pays its tolls from the tank… » (le monde tiré n’a pas de port) et « honours a fractional fare decrease… » (un autre vaisseau est rendu). `characterFaces` (« draws each member of the sounding crew apart ») a échoué une fois sur un tirage identique.
+- Mesure : 28 décembre, versions f3134566 et a015ff65.
+- Issue retenue : fixer les tirages et l’ordre lus par ces essais.
+
+### Deux phrases se lisent mal quand l’horloge est en pause
+
+- Status: open
+- Constat : « Structure dans En pause » et « Protection de la colonie jusqu’au En pause », en anglais « Structure in Paused » et « Colony grace until Paused ». Version de développement seulement.
+- Mesure : captures `devClock`, grand écran et téléphone, 28 décembre.
+- Issue retenue : une phrase entière pour la pause, dans les deux langues.
