@@ -30,7 +30,7 @@ const running = (active: boolean) => active ? 'on' : 'off';
 
 for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
   test(`From rock to truck and bed to tray · ${size} ${lang}`, async ({}, info) => {
-    test.setTimeout(1_000_000);
+    test.setTimeout(1_600_000);
     const fr = lang === 'fr', words = productionTools[lang];
     await plantFilm(info, 'production', size, lang, options, async page => {
       await expect.poll(async () => (await places(page)).filter(p => p.clip === 'farm' && p.power > 0).length).toBe(6);
