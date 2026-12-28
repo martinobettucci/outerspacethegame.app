@@ -2,11 +2,11 @@
 /** The counter and its refusals must agree even if the ship has spent
  * fuel since the review. A payment can be a fraction of a gram. Three
  * decimals read to the gram in kg and to the kilogram in T. A smaller
- * amount keeps two significant digits, so a charge never reads as zero. */
+ * amount keeps three significant digits, so a charge never reads as zero. */
 export const KG_PER_TONNE = 1000;
 
 const format = (lang: string) => new Intl.NumberFormat(lang, {
-  maximumFractionDigits: 3, maximumSignificantDigits: 2, roundingPriority: 'morePrecision',
+  maximumFractionDigits: 3, maximumSignificantDigits: 3, roundingPriority: 'morePrecision',
 });
 const formats = { en: format('en-US'), fr: format('fr-FR') };
 

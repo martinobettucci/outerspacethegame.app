@@ -12068,5 +12068,6 @@ call of a small cargo takes 21 units of its tank of 60 (Round 66), because
 one pilot uses a few kilograms of provisions a day.
 
 **Digits.** The first pictures read `13.75033148148 kg`. The common reading
-now stops at three decimals and keeps two significant digits below them.
+now stops at three decimals and keeps three significant digits below them.
+With two, a payment of 12.5 g read `0.013 kg`, 4 % away from the charge.
 Payment, refusal and receipt still agree, and the exact amount is charged.
