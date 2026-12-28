@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -50,7 +51,7 @@ const passage = z.discriminatedUnion('kind', [
 /** The authenticated actor does not occur in the wire contract. A peer can
  * never provide an account, price quote, observation tier or role as proof. */
 const orderSchema: z.ZodType<DiplomaticOrder> = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('hail'), id, target: z.enum(['planet', 'ship', 'faction']) }).strict(),
+  z.object({ kind: z.literal('hail'), id, target: z.enum(['planet', 'ship', 'faction', 'announcement']) }).strict(),
   z.object({ kind: z.literal('dismiss'), id }).strict(),
   z.object({ kind: z.literal('open'), bodyId: id, name: z.string().trim().min(1).max(TABLE_NAME_MAX) }).strict(),
   z.object({ kind: z.literal('table'), id,
@@ -130,7 +131,8 @@ export function registerDiplomacy(
   app.post('/diplomacy/orders', async (req, reply) => {
     const actor = await requirePlayer(req);
     const order = orderSchema.safeParse(req.body);
-    if (!order.success) {
+    if (!order.success || (order.data.kind === 'hail' && order.data.target === 'announcement'
+      && !z.object({}).strict().safeParse(req.query).success)) {
       return reply.status(400).send(invalidInput(reply, validation.diplomacy));
     }
     return wrap(reply, async () => ({ ok: true, ...await issue(pool, actor.id, order.data) }));

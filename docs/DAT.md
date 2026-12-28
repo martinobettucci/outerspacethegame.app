@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
@@ -3929,7 +3930,7 @@ segments for past readings. Keep the following uses of real time (§14.101).
   Recruitment eligibility counts game days from the registration instant.
   Packing and work held under seal count game time.
 - Hails, pings, messages, channels, memberships and banner grace, gate
-  proposals, manual offer life and quota, UTC dumps, repricing, charter
+  proposals, announcement and manual offer life and quota, UTC dumps, repricing, charter
   quotes and the lifetime of a fleet signature. A signed flight itself,
   auction, stock movement or Exchange order uses the game calendar.
 - Log timestamps, request latency, retry and shutdown, worker wake-ups,
@@ -4008,3 +4009,63 @@ refusals at bases 1 and 3600. Compare the
 disabled path with the original worker statements and clock arithmetic.
 Play a new construction on the live starting ratio in both languages on
 desk and phone. See DESIGN_SYSTEM_APP §14.175 and README.
+
+## 14.179 — Market announcements (O3.14)
+
+**Authority.** Authenticated GET and POST `/exchange/announcements` read
+and post. POST `/exchange/announcements/withdraw` takes only an ID.
+Reject extra fields, including any position, owner, text or absolute
+deadline. The server checks the catalogue, positive exchange mass in
+tonnes or whole count, direction and an allowed number of real days.
+Serialize posts on the author row. Remove expired notices of that author
+before checking the five open places. Withdrawal removes a live row owned
+by the session. No ship, market, cargo or balance is involved.
+
+**Projection.** Read newest first by sequence with an exclusive cursor.
+Apply the static filters before a page of 20 [TUNE], reading one extra
+row only to detect another page. Select names and faction in bulk. Send
+only a public ID, authorship, display name and faction, good, amount,
+request or offer and real expiry. The envelope carries real server time,
+own open count and continuation. Never send a player ID, asset, place,
+distance, course, radar result, error factor or reachability score. Mark
+the response private and uncacheable. For Known, use the same live
+instruments, exposed hulls, projected flight legs and contact test as
+Defense. A planet must be inside the footprint, including active shared
+telescopes. Filter on each page without scanning ahead to fill it.
+
+**Daily estimate.** Only Reachable asks for pairs. Deduplicate surviving
+authors other than the caller. Claim missing readings in canonical order
+in the reading transaction (SCHEMA §160). A concurrent reader waits and
+reads the committed answer. One row per unordered pair advances only
+when the game day increases. The day is the saved instant divided by a
+game day's duration at the base scale, rounded down. The development
+dial can stop it. Apply a factor in 0.95 to 1.05 [TUNE] to flight
+distances. Derive it once for the identities, independent of date, order
+and announcement, with domain-separated HMAC-SHA256 under the universe
+seed. A second account has its own pair and can still compare estimates.
+A positive and a negative result have the same lifetime.
+
+**Geometry.** Fetch the missing captains' rosters, current hulls, crew,
+world and shared optics in batches. Include solo craft and probes. A
+named wing leaves together from one point at its slowest pace. No
+personal craft, stored or departed member can make a free flight. Keep
+the fleet review's locks, including a busy member, and exclude ships
+held by a sale, custody or a siege at the dock. Read fuel, load and food
+with the departure rules, without port supplies or pickups. Travellers
+eat from the stores. Only officers can crew the ship. The shared
+predicate uses the weakest return passage and an
+instrument of either captain. Test the intersection of both flight discs
+and the radar disc inside the universe. A free flight needs the ordinary
+minimum leg from both origins. Use the same clearance around each body
+(planet, star or black hole) for deep space [TUNE]. Read bodies through
+the chart grid around the instruments. A point on a boundary can be
+enough. Test extrema and intersections, including clearances and chart
+edges. Return a boolean only. Actual orders remain separate.
+
+**Consent.** A diplomatic hail with target `announcement` names a live
+ID. Resolve the author and copy the public terms under a row lock.
+Refuse self, hostilities or a ban in either direction as for a transponder.
+Recheck blocks on reply. Ordinary allowance and unanswered-pair rules
+apply. Only an accepted ping writes the quote into the pair channel,
+in the same transaction. Dismissal stays possible. See DIPLOMACY §1,
+DESIGN_SYSTEM_APP §14.179 and MANUAL_PLAN §10.156.

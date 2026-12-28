@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
+import type { AnnouncementQuote } from './announcements.js';
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
@@ -41,7 +43,7 @@ export type LandingMode = (typeof LANDING_MODES)[number];
 export const WORKSHOP_MODES = ['self', 'friends', 'everyone'] as const;
 export type WorkshopMode = (typeof WORKSHOP_MODES)[number];
 export type ShareKind = 'planet' | 'telescope';
-export type HailKind = 'planet' | 'ship' | 'faction';
+export type HailKind = 'planet' | 'ship' | 'faction' | 'announcement';
 export type CommunicationTab = 'signals' | 'tables' | 'charters' | 'charts' | 'access';
 
 /** Presence confers a privilege. The build mask is still an intersection.
@@ -148,13 +150,14 @@ export interface Contact extends NamedSovereign {
   banner: FactionBanner | null;
 }
 export interface SignalDesk {
-  incoming: { id: string; fromName: string; bodyName: string; createdAt: string; kind: HailKind; banner: FactionBanner | null }[];
-  outgoing: { id: string; status: 'sent' | 'answered' | 'ignored'; bodyName: string; createdAt: string; kind: HailKind }[];
+  incoming: { id: string; announcement?: AnnouncementQuote; fromName: string; bodyName: string; createdAt: string; kind: HailKind; banner: FactionBanner | null }[];
+  outgoing: { id: string; announcement?: AnnouncementQuote; status: 'sent' | 'answered' | 'ignored'; bodyName: string; createdAt: string; kind: HailKind }[];
   channels: { id: string; withName: string; withId: string; openedAt: string; banner: FactionBanner | null }[];
   allowance: { maxPings: number; maxShares: number; pings: number; shares: number };
 }
 
 export interface Transmission {
+  announcement?: AnnouncementQuote;
   id: string;
   body: string;
   authorName: string;

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/DESIGN_SYSTEM_APP.md §14.124 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -426,7 +427,7 @@ const en = {
   gatheringAssembly: 'Gathering the assembly',
   roles: { owner: 'Owner', moderator: 'Moderator', member: 'Member', founder: 'Founder', invited: 'Invited', banned: 'Banned' },
   crests: { dawn: 'Dawn', orbit: 'Orbit', spire: 'Spire', wing: 'Wing', comet: 'Comet', eclipse: 'Eclipse' },
-  kinds: { planet: 'Planet', telescope: 'Telescope', report: 'Scan report', ship: 'Ship', faction: 'Faction' },
+  kinds: { announcement: 'Announcement', planet: 'Planet', telescope: 'Telescope', report: 'Scan report', ship: 'Ship', faction: 'Faction' },
   hailStates: { sent: 'Sent', answered: 'Answered', ignored: 'Ignored' },
   recipient: 'Recipient',
   scanTarget: 'Deep scan target',
@@ -884,7 +885,7 @@ const fr: typeof en = {
   gatheringAssembly: 'Réunion de l’assemblée',
   roles: { owner: 'Propriétaire', moderator: 'Modérateur', member: 'Membre', founder: 'Fondateur', invited: 'Invité', banned: 'Exclu' },
   crests: { dawn: 'Aurore', orbit: 'Orbite', spire: 'Flèche', wing: 'Aile', comet: 'Comète', eclipse: 'Éclipse' },
-  kinds: { planet: 'Planète', telescope: 'Télescope', report: 'Rapport de balayage', ship: 'Vaisseau', faction: 'Faction' },
+  kinds: { announcement: 'Annonce', planet: 'Planète', telescope: 'Télescope', report: 'Rapport de balayage', ship: 'Vaisseau', faction: 'Faction' },
   hailStates: { sent: 'Envoyé', answered: 'Répondu', ignored: 'Ignoré' },
   recipient: 'Destinataire',
   scanTarget: 'Cible du balayage profond',

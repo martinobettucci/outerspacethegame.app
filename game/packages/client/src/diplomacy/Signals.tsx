@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { AnnouncementCopy } from '../components/AnnouncementGoods';
 import { tellCouncil } from './councilNotice.js';
 import { askCouncil } from './councilDecision.js';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -64,7 +66,8 @@ export function Signals({ desk }: { desk: SignalDesk }) {
                   </span>
                   <div className="dip-contact">
                     <strong>{p.fromName}</strong>
-                    <span>{legends.kinds[p.kind]} · {p.bodyName}</span>
+                    {p.announcement ? <AnnouncementCopy quote={p.announcement} /> :
+                      <span>{legends.kinds[p.kind]} · {p.bodyName}</span>}
                     <time dateTime={p.createdAt}>{date(p.createdAt, lang)}</time>
                   </div>
                 </div>
@@ -113,7 +116,7 @@ export function Signals({ desk }: { desk: SignalDesk }) {
               {desk.outgoing.map((p) => (
                 <div className="dip-receipt" key={p.id}>
                   <span className="dip-contact">
-                    <strong>{p.bodyName}</strong>
+                    {p.announcement ? <AnnouncementCopy quote={p.announcement} /> : <strong>{p.bodyName}</strong>}
                     <time dateTime={p.createdAt}>{date(p.createdAt, lang)}</time>
                   </span>
                   <span data-state={p.status}>{legends.hailStates[p.status]}</span>

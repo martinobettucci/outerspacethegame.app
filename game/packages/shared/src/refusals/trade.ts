@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
@@ -8,6 +9,22 @@ import { portMass } from '../portMass.js';
 import { beyond, decimal, label, ofResource, pair, word, type Argument } from './facts.js';
 
 export const trade = {
+  announcementTerms: pair(
+    'Choose a good, a valid amount and a lifetime.',
+    'Choisissez un bien, une quantité valide et une durée.',
+  ),
+  announcementLimit: (limit: number) => pair(
+    `You have ${limit} open announcements. Withdraw one or wait for it to expire.`,
+    `Vous avez ${limit} annonces en cours. Retirez-en une ou attendez son expiration.`,
+  ),
+  announcementGone: pair(
+    'This announcement is no longer available. Refresh the list.',
+    'Cette annonce n’est plus disponible. Actualisez la liste.',
+  ),
+  announcementBlocked: pair(
+    'You cannot open a conversation from this announcement.',
+    'Vous ne pouvez pas ouvrir de conversation depuis cette annonce.',
+  ),
   portFuelShort: (tons: number, fuel: Argument) =>
     pair(
       `The hold and the tank are short of ${portMass('en', tons)} of ${word(fuel)}.`,

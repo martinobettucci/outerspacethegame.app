@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 # Diplomacy · the Silence and the people beyond it
 
@@ -23,6 +24,12 @@ membership in a group never create that pair. The channel survives political
 changes. Plain text messages have a 2,000-character limit and the latest
 100 appear in chronological order. A notice in the cockpit reports pending
 hails, including outside Comms.
+
+A live public announcement (EXCHANGE §13) also accepts a hail. Its ID
+addresses only its author. A ban on either side or hostilities prevent
+both sending and opening this contact. The ordinary allowance, pending
+pair and reply rules apply. The ping carries a copy of the announcement,
+quoted in the pair channel on reply, with no free message before consent.
 
 Each account gets 20 free hails per rolling real day and 2 standing
 shares [TUNE]. One planet view and one instrument can thus be shared on

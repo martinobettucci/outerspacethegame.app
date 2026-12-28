@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
@@ -132,6 +133,9 @@ export * from './audio.js';
 export * from './roomSounds.js';
 export * from './diplomacy.js';
 export * from './exchange.js';
+export * from './announcements.js';
+export * from './vocabulary/announcements.js';
+export * from './announcementReach.js';
 export * from './bourse.js';
 export * as bourseRules from './bourse.js';
 export type * as bourseWire from './bourseWire.js';

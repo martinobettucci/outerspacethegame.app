@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
@@ -184,7 +185,7 @@ they have discovered.
 5. Movement, travel & fuel — chapter `flight`.
 6. Discovery & telescopes (systems only) — chapter `discovery` (§10.89).
 7. Governance & the personal ship — chapter `governance` (§10.89).
-8. Economy — chapters `exchange` and `bourse`. `exchange` covers census, recruitment, pairs, warehouse, proposals, hospitality, automatic orders, auctions, claims and pool shares, with one headed part per tab in tab order (§10.75).
+8. Economy — chapters `exchange` and `bourse`. `exchange` covers census, recruitment, pairs, warehouse, proposals, hospitality, automatic orders, auctions, claims, pool shares and announcements, with one headed part per tab in tab order (§10.75 and §10.156).
 9. Combat resolution — chapter `combat`.
 10. Getting started (first session flow) — the first watch, FIRST_HOUR.
 11. **Audio** (owner request 2026-07-24) — explains only what the player sees
@@ -746,7 +747,7 @@ In both languages the Buildings chapter explains how to change what a running bu
 | Market slots, automated pool, Pairs, market offers of a ship | Market: pairs |
 | Warehouse visibility | Market: warehouse |
 | Public warehouse offers of a ship, direct offers of a world | Market: proposals |
-| Census, Recruitment, Warehouse, Proposals, Auctions, Claims, Pool shares | Market: part of the same name |
+| Census, Recruitment, Warehouse, Proposals, Auctions, Claims, Pool shares, Announcements | Market: part of the same name |
 | Hospitality tab, hospitality form of a world, hospitality offers of a ship | Market: hospitality |
 | Automatic orders of a ship, at the port or at the helm | Market: automatic orders |
 
@@ -1281,3 +1282,13 @@ effect on every food line. The first hand restores the bell. Distinguish
 the ordinary trace mine from the generic mine and the two generators.
 Keep service and military rates separate, and explain what happens to
 stock, orders and the workshops of a Crusader. Read figures from shared.
+
+## 10.156 — Announcements in the market (O3.14)
+
+In both languages show where a captain without a market can ask for or
+offer a good, read its amount, choose a real lifetime, find and withdraw
+their own entries. Explain that the list is public, stock stays free and
+neither side owes anything. Distinguish current radar from the daily
+estimate of a common round trip. Explain sparse pages, expiry while open,
+a hail, silence, a reply and the lasting quote in Comms. Take the cap,
+lifetimes and mass boundary from shared.

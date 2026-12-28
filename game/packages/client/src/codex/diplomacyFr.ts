@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
@@ -11,7 +12,7 @@ import type { diplomacyEn } from './diplomacyStrings';
 
 export const diplomacyFr = {
   title: 'Communications et diplomatie',
-  lead: 'Appelez un monde habité ou un vaisseau visible. Si vous appelez une faction par le monde d’un membre, son fondateur reçoit l’appel. L’antenne de la barre de commandes signale les appels et les invitations à signer une charte.',
+  lead: 'Appelez un monde habité ou un vaisseau visible. Vous pouvez aussi appeler l’auteur d’une annonce du marché. Sa réponse insère une copie dans le canal. Si vous appelez une faction par le monde d’un membre, son fondateur reçoit l’appel. L’antenne de la barre de commandes signale les appels et les invitations à signer une charte.',
   signals:
     'Dans Communications, ouvrez Signaux. Répondez pour ouvrir un canal privé ou écartez l’appel. Seule la réponse établit le contact. Vous pouvez continuer à discuter même en guerre.',
   typing:

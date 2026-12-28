@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
@@ -18,6 +19,13 @@ import { routeValue } from '../i18n/issuedNames';
 
 export const exchangeFr = {
   title: 'Marché et retraits',
+  announcements: {
+    post: (days: string, limit: string) => `Ouvrez Marché puis Annonces, même sans port ni vaisseau. Dans Nouvelle annonce, choisissez Recherche ou Propose, une famille et un bien. Indiquez une masse en kg ou en T pour une ressource, un nombre entier pour les objets, accessoires, pièces de vaisseau, plans et véhicules emballés. Choisissez une durée en jours réels (${days}). Vérifiez et publiez. Tous les capitaines voient l’annonce. Aucun dépôt, aucun stock réservé, aucun engagement. Vous pouvez garder jusqu’à ${limit} annonces en cours. Retirez-les dans Mes annonces ou laissez-les expirer.`,
+    mass: (kg: string) => `Le marché affiche les masses en kilogrammes en dessous de ${kg} kg et en tonnes (T) à partir de ce seuil. À l’échéance, l’annonce disparaît même si vous la consultez.`,
+    find: (size: string) => `Combinez une demande ou une offre avec une famille ou un bien précis. Connus exige un vaisseau ou un monde visible sur votre radar en ce moment. Le marché examine jusqu’à ${size} annonces par page. Essayez Page suivante même si la page en cours reste vide.`,
+    reach: 'À portée estime si une flotte de chaque côté pourrait atteindre un même point dans l’espace profond et revenir. Ce point doit être visible sur l’un des radars. Le vaisseau le plus limité en carburant ou en vivres fixe la portée de sa flotte. Une petite marge d’erreur protège les positions. La réponse pour ces capitaines reste la même pour la journée de jeu.',
+    hail: 'Appelez l’auteur pour citer l’annonce. Sa réponse ouvre le canal privé dans Communications ou reprend la conversation existante. La citation reste après la disparition de l’annonce. Une interdiction de part ou d’autre ou une guerre empêche cette prise de contact.',
+  },
   lead: 'Dans Marché, ouvrez Échanges et choisissez le port. Vous pouvez gérer vos mondes à distance. Pour commercer ailleurs, accostez avec de quoi payer. La soute donne d’abord le bien demandé, puis le carburant peut payer le reste. Sélectionnez le portrait du vaisseau pour voir la cargaison et les équipements.',
   protection:
     'Tout échange avec un autre souverain lève votre protection initiale et la sienne. L’écran de signature contrôle le montant que vous pouvez encore recevoir aujourd’hui, en temps UTC. La fin de la protection ne lève pas ce plafond. Le solde affiché avant signature reste une estimation, car un vaisseau à l’arrêt peut consommer du carburant et des vivres. Un refus ne déplace aucun bien.',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
@@ -17,6 +18,13 @@
 /** Standalone namespace for the Market chapter. Balance values come from the simulation. */
 export const exchangeEn = {
   title: 'Market & claims',
+  announcements: {
+    post: (days: string, limit: string) => `Open Market, then Announcements, even without a port or a ship. Choose New announcement, Looking for or Offering, a family and a good. Enter a mass in kg or T for resources, or a whole count for items, accessories, ship parts, plans and packed vehicles. Choose a lifetime in real days (${days}). Review and publish. Every captain can read it. Posting takes no deposit, reserves no stock and binds nobody. Keep up to ${limit} open. Use Mine to withdraw one or let it expire.`,
+    mass: (kg: string) => `The board shows kilograms below ${kg} kg and tonnes (T) from there up. When the time runs out the row disappears, even while you read it.`,
+    find: (size: string) => `Combine a request or offer with a family or a specific good. Known requires a ship or world on your radar right now. The board checks up to ${size} announcements per page. Try Next page even when the current page has no matches.`,
+    reach: 'Reachable estimates whether a fleet on each side could fly to the same point in deep space and return. The point must be on either radar. The ship with the shortest range on its fuel and provisions limits each fleet. A small margin of error hides positions. The answer for the pair stays fixed for the game day.',
+    hail: 'Hail the author to quote the announcement. A reply opens the private channel in Comms or reuses the existing one. The quote stays after the announcement leaves. A ban on either side or a war prevents this introduction.',
+  },
   lead: 'Open Market, choose Trading and select a port. You can manage your own worlds from anywhere. To trade abroad, bring a vessel and dock with something to pay with. The hold gives the asked good first, and star-fuel can pay the rest. Select the vessel portrait to inspect its cargo and fittings.',
   protection: 'Trading with another Sovereign ends initial protection for both sides. The signature screen checks your remaining daily receipt allowance in UTC. Losing protection does not lift that limit. The balance shown before you sign is an estimate because a waiting ship can use fuel and supplies. A rejected settlement moves nothing.',
   pairs: 'In Pairs, read the deal from the visitor’s side. The ship you choose pays and receives. A partial tonne still occupies a container. At home, Move cargo loads payment or unloads the return.',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
@@ -66,6 +67,7 @@ export const HELP_TOPICS = {
   orders: { section: 'exchange', en: 'Automatic orders', fr: 'Ordres automatiques' },
   sales: { section: 'exchange', en: 'Listings and sealed bids', fr: 'Annonces et enchères sous pli fermé' },
   collect: { section: 'exchange', en: 'Collecting at the port', fr: 'Récupérer ses biens au port' },
+  announcements: { section: 'exchange', en: 'Announcements', fr: 'Annonces' },
   positions: { section: 'exchange', en: 'Pool shares', fr: 'Parts du fonds' },
 } as const satisfies Record<string, { section: CodexSectionId; en: string; fr: string }>;
 

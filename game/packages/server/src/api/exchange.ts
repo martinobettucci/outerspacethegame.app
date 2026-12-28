@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
+import { registerAnnouncements } from './announcements.js';
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
@@ -80,6 +82,7 @@ export function registerExchangeRoutes(
   requirePlayer: (req: FastifyRequest) => Promise<{ id: string }>,
   wrap: (reply: FastifyReply, run: () => Promise<unknown>) => Promise<unknown>,
 ) {
+  registerAnnouncements(app, pool, requirePlayer, wrap);
   app.get('/exchange/allowance', async (req,reply)=>{
     const player=await requirePlayer(req);
     if(!z.object({}).strict().safeParse(req.query).success)return invalid(reply);
