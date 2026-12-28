@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -47,7 +48,7 @@ const en = {
     peakCells: 'Fuel cells a day at full output', armour: 'Armour (hit points)', crew: 'Recommended staff', batches: 'Batches a day, full staff',
     made: 'Made a day, full staff', used: 'Used a day, full staff', range: 'Sky seen', storage: 'Added storage',
     docks: 'Quays S / M / L', places: 'Rooms S / M / L · items', repair: 'Hull repaired a day',
-    chassis: 'Forged chassis a day', slots: 'Trade slots', fee: 'Fee kept by the pool', births: 'Birth rate',
+    chassis: 'Forged chassis a day', slots: 'Trade slots', fee: 'Fee kept by the pool', births: 'Human and Vess birth rate',
     epidemic: 'Illness held back', radius: 'Support radius', discount: 'Discount on studies',
     unitHours: 'Hours to train a unit', itemHours: 'Hours to make a weapon', garrison: 'Garrison places',
     unitGrade: 'Highest unit grade', probeLevel: 'Highest probe grade', probeStarts: 'Probe starts a day, full staff', pings: 'Hails a day',
@@ -122,7 +123,7 @@ const fr: typeof en = {
     made: 'Produit par jour, équipe complète', used: 'Consommé par jour, équipe complète', range: 'Ciel visible',
     storage: 'Stockage ajouté', docks: 'Quais S / M / L', places: 'Places S / M / L · objets',
     repair: 'Coque réparée par jour', chassis: 'Châssis de Forgés par jour', slots: 'Cases d’échange',
-    fee: 'Frais gardés par la réserve', births: 'Natalité', epidemic: 'Maladie contenue', radius: 'Rayon d’appui',
+    fee: 'Frais gardés par la réserve', births: 'Natalité des Humains et des Vess', epidemic: 'Maladie contenue', radius: 'Rayon d’appui',
     discount: 'Remise sur les études', unitHours: 'Heures pour former une unité',
     itemHours: 'Heures pour fabriquer une arme', garrison: 'Places de garnison', unitGrade: 'Grade d’unité maximal',
     probeLevel: 'Grade de sonde maximal', probeStarts: 'Départs de sondes par jour, équipe complète', pings: 'Appels par jour', shares: 'Partages en même temps',

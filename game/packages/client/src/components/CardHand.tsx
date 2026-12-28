@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -152,6 +153,14 @@ export function computeCardStates(planet: PlanetDetail,t = textFor('en'), lang: 
  * Only material deficits cross over to the readout. */
 function legalSurface(planet: PlanetDetail, key: BuildingKey) {
   return acceptsSurface(planet,key)
+}
+
+/** A crew can reopen an idle workshop. Otherwise point only to a card
+ * available here, with ground for the building after research. */
+export function canReachWorkshop(planet: PlanetDetail) {
+  if (planet.buildings.some(b => b.key === 'workshop')) return true;
+  if (!legalSurface(planet, 'workshop') || occupiedLots(planet.buildings, planet.tiles).size >= planet.tiles) return false;
+  return computeCardStates(planet).some(c => c.key === 'workshop' && c.status !== 'blocked');
 }
 
 export function firstFreight(planet: PlanetDetail, cards=computeCardStates(planet),lang:Language='en') {

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
+/** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -109,4 +111,15 @@ describe('the wait at the quay', () => {
     expect(form(new Date(Date.now() + 3_600_000).toISOString())).toContain('Quay opens');
     expect(form()).not.toContain('Quay opens');
   });
+});
+
+it.each(['en', 'fr'] as const)('shows which people have children at the housing controls · %s', lang => {
+  const block = site('residential', 1);
+  const flow = { born: 0.5, toActives: 0, toSeniors: 0, seniorDeaths: 0 };
+  const ageForecast = { points: [], movements: { human: flow, vess: { ...flow, born: 0.2 },
+    forged: { built: 2, worn: 0.1, overhauled: 1 } } };
+  const html = renderToStaticMarkup(<LanguageScope lang={lang}>
+    <ServiceReading building={block} world={{ size: 's', buildings: [block], ageForecast }} />
+  </LanguageScope>).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  expect(html).toMatch(lang === 'fr' ? /Humains 0,5k.*Vess 0,2k.*Forgés 0/ : /Humans 0.5k.*Vess 0.2k.*Forged 0/);
 });

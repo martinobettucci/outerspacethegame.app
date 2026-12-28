@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
@@ -26,6 +27,7 @@ import { PEOPLE_ICONS } from './peopleIcons';
 import { ResourceIcon } from './InventoryVisuals';
 import { problemText } from '../i18n/problems';
 import { useLanguage } from '../i18n/session';
+import { ForgedNotice, ForgedPace, ForgedSplit, worldForged, type ChassisCounts } from './ForgedReading';
 import { ToneIcon } from './SurfaceNotes';
 import './colonyPeoples.css';
 
@@ -38,13 +40,22 @@ const bill = (lang: Lang, cost: Record<string, number>) =>
   Object.entries(cost).map(([key, tons]) => `${peopleLabels[lang].goods[key as 'silicon']} ${weight(lang, tons)}`.replaceAll(' ', '\u00a0')).join(' · ');
 const percent = (lang: Lang, share: number) => formatMetric(lang, Math.round(share * 100), lang === 'fr' ? '%' : '', 0) + (lang === 'fr' ? '' : '%');
 
-/** One line under a population: who lives here. */
-export function PeopleMix({ counts, label }: { counts: Record<People, number>; label?: string }) {
+/** A census below the total of a world or a passenger list. */
+export function PeopleMix({ counts, label, forged }: {
+  counts: Record<People, number>; label?: string; forged?: ChassisCounts | null;
+}) {
   const lang = useLanguage(), words = peopleLabels[lang];
   return (
     <ul className="people-mix" aria-label={label ?? words.mix}>
-      {PEOPLES.filter((people) => counts[people] > 0).map((people) => {
+      {PEOPLES.filter(people => people === 'forged' && forged
+        ? forged.actives + forged.seniors > 0 : counts[people] > 0).map((people) => {
         const Icon = PEOPLE_ICONS[people];
+        if (people === 'forged' && forged) return (
+          <li key={people} className="people-mix__forged">
+            <span><Icon size={14} aria-hidden /> {words.names[people]}</span>
+            <ForgedSplit lang={lang} counts={forged} />
+          </li>
+        );
         return (
           <li key={people}>
             <Icon size={14} aria-hidden /> {words.names[people]} <strong>{formatPeople(lang, counts[people])}</strong>
@@ -56,6 +67,22 @@ export function PeopleMix({ counts, label }: { counts: Record<People, number>; l
 }
 export const countsOf = (census: PlanetDetail['peoples']['counts']): Record<People, number> =>
   ({ human: headcount(census.human), forged: headcount(census.forged), vess: headcount(census.vess) });
+
+/** The surface inspector and Planet stats share one notice. */
+export function DeskPeople({ planet, statsOpen, onWorkshop }: {
+  planet: PlanetDetail; statsOpen: boolean; onWorkshop?: () => void;
+}) {
+  const lang = useLanguage();
+  const forged = worldForged(planet), day = planet.ageForecast?.movements.forged;
+  return <>
+    <PeopleMix counts={countsOf(planet.peoples.counts)} forged={forged} />
+    {day && headcount(forged) > 0 && <>
+      <ForgedPace lang={lang} counts={forged} day={day} />
+      <span className="ls-window-note">{peopleLabels[lang].chassis.work}</span>
+      {!statsOpen && <ForgedNotice planet={planet} lang={lang} onWorkshop={onWorkshop} />}
+    </>}
+  </>;
+}
 
 export function ColonyPeoples({ planet, onOrdered }: { planet: PlanetDetail; onOrdered?: () => unknown }) {
   const lang = useLanguage(), words = peopleLabels[lang];
@@ -108,22 +135,25 @@ export function ColonyPeoples({ planet, onOrdered }: { planet: PlanetDetail; onO
 
 function PeopleCard({ people, planet, lang }: { people: People; planet: PlanetDetail; lang: Lang }) {
   const words = peopleLabels[lang], { counts, forged } = planet.peoples;
-  const census = counts[people], count = headcount(census), Icon = PEOPLE_ICONS[people];
+  const census = people === 'forged' ? worldForged(planet) : counts[people];
+  const count = headcount(census), Icon = PEOPLE_ICONS[people];
+  const share = percent(lang, planet.population > 0 ? count / planet.population : 0);
   const daily = residentNeeds({ ...emptyResidents(), [people]: census }, breathesFromStock(planet.climate as Climate), 0);
   const lines = (['food', 'water', 'oxygen', 'cells', 'coolant', 'parts'] as const).filter((key) => daily[key] > 1e-9);
   const rows: [string, string, 'danger' | 'success' | undefined][] = people === 'forged'
-    ? [[words.chassis.awake, formatPeople(lang, forged.awake), undefined],
-      [words.chassis.standby, formatPeople(lang, forged.standby), forged.standby > 0 ? 'danger' : undefined],
-      [words.chassis.worn, formatPeople(lang, census.seniors), undefined],
-      [words.parts, percent(lang, forged.maintained), forged.maintained < 0.995 ? 'danger' : 'success']]
+    ? [[words.parts, percent(lang, forged.maintained), forged.maintained < 0.995 ? 'danger' : 'success']]
     : (['children', 'actives', 'seniors'] as const).map((age) => [words.ages[age], formatPeople(lang, census[age]), undefined]);
   return (
     <article className="hw-block people-card" data-people={people}>
       <div className="hw-block__title"><Icon size={15} aria-hidden /> {words.names[people]}</div>
       {count === 0 ? <p className="ls-window-note">{words.nobody}</p> : <>
-        <strong className="ls-stat-tile__value">
-          {formatPeople(lang, count)} <small>{percent(lang, planet.population > 0 ? count / planet.population : 0)}</small>
-        </strong>
+        {people === 'forged' ? <>
+          <ForgedSplit lang={lang} counts={census} share={share} standby={forged.awakeShare == null
+            ? forged.standby : census.actives * (1 - forged.awakeShare)} />
+          {planet.ageForecast && <ForgedPace lang={lang} counts={census} day={planet.ageForecast.movements.forged} />}
+        </> : <strong className="ls-stat-tile__value">
+          {formatPeople(lang, count)} <small>{share}</small>
+        </strong>}
         <dl className="ls-factor-list">
           {rows.map(([label, value, tone]) => <div key={label} data-tone={tone}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>

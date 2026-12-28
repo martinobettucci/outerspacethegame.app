@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -264,7 +265,7 @@ absence of remote gate rights for a displaced ship or a recovered wreck.
 
 ### 10.4. The last resident
 
-Show how the three age classes combine for the last resident.
+Count all residents for the last departure. Show the three ages of the living and both states of the Forged separately.
 Warn before the final departure. Explain that the empty world can be
 settled again, including surviving buildings and learned technology.
 Preserve separate death and exodus histories.
@@ -901,7 +902,7 @@ gives up.
 
 ## 10.98 — Three peoples
 
-Population, births and ages (O1.100, §5). Births enter childhood. Give the daily shares becoming adults, retiring and dying of age for Humans and Vess, and wear with and without parts and on standby for the Forged. Read the spans, wear and forecast days from the shared rules. Explain the daily movements, then the columns by people, shade and date, their common scale and how to open one. Today's birth conditions, supplies, housing and staff are held steady. A forecast can change.
+Population, births and ages (O1.100, §5). Births enter childhood. Give the daily shares becoming adults, retiring and dying of age for Humans and Vess, and wear with and without parts and on standby for the Forged. Read the spans, wear and forecast days from the shared rules. Explain the daily movements, then the columns by people, shade and date, the hatching for worn Forged (§10.157), their common scale and how to open one. Today's birth conditions, supplies, housing and staff are held steady. A forecast can change.
 
 In the chapter Population, both languages, every figure read from `@atg/shared` through `facts.ts`. Say, in this order: who the three peoples are and which ones are born; that a starting world holds all three and that settlers keep their people; what happens when each reserve ends; how a workshop builds and overhauls Forged, that it does its best at 70 % of its posts (read from `EFFICIENCY_MU`), that a day can finish a part of a thousand and pays that part, with the daily figures given for that best crew; that overhauls come before the order and that the panel gives their share of the day; what a mixed team changes; how an empty silicon store leaves the incoming supply to the parts of the Forged first, then to farms and other industries in proportion to their needs. The needs of a person stay in the flight chapter (§10.90) and are not repeated. Name no world, no place and no recipe.
 
@@ -1320,3 +1321,12 @@ neither side owes anything. Distinguish current radar from the daily
 estimate of a common round trip. Explain sparse pages, expiry while open,
 a hail, silence, a reply and the lasting quote in Comms. Take the cap,
 lifetimes and mass boundary from shared.
+
+## 10.157 — Reading wear in Population (O5.39)
+
+In both languages, show how to read the total, service including standby,
+and the hatched worn part. Follow a day of wear from one part to the
+other. Explain the difference between losing the same number each day
+and the graph which applies a share to those still working. Read the
+warning threshold from the shared rules. Lead to the workshop, explain
+overhauls and new builds and say whose children the birth figures count.

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -142,9 +143,10 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
 - **Planet stats page** — object-first command
   ledger: loud water/food/oxygen forecast cards (stock-out + total-loss
   dates), then three tabs (§14.129). Resources: stock, made, used and balance
-  per day, with every source and use, and the storage curve. Population: C/A/S
-  pyramid and consuming-idle share, peoples, raw/effective illness with clinic
-  reduction, the factors of births in words (§14.146). Work: employment/unemployment and every active
+  per day, with every source and use, and the storage curve. Population: human
+  and Vess ages, the two states of the Forged (§14.180), consuming-idle share,
+  peoples, raw/effective illness with clinic reduction, births by people and
+  the factors of births in words (§14.146). Work: employment/unemployment and every active
   unit with jobs/optimum, `u`, `E`, output and limiting factor. Survival states are double-encoded by icon/text
   and tone; the modal scrolls at desktop/tablet widths and remains keyboard
   closable/focus-contained.
@@ -2141,11 +2143,11 @@ A picture comes from `recipes` in `matter.ts`, with the size of its tile. The re
 
 ## 14.117 — Peoples of a world
 
-The Population panel of a colony shows one line under the total: an icon, a name and a number for each people present. A people with nobody is left out. The same line shows the settlers aboard a ship.
+The Population panel of a colony gives an icon, name and count for each people present. The Forged show the two parts of their total and the daily pace (§14.180). The same split follows the settlers aboard a ship, at the last departure and at the landing berths. No chassis counts as an elderly passenger.
 
 The Population tab of Planet stats (§14.129) holds the block Peoples of this world, after the population summary and the daily changes and forecast (§14.154). In order: one card per people, the next shortage and the workshop.
 
-- **Card.** Icon, name, number and share of the world, then the ages, or for the Forged their state: in service, on standby, worn out. A Forged never has an age. Then the needs of one day, and for the Humans and the Vess what they eat each day (§14.150). A people that is absent keeps its card with one sentence, so that the player learns it exists.
+- **Card.** Icon, name, number and share of the world, then the ages, or for the Forged the two parts of the total, in service and worn out. Standby is a share of those in service (§14.180). A Forged never has an age. Then the needs of one day, and for the Humans and the Vess what they eat each day (§14.150). A people that is absent keeps its card with one sentence, so that the player learns it exists.
 - **Icons**, Lucide: `User` for humans, `CircuitBoard` for the Forged, `Sprout` for the Vess. The name always stands beside the icon.
 - **Next shortage.** One shortage, its date and what it will stop. The Codex explains the rest. The tone follows DESIGN_SYSTEM §6 and the words carry the fact alone.
 - **Workshop.** The card takes the whole row on desktop and phone. Work each day, Forged still to build, price of one, price of one overhaul. A price breaks between two goods, never inside one. The two quantities keep up to three decimals (one inhabitant), so that they are the figures the server served. One sentence says what holds the order: a full world or the missing material. A second one names the crew when it is not the best: no workshop, no crew, a crew too small or too large, with the crew that works best. A third one, with the wrench of the block, gives the share of the day’s work that the overhauls take, the wear of the day included; it is absent under half a percent. Without a workshop or without a crew, the crew sentence stands alone and Order is disabled.
@@ -2198,7 +2200,7 @@ Reference captures: `crusaderBuild.play.ts` and `crusaderBuild.spec.ts`, at 1440
 - **The place has a shape, not only a color.** A ring with a straight cross when it is allowed, a tilted cross and the red of a refusal when it is not. A dashed line joins the yard world. Out of the picture, an arrow on the frame points to it.
 - **Three hands.** A click or a tap chooses. A drag moves. The four keys, 44 px, zoom, return to the yard world and frame everything seen. On the keyboard, the arrows move the chart, plus and minus zoom, Home returns, and Enter takes the center, marked by the crosshair of the galaxy chart while the chart has the focus. The wheel scrolls the desk. The chart never turns: the bearing dial reads the same picture.
 - **Precision follows the zoom.** The place is rounded to what the picture can show, two decimals at most. Bearing, Distance and the coordinates stay for the finer setting. The Distance fader ends at the last place that the captain sees.
-- **Review.** First the settlers by age, the fuel cells of the drive and how long they last under way. Then one plate for each people aboard: its icon, name and count (§14.117, §14.98), what it takes from the supplies with their mass, and on a full line how long they last, in game and real time (§14.56). One "Lasts" line when food and water of that people run out together, otherwise one line for the fuel cells or food and one for the water. When Forged are aboard, a sentence says that they use the drive's cells once their own are gone. Then the distance from the yard world, and for a ship stationed there, chosen in a list, the flight time and the fuel needed out of the fuel available. A shortage is written, in amber. A ship that burns nothing reads "None".
+- **Review.** First the ages of Humans and Vess, the fuel cells of the drive and how long they last under way. Then one plate for each people aboard: its icon, name and count (§14.117, §14.98), what it takes from the supplies with their mass, and on a full line how long they last, in game and real time (§14.56). One "Lasts" line when food and water of that people run out together, otherwise one line for the fuel cells or food and one for the water. When Forged are aboard, a sentence says that they use the drive's cells once their own are gone. Then the distance from the yard world, and for a ship stationed there, chosen in a list, the flight time and the fuel needed out of the fuel available. A shortage is written, in amber. A ship that burns nothing reads "None".
 - **Coordinates.** Position and Target of the header show two decimals, like the galaxy panels, for every world that uses this window. The X and Y inputs keep the full value.
 - **Neutral refusal.** "Survey this place first." is the text of the control, word for word, before and after the order. The desk adds nothing to it. The reason of a refused place also stands on the chart, at the bottom right, clear of the keys and of the scale, because the end of the desk is out of view on a small screen; the desk alone announces it.
 - **A stopped course.** The bar of the surface says "Course stopped" beside the navigation key. The desk gives the instant in UTC and the same neutral words, in amber, until the next departure.
@@ -2274,7 +2276,7 @@ Reference captures: `serviceCrew.play.ts`, at 1440 × 900, 1152 × 720 and the p
 ## 14.129 — What makes and what uses each resource (O1.77)
 
 - **Three tabs in Planet stats**, with the pattern of the ship panel (§14.5): Resources, Population, Work. Resources opens first. Survival alarms stay above the tabs, whichever is open. Closed tabs stay mounted, so a typed order survives. The tab row stays in sight while the window scrolls, and a tab opened from far down the page starts at its first line. On a screen lower than 600 px, the height of the bridge on a phone (§7), the header keeps its title and each alarm keeps its name, its stock and flow, and its dates; the rows give the rest. The stock and flow are never hidden: they say why the alarm is there, and without them a stable alarm is an empty card. Left, Right, Home and End move and open; the row is one stop of the Tab key.
-- **Where each block went.** Resources: the ledger, then the storage curve, so that the first rows are in sight when the window opens, on a phone too. Population: census, pyramid, peoples, workshop, illness and births. Work: hands, posts, mean efficiency and the table of buildings.
+- **Where each block went.** Resources: the ledger, then the storage curve, so that the first rows are in sight when the window opens, on a phone too. Population: census, living ages and Forged service, daily movements and forecast, peoples, workshop, illness and births by people. Work: hands, posts, mean efficiency and the table of buildings.
 - **One row for each resource**: specimen, name, stock, made per day, used per day, balance. Made and used never carry a sign, the balance always does. In a narrow panel each figure keeps its own full label under the name. The four figures form two pairs, then a single column when space runs short. Color repeats the sign and never replaces it.
 - **Opening a row** lists sources, then uses, largest first: the building and its recipe, a people, crews and fuel of ships above, automatic repairs of the captain's ships. The service counter gives the corresponding reading for the orders of visitors (§14.156). A stopped building stays in the list with its reason. A run setting at 0% reads **Production paused** on the building panel, in the table of Work, in the ledger and on the inspection screen, and its machinery stands still. A stop the player did not choose is named instead only when it would remain after resuming: deposit dry, storage full, or an ingredient neither in store nor arriving. Short staff and storage braking only slow a shift, so Paused wins over them. An order machined on that line has its own progress and keeps it moving. Several rows can be open at once.
 - **The lines add up as they are printed.** One resource uses one unit and one number of decimals for all its figures, kilograms under one tonne a day. The printed lines are rounded together, by largest remainder, so that their sum is the printed total. A flow smaller than the last decimal reads "under" that decimal, never zero. If a remainder ever appears it is one more line, named "Not explained".
@@ -2696,7 +2698,7 @@ In the population of the planet statistics, each people of the world reads its m
 |---|---|
 | Humans | born; children who become adults (1 in 20); adults who become seniors (1 in 60); seniors who die of age (1 in 30) |
 | Vess | born; children who become adults (1 in 40); adults who become seniors (1 in 100); seniors who die of age (1 in 30) |
-| Forged | built; in service who wear out (1 in 100 with all their spare parts, 1 in 50 with none, none on standby); worn ones overhauled |
+| Forged | total divided between in service and worn out, then wearing out (1 in 100 with all their spare parts, 1 in 50 with none, none on standby), overhauled and built |
 
 - A people with nobody here has no line. Zero is written, never hidden: « 0 born » is the news of a world without housing.
 - The numbers come from the server, from the same functions as the daily census, so that the screen and the next census agree. Deaths from illness, hunger, crowding or unemployment stay where they are and are not mixed with age.
@@ -2707,7 +2709,7 @@ In the population of the planet statistics, each people of the world reads its m
 
 - One group of columns by people present or expected on the world. Five columns: today, 30, 60, 90 and 120 game days. One scale for all the peoples, from zero.
 - One colour by people: Humans `#4f8fe8`, Vess `#2fa37a`, Forged `#d9772f`. Shades of that colour cut the column by age, from the base: adults, children, seniors; Forged in service, then worn out. A gap separates the parts. The key names the shades in words.
-- The total stands above each column. One sentence gives the total of the world today and in 120 days.
+- The total stands above each column. A sentence gives the total of the world today and in 120 days. A separate reading follows those in service among the Forged (§14.180).
 - The graph says under which conditions it holds: today's births, supplies, housing and staff continue. It is a forecast, not a promise.
 - The server computes it by repeating the daily census functions on a copy of the world, without writing anything. No second formula on the screen.
 - A column answers the pointer, the finger and the keyboard: it opens its figures by age. A table with the same figures is available to screen readers.
@@ -3151,3 +3153,26 @@ height of its own. The page scrolls. All its tabs share this rule.
 Use the same picture and translated terms in Comms. Long names wrap and
 controls reflow with the available width. Check keyboard, touch and both
 languages at 1440, 1152 and 390 pixels.
+
+### 14.180 · The Forged in service and worn out (O5.39)
+
+Read the total first. One bar divides it between **in service** (including
+standby) and **worn out** (hatched). Write both names and counts. Keep up
+to three decimals in thousands and assign the remainder to the worn part.
+Use the same reading on the world, in Population, in the age movements,
+on passenger lists and in the quarters of a mobile world. A sleeping
+Forged can wake with supplies. A worn one needs an overhaul.
+
+The day gives wear, overhauls and construction separately. Say how long
+service would last at the same **number** lost each day. Give no deadline
+if service holds or has already ended. In the graph each date recalculates
+wear on the remaining hands. A column, its spoken name and its table row
+give the same total first and the same two counts. Today is readable before
+a selection. Click, tap or Enter shows another day. Births name Humans,
+Vess and zero Forged. The workshop overhauls and builds.
+
+At a worn share of 40 % [TUNE], one steady amber notice in the open
+population reading states the worn share and points to the workshop or its available plan. It sends
+no order. It clears when overhauls cover wear. No repeat message, sound
+or colour-only warning. Use the existing desk type, lamps and 44 px keys.
+Wrap the words and stack the groups on a narrow desk.

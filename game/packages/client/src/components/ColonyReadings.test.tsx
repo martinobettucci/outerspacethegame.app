@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
+/** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -19,6 +21,7 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { PlanetBuilding, PlanetDetail } from '../api';
+import { LastDeparture } from './LastDeparture';
 import { airTime } from '../broadcast/copy';
 import { CustodyArchive } from '../custody/CustodyArchive';
 import { Observation } from '../diplomacy/Report';
@@ -122,7 +125,8 @@ describe('planet ledger', () => {
   });
 
   it('keeps the decimals of a rate', () => {
-    expect(ledger('en')).toContain('1.3k /day');
+    expect(ledger('en')).toContain('1.26k /day');
+    expect(ledger('fr')).toContain('1,26k');
   });
 
   it('reads kilograms where a tonne would round to nothing', () => {
@@ -337,4 +341,46 @@ describe('the percent sign on a screen', () => {
     expect(raw('fr')).toContain('u = 70\u00a0%');
     for (const lang of ['en', 'fr'] as const) expect(raw(lang)).not.toMatch(/\$\s?%/);
   });
+});
+
+describe('Forged in Planet stats', () => {
+  function mixed(overhauled = 0) {
+    const home = world();
+    home.ageForecast.movements.forged = { worn: 0.223, overhauled, built: 0 };
+    home.ageForecast.movements.human.born = 1;
+    home.ageForecast.movements.vess.born = 0.26;
+    home.peoples.counts.forged = { children: 0, actives: 22, seniors: 32 };
+    home.peoples.forged = { awake: 22, standby: 0, awakeShare: 1, maintained: 1 };
+    for (const point of home.ageForecast.points) {
+      point.residents.forged = { children: 0, actives: 22.3, seniors: 31.7 };
+      point.residents.human = { children: 90, actives: 167.4, seniors: 32.3 };
+    }
+    return { ...home };
+  }
+  it.each(['en', 'fr'] as const)('separates the pyramid, wear, standby and births · %s', lang => {
+    const html = ledger(lang, mixed());
+    const words = (s: string) => s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+    const pyramid = words(html.split('data-testid="population-pyramid"')[1]!.split('</article>')[0]!);
+    expect(pyramid).toMatch(lang === 'fr' ? /Humains et Vess.*Seniors 32k/ : /Humans and Vess.*Seniors 32k/);
+    expect(pyramid).toMatch(lang === 'fr' ? /Forgés.*Total 54k.*En service 22,3k.*Usés 31,7k/ : /Forged.*Total 54k.*In service 22.3k.*Worn out 31.7k/);
+    const births = words(html.split('data-testid="birth-split"')[1]!.split('</article>')[0]!);
+    expect(births).toMatch(lang === 'fr' ? /Humains 1k.*Vess 0,26k.*Forgés 0/ : /Humans 1k.*Vess 0.26k.*Forged 0/);
+    expect(html.match(/data-testid="forged-warning"/g)).toHaveLength(1);
+    expect(html).not.toContain('data-testid="go-workshop"');
+    expect(html).not.toContain('role="alert"');
+  });
+  it('clears the notice and deadline when the crew catches up, even at a high worn share', () => {
+    const html = ledger('en', mixed(4));
+    expect(html).not.toContain('data-testid="forged-warning"');
+    expect(html).not.toContain('100 d in game');
+    expect(html).toContain('No net loss');
+    expect(ledger('fr', mixed(4))).toContain('Aucune perte nette');
+  });
+});
+
+it('separates the living and the two Forged states in the last departure review', () => {
+  const html = show(<LastDeparture name="Home" crew={{ children: 1, actives: 17, seniors: 8 }}
+    forged={{ actives: 10, seniors: 5 }} valid busy={false} cancel={() => {}} confirm={() => {}} />)
+    .replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  expect(html).toMatch(/1k children · 7k working adults · 3k seniors.*Forged.*Total 15k.*In service 10k.*Worn out 5k/);
 });

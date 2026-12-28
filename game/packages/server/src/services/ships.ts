@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
@@ -164,7 +165,7 @@ import { carrierWorkOrders,listWorkOrders,createWorkOrder, pickL3Factory } from 
 import { batchProcessRunning } from './conversions.js';
 import { CommandError, worldLevelCap } from './planets.js';
 
-import { shiftAboard } from './crusaderShift.js';
+import { readAboard } from './crusaderShift.js';
 
 /** Whole residents of a mobile world by people. */
 function mobileCensus(pop: Record<string, unknown>): Record<People, number> {
@@ -230,6 +231,7 @@ export interface ShipView {
     items: Record<string, number>;
     pop: { children: number; actives: number; seniors: number } | null;
     shift: Record<People, number> | null;
+    forgedCensus: ReturnType<typeof readAboard>['forgedCensus'];
     /** Residents of the mobile world by people. */
     peoples: Record<People, number> | null;
   } & CrusaderWorkshops | null;
@@ -664,7 +666,7 @@ export async function fleet(
             ledger: ledgers.get(r.id)!,
             stock: aboard.get(r.id)?.colony?.stock ?? r.crusader_stock ?? {},
             items: (r.crusader_items ?? {}) as Record<string, number>,
-            shift: shiftAboard(r.crusader_pop, r.crusader_stock),
+            ...readAboard(r.crusader_pop, r.crusader_stock),
             peoples: r.crusader_pop ? mobileCensus(r.crusader_pop) : null,
             pop: r.crusader_pop
               ? {

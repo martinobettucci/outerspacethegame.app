@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -34,8 +35,8 @@ export interface ColonyPeoples {
   counts: Record<People, Pyramid>;
   /** Whole people of each people who can board now. */
   boardable: Record<People, Pyramid>;
-  /** Forged in service and on standby. Worn ones are `counts.forged.seniors`. */
-  forged: { awake: number; standby: number; maintained: number };
+  /** Whole crews and exact share awake among those in service. */
+  forged: { awake: number; standby: number; awakeShare: number; maintained: number };
   /** What each people eats: real meals a day, and the tonnes of each food. */
   table: { served: Meals; eaten: Plates };
   /** Tonnes per day. */
@@ -105,7 +106,7 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
     trades: snap.trades, school,
     counts,
     boardable: { human: floors(residents.human), forged: floors(residents.forged), vess: floors(residents.vess) },
-    forged: { awake: counts.forged.actives - standby, standby, maintained: rates.maintained },
+    forged: { awake: counts.forged.actives - standby, standby, awakeShare: rates.forgedAwake, maintained: rates.maintained },
     table: { served: rates.popConsumption.meals, eaten: rates.eaten },
     needs,
     next: first ? { supply: first.supply, at: new Date(first.atMs).toISOString(), now: first.atMs <= nowMs } : null,

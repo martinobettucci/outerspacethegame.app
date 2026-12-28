@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
+/** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_SYSTEM_APP.md §14.104 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -123,7 +125,9 @@ test('Protect residual residents or review and commit the last sailing from Drax
   const receipt = /(\b0|\d[\d,]*k) children · (\b0|\d[\d,]*k) working adults · (\b0|\d[\d,]*k) seniors/;
   await expect(ledger).toContainText(receipt);
   const [children = NaN, adults = NaN, seniors = NaN] = (await ledger.innerText()).match(receipt)!.slice(1).map(count);
-  expect(children + adults + seniors).toBe(lastCount);
+  const split = ledger.getByTestId('forged-split');
+  const forged = await split.count() ? count(await split.locator('.forged-total strong').innerText()) : 0;
+  expect(children + adults + seniors + forged).toBe(lastCount);
   const manifest = 'C ' + heads(children) + ', A ' + heads(adults) + ', S ' + heads(seniors);
   console.info('Passenger manifest', lastCount, manifest);
   await expect(button('Keep the colony', ledger)).toBeFocused();
