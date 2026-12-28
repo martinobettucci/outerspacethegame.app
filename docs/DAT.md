@@ -4287,34 +4287,7 @@ a stop on the demonstration flight. Both captains fuel their first hauler
 at their home port. An answered announcement opens the channel, its author
 withdraws the notice, and neither side has signed a meeting.
 
-## 14.185 — A crew for the generic mine (O5.41)
-
-Keep one level 3 post through conversion (§14.153). In `computeRates`
-use `industryEfficiency` once with the unrounded share at work (§14.173).
-Only ordinary extraction of a missing material uses the flat single-trace
-option. Multiply the generic base by the same bell as a worked seam, the
-run fraction and the common storage brake. Report twelve gross lines,
-their sum as effective batches and `no_team` with no hands. With a team
-the ceiling is 24 T per game day. No deposit, training or other production
-bonus enters this basket. Local consumers, power accounts, paid works,
-storage edges and projections read the same settlement.
-
-For the comparison change only the recipe in the current shift and settle
-again. Keep the assigned crew. Read attendance separately from each
-settlement, since silicon supplied to a cell plant can wake workers on
-standby. Show the recommendation and the output with that attendance.
-A paid conversion can open empty. The owner index distinguishes `generic_mine` from `mine`. The surface alert opens the
-crew field even when oxygen is plentiful. A shortage also names this
-source. Only confirmed output drives the arm, drum, lamps and sound.
-
-At migration 163 take one universe instant under the timeline lock
-(SCHEMA §163). On open owned worlds with active generic mines, settle
-the saved rates through this instant before replacing them and their
-next events. Keep the roster unchanged, including empty posts. A sealed
-world keeps its clock until wake-up. A conversion in progress uses the
-same rule at delivery.
-
-### 14.184 Five factories opened (O1.91, O1.94)
+## 14.184 Five factories opened (O1.91, O1.94)
 
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 
@@ -4387,3 +4360,29 @@ A yard that is held or stopped sends nothing. `factoryCost.test.ts` keeps these 
 
 The files `oreConveyor.ts`, `retortBank.ts`, `assemblerLine.ts` and `deuteriumLoop.ts` stay in `machinery/` with their own tests. No building uses them.
 
+## 14.185 — A crew for the generic mine (O5.41)
+
+Keep one level 3 post through conversion (§14.153). In `computeRates`
+use `industryEfficiency` once with the unrounded share at work (§14.173).
+Only ordinary extraction of a missing material uses the flat single-trace
+option. Multiply the generic base by the same bell as a worked seam, the
+run fraction and the common storage brake. Report twelve gross lines,
+their sum as effective batches and `no_team` with no hands. With a team
+the ceiling is 24 T per game day. No deposit, training or other production
+bonus enters this basket. Local consumers, power accounts, paid works,
+storage edges and projections read the same settlement.
+
+For the comparison change only the recipe in the current shift and settle
+again. Keep the assigned crew. Read attendance separately from each
+settlement, since silicon supplied to a cell plant can wake workers on
+standby. Show the recommendation and the output with that attendance.
+A paid conversion can open empty. The owner index distinguishes `generic_mine` from `mine`. The surface alert opens the
+crew field even when oxygen is plentiful. A shortage also names this
+source. Only confirmed output drives the arm, drum, lamps and sound.
+
+At migration 163 take one universe instant under the timeline lock
+(SCHEMA §163). On open owned worlds with active generic mines, settle
+the saved rates through this instant before replacing them and their
+next events. Keep the roster unchanged, including empty posts. A sealed
+world keeps its clock until wake-up. A conversion in progress uses the
+same rule at delivery.
