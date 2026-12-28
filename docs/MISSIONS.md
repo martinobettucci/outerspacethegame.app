@@ -24,7 +24,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/artificial-land-u/MISSION.md` | `artificial-land` (O5.40, terre artificielle et plans étrangers) | livrée, à intégrer |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/exchange-table-u/MISSION.md` | `exchange-table` (O3.16, la table d’échange entre deux capitaines) | livrée, six visites passées, refusée à l’image : reprise par clear-table |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/meeting-attack-u/MISSION.md` | `meeting-attack` (O3.17, attaquer l’autre flotte à une rencontre), base e4bd8521 (table d’échange à publier) | livrée le 28/12 à 21 h 58, à intégrer : base et visites à jouer |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/near-sound-u/MISSION.md` | `near-sound` (O1.91 et O1.59, le four s’entend sur la carte, l’ardoise du dépôt) ; pas de gratuit : mesures et essais à lancer dans une copie du dépôt | livrée et fondue dans repo3, visites à jouer après O1.107 |
@@ -317,6 +316,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `oc-follow-name` (O1.98) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 5 min | 0 | acceptée sans retouche |
 | 28/12 | `oc-low-pace` (O1.59) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 3 min | 0 | acceptée sans retouche |
 | 28/12 | `water-room` (O1.59) | Opus 5.6 | forfait Claude | 61 min, puis reprise de 152 min | forfait | acceptée, visite retouchée à l’intégration |
+| 28/12 | `artificial-land` (O5.40) | Opus 5.6 | forfait | 86 min | forfait | retouchée : informations répétées dans les revues et le lecteur de plans |
 
 ## Preuves du coordinateur
 
