@@ -1657,7 +1657,7 @@ buildings (HP §6) only (canon).
 
 ### 10.4 Junk fields
 Dump/kill drops junk at site: hazard **15 HP per 30 T** in a 0.5 pc cell,
-**max 1 field per cell**, **decay 10%/day**, dump limit 5/day/ship [TUNE];
+**max 1 field per cell**, **decay 10%/day** (1.5 % once O4.26 is built, owner, 2026-12-28), dump limit 5/day/ship [TUNE] (dumped cargo leaves no debris once O4.26 is built);
 attribution readable at telescope L3; **no-dump zone: 50 pc around any
 only-planet starter** [TUNE]. Black holes accept dumps with zero consequence
 (canon). Collectable (§8.8).

@@ -3422,3 +3422,30 @@ Owner request, 2026-12-28 22:47. Every building with a crew uses one control.
   moves the slider and orders nothing. The usual order button applies it.
 - Past the mark stays allowed. The curve and the forecast show what it does.
 - A building whose crew changes nothing has no mark and no button.
+
+### 14.192 Search and filter in the technology tree (O1.109)
+
+> @spec docs/BACKLOG.md#O1-109 | docs/MANUAL_PLAN.md §10.170
+
+Owner request, 2026-12-28 23:15: search and filter the tree by kind.
+
+- One line above the chart: a search field, then the kinds as keys with their
+  icon and their number: buildings, units, accessories, studies. Several kinds
+  can be held together. None held means all.
+- The legend of the states is the second filter: a press on « Can be studied »
+  keeps only these keys. No other list of states is added.
+- The search reads the name and the sentence of purpose, without accents or
+  capitals. It adds up with the held keys.
+- The chart keeps its columns and closes up: what does not match leaves, so the
+  results are read without scrolling through the rest. The building that makes
+  a found accessory stays, dimmed, because the accessory hangs under it. The
+  links join only the keys that stay.
+- The first result is not opened by itself. The open sheet stays open even
+  when its key leaves the chart.
+- Nothing found: one sentence and a key that clears everything. The same cross
+  clears the search field.
+- The search is kept while the window is open and nowhere else.
+- On a phone the kinds are icons with their number, the search has its own line,
+  and the chart keeps at least half of the height.
+- The sentence that describes the window (« a deterministic map… ») and the
+  tier note of the toolbar leave: they take the room and explain nothing.
