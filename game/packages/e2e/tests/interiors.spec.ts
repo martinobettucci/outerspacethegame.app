@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §§14.77, 14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
 /** Both rooms, seen from the side, against the server's own reading: empty, then full, the same hull
@@ -6,6 +8,7 @@
 import { GEAR, ROOM_FILES, fileSources } from '@atg/shared';
 import { expect, test, type Page } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { tabTo } from '../proof/tabTo.js';
 import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
@@ -15,7 +18,7 @@ type Detail = {
 };
 const detail = async (page: Page, id: string) => (await (await page.request.get('/api/planets/' + id)).json()) as Detail;
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true });
-const room = (page: Page, name: 'spaceport' | 'warehouse') => page.getByRole('region', { name: 'Inside the ' + name, exact: true });
+const room = (page: Page, name: 'spaceport' | 'warehouse' | 'depot') => page.getByRole('region', { name: 'Inside the ' + name, exact: true });
 
 /** Counts what reaches the graphics card, per picture that holds a drawing. */
 function meter() {
@@ -334,4 +337,55 @@ test('interiors: a scene that does not load leaves the list and the game, then c
   await expect(sign.or(again).first()).toBeAttached({ timeout: 40_000 });
   if (await again.isVisible()) await again.click();
   await expect(sign).toBeAttached({ timeout: 40_000 });
+});
+
+test('interiors: reading a depot does not spend, and a delivery updates the open room', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.addInitScript(meter);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const email = pickEmailByDna('e2e-inside-depot-' + runId, (dna) => (dna.maxLevel.get('depot') ?? 0) >= 2, 0);
+  const world = await registerSovereign(page, email, 'Weigher');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('group', { name: 'Planets', exact: true })
+    .getByRole('button').first().click();
+  const board = await boardHelpers(page, world);
+  await board.placeCard('depot', board.tilePx(0));
+  const site = async () => (await detail(page, world)).buildings.find(b => b.key === 'depot');
+  await expect.poll(async () => (await site())?.status, { timeout: 60_000 }).toBe('active');
+  await board.openPanel(board.tilePx(0), /^depot$/i);
+  const key = button(page, 'Go inside'), inside = room(page, 'depot');
+  const before = await living(page);
+  await key.click();
+  const level = inside.getByRole('button', { name: /^Level plate/ });
+  await expect(level).toBeAttached({ timeout: 45_000 });
+  await tabTo(level);
+  await page.keyboard.press('Enter');
+  const upgrade = board.panel.getByRole('button', { name: 'Level up → L2' });
+  await expect(upgrade).toBeFocused();
+  await expect(upgrade).toBeInViewport();
+  await expect(page.getByTestId('spend-review')).toHaveCount(0);
+  await shot(page, 'room-depot-level');
+  await button(page, 'Fold the panel').click();
+  const gold = inside.getByRole('button', { name: /^Gold ·/ });
+  await tabTo(gold);
+  await expect(inside.locator('.room-tag')).toContainText('Gold');
+  const previous = await gold.getAttribute('aria-label');
+  const canvas = inside.locator('canvas').first(), handle = (await canvas.elementHandle())!;
+  // Only this technical fixture brings stock. The played visits use the existing supply.
+  const delivery = await page.request.post('/api/test/grant', { data: { planetId: world, resource: 'gold', tons: 17 } });
+  expect(delivery.ok()).toBe(true);
+  await expect(gold).not.toHaveAttribute('aria-label', previous!, { timeout: 30_000 });
+  await expect(gold).toBeFocused();
+  expect(await canvas.evaluate((el, original) => el === original, handle)).toBe(true);
+  await handle.dispose();
+  await page.keyboard.press('Enter');
+  const monitor = page.getByRole('dialog', { name: 'Stock inspection' });
+  await expect(monitor.getByRole('heading', { name: 'Gold', exact: true })).toBeVisible();
+  await shot(page, 'room-depot-gold');
+  await page.keyboard.press('Escape');
+  await expect(monitor).toHaveCount(0);
+  await expect(inside).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(key).toBeFocused();
+  await expect.poll(() => living(page)).toBe(before);
+  expect(await site()).toMatchObject({ status: 'active', level: 1 });
 });

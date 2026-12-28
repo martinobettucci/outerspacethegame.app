@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 # Animation direction · O1 / O4 / O6
 
 This register records the owner's requested direction and the gestures of
@@ -209,6 +210,8 @@ O1.78. These rules serve every room seen from the side (DESIGN_SYSTEM_APP §14.1
 **Hands.** The hand is placed first, on the handle, the rim, the edge or the rail. The two bones of the arm follow. Before it takes a thing a hand comes over its edge or round its side. Fingers close when the thing is reached and open before the hand goes.
 
 **Loads.** A small case is one object. It lies on a stand, is lifted with bent knees, travels against the body, goes up above a rail or a knee when it must, and is set down. The forks slide under a pallet, take its weight, rise, and carry it low. The crane comes down on its load, locks, takes the rope tight, then rises. Every load comes back by the same way before the round ends.
+
+**Weighing in the depot (O1.59).** A sealed lot rolls from the loading end to the scale. The rollers turn with it and stop before the lifting head comes down. The head meets the lot before the ropes draw tight. The lot hangs for the reading, returns to the rollers and travels back only after the head clears it. The weighing vessel stays on its supports when empty. Without goods the line stops where it stands, even between two movements. Weighing never changes the ledger.
 
 **Weight.** A machine gains and loses its speed over half a metre, and stops before it changes direction. It turns around its fixed axle and its other wheels steer. A walker slows before a stop and turns before leaving in a new direction. In a sharp corner they stop and turn on the spot. The crane swings its load a little when it starts and when it stops.
 

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 # ASSET PIPELINE — geometry, materials, stills and recordings
 
 > The contract between game design, artists and the engine. The game is drawn
@@ -454,7 +455,7 @@ The height comes from the colour: `node game/scripts/tileMaps.mjs IN OUT_DIR NAM
 
 A light grey picture takes its colour from the part. A new picture enters in the same way: its file here, its name and the size of its tile in `recipes`.
 
-**Weight of a room**, the figures of DESIGN_SYSTEM_APP §14.115: at most 12 painted pictures of its own and 3 MB, 36 pictures and 21 MB with the plates shared with the whole game, 1,024 px for the side of a picture and 1,536 px for a sky, 300 drawn parts, 2.2 million triangles and 250 MB of shapes in the whole room, 300 draw calls and 1.5 million triangles in one picture. The first picture comes within 1.5 s with an empty cache and 0.5 s when the room was opened before, and nothing holds the page more than 100 ms. `rooms.test.ts` weighs every room, full. Today the warehouse asks for 10 pictures of its own and 2.3 MB, the spaceport for 11 and 2.7 MB; both take about 20 MB with the shared plates, of which the colony has already brought most.
+**Weight of a room**, the figures of DESIGN_SYSTEM_APP §14.115: at most 12 painted pictures of its own and 3 MB, 36 pictures and 21 MB with the plates shared with the whole game, 1,024 px for the side of a picture and 1,536 px for a sky, 300 drawn parts, 2.2 million triangles and 250 MB of shapes in the whole room, 300 draw calls and 1.5 million triangles in one picture. The first picture comes within 1.5 s with an empty cache and 0.5 s when the room was opened before, and nothing holds the page more than 100 ms. `rooms.test.ts` weighs every room, full. The warehouse asks for 10 pictures of its own and 2.3 MB, the spaceport for 11 and 2.7 MB. Each takes about 20 MB with the shared plates. The depot uses 9 pictures of its own (2,144,884 bytes) and 23 with the shared plates (16,900,438 bytes). The colony brings most of them before a visit.
 
 The page decodes these pictures away from its main thread, already upright, and frees the decoded copy once it is on the card (`decodedPicture.ts`).
 
@@ -502,6 +503,8 @@ in `game/packages/client/public/audio/room/`. The build reads the pairs.
 Dry close recordings, almost no room, no music, no voice unless asked, no other
 machine behind. 48 kHz, stereo with the sound in the middle. The game adds
 place, distance and level.
+
+**Depot (O1.59).** The building, winch, locks, people and keyboards use the existing recordings. The roller conveyor still needs a dry loop of geared steel rollers under a sealed lot, recorded from 3 m, −24 LUFS. The mechanical scale needs a short settling click at the end of the lift, three takes from 2 m, −20 dB peak. Until these exist the rollers and indicator stay silent. The existing surface plates and skies cover the room.
 
 **Loops**, 10 to 12 seconds each, even from end to end, with no event that the
 ear would recognise when it comes back. The game welds the join, starts and stops

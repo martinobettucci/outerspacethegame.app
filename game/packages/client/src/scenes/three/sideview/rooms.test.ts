@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ASSET_PIPELINE.md §10.15 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ASSET_PIPELINE.md §10.15 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ASSET_PIPELINE.md §10.15 | docs/DAT.md §14.96 */
 /** @verifies docs/BACKLOG.md#O1-76 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ASSET_PIPELINE.md §10.15 | docs/DAT.md §14.96 */
 /** Every room of the list, full, at its lowest and highest level, built outside a browser and weighed. */
@@ -9,6 +11,7 @@ import type { ShipView } from '../../../api';
 import { roomPlan, type RoomKey, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 import { budget, rooms } from './rooms';
+import { sampleRoom } from './sampleRoom';
 
 const asked = new Set<string>();
 vi.mock('../decodedPicture', () => ({
@@ -26,6 +29,7 @@ afterAll(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 const sizes = ['s', 'm', 'l'] as const, kinds: Record<HullSize, UnitKey> = { s: 'turret_light', m: 'tank_ground', l: 'turret_heavy' };
 /** The heaviest reading: every place taken, and as many different articles as the shelves can hold. */
 function full(key: RoomKey, level: number) {
+  if (key === 'depot') return sampleRoom(key, level, 1);
   const hull = (id: string, hullSize: HullSize, i: number) => ({ id, name: id, hullCategory: (['cargo', 'civil', 'combat'] as const)[i % 3], hullSize, upgrades: { engine: 2 }, accessories: [], engineType: 'cold', probeLevel: 0, status: 'docked' }) as unknown as ShipView;
   const building = { id: 'a', key, level, status: 'active', upgradeTo: null, workforce: 100, workforceOptimal: 100 } as RoomState['building'];
   const capacity = { s: WAREHOUSE_L1_CAPACITY.s * level, m: WAREHOUSE_L1_CAPACITY.m * level, l: WAREHOUSE_L1_CAPACITY.l * level };

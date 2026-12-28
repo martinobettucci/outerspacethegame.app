@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -483,7 +484,7 @@ export function BuildingPanel({
         </button>
       </header>
 
-      {interior&&<RoomKey interior={interior}/>}
+      <RoomKey interior={interior} />
       {building.condition&&<BuildingCondition key={building.condition.revision} site={building.condition}
         building={building} scale={scale} ore={ore} blocked={repairBlocked} onRepair={onRepair} onLocate={onLocate}
         notice={<FirstMineNotice world={world} oreT={building.condition.repairOre}/>}/>}
@@ -1522,6 +1523,7 @@ export function BuildingPanel({
         {!generic && <button
           type="button"
           className="ls-button ls-button--violet"
+          data-room-desk="level"
           aria-describedby="level-first-mine"
           onClick={onLevelUp}
           disabled={!canLevelUp}

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/AUDIO_PLAN.md §13 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { describe, expect, it } from 'vitest';
 import { siteVoices } from '../audio/locations';
@@ -6,10 +8,11 @@ import { LOW, roomTone } from './useRoomSound';
 
 const at = { x: 0, y: 0, selected: false };
 describe('the sound of the building itself', () => {
-  it('is the voice of the colony by the same name, low', () => {
-    const site = specimen('warehouse', 'temperate', null, 2, 1), [own] = siteVoices(site.building, true, site.load, false, at, at, 0, 1).sources;
-    expect(roomTone(site, true, 0)).toMatchObject({ id: own!.id, clip: 'warehouse', rate: own!.rate });
+  it.each(['depot', 'warehouse'] as const)('is the voice of the %s on the colony, low', (key) => {
+    const site = specimen(key, 'temperate', null, 2, 1), [own] = siteVoices(site.building, true, site.load, false, at, at, 0, 1).sources;
+    expect(roomTone(site, true, 0)).toMatchObject({ id: own!.id, clip: key, rate: own!.rate });
     expect(roomTone(site, true, 0).power).toBeCloseTo(own!.power * LOW);
+    expect(roomTone(site, false, 0).power).toBe(0);
   });
   it('stops with the service and is softer after damage', () => {
     const site = specimen('spaceport', 'cold', null, 2, 1), normal = roomTone(site, true, 0).power;

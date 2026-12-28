@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §14 | docs/ANIMATION.md §8 | docs/DAT.md §§14.77, 14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import * as T from 'three';
 import { crewShown, type RoomPlan } from '../../../interior/roomPlan';
@@ -170,7 +171,7 @@ function gallery(k: Kit, plates: Plates, on: number, H: number) {
 /** Sky behind the great doors. A painted sky of `generated/interiors` replaces a night view here. */
 export const skies = (climate: RoomPlan['climate'], evening: boolean) => `interiors/sky-${climate}-${evening ? 'dusk' : 'day'}`;
 /** Sky of the world outside, painted for its climate. */
-function vista(m: Stage['matter'], L: number, D: number, { climate, evening }: Pick<Stage, 'climate' | 'evening'>) {
+export function vista(m: Stage['matter'], L: number, D: number, { climate, evening }: Pick<Stage, 'climate' | 'evening'>) {
   // The horizon of the picture lies on its lower third and stands at eye height: only the sky is used.
   const w = L + 110, h = 34, picture = (h / 0.66) * 1.5;
   const mat = new T.ShaderMaterial({

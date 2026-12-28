@@ -1,11 +1,14 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 */
 /** @verifies docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { describe, expect, it } from 'vitest';
+import { depotRoom } from './depotPlan';
 import { PERSON } from './people';
 import { portRoom, storeRoom } from './sidePlan';
 import { FOV, SideView } from './view';
 
-const rooms = [1, 2, 3].flatMap((n) => [portRoom(n), storeRoom(n)]);
+const rooms = [1, 2, 3].flatMap((n) => [portRoom(n), storeRoom(n), depotRoom(n)]);
 const screens = [[1440, 900], [1152, 720], [700, 720], [390, 844], [844, 390]] as const;
 const open = (room: (typeof rooms)[number], [w, h]: readonly [number, number]) => { const v = new SideView(room, 20); v.resize(w, h); return v; };
 /** Height in pixels of somebody at the back of the work lane. */

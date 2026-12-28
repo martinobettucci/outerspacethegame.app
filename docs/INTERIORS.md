@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 # Interiors
 
 `@spec` docs/BACKLOG.md#O1-59, #O1-82, #O1-83, #O1-84. Look and rules: DESIGN_SYSTEM_APP §14.115. Facts of each building: the rule of its own chapter.
@@ -12,7 +13,7 @@ Owner rule, 2026-12-26: **everything can be visited**: every building, hull, dom
 4. **Heard.** Spatial sound that follows the screen.
 5. **Its own.** One composition for each row below, not a room with other furniture.
 6. **Private.** An interior shows only what its captain may already read. A visitor learns nothing more.
-7. **The same way in everywhere.** The key « Go inside » at the top of the panel of the thing.
+7. **The same way in everywhere.** The key « Go inside » at the top of its panel. Until the room opens, a single line says so there.
 
 How to build one, step by step: [« To add a room »](DESIGN_SYSTEM_APP.md#to-add-a-room) in DESIGN_SYSTEM_APP §14.115. The first two rooms, `spaceport` and `warehouse`, were made that way.
 
@@ -22,7 +23,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 
 | # | Key in the code | What is inside | Unit | State |
 |---|---|---|---|---|
-| 1 | `waterworks` | Water plant | O1.59 | to do, second |
+| 1 | `waterworks` | Water plant | O1.59 | next |
 | 2 | `spaceport` | Spaceport | O1.59 | served with all room recordings, listening and full campaign open |
 | 3 | `warehouse` | Warehouse | O1.59 | served with all room recordings, listening and full campaign open |
 | 4 | `residential` | Residential: homes and shared floors, by age group | O1.59 | to do |
@@ -32,7 +33,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 8 | `refinery` | Refinery | O1.59 | to do |
 | 9 | `crystal_extractor` | Crystal extractor | O1.59 | to do |
 | 10 | `fuelcell_plant` | Fuelcell plant | O1.59 | to do |
-| 11 | `depot` | Depot | O1.59 | next |
+| 11 | `depot` | Depot · bulk silos, bins, tanks, weighing and loading | O1.59 | served, awaiting played visit, film, listening and campaign |
 | 12 | `workshop` | Workshop | O1.59 | to do |
 | 13 | `market` | Market | O1.59 | to do |
 | 14 | `clinic` | Clinic | O1.59 | to do |
@@ -97,6 +98,6 @@ With the real crew, cargo, fuel, equipment and damage. In flight, at berth, and 
 
 ## Count
 
-55 interiors: 2 served, 53 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
+55 interiors: 3 served, 52 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.

@@ -1,10 +1,17 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 import type { Desk, RoomKey } from '../interior/roomPlan';
 
 const en = {
   enter: 'Go inside',
+  unavailable: 'This building is not open for visits yet.',
+  sharedDepot: 'All depots on this world show the same stock.',
+  unstaffed: 'No one is on duty here.',
+  free: (mass: string) => `${mass} free`,
+  excess: (mass: string) => `${mass} over capacity`,
+  openingStock: 'Opening stock inspection…',
   leave: 'Back to the colony',
-  inside: { spaceport: 'Inside the spaceport', warehouse: 'Inside the warehouse' } as Record<RoomKey, string>,
+  inside: { spaceport: 'Inside the spaceport', warehouse: 'Inside the warehouse', depot: 'Inside the depot' } as Record<RoomKey, string>,
   fold: 'Fold the panel',
   unfold: 'Show the panel',
   objects: 'Objects in this room',
@@ -31,6 +38,8 @@ const en = {
     press: 'Plan press: transferable plans',
     shift: 'Duty board: service crew',
     store: 'Reserve desk: whole warehouse',
+    scale: 'Scales · colony storage',
+    level: 'Level plate · view upgrade',
   } as Record<Desk, string>,
   bank: (size: string, stored: number, capacity: number) => `Size ${size} bays: ${stored} stored, ${capacity} places`,
   itemBank: (stored: number, capacity: number) => `Articles: ${stored} stored, ${capacity} places`,
@@ -51,8 +60,14 @@ const en = {
 };
 const fr: typeof en = {
   enter: 'Entrer',
+  unavailable: 'L’intérieur ne se visite pas encore.',
+  sharedDepot: 'Tous les dépôts de ce monde montrent le même stock.',
+  unstaffed: 'Personne n’est de service ici.',
+  free: (mass) => `${mass} libres`,
+  excess: (mass) => `${mass} en excédent`,
+  openingStock: 'Ouverture de l’inspection des stocks…',
   leave: 'Retour à la colonie',
-  inside: { spaceport: 'Dans le spatioport', warehouse: 'Dans l’entrepôt' },
+  inside: { spaceport: 'Dans le spatioport', warehouse: 'Dans l’entrepôt', depot: 'Dans le dépôt' },
   fold: 'Replier le panneau',
   unfold: 'Afficher le panneau',
   objects: 'Objets de la pièce',
@@ -79,6 +94,8 @@ const fr: typeof en = {
     press: 'Presse à plans : plans transférables',
     shift: 'Tableau de service : équipe de service',
     store: 'Comptoir de la réserve : tout l’entrepôt',
+    scale: 'Balance · stockage de la colonie',
+    level: 'Plaque de niveau · voir l’amélioration',
   },
   bank: (size, stored, capacity) => `Baies de taille ${size} : ${stored} en réserve, ${capacity} places`,
   itemBank: (stored, capacity) => `Articles : ${stored} en réserve, ${capacity} places`,

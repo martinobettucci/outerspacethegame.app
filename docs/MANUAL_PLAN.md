@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # MANUAL / CODEX — plan & architecture (player-facing help)
 
@@ -864,9 +865,9 @@ instrument gives the share or the reserve. It names no particular star, no
 figure of a star and no coming event. The star panel reads « UNSTABLE — the star
 is flaring. Evacuate. » / « INSTABLE — l’étoile est en éruption. Évacuez. ».
 
-## 10.94 — Inside the spaceport and the warehouse (O1.58, O1.76, O1.78)
+## 10.94 — Inside the spaceport, warehouse and depot (O1.58, O1.59, O1.76, O1.78)
 
-The buildings chapter says, in both languages, how to go inside, what appears while the room opens and that one can go back meanwhile, that the building is seen from the side, what each room shows, how to go along it, what selecting each kind of object opens, how to come back, and that nobody else can go in. The largest crew is read live. The help mark beside « Go inside » opens this paragraph. Only the two buildings that have a room are named. Its last sentences say what the ear learns: the building hums while it is served, softer when it is damaged and not at all without a crew, and a hull or a crane is heard from its own place. Steps sound different on concrete and steel. Carts, loads, keys and murmurs follow the work in the room and use the Machines setting.
+The buildings chapter says, in both languages, how to go inside, what appears while the room opens and that one can go back meanwhile, that the building is seen from the side, what each room shows, how to go along it, what selecting each kind of object opens, how to come back, and that nobody else can go in. The largest crew is read live. The help mark beside « Go inside » opens this paragraph. It names the rooms that open and the line shown while an interior is missing. In the depot it explains the shared stock, the sight glasses, free room and market pools, how to inspect a product and where the scale, crew and level controls lead. Its last sentences say what the ear learns: the building hums while it is served, softer when it is damaged and not at all without a crew, and a hull or a crane is heard from its own place. Steps sound different on concrete and steel. Carts, loads, keys and murmurs follow the work in the room and use the Machines setting.
 
 ## 10.95 — Waits and failures (O1.66)
 

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
@@ -231,7 +232,7 @@ export function ItemTile({
   );
 }
 
-const StockMonitor = lazy(() => import('./StockMonitor').then(module => ({ default: module.StockMonitor })));
+export const StockMonitor = lazy(() => import('./StockMonitor').then(module => ({ default: module.StockMonitor })));
 
 export function ResourceStockDeck({
   world,
