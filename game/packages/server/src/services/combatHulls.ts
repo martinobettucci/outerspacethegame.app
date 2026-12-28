@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
@@ -11,14 +12,14 @@
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§3/§5 | docs/DESIGN_GUIDE.md §6/§8–§10 | docs/MANUAL_PLAN.md §6 */
 import {
-  COMBAT, POST_MAX, combatDistance, combatStats, legRate, MIN_CREW,
+  COMBAT, POST_MAX, combatDistance, combatStats, earnsSanctuary, legRate, MIN_CREW,
   type AtmosphericTarget, type BattleFit, type Combatant, type HullSize, type Vec2,
 } from '@atg/shared';
 import { cryoStasisActive, evalShipFuel, evalShipFuelTotal, evalShipHull, forgedAsleep, type ShipRow } from '../sim/shipDrain.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { batchProcessRunning } from './conversions.js';
-import { type CombatReader, isSanctuary, shieldCovers, shieldsFor } from './combatRules.js';
-import { isPlanetAlly, isPlayerAlly, visitorRules } from './diplomacyAccess.js';
+import { type CombatReader, shieldCovers, shieldsFor } from './combatRules.js';
+import { isPlanetAlly, isPlayerAlly } from './diplomacyAccess.js';
 import { holdBalance } from './combatStorage.js';
 import { config } from '../config.js';
 import { shipPosition } from './ships.js';
@@ -127,11 +128,34 @@ async function supportFor(c: CombatReader, rows: ShipRow[], nowMs: number) {
   return supported;
 }
 
+/** One read for all the docks in the survey. Only the owner, exclusions
+ * and combat clearance from visitorRules matter to sanctuary. */
+export async function sanctuaryDocks(c: CombatReader, ships: ShipRow[]) {
+  const docks = ships.filter(s => s.status === 'docked' && s.docked_body_id && s.operation_kind !== 'occupy');
+  const protectedIds = new Set<string>();
+  if (!docks.length) return protectedIds;
+  const { rows } = await c.query(`
+    WITH sites AS MATERIALIZED (
+      SELECT b.id,b.owner_id,b.size,
+        ARRAY(SELECT n.role FROM npcs n WHERE n.bound_host_type='planet' AND n.bound_host_id=b.id) AS roles,
+        (SELECT max(d.level) FROM buildings d WHERE d.body_id=b.id
+          AND d.key='diplomatic_district' AND d.status='active') AS level
+      FROM bodies b WHERE b.id=ANY($1::uuid[]) AND b.owner_id IS NOT NULL AND b.body_type='planet'
+    )
+    SELECT s.id,b.size,b.roles,b.level FROM sites b
+      JOIN unnest($2::uuid[],$3::uuid[],$4::uuid[],$5::boolean[]) s(id,body,guest,military) ON b.id=s.body
+      LEFT JOIN planet_permits p ON p.body_id=b.id AND p.guest_id=s.guest
+      LEFT JOIN hostilities h ON h.player_a=least(b.owner_id,s.guest) AND h.player_b=greatest(b.owner_id,s.guest)
+    WHERE b.owner_id=s.guest OR (NOT coalesce(p.banned,false) AND h.player_a IS NULL
+      AND (NOT s.military OR p.combat))`,
+  [[...new Set(docks.map(s => s.docked_body_id))], docks.map(s => s.id), docks.map(s => s.docked_body_id),
+    docks.map(s => s.owner_id), docks.map(s => s.hull_category === 'combat')]);
+  for (const r of rows) if (earnsSanctuary(r.size, r.roles, Number(r.level ?? 0))) protectedIds.add(r.id);
+  return protectedIds;
+}
+
 export async function sanctuaryDock(c: CombatReader, row: ShipRow): Promise<boolean> {
-  if (row.status !== 'docked' || !row.docked_body_id || row.operation_kind === 'occupy') return false;
-  if (!(await isSanctuary(c, row.docked_body_id))) return false;
-  const rule = (await visitorRules(c, row.docked_body_id, [row.owner_id])).get(row.owner_id);
-  return !!rule && (rule.owner || (!rule.excluded && (row.hull_category !== 'combat' || rule.combat)));
+  return (await sanctuaryDocks(c, [row])).has(row.id);
 }
 
 /** Launch assist, primer and load are already reflected in the recorded leg. */

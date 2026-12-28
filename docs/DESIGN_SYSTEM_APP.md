@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
@@ -3099,3 +3100,24 @@ Look along the island before reading the header. One gust reaches the windward t
 Rain changes the sheen of roofs, roads and earth. Water collects in hollows, drains at the edges and leaves rings on the sea. Snow gathers on upper surfaces and the shore freezes. Haze rises from hot paving. Sand builds up against walls. The traces remain for a time after the fall, even if the captain leaves and returns. In fog look for the warm lights of the streets. Walkers seek shelter, birds leave before storms and local launches wait in port when the sea rises. Keep the signs, controls and powered state of each machine readable (§§14.143, 14.145).
 
 The large inspection and the battle over the same ground agree with the colony. The globe shows the local trace at the scale of its land. An artificial world keeps its dry deck. With reduced motion retain the bent silhouettes, the altered surface, lamps and shelter in a still picture. Keep the same cues at the lighter setting on a small screen. Check the colony in both languages at desk and phone size, in every weather and after a return.
+
+### 14.178 · Ships in radar range (O2.55)
+
+A foreign contact is an amber diamond. Own craft keep their silhouettes
+and a friendly beacon keeps its disc or square. A beacon in range opens the
+same radar reading. Interpolate only between received positions and discard
+a lost reading immediately. Project in both renderers, clear the body
+labels and controls, join a displaced mark to the fix and group nearby
+marks by screen distance. A group opens a list. A single contact shows
+its name and owner when space permits. Every contact is in the keyboard
+index, with the full names and a touch target on its card. Escape returns
+to the chart. The card opens the current contact in Defense. A lost
+contact offers no live aim. A report frames the dated place. A recent
+entry lights a bell on Defense and Reports. Announce it without taking
+the captain away from an order, moving focus or playing a sound.
+
+Put « Warn me » beside the range in the world and flight panels. Defense
+lists the instruments by kind with individual and group controls. Show
+off, on, mixed groups, inactive instruments, waiting for confirmation,
+refusal and retry in words. Keep controls at least 44 px across and high.
+Use the same readings on a phone and with reduced motion.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -17,7 +18,7 @@ import { routeValue } from '../i18n/issuedNames';
 
 export const combatFr = {
   title: 'Défense et conquête',
-  lead: 'Ouvrez Défense pour repérer les forces à portée. Suivez les vaisseaux proches dans Contacts, un engagement en cours dans Combats, les armes du monde dans Garnison, le combat au sol dans Assauts et les échanges passés dans Rapports. Sur un écran étroit, descendez sous la liste pour lire la fiche de l’unité. Un grand tableau de dégâts défile de côté dans son cadre.',
+  lead: 'Ouvrez Défense pour repérer les forces à portée. Suivez les vaisseaux proches dans Contacts, un engagement en cours dans Combats, les armes du monde dans Garnison, le combat au sol dans Assauts et les entrées radar ou les échanges passés dans Rapports. Réglez les alertes de chaque instrument dans Veille radar. Sur un écran étroit, descendez sous la liste pour lire la fiche de l’unité. Un grand tableau de dégâts défile de côté dans son cadre.',
   contacts:
     'Sélectionnez un vaisseau, puis une trace sur le radar ou un nom dans la liste. Appuyez plusieurs fois pour parcourir les vaisseaux au même endroit. Élargissez la carte pour voir les contacts lointains. Le cercle intérieur en surbrillance représente la portée réelle de vos armes.',
   theater:

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O1-73 | docs/DESIGN_SYSTEM_APP.md §14.103 | docs/DAT.md §14.92 */
@@ -39,11 +40,11 @@ import type { Bank } from './i18n/banks';
 import type { Entry } from './combat/ground/model';
 
 export type View =
-  | { kind: 'galaxy'; fleet?: boolean; formations?: boolean; reinforce?: string; vengeance?: string; shipId?: string; bank?: Bank; bodyId?: string; deck?: 'fleet' | 'chart' | 'back' }
+  | { kind: 'galaxy'; radarPoint?: import('@atg/shared').RadarReport; fleet?: boolean; formations?: boolean; reinforce?: string; vengeance?: string; shipId?: string; bank?: Bank; bodyId?: string; deck?: 'fleet' | 'chart' | 'back' }
   | { kind: 'planet'; planetId: string; guide?:'telescope'|'curve'|'farm'|'mine'|'home'|'probe_pad'|'crew' }
   | { kind:'registry'; world?:string; custody?:boolean; subject?:string; drawer?:'ship'|'unit'|'world' }
   | { kind: 'comms'; tab?: 'signals' | 'tables' | 'charters' | 'charts' | 'access'; bodyId?: string }
-  | { kind: 'combat'; unitId?:string; shipId?: string; bodyId?: string; tab?: 'contacts' | 'garrison' | 'reports' | 'battles' | 'assaults'; battleId?:string }
+  | { kind: 'combat'; contactId?: string; unitId?:string; shipId?: string; bodyId?: string; tab?: 'contacts' | 'radar' | 'garrison' | 'reports' | 'battles' | 'assaults'; battleId?:string }
   | { kind: 'market'; tab?: 'recruit'; returnShipId?: string }
   | { kind: 'bourse' }
   /** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 — a free world and its ruins, read only. */

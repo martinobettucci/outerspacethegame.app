@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DESIGN_GUIDE.md §10.1.1 | docs/DAT.md §14.151 | docs/MANUAL_PLAN.md §10.130 */
@@ -47,6 +48,7 @@ import {
   EMERGENCY_HOURS,
   ALL_UNIT_KEYS, AMMO_POWER, AMMUNITION, shotCost, type ResourceId,
 } from '@atg/shared';
+import { radarGuide } from '../i18n/radarGuide';
 import { titleTerm } from '../i18n/catalogue';
 import { resourceName } from '../i18n/terms';
 import { tonnes } from '../unlock/unlockCopy';
@@ -402,6 +404,11 @@ export function CombatBody() {
     <>
       <p>{c.lead}</p>
       <p>{c.contacts}</p>
+      <Passage topic="watch" />
+      <p>{radarGuide[lang].levels}</p>
+      <p>{radarGuide[lang].groups}</p>
+      <p>{radarGuide[lang].entries}</p>
+      <p>{radarGuide[lang].silence}</p>
       <p>{purpose}</p>
       <p>{c.theater}</p>
       <ExpeditionOrders />

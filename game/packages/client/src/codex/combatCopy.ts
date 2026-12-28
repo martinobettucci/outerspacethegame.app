@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -18,7 +19,7 @@
  * by the renderer so the text can remain stable through tuning changes. */
 export const combatCopy = {
   title: 'Defense & conquest',
-  lead: 'Open Defense to see who is close enough to act. Use Contacts to follow nearby ships, Battles for a live engagement, Garrison for a world’s weapons, Assaults to command the fight on the ground and Reports for past exchanges. On a narrow screen, scroll down from the choices to the selected unit. You can scroll a long damage table sideways in its frame.',
+  lead: 'Open Defense to see who is close enough to act. Use Contacts to follow nearby ships, Battles for a live engagement, Garrison for a world’s weapons, Assaults to command the fight on the ground and Reports for past exchanges and radar entries. Choose Radar watch to set the warnings for each instrument. On a narrow screen, scroll down from the choices to the selected unit. You can scroll a long damage table sideways in its frame.',
   contacts: 'Select a ship, then a trace on the Scope or a name in the list. Repeated selections cycle ships at the same position. Widen the plot to bring a distant contact into view. The highlighted inner circle marks your actual weapons range.',
   theater: 'Encounter shows the selected pair at a useful viewing distance. Read the range in parsecs or use Scope for actual separation. Drag to pan and Shift-drag to turn and tilt. With the camera focused, use the arrows to pan, Q and E to rotate, Page Up and Page Down to tilt, plus and minus to zoom and Home to reset. Expand encounter opens a larger view. Escape returns to the instruments.',
   replay: 'In Reports, open a volley and select the camera beside a hit. Replay salvo shows that exchange, including return fire and losses. The impact flash marks a recorded hit. Check the damage table for the exact result. Unknown targets use simple markers. Pause animation freezes the picture while orders continue. The deployment and order panels show both game time and the real wait.',

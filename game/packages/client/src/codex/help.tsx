@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
@@ -41,6 +42,8 @@ export const HELP_TOPICS = {
   portServices: { section: 'flight', en: 'Port services', fr: 'Services du port' },
   lineStops: { section: 'flight', en: 'Stops along a course', fr: 'Les escales en route' },
   hull: { section: 'flight', en: 'Order a ship', fr: 'Commander un vaisseau' },
+  radar: { section: 'discovery', en: 'Ships on the chart', fr: 'Les vaisseaux sur la carte' },
+  watch: { section: 'combat', en: 'Radar watch', fr: 'Veille radar' },
   telescope: { section: 'discovery', en: 'What a telescope sees', fr: 'La vue d’un télescope' },
   levels: { section: 'discovery', en: 'Levels of knowledge', fr: 'Niveaux de connaissance' },
   probes: { section: 'discovery', en: 'Order a probe', fr: 'Commander une sonde' },

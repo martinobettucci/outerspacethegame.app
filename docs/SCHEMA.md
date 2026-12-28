@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
@@ -1282,3 +1283,23 @@ reader map a past human date to the game calendar and back. No game row,
 event, formula, column default or production datum changes on a turn.
 Keep the register with its save. A rollback after use restores the
 pre-activation backup with the matching version.
+
+### 158 — Warning by instrument (O2.55)
+
+`158_radar_watch.sql` takes the timeline lock. The private choice starts
+on for a world and off for a hull or a probe. The probe book keeps it
+through packing. A new owner takes the default. The projection of active
+courses uses the existing version clock and bounds (§150). Its first
+interval starts at installation, so earlier entries and occupants do not
+generate mail. Index changes, retired versions and spatial searches.
+Passive entries use the existing events table. The indexed intervals of
+channels and active faction membership keep the relationship at the
+crossing until the worker has covered their end. A per-reader, per-ship
+clock limits repeat mail. A radar report keeps its dated point and names
+in `combat_reports` independently of the life of either hull. A partial
+index finds the private key for the bell without reading the whole log.
+
+Stop writes and back up first. Apply API, worker and client together.
+The transaction in `migrations/return/158_radar_watch.sql` removes only
+this watch and its pending events. The ordinary report text remains.
+Restore the matching backup to recover preferences and structured fixes.

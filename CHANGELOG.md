@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
+
 <!-- @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 -->
 
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
@@ -27,6 +29,8 @@
 
 ## [Non publié]
 
+- La carte montre les vaisseaux à portée de radar. Activez « Me prévenir » sur un monde, un vaisseau ou une sonde pour retrouver chaque entrée dans les rapports de Défense.
+
 - Voyez les rafales traverser les arbres et les cultures. Les flaques sèchent après la pluie, la neige fond sur les toits et le sable s’accumule contre les murs. Quand la mer se lève, les bateaux restent au port.
 
 - Ouvrez Machines pour voir les pompes et les filtres, descendre au fond de la mine, suivre les racines des cultures ou découvrir comment le soleil et le vent produisent des piles. Touchez une pièce pour comprendre son rôle.
@@ -34,6 +38,7 @@
 - En développement, ouvrez Durées pour accélérer la partie, la mettre en pause ou revenir à la vitesse de départ sans perdre vos travaux en cours.
 
 - Une sauvegarde de l’univers se remet en place, et une sauvegarde abîmée ne remplace plus la partie en cours.
+
 - Sans équipe, une industrie s’arrête et ne consomme plus rien. L’Index des mondes vous indique où affecter du personnel et une alerte vous prévient si l’eau ou la nourriture risque de manquer.
 
 

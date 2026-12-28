@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 <!-- @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 -->
@@ -1298,3 +1299,13 @@ The mechanism illustrates the work. Read the actual stock and output in their pa
 ## 10.154 — Reading the ground (O1.104)
 
 Extend the weather page of the population chapter (§10.125) in both languages. Teach the player to follow a gust from the trees to the flags and watch the local launches, walkers, birds and fog lights. Describe how wet ground, snow, ice and sand change after the sky clears and why a return shows the same traces. Explain what remains visible with reduced motion. Keep the account conditional on what the player can see, without a catalogue of unseen climates. Distinguish the weather of a port from any order to a ship. No new control or effect on production.
+
+## 10.155 — Who enters a radar (O2.55)
+
+In both languages the chart explains the diamond, groups, the index,
+friendly broadcasts and how sight ends. Defense explains each reading
+level, the bell and how to open a report at the place of entry. The instrument
+instructions show the private switch and group controls, initial and
+transferred settings, dormant instruments, the silent start, shared sight,
+friends, faction, handoffs, formation counts and the short quiet interval.
+Read the levels and duration from the shared rules.

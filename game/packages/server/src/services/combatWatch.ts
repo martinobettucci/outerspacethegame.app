@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
@@ -12,14 +13,15 @@ import { currentLeg } from '../sim/courseLeg.js';
 import { patrolGrid, sweptGrid } from './combatGrid.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3 | docs/DESIGN_GUIDE.md §9.1/§9.2/§10.4 | docs/MANUAL_PLAN.md §6 */
 import {
-  COMBAT,combatDistance, contactFraction, engagementRadius, debrisPassage, JUNK_CELL_PC, legInstant, legProgress,
+  COMBAT,combatDistance, engagementRadius, debrisPassage, JUNK_CELL_PC,
   type Vec2,
 } from '@atg/shared';
 import type pg from 'pg';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import { fieldsAlong, movingGrid } from '../sim/hazardGrid.js';
 import { chargeLeg, hazardLeg } from '../sim/legHazards.js';
-import { enqueue, type GameEvent } from '../sim/events.js';
+import { crossingWindows } from '../sim/probePassages.js';
+import { enqueue, enqueueContacts, type GameEvent } from '../sim/events.js';
 import { type ShipRow } from '../sim/shipDrain.js';
 import { CommandError } from './planets.js';
 import { combatMs } from './combatRules.js';
@@ -56,29 +58,22 @@ function routeMatches(ship: ShipRow, event: GameEvent) {
   return Object.entries(routeStamp(ship)).every(([key, value]) => Number(event.payload[key]) === value);
 }
 
-/** Instant at which a share of what is left to fly from `from` is flown. */
-function instantAlong(ship: ShipRow, from: number, fraction: number) {
-  const { start, finish } = routeStamp(ship), bends = ship.flight_leg?.bends;
-  if (!bends) return from + (finish - from) * fraction;
-  const flown = legProgress(start, finish, from, bends);
-  return legInstant(start, finish, flown + (1 - flown) * fraction, bends);
-}
-
 async function observeRoute(c: pg.PoolClient, watcher: ShipRow, ship: ShipRow, nowMs: number) {
   if (!watches(watcher) || watcher.owner_id === ship.owner_id || ship.status !== 'transit'
       || !ship.departed_at || !ship.arrives_at) return;
   const stamp = routeStamp(ship);
   const t0 = Math.max(nowMs, stamp.start);
   if (t0 >= stamp.finish) return;
-  const fraction = contactFraction(
-    hullPoint(ship, t0), { x: stamp.destX, y: stamp.destY },
-    hullPoint(watcher, t0), engagementRadius(watcher.upgrades ?? {}),
-  );
-  if (fraction === null) return;
-  const crossing = instantAlong(ship, t0, fraction);
-  await enqueue(c, 'combat_contact', new Date(Math.ceil(crossing)), {
-    watcher: watcher.id, target: ship.id, crossing, ...stamp, legId: ship.flight_leg?.id,
-  });
+  // The same relative course solver serves an armed radar and an
+  // outpost. Only the outpost reacts to a ship already inside at t0.
+  const leg = hazardLeg(ship);
+  const [visit] = crossingWindows(hullPoint(watcher, t0), {
+    ...leg.start, flight: { to: leg.end, departMs: stamp.start, arriveMs: stamp.finish, bends: [...(leg.bends ?? [])] },
+  }, engagementRadius(watcher.upgrades ?? {}), t0, stamp.finish);
+  if (!visit) return;
+  await enqueueContacts(c, [{
+    watcher: watcher.id, target: ship.id, crossing: visit.first, ...stamp, legId: ship.flight_leg?.id,
+  }]);
 }
 
 /** Attach watches to a newly written leg. There is no leg on a gate exit.

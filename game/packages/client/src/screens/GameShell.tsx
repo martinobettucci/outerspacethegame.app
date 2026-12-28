@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
@@ -57,6 +58,7 @@ import {
   LockKeyhole,
   Rocket,
   ShieldCheck,
+  BellRing,
   Store,
   MessagesSquare,
   Flag,
@@ -67,6 +69,7 @@ import {
 } from 'lucide-react';
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BridgeLanguage, textFor } from '../i18n/language';
+import { radarBell } from '../i18n/radarGuide';
 import { useSkyFeed } from '../scenes/useSkyFeed';
 import { useAppState } from '../state.tsx';
 import { defaultSectionFor } from '../codex/route';
@@ -223,6 +226,9 @@ function CrewedBridge({me}:{me:Me}) {
         {instrument(lang,'skip')}
       </a>
 
+      <span className="radar-announcement" role="status" aria-atomic="true">
+        {me.radarBell && <span key={me.radarBell}>{radarBell[lang]}</span>}
+      </span>
       <header className="ls-ribbon">
         <a className="ls-ribbon__brand" href="/" aria-label={instrument(lang,'brand')} title={t.appName+' · '+instrument(lang,'brand')}>
           <span className="ls-ribbon__brand-icon" aria-hidden="true">
@@ -308,7 +314,9 @@ function CrewedBridge({me}:{me:Me}) {
             onClick={()=>setView({kind:'galaxy',fleet:true})}
           />
           <RailButton
-            icon={<ShieldCheck size={18} />}
+            icon={me.radarBell
+              ? <BellRing className="radar-bell" size={18} />
+              : <ShieldCheck size={18} />}
             label={labels.defense}
             hotkey={bridgeHotkey('defense')}
             active={view.kind === 'combat'}

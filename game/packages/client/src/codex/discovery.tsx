@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
@@ -10,6 +11,7 @@ import { Passage } from './help';
 import { CODEX_FACTS } from './facts.ts';
 import { durationPair, useTimeBasis } from '../hooks/durations';
 import { discoveryCopy } from './discoveryCopy.ts';
+import { radarGuide } from '../i18n/radarGuide';
 import { lineGuide } from '../i18n/lineStops';
 
 export function DiscoveryBody() {
@@ -50,6 +52,10 @@ export function DiscoveryBody() {
       <h4>{text.radarTitle}</h4>
       <p>{text.radar(f.ship, f.probe)}</p>
       <p>{text.radarWay}</p>
+      <Passage topic="radar" />
+      <p>{radarGuide[lang].chart}</p>
+      <p>{radarGuide[lang].sight}</p>
+      <p>{radarGuide[lang].instrument}</p>
       <p>{text.signals}</p>
       <Passage topic="probes" />
       <p>{text.probes(f.probeTelescope)}</p>

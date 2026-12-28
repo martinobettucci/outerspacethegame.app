@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
@@ -127,7 +128,11 @@ import { ProbeCradle, launchSubject } from '../components/ProbeCradle';
 import { TransponderSwitch } from '../components/TransponderSwitch';
 import { BeaconMarks } from '../components/BeaconMarks';
 import { transponderLabels } from '../i18n/transponderLabels';
-import type { TransponderBeacon } from '@atg/shared';
+import type { ShipContact, TransponderBeacon } from '@atg/shared';
+import { RadarSwitch } from '../components/RadarSwitch';
+import { RadarCard, RadarMarks } from '../components/RadarMarks';
+import { radarLabels } from '../i18n/radarLabels';
+import { withoutBeacons } from './three/radarBerths';
 import type { Bank } from '../i18n/banks';
 import { SettlementPanel, settlementReadout } from '../components/SettlementPanel';
 import { CrewBoard } from '../components/CrewBoard';
@@ -237,6 +242,17 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const [stargates, setStargates] = useState<StargateView[]>([]);
   const [beacons, setBeacons] = useState<TransponderBeacon[]>([]);
   const [beaconId, setBeaconId] = useState<string | null>(null);
+  const [survey, setSurvey] = useState<{ viewer?: string; contacts: ShipContact[] }>();
+  const viewer = me?.player.id;
+  const radar = useMemo(() => survey && viewer && viewer === survey.viewer ? survey.contacts : [], [survey, viewer]);
+  const diamonds = useMemo(() => withoutBeacons(radar, beacons), [radar, beacons]);
+  const [radarIds, setRadarIds] = useState<string[]>([]);
+  const radarReading = useMemo(() => {
+    const ids = new Set(radarIds);
+    return radar.filter(row => ids.has(row.id));
+  }, [radar, radarIds]);
+  const linked = beaconId && radar.find(row => row.id === beaconId);
+  const openWatches = () => setView({ kind: 'combat', tab: 'radar' });
   const [dumpRes, setDumpRes] = useState('');
   const [dumpTons, setDumpTons] = useState('1');
   const [error, setError] = useState(false);
@@ -639,8 +655,26 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     !targeting && !course && !selected && !deskId && !openHullId && selectedShip
       ? ships.find(s => s.id === selectedShip.id) ?? null : null);
   const memories = useMemo(() => journal.panel?.entries ? journalMarks(journal.panel.entries, new Set(
-    [...(bodies ?? []), ...junkFields, ...derelicts, ...stargates, ...beacons, ...ships].map(s => s.id),
-  )) : [], [journal.panel?.entries, bodies, junkFields, derelicts, stargates, beacons, ships]);
+    [...(bodies ?? []), ...junkFields, ...derelicts, ...stargates, ...beacons, ...radar, ...ships].map(s => s.id),
+  )) : [], [journal.panel?.entries, bodies, junkFields, derelicts, stargates, beacons, radar, ships]);
+  function openRadar(ids: string[]) {
+    if (targeting) return;
+    if (journal.panel?.open) journal.panel.toggle();
+    setSelected(null);
+    setSelectedShip(null);
+    tune(null);
+    setBeaconId(null);
+    setRadarIds(ids);
+  }
+  useEffect(() => {
+    if (!radarIds.length) return;
+    if (selected || selectedShip || signal || targeting || beaconId) setRadarIds([]);
+    else if (!radarReading.length) {
+      setRadarIds([]);
+      setNotice(tellChart('radarLost'));
+      directory.current?.focus({ preventScroll: true });
+    } else if (radarReading.length < radarIds.length) setRadarIds(radarReading.map(c => c.id));
+  }, [radarIds, radarReading, selected, selectedShip, signal, targeting, beaconId]);
   const cradleId = targeting?.kind === 'probe' ? targeting.cradleId : undefined;
   const originShip = ships.find(s => s.id === (cradleId ?? targeting?.shipId));
   const subject = cradleId && targeting && originShip ? launchSubject(originShip, targeting.shipId) : originShip;
@@ -722,10 +756,13 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     const load = () => {
       const generation=++chartRead
       api
-        .galaxy()
+        .galaxy(viewer)
         .then((r) => {
           if (cancelled||generation<displayed) return;
           displayed=generation;
+          setSurvey(current => current?.viewer === viewer && JSON.stringify(current?.contacts) === JSON.stringify(r.contacts ?? [])
+            ? current : { viewer, contacts: r.contacts ?? [] });
+          setBeaconId(id => id && r.beacons?.some(b => b.id === id) ? id : null);
           const witnessed=watchLoss(r.bodies,r.starfall??[])
           if(witnessed.length){
             setNotice(tellChart('starfall',witnessed.map(s=>s.name)))
@@ -767,7 +804,14 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               : (r.beacons ?? []),
           );
         })
-        .catch(() => !cancelled && generation>displayed && setError(true));
+        .catch(() => {
+          if (cancelled || generation <= displayed) return;
+          displayed = generation;
+          setSurvey(undefined);
+          setBeacons(current => current.length ? [] : current);
+          setBeaconId(null);
+          setError(true);
+        });
       const ticket = ++reads.current.issued;
       api
         .fleet()
@@ -791,13 +835,18 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       cancelled = true;
       clearInterval(interval);
     };
-  }, [refreshMe,chartRevision,chartHoldings,watchLoss,audio]);
+  }, [refreshMe,chartRevision,chartHoldings,watchLoss,audio,viewer]);
 
   // Bind once per visible chart. Live survey, movement and ownership updates
   // preserve the same camera and do not recompile the star field every poll.
   const visible=!!bodies && !deckId;
   const handlers=useRef<ChartActions|null>(null);
   const closeContact=()=>{
+    if (radarIds.length) {
+      setRadarIds([]);
+      directory.current?.focus({ preventScroll: true });
+      return;
+    }
     if(signal){tune(null);directory.current?.focus({preventScroll:true});return}
     if(targeting){setCourse(null);setTargeting(null);setNotice(null);return;}
     setSelected(null);
@@ -897,6 +946,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   // Jump from the live roster or a diplomatic report once the target exists.
   useEffect(()=>{
     if(view.kind!=='galaxy'||view.fleet||view.deck||!bodies)return;
+    if (view.radarPoint && sceneRef.current) {
+      sceneRef.current.focus(view.radarPoint);
+      setNotice(tellChart('radarCrossing', view.radarPoint));
+      setView({ kind: 'galaxy' });
+      return;
+    }
     const ship=view.shipId&&ships.find(s=>s.id===view.shipId);
     const body=view.bodyId&&bodies.find(b=>b.id===view.bodyId);
     const subject=ship||body;
@@ -1140,11 +1195,16 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 ? `ship:${selectedShip.id}`
                 : selected
                   ? `body:${selected.id}`
-                  : signal?signal.kind+':'+signal.id:''
+                  : signal ? signal.kind + ':' + signal.id : beaconId ? 'beacon:' + beaconId
+                    : radarReading.length === 1 && radarReading[0]
+                      ? (beacons.some(b => b.id === radarReading[0]?.id) ? 'beacon:' : 'radar:') + radarReading[0].id : ''
           }
           onChange={(event) => {
             const [kind, id] = event.target.value.split(':');
-            if (kind === 'beacon') {
+            if (kind === 'radar' && !targeting) {
+              const contact = radar.find(r => r.id === id);
+              if (contact) { sceneRef.current?.focus(contact); openRadar([contact.id]); }
+            } else if (kind === 'beacon') {
               const beacon = beacons.find((candidate) => candidate.id === id);
               if (beacon) {
                 if (journal.panel?.open) journal.panel.toggle();
@@ -1165,6 +1225,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               if(ship)sceneRef.current?.focus(ship);
               setSelectedShip(ship??null);
             } else if (!event.target.value && !targeting) {
+              setRadarIds([]);
+              setBeaconId(null);
               tune(null)
               setSelected(null);
               setSelectedShip(null);
@@ -1195,6 +1257,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           )}
           {!targeting && junkFields.length>0&&<optgroup label={lang==='fr'?'Champs de débris':'Debris fields'}>
             {junkFields.map(f=><option key={f.id} value={'junk:'+f.id}>{legends.debris} {routeValue(f.amountT, lang, 2)} T · {codes.get(f.id)}</option>)}
+          </optgroup>}
+          {!targeting && diamonds.length > 0 && <optgroup label={radarLabels[lang].nearby}>
+            {diamonds.map(row => <option key={row.id} value={'radar:' + row.id}>
+              {row.name} · {row.ownerName}
+            </option>)}
           </optgroup>}
           {!targeting && beacons.length > 0 && (
             <optgroup label={transponderLabels[lang].legend}>
@@ -1280,12 +1347,22 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       {!!memories.length && <ProbeMarks entries={memories} lang={lang}
         width={sceneRef.current?.rig.width ?? 0} height={sceneRef.current?.rig.height ?? 0}
         project={(x,y)=>sceneRef.current?.rig.project(x,y)??null}/>}
-      <BeaconMarks beacons={beacons} lang={lang} selected={targeting?null:beaconId}
-        select={(beacon)=>{
-          if (beacon && journal.panel?.open) journal.panel.toggle();
-          setBeaconId(beacon?.id??null);
-        }}
-        project={(x,y)=>sceneRef.current?.rig.project(x,y)??null}/>
+      {!selected && !selectedShip && !signal && !targeting && !beaconId && !!radarReading.length &&
+        <RadarCard rows={radarReading} lang={lang} select={openRadar} close={closeContact}
+          defend={contactId => setView({ kind: 'combat', tab: 'contacts', contactId })} />}
+      {(!!radar.length || !!beacons.length) &&
+        <RadarMarks rows={diamonds} samples={radar} lang={lang} select={openRadar} selected={radarIds}
+          mount={mountRef.current} rig={sceneRef.current?.rig} labels={labels} marks={marks} plots={plots} aiming={!!targeting}>
+          {positions => <BeaconMarks beacons={beacons} positions={positions} lang={lang} selected={targeting?null:beaconId}
+            reading={linked && <button type="button" className="watch-key" onClick={() => openRadar([linked.id])}>
+              <Radar size={16} aria-hidden />{radarLabels[lang].open}
+            </button>}
+            select={(beacon)=>{
+              if (beacon && journal.panel?.open) journal.panel.toggle();
+              setBeaconId(beacon?.id??null);
+            }}
+            project={(x,y)=>sceneRef.current?.rig.project(x,y)??null}/>}
+        </RadarMarks>}
       {signal&&<RecoveryWatch codes={codes} mark={signal} fleet={ships} scrap={junkFields} close={closeContact}
         select={(ship,approach)=>{
           const target=rendezvous(ships,derelicts,junkFields,ship.id,codes).find(o=>o.beacon.kind===signal.kind&&o.beacon.id===signal.id)
@@ -1345,6 +1422,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
              </div>}
             {selectedShip.hullCategory==='personal'&&!grounded(selectedShip,bodies)&&<small>{legends.theSovereignCanTravelTo}</small>}
             {scanHalo&&<div className="helm-coords"><b>{hullRadar(selectedShip).telescopeLevel?legends.probeTelescope:legends.shipRadar}</b>{scopeButton}</div>}
+            {viewer && <RadarSwitch key={viewer + selectedShip.id} viewer={viewer}
+              kind={selectedShip.hullCategory === 'probe' ? 'probe' : 'ship'} id={selectedShip.id} settings={openWatches} />}
             <Meters ship={selectedShip} bodies={bodies} />
             {selectedShip.hullCategory!=='personal'&&(
               <div className="helm-pair">
@@ -2633,6 +2712,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               </>
             )}
           </dl>
+          {viewer && selected.owned && selected.bodyType === 'planet' && !selected.annihilated &&
+            <RadarSwitch key={viewer + selected.id} viewer={viewer} kind="world" id={selected.id} settings={openWatches} />}
           {selected.bodyType === 'star' && (
             <p className="gx-note gx-warm">
               {t.galaxy.starWarning}

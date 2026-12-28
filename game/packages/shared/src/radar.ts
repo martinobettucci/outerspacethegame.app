@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -42,3 +43,40 @@ export function hullRadar(hull: RadarHull): { radiusPc: number; telescopeLevel: 
 /** A hull stowed aboard its carrier leaves the watch to the carrier. */
 export const radarRunning = (status: string, carrierId?: string | null) =>
   (RADAR_STATUSES as readonly string[]).includes(status) && !(carrierId && status === 'docked');
+
+/** [TUNE] A rapid return of the same hull cannot flood the report book. */
+export const RADAR_QUIET_MINUTES = 1;
+
+export const RADAR_KINDS = ['world', 'ship', 'probe'] as const;
+export type RadarKind = typeof RADAR_KINDS[number];
+export interface RadarInstrument {
+  kind: RadarKind;
+  id: string;
+  name: string;
+  issuedName?: import('./ships.js').IssuedName;
+  on: boolean;
+  running: boolean;
+  radiusPc: number;
+}
+
+export type RadarOrder = { on: boolean } & (
+  | { kind: RadarKind; id: string }
+  | { all: RadarKind }
+);
+
+export function radarGroupState(rows: readonly Pick<RadarInstrument, 'on'>[]) {
+  if (!rows.length) return 'empty';
+  if (!rows.some(r => r.on)) return 'off';
+  return rows.every(r => r.on) ? 'on' : 'mixed';
+}
+
+/** A dated place. The recipient cannot use it to follow the visitor. */
+export interface RadarReport {
+  crossing: number;
+  instrument: string;
+  name: string;
+  captain: string;
+  count: number;
+  x: number;
+  y: number;
+}

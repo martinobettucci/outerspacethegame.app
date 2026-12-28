@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
@@ -12630,3 +12631,25 @@ next stage of the works, the colony grace, the day a store runs dry and the
 length of an auction. Each now has its own sentence, or drops its last
 words, while the clock is stopped. The first correction, by a delegated
 model, changed the text shown while the clock runs and was redone.
+
+## 2026-12-28 · The first radar to see a ship (O2.55)
+
+The owner chooses all ships in range on the chart and a private switch
+on each instrument. A borrowed telescope gives sight only. Defense keeps
+the report even during an absence. One game minute [TUNE] is the first
+proposal for suppressing a quick return of the same hull. A tangent counts
+because the rim itself grants sight. The chart moves a mark between two
+permitted fixes, so no course needs to pass through the fog.
+
+The first checks caught the missing group state and the missing crossing
+and placement modules. The new tests exercise the four readings by direct
+request, a handoff, a complete pass between wakes and the loss of sight.
+In five runs with simulated database results, 3,000 hulls crossing 300
+separate watches took 62 calls each, with a median of 207.6 ms. A quiet
+wake made one call. The time including the database remains to be measured.
+
+The type checks and build passed. The full unit runs passed 3,195 shared,
+4,009 server and 11,692 client tests. All 93 campaign configuration and
+16 player input checks passed. The fifteen database cases at both clock
+speeds, the six played views with two captains, picture review and the
+campaign remain with the coordinator. O2.55 stays open for this work.

@@ -1,13 +1,17 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @verifies docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @verifies docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §10.9 */
 /** @verifies docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
+/** @verifies docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
+import type { ShipContact, TransponderBeacon } from '@atg/shared';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { mountScreen, type LiveScreen, type Request } from '../testkit/liveScreen';
 import { hull, pilot, sun } from '../testkit/fixtures';
+import { CombatScreen } from '../combat/CombatScreen';
 import { GalaxyMap } from './GalaxyMap';
 import type { View } from '../state';
 
@@ -28,7 +32,7 @@ beforeEach(() => {
   bridge.setView = () => {};
   const still = () => {};
   chart.open = () => ({
-    scene: new THREE.Scene(), rig: { view: {}, set: still, focus: still }, populate: still, transit: still, nova: still,
+    scene: new THREE.Scene(), rig: { view: {}, set: still, focus: still, width: 900, height: 600, project: (x: number, y: number) => ({ x, y }) }, populate: still, transit: still, nova: still,
     scoop: still, invalidate: still, select: still, focus: still, key: still, zoom: still, dispose: still,
   });
 });
@@ -197,4 +201,107 @@ it('changes the open card as a probe passes a world still in telescope range', a
   expect(card.textContent).toContain('Intel L1');
   expect(screen.all('.gx-reading')[0]?.textContent).toBe('Intel L1');
   expect(line()).toBe('');
+});
+
+const foreign: ShipContact = {
+  id: 'foreign', name: 'Swan', ownerName: 'Ada', x: 310, y: 180, category: 'cargo', size: 's',
+  status: 'transit', tier: 0, protected: false,
+};
+async function liveRadar(sky: { contacts: ShipContact[]; beacons?: TransponderBeacon[]; refused?: boolean }) {
+  bridge.view = { kind: 'galaxy' };
+  const nav = vi.fn();
+  bridge.setView = nav;
+  const background = service([], () => undefined);
+  screen = await mountScreen(lang => <GalaxyMap lang={lang} />, r => {
+    if (r.path !== '/galaxy') return background(r);
+    return sky.refused ? { status: 403, body: { error: 'session_changed' } } :
+      { body: { bodies: [sun()], junkFields: [], derelicts: [], stargates: [], starfall: [], ...sky } };
+  });
+  return nav;
+}
+
+it('downgrades an open ship in place, drops the lost key, restores focus and never reopens a stale reading', async () => {
+  const sky: { contacts: ShipContact[] } = { contacts: [{
+    ...foreign, tier: 2, heading: { x: 1, y: 0 }, destination: { x: 515, y: 280 },
+  }] };
+  const nav = await liveRadar(sky);
+  const index = screen.all('select')[0]!;
+  await screen.type(index, 'radar:foreign');
+  const card = screen.all('.radar-card')[0]!;
+  expect(card.textContent).toContain('Destination');
+  expect(screen.all('.radar-mark')).toHaveLength(1);
+  sky.contacts = [{ ...foreign, x: 335 }];
+  await screen.wait(5100);
+  expect(screen.all('.radar-card')[0]).toBe(card);
+  expect(card.textContent).not.toContain('Destination');
+  expect(card.textContent).toContain('335');
+  await screen.speak('fr');
+  await screen.press(screen.find('button', /Ouvrir dans Défense/));
+  expect(nav).toHaveBeenLastCalledWith({ kind: 'combat', tab: 'contacts', contactId: 'foreign' });
+  sky.contacts = [];
+  await screen.wait(5100);
+  expect(screen.all('.radar-card,.radar-mark')).toHaveLength(0);
+  expect(screen.all('option').some(o => o.textContent.includes('Swan'))).toBe(false);
+  expect(screen.focused()).toBe(index);
+  expect(line()).toContain('Contact hors de vue');
+  sky.contacts = [foreign];
+  await screen.wait(5100);
+  expect(screen.all('.radar-card')).toHaveLength(0);
+  expect(screen.all('.radar-mark')).toHaveLength(1);
+});
+
+it('keeps a single keyboard option and a single mark when a friend broadcasts and clears both on refusal', async () => {
+  const sky = { contacts: [foreign], refused: false, beacons: [{ ...foreign, link: 'friend' as const }] };
+  await liveRadar(sky);
+  await screen.type(screen.all('select')[0]!, 'beacon:foreign');
+  expect(screen.all('option').filter(o => o.textContent.includes('Swan'))).toHaveLength(1);
+  expect(screen.all('.radar-mark')).toHaveLength(0);
+  expect(screen.all('.beacon-mark')).toHaveLength(1);
+  await screen.press(screen.find('button', /Radar reading/));
+  expect(screen.all('.radar-card')[0]?.textContent).toContain('Ada');
+  expect(screen.all('.beacon-card')).toHaveLength(0);
+  sky.refused = true;
+  await screen.wait(5100);
+  expect(screen.all('.beacon-mark,.radar-card,.radar-mark')).toHaveLength(0);
+  expect(screen.all('option').some(o => o.textContent.includes('Swan'))).toBe(false);
+});
+
+it('opens the requested visitor in Defense and returns to a dated point without inventing a live contact', async () => {
+  const crossing = Date.parse('2026-12-28T10:11:12Z') + 0.25;
+  const radar = { crossing, instrument: 'Moon', name: 'Swan', captain: 'Ada', count: 1, x: 216, y: 180 };
+  const entry = { id: '90', incident: 'pass', eventAt: crossing, kind: 'contact', radar, hits: [],
+    title: 'Radar entry · Swan · Ada', detail: 'Moon · 216 · 180 pc',
+    french: { title: 'Entrée dans le radar · Swan · Ada', detail: 'Moon · 216 · 180 pc' } };
+  const contacts = [{ ...foreign, name: 'Aster', id: 'first' }, foreign];
+  const board = { nowMs: crossing + 200, timeScale: 1, shieldUntil: 0, shieldVoided: false, primary: null,
+    receivedToday: 0, militaryAuthority: false, ships: [], contacts, worlds: [], targets: [], operations: [],
+    dumping: [], harvesting: [] };
+  bridge.view = { kind: 'combat', tab: 'contacts', contactId: foreign.id };
+  bridge.setView = (next?: View) => { bridge.view = next; };
+  const create = chart.open, focus = vi.fn();
+  chart.open = () => ({ ...(create() as object), focus });
+  const background = service([], () => undefined);
+  screen = await mountScreen(lang =>
+    (bridge.view as View).kind === 'combat' ? <CombatScreen /> : <GalaxyMap lang={lang} />, r => {
+      if (r.path === '/combat') return { body: board };
+      if (r.path === '/combat/reports') return { body: [entry] };
+      if (r.path === '/combat/ground') return { body: { operations: [] } };
+      return background(r);
+    });
+  const subject = screen.all('.def-subject')[0];
+  expect(subject?.textContent).toContain('Swan');
+  expect(screen.focused()).toBe(subject);
+  await screen.press(screen.find('button', /^Reports/));
+  await screen.speak('fr');
+  expect(screen.all('.def-choice')[0]?.textContent).toContain('Entrée dans le radar · Swan · Ada');
+  expect(screen.all('.def-choice')[0]?.textContent).toContain('Moon');
+  await screen.press(screen.find('button', /Voir le point d’entrée sur la carte/));
+  expect(bridge.view).toEqual({ kind: 'galaxy', radarPoint: radar });
+  await screen.speak('en');
+  expect(focus).toHaveBeenCalledWith(radar);
+  expect(line()).toContain('Swan');
+  expect(line()).toContain('216');
+  expect(screen.all('.radar-mark,.radar-card')).toHaveLength(0);
+  expect(bridge.view).toEqual({ kind: 'galaxy' });
+  expect(screen.orders()).toHaveLength(0);
 });

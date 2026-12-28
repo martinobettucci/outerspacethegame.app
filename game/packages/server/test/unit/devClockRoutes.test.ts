@@ -45,7 +45,7 @@ describe('a direct order', () => {
         const me = await app.inject({ url: '/me', cookies: cookie });
         expect(me.statusCode).toBe(200);
         expect(me.json()).not.toHaveProperty('devClock');
-        expect(sql).toHaveLength(2);
+        expect(sql).toHaveLength(3);
       } finally { await app.close(); }
     });
   }
@@ -96,14 +96,32 @@ it('passes the paused instant to chart triggers even on a separate development f
   } finally { await app.close(); }
 });
 
+it('keeps the radar lamp lit for one real minute at any clock speed', async () => {
+  const { pool, bells, tick } = memory();
+  const app = await buildServer({ pool, config: enabled });
+  try {
+    expect((await app.inject(turn(240, 1))).statusCode).toBe(200);
+    const start = Number((await withGameClock(pool, enabled, async () => gameNow())));
+    tick(90_000);
+    await app.inject({ url: '/me', cookies: cookie });
+    // Four times the usual speed: one real minute is four calendar minutes.
+    expect(bells).toEqual([[start + 120_000, start + 360_000]]);
+  } finally { await app.close(); }
+});
+
 function memory() {
   const sql: string[] = [];
   const clock: Record<string, number>[] = [];
   let wall = 1_800_000_000_000;
   let locked: object | undefined;
+  const bells: number[][] = [];
   const pool = {
-    query: async (s: string) => {
+    query: async (s: string, values: unknown[] = []) => {
       sql.push(s);
+      if (s.includes('FROM combat_reports')) {
+        bells.push(values.slice(1).map(Number));
+        return { rows: [] };
+      }
       if (s.includes('FROM sessions')) return { rows: [{ id: '1' }] };
       if (s.includes('FROM bodies') || s.includes('UPDATE players')) return { rows: [] };
       throw Error(s);
@@ -135,7 +153,7 @@ function memory() {
       },
     }),
   } as unknown as pg.Pool;
-  return { pool, sql, clock, tick: (ms: number) => { wall += ms; } };
+  return { pool, sql, clock, bells, tick: (ms: number) => { wall += ms; } };
 }
 
 describe('the persisted timeline', () => {
@@ -268,7 +286,7 @@ describe('the persisted timeline', () => {
       connect: async () => ({
         release() {},
         query: async (s: string) => ({
-          rows: s.includes('next_event') ? queue.splice(0, 1) : s.includes('FROM probe_tracks') ? [{}] : [],
+          rows: s.includes('next_event') ? queue.splice(0, 1) : /FROM (probe|radar)_tracks/.test(s) ? [{}] : [],
         }),
       }),
     } as unknown as pg.Pool;
@@ -299,7 +317,7 @@ describe('the persisted timeline', () => {
             probe = values[0] as number;
             return { rows: [{}] };
           }
-          return { rows: [] };
+          return { rows: s.includes('FROM radar_tracks') ? [{}] : [] };
         },
       }),
     } as unknown as pg.Pool;

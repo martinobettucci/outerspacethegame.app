@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -7,6 +8,7 @@
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81, 14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
 import { formatDeadline } from '../i18n/devClock';
+import { radarLabels, radarPlace } from '../i18n/radarLabels';
 import type { ShipView } from '../api';
 import { SUPPLY_KEYS, type Supplies, type SupplyKey } from '@atg/shared';
 import { supplyName, supplyNoun } from '../watch/crewReserves';
@@ -65,6 +67,8 @@ function shared(lang: Language) {
   const course = (at: string, burned: number) =>
     `${arrival(at)} · ${routeValue(burned, lang)} u ${t.fuelCost}`;
   return {
+    radarLost: radarLabels[lang].lost,
+    radarCrossing: (point: import('@atg/shared').RadarReport) => radarPlace(point, lang),
     outOfSight: (name: string) => name + ' · ' + t.outOfSight,
     line: (line: ChartLine) => t[line],
     port: (line: PortLine) => port[line],

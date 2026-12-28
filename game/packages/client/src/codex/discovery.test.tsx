@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
+/** @verifies docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @verifies docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
@@ -9,6 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import * as shared from '@atg/shared';
 import type { Language } from '../i18n/terms';
+import { radarGuide } from '../i18n/radarGuide';
 import { discoveryCopy } from './discoveryCopy';
 import { pct } from './facts';
 import { governanceCopy } from './governanceCopy';
@@ -139,4 +142,18 @@ it.each(LANGS)('explains the dated book and its life on a probe · %s', lang => 
   expect(html).toContain(bookFor(lang).pct(shared.JOURNAL_OPACITY));
   expect(html).toContain(lang === 'fr' ? 'berceau' : 'cradle');
   expect(html).toContain(lang === 'fr' ? 'carburant' : 'fuel');
+});
+
+it.each(LANGS)('teaches the chart, controls, levels and quiet time in %s', lang => {
+  const guide = radarGuide[lang];
+  const discovery = read('discovery', lang);
+  const defense = read('combat', lang);
+  expect(discovery).toContain(guide.chart);
+  expect(discovery).toContain(guide.sight);
+  expect(read('flight', lang)).toContain(guide.instrument);
+  expect(read('cargo', lang)).toContain(guide.cargo);
+  for (const paragraph of [guide.groups, guide.levels, guide.silence, guide.entries]) expect(defense).toContain(paragraph);
+  for (const tier of [shared.INTEL_TIER_SILHOUETTE, shared.INTEL_TIER_DEVELOPMENT, shared.INTEL_TIER_STRATEGIC])
+    expect(guide.levels).toContain(String(tier));
+  expect(guide.silence).toContain(String(shared.RADAR_QUIET_MINUTES));
 });

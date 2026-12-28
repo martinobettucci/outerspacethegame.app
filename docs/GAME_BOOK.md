@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
@@ -111,9 +112,17 @@ produce.** Scarcity, logistics and diplomacy are the game.
   everywhere, the space of another player included.
 - **Ships are seen by the same radar** (owner, 2026-12-28, O2.55). A foreign ship
   inside the circle of a world, a hull or a probe is drawn on the chart and
-  listed in Defense at once, in flight or stopped. The telescope decides how much
-  is read (§15). Each instrument has its own switch for a warning, on at first
-  for worlds. The personal ship is never seen.
+  listed in Defense at once, in flight or stopped. Both give the ship and
+  captain names. A telescope adds heading at level 1, an estimated destination
+  at level 2, cargo and fittings at level 3. The last circle to lose it clears
+  the live contact. The personal ship stays hidden.
+- **Warn me** is private to the owner. It starts on for each world and off
+  for each ship and probe, including after a change of owner. A borrowed
+  telescope gives sight only. Defense records the first crossing into the
+  combined reach of the instruments switched on, even in the captain's
+  absence. Existing contacts stay quiet when a watch starts. Friends and
+  faction mates pass silently. A formation entering together gets one line
+  with its count. The report opens the place of entry on the chart.
 - **A probe explores** (owner, 2026-12-27). Sent to any point of space, it shows
   every world that enters its radar on the way. While a world is visible, its
   finder can send hulls there or hail its owner. Once stopped, the probe keeps
