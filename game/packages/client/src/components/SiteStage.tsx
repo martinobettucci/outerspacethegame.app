@@ -40,7 +40,7 @@ export function SiteStage({ site, lang }: { site: SiteReading; lang: Language })
       </ol>
       <p>
         <strong>{down ? words.stands : words.step(n + 1, of)} · {name}{share !== null && <> · <span className="site-stage__share">{workPercent(share, lang)}</span></>}</strong>
-        {following && left !== null && <span>{words.next(words.stage[following], real(turnsAt! - now))}</span>}
+        {following && left !== null && <span>{wallDelay(turnsAt! - now) === null ? words.waits(words.stage[following]) : words.next(words.stage[following], real(turnsAt! - now))}</span>}
       </p>
       {left !== null && left > 0 && (
         <span className="site-stage__spoken">

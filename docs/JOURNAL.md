@@ -12621,3 +12621,12 @@ chosen again at each drop, with a centre anywhere in the cell. On the phone
 the comparison of two still pictures failed by one or two shades on the four
 lines of the frame's edge, repainted by the browser. The picture inside was
 the same. The check now reads inside the frame.
+
+## 2026-12-28 · Whole sentences while the clock is paused (O6.91)
+
+Every place that prints a due date or a wait was read again. Most are a
+label followed by « Paused », which reads well. Four were sentences: the
+next stage of the works, the colony grace, the day a store runs dry and the
+length of an auction. Each now has its own sentence, or drops its last
+words, while the clock is stopped. The first correction, by a delegated
+model, changed the text shown while the clock runs and was redone.

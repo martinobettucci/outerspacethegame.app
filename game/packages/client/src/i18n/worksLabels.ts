@@ -12,6 +12,8 @@ const en = {
   game: (time: string) => `${time} in game`,
   real: (time: string) => `${time} in real time`,
   next: (stage: string, time: string) => `${stage} in ${time}`,
+  /** The clock of a development save can stop: no time to promise. */
+  waits: (stage: string) => `${stage} waits: time is paused`,
   said: (building: string, n: number, of: number, stage: string) => `${building}: works at stage ${n} of ${of}, ${stage}.`,
   saidDown: (building: string, stage: string) => `${building}: demolition under way, still standing: ${stage}.`,
 };
@@ -25,6 +27,7 @@ const fr: typeof en = {
   game: (time) => `${time} en jeu`,
   real: (time) => `${time} en temps réel`,
   next: (stage, time) => `${stage} dans ${time}`,
+  waits: (stage) => `${stage} en attente : le temps est arrêté`,
   said: (building, n, of, stage) => `${building} : travaux à l’étape ${n} sur ${of}, ${stage}.`,
   saidDown: (building, stage) => `${building} : démolition en cours, encore debout : ${stage}.`,
 };
