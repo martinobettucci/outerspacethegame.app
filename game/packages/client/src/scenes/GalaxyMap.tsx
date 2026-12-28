@@ -1262,7 +1262,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             setNotice(tellChart('line','sendHint'));
           }}>
           <ShipBank bank="Flight">
-            <LinePanel key={stopTicket ?? selectedShip.id} ship={selectedShip} refresh={refreshShips}/>
+            <LinePanel key={'line-'+(stopTicket ?? selectedShip.id)} ship={selectedShip} refresh={refreshShips}/>
             <div className="helm-coords"><b>Position</b><span>{chartPc(selectedShip.x)} · {chartPc(selectedShip.y)} pc</span></div>
             {selectedShip.formation&&<div className="helm-formation-info">
                <b>{selectedShip.formation.name} · {selectedShip.formation.size}</b>
@@ -2519,9 +2519,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             <button type="button" className="chart-close" aria-label={legends.closeContact} onClick={closeContact}><X size={16}/></button>
           </header>
           {selected.bodyType === 'planet' && !selected.annihilated && selected.ownerId &&
-            <WorldToll key={selected.id} world={selected} refresh={() => reloadPositions(n => n + 1)} />}
+            <WorldToll key={'toll-' + selected.id} world={selected} refresh={() => reloadPositions(n => n + 1)} />}
           {!selected.owned && selected.bodyType === 'planet' &&
-            <ChartWeather key={selected.id} world={selected} lang={lang} />}
+            <ChartWeather key={'weather-' + selected.id} world={selected} lang={lang} />}
           {roster.length>0&&<section className="world-craft" aria-label={whereLabels[lang].craftHere} aria-busy={portPending}>
             {portPending?<p>{whereLabels[lang].reading}</p>
               :<CraftRoster groups={roster} lang={lang} codes={codes} onSelect={ship=>{
@@ -2723,7 +2723,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           )}
           {selected.bodyType === 'planet' && !!selected.ownerId && !selected.annihilated &&
             <PortKey key={'port-' + selected.id} bodyId={selected.id} />}
-          {selected.owned&&!selected.awaitingFounders&&<ProbeRack key={selected.id} bodyId={selected.id} ships={ships}
+          {selected.owned&&!selected.awaitingFounders&&<ProbeRack key={'probes-' + selected.id} bodyId={selected.id} ships={ships}
             refresh={refreshShips} feedback={setNotice} send={shipId=>{
               setTargeting({kind:'probe',shipId});
               setNotice(tellChart('line','probeHint'));

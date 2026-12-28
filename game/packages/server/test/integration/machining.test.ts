@@ -168,7 +168,9 @@ it.each(['attack', 'demolition'])(
     const newLine = await add('smelter', 3);
     await combatTransaction(pool, c => recomputePlanetRates(c, home, due + 1450));
     expect((await work())[0]).toMatchObject({ factoryId: newLine, status: 'running' });
-    await tick(due + 1450 + 2 * span);
+    // The first quote reads a yard nobody has staffed yet. The second one is longer.
+    const second = Number((await one('SELECT total_ms FROM works WHERE id=$1', [b!.id])).total_ms);
+    await tick(due + 1450 + span + second);
     expect(await work()).toEqual([]);
     expect((await pool.query("SELECT 1 FROM ships WHERE owner_id=$1 AND name IN ('Morning Sea','Evening Sea')", [owner])).rowCount).toBe(2);
     expect(await stock('fuel_cells')).toBeCloseTo(200 - 2 * price, 6);

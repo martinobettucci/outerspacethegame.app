@@ -5,7 +5,7 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { FREE_GROUND_BUFFER, GEAR, WAREHOUSE_L1_CAPACITY } from '@atg/shared';
+import { FREE_GROUND_BUFFER, GEAR, WAREHOUSE_L1_CAPACITY, toTonnes } from '@atg/shared';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
 import { lockFleets } from '../../src/services/hullLocks.js';
 import { config } from '../../src/config.js';
@@ -34,8 +34,8 @@ async function port() {
   // Storing a hull needs an active spaceport on its world.
   await s.building(bodyId, 'spaceport');
   const display = await s.building(bodyId, 'warehouse', 2);
-  const visibility = (room: string, value: 'public' | 'private') =>
-    setBuildingSettings(pool, owner, bodyId, room, { visibility: value }, s.now);
+  const visibility = (room: string, value: 'public' | 'private', at: number = s.now) =>
+    setBuildingSettings(pool, owner, bodyId, room, { visibility: value }, at);
   await visibility(display, 'public');
   await s.ship(observer, 'Onlooker', { category: 'cargo', dock: bodyId });
   const browse = async () => {
@@ -68,6 +68,8 @@ describe('Private arrivals and the view from the dock', () => {
     const read = () => garrisonWorld(pool, owner, bodyId, s.now);
     const initial = await read();
     const queue = initial.lines[0]!.jobs[0]!.id;
+    const price = toTonnes((await s.row("SELECT price FROM works WHERE payload->>'queue'=$1", [queue]))!.price).steel_l!;
+    expect(price).toBeGreaterThan(0);
     const event = await s.edge('combat_ground', { queue });
     const blocked = await read();
     expect(blocked.lines[0]!.jobs[0]).toMatchObject({ id: queue, blocked: true });
@@ -85,7 +87,7 @@ describe('Private arrivals and the view from the dock', () => {
     await s.apply(event);
     const finished = await read();
     expect(finished.lines[0]!.jobs).toHaveLength(0);
-    expect(finished.supplies.steel_l).toBeCloseTo(initial.supplies.steel_l!, 5);
+    expect(finished.supplies.steel_l).toBeCloseTo(initial.supplies.steel_l! - price, 5);
     const units = finished.units.filter(u => u.level === 2);
     expect(units).toHaveLength(1);
     const assetId = units[0]!.id;
@@ -340,18 +342,20 @@ describe('Private item capacity', () => {
     await print();
     await print();
     const { rows: [first, second] } = await pool.query(
-      `SELECT id,due_at FROM events WHERE kind='item_fabricated' AND processed_at IS NULL AND payload->>'bodyId'=$1 ORDER BY id`, [bodyId]);
-    // The second copy completes halfway to the first retry.
+      `SELECT id,due_at,payload->>'workId' AS work FROM events WHERE kind='item_fabricated' AND processed_at IS NULL AND payload->>'bodyId'=$1 ORDER BY id`, [bodyId]);
+    // The second copy completes halfway to the first retry, by its own clock.
+    await pool.query('UPDATE works SET total_ms=total_ms+$2,due_at=$3 WHERE id=$1',
+      [second.work, gameHoursMs(0.5), new Date(+first.due_at + gameHoursMs(0.5))]);
     await pool.query('UPDATE events SET due_at=$2 WHERE id=$1',
       [second.id, new Date(+first.due_at + gameHoursMs(0.5))]);
     await visibility(store, 'public');
     const filter = { bodyId, itemKey: key };
     await s.edge('item_fabricated', filter);
-    await visibility(store, 'private');
+    await visibility(store, 'private', +first.due_at);
     await pool.query(
       `INSERT INTO planet_items(body_id,item_key,warehouse_id)
        SELECT $1,'claim_rig',$2 FROM generate_series(1,$3)`, [bodyId, store, WAREHOUSE_L1_CAPACITY.items - 1]);
-    expect((await s.edge('item_fabricated', filter)).id).toBe(String(second.id));
+    expect((await s.edge('item_fabricated', filter)).payload.workId).toBe(second.work);
     expect((await gear()).fabricating).toHaveLength(2);
     const retried = await s.edge('item_fabricated', filter);
     expect(retried.payload.finishedAtMs).toBe(+first.due_at);

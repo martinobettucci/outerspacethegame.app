@@ -94,7 +94,7 @@ if (
     'seam',
     'retool',
     'crews',
-    'otherWorks',
+    'otherworks',
   ].includes(career) ||
   !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
   !/^\/atg_dev_proof_[a-z0-9_]+$/.test(url.pathname) ||

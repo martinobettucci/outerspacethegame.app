@@ -41,6 +41,11 @@ CREATE UNIQUE INDEX works_gate ON works(gate_id,body_id) WHERE closed_at IS NULL
 CREATE UNIQUE INDEX works_single ON works(body_id,kind) WHERE closed_at IS NULL AND kind IN ('habitat','course');
 CREATE INDEX IF NOT EXISTS works_event ON events((payload->>'workId')) WHERE processed_at IS NULL AND payload ? 'workId';
 
+-- A new gate has no end until its goods arrive. The relay reads the date of
+-- the gate itself and hides the planned report while there is none.
+ALTER TABLE news_events DROP CONSTRAINT news_events_check5,
+  ADD CONSTRAINT news_events_check5 CHECK (kind='gate_planned' OR scheduled_at IS NULL);
+
 -- Only new repairs buy steel through the common queue. Keep the receipt
 -- and its audit trail when the physical work has ended.
 ALTER TABLE port_receipts ADD COLUMN IF NOT EXISTS work_id uuid;

@@ -163,12 +163,12 @@ export async function buildStargate(
        VALUES ($1, $2, $3, 'building', NULL, $4) RETURNING id`,
       [yardBodyId, destBodyId, playerId, new Date(nowMs)],
     );
-    await chronicleGate(client,created[0]!.id);
     const gateId = created[0]!.id;
     const { completesAt } = await createWorkOrder(client, {
       bodyId: yardBodyId, kind: 'gate', hostId: yards[0]!.id, gateId, nowMs, totalHours: hours, timeScale,
       payload: { gateId, bodyId: yardBodyId, site: 'stargate_yard' }, cost: STARGATE_COST,
     });
+    await chronicleGate(client, gateId);
     return { gateId: created[0]!.id, completesAt };
   }, worlds.pending);
 }
@@ -630,7 +630,6 @@ export async function respondStargateProposal(
        VALUES ($1, $2, $3, 'building', NULL, $4) RETURNING id`,
       [prop.from_body_id, prop.to_body_id, prop.proposer_id, new Date(nowMs)],
     );
-    await chronicleGate(client,created[0]!.id);
     const gateId = created[0]!.id;
     for (const bodyId of ids) await createWorkOrder(client, {
       bodyId, kind: 'gate', hostId: bodyId === prop.from_body_id ? yards[0]!.id : undefined,
@@ -639,6 +638,7 @@ export async function respondStargateProposal(
     });
     await client.query(`UPDATE stargates SET completes_at=(SELECT CASE WHEN bool_and(due_at IS NOT NULL)
        THEN max(due_at) END FROM works WHERE gate_id=$1 AND closed_at IS NULL) WHERE id=$1`, [gateId]);
+    await chronicleGate(client, gateId);
     await client.query(
       `UPDATE stargate_proposals SET status = 'accepted', resolved_at = now()
        WHERE id = $1`,
