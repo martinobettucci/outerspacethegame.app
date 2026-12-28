@@ -34,16 +34,22 @@ beforeAll(async () => { pool = await createTestPool(); server = await buildServe
 afterEach(() => useScale(deployment));
 afterAll(async () => { await server.close(); await pool.end(); });
 
-/** A drawn DNA that holds some designs and lacks others. */
+/** A drawn DNA that holds some designs and lacks others. No two bodies share a seed. */
+const drawn = new Set<string>();
 function seedOf(has: TechNodeKey[], lacks: TechNodeKey[], reach: Partial<Record<TechNodeKey, number>> = {}): string {
   for (let i = 0; i < 20_000; i++) {
-    const seed = `land-${i}`, { available, maxLevel } = planetTechAvailability(seed);
+    const seed = `land-${i}`;
+    if (drawn.has(seed)) continue;
+    const { available, maxLevel } = planetTechAvailability(seed);
     if (has.every((k) => available.has(k)) && !lacks.some((k) => available.has(k)) &&
-      Object.entries(reach).every(([k, level]) => maxLevel.get(k as TechNodeKey) === level)) return seed;
+      Object.entries(reach).every(([k, level]) => maxLevel.get(k as TechNodeKey) === level)) {
+      drawn.add(seed);
+      return seed;
+    }
   }
   throw new Error('No seed for this DNA.');
 }
-const FOREIGN = seedOf(['telescope', 'mine'], ['obs_station', 'crystal_extractor']);
+const foreign = () => seedOf(['telescope', 'mine'], ['obs_station', 'crystal_extractor']);
 const TILES = 12;
 
 async function shore(scale: number, opts: { size?: 's' | 'm' | 'l'; land?: number; seed?: string; cells?: number } = {}) {
@@ -52,7 +58,7 @@ async function shore(scale: number, opts: { size?: 's' | 'm' | 'l'; land?: numbe
   await s.planet(owner, { dx: 900, starter: true });
   const body = await s.planet(owner, { size: opts.size ?? 'l' });
   // Few residents with a full larder: the cells are the only thing that runs out.
-  await pool.query(`UPDATE bodies SET seed=$2,population=300,pop_children=0,pop_seniors=0 WHERE id=$1`, [body, opts.seed ?? FOREIGN]);
+  await pool.query(`UPDATE bodies SET seed=$2,population=300,pop_children=0,pop_seniors=0 WHERE id=$1`, [body, opts.seed ?? foreign()]);
   for (const r of ['water', 'food_1', 'food_2', 'food_3', 'oxygen']) await s.stock(body, r, 300);
   for (const key of ['artificial_land', 'depot', 'mine', 'telescope', 'solar_field'])
     await pool.query('INSERT INTO tech_unlocks(body_id,node_key) VALUES($1,$2)', [body, key]);
@@ -240,7 +246,7 @@ describe.each([1, 3600])('foreign schemas at ×%i', (scale) => {
     expect(await t.cap('obs_station')).toBe(3);
     expect((await t.post(`/buildings/${high}/levelup`)).status).toBe(200);
     // Standing there does not put the design in the DNA of the world.
-    expect(await t.build('obs_station', 5)).toMatchObject({ error: 'tile_invalid' });
+    expect((await t.detail()).tech).toMatchObject({ foreign: { obs_station: 3 } });
   });
 
   it('refuses and keeps a schema that teaches nothing new', async () => {
