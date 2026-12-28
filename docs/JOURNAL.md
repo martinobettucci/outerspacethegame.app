@@ -12578,3 +12578,8 @@ run chose ×1 when the finger touched the pause: the native range also read the
 finger's horizontal position. The shared control now cancels that reading
 (DESIGN_SYSTEM_APP §14.175), which corrects every knob and fader at once.
 The full campaign remains.
+
+**The follower.** Restarted without `pnpm` on its path, `live.sh` could not build:
+its `pnpm` function found itself instead of the program and never fell back to
+corepack. The game stayed closed from 12:57 to 13:00. The script now looks for
+a program only. The restart that followed had no `pnpm` on its path.

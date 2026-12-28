@@ -26,7 +26,7 @@ LOG="$HOME_DIR/live.log"
 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
 say() { printf '%s %s\n' "$(date '+%F %T')" "$*" | tee -a "$LOG"; }
-pnpm() { if command -v pnpm >/dev/null; then command pnpm "$@"; else corepack pnpm "$@"; fi; }
+pnpm() { if type -P pnpm >/dev/null; then command pnpm "$@"; else corepack pnpm "$@"; fi; }
 address() { ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -1; }
 published() { git -C "$SOURCE" rev-parse --verify -q "$REF"; }
 played() { git -C "$REPO" rev-parse HEAD; }
