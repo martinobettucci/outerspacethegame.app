@@ -36,7 +36,7 @@ describe('the reading of a building without a recipe', () => {
       // The crew stands once, on the staff setting; sleepers add what it cannot tell.
       expect(html, key).not.toMatch(/11[^<]*\/ 22/);
       const base = site(key, 0.5);
-      expect(read({ ...base, service: { ...base.service!, standby: 2 } }, lang), key).toMatch(/11[^<]*\/ 22/);
+      expect(read({ ...base, service: { ...base.service!, standby: 2, lacks: [] } }, lang), key).toMatch(/11[^<]*\/ 22/);
       expect(html, key).toContain('data-short="true"');
       titles.add(html.match(/<strong>(.*?)<\/strong>/)![1]!);
     }
