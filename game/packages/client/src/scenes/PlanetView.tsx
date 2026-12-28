@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
@@ -127,7 +128,7 @@ import { GovernanceMask } from '../components/GovernanceMask';
 import { useAppState } from '../state.tsx';
 import { useAudio } from '../audio/useAudio.tsx';
 import { ALL_RESOURCE_IDS, BUILDINGS, GENERIC_MINE, INNATE_TRADABLE, TECH_NODES, discountedUnlockCost } from '@atg/shared';
-import { CardHand, type CardAction } from '../components/CardHand.tsx';
+import { CardHand, canReachWorkshop, type CardAction } from '../components/CardHand.tsx';
 import { FirstMineNotice } from '../components/FirstMineNotice';
 import { reservedPosts } from '../components/shiftScope';
 import { EfficiencyCurve } from '../components/EfficiencyCurve.tsx';
@@ -142,7 +143,9 @@ import { hasInterior } from '../interior/roomPlan';
 import { InteriorView } from '../interior/InteriorView';
 import { GracePlaque, PlacementHint } from '../components/SurfaceNotes';
 import { WorksList } from '../components/WorksList';
-import { countsOf, PeopleMix } from '../components/ColonyPeoples';
+import { worldForged } from '../components/ForgedReading';
+import { forgedPace } from '@atg/shared';
+import { DeskPeople } from '../components/ColonyPeoples';
 import { PlanetStats } from '../components/PlanetStats.tsx';
 import { TechTree } from '../components/TechTree.tsx';
 import { OperationTimer } from '../components/OperationTimer.tsx';
@@ -611,6 +614,12 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     }
   };
   const usedTiles = occupiedLots(planet.buildings, planet.tiles).size;
+  const forged = worldForged(planet);
+  const day = planet.ageForecast?.movements.forged;
+  const onWorkshop = day && forgedPace(forged, day).warn && canReachWorkshop(planet) ? () => {
+    setStatsOpen(false);
+    setView({ kind: 'planet', planetId, guide: 'workshop' });
+  } : undefined;
   const sites=siteCodes(planet.buildings);
   const orders = planet.orders ?? [];
   const activeBuildingWorks = planet.buildings.filter(building => (building.completesAt !== null || !!building.works)
@@ -998,7 +1007,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 {formatPeople(lang, planet.popCap)}
               </strong>
             </span>
-            <PeopleMix counts={countsOf(planet.peoples.counts)} />
+            <DeskPeople planet={planet} statsOpen={statsOpen} onWorkshop={onWorkshop} />
             <EfficiencyCurve record={planet} label={t.planet.efficiency} />
           </div>
 
@@ -1530,7 +1539,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           }}
         />
       )}
-      {statsOpen && <PlanetStats planet={planet} lang={lang} onClose={() => setStatsOpen(false)} onOrdered={refresh} />}
+      {statsOpen && <PlanetStats planet={planet} lang={lang} onWorkshop={onWorkshop} onClose={() => setStatsOpen(false)} onOrdered={refresh} />}
       {techOpen && (
         <TechTree
           planet={planet}

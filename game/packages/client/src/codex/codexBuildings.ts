@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
@@ -89,7 +90,7 @@ export const BUILDING_CODEX: Record<string, CodexBuildingEntry> = {
     note: 'Docks of every active spaceport add up.',
   },
   workshop: {
-    role: 'Repairs your docked hulls automatically. A visitor orders hull points in Port services. The workshop uses light steel first, then heavy steel. It also makes accessories to fit in storage.',
+    role: 'Overhauls worn Forged before building new ones. Repairs your docked hulls automatically. A visitor orders hull points in Port services. The workshop uses light steel first, then heavy steel. It also makes accessories to fit in storage.',
     instances: 'single',
     note: 'Repair uses your BEST workshop — a second adds nothing. Where the port itself wears hulls, the workshop holds your own full hull at full and bills only the steel that makes good that wear.',
   },
@@ -99,9 +100,9 @@ export const BUILDING_CODEX: Record<string, CodexBuildingEntry> = {
     note: 'Each market adds its own slots.',
   },
   residential: {
-    role: 'Establishes natality: without it, a colony only ages.',
+    role: 'Allows Humans and Vess to have children. Births never add Forged.',
     instances: 'single',
-    note: 'Birth rate follows the LEVEL of one district — build up, not out.',
+    note: 'Raise the level of the district to increase births.',
   },
   lab: {
     role: 'Produces medicine, softening illness and its deaths.',

@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
+<!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -12700,6 +12701,24 @@ Communications page put two columns side by side and cut both, a defect
 older than this unit. It is now one column for every tab. The six visits
 with two captains pass and their pictures were read. The full campaign
 remains.
+
+## 2026-12-28 · The two parts of the Forged total (O5.39)
+
+A rise in the number waiting for an overhaul looked like births.
+The population desk and its graph separate the count from the movements
+of the day. Standby belongs to service. The owner's fleet reading needs
+the split because the eligible shift alone leaves sleeping and worn
+residents indistinguishable. The daily census rules stay in force.
+
+A day transfers the same residents as before in 10,000 comparisons.
+The duration uses the flow before it is added to the worn count. The
+last Forged in service among 31,700 worn ones has the same conditional
+100 days with full supplies as any other fully awake group. The notice
+also holds at the exact threshold for 10 worn out of 25.
+
+Local checks pass for 3,227 shared, 4,033 server and 12,018 client unit
+tests and 96 configuration checks. The database cases at both clock
+speeds, the six played visits, their pictures and the campaign remain open.
 
 ## 2026-12-28 · Meeting in deep space (O3.15)
 

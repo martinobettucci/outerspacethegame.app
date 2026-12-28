@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -19,6 +20,8 @@ import { forecastOrder, stockOnly } from '../unlock/worksForecast';
 import { SpendReview, TimeBlock } from '../unlock/SpendReview';
 import { About, AboutSection } from './About';
 import { spendCopy } from '../unlock/spendCopy';
+import { ForgedPace, livingAges } from './ForgedReading';
+import { peopleLabels } from '../i18n/peopleLabels';
 import { PeopleMix } from './ColonyPeoples';
 import { levelMark, slotName, term } from '../i18n/catalogue';
 import { combatText } from '../combat/copy';
@@ -118,7 +121,9 @@ export function CarrierOperations({
   const [asked, setAsked] = useState<'item' | 'hull' | 'unit' | null>(null);
   const c = ship.crusader;
   if (!c) return null;
-  const pop = c.pop && countResidents(c.pop);
+  const forged = c.forgedCensus;
+  const pop = c.pop && countResidents(livingAges(c.pop, forged));
+  const hasForged = forged && forged.actives + forged.seniors > 0;
   const total = Object.values(c.stock).reduce((n, t) => n + t, 0);
   // Nothing is made aboard: what the stores lose in a day is the sum of the uses.
   const readings = Object.fromEntries(ALL_RESOURCE_IDS.map((k) => [k, {
@@ -168,16 +173,19 @@ export function CarrierOperations({
             <div>
               <Users size={14} aria-hidden />
               <b>
-                {label.cruPop} · {formatPeople(lang, pop.total)}
+                {label.cruPop} · {formatPeople(lang, countResidents(c.pop!).total)}
               </b>{' '}
               / {formatPeople(lang, CRUSADER.popCap)}
             </div>
+            {hasForged && <span>{peopleLabels[lang].chassis.ages}</span>}
             <div className="carrier-cohorts">
               <span>{formatPeople(lang, pop.children)} {legends.young}</span>
               <span>{formatPeople(lang, pop.actives)} {legends.adults}</span>
               <span>{formatPeople(lang, pop.seniors)} {legends.seniors}</span>
             </div>
-            {c.peoples && <PeopleMix counts={c.peoples} />}
+            {c.peoples && <PeopleMix counts={c.peoples} forged={forged} />}
+            {hasForged && <ForgedPace lang={lang} counts={forged}
+              day={{ worn: forged.worn, overhauled: 0, built: 0 }} />}
           </>
         )}
         <div>

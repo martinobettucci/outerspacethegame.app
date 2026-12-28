@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
+/** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -9,7 +11,7 @@ import { colonyPeoples } from '../../src/services/mixedColony.js';
 import { survivingShifts } from '../../src/sim/staffing.js';
 import { gameDaysToRealMs } from '../../src/sim/lazy.js';
 import { ageForecast, readAgeForecast, populationDay } from '../../src/sim/ageForecast.js';
-import { assignableAdults, BUILDINGS, type BuildingKey, settleShift, populationLimit, residentTotals, stableSplit, starterResidents } from '@atg/shared';
+import { forgedPace, assignableAdults, BUILDINGS, type BuildingKey, settleShift, populationLimit, residentTotals, stableSplit, starterResidents } from '@atg/shared';
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 */
@@ -599,6 +601,42 @@ describe('population by age', () => {
         ({ id: key, key, level: 1, status: 'active', workforce: key === 'workshop' ? 28 : 10, runPct: 100, recipe: null, lines: null })),
     });
   }
+
+  it('uses the daily wear itself for the last Forged in service, even beside thousands awaiting repair', () => {
+    const snap = mixed(true);
+    snap.residents.forged = { children: 0, actives: 0.001, seniors: 31.7 };
+    snap.pyramid = residentTotals(snap.residents);
+    snap.population = 421.701;
+    snap.workforce = snap.pyramid.actives;
+    snap.rates = computeRates({ ...snap.rateInput, population: snap.population, residents: snap.residents, stocks: snap.stocks });
+    const noShop = { ...snap, buildings: snap.buildings.filter(b => b.key !== 'workshop') };
+    const { movements } = ageForecast(noShop, now, 1, 1);
+    expect(forgedPace(snap.residents.forged, movements.forged).daysLeft).toBe(100);
+  });
+
+  it.each([1, 3600])('keeps wear separate from births and new builds at ×%i', scale => {
+    const snap = mixed(true);
+    snap.residents.forged = { children: 0, actives: 22.3, seniors: 31.7 };
+    snap.pyramid = residentTotals(snap.residents);
+    snap.population = 444;
+    snap.workforce = snap.pyramid.actives;
+    snap.rates = computeRates({ ...snap.rateInput, population: snap.population, residents: snap.residents, stocks: snap.stocks });
+    const noShop = { ...snap, buildings: snap.buildings.filter(b => b.key !== 'workshop') };
+    const { points, movements } = ageForecast(noShop, now, scale, 1);
+    expect(movements.human.born + movements.vess.born).toBeGreaterThan(0);
+    expect(movements.forged.worn).toBeCloseTo(0.223, 10);
+    expect(movements.forged).toMatchObject({ built: 0, overhauled: 0 });
+    expect(points.map(p => p.forgedTotal)).toEqual([54, 54, 54, 54, 54]);
+    for (const [i, p] of points.entries()) {
+      if (i) expect(p.residents.forged.actives).toBeLessThan(points[i - 1]!.residents.forged.actives);
+    }
+    const repaired = ageForecast({ ...snap, chassisOrder: 0 }, now, scale, 1);
+    expect(repaired.movements.forged.overhauled).toBeGreaterThan(movements.forged.worn);
+    expect(repaired.points.map(p => p.forgedTotal)).toEqual([54, 54, 54, 54, 54]);
+    expect(repaired.points[1]!.residents.forged.actives).toBeGreaterThan(22.3);
+    const ordered = ageForecast(snap, now, scale, 1);
+    expect(ordered.points.map(p => p.forgedTotal)).toEqual([54, 55, 55, 55, 55]);
+  });
 
   it('keeps chassis in the queue while every hand is away and pays only upon return', () => {
     const workshop = mixed(false);

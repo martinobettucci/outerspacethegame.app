@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
@@ -8,6 +9,7 @@ import {
   probeStartsPerDay, quayWaitHours, telescopeRangePc,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
+import { BirthSplit } from './ForgedReading';
 import { HelpMark } from '../codex/help';
 import { durationPair, useTimeBasis } from '../hooks/durations';
 import { colonyLabels } from '../i18n/colonyLabels';
@@ -15,7 +17,7 @@ import { formatMetric, formatPeople } from '../i18n/displayUnits';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 
 const HULL_SIZES = ['s', 'm', 'l'] as const;
-type World = Pick<PlanetDetail, 'size' | 'buildings'>;
+type World = Pick<PlanetDetail, 'size' | 'buildings'> & Partial<Pick<PlanetDetail, 'ageForecast'>>;
 
 export function ServiceReading({ building, world }: { building: PlanetBuilding; world?: World }) {
   const lang = usePanelLanguage();
@@ -58,6 +60,7 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
         <dd>{formatPeople(lang, Math.floor(present * 10 + 1e-6) / 10, 1)} / {formatPeople(lang, needed)}</dd>
         {rows.map(([label, value]) => [<dt key={label}>{label}</dt>, <dd key={label + '='}>{value}</dd>])}
       </dl>
+      {effect === 'births' && world?.ageForecast && <BirthSplit lang={lang} movements={world.ageForecast.movements} />}
       {asleep > 0 && <small>{legends.teamStandby(formatPeople(lang, Math.round(asleep * 10) / 10, 1),
         service.lacks.map((lack) => legends.standbyLacks[lack]).join(legends.and))}</small>}
       {manned && rate < 1 - 1e-9 && <small>{legends.teamSettling}</small>}

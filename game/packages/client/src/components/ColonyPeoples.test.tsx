@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
+/** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
@@ -12,9 +14,11 @@ import type { PlanetDetail } from '../api';
 import { CODEX_FACTS } from '../codex/facts';
 import { peoplesCopy } from '../codex/peoplesCopy';
 import { peopleLabels } from '../i18n/peopleLabels';
+import { mountScreen } from '../testkit/liveScreen';
+import { ForgedNotice, ForgedPace, ForgedSplit } from './ForgedReading';
 import { LanguageScope } from '../i18n/session';
 import { partyNeeds } from '../registry/partyNeeds';
-import { ColonyPeoples, PeopleMix, countsOf, weight } from './ColonyPeoples';
+import { ColonyPeoples, DeskPeople, PeopleMix, countsOf, weight } from './ColonyPeoples';
 
 type Lang = 'en' | 'fr';
 const plain = (html: string) => html.replace(/[\s\u00a0\u202f]+/g, ' ');
@@ -66,9 +70,10 @@ describe('the peoples of a world', () => {
 
   it('shows the Forged by their state and never by an age', () => {
     const forged = card(panel('en'), 'forged');
-    expect(forged).toMatch(/In service<\/dt><dd>30k/);
-    expect(forged).toMatch(/On standby<\/dt><dd>10k/);
-    expect(forged).toMatch(/Worn out<\/dt><dd>3k/);
+    const text = forged.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+    expect(text).toMatch(/Total 43k.*In service 40k.*Worn out 3k/);
+    expect(text).toContain('Those in service include 10k on standby.');
+    expect(forged).toContain('forged-bar');
     expect(forged).toContain('50%');
     expect(forged).not.toMatch(/Children|Seniors|Working age/);
   });
@@ -144,8 +149,8 @@ describe('the peoples of a world', () => {
   });
 
   it('lists only the peoples that are there', () => {
-    const html = plain(renderToStaticMarkup(<LanguageScope lang="en"><PeopleMix counts={countsOf({ ...mixed, vess: nobody })} /></LanguageScope>));
-    expect(html).toMatch(/Humans <strong>210k.*Forged <strong>43k/);
+    const html = plain(renderToStaticMarkup(<LanguageScope lang="en"><PeopleMix counts={countsOf({ ...mixed, vess: nobody })} forged={mixed.forged} /></LanguageScope>));
+    expect(html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')).toMatch(/Humans 210k.*Forged Total 43k.*In service 40k.*Worn out 3k/);
     expect(html).not.toContain('Vess');
   });
 
@@ -168,6 +173,14 @@ describe('the peoples in the Codex', () => {
   it('explains who gets silicon first and how the rest is shared', () => {
     expect(peoplesCopy('en').paragraphs.join(' ')).toMatch(/parts for the Forged first.*in proportion to their needs/);
     expect(peoplesCopy('fr').paragraphs.join(' ')).toMatch(/d’abord aux pièces des Forgés.*en proportion de leurs besoins/);
+  });
+
+  it('applies the daily wear percentages only to awake Forged, including in the quick reference', () => {
+    const en = peoplesCopy('en'), fr = peoplesCopy('fr');
+    expect(en.paragraphs.join(' ')).not.toContain('A Forged in service wears out');
+    expect(fr.paragraphs.join(' ')).not.toContain('Un Forgé en service s’use');
+    expect(en.facts.find(([label]) => label?.includes('wear'))?.[0]).toContain('awake Forged');
+    expect(fr.facts.find(([label]) => label?.includes('Usure'))?.[0]).toContain('Forgés éveillés');
   });
 
   it('reads every figure from the live rules', () => {
@@ -259,4 +272,60 @@ describe('the trades of a world', () => {
     expect(school('en', { active: { engineer: 114 }, target: mixed.target! })).toContain('Targets met · 114k of 114k trained');
     expect(school('en', mixed)).toContain('Course paid in full');
   });
+});
+
+it('points to the available plan once, then to an idle workshop, with no order or sound', async () => {
+  const census = { ...mixed, forged: { children: 0, actives: 28.4, seniors: 25.6 } };
+  const morning = { worn: 0.284, overhauled: 0, built: 0 };
+  const planet = { buildings: [], peoples: peoples(), ageForecast: { points: [{ residents: census }],
+    movements: { forged: morning } } } as unknown as PlanetDetail;
+  let visits = 0;
+  const screen = await mountScreen(lang =>
+    <ForgedNotice lang={lang} planet={planet} onWorkshop={() => { visits++; }} />);
+  try {
+    expect(screen.all('[role="note"]')).toHaveLength(1);
+    expect(screen.find('[role="note"]').textContent).toContain('47.4%');
+    expect(screen.all('[role="alert"]')).toHaveLength(0);
+    await screen.press(screen.find('button', 'Show workshop plan'));
+    expect(visits).toBe(1);
+    planet.buildings = [{ key: 'workshop' }] as PlanetDetail['buildings'];
+    await screen.speak('fr');
+    await screen.press(screen.find('button', 'Ouvrir l’atelier'));
+    expect(visits).toBe(2);
+    morning.overhauled = 0.284;
+    await screen.speak('en');
+    expect(screen.all('[role="note"]')).toHaveLength(0);
+    expect(screen.requests).toEqual([]);
+  } finally { await screen.close(); }
+});
+
+it('tells an empty service apart from a steady one', () => {
+  const show = (actives: number) => renderToStaticMarkup(<ForgedPace lang="en" counts={{ actives, seniors: 54 }}
+    day={{ worn: 0, overhauled: 0, built: 0 }} />);
+  expect(show(0)).toContain('None left in service');
+  const overhauling = renderToStaticMarkup(<ForgedPace lang="en" counts={{ actives: 0, seniors: 54 }}
+    day={{ worn: 0, overhauled: 4, built: 0 }} />);
+  expect(overhauling).toMatch(/None left in service.*No net loss.*Overhauls/);
+  expect(show(20)).toContain('No net loss');
+  expect(show(0) + show(20)).not.toMatch(/in game|NaN|Infinity/);
+});
+
+it.each(['en', 'fr'] as const)('reads the actual census in the surface inspector and yields the notice to stats · %s', lang => {
+  const counts = { ...mixed, forged: { children: 0, actives: 28.4, seniors: 25.6 } };
+  const planet = { buildings: [], peoples: peoples(), ageForecast: { points: [{ residents: counts }],
+    movements: { forged: { worn: 0.284, overhauled: 0, built: 0 } } } } as unknown as PlanetDetail;
+  const read = (statsOpen: boolean) => plain(renderToStaticMarkup(<LanguageScope lang={lang}>
+    <DeskPeople planet={planet} statsOpen={statsOpen} onWorkshop={() => {}} /></LanguageScope>));
+  const html = read(false);
+  expect(html).toMatch(lang === 'fr' ? /54k.*28,4k.*25,6k.*0,284k.*100 j.*naissances/ : /54k.*28.4k.*25.6k.*0.284k.*100 d.*Births/);
+  expect(html.match(/data-testid="forged-warning"/g)).toHaveLength(1);
+  expect(read(true)).not.toContain('data-testid="forged-warning"');
+});
+
+it('fills the full bar below a thousand residents, even when only one person is left', () => {
+  for (const [actives, seniors, expected] of [[0.003, 0.001, 0.75], [0, 0.001, 0], [0.001, 0, 1]] as const) {
+    const html = renderToStaticMarkup(<ForgedSplit lang="en" counts={{ actives, seniors }} />);
+    const shares = [...html.matchAll(/flex-grow:([.0-9]+)/g)].map(([, value]) => Number(value));
+    expect(shares).toEqual([expected, 1 - expected]);
+  }
 });

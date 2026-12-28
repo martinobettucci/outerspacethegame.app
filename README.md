@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
+<!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
@@ -502,6 +503,16 @@ camera and reduced motion on the development deck. Client tests
 `waterIntegration.test.ts` exercise the shared shift rule at ×1 and ×3600,
 `waterClearance.test.ts` checks swept volumes and `waterCost.test.ts` prints
 the cost of forty sites without a browser.
+
+For the Forged census (O5.39), use a fresh migrated and seeded local proof
+database with `game/packages/e2e/proof/forgedLoss.sql` alone at
+`TIME_SCALE=1200` for each visit. Play `forgedLoss.play.ts` at 1440, 1152
+and 390 px in English and French. The captain starts at login, reads the
+five dates, builds the workshop on the same planet and checks the next
+census. Compare the total, service, worn part, warning and date on each
+picture. Run `test/integration/residentPeoples.test.ts` and
+`test/integration/crusaderLedger.test.ts` on the test database at
+`TIME_SCALE=1` and `TIME_SCALE=3600`.
 
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`

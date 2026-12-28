@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
+/** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/MANUAL_PLAN.md §10.103 */
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -70,12 +72,12 @@ describe('preparing a deployment', () => {
     const cabins = passengers(120, 90, 200 + 2);
     const en = text(show('en', { yard: 'slip', orbital: { cabins } }));
     expect(en).toMatch(/Humans 130k Staple rations 43\.3 T Water 32\.5 T Lasts 250 d in game · /);
-    expect(en).toMatch(/Forged 40k Fuel cells 2\.0 T Water 3\.0 T Fuel cells: 200 d in game · .{0,40}Water: 250 d in game · /);
+    expect(en).toMatch(/Forged Total 40k In service 40k Worn out 0 Fuel cells 2\.0 T Water 3\.0 T Fuel cells: 200 d in game · .{0,40}Water: 250 d in game · /);
     expect(en).toMatch(/Vess 30k Cultured meals 6\.0 T Water 6\.0 T Lasts 250 d in game · /);
     expect(en).toContain('When their cells run out, the Forged use the cells of the drive.');
     const fr = text(show('fr', { yard: 'slip', orbital: { cabins } }));
     expect(fr).toMatch(/Humains 130k Rations de base 43,3 T Eau 32,5 T Durée : 250 j en jeu · /);
-    expect(fr).toMatch(/Forgés 40k Piles à combustible 2,0 T Eau 3,0 T Piles à combustible : 200 j en jeu/);
+    expect(fr).toMatch(/Forgés Total 40k En service 40k Usés 0 Piles à combustible 2,0 T Eau 3,0 T Piles à combustible : 200 j en jeu/);
     expect(fr).toMatch(/Vess 30k Repas de culture 6,0 T Eau 6,0 T/);
     expect(fr).toContain('Une fois leurs piles épuisées, les Forgés puisent dans celles de la propulsion.');
     const humans = text(show('en', { yard: 'slip' }));
