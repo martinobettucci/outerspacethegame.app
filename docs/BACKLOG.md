@@ -589,9 +589,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O5-42"></a>
 - [~] O5.42 · A crew never delays the start of works, and resuming brings it back. Owner report, 2026-12-28: a spaceport with 20 workers waited for ore, started once suspended and resumed, and had lost its crew. Causes: `serveShift` asks for one hour of goods at the pace of the crew, and `paceSites` sets `requested_workers` to 0 on a suspended site. DESIGN_GUIDE §6.0, DAT §14.190, DESIGN_SYSTEM_APP §14.158, MANUAL_PLAN §10.135, OWNER_DIRECTIVES 2026-12-28 22:40.
 <a id="O5-45"></a>
-- [ ] O5.45 · Throw excess stock into orbit. Owner idea, 2026-12-28 23:18, in discussion. A spaceport accessory launches any stored resource, for some aluminium and fuel; it becomes scrap in orbit, which damages landings and can be collected by the recycler. OWNER_DIRECTIVES.
+- [ ] O5.45 · Burn excess stock in the smelter. Owner idea, 2026-12-28 23:30, in discussion; it replaces the orbital launcher, dropped the same evening. The player pays fuel to destroy stock that can be neither sold nor used. Nothing comes back. OWNER_DIRECTIVES.
 <a id="O5-44"></a>
-- [ ] O5.44 · Recycle the Forged. Owner idea, 2026-12-28 23:18, in discussion. The workshop takes Forged apart: part of their building cost comes back and the population goes down. OWNER_DIRECTIVES.
+- [ ] O5.44 · Recycle the Forged. Owner request, 2026-12-28 23:18, decided at 23:30. The workshop takes a chosen number apart, worn ones first, with its usual crew and daily capacity. A Forged in service gives back half of the light steel and silicon of its building cost, a worn one a quarter, the fuel cells never. The population goes down by as many. Review before the order, order can be stopped. Proofs: units, database at both speeds, played journey, pictures reviewed. OWNER_DIRECTIVES.
 <a id="O5-43"></a>
 - [~] O5.43 · The workforce of every building is one slider, from 0 to all the workers this world can give it, with a mark at the best crew and a button that sets it, or the most that can be had. More than the best crew stays allowed. The same component for industries, mines, farms, water plants, services and military lines. Owner request, 2026-12-28. DESIGN_SYSTEM_APP §14.191, MANUAL_PLAN §10.169, OWNER_DIRECTIVES 2026-12-28 22:47.
 
