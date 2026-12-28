@@ -24,13 +24,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-desk-u/MISSION.md` | `ground-desk` (O4.23, seconde partie : commander un assaut au sol et sa défense depuis les écrans) | livrée le 28/12 à 08:25, à intégrer |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/machine-sounds-u/MISSION.md` | `machine-sounds` (O1.90 et O1.91, un son propre à chaque machine en mouvement, base : la mine et la ferme pas encore publiées, 015ba442) | livrée le 28/12, à intégrer |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/phone-fit-u/MISSION.md` | `phone-fit` (O6.90, sept défauts du registre : largeur au téléphone, aide, étape du chantier, premier cadrage, munitions, noms de moteur, décimales) | livrée le 28/12, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/store-moves-u/MISSION.md` | `store-moves` (O1.91, O1.94, trois bâtiments suivants : habitations, dépôt en vrac et entrepôt en mouvement, trois niveaux visibles) | livrée le 28/12 à 10:22, essais des machines réussis, visites en cours |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/storm-level-u/MISSION.md` | `storm-level` (O1.96, pluie et vent d’orage 3 dB au-dessus d’un jour calme, choix du responsable) | livrée, retouchée, dans la version jointe, à publier |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/engine-words-u/MISSION.md` | `engine-words` (O6.90, moteurs nommés en mots dans les statistiques, les chantiers et le journal de sonde) | livrée, acceptée, à publier avec la version jointe |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/narrow-works-u/MISSION.md` | `narrow-works` (O6.90, compte des technologies coupé au téléphone et boîte des chantiers trop étroite, styles dictés) | livrée le 28/12, à intégrer |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -284,6 +278,12 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `mine-moves` (O1.91, O1.94) | Astra 6.3, persistant | forfait Codex | 95 min | forfait | retouchée : sélecteur du parcours, capitale du badge de chantier |
 | 28/12 | `no-crew-facts` (O5.38) | DeepSeek V4.1 Flash | OpenCode | 1 min | gratuit | refus immédiat, limite gratuite encore atteinte à 09 h 08 ; travail remis à Codex avec la règle entière |
 | 28/12 | `grid-stable` (essai d’index instable) | Gemini 3.5 Flash Lite | OpenCode | 3 min | gratuit | retouchée : `ANALYZE` seul ne suffisait pas, table remplie puis annulée |
+| 28/12 | `ground-desk` (O4.23) | Astra 6.3, persistant | forfait Codex | 60 min | forfait | retouchée |
+| 28/12 | `phone-fit` (O6.90) | Astra 6.3, persistant | forfait Codex | 70 min | forfait | retouchée |
+| 28/12 | `machine-sounds` (O1.90, O1.91) | Astra 6.3, persistant | forfait Codex | 90 min | forfait | retouchée |
+| 28/12 | `storm-level` (O1.96) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 2 min | 0 $ | retouchée, calcul du son récrit |
+| 28/12 | `engine-words` (O6.90) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 1 min | 0 $ | acceptée |
+| 28/12 | `narrow-works` (O6.90) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 1 min | 0 $ | acceptée, styles dictés |
 
 ## Preuves du coordinateur
 
