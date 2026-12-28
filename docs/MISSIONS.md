@@ -31,6 +31,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-narrow-tech-u/MISSION.md` | `oc-narrow-tech` (O6.94, la fenêtre des technologies dans une fenêtre étroite) | livrée le 28/12 à 22 h 19, à intégrer : visite à jouer |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-plain-effects-u/MISSION.md` | `oc-plain-effects` (O1.106, « Ce que cela change » en phrases claires, 36 bâtiments, deux langues) | arrêtée par le quota par minute de Gemini, travail à relire |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/clear-stats-u/MISSION.md` | `clear-stats` (O1.107, les statistiques de la planète remises au clair) ; conception d’écran, demande pressante du responsable | en cours, lancée le 28/12 à 22 h 45, prévue 60 min |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/crew-start-u/MISSION.md` | `crew-start` (O5.42, un chantier avec équipe démarre, la reprise rend l’équipe) ; pas de gratuit : essais sur une base à lancer | lancée le 28/12 à 22 h 50 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
