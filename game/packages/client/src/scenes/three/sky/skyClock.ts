@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /// <reference types="vite/client" />
@@ -27,7 +28,7 @@ const STUDIO: SkyPicture = {
   ground: { wet: 0, snow: 0 }, wind: { speed: 0, heading: 0 },
 };
 type Exposure = {
-  received: number; from: SkyPicture; to: SkyPicture; interval: number;
+  received: number; skew: number; from: SkyPicture; to: SkyPicture; interval: number;
   still?: { minute: number; sky: SkyPicture };
 };
 let pictures = new Map<string, Exposure>();
@@ -55,7 +56,8 @@ export function receiveSkies(frame: SkyObservation | null, speed = 1) {
     // After more than one missed poll, show the current reading immediately.
     const interval = gap > 0 && gap <= 2 * skyPollMs(speed) ? gap : 0;
     const from = prior && interval > 0 ? between(prior, received) : to;
-    next.set(id, { from, to, received, interval, still: prior?.still });
+    const skew = prior && interval ? prior.skew : frame.atMs - received;
+    next.set(id, { from, to, received, interval, skew, still: prior?.still });
   }
   pictures = next;
   for (const refresh of readers) refresh();
@@ -80,8 +82,23 @@ function between({ from, to, received, interval }: Exposure, at: number): SkyPic
     hour: to.hour, weather: to.weather, parts,
     sun: { x: x / length, y: y / length, z: z / length, height: y / length },
     wind: { speed: mix(from.wind.speed, to.wind.speed), heading: mix(from.wind.heading, to.wind.heading) },
-    ground: { wet: mix(from.ground.wet, to.ground.wet), snow: mix(from.ground.snow, to.ground.snow) },
+    ground: {
+      wet: mix(from.ground.wet, to.ground.wet), snow: mix(from.ground.snow, to.ground.snow),
+      ice: mix(from.ground.ice ?? 0, to.ground.ice ?? 0),
+      sand: mix(from.ground.sand ?? 0, to.ground.sand ?? 0),
+      roost: mix(from.ground.roost ?? 0, to.ground.roost ?? 0),
+    },
   };
+}
+
+/** The same travelling gust, swell and runoff in every view. Anchor their
+ * real-time clock when sight opens, never to the age of an individual scene.
+ * Three 200 s sea cycles fit the 600 s precipitation loop. All meet at zero. */
+export function weatherSeconds(id: string, still: boolean, studioSeconds = 0) {
+  if (still) return 0;
+  const skew = pictures.get(id)?.skew;
+  const now = skew === undefined ? studioSeconds * 1000 : skyInstant() + skew;
+  return ((now % 600_000) + 600_000) % 600_000 / 1000;
 }
 
 /** Read the same exposure in the colony, on the globe and over a battlefield. */

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { paintSurface } from './surfaces';
@@ -133,7 +134,7 @@ function batch() {
 export function boulevards(
   roads: RoadMap,
   seed: number,
-): { root: T.Group; tick(seconds: number, activity: number): void } {
+): { root: T.Group; tick(seconds: number, activity: number, fog?: number): void } {
   const root = new T.Group();
   root.name = 'boulevards';
   if (roads.lanes.length === 0) return { root, tick: () => undefined };
@@ -380,13 +381,13 @@ export function boulevards(
   const gain = (k: number, n: number, act: number): number =>
     clamp01((act * 1.2 - (((((k % n) + n) % n) * 0.618034 + shift) % 1)) / 0.2);
   /** Pure function of its arguments: safe to pause, scrub or skip frames. */
-  const tick = (seconds: number, activity: number): void => {
+  const tick = (seconds: number, activity: number, fog = 0): void => {
     const t = Number.isFinite(seconds) ? seconds : 0,
       act = clamp01(activity);
     for (let i = 0; i < lights.length; i++) {
       const l = lights[i];
       if (!l) continue;
-      let level = 0.62 + 0.2 * act + 0.1 * Math.sin(t * 1.05 + l.offset),
+      let level = 0.62 + (0.2 + 0.62 * clamp01(fog)) * act + 0.1 * Math.sin(t * 1.05 + l.offset),
         tint = warm;
       if (l.pulses > 0) {
         // pulse heads sit at integer u and move forward along the loop

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
@@ -42,9 +43,13 @@ const FIRE_F = `${COMMON}void main(){
   float halo=exp(-2.5*dot(e,e))*(1.-smoothstep(1.2,2.,abs(vP.x)))*smoothstep(-.14,.1,vP.y)*(1.-smoothstep(.9,1.3,vP.y));
   gl_FragColor=vec4((c+vec3(1.,.25,.04)*halo*.1)*heat()*vS.y,body*.64*heat());${END}`;
 
-const SMOKE_V = `${CARD}void main(){
+const SMOKE_V = `${CARD}uniform vec3 uWind;
+void main(){
   float c=uT*aB.z/${PERIOD}.+aA.w,a=fract(c),r=h(vec2(mod(floor(c),aB.z),aB.w));
-  vec3 o=aA.xyz;o.y+=aB.y*a*(1.35-.35*a);o.x+=.018*(sin(a*5.+r*6.283)-sin(r*6.283))+.22*a*a; // bounded meander
+  vec3 o=aA.xyz;
+  o.y+=aB.y*a*(1.35-.35*a)*(1.-.78*length(uWind)*smoothstep(0.,.7,a));
+  o.x+=.018*(sin(a*5.+r*6.283)-sin(r*6.283));
+  o.xz+=uWind.xz*a*(.08+.54*a);
   vP=vec2(position.x,position.y*2.-1.);
   vS=vec4(a,r*20.+aB.w,smoothstep(0.,.18,a)*(1.-smoothstep(.4,1.,a)),0.);
   gl_Position=place(o,vP*aB.x*mix(.38,1.,sqrt(a)),axis(1),.1);}`;
@@ -98,7 +103,7 @@ export function aftermath(
   severity: number,
 ): {
   root: T.Group;
-  tick(seconds: number, hot: number, still: boolean): void;
+  tick(seconds: number, hot: number, still: boolean, wind?: T.Vector3): void;
 } {
   let state = (seed * 9301 + 49297) | 0;
   const rnd = (): number => {
@@ -122,7 +127,8 @@ export function aftermath(
     br = (0.06 + 0.1 * sev) * fit;
   const root = new T.Group(),
     uT = { value: 0 },
-    uHot = { value: 0 };
+    uHot = { value: 0 },
+    uWind = { value: new T.Vector3() };
   root.name = 'aftermath';
 
   const add = (name: string, order: number, geometry: T.BufferGeometry, material: T.Material): T.Mesh => {
@@ -153,7 +159,7 @@ export function aftermath(
       order,
       g,
       new T.ShaderMaterial({
-        uniforms: { uT, uHot },
+        uniforms: { uT, uHot, uWind },
         vertexShader,
         fragmentShader,
         transparent: true,
@@ -385,7 +391,9 @@ export function aftermath(
 
   let clock = 3.7,
     lag = 0; // a composed pose if the very first frame is already reduced motion
-  const tick = (seconds: number, hot: number, still: boolean): void => {
+  const tick = (seconds: number, hot: number, still: boolean, wind?: T.Vector3): void => {
+    if (wind) uWind.value.copy(wind);
+    else uWind.value.set(.36, 0, 0);
     const now = Number.isFinite(seconds) ? seconds : clock + lag;
     if (still) lag = now - clock;
     else clock = now - lag; // resuming continues from the frozen pose

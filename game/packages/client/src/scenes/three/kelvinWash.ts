@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 /**
  * Coastal water detail: miniature industrial boats and their Kelvin wakes.
  *
- * Every frame is a pure function of (seed, lanes, seconds, activity, reduced):
+ * Every frame is a pure function of (seed, lanes, seconds, activity, reduced, sea):
  * nothing is integrated, so seeking, pausing and frame rate cannot change it.
  * Five draw calls in total, whatever the number of lanes. See Kelvin.md.
  */
@@ -27,8 +28,9 @@ import {
   Quaternion,
   Sphere,
   TorusGeometry,
-  Vector3,
+  Vector3, Vector4,
 } from 'three';
+import { swellShader, type SeaSurface } from './sky/swell';
 import type { Material } from 'three';
 
 /** A straight lane, in tiles. (x, z) is its seaward start, not its centre. */
@@ -43,7 +45,7 @@ export interface KelvinLane {
 
 export interface KelvinWash {
   readonly root: Group;
-  readonly tick: (seconds: number, activity: number, reduced: boolean) => void;
+  readonly tick: (seconds: number, activity: number, reduced: boolean, sea?: SeaSurface) => void;
   readonly dispose: () => void;
 }
 
@@ -223,6 +225,8 @@ interface Boat {
   readonly phase: number;
   /** Travelled distance used for the frozen, reduced-motion pose. */
   readonly stillDistance: number;
+  readonly berth: number;
+  readonly approach: number;
   /** Activity at which this boat starts to ease in. */
   readonly threshold: number;
   readonly salt: number;
@@ -291,6 +295,8 @@ function planBoats(seed: number, lanes: readonly KelvinLane[]): readonly Boat[] 
       wavelength: REFERENCE_WAVELENGTH * speedRatio * speedRatio,
       phase: hash01(seed, laneIndex, 2) + slot / slotCount,
       stillDistance: (path * (slot + 0.62)) / slotCount,
+      berth: span - .19 - slot * .34,
+      approach: -.12 * slot,
       threshold: (rank / slots.length) * (1 - PRESENCE_RAMP),
       salt,
       swayPhase: hash01(salt, 3, 0) * TAU,
@@ -1044,6 +1050,12 @@ export function kelvinWash(seed: number, lanes: readonly KelvinLane[]): KelvinWa
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
   });
+  const wave = new Vector4(1, 0, 0, 0);
+  waterMaterial.onBeforeCompile = shader => {
+    shader.uniforms.swell = { value: wave };
+    shader.vertexShader = swellShader + shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\ntransformed.y+=seaRise(position.xz);');
+  };
   const paintMaterial = new MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.72,
@@ -1093,34 +1105,54 @@ export function kelvinWash(seed: number, lanes: readonly KelvinLane[]): KelvinWa
   let lastDensity = Number.NaN;
   let lastReduced = false;
 
-  const placeBoat = (boat: Boat, slot: number, centre: number, size: number, time: number) => {
+  let lastPort = 0;
+  const placeBoat = (boat: Boat, slot: number, centre: number, side: number, size: number, time: number, sea?: SeaSurface) => {
     euler.set(
       0.02 * Math.sin(time * 1.3 + boat.swayPhase),
       -boat.heading,
       0.03 * Math.sin(time * 0.9 + boat.swayPhase * 1.7),
     );
     position.set(
-      boat.x + boat.forwardX * centre,
+      boat.x + boat.forwardX * centre - boat.forwardZ * side,
       0.0015 * Math.sin(time * 1.1 + boat.swayPhase),
-      boat.z + boat.forwardZ * centre,
+      boat.z + boat.forwardZ * centre + boat.forwardX * side,
     );
+    if (sea) {
+      const { x, z } = position;
+      position.y = sea.height(x, z);
+      const dx = .09 * boat.forwardX, dz = .09 * boat.forwardZ;
+      euler.x = Math.atan((sea.height(x + dx, z + dz) - sea.height(x - dx, z - dz)) / .18);
+      euler.z = Math.atan((sea.height(x - dz, z + dx) - sea.height(x + dz, z - dx)) / .18);
+    }
     boatMatrix.compose(position, rotation.setFromEuler(euler), scale.setScalar(size));
     hulls.setMatrixAt(slot, boatMatrix);
     hulls.setColorAt(slot, boat.livery);
     brass.setMatrixAt(slot, boatMatrix);
     lamps.setMatrixAt(slot, boatMatrix);
     propellerMatrix
-      .makeRotationZ((time * PROPELLER_RATE + boat.swayPhase) % TAU)
+      .makeRotationZ((lastPort === 1 ? 0 : time * PROPELLER_RATE + boat.swayPhase) % TAU)
       .setPosition(0, PROPELLER_Y, PROPELLER_Z)
       .premultiply(boatMatrix);
     propellers.setMatrixAt(slot, propellerMatrix);
   };
 
-  const tick = (seconds: number, activity: number, reduced: boolean): void => {
+  const tick = (seconds: number, activity: number, reduced: boolean, sea?: SeaSurface): void => {
     if (disposed) return;
     const density = Number.isFinite(activity) ? clamp(activity, 0, 1) : 0;
     const time = reduced || !Number.isFinite(seconds) ? 0 : seconds;
-    if (time === lastTime && density === lastDensity && reduced === lastReduced) return;
+    const port = sea?.inPort ?? 0;
+    if (time === lastTime && density === lastDensity && reduced === lastReduced && port === lastPort &&
+        (sea ? wave.equals(sea.swell) : wave.z === 0)) return;
+    if (sea) wave.copy(sea.swell);
+    else wave.set(1, 0, 0, 0);
+    lastPort = port;
+    const docking = smoothstep(0, .84, port), tied = smoothstep(.84, 1, port);
+    // Idle the screws before leaving the axis of the wake. Each launch
+    // passes to port of the next, then closes the last gap to its fender
+    // only after every bow has reached its own longitudinal slot.
+    const thrust = 1 - smoothstep(0, .35, docking);
+    const passing = smoothstep(.35, .63, docking) * (1 - tied);
+    waterMesh.visible = thrust > 0;
     lastTime = time;
     lastDensity = density;
     lastReduced = reduced;
@@ -1141,25 +1173,31 @@ export function kelvinWash(seed: number, lanes: readonly KelvinLane[]): KelvinWa
       const total = time * boat.speed + boat.phase * boat.cycle;
       const travelled = reduced ? boat.stillDistance : positiveModulo(total, boat.cycle);
       const lap = reduced ? 0 : Math.floor(total / boat.cycle);
-      const centre = travelled + HALF_LENGTH;
+      // Shrink the trip towards a separate mooring in the surveyed
+      // channel. Stop all travel before bringing back off-lane boats.
+      const centre = (1 - docking) * (travelled + HALF_LENGTH) + docking * boat.berth;
       const arrival = smoothstep(0, boat.feather, travelled);
       const departure = smoothstep(0, boat.feather, boat.path - travelled);
       const afterglow = 1 - smoothstep(0, WAKE_LENGTH, travelled - boat.path);
 
-      const gain = presence * arrival;
-      writeSlick(water, boat, centre + STERN_OFFSET, gain);
-      writeCrests(water, boat, centre, gain * afterglow);
-      writeFoam(water, boat, centre, lap, gain);
+      const gain = presence * arrival * thrust;
+      if (waterMesh.visible) {
+        writeSlick(water, boat, centre + STERN_OFFSET, gain);
+        writeCrests(water, boat, centre, gain * afterglow);
+        writeFoam(water, boat, centre, lap, gain);
+      }
 
-      const size = gain * departure;
+      const size = presence * (tied + (1 - tied) * arrival * departure);
       if (size > MIN_DRAWN_SCALE) {
-        placeBoat(boat, drawn, centre, size, time);
+        placeBoat(boat, drawn, centre, passing * boat.approach, size, time, sea);
         drawn += 1;
       }
     }
 
-    positionAttribute.needsUpdate = true;
-    colorAttribute.needsUpdate = true;
+    if (waterMesh.visible) {
+      positionAttribute.needsUpdate = true;
+      colorAttribute.needsUpdate = true;
+    }
     for (const fleet of fleets) {
       fleet.count = drawn;
       fleet.instanceMatrix.needsUpdate = true;

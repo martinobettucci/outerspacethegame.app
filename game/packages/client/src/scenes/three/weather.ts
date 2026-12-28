@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
@@ -355,7 +356,8 @@ const extent = (value: number): number => (Number.isFinite(value) ? Math.max(0, 
 
 type Drifting = {
   root: T.Group;
-  tick(seconds: number, still: boolean): void;
+  /** A shared phase when observing a world, elapsed time in a standalone study. */
+  tick(seconds: number, still: boolean, phase?: number): void;
   /** Share of the particles in the air, the wind that carries them and the light on them. */
   set(amount: number, heading: number, light: number, gale?: number): void;
 };
@@ -482,11 +484,11 @@ export function weather(
   let previous = 0;
   return {
     root,
-    tick(seconds, still) {
+    tick(seconds, still, phase) {
       if (!Number.isFinite(seconds)) return;
       const step = Math.min(MAX_STEP, Math.max(0, seconds - previous));
       previous = seconds;
-      if (!still) time.value = (time.value + step) % LOOP;
+      if (!still) time.value = (phase ?? time.value + step) % LOOP;
     },
     set(amount, bearing, light) {
       sky.set(amount, light);
@@ -524,7 +526,7 @@ void main(){
   vec3 p=vec3(home.x*(uField.x+uField.z),y,home.y*(uField.y+uField.z));
   vec3 way=normalize(vec3(uWind.x*uFall.z,-uFall.y*own,uWind.y*uFall.z));
   p.xz-=uWind*uFall.z/(uFall.y*own)*y;
-  p.xz+=SWAY*vec2(sin(uFall.x*1.1+aDrop.x*40.),cos(uFall.x*.9+aDrop.y*40.));
+  p.xz+=SWAY*vec2(sin(uFall.x*1.09955743+aDrop.x*40.),cos(uFall.x*.90058989+aDrop.y*40.));
   vec4 c; float fade;
   float scale=length(modelViewMatrix[0].xyz);
   float px=2./(abs(projectionMatrix[1][1])*uPixel.x);
@@ -609,11 +611,11 @@ export function downpour(width: number, depth: number, seed: number, climate: Cl
   let previous = 0;
   return {
     root,
-    tick(seconds, still) {
+    tick(seconds, still, phase) {
       if (!Number.isFinite(seconds)) return;
       const step = Math.min(MAX_STEP, Math.max(0, seconds - previous));
       previous = seconds;
-      if (!still) fall.x = (fall.x + step) % LOOP;
+      if (!still) fall.x = (phase ?? fall.x + step) % LOOP;
     },
     set(amount, bearing, light, gale = 0) {
       geometry.instanceCount = Math.ceil(count * Math.min(1, Math.max(0, amount)));

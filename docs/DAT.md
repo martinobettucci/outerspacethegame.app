@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
@@ -2963,17 +2964,17 @@ both are part of the shared package.
 |---|---|
 | `skyClock.ts` | Blends the last two observations for the active view. Under reduced motion the picture moves once a minute |
 | `skyLook.ts` | From the reading to the numbers of the picture: light, covers, haze, lamps. Pure, with one table per weather |
-| `sceneSky.ts` | Puts these numbers on the lamps of a scene. Shared by the colony and the battle |
+| `sceneSky.ts` | Puts these numbers on the lamps of the colony, the battle and the inspection of a building |
 | `airPass.ts` | Cloud shadows, mist, dust and shimmer, in the last pass, from the depth of the picture. No object and no draw more |
-| `weathering.ts` | Wet and white ground on every lit material, with two numbers for the whole view. A third one limits the gleam of the sun on glass and roofs, by day and under clouds. The patches come from one reading of the cloud field of `airPass.ts` |
+| `weathering.ts` | Ground traces on opaque surfaces (§14.176), with a ceiling on the gleam of sun on glass and roofs. The patches use the cloud field of `airPass.ts` |
 | `siteLamps.ts` | Lamps of a building, by the night and by its output |
-| `globeHour.ts` | Turn of a globe and place of its town |
+| `globeHour.ts` | Turn of a globe, place of its town and amount of each deposit around it |
 
 `weather.ts` (`downpour`) draws what falls in one instanced mesh. `windPennants.ts` adds the pennants of the plots in two draws. `combat/fieldSky.ts` sets the sky of a battle over a world. `SkyReading.tsx` writes the header and opens `WeatherBulletin.tsx`. Only the open window holds the private reading.
 
 **Picture tests.** Only a development build accepts a fixed `window.atgSkyInstant` for motion and a synthetic observation in `window.atgSkyPicture` for a named world. Neither input reaches the server. Played journeys use the real observations.
 
-**Contrast.** Measured on the picture, at midnight and in the strongest storm of each climate, sixteen plots, 1440 px. For each plot, the light of its brightest twentieth against the median light of the bare ground around. The rule asks for 3:1.
+**Contrast reference for §14.146.** Measured on the picture, at midnight and in the strongest storm of each climate, sixteen plots, 1440 px. For each plot, the light of its brightest twentieth against the median light of the bare ground around. The rule asks for 3:1.
 
 | Climate and weather | Buildings, lowest | Free plots, lowest |
 |---|---|---|
@@ -2987,7 +2988,7 @@ both are part of the shared package.
 
 The interface keeps its colours at every hour (`e2e/tests/world-sky.spec.ts`).
 
-**Picture time.** At eleven in the morning in the heaviest weather of each climate, with the former version and this one drawn in turn. Timer queries read the graphics card, and the call of each picture the processor. The table gives the difference at the tenth percentile, in milliseconds, card then processor. The limit is 1.5.
+**Picture time reference for §14.146.** At eleven in the morning in the heaviest weather of each climate, with the former version and this one drawn in turn. Timer queries read the graphics card, and the call of each picture the processor. The table gives the difference at the tenth percentile, in milliseconds, card then processor. The limit is 1.5.
 
 | Climate and weather | Integrated card, 1440 | Integrated card, phone | Dedicated card, 1440 | Dedicated card, phone |
 |---|---|---|---|---|
@@ -3826,3 +3827,20 @@ The two pads share the accepted reading and bearing. The rear pad uses the plot 
 Verify distinctness on the actual mounted triangles. Compare the overlap of geometric parts at a common scale independently of names, finish and draw batches. Compare the occupied silhouettes after centring, uniform scaling and searching for the best turn. Test both a transformed copy and a different mesh with the same outline. This geometric rejection complements the side-by-side review. Keep each front assembly within ten batches and 20,000 triangles, including people, stock and lamps.
 
 For repeatable inspection, the existing development yard accepts a `scene` query from the nine entries of `serviceTargets.ts`. Open the specified building and level on temperate ground, with the usual language switch. Other values open the catalogue. This selects only the cutaway to study. It grants no inventory, initiates no order and never connects a store to a fictitious deposit. The played proof uses a migrated local comparison fixture. Only the fixture sets the three home levels side by side. Ordinary play allows one home per world.
+
+## 14.176 — Traces on the ground (O1.104)
+
+The present picture of §14.146 carries the amounts on the ground. Keep the existing wet and snow envelopes. For each of the current and preceding five spells take its strength times its contribution, ease up from the start and down after the end and take the strongest remaining layer of each kind. The minimum spell is two and a half game hours. This window exceeds the longest decay. No observer clock, stored layer, fresh draw or numerical stepping is involved.
+
+| Layer | Source | Rise and retreat in game hours [TUNE] |
+|---|---|---|
+| Water | Rain, thunder, fog and acid rain, by the existing table | 1.2 and 3 |
+| Snow | Snowfall and blizzard | 1.8 and 8 |
+| Ice | Ice fog, snowfall and blizzard | 2 and 8 |
+| Sand | Dust and sandstorm | 1.5 and 6 |
+
+The flock uses a present shelter fraction. It can leave ahead of wind, fog and precipitation as well as a storm. The private function reads the approach, including a change after repeated spells. The lead in game hours runs from 0.6 plus half the incoming strength to 0.12 times the outgoing strength before the change. The flock stays away through consecutive spells that send it to cover and returns over one game hour [TUNE]. Return only the pose, with no name of a future weather, deadline, sequence, seed or forecast. No wildlife on hostile or artificial worlds. The bulletin and visibility checks, sky generation, production, combat and travel rules stay as in §§14.146 and 14.160.
+
+Blend the ground channels with the received observations. Derive wind, wave height, shelter, lamps and rain from their parts. The gust phase uses the common picture time and distance along the wind in plot coordinates. Anchor the clock to the first observation on gaining sight. The phase repeats in 600 real seconds, including three swell cycles. The gust crosses six plots in ten seconds. The launches begin to come in at a wind of 0.38 and stay moored from 0.54. Fog lifts the street lamps between 0.28 and 0.72 of mist [TUNE]. Keep the plotted origin through the battle scale and the inspection offset. Use shared uniforms and instanced geometry. Root weights live on the geometry. Updating a frame never walks the forest. Wetting, snow, wall deposits and rain rings use the existing material or water passes. Resolve low ground from the terrain, keep street lights separate from work lights, and keep picking on the underlying world. The globe limits the broad changes of colour to the neighbourhood of the town.
+
+At reduced motion freeze the travelling phase and suppress flying fragments. Continue reading the still sky at the cadence of §14.146. On a short side below 560 pixels or at most four reported cores, thin the undergrowth, shelters and flying debris. Keep one set of rain rings and 64 divisions on each side of the water instead of 104 [TUNE]. Account separately for CPU preparation, submitted geometry, and the graphics time and contrast in §14.146. Compare the same heavy scenes before and after the change. Screen dimensions on a desktop give no measurement on a physical phone.

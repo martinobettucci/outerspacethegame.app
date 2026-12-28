@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -393,7 +394,7 @@ the journal.
 
 The ammunition of the garrison has its own demonstration. On a migrated and seeded proof database, `game/packages/e2e/proof/garrisonAmmo.sql` places one turret in service on the starter worlds: `demo@` fires at full power, `lucky-N@` has ore alone and fires at 50 %, `neighbor@` has no ore. `proof/garrisonAmmo.play.ts` reads the three at TIME_SCALE=3600, then plays two battles on a fresh `combat` career at TIME_SCALE=2; `campaign.json` names each view.
 
-Trade, diplomacy, the registry and the sky have nine journeys. Use one fresh database per career.
+The table lists the ten journeys for trade, diplomacy, the registry and the sky. Use one fresh database per career.
 
 | Preparation | Speed | Journeys |
 |---|---|---|
@@ -401,6 +402,7 @@ Trade, diplomacy, the registry and the sky have nine journeys. Use one fresh dat
 | `diplomacy court` | 1440 | `proof/factionHail.play.ts` |
 | `diplomacy court` | 4 | `proof/worldSky.play.ts`: three worlds at three hours. It gives no order, so one database serves every size |
 | `weather` | 4 | `proof/weatherBulletin.play.ts` reads the shortest and longest days at 1440 × 900, 1152 × 720 and on a landscape phone in English and French |
+| `weather ground` | 1 | `proof/weatherGround.play.ts` visits all four climates in daylight on a wide desk and a landscape phone in English and French |
 | `weather sound` | 1 | `proof/skySounds.play.ts` records daylight, dusk and a storm on a wide desk and a phone, in English and French |
 | `weather power` | 4 | `proof/skyPower.play.ts` reads the placement hand and visits each level of both machines in both languages on the same three screens |
 | `regulator` | 3600 | `proof/worldRegulator.play.ts`, one title per fresh database, at once: the sale leaves the window four real minutes later |
@@ -504,6 +506,10 @@ The client tests `serviceDrive.test.ts`, `servicePose.test.ts`,
 measures the colony with all six families in frame.
 
 For weather by telescope (O2.53), `telescopeWeather.play.ts` uses a fresh seeded proof database at `TIME_SCALE=1` with `proof/telescopeWeather.sql`. On the chart, Demo opens Meridian’s bulletin without its solar output. The neighbour sees the level requirement on Daybreak. Each of `wide telescope weather`, `small telescope weather` and `phone telescope weather` covers both languages. Direct permission checks live in `test/integration/weather.test.ts` at both clock speeds.
+
+For O1.104 prepare `weather ground` at `TIME_SCALE=1` on a fresh local proof database for each screen. Start promptly. The filters `wide ground weather` and `phone ground weather` each visit 26 skies in two languages within 75 minutes of preparation. The local career places a street, farm and foundry on 20 buildable worlds. On the six poisonous worlds the captain reads the telescope bulletin and looks down from a freighter in a staged watch before the first round. These shores have no plots. Preparation keeps the climate, weather and history of every world drawn at registration.
+
+Keep the 104 pictures, plus each return in reduced motion and its view of the farm. Check them against ANIMATION §26. Compare the direction of flags, branches, smoke and waves, low pools, roof edges, snow, ice, sand, lamps, cover and moorings. The visit compares two stills of the farm. Run `test/integration/weather.test.ts` at speeds 1 and 3600 for two observers, loss of sight and return. The client test `weatherCost.test.ts` measures the work submitted at two sizes without a screen. Run the separate device checks in DAT §14.176 for frame times and contrast.
 
 For O1.96 start `weather sound` promptly. Use the filters `wide sky sound` and `phone sky sound` within half an hour of preparation. The accounts `weather-day`, `weather-dusk` and `weather-storm` at `atg.local` use the career password. The journey needs the isolated stereo output of AUDIO_PLAN §8.1. Keep the pictures and the `signal/` folder for listening. For a separate offline render, run `packages/server/node_modules/.bin/tsx scripts/measureSky.ts` from `game/` after building shared.
 

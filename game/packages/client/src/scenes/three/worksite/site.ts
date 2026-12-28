@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -14,6 +15,7 @@ import { productionTools } from '../../../i18n/productionTools';
 import { waterPlant } from '../../../i18n/waterPlant';
 import { powerMachines } from '../../../i18n/powerLabels';
 import type { PlanetBuilding, PlanetDetail } from '../../../api';
+import { colonyGrid } from '../planetRelief';
 import { cropPlan, cropsOf } from '../crops';
 import { mineWords } from '../../../i18n/genericMine';
 import { hasDrive, type BuildingDrives } from '../architecture/buildingDrive';
@@ -92,6 +94,7 @@ export function mechanismFor(site: Pick<PlanetBuilding, 'key' | 'recipe' | 'work
 
 export interface SiteReading {
   worldId?: string;
+  plot?: { x: number; z: number };
   drives?: BuildingDrives;
   name: string;
   climate: PlanetDetail['climate'];
@@ -124,6 +127,7 @@ export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: numb
   return {
     name: world.name,
     worldId: world.id,
+    plot: b.tileIndex === null ? undefined : colonyGrid(world.tiles).sites[b.tileIndex],
     drives,
     climate: world.climate,
     orbital: !!world.civil?.artificial,

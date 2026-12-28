@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
+/** @verifies docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
@@ -121,4 +123,13 @@ it('visits the narrow bridge and both desks in both languages on a new colony', 
   const visits = entry.views.map(({ env = {} }: { env?: Record<string, string> }) =>
     [env.ATG_PROOF_LANG ?? 'en', env.ATG_PHONE_VIEW === '1' ? 'phone' : env.ATG_SMALL_VIEW === '1' ? 'small' : 'wide'].join('/'));
   assert.deepEqual(visits.sort(), ['en/phone', 'en/small', 'en/wide', 'fr/phone', 'fr/small', 'fr/wide']);
+});
+
+it('prepares daylight ground weather on both screens at the ordinary clock', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['weatherGround.play.ts'];
+  assert.deepEqual(entry?.prepare, { career: ['weather', 'ground'] });
+  assert.equal(entry.timeScale, 1);
+  assert.deepEqual(entry.views.map(({ grep }: { grep: string }) => grep).sort(),
+    ['phone ground weather', 'wide ground weather']);
 });

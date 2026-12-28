@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -1267,3 +1268,7 @@ in their own chapter. Keep restricted places behind their usual access.
 ## 10.151 — Homes and stores (O1.91, O1.94)
 
 In the guide to the working parts of a building, explain how to open Machinery, turn the view and name a part by touch or from the list. The rear pad shows the building on the map. In front, follow the hidden process from the plant room to the occupied floors, through the three storage circuits or from the sorting belt to the rack. Describe the added stages as the level rises. An occupied home works even with nobody assigned to its service. The light in its windows follows the world. The depot reads ready solids, liquids and gases. The warehouse reads available articles. These readings belong to the whole world. Only a confirmed change can call a carrier. Explain the stops, brake and what stays live on a held picture. Give no undiscovered names or projected delivery times.
+
+## 10.154 — Reading the ground (O1.104)
+
+Extend the weather page of the population chapter (§10.125) in both languages. Teach the player to follow a gust from the trees to the flags and watch the local launches, walkers, birds and fog lights. Describe how wet ground, snow, ice and sand change after the sky clears and why a return shows the same traces. Explain what remains visible with reduced motion. Keep the account conditional on what the player can see, without a catalogue of unseen climates. Distinguish the weather of a port from any order to a ship. No new control or effect on production.

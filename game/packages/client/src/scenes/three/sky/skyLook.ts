@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
-import type { SkyWeather, WorldSky } from '@atg/shared';
+import type { SkyWeather, SkyPicture } from '@atg/shared';
 
 /** What one weather does to the picture at full strength, 0 to 1. [TUNE] */
 export type Air = {
@@ -60,7 +61,17 @@ export interface SkyLook extends Air {
   ambient: number;
   wet: number;
   snow: number;
+  rain: number;
+  ice: number;
+  sand: number;
+  roost: number;
+  heading: number;
   gale: number;
+  /** Wind-borne fragments, including non-electrical storms. */
+  squall: number;
+  shelter: number;
+  inPort: number;
+  roadLights: number;
 }
 /** `airless`: no sky reddens a low sun, and the night side has starlight only. */
 export type Palette = { sun: number; ambient: number; haze: number; airless?: boolean };
@@ -84,10 +95,15 @@ const LOWEST = 0.17;
 
 /** From the reading of the world to the numbers of the picture. Pure: the
  * colony, the battle and the tests give the same answer. */
-export function skyLook(sky: Pick<WorldSky, 'sun' | 'parts' | 'ground' | 'wind'>, palette: Palette, rig: Rig): SkyLook {
+export function skyLook(sky: Pick<SkyPicture, 'sun' | 'parts' | 'ground' | 'wind'>, palette: Palette, rig: Rig): SkyLook {
   const a = { ...STILL };
-  for (const { weather, strength } of sky.parts)
+  let squall = 0, rain = 0;
+  for (const { weather, strength } of sky.parts) {
     for (const k of Object.keys(a) as (keyof Air)[]) a[k] += AIRS[weather][k] * strength;
+    if (weather === 'rain' || weather === 'acid_rain' || weather === 'thunderstorm' || weather === 'electric_storm')
+      rain += AIRS[weather].fall * strength;
+    if (AIRS[weather].storm || weather === 'blizzard' || weather === 'sandstorm') squall += strength;
+  }
   const h = sky.sun.height;
   const day = dayShare(h), sunUp = ease(-0.01, 0.2, h), moonUp = ease(-0.03, -0.24, h);
   const sunlit = sunUp > 0;
@@ -106,11 +122,16 @@ export function skyLook(sky: Pick<WorldSky, 'sun' | 'parts' | 'ground' | 'wind'>
   const ambient = linear(palette.ambient);
   const grey = 1 - 0.2 * a.cover;
   const haze = blend(blend(NIGHT.map((c) => c * 0.62) as unknown as RGB, linear(palette.haze), day), glow, 0.44 * twilight * (1 - 0.7 * a.cover));
+  const lamps = Math.max(1 - ease(-0.1, 0.2, h), 0.62 * ease(0.55, 0.95, a.cover));
   return {
     ...a,
     day,
     twilight: twilight * (1 - 0.7 * a.cover),
-    lamps: Math.max(1 - ease(-0.1, 0.2, h), 0.62 * ease(0.55, 0.95, a.cover)),
+    lamps,
+    roadLights: Math.max(lamps, ease(.28, .72, a.mist)),
+    squall, rain,
+    shelter: ease(.13, .52, Math.max(a.fall, a.grit, squall, .52 * sky.wind.speed)),
+    inPort: ease(.38, .54, sky.wind.speed),
     light: {
       x: s.x * flat, y, z: s.z * flat,
       colour: sunlit ? tint : MOON,
@@ -124,6 +145,10 @@ export function skyLook(sky: Pick<WorldSky, 'sun' | 'parts' | 'ground' | 'wind'>
     ambient: mix(0.27, 1, day) * (1 - 0.3 * a.cover),
     wet: sky.ground.wet,
     snow: sky.ground.snow,
+    ice: sky.ground.ice ?? 0,
+    sand: sky.ground.sand ?? 0,
+    roost: sky.ground.roost ?? 0,
+    heading: sky.wind.heading,
     gale: sky.wind.speed,
   };
 }

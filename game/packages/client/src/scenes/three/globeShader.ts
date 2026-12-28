@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.7–§14.8 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -19,6 +20,7 @@ uniform sampler2D cirrus;
 uniform bool hasCirrus;
 // Direction of the inhabited place on the ground, and the cloud over it. All zero without a clock.
 uniform vec4 home;
+uniform vec4 homeGround; // water film, snow, sand and ice at the inhabited place
 
 const vec3 SUN = vec3(2.42, 2.35, 2.22);
 
@@ -225,10 +227,17 @@ void main() {
   if (climate == 2) ground *= 1.0 - 0.35 * crack;
 
   vec3 water = mix(cDeep, cShal, exp(-11.0 * max(-e, 0.0)));
+  // A local reading never recolours the far side or erases polar ice.
+  float nearHome = smoothstep(.903,.993,dot(B,home.xyz));
+  vec4 traces = homeGround * nearHome;
+  ground *= 1. - .46 * traces.x;
+  ground = mix(ground,vec3(.59,.29,.096),.78*traces.z);
   vec3 alb = mix(water, ground, land);
 
   float cold = lat + (climate==0?.24:.5) * up * land + 0.22 * fine + 0.06 * wv.x;
   float ice = smoothstep(pIceLat - 0.03 - w, pIceLat + 0.05 + w, cold);
+  float margin = (1.-land) * (1.-smoothstep(.0,.22,-e));
+  ice = max(ice, .91*traces.y*land + traces.w*margin);
   float blueIce = sat(0.65 * crack + 1.6 * ice * (1.0 - ice)
                       + 0.30 * (1.0 - smoothstep(-0.15, 0.0, e)) * pHasSea);
   alb = mix(alb, mix(cSnow, cGlac, blueIce), ice);
@@ -252,7 +261,7 @@ void main() {
   H /= max(length(H), 1e-4);
   float fres = 0.02 + 0.98 * pow(1.0 - sat(dot(V, H)), 5.0);
   float glint = 12.0 * pow(sat(dot(B, H)), 90.0) * fres;
-  surf += direct * glint * softMu(mu0) * (1.0 - land) * (1.0 - ice);
+  surf += direct * glint * softMu(mu0) * (1.0 - land + .39 * land * traces.x) * (1.0 - ice);
 
   float town = settled && dot(home.xyz, home.xyz) > 0.5 ? exp(-240.0 * (1.0 - dot(B, home.xyz))) : 0.0;
   float dark = 1.0 - smoothstep(-0.10, 0.05, mu0);

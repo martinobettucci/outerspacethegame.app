@@ -1,17 +1,45 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
+import { seaSurface, swellShader } from './sky/swell';
 import { geology, type Climate } from './planetRelief';
 import type { SkyLook } from './sky/skyLook';
 
 // Each band covers four deep-water gravity waves. Screen derivatives
 // transfer unresolved slope energy to specular variance at distant zooms.
-const waves = `varying vec3 vWorld;
+const shore = /* glsl */ `varying vec2 vCoast;
+uniform float ice;
+uniform vec2 waveOrigin;
+uniform vec4 swell;
+uniform sampler2D shoals;
+uniform float coastalWidth;
+float fastIce(vec2 at) {
+  if(ice<=.001) return 0.;
+  vec2 uv=at/coastalWidth+.5;
+  float edge=max(abs(uv.x-.5),abs(uv.y-.5));
+  float bed=texture2D(shoals,uv).r*(1.-smoothstep(.41,.5,edge));
+  float lip=.99-ice*.81+.045*sin(at.x*14.+sin(at.y*31.));
+  return smoothstep(lip-.075,lip+.075,bed)*smoothstep(0.,.24,ice);
+}`;
+
+const waves = `${shore}
 uniform vec3 toEye, sunDir;
 uniform vec3 deep, sunColor, horizon;
 uniform float clock, gale, rain, skylit, sparkle;
-uniform sampler2D shoals;
-uniform float coastalWidth;
+
+// One ring per cell. The centre and age stay in plot space through a pan.
+float rings(vec2 at) {
+  vec2 cell=floor(at), local=fract(at)-.5;
+  vec3 h=fract(cell.xyx*vec3(.1031,.1030,.0973));
+  h+=dot(h,h.yzx+33.33);
+  vec3 key=fract((h.xxy+h.yzz)*h.zyx);
+  float age=fract(key.z+clock*1.65);
+  float radius=length(local+.27*(key.xy-.5));
+  float width=max(.021,.6*fwidth(radius));
+  return smoothstep(.0,.08,age)*(1.-age)*(1.-smoothstep(width,2.*width,abs(radius-age*.34)))
+    *(1.-smoothstep(.10,.29,width));
+}
 
 const float METRES = 80.0;
 const float LOOP   = 200.0;
@@ -47,6 +75,9 @@ const vec4 GZ = vec4(0.00301, -0.01103, 0.02083, -0.00460);
 const vec4 GW = vec4(2.0, 3.0, 4.0, 6.0);
 
 vec4 phase(vec2 p, vec4 kx, vec4 kz, vec4 w, float t) {
+    #ifdef BASALT
+      w = max(vec4(1.), floor(w*.13+.5));
+    #endif
     return kx * p.x + kz * p.y - w * t;
 }
 
@@ -65,7 +96,10 @@ float smoothPositive(float x, float e) {
 }
 
 void main() {
-    vec2 p = vWorld.xz * METRES;
+    vec2 crossWind=vec2(-swell.y,swell.x);
+    mat2 bearing=mat2(swell.xy,crossWind);
+    vec2 lee=(vCoast+waveOrigin)*bearing;
+    vec2 p=lee*METRES;
     float t = mod(clock, LOOP) * BASE;
 
     vec2 px=dFdx(p), py=dFdy(p);
@@ -112,6 +146,9 @@ void main() {
       * vec4(0.05889, 0.04138, 0.02865, 0.01989);
     slope += vec2(dot(EX, m), dot(EZ, m));
 
+    slope+=swell.z*vec2(1.988*cos(2.8*lee.x-41.*swell.w),0.);
+    slope+=swell.z*vec2(1.305,.522)*cos(4.5*lee.x+1.8*lee.y-56.*swell.w);
+    slope=bearing*slope;
     float variance = 0.0035 + 0.011 * rain
         + 0.5 * (lost(AS, fA) + lost(BS, fB)
         + chop * chop * (lost(CS, fC) + lost(DS, fD) + lost(ES, fE)));
@@ -173,14 +210,13 @@ void main() {
     float everywhere = smoothstep(0.84, 0.97, hy);
     color += sparkle * mix(1.0, 0.1, everywhere) * sunColor * glitter / (1.0 + 5.0 * glitter * max(sunColor.r, sunColor.b));
 
-    float along = dot(p, away);
+    float along = dot(vCoast * METRES, away);
     float path = smoothPositive(along, 160000.0);
     float haze = 1.0 - exp(-path * 0.00007);
     color = mix(color, horizon, haze);
 
     // The foaming waterline follows the same relief as the coast.
-    // Chop moves its edges without raising the level of the water plane.
-    vec2 puv=vWorld.xz/coastalWidth+0.5;
+    vec2 puv=vCoast/coastalWidth+0.5;
     float edge=max(abs(puv.x-.5),abs(puv.y-.5));
     float bed=texture2D(shoals,puv+.115/coastalWidth*slope).r*(1.-smoothstep(.41,.5,edge));
     float shallows=smoothstep(.03,.61,bed), rim=smoothstep(.36,.79,bed+.085*height);
@@ -193,11 +229,36 @@ void main() {
       // Crests break in thin torn lines, never in patches.
       float torn=smoothstep(.05,.75,.5*dot(cc,vec4(.7,.5,.4,.3))+.5*g.w);
       color+=skylit*vec3(.34,.43,.45)*smoothstep(.96,1.34,.5+.28*height+.3*gale)*torn*gale;
+      if(rain>.001) {
+        float ripples=rings((vCoast+waveOrigin)*4.8);
+        #ifndef LIGHT_SEA
+          ripples+=.72*rings((vCoast+waveOrigin).yx*7.4+.36);
+        #endif
+        color+=skylit*rain*ripples*vec3(.43,.58,.63);
+      }
+      float frozen=fastIce(vCoast);
+      if(frozen>.0) {
+        float seam=abs(sin(vCoast.x*14.+3.*sin(vCoast.y*6.)));
+        vec3 shelf=vec3(.44,.67,.81)*(.85+.15*smoothstep(.02,.17,seam));
+        color=mix(color,shelf*(.23+.82*skylit),frozen);
+      }
     #endif
     gl_FragColor = vec4(max(color, vec3(0.0)), 1.0);
 }`;
 
-export function ocean(climate: Climate) {
+/** Concentrate vertices around the island. The distant edge still reaches
+ * 45 plots. A single sea mesh serves the whole field. */
+function waterGrid(light: boolean) {
+  const n = light ? 64 : 104;
+  const g = new T.PlaneGeometry(2, 2, n, n);
+  const position = g.getAttribute('position');
+  const stretch = (u: number) => u * 10 + Math.sign(u) * 35 * Math.max(0, (Math.abs(u) - .8) * 5) ** 2;
+  for (let i = 0; i < position.count; i++) position.setXY(i, stretch(position.getX(i)), stretch(position.getY(i)));
+  return g;
+}
+
+export function ocean(climate: Climate, light = false, offset?: { x: number; z: number }) {
+  const surface = seaSurface(offset);
   const sky = geology[climate];
   const n = 320;
   const shoals = new T.DataTexture(new Uint8Array(n * n), n, n, T.RedFormat);
@@ -205,6 +266,9 @@ export function ocean(climate: Climate) {
   shoals.needsUpdate = true;
   const uniforms = {
     shoals: { value: shoals },
+    swell: { value: surface.swell },
+    waveOrigin: { value: new T.Vector2(offset?.x ?? 0, offset?.z ?? 0) },
+    ice: { value: 0 },
     coastalWidth: { value: 1 },
     toEye: { value: new T.Vector3() },
     sunDir: { value: new T.Vector3() },
@@ -218,20 +282,24 @@ export function ocean(climate: Climate) {
     sparkle: { value: 1 },
   };
   const shader = new T.ShaderMaterial({
-    defines: climate === 'hot' ? { BASALT: 1 } : {},
+    defines: { ...(climate === 'hot' && { BASALT: 1 }), ...(light && { LIGHT_SEA: 1 }) },
     uniforms,
     vertexShader: `
-      varying vec3 vWorld;
+      ${shore}
+      ${swellShader.replace('uniform vec4 swell;', '')}
       void main(){
-        vWorld=(modelMatrix*vec4(position,1.)).xyz;
-        gl_Position=projectionMatrix*viewMatrix*vec4(vWorld,1.);
+        vCoast=vec2(position.x,-position.y);
+        float locked=fastIce(vCoast);
+        float raise=mix(seaRise(vCoast+waveOrigin),.006,locked);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position.xy,raise,1.);
       }`,
     fragmentShader: waves,
   });
-  const sea = new T.Mesh(new T.PlaneGeometry(90, 90), shader);
+  const sea = new T.Mesh(waterGrid(light), shader);
   sea.rotation.x = -Math.PI / 2;
   sea.position.y = -0.51;
   sea.renderOrder = -1;
+  sea.raycast = () => {};
   function chart(width: number, height: (x: number, z: number) => number) {
     uniforms.coastalWidth.value = width;
     const values = shoals.image.data;
@@ -245,21 +313,25 @@ export function ocean(climate: Climate) {
   const day = { deep: uniforms.deep.value.clone(), horizon: uniforms.horizon.value.clone() };
   return {
     sea,
+    surface,
     chart,
     /** The light, the wind and the rain of the sky over this sea. */
     weather(look: SkyLook) {
       const { light } = look;
+      surface.set(look);
+      uniforms.ice.value = climate === 'cold' ? look.ice : 0;
       uniforms.sunColor.value.setRGB(...light.colour).multiplyScalar(1.13 * light.power);
       uniforms.horizon.value.copy(day.horizon).lerp(new T.Color(...look.haze).multiplyScalar(1.5), Math.min(1, 0.2 + 0.8 * Math.max(1 - look.day, look.twilight))).multiplyScalar(look.ambient ** 0.4);
       uniforms.deep.value.copy(day.deep).multiplyScalar(0.36 + 0.78 * look.ambient);
       uniforms.gale.value = look.gale;
-      uniforms.rain.value = look.fall * (climate === 'temperate' || climate === 'poison' ? 1 : 0);
+      uniforms.rain.value = look.rain * (climate === 'temperate' || climate === 'poison' ? 1 : 0);
       uniforms.skylit.value = look.ambient;
       // A covered sun lights the sea and no longer glitters on it.
       uniforms.sparkle.value = Math.max(0, 1 - 1.3 * look.cover) ** 2;
     },
     update: (s: number, camera: T.Camera, sun: T.DirectionalLight) => {
-      uniforms.clock.value = s * (climate === 'hot' ? 0.13 : 1);
+      surface.time(s);
+      uniforms.clock.value = s % 200;
       camera.getWorldDirection(uniforms.toEye.value).negate();
       uniforms.sunDir.value.copy(sun.position).normalize();
     },

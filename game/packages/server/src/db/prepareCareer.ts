@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
+/** @verifies docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @verifies docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
@@ -192,10 +194,13 @@ try {
       { ...careers.flight, studies: ['cargo_netting', 'electrolyzer'] });
   } else if (career === 'flight' || career === 'voyage') {
     await seedIndustry(pool, 'flight', Date.now(), career === 'voyage' ? 'returning-local' : 'fresh');
+  } else if (career === 'weather' && process.argv[3] === 'ground') {
+    const { seedGround } = await import('./groundWeatherProof.js');
+    await seedGround(pool);
   } else if (career === 'weather') {
     const { seedWeather } = await import('./weatherProof.js');
     const visit = process.argv[3];
-    if (visit && visit !== 'power' && visit !== 'sound') throw Error('Use weather, weather power or weather sound.');
+    if (visit && visit !== 'power' && visit !== 'sound') throw Error('Use weather, weather power, weather sound or weather ground.');
     await seedWeather(pool, visit === 'sound' ? 'sound' : visit === 'power');
   } else if (career === 'science') {
     await seedIndustry(pool, 'science');

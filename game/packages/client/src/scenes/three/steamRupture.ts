@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
 import {
   AdditiveBlending,
@@ -48,7 +49,7 @@ export interface SteamRupture {
    * @param severity 0 (entirely hidden) to 1 (full breach); clamped, NaN counts as 0
    * @param reducedMotion shows a fixed pose that ignores `seconds` and has no sparks
    */
-  update(seconds: number, severity: number, reducedMotion: boolean): void;
+  update(seconds: number, severity: number, reducedMotion: boolean, wind?: Vector3): void;
   /** Releases GPU resources and detaches `root`. Idempotent; later updates are ignored. */
   dispose(): void;
 }
@@ -291,8 +292,10 @@ export function sampleVapour(
   seconds: number,
   severity: number,
   out: VapourSample,
+  breeze?: Vector3,
 ): VapourSample {
-  const { seed, jets, wind, jetPuffCount } = layout;
+  const { seed, jets, jetPuffCount } = layout;
+  const wind = breeze ?? layout.wind;
   const tail = index >= jetPuffCount;
   const local = tail ? index - jetPuffCount : index;
   const jetIndex = local % jets.length;
@@ -350,6 +353,12 @@ export function sampleVapour(
     heat = Math.exp(-1.8 * elapsed);
   }
 
+  if (breeze) {
+    // At the mouth the pressurised jet still points along the pipe.
+    // Once it slows, the crosswind takes its buoyant, spreading tail.
+    rise *= 1 - .78 * Math.min(1, breeze.length()) * (tail ? 1 : age);
+    drift *= tail ? 2.45 : 1.65;
+  }
   const sideOffset = distance * 0.15 * sideways + swirl;
   const liftOffset = distance * 0.15 * upwards;
   const limit = RUPTURE_BOUNDS.halfTile - radius * (1 + stretch);
@@ -1150,7 +1159,7 @@ export function createSteamRupture(seed: number): SteamRupture {
   const axisY = new Vector3(0, 1, 0);
   const sparkTint = new Color(0xcfe4ff);
 
-  const writeVapour = (time: number, severity: number): void => {
+  const writeVapour = (time: number, severity: number, wind?: Vector3): void => {
     for (const summary of summaries) {
       summary.x = 0;
       summary.y = 0;
@@ -1160,7 +1169,7 @@ export function createSteamRupture(seed: number): SteamRupture {
     }
     let count = 0;
     for (let index = 0; index < layout.vapourCount; index += 1) {
-      const s = sampleVapour(layout, index, time, severity, vapourSample);
+      const s = sampleVapour(layout, index, time, severity, vapourSample, wind);
       if (s.opacity < MIN_OPACITY) continue;
       placement.setXYZW(count, s.x, s.y, s.z, s.radius);
       flow.setXYZW(count, s.flowX, s.flowY, s.flowZ, s.occlusion);
@@ -1260,11 +1269,13 @@ export function createSteamRupture(seed: number): SteamRupture {
   let shownTime = Number.NaN;
   let shownSeverity = Number.NaN;
   let shownReduced = false;
+  const shownWind = new Vector3();
+  let outdoors = false;
 
   return {
     root,
 
-    update(seconds, severity, reducedMotion) {
+    update(seconds, severity, reducedMotion, wind) {
       if (disposed) return;
       const level = clamp01(severity);
       root.visible = level > 0;
@@ -1272,12 +1283,15 @@ export function createSteamRupture(seed: number): SteamRupture {
 
       const animatedTime = Number.isFinite(seconds) ? seconds : 0;
       const time = reducedMotion ? RUPTURE_POSE_SECONDS : animatedTime;
-      if (time === shownTime && level === shownSeverity && reducedMotion === shownReduced) return;
+      if (time === shownTime && level === shownSeverity && reducedMotion === shownReduced &&
+          outdoors === !!wind && (!wind || shownWind.equals(wind))) return;
+      outdoors = !!wind;
+      if (wind) shownWind.copy(wind);
       shownTime = time;
       shownSeverity = level;
       shownReduced = reducedMotion;
 
-      writeVapour(time, level);
+      writeVapour(time, level, wind);
       writeFilm();
       writeDroplets(time, level);
       if (reducedMotion) hideSparks();

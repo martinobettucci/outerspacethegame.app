@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 import * as T from 'three';
@@ -27,8 +28,9 @@ export function globeHour(body: Body, speed: () => number) {
   const { longitude, latitude } = homePlace(body.id);
   const flat = Math.cos(latitude), calm = motionSignal();
   const home = new T.Vector4(flat * Math.sin(longitude), Math.sin(latitude), flat * Math.cos(longitude), 0);
+  const ground = new T.Vector4(0, 0, 0, 0);
   return {
-    home,
+    home, ground,
     /** `key` points to the star. Gives the turn of the globe about its own axis. */
     noon(key: T.Vector3, globe: T.Object3D) {
       // In the globe's ZXY order, put the star on its equator. Otherwise
@@ -51,6 +53,10 @@ export function globeHour(body: Body, speed: () => number) {
           // A climate nobody has read yet shows no weather of its own.
           const cover = known ? sky.parts.reduce((sum, p) => sum + AIRS[p.weather].cover * p.strength, 0) : 0.26;
           home.w = 1.35 * cover - 0.35;
+          if (known && inSight && !world.artificial) {
+            const { wet, snow, sand, ice } = sky.ground;
+            ground.set(wet, snow, sand ?? 0, ice ?? 0);
+          } else ground.set(0, 0, 0, 0);
         }
         return ((turn % TAU) + TAU) % TAU;
       };

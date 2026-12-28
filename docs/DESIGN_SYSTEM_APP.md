@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -3023,3 +3024,11 @@ Use the controls and accessible list of §14.169. Keep the exterior on the rear 
 - Warehouse. Keep the lift truck, doors and crane on the plot. Open an aisle from the sorting belt to the rack. A travelling mast raises a case to the transfer shelf. An extra tier adds a packing press. The high tier has a cold room with an insulated shutter and cooler.
 
 The stock belongs to the world. The same change starts and ends one illustration in both views. Keep the supports and readings visible at rest. The working glow and site loop fade with the drive. A still frame keeps both live.
+
+### 14.177 · The weather reaches the ground (O1.104)
+
+Look along the island before reading the header. One gust reaches the windward trees first, then crosses the beds and streets to the far flags. Read its heading from cloth, stems, smoke and water. Keep roots, bolts and cable ends fixed. Give grass a quicker response than wood and keep the brittle mineral fields rigid. See the [inventory](ANIMATION.md#26-the-ground-answers-the-weather-o1104) for each climate and each object.
+
+Rain changes the sheen of roofs, roads and earth. Water collects in hollows, drains at the edges and leaves rings on the sea. Snow gathers on upper surfaces and the shore freezes. Haze rises from hot paving. Sand builds up against walls. The traces remain for a time after the fall, even if the captain leaves and returns. In fog look for the warm lights of the streets. Walkers seek shelter, birds leave before storms and local launches wait in port when the sea rises. Keep the signs, controls and powered state of each machine readable (§§14.143, 14.145).
+
+The large inspection and the battle over the same ground agree with the colony. The globe shows the local trace at the scale of its land. An artificial world keeps its dry deck. With reduced motion retain the bent silhouettes, the altered surface, lamps and shelter in a still picture. Keep the same cues at the lighter setting on a small screen. Check the colony in both languages at desk and phone size, in every weather and after a return.

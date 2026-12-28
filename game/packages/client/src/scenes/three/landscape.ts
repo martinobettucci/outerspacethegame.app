@@ -1,8 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
+import type { SkyLook } from './sky/skyLook';
+import { stormDebris } from './stormDebris';
 import { wildlife } from './wildlife';
+import { undergrowth } from './understory';
 import {shoreCluster} from './shoreCluster';
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -66,6 +70,19 @@ function landscape(grid: Field, climate: Climate, seed: number, field: Elevation
     if (heat && y < -0.48) ground.r += 0.31;
     colors.setXYZ(i, ground.r, ground.g, ground.b);
   }
+  // Concavity at two scales. A dark patch on a ridge can get wet but
+  // cannot fill. A deeper bowl retains a smaller pool while drying.
+  const basin = new Uint8Array(pos.count), width = 2 * n + 1;
+  for (let i = 3 * width; i < pos.count - 3 * width; i++) {
+    const col = i % width, y = pos.getY(i);
+    if (y < -.53 || col < 3 || col >= width - 3) continue;
+    const dip = (d: number) => .25 * (pos.getY(i - d) + pos.getY(i + d)
+      + pos.getY(i - d * width) + pos.getY(i + d * width)) - y;
+    const near = dip(1), far = dip(3);
+    const hollow = smooth(near, -.0003, .003) * .55 + smooth(far, .0003, .012) * .45;
+    basin[i] = Math.round(255 * hollow);
+  }
+  geometry.setAttribute('basin', new T.BufferAttribute(basin, 1, true));
   geometry.setAttribute('color', colors);
   geometry.computeVertexNormals();
   const material = new T.MeshStandardMaterial({
@@ -138,10 +155,11 @@ function landscape(grid: Field, climate: Climate, seed: number, field: Elevation
 
 /** Real radially staggered branch whorls. Each sprays outwards and
  * bends at the tip, leaving a continuous crown from above. */
-function cedar() {
+function cedar(light: boolean) {
+  const sprays = light ? 12 : 20;
   const fan: T.BufferGeometry[] = [];
-  for (let i = 0; i < 20; i++) {
-    const t = i / 19,
+  for (let i = 0; i < sprays; i++) {
+    const t = i / (sprays - 1),
       length = 0.382 - 0.196 * t;
     const g = new T.PlaneGeometry(length * 1.1, length, 2, 2);
     const p = g.getAttribute('position'),
@@ -165,7 +183,7 @@ function cedar() {
   return geo;
 }
 
-function plants(climate: Climate, field: Elevation, grid: Field, seed: number, atlas?: Topography) {
+function plants(climate: Climate, field: Elevation, grid: Field, seed: number, light: boolean, atlas?: Topography) {
   const biome = new T.Group();
   const next = randomFrom(seed);
   const halfW = grid.cols * 0.5,
@@ -220,7 +238,7 @@ function plants(climate: Climate, field: Elevation, grid: Field, seed: number, a
     parts.forEach(g=>g.dispose());
     return combined;
   };
-  const geo=mineral?shoreCluster(toxic,seed):atlas?.foliage?cedar():fallback();
+  const geo=mineral?shoreCluster(toxic,seed):atlas?.foliage?cedar(light):fallback();
   const rockSkin=toxic?atlas?.ground:atlas?.rock;
   const exposed=mineral&&rockSkin;
   const canopy = new T.MeshStandardMaterial({
@@ -236,7 +254,7 @@ function plants(climate: Climate, field: Elevation, grid: Field, seed: number, a
   const trees = new T.InstancedMesh(geo, canopy, 480);
   const stems = atlas?.foliage
     ? new T.InstancedMesh(
-        new T.CylinderGeometry(0.012, 0.029, 0.87, 5).translate(0, 0.435, 0),
+        new T.CylinderGeometry(0.012, 0.029, 0.87, 5, light ? 4 : 6, true).translate(0, 0.435, 0),
         new T.MeshStandardMaterial({ color: 0x493227, roughness: 0.9 }),
         480,
       )
@@ -309,6 +327,8 @@ function plants(climate: Climate, field: Elevation, grid: Field, seed: number, a
   rock.count = j;
   trees.count = k;
   if (stems) {
+    stems.name = 'trunks';
+    stems.receiveShadow = stems.castShadow = true;
     stems.count = k;
     biome.add(stems);
   }
@@ -316,27 +336,41 @@ function plants(climate: Climate, field: Elevation, grid: Field, seed: number, a
     mesh.receiveShadow = mesh.castShadow = true;
     biome.add(mesh);
   }
-  const sway =
-    wet || cold || toxic
-      ? animateCanopy(trees, stems ?? undefined, seed, wet ? 1.32 : cold ? 1.15 : 0.66)
-      : undefined;
+  trees.name = mineral ? (toxic ? 'stalks' : 'basalt') : 'crowns';
+  const low = mineral ? [] : [true, false].map(woody => undergrowth(grid, field, seed, cold, woody, light));
+  const layers = mineral && !toxic ? [] : [
+    animateCanopy(trees, stems, seed, wet ? 1.32 : cold ? 1.15 : .66),
+    ...low.map(({ mesh }, i) => {
+      biome.add(mesh);
+      return animateCanopy(mesh, undefined, seed + i + 1, i ? 3.2 : 1.85);
+    }),
+  ];
+  const sway = !layers.length ? undefined : {
+    blow(heading: number, gale: number, origin?: { x: number; z: number }) {
+      for (const layer of layers) layer.blow(heading, gale, origin);
+    },
+    tick(seconds: number, still: boolean) { for (const layer of layers) layer.tick(seconds, still); },
+    dispose() { for (const layer of layers) layer.dispose(); },
+  };
   /** Fell the plants on a gun pad and those that hide it from the camera at
    * rest, which looks down at 26 to 30 degrees from the +x and +z corner.
    * Keep the instance count and order, so they grow back in place. */
   function clear(posts: readonly { x: number; z: number }[]) {
     const felled = new T.Matrix4().makeScale(0, 0, 0);
-    roots.forEach(({ x, z, height, matrix }, i) => {
-      const hides = posts.some((p) => {
-        const dx = x - p.x,
-          dz = z - p.z;
-        const ahead = (dx + dz) / Math.SQRT2,
-          aside = Math.abs(dx - dz) / Math.SQRT2;
-        const wide = 0.24 + 0.35 * height;
-        return Math.hypot(dx, dz) < wide || (ahead > 0 && ahead < 0.24 + 2 * height && aside < wide);
+    const prune = (plants: typeof roots, meshes: (T.InstancedMesh | undefined)[]) => {
+      plants.forEach(({ x, z, height, matrix }, i) => {
+        const hides = posts.some((p) => {
+          const dx = x - p.x, dz = z - p.z;
+          const ahead = (dx + dz) / Math.SQRT2, aside = Math.abs(dx - dz) / Math.SQRT2;
+          const wide = 0.24 + 0.35 * height;
+          return Math.hypot(dx, dz) < wide || (ahead > 0 && ahead < 0.24 + 2 * height && aside < wide);
+        });
+        for (const mesh of meshes) mesh?.setMatrixAt(i, hides ? felled : matrix);
       });
-      for (const mesh of [trees, stems]) mesh?.setMatrixAt(i, hides ? felled : matrix);
-    });
-    for (const mesh of [trees, stems]) if (mesh) mesh.instanceMatrix.needsUpdate = true;
+      for (const mesh of meshes) if (mesh) mesh.instanceMatrix.needsUpdate = true;
+    };
+    prune(roots, [trees, stems]);
+    for (const layer of low) prune(layer.roots, [layer.mesh]);
   }
   return { biome, sway, clear };
 }
@@ -347,15 +381,28 @@ export function coastline(
   seed: number,
   atlas?: Topography,
   settlement?: { x: number; z: number; reach: number },
+  light = false,
 ) {
   const field = reliefField(grid, seed, atlas?.ground.sample, settlement);
   const scenery = new T.Group();
-  const { biome, sway, clear } = plants(climate, field, grid, seed, atlas);
+  const { biome, sway, clear } = plants(climate, field, grid, seed, light, atlas);
   scenery.add(landscape(grid, climate, seed, field, atlas), biome);
   const herd =
     climate === 'temperate' || climate === 'cold'
       ? wildlife(seed, field, grid.cols, grid.rows, climate === 'cold')
       : undefined;
   if (herd) scenery.add(herd.root);
-  return { scenery, sway, herd, clear };
+  const debris = stormDebris(grid.cols, grid.rows, seed, climate, light);
+  scenery.add(debris.root);
+  return {
+    scenery, sway, herd, clear,
+    weather(look: SkyLook, phase: number, seconds: number, still: boolean, origin?: { x: number; z: number }) {
+      // The sky already holds the phase when still. No second clock or
+      // catch-up offset when a view is resumed.
+      sway?.blow(look.heading, look.gale, origin);
+      sway?.tick(phase, false);
+      herd?.tick(seconds, still, look.roost, look.heading);
+      debris.tick(phase, still, look);
+    },
+  };
 }

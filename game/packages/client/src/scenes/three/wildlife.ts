@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 
@@ -75,7 +76,7 @@ export function wildlife(
   width: number,
   depth: number,
   ice: boolean,
-): { root: T.Group; tick(seconds: number, still: boolean): void } {
+): { root: T.Group; tick(seconds: number, still: boolean, roost?: number, heading?: number): void } {
   let state = Math.imul(Math.floor(seed) ^ 0x5bd1e995, 0x9e3779b1) >>> 0;
   const rnd = (): number => {
     state = (state + 0x6d2b79f5) >>> 0;
@@ -506,7 +507,7 @@ export function wildlife(
     shadows.setMatrixAt(i, m);
   };
 
-  const pose = (t: number): void => {
+  const pose = (t: number, roost = 0, heading = 0): void => {
     for (let i = 0; i < H; i++) {
       const o = beasts[i]!,
         s = o.size,
@@ -592,15 +593,28 @@ export function wildlife(
       );
       blot(i, yaw, 0.012 * s, 0.026 * s);
     }
-    for (let i = 0; i < B; i++) {
+    // Depart in formation downwind. Clear the last wing and its shadow
+    // together, after they have receded beyond the island.
+    flyers.count = roost < 1 ? B * 2 : 0;
+    shadows.count = H + flyers.count / 2;
+    flyers.visible = flyers.count > 0;
+    shadows.visible = shadows.count > 0;
+    const flight = (Math.max(width, depth) + 2.8) * roost * roost;
+    for (let i = 0; i < flyers.count / 2; i++) {
       const o = flock[i]!,
-        s = o.size;
+        s = o.size * (1 - smooth((roost - .67) / .33));
       sample(o.track, launch + (t * 0.42 - o.lag) / flock[0]!.track.len);
-      const x = v[0]!,
-        z = v[2]!,
-        alt = altitude(x, z),
-        yaw = Math.atan2(v[5]!, v[6]!);
-      const pitch = Math.atan((altitude(x + v[5]! * 0.05, z + v[6]! * 0.05) - alt) / 0.05);
+      const x = v[0]! + Math.cos(heading) * flight,
+        z = v[2]! + Math.sin(heading) * flight,
+        alt = altitude(x, z) + roost * 1.3,
+        yaw = Math.atan2(v[5]! + roost * 4 * Math.cos(heading), v[6]! + roost * 4 * Math.sin(heading));
+      if (roost > 0) {
+        v[0] = x; v[2] = z;
+        v[1] = ground(x, z);
+        v[3] = (ground(x + .01, z) - v[1]!) * 100;
+        v[4] = (ground(x, z + .01) - v[1]!) * 100;
+      }
+      const pitch = Math.atan((altitude(x + v[5]! * 0.05, z + v[6]! * 0.05) + roost * 1.3 - alt) / 0.05);
       const bank = Math.max(-0.75, Math.min(0.75, -0.55 * v[7]!)),
         power = smooth(0.5 + 0.9 * Math.sin(t * 0.37 + o.drift));
       const beat = Math.sin(TAU * o.beat * t + o.drift),
@@ -614,10 +628,15 @@ export function wildlife(
     for (let i = 0; i < meshes.length; i++) meshes[i]!.instanceMatrix.needsUpdate = true;
   };
   pose(0);
+  let held = 0, last = 0, direction = 0;
   return {
     root,
-    tick(seconds, still) {
-      if (!still && Number.isFinite(seconds)) pose(seconds);
+    tick(seconds, still, roost = 0, heading = 0) {
+      if (!still && Number.isFinite(seconds)) held = seconds;
+      else if (roost === last && (!roost || heading === direction)) return;
+      last = roost;
+      direction = heading;
+      pose(held, roost, heading);
     },
   };
 }

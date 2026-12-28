@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
@@ -7,7 +8,7 @@ import type { lights } from '../atelier';
 import { geology } from '../planetRelief';
 import type { AirPass } from './airPass';
 import type { OpenAir } from './openAir';
-import { skyInstant } from './skyClock';
+import { skyInstant, weatherSeconds } from './skyClock';
 import { skyLook, type Palette, type Rig, type SkyLook } from './skyLook';
 
 /** An artificial world has no air: a hard white sun and the cold light of its star field. */
@@ -23,10 +24,10 @@ export function sceneSky(
   world: SkyWorld,
   rig: ReturnType<typeof lights>,
   full: Rig,
-  options: { distance?: number; air?: AirPass } = {},
+  options: { distance?: number; air?: AirPass; frame?: T.Matrix4 } = {},
 ) {
   const palette = world.artificial ? VACUUM : geology[world.climate];
-  const open: OpenAir = { wind: new T.Vector3(), light: 1 };
+  const open: OpenAir = { wind: new T.Vector3(), light: 1, seconds: 0, frame: options.frame ?? new T.Matrix4() };
   scene.userData.openAir = open;
   const veil = new T.Color(), haze = new T.Color(), flashTint = new T.Color();
   const sunColour = new T.Color(), rimColour = new T.Color();
@@ -35,6 +36,7 @@ export function sceneSky(
   let strike: number | null = null;
   return {
     haze,
+    get seconds() { return open.seconds; },
     get strike() { return strike; },
     get look() {
       return look;
@@ -67,10 +69,11 @@ export function sceneSky(
         rig.fill.intensity += 0.85 * flash;
         haze.lerp(flashTint, 0.09 * flash);
       }
-      const { speed, heading } = sky.wind, force = 0.28 + 1.25 * speed;
-      open.wind.set(Math.cos(heading) * force, 0, Math.sin(heading) * force);
+      const { speed, heading } = sky.wind;
+      open.seconds = weatherSeconds(world.id, still, seconds);
+      open.wind.set(Math.cos(heading) * speed, 0, Math.sin(heading) * speed);
       open.light = Math.max(0.16, look.ambient);
-      options.air?.set(look, heading, seconds, veil);
+      options.air?.set(look, heading, open.seconds, veil);
       return look;
     },
   };
