@@ -75,6 +75,19 @@ async function pair(field = 14) {
   return { pilot, full: await site(true), empty: await site(false) };
 }
 
+/** The chart places a hull in flight with the database's own `now()`, which
+ * fake timers do not move. For one reading, hand the database the instant of
+ * the test: a deployment has a single clock for both. */
+async function chartNow(pilot: Awaited<ReturnType<typeof captain>>) {
+  const query = pg.Client.prototype.query as unknown as (this: pg.Client, ...args: unknown[]) => unknown;
+  const at = `to_timestamp(${Date.now()}::double precision / 1000)`;
+  const clock = vi.spyOn(pg.Client.prototype, 'query').mockImplementation(
+    function (this: pg.Client, ...[text, ...rest]: unknown[]) {
+      return query.call(this, typeof text === 'string' ? text.replaceAll('now()', at) : text, ...rest);
+    } as never);
+  try { return await pilot.read('/galaxy'); } finally { clock.mockRestore(); }
+}
+
 /** Everything the player receives about a ship, with each site's own identity removed. */
 async function readout(pilot: Awaited<ReturnType<typeof captain>>, id: string, s: CombatSite) {
   const { ships } = await pilot.read('/fleet');
@@ -161,11 +174,11 @@ it('keeps an unseen stop out of every direct reply and date until the radar touc
   const sight = await full.s.edge('line_watch', { wave }, false);
   vi.setSystemTime(sight.dueAt.getTime() - 1);
   expect(await readout(pilot, ids[0], full.s)).toEqual(await readout(pilot, ids[1], empty.s));
-  expect(JSON.stringify(await pilot.read('/galaxy'))).not.toContain('Invisible Port');
+  expect(JSON.stringify(await chartNow(pilot))).not.toContain('Invisible Port');
   expect(JSON.stringify(await pilot.read('/combat/reports'))).not.toContain('Invisible Port');
   vi.setSystemTime(sight.dueAt);
   await full.s.apply(sight);
-  expect(JSON.stringify(await pilot.read('/galaxy'))).toContain('Invisible Port');
+  expect(JSON.stringify(await chartNow(pilot))).toContain('Invisible Port');
   const before = Date.parse(emptyResult.body.arrivesAt);
   const known = await trip(ids[0]);
   expect(known.line.stops).toMatchObject([{ id, toll: { resource: 'ore', tons: 20 } }]);

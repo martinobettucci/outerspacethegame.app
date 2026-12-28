@@ -185,6 +185,9 @@
 .ls-survival-grid {
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
 }
+.ls-stats-content {
+  grid-template-columns: minmax(0, 1fr);
+}
 .ls-stats-summary {
   grid-template-columns: minmax(180px, 0.6fr) minmax(320px, 1.4fr);
 }
@@ -460,6 +463,15 @@ dialog.ex-dialog :is(.ex-action, .ex-icon):enabled:active {
 }
 .hw-tabs > button[aria-selected='true'] svg {
   color: var(--light-warm);
+}
+/* An upright phone: the name goes under its icon, so three tabs hold in the width of the glass. */
+@media (max-width: 480px) {
+  .hw-tabs > button {
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding-inline: 4px;
+  }
 }
 .hw-tabpanel {
   scroll-margin-top: 66px;

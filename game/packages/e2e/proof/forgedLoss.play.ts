@@ -41,6 +41,14 @@ for (const [view, viewport] of views) test.describe(view, () => {
       await expect(target).toBeInViewport({ ratio: 0.98 });
       const overflow = await target.evaluate(el => el.scrollWidth - el.clientWidth);
       expect(overflow, label).toBeLessThanOrEqual(1);
+      // The window itself must not be wider than its glass: its right edge would be cut.
+      const wide = await page.locator('.ls-stats-content').evaluateAll(all => all.map(el => {
+        const edge = el.getBoundingClientRect().right - 11;
+        return [...el.querySelectorAll('*')].filter(item => !item.closest('.ages-table')
+          && item.getClientRects().length && item.getBoundingClientRect().right > edge)
+          .map(item => `${item.tagName} ${item.getAttribute('class')} ${Math.round(item.getBoundingClientRect().right - edge)}`);
+      }).flat());
+      expect(wide.filter(item => !item.startsWith('DIV hw-tabs ')), label).toEqual([]);
       await page.screenshot({ path: info.outputPath(`${view}-${lang}-${label}.png`) });
     };
 

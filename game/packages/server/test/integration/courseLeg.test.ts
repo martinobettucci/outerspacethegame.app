@@ -256,6 +256,8 @@ it('keeps sealed and besieging hulls committed, even with a valid prepayment', a
 it('shows only the current heading at telescope level one and never announces the change', async () => {
   const { s, witness, id, plot, fly } = await setup();
   const tower = await s.planet(witness, { dx: 2 });
+  // Off the flight line: a world met on the way stops the hull (FLIGHT §29).
+  await pool.query('UPDATE bodies SET y=y-5 WHERE id=$1', [tower]);
   await s.building(tower, 'telescope', 1);
   const inspect = async (now: number) => (await combatBoard(pool, witness, now)).contacts.find(c => c.id === id);
   const traffic = () => s.row(`SELECT (SELECT count(*) FROM messages) AS public,

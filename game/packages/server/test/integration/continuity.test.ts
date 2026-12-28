@@ -135,11 +135,17 @@ describe('Portable hardware and storage custody',()=>{
     const removal=await uninstallGear(pool,owner,fitted,'hull_patch_kit',{...fast,nowMs:now});
     expect(removal.completesAt.getTime()).toBeLessThan(part.completesAt.getTime());
     await edge(removal.completesAt.getTime());
-    const total=await one("SELECT amount_t FROM planet_stock WHERE body_id=$1 AND resource='steel_l'",[world]);
-    expect(Number(total.amount_t)).toBeCloseTo(40,4);
+    const steel=async()=>Number(
+      (await one("SELECT amount_t FROM planet_stock WHERE body_id=$1 AND resource='steel_l'",[world])).amount_t);
+    // A work takes its goods as it progresses. At the removal, the kit of 20 t
+    // being made has taken its built share only, and the salvage returns 10 t.
+    const built=(removal.completesAt.getTime()-now)/(part.completesAt.getTime()-now);
+    expect(await steel()).toBeCloseTo(50-20*built+10,4);
     expect(await one("SELECT id FROM planet_items WHERE body_id=$1 AND item_key='hull_patch_kit'",[world]))
       .toBeUndefined();
     await edge(part.completesAt.getTime());
+    // Once the fabrication is over: its whole price paid, the salvage returned.
+    expect(await steel()).toBeCloseTo(40,4);
     expect(await inspect(c=>groundItemSpace(c,world))).toMatchObject({reserved:10});
     now=part.completesAt.getTime()+1;
   });

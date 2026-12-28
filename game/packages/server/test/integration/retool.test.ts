@@ -103,17 +103,10 @@ describe('chemin minuté (gouvernance non-Industrialist)', () => {
       retoolBuilding(pool, merc, mercStarter, mine, 'extract:carbon'),
     ).rejects.toMatchObject({ code: 'not_available' });
     // Échéance atteinte (l'événement est déjà en file à ~12 s réelles).
-    // One whole-millisecond instant for both rows, as the service writes them.
-    // Two now() calls differ by microseconds, which a JS Date drops.
-    const due = new Date(Date.now() - 1000);
-    await pool.query('UPDATE buildings SET completes_at = $2 WHERE id = $1', [mine, due]);
-    await pool.query(
-      `UPDATE events SET due_at = $2
-       WHERE kind = 'retool_complete' AND processed_at IS NULL
-         AND payload->>'buildingId' = $1`,
-      [mine, due],
-    );
-    await processDueEvents(pool, baseHandlers());
+    // The work holds the clock: a rewritten alarm is stale and delivers
+    // nothing. The worker reads up to the announced end instead.
+    const due: Date = (await building(mine)).completes_at;
+    await processDueEvents(pool, baseHandlers(), { nowMs: due.getTime() });
     const b = await building(mine);
     expect(b.status).toBe('active');
     expect(b.recipe).toBe('extract:silicon');
