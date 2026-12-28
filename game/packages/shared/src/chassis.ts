@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §10/§12 | docs/BALANCE_LOG.md Round 39 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 | docs/DESIGN_GUIDE.md §3.2-v2 */
 /**
  * The Forged are built in a workshop, wear out and are overhauled. Pure rules.
@@ -7,7 +8,7 @@
  * them it keeps working and wears out faster. Both apply, and neither stands in
  * for the other. A worn chassis waits for an overhaul. It never dies of wear.
  */
-import { efficiency, EFFICIENCY_MU } from './formulas.js';
+import { industryEfficiency, EFFICIENCY_MU } from './formulas.js';
 import { jobsOptimal } from './popv2.js';
 import type { Residents } from './residents.js';
 import type { ResourceId } from './resources.js';
@@ -43,8 +44,7 @@ const posts = (level: number, population: number) => {
 export function chassisCapacity(workshops: Workshops, population: number): number {
   return toInhabitant(workshops.reduce((sum, w) => {
     const { level, optimal } = posts(w.level, population);
-    if (!(w.workforce > 0) || optimal <= 0) return sum;
-    return sum + WORKSHOP_CHASSIS_PER_DAY[level - 1]! * efficiency(w.workforce / optimal);
+    return sum + WORKSHOP_CHASSIS_PER_DAY[level - 1]! * industryEfficiency(w.workforce / optimal);
   }, 0));
 }
 
@@ -65,8 +65,9 @@ export function workshopCrew(workshops: Workshops, population: number, hands = 1
     const { optimal } = posts(w.level, population);
     const ideal = Math.round(EFFICIENCY_MU * optimal / share * 1e6) / 1e6;
     const crew = Math.max(0, w.workforce);
-    const state = crew === 0 ? 'empty' : crew < Math.floor(ideal) ? 'small' : crew > Math.ceil(ideal) ? 'large' : 'best';
-    const rank = state === 'empty' ? -1 : state === 'best' ? 2 : efficiency(crew * share / optimal);
+    const output = industryEfficiency(crew * hands / optimal);
+    const state = output === 0 ? 'empty' : crew < Math.floor(ideal) ? 'small' : crew > Math.ceil(ideal) ? 'large' : 'best';
+    const rank = state === 'empty' ? -1 : state === 'best' ? 2 : output;
     if (rank < least) { least = rank; spoken = { state, crew, best: Math.round(ideal) }; }
   }
   return spoken;

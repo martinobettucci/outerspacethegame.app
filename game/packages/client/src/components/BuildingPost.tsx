@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.159 | docs/GAME_BOOK.md §12 */
 import {
@@ -9,6 +10,7 @@ import {
 import { useState } from 'react';
 import { api, type PlanetBuilding, type PlanetDetail } from '../api';
 import { characterName, postEffect, postPercent, postRoles, postWords } from '../i18n/buildingPosts';
+import { teamAdvice } from '../i18n/noTeam';
 import { routeValue } from '../i18n/issuedNames';
 import { useLanguage } from '../i18n/session';
 import { ReviewBlock, SpendReview } from '../unlock/SpendReview';
@@ -35,6 +37,7 @@ function result(lang: Language, { building: b, world, person }: Reading, share: 
   const change = (label: string, before: number, after: number, unit = '') =>
     label + ' · ' + show(before) + ' → ' + show(after) + unit;
   if (effect === 'batches') {
+    if (b.limiting === 'no_team') return teamAdvice(lang, b.workforce);
     if (b.limiting === 'deposit_dry') return t.dry;
     if (b.recipe?.startsWith('extract:') && !(b.recipe.slice(8) in shift.world.deposits)) return t.trace;
     if (!shift.posts.some((p) => p.buildingId === b.id)) return t.quiet;

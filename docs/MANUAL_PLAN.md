@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -1045,8 +1046,9 @@ efficiency of a building, under its controls: the panel shows what the building
 makes and uses now and what Apply will give, in tonnes a day, with the
 difference; it follows the two sliders before anything is applied; it says in
 words what holds the building back; a new team gives less until it has trained;
-a paused, empty or unfinished building says why it gives nothing and what it
-would give. It names no resource the screen does not already show.
+a paused or unfinished building says why it gives nothing and what it
+would give. An empty shift shows the actual zero and keeps any recovery
+example separate (§10.152). It names no resource the screen does not already show.
 
 ## 10.124 — Accessories on the technology chart (O1.87)
 
@@ -1267,3 +1269,15 @@ in their own chapter. Keep restricted places behind their usual access.
 ## 10.151 — Homes and stores (O1.91, O1.94)
 
 In the guide to the working parts of a building, explain how to open Machinery, turn the view and name a part by touch or from the list. The rear pad shows the building on the map. In front, follow the hidden process from the plant room to the occupied floors, through the three storage circuits or from the sorting belt to the rack. Describe the added stages as the level rises. An occupied home works even with nobody assigned to its service. The light in its windows follows the world. The depot reads ready solids, liquids and gases. The warehouse reads available articles. These readings belong to the whole world. Only a confirmed change can call a carrier. Explain the stops, brake and what stays live on a held picture. Give no undiscovered names or projected delivery times.
+
+## 10.152 — Bringing a team back (O5.38)
+
+In both languages explain how to find a stopped building from the World
+index and the planet figures, read its food or water alarm, check both
+sides of the forecast and assign a team. Explain when to free workers
+elsewhere or bring settlers. Explain the difference between
+assigned and present, the return of pupils, supplies for standby and the
+effect on every food line. The first hand restores the bell. Distinguish
+the ordinary trace mine from the generic mine and the two generators.
+Keep service and military rates separate, and explain what happens to
+stock, orders and the workshops of a Crusader. Read figures from shared.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
@@ -128,11 +129,12 @@ export function GameShell() {
 
 function CrewedBridge({me}:{me:Me}) {
   const {manager:audio,snapshot:{mood,prefs}}=useAudio()
-  const { view, setView, logout } = useAppState();
+  const { view, setView, logout, refreshMe } = useAppState();
   useSkyFeed(view, me.player.id, me.timeScale);
   const openWorld=(p:Me['planets'][number])=>setView(p.awaitingFounders&&me.localRegistry?{kind:'registry',world:p.id}:p.orbital?{kind:'galaxy',bodyId:p.id}:{kind:'planet',planetId:p.id})
   const school=useFlightSchool(me,setView);
   const [directory, showDirectory]=useState(false)
+  useEffect(() => { if (directory) void refreshMe(); }, [directory, refreshMe]);
   const tags=useMemo(()=>railTags(me.planets),[me.planets])
   const activeWorld=view.kind==='planet'?view.planetId:view.kind==='registry'?view.world:view.kind==='galaxy'&&!view.fleet?view.bodyId:undefined
   const [codex, openCodex] = useState<CodexTarget | null>(null);

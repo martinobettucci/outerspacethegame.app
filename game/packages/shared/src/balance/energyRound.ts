@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BALANCE_LOG.md Round 59 | docs/DESIGN_GUIDE.md §3.3/§3.4 */
 import { BUILDINGS } from '../buildings.js';
@@ -87,7 +88,8 @@ export function energyRound() {
       { buildingId: 'refinery', key: 'refinery', level: 1, recipe: 'cells_from_temperate',
         workforce: crew, baseBatchesPerDay: BUILDINGS.refinery.batchesPerDayByLevel![0], runPct: 100 },
       { buildingId: 'mine', key: 'mine', level: 1, recipe: 'extract:ore',
-        workforce: 0, baseBatchesPerDay: BUILDINGS.mine.batchesPerDayByLevel![0], runPct: 100 },
+        // Compare with a working trace mine: its first hand restores the flat rate.
+        workforce: 1, baseBatchesPerDay: BUILDINGS.mine.batchesPerDayByLevel![0], runPct: 100 },
     ],
   });
   return { days: DAYS, crew, refinery: stockRates.fuel_cells!, trace: stockRates.ore!,

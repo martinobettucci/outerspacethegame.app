@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
+/** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/BALANCE_LOG.md Rounds 50, 70 */
 import assert from 'node:assert/strict';
 import {
   BUILDINGS, BUILD_HOURS_BY_LEVEL, EFFICIENCY_MU, FINE_FOOD, FOODS, SCHOOL, STARTER_POP, SeededStream, TECH_NODES,
-  advanceSchool, advanceWorks, efficiency, jobsOptimal, keptForPeople, mealDays, planetTechAvailability,
+  advanceSchool, advanceWorks, industryEfficiency, jobsOptimal, keptForPeople, mealDays, planetTechAvailability,
   residentNeeds, residentTotals, residentsOf, resolveCost, settleShift, starterProvisions, starterResidents,
   tradeFactor, tradeTotal, usedGrams, workDone,
 } from '../../dist/index.js';
@@ -66,7 +68,7 @@ function feed({ world, residents, stock, farm }, target) {
       if (target && !work && !trainedBy) trainedBy = day;
     }
     const pupils = tradeTotal(roll.training);
-    const hands = efficiency(EFFICIENCY_MU * (1 - pupils / actives));
+    const hands = industryEfficiency(EFFICIENCY_MU * (1 - pupils / actives));
     batches += portfolio.reduce((n, b, i) => n + b * hands * tradeFactor(lines[i], roll.active, actives), 0);
     let elapsed = 0;
     while (elapsed < DAY_MS) {
@@ -138,7 +140,7 @@ function industry(residents, base, target) {
   const bill = {};
   for (let day = 0; day < DAYS; day++) {
     ({ trades: roll, work } = advanceSchool(roll, residents, true, DAY_MS, work));
-    const crew = efficiency(EFFICIENCY_MU * (1 - tradeTotal(roll.training) / adults));
+    const crew = industryEfficiency(EFFICIENCY_MU * (1 - tradeTotal(roll.training) / adults));
     batches += base.reduce((n, b, i) => n + b * crew * tradeFactor(lines[i], roll.active, adults), 0);
     if (work) {
       const result = advanceWorks([work], { stock, kept, base: flow }, DAY_MS, DAY_MS);

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -240,6 +241,8 @@ injecting fictitious demographic history.
 
 ## Tests (game, from `game/`)
 
+For industrial shifts (O5.38), back up the development universe, finish due events and stop the services before migration 156. Run the migrator with the same game clock as the universe. It settles the stored stock and deposit rates through the change and updates the World index. Restore the backup and matching code together for rollback (SCHEMA §156).
+
 For timed orders (O5.29), apply migration 154 before starting the development services. The order review shows the pace, free stock and what may run short. Use the works list to suspend, resume or give up an order. The shared balance cases are in `balance/otherWorks.test.ts`, the server inventory in `test/unit/paymentInventory.test.ts` and the database scenarios in `test/integration/otherWorks.test.ts` (run separately at ×1 and ×3600).
 
 For `proof/otherWorks.play.ts`, prepare `prepareCareer.ts otherWorks` at
@@ -422,6 +425,16 @@ camera and reduced motion on the development deck. Client tests
 `waterIntegration.test.ts` exercise the shared shift rule at ×1 and ×3600,
 `waterClearance.test.ts` checks swept volumes and `waterCost.test.ts` prints
 the cost of forty sites without a browser.
+
+For the last worker (O5.38), use the same local setup with
+`game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`
+uses a fresh world at normal speed. Run wide, small and phone in both
+languages. Compare the filmed waterworks, the site lights and the stereo
+levels before the order, during the stop and after the return. Read the
+projected water shortage, the World index and the Work tab. The alarm
+opens the same station. The server integration file
+`test/integration/noCrew.test.ts` covers both clocks and exercises migration
+156 on the test database inside a transaction that rolls back.
 
 For the separate water service integration, use the same local setup and
 SQL on another fresh database per run, first at `TIME_SCALE=1`, then at

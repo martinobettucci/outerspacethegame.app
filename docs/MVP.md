@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md §P0.4 | docs/MASTER_PLAN.md §Programme D | docs/GAME_BOOK.md §§3–4, 9–11, 18–19 | docs/DESIGN_GUIDE.md §§2.2, 3.2-v2, 3.3–3.4, 5–6, 17 | docs/MANUAL_PLAN.md §§6, 10.4, 10.8 -->
 # One planet, solo
 
@@ -239,8 +240,9 @@ Check the output, the lesson record and the food balance separately.
   workforce. The initial allocation aims near the peak when people are
   available. `jobsOptimal` uses `BASE_JOBS`,
   `JOBS_LEVEL_MULT` and `popScale`. Efficiency peaks at `EFFICIENCY_MU`
-  times that job count and falls on either side. Because of
-  `EFFICIENCY_FLOOR`, use the minimum run setting to stop a line.
+  times that job count and falls on either side. An industry stops with
+  nobody at work. Set the run rate to zero to pause it and keep the team.
+  The generic mine and both sky generators can run by themselves.
 - **Accept when** — An excessive count shows the whole-worker limit and
   disables *Apply*. A legal change shows *Preview*, then *Settings applied.*
   The reopened controls show the saved values. *The crew* completes after

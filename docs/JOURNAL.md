@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -12500,3 +12501,22 @@ The eight closed entries leave INCONSISTENCY_REPORT. Two small display faults of
 ## 2026-12-28 · Homes and stores seen and heard (O1.91, O1.94)
 
 The six visits pass on the joined version. Two corrections went into the journey. Dismantling an article opens the warehouse and turns the view toward it, so the journey returns to the depot before listening. A crew of ten became nine during a check: a shrinking population takes people from the crews, so the journey accepts one person fewer. In the recordings a working store stands 7 to 9 dB above a stopped one, and a stopped one adds nothing to the ambience.
+
+## 2026-12-28 · The last worker leaves (O5.38)
+
+The rate follows the people at work. An empty shift stops the recipe,
+its supplies, the draw on the vein, the machines, the working lights and
+the sound. A first worker restores the usual curve. The forecast shows
+the change before Apply. The World index names the stopped buildings.
+A warning on the planet gives the date the reserve runs out and opens
+the building that needs a team.
+
+Migration 156 settles the elapsed time at the saved rates before writing
+the new ones. Paid work keeps its own clock. [Round 83](BALANCE_LOG.md)
+finds no starvation in 256 mixed starts. A small colony that loses
+its last adult post needs a settler to work again. The values stay put.
+
+O5.38 stays open for the restored universe, integration at ×1 and ×3600,
+the six visits in two languages, review of pictures and sound and the
+full campaign. Four checks of deployment accounts also remain unresolved
+in the restricted environment.

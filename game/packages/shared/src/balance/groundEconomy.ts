@@ -1,12 +1,13 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§5, 29 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/BALANCE_LOG.md Round 53 */
 import { BUILDINGS } from '../buildings.js';
 import { wearChassis } from '../chassis.js';
 import { COMBAT } from '../combat.js';
-import { BASE_STORAGE_ALLOWANCE_T, efficiency } from '../formulas.js';
+import { BASE_STORAGE_ALLOWANCE_T, efficiency, industryEfficiency } from '../formulas.js';
 import { groundColony, type GroundSite } from '../groundAssault.js';
 import { crossWithParty, joinColony, partySize, type GroundColony } from '../groundParty.js';
-import { boardingCapacity, growthModulator, jobsOptimal, NATALITY_BY_RESIDENTIAL } from '../popv2.js';
+import { boardingCapacity, GROWTH_EFF_NEUTRAL, growthModulator, jobsOptimal, NATALITY_BY_RESIDENTIAL } from '../popv2.js';
 import { ageResidents, headcount, residentTotals, settleResidents } from '../residents.js';
 import { ALL_RESOURCE_IDS } from '../resources.js';
 import { SeededStream } from '../rng.js';
@@ -107,8 +108,10 @@ export function recover(before: GroundColony, after: GroundColony, housing: Hous
     });
     const day = extraction({ residents, trades }, shifts.map(p => p.crew), housing);
     lostDays += 1 - day.output / baseline;
-    const mean = shifts.reduce((sum, p) => sum + p.crew * efficiency(p.crew * day.hands / p.optimal), 0) /
-      Math.max(1, day.jobs);
+    const mean = day.jobs * day.hands ? shifts.reduce((sum, p, i) => {
+      const curve = sites[i]!.key === 'mine' ? industryEfficiency : efficiency;
+      return sum + p.crew * curve(p.crew * day.hands / p.optimal);
+    }, 0) / day.jobs : GROWTH_EFF_NEUTRAL;
     const births = NATALITY_BY_RESIDENTIAL[housing] * day.residential * growthModulator(mean, [0, 0]);
     const aged = ageResidents(residents);
     const next = wearChassis(aged.residents, 1, 1);

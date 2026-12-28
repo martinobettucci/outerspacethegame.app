@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_GUIDE.md §§3.2, 6, 8, 11.5 | docs/BALANCE_LOG.md Rounds 64–66 */
 import {
-  ALL_RESOURCE_IDS, BUILDINGS, EFFICIENCY_MU, efficiency, flightDrive, FUEL_RATE_MAX, FUEL_RATE_MIN,
+  ALL_RESOURCE_IDS, BUILDINGS, EFFICIENCY_MU, industryEfficiency, flightDrive, FUEL_RATE_MAX, FUEL_RATE_MIN,
   GAME_DAY_SECONDS, HARVEST_D_SAFE_PC, harvestYieldPerDay, hoverIdleFuelUPerDay, HULLS, jobsOptimal,
   JUNK_SCOOP_COOLDOWN_HOURS, junkScoop, MIN_CREW, NOX_MATERIAL, NOX_PULL_HOURS, NOX_PULL_T, noxWearPerDay,
   POD_PRICE_BASE_T, podPrices, RECIPES, REPAIR_STEEL_T_PER_HP, RESOURCES, STAR_FUELS, STARTER_POP,
@@ -13,7 +14,7 @@ type Days = Record<ResourceId, number>;
 function work(key: BuildingKey) {
   const posts = jobsOptimal(key, 1, STARTER_POP);
   const hands = Math.round(posts * EFFICIENCY_MU);
-  return hands / (BUILDINGS[key].batchesPerDayByLevel![0] * efficiency(hands / posts));
+  return hands / (BUILDINGS[key].batchesPerDayByLevel![0] * industryEfficiency(hands / posts));
 }
 
 /** One bare small freighter, one day's nominal range to the site. Bring a

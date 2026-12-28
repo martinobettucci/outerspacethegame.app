@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§29–30 | docs/DAT.md §14.166 | docs/BALANCE_LOG.md Rounds 80–82 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/BALANCE_LOG.md Rounds 71–73 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -3536,3 +3537,31 @@ It also permits earlier defeats. When priorities agree but the longer floor
 remains, one and two victories respectively disappear. A site can be won
 back between those edges. This is a result for these orders and draws.
 Neither the opportunity to answer nor a later connection guarantees a win.
+
+## Round 83. A team leaves the line (O5.38)
+
+The same orders run at ×1 and ×3600. Time below is in game days.
+From `game/`, run the shared unit tests in
+`src/balance/starterRound.test.ts` and the server unit tests in
+`test/unit/population.test.ts` (Round 83). The starting study uses
+`cohort(256, { mixed: true }, true)`, stream `balance-round-v1`, with the
+reserve policy. The other cases use the shift, census, loss of posts
+and reserve forecast of a colony. They isolate one change at a time.
+
+| Reading | Who stops and when | What gets the line moving |
+|---|---|---|
+| Starting world | The world starts without a recipe. On draw 6 the lithium and silicon mines lose their teams at day 7.25 when the smelter starts. In 256 mixed starts the lowest daily readings over days 1 to 10 are 29.538 T water and 21.916 T of foods 1 and 3 together. No world starves, dies or loses its route to ore. | A miner can restart either mine. All 256 reach their first hull order, median day 39.5. The human control reaches it on day 40 at the median. |
+| Returning owner | On arrival, the farm and waterworks have no workers. The 1,000 adults have 10 T each of water and food 2. At today's rates each falls by 1 T a day. Both stores run out on day 10. Losses start then. Taken separately, the water clock ends on day 13 and the food clock on day 20. | Assign one adult to each now. Net water becomes +2.600 T/day, food +0.938 T/day. Both warnings clear. Replenish gases, carbon and sulphur to keep this up. |
+| Assault | One adult dies out of 100. Two single posts shrink to one at that instant. Equal shares favour the earlier building id. If the waterworks keeps the post, food falls by 0.099 T/day. If the farm keeps it, the farm and people draw 2.037 T water/day. | At those fixed rates the 10 T reserves last 101.01 days for food or 4.91 days for water. One of the 98 free adults can restore the other post at once. Check water first. |
+| Small old colony | One adult works the waterworks and nine seniors live here. The farm already stands still. After one daily census the colony has 0.983 adults and 8.717 seniors. It loses the post and draws 0.006213 T water/day. | It has no whole post to give. Supply the world and bring an adult. The colony can then assign one person, for net water of +5.531 T/day. It still needs food. |
+
+The examples after the opening use level three, full rate for water and
+35% for food 2, no construction, full government and enough ingredients
+at the instant measured. One worker makes 5.538 T/day of water or
+1.938 T/day of food. A reserve date holds the present rates fixed.
+The assault case starts with a specified loss. It measures the effect of that loss and gives no odds of victory.
+The ageing case holds supplies available through the first census.
+
+**Proposal.** Keep the values. Give priority to water in the owner's
+review after a loss and offer a settler delivery when no whole adult
+can take a post. The small colony cannot solve that shortage with a slider.

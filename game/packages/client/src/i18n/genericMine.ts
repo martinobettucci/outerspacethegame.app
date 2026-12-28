@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 import { GENERIC_MINE, type Language } from '@atg/shared';
 import type { PlanetBuilding } from '../api';
@@ -27,7 +28,7 @@ const en = {
   free: (left: string) => `${left} · free`,
   basis: (run: string) => `At the current setting (${run}) and storage level. A fuller store slows all the outputs together.`,
   daily: 'Each game day',
-  rule: 'The crew has the same posts as before. Only the run setting and storage limit change the trace rate.',
+  rule: 'The generic mine needs no team. The run setting and storage limit change the trace rate.',
   confirm: 'Confirm the permanent change',
   type: (world: string) => `Type the name of the world exactly as shown, “${world}”.`,
   mismatch: 'The name does not match.',
@@ -43,7 +44,7 @@ const en = {
     paid: 'The mine stops as soon as you order. The work draws on the store as it goes. You can start with an empty store. Work waits for missing goods and continues when they arrive.',
     returns: (abandon: string, demolish: string) =>
       `Give up before the end to keep the original mine and its deposit and recover ${abandon} of the materials already taken. Once finished, the change is permanent. Dismantling returns ${demolish} of the whole investment, including the conversion.`,
-    read: 'The plot, level, crew and setting stay the same. The old deposit becomes free when work ends. The run setting and a full store slow all outputs together. Compare each material in the team forecast and open its line in Planet stats to see what the mine adds.',
+    read: 'The generic mine works without a team. The plot, level, crew and setting stay the same. The old deposit becomes free when work ends. The run setting and a full store slow all outputs together. Compare each material in the team forecast and open its line in Planet stats to see what the mine adds.',
   },
 };
 const fr: typeof en = {
@@ -70,7 +71,7 @@ const fr: typeof en = {
   free: left => `${left} · libre`,
   basis: run => `Au réglage actuel (${run}) et au niveau de stockage actuel. Quand le stock se remplit, toutes les sorties ralentissent ensemble.`,
   daily: 'Chaque jour de jeu',
-  rule: 'Les postes restent les mêmes. Seuls le réglage de production et le remplissage du stock modifient le débit de traces.',
+  rule: 'La mine générique fonctionne sans équipe. La cadence et le remplissage du stock modifient le débit de traces.',
   confirm: 'Confirmer la transformation définitive',
   type: world => `Recopiez le nom exact du monde « ${world} ».`,
   mismatch: 'Le nom ne correspond pas.',
@@ -86,7 +87,7 @@ const fr: typeof en = {
     paid: 'La mine s’arrête dès la commande. Les travaux puisent dans le stock au fur et à mesure. Vous pouvez les lancer même si le stock est vide. Ils attendent les matières manquantes et reprennent à leur arrivée.',
     returns: (abandon, demolish) =>
       `Si vous abandonnez en cours de route, vous gardez la mine initiale et son gisement et récupérez ${abandon} des matières déjà prises. Une fois les travaux finis, la transformation est définitive. La démolition rend ${demolish} de l’investissement total, transformation comprise.`,
-    read: 'La parcelle, le niveau, l’équipe et le réglage restent les mêmes. L’ancien gisement se libère à la fin des travaux. Le réglage et le remplissage du stock freinent toutes les sorties ensemble. Comparez les matières dans la prévision d’équipe et ouvrez leur ligne dans Bilan planétaire pour voir ce que la mine apporte.',
+    read: 'La mine générique fonctionne sans équipe. La parcelle, le niveau, l’équipe et le réglage restent les mêmes. L’ancien gisement se libère à la fin des travaux. Le réglage et le remplissage du stock freinent toutes les sorties ensemble. Comparez les matières dans la prévision d’équipe et ouvrez leur ligne dans Bilan planétaire pour voir ce que la mine apporte.',
   },
 };
 export const mineWords = { en, fr };

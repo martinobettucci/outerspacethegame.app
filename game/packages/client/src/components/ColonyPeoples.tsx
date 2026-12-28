@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DESIGN_SYSTEM_APP.md §14.134 | docs/MANUAL_PLAN.md §10.117 */
@@ -13,6 +14,7 @@ import { breathesFromStock, CHASSIS_COST, CHASSIS_ORDER_MAX, emptyResidents, foo
   residentNeeds, type Climate, type Diner, type People } from '@atg/shared';
 import { api, type PlanetDetail } from '../api';
 import { formatMetric, formatPeople, formatWatch, peopleFieldName, weight } from '../i18n/displayUnits';
+import { SupplyAdvice } from './teamWatch';
 import { TradeMap } from './TradeMap';
 import { mealWords } from '../i18n/mealWords';
 import { peopleLabels } from '../i18n/peopleLabels';
@@ -91,6 +93,7 @@ export function ColonyPeoples({ planet, onOrdered }: { planet: PlanetDetail; onO
               {next.now ? words.since : formatWatch(lang, Date.parse(next.at), false)}
             </span>
             <span>{words.effects[next.supply]}</span>
+            <SupplyAdvice world={planet} family={next.supply} lang={lang} />
           </> : <span>{words.none}</span>}
         </span>
       </article>

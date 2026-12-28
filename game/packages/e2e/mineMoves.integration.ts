@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
+/** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -66,9 +68,10 @@ test('Saved production, stops and line changes reach both views and the listener
       const active = b.runPct > 0 && (b.workforce > 0 || automatic) && i !== 10;
       const plot = siteActivity(b, planet), site = readWorksite(planet, b, me.timeScale, motors);
       expect(mechanismFor(b)).toBe(plans[i]![0]);
-      // O5.38 owns the older production floor. The absent team stops
-      // the machine even when the returned production rate is positive.
-      expect(rate > 0, action + ' rate on ' + i).toBe(b.runPct > 0 && i !== 10);
+      // A regular mine and all enabled foods need hands. The separator works alone.
+      expect(rate > 0, action + ' rate on ' + i).toBe(active);
+      if (!automatic && i !== 10 && !b.workforce)
+        expect(b).toMatchObject({ limiting: 'no_team', workforceU: 0, effBatchesPerDay: 0 });
       expect(plot.load > 0, action + ' power on ' + i).toBe(active);
       expect(site.load).toBe(plot.load);
       const motor = site.drives!.get(b.id)!;
@@ -122,7 +125,7 @@ test('Saved production, stops and line changes reach both views and the listener
   for (const i of [2, 5, 6, 9]) {
     const target = initial[i]!;
     const orders = [{ runPct: 0 }, { runPct: 100 }];
-    const team = i === 2 || i === 5 ? [{ workforce: 0 }, { workforce: target.workforce }] : [];
+    const team = i === 2 || i === 5 || i === 9 ? [{ workforce: 0 }, { workforce: target.workforce }] : [];
     for (const data of [...team, ...orders]) {
       const saved = await request.patch(url(target), { data });
       expect(saved.ok()).toBe(true);

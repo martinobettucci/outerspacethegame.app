@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -15,7 +16,7 @@ import { shiftScope, type Census } from './shiftScope';
  * command-deck scope: sweet spot, overload envelope and current position.
  */
 import { useId } from 'react';
-import { efficiency, EFFICIENCY_MU, percentSign } from '@atg/shared';
+import { industryEfficiency, EFFICIENCY_MU, percentSign } from '@atg/shared';
 import { formatPeople } from '../i18n/displayUnits';
 import { useText } from '../i18n/language';
 import '../styles/planet-panels.css';
@@ -38,12 +39,10 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
   const stats = record && shiftScope(record, lang);
   u = u ?? 0;
   const id = useId().replace(/:/g, '');
-  const samples: { u: number; e: number; x: number; y: number }[] = [];
-  for (let i = 0; i <= 120; i++) {
-    const uu = (i / 120) * U_MAX;
-    const e = efficiency(uu);
-    samples.push({ u: uu, e, x: xFor(uu), y: yFor(e) });
-  }
+  // Draw the jump at the origin. A tiny positive shift already runs
+  // on the bell, even when both positions share a pixel.
+  const samples = [0, Number.EPSILON, ...Array.from({ length: 120 }, (_, i) => (i + 1) / 120 * U_MAX)]
+    .map(share => ({ x: xFor(share), y: yFor(industryEfficiency(share)) }));
 
   const curvePath = samples
     .map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`)
@@ -52,7 +51,7 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
   const areaPath = `${curvePath} L ${xFor(U_MAX).toFixed(1)} ${baseline} L ${xFor(0).toFixed(1)} ${baseline} Z`;
   const report = useRecord();
   const liveU = Math.min(U_MAX, Math.max(0, u));
-  const liveE = efficiency(liveU);
+  const liveE = industryEfficiency(u);
   const state = stats
     ? {
         label: stats.markers.length
@@ -60,13 +59,15 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
           : legends.shiftOffline,
         tone: stats.markers.length ? 'neutral' : 'warning',
       }
-    : liveU > 1
-      ? { label: legends.shiftOverload, tone: 'danger' }
-      : Math.abs(liveU - EFFICIENCY_MU) <= 0.1 && liveE >= 0.85
-        ? { label: legends.shiftOptimal, tone: 'success' }
-        : liveU < 0.5
-          ? { label: legends.shiftShort, tone: 'warning' }
-          : { label: legends.shiftAdjust, tone: 'neutral' };
+    : liveE === 0
+      ? { label: legends.shiftOffline, tone: 'warning' }
+      : liveU > 1
+        ? { label: legends.shiftOverload, tone: 'danger' }
+        : Math.abs(liveU - EFFICIENCY_MU) <= 0.1 && liveE >= 0.85
+          ? { label: legends.shiftOptimal, tone: 'success' }
+          : liveU < 0.5
+            ? { label: legends.shiftShort, tone: 'warning' }
+            : { label: legends.shiftAdjust, tone: 'neutral' };
 
   return (
     <figure

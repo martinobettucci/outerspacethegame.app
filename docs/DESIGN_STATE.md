@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
@@ -74,6 +75,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Births | Housing allows them. Growth follows efficiency and local supplies | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 | Employment | Every building employs, its optimum grows with the population | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 | Unemployment | Tolerated for a time, then deaths in every class | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
+| Industry | With no hands present a recipe stops, including its inputs and its machinery. The generic mine and both sky generators run alone. Paid orders keep their own clocks | 2026-12-28 | [DESIGN_GUIDE §3.4.1](DESIGN_GUIDE.md#341-industry-and-services-o538-o523) | proof open | O5.38 |
 | Efficiency | A curve per building. Service buildings also follow their staff, slower and never stopped: list and floors in §3.4.1. Their staff setting says what more people bring | 2026-12-27 | [DESIGN_GUIDE §3.4](DESIGN_GUIDE.md#34-efficiency-the-tilted-bell--the-formula) | served | O5.23, O5.26 |
 | Survival clocks | Water, then food, then oxygen on hostile climates | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 | Medicine and clinic | Optional, weighted by age. They lower illness | 2026-07-20 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |

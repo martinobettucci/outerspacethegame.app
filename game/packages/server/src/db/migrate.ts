@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Migrations framework”; docs/SCHEMA.md §Conventions; CLAUDE.md §24. */
 /**
@@ -31,8 +32,25 @@ export async function settleLegacyPorts(client: pg.PoolClient, at: number) {
     const { lockGround } = await import('../services/hullLocks.js');
     const { recomputePlanetRates } = await import('../sim/rebase.js');
     await lockGround(client, { ports: rows.map(r => r.id) });
-    for (const { id } of rows) await recomputePlanetRates(client, id, at);
+    for (const { id } of rows) await recomputePlanetRates(client, id, at, { beforeIndustryIndex: true });
   }
+}
+
+/** First read of an existing universe. The written shift alone cannot
+ * tell who is at school or on standby. Keep sealed clocks for wake-up. */
+export async function settleIndustrialShifts(client: pg.PoolClient, at: number) {
+  const { rows } = await client.query<{ id: string }>(
+    `SELECT b.id FROM bodies b
+       WHERE b.body_type='planet' AND b.owner_id IS NOT NULL AND NOT b.awaiting_founders
+         AND NOT EXISTS (SELECT FROM sleeping_worlds s WHERE s.body_id=b.id)
+         AND EXISTS (SELECT FROM buildings p WHERE p.body_id=b.id AND p.status='active' AND p.recipe IS NOT NULL)
+       ORDER BY b.id`,
+  );
+  if (!rows.length) return;
+  const { lockGround } = await import('../services/hullLocks.js');
+  const { recomputePlanetRates } = await import('../sim/rebase.js');
+  await lockGround(client, { ports: rows.map(row => row.id) });
+  for (const { id } of rows) await recomputePlanetRates(client, id, at);
 }
 
 export async function runMigrations(
@@ -65,6 +83,7 @@ export async function runMigrations(
         try {
           await client.query(sql);
           if (file === '146_port_services.sql') await settleLegacyPorts(client, Date.now());
+          if (file === '156_industrial_shifts.sql') await settleIndustrialShifts(client, Date.now());
           await client.query(
             'INSERT INTO schema_migrations (name) VALUES ($1)',
             [file],

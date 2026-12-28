@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
@@ -351,6 +352,8 @@ function EfficiencyBody() {
       <Passage topic="shift" />
       <p>{c.efficiency.controls}</p>
       <p>{c.efficiency.prediction}</p>
+      <p className="ls-codex-warn">{c.efficiency.noTeam}</p>
+      <p>{c.efficiency.returnTeam}</p>
       <p>{c.efficiency.example}</p>
       <p>{c.efficiency.drift}</p>
       <p className="ls-codex-warn">{c.efficiency.unemployment}</p>
@@ -367,6 +370,7 @@ function EfficiencyBody() {
         <p>{c.efficiency.exactIntro}</p>
         <ul className="ls-codex-facts">
           <Fact label={c.efficiency.exactPeak} value={pct(f.efficiencyPeakU)} />
+          <Fact label={c.efficiency.exactEmpty} value={pct(f.emptyIndustry)} />
           <Fact label={c.efficiency.exactFloor} value={pct(f.efficiencyFloor)} />
           <Fact label={c.efficiency.exactService} value={pct(f.serviceFloor)} />
           <Fact label={c.efficiency.exactQuay} value={f.quayWaitAtHalf.map((h) => asGame(h * 3_600_000, lang)).join(' / ')} />

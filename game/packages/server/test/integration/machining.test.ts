@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
+/** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
@@ -113,7 +115,7 @@ it('resolves a generic crystal once and waits for the material before paying any
   await stock('steel_l', 200);
   await stock('fuel_cells', 200);
   await stock(crystal, 0);
-  // The line is a smelter: with ore it also makes steel while the ship waits.
+  // The ship order keeps its own bill. Its unstaffed smelter adds no steel while it waits.
   await stock('ore', 0);
   await buildShip(pool, owner, home, HULL, { nowMs, timeScale });
   const [ticket] = await work();

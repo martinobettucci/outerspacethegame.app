@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
+/** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
 /** @verifies docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
 import {
@@ -52,11 +54,13 @@ describe('The forecast of a team (§14.140)', () => {
     expect(rows().find((r) => r[0]!.includes('Light steel'))!.at(-1)).toBe(two(perDay(full, 'steel_l')));
   });
 
-  it('says why an empty building gives nothing and what its best team would give', async () => {
+  it('keeps the best team as a separate example, outside the actual order', async () => {
     await open({ workforce: 0, runPct: 100 }, { optimal: 150, limit: 900 });
-    expect(said()).toContain('No team. With 150');
+    expect(said()).toContain('No team · output zero');
+    expect(said()).toContain('With a team of 150');
     const best = draftShift(shift(), { buildingId: 's', workforce: 150, runPct: 100 });
-    expect(rows().find((r) => r[0]!.includes('Light steel'))!.at(-1)).toBe(two(perDay(best, 'steel_l')));
+    expect(screen!.all('.shift-forecast__example')[0]?.textContent).toContain(two(perDay(best, 'steel_l')));
+    expect(rows().find((r) => r[0]!.includes('Light steel'))![2]).toBe('0');
   });
 
   it('says what a building under works will give', async () => {
@@ -83,5 +87,32 @@ describe('The forecast of a team (§14.140)', () => {
     await screen!.close();
     await open({ workforce: 10, runPct: 100 }, { buildingId: 'x' });
     expect(screen!.all('.shift-forecast')).toHaveLength(0);
+  });
+});
+
+describe('Taking the team away (O5.38)', () => {
+  it('previews the actual zero on both sides of Apply, even if a better crew is available', async () => {
+    await open({ workforce: 0, runPct: 100 }, { optimal: 50, limit: 900 });
+    expect(said()).toContain('No team · output zero');
+    expect(said()).toContain('Assign');
+    expect(rows().length).toBeGreaterThan(1);
+    for (const row of rows()) {
+      expect(Number(row[1])).toBeGreaterThan(0);
+      expect(row[2]).toBe('0');
+      expect(row[3]).toMatch(/^−/);
+    }
+  });
+
+  it('explains how to reopen when there is no adult to assign', async () => {
+    await open({ workforce: 0, runPct: 100 }, { optimal: 50, limit: 0 });
+    expect(said()).toContain('No team · output zero');
+    expect(said()).toContain('settlers');
+    expect(said()).not.toContain('With a team of');
+  });
+
+  it('keeps a visible assignment separate from a class using every hand', async () => {
+    await open({ workforce: 100, runPct: 100 }, { shift: { ...shift(), attending: 100 } });
+    expect(said()).toContain('No team · output zero');
+    for (const row of rows()) expect(row.slice(1, 3)).toEqual(['0', '0']);
   });
 });

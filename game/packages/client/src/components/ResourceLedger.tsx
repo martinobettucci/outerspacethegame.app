@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
@@ -15,6 +16,7 @@ import type { WorkReading } from '../api';
 import { useId, useMemo, useState } from 'react';
 import { Sun, Wind, ChevronDown, Crosshair, Factory, Fuel, GraduationCap, Hammer, HelpCircle, Package, Shield, Users, Wrench, type LucideIcon } from 'lucide-react';
 import { GENERIC_MINE } from '@atg/shared';
+import { teamAdvice } from '../i18n/noTeam';
 import { siteName } from '../i18n/genericMine';
 import type { DailyTake, MachiningOrder, ResourceId, UnitKey } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
@@ -69,7 +71,8 @@ function describe(lang: Lang, resource: ResourceId, line: PrintedLine, buildings
       const twin = buildings.some((b) => b.id !== site.id && b.key === site.key && b.level === site.level && b.recipe === site.recipe);
       return { icon: site.key === 'solar_field' ? Sun : site.key === 'wind_turbine' ? Wind : Factory,
         name: `${siteName(lang, site)} ${levelMark(lang, site.level)}${recipe}${twin && site.tileIndex !== null ? ` · ${words.plot(site.tileIndex + 1)}` : ''}`,
-        note: site.limiting && site.limiting !== 'ok' ? limitingText(lang, site.limiting) : undefined };
+        note: site.limiting === 'no_team' ? teamAdvice(lang, site.workforce)
+          : site.limiting && site.limiting !== 'ok' ? limitingText(lang, site.limiting) : undefined };
     }
     // @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149
     case 'works': {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -46,6 +47,8 @@ export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, '
     const moving = b.works ? b.works.state === 'running' : b.completesAt !== null;
     return { use: 'works', load: moving && planet.population > 0 ? 1 : 0 };
   }
+  // A paid job keeps its clock but cannot power an empty production line.
+  if (b.limiting === 'no_team') return { use: 'industry', load: 0 };
   const driven = driveDemand(b, staffing, planet.population > 0,
     planet.population / Math.max(1, planet.popCap), planet.shift);
   if (b.key === 'residential') return { use: 'residential', load: driven ?? 0 };
@@ -65,7 +68,7 @@ export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, '
       load:
         planet.population <= 0
           ? 0
-          : Math.max(machining ? 1 : 0, b.runPct > 0 && staffing > 0 ? Math.sqrt(throughput) : 0),
+          : Math.max(machining ? 1 : 0, b.runPct > 0 ? Math.sqrt(throughput) : 0),
     };
   }
   return { use: 'service', load: unit(staffing * unit(planet.planetEfficiency)) };

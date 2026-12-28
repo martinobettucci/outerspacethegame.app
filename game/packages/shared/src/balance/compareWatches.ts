@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O6-18 | docs/OVERHAUL.md §O6.18 | docs/BALANCE_LOG.md §17 | docs/GAME_BOOK.md §12 | docs/GAME_BIBLE.md §3 | docs/DESIGN_GUIDE.md §4.2 */
 /** @spec docs/BACKLOG.md#O6-19 | docs/OVERHAUL.md §O6.19 | docs/BALANCE_LOG.md §18 | docs/GAME_BOOK.md §10/12 | docs/GAME_BIBLE.md §3 | docs/POP_V2_PLAN.md | docs/DESIGN_GUIDE.md §3.2-v2 */
@@ -5,7 +6,7 @@
 import { planSupplies, type Basket, type Party, type Needs } from './rationPlanner.js';
 import { runBlockade, type Lane, type StressCase } from './blockade.js';
 import { HULLS } from '../ships.js';
-import { efficiency, POP_NEEDS_PER_1000_PER_DAY } from '../formulas.js';
+import { industryEfficiency, POP_NEEDS_PER_1000_PER_DAY } from '../formulas.js';
 import { weightedHeads, jobsOptimal } from '../popv2.js';
 import { RECIPES } from '../recipes.js';
 
@@ -98,7 +99,7 @@ export function colonyTrial(policy: Priority) {
     strategy: policies[policy],
   });
   const online = report.timeline.map((r) => {
-    const output = (n: number) => efficiency(n / seats);
+    const output = (n: number) => industryEfficiency(n / seats);
     // Biological hunger is expressed in ration-days; it does not instantly kill workers.
     return {
       day: r.day + 1,

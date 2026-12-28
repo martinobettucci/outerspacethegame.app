@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BALANCE_LOG.md Round 46 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/BALANCE_LOG.md Round 39 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §§O6.2–O6.5 | docs/DESIGN_GUIDE.md §§1–3/5/6 | docs/FLIGHT.md §5 | docs/BALANCE_LOG.md Rounds 9–12 */
@@ -6,7 +7,7 @@ import { GAME_DAY_SECONDS } from '../constants.js';
 import { BUILDINGS, type BuildingKey } from '../buildings.js';
 import { BASIC_RESOURCES, type ResourceBundle, type ResourceId } from '../resources.js';
 import { BASE_STORAGE_ALLOWANCE_T, DEPOSIT_BASE_STOCK_T, DEPOSIT_SIZE_MULT, EFFICIENCY_MU,
-  POP_NEEDS_PER_1000_PER_DAY, POP_QUALITY_MULT, TRACE_MINING_T_PER_DAY, efficiency, storageBrake } from '../formulas.js';
+  POP_NEEDS_PER_1000_PER_DAY, POP_QUALITY_MULT, TRACE_MINING_T_PER_DAY, efficiency, industryEfficiency, storageBrake } from '../formulas.js';
 import { governanceMultiplier } from '../governance.js';
 import { governancePrivileges } from '../diplomacy.js';
 import { populationLimit } from '../orbitals.js';
@@ -117,14 +118,21 @@ export function siteService(world: Starter, sites: readonly Line[], key: Service
   return serviceCrews(posts, { hands: 1, maintained: world.table?.maintained ?? 1, mix, population: count(world.pyramid) })[key]?.rate ?? 1;
 }
 
+function employment(sites: readonly Line[], population: number) {
+  const active = sites.filter(b => b.active);
+  const workers = active.reduce((n, b) => n + b.workforce, 0);
+  const mean = workers ? active.reduce((n, b) => {
+    const curve = b.output ? industryEfficiency : efficiency;
+    return n + curve(b.workforce / jobsOptimal(b.key, b.level, population)) * b.workforce;
+  }, 0) / workers : GROWTH_EFF_NEUTRAL;
+  return { workers, mean };
+}
+
 /** The same day for a world of three peoples: each one ages, is born and dies by
  * its own rule, and the Forged wear out. No workshop overhauls them here. */
 function settlePeoples(world: Starter, folk: Residents, sites: Line[], rates: ResourceBundle, day: number, scale: number,
   state: { illness: number; over: number; deadlines: Partial<Record<'water' | 'food', number>> }) {
-  const p = count(world.pyramid), staffed = sites.filter(b => b.active && b.workforce > 0);
-  const workers = staffed.reduce((n, b) => n + b.workforce, 0);
-  const mean = workers ? staffed.reduce((n, b) =>
-    n + efficiency(b.workforce / jobsOptimal(b.key, b.level, p)) * b.workforce, 0) / workers : GROWTH_EFF_NEUTRAL;
+  const { workers, mean } = employment(sites, count(world.pyramid));
   const home = sites.find(b => b.active && b.key === 'residential');
   const natality = NATALITY_BY_RESIDENTIAL[home?.level ?? 0] * siteService(world, sites, 'residential');
   const table = world.table!, needs = residentNeeds(folk, false, 0);
@@ -160,10 +168,7 @@ export function settleDay(world: Starter, sites: Line[], rates: ResourceBundle, 
   state: { illness: number; over: number; deadlines: Partial<Record<'water' | 'food', number>> }) {
   if (world.folk) return settlePeoples(world, world.folk, sites, rates, day, scale, state);
   const before = world.pyramid, p = count(before);
-  const staffed = sites.filter(b => b.active && b.workforce > 0);
-  const workers = staffed.reduce((n, b) => n + b.workforce, 0);
-  const mean = workers ? staffed.reduce((n, b) =>
-    n + efficiency(b.workforce / jobsOptimal(b.key, b.level, p)) * b.workforce, 0) / workers : GROWTH_EFF_NEUTRAL;
+  const { workers, mean } = employment(sites, p);
   const home = sites.find(b => b.active && b.key === 'residential');
   const needs = weightedHeads(before) / 1000;
   const meals = { human: needs * POP_NEEDS_PER_1000_PER_DAY.food, vess: 0 };
@@ -255,8 +260,8 @@ export function shift(world: Starter, sites: Line[], goals: ResourceBundle, days
     b.runPct = 0;
     if (!b.output || !running(b)) continue;
     const batches = BUILDINGS[b.key].batchesPerDayByLevel![b.level - 1]!;
-    const rate = brake * (trace(b) ? TRACE_MINING_T_PER_DAY :
-      team * batches * world.g * efficiency(b.workforce / jobsOptimal(b.key, b.level, pop)));
+    const factor = industryEfficiency(b.workforce / jobsOptimal(b.key, b.level, pop), trace(b));
+    const rate = brake * (trace(b) ? TRACE_MINING_T_PER_DAY * factor : team * batches * world.g * factor);
     if (rate <= 0) continue;
     const r = b.recipe && RECIPES[b.recipe];
     let pct = 100;

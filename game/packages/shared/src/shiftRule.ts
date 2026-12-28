@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/DAT.md §14.145 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §4.2 */
@@ -72,7 +73,9 @@ export function settleShift(input: ShiftInput): ShiftResult {
       repairSteelNeeds: steel(false), repairSteelVisitors: steel(true) };
   };
 
-  const present = assigned ? Math.max(0, 1 - attending / assigned) : 1;
+  // A saved roster can precede the census that thins it. Apply the same
+  // ceiling as for standby, including on a world with no Forged.
+  const present = assigned ? Math.max(0, Math.min(1 - attending / assigned, actives / assigned)) : 1;
   let crewed = underCrew(present, 1, teamMix(residents, 1));
   let rateInput: RatesInput = {
     ...input.world,

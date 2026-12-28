@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
@@ -48,7 +49,6 @@ import {
   BUILDINGS,
   type Climate,
   type FarmLine,
-  efficiency,
   governanceMultiplier,
   crewNeeds,
   emptyResidents,
@@ -713,6 +713,7 @@ export async function recomputePlanetRates(
   client: pg.PoolClient,
   bodyId: string,
   nowMs: number,
+  options: { beforeIndustryIndex?: boolean } = {},
 ): Promise<ProductionSnapshot | null> {
   const snap = await loadProductionSnapshot(client, bodyId, nowMs, {
     forUpdate: true, settleServices: true,
@@ -745,10 +746,21 @@ export async function recomputePlanetRates(
     nextRate: snap.serviceRates.spaceport ?? 1,
     record: snap.formerPort.openQuays,
   }, nowMs);
-  await client.query(
-    'UPDATE bodies SET service_rates = $2::jsonb WHERE id = $1 AND service_rates <> $2::jsonb',
-    [bodyId, JSON.stringify(snap.serviceRates)],
-  );
+  if (options.beforeIndustryIndex) {
+    // The port settlement in migration 146 precedes the index column.
+    await client.query('UPDATE bodies SET service_rates = $2::jsonb WHERE id = $1 AND service_rates <> $2::jsonb',
+      [bodyId, JSON.stringify(snap.serviceRates)]);
+  } else {
+    // Several empty farms produce one warning. Occupied or sealed sites
+    // have no active recipe.
+    const empty = new Set(snap.rates.industries.filter(r => r.limiting === 'no_team').map(r => r.buildingId));
+    const kinds = [...new Set(snap.buildings.filter(b => empty.has(b.id)).map(b => b.key))].sort();
+    await client.query(
+      `UPDATE bodies SET service_rates = $2::jsonb, uncrewed_industries = $3::text[]
+         WHERE id = $1 AND (service_rates <> $2::jsonb OR uncrewed_industries <> $3::text[])`,
+      [bodyId, JSON.stringify(snap.serviceRates), kinds],
+    );
+  }
   for (const [res, remaining] of Object.entries(snap.deposits)) {
     const rate = snap.rates.depositRates[res as ResourceId] ?? 0;
     await client.query(

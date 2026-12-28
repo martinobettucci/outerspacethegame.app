@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -3023,3 +3024,24 @@ Use the controls and accessible list of §14.169. Keep the exterior on the rear 
 - Warehouse. Keep the lift truck, doors and crane on the plot. Open an aisle from the sorting belt to the rack. A travelling mast raises a case to the transfer shelf. An extra tier adds a packing press. The high tier has a cold room with an insulated shutter and cooler.
 
 The stock belongs to the world. The same change starts and ends one illustration in both views. Keep the supports and readings visible at rest. The working glow and site loop fade with the drive. A still frame keeps both live.
+
+### 14.174 · An industry with no team (O5.38)
+
+Show “No team · output zero” or « Sans équipe · production nulle » in
+words, with a way back. Name the affected building in the World index
+and in alerts. Send people to the post and apply the setting. If no adult is free,
+release a worker elsewhere or bring settlers. If the jobs are held, wait
+for the end of class or restore supplies for those on standby. Keep a dry seam, a closed food line and a refit distinct.
+
+The curve marks zero at the origin. A draft taking the last worker off
+shows the actual zero beside today's production **and consumption**.
+Keep any example of a staffed team separate. Only a confirmed change
+stops the machinery, street activity, working lights and local sound
+under §14.143. The first hand can start it again. Keep the safety marks.
+Apply the same reading in Reduce and on the still camera.
+
+The figures of the planet show zero efficiency for this recipe. There
+is no average to show when nobody works. Where a food or water shortage
+is projected, the survival alarm names the stopped farm or waterworks
+before the last supplies run out. Keep the reserve date and any loss
+date separate. No warning for an automatic site or a slow service.
