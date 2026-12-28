@@ -61,6 +61,10 @@ describe.each(['en', 'fr'] as const)('factory inspection in %s', lang => {
       const text = await speak({ idle });
       expect(reasons.filter(r => text.includes(r))).toEqual([said]);
     }
+    // A thin crew slows a workshop. It is the missing order that stops it.
+    const thin = { idle: 'order', building: { workforce: 5, workforceOptimal: 90, runPct: 100, limiting: 'understaffed' } as never } as const;
+    expect(await speak(thin, 'short crew')).toContain(words.noOrder);
+    expect(await speak({ ...thin, building: { workforce: 0, runPct: 100, limiting: 'understaffed' } as never }, 'short crew')).toContain('short crew');
     const asleep = await speak({ idle: 'order', building: { workforce: 0 } as never });
     expect(reasons.some(r => asleep.includes(r))).toBe(false);
     expect(asleep).toContain(lang === 'fr' ? 'Sans personnel' : 'Unstaffed');
