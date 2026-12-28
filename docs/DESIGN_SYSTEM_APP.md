@@ -3319,3 +3319,44 @@ before each publication.
    the game deserves, not the room of the last question about it.
 6. **Review of the whole.** The person who integrates lists every fact of the
    screen from its pictures and looks for doubles before publishing.
+
+### Planet stats (O1.107)
+
+**Frame.** The title is the name of the window and of the world, with no line
+above or below it. Above the tabs stand only the supplies that will run out:
+icon, name, how long is left, who suffers. One line each. A stable supply says
+nothing there. Its stock and flow are in Resources.
+
+**Population.** Four blocks, in this order.
+
+1. *Residents.* The total and the capacity of the world, once. Then one line
+   for each people present, all drawn alike: icon, name, total, then the flow
+   of its ages from left to right. Boxes sized by count hold the numbers of
+   children, adults and seniors. Between them an arrow holds how many pass each
+   day, with births entering on the left and deaths leaving on the right. The
+   Forged use the same line: built, in service, wearing out, worn out, and an
+   arrow back for the overhauled. This drawing replaces the ages block, the
+   daily changes, the cards of the peoples and every separate Forged reading.
+2. *Forecast.* The columns chosen by the owner, the same for all three peoples:
+   same shapes, same shades from young to old, same legend, nothing opened at
+   first. No sentence repeats the numbers.
+3. *Meals and needs.* One table, a row for each people, a column for each need,
+   the icon of the good in the heading. A cell gives what is received against
+   the need and turns red when short.
+4. *Births and health*, one line for each factor that changes them, then the
+   trades with the cost of training inside their block.
+
+**Work.** One bar for all adults: at their posts, on works, waiting for goods,
+free. The number stands on each part. The mean efficiency of the crews. Then one
+row for each building: level, crew on posts, efficiency, output, what holds it
+back. These counts leave the Population tab.
+
+**Resources.** Unchanged, less anything already said in the frame.
+
+**Moved.** The order of new Forged and its costs go to the panel of the
+workshop. The outputs of a generic mine stay in its own panel, and once there:
+the forecast of a new setting gives the total before and after, not the twelve
+goods a second time.
+
+**Panel at the right of the map.** The population block keeps one line for each
+people, icon, name and total, the Forged like the others.
