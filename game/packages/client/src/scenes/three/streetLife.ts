@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
@@ -6,6 +7,8 @@ import { portService } from './workingPorts';
 import * as T from 'three';
 import type { SurfaceWorld } from '../settlement';
 import { disposeTree } from './atelier';
+import type { SkyLook } from './sky/skyLook';
+import { streetShelter } from './streetShelter';
 import { boulevards } from './boulevards';
 import { microFleet } from './microFleet';
 import { journey, roadMap } from './trafficRoutes';
@@ -20,6 +23,8 @@ export function streetLife(
   plots: readonly Point[],
   seed: number,
   finish?: (road: T.Group) => void,
+  natural = true,
+  light = false,
 ) {
   const pavement = new T.Group();
   pavement.name = 'Town services';
@@ -27,6 +32,7 @@ export function streetLife(
   const ports = portService(pavement, seed);
   pavement.add(fleet.root);
   scene.add(pavement);
+  let stops: ReturnType<typeof streetShelter> | undefined;
   let roadway: ReturnType<typeof boulevards> | undefined;
   let routes: ReturnType<typeof roadMap> | undefined;
   let flow: ReturnType<typeof journey> | undefined;
@@ -50,6 +56,10 @@ export function streetLife(
       if (roadway) disposeTree(roadway.root);
       routes = roadMap(sites);
       roadway = boulevards(routes, seed);
+      if (natural) {
+        stops = streetShelter(routes, sites, light);
+        roadway.root.add(stops.root);
+      }
       pavement.add(roadway.root);
       finish?.(roadway.root);
     }
@@ -65,11 +75,12 @@ export function streetLife(
     residents = people;
   }
 
-  function tick(t: number, still: boolean) {
+  function tick(t: number, still: boolean, look?: SkyLook, seconds = t) {
     if (!still && !wasStill && previous !== undefined) clock += Math.min(0.2, Math.max(0, t - previous));
     wasStill = still;
     previous = t;
-    roadway?.tick(clock, activity);
+    roadway?.tick(clock, activity, look?.roadLights);
+    stops?.tick(seconds, still, residents > 0 && activity > 0, look);
     ports.tick(clock, still);
     yards?.tick(clock, still);
     const trips = flow?.tick(clock);

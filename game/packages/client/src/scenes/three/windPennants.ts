@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 import * as T from 'three';
+import { GUST_RATE, windPulse } from './sky/wind';
 import { openAir } from './sky/openAir';
 
 /** A pennant at each outer corner of the plots: the wind of the world, read at a
@@ -18,12 +20,17 @@ export function windPennants(cols: number, rows: number) {
   const material = new T.MeshStandardMaterial({ color: 0xd9872f, roughness: 0.8, side: T.DoubleSide });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { blow, clock });
-    shader.vertexShader = 'uniform vec3 blow;uniform float clock;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
-      float force=clamp(length(blow.xz),.0,1.4), along=position.x;
-      vec3 lee=vec3(blow.xz/max(1e-3,length(blow.xz)),0.);
-      float rise=mix(1.42,.06,smoothstep(.02,.62,force));
-      float beat=sin(along*26.-clock*(4.+9.*force)+instanceMatrix[3].x)*along*(.1+.16*force);
-      vec3 transformed=vec3(lee.x*cos(rise)*along-lee.y*beat, position.y*(1.-.45*along/.25)-sin(rise)*along+.3*beat, lee.y*cos(rise)*along+lee.x*beat);
+    shader.vertexShader = windPulse + 'uniform vec3 blow;uniform float clock;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
+      float speed=length(blow.xz), along=position.x;
+      vec2 lee=speed>.0001?blow.xz/speed:vec2(1.,0.);
+      float gust=windPulse(instanceMatrix[3].xz,lee,clock*${GUST_RATE});
+      float tension=speed*(.6+.4*gust);
+      float rise=mix(1.42,.04,smoothstep(.015,.66,tension));
+      float beat=sin(along*26.-clock*10.053096+instanceMatrix[3].x)*along*.29*tension;
+      float seam=${height - .05};
+      vec3 transformed=vec3(lee.x*cos(rise)*along-lee.y*beat,
+        seam+(position.y-seam)*(1.-.45*along/.25)-sin(rise)*along+.3*beat,
+        lee.y*cos(rise)*along+lee.x*beat);
     `);
   };
   const cloth = new T.InstancedMesh(new T.PlaneGeometry(0.25, 0.085, 10, 1).translate(0.125, height - 0.05, 0), material, 4);

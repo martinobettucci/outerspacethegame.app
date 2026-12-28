@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -39,6 +40,7 @@ import { sceneSky } from './sky/sceneSky';
 import { siteLamps } from './sky/siteLamps';
 import { dayShare } from './sky/skyLook';
 import { skyNow, skyWorld } from './sky/skyClock';
+import { lightWeather } from './sky/wind';
 import { weathering } from './sky/weathering';
 import { windPennants } from './windPennants';
 import { cityWindows } from './cityWindows';
@@ -163,6 +165,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     dirty = true;
   }
   const artificial = !!planet.civil?.artificial;
+  const light = lightWeather(mount.clientWidth, mount.clientHeight);
   const air = artificial ? undefined : airPass(Math.max(w, d));
   const picture = new Picture(renderer, { bloom: 0.35, exposure: 0.96, contact: 1.55, samples: 2, air }, paint);
   const ground = weathering(air?.uniforms.airNoise);
@@ -198,7 +201,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     library.finish(platform.root);
     mount.dataset.surface = 'orbital';
   }
-  const water = platform ? null : ocean(climate);
+  const water = platform ? null : ocean(climate, light);
   if (water) scene.add(water.sea);
   const skyfall = platform
     ? null
@@ -210,7 +213,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   if (falling) scene.add(falling.root);
   const pennants = platform ? null : windPennants(grid.cols, grid.rows);
   if (pennants) scene.add(pennants.root);
-  const traffic = streetLife(scene, grid.sites, seed, (road) => library.finish(road));
+  const traffic = streetLife(scene, grid.sites, seed, (road) => library.finish(road), !platform, light);
   const response=portResponse(scene,grid,seed);
   let alarm=false;
   const plot = settlementPlot(grid, !!platform);
@@ -246,7 +249,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       disposeTree(standby.scenery);
       standby = undefined;
     }
-    terrain = coastline(grid, climate, seed, scans, plot);
+    terrain = coastline(grid, climate, seed, scans, plot, light);
     terrain.clear(cleared());
     scene.add(terrain.scenery);
     ground.dress(terrain.scenery);
@@ -263,7 +266,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     });
   const slow = setTimeout(() => {
     if (stopped || terrain || platform) return;
-    standby = coastline(grid, climate, seed, undefined, plot);
+    standby = coastline(grid, climate, seed, undefined, plot, light);
     standby.clear(cleared());
     scene.add(standby.scenery);
     ground.dress(standby.scenery);
@@ -520,25 +523,23 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     const { heading: lee } = sky.wind;
     renderer.setClearColor(over.haze, 1);
     fog.color.copy(over.haze);
-    ground.set(look.wet, look.snow, look.cover * look.day);
+    ground.apply(look, over.seconds);
     water?.weather(look);
-    water?.update(t, rig.camera, sun);
+    water?.update(over.seconds, rig.camera, sun);
     skyfall?.set(look.motes, lee, look.ambient);
-    skyfall?.tick(t, movement.matches);
+    skyfall?.tick(t, movement.matches, over.seconds);
     falling?.set(movement.matches ? 0 : look.fall, lee, look.ambient, look.gale);
-    falling?.tick(t, movement.matches);
-    pennants?.tick(t, movement.matches);
+    falling?.tick(t, movement.matches, over.seconds);
+    pennants?.tick(over.seconds, movement.matches);
     streets?.tick(t, loads, look.lamps, movement.matches);
     for (const lamps of civic) lamps(look.lamps, awake);
     platform?.tick(t, demand, engines, movement.matches, heading);
-    traffic.tick(t, movement.matches);
+    traffic.tick(t, movement.matches, platform ? undefined : look, over.seconds);
     garrison.tick(t,movement.matches);
     response.tick(t,demand,alarm,movement.matches);
-    docks?.tick(t, look.lamps, movement.matches);
+    docks?.tick(t, look.roadLights, movement.matches, water?.surface);
     dome.tick(t, movement.matches);
-    (terrain ?? standby)?.sway?.blow(lee, look.gale);
-    (terrain ?? standby)?.sway?.tick(t, movement.matches);
-    (terrain ?? standby)?.herd?.tick(t, movement.matches);
+    (terrain ?? standby)?.weather(look, over.seconds, t, movement.matches);
     const utc = gameNow();
     turnStages(utc, lapse);
     let changed = false;

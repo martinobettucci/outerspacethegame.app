@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
+<!-- @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -3085,3 +3086,11 @@ Keep the map building in the back of inspection. Open the front along the work. 
 Preserve a clear sight line to the point of contact. The level adds a useful stage without hiding the previous one. Shape and routing distinguish recipes even with the lamps off. A stopped food keeps its place beside a running food. Show the real ingredient and product in the work path. A label, a tint or a larger plinth alone cannot make a variant.
 
 A tap on a visible part and its entry in Parts give the same name and plain explanation in both languages. Offer only fitted parts. Keep the camera controls, still image and return to the colony. Show both pads at each level on a wide and a narrow screen. A geometry comparison can reject a copy. The side-by-side pictures still need judgement.
+
+### 14.177 · The weather reaches the ground (O1.104)
+
+Look along the island before reading the header. One gust reaches the windward trees first, then crosses the beds and streets to the far flags. Read its heading from cloth, stems, smoke and water. Keep roots, bolts and cable ends fixed. Give grass a quicker response than wood and keep the brittle mineral fields rigid. See the [inventory](ANIMATION.md#26-the-ground-answers-the-weather-o1104) for each climate and each object.
+
+Rain changes the sheen of roofs, roads and earth. Water collects in hollows, drains at the edges and leaves rings on the sea. Snow gathers on upper surfaces and the shore freezes. Haze rises from hot paving. Sand builds up against walls. The traces remain for a time after the fall, even if the captain leaves and returns. In fog look for the warm lights of the streets. Walkers seek shelter, birds leave before storms and local launches wait in port when the sea rises. Keep the signs, controls and powered state of each machine readable (§§14.143, 14.145).
+
+The large inspection and the battle over the same ground agree with the colony. The globe shows the local trace at the scale of its land. An artificial world keeps its dry deck. With reduced motion retain the bent silhouettes, the altered surface, lamps and shelter in a still picture. Keep the same cues at the lighter setting on a small screen. Check the colony in both languages at desk and phone size, in every weather and after a return.

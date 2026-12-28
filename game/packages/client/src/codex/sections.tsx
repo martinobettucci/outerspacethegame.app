@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
@@ -120,6 +121,7 @@ import type { CodexSectionId } from './route';
 export type { CodexSectionId } from './route';
 export { defaultSectionFor } from './route';
 import { powerNumber } from '../i18n/powerLabels';
+import { weatherGround } from '../i18n/weatherGround';
 import { skyMinute } from '../i18n/skyLabels';
 import { formatPeople } from '../i18n/displayUnits';
 import { PREFABRICATION, PREFABRICATION_SAVING, SCHOOL, WORK_CREWS, WORK_CREW_SAVING, WORK_MIN_DURATION } from '@atg/shared';
@@ -313,6 +315,7 @@ function PopulationBody() {
       <p>{c.population.daylight(pct(f.sky.minPercent / 100), pct(f.sky.maxPercent / 100), skyMinute(f.sky.noonMinute))}</p>
       <p>{c.population.bulletin(f.sky.hours)}</p>
       <p>{c.population.skyRules}</p>
+      {weatherGround[lang].map((line) => <p key={line}>{line}</p>)}
       <AgePyramidDiagram />
       <p className="ls-codex-caption">{c.population.diagramCaption}</p>
       <ExactRule>

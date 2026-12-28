@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/DAT.md §14.146 */
@@ -38,9 +39,11 @@ export interface SkyPicture {
   /** Everything in the sky: two weathers during a passage, else one. */
   parts: SkyPart[];
   wind: { speed: number; /** Radians around y, from +x to +z. */ heading: number };
-  ground: { wet: number; snow: number };
+  /** Older pictures may have only the first two layers. The server supplies all five. */
+  ground: { wet: number; snow: number; ice?: number; sand?: number; roost?: number };
 }
 export interface WorldSky extends SkyPicture {
+  ground: Required<SkyPicture['ground']>;
   /** @spec docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §6.2
    * Steady wind of this spell, before the picture eases across the boundary.
    * Another wind can follow even under the same weather name. Server only. */
@@ -83,6 +86,8 @@ type Trait = {
   /** [TUNE] What it leaves on the ground at full strength. */
   wet?: number;
   snow?: number;
+  ice?: number;
+  sand?: number;
   /** Needs the sun. */
   day?: true;
 };
@@ -94,13 +99,13 @@ const TRAITS: Readonly<Record<SkyWeather, Trait>> = {
   wind: { often: { temperate: 11, cold: 12, hot: 11, poison: 13 }, suits: 'windy', wind: 0.72 },
   rain: { often: { temperate: 11 }, suits: 'wet', wind: 0.32, wet: 1 },
   thunderstorm: { often: { temperate: 6 }, suits: 'wet', wind: 0.62, wet: 1 },
-  ice_fog: { often: { cold: 10 }, suits: 'wet', wind: 0.05 },
-  snowfall: { often: { cold: 18 }, suits: 'wet', wind: 0.2, snow: 0.85 },
-  blizzard: { often: { cold: 8 }, suits: 'windy', wind: 0.95, snow: 1 },
+  ice_fog: { often: { cold: 10 }, suits: 'wet', wind: 0.05, ice: 0.65 },
+  snowfall: { often: { cold: 18 }, suits: 'wet', wind: 0.2, snow: 0.85, ice: 0.8 },
+  blizzard: { often: { cold: 8 }, suits: 'windy', wind: 0.95, snow: 1, ice: 1 },
   heat_haze: { often: { hot: 18 }, suits: 'clear', wind: 0.06, day: true },
   high_cloud: { often: { hot: 16 }, suits: 'clear', wind: 0.2 },
-  dust: { often: { hot: 12 }, suits: 'windy', wind: 0.6 },
-  sandstorm: { often: { hot: 6 }, suits: 'windy', wind: 1 },
+  dust: { often: { hot: 12 }, suits: 'windy', wind: 0.6, sand: 0.58 },
+  sandstorm: { often: { hot: 6 }, suits: 'windy', wind: 1, sand: 1 },
   dry_thunder: { often: { hot: 7 }, suits: 'wet', wind: 0.45 },
   low_mist: { often: { poison: 18 }, suits: 'clear', wind: 0.06 },
   spores: { often: { poison: 17 }, suits: 'clear', wind: 0.2 },
@@ -110,7 +115,7 @@ const TRAITS: Readonly<Record<SkyWeather, Trait>> = {
 /** [TUNE] The character multiplies the weathers that suit it, and thins the others. */
 const LEANING = { suited: 3.2, other: 0.7 };
 /** [TUNE] Game hours. */
-const SPELL = 4, WANDER = 0.75, PASSAGE = 1, DRYING = 3, MELTING = 8;
+const SPELL = 4, WANDER = 0.75, PASSAGE = 1, DRYING = 3, MELTING = 8, SCOURING = 6;
 /** Spells looked at for the next change. A longer calm has no announced end. */
 const HORIZON = 24;
 /** Tilt of the path of the sun: its height at noon. */
@@ -216,6 +221,8 @@ function readSpell({ seed, climate }: SkySource, n: number): Spell {
   };
 }
 
+const seeksCover = (t: Trait) => !!(t.wet || t.ice || t.wind >= .6);
+
 /** Complete server reading at a real instant. Only the projections below travel. */
 export function worldSky(world: SkySource, atMs: number, timeScale: number): WorldSky {
   if (!Number.isFinite(atMs)) throw new RangeError('worldSky needs an instant');
@@ -226,7 +233,7 @@ export function worldSky(world: SkySource, atMs: number, timeScale: number): Wor
   const minute = skyLocalMinute(local * 60), hour = minute / 60;
   const sun = sunAt(minute, light, world.seed);
   if (world.artificial)
-    return { hour, sun, daylight: light, weather: 'none', spellWind: 0, spellEndsAt: null, strength: 0, parts: [], wind: { speed: 0, heading: 0 }, ground: { wet: 0, snow: 0 }, changesAt: null, next: null };
+    return { hour, sun, daylight: light, weather: 'none', spellWind: 0, spellEndsAt: null, strength: 0, parts: [], wind: { speed: 0, heading: 0 }, ground: { wet: 0, snow: 0, ice: 0, sand: 0, roost: 0 }, changesAt: null, next: null };
 
   // Compare in the units of changesAt. Converting that instant back into
   // local hours can round it into the previous spell at high epoch values.
@@ -236,23 +243,35 @@ export function worldSky(world: SkySource, atMs: number, timeScale: number): Wor
   if (atMs < instant(candidate.from)) n--;
   else if (atMs >= instant(candidate.to)) n++;
   const now = spellOf(world, n);
-  // Only past and present weather can contribute to the public picture.
+  // Only past and present weather can contribute to the exposed sky and deposits.
   const other = local - now.from < PASSAGE ? spellOf(world, n - 1) : now;
   const share = ease(0, PASSAGE, local - now.from);
   const parts: SkyPart[] = other.weather === now.weather
     ? [{ weather: now.weather, strength: mix(other.strength, now.strength, share) }]
     : [{ weather: now.weather, strength: now.strength * share }, { weather: other.weather, strength: other.strength * (1 - share) }];
 
-  let wet = 0, snow = 0;
+  // A minimum 2.5 hours per spell covers even the longest retreat. Work
+  // from the absolute time, including on a first visit or after a long gap.
+  let wet = 0, snow = 0, ice = 0, sand = 0, roost = 0;
+  const birds = world.climate === 'temperate' || world.climate === 'cold';
   for (let k = n - 5; k <= n; k++) {
     const s = spellOf(world, k), t = TRAITS[s.weather], since = local - s.from, after = local - s.to;
-    wet = Math.max(wet, (t.wet ?? 0) * s.strength * ease(0, 1.2, since) * (1 - ease(0, DRYING, after)));
-    snow = Math.max(snow, (t.snow ?? 0) * s.strength * ease(0, 1.8, since) * (1 - ease(0, MELTING, after)));
+    if (t.wet) wet = Math.max(wet, t.wet * s.strength * ease(0, 1.2, since) * (1 - ease(0, DRYING, after)));
+    if (t.snow) snow = Math.max(snow, t.snow * s.strength * ease(0, 1.8, since) * (1 - ease(0, MELTING, after)));
+    if (t.ice) ice = Math.max(ice, t.ice * s.strength * ease(0, 2, since) * (1 - ease(0, MELTING, after)));
+    if (t.sand) sand = Math.max(sand, t.sand * s.strength * ease(0, 1.5, since) * (1 - ease(0, SCOURING, after)));
+    if (birds && seeksCover(t)) roost = Math.max(roost, 1 - ease(0, PASSAGE, after));
   }
   let last = now;
   for (let k = 1; k <= HORIZON; k++) {
     const following = spellOf(world, n + k);
     if (following.weather !== now.weather) {
+      // This is the pose of the flock now. Wind, mist and rain send it to
+      // cover too. Its lead varies with both spells, even under a clear sky.
+      if (birds && seeksCover(TRAITS[following.weather])) {
+        const lead = .6 + .5 * following.strength;
+        roost = Math.max(roost, ease(-lead, -.12 * last.strength, local - last.to));
+      }
       return finish(instant(last.to), following.weather);
     }
     last = following;
@@ -264,7 +283,7 @@ export function worldSky(world: SkySource, atMs: number, timeScale: number): Wor
       hour, sun, daylight: light, spellWind: now.speed, spellEndsAt: instant(now.to),
       weather: now.weather, strength: parts[0]!.strength, parts,
       wind: { speed: mix(other.speed, now.speed, share), heading: mix(other.heading, now.heading, share) },
-      ground: { wet, snow }, changesAt, next,
+      ground: { wet, snow, ice, sand, roost }, changesAt, next,
     };
   }
 }

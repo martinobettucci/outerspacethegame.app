@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/COMBAT.md §26 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
@@ -11,6 +12,7 @@ import { Atelier, disposeTree, paint as alloy, seedOf } from '../scenes/three/at
 import { battleRange, weaponRanges, type BattleRange, type OrbitGround } from './battleRange';
 import { landingSpots } from './rangeView';
 import { coastline } from '../scenes/three/landscape';
+import { lightWeather } from '../scenes/three/sky/wind';
 import { ocean } from '../scenes/three/ocean';
 import type { SkyLook } from '../scenes/three/sky/skyLook';
 import { orbitalPlatform, deckScale } from '../scenes/three/orbitalPlatform';
@@ -160,7 +162,8 @@ export function createBattlefield(
   let surface: ReturnType<typeof coastline> | undefined;
   let scans: Topography | undefined;
   const deck = artificial ? orbitalPlatform(seed, true) : undefined;
-  const water = climate && !deck ? ocean(climate) : undefined;
+  const light = lightWeather(globalThis.innerWidth, globalThis.innerHeight);
+  const water = climate && !deck ? ocean(climate, light) : undefined;
   const mask = new T.Mesh(
     new T.PlaneGeometry(125, 125),
     new T.MeshStandardMaterial({
@@ -184,13 +187,10 @@ export function createBattlefield(
         return;
       }
       scans = maps;
-      const land = coastline(grid, climate, seed, maps, town.plot);
+      const land = coastline(grid, climate, seed, maps, town.plot, light);
       land.clear([...town.posts, ...(town.plot ? [town.plot] : []), ...spots]);
-      const extent = (Math.max(grid.cols, grid.rows) + 6.65) * scale;
-      if (!preview)
-        water.chart(extent, (x, z) =>
-          relief((x - globe.position.x) / scale, (z - globe.position.z) / scale),
-        );
+      // Both the shoal texture and the waves are addressed in plot space.
+      water.chart(Math.max(grid.cols, grid.rows) + 6.65, relief);
       surface = land;
       globe.add(land.scenery);
       mask.visible = false;
@@ -232,19 +232,20 @@ export function createBattlefield(
       still: boolean,
       camera: T.Camera,
       sun: T.DirectionalLight,
-      sky?: { look: SkyLook; heading: number },
+      sky?: { look: SkyLook; heading: number; seconds?: number },
     ) {
       if (retired) return;
       const t = still ? 0 : clock;
       town.tick(t, still, sky?.look.lamps ?? 0);
       if (sky) {
         water?.weather(sky.look);
-        surface?.sway?.blow(sky.heading, sky.look.gale);
+        surface?.weather(sky.look, sky.seconds ?? t, t, still);
+      } else {
+        surface?.sway?.tick(t, still);
+        surface?.herd?.tick(t, still);
       }
-      surface?.sway?.tick(t, still);
-      surface?.herd?.tick(t, still);
       deck?.tick(t, 0.4, 0, still, 0);
-      water?.update(t, camera, sun);
+      water?.update(sky?.seconds ?? t, camera, sun);
     },
     dispose() {
       if (retired) return;

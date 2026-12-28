@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §§14.107, 14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 import * as T from 'three';
@@ -25,24 +26,24 @@ export function fieldSky(field: BattleField, range: 'hover' | 'landing') {
   const frame = new T.Matrix4();
   const air = artificial ? undefined : airPass(Math.max(grid.cols, grid.rows) / 2, frame);
   const fall = artificial ? undefined : downpour(grid.cols, grid.rows, seedOf(field.id), climate);
-  const ground = weathering(air?.uniforms.airNoise);
+  const ground = weathering(air?.uniforms.airNoise, frame);
   return {
     air,
     dress: ground.dress,
     /** Starts over a colony that stands in `plots`, a group with its own scale. */
     over(scene: T.Scene, rig: ReturnType<typeof lights>, plots: T.Object3D) {
-      const sky = sceneSky(scene, world, rig, DAYLIGHT[range], { distance: 15, air });
+      const sky = sceneSky(scene, world, rig, DAYLIGHT[range], { distance: 15, air, frame });
       if (fall) plots.add(fall.root);
       return (seconds: number, still: boolean) => {
         const now = skyNow(world, still);
         plots.updateWorldMatrix(true, false);
         frame.copy(plots.matrixWorld).invert();
         const look = sky.apply(now, seconds, still);
-        ground.set(look.wet, look.snow, look.cover * look.day);
+        ground.apply(look, sky.seconds);
         fall?.set(still ? 0 : look.fall, now.wind.heading, look.ambient, look.gale);
-        fall?.tick(seconds, still);
+        fall?.tick(seconds, still, sky.seconds);
         if (scene.background instanceof T.Color) scene.background.copy(sky.haze);
-        return { look, heading: now.wind.heading };
+        return { look, heading: now.wind.heading, seconds: sky.seconds };
       };
     },
   };

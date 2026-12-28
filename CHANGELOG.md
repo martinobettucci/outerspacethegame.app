@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 -->
+
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
@@ -24,6 +26,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Voyez les rafales traverser les arbres et les cultures. Les flaques sèchent après la pluie, la neige fond sur les toits et le sable s’accumule contre les murs. Quand la mer se lève, les bateaux restent au port.
 
 - Ouvrez Machines pour voir les pompes et les filtres, descendre au fond de la mine, suivre les racines des cultures ou découvrir comment le soleil et le vent produisent des piles. Touchez une pièce pour comprendre son rôle.
 

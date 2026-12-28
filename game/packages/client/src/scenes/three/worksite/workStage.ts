@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -42,7 +43,10 @@ import {
 import { utilitySignals } from '../surfaceSignals';
 import { dayShare } from '../sky/skyLook';
 import { studySky } from '../architecture/skyDrive';
-import { skyNow } from '../sky/skyClock';
+import { CALM_MS, skyNow } from '../sky/skyClock';
+import { lightWeather } from '../sky/wind';
+import { portService } from '../workingPorts';
+import { workSky } from './workSky';
 import { siteLamps } from '../sky/siteLamps';
 import { SurfaceLibrary } from '../surfaces';
 import { ownViewport } from '../viewport';
@@ -83,7 +87,8 @@ export async function inspectWorksite(
   if (stop.aborted) return;
   const { site } = initial;
   const { building: b, climate, orbital } = site;
-  const seed = seedOf(b.id);
+  const seed = seedOf(b.id), coastSeed = site.worldId ? seedOf(site.worldId) : seed;
+  const light = lightWeather(canvas.clientWidth, canvas.clientHeight);
   const create = await equipment[mechanismFor(b)]();
   if (stop.aborted) return;
   const generator = isGenerator(b.key);
@@ -109,6 +114,7 @@ export async function inspectWorksite(
   let camera: WorkLens;
   let actor: Actuator | undefined;
   let geographic: ReturnType<typeof coastline> | undefined;
+  let outside: ReturnType<typeof workSky>, stopSight: (() => void) | undefined;
   let library: SurfaceLibrary | undefined, picture: Picture | undefined;
   let observer: ResizeObserver | undefined, detach: (() => void) | undefined;
   let render: (now: number) => void;
@@ -155,6 +161,7 @@ export async function inspectWorksite(
     canvas.removeEventListener('pointerup', pick);
     observer?.disconnect();
     detach?.();
+    stopSight?.();
     geographic?.sway?.dispose();
     // Remove the animation before traversing the rest. The factory owns
     // its instance buffers and here only the library owns shared maps.
@@ -168,6 +175,7 @@ export async function inspectWorksite(
     disposeTree(scene);
     library?.dispose();
     picture?.dispose();
+    outside?.air?.dispose();
     release();
   }
   function fail() {
@@ -214,10 +222,14 @@ export async function inspectWorksite(
       return;
     }
     if (!frozen || motor?.changing) invalidate();
-    // A calm picture draws nothing by itself. It wakes for the next stage.
+    // Wake on the next stage of the game calendar or the next still sky,
+    // which follows the device clock, whichever comes first.
     alarm?.();
-    const due = frame.reduced && !frame.still ? progressOf(frame.site, gameNow()).turnsAt : null;
-    if (due !== null) alarm = scheduleCalendar(due, invalidate, 20);
+    const calm = frame.reduced && !frame.still;
+    const due = calm ? progressOf(frame.site, gameNow()).turnsAt : null;
+    const stage = due === null ? undefined : scheduleCalendar(due, invalidate, 20);
+    const sky = outside && calm ? setTimeout(invalidate, CALM_MS - (Date.now() % CALM_MS) + 20) : undefined;
+    alarm = () => { stage?.(); clearTimeout(sky); };
   }
   stop.addEventListener('abort', dispose, { once: true });
   canvas.addEventListener('webglcontextlost', fail);
@@ -228,7 +240,7 @@ export async function inspectWorksite(
     if (!orbital) scene.fog = new T.Fog(sky.haze, 30.52, 33.8);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
-    const { sun, fill, rim } = lights(scene, true);
+    const rigged = lights(scene, true), { sun, fill, rim } = rigged;
     sun.color.setHex(orbital ? 0xffe6cf : sky.sun);
     sun.position.set(-2.45, 3.8, 1.9);
     sun.intensity = 3.45;
@@ -241,6 +253,13 @@ export async function inspectWorksite(
     rim.intensity = 2.76;
     rim.position.set(1.7, 1.4, -2.5);
     fill.intensity = 0.93;
+    outside = workSky(site, scene, rigged);
+    stopSight = outside?.watchSight(invalidate);
+    const flues = new T.Group();
+    flues.position.set(houseX, .061, 0);
+    const ports = outside && !orbital ? portService(flues, coastSeed) : undefined;
+    if (ports) scene.add(flues);
+    let lastVentLoad = -1;
     // The building alone changes with the works. The yard around it, the
     // camera and the sound stay.
     const raise = (at: number) => {
@@ -282,6 +301,8 @@ export async function inspectWorksite(
         scene.add(crew.group);
       } else crew?.group.removeFromParent();
       shown = houseSignature(reading, at);
+      lastVentLoad = -1;
+      if (library) outside?.dress(scene);
       return tall;
     };
     scene.add(machinery.root);
@@ -319,7 +340,7 @@ export async function inspectWorksite(
     camera.select(frame.angle);
     const grid = colonyGrid(2);
     const platform = orbital ? orbitalPlatform(seed, true) : null;
-    const sea = orbital ? null : ocean(climate);
+    const sea = orbital ? null : ocean(climate, light, outside);
     if (sea) scene.add(sea.sea);
     if (platform) scene.add(platform.root);
     const yard = serviceYard(climate);
@@ -328,19 +349,24 @@ export async function inspectWorksite(
     scene.add(yard, berth);
     picture = new Picture(
       renderer,
-      { bloom: 0.28, contact: 1.33, exposure: 1.03, samples: 2 },
+      { bloom: 0.28, contact: 1.33, exposure: 1.03, samples: 2, air: outside?.air },
       invalidate,
     );
-    library = new SurfaceLibrary(scene, invalidate);
+    library = new SurfaceLibrary(scene, () => {
+      outside?.dress(scene);
+      invalidate();
+    });
+    outside?.dress(scene);
     const finishes = library.ready;
     function landscape(scans?: Topography) {
       if (dead) {
         disposeClimate(scans);
         return;
       }
-      geographic = coastline(grid, climate, seed, scans);
+      geographic = coastline(grid, climate, coastSeed, scans, undefined, light);
+      outside?.dress(geographic.scenery);
       scene.add(geographic.scenery);
-      sea?.chart(8.65, reliefField(grid, seed, scans?.ground.sample).height);
+      sea?.chart(8.65, reliefField(grid, coastSeed, scans?.ground.sample).height);
       invalidate();
     }
     const backdrop = platform
@@ -359,10 +385,15 @@ export async function inspectWorksite(
       const still = frame.reduced || ((motor !== undefined || generator) && frame.still),
         load = motor?.activity ?? frame.site.load;
       const rig = camera.rig;
+      const reading = outside?.apply(seconds, frame.reduced, frame.still);
+      if (outside && reading) {
+        renderer.setClearColor(outside.haze, 1);
+        sea?.weather(reading.look);
+        geographic?.weather(reading.look, reading.seconds, seconds, frame.reduced, outside);
+      }
       if (!frame.still || first || still) {
         if (!motor) actor!.serve?.(cropsOf(frame.site.building) ?? []);
-        const weather = frame.site.worldId && (lamps || actor!.group.userData.skyMachine)
-          ? skyNow({ id: frame.site.worldId, climate, artificial: orbital }, still)
+        const weather = reading && (lamps || actor!.group.userData.skyMachine) ? reading.sky
           : generator ? studySky(seconds) : undefined;
         drive(seconds, load, still, frame.site.building, weather, motor);
         turnPage(still ? gameNow() : heldTime, Math.min(0.1, seconds - elapsed), still);
@@ -376,11 +407,20 @@ export async function inspectWorksite(
         machinery.tick(seconds, still);
         // The crew kneels at its tools and stands up to guide a load.
         crew?.tick(seconds, machinery.signal() > 0.5 ? 0.4 : 0, still);
-        geographic?.sway?.tick(seconds, still);
-        geographic?.herd?.tick(seconds, still);
+        if (ports && lastVentLoad !== frame.site.load) {
+          const { building, load } = frame.site;
+          lastVentLoad = load;
+          ports.update([{ id: building.tileIndex ?? 0, x: 0, z: 0,
+            load, use: 'industry', drawOff: !!motor }], [building]);
+        }
+        ports?.tick(seconds, still);
+        if (!reading) {
+          geographic?.sway?.tick(seconds, still);
+          geographic?.herd?.tick(seconds, still);
+        }
         platform?.tick(seconds, load, 0, still);
       }
-      sea?.update(seconds, rig.camera, sun);
+      sea?.update(reading?.seconds ?? seconds, rig.camera, sun);
       picture!.draw(scene, rig.camera, exposure);
     };
     if ((motor || generator) && initial.selectPart) {

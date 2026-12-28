@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
+<!-- @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -12590,3 +12591,24 @@ a program only. The restart that followed had no `pnpm` on its path.
 The rear pad already answers what stands on the plot. A smaller exterior on the other pad leaves the inside invisible. Open each front on the plane of a transfer, where a player can follow an input through a moving part to its product. Keep the existing drive and place the sounds at the exposed tools. Keep the generic conversion at its sole permitted level. The controls reject all 76 original pairs of the five buildings. The seven open machines pass at all 76 fittings. The other 114 pairs have no repeated exterior. The same recipe keeps its earlier equipment at all 44 upgrades. At the maximum the open machine uses 19,404 colour triangles and six draws. Across cases the median of the update medians rises from 37.2 to 47.4 µs on the development host. See [measurements and controls](MOVEMENTS.md#assembly-and-cost-tune).
 
 The local checks include the two pads, tapped faces, contact faults, a separate stop for the middle food and the first frame after a sunset during a hold. The service runs at both speeds, played visits, review of pictures and sound, and timing on a phone remain with coordination.
+
+## 2026-12-28 · The ground under the sky (O1.104)
+
+ANIMATION §26 records what is visible at entry and the response of each kind of ground in 26 skies. The common sky supplies wetness, snow, ice, sand and the present retreat of the flock. The gust crosses planted geometry and street fittings in plot coordinates, including in the enlarged view and over a battle. The two readable food crops keep their own bearings. The local boats ride the long waves and take separate berths in heavy seas. The globe takes the traces around the town. There is no new stored state or change to a drive, sound or simulation rule.
+
+The weather history tests cover both clock speeds. The daylight selection gives 20 inhabited scenes and six wild shores. Poisonous worlds have no plots. Their pictures come from a flight over the shore after reading the telescope bulletin. The software graphics check links 87 pairs of programs without drawing, including both detail levels, late material finishes and fog. A second check compares 840 bends across two scales, including the planted ends. At 41 successive levels of water and snow the deepest hollows fill first, the high points stay clear and the caps grow on roofs and branches. The sand banks stay on steep faces and leave gaps across flat paving. Over 25 phases the cable ends and awning rail stay fixed while the middle of the wire and the free canvas edge move. The long waves agree with the waterline function to within one millionth of a plot over 39,200 values, including the clock wrap and the inspection offset. The shallows lock as ice grows while deep water stays free.
+
+**Field cost.** Each cell reads from the original field to this one. The test in `weatherCost.test.ts` uses the same sixteen-plot extent, relief, foliage geometry, roads and traffic, with no residents on a poisonous shore. The four skies are thunderstorm, blizzard, sandstorm and acid rain. One colour pass and one sun shadow include all visible batches. CPU time covers updates on the same host, with 80 warm-up steps and 360 timed steps per case. It excludes building meshes, image decoding and drawing.
+
+| Climate | Size | Calls, colour + shadow | Triangles, colour + shadow | CPU ms, median / p95 |
+|---|---|---|---|---|
+| Temperate | 1440 × 900 | 34 + 3 → 37 + 6 | 345404 + 93216 → 404758 + 127992 | 0.266 / 0.366 → 0.260 / 0.392 |
+| Temperate | 844 × 390 | 34 + 3 → 37 + 5 | 345404 + 93216 → 338832 + 82164 | 0.241 / 0.264 → 0.151 / 0.257 |
+| Cold | 1440 × 900 | 29 + 3 → 32 + 5 | 356644 + 117696 → 417242 + 152004 | 0.116 / 0.126 → 0.160 / 0.245 |
+| Cold | 844 × 390 | 29 + 3 → 32 + 4 | 356644 + 117696 → 351316 + 106176 | 0.106 / 0.113 → 0.151 / 0.233 |
+| Hot | 1440 × 900 | 23 + 3 → 25 + 3 | 344450 + 122976 → 371296 + 122976 | 0.105 / 0.122 → 0.126 / 0.176 |
+| Hot | 844 × 390 | 23 + 3 → 25 + 3 | 344450 + 122976 → 355248 + 122976 | 0.104 / 0.112 → 0.126 / 0.181 |
+| Poison | 1440 × 900 | 14 + 3 → 14 + 3 | 296172 + 189216 → 317802 + 189216 | 0.007 / 0.018 → 0.018 / 0.031 |
+| Poison | 844 × 390 | 14 + 3 → 14 + 3 | 296172 + 189216 → 304362 + 189216 | 0.007 / 0.008 → 0.015 / 0.020 |
+
+The local checks pass 3,188 shared tests, 3,982 server tests, 11,707 client tests and 94 configuration checks. The builds and type checks pass, including the types of the journey and integration test. O1.104 stays open for the two clocks in the database, the 104 pictures and eight return and inspection views, their review, contrast, frame times on a desk and a physical phone, and the full campaign on the joined game.

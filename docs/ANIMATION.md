@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
+<!-- @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
@@ -247,7 +248,7 @@ O1.95 and O1.99. The server gives one reading of the hour and weather (DAT §14.
 - **Fall.** Rain, flakes, sand, acid rain. One instanced mesh and one draw. The heavier the weather, the more of its pieces are shown.
 - **Ground.** Water darkens soil, roads and roofs and lies in small pools. Snow lies on what looks up. Both leave slowly, after the weather.
 - **Lightning.** On real seconds, whatever the speed of the game. At most one strike in five seconds, made of two soft pulses. It lights the masses from one side and never whitens the picture.
-- **Reduced motion.** The hour, the colour, the covers, the wet or white ground and the lamps stay. Nothing falls, drifts, bends or flashes. The dark sky, the wet or white ground and the word of the header say the weather. The picture takes the new hour once a minute, in one still step.
+- **Reduced motion.** The hour, the colour, the covers, the wet or white ground and the lamps stay. Things stay bent under a steady wind (§26). Nothing falls, drifts, sways or flashes. The dark sky, the wet or white ground and the word of the header say the weather. The picture takes the new hour once a minute, in one still step.
 
 ## 21. The water plant (O1.91)
 
@@ -318,3 +319,59 @@ The generic mine is a conversion at the last level only. Open the rotary separat
 Use the strokes of §§21 and 23 and the sky of §20. Keep the pressure ramp, brake, site phase and independent food bearings through inspection. Preserve the still image on request, including the angle at which a shaft stops. Continue to read the live lamps and sound. Follow actual output after damage, a shortage or a change of crew. During works use the same fitting stage as the other inspection machines. Leave the rig locked until the site works again.
 
 Measure every rotating corner over its arc. Split a handoff at all changes of stroke. Distinct food bearings can have any relative phase. Check them against the whole neighbouring sweep. Reject an unsafe limit, a broken contact or a late shutter even between displayed frames. Ray tests use the nearest drawn triangle with the surface finish in place. See [the front machines](MOVEMENTS.md#the-front-machines) for the individual work cycles and budgets.
+
+## 26. The ground answers the weather (O1.104)
+
+### 26.1 Inventory by weather
+
+Read each row with the object table below. The middle column inventories the sky and field at entry to the unit. The last column specifies the ground under that sky. All rows use the actual speed, heading, light, strength and surviving deposits. A change of name never clears the land. A storm here includes a blizzard, a sandstorm and dry or electric thunder.
+
+| Climate and weather | Visible at entry | Required on the ground |
+|---|---|---|
+| Temperate · clear | Pollen, sun, slight crown sway | Loosely hanging cloth, small ripples, thinning puddles, boats and birds out again |
+| Temperate · cloudy | Broken shadow, pollen | Shadow crosses damp roofs and shrubs, light leaf movement |
+| Temperate · overcast | Dim sun, weak broken shadows | Dull reflections in remaining water, exposed grass moves |
+| Temperate · fog | Low veil, faint wetting | Wet kerbs, slack pennants and warm road lights in daylight |
+| Temperate · wind | Faster drift, extended pennants | A wave through trees, hedges, grass and beds, low plumes, launches in port |
+| Temperate · rain | Streaks, flat splash marks, darker surfaces | Puddles spread, edges drain, rings break the water, walkers take cover |
+| Temperate · thunderstorm | Flash, dense rain and dark sky | Flock gone before the storm, flying twigs, running gutters, heaped water, moored boats |
+| Cold · clear | Crystals and pale land | Old snow retreats from branches, roofs and ground, shore opens |
+| Cold · cloudy | Travelling grey shadow | Broken shadow over uneven snow, slight sway of stiff needles |
+| Cold · ice fog | Low mist and crystals | Edges of shallows freeze, lamps pierce the mist, flags droop |
+| Cold · wind | Driven crystals and rough reflections | Conifers and tufts lean in bands over lingering snow, exposed water rises |
+| Cold · snowfall | Falling flakes, pale upward faces | Caps deepen on branches and roofs, drifts widen, shore freezes, people shelter |
+| Cold · blizzard | Dense flakes, haze | Flock gone, stripped twigs, deep caps, ice along the margin and high water beyond |
+| Hot · clear | Grit, warm ground and glowing rock | Sand withdraws from walls, slack cloth, rigid outcrops |
+| Hot · heat haze | Shimmer strongest beyond the plots | Paving wavers in sunlight, kerbs stay readable, almost still pennants |
+| Hot · high cloud | Soft moving shade | Shadow travels across remaining sand, gentle motion of fabric |
+| Hot · wind | Airborne grains | Taut cloth, bowed cables, low smoke, no bending rock |
+| Hot · dust | Orange veil, thin fall | Low streamers, fine drifts at the foot of walls, people move to cover |
+| Hot · sandstorm | Dense grit, rapid fall | Deep banks, skimming sand, flattened plumes, empty open walks |
+| Hot · dry thunder | Flash without rain | Loose dust lifted, people take cover, no rain rings or wet roads |
+| Poison · clear | Sparse motes and slow growth movement | Stiff native stalks, fading wet marks, quiet liquid |
+| Poison · low mist | Low green veil | Stiff fronds barely move above the hollows in the mist |
+| Poison · spores | Swarms over soft shadow | Low growth bows under the moving spores, no rain rings |
+| Poison · wind | Fast motes | A gust crosses the stiff growth and raises the liquid |
+| Poison · acid rain | Coloured fall and darkening | Rings, wet banks, runoff on rock and pools in hollows |
+| Poison · electric storm | Lightning and thin rain | Driven spray, flying fragments, bent stalks and raised liquid |
+
+### 26.2 Inventory by object
+
+| Object | Visible at entry | Response wherever present |
+|---|---|---|
+| Trunks, crown, shadows | Small spring motion, strongest near tips, simple straight shafts | Keep the planted end fixed. Bend shaft and crown together through several heights. Carry a broad gust along the served heading. Shadows use the same bend |
+| Shrubs, grass, toxic stalks, outcrops | Small trees, no separate grass layer, rooted alien clusters or rock | Separate flexible tufts and woody shrubs. Alien growth resists, rock never sways. Keep clear of the settlement, guns and landing spots |
+| Farm | Driven stems rock on their bearings | Add wind above the root of each planted ear or fruit stem. Shelter the covered beds. Keep vats, moving tools and bearings intact |
+| Chimneys, vents, broken pipes | Stack drift from the sky, seeded jets at a rupture | Let the wind take smoke and vapour after the mouth. The plume shadow follows the jet |
+| Flags, wires, awnings | Corner cloth billows, no loose street fittings | Cloth hangs or streams. Street cables bow between fixed ends and awnings lift from their rail. Keep load-bearing cables on their guides |
+| Flying matter | Climate motes and precipitation | Low driven dust and tumbling twigs in storms, appropriate to the local growth |
+| Soil, asphalt, roofs | Common tint, noise spots on upward faces | Dark and reflective when wet. Fill low hollows first, drain along edges, shrink in place. White caps grow first on exposed upper faces and withdraw gradually |
+| Walls, road air | No bank of sand, general shimmer | Build dusty banks at wall bases and clear them slowly. Concentrate hot ripples over paving |
+| Water and ice | Flat sheet, changes of gloss, no frozen margin | Crests travel with the wind, rain draws expanding rings. Ice grows on cold shallows and damps the waves there |
+| Launches | Traffic follows activity alone | Ride the surface. Withdraw to the ends of the safe lanes and stop the wash in high seas |
+| People and lights | Road traffic, fixed studs and night lights, no walkers seeking cover | Occupied streets have walkers. Hasten or take cover. In fog raise safety lamps independently of plant power |
+| Herd and flock | Independent loops with shadows | Leave grazers on safe land. Birds and their shadows leave ahead of bad weather and return as it passes. No imported terrestrial wildlife |
+| Battle, large view, globe | Battle shares part of the reading, large view uses studio light, globe shows local cloud | Match ground, light, wind and water wherever drawn. On the globe show broad traces only near the inhabited place |
+| Reduced motion and held view | Falling stops, some poses freeze | Retain lean, shelter, lamps, deposits, ice and wave height. Hold the pose, omit loose debris, falls, shimmer motion and flashes. A held inspection retains its reading |
+
+A poisonous world has no building plots. Read its ground from a flight over the wild shore. An artificial deck has light and night alone. No air, ground deposits, wildlife or sea accompany it. Weather gives neither an order to a machine nor a bonus or penalty to a player.

@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
+import { GUST_RATE, windPulse } from './sky/wind';
 import { openAir } from './sky/openAir';
 
 type Site = { x: number; y: number; z: number; load: number; hot: boolean };
@@ -25,7 +27,10 @@ varying vec3 vK;       // kind, height above vent, radius
 `;
 
 const VERT = /* glsl */ `${COMMON}
+${windPulse}
 uniform vec4 uView;
+uniform mat4 uFrame;
+uniform float uGust;
 attribute vec4 aSite;  // xyz, load
 attribute vec4 aPuff;  // phase, cycles per LOOP, id, kind
 vec4 hash(vec2 p) {
@@ -45,12 +50,19 @@ void main() {
                     + .05 * sin(TAU * uTime * 7919. + aSite.z * 11.);
   // Bent-over plume: fast buoyant exit, then the shared wind takes over.
   float rise = .18 + .28 * clamp(load + (h.x - .5) * .24, 0., 1.);
-  float gust = sin(TAU * uTime * 281. - dot(aSite.xz, uWind.xz) * 1.7);
+  mat4 island=uFrame*modelMatrix;
+  vec2 root=(island*vec4(aSite.xyz,1.)).xz;
+  float speed=length(uWind.xz);
+  vec2 lee=uWind.xz/max(speed,.001);
+  float gust=windPulse(root,lee,uGust);
+  vec3 breeze=vec3(dot(lee,normalize(island[0].xz)),0.,dot(lee,normalize(island[2].xz)))
+    * speed*(.62+.38*gust);
   float veer = sin(TAU * uTime * 197. + dot(aSite.zx, uWind.xz) * 1.3);
   float ang = TAU * h.y + a * (kind > 1.5 ? 5. : 1.2);
   vec3 off = vec3(0., rise * a * (1.55 - .55 * a), 0.);
-  off += uWind * rise * (.1 * a + (.5 + .12 * gust) * a * a);
-  off += vec3(-uWind.z, 0., uWind.x) * rise * .1 * veer * a * a;
+  off.y *= 1.-.81*length(breeze)*smoothstep(.0,.63,a);
+  off += breeze * rise * (.19 * a + 1.12 * a * a);
+  off += vec3(-breeze.z, 0., breeze.x) * rise * .1 * veer * a * a;
   off += vec3(cos(ang), 0., sin(ang)) * sqrt(h.z) * (.005 + .05 * a);
 
   float r, opacity, heat = 0.;
@@ -104,7 +116,7 @@ void main() {
   }
   // Treat the quad as a sphere in world axes, so orbiting reveals new sides of each puff.
   vec3 n = vec3(vQ, sqrt(1. - d2)), w = (vec4(n, 0.) * viewMatrix).xyz;
-  vec3 q = (w - normalize(uWind) * dot(w, normalize(uWind)) * .55 * a) * 1.55 + vH.xyz * 37. - vec3(0., 1.4 * a, 0.);
+  vec3 q = (w - uWind * dot(w, uWind) * .55 * a) * 1.55 + vH.xyz * 37. - vec3(0., 1.4 * a, 0.);
   float f1 = noise(q);
   float f2 = mix(.5, noise(q * 2.3 + f1 * 1.4), smoothstep(1., 3., vS.w * .28));
   float f3 = mix(.5, 1. - abs(2. * noise(q * 5.3 + f2 * 2.) - 1.), smoothstep(1., 3., vS.w * .12));
@@ -176,9 +188,11 @@ export function stacks(
   const uTime = { value: 0 },
     uView = { value: new T.Vector4(0, 0, 1920, 1080) },
     uWind = { value: new T.Vector3(0.8, 0, -0.6) },
+    uFrame = { value: new T.Matrix4() },
+    uGust = { value: 0 },
     uLight = { value: 1 };
   const material = new T.ShaderMaterial({
-    uniforms: { uTime, uView, uWind, uLight },
+    uniforms: { uTime, uView, uWind, uLight, uFrame, uGust },
     vertexShader: VERT,
     fragmentShader: FRAG,
     transparent: true,
@@ -199,6 +213,8 @@ export function stacks(
     const open = openAir(scene);
     if (open) {
       uWind.value.copy(open.wind);
+      uFrame.value.copy(open.frame);
+      uGust.value = open.seconds * GUST_RATE;
       uLight.value = open.light;
       material.uniformsNeedUpdate = true;
     }

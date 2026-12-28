@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
@@ -6,6 +7,7 @@ import { emergencyRig } from './emergencyRig';
 import * as T from 'three';
 import { conditionAt } from '@atg/shared';
 import type { PlanetBuilding } from '../../api';
+import { localBreeze } from './sky/openAir';
 import { aftermath } from './aftermath';
 import { createSteamRupture, type SteamRupture } from './steamRupture';
 import { dereliction } from './dereliction';
@@ -64,6 +66,7 @@ export function dressCondition(
   // A break in the cooling circuit by the service hatch. Cold wreckage
   // costs no particle buffers. disposeTree owns attached GPU resources.
   let rupture: SteamRupture | undefined;
+  const breeze = localBreeze(team.root);
   return (time: number, now: number, scale: number, still: boolean) => {
     const state = conditionAt(site, now, scale);
     // Keep evidence visible until authoritative completion or a fresh hit.
@@ -75,7 +78,8 @@ export function dressCondition(
     const stage = !response ? 'ruin' : crew ? 'repair' : state.hot > 0 ? 'fire' : 'ruin';
     team.tick(time, stage === 'repair' ? Math.max(0.18, 1 - progress) : state.hot, stage, still);
     const heat = state.hot * (1 - progress);
-    flames?.tick(time, heat, still);
+    const wind = heat > 0 ? breeze() : undefined;
+    flames?.tick(time, heat, still, wind);
     if (heat > 0 && !rupture) {
       rupture = createSteamRupture(seed);
       const vent = rupture.root;
@@ -87,7 +91,7 @@ export function dressCondition(
       });
       model.add(vent);
     }
-    rupture?.update(time, heat * Math.min(1, 0.32 + severity), still);
+    rupture?.update(time, heat * Math.min(1, 0.32 + severity), still, wind);
     debris.tick(time, progress, still);
     crew?.tick(time, progress, still);
   };

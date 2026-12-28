@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
+/** @verifies docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 // wildlife.test.ts
 import * as T from 'three';
@@ -72,4 +74,26 @@ describe('wildlife', () => {
       expect(frame(root).every(Number.isFinite)).toBe(true);
     }
   });
+});
+
+it.each([false, true])('takes the flock and its shadows to shelter while the herd stays, ice %s', ice => {
+  const life = wildlife(75, env, W, D, ice);
+  const birds = mesh(life.root, 'flyers'), shadows = mesh(life.root, 'shadows');
+  const herd = mesh(life.root, 'herd-torso');
+  const first = birds.count;
+  life.tick(12, false, 0, 0);
+  const base = birds.instanceMatrix.array[12]!;
+  life.tick(12, false, .6, 0);
+  expect(birds.instanceMatrix.array[12]).toBeGreaterThan(base + .25);
+  life.tick(12, false, 1, 0);
+  expect(birds.count).toBe(0);
+  expect(shadows.count).toBe(herd.count);
+  life.tick(0, true, 1, 0);
+  expect(birds.count).toBe(0);
+  life.tick(0, true, 0, 0);
+  expect(birds.count).toBe(first);
+  expect(shadows.count).toBe(herd.count + first / 2);
+  const still = frame(life.root);
+  life.tick(90, true, 0, 0);
+  expect(frame(life.root)).toEqual(still);
 });

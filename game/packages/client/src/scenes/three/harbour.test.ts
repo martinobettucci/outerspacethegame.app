@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
+/** @verifies docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @verifies docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
 /** @verifies docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 import { describe, it, expect, vi } from 'vitest';
@@ -266,4 +268,15 @@ describe('Surface response', () => {
     }
     expect(dressCondition(new Group(), pier())).toBeNull();
   });
+});
+
+it('puts a landing at the surveyed ends and retires it when the channel closes', () => {
+  const { scene, docks, step } = fixture();
+  docks.reconcile(reading(pier()));
+  docks.coast(() => -1);
+  step();
+  expect(item(scene, 'launch-moorings')).toBeDefined();
+  docks.coast(() => 0);
+  expect(item(scene, 'launch-moorings')).toBeUndefined();
+  docks.dispose();
 });

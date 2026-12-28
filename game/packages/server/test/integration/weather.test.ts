@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
+/** @verifies docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @verifies docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
 /** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/DAT.md §14.146 */
+import { groundChoices } from '../../src/db/groundChoices.js';
 import { SOUND_VISITS, soundAddress } from '../../src/db/soundWeather.js';
 import { presentSkies } from '../../src/services/weather.js';
 import { vi } from 'vitest';
@@ -74,6 +77,56 @@ afterAll(async () => {
 });
 
 describe('private weather and visible skies', () => {
+  it('serves the same traces on all the prepared coasts, including a return and lost sight', async () => {
+    const at = Date.UTC(2026, 11, 28, 12), speed = config.TIME_SCALE;
+    const cases = groundChoices(config.UNIVERSE_SEED, at, speed);
+    // Stand just inside the guest telescope. Keep all chart permissions
+    // intact and leave the other tests' worlds, clocks and economies alone.
+    const { rows } = await db.query(
+      `INSERT INTO bodies(body_type,name,x,y,seed,climate,size,tiles,quality)
+       SELECT 'planet',v.name,home.x+2,home.y,v.seed,v.climate,'m',
+         CASE WHEN v.climate='poison' THEN 0 ELSE 10 END,'B'
+       FROM bodies home CROSS JOIN jsonb_to_recordset($2::jsonb) AS v(name text,seed text,climate text)
+       WHERE home.id=$1 RETURNING id,name,seed,climate`,
+      [owner.home, JSON.stringify(cases.map(({ climate, weather, email }) => ({
+        climate, name: climate + '-' + weather, seed: config.UNIVERSE_SEED + ':wild:' + email + ':0',
+      })))],
+    );
+    const ids = rows.map(b => b.id);
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(at);
+    try {
+      expect(rows).toHaveLength(cases.length);
+      const host = await presentSkies(db, owner.id, config);
+      const visitor = await presentSkies(db, guest.id, config);
+      const out = await presentSkies(db, distant.id, config);
+      // Only move the new test sites. Neither observer has sight here.
+      await db.query('UPDATE bodies SET x=x+20000 WHERE id=ANY($1::uuid[])', [ids]);
+      const away = await presentSkies(db, guest.id, config);
+      for (const id of ids) expect(away.skies[id]).toBeUndefined();
+      await db.query('UPDATE bodies SET x=x-20000 WHERE id=ANY($1::uuid[])', [ids]);
+      const later = at + 75 * 60_000 / speed;
+      clock.mockReturnValue(later);
+      const after = await presentSkies(db, guest.id, config);
+      for (const { id, seed, climate, name } of rows) {
+        const world = { id, climate, artificial: false, seed: skySeed(config.UNIVERSE_SEED, seed) };
+        const before = observedSky(worldSky(world, at, speed));
+        expect(climate + '-' + before.weather).toBe(name);
+        expect(host.skies[id]).toEqual(before);
+        expect(visitor.skies[id]).toEqual(before);
+        expect(out.skies[id]).toBeUndefined();
+        expect(Object.keys(before.ground).sort()).toEqual(['ice', 'roost', 'sand', 'snow', 'wet']);
+        expect(JSON.stringify(visitor.skies[id])).not.toMatch(/seed|[Nn]ext|changesAt|spellEndsAt|daylight|forecast/);
+        expect(after.skies[id]).toEqual(observedSky(worldSky(world, later, speed)));
+        expect((await presentSkies(db, owner.id, config, id)).skies).toEqual({ [id]: after.skies[id] });
+      }
+      const deck = await presentSkies(db, owner.id, config, station);
+      expect(deck.skies[station]!.ground).toEqual({ snow: 0, sand: 0, ice: 0, wet: 0, roost: 0 });
+    } finally {
+      clock.mockRestore();
+      await db.query('DELETE FROM bodies WHERE id=ANY($1::uuid[])', [ids]);
+    }
+  }, 60_000);
+
   it('gives the mixer the prepared day, dusk and storm without a forecast or private seed', async () => {
     const at = Date.UTC(2026, 11, 28, 12);
     for (const scene of SOUND_VISITS) {

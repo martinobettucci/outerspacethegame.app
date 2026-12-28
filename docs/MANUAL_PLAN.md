@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
+<!-- @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -1293,3 +1294,7 @@ From the building inspection open Machinery. Explain that the building at the ba
 - Open the solar inverter or the transmission of the wind turbine. Explain what moves with the sky and how the output reaches the cells. Night parks the solar tracker while the field can keep supplying cells.
 
 The mechanism illustrates the work. Read the actual stock and output in their panels. Explain the effect of holding the view and how to recognise an idle line. Read any game figures from the shared rules.
+
+## 10.154 — Reading the ground (O1.104)
+
+Extend the weather page of the population chapter (§10.125) in both languages. Teach the player to follow a gust from the trees to the flags and watch the local launches, walkers, birds and fog lights. Describe how wet ground, snow, ice and sand change after the sky clears and why a return shows the same traces. Explain what remains visible with reduced motion. Keep the account conditional on what the player can see, without a catalogue of unseen climates. Distinguish the weather of a port from any order to a ship. No new control or effect on production.

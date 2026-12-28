@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
+/** @verifies docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/DAT.md §14.146 */
@@ -74,4 +76,28 @@ describe('the globe and the hour of its colony', () => {
       expect(worst.up).toBeLessThan(-0.1);
     }
   });
+});
+
+it('shows only the current ground by the inhabited place and forgets it on loss of sight', () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(0);
+  const id = 'velix', mesh = new Object3D(), star = new Vector3(1, 0, 0);
+  mesh.rotation.order = 'ZXY';
+  const world = globeHour({ id, climate: 'cold' }, () => 1);
+  const turn = world.noon(star, mesh);
+  turn();
+  expect(world.ground.toArray()).toEqual([0, 0, 0, 0]);
+  const sky = observedSky(worldSky(source(id), 0, 1));
+  sky.ground = { wet: .42, snow: .33, sand: .21, ice: .81, roost: .6 };
+  receiveSkies({ atMs: 0, skies: { [id]: sky } });
+  turn();
+  expect(world.ground.toArray()).toEqual([.42, .33, .21, .81]);
+  for (const body of [{ id }, { id, climate: 'cold', artificial: true }]) {
+    const hidden = globeHour(body, () => 1);
+    hidden.noon(star, mesh)();
+    expect(hidden.ground.toArray()).toEqual([0, 0, 0, 0]);
+  }
+  receiveSkies(null);
+  turn();
+  expect(world.ground.toArray()).toEqual([0, 0, 0, 0]);
 });

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.92 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
@@ -6,6 +7,7 @@ import type { PlanetDetail } from '../../api';
 import { Atelier, coat, disposeTree, paint as p, seedOf, TAU } from './atelier';
 import { airCargo, AIR_CARGO } from './airCargo';
 import { cityWindows } from './cityWindows';
+import type { SeaSurface } from './sky/swell';
 import { kelvinWash } from './kelvinWash';
 import { servicePier, type Climate, type Field } from './planetRelief';
 import { shippingLanes, type HeightSampler } from './shippingLanes';
@@ -62,6 +64,7 @@ export function harbour(
   const loads = grid.sites.map(() => 0);
   let seabed: HeightSampler | undefined;
   let flotilla: ReturnType<typeof kelvinWash> | undefined;
+  let landing: Group | undefined;
   let berth: { id: string; deck: Group; ship: Flight; load: number } | undefined;
   let piers = 0;
   let demand = 0;
@@ -70,6 +73,8 @@ export function harbour(
   function chart() {
     if (!seabed || climate !== 'temperate') return;
     flotilla?.dispose();
+    if (landing) disposeTree(landing);
+    landing = undefined;
     const depth = seabed;
     const pylons = Array.from({ length: piers }, (_, i) => servicePier(grid, i));
     const lanes = shippingLanes(grid.cols, grid.rows, seed, (x, z) => {
@@ -78,6 +83,24 @@ export function harbour(
       }
       return depth(x, z);
     });
+    if (lanes.length) {
+      // The wooden fenders stay inside the same sounded strip as the
+      // launches. Set them to starboard of the last three berths.
+      const quay = new Atelier(6);
+      for (const { x, z, heading, span } of lanes) {
+        const u = Math.sin(heading), v = -Math.cos(heading);
+        for (const back of [.08, .5, .92]) {
+          const px = x + (span - back) * u - .115 * v, pz = z + (span - back) * v + .115 * u;
+          quay.drum(p.slate, [px, -.18, pz], .023, .62, .019, 6);
+          quay.drum(p.ochre, [px, .113, pz], .022, .021, .022, 6);
+        }
+        quay.box(p.brass, [x + (span - .5) * u - .115 * v, .082, z + (span - .5) * v + .115 * u],
+          [.085, .031, .97], [0, -heading, 0]);
+      }
+      landing = scenery(quay.finish('launch-moorings', true));
+      landing.position.y = seaY;
+      root.add(landing);
+    }
     flotilla = kelvinWash(seed, lanes);
     flotilla.root.position.y = seaY;
     root.add(scenery(flotilla.root));
@@ -120,6 +143,7 @@ export function harbour(
     demand = served
       ? (Math.min(1, Math.sqrt(Math.max(0, reading.population) / 600)) * activity) / served
       : 0;
+    if (landing) landing.visible = demand > 0;
     if (berth && berth.id !== selected?.id) retire();
     if (!selected) return;
     if (!berth) {
@@ -152,10 +176,11 @@ export function harbour(
       chart();
     },
     /** `night`: how far the lamps are up, from the sky of the world. */
-    tick(t: number, night: number, still: boolean) {
+    tick(t: number, night: number, still: boolean, sea?: SeaSurface) {
       if (disposed) return;
+      if (landing) landing.visible = demand > 0;
       streets.tick(t, loads, night, still);
-      flotilla?.tick(t, demand, still);
+      flotilla?.tick(t, demand, still, sea);
       berth?.ship.tick(t, berth.load, still);
     },
     dispose() {
@@ -163,6 +188,7 @@ export function harbour(
       disposed = true;
       retire();
       flotilla?.dispose();
+      if (landing) disposeTree(landing);
       streets.dispose();
       root.removeFromParent();
       seabed = undefined;
