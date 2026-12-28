@@ -12525,5 +12525,8 @@ Migration 156 ran on a restored copy of a played universe. Both versions
 give the same rates at the same instant. The six visits pass.
 
 Restoring that copy showed that a dump of the database cannot be put
-back. O6.92 holds the cause and the remedy. Left for O5.38: listening to
+back. The dump empties the search path, and three functions behind CHECK
+constraints name others without a schema. Migration 159 gives them their
+own path (O6.92). `live.sh` loads a save beside the current database
+before replacing it, since the old order dropped the game first. Left for O5.38: listening to
 the film and the full campaign.

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # @spec docs/BACKLOG.md#O6-87 | docs/DAT.md §14.137 | README.md §Play on the local network
+# @spec docs/BACKLOG.md#O6-92 | docs/DAT.md §14.178
 # The version that the owner plays: a copy of the published branch, its own
 # database, and a follower that takes each publication. Development only.
 #   live.sh up      prepares what is missing, then plays and follows (foreground)
@@ -67,9 +68,15 @@ save() {
 }
 
 restore() {
-  docker exec "$NAME-db" psql -q -U atg -d postgres \
-    -c 'DROP DATABASE atg WITH (FORCE)' -c 'CREATE DATABASE atg' >>"$LOG" 2>&1 &&
-    docker exec -i "$NAME-db" pg_restore -U atg -d atg --exit-on-error <"$1" >>"$LOG" 2>&1
+  # Load beside the current database, which goes only once the save is back.
+  # A save older than migration 159 needs the path that pg_dump empties.
+  local sql="docker exec -i $NAME-db psql -q -v ON_ERROR_STOP=1 -U atg"
+  $sql -d postgres -c 'DROP DATABASE IF EXISTS atg_return WITH (FORCE)' -c 'CREATE DATABASE atg_return' >>"$LOG" 2>&1 &&
+    (set -o pipefail
+     docker exec -i "$NAME-db" pg_restore -f - <"$1" |
+       sed "s/^SELECT pg_catalog.set_config('search_path', '', false);$/SET search_path = public;/" |
+       $sql -1 -d atg_return) >>"$LOG" 2>&1 &&
+    $sql -d postgres -c 'DROP DATABASE atg WITH (FORCE)' -c 'ALTER DATABASE atg_return RENAME TO atg' >>"$LOG" 2>&1
 }
 
 declare -A child=()

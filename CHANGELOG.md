@@ -20,6 +20,7 @@
 
 ## [Non publié]
 
+- Une sauvegarde de l’univers se remet en place, et une sauvegarde abîmée ne remplace plus la partie en cours.
 - Sans équipe, une industrie s’arrête et ne consomme plus rien. L’Index des mondes vous indique où affecter du personnel et une alerte vous prévient si l’eau ou la nourriture risque de manquer.
 
 - Dans Défense, embarquez un groupe, choisissez les bâtiments à prendre, envoyez des renforts ou repliez-vous. Préparez la défense de vos planètes et répondez directement depuis l’alerte ou les rapports.

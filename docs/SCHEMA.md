@@ -1256,3 +1256,13 @@ instant. Paid orders, stock, deposits and future edges use the normal
 rebase. Sealed worlds stay frozen. A failed migration rolls back as a
 unit. After use restore code and backup together, since dropping the
 column cannot restore the former rates or events.
+
+### 159 — Functions with their own search path (O6.92)
+
+`pg_dump` empties the search path before it loads the tables. Three
+functions called by CHECK constraints name other functions, `trades_fit`,
+`ground_party_size` and `ground_valid_order`. They now carry
+`search_path = public`. No data changes. Any later function that a CHECK
+calls and that names another one follows the same rule, and
+`dumpReturn.test.ts` refuses it otherwise. A dump taken before this
+migration needs the detour of DAT §14.178.

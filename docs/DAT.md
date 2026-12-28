@@ -2719,7 +2719,7 @@ An order which the database cancels runs again (§14.140), so `lockOrder.test.ts
 - **Database.** Container `atg-live-db`, a named volume, bound to 127.0.0.1. Docker starts it again with the machine.
 - **Processes.** API, worker and Vite client, without a watcher: a file that changes during an update must not start new code on the old schema. The API starts with `ATG_PROOF=1`, which binds it to this machine only. Vite listens on the network (`ATG_LAN=1`, §14.69) and forwards `/api`. The key that signs the sessions is drawn at the first start and kept outside the repository, readable by its owner only.
 - **Update.** A publication that changes nothing under `game/` moves the copy without a stop. Otherwise the three processes stop, the database is dumped when the list of migrations changes, dependencies follow the lock file, `shared` is built, migrations run, and the game must answer through its network port before the version is said playable. The last ten dumps are kept in `.tmp/live/saves`.
-- **Failure.** The previous commit is checked out again and the dump restored. What was played after the start of the failed version is lost with it, a few seconds at most, since that version never answered. The refused commit is not tried again. If the dump itself cannot be restored, the follower stops and keeps it.
+- **Failure.** The previous commit is checked out again and the dump restored beside the current database, which it replaces only once complete (§14.178). What was played after the start of the failed version is lost with it, a few seconds at most, since that version never answered. The refused commit is not tried again. If the dump itself cannot be restored, the follower stops and keeps it.
 - **Life.** A transient `systemd --user` service. A process that stops is started again. The service ends with the session of the user, and `start` opens it again.
 
 ## 14.138 — Contested descent (O4.21)
@@ -3863,3 +3863,17 @@ the first request (SCHEMA §156). The migration is the first settlement of
 existing open worlds. It uses the same transaction and rates as the game.
 No read-only detail request writes a stock. A sealed world keeps its own
 clock and settles when it wakes.
+
+## 14.178 — Putting a saved universe back (O6.92)
+
+From migration 159 on, `pg_dump -Fc` and `pg_restore --exit-on-error`
+bring a universe back into an empty database. A dump taken between
+migrations 133 and 158 refuses `bodies`, then `ships`. Turn it into SQL
+(`pg_restore -f -`), replace its line
+`SELECT pg_catalog.set_config('search_path', '', false);` with
+`SET search_path = public;` and load it in one transaction with
+`psql -v ON_ERROR_STOP=1`. `restore` in `game/scripts/live.sh` does this
+for every save, into `atg_return`. The current database is dropped only
+once that load succeeds, so a damaged save costs nothing.
+
+Check a restore by the row count and the digest of every table.
