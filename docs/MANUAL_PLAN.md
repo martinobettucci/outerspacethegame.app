@@ -1366,3 +1366,8 @@ tanks, works, a refit or damage. Say which object opens the stock, the
 recipe, the pace, the crew and the level, and that a click on the picture
 changes nothing by itself. Take the days shown by a feed glass, the
 ingredients and the crew from the shared rules. Give no undiscovered name.
+
+### 10.161 Inside the five factories (O1.91, O1.94)
+
+Explain in the inspection chapter how to follow the smelter, the refinery, the crystal extractor, the fuel cell plant and the workshop. Name the parts as the inspection names them, from `i18n/factoryTools.ts`. Say which part comes with a level without announcing a level that the player has not seen. Give the signs of a stop and where to read its reason. Quantities come from the resource panel, never from the moving goods. Do not name a crystal of another climate.
+

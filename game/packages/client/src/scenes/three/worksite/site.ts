@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -10,6 +11,7 @@
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import { GENERIC_MINE, isGenerator, type BuildingKey, type PowerSiteSummary } from '@atg/shared';
+import { factoryTools } from '../../../i18n/factoryTools';
 import { serviceTools } from '../../../i18n/serviceTools';
 import { productionTools } from '../../../i18n/productionTools';
 import { waterPlant } from '../../../i18n/waterPlant';
@@ -20,14 +22,17 @@ import { cropPlan, cropsOf } from '../crops';
 import { mineWords } from '../../../i18n/genericMine';
 import { hasDrive, type BuildingDrives } from '../architecture/buildingDrive';
 import { plantRecipe, siteActivity } from '../siteActivity';
+import { shopStop, type ShopStop } from '../architecture/workshopJob';
 import { siteProgress } from '../works/progress';
 
 export const mechanismLabels = {
   traceSeparator: [mineWords.en.separator, mineWords.fr.separator],
   pitHoist: [productionTools.en.pit, productionTools.fr.pit],
-  oreConveyor: ['Crushing line', 'Concassage'],
-  retortBank: ['Pressure vessels', 'Séparateurs sous pression'],
-  assemblerLine: ['Assembly line', 'Chaîne de montage'],
+  castHouse: [factoryTools.en.smelter, factoryTools.fr.smelter],
+  crystalStills: [factoryTools.en.refinery, factoryTools.fr.refinery],
+  gemBench: [factoryTools.en.extractor, factoryTools.fr.extractor],
+  coreHall: [factoryTools.en.cells, factoryTools.fr.cells],
+  repairBay: [factoryTools.en.workshop, factoryTools.fr.workshop],
   glassOrchard: [productionTools.en.farm, productionTools.fr.farm],
   coolingIntake: ['Air intake', 'Prise d’air'],
   groundHandler: ['Freight apron', 'Aire de manutention'],
@@ -41,7 +46,6 @@ export const mechanismLabels = {
   ...powerMachines,
   medTransfer: ['Medical transfer', 'Transfert médical'],
   vacuumBench: ['Vacuum chamber', 'Chambre à vide'],
-  deuteriumLoop: ['Plasma loop', 'Anneau de plasma'],
   yardTrolley: ['Gantry crane', 'Pont roulant'],
   customsArch: ['Customs barrier', 'Portique douanier'],
   trainingRing: ['Flight trainer', 'Simulateur de vol'],
@@ -53,27 +57,27 @@ export const mechanismLabels = {
 export type Mechanism = keyof typeof mechanismLabels;
 export const mechanisms = {
   residential: 'homeStation',
-  smelter: 'retortBank',
+  smelter: 'castHouse',
   obs_station: 'microwaveField',
   farm: 'glassOrchard',
   spaceport: 'groundHandler',
   clinic: 'medTransfer',
   waterworks: 'waterStation',
-  refinery: 'retortBank',
+  refinery: 'crystalStills',
   depot: 'supplySilo',
   shipyard: 'yardTrolley',
   market: 'customsArch',
   diplomatic_district: 'microwaveField',
   mine: 'pitHoist',
-  crystal_extractor: 'oreConveyor',
+  crystal_extractor: 'gemBench',
   warehouse: 'itemStation',
   probe_pad: 'probeDispatch',
   research_center: 'vacuumBench',
   lab: 'vacuumBench',
   terraformer: 'coolingIntake',
   military_district: 'trainingRing',
-  workshop: 'assemblerLine',
-  fuelcell_plant: 'deuteriumLoop',
+  workshop: 'repairBay',
+  fuelcell_plant: 'coreHall',
   weapon_foundry: 'defenseTrack',
   faction_hq: 'microwaveField',
   casino: 'civicLift',
@@ -103,6 +107,8 @@ export interface SiteReading {
   power?: PowerSiteSummary;
   load: number;
   works?: number;
+  /** Why a workshop holds nothing. */
+  idle?: ShopStop | null;
   staffed: boolean;
   frozenAt: number | null;
   scale: number;
@@ -134,6 +140,7 @@ export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: numb
     building: b,
     power: world.power?.sites.find(site => site.buildingId === b.id),
     load: productionMotion(b, activity.load),
+    ...(b.key === 'workshop' ? { idle: shopStop(b.id, world) } : {}),
     ...(activity.use === 'works' ? { works: activity.load } : {}),
     staffed: world.population > 0 && frozenAt === null,
     frozenAt,

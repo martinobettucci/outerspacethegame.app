@@ -197,17 +197,17 @@ describe('Visible machines keep the authored motion, lamps and masks', () => {
 });
 
 it.each(['retooling', 'suspended'] as const)('cuts even the idle beacon while %s and restores it on restart', async mode => {
-  const { building } = specimen('crystal_extractor', 'hot', null, 1, 1);
+  const { building } = specimen('clinic', 'hot', null, 1, 1);
   const stopped = mode === 'retooling' ? { ...building, status: mode } : {
     ...building, status: 'constructing' as const,
     works: { kind: 'level' as const, id: 'later', state: mode, totalMs: 2000, doneMs: 500,
       asOf: new Date(500).toISOString(), prepaid: false, price: {}, taken: {}, perDay: {},
       waitingFor: [], endsAt: null, stop: null, returns: {} },
   };
-  const actor = (await equipment.oreConveyor())(12);
+  const actor = (await equipment.medTransfer())(12);
   const yard = serviceYard('hot');
   const drive = machineDrive(actor, yard);
-  const beacon = actor.group.getObjectByName('ore-beacon') as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
+  const beacon = actor.group.getObjectByName('beacon') as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
   const lamp = yard.getObjectByName('lamps') as T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>;
   try {
     drive(0, 1, false, building);

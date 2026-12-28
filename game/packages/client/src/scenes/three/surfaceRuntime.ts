@@ -352,6 +352,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     if (leg) heading = Math.atan2(leg.y - leg.from.y, leg.x - leg.from.x);
     const buildings = reading.buildings;
     drives.reconcile(buildings, tiles);
+    drives.orders(buildings, reading);
     placing = card;
     // A probe installation does not consume any tile. A service pier on
     // the sheltered bank shows the pad separately from the buildable grid.

@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
-import { Box3, BufferAttribute, Mesh, type BufferGeometry } from 'three';
+import { Box3, BufferAttribute, Mesh, Vector3, type BufferGeometry } from 'three';
 import { expect, it } from 'vitest';
 import { Atelier, disposeTree } from './atelier';
 import { build as water } from './architecture/waterworks';
@@ -175,5 +177,39 @@ it('retains a pending range across two cameras but leaves stationary solids out 
     skin.joints.get('slide2')!.shift(.015, 0, 0);
     skin.commit();
     expect(available(0) && available(2) && available(3)).toBe(true);
+  } finally { disposeTree(model); }
+});
+
+it('carries a turning tool on its slide and follows a trolley with a cable fixed at the drum', () => {
+  const a = new Atelier(12, 3.8);
+  a.mark('tool', () => a.box(0xffffff, [.1, .4, 0], [.06, .02, .02]), 'turn');
+  a.mark('rope', () => a.box(0xffffff, [0, .5, 0], [.004, .2, .004]), 'slide');
+  const model = a.finish('hoist'), skin = jointSkin(model, new Box3());
+  const read = (name: string) => {
+    const box = new Box3(), normals = new Set<string>();
+    for (const p of partsOf(model)) if (p.name === name) for (let i = p.first; i < p.first + p.count; i++) {
+      const at = p.geometry.getAttribute('position'), n = p.geometry.getAttribute('normal');
+      box.expandByPoint(new Vector3().fromBufferAttribute(at, i));
+      normals.add([n.getX(i), n.getY(i), n.getZ(i)].map(v => Math.round(v)).join());
+    }
+    return { box, normals };
+  };
+  try {
+    const tool = skin.joints.get('tool')!, rope = skin.joints.get('rope')!;
+    const flat = read('tool').normals;
+    for (let pass = 0; pass < 2; pass++) {
+      tool.carry([.1, .4, 0], [0, 0, 1], Math.PI / 2, .02, -.1, .05);
+      rope.cable(.03, .6, .5);
+      skin.commit();
+      const { box, normals } = read('tool');
+      expect(box.min.toArray().map(v => +v.toFixed(5))).toEqual([.11, .27, .04]);
+      expect(box.max.toArray().map(v => +v.toFixed(5))).toEqual([.13, .33, .06]);
+      expect(normals).toEqual(flat);
+      const line = read('rope').box;
+      expect([line.min.x, line.min.y, line.max.y].map(v => +v.toFixed(5))).toEqual([.028, .5, .6]);
+      // Another pose in between leaves no trace on the first one.
+      tool.carry([.1, .4, 0], [0, 0, 1], .3, 0, 0, 0);
+      rope.cable(0, .6, 1);
+    }
   } finally { disposeTree(model); }
 });

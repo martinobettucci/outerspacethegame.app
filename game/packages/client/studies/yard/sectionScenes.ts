@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
-import { BASIC_RESOURCES, farmLineLimit, GENERIC_MINE, isFood, recipesForBuilding, type FoodId } from '@atg/shared';
+import { BASIC_RESOURCES, CRYSTAL_RESOURCES, farmLineLimit, GENERIC_MINE, isFood, recipesForBuilding, type FoodId } from '@atg/shared';
 import { specimen, yardModels, type Ground } from './specimen';
 
 export type Choice = ReturnType<typeof yardModels>[number] & { foods?: FoodId[] };
@@ -9,12 +11,15 @@ export type Choice = ReturnType<typeof yardModels>[number] & { foods?: FoodId[] 
  * complete, playable arrangements, including the order of the beds.
  * The catalogue illustration is the map shell for this kind of site. */
 export function sectionScene(name: string | null): { level: number; choice: Choice } | undefined {
-  const match = /^(mine|waterworks|farm|solar_field|wind_turbine)-([123])(?:-([a-z0-9_-]+))?$/.exec(name ?? '');
+  const match = /^(mine|waterworks|farm|solar_field|wind_turbine|smelter|refinery|crystal_extractor|fuelcell_plant|workshop)-([123])(?:-([a-z0-9_-]+))?$/.exec(name ?? '');
   if (!match) return;
   const [, key, tier, product] = match;
   const level = Number(tier);
   let recipe: string | null = null, foods: FoodId[] | undefined;
-  if (key === 'waterworks') {
+  if (key === 'crystal_extractor') {
+    if (!CRYSTAL_RESOURCES.some(item => item === product)) return;
+    recipe = 'extract:' + product;
+  } else if (key === 'waterworks' || key === 'smelter' || key === 'refinery' || key === 'fuelcell_plant') {
     if (!product || !recipesForBuilding(key).some(r => r.id === product)) return;
     recipe = product;
   } else if (key === 'farm') {

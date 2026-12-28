@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** Separate from the films. Read the actual colony, sky, active lines
@@ -6,6 +8,11 @@ import { expect, test, type APIRequestContext, type TestInfo } from '@playwright
 import { GENERATOR_KEYS, isGenerator, type SkyObservation } from '@atg/shared';
 import type { Me, PlanetBuilding, PlanetDetail } from '../client/src/api';
 import { sectionReading } from '../client/src/scenes/three/sectionReading';
+import { BuildingDrives } from '../client/src/scenes/three/architecture/buildingDrive';
+import { isFactory } from '../client/src/scenes/three/colonyModels';
+import { siteActivity } from '../client/src/scenes/three/siteActivity';
+import { readWorksite } from '../client/src/scenes/three/worksite/site';
+import { factoryVisits } from '../client/studies/yard/factoryTargets';
 import { visits } from '../client/studies/yard/plantTargets';
 
 type Reading = Awaited<ReturnType<typeof sectionReading>>;
@@ -74,7 +81,7 @@ async function colony(request: APIRequestContext, info: TestInfo, email: string,
   const record = () => info.attach('sections-' + me.timeScale + '.json', {
     body: JSON.stringify(rows), contentType: 'application/json',
   });
-  return { home, order, inspect, switchRun, middleBed, record };
+  return { home, order, inspect, switchRun, middleBed, record, scale: me.timeScale, read: () => get<PlanetDetail>(path), path: '/api/' + path };
 }
 
 test('water sections from the three saved pumps', async ({ request }, info) => {
@@ -122,3 +129,61 @@ for (const [percent, level] of [[10, 1], [90, 2], [50, 3]] as const) {
     await record();
   });
 }
+
+/** At the fast clock a game day lasts 24 seconds. Send every order and keep each
+ * answer first. The models are then opened on those saved answers, one by one. */
+test('factory sections follow their recipes, crews, orders and works', async ({ request }, info) => {
+  test.setTimeout(900_000);
+  const { home, order, inspect, record, scale, read, path } = await colony(request, info,
+    'demo@atg.local', 'demo-password-1', b => isFactory(b.key));
+  expect(order.map(b => [b.key, b.level, b.recipe])).toEqual(factoryVisits.map(v => [v.key, v.level, v.recipe]));
+  const seen: [PlanetDetail, PlanetBuilding, boolean][] = [];
+  const plant = (world: PlanetDetail, plot: number) => world.buildings.find(b => b.id === order[plot]!.id)!;
+  const keep = (world: PlanetDetail, plot: number, active: boolean) => seen.push([world, plant(world, plot), active]);
+  const change = async (plot: number, data: { workforce: number } | { runPct: number }) => {
+    const save = await request.patch(path + '/buildings/' + order[plot]!.id, { data });
+    expect(save.ok(), JSON.stringify(data)).toBe(true);
+    const world = await read();
+    expect(plant(world, plot)).toMatchObject(data);
+    return world;
+  };
+  for (const [plot, b] of order.entries()) keep(home, plot, b.key !== 'workshop');
+  // An empty fixture waits for the first real order.
+  const idle = readWorksite(home, order[8]!, scale);
+  expect([idle.load, idle.idle]).toEqual([0, 'order']);
+  const make = await request.post(path + '/items', { data: { itemKey: 'harvest_rig', hostId: order[8]!.id } });
+  expect(make.ok()).toBe(true);
+  const busy = await read();
+  expect(busy.machining).toHaveLength(1);
+  expect(busy.machining![0]).toMatchObject({ kind: 'item', status: 'running', hostId: order[8]!.id });
+  const drives = new BuildingDrives(home.id);
+  drives.observe(busy);
+  expect(drives.get(order[8]!.id)!.job).toBe('item');
+  keep(busy, 8, true);
+  for (const plot of [1, 3, 5, 7, 8]) {
+    const { workforce } = order[plot]!;
+    const away = await change(plot, { workforce: 0 });
+    if (plot !== 8) expect(plant(away, plot)).toMatchObject({ limiting: 'no_team', effBatchesPerDay: 0 });
+    keep(away, plot, false);
+    keep(await change(plot, { workforce }), plot, true);
+  }
+  for (const runPct of [0, 100]) keep(await change(6, { runPct }), 6, runPct > 0);
+  // The first smelter stops for its works, then runs again with one more stage.
+  const raise = await request.post(path + '/buildings/' + order[0]!.id + '/levelup', { data: { workers: 20 } });
+  expect(raise.ok()).toBe(true);
+  const works = await read(), site = plant(works, 0);
+  expect(site).toMatchObject({ level: 1, status: 'constructing' });
+  expect([siteActivity(site, works).load, readWorksite(works, site, scale).load]).toEqual([0, 0]);
+  if (scale === 3600) {
+    await expect.poll(async () => plant(await read(), 0).status, { timeout: 60_000 }).toBe('active');
+    const raised = await read();
+    expect(plant(raised, 0)).toMatchObject({ level: 2, recipe: 'steel_l' });
+    keep(raised, 0, true);
+  }
+  const mechanisms = { smelter: 'castHouse', refinery: 'crystalStills', crystal_extractor: 'gemBench', fuelcell_plant: 'coreHall', workshop: 'repairBay' };
+  for (const [world, b, active] of seen) {
+    const row = await inspect(world, b, active);
+    if (isFactory(b.key)) expect(row.mechanism).toBe(mechanisms[b.key]);
+  }
+  await record();
+});

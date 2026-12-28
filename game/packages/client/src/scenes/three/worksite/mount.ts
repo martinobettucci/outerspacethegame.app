@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -86,10 +87,9 @@ export function machineFinish(root: T.Object3D, density = 3.8) {
 /** Exact visible bounds at lens setup. The general bounding volume
  * of a moving instance includes the empty corners of its rotation.
  * Update the skeleton first, then sample the actual transformed surface. */
-export function equipmentBounds(berth: T.Group) {
+function surface(berth: T.Group, visit: (point: T.Vector3) => void) {
   berth.updateMatrixWorld(true);
-  const bounds = new T.Box3(),
-    point = new T.Vector3(),
+  const point = new T.Vector3(),
     instance = new T.Matrix4(),
     world = new T.Matrix4();
   berth.traverseVisible((mesh) => {
@@ -103,18 +103,24 @@ export function equipmentBounds(berth: T.Group) {
       const count = mesh.geometry.getAttribute('position').count;
       for (let v = 0; v < count; v++) {
         mesh.getVertexPosition(v, point);
-        bounds.expandByPoint(point.applyMatrix4(world));
+        visit(point.applyMatrix4(world));
       }
     }
   });
+}
+export function equipmentBounds(berth: T.Group) {
+  const bounds = new T.Box3();
+  surface(berth, point => bounds.expandByPoint(point));
   return bounds;
 }
 /** Height of the machine over its deck, for the lens. One that still waits in
- * its crates counts as if it stood there. */
+ * its crates counts as if it stood there. A tall part near a corner of the deck
+ * climbs in the picture when the view turns, so it asks for more room. */
 export function machineTop(berth: T.Group) {
   const shown = berth.visible;
   berth.visible = true;
-  const top = equipmentBounds(berth).max.y - deckY;
+  let top = 0;
+  surface(berth, ({ x, y, z }) => { top = Math.max(top, y - deckY + Math.max(0, Math.hypot(x - rigX, z) - .42)); });
   berth.visible = shown;
   return top;
 }
