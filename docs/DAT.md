@@ -3931,6 +3931,12 @@ the worker's ordered (due_at, id) edges stay exact. No rescheduling occurs on
 a turn. A paused queue cannot consume a future event. The worker sleeps and
 checks again in real time.
 
+**Readings of one image.** An operation under the dial first hands its instant to
+the database, which is already a statement. A reading that needs one image of
+the database therefore chooses it when its transaction opens (`snapshotRead`),
+never afterwards. `devClock.test.ts` finds every reading of the API in the source
+and opens each one under the dial.
+
 **Two domains.** The stored date of a game event is a point on this calendar.
 The server converts between calendars at their boundaries, retaining completed
 segments for past readings. Keep the following uses of real time (§14.101).

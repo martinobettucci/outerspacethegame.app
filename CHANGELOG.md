@@ -49,6 +49,7 @@
 
 - Construisez une terre artificielle au bord du rivage pour gagner une à trois parcelles selon la taille du monde. Lisez-y des plans que l’ADN de votre monde n’a pas et bâtissez-les sur ces parcelles. Sans piles, elles s’éteignent et rien n’est perdu.
 
+- Development clock (O6.91): Fleet, Defense and the ground operations open again when the clock can be set from Time.
 - Une station de pompage très abîmée qui produit encore un filet d’eau affiche « moins de 1 % du plein rythme » au lieu de 0 % (O1.59).
 
 - La commande vocale trouve la touche de suivi d’un vaisseau par le mot affiché, « Suivre » ou « Suivi » (O1.98).
