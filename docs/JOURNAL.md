@@ -12054,7 +12054,7 @@ programs or attempt a database connection are excluded. The build
 checks the modules entering the client. A separate scan finds none of
 the private names or eleven distinct raw costs in the 5,097 files.
 All 91 campaign configuration checks pass. The database trials at ×1
-and ×3600 and the six played journeys with picture review remain open.
+and ×3600 and the sixteen played views passed at the integration.
 
 ### Two readings checked during the integration (2026-12-28)
 

@@ -146,7 +146,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Fleets | Named groups with a leader, sent as one | 2026-12-24 | [FLIGHT §23](FLIGHT.md#23-formations-and-reinforcements) | served | – |
 | Vehicle freight | A stored hull or a vehicle can be cargo | 2026-12-25 | [VEHICLE_FREIGHT](VEHICLE_FREIGHT.md) | served | – |
 | Repairs | Docked, with light then heavy steel | 2026-07-25 | [DESIGN_GUIDE §8.7](DESIGN_GUIDE.md#87-repair--rearm) | served | – |
-| Prices of a port | Kilograms to the gram, provisions by 100 kg. The same private proposal serves ports, rates and sales. Fixed prices keep their value. | 2026-12-28 | [EXCHANGE §§11.5 and 12](EXCHANGE.md#115-the-fair-value) | database and campaign open | O3.13 |
+| Prices of a port | Kilograms to the gram, provisions by 100 kg. The same private proposal serves ports, rates and sales. Fixed prices keep their value. | 2026-12-28 | [EXCHANGE §§11.5 and 12](EXCHANGE.md#115-the-fair-value) | published, campaign open | O3.13 |
 | Services of a port | Posted prices for landing, berth, guest parking, repair, fuel, provisions and air | 2026-12-25 | [EXCHANGE §12](EXCHANGE.md#12-services-of-a-port) | served, campaign open | O3.10 |
 
 ## Gear
