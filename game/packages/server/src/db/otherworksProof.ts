@@ -9,7 +9,7 @@ import { crewService, seedIndustry } from './proofIndustry.js';
 /** The flight captain has made only light steel. A small cargo hull has
  * used some of it. The player can still order heavy armour at the same yard.
  * Registration, production and elapsed time go through the ordinary commands. */
-export async function seedOtherWorks(pool: pg.Pool) {
+export async function seedOtherworks(pool: pg.Pool) {
   const end = Date.now(), timeScale = config.TIME_SCALE;
   const host = await seedIndustry(pool, 'flight', end - Math.round(gameDaysToRealMs(2 / 24, timeScale)));
   await crewService(pool, host, 'shipyard');
