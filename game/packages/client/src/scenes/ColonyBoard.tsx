@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -98,7 +99,7 @@ export function ColonyBoard(props: BoardProps) {
   const people=settlementLabels[lang];
   const human=(key:string)=>term(lang,key);
   const legends = colonyLabels[lang];
-  const [frame,setFrame]=useState({width:0,height:0});
+  const [frame,setFrame]=useState({width:0,height:0,header:0});
   const mount = useRef<HTMLDivElement>(null);
   const parcelRadar = useRef<HTMLElement>(null);
   const surface = useRef<ReturnType<typeof createSurface> | null>(null);
@@ -153,11 +154,11 @@ export function ColonyBoard(props: BoardProps) {
             if (occupied) inspect(occupied.id);
             else if (card && index >= 0 && index < planet.tiles) place(index);
           },
-          view: (pins, p,guards,aprons,settlement,hulls=[]) => {
+          view: (pins, p,guards,aprons,settlement,hulls=[],header=0) => {
             setMoored(hulls);
             setDome(settlement);
             setParked(aprons);
-            setFrame(prev=>prev.width===host.clientWidth&&prev.height===host.clientHeight?prev:{width:host.clientWidth,height:host.clientHeight});
+            setFrame(prev=>prev.width===host.clientWidth&&prev.height===host.clientHeight&&prev.header===header?prev:{width:host.clientWidth,height:host.clientHeight,header});
             setPosts(guards);
             setPositions(pins);
             setPose(p);

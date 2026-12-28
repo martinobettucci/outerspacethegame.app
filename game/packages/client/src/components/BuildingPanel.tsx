@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
@@ -490,6 +491,7 @@ export function BuildingPanel({
         </button>
       </header>
 
+      {(building.status === 'constructing' || building.status === 'demolishing') && <SiteStage site={site} lang={lang} />}
       <RoomKey interior={interior} />
       {building.condition&&<BuildingCondition key={building.condition.revision} site={building.condition}
         building={building} scale={scale} ore={ore} store={world?.worksStore}
@@ -528,7 +530,6 @@ export function BuildingPanel({
         />
       )}
 
-      {(building.status === 'constructing' || building.status === 'demolishing') && <SiteStage site={site} lang={lang} />}
       {building.works && <>
         <WorksAccount works={building.works} lang={lang} />
         {onAbandon && <WorkActions work={building.works} lang={lang} name={siteName(lang, building)}

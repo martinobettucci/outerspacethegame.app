@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -9,12 +10,12 @@ import { crewWords } from '../i18n/construction';
 import { formatPeople } from '../i18n/displayUnits';
 import type { Gender, ResourceId, WorkState } from '@atg/shared';
 import { mineWords } from '../i18n/genericMine';
-import { accountLabels } from '../i18n/accountLabels';
+import { accountLabels, workMass } from '../i18n/accountLabels';
 import { term } from '../i18n/catalogue';
 import { governorNamed } from '../i18n/characterWords';
 import { textFor } from '../i18n/language';
 import { problemText } from '../i18n/problems';
-import { resourceName } from '../i18n/terms';
+import { resourceName, type Language } from '../i18n/terms';
 import { tonnes } from '../unlock/unlockCopy';
 
 type PlanetText = ReturnType<typeof textFor>['planet'];
@@ -62,13 +63,13 @@ export function describeNotice(lang: 'en' | 'fr', entry: SiteNotice): string {
     if ('governor' in entry) return governorNamed(lang, entry.governor);
     if ('paidOre' in entry) {
       if (!entry.paidOre) return orderWords[lang].starting;
-      const ore = entry.paidOre.toLocaleString(fr ? 'fr-FR' : 'en-US', { maximumFractionDigits: 6 });
+      const ore = workMass(entry.paidOre, lang);
       return fr
-        ? 'Équipe de réparation en route · ' + ore + ' T de minerai'
-        : 'Repair crew dispatched · ' + ore + ' T ore';
+        ? 'Équipe de réparation en route · ' + ore + ' de minerai'
+        : 'Repair crew dispatched · ' + ore + ' ore';
     }
-    const goods = (back: Partial<Record<ResourceId, number>>) => Object.entries(back)
-      .map(([id, tons]) => tonnes(tons!, lang) + ' ' + resourceName(lang, id as ResourceId)).join(', ');
+    const goods = (back: Partial<Record<ResourceId, number>>, format: (value: number, lang: Language) => string = workMass) => Object.entries(back)
+      .map(([id, tons]) => format(tons!, lang) + ' ' + resourceName(lang, id as ResourceId)).join(', ');
     if ('demolished' in entry) {
       const list = goods(entry.demolished);
       if (fr) return 'Démolition lancée. ' + (list ? 'Rendu au stock\u00a0: ' + list + '.' : 'Rien n’a été rendu.');
@@ -80,7 +81,7 @@ export function describeNotice(lang: 'en' | 'fr', entry: SiteNotice): string {
       return done + ' ' + (list ? 'Back in store: ' + list + '.' : 'Nothing came back.');
     }
     const name = term(lang, entry.disassembled);
-    const list = goods(entry.back ?? {});
+    const list = goods(entry.back ?? {}, tonnes);
     return fr
       ? `Démontage terminé (${name}). ${list ? 'Rendu au stock\u00a0: ' + list + '.' : 'Rien n’a été rendu.'}`
       : `Disassembled ${name}. ${list ? 'Back in store: ' + list + '.' : 'Nothing came back.'}`;

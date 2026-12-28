@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -80,6 +81,9 @@ const french = {
   escrow: 'sous séquestre',
   accessory: 'accessoire',
   engine: 'moteur',
+  cold_engine: 'moteur froid',
+  hot_engine: 'moteur chaud',
+  gas_engine: 'moteur à gaz',
   armor: 'blindage',
   obs: 'OBS',
   weapon: 'arme',
@@ -117,6 +121,9 @@ const french = {
 
 /** The English words of the same states. Only these differ from their key. */
 const english: Record<string, string> = {
+  cold_engine: 'cold engine',
+  hot_engine: 'hot engine',
+  gas_engine: 'gas engine',
   occupied: 'closed by fighting',
   obs: 'OBS',
   colony_program: 'colony program',

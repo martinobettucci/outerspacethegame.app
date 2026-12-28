@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138, §14.56, §14.112 | docs/MANUAL_PLAN.md §10.120 | docs/DAT.md §14.142 */
+import { workPercent } from './WorksAccount';
 import { WORKS_STAGES } from '@atg/shared';
 import { useTimeBasis } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
@@ -16,7 +18,7 @@ import type { PlanetBuilding, PlanetDetail } from '../api';
  * The announcement changes with the stage only, never with the clock. */
 export function SiteStage({ site, lang }: { site: SiteReading; lang: Language }) {
   const now = useGameClock(), basis = useTimeBasis(), words = worksLabels[lang];
-  const b = site.building, { stage, turnsAt } = progressOf(site, now);
+  const b = site.building, { stage, share, turnsAt } = progressOf(site, now);
   if (b.status !== 'constructing' && b.status !== 'demolishing') return null;
   const down = b.status === 'demolishing', n = WORKS_STAGES.indexOf(stage), of = WORKS_STAGES.length;
   const name = words.stage[stage], left = site.frozenAt === null && b.completesAt ? Date.parse(b.completesAt) - now : null;
@@ -30,7 +32,7 @@ export function SiteStage({ site, lang }: { site: SiteReading; lang: Language })
         ))}
       </ol>
       <p>
-        <strong>{down ? words.stands : words.step(n + 1, of)} · {name}</strong>
+        <strong>{down ? words.stands : words.step(n + 1, of)} · {name}{share !== null && <> · <span className="site-stage__share">{workPercent(share, lang)}</span></>}</strong>
         {following && left !== null && <span>{words.next(words.stage[following], words.real(time(turnsAt! - now)))}</span>}
       </p>
       {left !== null && left > 0 && (

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 import type * as T from 'three';
 import { Atelier, paint as enamel } from './atelier';
@@ -46,6 +47,13 @@ export function boardPlan<B extends { tileIndex: number | null }>(buildings: rea
   return { plan, piers: extra.length };
 }
 
+/** The centre of the octagonal deck is a target even between the struts
+ * of a pad under construction. Outside this disc the roof ray still wins. */
+export const pierDeck = .22;
+export function pierAt(piers: readonly ParcelPoint[], at: ParcelPoint) {
+  return piers.findIndex(p => Math.hypot(p.x - at.x, p.z - at.z) <= .45);
+}
+
 export function placeParcel(
   mesh: T.Group,
   grid: Field,
@@ -61,7 +69,7 @@ export function placeParcel(
   const pier = i - grid.sites.length;
   const berth = piers[pier];
   if (!berth) return;
-  mesh.position.set(berth.x, 0.22, berth.z);
+  mesh.position.set(berth.x, pierDeck, berth.z);
   mesh.scale.setScalar(0.78);
   mesh.add(artificial ? padCollar(pier, deckScale(grid.cols, grid.rows)) : caisson());
 }

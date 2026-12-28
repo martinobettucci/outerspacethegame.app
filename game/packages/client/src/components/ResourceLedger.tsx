@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -172,7 +173,7 @@ export function ResourceLedger({ world, lang }: { world: LedgerWorld; lang: Lang
     return next;
   });
   return (
-    <section className={`hw-block${world.aboard ? ' ledger-aboard' : ''}`} data-testid="net-production" aria-labelledby={id + 'title'}>
+    <section className={`hw-block resource-ledger${world.aboard ? ' ledger-aboard' : ''}`} data-testid="net-production" aria-labelledby={id + 'title'}>
       <h4 className="hw-block__title" id={id + 'title'}><Package size={14} aria-hidden /> {words.title}</h4>
       <p className="ls-window-note">{world.ledger ? words.hint : words.missing}</p>
       <div className="ledger-head" aria-hidden="true">

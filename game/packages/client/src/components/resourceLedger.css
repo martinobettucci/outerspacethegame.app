@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /* @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM.md §§4–9 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 .ledger-head,.ledger-row{
   display:grid;grid-template-columns:minmax(190px,1.7fr) repeat(4,minmax(84px,1fr)) 18px;align-items:center;gap:12px;
@@ -42,26 +43,30 @@
 .ledger-still strong{font:600 13px/1.3 var(--font-mono)}
 .ledger-still [data-empty] :is(strong,span){color:#a9bfc7}
 .sample-panel .ledger-breakdown{grid-template-columns:minmax(0,1fr);padding:0}
-@media (max-width:720px){
-  .ledger-head{display:none}
-  .ledger-row{grid-template-columns:repeat(4,minmax(0,1fr)) 18px;gap:6px 8px;padding:8px 10px}
-  .ledger-name{grid-column:1/-2}
-  .ledger-row>svg{grid-area:1/5}
-  .ledger-figure{text-align:left}
-  .ledger-figure small{position:static;width:auto;height:auto;clip-path:none;display:block;font-size:11px;color:#b4cbd2}
-  .ledger-breakdown{grid-template-columns:minmax(0,1fr)}
+/* The same store opens on a broad desk and in the narrow side of a ship. */
+.resource-ledger { container: ledger / inline-size; min-width: 0; }
+@container ledger (max-width: 650px) {
+  .ledger-head { display: none; }
+  .ledger-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 8px; padding: 8px 10px; }
+  .ledger-name { grid-area: 1 / 1 / 2 / -1; padding-inline-end: 24px; }
+  .ledger-row > svg { grid-area: 1 / -2 / 2 / -1; justify-self: end; }
+  .ledger-figure { text-align: left; min-width: 0; }
+  .ledger-figure small {
+    position: static; width: auto; height: auto; clip-path: none; display: block;
+    overflow: visible; white-space: normal; font-size: 11px; color: #b4cbd2;
+  }
+  .ledger-figure b { white-space: normal; overflow-wrap: anywhere; }
+  .ledger-breakdown { grid-template-columns: minmax(0, 1fr); padding: 8px 10px; }
+  .ledger-still { grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr)); gap: 2px 12px; }
+  .ledger-still li > span { min-width: 0; overflow-wrap: anywhere; }
 }
-/* The panel of a flying colony is narrow at every width: the compact form of the rows. */
-.ledger-aboard .ledger-head{display:none}
-.ledger-aboard .ledger-row{grid-template-columns:repeat(4,minmax(0,1fr)) 18px;gap:6px 8px;padding:8px 10px}
-.ledger-aboard .ledger-row[aria-expanded=true]{box-shadow:inset 3px 0 var(--light-warm)}
-.ledger-aboard .ledger-name{grid-column:1/-2}
-.ledger-aboard .ledger-row>svg{grid-area:1/5}
-.ledger-aboard .ledger-figure{text-align:left;min-width:0}
-.ledger-aboard .ledger-figure small{position:static;width:auto;height:auto;clip-path:none;display:block;font-size:11px;color:#b4cbd2}
-.ledger-aboard .ledger-figure b{white-space:normal}
-.ledger-aboard .ledger-breakdown{grid-template-columns:minmax(0,1fr);padding:8px 10px}
-.ledger-aboard .ledger-still{grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:2px 12px}
-.ledger-aboard .ledger-still li>span{min-width:0;overflow-wrap:anywhere}
+@container ledger (max-width: 420px) {
+  .ledger-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ledger-side li[data-source=works] { grid-template-columns: auto minmax(0, 1fr); }
+  .ledger-side li[data-source=works] strong { grid-column: 2; white-space: normal; }
+}
+@container ledger (max-width: 210px) {
+  .ledger-row { grid-template-columns: minmax(0, 1fr); }
+}
 /* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 :root[data-motion='reduce'] .ledger-row>svg{transition:none}

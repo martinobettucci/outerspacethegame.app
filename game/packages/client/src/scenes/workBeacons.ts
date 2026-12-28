@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 import type { PlanetBuilding } from '../api';
@@ -21,7 +22,7 @@ type Plate = {
   kind: 'build' | 'repair' | 'remove' | 'suspended';
   priority: number;
 };
-type Bounds = { width: number; height: number };
+type Bounds = { width: number; height: number; header?: number };
 type ActiveSite = Pick<PlanetBuilding, 'id' | 'status' | 'condition' | 'completesAt' | 'works'>;
 export function placeBeacons(
   positions: readonly Projected[],
@@ -33,6 +34,7 @@ export function placeBeacons(
   bounds: Bounds,
 ) {
   const requests: Plate[] = [];
+  const ceiling = bounds.header === 0 ? 14 : Math.max(79, (bounds.header ?? 0) + 13);
   for (const [index, p] of positions.entries()) {
     const site = buildings.get(index);
     if (!site) continue;
@@ -46,9 +48,9 @@ export function placeBeacons(
       index === pointer ? 0 : site.id === selected ? 1 : kind === 'repair' ? 2 : kind === 'remove' ? 3 : 4;
     const x = Math.round(p.x),
       y = Math.round(p.top);
-    if (!Number.isFinite(x + y) || x < 25 || y < 79 || x > bounds.width - 25 || y > bounds.height - 20)
+    if (!Number.isFinite(x + y) || x < 25 || y < ceiling || x > bounds.width - 25 || y > bounds.height - 20)
       continue;
-    if (x < 269 && y < 240) continue;
+    if (bounds.header !== 0 && x < 269 && y < 240) continue;
     if (shields.some((post) => Math.abs(post.x - x) < 47 && Math.abs(post.y - y) < 40)) continue;
     requests.push({ index, x, y, code, kind, priority });
   }

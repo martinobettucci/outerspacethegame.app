@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
+/** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/GAME_BOOK.md §18 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.129 */
 /** @verifies docs/BACKLOG.md#O5-25 | docs/SCHEMA.md §137 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §10.129 */
 /**
@@ -6,10 +8,11 @@
  * one pad left, its quota and the card that refuses a second one. A new
  * Sovereign reads « one per planet » before the click, places the pad and reads
  * the refusal and the quota of the level and of the next one, then the Codex.
- * Mouse and keyboard only. Preparation: `prepareCareer.ts flight`, onePad.sql,
+ * Mouse, keyboard and finger only. Preparation: `prepareCareer.ts flight`, onePad.sql,
  * then migration 137 again. TIME_SCALE=3600: a day of the game lasts 24 seconds.
  */
 import { expect as check, test, type Browser, type Page } from '@playwright/test';
+import { pickSite } from './phoneReadings';
 import { confirmSpend } from './confirmUnlock';
 import { awaken, VIEWS, wheelIn, type Lang } from './views';
 
@@ -23,7 +26,7 @@ const words = {
     top: 'Level 3: 15 starts a game day, full staff.', first: 'Level 1: 5 starts a game day, full staff. Level 2: 10.',
     target: /^Target /, apply: 'Apply shift', chart: 'Open orbital chart', rack: 'Survey operations', slots: '15 / 15 slots',
     raise: /^Level up → L2/, row: 'Probe starts a day, full staff',
-    chapter: 'Discovery & telescopes', search: 'telescope', note: 'A world has one pad.', book: 'Codex', zoomOut: 'Zoom out',
+    chapter: 'Discovery & telescopes', search: 'telescope', note: 'A world has one pad.', book: 'Codex',
   },
   fr: {
     nav: 'Navigation principale', settings: 'Réglages de passerelle', tongue: 'Français', planets: 'Planètes', panel: 'Réglages du bâtiment',
@@ -34,7 +37,7 @@ const words = {
     top: 'Niveau 3 : 15 départs par jour de jeu, équipe complète.', first: 'Niveau 1 : 5 départs par jour de jeu, équipe complète. Niveau 2 : 10.',
     target: /^Cible /, apply: 'Affecter l’équipe', chart: 'Ouvrir la carte orbitale', rack: 'Opérations de reconnaissance', slots: '15 / 15',
     raise: /^Améliorer →/, row: 'Départs de sondes par jour, équipe complète',
-    chapter: 'Observatoire', search: 'télescope', note: 'Un monde a une seule rampe.', book: 'Codex', zoomOut: 'Dézoomer',
+    chapter: 'Observatoire', search: 'télescope', note: 'Un monde a une seule rampe.', book: 'Codex',
   },
 } as const;
 const sizes = Object.fromEntries(VIEWS) as Record<(typeof VIEWS)[number][0], (typeof VIEWS)[number][1]>;
@@ -59,7 +62,7 @@ async function signIn(page: Page) {
   await expect(page.getByRole('navigation', { name: /^(Main|Navigation principale)$/ })).toBeVisible({ timeout: 45_000 });
 }
 
-function bridge(page: Page, lang: Lang) {
+function bridge(page: Page, lang: Lang, finger = false) {
   const w = words[lang];
   const nav = page.getByRole('navigation', { name: w.nav, exact: true });
   const station = page.getByRole('region', { name: w.panel });
@@ -79,22 +82,7 @@ function bridge(page: Page, lang: Lang) {
       await settle(page);
     },
     async open() {
-      await expect(pier).toHaveCount(1);
-      const centre = async () => {
-        const box = (await pier.boundingBox())!;
-        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-      };
-      const clear = async () => pier.evaluate((node, at) => {
-        const top = document.elementFromPoint(at.x, at.y);
-        return !!top && (node.contains(top) || top.tagName === 'CANVAS');
-      }, await centre());
-      // On a phone the header covers the pier at first: a step back clears it.
-      for (let step = 0; step < 6 && !(await clear()); step++) {
-        await page.getByRole('button', { name: w.zoomOut, exact: true }).click();
-        await page.waitForTimeout(300);
-      }
-      const at = await centre();
-      await page.mouse.click(at.x, at.y);
+      await pickSite(page, pier, finger);
       await expect(station).toBeVisible();
     },
     async close() {
@@ -176,10 +164,11 @@ test('One pad left of three: the message, the quota and the refusal', async ({ p
     await signIn(target);
     for (const lang of ['en', 'fr'] as const) {
       await speak(target, lang);
-      const there = bridge(target, lang), snap = camera(target, (n) => info.outputPath(n), `${view}-${lang}`);
+      const there = bridge(target, lang, view === 'phone'), snap = camera(target, (n) => info.outputPath(n), `${view}-${lang}`);
       await there.message();
       await snap('01-message');
       await there.planet();
+      await snap('02-first-view');
       await there.open();
       await expect(there.station).toContainText(there.w.top);
       await snap('02-pad');
@@ -201,7 +190,7 @@ for (const [view, lang] of [['wide', 'en'], ['phone', 'fr'], ['small', 'fr']] as
     const page = await other(browser, view);
     page.on('pageerror', (error) => errors.push(error.message));
     await awaken(page, `one-pad-${view}-${Date.now()}@atg.local`, lang);
-    const desk = bridge(page, lang), w = desk.w, shot = camera(page, (n) => info.outputPath(n), `${view}-${lang}-new`);
+    const desk = bridge(page, lang, view === 'phone'), w = desk.w, shot = camera(page, (n) => info.outputPath(n), `${view}-${lang}-new`);
     await desk.planet();
     await desk.raise();
     await expect(desk.card).toContainText(w.single);

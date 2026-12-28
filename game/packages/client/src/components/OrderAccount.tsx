@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 import { Hammer, X } from 'lucide-react';
 import { useId, useRef, useState, type ReactNode } from 'react';
@@ -6,7 +7,7 @@ import { ABANDON_RETURN, builtMs, type OrderKind, type ResourceId } from '@atg/s
 import { api, type WorkReading } from '../api';
 import { remainingPair, useTimeBasis } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
-import { accountLabels } from '../i18n/accountLabels';
+import { accountLabels, workMass } from '../i18n/accountLabels';
 import { orderWords } from '../i18n/orderWorks';
 import { problemText } from '../i18n/problems';
 import { useLanguage } from '../i18n/session';
@@ -14,7 +15,6 @@ import { resourceName } from '../i18n/terms';
 import { workTitle } from '../i18n/workTitle';
 import { HappensBlock, ReviewBlock, SpendReview } from '../unlock/SpendReview';
 import { spendCopy } from '../unlock/spendCopy';
-import { tonnes } from '../unlock/unlockCopy';
 import { WorkActions, WorkRow, type SiteCommand } from './ConstructionPace';
 import { OperationTimer } from './OperationTimer';
 import { StillWorks, takenNow, workPercent, WorksAccount } from './WorksAccount';
@@ -95,7 +95,7 @@ function Withdrawal({ work, where, name, pay, close }: {
       </tr></thead><tbody>
         {lines.map(({ good, taken, back }) => <tr key={good}>
           <th scope="row">{resourceName(lang, good)}</th>
-          <td>{tonnes(taken, lang)}</td><td>{tonnes(back, lang)}</td>
+          <td>{workMass(taken, lang)}</td><td>{workMass(back, lang)}</td>
         </tr>)}
       </tbody></table>}
       {work.subject?.store === 'tank' ? <p>{words.tankReturn}</p> : work.kind !== 'port' && <p>{lines.some(line => line.taken > 0) ? labels.giveUp.rule : labels.giveUp.nothing}</p>}

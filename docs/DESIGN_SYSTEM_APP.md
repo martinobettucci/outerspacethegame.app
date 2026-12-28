@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
+<!-- @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
@@ -530,11 +531,12 @@ readable, tooltip explains *why*) · destructive (danger ramp + confirmation).
 ## 7. Platforms & responsive
 
 **Designed for desktop and tablets** (owner decision).
-Minimum viewport 1280×800; tablets get touch pan/zoom on the canvas scenes;
-no mobile breakpoints exist anywhere. A phone shows the whole
-desktop layout, 1280 px wide, scaled to its screen (O6.46). Landscape is the
-comfortable way to hold it and a pinch enlarges a detail. No horizontal body scroll ever; tables
-scroll within their own container.
+The reference window is 1280×800. Tablets get touch pan and zoom on the
+canvas scenes. A phone shows the whole bridge at 1280 px scaled to its
+screen (O6.46). Landscape leaves more room and a pinch enlarges a detail.
+When the window itself offers fewer CSS pixels, the bands wrap and the
+columns of Fleet, Defense and the colony stack (§14.172). The page keeps
+its width. Long tables scroll within their own frame.
 
 ## 8. Accessibility
 
@@ -597,7 +599,7 @@ reference was adopted; none changes the interface.
 | APP-DS-003 | 2026-07-12 | §3 system fonts, 15 px body | Orbitron, Inter and JetBrains Mono, 14 px base (§3) | Sci-fi identity and dense management screens |
 | APP-DS-004 | 2026-07-12 | §4.2, §4.3 radii and card shadow | Cards 12 px, hand cards 16 px, glow and hairline (§4) | Grey shadows are invisible on a near-black canvas |
 | APP-DS-005 | 2026-07-12 | §5 sidebar, tabs and page layout | HUD frame, canvas scenes and command deck (§5, §5.1) | The galaxy and the planet are the main surface, not a page |
-| APP-DS-006 | 2026-07-12 | §8 tiers below 768 px | Desktop and tablets, 1280×800 minimum. A phone shows the whole layout scaled (§7) | Owner decisions of 2026-07-12 and 2026-12-25 |
+| APP-DS-006 | 2026-07-12 | §8 tiers below 768 px | Desktop and tablets, 1280×800 reference. A phone shows the whole layout scaled. Narrow windows follow §§7, 14.172 | Owner decisions of 2026-07-12 and 2026-12-25 |
 | APP-DS-007 | 2026-12-23 | §3, §4 plain surfaces | Realistic picture with a tube treatment and a retro bridge (§§14.1–14.4). A direct picture is available | Owner decision |
 
 ## 13. Audio
@@ -1906,7 +1908,7 @@ Every inhabited world shows a small dome where its people live (GAME_BOOK §10).
 
 - **Look.** `settlementLook` decides it. Living: clear panes, lit windows, a turning radar, a lift and a beacon. Derelict: no light, broken panes, a sagging frame, stains and dust. A world nobody ever settled shows none.
 - **Place.** The foreground corner of the board, on its own headland, outside every plot, gun pad, apron and pier. On an artificial world, the middle of its widest free bank.
-- **Framing.** The resting view shows the whole dome. A shallow window raises it by up to 48 px (`domeLift`). The first-steps note is at most 330 px wide and stays beside it. The raise can push the far parcels past the upper edge: their signs are held inside the picture (§14.92).
+- **Framing.** First steps has a row above the picture. At rest the dome, lots and service piers fit below the measured heading. On a narrow window the heading has its own row. A new pier or a change of window or language keeps the player's turn, pan and zoom. Signs follow §14.92.
 - **Marker.** `.settlement-mark` is a 28 × 20 px plate with the Lucide `Home` icon, in the colours of the garrison plates and sand on a ruin. Its touch area adds 9 px above and below. The dome itself also takes the pointer. Keyboard focus aims the camera at it, like the other markers.
 - **Card.** `SettlementCard` uses the station card. It shows the residents and four keys, Population, Supplies, Government and Statistics, which open the existing windows. Escape closes it and returns the focus to the marker. A derelict dome shows one sentence and no order.
 - **Ruins.** `RuinSurface` is read only. It opens from `.ruin-key` on the chart panel and says that the layout is estimated.
@@ -2264,7 +2266,7 @@ Reference captures: `serviceCrew.play.ts`, at 1440 × 900, 1152 × 720 and the p
 
 - **Three tabs in Planet stats**, with the pattern of the ship panel (§14.5): Resources, Population, Work. Resources opens first. Survival alarms stay above the tabs, whichever is open. Closed tabs stay mounted, so a typed order survives. The tab row stays in sight while the window scrolls, and a tab opened from far down the page starts at its first line. On a screen lower than 600 px, the height of the bridge on a phone (§7), the header keeps its title and each alarm keeps its name, its stock and flow, and its dates; the rows give the rest. The stock and flow are never hidden: they say why the alarm is there, and without them a stable alarm is an empty card. Left, Right, Home and End move and open; the row is one stop of the Tab key.
 - **Where each block went.** Resources: the ledger, then the storage curve, so that the first rows are in sight when the window opens, on a phone too. Population: census, pyramid, peoples, workshop, illness and births. Work: hands, posts, mean efficiency and the table of buildings.
-- **One row for each resource**: specimen, name, stock, made per day, used per day, balance. Made and used never carry a sign, the balance always does. On a narrow window the three figures keep their label under the name. Color repeats the sign and never replaces it.
+- **One row for each resource**: specimen, name, stock, made per day, used per day, balance. Made and used never carry a sign, the balance always does. In a narrow panel each figure keeps its own full label under the name. The four figures form two pairs, then a single column when space runs short. Color repeats the sign and never replaces it.
 - **Opening a row** lists sources, then uses, largest first: the building and its recipe, a people, crews and fuel of ships above, automatic repairs of the captain's ships. The service counter gives the corresponding reading for the orders of visitors (§14.156). A stopped building stays in the list with its reason. A run setting at 0% reads **Production paused** on the building panel, in the table of Work, in the ledger and on the inspection screen, and its machinery stands still. A stop the player did not choose is named instead only when it would remain after resuming: deposit dry, storage full, or an ingredient neither in store nor arriving. Short staff and storage braking only slow a shift, so Paused wins over them. An order machined on that line has its own progress and keeps it moving. Several rows can be open at once.
 - **The lines add up as they are printed.** One resource uses one unit and one number of decimals for all its figures, kilograms under one tonne a day. The printed lines are rounded together, by largest remainder, so that their sum is the printed total. A flow smaller than the last decimal reads "under" that decimal, never zero. If a remainder ever appears it is one more line, named "Not explained".
 - **Once a day.** Workshop and garrison take their goods in one payment. They stand under the lines, in their own block, "Taken once a day, outside the balance", and the closed row says so with the amount.
@@ -2383,7 +2385,7 @@ The shares are `[TUNE]` (`WORKS_SHARES` in shared). The colony and the inspectio
 
 **In the inspection.** The yard beside a new building holds steel, pipes, panels and the crated machine. The machine is in place from the semi-finished stage on. It leaves at the same stage of a demolition, and it stays during a change of level. Two people work in front. The lens keeps the crane in the picture. A change of stage, a new level and the end of the works never open the connection again and never move the camera. Before the picture comes, a bare site or a demolition shows a barrier icon and the name of its stage. The photograph is kept for a building that stands.
 
-**In words.** The panel of the building shows four bars without a label, then one line, « Stage 2 of 4 · Structure », and the next stage with its real time. The countdown of the works is above it and is not repeated for the eye. A screen reader gets the time left in words, and one announcement per stage. A demolition says what still stands. The name of the stage follows the state in the inspection and in the plate of the plot. The stages follow what is really built. Works that wait for a good stand still, crane and people included, and give no date for the next stage (§14.149).
+**In words.** Immediately after the heading, the building sheet shows four bars, the stage name and the share built. It gives the time to the next stage when known. The countdown for the whole work stays in the account below. A screen reader gets the time left in words, and one announcement per stage. A demolition says what still stands. The name of the stage follows the state in the inspection and in the plate of the plot. The stages follow what is really built. Works that wait for a good stand still, crane and people included, and give no date for the next stage (§14.149).
 
 **For others.** Another captain sees an open site, always semi-finished. Nothing more is served to them.
 
@@ -2575,7 +2577,7 @@ A construction and a level take their goods while they are built (DESIGN_GUIDE �
 | Held | Pause, grey | « Stands still with the world » |
 | Suspended | Pause, grey | « Suspended by you » (§14.158) |
 
-The countdown of the works is shown only while they run. A stopped work has no countdown, because no end is certain; the expected end is given when the flows bring the good back.
+The accounts show tonnes to at most three decimal places. They name a positive amount below a kilogram in words (§14.172). The countdown of the works is shown only while they run. A stopped work has no countdown, because no end is certain; the expected end is given when the flows bring the good back.
 
 **The works list** keeps a stopped work in its place, with « Waits for ore » in amber instead of the countdown, and the share already built. The beacon over the plot stays.
 
@@ -2647,7 +2649,7 @@ Rule: COMBAT §30, DAT §14.151. One component, `combat/Ammo.tsx`, writes the st
 
 - **In the unit panel of Garrison**, a card « Ammunition » above the commands: the fire now with the shots left on the same line, the goods of the next shot, then one sentence on what raises the fire. It stands before the key that deploys, so the need is read before the unit is placed.
 - **In the list of units**, a deployed unit under full fire carries its share under « Online », and « No ore » when it does not fire. Full fire carries no mark.
-- **Under a battle**, the bank of the defense marks the same way and the bar of the selected gun gives one line.
+- **In a battle**, the defense bank uses the same marks. The selected gun and its state of fire appear above the map, below the choice of battle. The wheel over the map zooms the view.
 - **Colour.** Only a unit that does not fire takes the danger colour, always with the words. A share under full fire is plain text. The manual fire key of a dry unit is inactive with its reason (§14.139).
 - **Before paying**, the figures of a unit (§14.139) end with the ore of one shot and the two materials, with the level before beside them.
 - **In a report**, the line of a shot says under the gun what it spent. **In the resources of the world**, a block apart from the balance, « Fired by the garrison, last game day », with the number of shots and the tonnes (§14.129).
@@ -2960,3 +2962,25 @@ The brass return key and Escape leave the view for the instrument that opened it
 Use the review of §§14.142 and 14.149 for timed orders on worlds, on flying colonies and in holds. Name the actual store, time in game and real time, goods, daily take and hourly take under a day. Name the first shortage above the confirm key, including what is needed and what is free after the reserve. Keep the key open when only stock is short. The visitor sees the two possible steel prices and a shortage warning instead of a private inventory (§14.156). Show a boosted winch against the engine tank, taking station fuel into account. For a free change show time alone. An instant order retains its immediate price.
 
 Use the progress plate and the same Suspend, Resume and Abandon keys of §14.158 on the panel and in the list. A waiting order names the missing good, a queue names the turn, a manual stop says who can resume it. A stopped clock has no moving end. Abandon shows only what comes back to this store and explains the other end of a shared gate. Keep focus when the key changes. On a phone the amounts and keys wrap in reading order. Both languages use the same keyboard order, ordinary buttons, Escape and focus return.
+
+## 14.172 — Fleet, Defense and the colony at the edges of the bridge (O6.90)
+
+Test the bridge in both languages at 390 × 844 with touch, 1152 × 720
+and 1440 × 900. Keep the whole bridge on phones as in §7. When the
+window itself is narrow, let names, readings and groups of keys wrap
+within their band. Read successive bands down the screen. Keep the rail
+and the ribbon usable. A long table can slide inside its own frame.
+Never cut a key, a title or a column heading to fit the window.
+
+First steps has its own space clear of the selected plot and its sign.
+When the rack is below the picture, choosing a plan returns the player to
+the picture after the recipe picker closes. The next Tab reaches the plots.
+The outer piers clear the colony heading at first sight. The player can
+pick the pad directly with a pointer or a finger. The building sheet
+opens with the stage and progress in view, even on a short bridge.
+The watch shows ammunition on opening, outside the map's wheel area.
+A hull without fittings still names the engine in the bridge language.
+
+Keep the narrow resource heading whole. In every account of works show
+at most three decimal places in tonnes. A positive amount below a kilogram
+reads “less than 1 kg” or “moins de 1 kg”. Zero remains zero.

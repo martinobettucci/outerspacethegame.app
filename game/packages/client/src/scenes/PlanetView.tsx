@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -87,6 +88,7 @@ import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
 import { lazy,Suspense,useCallback, useEffect, useMemo, useRef, useState } from 'react';
 const SpaceportPress=lazy(()=>import('../plans/SpaceportPress'))
 import { ColonyBoard } from './ColonyBoard';
+import { useSurfaceOpening } from './useSurfaceOpening';
 import { BuildingDrives } from './three/architecture/buildingDrive';
 import type { Desk } from '../components/SettlementCard';
 import { colonyCraft, type ColonyCraft } from './colonyCraft';
@@ -215,6 +217,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     line?: { at: number; fitted: boolean };
   } | null>(null);
   const [selectedBuildingId, chooseSite] = useState<string | null>(null);
+  const scene = useSurfaceOpening(selectedCard?.building ?? null, selectedBuildingId);
   const room = useInterior(selectedBuildingId);
   const inside = room.open ? planet?.buildings.find((b) => b.id === selectedBuildingId && hasInterior(b)) : undefined;
   // The wind of the world stays outside a room (AUDIO_PLAN §13.2).
@@ -612,7 +615,16 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const activeWorkCount = activeBuildingWorks.length + production.length + orders.length;
 
   return (
-    <div className="planet-scene" data-climate={planet.climate}>
+    <div ref={scene} className="planet-scene" data-climate={planet.climate}>
+      {!inside && planet.isStarter &&
+        usedTiles < planet.tiles &&
+        !selectedCard &&
+        !notice &&
+        !planet.buildings.some((b) => b.key === 'mine') && (
+          <p role="note" data-testid="first-steps-hint" className="planet-first-steps">
+            {t.planet.firstStepsHint}
+          </p>
+        )}
       <div className="planet-stage" data-inside={inside && (room.folded ? 'folded' : 'open')}>
         <ColonyBoard
           drives={drives}
@@ -772,15 +784,6 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           </section>
         )}
 
-        {planet.isStarter &&
-          usedTiles < planet.tiles &&
-          !selectedCard &&
-          !notice &&
-          !planet.buildings.some((b) => b.key === 'mine') && (
-            <p role="note" data-testid="first-steps-hint" className="planet-placement-hint">
-              {t.planet.firstStepsHint}
-            </p>
-          )}
         {selectedCard && !notice && (
           <PlacementHint building={selectedCard.building} onCancel={() => setSelectedCard(null)} />
         )}

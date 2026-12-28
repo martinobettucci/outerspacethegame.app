@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
+<!-- @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
@@ -12365,3 +12366,28 @@ calls only at worlds. No world lies on the 218.5 pc between Velix and Rysh,
 and a full small tank carries the loaded ship about 150 pc. The career now
 fits the larger tank, tops it up from a probe beside the port before the
 party boards, then crosses in one leg.
+
+## 2026-12-28 — The first reading on a phone (O6.90)
+
+The phone keeps the scaled bridge. A window that gives the game only
+390 CSS pixels has room for one column beside the rail. Fleet and Defense
+wrap the groups of keys, readings and names. The damage table scrolls in
+its own frame. The battle watch gives the selected gun's ammunition
+above the map. The wheel still zooms the map.
+
+First steps has a row above the picture. In a narrow window the player
+returns to the map after choosing a recipe. The opening camera fits the dome,
+plots and piers below the measured heading. A point between the struts
+can select the pier deck. The stage and the share built follow the building
+name. The resource ledger uses the width of its own panel. Work accounts
+read to the kilo and name smaller positive amounts in words. The store
+and the clocks keep their precision.
+
+Each of the seven findings has a failing test before the change. The three
+bare engines now have names in both languages. The panel test advances
+the clock at ×1 and ×3600. The framing tests cover natural and artificial
+worlds from one plot to twenty-four, with pointer and touch after a resize.
+
+The coordinator still has to run the integration tests at both speeds and
+visit the six views of `phoneFit`, then check `buildStages`, `onePad`,
+`garrisonAmmo` and `crusaderDeck`. The six visual entries await the pictures.

@@ -1,4 +1,28 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
+import { KG_PER_TONNE, localeFor, type Language } from '@atg/shared';
+
+const tonnes = (lang: Language) => new Intl.NumberFormat(localeFor(lang), { maximumFractionDigits: 3 });
+const amounts = { en: tonnes('en'), fr: tonnes('fr') };
+
+/** Read the account to a kilo. A quote never understates a need or overstates
+ * a store. The work, its progress and its refund keep their exact grams. */
+export function workMass(tons: number, lang: Language, side: 'reading' | 'price' | 'stock' = 'reading') {
+  if (!Number.isFinite(tons)) return '—';
+  if (tons > 0 && tons < 1 / KG_PER_TONNE) return lang === 'fr' ? 'moins de 1\u00a0kg' : 'less than 1\u00a0kg';
+  // Reserving stock or adding lines can leave an integral number of
+  // kilos a few floating point steps either side of the boundary.
+  let shown = tons;
+  if (side !== 'reading') {
+    const kg = tons * KG_PER_TONNE;
+    const nearest = Math.round(kg);
+    const exact = Math.abs(kg - nearest) <= 4 * Number.EPSILON * Math.abs(kg);
+    const whole = exact ? nearest : side === 'price' ? Math.ceil(kg) : Math.floor(kg);
+    shown = whole / KG_PER_TONNE;
+  }
+  return amounts[lang].format(shown) + '\u00a0T';
+}
+
 /** Words of the works that take their goods as they go. */
 const en = {
   price: 'Taken while it is built',
