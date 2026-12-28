@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -22,7 +23,7 @@ import { formatPeople, formatWatch } from '../i18n/displayUnits';
 import { durationPair } from '../hooks/durations';
 import { industryLabels } from '../i18n/industryLabels';
 import { routeValue } from '../i18n/issuedNames';
-import { livingAges } from '../components/ForgedReading';
+import { flowLines, PeopleFlow } from '../components/PeopleFlow';
 import { peopleLabels } from '../i18n/peopleLabels';
 import { CabinSupplies } from './CabinSupplies';
 import { useState, useEffect, useRef } from 'react';
@@ -181,8 +182,6 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
   const stale = world.x !== from.x || world.y !== from.y;
   const deploying = review?.kind === 'deploy' ? review.order : null;
   const crew = deploying?.residents ?? cabins.residents;
-  const forged = cabins.peoples.forged;
-  const ages = livingAges(crew, forged);
   const manifestChanged = !!deploying && !sameCabin(crew, cabins.residents);
   const obstacle: ProjectNotice | null = trip
     ? null
@@ -431,15 +430,12 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
                     placeholder={legends.newColony}
                   />
                 </label>
+                <PeopleFlow lang={lang} lines={flowLines(cabins.peoples)} label={peopleLabels[lang].travellers} />
                 <dl className="orbit-inventory">
-                  <dt>{forged.actives + forged.seniors > 0 && peopleLabels[lang].chassis.ages + ' · '}{legends.childrenActivesSeniors}</dt>
-                  <dd>
-                    {formatPeople(lang, ages.children)} · {formatPeople(lang, ages.actives)} · {formatPeople(lang, ages.seniors)}
-                  </dd>
                   <dt>{legends.driveCells}</dt>
                   <dd>{format(lasts.drive)} T · {legends.daysUnderWay(format(lasts.course))}</dd>
                 </dl>
-                <CabinSupplies forged={forged} lines={lasts.peoples} lang={lang} duration={(days) => inDays(Math.floor(days))} />
+                <CabinSupplies lines={lasts.peoples} lang={lang} duration={(days) => inDays(Math.floor(days))} />
                 <dl className="orbit-inventory">
                   <dt>{legends.fromYard(world.name)}</dt>
                   <dd>{ok ? format(Math.round(pc * 10) / 10) + ' pc' : '—'}</dd>

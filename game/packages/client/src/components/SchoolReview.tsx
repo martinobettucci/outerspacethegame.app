@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 import { DueTime } from './DueTime';
@@ -15,22 +16,6 @@ import { resourceName } from '../i18n/terms';
 import { percentText, tradeLabels } from '../i18n/tradeLabels';
 import { massOf } from '../watch/supplyScale';
 import { ResourceIcon } from './InventoryVisuals';
-
-/** Only the finite part already included in the dates, in the same units
- * as the order. The ledger displays the separate, instantaneous flow. */
-export function SchoolForecast({ planet, lang }: { planet: PlanetDetail; lang: 'en' | 'fr' }) {
-  const bill = planet.table?.training?.charged;
-  const goods = (Object.keys(bill ?? {}) as ResourceId[]).filter(good => (bill?.[good] ?? 0) > 0);
-  if (!bill || !goods.length) return null;
-  return (
-    <p className="ls-window-note trade-forecast" data-testid="school-forecast">
-      <strong>{tradeLabels[lang].forecast}</strong>
-      {goods.map(good => <span key={good}>
-        <ResourceIcon resource={good} size={16} decorative /> {resourceName(lang, good)} <b>{massOf(bill[good]!, lang)}</b>
-      </span>)}
-    </p>
-  );
-}
 
 const lack = (goods: ResourceId[]) =>
   goods.includes('fuel_cells') ? goods.some(isFood) ? 'both' : 'cells' : 'food';
@@ -70,6 +55,7 @@ export function SchoolReview({ planet, plan, housed, draft, compact }: ReviewPro
     : !plan.people ? plan.goal ? words.complete : words.nobody
     : firstWait ? words.wait[lack(stop.goods)] : words.next;
   const goods = [...new Set([...Object.keys(plan.daily), ...Object.keys(plan.total)])] as ResourceId[];
+  const partly = (good: ResourceId) => (plan.charged[good] ?? 0) > 0 && massOf(plan.charged[good] ?? 0, lang) !== massOf(plan.total[good] ?? 0, lang);
   const warning = !housed || !!waiting || (!work && !!firstWait);
   return (
     <section className="trade-review" data-testid={draft ? 'trade-draft' : 'trade-order'}>
@@ -89,6 +75,9 @@ export function SchoolReview({ planet, plan, housed, draft, compact }: ReviewPro
               <dt><ResourceIcon resource={good} size={16} decorative /> {resourceName(lang, good)}</dt>
               <dd>{words.daily} <strong>{massOf(plan.daily[good] ?? 0, lang)}</strong></dd>
               <dd>{words.total} <strong>{massOf(plan.total[good] ?? 0, lang)}</strong></dd>
+              {/* The supply dates count what the store can pay. That part is said only when it is not the whole bill. */}
+              {!draft && partly(good) && <dd data-testid="school-counted">{words.forecast}{' '}
+                <strong>{massOf(plan.charged[good] ?? 0, lang)}</strong></dd>}
             </div>
           ))}
         </dl>

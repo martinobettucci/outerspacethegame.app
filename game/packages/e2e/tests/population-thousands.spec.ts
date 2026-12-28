@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -12,7 +14,7 @@ import { registerSovereign, shot } from './lib.js';
 
 const runId = Date.now().toString(36);
 /** A head count in thousands, or a bare zero. */
-const HEADS = /^(0|\d{1,3}([,\u202f]\d{3})*k)$/;
+const HEADS = /^(0|\d{1,3}([,\u202f]\d{3})*([.,]\d{1,3})?k)$/;
 
 test('population is written in thousands and served unchanged', async ({ page }) => {
   test.setTimeout(120_000);
@@ -42,14 +44,14 @@ test('population is written in thousands and served unchanged', async ({ page })
   await page.getByRole('button', { name: 'Planet stats' }).click();
   const stats = page.getByRole('dialog', { name: 'Planet stats' });
   await stats.getByRole('tab', { name: 'Population' }).click();
-  await expect(stats.locator('.ls-stat-tile__value').first()).toHaveText(HEADS);
-  await expect(stats.locator('.ls-stat-tile__meta').first()).toContainText(people(world.popCap, 'en'));
-  for (const row of await stats.locator('.ls-pyramid__row strong').allInnerTexts()) {
-    expect(row).toMatch(HEADS);
-  }
+  await expect(stats.locator('.residents-total')).toHaveText(/^\d[\d,]*k of \d[\d,]*k$/);
+  await expect(stats.locator('.residents-total')).toContainText(`of ${people(world.popCap, 'en')}`);
+  const ages = await stats.getByTestId('residents').locator('.people-flow__box b').allInnerTexts();
+  expect(ages).toHaveLength(8);
+  for (const age of ages) expect(age).toMatch(HEADS);
   await shot(page, 'thousands-02-statistics');
   await stats.getByRole('tab', { name: 'Work' }).click();
-  await expect(stats.getByTestId('employment-stats')).toContainText(/(0|\d+k) \/ \d+k/);
+  for (const part of await stats.getByTestId('adults-bar').locator('b').allInnerTexts()) expect(part).toMatch(HEADS);
   await page.keyboard.press('Escape');
 
   await rail.getByRole('button', { name: 'Codex' }).click();
@@ -68,7 +70,7 @@ test('population is written in thousands and served unchanged', async ({ page })
   await page.getByRole('button', { name: 'Bilan planétaire' }).click();
   const bilan = page.getByRole('dialog', { name: 'Bilan planétaire' });
   await bilan.getByRole('tab', { name: 'Population' }).click();
-  await expect(bilan.locator('.ls-stat-tile__value').first()).toHaveText(HEADS);
+  await expect(bilan.locator('.residents-total')).toHaveText(/^\d[\d\u202f]*k sur \d[\d\u202f]*k$/);
   await shot(page, 'thousands-04-statistics-fr');
 
   // The reading changed nothing that the server holds.

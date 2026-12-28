@@ -1,8 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §§14.5, 14.129 | docs/MANUAL_PLAN.md §§5/10.111 */
 /**
  * A new colony builds a mine, then reads what makes and what uses its resources:
- * three tabs by keyboard, rows that open, the same figures in the supplies, and
+ * four tabs by keyboard, rows that open, the same figures in the supplies, and
  * nothing for another captain by direct request.
  */
 import { expect, test } from '@playwright/test';
@@ -40,7 +44,7 @@ test('the resources of a colony, their sources and their uses', async ({ page, b
   await page.getByRole('button', { name: 'Planet stats' }).click();
   const stats = page.getByRole('dialog', { name: 'Planet stats' });
   const tabs = stats.getByRole('tab'), rows = stats.locator('.ledger-row');
-  await expect(tabs).toHaveText([/Resources/, /Population/, /Work/]);
+  await expect(tabs).toHaveText([/Population/, /Work/, /Industry/, /Resources/]);
   await expect(rows.first()).toBeInViewport({ ratio: 0.99 });
   await expect(stats.getByTestId('survival-alarms')).toBeInViewport();
   await shot(page, 'ledger-01-resources');
@@ -60,9 +64,9 @@ test('the resources of a colony, their sources and their uses', async ({ page, b
   await shot(page, 'ledger-02-open');
 
   // One stop for the Tab key, arrows, Home and End.
-  await tabs.first().focus();
-  for (const [key, index, block] of [['ArrowLeft', 2, 'employment-stats'], ['ArrowLeft', 1, 'population-pyramid'], ['End', 2, 'employment-stats'],
-    ['ArrowRight', 0, 'net-production'], ['ArrowRight', 1, 'colony-peoples'], ['Home', 0, 'net-production']] as const) {
+  await tabs.last().focus();
+  for (const [key, index, block] of [['ArrowLeft', 2, 'industry'], ['ArrowLeft', 1, 'work-adults'], ['Home', 0, 'residents'],
+    ['ArrowLeft', 3, 'net-production'], ['ArrowRight', 0, 'needs'], ['End', 3, 'net-production']] as const) {
     await page.keyboard.press(key);
     await expect(tabs.nth(index)).toBeFocused();
     await expect(tabs.nth(index)).toHaveAttribute('aria-selected', 'true');

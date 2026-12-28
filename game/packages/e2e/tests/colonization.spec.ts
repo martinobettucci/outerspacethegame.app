@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
 /** @verifies docs/BACKLOG.md#O6-72 | docs/GAME_BOOK.md §19 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §11 | docs/FLIGHT.md §7 | docs/DESIGN_SYSTEM_APP.md §14.104 */
@@ -23,6 +25,7 @@ import { expect, test } from '@playwright/test';
 import { foundingGovernors, peopleCounts, peoplesByNumber, settlerLosses, settlerTripRisk, type People, type PlanetSize, type Rarity, type Residents } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
+import { partyTotal } from '../proof/statsTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -227,12 +230,10 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await arkPanel.getByRole('button', { name: 'Embark', exact: true }).click();
   await expect(page.locator('.galaxy-notice')).toContainText('Settlers transferred.')
   await expect(arkPanel).toContainText('300k/800k')
-  await expect(
-    arkPanel.getByRole('group', {
-      name: 'Manifest by age: C 60k, A 180k, S 60k',
-    }),
-  ).toBeVisible();
-  await expect(arkPanel.getByRole('list', { name: 'Who travels' }).getByRole('listitem')).toHaveCount(3);
+  // One line for each people, and together everyone aboard.
+  const party = arkPanel.getByRole('list', { name: 'Who travels' });
+  await expect(party.locator('[data-people]')).toHaveCount(3);
+  expect(await partyTotal(party)).toBeCloseTo(300, 1);
   await shot(page, 'col-02-ark-ready');
   // The same choice in French, then on small screens: nothing leaves the panel.
   const speak = async (lang: 'Français' | 'English') => {
@@ -527,11 +528,9 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   const phoenixPanel = page.getByRole('complementary', { name: phoenixName });
   await expect(phoenixPanel).toBeVisible();
   await openTab(phoenixPanel, 'Cabin');
-  await expect(
-    phoenixPanel.getByRole('group', {
-      name: 'Manifest by age: C 40k, A 120k, S 40k',
-    }),
-  ).toBeVisible();
+  const settlers = phoenixPanel.getByRole('list', { name: 'Who travels' });
+  await expect(settlers).toBeVisible();
+  expect(await partyTotal(settlers)).toBeCloseTo(200, 1);
   await shot(page, 'col-06-extinct-recolonization-ready');
   await phoenixPanel.getByRole('button', { name: 'Colonize', exact: true }).click();
   await page.getByRole('button',{name:'Confirm establishment'}).click()

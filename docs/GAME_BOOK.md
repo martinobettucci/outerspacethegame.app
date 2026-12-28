@@ -403,7 +403,7 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   new once the world is settled again.
 - **Population is three ages** — children, actives, seniors — aging on
   fixed epochs; only actives work; children and seniors eat smaller
-  rations but produce nothing. The pyramid is public on the stats page.
+  rations but produce nothing. The ages of each people are on the stats page.
 - **The solar field and wind turbine employ nobody.** One of each per world, on a plot, supplies a few fuel cells without crystals. Sunlight over the day and the current sky govern the field. Wind governs the turbine, which needs a world with weather. The pair supplements the store and helps pay a small garrison (DESIGN_GUIDE §§6.1–6.3).
 - **Artificial land employs nobody.** One per world, on the shore and outside the plots. Each level opens one more plot, up to one, two or three by the size of the world. It uses fuel cells every day. Without them the buildings on its plots stop and lose nothing. Poison worlds and artificial worlds cannot have it (DESIGN_GUIDE §6.4).
 - **Other buildings employ.** A building's optimal staffing **scales with
@@ -459,10 +459,10 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   good telescopes read a world's deaths and exoduses by category, so a
   sovereign's conduct is legible to the neighbourhood.
 - **Required UI:** viewing a resource/unit shows its exact curve and
-  current position. Each planet's **stats page** lists every unit with its
-  efficiency, the demographic pyramid, employment and unemployment rates,
-  illness, natality factors, and the projected dry date of every survival
-  stock.
+  current position. Each planet's **stats page** lists every building with
+  its goods, its crew, its service level and what holds it back, the ages of
+  each people, what the adults do, illness, natality factors, and the
+  projected dry date of every survival stock that runs out.
 
 ---
 

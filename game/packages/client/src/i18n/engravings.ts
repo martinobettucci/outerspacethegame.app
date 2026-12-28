@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 import type { Language } from './terms';
 
 /** Words cut into the canvas instruments. A canvas has no text node, so each
  * face receives its language and reads its plates here. */
 const en = {
-  census: { remaining: 'REMAINING', travelling: 'TRAVELLING', ages: ['YOUNG', 'ADULT', 'ELDER'], empty: 'EMPTY', occupied: 'OCCUPIED' },
+  census: { remaining: 'REMAINING', travelling: 'TRAVELLING', threshold: 'THRESHOLD', ages: ['YOUNG', 'ADULT', 'ELDER'], empty: 'EMPTY', occupied: 'OCCUPIED' },
   life: { food: 'FOOD', water: 'WATER', air: 'AIR', days: 'DAYS', low: 'LOW', crit: 'CRIT', fault: 'FAULT' },
   drive: {
     title: 'CELL DRIVE', aboard: 'ABOARD', required: 'REQUIRED', transit: 'TRANSIT', hours: 'HRS', standby: 'STBY',
@@ -20,7 +21,7 @@ const en = {
   meter: { peak: 'PEAK', over: 'OVER' },
 };
 const fr: typeof en = {
-  census: { remaining: 'RESTENT', travelling: 'EMBARQUENT', ages: ['JEUNE', 'ACTIF', 'AÎNÉ'], empty: 'VIDE', occupied: 'HABITÉ' },
+  census: { remaining: 'RESTENT', travelling: 'EMBARQUENT', threshold: 'SEUIL', ages: ['JEUNE', 'ACTIF', 'AÎNÉ'], empty: 'VIDE', occupied: 'HABITÉ' },
   life: { food: 'VIVRES', water: 'EAU', air: 'AIR', days: 'JOURS', low: 'BAS', crit: 'CRIT.', fault: 'PANNE' },
   drive: {
     title: 'PROPULSION', aboard: 'À BORD', required: 'REQUIS', transit: 'TRAJET', hours: 'H', standby: 'VEILLE',

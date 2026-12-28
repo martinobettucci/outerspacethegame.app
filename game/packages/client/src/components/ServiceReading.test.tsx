@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
@@ -121,5 +123,7 @@ it.each(['en', 'fr'] as const)('shows which people have children at the housing 
   const html = renderToStaticMarkup(<LanguageScope lang={lang}>
     <ServiceReading building={block} world={{ size: 's', buildings: [block], ageForecast }} />
   </LanguageScope>).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-  expect(html).toMatch(lang === 'fr' ? /Humains 0,5k.*Vess 0,2k.*Forgés 0/ : /Humans 0.5k.*Vess 0.2k.*Forged 0/);
+  // The Forged are built: they have no births to show.
+  expect(html).not.toMatch(/Forged|Forgés/);
+  expect(html).toMatch(lang === 'fr' ? /Humains[^·]* 0,5k.*Vess[^·]* 0,2k/ : /Humans[^·]* 0\.5k.*Vess[^·]* 0\.2k/);
 });

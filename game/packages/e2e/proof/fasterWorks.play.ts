@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** Fresh crews career, ×1. One language and view per visit. A separate
@@ -254,11 +256,11 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       expect(new Set(labels).size).toBe(3);
       await press(button(page, say('Planet stats', 'Bilan planétaire')));
       const stats = page.getByRole('dialog', { name: say('Planet stats', 'Bilan planétaire') });
-      await press(stats.getByRole('tab', { name: 'Population' }));
-      const count = stats.locator('[data-panel="population"]').getByTestId('on-works');
-      await expect(count.locator('dd')).toHaveText(WORK_CREWS[0] + 'k');
+      await press(stats.getByRole('tab', { name: say('Work', 'Travail') }));
+      const count = stats.getByTestId('adults-bar').locator('[data-part="works"]');
+      await expect(count.locator('b')).toHaveText(WORK_CREWS[0] + 'k');
       await wheelTo(count);
-      await shot('11-population');
+      await shot('11-work');
       await page.keyboard.press('Escape');
       await expect(stats).toHaveCount(0);
       expect(errors).toEqual([]);

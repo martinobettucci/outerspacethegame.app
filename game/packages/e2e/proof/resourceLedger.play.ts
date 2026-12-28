@@ -1,8 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.5, 14.129 | docs/MANUAL_PLAN.md §§5/10.111 */
 /**
  * The owner of a developed colony opens its statistics, reads what makes and what
- * uses each resource, goes through the three tabs, then finds the same figures in
+ * uses each resource, goes through the four tabs, then finds the same figures in
  * the supplies of the colony panel. From the home page, with the mouse, the wheel
  * and the keyboard only, or a finger on a phone. Both languages, three screens.
  * Career: "damage battery", at the same TIME_SCALE.
@@ -10,13 +14,14 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { aboard } from './channelSteps';
 import { LANGUAGES, VIEWS, wheelIn } from './views';
+import { readTabs } from './statsTabs';
 import { tabTo } from './tabTo';
 import { wheelTo } from './wheelTo';
 
 const WORDS = {
-  en: { planets: 'Planets', stats: 'Planet stats', tabs: ['Resources', 'Population', 'Work'],  monitor: 'Stock inspection',
+  en: { planets: 'Planets', stats: 'Planet stats', tabs: ['Population', 'Work', 'Industry', 'Resources'], monitor: 'Stock inspection',
     chapter: 'Efficiency & employment', passage: /^Some goods leave in one payment a day/ },
-  fr: { planets: 'Planètes', stats: 'Bilan planétaire', tabs: ['Ressources', 'Population', 'Travail'],  monitor: 'Inspection des stocks',
+  fr: { planets: 'Planètes', stats: 'Bilan planétaire', tabs: ['Population', 'Travail', 'Industrie', 'Ressources'], monitor: 'Inspection des stocks',
     chapter: 'Salle des opérations', passage: /^Certains biens partent en un seul paiement/ },
 } as const;
 
@@ -48,7 +53,7 @@ async function read(page: Page, info: TestInfo, view: string, lang: (typeof LANG
   const stats = page.getByRole('dialog', { name: words.stats }), glass = stats.locator('.hw-window__glass');
   const tabs = stats.getByRole('tab');
   await expect(tabs).toHaveText(words.tabs.map((name) => new RegExp(name)));
-  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+  await expect(tabs.last()).toHaveAttribute('aria-selected', 'true');
 
   // The first resources are in sight before any scroll, those that lose the most ahead.
   const rows = stats.locator('.ledger-row');
@@ -90,22 +95,28 @@ async function read(page: Page, info: TestInfo, view: string, lang: (typeof LANG
     await expect(row).toHaveAttribute('aria-expanded', 'false');
   }
   await wheelIn(glass, stats.locator('.ledger-still li').first());
-  await expect(tabs.first()).toBeInViewport({ ratio: 0.99 });
+  await expect(tabs.last()).toBeInViewport({ ratio: 0.99 });
   await shot('3-still');
 
   // One stop for the Tab key: the arrows move and open.
-  await tabTo(tabs.first());
+  await tabTo(tabs.last());
   await page.keyboard.press('ArrowRight');
-  await expect(tabs.nth(1)).toBeFocused();
+  await expect(tabs.first()).toBeFocused();
   // Opened from far down the page, a tab still starts at its first line.
-  await expect(stats.getByTestId('population-pyramid')).toBeVisible();
-  await expect(stats.locator('.ls-stat-tile__value').first()).toBeInViewport({ ratio: 0.99 });
+  await expect(stats.getByTestId('residents')).toBeVisible();
+  await expect(stats.locator('.residents-total')).toBeInViewport({ ratio: 0.99 });
   await expect(rows.first()).toBeHidden();
   await shot('4-population');
-  await page.keyboard.press('End');
-  await expect(stats.getByTestId('employment-stats')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(stats.getByTestId('work-adults')).toBeVisible();
   await shot('5-work');
-  await press(tabs.first());
+  await page.keyboard.press('ArrowRight');
+  await expect(stats.getByTestId('industry').locator('[data-site]').first()).toBeVisible();
+  await shot('6-industry');
+  await page.keyboard.press('End');
+  await expect(tabs.last()).toBeFocused();
+  await readTabs(stats, press, shot);
+  await press(tabs.last());
   await expect(rows.first()).toBeVisible();
   const side = await stats.evaluate((node) => [...node.querySelectorAll('.hw-window__glass, .ledger-row, .ledger-breakdown')].filter((n) => n.scrollWidth > n.clientWidth + 1).length);
   expect(side, 'nothing overflows sideways').toBe(0);

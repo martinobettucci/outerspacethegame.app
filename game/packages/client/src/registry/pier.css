@@ -181,19 +181,11 @@ label.pier-hull::after {
 
 /* Readings */
 
-.pier-cohorts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.pier-cell dt,
 .pier-reading dt {
   color: var(--pier-dim);
   font-size: 0.8125rem;
 }
 
-.pier-cell dd,
 .pier-reading dd {
   font-variant-numeric: tabular-nums;
   font-weight: 600;

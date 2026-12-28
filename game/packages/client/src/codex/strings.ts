@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §§5, 10.158 */
@@ -238,7 +240,7 @@ export const codexEn = {
       'Idle citizens are dangerous. Unemployment beyond a small tolerance, once a short grace period has passed, begins to kill people — so expansion (more buildings, more worlds, or letting people leave) is the rational response to a crowded, under-employed colony.',
     ledger: (upkeep: string) => [
       'On a narrow screen, look for Used above the amount consumed each day. Open the resource to see who takes it.',
-      'Planet stats opens on Resources, with the survival alarms above. Each alarm gives the stock of its reserve and its change in a day. An alarm says stable only when its reserve has no stock-out ahead, and never while an empty reserve leaves people short. A stock-out date without a date of loss means that nobody is lost when that store empties: another supply still feeds them, or those who use it can wait. Two more tabs show Population and Work. Each row gives what is in store, what is made and used in a day, and the balance. The resources that lose the most come first. Those with no movement follow, with what is left of them.',
+      'Planet stats opens on Resources. Above the tabs, one line stands for each supply that will run out: how long is left and who suffers. When nobody is lost, another supply still feeds them, or those who use it can wait. No line means that nothing is running out. Three more tabs show Population, Work and Industry. Work follows people only: what every adult does, where they work, and the adults of the coming days against your posts. Industry gives each building one row: what it takes and gives in a day, its crew, and its service level, from zero to all that its level can give. A word names what holds it back first. Select a row to open that building. In Resources, each row gives what is in store, what is made and used in a day, and the balance. The resources that lose the most come first. Those with no movement follow, with what is left of them.',
       'Open a row to see where the figures come from: each building with its recipe, each people, your ships above the world and the repairs in port. The lines add up to the balance. A building that has stopped stays in the list with the reason. Select a resource under Supplies to read the same lines.',
       `Some goods leave in one payment a day, and the balance does not include them. The row says how much. The workshop pays for the day’s work, and each ground unit on duty takes ${upkeep} of fuel cells. Keep enough in store for them.`,
     ],
@@ -249,7 +251,7 @@ export const codexEn = {
     exactIntro: 'Where the curve sits:',
     exactPeak: 'Output peaks at this fraction of a building’s optimal staffing.',
     noTeam:
-      'No team · output zero. On the map, point at a building to read what stops it. Look for the building in the World index, then open Work in Planet stats. When nobody works a recipe, the plant stops, goes dark and falls silent. It takes no materials. A farm stops every enabled food at once. Check the food, water and oxygen alarms. If supplies will run out, send a delivery before the date shown.',
+      'No team · output zero. On the map, point at a building to read what stops it. Look for the building in the World index, then open Industry in Planet stats. When nobody works a recipe, the plant stops, goes dark and falls silent. It takes no materials. A farm stops every enabled food at once. Look above the tabs for the food, water and oxygen that will run out, and send a delivery in time.',
     returnTeam:
       'If nobody is free, release workers elsewhere or bring settlers. Open the building, move Workforce up and compare what the shift will make and use with today’s figures. A suggested team is an example. Select Apply to give the order. The first worker brings back the curve. Pupils keep their jobs and return after class. Bring water and fuel cells to wake the Forged on standby. What you have made stays in store. Paid orders keep their own clocks.',
     exactEmpty: 'Industry with nobody at work.',
@@ -282,7 +284,7 @@ export const codexEn = {
     powerWind: 'The turbine gives the share of full power shown by the wind. A storm can drive it almost to full power while the field loses most of its light. An artificial world has no wind, so you cannot build a turbine there.',
     powerUse: (cost: string) =>
       `Before placing, compare the present daily rate with the average over the coming game day. One deployed unit needs ${cost} cells per day. Units shows how much of that upkeep the average can cover. A store carries good hours into bad ones. A larger garrison needs a refinery and crystals.`,
-    powerStop: 'Open the building to compare levels, stop it or start it again. A full store, works or a sealed world stop production. The bulletin holds the current settings and storage conditions fixed. Planet stats shows each source in the fuel cell ledger.',
+    powerStop: 'Open the building to compare levels, stop it or start it again. A full store, works or a sealed world stop production. The bulletin holds the current settings and storage conditions fixed. In Planet stats, Industry gives its service level and Resources its fuel cells.',
     powerPeak: 'Full output in cells per game day, for either building',
     powerStudy: 'Study',
     powerPrice: 'Minerals in tonnes',

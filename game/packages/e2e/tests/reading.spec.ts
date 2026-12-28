@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.55, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
@@ -141,7 +145,7 @@ for (const size of SIZES) {
       await shot(page, tag + '02-placement');
       await page.keyboard.press('Escape');
 
-      // 2, 3. The ledger: a warning triangle only for a warning, whole residents.
+      // 2, 3. The ledger: only what will run out above the tabs, whole residents.
       const ledgerName = fr ? 'Bilan planétaire' : 'Planet stats';
       const world = await detail();
       const readLedger = async () => {
@@ -151,21 +155,19 @@ for (const size of SIZES) {
         return dialog;
       };
       let ledger = await readLedger();
-      for (const alert of await ledger.locator('.ls-survival-alert').all()) {
-        const calm = (await alert.getAttribute('data-tone')) === 'success';
-        await expect.soft(alert.locator('.lucide-triangle-alert, .lucide-alert-triangle'), at('reserve sign'))
-          .toHaveCount(calm ? 0 : 1);
-      }
+      // A line above the tabs is always a shortage: how long is left, or that nothing is.
+      for (const time of await ledger.locator('.shortages__time').allInnerTexts())
+        expect.soft(time.trim(), at('time left')).toMatch(fr ? /^Reste |^Réserve vide$/ : / left$/);
       await mass('ledger');
       await ledger.getByRole('tab', { name: 'Population' }).click();
-      const residents = ledger.locator('.ls-stat-tile__value').first();
-      expect.soft(await residents.innerText(), at('residents')).toMatch(/^\d+k$/);
-      expect.soft(Math.abs(parseInt(await residents.innerText(), 10) - world.population)).toBeLessThan(5);
-      for (const row of await ledger.locator('.ls-pyramid__row strong').allInnerTexts()) {
-        expect.soft(row, at('age group')).toMatch(/^(0|\d+k)$/);
+      const residents = await ledger.locator('.residents-total').innerText();
+      expect.soft(residents, at('residents')).toMatch(fr ? /^\d+k sur \d+k$/ : /^\d+k of \d+k$/);
+      expect.soft(Math.abs(parseInt(residents, 10) - world.population)).toBeLessThan(5);
+      for (const age of await ledger.getByTestId('residents').locator('.people-flow__box b').allInnerTexts()) {
+        expect.soft(age, at('age group')).toMatch(/^(0|\d+([.,]\d{1,3})?k)$/);
       }
       await mass('ledger residents');
-      for (const stamp of await ledger.locator('.ls-survival-alert__body > span').allInnerTexts()) {
+      for (const stamp of await ledger.locator('.shortages__who').allInnerTexts()) {
         if (/\d{1,2}:\d{2}/.test(stamp)) expect.soft(stamp, at('reserve date')).toMatch(DATED);
       }
       await shot(page, tag + '03-ledger');
@@ -177,12 +179,15 @@ for (const size of SIZES) {
       await open();
       ledger = await readLedger();
       await ledger.getByRole('tab', { name: fr ? 'Travail' : 'Work' }).click();
-      const employment = ledger.getByTestId('employment-stats');
-      await expect(employment).toContainText(/^.*0 \//m);
+      const employment = ledger.getByTestId('work-adults');
+      await expect(employment.locator('[data-part="posts"]')).toHaveCount(0);
       await expect.soft(employment, at('empty shift')).not.toContainText(/70[.,]0/);
-      await expect.soft(employment, at('empty shift')).toContainText(fr ? 'Aucune équipe en activité' : 'No active shifts');
       await employment.scrollIntoViewIfNeeded();
       await shot(page, tag + '04-empty-shift');
+      await ledger.getByRole('tab', { name: 'Population' }).click();
+      const births = ledger.getByTestId('births-health');
+      await expect.soft(births, at('empty shift')).toContainText(fr ? 'Personne au travail' : 'Nobody at work');
+      await expect.soft(births, at('empty shift')).not.toContainText(/70[.,]0/);
       await page.keyboard.press('Escape');
 
       // 1. Four jobs, a two-row window, and a control that says and shows the rest.

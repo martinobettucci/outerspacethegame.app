@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -241,7 +243,15 @@ for (const [view, options] of VIEWS) test.describe(view + ' power', () => {
       const title = fr ? 'Bilan planétaire' : 'Planet stats';
       await press(page.getByRole('button', { name: title, exact: true }));
       const stats = page.getByRole('dialog', { name: title, exact: true });
-      for (const key of GENERATOR_KEYS) await read(stats.locator('.sky-machine [data-output="' + key + '"] td'), level);
+      await press(stats.getByRole('tab', { name: fr ? 'Industrie' : 'Industry', exact: true }));
+      for (const key of GENERATOR_KEYS) {
+        const row = stats.locator('[data-site][data-building="' + key + '"]');
+        await expect(row).toHaveCount(1);
+        await expect(row.locator('.industry-gives')).toContainText(new RegExp(resourceName(lang, 'fuel_cells') + '.*[1-9]', 'i'));
+        await expect(row.locator('.industry-level b')).toHaveText(/^\d+\s*%$/);
+      }
+      await shot(page, info, tag + 'industry');
+      await press(stats.getByRole('tab', { name: fr ? 'Ressources' : 'Resources', exact: true }));
       const fuel = stats.locator('li[data-resource=fuel_cells]');
       await press(fuel.locator('.ledger-row'));
       const lines = fuel.getByTestId('resource-breakdown').locator('[data-source=building]');

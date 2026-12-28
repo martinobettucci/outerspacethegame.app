@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_SYSTEM_APP.md §14.104 */
@@ -10,6 +12,7 @@
 import { expect, test, type Page, type Locator } from '@playwright/test';
 import { people } from '@atg/shared';
 import { openTab } from './shipTabs';
+import { partyOf, partyTotal } from './statsTabs';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 /** A head count as the screen writes it, and back to the simulation's number. */
@@ -122,14 +125,12 @@ test('Protect residual residents or review and commit the last sailing from Drax
   await shot('02-last-seat');
   await leave.click();
   await expect(ledger).toContainText('Leave Draxath unclaimed?');
-  const receipt = /(\b0|\d[\d,]*k) children · (\b0|\d[\d,]*k) working adults · (\b0|\d[\d,]*k) seniors/;
-  await expect(ledger).toContainText(receipt);
-  const [children = NaN, adults = NaN, seniors = NaN] = (await ledger.innerText()).match(receipt)!.slice(1).map(count);
-  const split = ledger.getByTestId('forged-split');
-  const forged = await split.count() ? count(await split.locator('.forged-total strong').innerText()) : 0;
-  expect(children + adults + seniors + forged).toBe(lastCount);
-  const manifest = 'C ' + heads(children) + ', A ' + heads(adults) + ', S ' + heads(seniors);
-  console.info('Passenger manifest', lastCount, manifest);
+  // One line for each people, and together everyone who leaves.
+  const party = ledger.getByRole('list', { name: 'Who travels' });
+  await expect(party).toHaveCount(1);
+  expect(await partyTotal(party)).toBeCloseTo(lastCount, 1);
+  const manifest = await partyOf(party);
+  console.info('Passenger list', lastCount, manifest.join(' '));
   await expect(button('Keep the colony', ledger)).toBeFocused();
   // The order is final, so the review names what the settlers take or lack.
   await expect(ledger.getByRole('region', { name: 'Founding supplies' })).toBeInViewport({ ratio: 0.9 });
@@ -149,7 +150,7 @@ test('Protect residual residents or review and commit the last sailing from Drax
   await expect(ledger).toHaveCount(0);
   await expect(home).toHaveCount(0);
   await expect(cabin).toContainText(heads(lastCount) + '/800k');
-  await expect(cabin.getByRole('group', { name: manifest })).toBeVisible();
+  await expect.poll(() => partyOf(cabin.getByRole('list', { name: 'Who travels' }))).toEqual(manifest);
   await expect(slider).toHaveCount(0);
   await shot('04-exodus');
   await reconnect();
@@ -157,7 +158,7 @@ test('Protect residual residents or review and commit the last sailing from Drax
   await command();
   await expect(cabin).toContainText(heads(lastCount) + '/800k');
   await expect(slider).toHaveCount(0);
-  await expect(cabin.getByRole('group', { name: manifest })).toBeVisible();
+  await expect.poll(() => partyOf(cabin.getByRole('list', { name: 'Who travels' }))).toEqual(manifest);
   await shot('05-aboard');
   await key('Escape');
   const index = page.getByLabel('Galaxy contact index');

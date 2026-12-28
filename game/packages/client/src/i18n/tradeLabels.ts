@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM_APP.md §14.146 | docs/DESIGN_GUIDE.md §4.4 | docs/MANUAL_PLAN.md §10.117 */
 import {
@@ -27,7 +28,7 @@ const en = {
   unhoused: 'No housing in service: the order waits for it. Nobody is trained until then.',
   lastSchool: 'If housing is still out of service at the next count, the class will be lost without a refund.',
   untilCount: 'Enough until the next count.',
-  forecast: 'Training included in the forecast',
+  forecast: 'Counted in the supply dates',
   how: 'Drag a handle or touch a rung. The five shares always make 100%.',
   today: 'Today',
   order: 'Wanted',
@@ -78,7 +79,7 @@ const fr: typeof en = {
   unhoused: 'Aucun logement en service : l’ordre l’attend. Personne n’est formé d’ici là.',
   lastSchool: 'Si les logements restent hors service au prochain décompte, la classe sera perdue sans remboursement.',
   untilCount: 'Les réserves suffisent jusqu’au prochain décompte.',
-  forecast: 'Formation comprise dans les prévisions',
+  forecast: 'Compté dans les échéances',
   how: 'Tirez une poignée ou touchez un cran. Les cinq parts font toujours 100 %.',
   today: 'Aujourd’hui',
   order: 'Voulu',

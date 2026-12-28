@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
@@ -40,6 +41,9 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- **Les statistiques de la planète sont plus claires (O1.107).** Chaque chiffre n’y figure plus qu’une fois. Au-dessus des onglets restent les seules réserves qui vont manquer. Chaque peuple tient sur une ligne, des naissances aux décès, les Forgés comme les autres. Une barre montre ce que font les adultes. La commande de Forgés se passe dans le panneau de l’atelier.
+- **Un onglet Industrie dans les statistiques de la planète (O1.108).** Une ligne par bâtiment : ce qu’il prend et donne en un jour, son équipe, son niveau de service et ce qui le freine. Un clic ouvre le bâtiment. L’onglet Travail ne parle plus que des habitants : ce que fait chaque adulte, où ils travaillent, et combien il en manquera ou il y en aura en trop dans les prochains jours. « Aux travaux » s’appelle maintenant « Équipes de chantier ».
 
 - **La fenêtre des technologies se lit dans une fenêtre étroite (O6.94).** Sous 900 px, les comptes passent sous le titre et le dossier sous la carte.
 

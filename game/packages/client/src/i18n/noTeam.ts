@@ -10,7 +10,6 @@ export const noTeam = {
     shortage: 'Free a worker or bring settlers, then assign a team and select Apply.',
     away: 'Wait for class to end or supply water and fuel cells to wake the Forged.',
     index: 'Open the building to check its team and assign workers.',
-    relief: 'Bring supplies before the reserve runs out.',
     example: (hands: string) => `With a team of ${hands} at full speed`,
   },
   fr: {
@@ -20,7 +19,6 @@ export const noTeam = {
     shortage: 'Libérez du personnel ou faites venir des colons, puis affectez une équipe et choisissez Appliquer.',
     away: 'Attendez la fin du cours ou livrez de l’eau et des piles pour réveiller les Forgés.',
     index: 'Ouvrez le bâtiment pour vérifier son équipe et affecter du personnel.',
-    relief: 'Livrez des provisions avant l’épuisement de la réserve.',
     example: (hands: string) => `Avec une équipe de ${hands} à plein régime`,
   },
 } as const;

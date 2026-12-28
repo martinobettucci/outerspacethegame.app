@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -10,16 +11,14 @@ import { createPortal } from 'react-dom';
 import { ConsentKey } from '../engineering/Gauges';
 import { Instrument } from '../engineering/OrbitalInstruments';
 import { AlertTriangle } from 'lucide-react';
-import type { Pyramid } from '@atg/shared';
-import { formatPeople } from '../i18n/displayUnits';
+import type { Residents } from '@atg/shared';
 import { peopleLabels } from '../i18n/peopleLabels';
-import { ForgedSplit, livingAges, type ChassisCounts } from './ForgedReading';
+import { flowLines, PeopleFlow } from './PeopleFlow';
 import { useDialogFocus } from './useDialogFocus';
 
 export function LastDeparture({
   name,
-  crew,
-  forged,
+  party,
   valid,
   busy,
   cancel,
@@ -27,8 +26,8 @@ export function LastDeparture({
   supplies,
 }: {
   name: string;
-  crew: Pyramid;
-  forged?: ChassisCounts;
+  /** Everyone who leaves, people by people. */
+  party: Residents;
   valid: boolean;
   busy: boolean;
   cancel: () => void;
@@ -36,9 +35,9 @@ export function LastDeparture({
   supplies?: ReactNode;
 }) {
   const lang = usePanelLanguage();
-  const legends = colonyLabels[lang], words = peopleLabels[lang];
-  const ages = livingAges(crew, forged);
-  const hasForged = forged && forged.actives + forged.seniors > 0;
+  const legends = colonyLabels[lang];
+  const { human, vess } = party;
+  const ages = { children: human.children + vess.children, actives: human.actives + vess.actives, seniors: human.seniors + vess.seniors };
   const ref = useDialogFocus(() => {
     if (!busy) cancel();
   });
@@ -62,11 +61,7 @@ export function LastDeparture({
         </header>
         <Instrument kind="evacuation" crew={ages} />
         <div className="project-terms" id="last-departure">
-          <b>
-            {hasForged && words.chassis.ages + ' · '}
-            {formatPeople(lang, ages.children)} {legends.children} {formatPeople(lang, ages.actives)} {legends.workingAdults} {formatPeople(lang, ages.seniors)} {words.ages.seniors.toLowerCase()}
-          </b>
-          {hasForged && <span>{words.names.forged} <ForgedSplit lang={lang} counts={forged} /></span>}
+          <PeopleFlow lang={lang} lines={flowLines(party)} label={peopleLabels[lang].travellers} />
           <span>
             {legends.everyoneWillBoardWithNo}
           </span>

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
@@ -150,10 +152,10 @@ describe('An order aboard before its materials are in the stores', () => {
 });
 
 describe('The census of a Crusader', () => {
-  it.each([['en', 'seniors'], ['fr', 'aînés']] as const)('names the oldest cohort in its own dictionary (%s)', async (lang, word) => {
+  it.each([['en', 'Seniors'], ['fr', 'Seniors']] as const)('names the oldest cohort in its own dictionary (%s)', async (lang, word) => {
     screen = await open(ark({ pop: { children: 1000, actives: 10000, seniors: 3000 } }), lang);
-    const cohorts = screen.all('.carrier-cohorts span').map((s) => s.textContent);
-    expect(cohorts[2]).toBe(`${formatPeople(lang, 3000)} ${word}`);
+    const oldest = screen.find('.carrier-ledger [data-age="seniors"]').textContent;
+    expect(oldest).toBe(`${formatPeople(lang, 3000)} ${word}`);
   });
 });
 
@@ -203,8 +205,7 @@ it.each(['en', 'fr'] as const)('shows worn residents aboard apart from the eligi
     peoples: { human: 32, forged: 54, vess: 0 }, forgedCensus: { actives: 22.3, seniors: 31.7, worn: 0.15 } }), lang);
   const reading = screen.find('.carrier-ledger').textContent;
   expect(reading).toMatch(lang === 'fr'
-    ? /Total 54k.*En service 22,3k.*Usés 31,7k.*0,15k/
-    : /Total 54k.*In service 22.3k.*Worn out 31.7k.*0.15k/);
-  expect(screen.all('.carrier-cohorts span')[2]!.textContent).toContain('10k');
+    ? /Humains 32k.*20k Adultes.*10k Seniors.*Forgés 54k.*22,3k En service.*0,15k s’usent.*31,7k Usés/
+    : /Humans 32k.*20k Adults.*10k Seniors.*Forged 54k.*22\.3k In service.*0\.15k wear out.*31\.7k Worn out/);
   expect(screen.requests).toEqual([]);
 });

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/MANUAL_PLAN.md §10.103 */
@@ -58,7 +60,7 @@ describe('preparing a deployment', () => {
   it('reads the distance, the supplies with their days, and the flight of a ship stationed there', () => {
     const en = text(show('en', { yard: 'slip', fleet: [mule] }));
     expect(en).toContain('From Rysh 10 pc');
-    expect(en).toMatch(/Humans 200k Staple rations 66\.7 T Water 50\.0 T Lasts 250 d in game · /);
+    expect(en).toMatch(/Humans 200k 0 Children 200k Adults 0 Seniors .*Humans Staple rations 66\.7 T Water 50\.0 T Lasts 250 d in game · /);
     expect(en).toMatch(/Drive fuel cells 200 T · 1 d under way/);
     expect(en).toContain('Mule');
     expect(en).toMatch(/Flight time .+ in game · .+ real time/);
@@ -71,14 +73,17 @@ describe('preparing a deployment', () => {
   it('says what each people takes and how long it lasts for that people, in both languages', () => {
     const cabins = passengers(120, 90, 200 + 2);
     const en = text(show('en', { yard: 'slip', orbital: { cabins } }));
-    expect(en).toMatch(/Humans 130k Staple rations 43\.3 T Water 32\.5 T Lasts 250 d in game · /);
-    expect(en).toMatch(/Forged Total 40k In service 40k Worn out 0 Fuel cells 2\.0 T Water 3\.0 T Fuel cells: 200 d in game · .{0,40}Water: 250 d in game · /);
-    expect(en).toMatch(/Vess 30k Cultured meals 6\.0 T Water 6\.0 T Lasts 250 d in game · /);
+    // Each people is counted once, on its line of ages.
+    for (const total of ['Humans 130k', 'Forged 40k', 'Vess 30k']) expect(en.split(total)).toHaveLength(2);
+    expect(en).toMatch(/Humans 130k .*Forged 40k 40k In service 0 Worn out Vess 30k /);
+    expect(en).toMatch(/Humans Staple rations 43\.3 T Water 32\.5 T Lasts 250 d in game · /);
+    expect(en).toMatch(/Forged Fuel cells 2\.0 T Water 3\.0 T Fuel cells: 200 d in game · .{0,40}Water: 250 d in game · /);
+    expect(en).toMatch(/Vess Cultured meals 6\.0 T Water 6\.0 T Lasts 250 d in game · /);
     expect(en).toContain('When their cells run out, the Forged use the cells of the drive.');
     const fr = text(show('fr', { yard: 'slip', orbital: { cabins } }));
-    expect(fr).toMatch(/Humains 130k Rations de base 43,3 T Eau 32,5 T Durée : 250 j en jeu · /);
-    expect(fr).toMatch(/Forgés Total 40k En service 40k Usés 0 Piles à combustible 2,0 T Eau 3,0 T Piles à combustible : 200 j en jeu/);
-    expect(fr).toMatch(/Vess 30k Repas de culture 6,0 T Eau 6,0 T/);
+    expect(fr).toMatch(/Humains 130k .*Humains Rations de base 43,3 T Eau 32,5 T Durée : 250 j en jeu · /);
+    expect(fr).toMatch(/Forgés 40k 40k En service 0 Usés .*Forgés Piles à combustible 2,0 T Eau 3,0 T Piles à combustible : 200 j en jeu/);
+    expect(fr).toMatch(/Vess Repas de culture 6,0 T Eau 6,0 T/);
     expect(fr).toContain('Une fois leurs piles épuisées, les Forgés puisent dans celles de la propulsion.');
     const humans = text(show('en', { yard: 'slip' }));
     expect(humans).not.toMatch(/Forged|Vess/);

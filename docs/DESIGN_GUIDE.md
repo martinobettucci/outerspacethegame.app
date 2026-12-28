@@ -314,7 +314,7 @@ S → †  : S / 30 per day        (senior life 30 days) [TUNE]
 
 Stable pyramid ≈ **18.2 % C / 54.5 % A / 27.3 % S** (validated anchor).
 Only **actives** are employable (≈ 55 % of the population).
-The planet stats page must show the pyramid explicitly.
+The planet stats page must show the ages of each people explicitly.
 
 #### b) Consumption (per 1 000 heads per day)
 - Food/water: actives 1 T each; children and seniors **0.6 ×** [TUNE]. This is the human ration of §4.2. Vess take theirs with the same weights. Forged have no ages: one in service takes a whole ration of cells and coolant, a worn one nothing.
@@ -594,10 +594,10 @@ E(u) = max(0.12, exp( −(u−μ)² / (2σ(u)²) ))
   illness/mortality parabola.
 
 **Expected behavior/UI (canon):** every resource/unit view
-renders its curve with the live position marked; the per-planet ledger lists
-every unit's jobs/optimum, `u`, `E`, output and dominant limiting factor, plus
-the demographic pyramid, employment, illness/natality factors, signed net
-flows and projected survival-loss alarms.
+renders its curve with the live position marked; the planet stats list
+every building's crew and best crew, output, service level and dominant
+limiting factor, plus the ages of each people, the work of the adults,
+illness/natality factors, signed net flows and projected survival-loss alarms.
 
 #### 3.4.1 Industry and services (O5.38, O5.23)
 

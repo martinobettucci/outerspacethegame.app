@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.153 | docs/MANUAL_PLAN.md §10.132 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -112,7 +113,6 @@ const en = {
   leave: 'Leave',
   unclaimed: 'unclaimed?',
   children: 'children ·',
-  workingAdults: 'working adults ·',
   everyoneWillBoardWithNo:
     'Everyone will board. With no whole resident left, you lose the colony. Its governors and the people running its buildings die.',
   theBuildingsResearchAndSupplies:
@@ -192,6 +192,7 @@ const en = {
   pairDay: 'Daily limit per pair',
   noCrewLimit: 'None from the crew',
   workTime: 'Work time',
+  birthsOf: (people: string) => `Births per game day · ${people}`,
   crew: 'crew',
   adultsPlanet: 'Adults · planet',
   otherShifts: 'Other shifts',
@@ -445,7 +446,6 @@ const fr: typeof en = {
   leave: 'Abandonner',
   unclaimed: 'sans propriétaire ?',
   children: 'enfants ·',
-  workingAdults: 'adultes actifs ·',
   everyoneWillBoardWithNo:
     'Toute la population embarquera. Sans habitant restant, vous perdrez cette colonie. Les gouverneurs et les personnes qui dirigent ses bâtiments mourront.',
   theBuildingsResearchAndSupplies:
@@ -529,6 +529,7 @@ const fr: typeof en = {
   pairDay: 'Plafond par jour et par paire',
   noCrewLimit: 'Aucun dû à l’équipe',
   workTime: 'Durée des travaux',
+  birthsOf: (people: string) => `Naissances par jour de jeu · ${people}`,
   crew: 'membres',
   adultsPlanet: 'Adultes · planète',
   otherShifts: 'Autres équipes',

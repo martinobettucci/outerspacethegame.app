@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
@@ -58,6 +59,7 @@ import {YardReadout,type LaunchWorld} from './YardReadout';
 import {ServiceShift,serviceRule,shiftBudget} from './ServiceShift';
 import { GeneratorPanel } from './GeneratorReadings';
 import { ServiceReading } from './ServiceReading';
+import { WorkshopDesk } from './WorkshopDesk';
 import { HelpMark } from '../codex/help';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
@@ -598,6 +600,7 @@ export function BuildingPanel({
         locate={world?.land?.buildingId && openSite ? () => openSite(world.land!.buildingId!) : undefined} />}
       {building.key === ARTIFICIAL_LAND && world && <LandDesk world={world} lang={lang} />}
       {!runsAlone(building.key) && <ServiceReading building={building} world={world} />}
+      {building.key === 'workshop' && building.status === 'active' && world && <WorkshopDesk planet={world} lang={lang} onOrdered={refresh} />}
       {!isIndustry && !runsAlone(building.key) && building.status==='active'&&
         <ServiceShift current={building.workforce} optimal={building.workforceOptimal}
          rule={serviceRule(building.key)} pooled={(building.service?.standby??0)>=.05

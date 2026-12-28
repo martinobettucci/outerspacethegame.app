@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** An accessory is studied like any other technology: from the tree or from the site that makes it. */
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -24,6 +26,7 @@ const site = (key: string, level = 1): PlanetBuilding => ({
 }) as PlanetBuilding;
 const world = (unlocked: TechNodeKey[], amount = 900, buildings = [site('workshop')]) => ({
   id: 'home', name: 'Aube', climate: 'temperate', tiles: 8, buildings, deposits: [], hibernation: null,
+  peoples: { workshop: { capacity: 0, order: 0, overhauls: 0, hold: null, crew: { state: 'empty', crew: 0, best: 28 } } },
   colony: { issued: false, stored: 0, port: false, researched: false, cost: { ore: 5 } },
   stock: Object.fromEntries(ALL_RESOURCE_IDS.map((k) => [k, { amount, ratePerDay: 0 }])),
   tech: {

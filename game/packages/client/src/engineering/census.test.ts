@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 // census.test.ts
@@ -97,13 +99,11 @@ const named = (calls: readonly Call[], name: string): Call[] => calls.filter((c)
 
 const texts = (calls: readonly Call[]): string[] => named(calls, 'fillText').map((c) => String(c.args[0]));
 
-/** Totals are drawn one centred glyph per drum inside their own bay. */
-function total(calls: readonly Call[], side: 'left' | 'right', w = 420): string {
-  return named(calls, 'fillText')
-    .filter((c) => c.align === 'center' && String(c.args[0]).length === 1)
-    .filter((c) => (side === 'left' ? Number(c.args[1]) < w * 0.36 : Number(c.args[1]) > w * 0.64))
-    .map((c) => String(c.args[0]))
-    .join('');
+/** Lit cells of the strip of one side: its share of everybody. */
+function lit(calls: readonly Call[], side: 'left' | 'right', w = 420): number {
+  const tint = side === 'left' ? /^rgba\((196,244,220|255,138,46),0\.9/ : /^rgba\(190,220,236,0\.9/;
+  return named(calls, 'fillRect').filter((c) => tint.test(c.fill))
+    .filter((c) => (side === 'left' ? Number(c.args[0]) < w * 0.36 : Number(c.args[0]) > w * 0.64)).length;
 }
 
 function needleAngle(calls: readonly Call[]): number {
@@ -197,24 +197,31 @@ describe('census', () => {
     }
   });
 
-  it('shows whole totals plainly and fractions to three decimals', () => {
-    const { calls } = render([0.25, 0.25, 0.25], { travelling: [1, 2, 3] });
-    expect(total(calls, 'left')).toBe('0.750k');
-    expect(total(calls, 'right')).toBe('6k');
-    expect(texts(calls)).toContain('0.250k');
-    expect(total(render([0.0004, 0, 0]).calls, 'left')).toBe('<.001k');
+  it('leaves every figure to the list below it', () => {
+    for (const load of LOADS) {
+      // Only the marks of the scale remain.
+      expect(texts(render(load, { travelling: load }).calls).filter((text) => /\d/.test(text))).toEqual(['0', '1']);
+    }
+  });
+
+  it('lights each strip by its share of the people', () => {
+    const cells = (stay: Triple, travelling: Triple) => {
+      const { calls } = render(stay, { travelling });
+      return [lit(calls, 'left'), lit(calls, 'right')];
+    };
+    expect(cells([0, 0, 0], [2, 3, 1])).toEqual([0, 12]);
+    expect(cells([2, 1, 0], [1, 1, 1])).toEqual([6, 6]);
+    expect(cells([0, 0, 0], [0, 0, 0])).toEqual([0, 0]);
+    // Somebody is never drawn as nobody.
+    expect(cells([999, 0, 0], [0.001, 0, 0])).toEqual([12, 1]);
   });
 
   it('agrees with itself at the threshold', () => {
-    const below = render([0.9996, 0, 0]).calls;
-    expect(total(below, 'left')).toBe('0.999k');
-    expect(texts(below)).toContain('EMPTY');
-
+    expect(texts(render([0.9996, 0, 0]).calls)).toContain('EMPTY');
     // In binary floating point 0.7 + 0.2 + 0.1 falls just short of 1.
-    const exact = render([0.7, 0.2, 0.1]).calls;
-    expect(total(exact, 'left')).toBe('1k');
-    expect(texts(exact)).toContain('OCCUPIED');
-    expect(texts(exact)).not.toContain('EMPTY');
+    const exact = texts(render([0.7, 0.2, 0.1]).calls);
+    expect(exact).toContain('OCCUPIED');
+    expect(exact).not.toContain('EMPTY');
   });
 
   it('lights the orange zone only below the threshold', () => {

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
 /** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -8,6 +10,7 @@ import {
   BASIC_RESOURCES, GENERIC_MINE, STARTER_POP, industryEfficiency, jobsOptimal, levelThreeMineCrew, people, resourceName,
 } from '@atg/shared';
 import { noTeam } from '../../client/src/i18n/noTeam';
+import { mineWords } from '../../client/src/i18n/genericMine';
 import { expect as assertion, test, type Locator } from '@playwright/test';
 import { aboard } from './channelSteps';
 import { VIEWS, LANGUAGES, wheelIn } from './views';
@@ -76,13 +79,13 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const section = scope.locator('.mine-yield'), list = section.locator('li');
       await expect(list).toHaveCount(BASIC_RESOURCES.length);
       for (const good of BASIC_RESOURCES) await expect(section).toContainText(resourceName(lang, good));
-      await near(section.locator('p b'), most);
-      // One reading of the whole block: twelve equal shares make its total.
+      // Twelve equal shares, each printed to a hundredth. Their total stands in the forecast.
+      const shares = async () => (await section.locator('li b').allTextContents())
+        .map(text => Number(text.replace(/[^\d.,]/g, '').replace(',', '.')));
+      const even = 0.005 * BASIC_RESOURCES.length + 0.001;
       await expect.poll(async () => {
-        const [total, ...shares] = (await section.locator('p b, li b').allTextContents())
-          .map(text => Number(text.replace(/[^\d.,]/g, '').replace(',', '.'))).sort((a, b) => b - a);
-        return shares.length === BASIC_RESOURCES.length
-          && shares.every(share => Math.abs(share - total! / BASIC_RESOURCES.length) <= 0.011);
+        const all = await shares(), total = all.reduce((sum, share) => sum + share, 0);
+        return Math.max(...all) - Math.min(...all) <= 0.011 && total <= most + even && total >= most * 0.75 - even;
       }).toBe(true);
       await fits(section);
     };
@@ -221,8 +224,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     await outputs(panel, daily);
     await wheelTo(panel.locator('.mine-yield strong'));
     await shot('11-all-materials');
-    await wheelTo(panel.locator('.mine-yield p b'));
-    await shot('11-total');
+    await wheelTo(panel.locator('.mine-yield li').last());
+    await shot('11-last-material');
 
     const alarm = page.locator('.site-alarm[data-state="no-team"]').filter({ hasText: w.mine });
     await staff(0);
@@ -258,20 +261,17 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       for (let n = 0; n < percent; n += 5) await page.keyboard.press('ArrowRight');
       await expect(run).toHaveValue(String(percent));
       const forecast = panel.locator('.shift-forecast');
-      await expect(forecast.locator('tbody tr')).toHaveCount(BASIC_RESOURCES.length);
-      for (const good of BASIC_RESOURCES) await expect(forecast).toContainText(resourceName(lang, good));
+      // The panel lists the materials. The forecast compares their total.
+      await expect(forecast.locator('tbody tr')).toHaveCount(1);
+      await expect(forecast.locator('tbody th')).toHaveText(mineWords[lang].perDay);
       await fits(forecast);
       if (percent === 50) {
-        const changes = forecast.locator('tbody tr td:nth-of-type(2)');
-        const each = daily / BASIC_RESOURCES.length * percent / 100;
-        for (let n = 0; n < BASIC_RESOURCES.length; n++) await near(changes.nth(n), each);
-        await wheelTo(forecast.locator('tbody tr').nth(3));
+        await near(forecast.locator('tbody tr td:nth-of-type(2)'), daily * percent / 100);
+        await wheelTo(forecast.locator('tbody tr'));
         await shot('12-forecast');
-        await wheelTo(forecast.locator('tbody tr').last());
-        await shot('12-forecast-end');
       }
       if (percent === 0) {
-        await expect(forecast.locator('tbody tr td:nth-of-type(2)')).toHaveText(BASIC_RESOURCES.map(() => '0'));
+        await expect(forecast.locator('tbody tr td:nth-of-type(2)')).toHaveText('0');
       }
       const apply = button(panel, w.apply);
       await wheelTo(apply);

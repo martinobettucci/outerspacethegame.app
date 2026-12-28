@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
@@ -21,9 +22,8 @@ import { forecastOrder, stockOnly } from '../unlock/worksForecast';
 import { SpendReview, TimeBlock } from '../unlock/SpendReview';
 import { About, AboutSection } from './About';
 import { spendCopy } from '../unlock/spendCopy';
-import { ForgedPace, livingAges } from './ForgedReading';
-import { peopleLabels } from '../i18n/peopleLabels';
-import { PeopleMix } from './ColonyPeoples';
+import { livingAges } from './colonyCensus';
+import { PeopleFlow, type FlowLine } from './PeopleFlow';
 import { levelMark, slotName, term } from '../i18n/catalogue';
 import { combatText } from '../combat/copy';
 import { UnitArt } from '../combat/Instruments';
@@ -96,6 +96,21 @@ export type CarrierProps = {
   refresh: () => Promise<unknown>;
 };
 
+/** Aboard, the ages of the living are counted together: they share one line,
+ * under the total of each people. The Forged keep theirs. */
+export function aboardLines(c: NonNullable<ShipView['crusader']>): FlowLine[] {
+  if (!c.pop) return [];
+  const { peoples, forgedCensus: forged } = c;
+  const living = (['human', 'vess'] as const).filter((who) => (peoples?.[who] ?? 0) > 0);
+  const counts = livingAges(c.pop, forged);
+  return [
+    ...(countResidents(counts).total > 0 ? [{ who: living.length ? living : ['human'] as const, counts,
+      totals: living.length > 1 ? peoples! : undefined }] : []),
+    ...(forged && forged.actives + forged.seniors > 0
+      ? [{ who: ['forged'] as const, counts: { children: 0, actives: forged.actives, seniors: forged.seniors }, moves: { worn: forged.worn } }] : []),
+  ];
+}
+
 export function CarrierOperations({
   page,
   orderId,
@@ -124,9 +139,6 @@ export function CarrierOperations({
   const [asked, setAsked] = useState<'item' | 'hull' | 'unit' | null>(null);
   const c = ship.crusader;
   if (!c) return null;
-  const forged = c.forgedCensus;
-  const pop = c.pop && countResidents(livingAges(c.pop, forged));
-  const hasForged = forged && forged.actives + forged.seniors > 0;
   const total = Object.values(c.stock).reduce((n, t) => n + t, 0);
   // Nothing is made aboard: what the stores lose in a day is the sum of the uses.
   const readings = Object.fromEntries(ALL_RESOURCE_IDS.map((k) => [k, {
@@ -171,24 +183,16 @@ export function CarrierOperations({
         <Orbit size={17} aria-hidden /> {label.cruTitle}
       </strong>}
       {(!page || page === 'quarters' || page === 'stores') && <div className="carrier-ledger">
-        {page !== 'stores' && pop && (
+        {page !== 'stores' && c.pop && (
           <>
             <div>
               <Users size={14} aria-hidden />
               <b>
-                {label.cruPop} · {formatPeople(lang, countResidents(c.pop!).total)}
+                {label.cruPop} · {formatPeople(lang, countResidents(c.pop).total)}
               </b>{' '}
               / {formatPeople(lang, CRUSADER.popCap)}
             </div>
-            {hasForged && <span>{peopleLabels[lang].chassis.ages}</span>}
-            <div className="carrier-cohorts">
-              <span>{formatPeople(lang, pop.children)} {legends.young}</span>
-              <span>{formatPeople(lang, pop.actives)} {legends.adults}</span>
-              <span>{formatPeople(lang, pop.seniors)} {legends.seniors}</span>
-            </div>
-            {c.peoples && <PeopleMix counts={c.peoples} forged={forged} />}
-            {hasForged && <ForgedPace lang={lang} counts={forged}
-              day={{ worn: forged.worn, overhauled: 0, built: 0 }} />}
+            <PeopleFlow lang={lang} lines={aboardLines(c)} />
           </>
         )}
         <div>

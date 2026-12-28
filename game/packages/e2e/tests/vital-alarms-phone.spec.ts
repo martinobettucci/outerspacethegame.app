@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §§7, 14.129 */
 /**
- * A vital alarm says why it exists: its stock and its flow stay on the card on
- * every screen, a phone held upright or sideways, in both languages.
+ * What will run out stands above the tabs on every screen: the supply, how long
+ * is left and who suffers, on a phone held upright or sideways, in both languages.
  */
 import { devices, expect, test } from '@playwright/test';
 import { registerSovereign, shot } from './lib.js';
@@ -16,7 +18,7 @@ const VIEWS = (['Pixel 7', 'Pixel 7 landscape'] as const).map((name) => {
 for (const [view, use] of VIEWS) {
   test.describe(view, () => {
     test.use(use);
-    test(`the alarms keep their stock and flow, phone ${view}`, async ({ page }) => {
+    test(`each shortage says how long is left and who suffers, phone ${view}`, async ({ page }) => {
       test.setTimeout(240_000);
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await registerSovereign(page, `e2e-alarm-${view}-${runId}@test.local`, 'Short Screen');
@@ -34,13 +36,14 @@ for (const [view, use] of VIEWS) {
         const name = fr ? 'Bilan planétaire' : 'Planet stats';
         await page.getByRole('button', { name, exact: true }).click({ timeout: 90_000 });
         const ledger = page.getByRole('dialog', { name });
-        const alarms = ledger.getByTestId('survival-alarms').locator('.ls-survival-alert');
-        await expect(alarms).toHaveCount(3);
+        const alarms = ledger.getByTestId('survival-alarms').locator('li');
+        await expect(alarms).not.toHaveCount(0);
 
         for (const alarm of await alarms.all()) {
-          const reading = alarm.locator('.ls-survival-alert__reading');
-          await expect(reading, `${lang} reading`).toBeVisible();
-          await expect(reading).toHaveText(fr ? /T · .+\/j/ : /T · .+\/day/);
+          const time = alarm.locator('.shortages__time');
+          await expect(time, `${lang} time`).toBeVisible();
+          await expect(time).toHaveText(fr ? /Reste |Réserve vide/ : / left/);
+          await expect(alarm.locator('.shortages__who'), `${lang} who`).not.toBeEmpty();
           const spill = await alarm.evaluate((card) => {
             const outer = card.getBoundingClientRect();
             return [card, ...card.querySelectorAll('*')].reduce((worst, node) => {

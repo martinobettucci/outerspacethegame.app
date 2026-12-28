@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
@@ -314,8 +316,8 @@ describe('LandingBerths markup', () => {
     ships[1]!.settlerPeoples = { human: people(10, 30, 8), forged: people(0, 10, 2), vess: people(0, 0, 0) };
     ships[0]!.settlerPeoples = { human: people(4, 27, 5), forged: people(0, 3, 1), vess: people(0, 0, 0) };
     const html = render({ ships }).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-    expect(html.match(/Total 12k In service 10k Worn out 2k/g)).toHaveLength(2);
-    expect(html).toMatch(/Actives 27k Seniors 5k .*Total 4k .*In service 3k .*Worn out 1k/);
+    expect(html.match(/Forged 12k 10k In service 2k Worn out/g)).toHaveLength(2);
+    expect(html).toMatch(/Humans 36k 4k Children 27k Adults 5k Seniors Forged 4k 3k In service 1k Worn out/);
   });
 
   it('lists hulls with people, and one unchecked box per companion', () => {
