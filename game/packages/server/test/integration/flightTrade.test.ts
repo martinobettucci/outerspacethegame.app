@@ -3,14 +3,26 @@
 /** @verifies docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import {
-  ALL_RESOURCE_IDS, type ApprovedPoint, type Passage, type ResourceId, gateExitPoint, stargateExitOffset,
+  ALL_RESOURCE_IDS, type ApprovedPoint, type Passage, type ResourceId, gateExitPoint,
 } from '@atg/shared';
 import { setFuelLimits } from '../../src/services/fuelLimits.js';
 import { setMarketSlot } from '../../src/services/market.js';
 import { moveShip } from '../../src/services/ships.js';
 import { Lane, scale } from './flightLab.js';
+/** A gate drops a ship up to 15 pc from the far world, by a draw on the ship
+ * and the instant, new at each run. The worlds of the lab stand on one line
+ * 8 pc long: an approach could pass over another one, stop there for a day
+ * (FLIGHT §29) and keep the circuit away until the home world has starved.
+ * Every crossing of this file comes out 3 pc beside the line.
+ * @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 */
+vi.mock('@atg/shared', async (original) => {
+  const shared = await original<typeof import('@atg/shared')>();
+  return { ...shared, stargateExitOffset: () => ({ dx: 0, dy: 3 }),
+    // This mock replaces the one of test/setup/humanStarters.ts.
+    starterResidents: (...input: Parameters<typeof shared.starterResidents>) => shared.residentsOf(input[0], null) };
+});
 const lab = new Lane();
 beforeAll(() => lab.start());
 afterAll(async () => {
@@ -194,11 +206,8 @@ it('authorises only an actual short gate approach or mobile approach, with an or
   const { home, y } = await lab.pair(),
     { exit } = await link(y);
   const id = await lab.vessel(home, 'cargo', 60, {}, 'idle');
-  let tick = 1,
-    dispersion = stargateExitOffset(id, tick);
-  while (Math.hypot(dispersion.dx, dispersion.dy) > 0.49 && tick < 10000)
-    dispersion = stargateExitOffset(id, ++tick);
-  const pos = gateExitPoint(exit, dispersion);
+  // Under the half parsec that any other flight needs.
+  const pos = gateExitPoint(exit, { dx: 0.4, dy: 0 });
   await lab.row('UPDATE ships SET x=$2,y=$3 WHERE id=$1', id, pos.x, pos.y);
   await expect(
     moveShip(lab.db, lab.owner, id, { x: exit.x, y: exit.y }, { nowMs: lab.now, timeScale: scale }),
@@ -285,7 +294,7 @@ it('pays its tolls from the tank when the ore for them is missing, and leaves th
   expect(await lab.quantity(home, 'carbon')).toBeCloseTo(0.5);
   const slips = done.progress.previous?.map((item) => item.action).filter((x) => x.startsWith('Crossed'));
   expect(slips).toHaveLength(2);
-  for (const slip of slips!) expect(slip).toContain('0.1 T fuel_cold');
+  for (const slip of slips!) expect(slip).toContain('0.1 T fuel_cold · 3.000 pc to approach');
   await lab.stop(id);
 });
 

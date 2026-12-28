@@ -86,7 +86,7 @@ import '../styles/engineering.css';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
-import { TeamAlert, teamAlerts, focusCrew } from '../components/teamWatch';
+import { TeamAlert, teamAlerts } from '../components/teamWatch';
 import { DamageAlarm, useSiteSound } from '../components/DamageAlarm';
 import { ColonyGrant } from '../components/ColonyGrant';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
@@ -99,7 +99,7 @@ import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
 import { lazy,Suspense,useCallback, useEffect, useMemo, useRef, useState } from 'react';
 const SpaceportPress=lazy(()=>import('../plans/SpaceportPress'))
 import { ColonyBoard } from './ColonyBoard';
-import { useSurfaceOpening } from './useSurfaceOpening';
+import { useCrewRequest, useSurfaceOpening } from './useSurfaceOpening';
 import { BuildingDrives } from './three/architecture/buildingDrive';
 import type { Desk } from '../components/SettlementCard';
 import { colonyCraft, type ColonyCraft } from './colonyCraft';
@@ -233,13 +233,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   } | null>(null);
   const [selectedBuildingId, chooseSite] = useState<string | null>(null);
   const scene = useSurfaceOpening(selectedCard?.building ?? null, selectedBuildingId);
-  const [crewRequest, setCrewRequest] = useState<string | null>(null);
-  useEffect(() => {
-    if (crewRequest && selectedBuildingId === crewRequest) {
-      focusCrew(scene.current);
-      setCrewRequest(null);
-    }
-  }, [crewRequest, selectedBuildingId, scene]);
+  const askCrew = useCrewRequest(scene, selectedBuildingId);
   const room = useInterior(selectedBuildingId);
   const inside = room.open ? planet?.buildings.find((b) => b.id === selectedBuildingId && hasInterior(b)) : undefined;
   // The wind of the world stays outside a room (AUDIO_PLAN §13.2).
@@ -767,7 +761,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                     setSelectedCard(null);
                     setSelectedBuildingId(b.id);
                     locate({ id: b.id });
-                    setCrewRequest(b.id);
+                    askCrew(b.id);
                   }} />
               ))}
               {alerts.map((b) => (

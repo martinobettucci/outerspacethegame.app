@@ -19,13 +19,13 @@ const words = {
     planets: 'Planets', panel: 'Building settings', inspect: 'Inspect site', back: 'Return to building',
     mine: 'Generic mine', permanent: 'permanent', stages: ['Groundworks', 'Structure', 'Semi-finished'],
     machine: 'Machinery', separator: 'Rotary separator', zoomOut: 'Zoom out', run: 'Run at',
-    apply: 'Apply', saved: 'Settings applied.', stats: 'Planet stats', retool: /^Retool/,
+    apply: 'Apply', saved: 'Settings applied.', stats: 'Planet stats', retool: /^Retool/, running: 'Running',
   },
   fr: {
     planets: 'Planètes', panel: 'Réglages du bâtiment', inspect: 'Inspecter le site', back: 'Retour au bâtiment',
     mine: 'Mine générique', permanent: 'définitive', stages: ['Terrassement', 'Structure', 'Semi-fini'],
     machine: 'Machines', separator: 'Séparateur rotatif', zoomOut: 'Dézoomer', run: 'Régime',
-    apply: 'Appliquer', saved: 'Réglages appliqués.', stats: 'Bilan planétaire', retool: /^Changer d’outillage/,
+    apply: 'Appliquer', saved: 'Réglages appliqués.', stats: 'Bilan planétaire', retool: /^Changer d’outillage/, running: 'En service',
   },
 };
 
@@ -63,14 +63,27 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await press(button(monitor, w.back));
       await expect(monitor).toHaveCount(0);
     };
-    const number = (value: number, min = 0) => value.toLocaleString(lang,
-      { minimumFractionDigits: min, maximumFractionDigits: 2 });
-    const outputs = async (scope: Locator, total: number) => {
+    // The store fills while the visit goes on and its brake slows every outlet a
+    // little (DESIGN_GUIDE §3.3). The crew fixes the most, the brake what is left.
+    const read = async (value: Locator) =>
+      Number((await value.textContent())!.replace(/[^\d.,]/g, '').replace(',', '.'));
+    const near = async (value: Locator, most: number) => {
+      const rate = () => read(value);
+      await expect.poll(rate).toBeLessThanOrEqual(most + 0.011);
+      await expect.poll(rate).toBeGreaterThanOrEqual(most * 0.75 - 0.011);
+    };
+    const outputs = async (scope: Locator, most: number) => {
       const section = scope.locator('.mine-yield'), list = section.locator('li');
       await expect(list).toHaveCount(BASIC_RESOURCES.length);
       for (const good of BASIC_RESOURCES) await expect(section).toContainText(resourceName(lang, good));
-      await expect(section.locator('p b')).toHaveText(number(total, 2) + ' T');
-      await expect(list.locator('b')).toHaveText(BASIC_RESOURCES.map(() => number(total / BASIC_RESOURCES.length, 2) + ' T'));
+      await near(section.locator('p b'), most);
+      // One reading of the whole block: twelve equal shares make its total.
+      await expect.poll(async () => {
+        const [total, ...shares] = (await section.locator('p b, li b').allTextContents())
+          .map(text => Number(text.replace(/[^\d.,]/g, '').replace(',', '.'))).sort((a, b) => b - a);
+        return shares.length === BASIC_RESOURCES.length
+          && shares.every(share => Math.abs(share - total! / BASIC_RESOURCES.length) <= 0.011);
+      }).toBe(true);
       await fits(section);
     };
 
@@ -140,15 +153,21 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
 
     // Keep the depot teams. This starter is below the population threshold
     // where the staffing curve changes, so the posted crew fixes the rate.
-    const posted = Math.min(initial, Number(await crew.getAttribute('max')));
+    // People age during the visit, so each posting follows the current limit.
+    const available = async () => Math.min(initial, Number(await crew.getAttribute('max')));
+    const rate = (workers: number) =>
+      GENERIC_MINE.totalPerDay * industryEfficiency(workers / jobsOptimal('mine', GENERIC_MINE.level, STARTER_POP));
+    const posted = await available();
     expect(posted).toBeGreaterThan(0);
     await staff(posted);
-    const daily = GENERIC_MINE.totalPerDay * industryEfficiency(posted / jobsOptimal('mine', GENERIC_MINE.level, STARTER_POP));
+    let daily = rate(posted);
     await wheelTo(action);
     await press(action);
     await expect(compare).toContainText(w.permanent);
     await expect(rule).toContainText(best);
-    await expect(compare.locator('tbody tr').nth(1).locator('td')).toHaveText(['0 T', number(daily) + ' T']);
+    const rates = compare.locator('tbody tr').nth(1).locator('td');
+    await expect(rates.first()).toHaveText('0 T');
+    await near(rates.last(), daily);
     await expect(compare.locator('tbody tr').nth(2).locator('td')).toHaveText([people(posted, lang), people(posted, lang)]);
     await expect(compare.locator('tbody tr').last().locator('td').first()).toHaveText('0 T');
     await outputs(review, daily);
@@ -183,8 +202,11 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     await shot('05-structure');
     await expect(stage).toContainText(w.stages[2]!, { timeout: 45_000 });
     await shot('06-semi');
-    await readMachine(false, '07-before-delivery');
-    await expect(duty).toHaveAttribute('data-on', 'true', { timeout: 65_000 });
+    // A crew at work lights the site before the mine itself runs (O5.35).
+    await readMachine(true, '07-before-delivery');
+    await expect(duty).toContainText(w.stages[2]!);
+    await expect(duty).toContainText(w.running, { timeout: 65_000 });
+    await expect(duty).toHaveAttribute('data-on', 'true');
     await expect(monitor).toContainText(w.mine);
     await shot('08-running');
     await page.waitForTimeout(1300);
@@ -218,7 +240,10 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     await expect(crew).toBeInViewport();
     await expect(crew).toHaveValue('0');
     await shot('11-crew-from-alert');
-    await staff(posted);
+    const returned = await available();
+    expect(returned).toBeGreaterThan(0);
+    await staff(returned);
+    daily = rate(returned);
     await expect(alarm).toHaveCount(0);
     await outputs(panel, daily);
     await readMachine(true, '11-restarted');
@@ -238,7 +263,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       if (percent === 50) {
         const changes = forecast.locator('tbody tr td:nth-of-type(2)');
         const each = daily / BASIC_RESOURCES.length * percent / 100;
-        await expect(changes).toHaveText(BASIC_RESOURCES.map(() => number(each)));
+        for (let n = 0; n < BASIC_RESOURCES.length; n++) await near(changes.nth(n), each);
         await wheelTo(forecast.locator('tbody tr').nth(3));
         await shot('12-forecast');
         await wheelTo(forecast.locator('tbody tr').last());

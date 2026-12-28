@@ -56,7 +56,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const first = () => move(say('First view', 'Première vue'));
       const along = camera.locator('.surface-bearing > span').last();
       const toTheEnd = async () => {
-        for (let i = 0; i < 16 && !/100\s*%/.test(await along.innerText()); i++) await move(right);
+        for (let i = 0; i < 30 && !/100\s*%/.test(await along.innerText()); i++) await move(right);
         await expect(along).toContainText(/100\s*%/);
       };
       // A place of work is a sign that is always seen. Slide until it is on the glass.

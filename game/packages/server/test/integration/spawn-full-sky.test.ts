@@ -203,16 +203,33 @@ describe('O6.43 · hulls cannot close the universe to newcomers', () => {
 
 describe('O6.44 · a free place is always found', () => {
   /** Founding worlds 150 pc apart on three hexagonal rings, then colonies in
-   * the central pocket. A draw almost never starts from the outer ring. */
+   * the central pocket. A draw almost never starts from the outer ring.
+   *
+   * These worlds get no probe journal. Writing it took most of the time of
+   * the insertion, and a founding reads no journal row of another captain's
+   * world. The trigger is off inside this transaction only, so the newcomers
+   * write theirs. */
   async function packed(crowd: number) {
-    await pool.query(
-      `INSERT INTO bodies(body_type,name,x,y,seed,owner_id)
-       SELECT 'planet','Old world',$1+150*(q+r/2.0),$2+150*r*sqrt(3)/2,'old-'||q||'/'||r,$3::uuid
-         FROM generate_series(-3,3) q, generate_series(-3,3) r WHERE abs(q+r)<=3 AND (q,r)<>(0,0)
-       UNION ALL SELECT 'planet','Old world',$1+(i%100)/10.0,$2+(i/100)/100.0,'crowd-'||i,$3::uuid
-         FROM generate_series(1,$4::int) i`,
-      [home.x, home.y, host, crowd],
-    );
+    const c = await pool.connect();
+    try {
+      await c.query('BEGIN');
+      await c.query('ALTER TABLE bodies DISABLE TRIGGER probe_body');
+      await c.query(
+        `INSERT INTO bodies(body_type,name,x,y,seed,owner_id)
+         SELECT 'planet','Old world',$1+150*(q+r/2.0),$2+150*r*sqrt(3)/2,'old-'||q||'/'||r,$3::uuid
+           FROM generate_series(-3,3) q, generate_series(-3,3) r WHERE abs(q+r)<=3 AND (q,r)<>(0,0)
+         UNION ALL SELECT 'planet','Old world',$1+(i%100)/10.0,$2+(i/100)/100.0,'crowd-'||i,$3::uuid
+           FROM generate_series(1,$4::int) i`,
+        [home.x, home.y, host, crowd],
+      );
+      await c.query('ALTER TABLE bodies ENABLE TRIGGER probe_body');
+      await c.query('COMMIT');
+    } catch (error) {
+      await c.query('ROLLBACK');
+      throw error;
+    } finally {
+      c.release();
+    }
   }
 
   it('answers 201 from the public form at the edge of a crowded universe', async () => {

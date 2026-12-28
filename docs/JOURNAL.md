@@ -12853,3 +12853,36 @@ The second building of the register opens after the depot. Decisions:
 **Proofs.** Types and build; shared 3,258 of 3,258; server unit 4,064 of 4,064; client 12,110 of 12,111, the last one waiting for four pictures; campaign settings 96 of 96. The place of the platform holds on 56 drawn worlds, clear of the piers, hulls, dome, garrisons and wave crest. The inside view differs from the model of the map (1.0 to 1.4 % in common).
 
 **Not proved.** The database tests and the played journey are written and have not run: neither a database nor a browser was at hand. The platform has been measured by its geometry (places, overlaps, silhouettes) and never seen on a screen. The three building pictures and the plan picture do not exist yet.
+
+## 2026-12-28 · Three database tests made steady (O6.43, O2.47)
+
+Two tests of `flightTrade` failed at random, on 10 runs out of 25. A
+gate drops a ship up to 15 pc from the far world, by a draw on the ship
+and the instant. The worlds of the lab stand on one line 8 pc long, so
+the approach could pass within 1 pc of another one and stop there for a
+day (FLIGHT §29). The fare test then read the wrong instruction, or the
+home world, which has no food, died before the ship came back and its
+berth was refused as a wild world. A forced scatter gives each failure
+again. The game is right. The file now draws one scatter, 3 pc beside
+the line, and checks that distance on the toll slips.
+
+`characterFaces` expected the three faces of a sounding crew to differ.
+Their draw is keyed by the captain, who is new at each run, and the
+three fall alike 1 time in 81. The test now expects for each member the
+draw of their own place in the crew. Giving the three the same place
+makes it fail.
+
+The crowded universe of `spawn-full-sky` inserts 100,000 worlds in one
+command. On 10,000 worlds, the probe journal trigger takes 22.5 s of
+23.7 s. Its time follows the query plan: 2.4 s with generic plans, about
+32 s when every row is planned again. A founding writes a few worlds, so
+this costs nothing that shows in play. No trigger reads as needless, so
+the schema does not change. The test turns that one trigger off while it
+writes its crowd, inside the same transaction: a founding reads no
+journal row of another captain's world. The crowd keeps its size, and
+the test still fails with 503 when the edge search is turned off. A
+smaller crowd was rejected, since a draw would then find a free place
+too often.
+
+One limit stays: a command that rewrites many worlds at once would pay
+that planning cost.
