@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
-/** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
+/** @verifies docs/BACKLOG.md#O6-90 | docs/BACKLOG.md#O6-94 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** New Sovereign, migrated universe, clock ×1. Leave both sites under
  * construction during the visit. The scaled landscape bridge is exercised
  * separately in onePad, garrisonAmmo and crusaderDeck. */
@@ -118,6 +118,23 @@ test('the first view fits · ' + view + ' · ' + lang, async ({ page }, info) =>
     await expect(page.getByTestId('first-steps-hint')).toBeInViewport({ ratio: .99 });
   };
   await visit();
+  /** @verifies docs/BACKLOG.md#O6-94 | docs/DESIGN_SYSTEM_APP.md §§7, 14.172 */
+  const tree = page.getByRole('dialog', { name: fr ? 'Constellation technologique' : 'Technology Constellation' });
+  await press(page.getByRole('button', { name: fr ? /ADN technologique/ : /Technology DNA/ }));
+  await expect(tree.locator('.tech-tree-node').first()).toBeVisible();
+  // The title keeps whole words: two lines at most.
+  expect((await tree.locator('h2').first().boundingBox())!.height).toBeLessThan(60);
+  // Chart and dossier are both in sight, one under the other in a narrow window.
+  const chart = (await tree.locator('.tech-tree-map__viewport').boundingBox())!;
+  const dossier = (await tree.locator('.tech-dossier').boundingBox())!;
+  expect(chart.width).toBeGreaterThan(300);
+  expect(chart.height).toBeGreaterThan(160);
+  if (phone) expect(dossier.y).toBeGreaterThan(chart.y + chart.height - 1);
+  else expect(dossier.x).toBeGreaterThan(chart.x + chart.width - 1);
+  await measure('03b-technology', ['.tech-tree-shell', '.tech-tree-shell .hw-window__header', '.tech-tree-counts', '.tech-tree-counts span',
+    '.tech-tree-map', '.tech-tree-map__toolbar', '.tech-dossier', '.tech-dossier__header']);
+  await page.keyboard.press('Escape');
+  await expect(tree).toHaveCount(0);
   await plan(page, phone, 'waterworks', 'unlockable');
   await confirmUnlock(page, 'keyboard');
   await plan(page, phone, 'waterworks', 'placeable');

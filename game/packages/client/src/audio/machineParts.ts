@@ -29,6 +29,8 @@ export type PartCamera = {
   inspect: boolean;
   detail: number;
   selected: boolean;
+  /** Set on the building aimed at: the place from which its parts are near. */
+  aim?: { x: number; y: number };
   project(...place: Place): { x: number; y: number };
 };
 
@@ -65,20 +67,26 @@ const streams = [oreStream(0, false), oreStream(0, true), oreStream(1, true)] as
  * read the joint's time, never elapsed game time or the audio clock. */
 export function machineParts(b: PlanetBuilding, frame: DriveFrame, camera: PartCamera) {
   const sources: Emission[] = [], contacts: Contact[] = [];
-  const { selected, detail } = camera;
+  const { selected, detail, aim } = camera;
   const { level } = b;
   const pose = processPose(frame), { time } = pose, t = time % 16;
   function loop(clip: PartSound, at: Place, motion: number, share: number,
-    name: string = clip, shaft = frame, pitch = 1) {
+    name: string = clip, shaft = frame, pitch = 1, steady = false) {
     if (!(motion > 1e-5 && shaft.activity > 0)) return;
     const motor = shaft.activity, rate = pitch * (.74 + .26 * motion * motor);
     sources.push({ ...camera.project(...at), selected, clip, id: b.id + '.' + name,
-      power: .88 * motor, rate, motor, weight: detail * share * motion });
+      from: aim, holds: steady && !!aim, power: .88 * motor, rate, motor, weight: detail * share * motion });
+  }
+  // A part that turns or blows for as long as its line runs. The others
+  // move in strokes, and share the voices that these leave.
+  function run(clip: PartSound, at: Place, motion: number, share: number,
+    name: string = clip, shaft = frame, pitch = 1) {
+    loop(clip, at, motion, share, name, shaft, pitch, true);
   }
   // Also submit the previous side of a contact, so opening the lens on a
   // seated coupling can never start a strike.
   function strike(hit: RoomHit, at: Place, mark: number | boolean) {
-    contacts.push({ ...camera.project(...at), selected, hit, id: b.id + '.' + hit, mark: Number(mark),
+    contacts.push({ ...camera.project(...at), selected, hit, id: b.id + '.' + hit, mark: Number(mark), from: aim,
       seconds: frame.seconds, power: .88 * frame.activity, motor: frame.activity, weight: detail });
   }
 
@@ -90,15 +98,15 @@ export function machineParts(b: PlanetBuilding, frame: DriveFrame, camera: PartC
   function pit() {
     const depth = drillDepth(time), bite = depth / .036;
     const y = (camera.inspect ? bitY : .196) - depth, z = camera.inspect ? boreZ : .191;
-    loop('drill', [-.08, y, z], 1, .34 + .29 * bite);
-    if (level >= 3) loop('drill', [-.288, y, z], 1, .26 + .24 * bite, 'collector', frame, .96);
+    run('drill', [-.08, y, z], 1, .34 + .29 * bite);
+    if (level >= 3) run('drill', [-.288, y, z], 1, .26 + .24 * bite, 'collector', frame, .96);
     loop('cable', camera.inspect ? [-.245, crownY, shaftZ - .053] : [-.245, .695, -.143], travel(lift, time), .68);
     loop('belt', camera.inspect ? [-.0165, pitHeight, shaftZ] : [-.0165, .43, -.09], beltSpeed('high', t), .48);
     const twin = level >= 2, active = twin && time % 32 >= 16 ? 1 : 0;
     for (let i = 0; i < (twin ? 2 : 1); i++) {
       const x = outlets[i]!;
       const load = i === active ? ease((t - 7) * 2) * ease((9 - t) * 2) : 0;
-      loop('crusher', camera.inspect ? [i ? .299 : .145, crushY, crushZ] : [x, .402, .002], 1, .31 + .28 * load, 'jaw' + i, frame, 1 + .03 * i);
+      run('crusher', camera.inspect ? [i ? .299 : .145, crushY, crushZ] : [x, .402, .002], 1, .31 + .28 * load, 'jaw' + i, frame, 1 + .03 * i);
       loop('belt', [x, camera.inspect ? .329 : .355, .114], beltSpeed('low', t), .38, 'belt' + i);
     }
     const outlet = twin ? 1 + active : 0;
@@ -115,7 +123,7 @@ export function machineParts(b: PlanetBuilding, frame: DriveFrame, camera: PartC
       const angle = turn * time / 2.5 + Math.PI * i;
       loop('compressor', [x + .031 * Math.cos(angle), camera.inspect ? pistonY(i) : .246, camera.inspect ? pistonZ : .11],
         Math.abs(Math.sin(angle)), i ? .44 : .57, i ? 'cooler' : 'compressor');
-      loop('fan', camera.inspect ? [x, pistonY(i) - .155, bladeZ] : [x, .227, .204], 1, .3, 'fan' + i);
+      run('fan', camera.inspect ? [x, pistonY(i) - .155, bladeZ] : [x, .227, .204], 1, .3, 'fan' + i);
     }
     for (let i = 0; i < level; i++) {
       const vent = Math.max(relief(time, frame.engaged, i, false).k, relief(time, frame.engaged, i, true).k);
@@ -132,7 +140,7 @@ export function machineParts(b: PlanetBuilding, frame: DriveFrame, camera: PartC
     const gap = Math.abs(angle - step * Math.round(angle / step));
     const flow = frame.engaged * ease(1 - gap / releaseAngle);
     const index = Math.round(angle / step) % BASIC_RESOURCES.length;
-    loop('separator', camera.inspect ? [separatorX(index, BASIC_RESOURCES.length), .328, .203] :
+    run('separator', camera.inspect ? [separatorX(index, BASIC_RESOURCES.length), .328, .203] :
       [.322 * Math.sin(angle), .38, .322 * Math.cos(angle)], 1,
       .65 + .25 * flow, 'sorter', frame, 1.14);
   }
@@ -145,11 +153,13 @@ export function machineParts(b: PlanetBuilding, frame: DriveFrame, camera: PartC
       const at = processPose(shaft).time;
       const part = (clip: PartSound, place: Place, motion: number, share: number, name: string = clip) =>
         loop(clip, place, motion, share, food + '.' + name, shaft);
+      const steady = (clip: PartSound, place: Place, share: number) =>
+        run(clip, place, 1, share, food + '.' + clip, shaft);
       // One inlet per line, at the mean of the rows it supplies.
       const last = crops.length - 1;
       const row = i === 0 ? (last ? .5 : 1.5) : last === 1 ? 2.5 : i + 1;
       const x = camera.inspect ? harvestX(i, crops.length) : .17 + (i - last / 2) * .165;
-      part('irrigation', camera.inspect ? [x, .314, .174] : [.17, .296 + .031 * row, .255 - .066 * row], 1, .31);
+      steady('irrigation', camera.inspect ? [x, .314, .174] : [.17, .296 + .031 * row, .255 - .066 * row], .31);
       part('shutter', [x, (camera.inspect ? .155 : .149) + stroke(hatch, at).y, camera.inspect ? .23 : .246], travel(hatch, at), .65);
       part('tray', [x, camera.inspect ? .118 : .109, (camera.inspect ? .158 : .164) + stroke(tray, at).z], travel(tray, at), .62);
       const swing = Math.abs(Math.sin(turn * at / 8));
@@ -177,10 +187,10 @@ export function machineParts(b: PlanetBuilding, frame: DriveFrame, camera: PartC
     loop('sampler', [x, .635, z], traverse + back, .56);
     // The lower edge of the tip starts at .520 and the surface is at .495.
     strike('dip', [x, .495, z], .03 * q.dip >= .025);
-    loop('channel', [camera.inspect ? sampleX(0) : 0, .497, z], 1, .39);
-    loop('fan', camera.inspect ? [coolingX[0], coolingY, coolingZ] : [.225, .229, .26], 1, .29, 'fan0');
-    loop('fan', camera.inspect ? [coolingX[1], coolingY, coolingZ] : [.355, .229, .26], 1, .29, 'fan1', frame, 69 / 72);
-    if (b.recipe === 'heavy_water') loop('return', camera.inspect ? [-.006, .379, .188] : [-.036, .284, .178], 1, .41);
+    run('channel', [camera.inspect ? sampleX(0) : 0, .497, z], 1, .39);
+    run('fan', camera.inspect ? [coolingX[0], coolingY, coolingZ] : [.225, .229, .26], 1, .29, 'fan0');
+    run('fan', camera.inspect ? [coolingX[1], coolingY, coolingZ] : [.355, .229, .26], 1, .29, 'fan1', frame, 69 / 72);
+    if (b.recipe === 'heavy_water') run('return', camera.inspect ? [-.006, .379, .188] : [-.036, .284, .178], 1, .41);
     // The inspection bench opens the pump cases. The taps, trailer and
     // operator stay on the original building, heard only while in frame.
     if (camera.inspect) {
@@ -207,7 +217,7 @@ export function machineParts(b: PlanetBuilding, frame: DriveFrame, camera: PartC
       if (b.recipe === GENERIC_MINE.recipe) separator();
       else if (/^extract:(hydrogen|oxygen|deuterium)$/.test(b.recipe ?? '')) well();
       else pit();
-    } else factoryVoices(b, frame, time, camera.inspect, { loop, strike });
+    } else factoryVoices(b, frame, time, camera.inspect, { loop, run, strike });
   }
   return { sources, contacts };
 }
