@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
@@ -19,7 +20,7 @@ import { display,stored } from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§5 | docs/DESIGN_GUIDE.md §4.1, §6, §11.3–§12 */
 import {
   ALL_TECH_KEYS, AUCTION_RELIST_HOURS, BUILDINGS, FREE_GROUND_BUFFER, GEAR, HULLS, installedUpgradeKeys,
-  RARITY_TIER_INDEX, ROLE_TO_ARCHETYPE, roomCapacity, TECH_NODES,
+  RARITY_TIER_INDEX, ROLE_TO_ARCHETYPE, roomCapacity, councilNode,
   censusValue, effectiveMask, exchangeDeadline, listingBond, podPrices, totalFuelUnits, unitBuildCost,
   type Archetype, type BuildingKey, type CostBundle, type ExchangeAsset, type ExchangeAssetKind,
   type ExchangeLot, type HullCategory, type HullSize, type NpcRole, type ResourceBundle,
@@ -256,9 +257,8 @@ export async function worldLot(
     'SELECT resource FROM deposits WHERE body_id=$1 ORDER BY resource', [world.id],
   );
   const permanent: Archetype[] = governors.map((g) => ROLE_TO_ARCHETYPE[g.role as NpcRole]);
-  // An accessory follows its host: the list names what the governors decide.
   const decided = (council: Parameters<typeof effectiveMask>[0]) =>
-    new Set([...effectiveMask(council)].filter((key) => TECH_NODES[key].kind !== 'accessory'));
+    new Set([...effectiveMask(council)].filter(councilNode));
   const effective = decided(temp ? [...permanent, temp.politics] : permanent);
   const { rows: [bound] } = await c.query(
     `SELECT 1 FROM npcs n JOIN buildings b ON b.id=n.bound_host_id
@@ -288,7 +288,7 @@ export async function worldLot(
     planet: {
       tiles: Number(world.tiles), deposits: deposits.map((r) => r.resource),
       governors: permanent, temporary: temp?.politics ?? null,
-      allowed: [...effective], denied: ALL_TECH_KEYS.filter((key) => TECH_NODES[key].kind !== 'accessory' && !effective.has(key)),
+      allowed: [...effective], denied: ALL_TECH_KEYS.filter((key) => councilNode(key) && !effective.has(key)),
       permanentAllowed: [...decided(permanent)],
     },
   };

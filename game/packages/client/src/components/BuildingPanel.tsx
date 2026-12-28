@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -67,7 +68,6 @@ import {useSavedDraft,shiftCommand} from './useSavedDraft';
 import {
   AlertTriangle,
   Anchor,
-  Ban,
   Orbit,
   ChevronsUp,
   Gauge,
@@ -124,7 +124,7 @@ import {
 import {Installments,ProductionRow,TicketFooter} from './Machining';
 import { OperationTimer } from './OperationTimer.tsx';
 import { WorksAccount } from './WorksAccount';
-import { accountLabels } from '../i18n/accountLabels';
+import { CrewEditor, WorkActions, type SiteCommand } from './ConstructionPace';
 import { WarehouseModal } from './WarehouseModal.tsx';
 import { RoomKey } from '../interior/RoomKey';
 import { showDesk, type PanelInterior } from '../interior/useInterior';
@@ -201,7 +201,7 @@ export function BuildingPanel({
   onGenericMine,
   onDemolish,
   /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
-  onAbandon,
+  onAbandon, onWork, workBusy,
   onClose,
   interior,
 }: {
@@ -317,6 +317,8 @@ export function BuildingPanel({
   onGenericMine?: () => void;
   onDemolish: () => void;
   onAbandon?: (workId: string) => void;
+  onWork?: SiteCommand;
+  workBusy?: boolean;
   onClose: () => void;
   /** The inside of this building, when it has one. */
   interior?: PanelInterior;
@@ -518,7 +520,13 @@ export function BuildingPanel({
       )}
 
       {(building.status === 'constructing' || building.status === 'demolishing') && <SiteStage site={site} lang={lang} />}
-      {building.works && <WorksAccount works={building.works} lang={lang} />}
+      {building.works && <>
+        <WorksAccount works={building.works} lang={lang} />
+        {onAbandon && <WorkActions work={building.works} lang={lang} name={siteName(lang, building)}
+          onOrder={onWork} onAbandon={onAbandon} busy={workBusy} />}
+        {world && onWork && <CrewEditor key={building.works.id + (building.works.state === 'suspended' ? '-paused' : '')}
+          work={building.works} world={world} onOrder={onWork} busy={workBusy} lang={lang} scale={scale} />}
+      </>}
 
       {building.status === 'retooling' && (
         <p className="ls-help-row ls-retool-pause">
@@ -1511,13 +1519,6 @@ export function BuildingPanel({
         </div>
       )}
 
-      {building.works && onAbandon && (
-        <div className="ls-building-actions ls-building-actions--works">
-          <button type="button" className="ls-button ls-button--danger" onClick={() => onAbandon(building.works!.id)}>
-            <Ban size={13} aria-hidden /> {accountLabels[lang].abandon}
-          </button>
-        </div>
-      )}
       {!building.works && <div className="ls-building-actions">
         {!generic && <button
           type="button"

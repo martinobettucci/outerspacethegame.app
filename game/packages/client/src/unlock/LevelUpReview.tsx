@@ -1,21 +1,22 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §§14.139, 14.142 | docs/MANUAL_PLAN.md §10.121 */
-import { ChevronsUp, Clock, Info, PauseCircle, Sparkles, Table2 } from 'lucide-react';
+import { ChevronsUp, Info, PauseCircle, Sparkles, Table2 } from 'lucide-react';
 import {
   BUILDINGS, levelChanges, purposeOf,
   type BuildingKey, type LevelGain, type LevelValue,
 } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { FirstMineNotice } from '../components/FirstMineNotice';
-import { durationPair } from '../hooks/durations';
+import { crewWords } from '../i18n/construction';
 import { levelMark, term } from '../i18n/catalogue';
 import { formatPeople } from '../i18n/displayUnits';
 import { useLanguage } from '../i18n/session';
 import { resourceName, type Language } from '../i18n/terms';
 import { spendCopy } from './spendCopy';
-import { ReviewBlock, SpendReview } from './SpendReview';
+import { ReviewBlock, ConstructionReview } from './SpendReview';
 import { tonnes } from './unlockCopy';
-import { forecastWorks, worksHours } from './worksForecast';
+import { worksPrice } from './worksForecast';
 
 export function levelFigure(value: LevelValue, row: string, lang: Language): string {
   const units = spendCopy[lang].units;
@@ -51,7 +52,7 @@ export function LevelUpReview({ world, buildingId, scale, pay, close }: {
   world: PlanetDetail;
   buildingId: string;
   scale: number;
-  pay: () => Promise<void>;
+  pay: (workers: number) => Promise<void>;
   close: () => void;
 }) {
   const lang = useLanguage();
@@ -73,7 +74,6 @@ export function LevelUpReview({ world, buildingId, scale, pay, close }: {
       .filter((b) => b.key === 'military_district' && b.status === 'active' && b.id !== buildingId)
       .reduce((sum, b) => sum + b.level, 0),
   });
-  const works = forecastWorks(world, key, to, { raised: buildingId });
   const rule = def.politicsFromLevel;
   const governors = world.tech.governingArchetypes;
   const refusal = building.status !== 'active'
@@ -83,15 +83,13 @@ export function LevelUpReview({ world, buildingId, scale, pay, close }: {
       : rule && to >= rule.level && !(governors.length && governors.every((a) => a === rule.archetype))
       ? copy.level.government(term(lang, rule.archetype).toLocaleLowerCase(lang), mark)
       : null;
-  const hours = worksHours(world.tech, to);
 
   return (
-    <SpendReview
+    <ConstructionReview world={world} building={key} level={to} raised={buildingId} scale={scale}
       where={world.name}
       title={copy.level.title(name, mark)}
       action={copy.level.action(mark)}
       icon={<ChevronsUp size={22} aria-hidden />}
-      works={works}
       refusal={refusal}
       pay={pay}
       close={close}
@@ -129,16 +127,14 @@ export function LevelUpReview({ world, buildingId, scale, pay, close }: {
         )}
       </>}
     >
-      <ReviewBlock title={copy.time} icon={<Clock size={15} aria-hidden />}>
-        <p>{durationPair(hours * 3_600_000, scale, lang)}</p>
-      </ReviewBlock>
       <ReviewBlock title={copy.meanwhile} icon={<PauseCircle size={15} aria-hidden />}>
         <p>
           {def.batchesPerDayByLevel ? copy.level.stopIndustry : copy.level.stopOther}
           {key === 'depot' ? copy.level.stopDepot : ''}
         </p>
+        <p>{crewWords[lang].level}</p>
       </ReviewBlock>
-      <FirstMineNotice world={world} instalments oreT={works.cost.ore ?? 0} />
-    </SpendReview>
+      <FirstMineNotice world={world} instalments oreT={worksPrice(key, to).ore ?? 0} />
+    </ConstructionReview>
   );
 }

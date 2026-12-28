@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DESIGN_GUIDE.md §4.4 | docs/DAT.md §14.136 */
 export const SPECIALISTS = ['engineer','medic','official','soldier'] as const;
 export const TRADES = ['civilian', ...SPECIALISTS] as const;
@@ -82,8 +83,12 @@ export function advanceTrades(state:Trades,adults:number,kg:number,school:boolea
   }
   return {state:{...state,active,training},kg:paid*SCHOOL.kg};
 }
+/** Fractional benefit of a trained trade, for production and construction. */
+export function tradeBenefit(trained: number, adults: number) {
+  return SCHOOL.maxPct / 100 * Math.min(1, trained * 100 / (Math.max(1, tradeSeats(adults)) * SCHOOL.saturationPct));
+}
 export function tradeFactor(recipe:string,roll:Roll|undefined,adults:number) {
   const key=recipe.startsWith('extract:')?'engineer':/^(food|med)_/.test(recipe)?'medic':
     recipe.startsWith('cells_')?'soldier':'official';
-  return 1+SCHOOL.maxPct/100*Math.min(1,(roll?.[key]??0)*100/(Math.max(1,tradeSeats(adults))*SCHOOL.saturationPct));
+  return 1 + tradeBenefit(roll?.[key] ?? 0, adults);
 }

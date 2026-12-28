@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
+/** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/DAT.md §14.143 | docs/MANUAL_PLAN.md §10.127 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -20,6 +22,27 @@ const show = (reading: WorkReading, lang: 'en' | 'fr' = 'en') =>
     .replace(/\s/gu, ' ');
 
 describe('the goods of a work under way', () => {
+  it('keeps the paid part and drops every active rate during a manual suspension', () => {
+    const frozen = work({ state: 'suspended', perDay: {}, endsAt: null, workers: 0 });
+    const text = show(frozen);
+    expect(text).toContain('Suspended by you');
+    expect(text).toContain('10 T taken of 30 T');
+    expect(text).not.toMatch(/an hour|a day|real time|by themselves/);
+    expect(show(frozen, 'fr')).toContain('Suspendu par vous');
+    expect(renderToStaticMarkup(<StillWorks works={frozen} label="A" lang="en" />)).toContain('Suspended by you');
+  });
+  it('names the reduced crew and says where waiting workers remain', () => {
+    const short = work({ state: 'waiting', waitingFor: ['ore'], workers: 4, requestedWorkers: 12 });
+    expect(show(short)).toMatch(/4k.*12k/);
+    expect(show(short, 'fr')).toContain('restent sur le chantier');
+  });
+  it.each(['en', 'fr'] as const)('announces the lost hands and the longer wait once in %s, without a clock', lang => {
+    const html = show(work({ workers: 4, requestedWorkers: 12 }), lang);
+    const notice = html.split('aria-atomic="true">')[1]!.split('<')[0]!;
+    expect(notice).toMatch(/4k.*12k/);
+    expect(notice).toContain(lang === 'fr' ? 'plus de temps' : 'longer');
+    expect(notice).not.toMatch(/real time|temps réel/);
+  });
   it('gives what was taken, what is left and the pace', () => {
     const html = show(work());
     expect(html).toContain('Under way');

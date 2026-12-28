@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- Vous voyez ce qui raccourcit vos chantiers et les matières qu’ils prennent chaque jour. Vous pouvez y affecter des adultes libres, étudier la préfabrication et suspendre ou reprendre les travaux sans perdre ce qui est construit.
+
 - Avant de changer la production, vous voyez si le changement est immédiat ou combien de temps le bâtiment s’arrête. Les industriels accordent un changement immédiat par monde toutes les 24 heures de jeu.
 
 - **Un chantier se lance même si le stock ne suffit pas (O5.32).** Le jeu ne refuse plus une construction ou une amélioration faute de matières. Il prévient de ce qui manque, le chantier attend sans rien prendre, puis commence seul à l’arrivée de la marchandise.

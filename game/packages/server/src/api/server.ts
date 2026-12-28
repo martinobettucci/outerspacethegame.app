@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
@@ -196,7 +197,7 @@ import {
 } from '../services/comms.js';
 import {
   CommandError,
-  abandonWork,
+  abandonWork, commandWork,
   demolishBuilding,
   levelUpBuilding,
   restructureMine,
@@ -241,11 +242,13 @@ const fundSchema = z.object({
 const climateSchema = z.object({
   buildingId: z.string().uuid(), grade: z.enum(['A','B','C','D','E','F']),
 }).strict();
+const workers = z.number().int().nonnegative();
 const buildSchema = z.object({
+  workers: workers.optional(),
   building: z.enum(ALL_BUILDING_KEYS as [BuildingKey, ...BuildingKey[]]),
   tileIndex: z.number().int().nullable(),
   recipe: z.string().max(64).nullable().optional(),
-});
+}).strict();
 const chartFix=z.object({x:z.number().finite(),y:z.number().finite()}).strict();
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 */
 const departure = { from: chartFix.optional(), legId: z.string().uuid().optional(),
@@ -711,7 +714,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     const player = await requirePlayer(req);
     const { id } = req.params as { id: string };
     const parsed = buildSchema.safeParse(req.body);
-    if (!parsed.success) {
+    if (!parsed.success || !z.string().uuid().safeParse(id).success) {
       return reply.status(400).send({ error: 'invalid_input' });
     }
     try {
@@ -721,7 +724,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         id,
         parsed.data.building,
         parsed.data.tileIndex,
-        { timeScale: deps.config.TIME_SCALE, recipe: parsed.data.recipe ?? null },
+        { timeScale: deps.config.TIME_SCALE, recipe: parsed.data.recipe ?? null, workers: parsed.data.workers },
       );
       return {
         buildingId: result.buildingId,
@@ -787,9 +790,12 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
   app.post('/planets/:id/buildings/:buildingId/levelup', async (req, reply) => {
     const player = await requirePlayer(req);
     const { id, buildingId } = req.params as { id: string; buildingId: string };
+    const input = z.object({ workers: workers.optional() }).strict().optional().safeParse(req.body);
+    if (!input.success || !z.string().uuid().safeParse(id).success || !z.string().uuid().safeParse(buildingId).success)
+      return reply.status(400).send({ error: 'invalid_input' });
     try {
       const r = await levelUpBuilding(deps.pool, player.id, id, buildingId, {
-        timeScale: deps.config.TIME_SCALE,
+        timeScale: deps.config.TIME_SCALE, workers: input.data?.workers,
       });
       return { newLevel: r.newLevel, completesAt: r.completesAt?.toISOString() ?? null };
     } catch (err) {
@@ -801,6 +807,23 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       throw err;
     }
   });
+
+  for (const action of ['workers', 'suspend', 'resume'] as const) {
+    app.post(`/planets/:id/works/:workId/${action}`, async (req, reply) => {
+      const player = await requirePlayer(req);
+      const target = z.object({ id: z.string().uuid(), workId: z.string().uuid() }).safeParse(req.params);
+      if (!target.success) return reply.status(400).send({ error: 'invalid_input' });
+      const { id, workId } = target.data;
+      if (action === 'workers') {
+        const input = z.object({ workers }).strict().safeParse(req.body);
+        if (!input.success) return reply.status(400).send({ error: 'invalid_input' });
+        return wrap(reply, () => commandWork(deps.pool, player.id, id, workId, { action, workers: input.data.workers }));
+      }
+      if (!z.object({}).strict().optional().safeParse(req.body).success)
+        return reply.status(400).send({ error: 'invalid_input' });
+      return wrap(reply, () => commandWork(deps.pool, player.id, id, workId, { action }));
+    });
+  }
 
   /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
   app.post('/planets/:id/works/:workId/abandon', async (req, reply) => {

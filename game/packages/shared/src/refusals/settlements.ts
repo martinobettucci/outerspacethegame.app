@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -439,6 +440,8 @@ export const settlements = {
     'Ce bâtiment est déjà au niveau maximal (3).',
   ),
   /** @spec docs/BACKLOG.md#O5-28 */
+  worksSuspended: pair('Resume these works before sending workers.', 'Reprenez les travaux avant d’envoyer des ouvriers.'),
+  constructionOnly: pair('Choose a construction or a level.', 'Choisissez une construction ou une montée de niveau.'),
   worksNotFound: pair('These works no longer exist here.', 'Ces travaux n’existent plus ici.'),
   worksAlreadyFinished: pair('These works are finished.', 'Ces travaux sont terminés.'),
   demolitionAlreadyProgress: pair('Demolition is already in progress.', 'La démolition est déjà en cours.'),

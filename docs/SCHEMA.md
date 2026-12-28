@@ -1043,10 +1043,10 @@ The reverse is written at the head of the file, server and worker stopped. The f
 | `body_id`, `building_id` | World that pays and building under works. `building_id` has no foreign key on a closed row |
 | `kind` | `build`, `level` or `generic` (§147) |
 | `price` | Whole price, whole grams by resource |
-| `total_ms`, `done_ms`, `as_of` | Length and progress in whole real milliseconds, true at `as_of` |
-| `state` | `running`, `waiting` or `held` |
+| `total_ms`, `done_ms`, `as_of` | Quoted length and elapsed ticks at the current pace. The difference is the remaining real milliseconds at `as_of`. Read the share with `progress_step` (§149). |
+| `state` | `running`, `waiting`, `held` or `suspended` (§149) |
 | `waiting_for` | Goods that the store is short of, empty unless `waiting` |
-| `turn_at` | Next change foreseen for the works of the world, NULL when none |
+| `turn_at` | Next expected change on the world. NULL for a suspension or when no change is due. |
 | `prepaid` | Paid whole before this migration: takes nothing more |
 | `started_at`, `told_at` | Order, and last alert of a stop |
 | `closed_at`, `receipt` | Instant and answer of an abandon: the same order sent again reads it. NULL while the work is open |
@@ -1115,3 +1115,26 @@ former concession of a finished mine may already belong to another mine.
 The partial unique index `buildings_one_generator_of_each_kind` on `(body_id, key)` holds through demolition. The constraint `generator_site` requires a plot, zero workforce, no recipe or farm lines and a run setting of 0 or 100. Settled natural worlds with the four opening designs receive the two designs in `tech_unlocks`. No machine or stock is created. The ordinary `events` table carries `sky_change` with a body id (DAT §14.146.1).
 
 Before use, remove the constraint, index and view as described in the migration. Keep the granted knowledge. After orders, restore the matching database and code together.
+
+### 149 — Teams and manual suspension (O5.35, O5.37)
+
+`149_construction_pace.sql` extends `works` (§139, DAT §14.154).
+`workers` counts the extra adults on site. `requested_workers` keeps
+the last order so a loss remains visible. Both start at zero. The
+`suspended` state admits neither workers nor awaited goods. Only a
+construction or a level accepts workers or this state. `terms` keeps
+the target level, normal clock and industrial and character terms at
+signature. Older quotes allow NULL until their first settlement. A crew
+requires signed terms with a valid level, a positive day and industry
+factor, and an engineer saving between zero and one. `progress_step`
+keeps the exact fraction built per millisecond after a pace change as a
+pair of positive decimal integer strings (numerator, denominator), NULL
+for the ordinary 1/total_ms. The remaining whole milliseconds are always
+total_ms minus done_ms. No migration of clocks, amounts or prices.
+
+A building keeps completed work identifiers in `config.completedWorks`
+to distinguish a stale order from an unknown work after the open row
+leaves. The three ranks use `tech_unlocks` like the preceding study.
+Apply after 148 before enabling orders. Before use the reverse procedure
+is in the migration. After use restore code and backup together, since
+a former writer cannot represent the fractional slope or the suspension.

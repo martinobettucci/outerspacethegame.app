@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
@@ -12,6 +13,8 @@ import { FirstMineNotice } from '../components/FirstMineNotice';
 import { ResourceIcon } from '../components/InventoryVisuals';
 import { useDialogFocus } from '../components/useDialogFocus';
 import { useOwnerFocus } from '../components/useOwnerFocus';
+import { crewWords } from '../i18n/construction';
+import { technologyNote } from '../i18n/technologyLabels';
 import { problemText } from '../i18n/problems';
 import { useLanguage } from '../i18n/session';
 import { type Language, resourceName } from '../i18n/terms';
@@ -177,6 +180,12 @@ export function UnlockOutcome({
   delivery?: { final: boolean };
 }) {
   const copy = unlockCopy[lang];
+  if (brief.kind === 'study') return (
+    <section className="unlock-block" data-part="grant" data-wide>
+      <h3><KeyRound size={15} aria-hidden /> {copy.grants}</h3>
+      <p>{crewWords[lang].applies(name, world)}</p>
+    </section>
+  );
   const make = brief.kind === 'accessory';
   return (
     <>
@@ -286,6 +295,11 @@ export function UnlockReview({ world, node, title, withPlan = false, pay, close 
     >
       {brief ? (
         <>
+          {brief.kind === 'study' && (
+            <section className="unlock-block" data-part="about" data-wide>
+              <p>{technologyNote(lang, node)}</p>
+            </section>
+          )}
           {PURPOSE_KINDS[brief.kind] && (
             <AboutSection kind={PURPOSE_KINDS[brief.kind]!} itemKey={technologySubject(node)} />
           )}

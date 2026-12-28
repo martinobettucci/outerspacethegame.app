@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
+/** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @verifies docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138, §14.56 | docs/MANUAL_PLAN.md §10.120 | docs/DAT.md §14.142 */
@@ -61,6 +63,23 @@ describe('the stage of the works in words', () => {
 describe('the inspection before its signal', () => {
   const wait = (reading: ReturnType<typeof site>) => renderToStaticMarkup(<DurationProvider value={4}><WorkshopMonitor lang="en" site={reading} source="photo.webp" reason="" close={() => {}} /></DurationProvider>)
     .split('class="work-wait"')[1]!.split('</div>')[0]!;
+  it.each(['en', 'fr'] as const)('shows a stopped site in inspection, with its stage and the crew released · %s', lang => {
+    const monitor = (state: 'running' | 'suspended') => {
+      const works = { state, kind: 'level', totalMs: 10 * HOUR, doneMs: 4 * HOUR, asOf: new Date().toISOString(),
+        workers: state === 'running' ? 8 : 0 };
+      const reading = site('constructing', .4, { works: works as never, workforce: 38, upgradeTo: 2,
+        ...(state === 'suspended' && { completesAt: null }) });
+      return renderToStaticMarkup(<WorkshopMonitor lang={lang} site={reading} source="still" close={() => {}} />);
+    };
+    const stopped = monitor('suspended');
+    expect(stopped).toContain(lang === 'fr' ? 'Suspendu par vous' : 'Suspended by you');
+    expect(stopped).toContain('Structure');
+    expect(stopped).toContain('data-on="false"');
+    expect(stopped).not.toContain('38k');
+    expect(monitor('running')).toContain('data-on="true"');
+    expect(monitor('running')).toContain('8k');
+  });
+
   it('never shows the finished building for a bare site or a demolition', () => {
     for (const reading of [site('constructing', 0.7), site('demolishing', 0.2, { worksFrom: 1 })]) {
       expect(wait(reading)).not.toContain('photo.webp');

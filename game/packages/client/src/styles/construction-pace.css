@@ -1,0 +1,108 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
+/* One crew control for reviews and the narrower building panel. */
+.crew-dial, .crew-editor {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.crew-editor {
+  padding: 10px 11px;
+  border-radius: 5px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+}
+.crew-dial dl, .crew-dial dd { margin: 0; }
+.crew-dial dl { display: grid; gap: 4px; }
+.crew-dial dl > div, .crew-dial__result, .crew-editor__rate {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.crew-dial dd, .crew-editor__rate strong, .crew-dial__result strong, .crew-dial output {
+  color: var(--signal-ivory);
+  font: 600 13px/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.crew-dial [data-saving] dd { color: var(--light-blue); }
+.crew-dial__result {
+  padding: 7px 9px;
+  border-inline-start: 3px solid var(--light-blue);
+  background: color-mix(in srgb, var(--light-blue) 9%, transparent);
+}
+.crew-dial > label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--signal-ivory);
+}
+.crew-dial > label svg { color: var(--light-blue); flex-shrink: 0; }
+.crew-dial output { margin-inline-start: auto; font-size: 15px; }
+.crew-dial__scale {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  font: 12px/1.3 var(--font-mono);
+}
+.crew-dial__scale input[type='range'] {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  accent-color: var(--light-blue);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.crew-dial__scale input:disabled { cursor: default; }
+.crew-dial input:focus-visible, .crew-keys button:focus-visible, .crew-editor button:focus-visible {
+  outline: 2px solid var(--light-warm);
+  outline-offset: 2px;
+}
+.crew-dial small, .crew-editor small { font-size: 12px; line-height: 1.45; }
+.crew-dial__limit, .crew-dial p.crew-dial__limit { color: #ffd9a0; margin: 0; }
+.crew-editor > button, .ls-building-actions--works > button { white-space: normal; min-height: 44px; }
+.works-account[data-state='suspended'] { --works-lamp: #b9cdd4; }
+.works-still[data-state='suspended'] {
+  background: #101923;
+  box-shadow: inset 3px 0 #b9cdd4;
+  color: var(--signal-ivory);
+}
+.work-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.work-row > button[data-work-site] {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+}
+.work-row > button[data-work-site]:is(:focus-visible, :hover) {
+  outline: 2px solid var(--light-warm);
+  outline-offset: 1px;
+}
+.work-row .works-still { min-height: 47px; }
+.crew-keys { display: flex; flex: none; align-items: center; gap: 4px; }
+.crew-keys .ls-button { width: 40px; min-width: 40px; height: 44px; padding: 0; justify-content: center; }
+@media (pointer: coarse) {
+  .crew-keys .ls-button { width: 44px; }
+}
+@media (forced-colors: active) {
+  .crew-dial__result, .works-still[data-state='suspended'] { border-inline-start-color: CanvasText; }
+  .crew-dial input:focus-visible, .crew-keys button:focus-visible { outline-color: Highlight; }
+}

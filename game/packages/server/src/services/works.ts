@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/SCHEMA.md §147 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/BACKLOG.md#O5-32 | docs/DESIGN_GUIDE.md §6.0 | docs/SCHEMA.md §139 | docs/DAT.md §14.143 */
 /**
@@ -8,7 +9,8 @@
  */
 import {
   armourAt, GENERIC_MINE, abandonReturns, advanceWorks, begunGram, GAME_DAY_SECONDS, outlook, resolveCost, serveWorks, term, toGrams,
-  toTonnes, usedGrams, workDone, workPerDay,
+  toTonnes, usedGrams, workClock, workDone, workPerDay, changePace, constructionPace, constructionTerms,
+  PREFABRICATION, type ConstructionTerms, type WorkLevel,
   type Climate, type CostBundle, type PacedWork, type ResourceBundle, type ResourceFlow, type ResourceId,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -19,7 +21,18 @@ import { addBundles, paidSoFar, readInvestedPaid } from './demolitionAccount.js'
 import { reportCombat } from './combatReports.js';
 
 type Goods = Partial<Record<ResourceId, number>>;
+export interface SignedPace extends Pick<ConstructionTerms, 'industry' | 'engineer' | 'agreed'> {
+  level: WorkLevel;
+  dayMs: number;
+}
+
 export interface SiteWork extends PacedWork {
+  /** Absent on a mine conversion. */
+  signed?: SignedPace;
+  learned?: string[];
+  terms?: ConstructionTerms;
+  workers?: number;
+  requestedWorkers?: number;
   buildingId: string;
   kind: 'build' | 'level' | 'generic';
   /** Calculated from the actual turns when a late reading crosses delivery. */
@@ -41,15 +54,51 @@ const ms = (at: Date | null) => (at === null ? null : new Date(at).getTime());
 
 export async function openWorks(client: pg.PoolClient, bodyId: string, forUpdate = false): Promise<SiteWork[]> {
   const { rows } = await client.query(
-    `SELECT w.*, b.completes_at FROM works w JOIN buildings b ON b.id=w.building_id
+    `SELECT w.*, b.completes_at, coalesce((b.config->>'upgradeTo')::int,b.level) AS target,
+       ARRAY(SELECT node_key FROM tech_unlocks WHERE body_id=$1 AND node_key=ANY($2::text[])) AS learned
+       FROM works w JOIN buildings b ON b.id=w.building_id
       WHERE w.body_id=$1 AND w.closed_at IS NULL ORDER BY w.started_at, w.seq${forUpdate ? ' FOR UPDATE OF w' : ''}`,
-    [bodyId]);
+    [bodyId, PREFABRICATION]);
   return rows.map((r): SiteWork => ({
+    ...(r.kind !== 'generic' && {
+      workers: r.workers ?? 0, requestedWorkers: r.requested_workers ?? 0, learned: r.learned ?? [],
+      signed: r.terms ?? priorTerms(r.target ?? 1, Number(r.total_ms)),
+    }),
+    ...(r.progress_step && { step: r.progress_step }),
     id: r.id, buildingId: r.building_id, kind: r.kind, price: r.price, prepaid: r.prepaid,
     totalMs: Number(r.total_ms), doneMs: Number(r.done_ms), state: r.state, waitingFor: r.waiting_for,
     asOfMs: ms(r.as_of)!, turnAtMs: ms(r.turn_at), wasRunning: r.state === 'running',
     startedAtMs: ms(r.started_at)!, toldAtMs: ms(r.told_at), endsAtMs: ms(r.completes_at),
   }));
+}
+
+/** Older sites know their original quote but not its separate terms. */
+function priorTerms(level: WorkLevel, totalMs: number): SignedPace {
+  const day = dayMs();
+  const standard = constructionPace(level, { industry: 1, engineer: 0, trade: 0, rank: 0 }, 0, day);
+  return { level, dayMs: day, industry: totalMs / standard.totalMs, engineer: 0, agreed: true };
+}
+
+/** Called *after* settling the old lines. Buildings have first claim. Waiting
+ * sites keep their workers. If there are fewer adults now, the oldest crews
+ * keep their places first. Only the player's order can increase a crew. */
+export function paceSites(
+  works: readonly SiteWork[], local: { available: number; engineers: number; adults: number },
+): SiteWork[] {
+  let left = local.available;
+  return works.map((w): SiteWork => {
+    const signed = w.signed;
+    if (!signed || w.kind === 'generic') return w;
+    const released = workDone(w) || w.state === 'suspended';
+    const workers = released ? 0 : Math.min(w.workers ?? 0, left);
+    left -= workers;
+    const { level, industry, engineer, agreed } = signed;
+    const terms = constructionTerms(industry, engineer, local.engineers, local.adults, w.learned ?? []);
+    if (agreed) terms.agreed = true;
+    const current = { ...w, workers, terms };
+    if (released) return { ...current, requestedWorkers: 0 };
+    return changePace(current, constructionPace(level, terms, workers, signed.dayMs).totalMs);
+  });
 }
 
 /** Brings the works to an instant. `stocks` holds the store at that instant as
@@ -83,7 +132,8 @@ export function bringWorks(
   // The change was due and nobody has seen it: the worker is behind.
   const base: Goods = {};
   for (const r of goods) base[r] = lines[r]?.ratePerDay ?? 0;
-  for (const w of works) if (w.state === 'running' && !w.prepaid)
+  // A fully paid work can still await its event. Its flow already ended.
+  for (const w of works) if (w.state === 'running' && !w.prepaid && !workDone(w))
     for (const [r, t] of Object.entries(workPerDay(w, day)) as [ResourceId, number][]) base[r]! += t;
   const next = advanceWorks(linear, { stock, base, kept }, Math.round(nowMs - until), day);
   for (const r of goods) stocks[r] = next.stock[r] ?? 0;
@@ -103,7 +153,10 @@ export function serveSites(
   rates: { stockRates: Goods; flows: ResourceFlow[] }, open: boolean,
 ): ServedWorks {
   const base = { ...rates.stockRates };
-  if (!open) return { works: works.map((w) => ({ ...w, state: 'held', waitingFor: [] })), kept, base, nextMs: null };
+  if (!open) return {
+    works: works.map((w) => w.state === 'suspended' ? w : { ...w, state: 'held', waitingFor: [] }),
+    kept, base, nextMs: null,
+  };
   const day = dayMs();
   const awake = works.map((w): SiteWork => (w.state === 'held' ? { ...w, state: 'waiting' } : w));
   const served = serveWorks(awake, { stock: stocks, base, kept }, day);
@@ -129,8 +182,11 @@ export async function writeWorks(
     const tell = w.wasRunning && w.state === 'waiting' && (w.toldAtMs === null || nowMs - w.toldAtMs >= dayMs());
     if (tell) stopped.push(w);
     await client.query(
-      `UPDATE works SET done_ms=$2, as_of=$3, state=$4, waiting_for=$5, turn_at=$6, told_at=coalesce($7,told_at) WHERE id=$1`,
-      [w.id, w.doneMs, new Date(w.asOfMs), w.state, w.waitingFor, turnAt, tell ? new Date(nowMs) : null]);
+      `UPDATE works SET done_ms=$2, as_of=$3, state=$4, waiting_for=$5, turn_at=$6, told_at=coalesce($7,told_at),
+         total_ms=$8, progress_step=$9, terms=$10, workers=$11, requested_workers=$12 WHERE id=$1`,
+      [w.id, w.doneMs, new Date(w.asOfMs), w.state, w.waitingFor, w.state === 'suspended' ? null : turnAt,
+        tell ? new Date(nowMs) : null, w.totalMs, w.step ? JSON.stringify(w.step) : null, w.signed ?? null,
+        w.workers ?? 0, w.requestedWorkers ?? 0]);
     // A paid conversion is delivered by this same rebase. No new end
     // should be scheduled for a building that is already producing.
     if (world.sealed || w.paidAtMs !== undefined) continue;
@@ -169,11 +225,13 @@ async function tellStops(
  * whether it can start, and when it ends. */
 export async function startWork(client: pg.PoolClient, work: {
   bodyId: string; buildingId: string; kind: SiteWork['kind']; climate: Climate; cost: CostBundle; totalMs: number; nowMs: number;
+  signed?: SignedPace; workers?: number;
 }): Promise<string> {
   const { rows } = await client.query<{ id: string }>(
-    `INSERT INTO works(body_id,building_id,kind,price,total_ms,as_of,started_at) VALUES ($1,$2,$3,$4,$5,$6,$6) RETURNING id`,
+    `INSERT INTO works(body_id,building_id,kind,price,total_ms,as_of,started_at,terms,workers,requested_workers)
+       VALUES ($1,$2,$3,$4,$5,$6,$6,$7,$8,$8) RETURNING id`,
     [work.bodyId, work.buildingId, work.kind, JSON.stringify(toGrams(resolveCost(work.cost, work.climate))),
-      work.totalMs, new Date(work.nowMs)]);
+      work.totalMs, new Date(work.nowMs), work.signed ?? null, work.workers ?? 0]);
   return rows[0]!.id;
 }
 
@@ -183,7 +241,7 @@ export async function startWork(client: pg.PoolClient, work: {
  */
 export async function finishSite(client: pg.PoolClient, buildingId: string, at: Date): Promise<string | null> {
   const { rows: [work] } = await client.query(
-    'DELETE FROM works WHERE building_id=$1 AND closed_at IS NULL AND done_ms>=total_ms RETURNING price,kind', [buildingId]);
+    'DELETE FROM works WHERE building_id=$1 AND closed_at IS NULL AND done_ms>=total_ms RETURNING id,price,kind', [buildingId]);
   if (!work) return null;
   const { rows: [b] } = await client.query(
     `SELECT key,level,config FROM buildings WHERE id=$1 AND status='constructing' FOR UPDATE`, [buildingId]);
@@ -195,13 +253,14 @@ export async function finishSite(client: pg.PoolClient, buildingId: string, at: 
   await client.query(
     `UPDATE buildings SET status='active',completes_at=NULL,level=$2,combat_hp=combat_hp+$3,
        recipe=coalesce($7::text, recipe),
-       config=(coalesce(config,'{}'::jsonb)-'upgradeTo'-'worksMs'-'genericMine')||jsonb_build_object('investedPaid',$4::jsonb),
+       config=(coalesce(config,'{}'::jsonb)-'upgradeTo'-'worksMs'-'genericMine')||jsonb_build_object(
+         'investedPaid',$4::jsonb, 'completedWorks',coalesce(config->'completedWorks','[]'::jsonb)||to_jsonb($8::text)),
        staffed_at=CASE WHEN $5 THEN $6 ELSE staffed_at END,
        condition_revision=condition_revision+CASE WHEN level=$2 AND $7::text IS NULL THEN 0 ELSE 1 END
      WHERE id=$1`,
     [buildingId, target, armourAt(target) - armourAt(current),
       JSON.stringify(addBundles(before, toTonnes(work.price))), work.kind === 'build', at,
-      work.kind === 'generic' ? GENERIC_MINE.recipe : null]);
+      work.kind === 'generic' ? GENERIC_MINE.recipe : null, work.id]);
   return b.key;
 }
 
@@ -217,7 +276,7 @@ export async function followWorks(client: pg.PoolClient, bodyId: string, nowMs: 
 export async function workOf(client: pg.PoolClient, buildingId: string): Promise<PacedWork & { kind: SiteWork['kind'] } | null> {
   const { rows: [r] } = await client.query('SELECT * FROM works WHERE building_id=$1 AND closed_at IS NULL FOR UPDATE', [buildingId]);
   return r ? { id: r.id, kind: r.kind, price: r.price, prepaid: r.prepaid, totalMs: Number(r.total_ms),
-    doneMs: Number(r.done_ms), state: r.state, waitingFor: r.waiting_for } : null;
+    doneMs: Number(r.done_ms), step: r.progress_step ?? undefined, state: r.state, waitingFor: r.waiting_for } : null;
 }
 
 /** What the owner reads of a work. Amounts are tonnes. */
@@ -226,6 +285,10 @@ export interface WorkReading {
   kind: SiteWork['kind'];
   state: SiteWork['state'];
   prepaid: boolean;
+  workers?: number;
+  requestedWorkers?: number;
+  terms?: ConstructionTerms;
+  level?: WorkLevel;
   totalMs: number;
   doneMs: number;
   /** Instant at which `doneMs` is true. While the work runs it grows with the clock. */
@@ -249,7 +312,7 @@ const hundredths = (b: ResourceBundle): ResourceBundle =>
  * comes from the reading itself, so a late worker never leaves a clock running
  * beside a stopped work. */
 export const countdownEnd = (w: WorkReading): string | null =>
-  w.state === 'running' ? new Date(Date.parse(w.asOf) + w.totalMs - w.doneMs).toISOString() : null;
+  w.state === 'running' ? new Date(Date.parse(w.asOf) + Math.round(w.totalMs - w.doneMs)).toISOString() : null;
 
 export function worksReadings(served: ServedWorks, stocks: Goods, nowMs: number): Map<string, WorkReading> {
   if (!served.works.length) return new Map();
@@ -258,7 +321,8 @@ export function worksReadings(served: ServedWorks, stocks: Goods, nowMs: number)
   return new Map(served.works.map((w): [string, WorkReading] => {
     const { endMs, stop } = ahead.get(w.id)!;
     return [w.buildingId, {
-      id: w.id, kind: w.kind, state: w.state, prepaid: !!w.prepaid, totalMs: w.totalMs, doneMs: w.doneMs,
+      id: w.id, kind: w.kind, state: w.state, prepaid: !!w.prepaid, ...workClock(w),
+      ...(w.signed && { workers: w.workers, requestedWorkers: w.requestedWorkers, terms: w.terms, level: w.signed.level }),
       asOf: new Date(nowMs).toISOString(), price: hundredths(toTonnes(w.price)),
       taken: hundredths(toTonnes(w.prepaid ? w.price : usedGrams(w))),
       perDay: w.prepaid ? {} : workPerDay(w, day), waitingFor: w.waitingFor,

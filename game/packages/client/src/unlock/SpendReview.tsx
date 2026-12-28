@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/BACKLOG.md#O2-46 | docs/DESIGN_SYSTEM_APP.md §14.142 */
@@ -13,7 +14,11 @@ import { spendCopy } from './spendCopy';
 import { bill, tonnes } from './unlockCopy';
 import type { MaterialLine } from './unlockBrief';
 import { ReviewDialog, useOrderOnce } from './UnlockReview';
-import type { WorksForecast } from './worksForecast';
+import type { BuildingKey, WorkLevel } from '@atg/shared';
+import type { PlanetDetail } from '../api';
+import { CrewDial, PaceHints, crewLimit, useCrewDraft } from '../components/ConstructionPace';
+import { crewWords } from '../i18n/construction';
+import { forecastWorks, type WorksForecast } from './worksForecast';
 import { ShortSoon, WorksPrice } from './WorksPrice';
 
 /** The lines of a price against the store that pays it. */
@@ -158,5 +163,31 @@ export function SpendReview({
         : <Price lines={lines} lang={lang} instalments={instalments} id={id + '-paid'} />)}
       {children}
     </ReviewDialog>
+  );
+}
+
+/** A placement and a level share one draft. Price, first hour, stoppages and
+ * the number in the order are recalculated together from this reading. */
+export function ConstructionReview({
+  world, building, level, raised, scale, pay, before, children, ...rest
+}: Omit<SpendReviewProps, 'works' | 'pay'> & {
+  world: PlanetDetail; building: BuildingKey; level: WorkLevel; raised?: string; scale: number;
+  pay: (workers: number) => Promise<void>;
+}) {
+  const lang = useLanguage();
+  const [workers, setDraft] = useCrewDraft(0, crewLimit(world, level));
+  const works = forecastWorks(world, building, level, { workers, raised });
+  return (
+    <SpendReview {...rest} works={works} pay={() => pay(workers)} before={<>
+      {before}
+      <ReviewBlock title={spendCopy[lang].time} icon={<Clock size={15} aria-hidden />} wide>
+        <CrewDial world={world} lang={lang} level={level} scale={scale} workers={workers}
+          pace={works.pace!} onChange={setDraft} />
+        <p className="unlock-final">{crewWords[lang].price}</p>
+      </ReviewBlock>
+    </>}>
+      <PaceHints world={world} lang={lang} level={level} workers={workers} terms={world.tech.construction} />
+      {children}
+    </SpendReview>
   );
 }

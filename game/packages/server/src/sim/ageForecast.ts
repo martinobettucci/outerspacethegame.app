@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 import {
@@ -164,7 +165,7 @@ export function readAgeForecast(snap: ProductionSnapshot, nowMs: number, timeSca
   });
   const key = JSON.stringify([snap.ownerId, snap.popAsOfMs ?? nowMs, timeScale, illnessDecay, snap.sealedMs,
     snap.awaitingFounders, snap.size, snap.quality, snap.artificial, snap.population, snap.pyramid, snap.residents,
-    snap.workforce, snap.hands, snap.unempOverDays, snap.illness, snap.colonizedAtMs, snap.clockDeadlines,
+    indicators.employedActives, snap.workforce, snap.hands, snap.unempOverDays, snap.illness, snap.colonizedAtMs, snap.clockDeadlines,
     snap.chassisOrder, materials, rates.forgedAwake, rates.maintained, indicators.localRhos,
     rates.popNeeds, rates.popConsumption, isBreathless(snap), CLOCK_FAMILIES.map(f => isStarving(snap, f)),
     siteRate(snap.serviceRates, 'residential'), siteRate(snap.serviceRates, 'clinic'),

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
+/** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @verifies docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @verifies docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 */
@@ -9,7 +11,7 @@ import { disposeTree } from '../atelier';
 import { buildStructure } from '../colonyModels';
 import { siteActivity } from '../siteActivity';
 import { siteLamps } from '../sky/siteLamps';
-import { readWorksite } from './site';
+import { houseSignature, progressOf, readWorksite } from './site';
 import { it, expect, vi } from 'vitest';
 import { specimen } from '../../../../studies/yard/specimen';
 import { ListeningDesk } from '../../../audio/listeningDesk';
@@ -128,5 +130,35 @@ it('keeps retooling lamps off in inspection and through the night on the surface
     expect(dark()).toBe(true);
     siteLamps(model)(1, 0);
     expect(dark()).toBe(true);
+  } finally { disposeTree(model); }
+});
+
+it.each(['build', 'level'] as const)('switches off a suspended %s in both views without moving its stage', kind => {
+  const { building } = specimen('mine', 'hot', 'extract:ore', 1, 1);
+  building.status = 'constructing';
+  building.upgradeTo = kind === 'level' ? 2 : null;
+  building.completesAt = new Date(5000).toISOString();
+  building.works = { kind, id: 'w', state: 'running', totalMs: 5000, doneMs: 3200,
+    asOf: new Date(1000).toISOString(), prepaid: false, price: {}, taken: {}, perDay: {},
+    waitingFor: [], endsAt: building.completesAt, stop: null, returns: {} };
+  const world = { population: 350, buildings: [building], tiles: 1 } as PlanetDetail;
+  const before = houseSignature(readWorksite(world, building, 1), 1000);
+  building.works.state = 'suspended';
+  building.completesAt = null;
+  const site = readWorksite(world, building, 1);
+  expect(houseSignature(site, 1000)).not.toBe(before);
+  expect(progressOf(site, 99999)).toMatchObject({ share: 0.64, stage: 'semi', turnsAt: null });
+  expect(site.works).toBe(0);
+  const ground = localIndustry(world, [{ x: 1, y: 1, top: 1 }], 2, 2, building.id, 1000, 1);
+  expect(ground.working).toBe(false);
+  for (const mix of [ground.sources, monitorMix(site, angle(), 1000).points])
+    expect(mix.every(source => source.power === 0)).toBe(true);
+  const model = buildStructure('mine', 1, 'hot', 'constructing', 'extract:ore',
+    { stage: 'semi', goal: building.upgradeTo, live: true, suspended: true });
+  try {
+    siteLamps(model)(1, 0);
+    model.traverse(o => {
+      if (o instanceof Mesh && o.name === 'lamps') expect(o.material.color.getHex()).toBe(0);
+    });
   } finally { disposeTree(model); }
 });

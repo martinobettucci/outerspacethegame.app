@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
@@ -201,6 +202,11 @@ export const details = {
     pair(
       `The port is short of staff. The quay opens in ${hours} game hours. Assign more people to the port to open it sooner.`,
       `Le port manque de personnel. Le quai ouvre dans ${decimal(hours)} heures de jeu. Affectez plus de monde au port pour l’ouvrir plus tôt.`,
+    ),
+  worksCrewAvailable: (available: Argument) =>
+    pair(
+      `You can send at most ${peopleUnit(String(available))} adults to these works.`,
+      `Vous pouvez envoyer au plus ${peopleUnit(decimal(available))} adultes sur ce chantier.`,
     ),
   crewAvailable: (available: Argument) =>
     pair(

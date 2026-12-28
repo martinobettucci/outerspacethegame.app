@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
 /**
  * What lasts takes its goods as it progresses. The one rule for every work that
@@ -25,7 +26,7 @@ export const WORK_KEPT_DAYS = 3;
 export const ABANDON_RETURN = 0.5;
 
 /** `held`: nobody runs the world, or it is sealed. Its clock does not turn. */
-export type WorkState = 'running' | 'waiting' | 'held';
+export type WorkState = 'running' | 'waiting' | 'held' | 'suspended';
 type Tonnes = Partial<Record<ResourceId, number>>;
 
 export interface PacedWork {
@@ -35,6 +36,9 @@ export interface PacedWork {
   /** Length of the work and part already done, in whole real milliseconds. */
   totalMs: number;
   doneMs: number;
+  /** Exact share built per remaining millisecond. Absent for 1/totalMs.
+   * Decimal strings survive a JSON round trip even for a long sequence of orders. */
+  step?: [string, string];
   state: WorkState;
   /** Goods the store is short of, while it waits. */
   waitingFor: ResourceId[];
@@ -54,6 +58,53 @@ const goodsOf = (w: PacedWork) => Object.keys(w.price).filter((r) => w.price[r a
 export const workDone = (w: PacedWork) => w.doneMs >= w.totalMs;
 const leftMs = (w: PacedWork) => w.totalMs - w.doneMs;
 
+function slope(w: PacedWork): [bigint, bigint] {
+  return w.step ? [BigInt(w.step[0]), BigInt(w.step[1])] : [1n, BigInt(w.totalMs)];
+}
+
+function gcd(a: bigint, b: bigint) {
+  while (b) [a, b] = [b, a % b];
+  return a;
+}
+
+/** Only for reading a rate or a fraction of a gram. After many orders the
+ * denominator may outgrow a double. Integer accounts never use this. */
+function ratio(n: bigint, d: bigint): number {
+  return Number.isFinite(Number(n)) && Number.isFinite(Number(d))
+    ? Number(n) / Number(d) : Number((n << 96n) / d) / 2 ** 96;
+}
+
+/** Keep the exact unbuilt share R. Cover it in ceil(R × length) whole
+ * milliseconds and spread the rounding over that remainder. Orders at
+ * the same instant are reversible, even on the fast clock. DAT §14.154. */
+export function changePace<T extends PacedWork>(w: T, totalMs: number): T {
+  if (workDone(w) || w.totalMs === totalMs) return w;
+  const [num, den] = slope(w);
+  const rest = BigInt(leftMs(w)) * num;
+  const ticks = (rest * BigInt(totalMs) + den - 1n) / den;
+  const next = { ...w, totalMs, doneMs: totalMs - Number(ticks) };
+  const common = gcd(rest, ticks * den);
+  if (rest === common && ticks * den === common * BigInt(totalMs)) delete next.step;
+  else next.step = [String(rest / common), String(ticks * den / common)];
+  return next;
+}
+
+/** Equivalent clock for a continuous progress bar. The difference stays
+ * the real wait, and the ratio is exactly the built share up to display precision. */
+export function workClock(w: PacedWork) {
+  if (!w.step) return { totalMs: w.totalMs, doneMs: w.doneMs };
+  const [num, den] = slope(w);
+  const totalMs = ratio(den, num);
+  return { totalMs, doneMs: totalMs - leftMs(w) };
+}
+
+function builtFraction(w: PacedWork, doneMs: number): [bigint, bigint] {
+  if (doneMs >= w.totalMs) return [1n, 1n];
+  const [num, den] = slope(w);
+  const done = den - BigInt(w.totalMs - Math.max(0, doneMs)) * num;
+  return [done < 0n ? 0n : done, den];
+}
+
 export const toGrams = (bundle: ResourceBundle): Tonnes =>
   Object.fromEntries(Object.entries(bundle).map(([r, t]) => [r, Math.round((t ?? 0) * GRAMS)]));
 export const toTonnes = (grams: Tonnes): ResourceBundle =>
@@ -62,9 +113,8 @@ export const toTonnes = (grams: Tonnes): ResourceBundle =>
 /** Grams used once `doneMs` of the work are done. The product passes what a
  * double holds exactly. */
 export function usedGrams(w: PacedWork, doneMs = w.doneMs): Tonnes {
-  const done = BigInt(Math.min(w.totalMs, Math.max(0, doneMs)));
-  return Object.fromEntries(goodsOf(w).map((r) =>
-    [r, w.totalMs > 0 ? Number((BigInt(w.price[r]!) * done) / BigInt(w.totalMs)) : w.price[r]!]));
+  const [done, den] = builtFraction(w, doneMs);
+  return Object.fromEntries(goodsOf(w).map((r) => [r, Number((BigInt(w.price[r]!) * done) / den)]));
 }
 /** Grams of the price the work has not used yet. */
 export function unusedGrams(w: PacedWork): Tonnes {
@@ -77,17 +127,21 @@ export function unusedGrams(w: PacedWork): Tonnes {
 export function begunGram(w: PacedWork, r: ResourceId): number {
   const price = w.price[r];
   if (!price || w.prepaid || workDone(w)) return 0;
-  return Number((BigInt(price) * BigInt(w.doneMs)) % BigInt(w.totalMs)) / w.totalMs / GRAMS;
+  const [done, den] = builtFraction(w, w.doneMs);
+  return ratio((BigInt(price) * done) % den, den) / GRAMS;
 }
 
 /** Tonnes the work takes in a game day while it runs. `dayMs` is the real length
  * of a game day. */
 export function workPerDay(w: PacedWork, dayMs: number): ResourceBundle {
-  return Object.fromEntries(goodsOf(w).map((r) => [r, (w.price[r]! / GRAMS / w.totalMs) * dayMs]));
+  if (w.state === 'suspended') return {};
+  const { totalMs } = workClock(w);
+  return Object.fromEntries(goodsOf(w).map((r) => [r, (w.price[r]! / GRAMS / totalMs) * dayMs]));
 }
 /** What a new work takes in its first hour, in tonnes. */
 export function firstHour(w: PacedWork, dayMs: number): ResourceBundle {
-  const share = Math.min(1, ((WORK_START_HOURS / 24) * dayMs) / Math.max(1, w.totalMs));
+  if (w.state === 'suspended') return {};
+  const share = Math.min(leftMs(w), (WORK_START_HOURS / 24) * dayMs) / Math.max(1, workClock(w).totalMs);
   return Object.fromEntries(goodsOf(w).map((r) => [r, (w.price[r]! / GRAMS) * share]));
 }
 
@@ -123,8 +177,11 @@ export function serveWorks(works: readonly PacedWork[], { stock, base, kept }: W
   const net: Tonnes = {}, longest: Tonnes = {}, reserved: Tonnes = {}, floor: Tonnes = {};
   const flow = (r: ResourceId) => net[r] ?? (base[r] ?? 0) / dayMs;
   const begun: Tonnes = {};
-  for (const w of works) for (const r of goodsOf(w)) begun[r] = (begun[r] ?? 0) + begunGram(w, r);
-  const room = (r: ResourceId) => (stock[r] ?? 0) - begun[r]! - (kept[r] ?? 0) - (reserved[r] ?? 0);
+  for (const w of works) {
+    if (w.state === 'suspended' || w.state === 'held') continue;
+    for (const r of goodsOf(w)) begun[r] = (begun[r] ?? 0) + begunGram(w, r);
+  }
+  const room = (r: ResourceId) => (stock[r] ?? 0) - (begun[r] ?? 0) - (kept[r] ?? 0) - (reserved[r] ?? 0);
   // Two milliseconds at least: an instant is read at whole milliseconds.
   const stop = Math.max(2, (WORK_STOP_MINUTES / 1440) * dayMs), start = Math.max(4, (WORK_START_HOURS / 24) * dayMs);
   const awaited = new Set<ResourceId>();
@@ -132,13 +189,14 @@ export function serveWorks(works: readonly PacedWork[], { stock, base, kept }: W
   const marks: { good: ResourceId; missing: number }[] = [];
   let nextMs = Infinity;
   const served = works.map((w): PacedWork => {
-    if (workDone(w) || w.state === 'held') return w;
+    if (workDone(w) || w.state === 'held' || w.state === 'suspended') return w;
+    const { totalMs } = workClock(w);
     const goods = w.prepaid ? [] : goodsOf(w);
     const short: ResourceId[] = [], needs: Tonnes = {}, own: typeof marks = [];
     for (const r of goods) {
       const lasts = w.state === 'running' ? Math.min(stop, Math.max(longest[r] ?? 0, leftMs(w)))
         : longest[r] ? start : Math.min(start, leftMs(w));
-      const need = needs[r] = Math.max(0, w.price[r]! / GRAMS / w.totalMs - flow(r)) * lasts;
+      const need = needs[r] = Math.max(0, w.price[r]! / GRAMS / totalMs - flow(r)) * lasts;
       if (awaited.has(r)) { short.push(r); continue; }
       own.push({ good: r, missing: need - room(r) });
       if (room(r) + EPS < need) short.push(r);
@@ -152,7 +210,7 @@ export function serveWorks(works: readonly PacedWork[], { stock, base, kept }: W
       return { ...w, state: 'waiting', waitingFor: short };
     }
     for (const r of goods) {
-      net[r] = flow(r) - w.price[r]! / GRAMS / w.totalMs;
+      net[r] = flow(r) - w.price[r]! / GRAMS / totalMs;
       longest[r] = Math.max(longest[r] ?? 0, leftMs(w));
       floor[r] = room(r);
     }

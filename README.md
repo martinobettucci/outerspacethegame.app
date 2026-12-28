@@ -292,6 +292,19 @@ preparation is separate from the input-only playthrough.
 
 To leave Draxath, look at its ruins and settle it again, use `evacuation watch` with `TIME_SCALE=1440` on a new database whose name starts with `atg_dev_proof_orbital_`. Run `proof/settlementDome.play.ts` right after the preparation, with `ATG_DESERTED=1`. The last departure waits for a census without a partial resident, which comes every few minutes at this speed. Without `ATG_DESERTED`, the same file plays the journeys on a world without buildings, on any migrated proof database.
 
+<!-- @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 -->
+For crews and manual suspension (O5.35, O5.37), use `prepareCareer.ts crews`
+at `TIME_SCALE=1` on a fresh local proof database. The flight captain
+(`flight-2628@atg.local`, usual local password) has trained engineers,
+adults without a post, Prefabrication I and a partly paid depot.
+The career uses ordinary orders and checks the crew and stock at opening.
+
+Run `proof/fasterWorks.play.ts` with `--grep "wide en"` for one visit.
+Each combination of `wide`, `small`, `phone` and `en`, `fr` starts afresh.
+For the separate recording, use `--grep "site recording"` on a fresh
+career with the local sound setup of `proof/workshopEar.play.ts`.
+Compare the same site under way, suspended and resumed.
+
 For the generic mine (O5.34), use `prepareCareer.ts seam` at
 `TIME_SCALE=3600` on a fresh proof database in the usual local universe.
 Horizon (`seam-760@atg.local`) has an exhausted level 3 ore mine on plot 5.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 */
 /** @spec docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
@@ -6,6 +7,7 @@
 import * as T from 'three';
 import { projectMetal } from '../atelier';
 import type { Actuator } from './equipment';
+import type { PlanetBuilding } from '../../../api';
 
 export const houseX = -0.48;
 export const rigX = 0.56;
@@ -116,7 +118,7 @@ export function machineTop(berth: T.Group) {
 }
 
 /** Zero output can still coast and flash an idle beacon. During a retool
- * park the mechanism once and cut the inspection lights until restart. */
+ * or a manual suspension, park the mechanism once and cut the inspection lights until restart. */
 export function machineDrive(actor: Actuator, yard: T.Group) {
   const lamps = new Set<T.MeshBasicMaterial | T.MeshStandardMaterial>();
   for (const root of [actor.group, yard]) root.traverse(part => {
@@ -126,9 +128,9 @@ export function machineDrive(actor: Actuator, yard: T.Group) {
       lamps.add(material);
   });
   let restore: (() => void)[] | undefined;
-  return (seconds: number, load: number, reduced: boolean, retooling: boolean,
+  return (seconds: number, load: number, reduced: boolean, site: Pick<PlanetBuilding, 'status' | 'works'>,
     weather?: Parameters<Actuator['tick']>[3]) => {
-    if (!retooling) {
+    if (site.status !== 'retooling' && site.works?.state !== 'suspended') {
       restore?.forEach(reset => reset());
       restore = undefined;
       actor.tick(seconds, load, reduced, weather);

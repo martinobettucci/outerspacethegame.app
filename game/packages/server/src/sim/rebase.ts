@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -7,7 +8,8 @@ import { heldAtPort, settlePort, timeWorkshop } from '../services/portLedger.js'
 import { items } from '../services/portAccounting.js';
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
-import { bringWorks, finishSite, openWorks, serveSites, writeWorks, type ServedWorks, type SiteWork } from '../services/works.js';
+import { freeWorkers } from '@atg/shared';
+import { bringWorks, finishSite, openWorks, paceSites, serveSites, writeWorks, type ServedWorks, type SiteWork } from '../services/works.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { GENERIC_MINE, tradeFactor, tradeTotal, type Trades } from '@atg/shared';
@@ -532,7 +534,6 @@ export async function loadProductionSnapshot(
   const planetMultiplier = body.owner_id && !body.awaiting_founders ? governance.g : 0;
 
   const trades: Trades = body.trades ?? {};
-  const assignedHands = buildingRows.reduce((sum,b)=>sum+Number(b.workforce??0),0);
   const skilled = industries.map(b=>({...b, baseBatchesPerDay:b.baseBatchesPerDay *
     tradeFactor(b.recipe,trades.active,pyramid.actives)}));
   // What the rule reads. The owner is served it too: the panel of a team
@@ -588,7 +589,12 @@ export async function loadProductionSnapshot(
     hoverConsumption: {}, hoverSurvivalConsumption: { food:0, water:0, oxygen:0 },
     hoverFed: [], repairSteelConsumption: 0,
   };
-  const works = serveSites(sites, stocks, kept, rates, !stopped && !!body.owner_id && !body.awaiting_founders);
+  const inhabited = !!body.owner_id && !body.awaiting_founders;
+  sites = paceSites(sites, {
+    available: !inhabited ? 0 : stopped ? Infinity : freeWorkers(workforce, assigned, shift.attending, 0),
+    engineers: trades.active?.engineer ?? 0, adults: pyramid.actives,
+  });
+  const works = serveSites(sites, stocks, kept, rates, !stopped && inhabited);
   return {
     works, deliveredMine, nextSkyMs,
     ...(stopped ? {sealedMs:Number(stopped.sealed_ms)} : {}),

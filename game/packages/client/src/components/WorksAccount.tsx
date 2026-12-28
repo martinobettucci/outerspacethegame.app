@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/DAT.md §14.143 | docs/MANUAL_PLAN.md §10.127 */
 import { CircleCheck, Hammer, Hourglass, Pause, TriangleAlert, type LucideIcon } from 'lucide-react';
@@ -7,6 +8,8 @@ import type { PlanetBuilding, WorkReading } from '../api';
 import { remainingPair, useTimeBasis } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
 import { siteName } from '../i18n/genericMine';
+import { crewWords } from '../i18n/construction';
+import { formatPeople } from '../i18n/displayUnits';
 import { accountLabels } from '../i18n/accountLabels';
 import { levelMark } from '../i18n/catalogue';
 import { ledgerLabels } from '../i18n/ledgerLabels';
@@ -18,12 +21,12 @@ import { HelpMark } from '../codex/help';
 import { ResourceIcon } from './InventoryVisuals';
 import '../styles/works-account.css';
 
-type Face = 'running' | 'short' | 'waiting' | 'prepaid' | 'held';
+type Face = 'running' | 'short' | 'waiting' | 'prepaid' | 'held' | 'suspended';
 const ICONS: Record<Face, LucideIcon> = {
-  running: Hammer, short: TriangleAlert, waiting: Hourglass, prepaid: CircleCheck, held: Pause,
+  running: Hammer, short: TriangleAlert, waiting: Hourglass, prepaid: CircleCheck, held: Pause, suspended: Pause,
 };
 const faceOf = (w: WorkReading): Face =>
-  w.state === 'held' ? 'held' : w.state === 'waiting' ? 'waiting' : w.prepaid ? 'prepaid' : w.stop ? 'short' : 'running';
+  w.state !== 'running' ? w.state : w.prepaid ? 'prepaid' : w.stop ? 'short' : 'running';
 
 const percent = (share: number, lang: Language) =>
   Math.floor(share * 100 + 1e-9) + (lang === 'fr' ? '\u00a0%' : '%');
@@ -40,8 +43,11 @@ export function WorksAccount({ works: w, lang }: { works: WorkReading; lang: Lan
   const face = faceOf(w), Icon = ICONS[face], share = builtMs(w, now) / w.totalMs;
   const dayMs = basis ? 86_400_000 / basis : 86_400_000;
   const time = (at: string) => remainingPair(Math.max(0, Date.parse(at) - now), basis, lang);
+  const crew = crewWords[lang], posted = w.workers ?? 0;
+  const wanted = w.requestedWorkers ?? 0;
+  const loss = wanted > posted ? crew.fewer(formatPeople(lang, posted), formatPeople(lang, wanted)) : '';
   const state = {
-    running: words.running, prepaid: words.prepaid, held: words.held,
+    suspended: crew.suspended, running: words.running, prepaid: words.prepaid, held: words.held,
     waiting: words.waiting(goodsList(w.waitingFor, lang)),
     short: w.stop ? words.runsShort(goodsList(w.stop.goods, lang), time(w.stop.at)) : '',
   }[face];
@@ -52,13 +58,18 @@ export function WorksAccount({ works: w, lang }: { works: WorkReading; lang: Lan
         <Icon size={15} aria-hidden />
         <span>
           <strong>{state}</strong>
+          {face === 'suspended' && <small>{crew.paused} {w.kind === 'level' && crew.level}</small>}
+          {loss ? (
+            <small className="crew-dial__limit">{loss}</small>
+          ) : posted > 0 && <small>{crew.posted(formatPeople(lang, posted))}</small>}
+          {face === 'waiting' && posted > 0 && <small>{crew.waiting}</small>}
           {face === 'waiting' && <small>{w.endsAt ? `${words.waitingHint} ${words.end(time(w.endsAt))}` : `${words.waitingHint} ${words.noEnd}`}</small>}
           {face === 'short' && <small>{w.endsAt ? words.end(time(w.endsAt)) : words.noEnd}</small>}
         </span>
       </p>
       {/* The state is said once when it changes. The clock is never read aloud. */}
       <span className="site-stage__spoken" aria-live="polite" aria-atomic="true">
-        {face === 'short' ? words.shortSoon(goodsList(w.stop!.goods, lang)) : state}
+        {face === 'short' ? words.shortSoon(goodsList(w.stop!.goods, lang)) : state}{loss && ' · ' + loss}
       </span>
       <ul>
         {(Object.keys(w.price) as ResourceId[]).map((good) => {
@@ -72,7 +83,7 @@ export function WorksAccount({ works: w, lang }: { works: WorkReading; lang: Lan
               {!w.prepaid && (
                 <small>
                   {words.left(tonnes(Math.max(0, Math.round((price - taken) * 100) / 100), lang))}
-                  {' · '}{words.pace[unit](tonnes(Math.round(amount * 100) / 100, lang))}
+                  {face !== 'suspended' && face !== 'held' && <> · {words.pace[unit](tonnes(Math.round(amount * 100) / 100, lang))}</>}
                 </small>
               )}
               <progress max={price} value={taken} aria-hidden />
@@ -92,7 +103,8 @@ export function StillWorks({ works: w, label, lang }: { works: WorkReading; labe
       <Icon size={15} aria-hidden />
       <span>
         <span className="works-still__label">{label}</span>
-        <strong>{face === 'waiting' ? words.waiting(goodsList(w.waitingFor, lang)) : words.held}</strong>
+        <strong>{face === 'suspended' ? crewWords[lang].suspended
+          : face === 'waiting' ? words.waiting(goodsList(w.waitingFor, lang)) : words.held}</strong>
         <small>{words.built(percent(w.doneMs / w.totalMs, lang))}</small>
       </span>
     </span>
@@ -125,7 +137,8 @@ export function WorksTakes({ good, buildings, lang }: { good: ResourceId; buildi
               <span>
                 <span className="ledger-source">{worksName(site, lang)}</span>
                 <small>{words.taken(tonnes(taken, lang), tonnes(price, lang))}</small>
-                <small>{face === 'waiting' ? words.waiting(goodsList(w.waitingFor, lang)) : face === 'held' ? words.held
+                <small>{face === 'suspended' ? crewWords[lang].suspended
+                  : face === 'waiting' ? words.waiting(goodsList(w.waitingFor, lang)) : face === 'held' ? words.held
                   : w.endsAt ? words.end(remainingPair(Math.max(0, Date.parse(w.endsAt) - now), basis, lang)) : words.noEnd}</small>
               </span>
               <strong>{tonnes(Math.max(0, Math.round((price - taken) * 100) / 100), lang)}</strong>

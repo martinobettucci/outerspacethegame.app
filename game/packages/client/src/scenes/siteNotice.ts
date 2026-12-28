@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
-import type { Gender, ResourceId } from '@atg/shared';
+import { crewWords } from '../i18n/construction';
+import { formatPeople } from '../i18n/displayUnits';
+import type { Gender, ResourceId, WorkState } from '@atg/shared';
 import { mineWords } from '../i18n/genericMine';
 import { accountLabels } from '../i18n/accountLabels';
 import { term } from '../i18n/catalogue';
@@ -27,6 +30,7 @@ export type SiteNotice =
   | { demolished: Partial<Record<ResourceId, number>> }
   /** @spec docs/BACKLOG.md#O5-28 */
   | { abandoned: Partial<Record<ResourceId, number>> }
+  | { work: WorkState; workers: number }
   | { paidOre: number }
   | { error: unknown; lead?: Field | 'dismantle' };
 
@@ -45,6 +49,12 @@ export function describeNotice(lang: 'en' | 'fr', entry: SiteNotice): string {
             : '';
       const reason = problemText(entry.error, lang, true);
       return intro ? intro + ' — ' + reason : reason;
+    }
+    if ('work' in entry) {
+      const copy = crewWords[lang];
+      if (entry.work === 'suspended') return copy.suspended;
+      const state = entry.work === 'waiting' ? copy.waitNotice : accountLabels[lang].running;
+      return state + ' · ' + copy.posted(formatPeople(lang, entry.workers));
     }
     if ('governor' in entry) return governorNamed(lang, entry.governor);
     if ('paidOre' in entry) {

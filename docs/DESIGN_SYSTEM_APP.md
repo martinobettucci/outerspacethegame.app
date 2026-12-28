@@ -2408,7 +2408,7 @@ A click, a finger or the keyboard opens its file, with its purpose (§14.139), i
 
 No action that spends goods, or that cannot be undone, leaves on the first click. The first click opens a review, with the same dialog as the unlock of a technology (§14.94). An action whose own form already ends with a separate key naming the price counts as a review.
 
-The review of a level up shows, in this order: what the building is for (§14.139), a table with the present level beside the next one for everything that changes (output, staff, places, range, bonuses, new abilities such as recipes or sizes), the price with what the store holds and what stays afterwards, the time of the works, and what the building stops doing meanwhile. What does not change is not listed. When the level needs more staff to give more, the review says so.
+The review of a level up shows, in this order: what the building is for (§14.139), a table with the present level beside the next one for everything that changes (output, staff, places, range, bonuses, new abilities such as recipes or sizes), the time and crew of §14.158, the price and the store of §14.149, then what the building stops doing meanwhile. What does not change is not listed. When the level needs more staff to give more, the review says so.
 
 An order paid in instalments never asks for its goods first. Its review says « Paid while the work runs », shows the price beside the stock without marking a shortage, and its key stays open. Aboard a Crusader the sentence names the ship, not a world, and says that the work waits for what is missing: items, plans, vehicles and hulls are paid this way (DAT §14.100), a probe is paid at once.
 
@@ -2543,7 +2543,7 @@ DESIGN_GUIDE §6.0, FLIGHT §20. The fuel gauge of a ship in flight falls with t
 
 A construction and a level take their goods while they are built (DESIGN_GUIDE §6.0). The screens answer four questions with the same words: how much was taken, how much is still to take, what is waited for, when it ends. Every amount and every instant is computed by the shared rule or served; the screen never makes its own sum.
 
-**The review.** The price block is titled « Taken while it is built ». Each good has its total, what goes each day (each hour for works shorter than a day, whose daily take would pass the total), and what the store holds above the reserve of the residents. One sentence under it says what the store covers at the present flows: the whole work, or how long before it runs short and of what. Running short is an amber strip with an icon, read as a note, never a refusal: « The store runs short of ore in 14 hours. The works will stop, then start again by themselves when it comes back. » When the end is later than the plain duration, the same strip gives the expected end; when a good never comes, it says that no end can be foreseen. The same warning stands in short beside the key that orders, « Runs short in 14 hours: Ore », because a phone hides the price block under the fold. The line above the title says « Before you confirm », since nothing is paid yet. When the store does not cover the first hour, the same strip says it (O5.32), with each missing good, what it needs and what is available: the works can be ordered now, wait, then begin by themselves. Beside the key: « Will wait for: Light steel ». The key stays open, and so does the card of the building. The forecast counts the works already open, because the oldest is served first.
+**The review.** The price block is titled « Taken while it is built ». Each good has its total, what goes each day (also each hour for works shorter than a day), and what the store holds above the reserve of the residents. One sentence under it says what the store covers at the present flows: the whole work, or how long before it runs short and of what. Running short is an amber strip with an icon, read as a note, never a refusal: « The store runs short of ore in 14 hours. The works will stop, then start again by themselves when it comes back. » When the end is later than the plain duration, the same strip gives the expected end; when a good never comes, it says that no end can be foreseen. The same warning stands in short beside the key that orders, « Runs short in 14 hours: Ore », because a phone hides the price block under the fold. The line above the title says « Before you confirm », since nothing is paid yet. When the store does not cover the first hour, the same strip says it (O5.32), with each missing good, what it needs and what is available: the works can be ordered now, wait, then begin by themselves. Beside the key: « Will wait for: Light steel ». The key stays open, and so does the card of the building. The forecast counts the works already open, because the oldest is served first.
 
 **The panel of the building.** Under the state and the stage, one plate « Goods of the works »: a line per good with its icon, « 12 T of 30 T », the daily take, and a bar. Above the lines, one state:
 
@@ -2554,6 +2554,7 @@ A construction and a level take their goods while they are built (DESIGN_GUIDE �
 | Waiting | Hourglass, amber | « Waits for ore », and « Starts again by itself » |
 | Paid before | Check, green | « Everything is already paid » |
 | Held | Pause, grey | « Stands still with the world » |
+| Suspended | Pause, grey | « Suspended by you » (§14.158) |
 
 The countdown of the works is shown only while they run. A stopped work has no countdown, because no end is certain; the expected end is given when the flows bring the good back.
 
@@ -2751,3 +2752,30 @@ and real time. Update the open review with the clock and the government.
 The notice reports the result of the order. The panel names the stopped
 work and shows the remaining time. Its equipment stays still, dark and
 silent both on the ground and in inspection. Other farm lines can run.
+
+### 14.158 · Time, workers and suspension (O5.35, O5.37)
+
+Keep the purpose and the comparison above the order. The same instrument
+on a placement and a level reads normal time, one line per reduction,
+the quarter limit when reached, then the actual duration in both clocks.
+A native range shows whole adults, both ends, the number free and the
+full crew for the target level. Use thousands (§14.98), a visible focus
+and the same value spoken and printed. A change previews the time, the
+take per day, the first hour and shortage together. Keep the hourly
+reading for short jobs beside the daily rate. After the bill show only
+improvements visible on this world. No new order on sliding.
+
+On the site the same range previews the remaining work. An explicit key
+sends it. Show the real crew alongside a shortfall from the order and say
+that a waiting crew remains there. Zero takes it back. The population
+and job counts distinguish workers on site, waiting hands and free adults.
+The study branch tells the cumulative saving of each rank without a plot
+or a second purchase. An unlock applies immediately to this world.
+
+Beside abandon on the panel and in the work list, one key suspends or
+resumes. Keep the key and its focus when the label changes. Pair a pause
+sign with “Suspended by you”. Keep the plot, stage, paid and outstanding
+amounts. Remove every date, active take, work light, movement and machine
+sound. A level keeps the building closed. Resume with an empty store
+shows the ordinary amber wait. A sealed world and a manual suspension
+have distinct wording. The current language also applies to refusals.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.97 */
@@ -25,7 +26,7 @@ import {chronicleGovernors} from './chronicle.js';
  */
 import {
   effectiveMask,
-  TECH_NODES,
+  councilNode,
   governanceMultiplier,
   GOVERNORS_MAX,
   isGovernorGrade,
@@ -271,8 +272,7 @@ export async function previewGovernance(
   });
   return {
     archetypes,
-    // An accessory follows its host: only the host is a governor's decision.
-    maskAllowed: [...allowed].filter((key) => TECH_NODES[key].kind !== 'accessory').sort(),
+    maskAllowed: [...allowed].filter(councilNode).sort(),
     maskLost: [...currentAllowed].filter((k) => !allowed.has(k)).sort(),
     g: g.g,
     fullyGoverned: g.fullyGoverned,

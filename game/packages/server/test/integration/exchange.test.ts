@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
+/** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @verifies docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -24,9 +26,10 @@ import {starfallReports} from '../../src/services/stellarReports.js';
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
+import { commandWork, placeBuilding } from '../../src/services/planets.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
-  AUCTION_HOURS, REPRICE_MIN_INTERVAL_MS, FREE_GROUND_BUFFER, planetItemCapacity, type ExchangeAsset, type ExchangeClaim,
+  AUCTION_HOURS, REPRICE_MIN_INTERVAL_MS, FREE_GROUND_BUFFER, PREFABRICATION, planetItemCapacity, type ExchangeAsset, type ExchangeClaim,
 } from '@atg/shared';
 import { starSupernova, itemInstalled, itemUninstalled } from '../../src/sim/handlers.js';
 import { installGear, loadItemCargo, unloadItemCargo, uninstallGear } from '../../src/services/gear.js';
@@ -517,6 +520,33 @@ describe('Public sales, sealed custody and title transfer', () => {
       .toEqual({owner_id:first.id,quality:offset<0?'B':'A',terraformed_at:offset<0?null:due})
     expect((await pool.query('SELECT FROM terraform_cycles WHERE body_id=$1',[port])).rows).toHaveLength(0)
   })
+  it.each([1, 3600])('transfers suspended works and reserved crews to the buyer at ×%i', async timeScale => {
+    const deployed = config.TIME_SCALE;
+    try {
+      config.TIME_SCALE = timeScale;
+      await pool.query('UPDATE bodies SET population=2000 WHERE id=$1', [port]);
+      await staffServices(pool, port);
+      await pool.query("INSERT INTO tech_unlocks(body_id,node_key) VALUES($1,'depot') ON CONFLICT DO NOTHING", [port]);
+      const open = async (tile: number) => {
+        const { buildingId } = await placeBuilding(pool, owner.id, port, 'depot', tile, { timeScale, workers: 4 });
+        return (await row('SELECT id FROM works WHERE building_id=$1', [buildingId])).id;
+      };
+      const a = await open(8), b = await open(9);
+      await commandWork(pool, owner.id, port, a, { action: 'suspend' });
+      const saved = await row('SELECT done_ms,state,workers FROM works WHERE id=$1', [a]);
+      const offer = await sale(port);
+      const disclosure = (await board(first)).selected?.listings.find(item => item.id === offer.id)?.lot.planet;
+      expect(disclosure).toBeDefined();
+      for (const key of PREFABRICATION) expect(JSON.stringify(disclosure)).not.toContain(key);
+      await buy(first, offer.id);
+      expect(await row('SELECT done_ms,state,workers FROM works WHERE id=$1', [a])).toEqual(saved);
+      expect(await row('SELECT workers FROM works WHERE id=$1', [b])).toEqual({ workers: 4 });
+      await expect(commandWork(pool, owner.id, port, a, { action: 'resume' })).rejects.toMatchObject({ code: 'forbidden' });
+      expect(await commandWork(pool, first.id, port, b, { action: 'workers', workers: 0 })).toMatchObject({ workers: 0 });
+      expect(await commandWork(pool, first.id, port, a, { action: 'resume' })).toMatchObject({ state: 'running', workers: 0 });
+    } finally { config.TIME_SCALE = deployed; }
+  });
+
   it.each([1, 3600])('sells the world with its generic mine and last instant change at ×%i', async speed => {
     const deployed = config.TIME_SCALE;
     try {

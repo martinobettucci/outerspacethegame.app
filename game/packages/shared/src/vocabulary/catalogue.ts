@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -44,6 +45,9 @@ const french = {
   probe: 'sonde',
   vehicle: 'véhicule',
   colony_program: 'programme colonial',
+  prefabrication_1: 'préfabrication I',
+  prefabrication_2: 'préfabrication II',
+  prefabrication_3: 'préfabrication III',
   combat: 'combat',
   cargo: 'cargo',
   civil: 'civil',
@@ -113,6 +117,9 @@ const french = {
 const english: Record<string, string> = {
   obs: 'OBS',
   colony_program: 'colony program',
+  prefabrication_1: 'prefabrication I',
+  prefabrication_2: 'prefabrication II',
+  prefabrication_3: 'prefabrication III',
   in_flight: 'in flight',
   building_up: 'building up',
   idle_line: 'idle line',

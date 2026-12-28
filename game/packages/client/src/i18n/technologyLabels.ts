@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 import { refusals, TECH_NODES, technologySubject, type BuildingKey, type TechNodeKey, type UnitKey } from '@atg/shared';
+import { crewWords, studySaving } from './construction';
 import { buildingEffect, gearNote, titleTerm, unitNote } from './catalogue';
 import type { Language } from './terms';
 
@@ -49,7 +51,7 @@ const en = {
     },
   },
   unlocking: 'Unlocking…',
-  kinds: { building: 'building', unit_card: 'unit card', program: 'program', accessory: 'accessory' },
+  kinds: { building: 'building', unit_card: 'unit card', program: 'program', accessory: 'accessory', study: 'study' },
   accessories: 'Accessories made here',
   oneCopy: 'One copy',
   madeAt: 'Made at',
@@ -101,7 +103,7 @@ const fr: typeof en = {
     },
   },
   unlocking: 'Déblocage…',
-  kinds: { building: 'bâtiment', unit_card: 'unité', program: 'programme', accessory: 'accessoire' },
+  kinds: { building: 'bâtiment', unit_card: 'unité', program: 'programme', accessory: 'accessoire', study: 'étude' },
   accessories: 'Accessoires fabriqués ici',
   oneCopy: 'Un exemplaire',
   madeAt: 'Fabriqué par',
@@ -119,6 +121,7 @@ export function technologyName(lang: Language, key: TechNodeKey): string {
 
 export function technologyNote(lang: Language, key: TechNodeKey): string {
   const { kind } = TECH_NODES[key];
+  if (kind === 'study') return crewWords[lang].effect(studySaving(lang, key));
   if (kind === 'building') return buildingEffect(lang, key as BuildingKey);
   if (kind === 'unit_card') return unitNote(lang, technologySubject(key) as UnitKey);
   if (kind === 'accessory') return gearNote(lang, technologySubject(key));

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/MANUAL_PLAN.md §10.120 */
@@ -50,6 +51,7 @@ import './WorkshopMonitor.css';
 
 import { useAudio } from '../audio/useAudio';
 import type { ListeningDesk } from '../audio/listeningDesk';
+import { crewWords } from '../i18n/construction';
 import { routeValue } from '../i18n/issuedNames';
 interface Feed {
   listener?: ListeningDesk;
@@ -68,7 +70,12 @@ function status({ lang, site, reason }: Feed, now: number) {
   if (b.condition?.abandoned) return fr ? 'Abandonné' : 'Abandoned';
   if (b.condition?.hp === 0) return fr ? 'Hors service' : 'Out of service';
   if (b.status === 'retooling') return term(lang, b.status);
-  if (b.status !== 'active') return term(lang, b.status) + ' · ' + worksLabels[lang].stage[progressOf(site, now).stage];
+  if (b.status !== 'active') {
+    const crew = crewWords[lang];
+    const state = b.works?.state === 'suspended' ? crew.suspended
+      : b.works?.state === 'waiting' ? crew.waitNotice : term(lang, b.status);
+    return state + ' · ' + worksLabels[lang].stage[progressOf(site, now).stage];
+  }
   const stop = site.power?.reading.reasons.stop;
   if (stop) return powerLabels[lang].reasons[stop];
   if (site.load > 0) return fr ? 'En service' : 'Running';
@@ -234,13 +241,15 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
               {label} <span> {levelMark(lang, b.level)}</span>
             </h2>
           </div>
-          <div className="work-duty" data-on={site.load > 0}>
+          <div className="work-duty" data-on={(site.works ?? site.load) > 0}>
             <strong>
               <i />
               {state}
             </strong>
             <span>
-              {b.condition?.repairOre
+              {b.works?.workers != null
+                ? crewWords[lang].posted(formatPeople(lang, b.works.workers))
+                : b.condition?.repairOre
                 ? word('Integrity', 'Intégrité') + ' ' + routeValue(b.condition.hp, lang) + ' / ' + routeValue(b.condition.maxHp, lang)
                 : site.power
                   ? powerNumber(site.power.reading.now, lang) + ' ' + powerLabels[lang].unit

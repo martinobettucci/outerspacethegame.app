@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.pop; docs/POP_V2_PLAN.md §BA–§BD; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2. */
@@ -9,7 +10,7 @@
  * les projections de survie (CLAUDE.md §2/§10).
  */
 import {
-  CLINIC_REDUCTION, siteRate,
+  CLINIC_REDUCTION, siteRate, workDone,
   CLOCK_DAYS,
   effectiveIllness,
   efficiency,
@@ -33,6 +34,8 @@ import { isBreathless, isStarving } from './survival.js';
 
 export interface PopulationIndicators {
   employedActives: number;
+  onWorks: number;
+  waitingOnWorks: number;
   employmentRate: number;
   unemploymentRate: number;
   consumingIdleShare: number;
@@ -85,6 +88,17 @@ export function populationIndicators(
     employedActives > 0
       ? weightedEfficiency / employedActives
       : GROWTH_EFF_NEUTRAL;
+
+  // Reservations survive shortages. Only a running crew works for the
+  // census, and neither kind changes the mean efficiency of buildings.
+  let onWorks = 0, waitingOnWorks = 0;
+  for (const w of snap.works?.works ?? []) {
+    if (workDone(w) || w.state === 'suspended') continue;
+    const workers = w.workers ?? 0;
+    onWorks += workers;
+    if (w.state === 'running') employedActives += workers;
+    if (w.state === 'waiting') waitingOnWorks += workers;
+  }
 
   const rateOf = snap.rates.stockRates as Partial<Record<ResourceId, number>>;
   const gross = (family: readonly ResourceId[], consumed: number): number =>
@@ -149,7 +163,7 @@ export function populationIndicators(
   const actives = snap.workforce;
 
   return {
-    employedActives,
+    employedActives, onWorks, waitingOnWorks,
     employmentRate:
       actives > 0 ? Math.min(1, employedActives / actives) : 0,
     unemploymentRate: unemploymentRate(employedActives, actives),

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §§6.0, 17 | docs/DESIGN_SYSTEM_APP.md §14.79 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §9 | docs/DAT.md §14 */
@@ -108,13 +109,15 @@ export function firstMineShortfall(
   const mines = world.buildings.filter(givesOre);
   const rising = mines.map((b) => b.status === 'constructing' ? open.find((w) => w.id === b.works?.id) : undefined);
   if (rising.some((w) => !w)) return null;
-  const left = held - open.reduce((sum, w) => sum + (w === rising[0] ? 0 : toTake(w)), 0);
-  const research = !rising[0] && order.node !== 'mine' && !world.tech.unlocked.includes('mine');
-  const needsT = rising[0] ? toTake(rising[0]) :
+  // A paused mine cannot be the first to supply ore while another can go on.
+  const first = rising.find(w => w?.state !== 'suspended') ?? rising[0];
+  const left = held - open.reduce((sum, w) => sum + (w === first || w.state === 'suspended' ? 0 : toTake(w)), 0);
+  const research = !first && order.node !== 'mine' && !world.tech.unlocked.includes('mine');
+  const needsT = first ? toTake(first) :
     (BUILDINGS.mine.placementCost.ore ?? 0) +
     (research
       ? (discountedUnlockCost(TECH_NODES.mine.unlockCost, world.tech.researchCostFactor).ore ?? 0)
       : 0);
   const leavesT = Math.max(0, left);
-  return leavesT + 1e-9 < needsT ? { leavesT, needsT, research, ...(rising[0] && { underWay: true as const }) } : null;
+  return leavesT + 1e-9 < needsT ? { leavesT, needsT, research, ...(first && { underWay: true as const }) } : null;
 }

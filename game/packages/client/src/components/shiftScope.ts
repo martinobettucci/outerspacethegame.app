@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
@@ -14,14 +15,18 @@ export type ShiftSample = Pick<
 >;
 export type Census = Pick<PlanetDetail, 'workforceAssignable' | 'planetEfficiency'> & {
   buildings: readonly ShiftSample[];
+  demographics?: Pick<PlanetDetail['demographics'], 'onWorks'>;
 };
+
+export const reservedPosts = (world: Pick<Census, 'buildings' | 'demographics'>) =>
+  world.buildings.reduce((n, b) => n + b.workforce, world.demographics?.onWorks ?? 0);
 
 export function shiftScope(world: Census, lang: Language = 'en') {
   const legends = colonyLabels[lang];
   const crews = world.buildings.filter(
     (b) => b.status === 'active' && b.workforce > 0 && b.workforceOptimal > 0,
   );
-  const assigned = world.buildings.reduce((n, b) => n + b.workforce, 0);
+  const assigned = reservedPosts(world);
   const adults = world.workforceAssignable;
   const markers = crews.map((b) => {
     const u = b.workforce / b.workforceOptimal;
