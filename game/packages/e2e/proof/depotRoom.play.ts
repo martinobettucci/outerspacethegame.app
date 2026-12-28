@@ -1,7 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** A fresh conquest posts career, at real speed, for each of the six views.
- * Rysh keeps two large depots. The first has a keeper. */
+ * Rysh keeps three large depots. The first has a keeper. */
 import { ALL_RESOURCE_IDS } from '@atg/shared';
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -86,7 +86,7 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
   await b.shot('01-mine');
   await close(panel);
   const depots = tiles.getByRole('button', { name: /depot|dépôt/i });
-  await expect(depots).toHaveCount(2);
+  await expect(depots).toHaveCount(3);
   await open(depots.first());
   await expect(panel.getByTestId('building-post')).toContainText(t('In charge', 'En poste'));
   await expect(panel.locator('.room-unavailable')).toHaveCount(0);
