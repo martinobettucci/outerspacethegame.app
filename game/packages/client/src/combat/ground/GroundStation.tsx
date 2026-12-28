@@ -125,10 +125,12 @@ function Selected({ desk,choice,board,viewer,choose,reload,revision,feed,stale,r
   const key = [viewer,choice.kind,id,carrier?.bodyId,carrier?.manifest?.id].join('/');
   const source = subject?.name ?? ship?.name ?? carrier?.name ?? t.tab;
   const due = front?.phase === 'fighting' && front.nextAt != null && front.nextAt <= desk.nowMs;
-  const disabled = stale || feed.stale || archive || due;
+  const outdated = feed.stale || archive || due;
+  const disabled = stale || outdated;
   const orders = useGroundOrders({viewer,board,desk,key,source,stale:disabled,choose,reload,loseSession});
   const entry = orders.entry ?? (subject ? editOrder(subject) : blankEntry());
   const form:Form = { board,desk,entry,choose,ask:orders.ask,locked:disabled || orders.busy,
+    frozen:outdated || orders.busy,
     edit:change => orders.update({...entry,...change}) };
   const failed = orders.notice?.error;
   const notice = orders.notice;

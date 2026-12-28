@@ -450,6 +450,23 @@ it('never offers an empty operation list from a stale combat board', async () =>
   expect(content('.def-right')).toContain('No boarding');
 });
 
+it('keeps the numbers writable while the combat board refreshes and holds only the order', async () => {
+  let failed = false;
+  const {ui,button} = await start(() => ({...desk,operations:[defence]}),{
+    service:r => r.path === '/combat' && failed ? {status:503,body:{error:'unavailable'}}:undefined,
+  });
+  failed = true;
+  await ui.wait(5000);
+  const field = () => ui.find('input','Soldiers (thousands)');
+  expect(button('Answer the assault').disabled).toBe(true);
+  expect(field().getAttribute('readonly')).toBeNull();
+  await ui.type(field(),'13');
+  failed = false;
+  await ui.wait(5000);
+  expect(field().value).toBe('13');
+  expect(button('Answer the assault').disabled).toBe(false);
+});
+
 it('waits out a posting the server says is already due and keeps the selected site', async () => {
   let reading:GroundDesk = {...desk,operations:[front]};
   const {ui,content,button,orders,press} = await start(() => reading);

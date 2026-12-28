@@ -23,7 +23,7 @@ function Signed({ subject }: {subject: Subject}) {
 }
 
 function Command({ subject,form }: {subject:Subject; form:Form}) {
-  const { entry,edit,ask,locked,desk } = form;
+  const { entry,edit,ask,locked,frozen,desk } = form;
   const { t } = useGroundText();
   const front = 'side' in subject ? subject : undefined;
   const attack = front?.side === 'attack';
@@ -36,7 +36,7 @@ function Command({ subject,form }: {subject:Subject; form:Form}) {
       <p>{!front ? t.standing : !front.instructions || front.callPending == null ? t.unknownCall
         : front.phase === 'descent' ? t.firstCall : front.callPending ? t.keepCall : t.extra}</p>
       {front?.callPending && <strong className="gd-warning">{t.replacement}</strong>}
-      <CallFields available={world?.available} entry={entry.counts} edit={counts => edit({counts})} readOnly={locked}/>
+      <CallFields available={world?.available} entry={entry.counts} edit={counts => edit({counts})} readOnly={frozen}/>
     </>}
     {(!attack || subject.contacts.length > 0 || entry.priority.length > 0) && <>
       <Priority label={t.edit} priority={entry.priority} contacts={subject.contacts}/>

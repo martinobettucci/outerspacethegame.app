@@ -68,14 +68,14 @@ function Berth({ home,carrier,ship,board,desk,entry,edit,ask,locked }:Transfer) 
 }
 
 function Embark(props:Transfer) {
-  const { home,entry,edit,locked,ship,carrier } = props;
+  const { home,entry,edit,frozen,ship,carrier } = props;
   const { t,count } = useGroundText();
   return <Panes title={ship.name} label={t.ships} orders={<><Berth {...props}/><FleetKey ship={ship}/></>}>
     <ShipInfo ship={ship}/>
     <Facts pairs={[[t.atPort,home.name],[t.free,Math.max(0,ship.containers-ship.used)],
       [t.perBox,ship.size ? count(LANDING_SEATS[ship.size]) : t.unknown]]}/>
     <p>{t.reserve}</p>
-    <CallFields available={home.available} load entry={entry.counts} edit={counts => edit({counts})} readOnly={locked}/>
+    <CallFields available={home.available} load entry={entry.counts} edit={counts => edit({counts})} readOnly={frozen}/>
     <p className="def-hint">{t.voyage}</p>
   </Panes>;
 }

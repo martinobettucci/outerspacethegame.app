@@ -19,6 +19,9 @@ export interface Form {
   entry:Entry;
   edit:(change:Partial<Entry>) => void;
   locked:boolean;
+  /** The numbers are the player's draft. They stay writable while the
+   * combat board refreshes: only the order waits for it. */
+  frozen:boolean;
   ask:(order:Proposal) => void;
   choose:(selection:Selection) => void;
 }
