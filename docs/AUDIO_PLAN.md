@@ -326,7 +326,7 @@ between day and night. The gains are square roots, so the sum of their
 squares stays one, even when both crossings coincide. A storm (thunderstorm,
 electric storm, dry thunder, blizzard or sandstorm) then weighs its own
 recording 3.24 times [TUNE] in proportion to its strength. At full strength
-the sky gains 3.7 dB and stands about 3 dB above a calm day. The bed of the
+the sky gains 3.7 dB. Recorded on 2026-12-28, a storm stands 2.4 dB above a calm day. The bed of the
 world and the thunder strikes keep their gain.
 
 The sky uses half the climate trim [TUNE] before the site count and distance

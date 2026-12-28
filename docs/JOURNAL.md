@@ -12453,3 +12453,9 @@ voice limits and phase edges. The `mineMoves`, `waterMoves` and
 recording. The peak time uses the unrounded reading. Service runs at
 both speeds, films, human review of picture and sound, real device costs
 and the full campaign remain open.
+
+## 2026-12-28 · Four deliveries joined and played (O4.23, O6.90, O1.90, O1.91, O1.96)
+
+The command of an assault, the phone screens, the sound of each part and the louder storm were joined in one version, then played on it. Two faults were found in the visits, none in the game. In the mine journey, moving crews turned the camera of the test toward the next well, so it listened at the wrong place: it now returns to the well first. Two campaigns started in the same second shared an identifier and a database name: start them a few seconds apart.
+
+The eight closed entries leave INCONSISTENCY_REPORT and two small display faults of narrow screens enter it. Still open: the owner's listening and the whole browser campaign.

@@ -27,36 +27,12 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : deux préparations de suite au jour 920, TIME_SCALE=3600, 26 décembre. `server/src/api/registry.ts` (`localRegistry`).
 - Issue retenue : les rejouer sur la pile de développement, port 55432.
 
-### Au téléphone, Flotte et Défense débordent en largeur
-
-- Status: fixed, visit pending
-- Constat : à 390 px de large, les écrans Flotte et Défense glissent de côté et une partie du titre ou des touches sort de l’image.
-- Mesure : vu pendant O1.80 le 27 décembre, avec et sans la plaque des animations ; capture `ship-held` au téléphone en français.
-- Issue retenue : chaque bande de l’écran tient dans la largeur, seules les tables longues défilent dans leur cadre.
-- Preuve O6.90 — Les règles de largeur, de retour à la ligne et de défilement des tables passent dans `styles/phoneFit.test.ts`. À mesurer dans les six vues de `phoneFit`.
-
 ### L’essai du cercle radar échoue par moments au téléphone
 
 - Status: open
 - Constat : `tests/radar-ring.spec.ts`, vue « phone », échoue environ une fois sur cinq sur la largeur du cercle pendant le vol.
 - Mesure : relevé par la mission `motion-choice`, 27 décembre, avec et sans son travail. Le même fichier a réussi une fois dans la campagne O6.83.
 - Issue retenue : trouver ce qui change la largeur mesurée, sans élargir la tolérance.
-
-### La phrase « Premiers pas » recouvre l’étiquette du chantier
-
-- Status: fixed, visit pending
-- Constat : à 1152 et au téléphone, la phrase d’aide « Premiers pas » couvre l’étiquette de la parcelle en construction.
-- Mesure : captures de la mission `build-stages`, 27 décembre. L’aide était déjà à cette place avant elle.
-- Issue retenue : l’aide laisse libre la parcelle choisie, sur les trois tailles d’écran.
-- Preuve O6.90 — La ligne d’aide séparée de la scène est vérifiée dans `styles/phoneFit.test.ts`. Le retour à la carte après le choix de la recette passe dans `useSurfaceOpening.test.tsx`. `phoneFit` mesure la note, la parcelle et son étiquette ensemble. Images à contrôler.
-
-### Au téléphone, l’étape du chantier est sous le bord de l’écran
-
-- Status: fixed, visit pending
-- Constat : la fiche d’un bâtiment en travaux s’ouvre très bas au téléphone. Il faut la faire défiler pour lire le nom de l’étape.
-- Mesure : captures de la mission `build-stages` en français, 27 décembre.
-- Issue retenue : le nom de l’étape se lit dès l’ouverture de la fiche, sans défiler.
-- Preuve O6.90 — Dans `buildingOpening.test.tsx`, la fiche montée donne le nom et la part bâtie avant le compte, puis avance avec l’horloge en français et en anglais à ×1 et ×3600. `siteStage.test.tsx` couvre la démolition. Hauteur à contrôler dans `phoneFit` et `buildStages`.
 
 ### Le char combiné tire moins fort que le char antiaérien
 
@@ -86,42 +62,16 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : lu dans `server/src/services/ships.ts`, `dispatchFlight`, pendant O2.52, 27 décembre.
 - Issue retenue : la disparition d’une étoile retire des trajets en cours la part qu’ils n’avaient pas encore recueillie, sans laisser un vaisseau sous ce que son trajet doit brûler.
 
-### Au téléphone, l’en-tête de la colonie couvre le ponton de la rampe
+### Au téléphone, la touche des technologies coupe « 7/55 »
 
-- Status: fixed, visit pending
-- Constat : au premier cadrage, l’en-tête passe devant le ponton de la rampe de sondes. Il faut dézoomer pour l’ouvrir.
-- Mesure : parcours `onePad`, vue téléphone, 27 décembre.
-- Issue retenue : le premier cadrage laisse libres les pontons autour de l’île, à toutes les tailles.
-- Preuve O6.90 — Les projections et les pointages passent dans `signPlace.test.ts` sur sols naturels et artificiels. À visiter dans `onePad` et `phoneFit` et à vérifier après redimensionnement dans `tests/phoneFit.spec.ts`.
+- Status: open
+- Constat : dans l’en-tête de la colonie au téléphone, le compte des technologies passe à la ligne au milieu du nombre.
+- Mesure : `phoneFit.play.ts`, vue `phone-fr`, 28 décembre.
+- Issue retenue : le compte ne se coupe jamais, le mot passe à la ligne avant lui.
 
-### Au téléphone, les munitions d’un combat sont sous le bord de l’écran
+### À 1152 de large, « Chantiers en cours » est trop étroit en français
 
-- Status: fixed, visit pending
-- Constat : la ligne des munitions de la veille de combat demande de défiler, et la molette au-dessus de la carte agit sur la carte.
-- Mesure : `garrisonAmmo.play.ts`, vue téléphone, 27 décembre.
-- Issue retenue : l’état du tir remonte dans la première partie visible de la veille.
-- Preuve O6.90 — Dans `Ammo.test.tsx`, changer de pièce actualise la lecture au-dessus de la carte en anglais et en français à ×1 et ×3600. Visibilité et molette à contrôler dans `garrisonAmmo`.
-
-### Curseur des machines au maximum, le son touche la pleine échelle
-
-- Status: fixed, visit pending
-- Constat : dans la vue rapprochée d’un chantier, curseur des machines au maximum, le limiteur laisse passer des crêtes jusqu’à la pleine échelle.
-- Mesure : prise de `fasterWorks.play.ts`, 28 décembre. Crêtes de −0,1 à −1,9 dB, un échantillon à 0 dB en 22 s. La règle du limiteur est antérieure à cette livraison.
-- Issue retenue : baisser la sortie du limiteur général de 1 à 2 dB, puis reprendre les prises de son des pièces et des chantiers.
-- Preuve O1.90 — Sortie baissée de 1,5 dB après le limiteur, éprouvée sur un signal de quatre bus. Les prises de son des pièces et des chantiers restent à mesurer.
-
-### Pied de la Flotte, noms de moteur bruts
-
-- Status: resolved
-- Constat : sans équipement, le pied de la fiche peut montrer `cold_engine`, `hot_engine` ou `gas_engine` dans les deux langues.
-- Mesure : lecture du code pendant O1.70, 28 décembre.
-- Issue retenue : passer par les noms du catalogue, avec un essai dans les deux langues.
-- Preuve O6.90 — Les trois noms du catalogue sont vérifiés dans `names.test.ts`. `FleetScreen.test.tsx` monte les trois fiches sans équipement et change la langue de chacune. Les six lectures passent.
-
-### Relevé des ressources étroit, en-tête coupé et décimales
-
-- Status: fixed, visit pending
-- Constat : dans le panneau étroit des ponts, l’en-tête français « Consommé » est coupé. Le compte d’un travail affiche jusqu’à six décimales, par exemple « 0,329947 T pris sur 15 T ».
-- Mesure : `crusaderDeck.play.ts`, vues françaises, 28 décembre.
-- Issue retenue : en-tête sur deux lignes ou libellé court, et trois décimales au plus, sous le kilo affiché « moins de 1 kg ».
-- Preuve O6.90 — Le retour des titres et la précision des comptes passent dans `styles/phoneFit.test.ts`, `WorksAccount.test.tsx` et `OrderAccount.test.tsx`, y compris les restes sous le kilo. Largeur des mots et comptes à contrôler dans `crusaderDeck`.
+- Status: open
+- Constat : le titre de la boîte se replie mot par mot et la durée est coupée.
+- Mesure : `phoneFit.play.ts`, vue `small-fr`, 28 décembre.
+- Issue retenue : la boîte garde la largeur de son titre et la durée entière.

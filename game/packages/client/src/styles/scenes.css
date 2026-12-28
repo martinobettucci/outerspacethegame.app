@@ -418,6 +418,7 @@
   text-align: center;
   text-shadow: var(--phosphor);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .planet-active-works {

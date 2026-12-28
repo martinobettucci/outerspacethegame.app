@@ -115,3 +115,18 @@
   .order-quote .unlock-bill li { grid-template-columns: 26px minmax(0, 1fr); }
   .order-quote .unlock-bill li > :is(strong,small) { grid-column: 2; text-align: left; }
 }
+
+/* In the narrow box above the colony the materials stand over the name,
+   so that the name and both clocks keep the whole width. */
+@media (min-width: 761px) {
+  .planet-scene .work-row .planet-active-works__resources {
+    position: static;
+    display: flex;
+    padding: 5px 8px 0;
+  }
+  .planet-scene .work-row .planet-active-works__resources + .ls-operation-timer .ls-operation-timer__copy,
+  .planet-scene .work-row .planet-active-works__resources + .works-still > span {
+    padding-right: 0;
+  }
+}
+

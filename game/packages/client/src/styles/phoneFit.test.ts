@@ -88,3 +88,16 @@ describe('compact store readings', () => {
     expect(heading).toMatch(/overflow:\s*visible/);
   });
 });
+
+describe('the works box and the technology count', () => {
+  it('never breaks the count of technologies', () => {
+    const rule = read('./scenes.css').split('}').find((part) => part.includes('.planet-tech-trigger span'));
+    expect(rule).toMatch(/white-space:\s*nowrap/);
+  });
+  it('gives a named work the whole width of its row on a wide screen', () => {
+    const wide = read('./works-account.css').split('@media (min-width: 761px)')[1];
+    expect(wide).toMatch(/__resources\s*\{[^}]*position:\s*static/);
+    expect(wide).toMatch(/\.works-still > span\s*\{[^}]*padding-right:\s*0/);
+  });
+});
+
