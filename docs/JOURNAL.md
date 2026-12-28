@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -12699,3 +12700,33 @@ Communications page put two columns side by side and cut both, a defect
 older than this unit. It is now one column for every tab. The six visits
 with two captains pass and their pictures were read. The full campaign
 remains.
+
+## 2026-12-28 · Five factories opened (O1.91, O1.94)
+
+The smelter and the refinery shared one front machine, and none of the
+five factories moved on the map. Each now has its own section and its
+plot runs on the shared drive.
+
+**One cycle of sixteen seconds.** The strokes of a factory stand in one
+table read by the plot, the section and the sounds. Separate clocks were
+simpler to write but let a gate close before its metal had passed.
+
+**The workshop reads its orders.** It has no batches, so an output could
+not drive it. The first running order chooses the part on the fixture.
+With no order nothing moves, even with a full team. Turning it on with
+the crew alone would have shown work that does not exist.
+
+**A new check of the solids.** The swept boxes of the former checks
+cannot bound a disc that turns on a moving slide. The new one separates
+the drawn solids and compares the space left with the travel until the
+next reading. It found the skip that touched the rim, the charge that
+crossed the bell and the disc that met its chute. All are corrected.
+
+**The crystal rises.** Jaws could not take it from a tray through the
+discs. A lift inside the bed brings it up between them.
+
+**Old machines kept.** Four files of `machinery/` have no building left.
+Their own tests still pass. Removing them is a separate tidy-up.
+
+The unit checks pass. The service checks and the six visits are written
+and wait for a database and a browser.

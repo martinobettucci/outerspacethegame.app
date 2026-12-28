@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
+
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
@@ -30,6 +32,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- La fonderie, la raffinerie, l’extracteur de cristaux, l’usine de piles et l’atelier travaillent sous vos yeux. Ouvrez Machines pour suivre le métal, le cristal, les piles ou la pièce de votre commande. Chaque niveau ajoute une machine.
 
 - Dans le Marché, publiez ce que vous cherchez ou proposez et contactez les autres capitaines sans révéler votre position.
 

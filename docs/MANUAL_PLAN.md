@@ -1320,3 +1320,7 @@ neither side owes anything. Distinguish current radar from the daily
 estimate of a common round trip. Explain sparse pages, expiry while open,
 a hail, silence, a reply and the lasting quote in Comms. Take the cap,
 lifetimes and mass boundary from shared.
+
+### 10.161 Inside the five factories (O1.91, O1.94)
+
+Explain in the inspection chapter how to follow the smelter, the refinery, the crystal extractor, the fuel cell plant and the workshop. Name the parts as the inspection names them, from `i18n/factoryTools.ts`. Say which part comes with a level without announcing a level that the player has not seen. Give the signs of a stop and where to read its reason. Quantities come from the resource panel, never from the moving goods. Do not name a crystal of another climate.

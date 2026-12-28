@@ -3151,3 +3151,19 @@ height of its own. The page scrolls. All its tabs share this rule.
 Use the same picture and translated terms in Comms. Long names wrap and
 controls reflow with the available width. Check keyboard, touch and both
 languages at 1440, 1152 and 390 pixels.
+
+### 14.184 The five factories (O1.91, O1.94)
+
+The large view keeps the frame, deck, palette and operator of §14.176. Each factory has one dominant shape that no other section uses, so it is recognised before its name is read.
+
+| Factory | Dominant shape | What the recipe changes |
+|---|---|---|
+| Smelter | A cut furnace beside a long glowing table | Colour of the burden, grooves of the mould, bars or plate |
+| Refinery | Two open columns full of plates | Facets and colour of the feed, colour of the liquid, two or four cells |
+| Crystal extractor | One large crystal held on a shaking bed | Facets, proportions and colour of the crystal and of its pieces |
+| Fuel cell plant | Three leaning cores over a turntable | Colour of the plates and of the charge, two or four cells |
+| Workshop | A long part between two tools on a turning fixture | The part in hand |
+
+A level adds its stage above or beside the first one, at a height or a place that was empty. The eye finds it with the pictures side by side, without a legend. Glow belongs to hot metal, to the charge and to the contact of a tool. It goes out with the motor. Every main part answers to a touch and to the keyboard list with a plain name.
+
+The workshop has no recipe, so its fixture carries the order in hand. An empty fixture means that there is nothing to do. The status of the inspection then gives the one reason, for example a good that is missing.

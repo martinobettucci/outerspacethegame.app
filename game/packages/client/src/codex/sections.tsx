@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
@@ -134,6 +135,7 @@ import { Passage } from './help';
 import { CODEX_FACTS } from './facts.ts';
 import { mineWords } from '../i18n/genericMine';
 import { generatorTools } from '../i18n/generatorTools';
+import { factoryTools } from '../i18n/factoryTools';
 import { serviceTools } from '../i18n/serviceTools';
 import { productionTools } from '../i18n/productionTools';
 import { waterPlant } from '../i18n/waterPlant';
@@ -601,6 +603,10 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <section data-part="homes-stores">
         <h4>{titleTerm(lang, 'residential')} · {titleTerm(lang, 'depot')} · {titleTerm(lang, 'warehouse')}</h4>
         {serviceTools[lang].guide.map(text => <p key={text}>{text}</p>)}
+      </section>
+      <section data-part="factories">
+        <h4>{(['smelter', 'refinery', 'crystal_extractor', 'fuelcell_plant', 'workshop'] as const).map(key => titleTerm(lang, key)).join(' · ')}</h4>
+        {factoryTools[lang].guide.map(text => <p key={text}>{text}</p>)}
       </section>
       <p>{c.buildings.stages(CODEX_FACTS.worksShares.structure, CODEX_FACTS.worksShares.semi)}</p>
       {import.meta.env.DEV && (

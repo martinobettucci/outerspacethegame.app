@@ -13,7 +13,7 @@ export const up: XYZ = [0, 1, 0], face: XYZ = [0, 0, 1];
  * the swept-volume check after the individual meshes have been welded. */
 export type Sweep = (
   | { kind: 'travel'; low: XYZ; high: XYZ; path?: XYZ; flex?: boolean }
-  | { kind: 'turn'; pivot: XYZ; axis: XYZ; low: number; high: number }
+  | { kind: 'turn'; pivot: XYZ; axis: XYZ; low: number; high: number; slide?: { low: XYZ; high: XYZ } }
   | { kind: 'column'; floor: number }
   | { kind: 'walk' }) & {
     track?: Track;
@@ -83,6 +83,7 @@ export class MotionPlan<P extends { time: number; engaged: number }> {
     });
     actions.push(...this.carriers);
     let last = -1, stock = -1, pressure = -1, gust = -1, phase = -1, engaged = -1;
+    let job: DriveFrame['job'];
     return (reading: DriveFrame, wind: number, hold: boolean, initialise: boolean) => {
       if ((hold || reading.still) && last >= 0 &&
           (!reading.store?.picture || stock === reading.store.revision)) return false;
@@ -90,13 +91,14 @@ export class MotionPlan<P extends { time: number; engaged: number }> {
       const activeWind = frame.pressure ? wind : 0;
       const revision = frame.store?.revision ?? 0;
       if (stock === revision && last === frame.seconds && pressure === frame.pressure && phase === frame.phase &&
-          gust === activeWind && engaged === frame.engaged) return false;
+          gust === activeWind && engaged === frame.engaged && job === frame.job) return false;
       const pose = cycle(frame, this.level, activeWind);
       for (const step of actions) step(pose);
       last = initialise ? -1 : frame.seconds;
       stock = revision;
       phase = frame.phase;
       engaged = frame.engaged;
+      job = frame.job;
       pressure = frame.pressure;
       gust = activeWind;
       return true;

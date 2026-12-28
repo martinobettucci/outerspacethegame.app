@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
@@ -520,6 +521,15 @@ hold one stroke through all three angles. Check the level and the fitted
 goods beside the map building. Read the part selected in the picture and
 the one selected by name. Check the braked generators too.
 
+For the five factories (O1.91 and O1.94), apply
+`game/packages/e2e/proof/factoryMoves.sql` to a fresh proof world for each
+visit, with `TIME_SCALE=120`. The campaign prepares it alone. From the
+repository root run
+`node game/scripts/browserCampaign.mjs run --only factoryMoves --keep`.
+The six visits raise a smelter, give an order to the workshop and send a
+crew away. Compare the plot, the open machine and the reason for each
+stop. `factoryCost.test.ts` measures forty factories without a browser.
+
 The separate service check uses a fresh local proof database per row at
 each of `TIME_SCALE=1` and `TIME_SCALE=3600`. Keep the same speed during
 preparation and the test. From `game/` run
@@ -534,6 +544,7 @@ alone while the other two keep working. Keep the attached
 | --- | --- |
 | `"water sections"` | Migrate, seed and apply `proof/waterMoves.sql` |
 | `"mine sections"` | Migrate, seed and apply `proof/mineMoves.sql` |
+| `"factory sections"` | Migrate, seed and apply `proof/factoryMoves.sql` |
 | `"power sections"` | Prepare the `weather power` career with its three equipped worlds |
 
 For the homes, depot and warehouse (O1.91 and O1.94), use the same local

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
@@ -911,6 +912,7 @@ Other series use the procedure in §10. A new or replaced loop takes a line ther
 | Water plant (O1.91) | `ambience/waterworks` per station and the parts in §15 on the two pads | colony or site monitor, same id and priority given to the open monitor |
 | Pit or gas well (O1.91) | `ambience/mine` and the working pit or well parts in §15 | colony or site monitor, same site id |
 | Farm (O1.91) | `ambience/farm` at a different pitch per fitted food and its own working parts in §15 | colony or site monitor, same site and food ids |
+| Five factories (O1.91) | `ambience/smelter`, `ambience/refinery`, `ambience/crystal_extractor`, `ambience/fuelcell_plant` or `ambience/workshop` and the working parts of [DAT §14.184](DAT.md#14184-five-factories-opened-o191-o194), with the takes of §15 | colony or site monitor, same site id |
 | Homes (O1.91) | `ambience/residential` follows occupancy, even without a birth service team | colony or site monitor, same site id |
 | Depot and warehouse (O1.91) | `ambience/depot` or `ambience/warehouse` only during actual handling and braking | colony or site monitor, same site id |
 | Generic mine (O5.34) | `ambience/mine` at a lower pitch and `machine/separator` at the arm on the plot or the active spout in section | colony and site monitor |
@@ -1049,6 +1051,8 @@ passive sails and vanes belongs to the sky. A gate under assembly has no
 energised passage. A closed gate, a ruin, a sealed colony and a wreck are
 quiet. Do not invent a crossing, a cargo delivery or a new occupation.
 Catalogues and distant symbols supply no private activity.
+
+The factories take the closest of these takes for each part. The table of DAT §14.184 names each choice and the takes that are missing: a furnace blast, metal poured into a mould, a rolling pass, a hydraulic press, an electric arc, a discharge, a transformer, a flare, a shaken bed and a saw in crystal.
 
 ### 15.3. Hearing the movement
 

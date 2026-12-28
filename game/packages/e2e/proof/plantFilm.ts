@@ -147,7 +147,7 @@ async function visit(page: Page, capture: () => Promise<Recording>, folder: stri
 
 /** One isolated stereo capture, one time reference and one synchronised
  * movie per title. Keep all measurements alongside the original take. */
-export async function plantFilm(info: TestInfo, name: 'water' | 'production' | 'stores', size: string, lang: Lang,
+export async function plantFilm(info: TestInfo, name: 'water' | 'production' | 'stores' | 'factories', size: string, lang: Lang,
   options: BrowserContextOptions, ready: Ready, run: (steps: Awaited<ReturnType<typeof visit>>) => Promise<void>) {
   const folder = info.outputPath(name);
   await studio(folder, async (page, capture) => {

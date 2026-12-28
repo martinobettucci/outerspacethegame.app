@@ -33,7 +33,7 @@ export function reach(track: Track) {
 // seat, the vents every sixth and the cooling fan every fifth.
 export const processPose = (frame: DriveFrame) => ({
   seconds: frame.seconds, phase: frame.phase, pressure: frame.pressure, engaged: frame.engaged,
-  time: frame.seconds + 15.7 * frame.phase,
+  time: frame.seconds + 15.7 * frame.phase, job: frame.job,
 });
 export type ProcessPose = ReturnType<typeof processPose>;
 
