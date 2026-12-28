@@ -29,6 +29,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/phone-fit-u/MISSION.md` | `phone-fit` (O6.90, sept défauts du registre : largeur au téléphone, aide, étape du chantier, premier cadrage, munitions, noms de moteur, décimales) | lancée le 28/12 à 07:55 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/store-moves-u/MISSION.md` | `store-moves` (O1.91, O1.94, trois bâtiments suivants : habitations, dépôt en vrac et entrepôt en mouvement, trois niveaux visibles) | lancée le 28/12 à 08:06 |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/grid-stable-u/MISSION.md` | `grid-stable` (essai d’index instable des vols, second essai après le refus de DeepSeek) | lancée le 28/12 à 09:04 |
+| `scripts/opencode-sandbox`, DeepSeek V4.1 Flash, gratuit | `.tmp/claude/no-crew-facts-u/MISSION.md` | `no-crew-facts` (O5.38, relevé des endroits où une industrie sans équipe compte encore) | lancée le 28/12 à 09:08 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
