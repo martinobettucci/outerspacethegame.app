@@ -10,14 +10,16 @@ import { sampleRoom } from './sampleRoom';
 /** Time played in each room. `ROOM_SECONDS=600` plays ten minutes of each, on demand. */
 const LONG = Number(process.env.ROOM_SECONDS ?? 0);
 /** Every level, empty, half full and full. `turn` brings each kind of hull to each berth. The full
- * rooms play the whole cycle of their machines, 76 s, the others the first half minute. */
+ * rooms and the half full store play the whole cycle of their machines, 76 s, the others the
+ * first half minute. */
 export const cases = [1, 2, 3].flatMap((level) => [[0, 0], [0.5, 1], [1, 0], ...(level === 1 ? [[1, 1], [1, 2]] : [])].map(([fill, turn]) => ({ level, fill: fill!, turn: turn! })));
 
 export function checkRooms(key: keyof typeof rooms) {
   describe(`${key}: nothing goes through anything, slides, jumps or appears`, () => {
     const readings = key === 'depot' ? cases.filter(({ fill, turn }) => fill !== 1 || !turn) : cases;
     it.each(readings)(key === 'depot' ? 'level $level, $fill full' : 'level $level, $fill full, hulls turned by $turn', ({ level, fill, turn }) => {
-      const { findings, people, still } = watchRoom(rooms[key].build, sampleRoom(key, level, fill, { turn }), { seconds: LONG || (fill === 1 && turn === 0 ? 78 : 24), dt: LONG ? 0.1 : 0.15 });
+      const whole = (fill === 1 && turn === 0) || (key === 'warehouse' && fill === 0.5);
+      const { findings, people, still } = watchRoom(rooms[key].build, sampleRoom(key, level, fill, { turn }), { seconds: LONG || (whole ? 78 : 24), dt: LONG ? 0.1 : 0.15 });
       expect(report(findings)).toEqual([]);
       // The check saw a room, not an empty box.
       expect(people).toBeGreaterThan(8);

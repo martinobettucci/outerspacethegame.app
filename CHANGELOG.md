@@ -40,6 +40,10 @@
 
 ## [Non publié]
 
+- Dans l’entrepôt, la personne qui relève les casiers ne passe plus son ardoise à travers le matériel rangé.
+
+- Sur la carte, de près, les pièces hautes ou en retrait du bâtiment que vous visez s’entendent nettement, comme le four de la fonderie, et un coup bref ne leur prend plus la place.
+
 - Une station de pompage très abîmée qui produit encore un filet d’eau affiche « moins de 1 % du plein rythme » au lieu de 0 % (O1.59).
 
 - La commande vocale trouve la touche de suivi d’un vaisseau par le mot affiché, « Suivre » ou « Suivi » (O1.98).

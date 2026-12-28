@@ -12952,3 +12952,59 @@ pass. The catalogue decodes 4,408 files with none missing. The saved-world
 checks cover both views at either clock speed. The visit measures each
 factory through a cycle long enough for the team on duty. Running the
 service checks and visits, reviewing the films and listening remain open.
+
+## 2026-12-28 — The parts of the building aimed at (O1.90, O1.91)
+
+The smelter furnace is barely heard on the plot at full zoom. It stands
+high and set back, so its own distance from the middle of the picture puts
+it half outside the near range. The pours then outrank it among the eight
+voices.
+
+**Aimed at.** The building whose plot is nearest the middle of the picture.
+A hover does not exist on a finger and a click opens the monitor, so
+neither can tell what the player looks at on the map. The monitor always
+aims at its building.
+
+**Nearness.** Every part of that building is as near as the building: its
+level, its lift and its brightness are measured at the plot. Its side and
+its fade at the edge stay where the part is on the picture.
+
+**Voices.** A continuous part of that building (one that turns or blows for
+as long as the line runs) and its general loop keep their voice. The
+strokes (a pour, a press loop, a cut, a slide) share the rest by rank. The
+contacts already have six voices of their own. Eight loop voices as before.
+
+**Not louder.** Measured at its plot, the aimed building would add 1.3 to
+3.4 dB to the colony, its parts gaining while its general loop keeps the
+lead. So its voices share what they would add up to each at its own
+distance, at the loudness of their recordings. The furnace comes up and the
+general loop, the blower and the strokes give way together. Lowering the
+general loop by a fixed share was set aside: the excess differs from one
+building to the next. The short contacts are outside this sum.
+
+**Measured** with the camera of the colony, a smelter in the middle at full
+zoom, on a picture of 1100 by 720. The furnace asked for 0.27 before and
+1.06 after, at levels 1 to 3. The blower goes from 0.72 to 0.91 and the
+general loop from 1.55 to 1.25. The furnace and the blower are voiced at
+every tenth of a second of two cycles at levels 1 and 3. The sum of the
+voices of a crowded colony is the same within 0.11 dB, never higher by more
+than 0.02 dB, whichever of the mines, the water plant or the five factories
+is aimed at. The power stations have no parts and keep 2.60 and 2.63. The
+general loop gives way by 0.8 to 3.2 dB over a cycle as the strokes start.
+On a section of the refinery at level 3 seven voices run, and the strokes
+take the eighth in turn: each recording is still heard over a cycle. The
+played factory visit, which asks for the furnace at `03-smelter-close`, and
+listening are still to run.
+
+## 2026-12-28 — The slate beside the store racks (O1.59)
+
+In the half full warehouse of level 1, a slate entered a piece of equipment
+by 1.2 cm, 320 times. The goods of a side rack stand 16 cm out into the
+aisle, and the reader stopped 2.05 m from its middle. The check played that
+filling for 24 s only and met the contact later.
+
+The half full store now plays the whole 76 s cycle, at the three levels:
+level 1 fails with the same 1.2 cm. The three stops of the reader are 10 cm
+nearer the middle of the aisle, 1.95 m, and the check passes at its default
+length and at ten minutes a case. Moving the slate in the hand was set aside:
+the same gesture serves every room. No tolerance changed.

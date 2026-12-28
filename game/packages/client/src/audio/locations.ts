@@ -101,7 +101,8 @@ export function siteVoices(
     if (camera && camera.detail > 0 && typeof motor === 'object' && a > 0 && b.status === 'active') {
       const parts = machineParts(b, motor, camera);
       const weight = 1 - camera.detail * (b.key === 'farm' ? .3 : .43);
-      for (let i = 0; i < sources.length; i++) sources[i] = { ...sources[i]!, weight };
+      // The general loop of the building aimed at keeps its voice as its running parts do.
+      for (let i = 0; i < sources.length; i++) sources[i] = { ...sources[i]!, weight, from: camera.aim, holds: !!camera.aim };
       sources.push(...parts.sources);
       contacts.push(...parts.contacts);
     }
@@ -132,11 +133,16 @@ export function localIndustry(
   let working = world.machining?.some((o) => o.status === 'running') ?? false;
   let follow = false;
   let pier = world.tiles;
-  for (const b of world.buildings) {
+  const plots = world.buildings.flatMap((b) => {
     const index = b.tileIndex ?? pier++;
     const pin = pins[index];
-    if (!pin) continue;
-    const location = project(pin, width, height);
+    return pin ? [{ b, index, pin, location: project(pin, width, height) }] : [];
+  });
+  // The building aimed at is the one whose plot is nearest the middle of the picture.
+  const from = (p: { x: number; y: number }) => Math.hypot(p.x, p.y);
+  const aimed = plots.reduce<(typeof plots)[number] | undefined>(
+    (best, one) => (!best || from(one.location) < from(best.location) ? one : best), undefined)?.b;
+  for (const { b, index, pin, location } of plots) {
     const common = { ...location, selected: selectedId === b.id };
     const activity = siteActivity(b, world);
     const shaft = motor?.(b.id);
@@ -155,6 +161,7 @@ export function localIndustry(
       camera && {
         inspect: false, selected: common.selected,
         detail,
+        aim: b === aimed ? location : undefined,
         project: (x, y, z) => project(camera.project(index, x, y, z) ?? pin, width, height),
       },
     );

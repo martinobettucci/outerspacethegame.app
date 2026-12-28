@@ -910,6 +910,15 @@ A voice in full lift goes above unity; the stage holds it under a gain of 6 and
 the master limiter holds the sum. The energy budget of §9 is applied before the
 lift.
 
+**The building aimed at.** On the map it is the one whose plot is nearest the
+middle of the picture. Its general loop, its parts and their short contacts
+take the proximity of that plot for level, lift and brightness: a tall or set
+back part is as near as its building. Its side and its fade at the edge stay
+where the part is drawn. Its loops are then held to what they would add up
+to, each at its own distance, at the loudness of their recordings: what is
+heard of the building changes, not how much. The other buildings keep their
+own distances. The monitor looks at one building, which is the one aimed at.
+
 `LOOP_LOUDNESS` keeps the integrated loudness and the peak of each shipped loop,
 read from its Ogg. For §15 use the game’s loudness meter on both decoded channels.
 Other series use the procedure in §10. A new or replaced loop takes a line there.
@@ -988,6 +997,9 @@ recordings and their review are pending.
 The meter compares families with the ear weighting of loudness
 measurement (a high shelf at 1.7 kHz, a high-pass at 38 Hz) and prints the plain
 levels beside it: the score carries far more low energy than the loops.
+`client/src/audio/aimedBuilding.test.ts` proves, for the building aimed at, the
+level of a set back furnace, the voices of its running parts and the sum of a
+crowded colony.
 
 ## 15. The sound of each working part (O1.90, O1.91)
 
@@ -1072,8 +1084,12 @@ filter, beams, meter, conveyors, pressure stages and trays have their own
 bearings. The solar hall and the wind transmission use their generator's
 existing site loop. At distance leave
 only the building mix. Close up, ease in the working parts on Machines with
-their own travel speed, projected side and distance. Keep the eight strongest
-steady sources and the common six short voices. Take contacts on the crossing
+their own travel speed, projected side and distance. Keep the eight loop voices and
+the common six short voices. Of the eight, the general loop and the running
+parts of the building aimed at come first: what turns or blows for as long as
+its line does (furnace, fans, returns, channels, the refinery pump, drills and
+jaws, irrigation, separator, shaker, the plot flare). A pour, a saw cut, a
+slide or a belt moves in strokes and shares the others by rank. Take contacts on the crossing
 between two visible readings. An opening view, held movement, another view
 taking the ear or a gap never owes the player a contact. Under Reduce and
 Still keep the live service and line levels, with the phase held. In rooms
@@ -1090,7 +1106,7 @@ already taken the place of the oldest recordings.
 ### 15.4. Where and how loud
 
 On the map, use the same proximity curve and edge fade as the near lift in
-§14.1. In the monitor, use full detail on both shots, with the same edge fade
+§14.1, measured from the plot for the building aimed at. In the monitor, use full detail on both shots, with the same edge fade
 for each part. At full detail keep 57% of the station loop or 70% of each
 food loop. A shared bed must leave room for the workings of a quieter line.
 Each working part takes its own fraction of 0.88 × shaft activity, weighted by
