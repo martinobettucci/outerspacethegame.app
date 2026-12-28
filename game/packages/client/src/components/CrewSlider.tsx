@@ -102,14 +102,16 @@ export function CrewSlider({
         />
         <i className="people-unit" aria-hidden="true">{PEOPLE_UNIT}</i>
       </label>
-      {refused && (
+      {/* A refused number says the end of the track: the count of free people would say it twice. */}
+      {refused ? (
         <small id={noticeId} className="shift-limit" role="alert">
           {legends.chooseAWholeNumberUp} {formatPeople(lang, limit)}.
         </small>
+      ) : (
+        <p className="crew-slider__left" data-low={left < 0}>
+          {left < 0 ? legends.overbooked : legends.freeAfterChange} <strong>{formatPeople(lang, Math.abs(left))}</strong>
+        </p>
       )}
-      <p className="crew-slider__left" data-low={left < 0}>
-        {left < 0 ? legends.overbooked : legends.freeAfterChange} <strong>{formatPeople(lang, Math.abs(left))}</strong>
-      </p>
       {remedy && at !== undefined && limit < best && <p className="crew-slider__note">{words.remedy}</p>}
       {children}
       {at !== undefined && (

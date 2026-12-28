@@ -3543,7 +3543,7 @@ service or of a military line. The crew of a construction site keeps the range o
   the draft, not the present crew, is what empties the building.
 - **Past the mark** stays allowed. The curve and the forecast show what it does.
 - **A building whose crew changes nothing** has no mark and no key.
-- **One line** reads « Free after change N », or « Overbooked N » in words.
+- **One line** reads « Free after change N », or « Overbooked N » in words. A refused number shows only its limit.
 - **Only what the drawing cannot say** is written: the notes of §14.153, once the
   crew is past the mark, and
   « Without a crew it stops. » on a mine that sorts several goods and on a

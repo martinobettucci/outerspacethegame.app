@@ -3,10 +3,11 @@
 import { expect, type Locator } from '@playwright/test';
 
 /** Bring a reading into its panel with the mouse wheel alone, as a captain would. */
-export async function wheelTo(target: Locator) {
+export async function wheelTo(target: Locator, at?: number) {
   const page = target.page();
   // A phone shows the page zoomed out: the window is taller than the glass.
-  const middle = (await page.evaluate(() => window.innerHeight)) / 2;
+  // A panel that lies under the middle of a narrow window gives its own height.
+  const middle = at ?? (await page.evaluate(() => window.innerHeight)) / 2;
   let settled = false;
   // Large turns first, then small ones: on a phone the panel may show less than two keys.
   const turns = [80, -80, 30, -60, 30];

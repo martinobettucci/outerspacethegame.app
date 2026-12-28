@@ -73,6 +73,7 @@ describe('the range of the crew slider (§14.191)', () => {
     await open();
     await screen!.type(field(), '120');
     expect(field().getAttribute('aria-invalid')).toBe('true');
+    expect(screen!.all('.crew-slider__left')).toHaveLength(0);
     expect(plain(screen!.find('alert').textContent)).toBe('Choose a whole number up to 100k.');
     expect(track().value).toBe('100');
     await screen!.type(field(), '2.5');

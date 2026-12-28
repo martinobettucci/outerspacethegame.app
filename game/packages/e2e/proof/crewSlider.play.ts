@@ -115,7 +115,7 @@ test('One slider sets the crew, and only Apply orders it', async ({ page, browse
   await key('Escape');
   await openSmelter(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await wheelTo(best);
+  await wheelTo(best, 700);
   await expect(best).toHaveText(/^(Meilleure équipe$|Ajuster à )/);
   await clearMark(desk);
   await shot('390-fr-4-desk');
