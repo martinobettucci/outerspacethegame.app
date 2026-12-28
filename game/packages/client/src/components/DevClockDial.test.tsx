@@ -170,3 +170,14 @@ it('asks for a fresh session if the cookie has changed in another window', async
   await wheel(-120);
   expect(screen.find('alert').textContent).toBe(dialWords.en.session);
 });
+
+// A native range also follows the finger from side to side: it would undo the arc.
+it('keeps the phone from moving the range by itself under the finger', async () => {
+  await cabin(true);
+  const target = screen.find('input', dialWords.en.name);
+  let native = true;
+  await act(async () => {
+    native = target.dispatchEvent({ type: 'touchstart', target, bubbles: true, cancelable: true, defaultPrevented: false });
+  });
+  expect(native).toBe(false);
+});

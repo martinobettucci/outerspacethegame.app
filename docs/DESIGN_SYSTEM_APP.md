@@ -3069,3 +3069,7 @@ accepted speed. A refusal next to the knob states why, in the bridge
 language. Keep the accepted clock on every other instrument until the
 answer. A screen reader hears a setting or refusal, never every second.
 Keep the dial, the key and both languages within the glass on a phone.
+
+On a phone, a native range also moves by the finger's horizontal position.
+Every shared control (§14.4) refuses that second reading, so the arc or
+the track alone decides. Before this, a tap on the first stop chose ×1.

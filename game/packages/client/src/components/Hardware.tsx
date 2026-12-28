@@ -98,6 +98,7 @@ type Props = {
  * uses pointer capture so a fine adjustment can finish outside the panel. */
 export function Analog({ kind, min=0, max=100, step=1, value, disabled, onValue, name, formatted, testId, id, describedBy, onBlur }: Props) {
   const grip = useRef<Travel|null>(null);
+  const range = useRef<HTMLInputElement>(null);
   const dial = kind==='rotary';
   const vertical = kind==='vertical';
   const span = max-min;
@@ -155,13 +156,21 @@ export function Analog({ kind, min=0, max=100, step=1, value, disabled, onValue,
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
     e.stopPropagation();
   };
+  // On a phone the native range also moves by the finger's horizontal position
+  // and overrides the travel read above. React listens passively, so refuse here.
+  useEffect(()=>{
+    const input=range.current!;
+    const hold=(e:TouchEvent)=>e.preventDefault();
+    input.addEventListener('touchstart',hold,{passive:false});
+    return ()=>input.removeEventListener('touchstart',hold);
+  },[]);
   const style = {
     '--travel':fraction,
     '--hw-angle':(fraction-.5)*270+'deg',
   } as CSSProperties;
   return (
     <span className={`hw-range hw-${kind}`} style={style}>
-      <input type="range" min={min} max={max} value={value} step={step} disabled={disabled}
+      <input ref={range} type="range" min={min} max={max} value={value} step={step} disabled={disabled}
         id={id} aria-describedby={describedBy} onBlur={onBlur} data-testid={testId} aria-label={name} aria-valuetext={formatted}
         aria-orientation={vertical?'vertical':'horizontal'}
         onChange={e=>adjust(Number(e.target.value))}
