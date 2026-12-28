@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
+/** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
 /** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/ANIMATION.md §20 */
+import { SOUND_VISITS, soundAddress } from './soundWeather.js';
 import type pg from 'pg';
 import { daylight, GENERATOR_KEYS, SKY_DAY, worldSky } from '@atg/shared';
 import { config } from '../config.js';
@@ -33,12 +36,15 @@ export const POWER_CAREERS = [
 
 /** Called only by the local career preparation. The two accounts have fixed
  * login addresses. Their worlds keep every draw from ordinary registration. */
-export async function seedWeather(pool: pg.Pool, power = false) {
+export async function seedWeather(pool: pg.Pool, power: boolean | 'sound' = false) {
   const at = Date.now(), timeScale = config.TIME_SCALE;
-  const cases = (power ? POWER_CAREERS : POWER_CAREERS.slice(0, 2)).map(c => ({
-    ...c, email: weatherAddress(config.UNIVERSE_SEED, c.percent, at, timeScale), politics: 'civic' as const,
+  const cases = power === 'sound' ? SOUND_VISITS.map(scene => ({
+    percent: null, displayName: 'Horizon ' + scene, level: 1, login: 'weather-' + scene,
+    email: soundAddress(config.UNIVERSE_SEED, scene, at, timeScale), politics: 'civic' as const,
+  })) : (power ? POWER_CAREERS : POWER_CAREERS.slice(0, 2)).map(c => ({
+    ...c, login: 'weather-' + c.percent, email: weatherAddress(config.UNIVERSE_SEED, c.percent, at, timeScale), politics: 'civic' as const,
   }));
-  // Register before the first order. All four accounts share one historical
+  // Register before the first order. All equipped worlds share one historical
   // clock. The ordinary weather visit keeps its two fresh, unequipped worlds.
   const clock = power ? await beginLocalCareer(pool, cases[0]!, at, 5) : null;
   const owners = [];
@@ -51,8 +57,8 @@ export async function seedWeather(pool: pg.Pool, power = false) {
     const bodyId = spawn.starterPlanetId;
     const { rows: [home] } = await pool.query('SELECT seed FROM bodies WHERE id=$1', [bodyId]);
     const d = daylight(skySeed(config.UNIVERSE_SEED, home.seed));
-    if (d.sunMinutes !== SKY_DAY.minutes * percent / 100) throw new Error('Unexpected daylight on the starter.');
-    await pool.query('UPDATE players SET email=$2 WHERE id=$1', [playerId, 'weather-' + percent + '@atg.local']);
+    if (percent !== null && d.sunMinutes !== SKY_DAY.minutes * percent / 100) throw new Error('Unexpected daylight on the starter.');
+    await pool.query('UPDATE players SET email=$2 WHERE id=$1', [playerId, career.login + '@atg.local']);
     owners.push({ playerId, bodyId, level });
   }
   if (!clock) return;

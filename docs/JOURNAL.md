@@ -12120,6 +12120,22 @@ discovery is part of the rule.
 
 The build, type checks, 17,842 unit tests and 91 configuration tests
 pass. The campaign lists four views of `exploreChain.play.ts`. The joint
-integration case compiles separately. It still needs runs at ×1 and
-×3600. The four journeys at ×2880, their pictures and the wide French
-film still need a run and review.
+integration case passes at ×1 and ×3600. The four journeys at ×2880 pass
+too, their pictures are reviewed and the wide French film is with the owner.
+
+## 2026-12-28 · The colony hears the sky it sees (O1.96)
+
+Use the public picture and the flash actually drawn. A second storm clock
+could sound a strike the player missed. The simultaneous passages of day
+and weather set the four-loop limit. Sharing power and lowering the climate
+trim leaves room for the machines, even with rain and thunder. The room
+rule keeps the outdoors silent. The ordinary weather career sets daylight
+length but cannot guarantee a storm. Its sound variant selects three stable
+skies before registration so that the played visit needs no clock controls.
+
+The offline meter finds at least 30.62 LU between the close turbine and
+the sky over 48 renders, with no warning at the 52 channel seams. The
+client and server unit suites pass (11,065 and 3,826 tests), as do the
+91 campaign configuration checks, workspace types and build, 17 database
+tests at both speeds and the six recorded visits on each screen. At the
+default faders the storm is as quiet as a calm sky. The owner decides by ear.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/AUDIO_PLAN.md §11 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §5/14 | docs/DESIGN_SYSTEM_APP.md §13/14.143 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import { SkyPlayer } from './skyPlayer';
 import { CueBag } from './cueBag';
 import { ActionState, ListeningDesk } from './listeningDesk';
 import { Score } from './score';
@@ -50,6 +52,7 @@ import {
   type BuildingKey,
   type SelectableKey,
   type ListeningSpace,
+  type SkyWorld,
   ENVIRONMENT_TRIM,
   NEARNESS,
   environmentSources,
@@ -172,6 +175,8 @@ export class AudioManager {
 
   private bgmVoice: Loop | null = null;
   private room: ListeningSpace | null = null;
+  private world: SkyWorld | null = null;
+  private sky?: SkyPlayer;
   private roomVoice: Loop | null = null;
   private seed = new CueBag(Date.now() + performance.now());
   private bed: GainNode | null = null;
@@ -352,6 +357,9 @@ export class AudioManager {
     // Nature steps back under a near working thing; the faders stay the player's.
     this.natureStep = ctx.createGain();
     this.natureStep.connect(this.buses.ambience!);
+    this.sky = new SkyPlayer(ctx, this.natureStep, this.library);
+    ctx.addEventListener?.('statechange', this.syncSky);
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.syncSky);
     this.thingsBus = ctx.createGain();
     this.thingsBus.connect(this.buses.machines!);
     this.listener.attach(ctx, this.buses.machines!, this.library);
@@ -502,6 +510,7 @@ export class AudioManager {
     if (!this.audible('machines')) this.things?.stop();
     this.listener.enable(this.audible('machines'));
     if (!this.audible('ambience')) {
+      this.syncSky();
       this.stopVoice(this.roomVoice);
       this.roomVoice = null;
     } else this.syncBackground();
@@ -595,8 +604,10 @@ export class AudioManager {
   }
 
   /** Environmental bed is separate from the eight-site industrial budget. */
-  setSpace(space: ListeningSpace | null) {
-    if (space === this.room) return;
+  setSpace(space: ListeningSpace | null, id?: string) {
+    if (space === this.room && id === this.world?.id) return;
+    this.world = id && space && space !== 'bridge' && space !== 'hangar'
+      ? { id, climate: space, artificial: false } : null;
     if (this.roomVoice) this.retire(this.roomVoice);
     this.room = space;
     this.roomVoice = null;
@@ -608,8 +619,20 @@ export class AudioManager {
     setTimeout(() => this.stopVoice(voice), AUDIO_CROSSFADE_MS + 60);
   }
 
+  /** @spec docs/BACKLOG.md#O1-96 | docs/DAT.md §14.161 */
+  private syncSky = () => {
+    const quiet = !this.audible('ambience') || this.ctx?.state !== 'running' ||
+      (typeof document !== 'undefined' && document.hidden);
+    this.sky?.listen(quiet ? null : this.world, this.listener.ambience.length, quiet);
+  };
+
+  flash(id: string, struckAt: number, storm: number) {
+    this.sky?.flash(id, struckAt, storm);
+  }
+
   private syncBackground() {
-    if (!this.room || !this.ctx || !this.buses.ambience || !this.audible('ambience')) return;
+    this.syncSky();
+    if (this.world || !this.room || !this.ctx || !this.buses.ambience || !this.audible('ambience')) return;
     this.roomVoice ??= this.makeVoice(environmentSources(this.room), this.natureStep ?? this.buses.ambience, true, 0);
     const level = ENVIRONMENT_TRIM[this.room] / Math.sqrt(1 + 0.22 * this.listener.ambience.length);
     if (this.roomVoice) this.ramp(this.roomVoice.gain, level, AUDIO_CROSSFADE_MS);
@@ -670,6 +693,9 @@ export class AudioManager {
     this.disposed = true;
     this.listener.dispose();
     this.action.dispose();
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', this.syncSky);
+    this.ctx?.removeEventListener?.('statechange', this.syncSky);
+    this.sky?.listen(null, 0, true);
     this.library?.dispose();
     this.score?.dispose();
     this.responses?.stop();

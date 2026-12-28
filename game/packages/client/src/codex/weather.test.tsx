@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
+/** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @verifies docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -26,6 +28,9 @@ it.each(['en', 'fr'] as const)('teaches the weather key with the live figures in
   expect(sky).toContain(lang === 'fr' ? 'temps réel' : 'real time');
   expect(sky).toContain(lang === 'fr' ? 'champ solaire' : 'solar field');
   expect(sky).toContain(lang === 'fr' ? 'éolienne' : 'wind turbine');
+  expect(sky).toContain(lang === 'fr' ? 'tonnerre' : 'thunder');
+  expect(sky).toContain(lang === 'fr' ? 'Ambiance' : 'Ambience');
+  expect(sky).toContain('Machines');
   const Guide = CODEX_SECTIONS.find((page) => page.id === 'buildings')!.Body;
   const guide = renderToStaticMarkup(<BookLanguage lang={lang}><Guide planetId={null} lang={lang} /></BookLanguage>);
   const power = guide.split('data-passage="power"')[1]!.split('data-passage=')[0]!;

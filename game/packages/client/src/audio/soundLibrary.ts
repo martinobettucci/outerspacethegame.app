@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
@@ -8,6 +9,7 @@ import { weldLoop } from './lab/weldLoop';
  * Only caller-supplied manifest pairs are loaded; failed pairs retry on a
  * later visit, never on every projection frame. */
 interface Page {
+  request: AbortController;
   bytes: number;
   read: Promise<AudioBuffer | null>;
   retry: number;
@@ -16,7 +18,7 @@ export class SoundLibrary {
   private bytes = 0;
   private pages = new Map<string, Page>();
   private inflight = 0;
-  private queue: { begin: () => void; skip: () => void }[] = [];
+  private queue: { request: AbortController; begin: () => void; skip: () => void }[] = [];
   private shutdown = new AbortController();
   constructor(
     private ctx: AudioContext,
@@ -41,13 +43,15 @@ export class SoundLibrary {
         return cached.read;
       }
     }
+    const request = new AbortController();
     const entry: Page = {
+      request,
       bytes: 0,
       retry: 0,
       read: new Promise((resolve) => {
         const begin = () => {
           this.inflight++;
-          this.decode(paths)
+          this.decode(paths, request.signal)
             .then(resolve)
             .finally(() => {
               this.inflight--;
@@ -57,7 +61,7 @@ export class SoundLibrary {
         if (this.inflight < 4) begin();
         else {
           if (this.queue.length >= 16) this.queue.shift()?.skip();
-          this.queue.push({ begin, skip: () => resolve(null) });
+          this.queue.push({ request, begin, skip: () => resolve(null) });
         }
       }),
     };
@@ -81,16 +85,28 @@ export class SoundLibrary {
     });
     return entry.read;
   }
-  private async decode(paths: string[]) {
-    const signal = this.shutdown.signal;
+  /** A sky recording has one owner. Retiring it also gives back its
+   * place in the cache and any outstanding network or queue slot. */
+  release(paths: string[]) {
+    const id = paths[0], page = id && this.pages.get(id);
+    if (!page) return;
+    this.pages.delete(id);
+    this.bytes -= page.bytes;
+    page.request.abort();
+    const waiting = this.queue.findIndex(q => q.request === page.request);
+    if (waiting >= 0) this.queue.splice(waiting, 1)[0]!.skip();
+  }
+  private async decode(paths: string[], signal: AbortSignal) {
     for (const path of paths) {
       if (signal.aborted) return null;
       try {
         const response = await fetch(path, { signal });
         if (!response.ok) continue;
-        const buf = await this.ctx.decodeAudioData(await response.arrayBuffer());
+        const bytes = await response.arrayBuffer();
         if (signal.aborted) return null;
-        if (/\/audio\/(ambience|machine)\//.test(path) || isRoomLoop(path.replace(/^\/audio\/|\.\w+$/g, ''))) {
+        const buf = await this.ctx.decodeAudioData(bytes);
+        if (signal.aborted) return null;
+        if (/\/audio\/(ambience|machine|environment|sky)\/(?!thunder-)/.test(path) || isRoomLoop(path.replace(/^\/audio\/|\.\w+$/g, ''))) {
           const data = Array.from({ length: buf.numberOfChannels }, (_, index) =>
             buf.getChannelData(index),
           );
@@ -105,6 +121,7 @@ export class SoundLibrary {
   }
   dispose() {
     this.shutdown.abort();
+    for (const page of this.pages.values()) page.request.abort();
     for (const q of this.queue) q.skip();
     this.queue = [];
     this.pages.clear();

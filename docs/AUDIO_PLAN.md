@@ -20,7 +20,7 @@ New audio follows Sound and the edit and verification procedure of
 The catalogue consists of 31 buildings, 3 background contexts, 15 selections,
 18 interface and event cues, 6 environments, 22 machines, 12 musical passages
 the Exchange sounds of §11 and the voices of each people, specified in §12
-(1,968 `radio` and 18 `relay` recordings). The rooms add 28 recordings (§13). The 16 sky recordings (§8.4) are shipped separately and have no playback yet. The procedural director chooses
+(1,968 `radio` and 18 `relay` recordings). The rooms add 28 recordings (§13). The sky adds 16 recordings (§8.4). The procedural director chooses
 passages and adjusts their transitions according to play (§10). The files in
 `assets/tunes` stay outside the game: no input, playback, build or
 regeneration step uses them.
@@ -74,7 +74,7 @@ in the client:
 - `AUDIO_BGM: Record<BgmContext, string>` — clip id per context.
 - `AUDIO_AMBIENCE: Record<BuildingKey, string>` — clip id per building.
 - `AUDIO_SELECTION: Record<SelectableKey, string>` — clip id per unit/hull.
-- `AUDIO_BUS_DEFAULTS` — `{ master, music, ambience, sfx }`.
+- `AUDIO_BUS_DEFAULTS` — `{ master, music, ambience, machines, sfx }`.
 - `ALL_BGM_CONTEXTS`, `ALL_SELECTABLE_KEYS` completeness arrays for tests.
 
 A unit test proves every `BuildingKey`, every `UnitKey`, and every hull key has
@@ -133,7 +133,7 @@ Web Audio graph: `source → voiceGain → busGain → masterGain → destinatio
 - **Background volume:** `music` bus defaults to **0.35** (low, under gameplay);
   `ambience` 0.50; `machines` 0.50; `sfx` 0.70; `master` 1.0. These are the "background volume"
   the owner asked for — BGM never competes with SFX.
-- **Ambience summing:** individual sources per installation, at most eight
+- **Machine summing:** individual sources per installation, at most eight
   dominant local voices (§9.1).
 - **Selection stinger:** one-shot on `sfx`; a new selection **interrupts** the
   previous stinger (StarCraft feel).
@@ -312,8 +312,36 @@ sand are separate layers. Each 16 s source gives 14 s with the overlap of §8.3.
 The three single thunder strikes run from near to far. See the
 [recording log](ROOM_SKY_TAKES.md) for levels, prompts and cuts.
 
-The client still plays §8.3. Playback of the new files remains in BACKLOG O1.96.
-It follows DESIGN_SYSTEM_APP §14.145 and the nature setting of §14.1.
+The mix follows the sun curve of the picture (DESIGN_SYSTEM_APP §14.145).
+Between heights −0.16 and +0.24 the share of day rises smoothly from zero to
+one. Wind and dry thunder use wind, rain and thunderstorms use rain, snow
+and blizzards use snow wind, dust and sandstorms use sand, and acid rain
+and electric storms use acid rain. Calm and cloud cover leave the climate
+alone. Each part takes 60 % of the power times its observed strength [TUNE].
+Parts with the same recording share one voice. Divide the remaining power
+between day and night. The gains are square roots, so the sum of their
+squares stays one, even when both crossings coincide.
+
+The sky uses half the climate trim [TUNE] before the site count and distance
+of §14.1. A flash drawn on the colony triggers one of three strikes. Its
+world and instant give a repeatable distance. The delays are 0.45, 1.25
+and 2.25 real seconds from the first visible pulse [TUNE]. Thunder takes
+0.45 times storm strength in gain, through the same attenuations.
+No lightning in a still picture means no thunder. See DAT §14.161 for
+limits, silence and fallback. The controls and their defaults stay the same.
+
+`scripts/measureSky.ts` renders a half-active turbine at the centre, fully
+near, and the sky at the default faders. The two formats each cover four
+climates, three sun heights, calm and weather, including simultaneous
+crossings. The 48 renders give at least 30.6 LU of separation and a maximum
+combined peak of −6.59 dBTP or lower. The seam estimate raises no warning
+on the 52 loop channels. These are sample measurements before the limiter.
+
+`proof/skySounds.play.ts` records the browser, compares the two buses at the
+turbine, then isolates the sky. The loop matcher needs confidence above
+0.7 and gain above −50 dB. The distant thunder is faint in rain. Its
+waveform match must exceed 0.08 at the original rate within 0.1 %. These
+thresholds are estimates. Check the recording against the film by ear.
 
 ## 9. Acoustic perspective and radio responses
 

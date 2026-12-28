@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 import * as T from 'three';
@@ -31,8 +32,10 @@ export function sceneSky(
   const sunColour = new T.Color(), rimColour = new T.Color();
   const reach = options.distance ?? 10.4;
   let look: SkyLook | undefined;
+  let strike: number | null = null;
   return {
     haze,
+    get strike() { return strike; },
     get look() {
       return look;
     },
@@ -53,7 +56,9 @@ export function sceneSky(
         veil.setHex(VEIL[world.climate]).multiplyScalar(0.62 * look.ambient ** 1.25);
         haze.lerp(veil, Math.min(0.55, 0.5 * look.grit + 0.3 * look.mist));
       }
-      const flash = still ? 0 : lightning(world.id, skyInstant(), look.storm).flash;
+      const bolt = still ? null : lightning(world.id, skyInstant(), look.storm);
+      const flash = bolt?.flash ?? 0;
+      strike = bolt && flash > 0 ? bolt.struckAt : null;
       if (flash > 0) {
         // The flash lights the masses from the side of the storm. It never whitens the picture.
         flashTint.copy(FLASH);

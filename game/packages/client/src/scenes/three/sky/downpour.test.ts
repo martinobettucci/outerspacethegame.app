@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
+/** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 */
 /** @verifies docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { InstancedBufferGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Scene, ShaderMaterial, BoxGeometry, type WebGLRenderer } from 'three';
 import { lightning, observedSky, worldSky, type SkySource } from '@atg/shared';
 import { fieldSky } from '../../../combat/fieldSky';
@@ -131,7 +133,17 @@ describe('the sky on the lamps of a scene', () => {
     expect(rises).toBeGreaterThan(0);
     for (const from of starts) expect(starts.filter((s) => s >= from && s < from + 1000).length).toBeLessThanOrEqual(3);
     const scene = new Scene(), rig = lights(scene, true), over = sceneSky(scene, world, rig, { sun: 5, rim: 2, fill: 1, probe: 0.7 });
-    over.apply(sky, 0, true);
+    const instant = at + starts[0]! + 100;
+    vi.stubGlobal('atgSkyInstant', instant);
+    try {
+      const shown = over.apply(sky, 0, false);
+      expect(over.strike).not.toBeNull();
+      expect(over.strike).toBe(lightning(world.id, instant, shown.storm).struckAt);
+      over.apply(sky, 0, true);
+      expect(over.strike).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
     const calm = [rig.rim.intensity, rig.fill.intensity];
     for (let k = 0; k < 50; k++) {
       over.apply(sky, 0, true);
