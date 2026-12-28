@@ -12828,3 +12828,36 @@ The second building of the register opens after the depot. Decisions:
   same `FEED_DAYS`, so the page cannot promise another glass.
 - **No crew during a repair.** The depot closes in the same case. The
   barrier, the clamp and the beacon tell it without inventing hands.
+
+## 2026-12-28 · Three database tests made steady (O6.43, O2.47)
+
+Two tests of `flightTrade` failed at random, on 10 runs out of 25. A
+gate drops a ship up to 15 pc from the far world, by a draw on the ship
+and the instant. The worlds of the lab stand on one line 8 pc long, so
+the approach could pass within 1 pc of another one and stop there for a
+day (FLIGHT §29). The fare test then read the wrong instruction, or the
+home world, which has no food, died before the ship came back and its
+berth was refused as a wild world. A forced scatter gives each failure
+again. The game is right. The file now draws one scatter, 3 pc beside
+the line, and checks that distance on the toll slips.
+
+`characterFaces` expected the three faces of a sounding crew to differ.
+Their draw is keyed by the captain, who is new at each run, and the
+three fall alike 1 time in 81. The test now expects for each member the
+draw of their own place in the crew. Giving the three the same place
+makes it fail.
+
+The crowded universe of `spawn-full-sky` inserts 100,000 worlds in one
+command. On 10,000 worlds, the probe journal trigger takes 22.5 s of
+23.7 s. Its time follows the query plan: 2.4 s with generic plans, about
+32 s when every row is planned again. A founding writes a few worlds, so
+this costs nothing that shows in play. No trigger reads as needless, so
+the schema does not change. The test turns that one trigger off while it
+writes its crowd, inside the same transaction: a founding reads no
+journal row of another captain's world. The crowd keeps its size, and
+the test still fails with 503 when the edge search is turned off. A
+smaller crowd was rejected, since a draw would then find a free place
+too often.
+
+One limit stays: a command that rewrites many worlds at once would pay
+that planning cost.

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { FACES_PER_LOOK, GENDERS, drawLook } from '@atg/shared';
+import { FACES_PER_LOOK, GENDERS, MIN_CREW, drawLook } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { loadConfig } from '../../src/config.js';
 import { custodyInventory, packSubject, releaseSubject } from '../../src/custody/deposit.js';
@@ -168,10 +168,15 @@ describe('the four ways a character is created', () => {
 
   it('draws each member of the sounding crew apart', async () => {
     await seedSounding(pool);
-    const crew = await rows(`SELECT gender, face FROM npcs n JOIN ships s ON s.id=n.bound_host_id
+    const crew = await rows(`SELECT n.owner_id, gender, face FROM npcs n JOIN ships s ON s.id=n.bound_host_id
       JOIN players p ON p.id=n.owner_id WHERE p.email='sounding-242@atg.local' AND s.name='Long Ear'`);
-    expect(crew.length).toBeGreaterThan(1);
-    expect(new Set(crew.map((c) => c.gender + c.face)).size).toBeGreaterThan(1);
+    expect(crew).toHaveLength(MIN_CREW.m);
+    // The key names the captain, new at each run, so three looks may be alike.
+    // Each member still holds the draw of their own place in the crew.
+    const own = Array.from({ length: MIN_CREW.m },
+      (_, i) => drawLook(config.UNIVERSE_SEED, `sounding:${crew[0].owner_id}:${i}`));
+    const sorted = (looks: Look[]) => looks.map((look) => look.gender + look.face).sort();
+    expect(sorted(crew as Look[])).toEqual(sorted(own));
   });
 });
 
