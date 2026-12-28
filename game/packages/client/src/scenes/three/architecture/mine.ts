@@ -1,254 +1,356 @@
-/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
+import { paint as p, TAU, type Atelier, type XYZ } from '../atelier';
+import { ease, face, up } from './motionPlan';
+import { ProductionLine, stroke, type Track } from './stroke';
+import { oreBay, outlets } from './handoff';
 
-export function build(level: number, a: Kit, mineral = 'ore'): void {
-  const minerals: Record<string, [number, number]> = {
-    carbon: [0x405663, 0x263542],
-    silicon: [0x8c81b7, 0x6357a8],
-    gold: [0xffcd48, 0xb08a3b],
-    uranium: [0x7ea94f, 0x4d8737],
-    sulfur: [0xf8ce39, 0xbc8b16],
-    lithium: [0xc6808b, 0x994563],
-    phosphor: [0xda7435, 0xa54a28],
-  };
-  const tones = minerals[mineral];
-  const C = tones ? { ...paint, ochre: tones[0], terra: tones[1] } : paint;
-  const G = 0.08,
-    cx = -0.14,
-    cz = -0.14,
-    sides = [-1, 1] as const;
-  const mix = (p: V, q: V, t: number): V => [
-    p[0] + (q[0] - p[0]) * t,
-    p[1] + (q[1] - p[1]) * t,
-    p[2] + (q[2] - p[2]) * t,
-  ];
-  const wheel = (color: number, x: number, y: number, z: number, r: number, w: number) =>
-    a.drum(color, [x, y, z], r, w, r, 24, [0, 0, Math.PI / 2]);
+const x = -.245, z = -.09, crown = .695, radius = .05, east: XYZ = [1, 0, 0];
+const cross: XYZ = [0, 0, Math.PI / 2], towards: XYZ = [Math.PI / 2, 0, 0];
+const sides = [-1, 1];
+type Cut = [stone: number, vein: number, facets: number, width: number, height: number, cap: number];
+const seam: Record<string, Cut> = {
+  ore: [0xa86547, 0xe59a50, 7, .028, .035, .66],
+  carbon: [0x273342, 0x51677b, 5, .033, .023, .84],
+  lithium: [0xc6808b, 0xffc7ba, 6, .024, .044, .55],
+  sulfur: [0xf8ce39, 0xe49e26, 8, .03, .031, .42],
+  gold: [0xffcd48, 0xffe698, 4, .031, .027, .73],
+  uranium: [0x73984b, 0xbddb6a, 5, .025, .04, .35],
+  aluminium: [0x9caab5, 0xe3edef, 8, .031, .023, .93],
+  phosphor: [0xda7435, 0xffab68, 6, .03, .032, .8],
+  silicon: [0x655a93, 0xaca5da, 4, .025, .045, .18],
+};
 
-  // Stair flight running along X, with stringers, handrails and head posts
-  const flight = (p: V, q: V, n: number) => {
-    for (let i = 0; i < n; i++) a.box(C.frost, mix(p, q, i / (n - 1)), [0.022, 0.007, 0.046]);
-    for (const s of sides) {
-      const at = (v: V, up: number): V => [v[0], v[1] + up, v[2] + s * 0.025];
-      a.beam(C.joint, at(p, -0.008), at(q, -0.008), 0.004);
-      a.beam(C.ochre, at(p, 0.04), at(q, 0.04), 0.003);
-      const head = p[1] > q[1] ? p : q;
-      a.beam(C.ochre, at(head, -0.005), at(head, 0.04), 0.003);
+/** A fractured charge, with a different footprint, cleavage and height for
+ * each concession. Its flat underside is carried by the skip or the belt. */
+function charge(a: Atelier, [stone, vein, n, r, h, cap]: Cut, u: number, y: number, v: number, scale = 1) {
+  const size = r * scale, height = h * scale;
+  a.drum(stone, [u, y + height * .37, v], size, height * .74, size * cap, n);
+  a.drum(vein, [u, y + height * .87, v], size * cap, height * .26, size * cap * .41, n);
+}
+
+export const lift: Track = { keys: [[0, 0, 0, 0], [2, 0, 0, 0], [5, 0, .22, 0],
+  [6.8, 0, .22, 0], [9.8, 0, 0, 0], [16, 0, 0, 0]] };
+export const rockPath = (): Track => ({
+  anchor: [x, .21, z],
+  keys: [[0, 0, 0, 0, 0], [1.5, 0, 0, 0, 0], [2, 0, 0, 0, 1], [5, 0, .22, 0, 1],
+    [7.5, .368, .22, 0, 1], [7.9, .368, .22, 0, 0], [16, 0, 0, 0, 0]],
+});
+
+function pit(line: ProductionLine, cut: Cut, close: boolean) {
+  const a = line.kit;
+  line.fixed('face', () => {
+    // Recessed benches surround the mouth. The open front of the bench
+    // exposes the lower seat while the plot keeps its stair and parapet.
+    a.as('footing', () => {
+      a.drum(p.slate, [x, .097, z], .202, .026, .199, 12);
+      a.drum(p.joint, [x, .115, z], .127, .01, .122, 12);
+    });
+    for (let tier = 0; tier < 3; tier++) for (let i = 0; i < 12; i++) {
+      if (close && (i < 2 || i > 10)) continue;
+      const t = TAU * i / 12, r = .108 + tier * .036, h = .023 + tier * .026;
+      const u = x + r * Math.sin(t), v = z + r * Math.cos(t);
+      a.box(i % 4 === tier ? cut[0] : [0x67564a, 0x887563, 0x62544b][tier]!,
+        [u, .11 + h / 2, v], [r * .54, h, .038], [0, t, 0]);
+      a.box(i % 3 ? cut[0] : cut[1], [u, .11 + h, v], [r * .36, .003, .012], [0, t, 0]);
+      if (tier === 2 && i % 2) {
+        const y = .11 + h;
+        a.beam(p.steel, [u, y, v], [u, y + .044, v], .003);
+        a.bar(p.ochre, [u, y + .044, v], [x + r * Math.sin(t + TAU / 6), y + .044, z + r * Math.cos(t + TAU / 6)], .003);
+      }
     }
-  };
-
-  // Inclined belt along X or Z, with idlers, pulleys, ore and a trestle
-  const conveyor = (p: V, q: V, w: number, trestle: number, base: number) => {
-    const dx = q[0] - p[0],
-      dy = q[1] - p[1],
-      dz = q[2] - p[2],
-      alongX = Math.abs(dx) > Math.abs(dz);
-    const len = Math.hypot(dx, dy, dz),
-      m = mix(p, q, trestle);
-    const edge = (v: V, s: number, up: number): V => [
-      v[0] + (alongX ? 0 : (s * w) / 2),
-      v[1] + up,
-      v[2] + (alongX ? (s * w) / 2 : 0),
-    ];
-    a.box(
-      C.black,
-      mix(p, q, 0.5),
-      alongX ? [len, 0.01, w] : [w, 0.01, len],
-      alongX ? [0, 0, Math.atan(dy / dx)] : [-Math.atan(dy / dz), 0, 0],
-    );
-    for (const s of sides) {
-      a.beam(C.ochre, edge(p, s, 0.002), edge(q, s, 0.002), 0.006);
-      const top = edge(m, s, -0.008);
-      a.beam(C.slate, top, [top[0], base, top[2]], 0.006);
+    for (let i = 0; i < 6; i++)
+      a.box(p.frost, [-.407 + i * .014, .19 - i * .012, -.084], [.015, .005, .044]);
+    for (const sign of sides) {
+      a.bar(p.ochre, [-.414, .23, z + sign * .026], [-.332, .161, z + sign * .026], .003);
+      for (const [u, y] of [[-.414, .23], [-.332, .161]] as const)
+        a.beam(p.steel, [u, y - .043, z + sign * .026], [u, y, z + sign * .026], .003);
     }
-    for (const v of [p, q]) a.beam(C.brass, edge(v, -1, 0), edge(v, 1, 0), 0.014);
-    for (const t of [0.35, 0.68])
-      a.beam(C.steel, edge(mix(p, q, t), -1, -0.012), edge(mix(p, q, t), 1, -0.012), 0.006);
-    for (const t of [0.16, 0.38, 0.6, 0.84])
-      a.rock(
-        0x884331,
-        edge(mix(p, q, t), t > 0.5 ? 0.2 : -0.2, 0.015),
-        [0.021, 0.014, 0.018],
-        [t, 5 * t, 0],
-      );
-  };
-
-  const crusher = (x: number, z: number, h: number) => {
-    a.box(C.carbon, [x, 0.095, z], [0.16, 0.03, 0.14]);
-    a.box(C.terra, [x, 0.11 + h / 2, z], [0.14, h, 0.12]);
-    for (const s of sides) a.box(C.slate, [x + s * 0.055, 0.11 + h / 2, z + 0.063], [0.012, h, 0.01]);
-    a.drum(C.carbon, [x, 0.14 + h, z], 0.045, 0.06, 0.075, 8);
-    a.drum(C.black, [x, 0.171 + h, z], 0.066, 0.004, 0.066, 8);
-    a.ball(C.terra, [x, 0.173 + h, z], [0.046, 0.016, 0.046]);
-    wheel(C.steel, x + 0.082, 0.11 + h * 0.55, z, 0.05, 0.018);
-    wheel(C.brass, x + 0.085, 0.11 + h * 0.55, z, 0.018, 0.03);
-    a.lamp(C.amber, [x, 0.11 + h * 0.7, z + 0.062], [0.045, 0.018, 0.004]);
-  };
-
-  const hopper = (x: number, z: number) => {
-    a.drum(C.pearl, [x, 0.33, z], 0.07, 0.12, 0.07, 20);
-    a.drum(C.steel, [x, 0.215, z], 0.024, 0.11, 0.068, 20);
-    for (const y of [0.28, 0.382]) a.drum(C.brass, [x, y, z], 0.073, 0.01, 0.073, 20);
-    for (const s of sides)
-      for (const t of sides)
-        a.beam(C.slate, [x + s * 0.053, G, z + t * 0.053], [x + s * 0.053, 0.28, z + t * 0.053], 0.007);
-    a.box(C.carbon, [x, 0.15, z], [0.05, 0.024, 0.05]);
-    a.drum(C.black, [x, 0.39, z], 0.064, 0.004, 0.064, 20);
-    a.rock(tones?.[1] ?? 0x753120, [x, 0.391, z], [0.055, 0.018, 0.055], [0, 2, 0]);
-    for (let j = 0; j < 7; j++) {
-      const t = j * 2.4 + x * 29;
-      a.rock(
-        tones?.[j % 2] ?? [0x713226, 0x925434, C.ochre][j % 3]!,
-        [x + 0.026 * Math.cos(t), 0.4 + 0.006 * Math.cos(t * 2), z + 0.026 * Math.sin(t)],
-        [0.017, 0.014, 0.021],
-        [t, 0.45, j],
-      );
+    for (const [u, v] of [[-.08, -.242], [-.15, -.305], [-.219, -.32]] as const) {
+      a.drum(0x756258, [u, .114, v], .043, .06, .033, 7);
+      charge(a, cut, u, .144, v, .88);
     }
-    a.lamp(C.amber, [x + 0.071, 0.33, z], [0.004, 0.08, 0.012]);
-    a.drum(C.terra, [x, 0.1, z], 0.05, 0.04, 0.008, 9);
-    a.beam(C.steel, [0.22, 0.47, -0.24], [x - 0.03, 0.41, z + (z > -0.24 ? -0.02 : 0.02)], 0.018);
-  };
-
-  // Open pit: terraces step down from the raised rim to a black shaft floor
-  [C.slate, C.steel, C.slate, C.carbon].forEach((tone, i) => {
-    const o = 0.3 - i * 0.05,
-      h = 0.13 - i * 0.035,
-      m = o - 0.025,
-      f = o - 0.051,
-      y = G + h - 0.011;
-    for (const s of sides) {
-      a.box(tone, [cx, G + h / 2, cz + s * m], [o * 2, h, 0.05]);
-      a.box(tone, [cx + s * m, G + h / 2, cz], [0.05, h, o * 2 - 0.1]);
-    }
-    if (i === 3) return;
-    a.lamp(C.amber, [cx - f, y, cz], [0.004, 0.005, f * 1.6]);
-    a.lamp(C.amber, [cx, y, cz - f], [f * 1.6, 0.005, 0.004]);
   });
-  a.box(C.black, [cx, 0.082, cz], [0.2, 0.004, 0.2]);
-  const seams: V[] = [
-    [-0.21, 0.02, -0.2],
-    [-0.15, 0.015, -0.07],
-    [-0.06, 0.018, -0.08],
-    [-0.17, 0.013, -0.22],
-    [-0.055, 0.014, -0.13],
-  ];
-  seams.forEach(([x, r, z], i) =>
-    a.rock(i % 2 ? C.ochre : 0x7d4630, [x, 0.087, z], [r, r * 0.75, r * 0.9], [0.16, i, 0.5 * i]),
-  );
-  flight([-0.39, 0.222, -0.1], [-0.21, 0.096, -0.1], 7);
-  flight([0.15, 0.092, 0.2], [0.045, 0.212, 0.2], 5);
-  for (const p of [-0.4, -0.16, 0.08]) {
-    a.box(C.ochre, [-0.432, 0.234, p], [0.007, 0.048, 0.007]);
-    a.box(C.ochre, [p, 0.234, -0.432], [0.007, 0.048, 0.007]);
-  }
-  a.beam(C.ochre, [-0.432, 0.258, -0.432], [-0.432, 0.258, 0.15], 0.004);
-  a.beam(C.ochre, [-0.432, 0.258, -0.432], [0.15, 0.258, -0.432], 0.004);
+}
 
-  // Shear-leg headframe: rear A-frame on the rim, raking backstays to the ground
-  const shear = (w: number, fy: number, fz: number, tz: number) => {
-    const at = (s: number, t: number): V => mix([cx + s * w, fy, fz], [cx + s * 0.06, 0.7, tz], t);
+function hoist(line: ProductionLine, cut: Cut, close: boolean) {
+  const a = line.kit;
+  line.fixed('lift', () => {
     for (const s of sides) {
-      a.beam(C.ochre, at(s, 0), at(s, 1), 0.015, 0.011);
-      a.drum(C.steel, [cx + s * w, fy + 0.01, fz], 0.024, 0.02);
-      a.beam(C.brass, at(s, 0.49), at(s, 0.53), 0.018);
-      a.beam(C.ochre, at(s, 0.35), at(-s, 0.7), 0.006);
+      const u = x + s * .075;
+      for (const v of [-.311, -.17, -.012]) {
+        a.box(p.steel, [u, .38, v], [.018, .57, .018]);
+        a.box(p.ochre, [u, .196, v], [.029, .042, .027]);
+      }
+      a.box(p.slate, [u, .653, -.162], [.022, .032, .368]);
+      for (let i = 0; i < 3; i++) {
+        const y = .194 + i * .147;
+        for (const v of [-.311, -.012]) {
+          a.beam(p.terra, [x - .072, y, v], [x + .072, y + .147, v], .005);
+          if (!close || v < -.1) a.beam(p.steel, [x + .072, y, v], [x - .072, y + .147, v], .005);
+        }
+        a.bar(p.ochre, [u, y, -.311], [u, y + .147, -.17], .006);
+        if (s < 0 || i === 2) a.bar(p.steel, [u, y, -.17], [u, y + .147, -.012], .006);
+      }
+      for (const v of [-.311, -.143]) {
+        a.box(p.terra, [u, .679, v], [.024, .061, .041]);
+        a.drum(p.brass, [u, crown, v], .021, .034, .021, 12, cross);
+        a.drum(p.black, [u + s * .018, crown, v], .01, .006, .01, 8, cross);
+      }
+      for (let i = 0; i < 15; i++)
+        a.bar(p.frost, [x - .094, .22 + i * .029, -.272], [x - .094, .22 + i * .029, -.231], .002);
+      a.bar(p.steel, [x - .094, .171, -.251 + s * .02], [x - .094, .676, -.251 + s * .02], .003);
+      a.lamp(p.amber, [u, .714, -.143], [.018, .009, .019]);
     }
-    for (const t of [0.35, 0.7]) a.beam(C.ochre, at(-1, t), at(1, t), 0.008);
+    // Glazed control booth beside the winder.
+    a.box(p.slate, [-.389, .301, -.281], [.086, .34, .114]);
+    a.box(p.ochre, [-.389, .48, -.281], [.103, .024, .135]);
+    a.box(p.glass, [-.389, .516, -.281], [.094, .052, .123]);
+    a.box(p.frost, [-.389, .55, -.281], [.104, .017, .137]);
+    for (const v of [-.328, -.295, -.262, -.229])
+      a.lamp(p.ice, [-.437, .519, v], [.004, .028, .022]);
+    for (let i = 0; i < 5; i++)
+      a.box(p.steel, [-.391, .55, -.331 + .025*i], [.07, .023, .006]);
+  });
+
+  line.fixed('winch/cable', () => {
+    // Circumscribe the sheave with tangents. Straight chords would
+    // cut through its rim. The last tangent meets the changing fall.
+    const r = radius + .003, turn = Math.PI / 16;
+    const corner = (i: number): XYZ => {
+      const t = (i + .5) * turn, d = r / Math.cos(turn/2);
+      return [x, crown + d*Math.cos(t), -.143 + d*Math.sin(t)];
+    };
+    a.beam(p.carbon,[x,crown+r,-.311],corner(0),.003,.003,false,8);
+    for (let i = 1; i < 8; i++) a.bar(p.carbon,corner(i-1),corner(i),.0025,8);
+    a.beam(p.carbon,corner(7),[x,crown,z],.003,.003,false,8);
+  });
+  for (const [id, v] of [['drum', -.311], ['sheave', -.143]] as const) {
+    line.turn('winch/' + id, [x, crown, v], east, -4.4, 0,
+      q => -stroke(lift, q.time).y / radius, () => {
+        a.drum(p.carbon, [x, crown, v], radius, .052, radius, 20, cross);
+        for (const sign of sides) {
+          a.drum(p.brass, [x + .032 * sign, crown, v], radius, .012, radius, 20, cross);
+          a.drum(p.steel, [x + .048 * sign, crown, v], .012, .02, .012, 10, cross);
+          for (let i = 0; i < 5; i++) {
+            const t = TAU * i / 5;
+            a.box(i ? p.slate : p.pearl, [x + .04 * sign, crown + .03 * Math.cos(t), v + .03 * Math.sin(t)],
+              [.004, .03, .01], [t, 0, 0]);
+          }
+        }
+      });
+  }
+  line.travel('lift/skip', lift, () => {
+    a.box(p.steel, [x, .204, z], [.112, .012, .091]);
+    for (const s of sides) {
+      a.box(p.ochre, [x, .221, z + .042*s], [.112, .022, .006]);
+      for (const u of [-.05, .05])
+        a.beam(p.terra, [x + u, .21, z + .043*s], [x, .29, z + .043*s], .004);
+    }
+    a.box(p.slate, [x, .296, z], [.023, .012, .096]);
+    a.lamp(p.amber, [x, .296, z + .05], [.02, .008, .004]);
+  });
+  line.move('winch/fall', { kind: 'column', floor: .302, track: lift },
+    (joint, q) => joint.stretch(1, crown, 1 - stroke(lift, q.time).y / (crown - .302)),
+    () => a.beam(p.black, [x, .302, z], [x, crown, z], .003, .003, false, 8));
+  line.travel('lift/rock', rockPath(), () => a.as('detail', () => charge(a, cut, x, .21, z)));
+}
+
+/** Strands travel in opposite directions. Each tread disappears inside
+ * the end shoe and comes back on the underside. The common displacement
+ * also turns the two marked hubs at the pitch radius. */
+function belt(line: ProductionLine, u: number, y: number, v: number, length: number, alongX: boolean, id: string) {
+  const a = line.kit;
+  const point = (at: number, rise: number, side = 0): XYZ =>
+    alongX ? [u + at, y + rise, v + side] : [u + side, y + rise, v + at];
+  const size = (run: number, h: number, width: number): XYZ => alongX ? [run, h, width] : [width, h, run];
+  const mid = length / 2, span = length - .036, pitch = span / (alongX ? 7 : 4);
+  const displacement = (time: number) => {
+    const t = time % 16, turns = Math.floor(time / 16);
+    return alongX ? turns * 10*pitch + .368 * ease((t - 5) / 2.5) + (10*pitch - .368) * ease((t - 8) / 6)
+      : turns * 5*pitch + .15 * ease((t - 8) / 1.4) + (5*pitch - .15) * ease((t - 10) / 4);
   };
-  shear(0.275, 0.21, -0.34, -0.1);
-  shear(0.15, G, 0.24, -0.06);
-  a.box(C.ochre, [cx, 0.7, -0.08], [0.17, 0.018, 0.1]);
-  wheel(C.carbon, cx, 0.78, -0.08, 0.062, 0.02);
-  wheel(C.brass, cx, 0.78, -0.08, 0.02, 0.09);
-  for (const s of sides) {
-    a.box(C.steel, [cx + s * 0.032, 0.745, -0.08], [0.012, 0.075, 0.04]);
-    wheel(C.ochre, cx + s * 0.011, 0.78, -0.08, 0.07, 0.005);
-    a.box(C.carbon, [cx + s * 0.047, 0.7, -0.14], [0.018, 0.012, 0.04]);
-    a.beam(C.steel, [cx + s * 0.047, 0.695, -0.144], [cx + s * 0.047, 0.085, -0.144], 0.003);
-  }
-  a.beam(C.joint, [cx, 0.2, 0.34], [cx, 0.812, -0.025], 0.0035);
-  a.beam(C.joint, [cx, 0.78, -0.144], [cx, 0.398, -0.144], 0.0035);
-
-  // Suspended hoist cage
-  a.box(C.carbon, [cx, 0.29, -0.144], [0.072, 0.01, 0.072]);
-  a.box(C.ochre, [cx, 0.392, -0.144], [0.078, 0.014, 0.078]);
-  a.box(C.glass, [cx, 0.335, -0.144], [0.05, 0.078, 0.05]);
-  a.lamp(C.amber, [cx, 0.376, -0.107], [0.045, 0.01, 0.004]);
-  for (const s of sides)
-    for (const t of sides)
-      a.box(C.brass, [cx + s * 0.031, 0.34, -0.144 + t * 0.031], [0.008, 0.092, 0.008]);
-
-  // Winch: grooved drum, flanges, bearing, gearbox and motor
-  a.box(C.carbon, [cx, 0.095, 0.304], [0.2, 0.03, 0.13]);
-  wheel(C.steel, cx, 0.174, 0.304, 0.045, 0.1);
-  for (const s of sides) wheel(C.ochre, cx + s * 0.052, 0.174, 0.304, 0.06, 0.008);
-  a.box(C.steel, [cx - 0.068, 0.155, 0.304], [0.016, 0.09, 0.05]);
-  a.box(C.pearl, [cx + 0.078, 0.155, 0.304], [0.034, 0.09, 0.09]);
-  a.beam(C.cobalt, [-0.045, 0.16, 0.32], [0, 0.16, 0.32], 0.025);
-
-  // Pit-to-crusher and crusher-to-hopper material flow
-  conveyor([-0.03, 0.13, 0.04], [0.3, 0.4, 0.04], 0.054, 0.5, 0.21);
-  crusher(0.335, 0.04, 0.17);
-  a.beam(C.steel, [0.28, 0.2, 0.08], [0.22, 0.175, 0.08], 0.018);
-  conveyor([0.22, 0.14, 0.1], [0.22, 0.48, -0.24], 0.05, 0.72, G);
-  a.box(C.carbon, [0.22, 0.47, -0.257], [0.07, 0.05, 0.05]);
-  hopper(0.36, -0.14);
-
-  // Operations cabin
-  a.box(C.pearl, [-0.36, 0.14, 0.36], [0.14, 0.12, 0.15]);
-  a.box(C.brass, [-0.36, 0.204, 0.36], [0.148, 0.008, 0.158]);
-  a.lamp(C.amber, [-0.36, 0.15, 0.436], [0.09, 0.03, 0.004]);
-  a.lamp(C.amber, [-0.289, 0.15, 0.36], [0.004, 0.03, 0.09]);
-
-  if (level >= 2) {
-    // Second crusher and hopper, rim armor, glazed control deck
-    crusher(0.335, 0.255, 0.09);
-    a.beam(C.steel, [0.335, 0.274, 0.095], [0.335, 0.262, 0.21], 0.016);
-    a.drum(C.terra, [0.335, 0.105, 0.39], 0.05, 0.05, 0.008, 9);
-    hopper(0.36, -0.34);
-    for (const j of [-1, 0, 1]) {
-      a.box(C.pearl, [0.166, 0.145, cz + j * 0.19], [0.012, 0.09, 0.17]);
-      a.box(C.brass, [0.167, 0.198, cz + j * 0.19], [0.014, 0.01, 0.17]);
-      a.box(C.pearl, [cx + j * 0.19, 0.145, 0.166], [0.17, 0.09, 0.012]);
-      a.box(C.brass, [cx + j * 0.19, 0.198, 0.167], [0.17, 0.01, 0.014]);
+  line.fixed(id, () => {
+    a.box(p.steel, point(mid, -.0015), size(length, .003, .012));
+    a.box(p.carbon, point(mid, -.009), size(length, .012, .075));
+    a.box(p.carbon, point(mid, -.035), size(length, .006, .075));
+    for (const sign of sides) {
+      a.box(p.ochre, point(mid, -.02, sign * .045), size(length, .02, .009));
+      for (const at of [.044, length - .044]) {
+        a.box(p.steel, point(at, (.084 - y - .03) / 2, sign * .044), size(.014, y - .114, .012));
+        a.box(p.slate, point(at, .096 - y, sign * .044), size(.035, .024, .023));
+      }
+      a.bar(p.steel, point(.044, -.046, sign * .044), point(length - .044, -.18, sign * .044), .004);
     }
-    a.box(C.glass, [-0.37, 0.24, 0.35], [0.1, 0.066, 0.11]);
-    const mullions: [number, number][] = [
-      [-0.32, 0.405],
-      [-0.42, 0.405],
-      [-0.32, 0.295],
-    ];
-    for (const [x, z] of mullions) a.box(C.carbon, [x, 0.24, z], [0.01, 0.066, 0.01]);
-    a.box(C.pearl, [-0.37, 0.28, 0.35], [0.125, 0.014, 0.135]);
-    a.lamp(C.amber, [-0.318, 0.222, 0.35], [0.004, 0.01, 0.08]);
+  });
+  const wheel = .0215;
+  for (const stop of [.025, length - .025]) {
+    const pivot = point(stop, -wheel);
+    line.turn(id + '/wheel' + stop, pivot, alongX ? face : east, -Math.PI, Math.PI,
+      q => (alongX ? -1 : 1) * displacement(q.time) / wheel, () => {
+        for (const side of [-1, 1]) {
+          a.drum(p.steel, point(stop, -wheel, .05025*side), .006, .0015, .006, 8, alongX ? towards : cross);
+          a.drum(p.slate, point(stop, -wheel, .057*side), wheel, .012, wheel, 12, alongX ? towards : cross);
+          a.drum(p.brass, point(stop, -wheel, .064*side), .009, .004, .009, 8, alongX ? towards : cross);
+          a.box(p.frost, point(stop, -.009, .064*side), size(.005, .012, .002));
+        }
+      });
   }
+  for (const s of [1, -1]) for (let i = 0; i < (alongX ? 7 : 4); i++) {
+    const pos = point(.018, s > 0 ? -.0015 : -.0395);
+    const axis = alongX ? 0 : 2;
+    const strand = { axis, pitch, index: i, count: alongX ? 7 : 4, start: pos[axis] } as const;
+    line.move(id + '/tread' + s + '/' + i,
+      { kind: 'travel', low: [0, 0, 0], high: size(span, 0, 0), strand },
+      (joint, q) => {
+        const d = (span + pitch * i + s * (displacement(q.time) % span)) % span;
+        const k = ease(Math.min(d, span - d) / .012);
+        joint.stretch(axis, pos[axis], k, d);
+      }, () => {
+        for (const sign of sides) a.box(i % 2 ? p.frost : p.brass,
+          point(.018, s > 0 ? -.0015 : -.0395, sign * .021), size(.012, .003, .026));
+      });
+  }
+}
 
-  if (level >= 3) {
-    // Crown canopy, floodlights, comms, pit drill and dust extraction
-    a.box(C.pearl, [cx, 0.868, -0.08], [0.12, 0.012, 0.15]);
-    a.lamp(C.red, [cx, 0.885, -0.08], [0.014, 0.022, 0.014]);
+function crushing(line: ProductionLine, cut: Cut, close: boolean) {
+  const a = line.kit, twin = line.level > 1;
+  belt(line, x + .056, .43, z, .345, true, 'belt');
+  line.fixed('jaw', () => {
+    const reach = twin ? .319 : .139, u = twin ? .235 : .145;
+    // The intake is open on the left. The falling charge is hidden by a
+    // fixed hood before the lower split into one or two running lanes.
     for (const s of sides) {
-      for (const t of sides)
-        a.beam(
-          C.carbon,
-          [cx + s * 0.052, 0.705, -0.08 + t * 0.04],
-          [cx + s * 0.052, 0.865, -0.08 + t * 0.04],
-          0.005,
-        );
-      a.lamp(C.ice, [cx + s * 0.07, 0.684, -0.026], [0.03, 0.018, 0.012], [0.5, 0, 0]);
-      a.box(C.joint, [-0.09, 0.093, -0.2 + s * 0.018], [0.06, 0.018, 0.012]);
-      const x = 0.155 + s * 0.037;
-      a.drum(C.frost, [x, 0.18, 0.34], 0.03, 0.15, 0.03, 16);
-      a.drum(C.brass, [x, 0.263, 0.34], 0.033, 0.016, 0.018, 16);
+      a.box(p.terra, [u, .479, z + s * .054], [reach, .096, .011]);
+      a.box(p.steel, [u, .41, z + s * .074], [reach, .058, .009]);
+      for (let i = 0; i < (twin ? 9 : 4); i++)
+        a.box(p.frost, [.09 + i * .035, .484, z + s * .061], [.006, .068, .004]);
     }
-    a.beam(C.carbon, [-0.4, 0.285, 0.32], [-0.4, 0.42, 0.32], 0.005, 0.003);
-    a.drum(C.pearl, [-0.35, 0.306, 0.35], 0.012, 0.022, 0.034, 16, [0.5, 0, -0.5]);
-    a.lamp(C.ice, [-0.4, 0.425, 0.32], [0.01, 0.012, 0.01]);
-    a.box(C.ochre, [-0.09, 0.115, -0.2], [0.046, 0.028, 0.036]);
-    a.beam(C.steel, [-0.08, 0.125, -0.2], [-0.055, 0.15, -0.255], 0.007, 0.004);
-    a.lamp(C.plasma, [-0.055, 0.15, -0.257], [0.01, 0.01, 0.01]);
-    a.box(C.carbon, [0.155, 0.093, 0.34], [0.15, 0.026, 0.08]);
-    a.beam(C.steel, [0.2, 0.225, 0.34], [0.28, 0.17, 0.295], 0.013);
-    a.lamp(C.blue, [0.155, 0.096, 0.381], [0.09, 0.008, 0.004]);
+    a.box(p.black, [u, .528, z], [reach, .015, .13]);
+    for (const side of sides) a.box(p.ochre, [u, .54, z + .057 * side], [reach, .014, .012]);
+    if (!close) a.box(p.slate, [u, .359, z], [reach, .054, .13]);
+    for (const leg of [.085, twin ? .384 : .205]) {
+      a.box(p.steel, [leg, .249, -.19], [.021, .33, .022]);
+      a.box(p.terra, [leg, .345, -.15], [.022, .036, .107]);
+      a.box(p.steel, [leg, .357, -.03], [.018, .046, .075]);
+    }
+  });
+  outlets.slice(0, twin ? 2 : 1).forEach((cx, i) => {
+    const id = i === 0 ? 'hopper' : 'split';
+    const pivot: XYZ = [cx, .402, .002];
+    line.fixed(id, () => {
+      a.box(p.carbon, [cx, .407, -.014], [.132, .079, .013]);
+      a.box(p.ochre, [cx, .461, -.018], [.135, .017, .024]);
+      a.lamp(p.amber, [cx, .459, -.004], [.09, .008, .005]);
+      a.box(p.slate, [cx, .34, -.011], [.072, .023, .044]);
+      for (const s of sides) {
+        a.box(p.steel, [cx + s * .063, .199, .28], [.014, .23, .019]);
+        a.box(p.slate, [cx + s * .063, .092, .28], [.033, .016, .034]);
+      }
+      a.drum(p.steel, [cx, .271, .29], .025, .049, .066, 10);
+      a.drum(i ? p.ochre : p.terra, [cx, .315, .29], .066, .052, .066, 10);
+      for (const h of [.293, .341]) a.drum(p.brass, [cx, h, .29], .072, .01, .072, 10);
+      a.drum(p.joint, [cx, .348, .29], .061, .005, .061, 10);
+      for (let j = 0; j < 8; j++) {
+        const t = TAU * j / 8;
+        a.box(p.steel, [cx + .065 * Math.sin(t), .32, .29 + .065 * Math.cos(t)], [.008, .046, .007], [0, t, 0]);
+      }
+      // A shield over the nose leaves room for the incoming cut.
+      a.box(p.terra, [cx, .404, .215], [.096, .012, .079]);
+      for (const s of sides) a.box(p.steel, [cx + s * .044, .38, .234], [.008, .052, .031]);
+    });
+    line.fixed(id + '/bearing', () =>
+      a.drum(p.joint, [cx, .402, -.00575], .009, .0035, .009, 10, towards));
+    line.turn('jaw/roll' + i, pivot, face, -Math.PI, Math.PI, q => (i ? 1 : -1) * TAU * q.time / 2.5, () => {
+      a.drum(p.steel, pivot, .029, .012, .029, 16, towards);
+      a.drum(p.brass, [cx, .402, .011], .011, .008, .011, 8, towards);
+      for (let j = 0; j < 8; j++) {
+        const t = TAU * j / 8;
+        a.box(j ? p.slate : p.pearl, [cx + .025*Math.cos(t), .402 + .025*Math.sin(t), .006], [.018, .009, .009], [0, 0, t]);
+      }
+    });
+    belt(line, cx, .355, .012, .204, false, id);
+    const offset = i * 16;
+    line.travel(id + '/fines', {
+      anchor: [cx, .355, .037],
+      keys: [[0, 0, 0, 0, 0], [7.6+offset, 0, 0, 0, 0], [8+offset, 0, 0, 0, 1],
+        [9.4+offset, 0, 0, .15, 1], [9.7+offset, 0, 0, .15, 0], [twin ? 32 : 16, 0, 0, 0, 0]],
+    }, () => a.as('detail', () => charge(a, cut, cx, .355, .037, .57)));
+  });
+}
+
+const feed: Track = { keys: [[0, 0, 0, 0], [1, 0, -.036, 0], [2, 0, -.036, 0],
+  [3, 0, 0, 0], [8, 0, 0, 0], [9, 0, -.036, 0], [10, 0, -.036, 0], [11, 0, 0, 0], [16, 0, 0, 0]] };
+export const drillDepth = (time: number) => -stroke(feed, time).y;
+
+function drill(line: ProductionLine, u: number, cut: Cut, second: boolean) {
+  const a = line.kit, v = .191, id = second ? 'collector' : 'drill';
+  line.fixed(id, () => {
+    a.drum(p.slate, [u, .11, v], .079, .052, .075, 10);
+    a.drum(cut[0], [u, .148, v], .059, .024, .048, 8);
+    for (const s of sides) {
+      a.box(p.steel, [u + .063*s, .266, v], [.014, .341, .022]);
+      for (const h of [.22, .344]) a.box(p.ochre, [u + .063*s, h, v], [.019, .046, .026]);
+    }
+    a.box(p.terra, [u, .439, v], [.15, .034, .065]);
+    a.lamp(p.ice, [u, .438, v + .034], [.069, .017, .004]);
+    // Open gland with lateral guides around the vertical feed.
+    for (const s of sides) {
+      a.box(p.carbon, [u + .028*s, .373, v], [.009, .099, .036]);
+      a.box(p.ochre, [u, .373, v + .026*s], [.056, .099, .011]);
+    }
+  });
+  const pivot: XYZ = [u, .196, v];
+  line.move(id + '/bit', { kind: 'turn', axis: up, pivot, low: -Math.PI, high: Math.PI, track: feed },
+    (joint, q) => {
+      joint.shift(0, -drillDepth(q.time), 0);
+      joint.turn(pivot, up, (second ? -1 : 1) * TAU * q.time * .6);
+    }, () => {
+      a.drum(p.steel, [u, .315, v], .012, .196, .012, 10);
+      a.drum(p.brass, [u, .209, v], .003, .026, .019, 8);
+      for (let i = 0; i < 6; i++)
+        a.box(i === 5 ? p.terra : p.frost, [u, .225 + .011*i, v], [.046, .008, .012], [0, i * .78, 0]);
+    });
+  for (let i = 0; i < 5; i++) {
+    const px = u + (i % 2 ? 1 : -1) * (.008 + i * .007), pz = v + .044;
+    line.move(id + '/dust' + i, { kind: 'travel', low: [0, 0, 0], high: [0, .075, .016] },
+      (joint, q) => {
+        const t = q.time % 8 - 1;
+        const r = (t + i * .2 + 1) % 1;
+        const k = q.engaged * ease(t * 7) * ease((1 - t)*7) * ease(r*5) * ease((1-r)*4);
+        joint.transform((1-k)*px, (1-k)*.171 + r*.075, (1-k)*pz + r*.016, k);
+      }, () => a.as('detail', () => a.drum(i % 2 ? cut[1] : p.frost, [px, .171, pz], .006, .011, .004, 5)));
   }
+}
+
+export function build(level: number, a: Atelier, mineral = 'ore', close = false) {
+  const line = new ProductionLine(a, level), cut = seam[mineral] ?? seam.ore!;
+  pit(line, cut, close);
+  hoist(line, cut, close);
+  crushing(line, cut, close);
+  drill(line, -.08, cut, false);
+  if (level >= 3) {
+    drill(line, -.288, cut, true);
+    line.fixed('collector', () => {
+      for (const x of [-.409, .025]) {
+        a.box(p.steel, [x, .297, .254], [.018, .426, .018]);
+        a.drum(p.mint, [x, .35, .207], .03, .17, .03, 10);
+        a.drum(p.brass, [x, .433, .207], .032, .018, .032, 10);
+        a.beam(p.frost, [x, .438, .207], [x, .494, .207], .009);
+      }
+      for (const v of [.142, .27]) a.box(p.brass, [-.19, .51, v], [.479, .016, .017]);
+      for (let k = 0; k < (close ? 4 : 8); k++)
+        a.box(k % 2 ? p.frost : p.pearl, [-.389 + k * (close ? .121 : .059), .523, .206], [.055, .012, .151], [0, 0, -.14]);
+      for (const x of [-.288, -.08]) {
+        a.beam(p.steel, [x, .48, .26], [x, .46, .218], .012);
+        a.box(p.carbon, [x, .465, .26], [.098, .032, .02]);
+        a.lamp(p.ice, [x, .46, .271], [.088, .019, .004]);
+        a.beam(p.steel, [x, .19, .265], [x, .488, .265], .008);
+      }
+    });
+    for (const x of [-.288, -.08])
+      line.flow('collector/' + x, [x, .19, .277], [x, .437, .277], .008, 0,
+        q => ease((q.time % 8 - 1)*7) * ease((2 - q.time % 8)*7));
+  }
+  oreBay(line, cut[0], close);
+  return line;
 }

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 # Register of the visible variants (O1.94)
 
@@ -15,11 +16,11 @@ Two views count:
 | own | the variant has its own shape in the code, not yet judged on pictures |
 | seen | own shape, judged on pictures side by side, with its animation |
 
-The states below come from reading the code. Only the farm is « seen » yet, at the levels and views that its row names. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
+The states below come from reading the code. The current mine and farm shapes await a new side-by-side review. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
 
 ## Buildings: 31 types, three levels, 93 variants
 
-The large view shows the building behind its working machine. Sun trackers have two, four or six panels. Wind rotors have three, four or five blades. Both follow the same sky as their building. The generic mine has its own separator at level 3, and its speed follows actual output. The site camera study offers it on natural ground at that level. Water has a pump, then its partner, then a meter and extra sample. Its return bend identifies heavy water in both views. Other machines keep one shape at all three levels and several buildings share one. Their speed follows the output.
+The large view shows the building behind its working machine. Sun trackers have two, four or six panels. Wind rotors have three, four or five blades. Both follow the same sky as their building. The generic mine has its own separator at level 3, and its speed follows actual output. The site camera study offers it on natural ground at that level. Water has a pump, then its partner, then a meter and extra sample. Its return bend identifies heavy water in both views. The pit adds a second delivery and drilling plant. Wells differ by neck, column and cooling equipment. The open farm shows each food, the nursery and the high dosing plant. Other machines keep one shape at all three levels and several buildings share one. Their speed follows the output.
 
 | Building | Recipes that must differ | Placed, L1 to L3 | Machine of the large view | Shared with | Machine, L1 | Machine, L2 | Machine, L3 |
 |---|---|---|---|---|---|---|---|
@@ -27,11 +28,11 @@ The large view shows the building behind its working machine. Sun trackers have 
 | probe pad | — | own | Probe cradle | — | own | to do | to do |
 | depot | — | own | Reserve tanks | — | own | to do | to do |
 | warehouse | — | own | Freight apron | spaceport | shared | to do | to do |
-| mine | each mined resource and the generic mine at L3 | own | Crushing line, cryogenic traps for the three gases, rotary separator for the generic mine | crystal extractor for crushing only | shared | to do | generic mine own, others to do |
-| farm | staple rations, preserved food, cultured meals: one crop each, one to three at once by level | seen | Hydroponic beds, one crop by food in service | — | seen | to do | to do |
+| mine | each mined resource and the generic mine at L3 | own | Pit hoist and haulage, gas traps or automatic sorter | — | own | own | own |
+| farm | staple rations, preserved food, cultured meals: one crop each, one to three at once by level | own | Hydroponic beds, one tray per fitted food | — | own | own | own |
 | waterworks | water, heavy water | own | Pump and sampler, second pump, meter and extra sample | — | own | own | own |
 | smelter | light steel, heavy steel | own | Pressure vessels | refinery | shared | to do | to do |
-| crystal extractor | each crystal | own | Crushing line | mine | shared | to do | to do |
+| crystal extractor | each crystal | own | Crushing line | — | own | to do | to do |
 | refinery | fuel cells from Ignis crystal, fuel cells from Glace crystal, fuel cells from Virid crystal, fuel cells from Nox crystal | own | Pressure vessels | smelter | shared | to do | to do |
 | fuel cell plant | fuel cells from Ignis crystal, fuel cells from Glace crystal, fuel cells from Virid crystal, fuel cells from Nox crystal | own | Plasma loop | — | own | to do | to do |
 | spaceport | — | own | Freight apron | warehouse | shared | to do | to do |
@@ -171,5 +172,5 @@ A plan is carried, never fitted: it is a token with the sign of its building in 
 
 | Family | Variants | Own in the large view | Shared | To do |
 |---|---|---|---|---|
-| Machines of the buildings | 93 | 20 | 17 | 56 |
+| Machines of the buildings | 93 | 26 | 15 | 52 |
 | Accessories | 90 | 9 | 81 | 0 |

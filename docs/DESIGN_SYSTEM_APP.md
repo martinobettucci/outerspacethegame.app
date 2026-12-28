@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -2916,3 +2917,11 @@ one draft. Apply sends the change. The adjacent production slider keeps
 its own setting. On the machinery camera, tap a part or choose it by name
 from the parts key. Offer only the fitted parts. Keep the names and jobs
 available on a still frame and clear the caption on a change of camera.
+
+### 14.169 · Follow a load or a food (O1.91, O1.94)
+
+From the plot and at the machine, recognise the mine by the cut of its load, the neck of its gas trap or its ring of receivers. Follow the skip to the crusher and the waiting hauler, or compression to a bottle coupling. A second outlet or a high column and the final drilling or cooling equipment show the levels in shape. The automatic mine needs no working team to turn its head. One discharge illustrates sorting. No journey or quantity is promised.
+
+See every fitted food in the open on the farm. Keep each food on its own lit and watered route to a shutter and a tray. Leave the plants and the braked tray on a stopped line. A second nursery and raised dosing tanks identify the levels even with one food. The stopped line makes no sound beside the working line. Common parts can still serve the other food.
+
+Use the machine key of §14.167 on both families. Only installed parts appear. Touching a visible part or choosing it from the list gives its name and job in the selected language. Leave the camera free, including on a phone. Keep the same hold, light, sound and reduced motion rules as for water. Review all views before marking a model seen in [VARIANTS](VARIANTS.md).

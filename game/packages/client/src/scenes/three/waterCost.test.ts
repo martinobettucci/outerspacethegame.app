@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
-import { expect, it, vi } from 'vitest';
-import { BufferAttribute, Group, InstancedMesh, Mesh, Sprite } from 'three';
+import { expect, it } from 'vitest';
+import { BufferAttribute, Group, Mesh } from 'three';
 import { BuildingDrive, BuildingDrives } from './architecture/buildingDrive';
 import { waterSweeps } from './architecture/waterDrive';
 import { partsOf } from './jointSkin';
@@ -17,74 +19,7 @@ import { inhabitedLots, siteActivity } from './siteActivity';
 import { workYards } from './workYards';
 import { colonyGrid } from './planetRelief';
 
-// One colour pass, one sun shadow, all lots in frame. Count the real
-// instanced population, never the capacity of an allocation.
-function cost(root: Group) {
-  let colour = 0, shadow = 0, faces = 0, depth = 0;
-  root.traverseVisible(o => {
-    if (o instanceof Sprite) { colour++; faces += 2; }
-    if (!(o instanceof Mesh) || !o.material.visible) return;
-    const g = o.geometry;
-    const n = (g.index?.count ?? g.getAttribute('position').count) / 3 *
-      (o instanceof InstancedMesh ? o.count : 1);
-    colour++;
-    faces += n;
-    if (o.castShadow) { shadow++; depth += n; }
-  });
-  return { colour, shadow, faces, depth };
-}
-
-function measure(step: (at: number) => void, offset = 0) {
-  const timings: number[] = [];
-  for (let frame = 0; frame < 440; frame++) {
-    const at = offset + frame / 35, start = performance.now();
-    step(at);
-    if (frame >= 80) timings.push(performance.now() - start);
-  }
-  timings.sort((a, b) => a - b);
-  return { p50: timings[180], p95: timings[342] };
-}
-
-function writes(root: Group) {
-  let total = 0;
-  root.traverse(o => {
-    if (o instanceof Mesh) for (const attr of Object.values(o.geometry.attributes))
-      if (attr instanceof BufferAttribute) total += attr.version;
-  });
-  return total;
-}
-
-/** Count a single step outside the timed interval. A rack contains fixed
- * supports too. Count writes, not the size of its instance matrix buffer. */
-function placements(root: Group, step: () => void) {
-  root.updateMatrixWorld(true);
-  const checks: (() => boolean)[] = [];
-  root.traverse(o => {
-    const matrix = o.matrixWorld.clone();
-    checks.push(() => !o.matrixWorld.equals(matrix));
-  });
-  const instances = vi.spyOn(InstancedMesh.prototype, 'setMatrixAt');
-  try {
-    step();
-    root.updateMatrixWorld(true);
-    return checks.filter(changed => changed()).length + instances.mock.calls.length;
-  } finally { instances.mockRestore(); }
-}
-
-function transfers(root: Group) {
-  let bytes = 0, ranges = 0;
-  root.traverse(o => {
-    if (!(o instanceof Mesh)) return;
-    for (const attr of Object.values(o.geometry.attributes)) {
-      if (!(attr instanceof BufferAttribute)) continue;
-      for (const range of attr.updateRanges) {
-        bytes += range.count * attr.array.BYTES_PER_ELEMENT;
-        ranges++;
-      }
-    }
-  });
-  return { bytes, ranges };
-}
+import { cost, measure, placements, transfers, writes } from './plantCost';
 
 it('keeps forty working sites within the tighter phone allowance, including shadows', () => {
   const root = new Group();
@@ -128,7 +63,8 @@ it('keeps forty working sites within the tighter phone allowance, including shad
   const run = update(false, true);
   const working = measure(run);
   const matrices = placements(root, () => run(12.75));
-  const measured = cost(root), last = writes(root), changes = transfers(root);
+  const changes = transfers(root, () => run(12.8));
+  const measured = cost(root), last = writes(root);
   expect(last).toBeGreaterThan(0);
   const held = measure(update(true, true), 13);
   expect(writes(root)).toBe(last);
@@ -147,6 +83,10 @@ it('keeps forty working sites within the tighter phone allowance, including shad
   expect(matrices).toBe(0);
   expect(measured.colour).toBeLessThanOrEqual(290 - 3);
   expect(measured.shadow).toBeLessThanOrEqual(169 - 2);
+  // The attribute index alone must save transfers without losing a face.
+  expect(measured.faces).toBe(559472);
+  expect(measured.depth).toBe(541120);
+  expect(changes.bytes).toBeLessThan(2_512_080);
   expect(yard.root.children).toHaveLength(0);
   disposeTree(root);
 }, 20000);

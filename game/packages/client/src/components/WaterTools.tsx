@@ -1,52 +1,84 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import { useEffect, useId, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import type { PlanetBuilding } from '../api';
+import { cropsOf } from '../scenes/three/crops';
+import { plantRecipe } from '../scenes/three/siteActivity';
+import { productionParts, productionTools, type MachinePart, type ProductionPart } from '../i18n/productionTools';
 import type { Language } from '../i18n/terms';
 import { waterPlant, type WaterPart } from '../i18n/waterPlant';
 
-interface Props {
+interface Choice<P extends MachinePart = MachinePart> {
   lang: Language;
-  level: number;
-  recipe: string | null;
-  selected?: WaterPart;
-  choose(part?: WaterPart): void;
+  selected?: MachinePart;
+  choose(part?: P): void;
 }
 
-/** The same names for a tap on a face and a selection with the keyboard.
- * The list occupies only one corner, leaving the camera controls free. */
-export function WaterTools({ lang, level, recipe, selected, choose }: Props) {
-  const button = useRef<HTMLButtonElement>(null);
-  const [open, show] = useState(false);
-  const list = useId();
-  // A hit on the equipment can arrive while the list is still showing.
-  useEffect(() => show(false), [selected]);
+export function MachineTools({ building, lang, choose, selected }: Choice & { building: PlanetBuilding }) {
+  const { key, level } = building;
+  const recipe = plantRecipe(building);
+  if (key === 'waterworks')
+    return <WaterTools lang={lang} level={level} recipe={recipe} selected={selected} choose={choose} />;
+  if (key !== 'mine' && key !== 'farm') return null;
+  const foods = cropsOf(building)?.map(c => c.food) ?? [];
+  return <PartList<ProductionPart> lang={lang} selected={selected} choose={choose} words={productionTools[lang]}
+    parts={productionParts(key, level, recipe, foods)} />;
+}
+
+export function WaterTools({ lang, level, recipe, selected, choose }:
+    Choice<WaterPart> & { level: number; recipe: string | null }) {
   const words = waterPlant[lang];
   const parts: WaterPart[] = ['feed', 'pump'];
   if (level >= 2) parts.push('second');
   parts.push('fans', 'bridge');
   if (level >= 3) parts.push('meter');
   if (recipe === 'heavy_water') parts.push('bend');
-  function select(part?: WaterPart) {
+  return <PartList lang={lang} selected={selected} choose={choose} words={words} parts={parts} />;
+}
+
+/** The same names for a tap on a face and a selection with the keyboard.
+ * The list occupies only one corner, leaving the camera controls free. */
+function PartList<P extends MachinePart>({ lang, parts, words, selected, choose }: Choice<P> & {
+  parts: P[];
+  words: Record<P, readonly [string, string]> & { parts: string };
+}) {
+  const button = useRef<HTMLButtonElement>(null);
+  const [open, show] = useState<{ previous?: P }>();
+  const list = useId();
+  // Keep the highlight in the list. Free the selection so a second
+  // touch of that same piece will bring back its description too.
+  useEffect(() => { if (selected) show(undefined); }, [selected]);
+  function toggle() {
+    if (open) select(open.previous);
+    else {
+      show({ previous: current });
+      choose();
+    }
+  }
+  const actions = waterPlant[lang];
+  const current = parts.find(id => id === selected);
+  function select(part?: P) {
     choose(part);
-    show(false);
+    show(undefined);
     button.current?.focus({ preventScroll: true });
   }
   return (
     <div className="work-tools">
-      <button ref={button} type="button" aria-expanded={open} aria-controls={open ? list : undefined}
-        onClick={() => show(!open)}>{words.key}</button>
+      <button ref={button} type="button" aria-expanded={!!open} aria-controls={open ? list : undefined}
+        onClick={toggle}>{actions.key}</button>
       {open && (
         <div className="work-tools-list" id={list} role="group" aria-label={words.parts}>
           {parts.map(part => (
-            <button key={part} type="button" aria-pressed={selected === part}
+            <button key={part} type="button" aria-pressed={open.previous === part}
               onClick={() => select(part)}>{words[part][0]}</button>
           ))}
         </div>
       )}
-      {!open && selected && parts.includes(selected) && (
+      {!open && current && (
         <div className="work-tool">
-          <div role="status"><strong>{words[selected][0]}</strong>{words[selected][1]}</div>
-          <button type="button" onClick={() => select()} aria-label={words.clear}><X size={16} aria-hidden /></button>
+          <div role="status"><strong>{words[current][0]}</strong>{words[current][1]}</div>
+          <button type="button" onClick={() => select()} aria-label={actions.clear}><X size={16} aria-hidden /></button>
         </div>
       )}
     </div>

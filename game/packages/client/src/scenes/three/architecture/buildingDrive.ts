@@ -1,10 +1,15 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import type { PlanetBuilding } from '../../../api';
-import { BUILDINGS, type BuildingKey } from '@atg/shared';
+import { BUILDINGS, GENERIC_MINE, type BuildingKey, type FoodId } from '@atg/shared';
+import { delivered, type Row } from '../crops';
 import { seedOf } from '../seedOf';
 
 export type DriveFrame = Readonly<{
   phase: number;
+  /** A food keeps its own bearings and brake even if total output is unchanged. */
+  lines?: Partial<Record<FoodId, DriveFrame>>;
+  revision?: number;
   seconds: number;
   activity: number;
   /** The operator can hold a photograph while the other view stays live. */
@@ -17,24 +22,51 @@ export type DriveFrame = Readonly<{
 
 export const unit = (value: number) => Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
 
-/** Only commissioned processes opt in. Other families can provide their
- * own reading (storage, crew, dispatch) with the same clock and brakes. */
-type Demand = (site: PlanetBuilding, staffing: number) => number;
+function crewed(b: PlanetBuilding, staffing: number) {
+  // Served output already includes labour and supply. Even with the old
+  // production floor, a stopped team must not work a visible machine.
+  if (!(b.workforce > 0) || !(staffing > 0)) return 0;
+  const nominal = BUILDINGS[b.key].batchesPerDayByLevel?.[b.level - 1] ?? 0;
+  return Math.sqrt(unit((b.effBatchesPerDay ?? 0) / nominal));
+}
+
+export type LineSupply = { key?: BuildingKey; lines?: readonly Row[] | null };
+
+/** Shares of squared speed add up to the site's squared speed. A partially
+ * supplied line can report an input limit and still deliver a positive rate. */
+export function foodDemand(b: LineSupply, food: FoodId, load: number) {
+  if (!b.lines?.length) return load;
+  let total = 0, part = 0;
+  for (const line of b.lines) {
+    const rate = delivered(line);
+    if (line.recipe === food) part = rate;
+    total += rate;
+  }
+  return total ? load * Math.sqrt(part / total) : 0;
+}
+
+type Demand = (b: PlanetBuilding, staffing: number) => number;
 const processes: Partial<Record<BuildingKey, Demand>> = {
-  waterworks(b, staffing) {
-    // The served batches include labour and supply losses. A job running on
-    // the same host cannot pump water. The local damage term is applied once.
-    if (!(b.runPct > 0) || b.limiting === 'paused' || !(b.workforce > 0) || !staffing) return 0;
-    const nominal = BUILDINGS[b.key].batchesPerDayByLevel?.[b.level - 1] ?? 0;
-    return Math.sqrt(unit((b.effBatchesPerDay ?? 0) / nominal));
+  waterworks: crewed,
+  mine(b, staffing) {
+    if (b.recipe === GENERIC_MINE.recipe)
+      return Math.sqrt(unit((b.effBatchesPerDay ?? 0) / GENERIC_MINE.totalPerDay));
+    return b.limiting === 'deposit_dry' ? 0 : crewed(b, staffing);
+  },
+  farm(b, staffing) {
+    if (b.lines?.length && !b.lines.some(delivered)) return 0;
+    return crewed(b, staffing);
   },
 };
+export const hasDrive = (key: BuildingKey) => !!processes[key];
 
-export function driveDemand(b: PlanetBuilding, staffing: number) {
+export function driveDemand(b: PlanetBuilding, staffing: number, inhabited = true) {
   const reading = processes[b.key];
   if (!reading) return;
   const health = b.condition;
-  if (b.status !== 'active' || health?.abandoned || health?.repairDueAt != null) return 0;
+  if (!inhabited || b.status !== 'active' || b.works || !(b.runPct > 0) ||
+      b.limiting === 'paused' || b.limiting === 'storage_full' || b.limiting === 'stopped' ||
+      health?.abandoned || health?.repairDueAt != null) return 0;
   return unit(reading(b, staffing)) * (health ? unit(health.hp / health.maxHp) : 1);
 }
 
@@ -56,8 +88,7 @@ export class VisibleClock {
 // Integral of smoothstep over [0,u], extended at unit speed after u = 1.
 const area = (u: number) => u < 1 ? u * u * u * (1 - u / 2) : u - .5;
 
-export class BuildingDrive implements DriveFrame {
-  private clock = new VisibleClock();
+class Bearing implements DriveFrame {
   private held = false;
   private initial = 0;
   private initialStroke = 0;
@@ -73,13 +104,8 @@ export class BuildingDrive implements DriveFrame {
   still = false;
 
   constructor(readonly phase: number) {}
-  suspend() { this.clock.reset(); }
   get changing() { return this.target !== this.activity; }
-  sample(time: number, demand: number, reduced: boolean): DriveFrame {
-    const hold = reduced || this.still;
-    // Visibility changes reset the clock explicitly. Allow slow frames on
-    // a busy screen, but do not integrate a suspended computer's entire night.
-    const dt = this.clock.step(time, false, 2);
+  advance(dt: number, demand: number, hold: boolean) {
     const before = this.age / this.duration;
     this.age += dt;
     const after = this.age / this.duration;
@@ -105,6 +131,38 @@ export class BuildingDrive implements DriveFrame {
       this.duration = next > this.initial ? .45 : .8;
       this.age = 0;
     }
+  }
+}
+
+export class BuildingDrive extends Bearing {
+  private clock = new VisibleClock();
+  lines?: Partial<Record<FoodId, Bearing>>;
+  revision = 0;
+  suspend() { this.clock.reset(); }
+  override get changing() {
+    return super.changing || !!(this.lines?.food_1?.changing || this.lines?.food_2?.changing || this.lines?.food_3?.changing);
+  }
+  sample(time: number, demand: number, reduced: boolean, b?: LineSupply): DriveFrame {
+    const hold = reduced || this.still;
+    // Allow slow frames, never a suspended computer's entire night. All
+    // shafts read the same delta, including zero on the second camera.
+    const dt = this.clock.step(time, false, 2), old = this.activity;
+    this.advance(dt, demand, hold);
+    if (this.activity !== old) this.revision++;
+    if (b?.key === 'farm' && b.lines?.length) {
+      const axes = this.lines ??= {};
+      for (const line of b.lines) {
+        const food = line.recipe;
+        const offset = food === 'food_1' ? 0 : food === 'food_2' ? 1/3 : 2/3;
+        const shaft = axes[food] ??= new Bearing((this.phase + offset) % 1);
+        const previous = shaft.activity;
+        shaft.advance(dt, foodDemand(b, food, demand), hold);
+        if (previous !== shaft.activity) this.revision++;
+      }
+      // A refit removes the old product completely, even while braking.
+      for (const food of Object.keys(axes) as FoodId[])
+        if (!b.lines.some(row => row.recipe === food)) delete axes[food];
+    } else this.lines = undefined;
     return this;
   }
 }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
@@ -11,7 +12,7 @@
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import * as T from 'three';
 import { isGenerator } from '@atg/shared';
-import { BuildingDrive } from '../architecture/buildingDrive';
+import { BuildingDrive, hasDrive } from '../architecture/buildingDrive';
 import { lights, seedOf, disposeTree } from '../atelier';
 import { buildStructure, surveyed } from '../colonyModels';
 import { deckCrew } from '../deckCrew';
@@ -47,12 +48,12 @@ import { WorkLens, type LensKey, type WorkAngle } from './workLens';
 
 import type { ListeningDesk } from '../../../audio/listeningDesk';
 import { sitePickup } from './microphone';
-import type { WaterPart } from '../../../i18n/waterPlant';
-import { waterPartAt } from './waterPick';
+import type { MachinePart } from '../../../i18n/productionTools';
+import { machinePartAt } from './waterPick';
 import { createRenderer } from '../renderer';
 export type WorkFeed = {
   listener?: ListeningDesk;
-  selectPart?(part?: WaterPart): void;
+  selectPart?(part?: MachinePart): void;
   site: SiteReading;
   angle: WorkAngle;
   still: boolean;
@@ -79,7 +80,7 @@ export async function inspectWorksite(
   const seed = seedOf(b.id);
   const create = await equipment[mechanismFor(b)]();
   if (stop.aborted) return;
-  const motor = b.key === 'waterworks'
+  const motor = hasDrive(b.key)
     ? site.drives?.get(b.id) ?? new BuildingDrive(seed / 4294967296) : undefined;
   const renderer = createRenderer({
     canvas,
@@ -130,7 +131,7 @@ export async function inspectWorksite(
     ray.setFromCamera(new T.Vector2(
       2 * (e.clientX - rect.left) / rect.width - 1, 1 - 2 * (e.clientY - rect.top) / rect.height,
     ), camera.rig.camera);
-    frame.selectPart?.(waterPartAt(berth, ray));
+    frame.selectPart?.(machinePartAt(berth, ray));
   }
 
   function dispose() {
@@ -193,10 +194,10 @@ export async function inspectWorksite(
     try {
       if (motor) {
         motor.still = frame.still;
-        motor.sample(now * .001, frame.site.load, frame.reduced);
+        motor.sample(now * .001, frame.site.load, frame.reduced, frame.site.building);
       }
       render(now);
-      ear?.place(frame.site, camera, Date.now(), motor?.activity);
+      ear?.place(frame.site, camera, Date.now(), motor);
       if (first) {
         first = false;
         ready();
@@ -245,7 +246,7 @@ export async function inspectWorksite(
       next.position.set(houseX, 0.061, 0);
       dress = dressCondition(next, now, reading.frozenAt, reading.staffed, 0);
       signal = utilitySignals(next, now, reading.load > 0);
-      lamps = next.userData.skyMachine || next.userData.waterPlant ? siteLamps(next) : undefined;
+      lamps = next.userData.skyMachine || next.userData.poweredPlant ? siteLamps(next) : undefined;
       if (house) disposeTree(house);
       scene.add((house = next));
       next.updateMatrixWorld();
@@ -351,7 +352,7 @@ export async function inspectWorksite(
         load = motor?.activity ?? frame.site.load;
       const rig = camera.rig;
       if (!frame.still || first || still) {
-        actor!.serve?.(cropsOf(frame.site.building) ?? []);
+        if (!motor) actor!.serve?.(cropsOf(frame.site.building) ?? []);
         const weather = frame.site.worldId && (lamps || actor!.group.userData.skyMachine)
           ? skyNow({ id: frame.site.worldId, climate, artificial: orbital }, still) : undefined;
         drive(seconds, load, still, frame.site.building, weather, motor);

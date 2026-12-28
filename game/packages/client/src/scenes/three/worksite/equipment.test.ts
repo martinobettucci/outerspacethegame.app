@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
@@ -29,7 +31,7 @@ describe('The selected site controls the inspection table', () => {
       found.add(gas);
     }
     for (const recipe of ['extract:ore', 'extract:hydrogen2', 'fabricate:hydrogen', null]) {
-      expect(mechanismFor({ key: 'mine', recipe })).toBe('oreConveyor');
+      expect(mechanismFor({ key: 'mine', recipe })).toBe('pitHoist');
     }
     const separator = mechanismFor({ key: 'mine', recipe: 'generic_mine' });
     expect(separator).toBe('traceSeparator');
@@ -60,18 +62,17 @@ describe('The selected site controls the inspection table', () => {
     const now = Date.now(), works = { startedAt: new Date(now - 4e6).toISOString(), completesAt: new Date(now + 6e6).toISOString() };
     for (const patch of [
       { load: 0.05 }, { load: 0 },
-      { building: { ...b, level: 2 } },
       { building: { ...b, status: 'constructing' as const, upgradeTo: 2, ...works } },
       { building: { ...b, condition: damage } },
     ]) expect(siteSignature({ ...site, ...patch })).toEqual(siteSignature(site));
-    for (const patch of [{ orbital: true }, { building: { ...b, recipe: 'extract:oxygen' } }])
+    for (const patch of [{ building: { ...b, level: 2 } }, { orbital: true }, { building: { ...b, recipe: 'extract:oxygen' } }])
       expect(siteSignature({ ...site, ...patch })).not.toEqual(siteSignature(site));
     // The building alone changes on its plot.
     expect(houseSignature({ ...site, load: 0.05 }, now)).toEqual(houseSignature(site, now));
     const seen = new Set([site, { ...site, load: 0 }, { ...site, building: { ...b, level: 2 } }, { ...site, building: { ...b, condition: damage } }].map((s) => houseSignature(s, now)));
     const open = { ...site, load: 0, building: { ...b, status: 'constructing' as const, upgradeTo: null, ...works } };
     for (const at of [now - 3.9e6, now, now + 4e6]) seen.add(houseSignature(open, at));
-    expect(seen.size).toBe(7);
+    expect(seen.size).toBe(6);
   });
   it('stores the materials on the yard until the machine arrives, and never on a yard that has it', () => {
     const site = specimen('waterworks', 'temperate', 'x', 1, 0), now = Date.now(), H = 36e5;
@@ -196,7 +197,7 @@ describe('Visible machines keep the authored motion, lamps and masks', () => {
 });
 
 it.each(['retooling', 'suspended'] as const)('cuts even the idle beacon while %s and restores it on restart', async mode => {
-  const { building } = specimen('mine', 'hot', 'extract:ore', 1, 1);
+  const { building } = specimen('crystal_extractor', 'hot', null, 1, 1);
   const stopped = mode === 'retooling' ? { ...building, status: mode } : {
     ...building, status: 'constructing' as const,
     works: { kind: 'level' as const, id: 'later', state: mode, totalMs: 2000, doneMs: 500,

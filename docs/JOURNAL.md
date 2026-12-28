@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
 <!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
@@ -12253,3 +12254,30 @@ panel and the machines show a stop: BACKLOG O5.38 decides that a building
 without its team gives nothing. Close to the plant the recording stands
 about 8 dB above the music. The graphics cost on a real phone is not
 measured.
+
+## 2026-12-28 · The mine and farm hand off a load (O1.91, O1.94)
+
+The water drive also serves the pit, cold well, automatic sorter and
+growing beds. A lower belt clears the hoist. A captive truck waits under
+a closed outlet or a seated coupling. Each food has its own bearing,
+irrigation, light and voice. Only the automatic mine runs without a team.
+The economic floor at zero crew stays with O5.38. The loops are the ones
+already on board. [Sheets 02 and 03](MOVEMENTS.md#02--mine) name the
+individual sounds still missing.
+
+Both views distinguish the 64 fitted combinations by geometry. The
+clearance check covers 384 assemblies and rejects eight deliberate
+faults. The camera reaches all 471 fitted part entries on the small
+canvas. Forty mixed plots take 415 colour and shadow calls against 469
+before the new drives. The median update rises from 0.733 to 2.192 ms.
+On forty water plots the same assembly change brings the median from
+2.075 to 1.587 ms with identical triangle attributes. See the
+[measurement](MOVEMENTS.md#forty-buildings-in-view) for variation,
+triangle counts and data transfers.
+
+Workspace types and build, 11,253 client tests, 91 campaign checks and
+seven catalogue checks pass. Local shift tests cover ×1 and ×3600. The
+service checks at both speeds and the six recorded visits are prepared
+and await execution. The pictures, sound and graphics cost on real
+devices await review. The water journey shares the capture code and
+also needs a repeat.

@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 import { BASIC_RESOURCES } from '@atg/shared';
-import { Mesh, MeshBasicMaterial, type Object3D } from 'three';
+import type { Group } from 'three';
+import { ease, up, type Sweep } from './motionPlan';
+import { ProductionLine, type ProcessPose } from './stroke';
 import { paint as p, TAU, type Atelier, type XYZ } from '../atelier';
 
 const radial = (angle: number, radius: number, y: number): XYZ =>
@@ -8,13 +11,13 @@ const radial = (angle: number, radius: number, y: number): XYZ =>
 
 /** The two scales share the same casting. The close view exposes the latches,
  * the inlet vanes and a safety rail around the fixed bins. */
-export function buildSeparator(base: Atelier, head: Atelier, close = false) {
+function casting(base: Atelier, head: Atelier, close: boolean) {
   const count = BASIC_RESOURCES.length;
   const spokes = (f: (angle: number, i: number) => void) => {
     for (let i = 0; i < count; i++) f(TAU * i / count, i);
   };
   base.as('footing', () => {
-    base.drum(p.slate, [0, 0.099, 0], 0.408, 0.046, 0.385, 24);
+    base.drum(p.slate, [0, 0.103, 0], 0.408, 0.038, 0.385, 24);
     base.drum(p.brass, [0, 0.123, 0], 0.38, 0.011, 0.38, 24);
     base.drum(p.carbon, [0, 0.133, 0], 0.375, 0.012, 0.375, 24);
   });
@@ -23,7 +26,7 @@ export function buildSeparator(base: Atelier, head: Atelier, close = false) {
   base.drum(p.terra, [0, 0.324, 0], 0.142, 0.166, 0.142, 12);
   base.drum(p.carbon, [0, 0.414, 0], 0.172, 0.04, 0.172, 24);
   base.drum(p.brass, [0, 0.442, 0], 0.163, 0.02, 0.163, 24);
-  base.drum(p.joint, [0, 0.461, 0], 0.148, 0.025, 0.148, 24);
+  base.drum(p.joint, [0, 0.459, 0], 0.148, 0.022, 0.148, 24);
   spokes((a, i) => {
     const at = (r: number, y: number) => radial(a, r, y);
     const turn: XYZ = [0, a, 0];
@@ -77,8 +80,10 @@ export function buildSeparator(base: Atelier, head: Atelier, close = false) {
     head.box(p.ochre, [0, 0.507, 0.257], [0.102, 0.058, 0.2]);
     for (let i = 0; i < 5; i++)
       head.box(p.joint, [0, 0.539, 0.217 + i * 0.028], [0.076, 0.008, 0.012]);
-    head.drum(p.steel, [0, 0.451, 0.322], 0.05, 0.081, 0.053, 12);
-    head.drum(p.ochre, [0, 0.398, 0.322], 0.033, 0.034, 0.051, 12);
+    head.mark('outlet', () => {
+      head.drum(p.steel, [0, 0.451, 0.322], 0.05, 0.081, 0.053, 12);
+      head.drum(p.ochre, [0, 0.398, 0.322], 0.033, 0.034, 0.051, 12);
+    });
     head.box(p.steel, [0, 0.506, -0.216], [0.126, 0.047, 0.09]);
     head.box(p.terra, [0, 0.51, -0.286], [0.191, 0.092, 0.082]);
     for (const s of [-1, 1]) {
@@ -97,20 +102,33 @@ export function buildSeparator(base: Atelier, head: Atelier, close = false) {
   });
 }
 
-/** Integrate only the visible interval. A new reading changes the speed
- * without a jump in angle, including after a long pause or a hidden tab. */
-export function separatorDrive(head: Object3D, seed: number) {
-  const lamps: MeshBasicMaterial[] = [];
-  head.traverse(part => {
-    if (part instanceof Mesh && part.material instanceof MeshBasicMaterial) lamps.push(part.material);
-  });
-  let previous: number | undefined;
-  head.rotation.y = TAU * (seed % 101) / 101;
-  return (seconds: number, load: number, still: boolean) => {
-    const drive = Number.isFinite(load) ? Math.min(1, Math.max(0, load)) : 0;
-    const dt = Math.min(0.25, Math.max(0, seconds - (previous ?? seconds)));
-    previous = seconds;
-    if (!still && drive) head.rotation.y += dt * drive * TAU / 7.5;
-    for (const lamp of lamps) lamp.color.setScalar(1.35 * drive);
+
+export const sorterAngle = (q: ProcessPose) => TAU * (q.phase + q.seconds / 7.5);
+export const releaseAngle = .045;
+
+/** One shaft for both views. The short flow window is fixed over the
+ * receiving mouth. It opens only under the passing downpipe. */
+export function buildSeparator(base: Atelier, head: Atelier, close = false) {
+  base.mark('bins', () => head.mark('head', () => casting(base, head, close)));
+  const line = new ProductionLine(base, 3);
+  for (let i = 0; i < BASIC_RESOURCES.length; i++) {
+    const angle = TAU * i / BASIC_RESOURCES.length, lip = .3435;
+    line.move('bins/stream' + i, { kind: 'column', floor: lip },
+      (joint, q) => {
+        const d = sorterAngle(q) - angle, gap = Math.abs(d - TAU * Math.round(d / TAU));
+        joint.stretch(1, lip, q.engaged * ease(1 - gap / releaseAngle));
+      }, () => base.as('detail', () =>
+        base.drum(p.amber, radial(angle, .322, (.38 + lip) / 2), .009, .38 - lip, .009, 7, undefined, true)));
+  }
+  return {
+    attach(model: Group) {
+      const axle = model.getObjectByName(close ? 'distributor' : 'pivot')!;
+      axle.userData.poweredPlant = true;
+      const sweep: Sweep = { kind: 'turn', pivot: [0,0,0], axis: up, low: -Math.PI, high: Math.PI };
+      line.sweeps.set('head', sweep);
+      line.sweeps.set('outlet', sweep);
+      line.carriers.push(q => { axle.rotation.y = sorterAngle(q); });
+      line.attach(model);
+    },
   };
 }

@@ -1,228 +1,249 @@
-/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
+import { paint as p, TAU, type Atelier, type XYZ } from '../atelier';
 import { PLAIN_FIELD, type Crop } from '../crops';
+import { face } from './motionPlan';
+import { ProductionLine, type Track } from './stroke';
 
-/** The foods share the four open terraces, in the order of the lines: no roof ever
- * covers them, so each food in service is seen. The second one also grows in the
- * nursery wing and the third under the long vault. */
-export function build(level: number, a: Kit, crops: readonly Crop[] = PLAIN_FIELD): void {
-  const {
-    pearl,
-    frost,
-    steel,
-    slate,
-    carbon,
-    joint,
-    black,
-    glass,
-    terra,
-    mint,
-    amber,
-    blue,
-    red,
-    lime,
-    ice,
-    brass,
-    ochre,
-  } = paint;
+const sides = [-1, 1], mainX = -.265;
+export const hatch: Track = { keys: [[0,0,0,0], [1,0,0,0], [3,0,.092,0],
+  [13,0,.092,0], [15,0,0,0], [16,0,0,0]] };
+export const tray: Track = { keys: [[0,0,0,0], [3.5,0,0,0], [7,0,0,.196],
+  [9,0,0,.196], [12.5,0,0,0], [16,0,0,0]] };
 
-  // @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 — planted once the beds are finished.
-  const plant = (c: number, at: V, scale: V) => a.as('detail', () => a.ball(c, at, scale));
-  const [first, wing = first, bed = first] = crops as readonly [Crop, Crop?, Crop?];
-  /** One plant of a food: ears of grain, a bush with its fruit, or a lit vat.
-   * They differ by shape, not only by colour. */
-  const grow = (crop: Crop, at: V, scale: V, i: number): void => {
-    const [x, y, z] = at, [w, h, d] = scale, foot = y - h;
-    if (crop.food === 'food_1')
-      a.as('detail', () => {
-        for (const [dx, dz, tall] of [[-0.75, 0.3, 2.3], [-0.4, -0.35, 2.8], [0, 0.35, 2.5], [0.4, -0.35, 2.9], [0.75, 0.25, 2.4]] as const) {
-          const top = foot + h * tall;
-          a.beam(brass, [x + w * dx, foot, z + d * dz], [x + w * dx * 1.1, top, z + d * dz], 0.003, 0.002);
-          a.ball(i % 3 === 1 ? amber : ochre, [x + w * dx * 1.1, top, z + d * dz], [0.013, h * 0.7, 0.013]);
+function transfer(line: ProductionLine, x: number, close: boolean) {
+  const a = line.kit;
+  line.fixed('shutter', () => {
+    // Open side pockets replace the solid podium in the path of a tray.
+    for (const sign of sides) {
+      a.box(p.steel, [x + sign*.069,.187,.246], [.012,.206,.038]);
+      a.box(p.ochre, [x + sign*.07,.187,.267], [.007,.155,.006]);
+      a.box(p.slate, [x + sign*.038,.093,.259], [.018,.018,.357]);
+      a.box(p.brass, [x + sign*.038,.103,.259], [.009,.002,.354]);
+      a.box(p.black, [x + sign*.038,.111,.428], [.019,.016,.009]);
+      if (close) for (let i = 0; i < 7; i++)
+        a.box(p.frost, [x + sign*.051,.096,.285+i*.022], [.012,.006,.008]);
+    }
+    a.box(p.glass, [x,.19,.076], [.136,.203,.01]);
+    a.box(p.carbon, [x,.242,.277], [.13,.09,.009]);
+    a.lamp(p.lime, [x,.257,.283], [.099,.009,.003]);
+    for (let i = 0; i < 4; i++) a.box(p.frost, [x,.212+i*.008,.282], [.086,.003,.004]);
+  });
+  line.travel('shutter/door', hatch, () => {
+    a.box(p.mint, [x,.149,.246], [.12,.084,.013]);
+    for (let i = 0; i < 5; i++)
+      a.box(p.steel, [x,.128+.012*i,.254], [.112,.004,.004]);
+    a.box(p.ochre, [x,.114,.254], [.119,.01,.004]);
+    a.lamp(p.amber, [x,.18,.257], [.055,.006,.003]);
+  });
+  line.travel('shutter/tray', tray, () => {
+    const z = .164;
+    a.box(p.steel, [x,.109,z], [.105,.01,.108]);
+    a.box(p.terra, [x,.121,z], [.103,.014,.1]);
+    a.box(p.joint, [x,.128,z], [.093,.003,.09]);
+    a.lamp(p.lime, [x,.12,z+.052], [.044,.007,.003]);
+    for (const s of sides) a.box(p.brass, [x + s*.05,.132,z], [.005,.009,.101]);
+    a.as('detail', () => {
+      for (const side of sides) for (const end of sides) {
+        const u = x + side*.022, v = z + end*.021;
+        if (line.food === 'food_1') {
+          a.drum(p.ochre,[u,.144,v],.014,.031,.011,7);
+          a.drum(p.brass,[u,.16,v],.011,.012,.002,7);
+        } else if (line.food === 'food_2') {
+          a.drum(p.mint,[u,.136,v],.017,.014,.014,6);
+          a.drum(p.red,[u,.148,v],.014,.016,.01,8);
+        } else {
+          a.drum(p.glass,[u,.142,v],.017,.026,.017,10);
+          a.drum(p.pearl,[u,.157,v],.019,.005,.019,10);
         }
-      });
-    else if (crop.food === 'food_2') {
-      plant(i % 3 === 1 ? lime : mint, at, scale);
-      a.as('detail', () => {
-        for (const [dx, dz] of [[-0.5, 0.75], [0.45, 0.8], [0.05, 0.1]] as const)
-          a.ball(terra, [x + w * dx, y + h * (dz < 0.5 ? 0.95 : 0.35), z + d * dz], [0.0115, 0.0115, 0.0115]);
-      });
-    } else
-      a.as('detail', () => {
-        const r = Math.min(w, d) * 0.62, tall = h * 2.1;
-        a.drum(steel, [x, foot + 0.005, z], r * 1.12, 0.01, r * 1.12, 12);
-        a.drum(crop.works ? lime : glass, [x, foot + tall / 2, z], r, tall, r, 12, undefined, crop.works);
-        a.drum(pearl, [x, foot + tall + 0.004, z], r * 1.12, 0.01, r * 0.7, 12);
-      });
-  };
-  /** The light of a ground is out while its food stands still. */
-  const light = (crop: Crop, c: number, at: V, size: V) => (crop.works ? a.lamp(c, at, size) : a.box(black, at, size));
+      }
+    });
+  });
+}
 
-  // Barrel vault along X or Z; angle 0 is the camera-facing side, left open under a raised vent.
-  const vault = (
-    alongX: boolean,
-    c: number,
-    sy: number,
-    r: number,
-    u0: number,
-    u1: number,
-    n: number,
-    bays: number,
-  ): void => {
-    const pt = (u: number, w: number, y: number): V => (alongX ? [u, y, c + w] : [c + w, y, u]);
-    const at = (u: number, t: number, q: number): V => pt(u, q * Math.cos(t), sy + q * Math.sin(t));
-    const size = (l: number, h: number, w: number): V => (alongX ? [l, h, w] : [w, h, l]);
-    const rot = (t: number): V => (alongX ? [t, 0, 0] : [0, 0, -t]);
-    const step = Math.PI / n,
-      len = u1 - u0,
-      mid = (u0 + u1) / 2,
-      face = u1 + 0.006;
-    for (let j = 0; j <= bays; j++) {
-      const u = u0 + (len * j) / bays;
-      for (let k = 0; k < n; k++) a.beam(pearl, at(u, k * step, r), at(u, (k + 1) * step, r), 0.011);
+/** Plant geometry has a single root on the bed. The stems and their fruit
+ * move as one, with a small delay down the row. Culture vats stay bolted. */
+function crop(line: ProductionLine, root: XYZ, label: string, index: number) {
+  const a = line.kit, [x,y,z] = root;
+  if (line.food === 'food_3') {
+    line.fixed('crop', () => {
+      a.drum(p.steel,[x,y+.004,z],.019,.008,.019,10);
+      a.drum(p.glass,[x,y+.028,z],.017,.044,.017,10);
+      a.drum(p.pearl,[x,y+.052,z],.02,.007,.02,10);
+      a.drum(p.mint,[x,y+.058,z],.013,.005,.009,8);
+      a.lamp(p.blue,[x,y+.047,z+.017], [.017,.004,.003]);
+    });
+    line.flow('crop/' + label, [x,y+.009,z+.021], [x,y+.041,z+.021], .005, index*.15);
+    return;
+  }
+  const span = .083;
+  line.turn('crop/' + label, root, face, -span, span,
+    q => span * Math.sin(TAU*q.time/4 - index*.46),
+    () => a.as('detail', () => {
+      if (line.food === 'food_1') {
+        for (const k of [-1,0,1]) {
+          const h = y + .045 + (k === 0 ? .013 : 0) + index%2*.005;
+          const tip: XYZ = [x+k*.011,h,z+.007*k];
+          a.beam(0x739449,root,tip,0,.002, false, 4);
+          a.beam(k === 0 ? p.amber : p.ochre, tip, [tip[0]+k*.002,h+.012,tip[2]],.005,.006,false,5);
+          a.beam(0xffde81, [tip[0]+k*.002,h+.012,tip[2]], [tip[0]+k*.003,h+.023,tip[2]],.006,0,false,5);
+        }
+      } else {
+        a.beam(p.brass,root,[x,y+.036,z],0,.003);
+        for (const s of sides) {
+          a.beam(index % 2 ? 0x62993a : 0x2d814d, [x,y+.021,z], [x+s*.015,y+.04,z-.004],.012,.006,false,6);
+          a.drum(s === 1 ? p.red : p.terra,[x+.008*s,y+.04,z+.009],.009,.013,.007,7);
+        }
+        a.drum(0x93bd4d,[x,y+.049,z-.005],.014,.019,.004,7);
+      }
+    }));
+}
+
+function terraces(lines: ProductionLine[]) {
+  const a = lines[0]!.kit;
+  for (let row = 0; row < 4; row++) {
+    // The four beds take 4, 2+2 or 2+1+1 feeds in the fitted order.
+    const line = lines[row < 2 ? 0 : Math.min(lines.length-1, row-1)]!;
+    const y = .301+.031*row, z = .217-.066*row;
+    line.fixed('gutter', () => {
+      a.box(p.frost, [.171,(y+.29)/2,z],[.514,y-.29,.062]);
+      a.box(p.carbon, [.17,y+.003,z], [.49,.006,.054]);
+      for (const sign of sides) a.box(p.mint,[.171,y+.005,z + sign*.029], [.511,.01,.005]);
+      a.box(p.glass,[.17,y-.006,z+.032],[.481,.01,.006]);
+      a.lamp(p.lime, [-.077,y+.009,z], [.012,.008,.046]);
+      a.lamp(p.lime, [.419,y+.009,z], [.012,.008,.046]);
+      a.drum(p.steel, [.438,(y+.09)/2,z], .009,y-.084,.009,8);
+      a.beam(p.brass, [.431,y,z], [.447,y,z], .011);
+      a.box(p.brass,[.438,.101,z],[.024,.033,.026]);
+    });
+    line.flow('gutter/' + row, [.403,y-.005,z+.038], [-.064,y-.005,z+.038], .006, row*.17);
+    for (let j = 0; j < 8; j++)
+      crop(line, [-.042+j*.061,y+.006,z], row + '/' + j, row*2+j);
+  }
+}
+
+/** Arches run down Z. The panes between the ribs leave a slot above
+ * the beds. The bearing is clear of the glass throughout the stroke. */
+function vault(line: ProductionLine, wing: boolean, close: boolean) {
+  const a = line.kit, x = wing ? .045 : mainX, radius = wing ? .112 : .142;
+  const start = wing ? -.344 : -.343, length = wing ? .307 : .69;
+  const bays = wing ? 3 : 6, pitch = length / bays, shoulder = wing ? .322 : .303;
+  const id = wing ? 'nursery' : 'vent';
+  const point = (t: number, z: number, r = radius): XYZ =>
+    [x + r*Math.cos(t), shoulder + r*Math.sin(t), z];
+  line.fixed(id, () => {
+    a.box(p.slate, [x,.144,start + length/2], [radius*2+.019,.12,length]);
+    a.box(p.mint, [x,.206,start + length/2], [radius*2+.012,.01,length]);
+    for (const sign of sides) {
+      const u = x + sign*radius;
+      a.box(p.pearl, [u,.254,start+length/2],[.016,.098,length]);
+      a.box(p.glass, [u+sign*.009,.246,start+length/2],[.006,.052,length-.006]);
+      a.box(p.brass, [u,shoulder,start+length/2],[.021,.011,length+.012]);
+      for (let i = 0; i < bays; i++) {
+        const v = start+(i+.5)*pitch;
+        a.lamp(p.ice,[u+sign*.013,.247,v],[.003,.009,pitch*.68]);
+      }
     }
-    for (let k = 1; k < n; k++) {
-      const t = (k + 0.5) * step;
-      a.box(
-        glass,
-        at(mid, t, r * Math.cos(step / 2) - 0.004),
-        size(len, 0.006, 2 * r * Math.sin(step / 2)),
-        rot(Math.PI / 2 - t),
-      );
-      if (k < n / 2) a.beam(brass, at(u0, k * step, r), at(u1, k * step, r), 0.005);
+    for (let i = 0; i <= bays; i++) {
+      const v = start + i*pitch;
+      for (const sign of sides) a.box(p.steel,[x+sign*radius,.246,v],[.023,.154,.011]);
+      for (let j = 0; j < 10; j++) {
+        const t = j*Math.PI/10, mid = t + Math.PI/20;
+        a.bar(j % 2 ? p.frost : p.pearl, point(t,v), point(t+Math.PI/10,v), .007, 6);
+        if (i < bays && !close && (j < 2 || j >= 5))
+          a.box(j % 3 ? p.glass : 0x457e85, point(mid,v+pitch/2,radius*.987),
+            [.005, radius*.311, pitch-.006], [0,0,mid]);
+      }
     }
-    const flap = r * 0.28,
-      tilt = 0.3;
-    a.box(
-      glass,
-      pt(
-        mid,
-        r * Math.cos(step) + (flap / 2) * Math.cos(tilt),
-        sy + r * Math.sin(step) - (flap / 2) * Math.sin(tilt),
-      ),
-      size(len - 0.02, 0.006, flap),
-      rot(tilt),
-    );
-    a.box(brass, at(mid, Math.PI / 2, r + 0.006), size(len + 0.01, 0.022, 0.034));
-    for (const t of [0, Math.PI])
-      a.box(steel, pt(mid, r * Math.cos(t), sy + 0.004), size(len + 0.03, 0.018, 0.024));
-    // Glazed end discs: their lower halves are buried in the podium.
-    for (const u of [u0, u1])
-      a.drum(
-        glass,
-        pt(u, 0, sy),
-        r - 0.004,
-        0.008,
-        r - 0.004,
-        32,
-        alongX ? [0, 0, Math.PI / 2] : [Math.PI / 2, 0, 0],
-      );
-    for (let k = 0; k < 4; k++) {
-      const t = (k * Math.PI) / 4;
-      a.beam(pearl, at(face, t, r * 0.5), at(face, t + Math.PI / 4, r * 0.5), 0.007);
-      if (k > 0) a.beam(pearl, at(face, t, r * 0.5), at(face, t, r), 0.006);
+    a.beam(p.steel,[x,shoulder+radius+.006,start],[x,shoulder+radius+.006,start+length],.005);
+    for (const v of [start, start+length]) {
+      a.box(p.steel, [x,.282,v], [.017,.168,.012]);
+      a.box(p.pearl, [x,.307,v], [.022+radius*2,.021,.015]);
+      a.lamp(p.amber, [x,.293,v+.009], [.041,.01,.004]);
     }
-    a.lamp(amber, pt(face, 0, sy + r * 0.17), size(0.006, r * 0.3, r * 0.35));
-  };
-
-  // LEVEL 1: main podium with armor, windows, louvres and airlock balcony
-  a.box(carbon, [-0.11, 0.245, -0.225], [0.67, 0.33, 0.44]);
-  a.box(pearl, [-0.105, 0.415, -0.225], [0.7, 0.02, 0.452]);
-  // One hatch by food, in the order of the lines, lit while it works.
-  for (const [i, z] of [-0.08, -0.225, -0.37].entries()) {
-    a.box(pearl, [0.229, 0.27, z], [0.012, 0.2, 0.12]);
-    light(crops[i] ?? { food: 'food_1', works: false }, amber, [0.2365, 0.31, z], [0.005, 0.03, 0.085]);
-    a.box(black, [0.236, 0.225, z], [0.006, 0.05, 0.085]);
+  });
+  const pivot: XYZ = [x+.006, shoulder+radius+.012, start];
+  // One bearing on each rib, with a pin carried by the leaf between them.
+  const forward: XYZ = [Math.PI/2,0,0];
+  line.fixed(id + '/bearing', () => {
+    for (let k = 0; k <= bays; k++) {
+      const z = start + k*pitch;
+      a.box(p.steel,[x+.003,pivot[1]-.004,z],[.011,.01,.009]);
+      a.drum(p.brass,[pivot[0],pivot[1],z],.004,.020,.004,8,forward);
+    }
+  });
+  line.turn(id + '/flap', pivot, face, 0, .48,
+    q => .24 * (1 - Math.cos(TAU*q.time/8)), () => {
+      for (let k = 0; k < bays; k++) {
+        const z = start+(k+.5)*pitch;
+        a.drum(p.steel,[pivot[0],pivot[1],z],.0025,pitch-.020,.0025,8,forward);
+        a.box(p.mint,[x+.049, pivot[1],z],[.086,.008,pitch-.025]);
+        a.box(p.frost,[x+.087,pivot[1]+.005,z],[.009,.005,pitch-.021]);
+      }
+    });
+  for (let k = 0; k < bays; k++) {
+    for (const s of sides) crop(line,[x+.042*s,.211,start+(k+.5)*pitch], id + '/' + k + '/' + s,k);
   }
-  a.beam(brass, [0.24, 0.13, -0.43], [0.24, 0.13, -0.03], 0.01);
-  a.box(pearl, [0.262, 0.42, -0.225], [0.075, 0.014, 0.16]);
-  a.beam(brass, [0.293, 0.465, -0.3], [0.293, 0.465, -0.15], 0.004);
-  for (const z of [-0.298, -0.152]) a.beam(carbon, [0.293, 0.425, z], [0.293, 0.465, z], 0.004);
+  line.flow(id + '/supply', [x-radius-.017,.167,start+.018], [x-radius-.017,.167,start+length-.018], .008);
+  line.fixed(id, () => a.beam(p.brass,[x-radius-.008,.167,start],[x-radius-.008,.167,start+length],.005));
+}
 
-  vault(true, -0.225, 0.425, 0.215, -0.42, 0.2, 8, 4);
-  a.box(joint, [-0.11, 0.437, -0.1], [0.56, 0.024, 0.1]);
-  light(bed, lime, [-0.11, 0.53, -0.1], [0.54, 0.006, 0.016]);
-  for (let i = 0; i < 6; i++)
-    grow(bed, [-0.35 + i * 0.096, 0.465, -0.09], [0.044, 0.022, 0.035], i);
+function dosing(line: ProductionLine) {
+  const a = line.kit;
+  line.fixed('tanks', () => {
+    for (const z of [-.277, -.099]) {
+      const x = .315;
+      a.drum(p.slate, [x,.107,z], .086,.046,.078,12);
+      for (let i = 0; i < 4; i++) {
+        const t = TAU*i/4;
+        a.beam(p.steel, [x+.066*Math.sin(t),.13,z+.066*Math.cos(t)],
+          [x+.058*Math.sin(t),.402,z+.058*Math.cos(t)],.007);
+      }
+      a.drum(p.frost, [x,.382,z], .025,.076,.073,16);
+      a.drum(p.pearl, [x,.481,z], .073,.147,.073,20);
+      a.ball(p.mint,[x,.553,z], [.073,.051,.073], false,true);
+      for (const h of [.426,.548]) a.drum(p.brass,[x,h,z],.076,.012,.076,16);
+      a.drum(p.steel,[x,.606,z],.023,.022,.023,12);
+      a.lamp(p.amber,[x,.618,z], [.023,.004,.023]);
+      a.drum(p.glass, [x,.233,z], .016,.226,.016,8);
+      a.beam(p.mint, [x,.151,z], [.438,.151,z],.012);
+      a.beam(p.brass,[.438,.151,z], [.438,.151,.02], .008);
+      for (const h of [.195,.287,.333]) a.drum(p.brass,[x,h,z],.02,.007,.02,8);
+      a.beam(p.steel,[.216,.099,z],[.216,.481,z],.007);
+    }
+    a.box(p.carbon,[.216,.483,-.188],[.046,.012,.27]);
+    a.beam(p.ochre,[.197,.534,-.318],[.197,.534,-.058],.004);
+    for (let i = 0; i < 6; i++)
+      a.bar(p.steel,[.197,.488,-.318+i*.052],[.197,.534,-.318+i*.052],.003);
+    for (let j = 0; j < 11; j++) a.box(p.frost,[.217,.492,-.309+j*.024], [.044,.006,.014]);
+  });
+  for (const z of [-.277, -.099])
+    line.flow('tanks/' + z, [.341,.34,z], [.341,.167,z], .008,z);
+}
 
-  // Cantilevered terraces with planted troughs and cascading irrigation ducts
-  for (let i = 0; i < 4; i++) {
-    const row = crops[Math.floor((i * crops.length) / 4)]!;
-    const y = 0.345 - i * 0.075,
-      z = 0.045 + i * 0.11,
-      w = 0.37 + i * 0.04,
-      left = -0.085,
-      right = left + w,
-      x = left + w / 2;
-    a.box(slate, [x, (y + 0.072) / 2, z - 0.02], [w - 0.08, y - 0.088, 0.05]);
-    a.box(pearl, [x, y, z], [w, 0.016, 0.1]);
-    a.box(joint, [x, y + 0.016, z - 0.005], [w - 0.03, 0.018, 0.07]);
-    a.beam(brass, [left, y - 0.002, z + 0.055], [right, y - 0.002, z + 0.055], 0.008);
-    a.beam(brass, [right - 0.04, y + 0.073, z - 0.055], [right, y - 0.002, z + 0.055], 0.008);
-    light(row, amber, [x, y - 0.011, z + 0.04], [w - 0.06, 0.006, 0.012]);
-    for (let k = 0; k < 4; k++)
-      grow(
-        row,
-        [left + (w * (k + 0.5)) / 4, y + 0.042, z - 0.008],
-        [w * 0.115, 0.024 + ((i + k) % 3) * 0.004, 0.036],
-        i + k,
-      );
-    if (row.food === 'food_2') for (let k = 1; k < 4; k++)
-      plant(
-        lime,
-        [left + (w * k) / 4 + (i % 2 ? 0.014 : -0.014), y + 0.018, z + 0.05],
-        [0.03, 0.024, 0.02],
-      );
-  }
-
-  // Open nursery wing, glazed over at level 2
-  a.box(carbon, [-0.275, 0.16, 0.205], [0.345, 0.16, 0.43]);
-  a.box(pearl, [-0.275, 0.245, 0.205], [0.355, 0.02, 0.44]);
-  for (const x of [-0.355, -0.195]) light(wing, amber, [x, 0.18, 0.422], [0.1, 0.03, 0.005]);
-  for (const x of [-0.43, -0.275, -0.12]) a.box(pearl, [x, 0.16, 0.423], [0.03, 0.15, 0.012]);
-  a.box(joint, [-0.275, 0.265, 0.21], [0.25, 0.02, 0.34]);
-  for (let i = 0; i < 6; i++)
-    grow(
-      wing,
-      [i % 2 ? -0.255 : -0.205, 0.292, 0.075 + i * 0.054],
-      [0.042, 0.022, 0.036],
-      i,
-    );
-
-  // LEVEL 2: second vault, grow light and irrigation main
-  if (level >= 2) {
-    vault(false, -0.275, 0.255, 0.16, 0.02, 0.4, 6, 3);
-    light(wing, lime, [-0.2, 0.345, 0.21], [0.015, 0.006, 0.34]);
-    a.beam(brass, [-0.44, 0.125, 0.435], [-0.11, 0.125, 0.435], 0.008);
-  }
-
-  // LEVEL 3: water and nutrient towers, service gantry, navigation lights
-  if (level >= 3) {
-    const tower = (x: number, z: number, r: number, top: number, skin: number, glow: number): void => {
-      const h = top - 0.11,
-        d = (r + 0.004) * Math.SQRT1_2;
-      a.drum(carbon, [x, 0.095, z], r * 1.15, 0.03, r * 1.08, 24);
-      a.drum(skin, [x, 0.11 + h / 2, z], r, h, r, 24);
-      for (const f of [0.12, 0.5, 0.88])
-        a.drum(brass, [x, 0.11 + h * f, z], r + 0.004, 0.014, r + 0.004, 24);
-      a.ball(frost, [x, top, z], [r * 0.98, r * 0.5, r * 0.98]);
-      a.lamp(glow, [x + d, 0.11 + h * 0.69, z + d], [0.014, h * 0.26, 0.008], [0, Math.PI / 4, 0]);
-    };
-    tower(0.37, -0.335, 0.07, 0.74, pearl, blue);
-    tower(0.385, -0.15, 0.048, 0.56, glass, amber);
-    a.beam(steel, [0.37, 0.77, -0.335], [0.37, 0.885, -0.335], 0.006, 0.003);
-    a.lamp(red, [0.37, 0.893, -0.335], [0.016, 0.02, 0.016]);
-    a.box(carbon, [0.378, 0.48, -0.2315], [0.044, 0.01, 0.075]);
-    a.beam(brass, [0.4, 0.515, -0.27], [0.4, 0.515, -0.195], 0.004);
-    for (const x of [0.356, 0.384]) a.beam(steel, [x, 0.485, -0.257], [x, 0.74, -0.257], 0.003);
-    for (let i = 0; i < 4; i++)
-      a.beam(steel, [0.356, 0.53 + i * 0.055, -0.257], [0.384, 0.53 + i * 0.055, -0.257], 0.0025);
-    a.beam(brass, [0.31, 0.36, -0.335], [0.23, 0.36, -0.335], 0.011);
-    a.beam(brass, [0.345, 0.2, -0.15], [0.22, 0.2, -0.15], 0.009);
-    a.beam(frost, [0.375, 0.16, -0.28], [0.383, 0.16, -0.19], 0.01);
-    a.ball(terra, [0.379, 0.16, -0.235], [0.017, 0.017, 0.017]);
-    for (const x of [-0.415, 0.195]) a.lamp(red, [x, 0.664, -0.225], [0.014, 0.014, 0.014]);
-    for (const x of [-0.075, 0.395]) a.lamp(lime, [x, 0.134, 0.415], [0.012, 0.012, 0.012]);
-    for (const x of [-0.44, -0.11]) a.lamp(ice, [x, 0.261, 0.415], [0.012, 0.012, 0.012]);
-  }
+export function build(level: number, a: Atelier, crops: readonly Crop[] = PLAIN_FIELD, close = false) {
+  const plan = new ProductionLine(a, level);
+  const fitted = crops.length ? crops : PLAIN_FIELD;
+  const lines = fitted.map(({food}) => plan.branch(food));
+  const first = lines[0]!, second = lines[1] ?? first, last = lines[2] ?? first;
+  plan.fixed('gutter', () => {
+    a.box(p.carbon,[.171,.291,.117],[.52,.012,.263]);
+    a.box(p.pearl,[.171,.182,.025],[.5,.196,.073]);
+    for (const x of [-.081,.42]) {
+      a.box(p.steel,[x,.182,.166],[.015,.196,.209]);
+      a.box(p.ochre,[x,.19,.273],[.017,.178,.009]);
+    }
+    a.beam(p.mint, [.438,.151,.014], [.438,.151,.233], .009);
+    a.beam(p.brass, [-.265,.137,-.21], [-.265,.137,.018], .008);
+    a.beam(p.steel, [-.265,.137,.018], [.438,.137,.018], .009);
+    if (!close) {
+      for (let j = 0; j < 8; j++)
+        a.box(j % 2 ? p.frost : p.steel, [.171,.243,.11+j*.015], [.49,.05,.009]);
+    }
+  });
+  terraces(lines);
+  lines.forEach((line,i) => transfer(line,.17 + (i-(lines.length-1)/2)*.165,close));
+  vault(last, false, close);
+  if (level >= 2) vault(second, true, close);
+  if (level >= 3) dosing(last);
+  return plan;
 }

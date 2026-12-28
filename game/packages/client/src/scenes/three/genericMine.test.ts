@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
@@ -54,7 +56,7 @@ describe('The generic mine in the settlement and at the machine', () => {
     expect(offer(2, 'hot')).toEqual([]);
     expect(offer(3, 'orbital')).toEqual([]);
     expect(offer(3, 'hot')).toEqual([{ key: 'mine', recipe, design: 'generic-mine' }]);
-    expect(new Set(yardModels(3, 'hot').map(mechanismFor)).size).toBe(24);
+    expect(new Set(yardModels(3, 'hot').map(mechanismFor)).size).toBe(25);
   });
   it('changes the actual plan from the start, even with a gas concession still held', () => {
     expect(mechanismFor(construction.building)).toBe('traceSeparator');
@@ -97,18 +99,23 @@ describe('The generic mine in the settlement and at the machine', () => {
     const step = utilitySignals(model, mine, true);
     const pivot = model.getObjectByName('pivot')!;
     step(0, undefined, false, 1);
+    step(.5, undefined, false, 1);
     const start = pivot.rotation.y;
-    step(0.1, undefined, false, 1);
-    const full = pivot.rotation.y;
-    expect(full).toBeGreaterThan(start);
+    step(.6, undefined, false, .5);
+    const full = pivot.rotation.y - start;
+    expect(full).toBeCloseTo(.1 * TAU / 7.5, 7);
     expect(light(pivot)).toBeGreaterThan(0);
-    step(0.2, undefined, false, 0.5);
-    expect(pivot.rotation.y - full).toBeCloseTo((full - start) / 2);
+    step(1.5, undefined, false, .5);
+    const half = pivot.rotation.y;
+    step(1.6, undefined, false, .5);
+    expect(pivot.rotation.y - half).toBeCloseTo(full / 2, 7);
     const frozen = pivot.rotation.y;
-    step(0.3, undefined, true, 0.5);
+    step(1.7, undefined, true, .5);
     expect(pivot.rotation.y).toBe(frozen);
-    step(0.4, undefined, false, 0);
+    step(1.8, undefined, false, 0);
     expect(pivot.rotation.y).toBe(frozen);
+    step(2.7, undefined, false, 0);
+    expect(pivot.rotation.y - frozen).toBeCloseTo(.5 * .4 * TAU / 7.5, 7);
     expect(light(pivot)).toBe(0);
     disposeTree(model);
   });
@@ -128,6 +135,9 @@ describe('The generic mine in the settlement and at the machine', () => {
     expect(head.rotation.y).toBe(rest);
     machine.tick(2, 0, false);
     expect(head.rotation.y).toBe(rest);
+    expect(light(machine.group)).toBeGreaterThan(0);
+    machine.tick(2.9, 0, false);
+    expect(head.rotation.y - rest).toBeCloseTo(.4 * TAU / 7.5, 7);
     expect(light(machine.group)).toBe(0);
     machine.dispose();
     machine.dispose();

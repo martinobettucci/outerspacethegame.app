@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 # Animation direction · O1 / O4 / O6
@@ -264,3 +265,15 @@ exposed pump, the sight tubes and the sample make the path of a batch easy
 to follow. They count neither days nor units of stock. Keep the two shoes on
 the rails, the blade tips inside the lips and the top edges of the collectors
 pinned. Prove the travel between frames too.
+
+## 23. From the face and the growing bed to the loading bay (O1.91)
+
+[Sheets 02 and 03](MOVEMENTS.md#02--mine) specify the strokes on both pads. Use the visible seconds, integral, short start and brake of §21. The lift, drum, sheave and skip are one linkage. A truck rolls under a closed outlet, waits for the charge or the coupling, then leaves with the outlet clear. Keep the wheeled receiver captive on the slab. The rear tower, gallery, rail, gland, pipe and collecting bin are stationary. Show a short release at a real stack and dust only during cutting. Material in a window indicates flow. No local stock or trip is implied.
+
+Stagger the twelve starting positions over 15.7 visible seconds for pits, wells and farms. A full sixteen seconds here would put the four-second plant sway of every third seat back in step and the eight-second vents of opposite seats in step. The offset changes only the start. The delivery takes sixteen working seconds and a twin outlet uses two successive deliveries. The separator uses the seat angle directly.
+
+A food has its own bearing. Shut its water, light and loop when that line stops. Brake the tray and shutter together, even in the middle of a passage. Keep the plant over its roots and the tray on its rail. A running neighbour has its own stroke. A photograph or Reduce holds the pose, including the moving fluid marks, while supply, lamps and sound stay live. Keep the occupied pad, controls and ear through a change in rate.
+
+Keep a continuous cable from the drum across the top of the sheave to its vertical tangent. Keep the roll and fan hubs seated on their bearings and the piston between two supporting runners. The bottle nozzle stays connected to the overhead pipe throughout its travel. Each vent leaf turns on pins held by the two neighbouring ribs.
+
+Check each whole stroke using the vertices that draw its shadows. Cover both extremities, the angles between them, all relative phases of independent lines and contact through the transfer. Shorten clearances on purpose to prove that the check can fail. The close machine must expose the link between the tool and the material, including the extra equipment at each level.

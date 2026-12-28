@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
@@ -13,7 +14,9 @@ import { build as buildWaterworks } from './architecture/waterworks';
 import { build as buildDryMine } from './architecture/mine';
 import { build as buildGasWell } from './architecture/gasworks';
 import { build as buildFarm } from './architecture/farm';
-import { cropMark, type Crop } from './crops';
+import { hasDrive } from './architecture/buildingDrive';
+import { packPlot } from './jointSkin';
+import { cropPlan, cropsOf, type Crop } from './crops';
 import { architecture, drives } from './architecture';
 import * as solar from './architecture/solarField';
 import * as wind from './architecture/windTurbine';
@@ -40,7 +43,7 @@ function beacon(a: Atelier, x: number, y: number, z: number, h = 0.18) {
   a.ball(p.red, [x, y + h, z], [0.017, 0.017, 0.017], true);
 }
 
-function pad(a: Atelier, accent: number, level: number, water = false) {
+function pad(a: Atelier, accent: number, level: number, water = false, flush = false) {
   if (water) {
     // Seat the foot on the inspection deck. One wide slab at Y .084
     // supports the stays and walk without a second face at the same height.
@@ -51,7 +54,13 @@ function pad(a: Atelier, accent: number, level: number, water = false) {
     a.box(p.slate, [0, 0.062, 0], [0.79, 0.019, 0.79]);
     a.box(p.joint, [0, 0.076, 0], [0.68, 0.016, 0.68]);
   }
-  for (const s of sides)
+  if (flush) {
+    // The truck and farm trays own the corners. Recess the service markers.
+    for (const side of sides) for (const sign of sides) {
+      a.box(p.steel, [.368 * side, .044, .434 * sign], [.14, .037, .042]);
+      a.lamp(accent, [.368 * side, .044, .456 * sign], [.093, .015, .004]);
+    }
+  } else for (const s of sides)
     for (const t of sides) {
       a.box(p.steel, [s * 0.365, 0.053, t * 0.365], [0.139, 0.094, 0.139]);
       a.lamp(accent, [s * 0.396, 0.104, t * 0.365], [0.024, 0.012, 0.102]);
@@ -130,12 +139,13 @@ function shelter(a: Atelier, climate: string, water = false) {
 function layPlan(key: BuildingKey, level: number, recipe: string | null | undefined, a: Atelier, rotor: Atelier, crops?: readonly Crop[]) {
   if (key === 'waterworks') return buildWaterworks(level, a, recipe);
   if (key === 'mine' && recipe === GENERIC_MINE.recipe) return buildSeparator(a, rotor);
-  if (key === 'mine' && recipe?.startsWith('extract:')) {
-    const resource = recipe.slice(8);
-    if (['hydrogen', 'oxygen', 'deuterium'].includes(resource)) buildGasWell(level, a, resource);
-    else buildDryMine(level, a, resource);
-  } else if (key === 'farm') buildFarm(level, a, crops);
-  else architecture[key](level, a);
+  if (key === 'mine') {
+    const resource = recipe?.slice(8) || 'ore';
+    if (['hydrogen', 'oxygen', 'deuterium'].includes(resource)) return buildGasWell(level, a, resource);
+    return buildDryMine(level, a, resource);
+  }
+  if (key === 'farm') return buildFarm(level, a, crops);
+  architecture[key](level, a);
   drives[key]?.(level, rotor);
 }
 
@@ -153,7 +163,8 @@ export interface WorksLook {
 const plans = new Map<string, Plan>();
 /** The sorted pieces of a design. They do not depend on the climate. */
 export function surveyed(key: BuildingKey, level: number, recipe?: string | null, crops?: readonly Crop[]) {
-  const id = [key, level, key === 'mine' || key === 'waterworks' ? recipe : cropMark(crops)].join('/');
+  if (key === 'farm') crops ??= cropsOf({ key, recipe: recipe ?? null });
+  const id = [key, level, key === 'mine' || key === 'waterworks' ? recipe : cropPlan(crops)].join('/');
   let plan = plans.get(id);
   if (!plan) {
     const kit = new Survey(16, 3.55);
@@ -162,7 +173,7 @@ export function surveyed(key: BuildingKey, level: number, recipe?: string | null
     if (key === 'wind_turbine') wind.parked(level, kit);
     // An upgrade retains the old plan whole. Supply the dry plant, so
     // neither the operator nor a streak of lit water gets cast into it.
-    const pieces = key === 'waterworks'
+    const pieces = hasDrive(key)
       ? kit.pieces.filter(p => p.named !== 'detail' && !p.lit)
       : kit.pieces;
     plans.set(id, (plan = planOf(pieces)));
@@ -174,8 +185,8 @@ function buildWorks(key: BuildingKey, level: number, climate: string, status: st
   const goal = surveyed(key, look.goal ?? level, recipe, crops), kept = look.goal ? surveyed(key, level, recipe, crops) : null;
   const site = siteOf({ stage, goal, kept, demolishing: status === 'demolishing', colour: p.pearl });
   if (kept) {
-    pad(a, p.amber, level, key === 'waterworks');
-    shelter(a, climate, key === 'waterworks');
+    pad(a, p.amber, level, hasDrive(key), key === 'mine' || key === 'farm');
+    shelter(a, climate, hasDrive(key));
   }
   for (const piece of site.pieces) piece.lay(a);
   if (!look.live) for (const piece of parkedMachines(site.machines, stage)) piece.lay(a);
@@ -198,6 +209,7 @@ export function buildStructure(
   /** The foods of a farm. */
   crops?: readonly Crop[],
 ) {
+  if (key === 'farm') crops ??= cropsOf({ key, recipe: recipe ?? null });
   const stage = look?.stage ?? (status === 'constructing' || status === 'demolishing' ? 'semi' : 'finished');
   if (stage !== 'finished') return buildWorks(key, level, climate, status, recipe, { ...look, stage }, crops);
   const a = new Atelier(16, 3.55, climate),
@@ -212,15 +224,14 @@ export function buildStructure(
           : level === 2
             ? p.mint
             : p.blue;
-  if (key === 'waterworks') a.mark('foundation', () => pad(a, accent, level, true));
+  if (hasDrive(key)) a.mark('foundation', () => pad(a, accent, level, true, key !== 'waterworks'));
   else pad(a, accent, level);
   const line = layPlan(key, level, recipe, a, rotor, crops);
   const speed = key === 'stargate_yard' ? 0.31 : key === 'telescope' ? 0.17 : 0.26;
   const pivot: XYZ = [0, key === 'stargate_yard' ? 0.5 : 0, 0];
-  if (line) a.mark('climate', () => shelter(a, climate, true));
+  if (hasDrive(key)) a.mark('climate', () => shelter(a, climate, true));
   else shelter(a, climate);
   const model = a.finish(key + '-L' + level);
-  line?.attach(model);
   if (key === 'solar_field' || key === 'wind_turbine') {
     model.userData.skyMachine = true;
     const drive = key === 'solar_field' ? solar : wind;
@@ -228,14 +239,17 @@ export function buildStructure(
     if (key === 'solar_field' && status !== 'active') joint.quaternion.identity();
     model.add(joint);
   }
-  const mobile = rotor.finish('pivot');
+  const mobile = rotor.finish('pivot', recipe === GENERIC_MINE.recipe);
   if (mobile.children.length) {
     for (const part of mobile.children) part.position.y -= pivot[1];
     mobile.position.set(...pivot);
-    if (recipe === GENERIC_MINE.recipe) mobile.userData.separator = true;
     mobile.userData.angularSpeed = status === 'active' ? speed : 0;
     mobile.userData.axis = key === 'stargate_yard' ? 'z' : 'y';
     model.add(mobile);
+  }
+  if (line) {
+    packPlot(model);
+    line.attach(model, crops);
   }
   if (status !== 'active')
     model.traverse((m) => {
@@ -244,9 +258,6 @@ export function buildStructure(
         m.material.color.setScalar(line || status === 'retooling' ? 0 : status === 'idle' ? 0.29 : 1.04);
       }
     });
-  if (status !== 'active' && recipe === GENERIC_MINE.recipe) mobile.traverse(part => {
-    if (part instanceof T.Mesh && part.name === 'lamps') part.material.color.setScalar(0);
-  });
   return model;
 }
 

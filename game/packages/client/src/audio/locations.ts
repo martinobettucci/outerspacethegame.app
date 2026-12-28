@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/DAT.md §14.82 */
@@ -8,6 +9,7 @@ import { GENERIC_MINE, winchProgress } from '@atg/shared';
 import { conditionAt, isActorSound, UNIT_WATCH, type ActorSound, type UnitKey } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import type { SurfaceWorld } from '../scenes/settlement';
+import { foodDemand, hasDrive, type DriveFrame } from '../scenes/three/architecture/buildingDrive';
 import { siteActivity } from '../scenes/three/siteActivity';
 import type { Projected } from '../scenes/three/surfaceRuntime';
 import type { Burn } from '../scenes/three/burn';
@@ -60,7 +62,7 @@ export function siteVoices(
   service: Direction,
   ms: number,
   scale: number,
-  motor?: number,
+  motor?: number | DriveFrame,
 ) {
   const sources: Emission[] = [];
   const health = b.condition ? conditionAt(b.condition, ms, scale) : null;
@@ -73,16 +75,24 @@ export function siteVoices(
   // No activity, no sound (AUDIO_PLAN §14.2). The separator has a lower
   // motor and a lighter, quicker feed at the same spot. Equal total power.
   const power = open && duty > 0 ? (0.1 + 0.78 * duty) * (1 - 0.66 * (health?.severity ?? 0)) : 0;
-  if (b.key === 'waterworks') {
-    // The motor has already applied integrity and the coast. Fire and the
-    // building crew below remain separate, even at the same address.
-    const a = motor ?? (open ? duty : 0);
-    sources.push({ ...at, id: b.id, clip: b.key, power: .88 * a, rate: .86 + .16 * a, motor: a });
-  } else if (b.key === 'mine' && b.recipe === GENERIC_MINE.recipe) {
-    sources.push(
-      { ...at, id: b.id, clip: 'mine', power: power * 0.8, rate: 0.74 + 0.13 * duty },
-      { ...at, id: b.id + '.sorter', clip: 'workshop', power: power * 0.6, rate: 0.96 + 0.18 * duty },
-    );
+  if (hasDrive(b.key)) {
+    // Fire and maintenance do not power the line. The motor already
+    // includes the damage term and its last fraction of a turn on a stop.
+    const a = typeof motor === 'number' ? motor : motor?.activity ?? (open ? duty : 0);
+    if (b.key === 'farm' && b.lines?.length) {
+      for (const { recipe } of b.lines) {
+        const part = typeof motor === 'object' ? motor.lines?.[recipe] : undefined;
+        const level = part?.activity ?? foodDemand(b, recipe, a);
+        const pitch = recipe === 'food_1' ? .82 : recipe === 'food_2' ? .86 : .9;
+        sources.push({ ...at, id: b.id + '.' + recipe, clip: 'farm',
+          power: .88 * level, rate: pitch + .16 * level, motor: level });
+      }
+    } else if (b.key === 'mine' && b.recipe === GENERIC_MINE.recipe) {
+      sources.push(
+        { ...at, id: b.id, clip: 'mine', power: .88 * a * .8, rate: .74 + .13 * a, motor: a },
+        { ...at, id: b.id + '.sorter', clip: 'workshop', power: .88 * a * .6, rate: .96 + .18 * a, motor: a },
+      );
+    } else sources.push({ ...at, id: b.id, clip: b.key, power: .88 * a, rate: .86 + .16 * a, motor: a });
   } else sources.push({ ...at, id: b.id, clip: b.key, power, rate: 0.86 + 0.16 * duty });
   if (health?.hot)
     sources.push({ ...service, id: b.id + '.fire', clip: 'fire', power: Math.sqrt(health.hot) * 0.86 });
@@ -100,7 +110,7 @@ export function localIndustry(
   selectedId: string | null,
   ms: number,
   scale: number,
-  motor?: (id: string) => number | undefined,
+  motor?: (id: string) => number | DriveFrame | undefined,
 ) {
   const sources: Emission[] = [];
   let working = world.machining?.some((o) => o.status === 'running') ?? false;

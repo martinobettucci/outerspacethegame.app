@@ -1,9 +1,10 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/DAT.md §14.165 -->
 # What moves when a building works
 
 O1.91 · Study for review · [Rule](DESIGN_SYSTEM_APP.md#14143--what-works-moves-and-is-heard-o190-to-o193) · [Levels](VARIANTS.md) · [Rooms](INTERIORS.md)
 
-**Scope.** The entries marked **Today** describe the working parts and the clips that play with them. Every instruction, job for a person, path, change, limit and timing below is a **proposal [TUNE]** unless marked as existing. Sheets 01, 30 and 31 describe working drives and await picture and sound review. Sheets 02–29 await review and implementation. No picture or sound is certified here. Inspection means the large model with a machine in front. A visit inside is a separate view.
+**Scope.** The entries marked **Today** describe the working parts and the clips that play with them. Every instruction, job for a person, path, change, limit and timing below is a **proposal [TUNE]** unless marked as existing. The water plant (01), mine (02), farm (03), solar table (30) and wind turbine (31) have working drives. The first water visits have been reviewed. The new mine and farm visits and a repeat of water with the shared changes await picture and sound review. Sheets 04–29 await review and implementation. Inspection means the large model with a machine in front. A visit inside is a separate view.
 
 [Sheet index and counts](#coverage) · [Inspection equipment](#the-front-machines) · [Cost for 40 sites](#forty-buildings-in-view) · [Clearance checks](#acceptance-evidence-to-collect)
 
@@ -17,21 +18,21 @@ O1.91 · Study for review · [Rule](DESIGN_SYSTEM_APP.md#14143--what-works-moves
 
 ## One drive for both views
 
-**Water.** `architecture/buildingDrive.ts` holds the activity rule, clock and brake. It shares the visible clock with `architecture/skyDrive.ts`. The latter follows the sky for the solar table and for the yaw, pitch and rotation of the turbine. A process supplies its reading to the common drive. `surfaceRuntime.ts` and `worksite/workStage.ts` use the same world and building id. One frame can be read by both cameras without two advances. The current light level and `audio/locations.ts` read the same motor as the bearings. A manual hold or Reduce leaves both live. A hidden tab owes no turns when it comes back.
+**Water, mines and farms.** `architecture/buildingDrive.ts` holds the activity rule, clock and brake. It shares the visible clock with `architecture/skyDrive.ts`. The latter follows the sky for the solar table and for the yaw, pitch and rotation of the turbine. A process supplies its reading to the common drive. `surfaceRuntime.ts` and `worksite/workStage.ts` use the same world and building id. One frame can be read by both cameras without two advances. The current light level and `audio/locations.ts` read the same motor as the bearings. A manual hold or Reduce leaves both live. A hidden tab owes no turns when it comes back.
 
-**Activity.** `siteActivity.ts` rejects a sealed world. Works use a running order or completion time and population. Homes use the square root of occupancy. Industry uses the square root of effective batches divided by nominal batches, capped at one, with staff and run setting gates. The water line also stops for repair, abandonment, zero integrity, no population or no inputs. Multiply by remaining integrity once. The construction crew and an order at the same host have their own activity. On other lines a machining order can still raise activity to one. The generators read their fraction of peak output directly. Other services use staffing times planet efficiency. Street traffic rounds live load to eighths.
+**Activity.** `siteActivity.ts` rejects a sealed world. Works use a running order or completion time and population. Homes use the square root of occupancy. Industry uses the square root of effective batches divided by nominal batches, capped at one, with staff and run setting gates. Each of these drives also stops for repair, abandonment, zero integrity, no population or no inputs. Multiply by remaining integrity once. The construction crew and an order at the same host have their own activity. On other lines a machining order can still raise activity to one. The generators read their fraction of peak output directly. Other services use staffing times planet efficiency. Street traffic rounds live load to eighths.
 
-**Phase.** At water use `seedOf` on world, process and building id. Assign the nearest free twelfth of a turn in id order, excluding all eight neighbours. Keep each surviving motor through polls, a new angle, a change of recipe or a new level. Integrate visible seconds times the eased activity A. Start from the speed already reached and follow [ANIMATION §21](ANIMATION.md#21-the-water-plant-o191). The spring returns the probe and coupling on a stop. A lower production rate takes longer to make the stroke and reaches the same end stops.
+**Phase.** For the served drives use `seedOf` on world, process and building id. Assign the nearest free twelfth of a turn in id order, excluding all eight neighbours. Keep each surviving motor through polls, a new angle, a change of recipe or a new level. Integrate visible seconds times the eased activity A. Start from the speed already reached and follow [ANIMATION §21](ANIMATION.md#21-the-water-plant-o191). The spring returns the probe and coupling on a stop. A lower production rate takes longer to make the stroke and reaches the same end stops.
 
-**Other lines.** `colonyModels.ts` gives the generic mine a separator, the three gases a well, dry extractions a pit and crops to the farm. The three common pivots in `architecture/index.ts` use an offset and a yes/no gate. Outside the water and sky drives, many tools remain welded into their building. Inspection puts the full building behind a separate machine. The common yard, exhaust and project effects are listed below.
+**Other lines.** The common pivots in `architecture/index.ts` use an offset and a yes/no gate. Outside the water, extraction, food and sky drives, many tools remain welded into their building. Inspection puts the full building behind a separate machine. The common yard, exhaust and project effects are listed below.
 
 **Proposal for the remaining sheets.** Resolve one activity in [0,1] per process before drawing either view or requesting sound. Use actual per-line output where available. A staffed service can keep watch with no order. A delivery, launch, patient trip, stock change or contact needs evidence visible to this player. Without it, hold that action and show only the authorised service. Never infer a local tank quantity from a planet total. Offset identical tools by their index divided by count. Linked hands, hook, rope and cargo share one clock. Real events start at their real time. Never stagger a landing.
 
 ### What the selected recipe changes
 
-**Today.** The placed dispatch in `colonyModels.ts` passes the resource to the two mine plans, the crop list to the farm and the recipe to water. The dry pit chooses tones from the mineral and the well chooses the gas colour. The crop list carries a work flag per food. Inspection passes the recipe to the factory. Water fits the extra return bend only for heavy water, on the plot and in the cutaway. The survey includes that same pipe.
+**Today.** The dispatch in `colonyModels.ts` and `worksite/site.ts` gives both views the mineral cut, the gas neck, the automatic separator or the ordered beds of a farm. Each food has its own bearing. The fitted list determines the geometry, the delivered rate of each food determines its motion, light and voice. Water fits the extra return bend only for heavy water, on the plot and in the cutaway. The survey includes that same pipe.
 
-**Proposal for all levels.** Pass the visible recipe and level through both builds. Keep the tool socket and change the working end. The dry pit carries a different cut and grain for each load. Give hydrogen a single trap neck, oxygen a forked head and deuterium a return coil. Use a deeper casting bed for heavy steel. Give Ignis, Glace, Virid and Nox visibly different crystal cuts in extraction and in both cell plants, with four outlet seats for Nox. Give the three medicines a field pack, clinical vial or sealed cartridge at the dose lock. On the farm keep each crop on its assigned conveyor when its neighbours stop. Withdraw unfinished loads from view behind a closed guard during a change of recipe. Keep the old product off the new line. These shapes illustrate the recipe without changing its cost or output.
+**Proposal for all levels.** Pass the visible recipe and level through both builds. Keep the tool socket and change the working end. Use a deeper casting bed for heavy steel. Give Ignis, Glace, Virid and Nox visibly different crystal cuts in extraction and in both cell plants, with four outlet seats for Nox. Give the three medicines a field pack, clinical vial or sealed cartridge at the dose lock. Withdraw unfinished loads from view behind a closed guard during a change of recipe. Keep the old product off the new line. These shapes illustrate the recipe without changing its cost or output.
 
 ### Motion families and stops [TUNE]
 
@@ -57,9 +58,9 @@ At rest the table gives the cold pose. A sudden stop holds the last safe pose in
 |---|---|---|---|---|
 | `colonyModels.ts:43–64` pad, steps, corner blocks and lamps | 1 mark | 2 marks | 3 marks | Fixed foundation and level count. Separate low safety marks from working lights. |
 | `colonyModels.ts:66–127` shelter, plates, service pipe and rings, hot shields, cold caps and ice, poison filters or temperate posts | fitted | fitted | fitted | Fixed protection. Light the service heads with A. Do not spin a filter casing. |
-| `surfaceSignals.ts:79–143` utilitySignals, two glows and conditional welding glow | present | present | present | Light at the cited anchors. Tie welding to the last joint. Remove idle process glow. Water and the two sky machines turn off their working lamps. Other idle batches retain 30% of base. |
+| `surfaceSignals.ts` utilitySignals, process lights and welding | present | present | present | Light one marker on the foundation of a mine or farm and two on the water station. Tie welding to the last joint. Remove idle process glow. Water, mines, farms and the two sky machines turn off their working lamps. Other idle batches retain 30% of base. |
 | `dressCondition.ts:22–94` dressCondition, scorched shell, debris, fire, crew, emergency rig and steam leak | on damage | on damage | on damage | Keep the shell fixed. Follow actual incident heat and repair progress at the hatch. Keep the nozzle aligned with the fire. |
-| `workYards.ts:81–134,242–310` workYards, buildGantry and poseGantry | industry | industry | industry | Water reserves the strip for the draw-off. Elsewhere a separate front rack at Z 0.425 carries a trolley along X, sprung jaws, lamp and two cases. Keep its existing grip and 0.05 lift only for matching freight. Reserve the strip or replace this pass with the sheet's handler. |
+| `workYards.ts:81–134,242–310` workYards, buildGantry and poseGantry | industry | industry | industry | Water, mines and farms reserve the strip for their own receivers. Elsewhere a separate front rack at Z 0.425 carries a trolley along X, sprung jaws, lamp and two cases. Keep its existing grip and 0.05 lift only for matching freight. Reserve the strip or replace this pass with the sheet's handler. |
 | `parcelLayout.ts:8–46,49–67` boardPlan and placeParcel | lot or pier | same | same | Fixed ground. A null tile goes on a pier at Y 0.22 and scale 0.78 with pilings or a collar. Apply that transform once. |
 
 The support under an orbital site stays separate. Today `orbitalPlatform.ts:105–157,200–214` builds the spur and collar and ticks the quays, collector, radiator, drive and deck. The inspection passes local load and zero drive demand (`worksite/workStage.ts:311–318,370`). Keep these on the platform clock. O1.93 covers the artificial world itself.
@@ -71,7 +72,7 @@ The support under an orbital site stays separate. Today `orbitalPlatform.ts:105�
 | Builders and levels | Existing path and driver | Proposal |
 |---|---|---|
 | `workYards.ts:40–115,117–135,257–291` step, choreograph and poseGantry, L1–L3 | Stations X −0.2, 0, 0.2. Lower in 0.9 s, grip in 0.5 s, lift in 1.4 s, haul in 1.5 s per interval, set in 1.3 s, release in 0.4 s, rise in 0.8 s and return in 0.95 s per interval. Speed varies with load and seed. | Reuse the carriage clock and tie the two jaws to the crate width. Give an arriving cart the clear bay only. Stop with the line. |
-| `workingPorts.ts:15–51` outletPositions and portService, `stacks.ts:36–72,131–178` stacks | Smelter and gas mine use one outlet per level. Refinery has a hot outlet at L3 only. Smoke rises 0.18–0.46 in about 4.5–6 s, steam in 6.5–9 s. Hot throats throw embers over 1.7–2.6 s. Wind bends the plume. | Use these mouths once, including in inspection. Clip any local plume before the boundary. Keep the shorter steam rule for small new bleeds. |
+| `workingPorts.ts:15–51` outletPositions and portService, `stacks.ts:36–72,131–178` stacks | The smelter uses one outlet per level. Gas wells on reserved strips carry their own relief. Refinery has a hot outlet at L3 only. Smoke rises 0.18–0.46 in about 4.5–6 s, steam in 6.5–9 s. Hot throats throw embers over 1.7–2.6 s. Wind bends the plume. | Use these mouths once, including in inspection. Clip any local plume before the boundary. Keep the shorter steam rule for small new bleeds. |
 | `emergencyRig.ts:345–397,438–534,578–589,718–783,822–864` buildTrucks, buildWorker, buildArms, buildBoom, buildHook, buildRobot, buildTurret, poseCrew, poseHoist and poseRobot, L1–L3 | Trucks stay at the incident. Workers turn and lift tools at 0.5 and 1.1 rad/s phase. Boom swings ±0.07 rad around local Z at the truck pin at 0.45 rad/s phase. Hook sways ±0.05 at 0.9. Robot patrols ±0.07 on local X at 0.35. Turret yaws on Y and pitches on Z at its socket to aim foam at a target moving ±0.05 in X and Y. | Reserve the lane before deploying. Keep the response clock through a process shutdown. Fade the stream with actual heat and park the truck arm after the crew clears. |
 | `pitCrew.ts:4,25–35,177–260` pitCrew, `aftermath.ts:95,388–399` aftermath, `dereliction.ts:126` dereliction, `steamRupture.ts:288,405,510,870,992` sampleVapour, sampleDroplet, sampleSpark, buildPipes and createSteamRupture, L1–L3 | Two repair workers alternate over 36 s, rising on Y toward 0.16 + 0.58 times repair fraction with up to 0.05 variation, swapping sides after welding. Flame, debris and the broken pipe at (−0.25,0.062,0.265) before heading rotation follow heat or repair (`dressCondition.ts:66–94`). | Keep broken pipe and wreck fixed. Follow the existing particle paths while hot. Give each repair tool a contact point on the actual damaged face. Freeze the response too under Reduce. |
 
@@ -102,9 +103,9 @@ A rail coordinate of 0.93 times 0.52 gives 0.4836 before rotation. This is a rea
 
 ### Sound for every row
 
-**Today.** The two figures on each sheet are the recording's integrated loudness and peak from `LOOP_LOUDNESS` (`audio.ts:209–240`), before mixing. `game/packages/client/src/audio/locations.ts:54–126` siteVoices and localIndustry place the building by id, reduce power with severity and add fire, repair or building work separately. `worksite/microphone.ts:10–35` monitorMix places process and emergency at the machine and house respectively. See [AUDIO_PLAN §§9 and 14](AUDIO_PLAN.md#14-a-working-place-is-heard-o190).
+**Today.** The two figures on each sheet are the recording's integrated loudness and peak from `LOOP_LOUDNESS` (`audio.ts`), before mixing. `game/packages/client/src/audio/locations.ts` siteVoices and localIndustry place the building by id and each food by its own suffix, follow the brake of the drive where fitted, reduce power with damage and add fire, repair or building work separately. `worksite/microphone.ts:10–35` monitorMix places process and emergency at the machine and house respectively. See [AUDIO_PLAN §§9 and 14](AUDIO_PLAN.md#14-a-working-place-is-heard-o190).
 
-**Proposal.** Use one site loop for the whole chain. Start with the first authorised drive, follow A and fall to silence with the last brake within about 1.5 s. Preserve the sample offset on polls. Project each id separately, favour focus among at most eight local voices and let the city dominate at distance. Keep Machines independent of Ambience, respect mute and background suspension. A stopped line has no residual motor. Fire, repair and construction follow their own readings. Compare near and far against score and nature at default settings in both views. Keep the distance and pan rules of [AUDIO_PLAN §9.1](AUDIO_PLAN.md#91-listening-model) and the near gain of §14.1. Use distinct starts for duplicate loops. The existing trim aims at −21.5 LUFS with a +1 dBFS peak bound before final limiting (`audio.ts:264–272`). The clip figures alone do not prove audibility.
+**Proposal for the remaining sheets.** Use one site loop per independent chain. Start with the first authorised drive, follow A and fall to silence with the last brake within about 1.5 s. Preserve the sample offset on polls. Project each id separately, favour focus among at most eight local voices and let the city dominate at distance. Keep Machines independent of Ambience, respect mute and background suspension. A stopped line has no residual motor. Fire, repair and construction follow their own readings. Compare near and far against score and nature at default settings in both views. Keep the distance and pan rules of [AUDIO_PLAN §9.1](AUDIO_PLAN.md#91-listening-model) and the near gain of §14.1. Use distinct starts for duplicate loops. The existing trim aims at −21.5 LUFS with a +1 dBFS peak bound before final limiting (`audio.ts:264–272`). The clip figures alone do not prove audibility.
 
 
 ## Building sheets
@@ -140,86 +141,70 @@ Crew targets 50/120/250 (`popv2.ts:304`). 10/20/40 batches a day. Follow the cho
 
 ### 02 · `mine`
 
-One deposit supplies its selected material without a recipe input (`recipes.ts:44–50`). Hydrogen, oxygen and deuterium use the well (`colonyModels.ts:130–137`, `buildings.ts:183–191`).<br>
-Crew targets 50/120/250 (`popv2.ts:302`). 10/20/40 tonnes a day. Follow extraction, then crushing or compression and loading.
+**Served · O1.91 and O1.94.** Read `BASIC_RESOURCES`, including aluminium. Nine solid loads and three gases each have three levels. A missing deposit can still give trace output. An exhausted deposit gives none. Use the actual rate, including any storage brake. Nominal capacity is 10/20/40 tonnes per day and crew targets are 50/120/250 (`production.ts`, `buildings.ts`, `popv2.ts`). The special separator below has its own rule.
 
-**Today · `mine.ts` · `build` at 4.** Numbers in this table refer to this file.
+**Layout decision.** A diagonal conveyor from the shaft crosses the pit rim and the proposed second incline. A cage raised through rear cross-braces cannot reach it. Put the winding gear overhead, brace the sides outside the lift and put the second run on a lower gallery. Give the service strip to a captive hauler. It receives a sample, without inventing a shipment. The operator's station is a fixed cabin. There is no separate reading for a pedestrian shift. A short drill at every level makes the source of the charge visible. Keep the extra bore and suction plant for the final level. The well vents locally on the process clock so a held view cannot emit a second street plume.
 
-| Lines and parts | L1 | L2 | L3 | Proposed action and cause |
+**Today · `mine.ts` · pit and `handoff.ts` · loading strip.** The close bench opens the guards to show the same consecutive strokes. Each charge has its own cut and grain for ore, carbon, lithium, sulfur, gold, uranium, aluminium, phosphor or silicon.
+
+| Group | L1 | L2 | L3 | Anchor, motion and cause |
 |---|---|---|---|---|
-| 5–19 minerals and tones, 20–24 mix, 28–39 flight, 112–146 terraces, stairs and shaft | yes | yes | yes | Fixed excavation and access. Keep ore, carbon, silicon, gold, uranium, sulfur, lithium and phosphor distinct on the load. |
-| 147–180 shear, headframe, ropes and cage | yes | yes | yes | Keep legs braced. Lift cage +Y from its floor stop by 0.09 in 8 s, shortening cable by the same amount. |
-| 25–27 wheel, 181–187 winch and motor | yes | yes | yes | Turn flanges and drum on X through (−0.14,0.174,0.304) at cable speed / 0.045 rad/s. Gearbox and bearings stay bolted. |
-| 40–75 conveyor, 189–195 two inclined runs, idlers and ore | yes | yes | yes | Belt along each p to q. Feed +X uphill first in the material path, then −Z uphill to storage. Trestles take the load. |
-| 76–87 crusher, 191,205 side flywheels, throat and lights | 1 | 2 | 2 | Turn about X through each side hub at 24 rpm. Sink the charge 0.012 along −Y per bite every 2.5 s. Fixed jaw housing guards it. |
-| 88–110 hopper, 195,208 shell, rocks and chute | 1 | 2 | 2 | Fill from the cone neck to rim. Slide outlet 0.025 on X in 2 s only over a truck. Hold legs, bands and spout. |
-| 197–202 cabin | yes | yes | yes | Fixed sight line. Light the panel with belt load. |
-| 203–224 rim plates and glazed control deck | · | yes | yes | Fixed protection. Light the second line on diversion. |
-| 226–252 canopy, floodlights, comms, drill and dust bottles | · | · | yes | Fixed shelter and receivers. Turn bit about its beam at 36 rpm, feed 0.008 along it in 4 s. Trace suction to bottles during cutting. Light the head. |
+| Benches, access and headframe | yes | yes | yes | Fixed around the shaft. Keep the opening and the front loading lane free. |
+| Bore and dust | 1 | 1 | 2 | Turn around the upright spindle and feed to the exposed seam. Dust rises only on contact. |
+| Cage, drum, rope and sheave | yes | yes | yes | Raise on Y. Shorten the fall by the same distance. Turn both X axles by travel divided by working radius. Brake the suspended skip in place. |
+| High belt and lower delivery | yes | yes | yes | Bring the high belt flush with the raised skip. Cross on X over the first bed, then run towards the hoppers on Z. The return is below each working strand. Drive the end rollers at belt speed. |
+| Crusher and first hopper | yes | yes | yes | Roll at the throat, direct crushed material into the receiving cone. The hopper, its stays and its guards never turn. |
+| Slide and truck | yes | yes | yes | Roll along X to the outlet, wait for the discharge, seal before returning under the shelter. Seat each tyre on the rail and connect its hub to the chassis. Turn tyres by distance over radius. Shut the falling stream when the drive stops and keep the load on its bed. |
+| Second delivery and hopper | · | yes | yes | Split the stream into two lower runs. The truck serves one outlet at a time. |
+| Second drill, extraction and shelter | · | · | yes | Separate bearing at the second face. Draw the dust to fixed collectors while cutting. |
 
-**Today · `gasworks.ts` · `build` at 4.** Numbers in this table refer to this file.
+**Today · `gasworks.ts` · cold traps and `handoff.ts` · bottle carrier.** The close machine exposes the piston, cooling blades, intake and coupling.
 
-| Lines and parts | L1 | L2 | L3 | Proposed action and cause |
+| Group | L1 | L2 | L3 | Anchor, motion and cause |
 |---|---|---|---|---|
-| 7–35 gas colour, polar, pipe and wheel, 103–117 supply and crossover | yes | yes | yes | Turn valves on outward stems at the cited hubs as pressure rises. Flow through the fixed pipe to both tanks. |
-| 36–74 vessel, catwalk and stack, 75–102 paired shells, pump house and exhaust | yes | yes | yes | Fixed pressure walls and access. Pump piston slides ±0.012 along X through house centre every 2.5 s. Steam above stack on compression. Light the windows. |
-| 119–148 column, catwalk, three legs, riser, second stack and wheel | · | yes | yes | Fixed pressure train. Vent the second stack on compression. Flow up riser and across to column. Open stem valve at (−0.33,0.52,0) on feed. |
-| 151–173 rear vessels, bottles, stack, exchanger and wheel | · | · | yes | Fixed heat sinks. Trace cross feed and steam at relief. Turn the outlet handwheel about its stem on bottle change. |
+| Trap, necks and transfer pipes | yes | yes | yes | Fixed hydrogen neck, forked oxygen head or deuterium return. Trace the flow in a narrow sight window. No local gauge of stock is available. |
+| Compressor and stack | 1 | 1 | 2 | Drive a piston along its guides and turn a cooling rotor on its own axle. Pulse the relief above the actual stack mouth with compression. Leave the housing still. |
+| Bottle carrier | yes | yes | yes | Brake under the outlet. Lower the coupling onto its seat, light the flow window only while seated. Raise before departure. |
+| High cold leg and extra stack | · | yes | yes | Flow rises to the head of the fixed column, above its access gallery. |
+| Exchanger and last stack | · | · | yes | Feed the finned return and second compressor. Only a short flare and vapour move above the fixed mouth. |
 
-**Smallest change.** Split cage, cable and wheels. Add a covered return under each belt and a slide at the hopper throat. Give the well a moving piston inside a cut window. Show the selected mineral on the chain or the named gas at the trap.
+**Timing at full demand.** All three levels use the same stops. The drill makes 36 turns a minute, feeds 0.036 and cuts during seconds 1–2 and 9–10 of the 16 s cycle. The skip lifts 0.22 in seconds 2–5. It holds until 6.8 and returns by 9.8. The stone and the high belt advance 0.368 together from 5 to 7.5. The crusher turns once in 2.5 s. The lower belt carries the fines 0.15 from 8 to 9.4. The next 16 s use the other outlet where fitted.
 
-**Inspection today** · oreConveyor / ionWell (`worksite/site.ts:58,79–84`, all levels). **Inspection proposal** · Pit chain and jaws or gas trap and piston → second hopper and diverter or raised cold leg → drill feed or finned return with second compressor.
+The compressor strokes 0.062 on X in 2.5 s, the second in opposition. Cooling turns at 72 rpm. The pressure needle, flame and exhaust follow the stroke. The carrier runs from X −0.245 to 0.145 or 0.325 in seconds 3–8. While the wheels stand, the slide moves 0.039, or the gas coupling descends 0.032. Full opening or contact lasts from 9.3 to 11. The mouth is clear by 11.8. The truck returns in seconds 12–15.5. Stop a transfer by fading the flow with the brake, keeping the charge on its support.
 
-**People and traffic.** A winch operator watches the cage from the cabin. Haulers reverse under the chute. A gas technician reads the gauge before a bottle cart couples. **Existing loop** · `ambience/mine` (-21.2 LUFS, -5.6 dBFS peak, `audio.ts:225`).
+**Generic mine, L3 only (O5.34).** `genericMine.ts` and `traceSeparator.ts` share one vertical bearing. The distributor, downpipe, vanes, lamps and counterweight turn together over twelve fixed mouths. Light the flow at radius 0.322 across the gap from Y 0.3435 to 0.38, only within 0.045 radian of the matching mouth. The 7.5 s turn at 24 T/day illustrates the simultaneous flows. It never debits a deposit. Use the square root of the actual fraction and the common brake even without a crew. The conversion shows the separator in place of the old concession and the front machine arrives locked at semi.
+
+**Inspection** · `extractionStation.ts` and `traceSeparator.ts`. The plot and the machine read the same phase. **Existing loops** · `ambience/mine` (−21.2 LUFS, −5.6 dBFS peak) on pits and wells. The sorter pairs it at a lower pitch with `ambience/workshop` (−21.6 LUFS, −10.1 dBFS peak). There are no separate recordings for boring, cable, jaw, relief, coupling, discharge or tyres.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
-| Cage braked, valves shut | Clear pit and pump house | Depleted face stops both feeds | Latch hoist or isolate bottle | Empty shaft or vessel feet | Parked cage or fixed pressure needle |
-
-#### Generic mine, level 3 only (O5.34)
-
-A fixed plinth supports a circular sorter. Twelve separate bins surround
-the feed tower. The visible vanes and distributor turn as one about its
-vertical bearing, above the bins. A counterweight balances the projecting
-arm. In the large view, charge the centre of a guarded carousel and spread
-material round the rim. Keep the receiving bins and feet fixed. Show the
-opening between the head and the bins from the side. One revolution is
-illustrative. There is no thirteenth outlet and no change of product.
-
-Give the two views the same cause of motion. At 24 T/day the shaft turns
-at full speed. Below that use the square root of the actual fraction for
-the drive and operating lights. At zero freeze the machinery and turn off
-its lamps and local loops. Reduced motion holds the geometry. The works
-use their own progress and sound. At the semi-finished stage the front
-machine is present but locked. Check the twelve clearances, all stages,
-total geometry and draw counts before accepting the two views.
+| Brake the cargo and outlet together | Stop except the automatic sorter | Dry deposit or full store stops the line | Slow once with integrity, lock during repair | No powered tool | Hold the pose and keep live lamps and sound |
 
 ### 03 · `farm`
 
-Each food takes one carbon and one water plus one phosphor for staples, sulfur for preserved food or silicon for cultured meals (`recipes.ts:82–99`, `buildings.ts:192–200`).<br>
-Crew targets 50/120/250 (`popv2.ts:303`). 10/20/40 nominal batches a day. Follow each of up to 1/2/3 food lines separately (`crops.ts:14–21`).
+**Served · O1.91 and O1.94.** Each batch uses carbon and water with phosphor for staples, sulfur for preserved food or silicon for cultured meals (`recipes.ts`). Crew targets are 50/120/250. The farm shares 10/20/40 nominal batches per day between up to 1/2/3 lines. Follow each fitted food's own rate, including when a different food lacks an input.
 
-**Today · `farm.ts` · `build` at 8.** Numbers in this table refer to this file.
+**Layout decision.** A single wet cascade would cross a stopped bed. Give each food a branch and a visible route of its own. The high edge of a flap needs a free bay between ribs. Place shutters in front of their rails and keep both below the terrace. Time them from the same stroke so a brake cannot lower a shutter onto a tray. Keep the growing handoff on its rail. No worker or road delivery is inferred. The open bench exposes the feeds, terraces and tray pockets with their working ends.
 
-| Lines and parts | L1 | L2 | L3 | Proposed action and cause |
+**Today · `farm.ts`.** Both views allocate the four open rows in order. With one food it takes all four, with two they take two each, with three the first takes two. A refit leaves its neighbours running.
+
+| Group | L1 | L2 | L3 | Anchor, motion and cause |
 |---|---|---|---|---|
-| 30–60 plant, grow and light, 142–146,148–191 beds | yes | yes | yes | Swing grain and fruit together with stems about Z at each foot ±3° in 4 s under circulating air. Fixed culture vats show a rising flow band. Light each live row. |
-| 61–126 vault, 141,178–198 ribs, end discs, raised side and nursery | 1 vault | 2 vaults | 2 vaults | Fixed pressure glazing and bracing. Light the occupied ends, including the covered wing from L2. |
-| 94–105 vault, raised vent flap | yes | yes | yes | Swing the flap ±6° around the long upper edge at step, on X for the main vault and Z for a cross vault, in 8 s under warm air. |
-| 128–140 podium, three hatches, balcony and main | yes | yes | yes | Fixed walls and rail. Lift the dark shutter 0.045 on Y in 2 s at each active handoff. Light only the corresponding hatch. |
-| 148–177 four terraces, troughs and descending ducts | yes | yes | yes | Fixed beds. Flow along X across each bed then down to the next wet row. |
-| 192–198 grow light and irrigation branch | · | yes | yes | Light during the second bed's work and flow to that wing. |
-| 199–227 tower pair, service gantry and navigation lamps | · | · | yes | Keep towers and access bridge rigid. Fill from the tank bottoms and chase each dose down the feed. Light the service landing. |
+| Grain, fruit and culture | yes | yes | yes | Rock the ears and the fruit around their roots in the circulating air. Trace the wet window of a stationary vat. |
+| Vault and frame | yes | yes | yes | Glazing, end walls, ribs and pipes stay fixed above the crop. |
+| Ridge vent | yes | yes | yes | Turn about the ridge on its hinges, clear of the end ribs. Follow the food under it. |
+| Ducts, lights and open rows | 4 | 4 | 4 | Feed each active row along X. Each food owns its light and wet band. Leave stopped plants visible. |
+| Shutters and trays | up to 1 | up to 2 | up to 3 | Raise the shutter on Y, deliver the matching tray along Z, withdraw it and shut the bay. No passage through a closed hatch. |
+| Nursery return | · | yes | yes | Fixed wing, wet return to the second food or the first when alone. |
+| High dosing plant | · | · | yes | Two fixed vessels, bridge and narrow flow windows. No fictitious tank fill. |
 
-**Smallest change.** Keep the crop key on each bed. Free the three shutters and give each gutter a thin wet strip. Separate the vat meniscus from the shell.
+**Timing at full demand.** The vent swings from zero to 0.48 radian and back in 8 s. The stems swing by 0.083 radian in either direction over 4 s. The shutter rises 0.092 in seconds 1–3. The tray travels 0.196 in seconds 3.5–7, rests until 9 and returns by 12.5. The shutter descends in seconds 13–15. Each fitted food reads its own 16 s cycle. Its speed is the site speed times the square root of that food’s share of delivered batches. Zero share brakes the line even if site output holds steady.
 
-**Inspection today** · glassOrchard (`worksite/site.ts:49,79–84`, all levels). **Inspection proposal** · Grain, fruit or culture tray with its own feed shoe → independent nursery return and second feed shoe → third tray path with its own dosing head.
-
-**People and traffic.** A grower checks wet roots at the balcony. A small cart collects the matching tray only when the corresponding hatch opens. **Existing loop** · `ambience/farm` (-21.2 LUFS, -10.4 dBFS peak, `audio.ts:220`).
+**Inspection** · `extractionStation.ts`. The cutaway keeps a separate path and a touch target for each food. **Existing loop** · `ambience/farm` (−21.2 LUFS, −10.4 dBFS peak) at the output of each fitted line. The pitch identifies the food. See [AUDIO_PLAN §14.2](AUDIO_PLAN.md#142-what-sounds-and-where). Separate wet feed, crop conveyor, dosing, vent and shutter sounds are missing.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
-| Hatches closed | No picker or cart | Dry affected bed only | Blank broken row | Empty vaults without crops | Still plants, steady line markers |
+| Tray braked on its rail | All lines off | Dark, quiet affected row only | Common loss once | Front braked, dry survey | Hold plants and trays, keep live lights and sound |
 
 ### 04 · `smelter`
 
@@ -962,7 +947,7 @@ The wind of the world turns the head and drives the blades. Crew targets 0/0/0. 
 
 ## The front machines
 
-**Today.** The key on each sheet selects the equipment. The factory takes the seed, crops, level, climate and recipe (`worksite/site.ts`, `worksite/equipment.ts`). Sheets 02–29 still share the same front machine across levels, except the generic mine, which exists at L3 only with its own separator. Sheets 01, 30 and 31 have separate equipment by level. Water uses the recipe to fit the return bend. The house stands at (−0.48,0.061,0). The front tools use **Z up**. Keep the local pivots below. After each tool's own transform, `dockMachine` maps (x,y,z) to (0.56 + 0.88x, 0.078 + 0.88z, −0.88y) once. Preserve the metal masks and the original joints (`worksite/mount.ts:13–83`, `worksite/workStage.ts:239–276,303–318,350–370`). The pads, rubber isolators, rails, posts, crossings, power bus and coolant runs in `worksite/serviceYard.ts:9–96` stay fixed to support and connect the machine. Water lights the berth with its motor. A two-second chase along the bus and an indication on the common coolant pipe await the work on the shared yard.
+**Today.** The key on each sheet selects the equipment. The factory takes the seed, crops, level, climate and recipe (`worksite/site.ts`, `worksite/equipment.ts`). Sheets 04–29 still share the same front machine across levels. Sheets 01–03, 30 and 31 have separate equipment by level. The recipe fits a water bend, a mineral cut, a gas neck, a separator or the installed crops. The house stands at (−0.48,0.061,0). The front tools use **Z up**. Keep the local pivots below. After each tool's own transform, `dockMachine` maps (x,y,z) to (0.56 + 0.88x, 0.078 + 0.88z, −0.88y) once. Preserve the metal masks and the original joints (`worksite/mount.ts:13–83`, `worksite/workStage.ts:239–276,303–318,350–370`). The pads, rubber isolators, rails, posts, crossings, power bus and coolant runs in `worksite/serviceYard.ts:9–96` stay fixed to support and connect the machine. Each served process lights the berth with its motor. A two-second chase along the bus and an indication on the common coolant pipe await the work on the shared yard.
 
 **Proposal for all levels.** Keep the following full-load paths and speeds where the process fits. Apply the sheet's cause and six stops. Launch and brake the whole linkage together on its retained clock. A crane carrying a load locks in place within 1.2 s. A light mechanism brakes within 0.8 s. Quench spray and process light with the motor. Never let a whole cycle run on after loss of power. Check these transitions explicitly. For example, the current yard can finish at half speed and the assembly line can keep processing under Reduce (`yardTrolley.ts:3–16`, `assemblerLine.ts:2–14`). Reduce holds every joint in the proposal.
 
@@ -983,10 +968,11 @@ In these tables the file in the first column covers both cells. Numbers next to 
 |---|---|
 | `waterStation.ts` · Fixed pump jackets, supports, guides and cutaway channel. | Sample and cool on the plot clock. Add a second reciprocating pump and then a metering loop. See [sheet 01](#01--waterworks). |
 | `supplySilo.ts` · buildTank 326, buildPump 449, buildPlumbing 472, buildSamplerAndLamp 551. Pressure walls, foundations and pipe runs hold the liquid. | buildBeam 602, buildCrank 628, buildCage 639, createSupplySilo 660, lines 50–60, 82–110, 821–881. Crank on Y at (0.02,−0.31,0.17), throw 0.045 at 2.2 rad/s. Paired links rock the beam on Y at (0.17,−0.31,0.42). The bridle lifts the rod vertically. Opposed check arms swing up to 0.8 rad with the stroke. Shutter swings 1.75 rad about Y at the sampler hinge on stroke three of four. Beads rise one pitch per stroke from Z 0.435 to 0.825. This glass shows flow only (lines 2–13). The lamp cage shakes up to 0.015 rad on X and 0.002 on Y with the pump. |
-| `oreConveyor.ts` · buildConveyor 317, buildCrusher 399, buildServices 493. Fixed truss, guarded throat and service pipes keep feed aligned. | trackPose 137, buildSlat 616, buildSprocket 625, buildRoller 636, buildRock 675, createOreConveyor 692, lines 2–13, 50–80, 937–959. Slats take rock up the +X incline at 0.14 units/s and return below. Sprockets turn on Y at belt speed divided by track radius. Crusher rolls counter-turn about Y at X 0.265 ± 0.084 and Z 0.4 at 13 × 0.14 = 1.82 rad/s. Stones tip at the head and fall into the nip in 0.32 s. Dust clears in 0.5 s. |
+| `extractionStation.ts` · Pit, headframe, winding gear and covered receiver. | See §02 for the drill, skip, two conveyors, jaw, hopper and truck. |
+| `oreConveyor.ts` · Crystal only · buildConveyor 317, buildCrusher 399, buildServices 493. Fixed truss, guarded throat and service pipes keep feed aligned. | trackPose 137, buildSlat 616, buildSprocket 625, buildRoller 636, buildRock 675, createOreConveyor 692, lines 2–13, 50–80, 937–959. Slats take rock up the +X incline at 0.14 units/s and return below. Sprockets turn on Y at belt speed divided by track radius. Crusher rolls counter-turn about Y at X 0.265 ± 0.084 and Z 0.4 at 13 × 0.14 = 1.82 rad/s. Stones tip at the head and fall into the nip in 0.32 s. Dust clears in 0.5 s. |
 | `traceSeparator.ts` · Fixed bins, feed pipes, collars, rail and catches. See §02. | `architecture/genericMine.ts` · Distributor, vanes, discharge and counterweight on one vertical bearing. A full turn takes 7.5 s at full flow. The lamps follow the same drive. |
-| `ionWell.ts` · addColdTrap 293, addRailing 395, addFrameAndGallery 431, addCompressor 489, addHeatExchanger 610, addSeparatorTower 650 and addProcessLines 756. Cold walls, walkways and exchanger stay sealed around the gas. | buildRotor 573, buildSeparator 726, createPuff 863, createIonWell 880, lines 50–69, 863–878, 927–997. Rotor about X through (−0.17,−0.25,0.235) at 5.2 rad/s. Separator rises 0.46 on Z from (0.30,0.23,0.215) with phase advancing at 0.9 rad/s. Cold vapour falls from each vent to its lower stop in about 3.8–6.4 s. |
-| `glassOrchard.ts` · buildBase 346, buildSteel 368, buildMachinery 405, buildRoof 427, buildMembrane 468, buildLamps 502. Fixed racks, roof and lamps protect the crops. | sampleLoop 322, loopPath 333, buildTray 518, spindle 573, buildGantry 585, buildHead 606, createGlassOrchard 619, lines 89–122, 740–804. Eleven trays per loop stay upright around four XZ paths with 0.6 straights and 0.05 bends at 0.01 units/s. Five X stations from −0.34 to 0.34, 10 s each. Head moves on Z between 0.16 and 0.5. Mist clears before travel. Trays and light follow the food lines. |
+| `extractionStation.ts` · Well, column, heat exchanger, pipes and bottle rails. | See §02 for the compressor, discharge, release and coupled truck. |
+| `extractionStation.ts` · Open vaults, terrace frames and dosing heads. | See §03 for each food, wet strip, vent, shutter and delivery tray. |
 | `retortBank.ts` · raiseSeparator 406, fitAccess 461, layPipework 490, buildCondenser 589, buildCompressor 665. Fixed columns, jackets, block and access hold pressure. | buildRotor 759, buildConrod 796, buildLens 805, createRetortBank 857, poseRow and poseVent, lines 2–10, 82–91, 1046–1120. Crank on Y at (0.06,−0.3,0.16), throw 0.035 at one turn/s. Opposed rods stroke 0.07 along X. Four relief caps lift 0.018 on Z in an eight-turn sequence with steam and heat shimmer. |
 | `deuteriumLoop.ts` · buildCore 341, buildCoil 450, buildSupply 525 and buildPort 547. Fixed shield, coils and port keep the loop closed. | buildBoom 596, buildHatch 623, createDeuteriumLoop 656, lines 65–76, 796–840. Filament makes five turns around the Z ring axis in 240 s. Boom swings ±90° about Z in 40 s. Hatches pivot 1.25 rad about local Y at their hinges in 12 s slots. Yoke probes lift 0.018 with the pass. |
 | `coolingIntake.ts` · buildHousing 214, buildSteelwork 317, buildGraphite 410. Fixed duct and feet channel air through the rotor. | buildBlade 445, buildRotor 484, buildValve 516, buildLouver 526, buildBellows 533, buildBellowsCap 542, buildLight 562, createMist 587, createCoolingIntake 658, lines 58–70, 725–775. Rotor on Z through (−0.1,0.1) at 1.6 rad/s. In 7.2 s valve turns 270° about its stem on Z and lifts 0.045. Louvres pivot 1.1 rad on Y at the slats. Bellows caps rise from Z 0.14 to 0.25. Light and mist follow intake. |
@@ -1016,7 +1002,7 @@ In these tables the file in the first column covers both cells. Numbers next to 
 
 ## Assembly and cost [TUNE]
 
-**Water.** `Atelier.mark` labels each solid and `jointSkin` keeps the moving vertices at the end of each finish. A bearing poses the original positions and normals, without accumulating round-off. An upload covers only the moving end of a changed batch. The shadow pass and picking read the same positions. A change of load keeps the rig, and a change of level or recipe replaces the geometry while keeping its motor. The survey for an upgrade includes the dry pipework and omits the operator, working lights and flowing water.
+**Water, mines and farms.** `Atelier.mark` labels each solid and `jointSkin` keeps the moving vertices at the end of each finish. On the plot, index coincident corners of a rigid moving solid only if all their attributes agree. Keep the two sides of each material seam, every fold of cloth and each bend of a sleeve. Preserve triangle order and exact attributes in the depth and colour passes. The bench uses loose corners for the final metal projection and part selection. A bearing poses the original positions and normals, without accumulating round-off. A position or normal upload covers only the moving end of a changed batch. The colour of the interleaved farm bulbs updates in one range when the share of a food changes. The shadow pass and picking read the same positions. A change of load keeps the rig, and a change of level or recipe replaces the geometry while keeping its motor. The survey for an upgrade includes the dry pipework and omits the operator, working lights and moving product.
 
 **For the remaining sheets.** Give each moving set a name before the builder welds it. Record the parent, rest transform, limits, drive, allowed contacts, attachment points, finish and construction role. A group can carry a second joint, as with the water bridge and rod. Keep the existing survey of the whole in the rest pose. Reuse the same descriptions for construction, the plot, the back of inspection and the larger tools where they match. Keep selection on the building. A changed load updates numbers in place. A new level or different recipe can change the shape. Release the old geometry and listener once.
 
@@ -1024,32 +1010,51 @@ Put rigid parts with one finish and one motion together. Pack near mechanisms in
 
 ### Forty buildings in view
 
-**Repeatable check.** `waterCost.test.ts` builds 40 healthy, supplied water plants on temperate land, all in view at the same hour. It uses ordinary water for 14 at L1, 13 at L2 and 13 at L3. Count all visible batches in one colour pass and all casters in one sun shadow. Include the utility signals and handling strip. Leave out terrain, street traffic, plot markings, selection, incidents, other picture passes and the inspection. Both screen sizes use these same batches.
+**Repeatable checks.** `waterCost.test.ts` builds 40 ordinary water plants, 14 at L1 and 13 at each higher level. `mixedCost.test.ts` builds 14 water plants alternating recipes, 13 mines (one of each resource plus the automatic sorter) and 13 farms with one, two or three lines. Cycle the levels in each family, keeping the sorter at L3. Use a temperate colony, the same hour, full supply and all lots in view. Count the visible batches in a colour pass and the casters in one sun shadow, including the utility signals, handling strip and stacks. Count the triangles of every visible instance. Exclude terrain, street traffic, plot markings, selection, incidents, other picture passes and the separate inspection. Both screen sizes use these same batches. The reference is `ccbfd717`, with working water and the earlier mine and farm.
 
-| Forty plants | Colour calls | Shadow calls | Combined | Colour triangles | Shadow triangles |
+| Forty sites | Colour calls | Shadow calls | Combined | Colour triangles | Shadow triangles |
 |---|---:|---:|---:|---:|---:|
-| Reference with crate racks | 283 | 162 | 445 | 530,364 | 499,196 |
-| Working or held at full output | 280 | 160 | 440 | 559,472 | 541,120 |
-| Stopped | 200 | 160 | 360 | 559,312 | 541,120 |
+| Water, working or held, both builds | 280 | 160 | 440 | 559,472 | 541,120 |
+| Water, stopped, both builds | 200 | 160 | 360 | 559,312 | 541,120 |
+| Mixed reference, working or held | 296 | 173 | 469 | 756,740 | 724,408 |
+| Mixed, working or held | 255 | 160 | 415 | 569,372 | 544,716 |
+| Mixed reference, stopped | 268 | 173 | 441 | 756,684 | 724,408 |
+| Mixed, stopped | 201 | 160 | 361 | 569,264 | 544,716 |
 | Wide ceiling with shared racks | 295 | 174 | 469 | — | — |
 | Phone ceiling with shared racks | 290 | 169 | 459 | — | — |
 | Wide ceiling without racks | 292 | 172 | 464 | — | — |
 | Phone ceiling without racks | 287 | 167 | 454 | — | — |
 
-Each site uses five finishes, four casting shadows, and two glows when working. The tanker occupies the strip. This saves the three common crate draws, two shadow draws and 760 instance placements. Count the matrix writes in a separate step, outside the timed interval. Subtract the racks from the full budgets of 920 placements on wide screens and 821 on phones. That leaves 160 on wide screens and 61 on phones. The line changes no object or instance matrices. It moves the vertices inside existing batches.
+The processes reserve their own loading strips. Subtract the three common crate draws, two shadow draws and 760 instance placements from the full budgets of 920 placements on wide screens and 821 on phones. That leaves 160 on wide screens and 61 on phones. Count changed object matrices and instance placements separately from timing. Moving the head of the automatic separator changes three world matrices. The other bearings move the vertices inside existing batches.
 
-The 623 moving sets include two fans, a bridge, a probe, a coupling, an operator and a needle per plot, 106 taps and 237 hinged vanes. A further 744 surface ranges carry flow, fill or cloth flex. Place fixed pieces first, then sliding parts and finally the parts that turn or bend. Positions change only in the two moving groups. Only the last group needs new normals. Across forty sites these updates mark 280 buffer ranges totalling 2,512,080 bytes per live step. This measures the data requested by the client. A graphics capture must check actual transfers.
+| Working sites | Matrix changes | Attribute ranges | Requested bytes per step |
+|---|---:|---:|---:|
+| Water reference | 0 | 280 | 2,512,080 |
+| Water | 0 | 280 | 1,803,000 |
+| Mixed reference | 499 | 98 | 884,736 |
+| Mixed | 3 | 278 | 4,934,184 |
 
-**Local CPU sample [TUNE].** Feed 35 visible steps per second, discard 80 warm-up steps and time 360 updates of drives, geometry, lamps, glows and handling. Alternate the reference and the active line in one process. Over seven runs the medians of the 50th and 95th percentiles in milliseconds are 0.022 and 0.026 for the reference, 1.676 and 2.850 for working plants, 0.0019 and 0.0021 under Reduce and 0.0023 and 0.0026 after stopping. The working median ranges from 1.39 to 1.88 ms. A steady or held line writes no new pose. The separate L3 heavy-water machine needs five colour calls, four shadow calls and 8,452 and 8,172 triangles respectively. A separate sample gives 0.014 and 0.019 ms for its update. All six visits release the machine geometry. Repeat the measurement after changing a batch, a separate glass pass or a joint.
+Water retains its 623 moving sets and 744 surface ranges. The shared assembly indexes identical corners of each rigid moving solid and gives a joint a view of its own interval within a finish. A comparison of both water recipes at each level over 61 poses gives identical attributes for 15,759,960 triangle corners in draw order. Only the turning and bending ends need new normals. The mixed colony spends more processor time and requests more attribute data to move the real mechanisms, with fewer draws and triangles. A steady held or stopped colony writes no new pose.
 
-**Still to measure.** These are counts from the assembled meshes and processor times. Measure the rendered frame time, graphics memory across visits, actual draw passes and visibility at the same camera and hour, then at normal zoom, on both screens. Include full output, zero output, construction and Reduce. For mixed colonies include the other buildings' pivots, any shared racks, the construction machines and exhaust once per non-empty batch. The finished water plant has no construction machine.
+**Local CPU sample [TUNE].** Feed 35 visible steps per second, discard 80 warm-up steps and time 360 updates of drives, geometry, lamps, glows and handling. Time the reference and the current build in the same process, reversing their order on every step. The table gives the medians over seven runs of each percentile, in milliseconds. Busy hosts vary. The middle working step ranges from 1.662 to 4.085 ms for the water reference and 1.250 to 3.322 ms for water. The water median falls in all seven pairs. The corresponding ranges for mixed sites are 0.587–1.202 and 1.759–3.968 ms.
+
+| Sites | Reference p50 | Reference p95 | Current p50 | Current p95 |
+|---|---:|---:|---:|---:|
+| Water working | 2.075 | 2.591 | 1.587 | 2.055 |
+| Water held | 0.0026 | 0.0041 | 0.0043 | 0.0068 |
+| Water stopped | 0.0036 | 0.0077 | 0.0057 | 0.0108 |
+| Mixed working | 0.733 | 0.887 | 2.192 | 2.552 |
+| Mixed held | 0.0038 | 0.0047 | 0.0181 | 0.0193 |
+| Mixed stopped | 0.0201 | 0.0294 | 0.0216 | 0.0282 |
+
+**Still to measure.** These counts come from assembled meshes, requested updates and processor timings. Measure the rendered frame time, graphics memory across visits, actual transfers and draw passes at the same camera and hour, then at normal zoom, on both screens. Include full output, zero output, construction and Reduce. For colonies with other buildings count their pivots, any shared racks, the construction machines and exhaust once per non-empty batch. Repeat after changing a batch, a separate glass pass or a joint.
 
 ## Order for review and animation
 
-**Order.** Water is first at the owner’s request. The rest is an estimate based on repeated early needs and visible traffic. No visit counts are available in this study. Compare against actual use before fixing the second group. Finish the model work of O1.81 first and review these sheets before animating. Take the inspection changes with O1.94. For each group review the three levels side by side from front, back, both sides, above and underneath, in motion and held.
+**Order.** Water is first at the owner’s request. The mine and farm open the second group. The remaining order estimates repeated early needs and visible traffic. No visit counts are available in this study. Compare against actual use before fixing the later groups. Review each remaining sheet against its finished O1.81 model and take the inspection changes with O1.94. For each group review the three levels side by side from front, back, both sides, above and underneath, in motion and held.
 
-1. **01** · Water establishes flow, two real fan axes, the travelling sample, draw-off, crew, lights and the same stop in both views.
-2. **02, 03, 12, 09, 10, 11** · The mine, food, homes, bulk store, warehouse and port show frequent work, from the first input to a visible handoff.
+1. **01 · served** · Water establishes flow, two real fan axes, the travelling sample, draw-off, crew, lights and the same stop in both views.
+2. **02 and 03 · served, review pending** · The mine and farm show the material reaching its receiver. **12, 09, 10 and 11 · waiting** · Homes, bulk store, warehouse and port follow.
 3. **04–08, 13, 14** · Smelting, crystal, both cell lines, medicine, care and trade reuse those transfers with heat, treatment and measured doses.
 4. **19–26** · Watch, probes, research, repairs, hulls and military work add nested joints and the longer orders.
 5. **15–18, 27–29** · Special districts and great projects finish the watch and the large moving envelopes.
@@ -1110,4 +1115,4 @@ Count one row for each named part or group in a placed table, once per level whe
 
 **567 populated part-by-level cells.** The 31 keys give 93 building levels. Including the gas alternative gives 32 placed tables and 96 plan readings. The sheets contain 31 crew triples, 31 loop references, 31 inspection descriptions and 186 state entries.
 
-**Today.** Six placed plans have separate pivots. Water carries its joints inside its finish batches. The 24 front mechanisms include the extra gas rig and the generic separator. Eight shared choices cover 17 buildings at L1. Sheets 02–29 still need 56 upper-level front variants ([VARIANTS](VARIANTS.md#buildings-31-types-three-levels-93-variants)). The count alone certifies no motion, clearance, sound balance or performance limit. All 31 sheets await review.
+**Today.** Six placed plans have separate pivots. Water, pits, wells and farms carry joints inside their finish batches. The 25 front mechanisms include the gas rig and the generic separator. Seven shared choices cover 15 buildings at L1. Sheets 04–29 still need 52 upper-level front variants ([VARIANTS](VARIANTS.md#buildings-31-types-three-levels-93-variants)). The count alone certifies no motion, clearance, sound balance or performance limit. The new mine and farm shapes await picture and sound review.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import { Box3, Vector3 } from 'three';
 import { paint as p } from '../atelier';
@@ -105,8 +106,8 @@ export function operator(line: WaterLine) {
   line.move('operator', { kind: 'walk' }, (joint, q) => {
     if (!q.pressure) {
       // No crew. Close the triangles on the deck in the same batch.
-      for (const { start: offset, position, rest } of joint.ranges)
-        for (let i = offset; i < offset + rest.length; i += 3) {
+      for (const { position, rest } of joint.ranges)
+        for (let i = 0; i < rest.length; i += 3) {
           position[i] = start;
           position[i+1] = deck;
           position[i+2] = front;
@@ -121,17 +122,17 @@ export function operator(line: WaterLine) {
     const stride = pose.swing * pose.side * (pose.back ? -1 : 1);
     const bob = pose.lift * .26;
     for (const piece of uniform) {
-      const { start: offset, position, normal, rest, direction, side, leg, arm, weights } = piece;
+      const { position, normal, rest, direction, side, leg, arm, weights } = piece;
       const swing = stride * side * (arm ? -1 : 1);
       const lift = leg ? bob + (pose.side === side ? pose.lift : 0) : 0;
       for (let i = 0, k = 0; i < rest.length; i += 3, k++) {
-        const x = rest[i]! + swing * weights[k]!, z = rest[i+2]!, j = offset + i;
-        position[j] = x0 + x*c + z*s;
-        position[j+1] = rest[i+1]! + lift * weights[k]! - bob;
-        position[j+2] = z0 + z*c - x*s;
+        const x = rest[i]! + swing * weights[k]!, z = rest[i+2]!;
+        position[i] = x0 + x*c + z*s;
+        position[i+1] = rest[i+1]! + lift * weights[k]! - bob;
+        position[i+2] = z0 + z*c - x*s;
         if (!arm && !leg) {
-          normal[j] = direction[i]! * c + direction[i+2]! * s;
-          normal[j+2] = direction[i+2]! * c - direction[i]! * s;
+          normal[i] = direction[i]! * c + direction[i+2]! * s;
+          normal[i+2] = direction[i+2]! * c - direction[i]! * s;
         }
       }
       if (arm || leg) foldNormals(piece);

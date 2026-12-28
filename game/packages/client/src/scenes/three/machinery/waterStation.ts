@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import { Group } from 'three';
 import { Atelier, disposeTree, paint as p, rad } from '../atelier';
@@ -102,7 +103,7 @@ export function createWaterStation(seed: number, _crops?: unknown, level = 1, cl
   line.attach(base);
   const group = new Group();
   group.name = 'water-station';
-  group.userData.waterPlant = true;
+  group.userData.poweredPlant = true;
   group.rotation.x = Math.PI / 2;
   group.add(base);
   const run = waterDrive(base)!, lamps = siteLamps(group);

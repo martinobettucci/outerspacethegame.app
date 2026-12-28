@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import { paint, rad, TAU, type Atelier as Kit, type XYZ as V } from '../atelier';
@@ -94,9 +95,9 @@ export function build(level: number, a: Kit, recipe?: string | null) {
             return Math.sin(PI * seam / 4);
           }));
         for (let j = 0; j < joint.ranges.length; j++) {
-          const { start, position, rest } = joint.ranges[j]!, seam = seams[j]!;
+          const { position, rest } = joint.ranges[j]!, seam = seams[j]!;
           for (let i = 0, k = 2; k < rest.length; i++, k += 3)
-            position[start + k] = rest[k]! + bow * seam[i]!;
+            position[k] = rest[k]! + bow * seam[i]!;
           foldNormals(joint.ranges[j]!);
         }
       }, () => {

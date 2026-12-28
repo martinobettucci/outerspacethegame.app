@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
 <!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
@@ -414,6 +415,24 @@ SQL on another fresh database per run, first at `TIME_SCALE=1`, then at
 This uses the local proof configuration with test endpoints off. It reads
 the saved settings and effective rates through the API after changing the
 crew and production rate in turn. It runs separately from the film.
+
+For the mine and farm (O1.91 and O1.94), follow the same procedure with
+`game/packages/e2e/proof/mineMoves.sql` and `mineMoves.play.ts`. Use one fresh
+local proof world per title at normal speed. The six campaign visits cover both
+languages on a wide desk, a small desk and a landscape phone. Keep the pictures,
+stereo take, MP4 and `production/levels.json`. Follow a load, a gas coupling and
+the automatic separator. Compare the three levels of each process. Stop one
+food beside two working beds, then restart it. Compare the close machines with
+music and nature on the map and in the inspection, including a held picture. The film and sound capture are shared
+with the water visit.
+
+For the API proof apply the same SQL on another fresh local proof database
+at each speed, `TIME_SCALE=1` and `TIME_SCALE=3600`. From `game/` run
+`pnpm --filter @atg/e2e exec playwright test --config playwright.mine.ts`.
+This checks saved switches, rates, crew, an exhausted deposit and a change of
+food. The client tests `productionClearance.test.ts` and `productionPick.test.ts`
+exercise real volumes and parts without a browser. `mixedCost.test.ts` measures
+forty plots under the same conditions as the water sample.
 
 For weather by telescope (O2.53), `telescopeWeather.play.ts` uses a fresh seeded proof database at `TIME_SCALE=1` with `proof/telescopeWeather.sql`. On the chart, Demo opens Meridian’s bulletin without its solar output. The neighbour sees the level requirement on Daybreak. Each of `wide telescope weather`, `small telescope weather` and `phone telescope weather` covers both languages. Direct permission checks live in `test/integration/weather.test.ts` at both clock speeds.
 

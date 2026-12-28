@@ -10,6 +10,9 @@
 
 ## [Non publié]
 
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
+- Suivez la roche jusqu’au camion, regardez le puits remplir ses bouteilles et, à la ferme, voyez et entendez chaque ligne s’arrêter ou repartir.
+
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 | docs/MANUAL_PLAN.md §10.145 -->
 - À la station de pompage, suivez l’eau du canal à la citerne et réglez l’effectif pour voir et entendre les machines s’arrêter ou repartir.
 - Vos vaisseaux font escale au moins un jour de jeu sur les mondes rencontrés en route. Si un péage reste dû, vous pouvez le régler ou faire demi-tour sans payer de péage au retour.
