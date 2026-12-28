@@ -19,13 +19,13 @@ const words = {
     planets: 'Planets', panel: 'Building settings', inspect: 'Inspect site', back: 'Return to building',
     mine: 'Generic mine', permanent: 'permanent', stages: ['Groundworks', 'Structure', 'Semi-finished'],
     machine: 'Machinery', separator: 'Rotary separator', zoomOut: 'Zoom out', run: 'Run at',
-    apply: 'Apply', saved: 'Settings applied.', stats: 'Planet stats', retool: /^Retool/,
+    apply: 'Apply', saved: 'Settings applied.', stats: 'Planet stats', retool: /^Retool/, running: 'Running',
   },
   fr: {
     planets: 'Planètes', panel: 'Réglages du bâtiment', inspect: 'Inspecter le site', back: 'Retour au bâtiment',
     mine: 'Mine générique', permanent: 'définitive', stages: ['Terrassement', 'Structure', 'Semi-fini'],
     machine: 'Machines', separator: 'Séparateur rotatif', zoomOut: 'Dézoomer', run: 'Régime',
-    apply: 'Appliquer', saved: 'Réglages appliqués.', stats: 'Bilan planétaire', retool: /^Changer d’outillage/,
+    apply: 'Appliquer', saved: 'Réglages appliqués.', stats: 'Bilan planétaire', retool: /^Changer d’outillage/, running: 'En service',
   },
 };
 
@@ -198,8 +198,11 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     await shot('05-structure');
     await expect(stage).toContainText(w.stages[2]!, { timeout: 45_000 });
     await shot('06-semi');
-    await readMachine(false, '07-before-delivery');
-    await expect(duty).toHaveAttribute('data-on', 'true', { timeout: 65_000 });
+    // A crew at work lights the site before the mine itself runs (O5.35).
+    await readMachine(true, '07-before-delivery');
+    await expect(duty).toContainText(w.stages[2]!);
+    await expect(duty).toContainText(w.running, { timeout: 65_000 });
+    await expect(duty).toHaveAttribute('data-on', 'true');
     await expect(monitor).toContainText(w.mine);
     await shot('08-running');
     await page.waitForTimeout(1300);
