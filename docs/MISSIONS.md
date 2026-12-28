@@ -25,7 +25,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/paced-rest-u/MISSION.md` | `paced-rest` (O5.29 : tous les autres travaux payés au fil de leur avancement, Rounds 77 à 79, migration 154) | lancement le 28/12 à 03:12 (charge prévue : 100 min, 6 % de la semaine Codex, 1 Go, essais unitaires ; bases et parcours par le coordinateur) |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/water-moves-u/MISSION.md` | `water-moves` (O1.91, premier bâtiment : la station d’eau et ses machines en mouvement, moteur commun aux autres) | livrée le 28/12 à 04 h 46, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-serve-u/MISSION.md` | `ground-serve` (O4.23, première partie servie : ordres, horloge, règlement et vues privées de la prise d’un monde par le sol) | lancement le 28/12 à 04:06 (charge prévue : 120 min, 8 % de la semaine Codex, 1,5 Go ; essais en base par le coordinateur) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/crusader-deck-u/MISSION.md` | `crusader-deck` (O1.70, le Crusader montré comme une planète mobile, dans une vue à lui) | lancement le 28/12 à 04:53 (charge prévue : 120 min, 8 % de la semaine Codex, 1,5 Go ; parcours joués par le coordinateur) |
 
@@ -273,6 +272,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `training-food` (O2.54) | Astra 6.3, persistant | forfait Codex | 87 min | forfait | acceptée ; fusion délicate avec les équipes de chantier, reprise par le coordinateur |
 | 28/12 | `fuel-limits` (O3.9) | Astra 6.3, persistant | forfait Codex | 74 min | environ 5 % de la semaine | acceptée après retouche : trois essais en base corrigés, case trop haute sur téléphone |
 | 28/12 | `line-stops` (O2.47) | Astra 6.3, persistant | forfait Codex | 88 min | 5 % de semaine environ | acceptée, retouchée : croisement avec les limites de prix (O3.9), péage jamais vu, trois essais plus anciens |
+| 28/12 | `water-moves` (O1.91, station de pompage) | Astra 6.3, persistant | forfait Codex | 91 min | 5 % de semaine environ | acceptée ; le contrôle de service supposait une production nulle sans équipe, la règle existante laisse 12 % (O5.38) |
 
 ## Preuves du coordinateur
 
