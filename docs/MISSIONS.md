@@ -25,6 +25,9 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/store-moves-u/MISSION.md` | `store-moves` (O1.91, O1.94, trois bâtiments suivants : habitations, dépôt en vrac et entrepôt en mouvement, trois niveaux visibles) | livrée le 28/12 à 10:22, essais des machines réussis, visites en cours |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/no-crew-u/MISSION.md` | `no-crew` (O5.38, une industrie sans personne au travail s’arrête) | en cours depuis le 28/12, base 606bc3f9 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/hidden-machines-u/MISSION.md` | `hidden-machines` (O1.105, la vue agrandie des cinq premiers bâtiments montre leur intérieur) | en cours depuis le 28/12, base 606bc3f9 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/dev-clock-u/MISSION.md` | `dev-clock` (O6.91, cadran de vitesse de l’horloge, en développement seulement) | en cours depuis le 28/12, base 606bc3f9 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
