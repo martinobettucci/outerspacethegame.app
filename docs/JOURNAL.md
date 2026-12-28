@@ -12116,5 +12116,7 @@ The reserve and the restart hour are those of the works.
 Round 70 measures 6,006 allocations. The best gains range from 5.70 to
 6.51 % with no common winner. Food lasts at least 105.76 days with a farm
 and 84.95 without a harvest at a fixed opening census. The ration and class
-size stay at the values of §4.4. The database checks at both speeds, the
-visits in both languages and the picture review remain with the campaign.
+size stay at the values of §4.4. The database checks pass at both speeds,
+as do the visits in both languages. Joined to the crews of O5.35: a crew never
+counts on the pupils, or a delivery of food would take workers off a site.
+The whole browser campaign remains.
