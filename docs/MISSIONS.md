@@ -24,7 +24,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/water-room-u/MISSION.md` | `water-room` (O1.59, intérieur de la station de pompage) | reprise à 18 h : lumières éteintes à production nulle (suite de la livraison, 20 à 30 min prévues) |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/water-room-u/MISSION.md` | `water-room` (O1.59, intérieur de la station de pompage) | livrée à 20 h 16 (lumières à l’arrêt), à intégrer |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/artificial-land-u/MISSION.md` | `artificial-land` (O5.40, terre artificielle et plans étrangers) | livrée, à intégrer |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/furnace-machines-u/MISSION.md` | `furnace-machines` (O1.91 et O1.94, cinq usines ouvertes et animées) | livrée le 28/12 à 18 h 13, à intégrer : essai `factory sections` aux deux vitesses, six visites `factoryMoves` |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/exchange-table-u/MISSION.md` | `exchange-table` (O3.16, la table d’échange entre deux capitaines) | en cours, départ le 28/12 à 19 h 20, base `1abf93aa` (clone `repo4`, avec la terre artificielle), 90 à 120 min prévues |
