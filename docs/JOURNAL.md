@@ -12795,8 +12795,17 @@ from a starting 5 T and a quarter day at the saved 2 T/day. With nobody
 at work the next rate is zero. The 3,250 shared, 4,058 server and
 12,034 client unit tests pass. Type checking, the build and the 96
 configuration checks pass. A review of the 1,986 voice transcripts
-finds no claim to correct. The database runs, the two played journeys,
-picture review, listening and the whole campaign remain open.
+finds no claim to correct.
+
+**Played on the same day.** The database suite passes at both speeds, and
+the visit passes in both languages on the three screens. It found one
+defect of the game: in development mode the panel mounts twice, and the
+alert "no team" lost the crew field that it had just reached. The request
+now waits for the open panel (`useCrewRequest`), with a test in both
+modes. Three other failures were in the visit. The site is lit during the
+works, the storage brake lowers the figures, and at ×3600 the free
+workers fall while a number is typed. Listening and the whole campaign
+remain open.
 
 ## 2026-12-28 · Composition of the water hall (O1.59)
 
