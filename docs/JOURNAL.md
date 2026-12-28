@@ -11983,3 +11983,9 @@ Le journal suit la sonde dans son berceau et chez son acheteur. La perte de
 la sonde l’efface. Seul le détenteur le lit. Les marques à 25 % laissent
 passer les gestes. La démonstration fait partir une sonde du second monde
 de Sovereign Lucky.
+
+À l’intégration, les suites unitaires passent (3 073 règles partagées, 3 783
+serveur, 10 933 interface). Les cas en base passent à ×1 et ×3600, avec un essai
+de panne sèche corrigé, qui lisait la dernière milliseconde de carburant. Les
+quatre vues du parcours passent et leurs images sont vues. Au téléphone, le texte
+du journal défile sous son introduction.

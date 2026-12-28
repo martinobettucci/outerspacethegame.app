@@ -3166,7 +3166,9 @@ first version begins at installation or creation. An escort follows its
 leader. A stored or cradled probe provides no circle. The private inputs of
 a replaced version survive only until the worker has accounted for it.
 
-**Crossings.** Intersect the track boxes in both directions. A changed
+### Finding a passage
+
+Intersect the track boxes in both directions. A changed
 target can cross the circle of a motionless probe. Split relative motion
 at both departures, arrivals and every change of speed in either course.
 Between these dates the squared distance is quadratic. Keep its closed
@@ -3177,7 +3179,9 @@ same real milliseconds as the leg. Only lazy quantities use the game
 speed. Keep the exact position at the root and never date a reading later
 than the exit.
 
-**Work.** A separate indexed schedule of intervals lets the worker consume
+### Scheduling and cost
+
+A separate indexed schedule of intervals lets the worker consume
 whole visits between wakes in the same transaction as the timeline.
 Putting two commands per encounter in the general queue would contend
 with arrivals and leave cancelled commands on each turn. The worker takes
@@ -3185,26 +3189,31 @@ new versions, intervals whose edge is due and ends cut short by a change.
 It does no spatial work for a quiet sky. For N tracks, D changes and C
 overlapping boxes, expected search work is O(D log N + C), plus the
 piecewise intersection for each candidate and the readings actually due.
-A simple probe reads a planet on its own. For each of the R readings
+
+A level-one probe reads a planet on its own. For each of the R readings
 requiring support, look up local hulls and telescopes by box and owner
 or share, and named sites by identifier. The optical box includes the
 largest possible post bonus. The actual crew and holder determine the
 final distance at the time of the reading. With S matching sources
-in total this adds expected O(R log N + S) work. An instrument that
-acquires a contact exactly at exit cannot raise the departing grade.
-The last point of a flight keeps its incoming heading on departure from
-sight. A simultaneous shield crossing or expiry also reads the side just
-before the exit.
+in total this adds expected O(R log N + S) work.
+
 A crowded lane can give a quadratic number of pairs where every probe
 meets every foreign hull. The worker fetches 256 pairs or due visits at
-a time and clips all the retiring versions before dropping any of them. The schedule holds
-only unfinished intervals. The journal holds one row per distinct thing
-seen by each surviving probe.
+a time and clips all retiring versions before dropping any of them.
+The schedule holds only unfinished intervals. The journal holds one row
+per distinct thing seen by each surviving probe.
 
-**Reading.** The range is that of this probe alone. Read the captain's
-live grade at the boundary, including the near scan, without adding an
-old pulse, hidden stocks or a route beyond that grade. A second visit
-keeps the first date and replaces the whole picture, including fields
+### Last visible reading
+
+The range is that of this probe alone. Read the captain's live grade at
+the boundary, including the near scan, without adding an old pulse,
+hidden stocks or a route beyond that grade. An instrument that acquires
+a contact exactly at exit cannot raise the departing grade. If the ship
+arrives as it leaves sight, record the arrival point and the heading it
+had on approach. A simultaneous shield crossing or expiry also uses the
+state just before the exit.
+
+A second visit keeps the first date and replaces the whole picture, including fields
 that fall out of sight. A gate has one identity and two possible sites.
 A stopped watch can show its current reading until its sight ends. A
 closed reading is never rebuilt from today's subject. Reading the journal
