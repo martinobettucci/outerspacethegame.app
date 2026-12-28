@@ -26,9 +26,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/water-room-u/MISSION.md` | `water-room` (O1.59, intérieur de la station de pompage) | livrée à 20 h 16 (lumières à l’arrêt), à intégrer |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/artificial-land-u/MISSION.md` | `artificial-land` (O5.40, terre artificielle et plans étrangers) | livrée, à intégrer |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/furnace-machines-u/MISSION.md` | `furnace-machines` (O1.91 et O1.94, cinq usines ouvertes et animées) | livrée le 28/12 à 18 h 13, à intégrer : essai `factory sections` aux deux vitesses, six visites `factoryMoves` |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/exchange-table-u/MISSION.md` | `exchange-table` (O3.16, la table d’échange entre deux capitaines) | livrée à 20 h 19, à intégrer |
-| `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait (son) | `.tmp/claude/factory-sounds-u/MISSION.md` | `factory-sounds` (O1.90, O1.91, O1.59, quatorze sons qui manquent aux usines, à la station d’eau et à la terre artificielle) | livrée le 28/12, à intégrer avec les usines |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -306,6 +304,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `generic-crew` (O5.41) | Astra 6.3, persistant | forfait Codex | 59 min | forfait | acceptée ; parcours joué corrigé quatre fois à l’intégration, un défaut du jeu trouvé (champ de l’équipe perdu depuis l’alerte) |
 | 28/12 | `db-random` (O6.43, O2.47) | Sonnet 5.6 | forfait Claude | 67 min | forfait | acceptée, sans retouche |
 | 28/12 | `oc-plate-stop` (O5.38) | Gemini Flash Lite | OpenCode | 3 min | gratuit | acceptée : code exact, un rappel du test corrigé à l’intégration |
+| 28/12 | `furnace-machines` (O1.91, O1.94) | Opus 5.6 | forfait Claude | 104 min | forfait | acceptée, visite retouchée à l’intégration |
+| 28/12 | `factory-sounds` (O1.90, O1.91, O1.59) | Astra 6.3 élevé | forfait Codex (son) | 26 min | forfait | acceptée, une lecture hors de son dossier relevée |
 
 ## Preuves du coordinateur
 
