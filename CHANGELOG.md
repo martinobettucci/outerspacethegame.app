@@ -47,6 +47,8 @@
 
 - La fonderie, la raffinerie, l’extracteur de cristaux, l’usine de piles et l’atelier travaillent sous vos yeux. Ouvrez Machines pour suivre le métal, le cristal, les piles ou la pièce de votre commande. Chaque niveau ajoute une machine.
 
+- Sur la carte, la plaque d’un bâtiment à l’arrêt indique sa cause : personne au travail, pause, stock plein ou gisement épuisé.
+
 - La mine générique s’arrête sans équipe. Avant de transformer la mine, vous voyez l’effectif conseillé et ce que produira votre équipe actuelle.
 
 - Dans une conversation, convenez d’un lieu, d’une date et du nombre de places, puis envoyez votre flotte au rendez-vous avec son commandant.

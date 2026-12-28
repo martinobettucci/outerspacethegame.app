@@ -68,3 +68,17 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : au plus fort grossissement, bâtiment centré, le son propre du four reste loin derrière. Il tombe hors de la zone où un son est rapproché, et une coulée peut lui prendre sa voix. Le son général de la fonderie et le souffleur s’entendent bien. Dans la vue de coupe, le four est à son niveau.
 - Mesure : `03-smelter-close` de `factoryMoves.play.ts`, dix relevés, 28 décembre : four 0,011 ou absent, souffleur 0,28 à 0,64, fonderie 1,15.
 - Issue retenue : mesurer la distance d’une pièce depuis le bâtiment visé, pas depuis le milieu de l’image, pour qu’une pièce haute ou en retrait garde son niveau. Vérifier ensuite les mines et la station d’eau.
+
+### Une ardoise du dépôt touche le matériel
+
+- Status: open
+- Constat : dans la coupe de l’entrepôt de niveau 1, à moitié plein, une ardoise traverse le matériel voisin.
+- Mesure : 1,2 cm, relevé au contrôle des volumes de la mission `water-room`, 28 décembre. Le défaut date de la première livraison de la salle.
+- Issue retenue : écarter l’ardoise et ajouter ce remplissage au contrôle des volumes de la salle.
+
+### Les passagers ne consomment rien en vol
+
+- Status: open
+- Constat : l’équipage d’une coque puise eau, repas et air pendant le vol. Ses passagers n’en prennent pas, dans tout le jeu.
+- Mesure : lu dans le code pendant O3.16, 28 décembre. La table d’échange vérifie ces vivres sans les prendre.
+- Issue retenue : à convertir en unité avec un tour d’équilibrage, car la règle change le coût de chaque voyage habité.

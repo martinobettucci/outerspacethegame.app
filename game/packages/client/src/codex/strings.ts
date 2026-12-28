@@ -249,7 +249,7 @@ export const codexEn = {
     exactIntro: 'Where the curve sits:',
     exactPeak: 'Output peaks at this fraction of a building’s optimal staffing.',
     noTeam:
-      'No team · output zero. Look for the building in the World index, then open Work in Planet stats. When nobody works a recipe, the plant stops, goes dark and falls silent. It takes no materials. A farm stops every enabled food at once. Check the food, water and oxygen alarms. If supplies will run out, send a delivery before the date shown.',
+      'No team · output zero. On the map, point at a building to read what stops it. Look for the building in the World index, then open Work in Planet stats. When nobody works a recipe, the plant stops, goes dark and falls silent. It takes no materials. A farm stops every enabled food at once. Check the food, water and oxygen alarms. If supplies will run out, send a delivery before the date shown.',
     returnTeam:
       'If nobody is free, release workers elsewhere or bring settlers. Open the building, move Workforce up and compare what the shift will make and use with today’s figures. A suggested team is an example. Select Apply to give the order. The first worker brings back the curve. Pupils keep their jobs and return after class. Bring water and fuel cells to wake the Forged on standby. What you have made stays in store. Paid orders keep their own clocks.',
     exactEmpty: 'Industry with nobody at work.',

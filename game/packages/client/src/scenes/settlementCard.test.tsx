@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
+/** @verifies docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @verifies docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
 /** @verifies docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
@@ -7,6 +8,8 @@ import type { ReactNode } from 'react';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
 import type { Desk } from '../components/SettlementCard';
 import { GENERIC_MINE } from '@atg/shared';
+import { limitingText } from '../components/ResourceLedger';
+import { term } from '../i18n/catalogue';
 import { ColonyBoard } from './ColonyBoard';
 import { DOME, type SurfaceWorld } from './settlement';
 
@@ -14,7 +17,7 @@ const quiet = vi.hoisted(() => ({
   manager: { listener: { field: () => {}, clear: () => {} }, action: { visible: () => {} } },
 }));
 vi.mock('../audio/useAudio', () => ({ useAudio: () => quiet }));
-type Events = { view: (...args: unknown[]) => void; pick: (index: number) => void };
+type Events = { view: (...args: unknown[]) => void; pick: (index: number) => void; aim: (index: number) => void };
 const optics = vi.hoisted(() => ({ open: (_events: unknown): unknown => ({}) }));
 vi.mock('./three/surfaceRuntime', () => ({
   surfaceLimits: { minZoom: 0.5, maxZoom: 4.5 },
@@ -121,5 +124,33 @@ describe('settlement dome on the surface', () => {
     expect(screen.all('.surface-fallback button')[0]!.getAttribute('aria-label')).toBe('Settlement of Velix: 243k residents');
     await screen.press(screen.all('.surface-settlement')[0]!);
     expect(screen.all('.settlement-card')).toHaveLength(1);
+  });
+
+  it.each(['en', 'fr'] as const)('shows limiting text for stopped buildings in the surface plot in %s', async lang => {
+    picture();
+    const stops = ['no_team', 'paused', 'stopped', 'storage_full', 'deposit_dry'];
+    for (const limiting of stops) {
+      const buildings = [{ id: 'f', tileIndex: 0, key: 'fuelcell_plant', level: 3, status: 'active', limiting }] as SurfaceWorld['buildings'];
+      screen = await mountScreen(board(world({ buildings })), undefined, lang);
+      await screen.wait(20);
+      events!.aim(0);
+      await screen.wait(5);
+      const plot = screen.all('.surface-plot')[0]!;
+      const text = plot.textContent!;
+      expect(text).toContain(limitingText(lang, limiting));
+      expect(text).not.toContain(term(lang, 'active'));
+      await screen.close();
+    }
+    for (const limiting of ['ok', 'understaffed']) {
+      const buildings = [{ id: 'f', tileIndex: 0, key: 'fuelcell_plant', level: 3, status: 'active', limiting }] as SurfaceWorld['buildings'];
+      screen = await mountScreen(board(world({ buildings })), undefined, lang);
+      await screen.wait(20);
+      events!.aim(0);
+      await screen.wait(5);
+      const plot = screen.all('.surface-plot')[0]!;
+      const text = plot.textContent!;
+      expect(text).toContain(term(lang, 'active'));
+      await screen.close();
+    }
   });
 });
