@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
@@ -549,7 +550,7 @@ O1.90 and O1.91. [AUDIO_PLAN §15](AUDIO_PLAN.md#15-the-sound-of-each-working-pa
 orders the matter, distance, level, duration and stroke for each file.
 The [recording log](MACHINE_TAKES.md) gives the master, cut, size and measurements.
 Keep the original WAVs outside the game. The two public formats together take
-7,134,394 bytes. There are 25 loops and nine short contacts in `machine/`,
+7,134,394 bytes. This order has 25 loops and nine short contacts in `machine/`,
 one roller loop and three scale strikes in `room/`. The existing steel steps
 also serve the water operator.
 
@@ -577,3 +578,53 @@ several wraps for a recognisable pulse, a note or an identifiable incident.
 Measurements alone cannot settle those questions. Register the Ogg levels
 in `LOOP_LOUDNESS`, list both formats in the catalogue check and compare
 the played stems with the visible parts in the stereo recording.
+
+### 10.19. Factory parts, water tools and the deck over water
+
+O1.90, O1.91 and O1.59. AUDIO_PLAN §16 adds twelve loops and two single
+contacts to `machine/`. The 28 files take 3,606,520 bytes. Keep the originals
+outside the game. Run `game/scripts/editFactories.mjs` with the same
+arguments and cutter as §10.18. Cut 1–13 s unless indicated below.
+Use the second rake take. Use 6.6–13.2 s of the rolling take at 55%
+speed. The transformer starts at 1.5 s and the deck at 1.75 s.
+Reduce narrow peaks before matching levels. Use Vorbis quality 8 on
+the transformer and deck for the join. Keep both contacts from the same
+take, discharge at 0.009–0.479 s and press at 3.820–4.500 s.
+
+Measure both decodes as in §10.18. The attack is the time to a tenth of
+peak. Silence is the longest stretch below −65 dBFS in 10 ms blocks.
+Hum reports coherent 50 and 60 Hz levels in dBFS. Swing is the largest
+departure from median energy over circular windows in dB. The two join
+scores bracket the in-game weld. No loop triggers the narrow peak check.
+No sample reaches full scale. Listening for repeating features remains open.
+
+| File | Bytes | s | Attack ms | LUFS | Peak dBFS | Silence ms | Hum 50 / 60 | Swing 100 / 250 ms | Join raw / welded |
+|---|---:|---:|---:|---:|---:|---:|---|---|---|
+| `arc.mp3` | 218228 | 10 | 1.375 | -25.008 | -6.345 | 0 | -103.342 / -87.444 | 2.539 / 0.946 | 0.998 / 0.996 |
+| `arc.ogg` | 146012 | 10 | 1.375 | -25.418 | -7.075 | 0 | -102.275 / -87.728 | 2.457 / 0.941 | 0.998 / 0.998 |
+| `discharge-1.mp3` | 10964 | 0.47 | 1.625 | — | -17.994 | 170 | -91.048 / -88.341 | — | — |
+| `discharge-1.ogg` | 15328 | 0.467 | 2.167 | — | -17.953 | 160 | -90.872 / -88.555 | — | — |
+| `flare.mp3` | 135140 | 10 | 0.063 | -24.958 | -16.208 | 0 | -75.537 / -72.051 | 0.793 / 0.427 | 0.976 / 0.987 |
+| `flare.ogg` | 110177 | 10 | 0.083 | -25.023 | -16.363 | 0 | -82.645 / -72.976 | 0.793 / 0.442 | 0.863 / 0.993 |
+| `furnace.mp3` | 133412 | 10 | 0.146 | -24.004 | -14.367 | 0 | -78.471 / -72.114 | 0.682 / 0.303 | 0.986 / 0.992 |
+| `furnace.ogg` | 116737 | 10 | 0.146 | -24.12 | -14.741 | 0 | -77.348 / -72.873 | 0.671 / 0.308 | 0.999 / 0.996 |
+| `jet.mp3` | 141476 | 10 | 0.104 | -25.03 | -13.663 | 0 | -95.639 / -90.511 | 0.401 / 0.3 | 0.984 / 0.993 |
+| `jet.ogg` | 127929 | 10 | 0.104 | -25.392 | -13.962 | 0 | -95.252 / -90.969 | 0.404 / 0.262 | 0.963 / 0.984 |
+| `platform.mp3` | 131876 | 10 | 0.208 | -25.978 | -16.49 | 0 | -67.043 / -72.767 | 0.949 / 0.462 | 0.94 / 0.939 |
+| `platform.ogg` | 199375 | 10 | 0.208 | -25.981 | -16.614 | 0 | -66.985 / -72.789 | 0.969 / 0.485 | 0.974 / 0.975 |
+| `pour.mp3` | 191780 | 10 | 0.042 | -23.949 | -7.264 | 0 | -68.997 / -69.212 | 0.601 / 0.246 | 1 / 0.994 |
+| `pour.ogg` | 157375 | 10 | 0.042 | -24.323 | -7.779 | 0 | -69.253 / -69.545 | 0.543 / 0.26 | 0.994 / 0.999 |
+| `press-1.mp3` | 10244 | 0.68 | 1.708 | — | -15.002 | 210 | -75.45 / -60.602 | — | — |
+| `press-1.ogg` | 14885 | 0.677 | 1.708 | — | -14.946 | 200 | -78.095 / -60.669 | — | — |
+| `rake.mp3` | 143156 | 10 | 0.021 | -26.008 | -18.191 | 0 | -93.405 / -100.645 | 0.648 / 0.562 | 0.996 / 0.999 |
+| `rake.ogg` | 130436 | 10 | 0.021 | -26.384 | -18.208 | 0 | -96.627 / -99.587 | 0.602 / 0.491 | 0.987 / 0.995 |
+| `rolling.mp3` | 151940 | 10 | 0.125 | -23.036 | -13.784 | 0 | -87.994 / -88.022 | 0.859 / 0.362 | 0.979 / 1 |
+| `rolling.ogg` | 117530 | 10 | 0.146 | -23.389 | -13.859 | 0 | -89.375 / -96.15 | 0.904 / 0.368 | 0.976 / 0.99 |
+| `saw.mp3` | 145892 | 10 | 0.021 | -24.957 | -16.49 | 0 | -99.946 / -88.908 | 0.78 / 0.512 | 0.998 / 0.999 |
+| `saw.ogg` | 132275 | 10 | 0.021 | -25.389 | -17.385 | 0 | -110.615 / -91.915 | 0.759 / 0.482 | 0.999 / 0.999 |
+| `shaker.mp3` | 157412 | 10 | 0.167 | -23.94 | -10.359 | 0 | -89.973 / -77.167 | 2.222 / 0.878 | 0.937 / 0.995 |
+| `shaker.ogg` | 146701 | 10 | 0.167 | -24.265 | -10.922 | 0 | -88.76 / -77.204 | 2.218 / 0.874 | 0.991 / 0.998 |
+| `transformer.mp3` | 124340 | 10 | 1.146 | -26.012 | -17.361 | 0 | -81.274 / -67.538 | 0.278 / 0.187 | 0.884 / 0.959 |
+| `transformer.ogg` | 187324 | 10 | 1.146 | -25.994 | -17.361 | 0 | -82.736 / -67.487 | 0.29 / 0.193 | 0.989 / 0.983 |
+| `wheel.mp3` | 156116 | 10 | 0.208 | -26.037 | -10.505 | 0 | -83.799 / -81.012 | 3.04 / 1.335 | 0.996 / 1 |
+| `wheel.ogg` | 152460 | 10 | 0.208 | -26.292 | -11.068 | 0 | -84.259 / -80.502 | 2.97 / 1.348 | 0.981 / 0.999 |

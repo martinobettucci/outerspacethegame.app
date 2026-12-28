@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 import { Group, Mesh, MeshBasicMaterial, type Object3D } from 'three';
@@ -5,10 +7,12 @@ import type { SkyPicture } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
 import { BuildingDrives } from './architecture/buildingDrive';
 import { machineSweeps } from './architecture/motionPlan';
+import { isFactory } from './colonyModels';
 import { disposeTree } from './atelier';
 import { compareShapes } from './frontDifference';
 import { partsOf } from './jointSkin';
 import { machine, placed } from './productionCases';
+import { factoryFaults } from './factoryCheck';
 import { productionClearance } from './productionCheck';
 import { seedOf } from './seedOf';
 import { siteActivity } from './siteActivity';
@@ -52,6 +56,7 @@ function lit(model: Object3D) {
 export async function sectionReading(world: PlanetDetail, b: PlanetBuilding, scale: number, sky: SkyPicture) {
   const motors = new BuildingDrives(world.id);
   motors.reconcile(world.buildings, world.tiles);
+  motors.orders(world.buildings, world);
   const site = readWorksite(world, b, scale, motors);
   const motor = motors.get(b.id), load = siteActivity(b, world).load;
   const actor = await machine(b, seedOf(b.id), site.climate);
@@ -59,7 +64,9 @@ export async function sectionReading(world: PlanetDetail, b: PlanetBuilding, sca
   try {
     const match = compareShapes(rear, front);
     const base = machineSweeps(actor.group) ? actor.group : actor.group.children[0]!;
-    const faults = b.key === 'waterworks' ? waterClearance(base, true) : productionClearance(base);
+    // The whole cycle of a factory is read in its own clearance tests.
+    const faults = b.key === 'waterworks' ? waterClearance(base, true) : isFactory(b.key) ? factoryFaults(base, { job: motor?.job, seconds: 2 })
+      : productionClearance(base);
     const step = machineDrive(actor, yard), rearStep = utilitySignals(rear, b, load > 0), lamps = siteLamps(rear);
     const draw = (t: number, hold = false) => {
       const reading = motor?.sample(t, load, hold, b);

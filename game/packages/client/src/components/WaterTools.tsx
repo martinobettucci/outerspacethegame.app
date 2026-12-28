@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -7,6 +8,7 @@ import { X } from 'lucide-react';
 import type { PlanetBuilding } from '../api';
 import { cropsOf } from '../scenes/three/crops';
 import { plantRecipe } from '../scenes/three/siteActivity';
+import { factoryParts, factoryTools, type FactoryPart } from '../i18n/factoryTools';
 import { generatorParts, generatorTools, type GeneratorPart } from '../i18n/generatorTools';
 import { serviceParts, serviceTools, type ServicePart } from '../i18n/serviceTools';
 import { productionParts, productionTools, type MachinePart, type ProductionPart } from '../i18n/productionTools';
@@ -27,6 +29,9 @@ export function MachineTools({ building, lang, choose, selected }: Choice & { bu
   const generator = generatorParts(key, level);
   if (generator) return <PartList<GeneratorPart> lang={lang} selected={selected} choose={choose}
     words={generatorTools[lang]} parts={generator} />;
+  const factory = factoryParts(key, level);
+  if (factory) return <PartList<FactoryPart> lang={lang} selected={selected} choose={choose}
+    words={factoryTools[lang]} parts={factory} />;
   const fitted = serviceParts(key, level);
   if (fitted) return <PartList<ServicePart> lang={lang} selected={selected} choose={choose}
     words={serviceTools[lang]} parts={fitted} />;

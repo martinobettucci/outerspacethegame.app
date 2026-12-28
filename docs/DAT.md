@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 -->
@@ -4308,6 +4309,68 @@ withdraws the notice, and neither side has signed a meeting.
 
 **Compromise.** The state is written on each building when the power turns. A flag on the structure alone would have asked every reading of an active building to look at the plot under it.
 
+## 14.184 Five factories opened (O1.91, O1.94)
+
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
+
+`architecture/buildingDrive.ts` lists the smelter, refinery, crystal extractor, fuel cell plant and workshop among its processes. The first four read the effective batches a day, as the waterworks does. The extractor also stops on an exhausted deposit. The workshop has no batches. Its demand is the square root of its crew share while `architecture/workshopJob.ts` finds work on hand. That file names the job from the machining orders and the standing work on the Forged. The drive carries the job to both views, so the part changes without a new model. The inspection reads one reason for a stop. A workshop says that it has no order, that it waits for a named good, that no place is left for a new inhabitant or that no team can take the order. The other four keep the reasons of the production panel.
+
+Each factory has its plot model in `architecture/` and its section in its own file of `machinery/`. The common mount is `machinery/factoryStation.ts`. The tracks shared by the two views are in `architecture/factoryCycles.ts`. No section borrows the parts of another building.
+
+`factoryCheck.ts` reads the solids that are drawn. It poses the model through its whole cycle and separates each moving solid from every other one along the faces and edges of both. The clearance found at a reading has to exceed the travel until the next one. Otherwise the interval is cut in two. A solid that is not convex is read triangle by triangle. This allows a tool that turns on a moving slide, which the swept boxes of §14.175 cannot bound.
+
+**The files.**
+
+| File | Role |
+|---|---|
+| `architecture/factoryCycles.ts` | One cycle of sixteen drive seconds and its tables: `heat`, `batch`, `dig`, `pile`, `repair`. Both views and the sounds read them. |
+| `machinery/factoryBearings.ts` | The places shared by a section and its sounds. |
+| `machinery/crystalShape.ts` | Sides, proportions, twist and colours of the four crystals. |
+| `machinery/hearthSection.ts`, `stillSection.ts`, `gemSection.ts`, `coreSection.ts`, `repairSection.ts` | One section each. `repairPieces.ts` draws the four kinds of part. |
+| `factoryCases.ts`, `factoryClearance.ts`, `factoryCheck.ts` | Every level, recipe and order, and the check of the solids. |
+| `audio/factoryVoices.ts` | One voice per working part, called from `machineParts.ts`. |
+| `i18n/factoryTools.ts` | The names and purposes of the parts, their level and the reasons of the workshop. |
+
+Two joints join the drive. `carry` turns a tool on its moving slide. `cable` follows a trolley while its top stays on the drum. Metal in a channel reads its two ends, so it arrives at one and leaves by the other.
+
+The large view fits the open machine in the picture. `mount.ts` asks for more height when a tall part stands near a corner of the deck, since it climbs in the picture as the view turns.
+
+**Two levels, one building.** `compareLevels` in `frontDifference.ts` refuses two levels when fewer than 3% of the solids are new or when 97% of the outline is the same. `factoryShapes.test.ts` applies it to both views, refuses the same level twice, and refuses a machine that two factories share. The largest agreement between a plot and its section is 1.90% of the parts and 66.57% of the outline, for limits of 72% and 88%.
+
+**Cost.** Figures of the development host, by level. The plot keeps five draws. A plot had no motion before.
+
+| Factory | Plot triangles before | Plot triangles after | Section triangles | Section draws |
+|---|---|---|---|---:|
+| Smelter | 8,772 / 10,900 / 12,308 | 9,584 / 11,820 / 13,324 | 11,760 to 14,972 | 7 |
+| Refinery | 8,944 / 10,676 / 12,248 | 10,060 / 12,080 / 13,812 | 15,568 to 19,644 | 5 |
+| Crystal extractor | 6,824 / 10,808 / 12,364 | 7,136 / 11,300 / 12,908 | 5,908 to 9,344 | 5 to 6 |
+| Fuel cell plant | 8,836 / 10,132 / 12,176 | 10,436 / 11,908 / 14,516 | 13,076 to 19,704 | 6 |
+| Workshop | 5,660 / 7,652 / 10,308 | 8,640 / 10,816 / 13,496 | 8,048 to 9,612 | 5 |
+
+The former front machines took 7 to 10 draws and 17,028 to 19,260 triangles, one shape for the three levels. A section updates in 16 to 67 µs at the median, against 1 to 19 µs. Only the open building pays for it.
+
+| Forty factories on one map | Before | After |
+|---|---:|---:|
+| Colour draws | 284 | 241 |
+| Shadow draws | 162 | 160 |
+| Triangles | 434,974 | 448,574 |
+| Shadow triangles | 399,204 | 423,280 |
+| Bytes sent per step at most | 0 | 951,504 |
+| Update, median and 95th percentile | 0.06 ms | 1.59 to 2.26 ms, 2.35 to 3.77 ms |
+
+A yard that is held or stopped sends nothing. `factoryCost.test.ts` keeps these under the ceilings of the forty mixed plots. Rates on a real phone remain to be measured.
+
+**Sounds.** The skip, ladle, hoist and crane share the cable. The guides
+share the slide, the carriers use the belt and tray, and fans use the fan.
+The refinery keeps its water, pump and filling sounds. The smelter filter
+and cap use gas relief. The ten distinct factory sounds are in AUDIO_PLAN
+§16. The loaded rolls and forming press belong to the section. The ladle
+belongs to the plot. A welding point follows the seam of the part on order.
+
+**Proofs.** `clearanceSmelter`, `clearanceRefinery`, `clearanceExtractor`, `clearanceCells` and `clearanceWorkshop` read every level, recipe and order in both views, with the four climates at level 3. `factoryFaults.test.ts` moves a part of each factory out of place and shortens the time of a thin plate through a wall. `factoryDrive`, `factoryPick`, `factoryScale`, `factoryVoices` and `FactoryTools` cover the stops, the touch, the size of people and goods, the sounds and the words. `machineSections.integration.ts` reads the saved world at both speeds. `factoryMoves.play.ts` is the played visit.
+
+The files `oreConveyor.ts`, `retortBank.ts`, `assemblerLine.ts` and `deuteriumLoop.ts` stay in `machinery/` with their own tests. No building uses them.
+
 ## 14.185 — A crew for the generic mine (O5.41)
 
 Keep one level 3 post through conversion (§14.153). In `computeRates`
@@ -4334,3 +4397,12 @@ the saved rates through this instant before replacing them and their
 next events. Keep the roster unchanged, including empty posts. A sealed
 world keeps its clock until wake-up. A conversion in progress uses the
 same rule at delivery.
+
+## 14.188 — Factory and water tool sounds
+
+[AUDIO_PLAN §16](AUDIO_PLAN.md#16-five-factories-three-water-tools-and-artificial-land)
+uses §14.170 in both views. Read the contact edge of the press and coil
+once, even when a head stays down. Each other source follows its own joint
+on Machines. The three hand tools use the room microphone of §14.181.
+The ambience of the artificial land reads `machine/platform`, apart from
+the orbital deck.

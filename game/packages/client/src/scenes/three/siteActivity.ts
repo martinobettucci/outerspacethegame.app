@@ -12,6 +12,7 @@ import { ARTIFICIAL_LAND, BUILDINGS, GENERIC_MINE, isGenerator, type MachiningOr
 import type { PlanetBuilding, PlanetDetail } from '../../api';
 import type { Point, Site } from './streetTypes';
 import { isStore } from './architecture/stockReadings';
+import { workshopJob, type ShopWorld } from './architecture/workshopJob';
 import { driveDemand, hasDrive, unit } from './architecture/buildingDrive';
 
 // A conversion keeps the old concession until it is paid, but the
@@ -31,7 +32,7 @@ export function sitePicture(site: Pick<PlanetBuilding, 'key' | 'level' | 'recipe
 type Telemetry = Pick<
   PlanetDetail,
   'power' | 'population' | 'planetEfficiency' | 'popCap' | 'machining' | 'buildings'|'hibernation'|'shift'
-> & Partial<Pick<PlanetDetail, 'land'>>;
+> & Partial<Pick<PlanetDetail, 'land'>> & ShopWorld;
 
 /** Authority comes from the current colony reading. Both a job and its
  * material line may be working, but an unpaid site never animates. */
@@ -55,7 +56,8 @@ export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, '
   // A paid job keeps its clock but cannot power an empty production line.
   if (b.limiting === 'no_team') return { use: 'industry', load: 0 };
   const driven = driveDemand(b, staffing, planet.population > 0,
-    planet.population / Math.max(1, planet.popCap), planet.shift);
+    planet.population / Math.max(1, planet.popCap), planet.shift,
+    b.key === 'workshop' ? workshopJob(b.id, planet) : undefined);
   if (b.key === 'residential') return { use: 'residential', load: driven ?? 0 };
   if (isStore(b.key)) return { use: 'service', load: driven ?? 0 };
   if (driven !== undefined) return { use: 'industry', load: driven };

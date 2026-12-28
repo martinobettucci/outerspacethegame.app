@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
@@ -232,4 +234,19 @@ export function compareShapes(building: Object3D, machinery: Object3D) {
   const shape = silhouette(a,b);
   const assembly = common >= .2 && repeatedAssembly(a, b);
   return { common, silhouette: shape, assembly, copy: common >= .72 || shape >= .88 || assembly };
+}
+
+/** A level keeps the parts of the one below and adds a stage. It counts as the
+ * same machine when hardly any solid is new, or when its outline, seen from
+ * all around at one scale, has not changed enough to be noticed. */
+export function compareLevels(lower: Object3D, upper: Object3D) {
+  const a = collect(lower), b = collect(upper);
+  const old = new Map([...a.solids ?? a.faces].map(([key, sizes]) => [key, sizes.length]));
+  let total = 0, added = 0;
+  for (const [key, sizes] of b.solids ?? b.faces) {
+    total += sizes.length;
+    added += Math.max(0, sizes.length - (old.get(key) ?? 0));
+  }
+  const shape = silhouette(a, b), fresh = added / total;
+  return { fresh, silhouette: shape, same: fresh < .03 || shape >= .97 };
 }

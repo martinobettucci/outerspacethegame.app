@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
@@ -37,6 +39,26 @@ describe('the time of a gesture', () => {
 });
 
 describe('both hands stay on the tool', () => {
+  it('locates the moving teeth and the turning wheel and silences both at rest', () => {
+    const { m, root, heard } = open(), teeth = rake(m, root, heard, post);
+    const valve = valveWheel(m, root, heard, 'Wheel', post);
+    const head = root.getObjectByName('Rake')!, rim = root.getObjectByName('Wheel')!;
+    const seen = new Set<string>();
+    for (let t = 0; t < REST; t += DT) {
+      const before = head.position.clone(), angle = rim.rotation.y;
+      heard.begin(DT);
+      teeth.move(t, REST);
+      valve.move(t, REST);
+      for (const v of heard.voices) {
+        seen.add(v.clip);
+        expect(v.at).toEqual((v.clip === 'wheel' ? rim : head).position.toArray());
+        if (v.clip === 'wheel') expect(angle).not.toBe(rim.rotation.y);
+        else expect(before.distanceTo(head.position)).toBeGreaterThan(0);
+      }
+    }
+    expect(seen).toEqual(new Set(['wheel', 'rake']));
+    expect(heard.voices).toEqual([]);
+  });
   it('on the bar of the rake, while its head stays in the sand', () => {
     const { m, root, heard } = open(), tool = rake(m, root, heard, post), bar = root.getObjectByName('Rake')!;
     const outs = new Set<string>();
@@ -78,7 +100,7 @@ describe('both hands stay on the tool', () => {
     for (let t = 0; t < REST; t += DT) {
       heard.begin(DT);
       const { hold } = tool.move(t, REST);
-      expect(heard.voices.some((v) => v.clip === 'irrigation')).toBe(tool.state.on > 0.05);
+      expect(heard.voices.some((v) => v.clip === 'jet')).toBe(tool.state.on > 0.05);
       if (tool.state.on > 0) expect(hold).toBe(1);
     }
     expect(tool.state.on).toBe(0);

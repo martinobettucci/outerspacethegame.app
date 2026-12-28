@@ -1377,3 +1377,7 @@ Two passages in both languages, in the colony chapter, and one entry in the buil
 **Plans.** How to read the level of a plan. What a world can read and where it can then build. The limit given by the plan and how a better one raises it. The technologies still required. What needs natural ground. What the screen says before a purchase or a reading.
 
 Take the levels, hours, cells and shares from the shared rules (`codex/landCopy.ts`). The help button of the panel opens the first passage. Name no design that a world lacks: the reader meets it in the tree or at the market.
+
+## 10.161 Inside the five factories (O1.91, O1.94)
+
+Explain in the inspection chapter how to follow the smelter, the refinery, the crystal extractor, the fuel cell plant and the workshop. Name the parts as the inspection names them, from `i18n/factoryTools.ts`. Say which part comes with a level without announcing a level that the player has not seen. Give the signs of a stop and where to read its reason. Quantities come from the resource panel, never from the moving goods. Do not name a crystal of another climate.

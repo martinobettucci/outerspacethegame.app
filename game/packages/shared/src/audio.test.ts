@@ -1,4 +1,6 @@
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 */
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -51,12 +53,13 @@ describe('audio manifest completeness', () => {
   it('keeps the descriptions for every machine together with its recording', () => {
     const script = readFileSync(new URL('../../../scripts/genAudio.mjs', import.meta.url), 'utf8');
     const list = script.split('const AMBIENCE = {')[1]!.split('};')[0]!;
-    expect([...list.matchAll(/^  (\w+):/gm)].map(([, key]) => key).sort()).toEqual([...new Set(Object.values(AUDIO_AMBIENCE))].sort());
+    expect([...list.matchAll(/^  (\w+):/gm)].map(([, key]) => key).sort()).toEqual(ALL_BUILDING_KEYS.filter((key) => AUDIO_AMBIENCE[key] === key).sort());
   });
 
-  it('has one ambience loop for every building (32, one borrowed, no gaps)', () => {
+  it('has one ambience loop for every building (32, one among the working parts, no gaps)', () => {
     expect(ALL_BUILDING_KEYS.length).toBe(32);
     expect(ALL_BUILDING_KEYS.filter((key) => AUDIO_AMBIENCE[key] !== key)).toEqual(['artificial_land']);
+    expect(ambienceSources('artificial_land')).toEqual(machineSources('platform'));
     for (const key of ALL_BUILDING_KEYS) {
       expect(AUDIO_AMBIENCE[key], `ambience for ${key}`).toBeTruthy();
     }
@@ -209,9 +212,9 @@ describe('sounds of the rooms', () => {
   });
 });
 
-it('keeps the twenty-five part loops distinct from speech, contacts and selection sounds', () => {
-  expect(new Set(MACHINE_LOOPS).size).toBe(47);
-  expect(new Set(PART_LOOPS).size).toBe(25);
+it('keeps the thirty-seven part loops distinct from speech, contacts and selection sounds', () => {
+  expect(new Set(MACHINE_LOOPS).size).toBe(59);
+  expect(new Set(PART_LOOPS).size).toBe(37);
   for (const clip of PART_LOOPS) {
     expect(MACHINE_LOOPS).toContain(clip);
     expect(loopTrim(clip)).toBeGreaterThan(0);
@@ -220,4 +223,12 @@ it('keeps the twenty-five part loops distinct from speech, contacts and selectio
     expect(ALL_SELECTABLE_KEYS).not.toContain(clip);
   }
   expect(VOICE_LANGUAGES).toEqual(['en', 'fr']);
+});
+
+it('keeps the deck over water separate from the orbital ring and the two contacts out of loops', () => {
+  expect(PART_LOOPS).toEqual(expect.arrayContaining(['platform', 'orbital', 'rake', 'jet', 'wheel']));
+  for (const hit of ['press', 'discharge'] as const) {
+    expect(ROOM_HITS[hit].files).toEqual(['machine/' + hit + '-1']);
+    expect(MACHINE_LOOPS).not.toContain(hit);
+  }
 });

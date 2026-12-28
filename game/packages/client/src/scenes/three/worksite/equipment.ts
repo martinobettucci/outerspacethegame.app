@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -25,9 +26,11 @@ type Factory = (seed: number, crops?: readonly Crop[], level?: number, climate?:
 export const equipment: Record<Mechanism, () => Promise<Factory>> = {
   traceSeparator: async () => (await import('../machinery/traceSeparator')).createTraceSeparator,
   pitHoist: async () => (await import('../machinery/extractionStation')).createPit,
-  oreConveyor: async () => (await import('../machinery/oreConveyor')).createOreConveyor,
-  retortBank: async () => (await import('../machinery/retortBank')).createRetortBank,
-  assemblerLine: async () => (await import('../machinery/assemblerLine')).createAssemblerLine,
+  castHouse: async () => (await import('../machinery/hearthSection')).createHearth,
+  crystalStills: async () => (await import('../machinery/stillSection')).createStills,
+  gemBench: async () => (await import('../machinery/gemSection')).createGemBench,
+  coreHall: async () => (await import('../machinery/coreSection')).createCores,
+  repairBay: async () => (await import('../machinery/repairSection')).createRepairBay,
   glassOrchard: async () => (await import('../machinery/extractionStation')).createFarm,
   coolingIntake: async () => (await import('../machinery/coolingIntake')).createCoolingIntake,
   groundHandler: async () => (await import('../machinery/groundHandler')).createGroundHandler,
@@ -42,7 +45,6 @@ export const equipment: Record<Mechanism, () => Promise<Factory>> = {
   sunRack: async () => (await import('../machinery/sunRack')).createSunRack,
   medTransfer: async () => (await import('../machinery/medTransfer')).createMedTransfer,
   vacuumBench: async () => (await import('../machinery/vacuumBench')).createVacuumBench,
-  deuteriumLoop: async () => (await import('../machinery/deuteriumLoop')).createDeuteriumLoop,
   yardTrolley: async () => (await import('../machinery/yardTrolley')).createYardTrolley,
   customsArch: async () => (await import('../machinery/customsArch')).createCustomsArch,
   trainingRing: async () => (await import('../machinery/trainingRing')).createTrainingRing,

@@ -1,4 +1,6 @@
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
@@ -47,8 +49,8 @@ Three audio families, every member of each set covered:
   workshop, market, residential, lab, clinic, obs_station, shipyard,
   military_district, weapon_foundry, research_center, diplomatic_district,
   casino, commerce_district, faction_hq, stargate_yard, terraformer,
-  artificial_planet_yard, solar_field, wind_turbine, artificial_land (it borrows the
-  water plant, whose pumps it shares).
+  artificial_planet_yard, solar_field, wind_turbine, artificial_land (its loop is
+  `machine/platform`, §16).
 - **UnitKey (6):** turret_light, turret_heavy, cannon, tank_ground,
   tank_antiair, tank_combined.
 - **Hull keys (9):** combat_s, combat_m, combat_l, cargo_s, cargo_m, cargo_l,
@@ -366,7 +368,7 @@ recede. Keep the listener in the same world as the camera.
 ### 9.1 Listening model
 
 One location per installation.
-Keep the 31 unique recordings. The artificial land borrows the one of the water plant.
+Keep the 32 unique recordings. The one of the artificial land is `machine/platform` (§16).
 Never collapse two independent smelters to the same point. Use rendered
 projection for panning and the camera's focus, zoom and tilt to determine
 distance. A turn of the camera carries the source across the stereo field.
@@ -811,7 +813,7 @@ it into what the player hears. All of it is machine sound: it follows the
 | Depot rollers and scale | Travel with the lot and strike at the top of the lift | `room/rollers`, `room/scale` |
 | Water plant (§14.181 of DAT) | The beams rock, water falls on the bed, the fans turn, the bridge travels, the return bend runs | `pump`, `channel`, `fan`, `sampler`, `return` |
 | Water plant | The probe enters the water, the arm comes down, seats, draws and lets go | `dip`, `slide`, `coupling`, `draw`, `release` |
-| Valve wheel, rake, lance | The wheel turns, the rake is drawn, the jet is open | `gate`, `slide`, `irrigation` |
+| Valve wheel, rake, lance | The wheel turns, the rake is drawn, the jet is open | `machine/wheel`, `machine/rake`, `machine/jet` (§16) |
 | Forklift, cart | They roll. Faster is louder and higher | `room/forklift`, `room/cart` |
 | Forks | They rise or come down with their load, and the pallet meets the floor | `room/forks`, `room/pallet` |
 | Somebody who walks | Each time a foot lands, on concrete or on steel | `room/step`, `room/tread` |
@@ -863,6 +865,7 @@ brings it back, about 12 dB apart, in the port and warehouse.
 It measures both channels on either side of the weighing gantry, checks the
 recordings of the building, hoist, roller bed and scale, and keeps the visit with its stereo sound.
 `waterRoom.play.ts` films each visit of the water plant with its sound, at work, paused and with nobody. `water.test.ts` ties each of its sounds to the part that moves.
+At level three the water visit checks the wheel, rake and jet after panning.
 The depot scene test checks the side and height of each strike at the lock,
 landing, weighing and release.
 
@@ -917,6 +920,7 @@ Other series use the procedure in §10. A new or replaced loop takes a line ther
 | Water plant (O1.91) | `ambience/waterworks` per station and the parts in §15 on the two pads | colony or site monitor, same id and priority given to the open monitor |
 | Pit or gas well (O1.91) | `ambience/mine` and the working pit or well parts in §15 | colony or site monitor, same site id |
 | Farm (O1.91) | `ambience/farm` at a different pitch per fitted food and its own working parts in §15 | colony or site monitor, same site and food ids |
+| Five factories (O1.91) | `ambience/smelter`, `ambience/refinery`, `ambience/crystal_extractor`, `ambience/fuelcell_plant` or `ambience/workshop` and the working parts of [DAT §14.184](DAT.md#14184-five-factories-opened-o191-o194), with the takes of §§15–16 | colony or site monitor, same site id |
 | Homes (O1.91) | `ambience/residential` follows occupancy, even without a birth service team | colony or site monitor, same site id |
 | Depot and warehouse (O1.91) | `ambience/depot` or `ambience/warehouse` only during actual handling and braking | colony or site monitor, same site id |
 | Generic mine (O5.34) | `ambience/mine` at a lower pitch and `machine/separator` at the arm on the plot or the active spout in section | colony and site monitor |
@@ -1056,6 +1060,8 @@ energised passage. A closed gate, a ruin, a sealed colony and a wreck are
 quiet. Do not invent a crossing, a cargo delivery or a new occupation.
 Catalogues and distant symbols supply no private activity.
 
+The factories share these cable, feed, guide and fan sounds. Their own tools follow §16 and DAT §14.184.
+
 ### 15.3. Hearing the movement
 
 Use the same visible seconds and phase as the joint, including each food's
@@ -1095,3 +1101,28 @@ and 0.86 while open, with the ignition of the inspection. A claimed artificial
 world on the chart takes 0.72. On the surface use the greater of the visible
 platform load and engine drive. The living dome takes 0.52. A sealed surface
 gives neither voice. These figures precede distance, movement and the mixer.
+
+## 16. Five factories, three water tools and artificial land
+
+Record one dry, centred effect at a time. No speech, music, whistle or
+background action. Take 14 seconds of steady load for each loop, with no
+distinct beat or incident. Record the two contacts together, separated by
+at least two seconds of silence. Levels are integrated LUFS for loops and
+peak dBFS for singles. Times follow the drive in each view.
+
+| File | Motion, material and distance | Cut | Level | Source and phase |
+|---|---|---|---:|---|
+| `machine/furnace` | Forced air through a hot refractory shaft, 5 m | loop 10 s | −24 | Smelter hearth under blast while running |
+| `machine/pour` | Liquid steel rushing into an iron mould, 3 m | loop 10 s | −24 | Tap during flow, 1.9–6.5 s in section, runners from 1.9 to 7.4 s with delays of 0–1.4 s, stream at 2–6.5 and ladle outlet at 9.2–12.3 s on plot |
+| `machine/rolling` | Red hot billet squeezed between steel rolls, 3 m | loop 10 s | −23 | L2 stand in section during the draw at 8.2–15.6 s, strongest in the nip |
+| `machine/arc` | Welding arc sizzling on plate, 2 m | loop 10 s | −25 | Workshop at each lit torch along the seam, staggered by 0.35 s on plot |
+| `machine/discharge-1` | Short electrical snap between brass points, 3 m | single 0.15–0.5 s | −18 | L3 cell coil at the flash, 12 s on plot, 0.1 s into each second at successive tips in section |
+| `machine/transformer` | Low loaded vibration of a laminated steel core, 4 m | loop 10 s | −26 | L2 cell transformer at the live bus |
+| `machine/flare` | Surplus gas burning over steel stack, 6 m | loop 10 s | −25 | L3 refinery flame, pilot and surge on plot, 3–7.4 s of each 8 s in section |
+| `machine/saw` | Diamond rim grinding crystal, 3 m | loop 10 s | −25 | Extractor at each fitted cutter only while biting, stroke above 0.86 |
+| `machine/press-1` | Hydraulic ram seating on steel, 3 m | single 0.25–0.7 s | −15 | Cell heads reach bottom at 0.8, 4.8 and 8.8 s, workshop L2 ram at 2.4 s in section |
+| `machine/shaker` | Loaded steel bed vibrating against mineral chips, 3 m | loop 10 s | −24 | Extractor bed at 0.2–15.8 s and moving L3 sorting comb |
+| `machine/rake` | Steel teeth dragging through wet sand, 2 m | loop 10 s | −26 | Water hall at the moving rake on the filter bed |
+| `machine/jet` | Pressurised water striking sheet metal, 2 m | loop 10 s | −25 | Water hall at the lance while the jet is open |
+| `machine/wheel` | Stiff handwheel turning a packed bronze stem, 1.5 m | loop 10 s | −26 | Water hall at the valve while turned by hand |
+| `machine/platform` | Low motors loading a steel deck over water, 8 m | loop 10 s | −26 | Artificial land, while its plots have power |

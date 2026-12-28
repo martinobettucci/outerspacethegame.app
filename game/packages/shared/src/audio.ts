@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
@@ -103,9 +104,9 @@ export const AUDIO_BGM: Record<BgmContext, string> = {
   planet: 'planet',
 };
 
-/** A building without a recording of its own borrows one that fits its machines. */
-const BORROWED: Partial<Record<BuildingKey, BuildingKey>> = { artificial_land: 'waterworks' };
-export const AUDIO_AMBIENCE = Object.fromEntries(ALL_BUILDING_KEYS.map((k) => [k, BORROWED[k] ?? k])) as Record<
+/** The deck over water keeps its loop with the working parts (AUDIO_PLAN §16). */
+const DECK = 'platform';
+export const AUDIO_AMBIENCE = Object.fromEntries(ALL_BUILDING_KEYS.map((k) => [k, k === 'artificial_land' ? DECK : k])) as Record<
   BuildingKey,
   string
 >;
@@ -170,7 +171,8 @@ export const ENVIRONMENT_TRIM: Record<ListeningSpace, number> = {
 };
 export const environmentSources = (space: ListeningSpace) => sources('environment', space);
 export const bgmSources = (ctx: BgmContext): string[] => sources('bgm', AUDIO_BGM[ctx]);
-export const ambienceSources = (key: BuildingKey): string[] => sources('ambience', AUDIO_AMBIENCE[key]);
+export const ambienceSources = (key: BuildingKey): string[] =>
+  sources(key === 'artificial_land' ? 'machine' : 'ambience', AUDIO_AMBIENCE[key]);
 export const selectionSources = (key: SelectableKey): string[] => sources('select', AUDIO_SELECTION[key]);
 
 /**
@@ -192,7 +194,8 @@ export const PART_LOOPS = [
   'compressor', 'fan', 'relief', 'bottle', 'separator', 'irrigation',
   'dose', 'shutter', 'tray', 'vent', 'channel', 'tap',
   'sampler', 'draw', 'pump', 'return', 'gate', 'orbital',
-  'dome',
+  'dome', 'furnace', 'pour', 'rolling', 'arc', 'transformer',
+  'flare', 'saw', 'shaker', 'rake', 'jet', 'wheel', 'platform',
 ] as const;
 export type PartSound = (typeof PART_LOOPS)[number];
 export type MachineSound = ActorSound | DriveSound | PartSound | RoomLoop;
@@ -222,6 +225,18 @@ export const UNIT_WATCH = 0.6;
 export const LOOP_LOUDNESS: Readonly<
   Record<ActorSound | DriveSound | PartSound, readonly [number, number]>
 > = {
+  arc: [-25.4, -7.1],
+  flare: [-25.0, -16.4],
+  furnace: [-24.1, -14.7],
+  jet: [-25.4, -14.0],
+  platform: [-26.0, -16.6],
+  pour: [-24.3, -7.8],
+  rake: [-26.4, -18.2],
+  rolling: [-23.4, -13.9],
+  saw: [-25.4, -17.4],
+  shaker: [-24.3, -10.9],
+  transformer: [-26.0, -17.4],
+  wheel: [-26.3, -11.1],
   drill: [-23.3, -11.2],
   cable: [-24.1, -13.1],
   crusher: [-22.9, -13.3],
@@ -248,7 +263,7 @@ export const LOOP_LOUDNESS: Readonly<
   orbital: [-24.1, -14.5],
   dome: [-26.0, -16.1],
   // The recording of the water plant.
-  artificial_land: [-22.0, -12.7],
+  artificial_land: [-26.0, -16.6],
   artificial_planet_yard: [-24.5, -10.3],
   casino: [-22.9, -4.6],
   clinic: [-23.2, -10.3],

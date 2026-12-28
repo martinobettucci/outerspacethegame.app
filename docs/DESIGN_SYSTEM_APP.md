@@ -3277,3 +3277,19 @@ and retain the chart gestures without taking the page's scroll.
 **Reviews.** The review of a level names the plot that opens and the cells used before and after. The review of a dismantling names the plot that closes, the cells used after and the goods returned. When a building stands on that plot it says so and has no command.
 
 **Schemas.** The interface says « plan ». Its level is part of its name everywhere: L1 to L3 in English, N1 to N3 in French. Before a purchase, an unloading or a reading, one line says where the design can go here, one how many artificial plots are free, one what the copy teaches. A copy that teaches nothing new says it and has no command. In the tree a design read this way carries a mark with its limit and stays out of the count of the DNA.
+
+### 14.184 The five factories (O1.91, O1.94)
+
+The large view keeps the frame, deck, palette and operator of §14.176. Each factory has one dominant shape that no other section uses, so it is recognised before its name is read.
+
+| Factory | Dominant shape | What the recipe changes |
+|---|---|---|
+| Smelter | A cut furnace beside a long glowing table | Colour of the burden, grooves of the mould, bars or plate |
+| Refinery | Two open columns full of plates | Facets and colour of the feed, colour of the liquid, two or four cells |
+| Crystal extractor | One large crystal held on a shaking bed | Facets, proportions and colour of the crystal and of its pieces |
+| Fuel cell plant | Three leaning cores over a turntable | Colour of the plates and of the charge, two or four cells |
+| Workshop | A long part between two tools on a turning fixture | The part in hand |
+
+A level adds its stage above or beside the first one, at a height or a place that was empty. The eye finds it with the pictures side by side, without a legend. Glow belongs to hot metal, to the charge and to the contact of a tool. It goes out with the motor. Every main part answers to a touch and to the keyboard list with a plain name.
+
+The workshop has no recipe, so its fixture carries the order in hand. An empty fixture means that there is nothing to do. The status of the inspection then gives the one reason, for example a good that is missing.

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
@@ -122,5 +124,11 @@ it('associates every moving joint of each installation with a recording or its r
   }
   expect(pairs).toBe(70);
   for (const [pattern] of Object.values(match).flat()) expect(matched.has(pattern), String(pattern)).toBe(true);
-  for (const id of PART_LOOPS) if (!['gate', 'dome', 'orbital'].includes(id)) expect(all.has(id), id).toBe(true);
+  // Factory joints have their own exhaustive table in factoryVoices.test.
+  for (const key of ['smelter', 'refinery', 'crystal_extractor', 'fuelcell_plant', 'workshop'] as const) {
+    const b = specimen(key, 'temperate', null, 3, 1).building;
+    for (const id of sounds(b, true)) all.add(id);
+  }
+  // Civic sources and hand tools are outside the production drives.
+  for (const id of PART_LOOPS) if (!['gate', 'dome', 'orbital', 'platform', 'rake', 'wheel', 'jet'].includes(id)) expect(all.has(id), id).toBe(true);
 }, 40000);

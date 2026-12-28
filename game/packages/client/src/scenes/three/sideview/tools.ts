@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import type { Chorus } from './chorus';
@@ -59,7 +60,7 @@ export function valveWheel(m: Matter, root: T.Group, heard: Chorus, name: string
       turned -= way - before;
       before = way;
       wheel.rotation.y = turned;
-      heard.motor(name, 'gate', at, heard.speed(name, turned), 0.9, 0.42);
+      heard.motor(name, 'wheel', at, heard.speed(name, turned), 0.9, 0.42);
       const hand = (s: number): Grip => {
         const a = hands, r = radius + 0.045 + 0.035 * clear, turn = (px: number, pz: number): [number, number] => [px * Math.cos(a) + pz * Math.sin(a), pz * Math.cos(a) - px * Math.sin(a)];
         const [px, pz] = turn(s * r, 0), [fx, fz] = turn(-s * 0.35, 1);
@@ -100,7 +101,7 @@ export function rake(m: Matter, root: T.Group, heard: Chorus, post: Post): Tool 
     const head = new T.Vector3(ASIDE + Math.sin(yaw) * out, sand, ahead + Math.cos(yaw) * out), way = new T.Vector3(-Math.sin(yaw) * out, drop, -Math.cos(yaw) * out).divideScalar(far);
     tool.position.set(...placeOf(post, head.x, head.y, head.z));
     tool.rotation.set(pitch, face + yaw, 0);
-    heard.motor('rake', 'slide', [tool.position.x, tool.position.y, tool.position.z], heard.speed('rake', out), 0.25, 0.3);
+    heard.motor('rake', 'rake', [tool.position.x, tool.position.y, tool.position.z], heard.speed('rake', out), 0.25, 0.3);
     const on = (d: number) => head.clone().addScaledVector(way, d);
     return { rear: on(length - 0.17), front: on(length - 0.41) };
   };
@@ -132,7 +133,8 @@ export function lance(m: Matter, root: T.Group, heard: Chorus, post: Post) {
       const { on, yaw, pitch } = washing(since, rest), turn = new T.Quaternion().setFromEuler(new T.Euler(pitch, yaw, 0, 'YXZ'));
       tool.rotation.set(pitch, face + yaw, 0);
       state.on = on;
-      if (on > 0.05) heard.voice({ id: 'lance', clip: 'irrigation', at, power: 0.5 * on });
+      if (on > 0.05) heard.voice({ id: 'lance', clip: 'jet', at: placeOf(post, ASIDE + tip * Math.sin(yaw) * Math.cos(pitch),
+        height - tip * Math.sin(pitch), ahead + tip * Math.cos(yaw) * Math.cos(pitch)), power: 0.5 * on });
       const on2 = (d: number) => new T.Vector3(0, 0, d).applyQuaternion(turn).add(new T.Vector3(ASIDE, height, ahead));
       return { ...barGrip(on2(-back + 0.13), on2(-back + 0.37)), hold: held(since, rest) };
     },

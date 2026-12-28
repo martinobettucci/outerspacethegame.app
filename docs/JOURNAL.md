@@ -1,6 +1,8 @@
+<!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -12895,3 +12897,54 @@ too often.
 
 One limit stays: a command that rewrites many worlds at once would pay
 that planning cost.
+
+## 2026-12-28 · Five factories opened (O1.91, O1.94)
+
+The smelter and the refinery shared one front machine, and none of the
+five factories moved on the map. Each now has its own section and its
+plot runs on the shared drive.
+
+**One cycle of sixteen seconds.** The strokes of a factory stand in one
+table read by the plot, the section and the sounds. Separate clocks were
+simpler to write but let a gate close before its metal had passed.
+
+**The workshop reads its orders.** It has no batches, so an output could
+not drive it. The first running order chooses the part on the fixture.
+With no order nothing moves, even with a full team. Turning it on with
+the crew alone would have shown work that does not exist.
+
+**A new check of the solids.** The swept boxes of the former checks
+cannot bound a disc that turns on a moving slide. The new one separates
+the drawn solids and compares the space left with the travel until the
+next reading. It found the skip that touched the rim, the charge that
+crossed the bell and the disc that met its chute. All are corrected.
+
+**The crystal rises.** Jaws could not take it from a tray through the
+discs. A lift inside the bed brings it up between them.
+
+**Old machines kept.** Four files of `machinery/` have no building left.
+Their own tests still pass. Removing them is a separate tidy-up.
+
+The unit checks pass. The service checks and the six visits are written
+and wait for a database and a browser.
+
+## 2026-12-28 — Factory strokes and water tools (O1.90, O1.91, O1.59)
+
+The recording order in AUDIO_PLAN §16 gives the five factories ten effects,
+the water hall three and the deck over water one. The two impacts share
+one master. The first rake exceeds the 100 and 250 ms limits at 9.275
+and 6.786 dB. The second keeps both below 0.7 dB. The rolling pass uses
+the steady end of the take at lower speed. ASSET_PIPELINE §10.19 gives
+both decodes of every cut. Their 28 files take 3,606,520 bytes.
+
+The visible joint determines the timing. One bank of tips flashes on the
+plot. In section they flash in turn. Each hydraulic head strikes once when
+it seats. The welding points follow the dimensions of the actual job from
+the same list as the drawing. The room keeps its own listener. The platform
+has its catalogue entry and files while its site connection remains open.
+
+The initial checks fail on the missing effects. The targeted checks then
+pass. The catalogue decodes 4,408 files with none missing. The saved-world
+checks cover both views at either clock speed. The visit measures each
+factory through a cycle long enough for the team on duty. Running the
+service checks and visits, reviewing the films and listening remain open.

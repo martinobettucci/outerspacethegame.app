@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM_APP.md §14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -8,9 +9,12 @@ import { BUILDINGS, GENERIC_MINE, type BuildingKey, type FoodId } from '@atg/sha
 import { delivered, type Row } from '../crops';
 import { isStore, StockReadings, StoreStroke, storeCrew, type StoreWorld, type Articles } from './stockReadings';
 import { seedOf } from '../seedOf';
+import { workshopJob, type ShopWorld, type WorkshopJob } from './workshopJob';
 
 export type DriveFrame = Readonly<{
   phase: number;
+  /** The part on the fixture of a workshop. Null when no order needs it. */
+  job?: WorkshopJob | null;
   store?: Pick<StoreStroke, 'levels' | 'elapsed' | 'revision' | 'call' | 'carrying' | 'picture'>;
   /** A food keeps its own bearings and brake even if total output is unchanged. */
   lines?: Partial<Record<FoodId, DriveFrame>>;
@@ -49,7 +53,7 @@ export function foodDemand(b: LineSupply, food: FoodId, load: number) {
   return total ? load * Math.sqrt(part / total) : 0;
 }
 
-type Demand = (b: PlanetBuilding, staffing: number, occupancy: number, shift?: StoreWorld['shift']) => number;
+type Demand = (b: PlanetBuilding, staffing: number, occupancy: number, shift?: StoreWorld['shift'], job?: WorkshopJob | null) => number;
 const handling: Demand = (b, staffing, _, shift) => staffing * storeCrew(b, shift);
 const processes: Partial<Record<BuildingKey, Demand>> = {
   residential: (_, __, occupancy) => Math.sqrt(unit(occupancy)),
@@ -63,17 +67,24 @@ const processes: Partial<Record<BuildingKey, Demand>> = {
     if (b.lines?.length && !b.lines.some(delivered)) return 0;
     return crewed(b);
   },
+  smelter: crewed,
+  refinery: crewed,
+  fuelcell_plant: crewed,
+  crystal_extractor: b => b.limiting === 'deposit_dry' ? 0 : crewed(b),
+  // An order advances with the hands on it. A crew without an order rests.
+  workshop: (b, staffing, _, shift, job) => job ? Math.sqrt(staffing * storeCrew(b, shift)) : 0,
 };
 export const hasDrive = (key: BuildingKey) => !!processes[key];
 
-export function driveDemand(b: PlanetBuilding, staffing: number, inhabited = true, occupancy = 0, shift?: StoreWorld['shift']) {
+export function driveDemand(b: PlanetBuilding, staffing: number, inhabited = true, occupancy = 0,
+  shift?: StoreWorld['shift'], job?: WorkshopJob | null) {
   const reading = processes[b.key];
   if (!reading) return;
   const health = b.condition;
   if (!inhabited || b.status !== 'active' || b.works || (b.key !== 'residential' && !(b.runPct > 0)) ||
       (b.key !== 'residential' && (b.limiting === 'paused' || b.limiting === 'storage_full' || b.limiting === 'stopped')) ||
       health?.abandoned || health?.repairDueAt != null) return 0;
-  return unit(reading(b, staffing, occupancy, shift)) * (health ? unit(health.hp / health.maxHp) : 1);
+  return unit(reading(b, staffing, occupancy, shift, job)) * (health ? unit(health.hp / health.maxHp) : 1);
 }
 
 /** Sky bearings and powered machinery use the same visible seconds. Two
@@ -163,6 +174,7 @@ class Bearing implements DriveFrame {
 export class BuildingDrive extends Bearing {
   private clock = new VisibleClock();
   store?: StoreStroke;
+  job?: WorkshopJob | null;
   lines?: Partial<Record<FoodId, Bearing>>;
   revision = 0;
   suspend() { this.clock.reset(); }
@@ -215,11 +227,19 @@ export class BuildingDrives {
   private latest = -Infinity;
   private readonly readings = new StockReadings(id => this.get(id)?.store);
   constructor(private readonly world: string) {}
-  observe(world: StoreWorld) {
+  observe(world: StoreWorld & ShopWorld) {
     if (world.id !== this.world || !(world.serverNowMs > this.latest)) return;
     this.latest = world.serverNowMs;
     this.reconcile(world.buildings, world.tiles);
+    this.orders(world.buildings, world);
     this.readings.observe(world);
+  }
+  /** Put the ordered part on the fixture of each workshop, in both views at once. */
+  orders(buildings: readonly PlanetBuilding[], world: ShopWorld) {
+    for (const b of buildings) {
+      const motor = b.key === 'workshop' ? this.get(b.id) : undefined;
+      if (motor) motor.job = workshopJob(b.id, world);
+    }
   }
   articles(list: Articles | null) { this.readings.articles(list); }
   gap() { this.readings.gap(); }

@@ -205,6 +205,37 @@ export class Joint {
     const angle = -dx / radius;
     this.plane(0, 1, x, y, Math.cos(angle), Math.sin(angle), dx);
   }
+  /** @spec docs/BACKLOG.md#O1-91 | docs/ANIMATION.md §27 | docs/DAT.md §14.184
+   * A hoist cable. It follows the trolley and keeps its top on the drum. */
+  cable(dx: number, top: number, scale: number) {
+    if (this.scale === scale && this.travel === dx) return;
+    this.scale = scale;
+    this.travel = dx;
+    this.dirty |= 1;
+    for (const { position, rest } of this.ranges)
+      for (let i = 0; i < rest.length; i += 3) {
+        position[i] = rest[i]! + dx;
+        position[i + 1] = top + (rest[i + 1]! - top) * scale;
+      }
+  }
+  /** @spec docs/BACKLOG.md#O1-91 | docs/ANIMATION.md §27 | docs/DAT.md §14.184
+   * A tool that turns on its carriage. The normals follow the turn alone. */
+  carry(pivot: XYZ, axis: XYZ, angle: number, dx: number, dy: number, dz: number) {
+    const [x, y, z] = this.offset;
+    if (this.rotation === angle && x === dx && y === dy && z === dz) return;
+    this.rotation = this.scale = NaN;
+    for (const { position, rest } of this.ranges) position.set(rest);
+    this.turn(pivot, axis, angle);
+    this.offset[0] = dx;
+    this.offset[1] = dy;
+    this.offset[2] = dz;
+    for (const { position } of this.ranges)
+      for (let i = 0; i < position.length; i += 3) {
+        position[i] = position[i]! + dx;
+        position[i + 1] = position[i + 1]! + dy;
+        position[i + 2] = position[i + 2]! + dz;
+      }
+  }
   /** Rotate about a fixed unit axis. */
   turn(pivot: XYZ, axis: XYZ, angle: number) {
     // A joint has one pivot and one axis throughout its life. The windlass

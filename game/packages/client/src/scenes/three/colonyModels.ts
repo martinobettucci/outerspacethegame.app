@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM_APP.md §14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -26,6 +27,13 @@ import type { BuildingKey, UnitKey, WorksStage } from '@atg/shared';
 import { parkedMachines, planOf, siteOf, type Plan } from './works/stages';
 import { Survey } from './works/survey';
 import { Atelier, coat, paint as p, TAU, type XYZ } from './atelier';
+
+/** The factories keep the ordinary foundation. Their machines stand clear of
+ * its corners. The other powered plots carry a walk or a tray on the deck. */
+const factories = ['smelter', 'refinery', 'crystal_extractor', 'fuelcell_plant', 'workshop'] as const;
+export type Factory = (typeof factories)[number];
+export const isFactory = (key: BuildingKey): key is Factory => (factories as readonly string[]).includes(key);
+const ownDeck = (key: BuildingKey) => hasDrive(key) && !isFactory(key);
 
 const sides = [-1, 1];
 const horizontal: XYZ = [Math.PI / 2, 0, 0];
@@ -148,6 +156,7 @@ function layPlan(key: BuildingKey, level: number, recipe: string | null | undefi
   }
   if (key === 'farm') return buildFarm(level, a, crops);
   if (key === 'residential' || key === 'depot' || key === 'warehouse') return architecture[key](level, a);
+  if (isFactory(key)) return architecture[key](level, a, recipe);
   architecture[key](level, a);
   drives[key]?.(level, rotor);
 }
@@ -167,7 +176,7 @@ const plans = new Map<string, Plan>();
 /** The sorted pieces of a design. They do not depend on the climate. */
 export function surveyed(key: BuildingKey, level: number, recipe?: string | null, crops?: readonly Crop[]) {
   if (key === 'farm') crops ??= cropsOf({ key, recipe: recipe ?? null });
-  const id = [key, level, key === 'mine' || key === 'waterworks' ? recipe : cropPlan(crops)].join('/');
+  const id = [key, level, key === 'mine' || key === 'waterworks' || isFactory(key) ? recipe : cropPlan(crops)].join('/');
   let plan = plans.get(id);
   if (!plan) {
     const kit = new Survey(16, 3.55);
@@ -188,8 +197,8 @@ function buildWorks(key: BuildingKey, level: number, climate: string, status: st
   const goal = surveyed(key, look.goal ?? level, recipe, crops), kept = look.goal ? surveyed(key, level, recipe, crops) : null;
   const site = siteOf({ stage, goal, kept, demolishing: status === 'demolishing', colour: p.pearl });
   if (kept) {
-    pad(a, p.amber, level, hasDrive(key), hasDrive(key) && key !== 'waterworks');
-    shelter(a, climate, hasDrive(key));
+    pad(a, p.amber, level, ownDeck(key), ownDeck(key) && key !== 'waterworks');
+    shelter(a, climate, ownDeck(key));
   }
   for (const piece of site.pieces) piece.lay(a);
   if (!look.live) for (const piece of parkedMachines(site.machines, stage)) piece.lay(a);
@@ -228,12 +237,12 @@ export function buildStructure(
           : level === 2
             ? p.mint
             : p.blue;
-  if (hasDrive(key)) a.mark('foundation', () => pad(a, accent, level, true, key !== 'waterworks'));
+  if (hasDrive(key)) a.mark('foundation', () => pad(a, accent, level, ownDeck(key), ownDeck(key) && key !== 'waterworks'));
   else pad(a, accent, level);
   const line = layPlan(key, level, recipe, a, rotor, crops);
   const speed = key === 'stargate_yard' ? 0.31 : key === 'telescope' ? 0.17 : 0.26;
   const pivot: XYZ = [0, key === 'stargate_yard' ? 0.5 : 0, 0];
-  if (hasDrive(key)) a.mark('climate', () => shelter(a, climate, true));
+  if (hasDrive(key)) a.mark('climate', () => shelter(a, climate, ownDeck(key)));
   else shelter(a, climate);
   const model = a.finish(key + '-L' + level);
   if (key === 'solar_field' || key === 'wind_turbine') {

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -57,6 +58,7 @@ import './WorkshopMonitor.css';
 import { isStore } from '../scenes/three/architecture/stockReadings';
 import { useAudio } from '../audio/useAudio';
 import type { ListeningDesk } from '../audio/listeningDesk';
+import { factoryTools } from '../i18n/factoryTools';
 import { crewWords } from '../i18n/construction';
 import { routeValue } from '../i18n/issuedNames';
 import type { MachinePart } from '../i18n/productionTools';
@@ -89,8 +91,11 @@ function status({ lang, site, reason }: Feed, now: number, duty: number) {
   if (duty > 0) return fr ? 'En service' : 'Running';
   if (!site.staffed) return fr ? 'Site inhabité' : 'Uninhabited';
   if (b.limiting && b.limiting !== 'ok' && reason) return reason;
-  if (b.recipe && b.runPct === 0) return fr ? 'Production suspendue' : 'Production paused';
+  if ((b.recipe || b.key === 'workshop') && b.runPct === 0) return fr ? 'Production suspendue' : 'Production paused';
   if (b.workforceOptimal > 0 && b.workforce === 0) return fr ? 'Sans personnel' : 'Unstaffed';
+  const { idle } = site, words = factoryTools[lang];
+  if (idle) return idle === 'order' ? words.noOrder : idle === 'room' ? words.noRoom
+    : idle === 'workshop' ? words.noShop : words.noPart + term(lang, idle);
   return fr ? 'En veille' : 'Standby';
 }
 

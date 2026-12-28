@@ -1,4 +1,6 @@
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
+/** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
+/** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -46,11 +48,10 @@ const pose = (over: Partial<Burn> = {}) =>
 const ship = { id: 'crane', hullCategory: 'cargo', hullSize: 's', status: 'hovering' };
 describe('The heard scene follows the public view', () => {
   it('resolves a unique pair of files for every building, ground unit, drive state and ship', () => {
-    // The artificial land has no recording of its own: it plays the pumps of the water plant.
-    expect(machineSources('artificial_land')).toEqual(machineSources('waterworks'));
+    expect(machineSources('artificial_land')).toEqual(machineSources('platform'));
     const clips = [...Object.keys(BUILDINGS).filter((k) => k !== 'artificial_land'), ...MACHINE_LOOPS];
     expect(ALL_ACTOR_SOUNDS.size).toBe(49);
-    expect(clips).toHaveLength(78);
+    expect(clips).toHaveLength(90);
     const paths = new Set<string>();
     const add = (pair: string[]) => {
       expect(pair.map((p) => p.slice(-3)).sort()).toEqual(['mp3', 'ogg']);
@@ -69,7 +70,7 @@ describe('The heard scene follows the public view', () => {
     for (const m of ['trade', 'battle', 'work', 'release'] as const)
       for (let i = 0; i < PROGRAM_COUNT; i++) add(programSources(m, i));
     expect(() => programSources('work', PROGRAM_COUNT)).toThrow();
-    expect(paths.size).toBe(180);
+    expect(paths.size).toBe(204);
   });
   it.each(GENERATOR_KEYS)('hears %s in proportion to power and stops when the store fills', key => {
     const site = { key, workforce: 0, workforceOptimal: 0, workforceU: 0, runPct: 100 };
