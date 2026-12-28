@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
+/** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
@@ -78,6 +79,7 @@ type BoardProps = {
   cancel: () => void;
 };
 import { siteName } from '../i18n/genericMine';
+import { limitingText } from '../components/ResourceLedger';
 import { sitePicture } from './three/siteActivity';
 import { term, levelMark } from '../i18n/catalogue';
 import {siteCodes,placeBeacons} from './workBeacons';
@@ -87,6 +89,8 @@ import { routeValue } from '../i18n/issuedNames';
 import { signPlace } from './signPlace';
 /** The list of a sign and its margins, as laid out in surface.css. */
 const listWidth=310;
+/** Stops that bring the output to zero. A brake or a short team still produces. */
+const STOPS = ['no_team', 'paused', 'stopped', 'storage_full', 'deposit_dry'];
 export function ColonyBoard(props: BoardProps) {
   const {copy,format}=useCombatText();
   const [posts,setPosts]=useState<ProjectedPost[]>([]);
@@ -102,6 +106,7 @@ export function ColonyBoard(props: BoardProps) {
   const [settled,openSettled]=useState(false);
   const people=settlementLabels[lang];
   const human=(key:string)=>term(lang,key);
+  const standing=(b:PlanetBuilding)=>b.status==='active'&&b.limiting&&STOPS.includes(b.limiting)?limitingText(lang,b.limiting):human(b.status);
   const legends = colonyLabels[lang];
   const [frame,setFrame]=useState({width:0,height:0,header:0});
   const mount = useRef<HTMLDivElement>(null);
@@ -581,7 +586,7 @@ export function ColonyBoard(props: BoardProps) {
         <div className="surface-plot">
           <b>{targetName}</b>
           {tip
-            ? siteName(lang, tip) + ' · ' + levelMark(lang, tip.level) + ' · ' + human(tip.status)
+            ? siteName(lang, tip) + ' · ' + levelMark(lang, tip.level) + ' · ' + standing(tip)
             : card
               ? `${legends.place} ` + human(card)
               : legends.unoccupied}

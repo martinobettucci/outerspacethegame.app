@@ -1292,7 +1292,8 @@ assigned and present, the return of pupils, supplies for standby and the
 effect on every food line. The first hand restores the bell. Distinguish
 a staffed flat single trace from the generic mine on the bell. The
 surface warning opens its crew directly, even before an oxygen shortage.
-Only the solar field and wind turbine work without hands.
+Only the solar field and wind turbine work without hands. The plate of a
+site on the map names what stops it.
 Keep service and military rates separate, and explain what happens to
 stock, orders and the workshops of a Crusader. Read figures from shared.
 

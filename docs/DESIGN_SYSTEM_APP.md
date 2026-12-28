@@ -3066,6 +3066,10 @@ is projected, the survival alarm names the stopped farm or waterworks
 before the last supplies run out. Keep the reserve date and any loss
 date separate. No warning for a sky generator or a slow service.
 
+The plate of a site on the map (`surface-plot`) replaces « in service » by the
+cause when the output is zero: no team, paused, stopped, stores full, deposit
+dry. A brake or a short team still produces and keeps « in service ».
+
 ### 14.175 · The development dial in Time (O6.91)
 
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 -->
