@@ -253,6 +253,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Radar | Drawn and moving for the selected ship | 2026-12-25 | [DESIGN_SYSTEM_APP §14.97](DESIGN_SYSTEM_APP.md#1497--radar-of-the-selected-ship) | served, proof open | O1.65 |
 | Journal of a probe | First and last sight, last visible statistics and inert marks at 25 % on request. The holder reads the journal and loses it with the probe | 2026-12-27 | [GAME_BOOK §4](GAME_BOOK.md#4-discovery-telescopes--fog-of-war) | in the game, whole campaign open | O1.103 |
 | Sight of a hull | What a radar covers is on the chart, stopped or in flight, for every hull | 2026-12-27 | [GAME_BOOK §4](GAME_BOOK.md#4-discovery-telescopes--fog-of-war) | served, campaign open | O1.102 |
+| Foreign ships on radar | Every ship in range is on the chart, with one alert switch per world, hull and probe | 2026-12-28 | [DAT §14.177](DAT.md) | served, campaign open | O2.55 |
 | Where units are | Landed, docked and stored units leave the chart | 2026-12-25 | [GAME_BOOK §17](GAME_BOOK.md#17-rendering) | served, proof open | O1.57 |
 | Phone | The whole bridge, scaled | 2026-12-25 | [DESIGN_SYSTEM_APP §7](DESIGN_SYSTEM_APP.md#7-platforms--responsive) | served, proof open | O6.46 |
 | Languages | One per screen, French or English | 2026-12-24 | [DESIGN_SYSTEM_APP §14.54](DESIGN_SYSTEM_APP.md#1454-language-through-a-change-of-station) | partly served | O1.52, O1.62 |

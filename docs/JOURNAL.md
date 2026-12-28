@@ -12652,4 +12652,14 @@ The type checks and build passed. The full unit runs passed 3,195 shared,
 4,009 server and 11,692 client tests. All 93 campaign configuration and
 16 player input checks passed. The fifteen database cases at both clock
 speeds, the six played views with two captains, picture review and the
-campaign remain with the coordinator. O2.55 stays open for this work.
+campaign were left to the integration.
+
+**Integration.** The delivery predates the adjustable clock. Its chart,
+switch and lamp read the system time, which would have mixed two
+calendars. They now follow the saved clock, and the lamp window is
+converted so that it lasts one real minute at any speed. A test helper
+moved several hulls without locking them in order. Only the helper was
+wrong. The whole database suite passes at ×1 and ×3600 except the five
+cases already in the register. The complete drain of 3,000 hulls against
+300 watches takes 62 queries and 519 ms at ×1, 494 ms at ×3600. The six
+visits pass and their pictures were reviewed. The full campaign remains.
