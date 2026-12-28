@@ -183,6 +183,8 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
   await b.shot('05-inspection');
   await close(inspection);
   await expect(room).toBeVisible();
+  // Tab has carried the small view to the water on the far right.
+  if (small) await firstView();
   // Look across the little bins, then back far enough to take in the
   // upper transfer tiers and the last tower on the right.
   for (let i = 0; i < 10; i++) {
