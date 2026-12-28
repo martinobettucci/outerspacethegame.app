@@ -26,7 +26,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/paced-rest-u/MISSION.md` | `paced-rest` (O5.29 : tous les autres travaux payés au fil de leur avancement, Rounds 77 à 79, migration 154) | livrée le 28/12 à 05 h 24, en cours d’intégration |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-serve-u/MISSION.md` | `ground-serve` (O4.23, première partie servie : ordres, horloge, règlement et vues privées de la prise d’un monde par le sol) | livrée à 05:50 (18 149 essais verts, aucune base ni navigateur), à intégrer après paced-rest |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/crusader-deck-u/MISSION.md` | `crusader-deck` (O1.70, le Crusader montré comme une planète mobile, dans une vue à lui) | lancement le 28/12 à 04:53 (charge prévue : 120 min, 8 % de la semaine Codex, 1,5 Go ; parcours joués par le coordinateur) |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/crusader-deck-u/MISSION.md` | `crusader-deck` (O1.70, le Crusader montré comme une planète mobile, dans une vue à lui) | livrée le 28/12 à 06:54, à intégrer (coupée pendant sa dernière répétition des tests du client, à rejouer à l'intégration) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/mine-moves-u/MISSION.md` | `mine-moves` (O1.91, deux bâtiments suivants : la mine et la ferme en mouvement, même moteur que la station de pompage) | livrée le 28/12 à 06:46, à intégrer |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
