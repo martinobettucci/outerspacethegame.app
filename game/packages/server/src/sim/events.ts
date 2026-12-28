@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
@@ -142,6 +143,9 @@ export type EventKind =
   | 'combat_contact'
   | 'combat_operation'
   | 'combat_ground'
+  | 'ground_descent'
+  | 'ground_hour'
+  | 'ground_reopen'
   | 'combat_crossing'
   | 'custody_due'
   | 'noop';

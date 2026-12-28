@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 # Defense and conquest · O4
 
 This chapter fixes the implementation contract for [O4](BACKLOG.md#O4),
@@ -558,8 +559,9 @@ Make three short alternative objectives available on a viable experimental landi
 
 ## 29. Taking a world by the ground
 
-Only the descent (§29.2, O4.21) is served. O4.23 is an offline study. The
-leaflet belongs to O4.24. The two thresholds, the trades of both populations,
+The server serves the Civil assault alongside the ordinary force landing.
+The command screens belong to the next part of O4.23. The leaflet belongs
+to O4.24. The two thresholds, the trades of both populations,
 the absent owner's protections and the fate of the survivors are owner rules.
 All other new quantities in this section are [TUNE].
 
@@ -633,7 +635,8 @@ and recommended crews (`crewNeeded` at the local population) for the fight.
 A new construction cannot move the goal. Remove a destroyed site before
 counting. A turret is a separate unit. At landing, sort the powered units and
 standing sites by stable ID. Link successive units privately to successive
-sites, cycling if needed. None adds a vote. Losing a site silences its
+sites, cycling if needed. None adds a vote. An unpowered battery gives
+no cover. Restoring power restores cover at the original site. Losing a site silences its
 fire against this attack until recapture. A fight with no sites left
 fails. A world without any eligible building at the outset uses the
 cleared hold of §5.
@@ -649,13 +652,16 @@ A prepared party has the whole surviving force available.
 
 The first party must have a living soldier at touchdown. Otherwise the
 attack fails before the first reinforcement can land. At each whole
-game hour from touchdown, admit the arrivals of that edge.
+game hour from touchdown, admit the arrivals of that edge. A reinforcement
+that has landed waits ashore for that hour and shares the settlement if
+the operation ends first.
 Both sides post their surviving adults in priority order, then by stable
 site ID. Each post takes up to its recommended crew **per side**, shared
 by trade in proportion to the free adults. One soldier can guard a taken
 site without opposing soldiers. Reassign only at an edge. A standing order
 selects the defending trades, the buildings to hold first and the answer to
-a leaflet. Silence leaves this order in force. A civilian has no attack and
+a leaflet. Silence leaves this order in force. With no instructions, nobody is
+called, sites follow their stable order and the leaflet answer is refusal. A civilian has no attack and
 can die when posted. Resolve pressure and deaths from the same opening crews.
 
 Use the following exchange [TUNE]. Support reaches its limit at one eighth
@@ -696,6 +702,9 @@ raids and relief fight on. The M must survive and stay docked.
 The title and division of goods follow §5. Everybody still alive ashore
 joins the local population once, on either outcome, with people and trades.
 Overcrowding follows DESIGN_GUIDE §3.2-v2. It never discards arrivals.
+The last residents cannot abandon the world while people are still fighting.
+If the local reserve dies out, end the assault and count those ashore
+under the same local survival rules. A nova leaves no survivors on the ground.
 
 ### 29.4. Heroes
 
@@ -720,7 +729,9 @@ The same protections and absent-owner floor apply.
 No last world, bonded starter, colony in grace, sanctuary, shielded owner or
 truce. Require military authority, war and a living occupier. Recheck at
 settlement. Keep the two rolls, the priorities, the denominator and the
-effect of hidden batteries private. See DAT §14.141 for the order contract.
+effect of hidden batteries private. See DAT §§14.141 and 14.166 for the order contract. Only the two
+commanders get ground alerts. They name the world, a change of control,
+the threshold or the result. A site outside sight stays unnamed.
 
 ### 29.7. Study before serving
 
@@ -729,8 +740,9 @@ On its two samples of 2,048 equal commitments [TUNE], the basic pair of
 guns stops all unprepared orders. With armour II and a personal diversion,
 43.07% and 42.77% take title. On clear approaches without preparation,
 3.03% and 2.10% do. These figures describe the study. They are never a
-forecast for a player. Only the shared calculation is available. The career
-retains §§3–5.
+forecast for a player. The server uses the same calculation at each due edge
+(DAT §14.166). Rounds 80–82 compare the two paths and the two ways of
+defending. The ordinary hold without passengers retains §§3–5.
 
 ## 30. Ammunition of the garrison
 

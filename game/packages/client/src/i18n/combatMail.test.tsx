@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
+/** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 */
 /** @verifies docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
-import type { CombatOperation, CombatReport } from '@atg/shared';
-import { ReportDetail } from '../combat/CombatReports';
+import type { CombatBoard, CombatOperation, CombatReport } from '@atg/shared';
+import { CombatReports, GroundAlert, ReportDetail } from '../combat/CombatReports';
 import { localOperation, localReport, shotName } from './combatMail';
 import { localFleet } from './issuedNames';
 import { LanguageScope } from './session';
@@ -31,6 +33,28 @@ it('reads a report in the language of the bridge', () => {
   expect(page('en')).toContain('</svg>Board<');
   expect(page('fr')).toContain('</svg>Abordage<');
   expect(page('fr')).toContain('Grapnel doit garder');
+});
+
+it('uses the same private title in the ground alert and report, including after switching languages', () => {
+  const edge: CombatReport = { ...report, kind:'ground', hits:[], title:'Site won back · Rime',
+    detail:'The defenders have won back this site.',
+    french:{ title:'Bâtiment repris · Rime', detail:'Les défenseurs ont repris ce bâtiment.' } };
+  for (const lang of ['fr','en'] as const) {
+    const r = localReport(edge,lang);
+    const page = renderToStaticMarkup(<LanguageScope lang={lang}>
+      <GroundAlert report={edge} open={() => undefined}/>
+      <ReportDetail report={r} entries={[r]} choose={() => undefined}/>
+    </LanguageScope>);
+    expect(page.split(r.title)).toHaveLength(3);
+    expect(page).toContain(r.detail);
+    expect(page).toContain('role="status"');
+    const history = renderToStaticMarkup(<LanguageScope lang={lang}>
+      <CombatReports board={{ operations:[] } as unknown as CombatBoard} opened={edge} revision={0}
+        retry={() => undefined} controls={{busy:false,send:() => undefined,confirm:() => undefined}}/>
+    </LanguageScope>);
+    expect(history).toContain(r.detail);
+    expect(page).not.toContain(localReport(edge, lang === 'fr' ? 'en' : 'fr').title);
+  }
 });
 
 it('names a threatened hull as the roster of its owner does', () => {

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
@@ -1172,3 +1173,27 @@ refusals. Existing rows need no backfill of orders. Each entry of
 carry the same object as `fuelLimits`. Absence preserves the additional
 basket check of EXCHANGE §11.7. Nothing here moves fuel, expires a
 signature, creates an event or pauses an existing trip.
+
+### 155 — Ground operations (O4.23)
+
+`155_ground_operations.sql` leaves existing holds and passengers untouched.
+`ships.ground_party` marks a subset of the passenger roll. The occupied
+containers count in `vehicle_containers`. Whole counts by people and trade
+must agree. `ground_reviews` binds the confirmation to one captain and hull.
+`ground_orders` keeps a world's standing call, priorities, answer and revision.
+A new owner starts without the former commander's instructions.
+
+`ground_operations` reserves one open assault per world, under the same
+identifier as the ordinary hold. Its record survives the loss of the M.
+It keeps the two commanders, war, separate revisions, landing time, hour,
+floor, pending calls, private rolls and outcome. `ground_landings` records
+the actual Civil, preparation, step, due time, trip losses and survivors.
+`ground_sites` keeps the stable site and gun links, opening crews, control
+and whole losses with a remainder per side in ten-thousandths. A building
+has status `occupied` while `ground_stop` points to a fight or
+`ground_reopens_at` records a recovery deadline. Each condition ends
+independently. A completed generic mine can close under the same rule.
+Storage and assigned jobs remain recorded. `ground_descent`, `ground_hour` and `ground_reopen` use the
+ordinary queue. No backfill or new setting. Stop writes for migration.
+Before use remove the additions in reverse order as described in the SQL.
+After use restore code and backup together to preserve the two censuses.

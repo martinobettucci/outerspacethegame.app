@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§4–5, 29 | docs/DAT.md §14.141 | docs/BALANCE_LOG.md Round 53 */
 import type { BuildingKey } from './buildings.js';
 import { COMBAT } from './combat.js';
@@ -42,6 +43,8 @@ export interface GroundPost extends GroundSite {
   control: number;
   attack: TradeTargets;
   defence: TradeTargets;
+  attackLost: number;
+  defenceLost: number;
   attackCarry: number;
   defenceCarry: number;
   idle: boolean;
@@ -89,6 +92,8 @@ export interface GroundEdge {
   priority?: readonly string[];
   destroyed?: readonly string[];
   disabledGuns?: readonly string[];
+  /** A temporary loss of service leaves the link in place for the next hour. */
+  unpoweredGuns?: readonly string[];
   /** Fresh §5 clearance at the award edge of an initially bare world. */
   clearHold?: boolean;
   cancel?: boolean;
@@ -163,7 +168,7 @@ export function beginGround(input: GroundStart): GroundBattle {
     const limit = crewNeeded(site.key, site.level, population);
     if (!limit) throw new RangeError('Unknown workplace');
     return { ...site, limit, control: 0, attack: blank(), defence: blank(),
-      attackCarry: 0, defenceCarry: 0, idle: false, idleHours: 0, restart: 0 };
+      attackLost: 0, defenceLost: 0, attackCarry: 0, defenceCarry: 0, idle: false, idleHours: 0, restart: 0 };
   });
   const order = input.command ?? input.standing;
   const { home, party } = posts.length ? musterDefence(input.colony, order.call)
@@ -221,28 +226,48 @@ function charge(exposed: TradeTargets, loss: number, dead: TradeTargets) {
     const roll = shareRoll(exposed, count);
     for (const k of TRADES) dead[k] += roll[k];
   }
-  return loss % BPS_BASE;
+  return { count, carry: loss % BPS_BASE };
 }
 
 /** Mutations below belong only to the fresh working copy made by advanceGround. */
-function contest(state: GroundBattle, rates: GroundTuning) {
+function postCrews(state: GroundBattle, rates: GroundTuning) {
   assign(state.posts, state.defender.trades, state.order.priority, 'defence');
   const force = state.attacker.trades;
   const front = !state.prepared && strength(force) > rates.unprepared ? shareRoll(force, rates.unprepared) : force;
   assign(state.posts, front, state.priority, 'attack');
+  for (const p of state.posts) p.idle = p.control > 0 || p.attack.soldier > 0;
+}
+
+/** Production changes at the opening of the hour. Preview the actual posting
+ * without resolving a casualty or advancing the saved clock. */
+export function groundWorkplaces(state: GroundBattle) {
+  const opening = { ...state, posts: state.posts.map(p => ({ ...p })) };
+  if (state.outcome === 'fighting') postCrews(opening, GROUND);
+  return opening.posts.filter(p => p.idle).map(p => p.id);
+}
+
+function contest(state: GroundBattle, rates: GroundTuning, unpowered?: readonly string[]) {
+  postCrews(state, rates);
   const attackDead = blank(), defenceDead = blank();
   for (const p of state.posts) {
-    p.idle = p.control > 0 || p.attack.soldier > 0;
     if (!p.idle) continue;
     p.idleHours++;
     const held = groundTaken(p.control);
-    const turn = groundTurn({ limit: p.limit, level: p.level, armed: !held && !!p.guns?.length,
+    const turn = groundTurn({ limit: p.limit, level: p.level, armed: !held && !!p.guns?.some(id => !unpowered?.includes(id)),
       attack: p.attack, defence: p.defence, heroes: state.heroes }, rates);
     p.control = Math.min(BPS_BASE, Math.max(0, p.control + turn.progress));
     if (!groundTaken(p.control)) p.restart = 0;
     else if (!held) p.restart = turn.restart;
-    if (strength(p.attack)) p.attackCarry = charge(p.attack, p.attackCarry + turn.attackLoss, attackDead);
-    if (strength(p.defence)) p.defenceCarry = charge(p.defence, p.defenceCarry + turn.defenceLoss, defenceDead);
+    if (strength(p.attack)) {
+      const loss = charge(p.attack, p.attackCarry + turn.attackLoss, attackDead);
+      p.attackCarry = loss.carry;
+      p.attackLost += loss.count;
+    }
+    if (strength(p.defence)) {
+      const loss = charge(p.defence, p.defenceCarry + turn.defenceLoss, defenceDead);
+      p.defenceCarry = loss.carry;
+      p.defenceLost += loss.count;
+    }
   }
   if (strength(attackDead)) {
     const loss = partyLosses(state.attacker, attackDead);
@@ -271,7 +296,8 @@ function receive(state: GroundBattle, edge: GroundEdge) {
   if (edge.disabledGuns) {
     for (const p of state.posts) if (p.guns) p.guns = p.guns.filter(id => !edge.disabledGuns!.includes(id));
   }
-  if (edge.command) state.order = { ...state.order, priority: edge.command.priority, leaflet: edge.command.leaflet };
+  if (edge.command) state.order = { call: edge.call ?? state.order.call,
+    priority: edge.command.priority, leaflet: edge.command.leaflet };
   if (edge.priority) state.priority = edge.priority;
   if (edge.landed) state.attacker = combineParties(state.attacker, edge.landed);
   if (edge.call && state.posts.length) {
@@ -297,9 +323,11 @@ export function advanceGround(previous: GroundBattle, until: number, edges: read
       break;
     }
     let cleared = false;
+    let unpowered: readonly string[] | undefined;
     for (const edge of edges) {
       if (edge.hour !== state.hour) continue;
       cleared = edge.clearHold ?? cleared;
+      unpowered = edge.unpoweredGuns ?? unpowered;
       receive(state, edge);
       if (state.outcome !== 'fighting') break;
     }
@@ -308,7 +336,7 @@ export function advanceGround(previous: GroundBattle, until: number, edges: read
       if (state.hour >= state.earliest) state.outcome = cleared ? 'taken' : 'repelled';
       continue;
     }
-    contest(state, rates);
+    contest(state, rates, unpowered);
     const held = state.posts.filter(p => groundTaken(p.control)).length;
     if (!state.attacker.trades.soldier) state.outcome = 'repelled';
     else if (state.hour >= state.earliest && groundMajority(held, state.posts.length)) state.outcome = 'taken';

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§5, 7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
@@ -9,14 +10,14 @@ import { localFleet, localHull } from '../i18n/issuedNames';
 import { localOperation } from '../i18n/combatMail';
 import { useLanguage } from '../i18n/session';
 import { Swords, AlertTriangle, Check, FileText, Radar, RefreshCw, Shield, ShieldAlert, X } from 'lucide-react';
-import type { CombatBoard } from '@atg/shared';
+import type { CombatBoard, CombatReport } from '@atg/shared';
 import { useAppState } from '../state';
 import { useCombatText } from './copy';
 
 import { AccountDefense, Confirmation, State } from './Instruments';
 import { FlightDeck } from './FlightDeck';
 import { Garrison } from './Garrison';
-import { CombatReports } from './CombatReports';
+import { CombatReports, GroundAlert } from './CombatReports';
 import { useDefenseFeed, useDefenseOrders } from './useDefense';
 import { EngagementWatch } from './fleet/EngagementWatch';
 import './combat.css';
@@ -31,6 +32,11 @@ export function CombatScreen() {
   const active = view.kind === 'combat' ? view : { kind: 'combat' as const };
   const tab = active.tab ?? 'contacts';
   const actions = useDefenseOrders();
+  const [opened, openReport] = useState<CombatReport>();
+  function openReports(report?: CombatReport) {
+    openReport(report);
+    setView({ ...active, tab: 'reports' });
+  }
   const [cadence, setCadence] = useState(4500);
   const feed = useDefenseFeed<CombatBoard>('/combat', actions.revision, cadence);
   const lang = useLanguage();
@@ -56,7 +62,7 @@ export function CombatScreen() {
       <nav aria-label={copy.navigation}>
         {stations.map(({ id, icon: Icon }) => <button key={id} type="button" className="def-btn"
           data-risk={id === 'reports' && hostile || id==='battles'&&!!pending || undefined} aria-pressed={tab === id}
-          onClick={() => setView({ ...active, tab: id })}>
+          onClick={() => { openReport(undefined); setView({ ...active, tab: id }); }}>
           <Icon size={18} aria-hidden />{copy.tabs[id]}
           {id==='battles'&&pending>0&&<b>{pending}</b>}
           {id === 'reports' && operations > 0 && <b aria-label={copy.activity}>{operations}</b>}
@@ -82,8 +88,10 @@ export function CombatScreen() {
         <X size={17} aria-hidden />
       </button>}
     </div>}
+    {board?.groundAlert && tab !== 'reports' && <GroundAlert report={board.groundAlert}
+      open={() => openReports(board.groundAlert)} />}
     {!!operations && tab !== 'reports' && <button type="button" className="def-banner" data-risk={hostile || undefined}
-      onClick={() => setView({ ...active, tab: 'reports' })}>
+      onClick={() => openReports()}>
       <ShieldAlert size={18} aria-hidden />{hostile ? copy.defending : copy.activity} · {operations}
       <strong>{board?.operations[0]?.targetName}</strong>
       <FileText size={17} aria-hidden />{copy.tabs.reports}
@@ -92,7 +100,7 @@ export function CombatScreen() {
       : tab==='battles'? <EngagementWatch board={board} selected={active.battleId} controls={controls} />
       : tab === 'garrison' ? <Garrison board={board} bodyId={active.bodyId} controls={controls}
         revision={actions.revision} retry={actions.reload} />
-      : <CombatReports board={board} controls={controls} revision={actions.revision} retry={actions.reload} />
+      : <CombatReports board={board} opened={opened} controls={controls} revision={actions.revision} retry={actions.reload} />
       : !feed.error && <div className="def-loading" role="status"><State title={copy.loading} icon={Radar} /></div>}
     {actions.pending && <Confirmation pending={actions.pending} cancel={() => actions.confirm(null)}
       accept={() => { if (actions.pending) void actions.send(actions.pending.order); }} />}

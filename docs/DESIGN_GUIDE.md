@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 <!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
@@ -880,7 +881,8 @@ death clocks never count the extra ration. When it is missing the course waits, 
 its progress and starts again by itself. The pupils keep their posts while waiting.
 Pupils in class count as employed. One class moves together. Without all the
 meals and cells it needs, it takes nothing. There is no extra drink, air or coolant.
-Losing the last school at a count cancels the class without refund. A revised
+Occupying the school pauses the class and its extra ration. Losing the last
+school at a count cancels the class without refund. A revised
 order applies next count. Numbers [TUNE], measured in Round 70.
 
 | Trade | Effect per share of active adults [TUNE] |
@@ -892,8 +894,13 @@ order applies next count. Numbers [TUNE], measured in Round 70.
 | Soldier | cell batches (supply corps) |
 
 Each line takes one multiplier only: +10% at 60% specialists, linear below, capped
-above. Inputs and deposit draws follow batches. Trace mining stays fixed. No assault
-effect here (COMBAT §29, O4.23).
+above. Inputs and deposit draws follow batches. Trace mining stays fixed. A party leaves the active rolls at embarkation
+or muster. A pupil leaves as a civilian only once the other civilian seats
+are used. The colony settles the class and the works at that instant and
+cuts shifts and construction crews together. Soldiers hold sites, engineers
+break cover, medics save lives and officials delay advances or shorten
+reopening (COMBAT §29). Survivors ashore return to the local census on
+either outcome, with their own people and trade.
 
 - Only working adults have a trade. Children learn none and seniors keep theirs
   without practising it.

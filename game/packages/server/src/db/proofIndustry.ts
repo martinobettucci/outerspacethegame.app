@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { finishWorks } from './finishWorks.js';
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 (cultured meals feed Humans by half: larger harvests) */
@@ -518,9 +519,10 @@ export class Settlement {
     );
   }
 
-  async finance() {
+  async finance(extra: ResourceBundle = {}) {
     const {reserve}=careers[this.career], facilities=this.facilities;
     const budget = { ...reserve };
+    add(budget, extra);
     // Allow room for rebuilding the residential block, seasonal duties
     // and the usual rounding on a paid delivery to the last 0.01 T. Without
     // the few tonnes of steel and cells a reserve can end short by some kilos:

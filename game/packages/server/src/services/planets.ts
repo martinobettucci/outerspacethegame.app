@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
@@ -33,7 +34,7 @@ import { keepRetoolMark, worldRetoolMs } from './retool.js';
 import { orderTransaction } from './orderTransaction.js';
 import { worlds } from '../messages/catalogue.js';
 import { colonyPeoples, type ColonyPeoples } from './mixedColony.js';
-import { notices, type Notice } from '../messages/catalogue.js';
+import { guards, notices, type Notice } from '../messages/catalogue.js';
 import { yardExits } from './hullExit.js';
 import { postedHails, postedRoll } from './speciality.js';
 import type { ResourceLedger, YardExits } from '@atg/shared';
@@ -1774,6 +1775,7 @@ export async function demolishBuilding(
     const nowMs = opts.nowMs ?? Date.now();
     if(rows[0].key==='terraformer')await settleClimate(client,bodyId,nowMs);
     if (rows[0].repair_due_at) throw new CommandError('not_available', notices.repairsAreProgress);
+    if (rows[0].status === 'occupied') throw new CommandError('not_available', guards.groundWorkplace);
     if (rows[0].status === 'demolishing') {
       throw new CommandError('not_available', notices.demolitionAlreadyProgress);
     }

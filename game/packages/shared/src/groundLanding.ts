@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§1, 5, 29–30 | docs/DAT.md §§14.138, 14.141, 14.151 */
 import { AMMO_GOODS, ammunition, type AmmoStock, type ShotBill } from './ammunition.js';
 import { isInColonyGrace } from './colonization.js';
 import { COMBAT, protectedAt } from './combat.js';
-import { DESCENT, descentPlan, descentShot, type DescentGun } from './descent.js';
+import { DESCENT, descentPlan, descentShot, type DescentGun, type DescentPlan } from './descent.js';
 import type { GroundHero } from './groundAssault.js';
 import { emptyParty, partySize, type GroundParty } from './groundParty.js';
 import { armorHpMult } from './items.js';
@@ -54,6 +55,34 @@ export function transportHp(size: HullSize, armour: Approach['armour']) {
   return HULLS[`civil_${size}`].armorHp * armorHpMult(armour === 1 ? {} : { armor: armour });
 }
 
+export interface LandingRound {
+  hp: number;
+  step: number;
+  distance: number;
+  mitigation: number;
+  plan: DescentPlan;
+  stock: AmmoStock;
+  guns: readonly GroundBattery[];
+}
+
+/** One live step. The caller pays only this receipt, then re-reads the
+ * screen, stores, hit points and rotation for the following step. */
+export function landingRound({ hp, step, distance, mitigation, plan, guns, stock }: LandingRound) {
+  const band = DESCENT.bands[step];
+  if (!band || !(hp > 0)) throw new RangeError('Invalid descent step');
+  const screen = guns.filter(g => g.powered);
+  if (!step && !screen.length) return { status: 'landed' as const, hp };
+  if (!plan.prepared) return { status: 'turned' as const, hp };
+  const final = step === DESCENT.bands.length - 1;
+  const ready = screen.filter(g => g.responds).map(g => ({ ...g, ammo: ammunition(stock, g.key, g.level).power }));
+  const hit = descentShot(ready, band, plan, distance, mitigation, final);
+  const gun = hit && ready.find(g => g.id === hit.id);
+  const shot = gun && hit ? { ...hit, power: gun.ammo, spent: ammunition(stock, gun.key, gun.level).spent } : undefined;
+  const left = hp - (shot?.damage ?? 0);
+  if (left < 1e-8) return { status: 'wreck' as const, hp: 0, shot };
+  return { status: final ? 'landed' as const : 'continue' as const, hp: left, shot };
+}
+
 /** Private simulation of the §29.2 events on a fixed screen. Only the shot
  * selected by the real rotation consumes stock. Return disjoint passenger rolls. */
 export function landTransport(input: Approach) {
@@ -69,26 +98,21 @@ export function landTransport(input: Approach) {
       aboard: status === 'turned' ? party : emptyParty(), dead: status === 'wreck' ? party : emptyParty() };
   }
   if (input.orbit) return result('turned');
-  const screen = input.guns.filter(g => g.powered);
-  if (!screen.length) return result('landed');
-  if (!plan.prepared) return result('turned');
-  const guns = screen.filter(g => g.responds).map(g => ({ ...g }));
+  const guns = input.guns.map(g => ({ ...g }));
   const last = input.guns.reduce((rank, g) => Math.max(rank, g.fired ?? 0), 0);
   const mitigation = COMBAT.armorMitigation * (armour - 1);
-  for (const [step, band] of DESCENT.bands.entries()) {
-    const ready = guns.map(g => ({ ...g, ammo: ammunition(stock, g.key, g.level).power }));
-    const shot = descentShot(ready, band, plan, distance, mitigation, step === DESCENT.bands.length - 1);
-    if (!shot) continue;
-    const gun = guns.find(g => g.id === shot.id)!;
-    gun.fired = last + step + 1;
-    const { spent } = ammunition(stock, gun.key, gun.level);
-    for (const good of AMMO_GOODS) if (spent[good]) stock[good] = Math.max(0, stock[good]! - spent[good]!);
-    shots.push({ ...shot, spent, fired: gun.fired });
-    hp -= shot.damage;
-    if (hp < 1e-8) {
-      hp = 0;
-      return result('wreck');
+  for (const step of DESCENT.bands.keys()) {
+    const next = landingRound({ hp, step, distance, mitigation, plan, guns, stock });
+    const shot = next.shot;
+    if (shot) {
+      const gun = guns.find(g => g.id === shot.id)!;
+      gun.fired = last + step + 1;
+      const { spent, id, damage } = shot;
+      for (const good of AMMO_GOODS) if (spent[good]) stock[good] = Math.max(0, stock[good]! - spent[good]!);
+      shots.push({ id, damage, spent, fired: gun.fired });
     }
+    hp = next.hp;
+    if (next.status !== 'continue') return result(next.status);
   }
-  return result('landed');
+  throw new RangeError('Incomplete descent');
 }

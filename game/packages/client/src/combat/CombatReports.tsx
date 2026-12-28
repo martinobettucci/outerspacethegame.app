@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -22,6 +23,16 @@ import { Operation, Readout, State } from './Instruments';
 import { mergeReports, useDefenseFeed, type Controls } from './useDefense';
 
 const pageSize = 40;
+
+export function GroundAlert({ report, open }: { report: CombatReport; open: () => void }) {
+  const { copy } = useCombatText();
+  const receipt = localReport(report, useLanguage());
+  return <button type="button" className="def-banner def-ground-alert" onClick={open}>
+    <ShieldAlert size={18} aria-hidden />
+    <strong role="status">{receipt.title}</strong>
+    <FileText size={17} aria-hidden />{copy.tabs.reports}
+  </button>;
+}
 
 export function ReportDetail({ report, entries, choose }: {
   report: CombatReport; entries: CombatReport[]; choose: (id: string) => void;
@@ -110,7 +121,8 @@ export function ReportDetail({ report, entries, choose }: {
   </section>;
 }
 
-export function CombatReports({ board, revision, retry, controls }: {
+export function CombatReports({ board, revision, retry, controls, opened }: {
+  opened?: CombatReport;
   board: CombatBoard; revision: number; retry: () => void; controls: Controls;
 }) {
   const lang = useLanguage();
@@ -118,7 +130,7 @@ export function CombatReports({ board, revision, retry, controls }: {
   const feed = useDefenseFeed<CombatReport[]>('/combat/reports', revision, 4500);
   const [received, setEntries] = useState<CombatReport[]>([]);
   const entries = useMemo(() => received.map((r) => localReport(hazardReport(r, lang), lang)), [received, lang]);
-  const [focus, choose] = useState<string>();
+  const [focus, choose] = useState(opened?.id);
   const [ended, setEnded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -129,7 +141,10 @@ export function CombatReports({ board, revision, retry, controls }: {
     setEntries((old) => mergeReports(incoming, old));
     if (incoming.length < pageSize) setEnded(true);
   }, [feed.value]);
-  const selected = entries.find((item) => item.id === focus) ?? entries[0];
+  // A later message might have landed between the alert and this read.
+  // Keep the clicked receipt separate from pagination until its page arrives.
+  const selected = entries.find((item) => item.id === focus)
+    ?? (opened && focus === opened.id ? localReport(opened,lang) : entries[0]);
   const last = entries.at(-1);
   async function older() {
     if (fetching.current || !last) return;

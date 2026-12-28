@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
 /** @spec docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
@@ -264,10 +265,17 @@ export async function readCrews(client: pg.PoolClient | pg.Pool, shipIds: readon
  * still feeds the others: only the first ones live on their own reserve. */
 export type Fed = boolean | readonly People[];
 
+/** Travellers draw on reserves. Only the officers returned by readCrew take posts. */
+export function mouthsAboard(ship: ShipRow, crew: Watch): Watch {
+  const party: Watch | undefined = ship.ground_party?.aboard.people;
+  return party ? { human: crew.human + party.human, forged: crew.forged + party.forged, vess: crew.vess + party.vess }
+    : { ...crew };
+}
+
 /** Who eats from the hull in this state, or null when nobody does: a berth, an
  * owned world that serves, a carrier or stasis. The purifier saves on everyone. */
 export function shipRation(ship:ShipRow,crew:Watch,nowMs:number,fed:Fed=false):Watch|null {
-  const drawn={...crew};
+  const drawn=mouthsAboard(ship, crew);
   if(Array.isArray(fed)&&ship.status==='hovering')for(const people of fed as readonly People[])drawn[people]=0;
   if(!crewSize(drawn)||cryoStasisActive(ship,nowMs)||ship.follow_ship_id||
     !drawsStores(ship.hull_category,ship.status,{planetServes:fed===true}))return null;
@@ -285,7 +293,7 @@ export function projectReserves(ship:ShipRow,crewPeople:Watch,nowMs:number):Rese
   const {type}=shipFuelState({...ship,fuel});
   const hull=HULLS[(ship.hull_category+'_'+ship.hull_size) as keyof typeof HULLS];
   return {hullCategory:ship.hull_category,hullSize:ship.hull_size,accessories:ship.accessories??[],
-    crewPeople,fuelType:type,fuel,tankU:effectiveTankU(hull?.tankU??0,ship.upgrades),
+    crewPeople:mouthsAboard(ship, crewPeople),fuelType:type,fuel,tankU:effectiveTankU(hull?.tankU??0,ship.upgrades),
     survival:evalShipSurvival(ship,nowMs)};
 }
 

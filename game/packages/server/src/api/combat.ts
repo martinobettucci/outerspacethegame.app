@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/VEHICLE_FREIGHT.md | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
@@ -8,6 +9,7 @@
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9/§10 | docs/DAT.md §4 | docs/MANUAL_PLAN.md §6 */
+import { registerGround } from './ground.js';
 import { invalidInput } from './problem.js';
 import { validation } from '../messages/catalogue.js';
 import {
@@ -95,6 +97,7 @@ export function registerCombatRoutes(
   requirePlayer: (req: FastifyRequest) => Promise<{ id: string }>,
   wrap: (reply: FastifyReply, run: () => Promise<unknown>) => Promise<unknown>,
 ) {
+  registerGround(app,pool,requirePlayer,wrap);
   app.get('/fleets',async(req,reply)=>{
     const player=await requirePlayer(req)
     reply.header('Cache-Control','private, no-store')

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -146,7 +147,7 @@ import { lockGround, lockWithCarriers } from './hullLocks.js';
 import { config } from '../config.js';
 import { evalLazy, crossingTime, gameDaysToRealMs } from '../sim/lazy.js';
 import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
-import { evalShipFuel, evalShipHull, evalShipSurvival, forgedAsleep, readCrew, survivalReading, type ShipStores, rebaseShipDrain, rebaseShipSurvival, type ShipRow } from '../sim/shipDrain.js';
+import { evalShipFuel, evalShipHull, evalShipSurvival, forgedAsleep, mouthsAboard, readCrew, survivalReading, type ShipStores, rebaseShipDrain, rebaseShipSurvival, type ShipRow } from '../sim/shipDrain.js';
 import { releaseHarvest } from './harvest.js';
 import { holdsRig, releaseClaim } from '../sim/claimLinks.js';
 import { armAutoTradeOnHover } from './hoverTrade.js';
@@ -2271,10 +2272,11 @@ export async function provisionShip(
     if (ship.hull_category === 'probe' || ship.hull_category === 'personal') {
       throw new CommandError('not_available', notices.hullCannotCarryProvisions);
     }
-    const crew = await readCrew(client, shipId);
+    const officers = await readCrew(client, shipId);
+    const crew = mouthsAboard(ship, officers);
     const days = ratedDays({ hullCategory: ship.hull_category, hullSize: ship.hull_size,
       accessories: Array.isArray(ship.accessories) ? ship.accessories : [] });
-    if (!days || crewSize(crew) <= 0) {
+    if (!days || crewSize(officers) <= 0) {
       throw new CommandError('not_available', notices.noCrewAboardProvision);
     }
     const sv = evalShipSurvival(ship, nowMs);

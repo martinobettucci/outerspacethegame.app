@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
@@ -300,6 +301,8 @@ export async function onGroundEdge(c: pg.PoolClient, event: GameEvent) {
 export async function abandonGround(
   c: pg.PoolClient, bodyId: string, nowMs: number, annihilated: boolean,
 ) {
+  const { loseGround } = await import('./groundSettlement.js');
+  const casualties = await loseGround(c,bodyId,nowMs);
   const { rows: owners } = await c.query(
     `SELECT owner_id FROM ground_units WHERE body_id=$1
      UNION SELECT owner_id FROM combat_operations WHERE body_id=$1
@@ -326,4 +329,5 @@ export async function abandonGround(
     incident: bodyId, when: nowMs, kind: 'cancel', title: 'Ground command lost',
     detail: annihilated ? 'The blast destroyed the entire garrison.' : 'The colony fell silent. All local weapons are offline.',
   });
+  return casualties;
 }

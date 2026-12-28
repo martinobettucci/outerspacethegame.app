@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /* @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
@@ -185,6 +186,8 @@
 .def-notice > span { flex: 1; }
 .def-notice[data-risk], .def .def-banner[data-risk] { background: #411f23; border-color: #e5826180; }
 .def .def-banner strong { color: var(--d-light); }
+.def .def-ground-alert strong { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.def .def-ground-alert svg { flex: 0 0 auto; }
 .def .def-banner:hover { text-decoration: underline; }
 .def-grid {
   display: grid; flex: 1; min-height: 0;

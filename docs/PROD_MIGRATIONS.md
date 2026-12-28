@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
@@ -130,6 +131,7 @@ aucun service déployé, aucun secret provisionné.
 | 149 | `149_construction_pace.sql` | Équipes et suspension des chantiers (O5.35, O5.37). Arrêter les écritures, sauvegarder puis migrer. Déployer l’API, la simulation et le client ensemble. Vérifier le progrès et le prix d’un chantier existant, suspendre, livrer puis reprendre. Aucune variable. | 139, 147, 148 | Avant usage, suivre la fin de la migration. Après usage, restaurer ensemble la sauvegarde et le code associé. |
 | 150 | `150_probe_journal.sql` | Journal de chaque sonde (O1.103, SCHEMA §150). Sauvegarder et arrêter les écritures. Appliquer la migration puis livrer ensemble boucle de jeu, API et client. Vérifier un passage hors connexion, le refus à un tiers et la perte du journal avec la sonde. Aucune variable. | 135, 148 | Arrêter les écritures et restaurer la sauvegarde et les versions précédentes. |
 | 152 | `152_fuel_limits.sql` | Limites de paiement par vaisseau (O3.9, SCHEMA §152). Sauvegarder et arrêter les écritures. Appliquer la migration et livrer API, boucle de jeu et client ensemble. Vérifier les valeurs par défaut, un ordre existant sans nouveau débit, le refus à un tiers et la remise à zéro lors de la cession. Aucune variable. | 078, 125, 131 | Arrêter les écritures, restaurer la sauvegarde et les versions précédentes. |
+| 155 | `155_ground_operations.sql` | Prise au sol (O4.23). Arrêter les écritures et sauvegarder. Livrer ensemble API, traitement des événements et client. Contrôler une descente ordinaire en cours, les deux recensements, la reprise et la réouverture. Aucune variable. | 013, 060, 061, 116, 133, 147, 149 | Avant usage, suivre la fin de la migration. Après usage, restaurer ensemble la sauvegarde et le code correspondant. |
 
 Retour arrière de la migration 131, API et worker arrêtés. L’ancien code
 ne lit ni les salaires, ni les levées, ni les dépôts en carburant : les trois

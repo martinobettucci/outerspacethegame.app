@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
@@ -1195,3 +1196,13 @@ exits and hover. Explain the active slot and the way to a fuel star
 for a probe. Describe what an immediate exception signs, why a
 delayed offer cannot use it, and how to remedy a stopped order. Keep
 the source of proposed rates private. Read figures from shared.
+
+## 10.146 — Ground alerts (O4.23)
+
+Defense, conquest. Distinguish the Civil party's landing from the ordinary
+hold. Name the two thresholds, the two minimum times and the last hour
+from the shared rules. Explain standing instructions and the cost in working
+adults, relief, a site lost and won back, the fate of survivors and reopening.
+Reports and the alarm use the bridge language. Show a site name only when
+visible. Never turn an alert into a count of the eligible sites or a reading
+of the other commander's order. Controls for the new orders follow separately.
