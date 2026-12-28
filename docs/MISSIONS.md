@@ -27,6 +27,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/forged-loss-u/MISSION.md` | `forged-loss` (O5.39, l’usure des Forgés lisible sur chaque écran) | en cours |
 | `scripts/opencode-sandbox`, DeepSeek V4.1 Flash, gratuit (Gemini Flash Lite en cas de refus) | `.tmp/claude/ds-stale-tests-u/MISSION.md` | `ds-stale-tests` (registre, quatre essais en base devenus faux : continuity, retool, courseLeg, courseSecrecy) | à relancer sur Sonnet au forfait à 16 h : relevé de Gemini refusé (verdicts supposés, valeur fautive recopiée comme attendue, aucun essai corrigé) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/meeting-u/MISSION.md` | `meeting` (O3.15, convenir d’un rendez-vous et y aller avec le vaisseau commandant) | en cours |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/gm-transfer-facts-u/MISSION.md` | `gm-transfer-facts` (préparation O3.16, relevé des transferts existants) | en cours |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
