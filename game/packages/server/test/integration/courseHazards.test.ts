@@ -358,6 +358,14 @@ it('keeps the production flight and chart queries indexable on the actual Postgr
     await c.query('BEGIN');
     // Tiny fixtures normally favour scans. Verify expression eligibility
     // with the exact SQL and parameters used by the services (as in grid.test).
+    // On a nearly empty table the planner may walk the primary key, already in
+    // the order asked. A filled one, rolled back, always reads by condition.
+    const { id: model } = await site(0, 1);
+    await c.query(`INSERT INTO ships SELECT (jsonb_populate_record(s,jsonb_build_object(
+        'id',gen_random_uuid(),'x',g*64,'y',g*64))).*
+      FROM ships s, generate_series(1,3000) g WHERE s.id=$1`, [model]);
+    await c.query('ANALYZE bodies');
+    await c.query('ANALYZE ships');
     await c.query('SET LOCAL enable_seqscan = off');
     const plans: string[][] = [];
     function indexesIn(plan: pg.QueryResultRow): string[] {
