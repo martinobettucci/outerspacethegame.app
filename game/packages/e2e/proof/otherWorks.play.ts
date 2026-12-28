@@ -48,7 +48,12 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await aboard(page, 'flight-2628');
       if (lang === 'fr') {
         await press(button(page, 'Bridge settings'));
-        await press(page.getByRole('radio', { name: 'Français', exact: true }));
+        const french = page.getByRole('radio', { name: 'Français', exact: true });
+        // One Tab stop holds the two languages: the arrow moves between them.
+        if (view === 'small') {
+          await tabTo(page.getByRole('radio', { name: 'English', exact: true }));
+          await page.keyboard.press('ArrowRight');
+        } else await press(french);
         await expect(nav).toHaveAccessibleName('Navigation principale');
         await page.keyboard.press('Escape');
       }

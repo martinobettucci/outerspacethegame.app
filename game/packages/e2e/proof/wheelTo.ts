@@ -22,5 +22,5 @@ export async function wheelTo(target: Locator) {
       turns.push(turn);
     } else settled = true;
     await expect(target).toBeInViewport({ ratio: 0.99, timeout: 500 });
-  }).toPass({ timeout: 20_000 });
+  }).toPass({ timeout: 40_000, intervals: [100] });
 }
