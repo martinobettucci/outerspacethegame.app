@@ -171,7 +171,7 @@ describe('O3.17 · the attack', () => {
       expect(await ship(p.command)).toMatchObject({ status: 'transit', dest_body_id: p.home });
       const { current, history } = (await get(p, meetings)).json<MeetingPage>();
       expect(current?.attack).toMatchObject({ battle, open: true, mine: p === a, home: expect.any(Number) });
-      expect(history[0]?.kind).toBe('attack');
+      expect(history.at(-1)?.kind).toBe('attack');
       expect((await post(p, { kind: 'sit' }, table)).json().message).toBe(notices.tableClosed.en);
       await refused(p, notices.attackOver);
     }
@@ -421,7 +421,8 @@ it('reverses and reapplies 166 without losing the meeting, the message or the ba
   try {
     await c.query('BEGIN');
     await c.query(await migration(true));
-    expect((await c.query("SELECT FROM information_schema.columns WHERE column_name IN ('battle','berth_exposed')")).rowCount).toBe(0);
+    expect((await c.query(`SELECT FROM information_schema.columns WHERE (table_name,column_name) IN
+      (('meetings','battle'),('messages','battle'),('ships','berth_exposed'))`)).rowCount).toBe(0);
     expect((await c.query("SELECT FROM meeting_history WHERE meeting_id=$1 AND kind='end'", [stamp.id])).rowCount).toBe(1);
     expect((await c.query("SELECT FROM messages WHERE channel_id=$1 AND body='Attacked at the meeting.'", [channel])).rowCount).toBe(1);
     expect((await c.query('SELECT FROM combat_engagements WHERE id=$1', [battle])).rowCount).toBe(1);

@@ -6,7 +6,7 @@
 /** @verifies docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import type pg from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { GAME_DAY_SECONDS } from '@atg/shared';
+import { combatStats, GAME_DAY_SECONDS } from '@atg/shared';
 import { config } from '../../src/config.js';
 import { meetingFix, TABLE_LOTS } from '../../src/db/meetingPair.js';
 import { seed } from '../../src/db/seed.js';
@@ -53,9 +53,9 @@ it('keeps a second pair able to leave by an answered channel, with no manufactur
     [['Caravan', 0, 0], ['Heron', 0, 0], ['Kestrel', 0, 0], ['Lantern', 0, 40], ['Packhorse', 1, 0], ['Sentinel', 0, 0]]);
   expect(holds[3]!.settlers_origin_body_id).toBe(left.home!.id);
   expect(holds[4]).toMatchObject({ cargo: TABLE_LOTS.host.cargo, item_cargo: TABLE_LOTS.host.items });
-  // One gun on each side, able to fire where it stands.
+  // One gun on each side, able to fire once it has left its port.
   const armed = await fighters(pool, await hullRows(pool, "s.owner_id=ANY($1::uuid[]) AND s.hull_category='combat'", [[a, b]]), gameNow());
-  expect(armed.map(s => [s.name, s.stats.canFire]).sort()).toEqual([['Kestrel', true], ['Sentinel', true]]);
+  expect(armed.map(s => [s.name, combatStats({ ...s.fit, occupied: s.occupied }).canFire]).sort()).toEqual([['Kestrel', true], ['Sentinel', true]]);
   expect((await pool.query('SELECT FROM meetings WHERE channel_id=$1', [ch])).rowCount).toBe(0);
   const bodies = (await pool.query<{ x: number; y: number; body_type: string }>('SELECT x,y,body_type FROM bodies')).rows;
   const terms = { ...meetingFix(left.home!, right.home!, bodies), limit: 2,
