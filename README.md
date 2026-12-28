@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
+<!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
@@ -320,6 +322,20 @@ for each view at `TIME_SCALE=2400`. Apply `proof/flyingRadar.sql` before
 on both screens. Farwatch flies past Aster Vale. After the world leaves
 the radar, a click or tap on its dated mark reaches the chart. The
 database cases for the same rule run at `TIME_SCALE=1` and `3600`.
+
+For the two captains’ exploration journey (O1.102 and O1.103), run
+`node game/scripts/browserCampaign.mjs run --only exploreChain` from the
+repository root with the local campaign settings. Each wide and phone view
+in English and French starts on a fresh migrated and seeded proof database
+with `proof/exploreChain.sql`. Preparation and `proof/exploreChain.play.ts`
+use `TIME_SCALE=2880` so one game day takes 30 seconds. Kestrel flies 200 pc
+in about 50 seconds, sees Solenne for 30 seconds and returns to a post in
+about 33 seconds. Petrel takes 40 seconds each way. Once it leaves radar
+range, Vigil can destroy the only remaining watch. Each view records the
+steps in pictures. The wide French view also saves both bridges side by
+side in `exploreChain-fr.mp4`. Run `test/integration/exploreChain.test.ts`
+in the server package at `TIME_SCALE=1` and `3600` to check the orders and
+the journal.
 
 The ammunition of the garrison has its own demonstration. On a migrated and seeded proof database, `game/packages/e2e/proof/garrisonAmmo.sql` places one turret in service on the starter worlds: `demo@` fires at full power, `lucky-N@` has ore alone and fires at 50 %, `neighbor@` has no ore. `proof/garrisonAmmo.play.ts` reads the three at TIME_SCALE=3600, then plays two battles on a fresh `combat` career at TIME_SCALE=2; `campaign.json` names each view.
 

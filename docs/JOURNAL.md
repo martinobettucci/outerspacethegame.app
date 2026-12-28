@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
+<!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
@@ -12013,3 +12015,23 @@ The replay of migration 118 failed since migration 150, whose watch of the
 probe journal hangs on the column that the test removes. The test now drops
 the watch with it and its rollback restores both. The twelve files that
 replay an old migration pass at both speeds.
+
+## 2026-12-28 — O1.102 and O1.103 · Two captains and one probe
+
+The first captain flies past an unseen colony and returns to a post in
+open space. A hauler calls at the colony while the captains exchange a
+hail and a message. It leaves again before the attack because a hauler
+within 20 pc would keep the world on the chart. The second captain has
+a crewed warship at the post. Its own battery can hit a probe in space.
+Garrison ammunition belongs to weapons on the ground.
+
+Keep the probe journal open through the shot. On the first captain’s
+bridge, check the chart and fleet before leaving the screen. The loss is
+named in the combat report. No new alert or permanent copy of the
+discovery is part of the rule.
+
+The build, type checks, 17,842 unit tests and 91 configuration tests
+pass. The campaign lists four views of `exploreChain.play.ts`. The joint
+integration case compiles separately. It still needs runs at ×1 and
+×3600. The four journeys at ×2880, their pictures and the wide French
+film still need a run and review.
