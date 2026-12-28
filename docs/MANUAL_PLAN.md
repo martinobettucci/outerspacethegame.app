@@ -1392,8 +1392,11 @@ After the meeting, in the diplomacy chapter, in both languages. The keys are
 named as on the screen. Where to sit down, who must be there and what a lost
 connection does. How to put a piece, an amount or people on the table and take
 them off, and that nothing leaves a ship before the exchange. What can be
-given, where to read what stays aboard and why, and who sees which hold. How
-to read « Fits » and each thing that can be missing, the places taken by a
+given, what the count « Stays aboard » holds and why those things stay, that a
+ship with nothing to give is not listed, and who sees which hold. That both
+offers stay at the top and that pressing a good of mine takes it off. How
+to read « Fits » under an offer, which speaks of the captain who would receive
+those goods, and each thing that can be missing, the places taken by a
 tonne, a piece and a vehicle, seats and supplies for passengers. How to agree,
 take it back, and what cancels both agreements. What the reference value is,
 the two limits of a new captain, and where the record stays.

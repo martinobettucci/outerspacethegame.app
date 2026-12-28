@@ -1,11 +1,12 @@
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 */
 import { Armchair, ArrowLeftRight, Check, Circle, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type Ref } from 'react';
 import {
-  fits, lineId, portMass, TABLE_LINES,
-  type TableGood, type TableReading, type TableShortage,
+  fits, lineId, portMass, resourceName, TABLE_LINES,
+  type OwnGood, type TableGood, type TableReading, type TableShortage,
 } from '@atg/shared';
 import { HelpMark } from '../codex/help';
+import { ResourceIcon } from '../components/InventoryVisuals';
 import { useDialogFocus } from '../components/useDialogFocus';
 import { remainingPair } from '../hooks/durations';
 import { useCalendarClock } from '../hooks/useGameClock';
@@ -14,7 +15,7 @@ import { tableWords } from '../i18n/exchangeTable';
 import { localHull } from '../i18n/issuedNames';
 import { useLanguage } from '../i18n/session';
 import { explain } from './orders';
-import { GoodText, plain, readGood, TablePicture, TableReceipt, TableValue } from './TableGoods';
+import { plain, readGood, TablePicture } from './TableGoods';
 import { TableHolds, type HoldKeys } from './TableHolds';
 import { useTable, withLine, withoutLine } from './tableLink';
 import './meetings.css';
@@ -27,10 +28,46 @@ export function Room({ short }: { short: TableShortage }) {
     key === 'berths' ? formatPeople(lang, n) : key === 'vehicles' ? plain(lang, n) : portMass(lang, n);
   const lacks = (Object.keys(t.missing) as (keyof TableShortage)[]).filter(key => short[key]);
   return <div className="table-room" data-short={!fits(short) || undefined}>
-    <span>{t.room}</span>
+    <span className="table-sr">{t.room}</span>
     {fits(short) ? <strong><Check size={16} aria-hidden /> {t.fits}</strong>
       : <ul>{lacks.map(key => <li key={key}>{t.missing[key](amount(key, short[key]!))}</li>)}</ul>}
   </div>;
+}
+
+/** The one line under an offer: what it is worth, and whether it goes into the
+ * holds of the captain who receives it. */
+function Sum({ value, goods, short }: { value: number; goods: number; short?: TableShortage }) {
+  const lang = useLanguage(), t = tableWords[lang];
+  const room = short && (goods > 0 || !fits(short)) ? short : undefined;
+  if (!goods && !room) return null;
+  return <div className="table-sum">
+    {goods > 0 && <p className="table-worth">
+      <span>{t.worth}</span>
+      <ResourceIcon resource="fuel_cells" size={18} decorative />
+      <strong>{value > 0 ? portMass(lang, value) : t.worthless}</strong>
+      {value > 0 && <span className="table-sr">{resourceName(lang, 'fuel_cells')}</span>}
+    </p>}
+    {room && <Room short={room} />}
+  </div>;
+}
+
+/** A good on the table. With a key, the whole chip takes it off. */
+function Chip({ good, ship, take }: { good: TableGood; ship?: string; take?: () => void }) {
+  const lang = useLanguage(), t = tableWords[lang], more = useId();
+  const { name, amount, notes } = readGood(good, lang);
+  const from = ship && `${t.from} ${ship}`;
+  const body = <>
+    <TablePicture good={good} size={32} />
+    <span className="table-text" id={more}>
+      <span><strong>{name}</strong> <span className="table-amount">{amount}</span></span>
+      {notes.map(note => <span key={note}>{note}</span>)}
+      {from && <span>{from}</span>}
+    </span>
+  </>;
+  return <li>{take
+    ? <button type="button" className="table-chip" aria-label={t.take(from ? `${name}, ${from}` : name)} aria-describedby={more}
+      onClick={take}>{body}<X size={16} aria-hidden /></button>
+    : <div className="table-chip">{body}</div>}</li>;
 }
 
 function MyOffer({ reading, keys }: { reading: TableReading; keys: HoldKeys }) {
@@ -39,6 +76,11 @@ function MyOffer({ reading, keys }: { reading: TableReading; keys: HoldKeys }) {
   const title = useRef<HTMLHeadingElement>(null), list = useRef<HTMLUListElement>(null);
   const next = useRef<number>();
   const names = new Map(reading.stock.map(s => [s.ship.id, localHull(s.ship, lang).name]));
+  // The ship is named only where two lines would otherwise read the same.
+  const called = offer.map(good => readGood(good, lang).name);
+  const source = (good: OwnGood, i: number) =>
+    good.line.kind !== 'character' && called.indexOf(called[i]!) !== called.lastIndexOf(called[i]!)
+      ? names.get(good.line.ship) : undefined;
   // The key that was pressed has left with its good.
   useEffect(() => {
     if (next.current === undefined) return;
@@ -52,30 +94,25 @@ function MyOffer({ reading, keys }: { reading: TableReading; keys: HoldKeys }) {
   };
   return <section className="hw-block table-side" aria-labelledby="table-mine">
     <h3 id="table-mine" ref={title} tabIndex={-1}>{t.mine}</h3>
-    {offer.length ? <ul className="table-goods" ref={list}>{offer.map((good, i) => {
+    {offer.length ? <ul className="table-chips" ref={list}>{offer.map((good, i) => {
       const id = lineId(good.line);
-      return <li key={id} className="table-good"><TablePicture good={good} />
-        <GoodText good={good} source={good.line.kind === 'character' ? undefined : names.get(good.line.ship)} />
-        <button type="button" className="hw-key" aria-label={t.take(readGood(good, lang).name)} onClick={() => void drop(id, i)}>
-          <X size={18} aria-hidden /></button>
-      </li>;
-    })}</ul> : <p>{t.nothing}</p>}
-    <div className="table-sum"><TableValue value={reading.mine.value} goods={offer} />
-      {reading.here && <Room short={reading.mine.short} />}</div>
+      return <Chip key={id} good={good} ship={source(good, i)} take={() => void drop(id, i)} />;
+    })}</ul> : <p className="table-none">{t.nothing}</p>}
+    <Sum value={reading.mine.value} goods={offer.length} short={reading.theirs?.short} />
   </section>;
 }
 
-function TheirOffer({ theirs }: { theirs: TableReading['theirs'] }) {
+function TheirOffer({ reading }: { reading: TableReading }) {
   const t = tableWords[useLanguage()];
+  const { theirs } = reading;
   const goods: TableGood[] = theirs?.offer ?? [];
   return <section className="hw-block table-side" aria-labelledby="table-theirs">
     <h3 id="table-theirs">{t.theirs}</h3>
-    {!theirs ? <p className="table-chair"><Armchair size={26} aria-hidden /> {t.chair}</p>
-      : goods.length ? <ul className="table-goods">{goods.map((good, i) =>
-        <li key={'key' in good ? good.kind + good.key + i : good.kind + i} className="table-good">
-          <TablePicture good={good} /><GoodText good={good} /></li>)}</ul>
-        : <p>{t.nothingYet}</p>}
-    {theirs && <div className="table-sum"><TableValue value={theirs.value} goods={goods} /><Room short={theirs.short} /></div>}
+    {!theirs ? <p className="table-chair"><Armchair size={40} aria-hidden /></p>
+      : goods.length ? <ul className="table-chips" tabIndex={0} aria-labelledby="table-theirs">{goods.map((good, i) =>
+        <Chip key={'key' in good ? good.kind + good.key + i : good.kind + i} good={good} />)}</ul>
+        : <p className="table-none">{t.nothingYet}</p>}
+    {theirs && <Sum value={theirs.value} goods={goods.length} short={reading.mine.short} />}
   </section>;
 }
 
@@ -86,27 +123,25 @@ export function obstacle(r: TableReading): 'alone' | 'empty' | 'short' | null {
   return fits(r.mine.short) && fits(r.theirs.short) ? null : 'short';
 }
 
-export function Agreements({ reading, partner, agree }: { reading: TableReading; partner: string; agree: (yes: boolean) => void }) {
+export function Agreements({ reading, agree }: { reading: TableReading; agree: (yes: boolean) => void }) {
   const t = tableWords[useLanguage()];
   const { mine, theirs } = reading;
   const stop = mine.agreed ? null : obstacle(reading);
-  const note = mine.agreed ? t.takeBack : stop ? t[stop] : theirs?.agreed ? t.second : t.first;
-  return <footer className="hw-window__footer table-footer">
-    <div>
+  const note = mine.agreed ? t.takeBack : stop && t[stop];
+  return <div className="table-accord">
+    <div className="table-mine-accord">
       <button type="button" className={'hw-key table-agree' + (mine.agreed || stop ? '' : ' meet-main')} aria-pressed={mine.agreed}
-        aria-disabled={!!stop || undefined} aria-describedby="table-note" onClick={() => { if (!stop) agree(!mine.agreed); }}>
+        aria-disabled={!!stop || undefined} aria-describedby={note ? 'table-note' : undefined}
+        onClick={() => { if (!stop) agree(!mine.agreed); }}>
         {mine.agreed && <Check size={22} aria-hidden />}{mine.agreed ? t.agreed : t.agree}
       </button>
-      <p id="table-note">{note}</p>
+      {note && <p id="table-note">{note}</p>}
     </div>
-    <div>
-      <p className="table-plate" role="status" data-agreed={theirs?.agreed || undefined}>
-        {!theirs ? <Armchair size={22} aria-hidden /> : theirs.agreed ? <Check size={22} aria-hidden /> : <Circle size={20} aria-hidden />}
-        <strong>{!theirs ? t.away : theirs.agreed ? t.yes : t.no}</strong>
-      </p>
-      <p dir="auto">{partner}</p>
-    </div>
-  </footer>;
+    <p className="table-plate" role="status" data-agreed={theirs?.agreed || undefined}>
+      {!theirs ? <Armchair size={22} aria-hidden /> : theirs.agreed ? <Check size={22} aria-hidden /> : <Circle size={20} aria-hidden />}
+      <strong>{!theirs ? t.away : theirs.agreed ? t.yes : t.no}</strong>
+    </p>
+  </div>;
 }
 
 /** The second hand turns here alone, not over both holds. */
@@ -123,8 +158,10 @@ export function TableNews({ reading, finished }: { reading: TableReading; finish
     const known = reading.stock.filter(s => ids.includes(s.ship.id)).map(s => localHull(s.ship, lang).name);
     return known.slice(0, NAMED).join(', ') + (known.length > NAMED ? ' ' + t.others(known.length - NAMED) : '');
   };
+  // The confirmation leaves with the first good of a new offer.
+  const done = finished && !!last && !reading.mine.offer.length && !reading.theirs?.offer.length;
   return <div role="status" className="table-news">
-    {finished && last && <div className="table-done"><p><Check size={18} aria-hidden /> {t.done}</p><TableReceipt exchange={last} /></div>}
+    {done && <p className="table-done"><Check size={18} aria-hidden /> {t.done}</p>}
     {cancelled && <p className="meet-warning table-lost">
       {t.cancelled[cancelled.reason][cancelled.mine === null ? 'any' : cancelled.mine ? 'mine' : 'theirs']} {t.lostAgreement}</p>}
     {wayHome.fuel.length > 0 && <p className="meet-warning">{t.fuelHome} <strong>{names(wayHome.fuel)}</strong></p>}
@@ -132,10 +169,49 @@ export function TableNews({ reading, finished }: { reading: TableReading; finish
   </div>;
 }
 
+type BoardState = Pick<ReturnType<typeof useTable>, 'reading' | 'fault' | 'refusal' | 'closed' | 'finished'>;
+/** Everything the window shows, from a reading alone. */
+export function TableBoard({ reading, fault, refusal, closed, finished, full, partner, scale, keys, agree, close, exit }: BoardState & {
+  full: boolean; partner: string; scale: number; keys: HoldKeys; agree: (yes: boolean) => void; close: () => void;
+  exit?: Ref<HTMLButtonElement>;
+}) {
+  const lang = useLanguage(), t = tableWords[lang];
+  return <>
+    <header className="hw-window__header">
+      <ArrowLeftRight size={22} aria-hidden />
+      <div className="hw-window__name">
+        <h2 id="table-title">{t.title}</h2>
+        <p dir="auto">{partner}</p>
+        {reading && !closed && <TimeLeft until={reading.until} scale={scale} />}
+      </div>
+      <HelpMark topic="table" />
+      <button ref={exit} type="button" className="hw-key" aria-label={t.back} onClick={close}><X size={18} aria-hidden /></button>
+    </header>
+    {closed || !reading ? <div className="hw-window__glass meet-stack">
+      {closed ? <>
+        <p role="alert">{t.closed}</p>
+        {finished && <p className="table-done"><Check size={18} aria-hidden /> {t.done}</p>}
+        <button type="button" className="hw-key" onClick={close}>{t.back}</button>
+      </> : <p role={fault ? 'alert' : 'status'}>{fault ? explain(fault.reason, lang) : t.loading}</p>}
+    </div> : <>
+      <div className="table-head">
+        <div className="table-sides"><MyOffer reading={reading} keys={keys} /><TheirOffer reading={reading} /></div>
+        <Agreements reading={reading} agree={agree} />
+        <div className="table-alerts">
+          {fault && <p role="alert" className="meet-warning">{t.lost}</p>}
+          {refusal && <p role="alert" className="meet-warning">{explain(refusal.reason, lang, true)}</p>}
+          {full && <p role="alert" className="meet-warning">{t.full}</p>}
+          <TableNews reading={reading} finished={finished} />
+        </div>
+      </div>
+      <div className="hw-window__glass"><TableHolds reading={reading} keys={keys} /></div>
+    </>}
+  </>;
+}
+
 export function TableWindow({ channel, partner, viewer, scale, close }: {
   channel: string; partner: string; viewer: string; scale: number; close: () => void;
 }) {
-  const lang = useLanguage(), t = tableWords[lang];
   const { reading, fault, refusal, closed, busy, finished, offer, agree } = useTable(channel, viewer);
   const [full, setFull] = useState(false);
   const panel = useDialogFocus(close);
@@ -153,32 +229,8 @@ export function TableWindow({ channel, partner, viewer, scale, close }: {
   return <div className="hw-window-layer meet-layer">
     <div className="hw-window meet-window table-window" role="dialog" aria-modal="true" tabIndex={-1}
       aria-labelledby="table-title" aria-busy={busy} ref={panel}>
-      <header className="hw-window__header">
-        <ArrowLeftRight size={22} aria-hidden />
-        <div className="hw-window__name">
-          <h2 id="table-title">{t.title}</h2>
-          <p dir="auto">{partner}</p>
-          {reading && !closed && <TimeLeft until={reading.until} scale={scale} />}
-        </div>
-        <HelpMark topic="table" />
-        <button ref={exit} type="button" className="hw-key" aria-label={t.back} onClick={close}><X size={18} aria-hidden /></button>
-      </header>
-      <div className="hw-window__glass meet-stack">
-        {closed ? <>
-          <p role="alert">{t.closed}</p>
-          {finished && reading?.last && <TableReceipt exchange={reading.last} />}
-          <button type="button" className="hw-key" onClick={close}>{t.back}</button>
-        </> : !reading ? <p role={fault ? 'alert' : 'status'}>{fault ? explain(fault.reason, lang) : t.loading}</p> : <>
-          {fault && <p role="alert" className="meet-warning">{t.lost}</p>}
-          {refusal && <p role="alert" className="meet-warning">{explain(refusal.reason, lang, true)}</p>}
-          {full && <p role="alert" className="meet-warning">{t.full}</p>}
-          <TableNews reading={reading} finished={finished} />
-          <div className="table-sides"><MyOffer reading={reading} keys={keys} /><TheirOffer theirs={reading.theirs} /></div>
-          <p>{t.valueHint}</p>
-          <TableHolds reading={reading} keys={keys} />
-        </>}
-      </div>
-      {reading && !closed && <Agreements reading={reading} partner={partner} agree={yes => void agree(yes)} />}
+      <TableBoard {...{ reading, fault, refusal, closed, finished, full, partner, scale, keys, close, exit }}
+        agree={yes => void agree(yes)} />
     </div>
   </div>;
 }

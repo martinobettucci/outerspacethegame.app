@@ -13019,3 +13019,31 @@ EXCHANGE §13.2 was approved. It left these points open.
   second way to learn, with nothing more.
 - **Return of 161 after 165.** The table references the meetings. The return of
   165 comes first, in the test and in PROD_MIGRATIONS.
+
+## 2026-12-28 · The screen of the table, made clear (O3.16)
+
+The six played visits passed and the screen was refused: the offers left the
+screen while goods were picked, half of the window was empty, a pilot's reason
+was repeated once per pilot, the other captain was named twice, two sentences
+of explanation were always on screen and the receipt pushed the new offers
+away. DESIGN_SYSTEM_APP §14.186 holds the new screen. No rule, no refusal, no
+confirmation and no server call changes.
+
+- **Two columns at every width**, not two tabs. A tab hides one offer at the
+  moment of agreeing, which is the fault to remove.
+- **The agreement belongs to its column.** Under the offers, not in a footer:
+  what is agreed to and the agreement are read in one look.
+- **Room is told under the goods it concerns.** Under my offer, whether my
+  goods fit with the other captain; under theirs, whether theirs fit with me.
+- **The reason stays near the key, the explanation does not.** « Everything
+  moves once both captains agree », « The other captain agrees » (the plate says
+  it), the rule of the ships, the sentence on the value and « People have no
+  price » leave the window. The Player Codex says them.
+- **What stays aboard is a count.** The reasons of each thing leave the screen
+  and their texts leave the client. EXCHANGE §13.2 follows. The server still
+  sends them.
+- **No folding of ships.** A ship with nothing to give is not listed, which
+  removes what folding was for.
+- **The pictures of the screen are left to the coordinator.** The mission
+  forbids a browser and a server in the clone. A fixed page renders the window
+  from fixed readings, with a script that takes the pictures.

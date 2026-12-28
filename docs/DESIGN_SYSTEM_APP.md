@@ -3319,48 +3319,59 @@ The workshop has no recipe, so its fixture carries the order in hand. An empty f
 ## 14.186 — The table of exchange (O3.16)
 
 One window of §14.95 over the meeting, opened by its amber key once both
-fleets are docked. The header names the other captain and the time left.
+fleets are docked. One fact stands once in the window, where the player looks
+for it: drawing before figure, figure before sentence. Rules and reasons are
+behind the help mark. The header names the other captain, once, and the time
+left.
 
-**The table.** Two sides face each other: mine at the start, theirs at the
-end, with the same rows at the same height. Each side has its offer as
-pictures with a name and an amount, its value, and « fits » or what is
-missing. My holds lie below, ship by ship, over the full width. The other
-captain's side has no key and names no ship. An empty side says who can
-fill it.
+**Head.** The two offers stay in sight, side by side at every width, mine at
+the start and theirs at the end. Each offer is a list of small chips: picture,
+name, amount, and what only the good itself can tell, such as the peoples of
+passengers or the effects of a character. A chip of mine is one key with a
+cross: one press takes the good off. A ship is named on a chip only when two of
+my lines carry the same name. A long list scrolls inside itself, which is the
+one exception to the single glass of §14.95: an offer is read apart from my
+goods, and both must stay on the screen. Under each list, one line: the value
+as a fuel cell drawing and its mass, then « fits » or what is missing for those
+goods on the other side. Nothing offered writes neither. An empty chair drawn
+large stands for a captain who is away.
+
+**Agreement.** Under each offer: my large key under mine, the plate of the other
+captain under theirs. My key is amber while it commits. Once given it is sunk,
+carries a check and says that a second press takes it back. The plate has no
+raised edge: a check and « agrees », an empty ring and « has not agreed », or an
+empty chair and « away ». When I cannot agree the key takes no order and says
+under itself what to do. Refusals, a lost connection, a lost agreement with its
+cause, the warnings for the way home and the end of an exchange stand under
+these two keys, each announced once. The end of an exchange is one blue line;
+it leaves with the first good of a new offer. The head never scrolls, so the
+key never leaves the screen.
+
+**My goods.** The only part that scrolls is one grid over the full width,
+grouped by ship under one short heading: the drawing, the name and the hold.
+A ship with nothing to give is not listed. Characters without a bar close the
+grid. What stays aboard is one count beside the title, with no list.
 
 **Goods.** The picture is the one used everywhere else: resource, piece,
 unit, hull, or the face of a character. A whole piece goes on the table and
 comes off with one click, Enter or Space. A resource, several identical
-pieces and people open a small editor in place, with the amount, kg or T, and
-one key for everything. The cell in the hold stays where it is and shows
-what lies on the table, so the focus never drops. Removing from the offer
-moves the focus to the next good, then to the title of the offer.
+pieces and people open a small editor in the cell, with the amount, kg or T,
+and one key for everything. A good on the table carries a check, an amber edge
+and its name « on the table » for a screen reader; its amount is written on its
+chip. The cell stays where it is, so the focus never drops. Removing a chip
+moves the focus to the next chip, then to the title of the offer.
 
-**What stays aboard.** Each ship ends with the things it cannot give, and why
-in one short line each. Only the owner has this list.
+**Readings.** The table is read every two seconds. Keys, fields and drafts keep
+their place and the scroll does not move. A lost connection keeps the last
+reading and says so. The end of the docking replaces the table with one line and
+the key back.
 
-**Agreement.** The footer holds one large key and one large plate, side by
-side at every width. My key is amber while it commits. Once given it is
-sunk, carries a check and says that a second press takes it back. The plate
-of the other captain has no raised edge: a check and « agrees », an empty
-ring and « has not agreed », or an empty chair and « away ». When I cannot
-agree the key says why under itself and takes no order.
+**Sizes.** Targets are 44 px, the main key 56 px. On a screen lower than
+460 px the line of value and room joins the title of its offer, the list shows
+one chip and a half, and the key stands beside its reason. On a narrow screen
+both offers keep two columns and names wrap; an open editor takes the whole
+row of the grid. Whole words, no sideways scroll.
 
-**Changes.** A lost agreement stands in an amber line above the table with
-its cause until the next agreement. A finished exchange stands in a blue line
-with what was given and received. Warnings for the way home name my ships
-and stop nothing. Each of these is announced once.
-
-**Readings.** The table is read every two seconds. Keys, fields and drafts keep their
-place and the scroll does not move. A lost connection keeps the last
-reading and says so. The end of the docking replaces the table with one line and the
-key back.
-
-**Widths.** Above 900 px the two offers face each other and the ships lie in
-two columns. Below, one column: my offer, theirs, my holds. The two halves
-of the footer stay side by side down to 390 px. Targets are 44 px,
-the main key 56 px. Whole words, no sideways scroll.
-
-**In the conversation.** The exchange takes the place of a message: a title,
-then given and received with pictures, names and amounts, and both values.
-The meeting window lists the earlier ones.
+**In the conversation.** The receipt takes the place of a message: a title,
+then given and received with pictures, names and amounts, and both values. It
+is not written in the table window. The meeting window lists the earlier ones.

@@ -2,8 +2,8 @@
 import { Check, Plus } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import {
-  AGE_KEYS, lineId, PEOPLES, portMass, titleTerm,
-  type OwnGood, type TableGood, type TableLine, type TableReading, type TableStock,
+  AGE_KEYS, lineId, PEOPLES, portMass,
+  type OwnGood, type TableLine, type TableReading,
 } from '@atg/shared';
 import { HullArt } from '../combat/Instruments';
 import { formatPeople, peopleFieldName } from '../i18n/displayUnits';
@@ -113,79 +113,53 @@ function HoldCell({ good, laid, keys }: { good: OwnGood; laid?: OwnGood; keys: H
     else if (laid) void keys.takeOff(id);
     else void keys.put(good.line);
   };
-  return <li className="table-cell" data-laid={!!laid || undefined}>
+  return <li className="table-cell" data-laid={!!laid || undefined} data-open={(open && !whole) || undefined}>
     <button ref={key} type="button" className="table-good" onClick={press}
       {...(whole ? { 'aria-pressed': !!laid } : { 'aria-expanded': open })}>
-      <TablePicture good={good} />
+      <TablePicture good={good} size={40} />
       <GoodText good={good} />
       {laid ? <Check size={20} aria-hidden /> : <Plus size={20} aria-hidden />}
-      {laid && <span className="table-laid">{t.on}{!whole && <> · {readGood(laid, lang).amount}</>}</span>}
+      {/* The amount on the table is written once, on its chip. */}
+      {laid && <span className="table-sr">{t.on}</span>}
     </button>
     {open && !whole && <Editor good={good} laid={laid} keys={keys} close={() => { setOpen(false); key.current?.focus(); }} />}
   </li>;
 }
 
-function Kept({ kept }: { kept: { bar: TableStock['kept'][number]['bar']; good?: TableGood; keys?: string[]; count?: number }[] }) {
-  const lang = useLanguage(), t = tableWords[lang];
-  if (!kept.length) return null;
-  return <div className="table-kept">
-    <h5>{t.kept}</h5>
-    <ul>{kept.map(({ bar, good, keys, count }, i) => {
-      const what = good ? [readGood(good, lang).name, readGood(good, lang).amount].join(' · ')
-        : keys ? keys.map(k => titleTerm(lang, k)).join(' · ')
-          : count ? `${t.sealedLoad} · ${plain(lang, count)}` : '';
-      return <li key={i}>{what && <strong>{what}</strong>} <span>{t.bars[bar]}</span></li>;
-    })}</ul>
-  </div>;
-}
-
-function ShipHold({ stock, laid, keys, first }: { stock: TableStock; laid: Laid; keys: HoldKeys; first: boolean }) {
-  const lang = useLanguage(), t = tableWords[lang];
-  const [open, setOpen] = useState(first);
-  const { ship, goods, kept } = stock;
-  const loaded = goods.length > 0, was = useRef(loaded);
-  // An empty ship that has just received goods shows them.
-  useEffect(() => {
-    if (loaded && !was.current) setOpen(true);
-    was.current = loaded;
-  }, [loaded]);
-  return <details className="hw-block table-ship" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
-    <summary>
-      <HullArt ship={ship as Parameters<typeof HullArt>[0]['ship']} size={52} />
-      <span className="table-text"><strong>{localHull(ship, lang).name}</strong>
-        <span>{t.containers(plain(lang, stock.used), plain(lang, stock.containers))}</span>
-        {stock.seats > 0 && <span>{t.seats(formatPeople(lang, stock.seats))}</span>}
-      </span>
-    </summary>
-    {goods.length ? <ul className="table-goods">{goods.map(good => {
-      const id = lineId(good.line);
-      return <HoldCell key={id} good={good} laid={laid.get(id)} keys={keys} />;
-    })}</ul> : <p>{t.emptyHold}</p>}
-    <Kept kept={kept} />
-  </details>;
-}
-
-/** Ships opened when the captain sits down. The others unfold on demand. */
-const OPEN_SHIPS = 6;
+/** How many things stay with their owner. The note on the stores of a Crusader
+ * is not a thing. */
+export const keptThings = ({ stock, characters }: Pick<TableReading, 'stock' | 'characters'>) =>
+  stock.reduce((n, s) => n + s.kept.reduce((m, k) => m + (k.bar === 'colony' ? 0 : k.count ?? k.keys?.length ?? 1), 0), 0)
+  + characters.filter(c => c.bar).length;
 
 export function TableHolds({ reading, keys }: { reading: Pick<TableReading, 'stock' | 'characters' | 'mine'>; keys: HoldKeys }) {
-  const t = tableWords[useLanguage()];
+  const lang = useLanguage(), t = tableWords[lang];
   const laid: Laid = new Map(reading.mine.offer.map(good => [lineId(good.line), good]));
-  const loaded = reading.stock.filter(s => s.goods.length).slice(0, OPEN_SHIPS).map(s => s.ship.id);
+  const ships = reading.stock.filter(s => s.goods.length);
   const free = reading.characters.filter(c => !c.bar);
+  const kept = keptThings(reading);
+  const cells = (goods: OwnGood[]) => <ul className="table-goods">{goods.map(good => {
+    const id = lineId(good.line);
+    return <HoldCell key={id} good={good} laid={laid.get(id)} keys={keys} />;
+  })}</ul>;
   return <section className="table-holds" aria-labelledby="table-holds">
-    <h3 id="table-holds">{t.holds}</h3>
-    <p>{t.rule}</p>
-    <div className="table-ships">
-      {reading.stock.map(s => <ShipHold key={s.ship.id} stock={s} laid={laid} keys={keys} first={loaded.includes(s.ship.id)} />)}
-      {reading.characters.length > 0 && <section className="hw-block table-ship" aria-labelledby="table-people">
-        <h4 id="table-people">{t.people}</h4>
-        {free.length > 0 && <ul className="table-goods">{free.map(({ good }) => {
-          const id = lineId(good.line);
-          return <HoldCell key={id} good={good} laid={laid.get(id)} keys={keys} />;
-        })}</ul>}
-        <Kept kept={reading.characters.flatMap(({ good, bar }) => bar ? [{ bar, good }] : [])} />
-      </section>}
+    <div className="table-holds-head">
+      <h3 id="table-holds">{t.holds}</h3>
+      {kept > 0 && <p>{t.keptCount(plain(lang, kept))}</p>}
     </div>
+    {!ships.length && !free.length && <p>{t.emptyHold}</p>}
+    {ships.map(({ ship, used, containers, goods }) =>
+      <section key={ship.id} className="table-ship" aria-labelledby={'table-ship-' + ship.id}>
+        <h4 id={'table-ship-' + ship.id}>
+          <HullArt ship={ship as Parameters<typeof HullArt>[0]['ship']} size={30} />
+          <span>{localHull(ship, lang).name}</span>
+          <span className="table-hold">{t.containers(plain(lang, used), plain(lang, containers))}</span>
+        </h4>
+        {cells(goods)}
+      </section>)}
+    {free.length > 0 && <section className="table-ship" aria-labelledby="table-people">
+      <h4 id="table-people">{t.people}</h4>
+      {cells(free.map(c => c.good))}
+    </section>}
   </section>;
 }

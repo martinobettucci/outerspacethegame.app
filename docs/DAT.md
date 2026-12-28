@@ -4483,7 +4483,9 @@ reading never replaces a newer one. The sign of presence makes no sound. An
 offer overtaken by another revision is sent again over it, four tries at
 most. An agreement never is: the captain must read the new offers first.
 The card of the meeting says who already sits at the table. It reads this with
-the two sides, without another statement.
+the two sides, without another statement. `TableBoard` draws the whole window
+from one reading, so it can be drawn from fixed readings. The reading still says
+why each thing stays aboard; the window shows their count.
 
 **Cost.** On the development host, a table of 2×64 ships and 2×200 lines reads
 in 29 statements and 181 to 223 ms, for 180 kB sent. The second agreement takes

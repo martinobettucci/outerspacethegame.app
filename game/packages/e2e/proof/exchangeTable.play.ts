@@ -44,9 +44,12 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
       await shot(p, proof, [view, lang, name].join('-'));
       expect(await area.evaluate(collectClipping), name).toEqual([]);
       const excess = await area.evaluate(el => Math.max(...[el, ...el.querySelectorAll(
-        '.hw-window__glass,.table-side,.table-good,.table-ship,.table-editor,.table-footer,button',
+        '.hw-window__glass,.table-head,.table-side,.table-chip,.table-good,.table-ship,.table-editor,button',
       )].map(e => e.scrollWidth - e.clientWidth)));
       expect(excess, name).toBeLessThanOrEqual(1);
+      // Wherever my goods are read, both offers and the key stay on the screen.
+      if (await area.locator('.table-agree').count())
+        for (const part of [mine(p), theirs(p), agreeKey(p)]) await expect(part, name).toBeInViewport({ ratio: 1 });
     }
     async function enter(p: Page, field: Locator, text: string) {
       await press(field);
@@ -152,7 +155,9 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
       await press(button(cell(page, ore), word('Everything', 'Tout')));
       await press(button(cell(page, ore), word('Put on the table', 'Poser sur la table')));
       await expect(mine(page)).toContainText(word('1.4 T', '1,4 T'));
-      await expect(theirs(page).locator('.table-room')).toContainText(word('Short by', 'Il manque'));
+      // Under my offer, the room of the captain who would receive it.
+      await expect(mine(page).locator('.table-room')).toContainText(word('Short by', 'Il manque'));
+      await expect(theirs(guest).locator('.table-room')).toContainText(word('Short by', 'Il manque'));
       await expect(theirs(guest)).toContainText(plan);
       await expect(panel(guest)).not.toContainText('Packhorse');
       await read(page, '03-too-much');
@@ -181,6 +186,12 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
       await expect(theirs(guest)).toContainText(adults);
       for (const p of [page, guest]) for (const side of [mine(p), theirs(p)]) await expect(side.locator('.table-room')).toContainText(fits);
       await read(guest, '04-both-offers');
+      if (phone) {
+        // The same table on the telephone held sideways.
+        await guest.setViewportSize(use.viewport!);
+        await read(guest, '04-both-offers-sideways');
+        await guest.setViewportSize(display.viewport!);
+      }
 
       // A change after an agreement cancels it, and says why.
       await press(agreeKey(guest));
@@ -197,7 +208,11 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
       await press(agreeKey(page));
       await expect(plate(guest)).toHaveAttribute('data-agreed', 'true');
       await press(agreeKey(guest));
-      for (const p of [page, guest]) await expect(panel(p).locator('.table-done')).toBeVisible();
+      for (const p of [page, guest]) {
+        await expect(panel(p).locator('.table-done')).toBeVisible();
+        await expect(panel(p).locator('.table-chip')).toHaveCount(0);
+        await expect(panel(p).locator('.table-receipt')).toHaveCount(0);
+      }
       await read(page, '07-done');
 
       // The goods are in the other hold.

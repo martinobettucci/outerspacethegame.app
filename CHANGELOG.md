@@ -43,6 +43,8 @@
 
 ## [Non publié]
 
+- À la table d’échange, les deux offres et votre accord restent en vue pendant que vous choisissez vos biens, rangés par vaisseau sur toute la largeur.
+
 - Au rendez-vous, asseyez-vous à la table avec l’autre capitaine. Posez ressources, pièces, plans, véhicules, passagers ou personnages, lisez les deux offres et ce qui manque de place. Quand vous êtes tous deux d’accord, tout change de main d’un coup.
 
 - Construisez une terre artificielle au bord du rivage pour gagner une à trois parcelles selon la taille du monde. Lisez-y des plans que l’ADN de votre monde n’a pas et bâtissez-les sur ces parcelles. Sans piles, elles s’éteignent et rien n’est perdu.
