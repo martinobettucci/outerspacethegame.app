@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # ATG — Decision JOURNAL (raw log)
 
@@ -11968,3 +11969,23 @@ suites pass (3,038 shared, 3,712 server and 10,871 client), as do the 91
 configuration checks, the workspace type checks and the build. Both
 integration files compile. Database runs at ×1 and ×3600 and four visits
 at ×900 with picture and sound review remain with the coordinator.
+
+### 2026-12-28 · O1.103 · Le journal de la sonde
+
+La simulation calcule les passages entre deux réveils en tenant compte des
+changements de vitesse des deux mobiles. Le calendrier propre aux passages
+évite de charger la file des ordres et traite les rencontres par lots de 256.
+La sonde conserve la première date et remplace le relevé à la dernière sortie.
+Le cap, la protection et le détail viennent du côté encore visible de la limite.
+Une autre veille peut masquer le souvenir sur la carte sans rafraîchir le relevé.
+
+Le journal suit la sonde dans son berceau et chez son acheteur. La perte de
+la sonde l’efface. Seul le détenteur le lit. Les marques à 25 % laissent
+passer les gestes. La démonstration fait partir une sonde du second monde
+de Sovereign Lucky.
+
+À l’intégration, les suites unitaires passent (3 073 règles partagées, 3 783
+serveur, 10 933 interface). Les cas en base passent à ×1 et ×3600, avec un essai
+de panne sèche corrigé, qui lisait la dernière milliseconde de carburant. Les
+quatre vues du parcours passent et leurs images sont vues. Au téléphone, le texte
+du journal défile sous son introduction.

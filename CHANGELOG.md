@@ -2,6 +2,9 @@
 
 ## [Non publié]
 
+<!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
+- Ouvrez le journal d’une sonde pour revoir sur la carte ce qu’elle a vu et à quelle date. Si vous perdez la sonde, son journal disparaît avec elle.
+
 - Avant de changer la production, vous voyez si le changement est immédiat ou combien de temps le bâtiment s’arrête. Les industriels accordent un changement immédiat par monde toutes les 24 heures de jeu.
 
 - **Un chantier se lance même si le stock ne suffit pas (O5.32).** Le jeu ne refuse plus une construction ou une amélioration faute de matières. Il prévient de ce qui manque, le chantier attend sans rien prendre, puis commence seul à l’arrivée de la marchandise.
@@ -10,6 +13,7 @@
 
 
 - Vous pouvez transformer définitivement une mine de niveau 3 par planète pour obtenir chaque jour 2 T de chacune des 12 matières de base sans épuiser les gisements (O5.34).
+
 
 - En vol, vos vaisseaux et vos sondes voient les mondes à portée de radar. Un monde quitte la carte quand plus aucun instrument ne le voit.
 

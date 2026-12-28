@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # DESIGN STATE
 
@@ -226,7 +227,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Ship panel | Real tabs | 2026-12-25 | [DESIGN_SYSTEM_APP §14.5](DESIGN_SYSTEM_APP.md#145-chart-stations) | served, campaign open | O1.63 |
 | Resources of a world | Planet stats in three tabs, Resources first. Every source and every use, from the calculation of the simulation, for the owner only | 2026-12-26 | [DESIGN_SYSTEM_APP §14.129](DESIGN_SYSTEM_APP.md#14129--what-makes-and-what-uses-each-resource-o177) | in the code, not deployed | O1.77 |
 | Radar | Drawn and moving for the selected ship | 2026-12-25 | [DESIGN_SYSTEM_APP §14.97](DESIGN_SYSTEM_APP.md#1497--radar-of-the-selected-ship) | served, proof open | O1.65 |
-| Journal of a probe | Last reading of what crossed its radar, drawn at 25 % on request, not selectable. Lost with the probe | 2026-12-27 | [GAME_BOOK §4](GAME_BOOK.md#4-discovery-telescopes--fog-of-war) | specified | O1.103 |
+| Journal of a probe | First and last sight, last visible statistics and inert marks at 25 % on request. The holder reads the journal and loses it with the probe | 2026-12-27 | [GAME_BOOK §4](GAME_BOOK.md#4-discovery-telescopes--fog-of-war) | in the game, whole campaign open | O1.103 |
 | Sight of a hull | What a radar covers is on the chart, stopped or in flight, for every hull | 2026-12-27 | [GAME_BOOK §4](GAME_BOOK.md#4-discovery-telescopes--fog-of-war) | served, campaign open | O1.102 |
 | Where units are | Landed, docked and stored units leave the chart | 2026-12-25 | [GAME_BOOK §17](GAME_BOOK.md#17-rendering) | served, proof open | O1.57 |
 | Phone | The whole bridge, scaled | 2026-12-25 | [DESIGN_SYSTEM_APP §7](DESIGN_SYSTEM_APP.md#7-platforms--responsive) | served, proof open | O6.46 |

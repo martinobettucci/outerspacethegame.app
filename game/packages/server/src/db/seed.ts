@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 (accessories that the demo worlds can learn) */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -18,7 +19,12 @@
  * Idempotent : ne recrée pas les comptes existants.
  * Refusé en staging et en production : ces mots de passe sont publics.
  */
-import { ACCESSORY_NODES } from '@atg/shared';
+import { ACCESSORY_NODES, PROBE_SCAN_PC } from '@atg/shared';
+import { buildProbe, sendProbe } from '../services/ships.js';
+import { readProbeJournal } from '../services/probeJournal.js';
+import { gameDaysToRealMs } from '../sim/lazy.js';
+import { processDueEvents } from '../sim/events.js';
+import { baseHandlers, censusRun } from '../sim/handlers.js';
 import { config, refuseDeployedAccounts } from '../config.js';
 import { createPool } from './pool.js';
 import { runMigrations } from './migrate.js';
@@ -96,6 +102,32 @@ export async function logDemoPyramid(
   console.log(`Seed : accessoires ${starterId} — ${learnable} à apprendre, ${ACCESSORY_NODES.length - learnable} hors ADN.`);
 }
 
+/** Lucky's second world builds a pad and sends a scout beyond the launch
+ * site's horizon. No journal entry, arrival or probe is inserted by hand. */
+async function firstWatch(
+  pool: ReturnType<typeof createPool>, player: string, world: string, start: number,
+) {
+  const timeScale = config.TIME_SCALE;
+  const day = gameDaysToRealMs(1, timeScale);
+  const handlers = { ...baseHandlers(timeScale),
+    census_run: censusRun(day / config.CENSUS_PER_DAY, event => event.dueAt.getTime()) };
+  async function advance(nowMs: number) {
+    if (nowMs > Date.now()) throw new Error('Demonstration flight ahead of the clock');
+    const result = await processDueEvents(pool, handlers, { nowMs });
+    if (result.failed) throw new Error('Unsettled events during the first watch');
+  }
+  await placeBuilding(pool, player, world, 'probe_pad', null, { timeScale, nowMs: start });
+  const nowMs = start + Math.floor(day / 3);
+  await advance(nowMs);
+  const { x, y } = await planetDetail(pool, player, world, nowMs);
+  const built = await buildProbe(pool, player, world, { nowMs, timeScale, level: 1 });
+  const flight = await sendProbe(pool, player, world, { x: x + PROBE_SCAN_PC * 1.15, y }, { nowMs, timeScale });
+  await advance(flight.arrivesAt.getTime());
+  const book = await readProbeJournal(pool, player, built.probeId);
+  const home = book?.entries.find(row => row.id === world);
+  if (!home || home.lastSeenMs >= flight.arrivesAt.getTime()) throw new Error('Missing departure reading');
+}
+
 export async function seed(databaseUrl?: string): Promise<void> {
   refuseDeployedAccounts('Seed');
   const pool = createPool(databaseUrl);
@@ -130,11 +162,12 @@ export async function seed(databaseUrl?: string): Promise<void> {
         }
         continue;
       }
+      const start = Date.now() - (account.politics === 'civic' ? Math.ceil(gameDaysToRealMs(1, config.TIME_SCALE)) : 0);
       const result = await registerPlayer(pool, {
         ...account,
         universeSeed: config.UNIVERSE_SEED,
         luckPepper: config.LUCK_PEPPER,
-      });
+      }, start);
       console.log(
         `Seed : ${account.email} créé — starter ${result.spawn.starterPlanetId} ` +
           `@ (${result.spawn.pocketCenter.x.toFixed(0)}, ${result.spawn.pocketCenter.y.toFixed(0)})` +
@@ -152,6 +185,7 @@ export async function seed(databaseUrl?: string): Promise<void> {
       // Le monde de Lucky montre un service en sous-effectif : un télescope posé et
       // réglé par les vraies commandes. Le worker l'achève, sa portée est réduite.
       if (account.politics === 'civic') {
+        await firstWatch(pool, result.playerId, result.spawn.starterPlanetIds[1]!, start);
         const { buildingId } = await placeBuilding(pool, result.playerId, result.spawn.starterPlanetId, 'telescope', 0,
           { timeScale: config.TIME_SCALE });
         await setBuildingSettings(pool, result.playerId, result.spawn.starterPlanetId, buildingId, { workforce: 2 });

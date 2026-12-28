@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/BACKLOG.md §P3 “Telescope intel” | docs/GEAR_CATALOG.md §3 | docs/DAT.md §14.85 */
 import {
   floorCents,
@@ -32,6 +33,27 @@ export async function readPlanetFull(
      WHERE body_id = $1 ORDER BY created_at, id`,
     [body.id],
   );
+  const { rows: depositRows } = await db.query(
+    `SELECT resource, initial_t, amount_t, rate_t_per_day, as_of
+     FROM deposits WHERE body_id = $1 ORDER BY resource`,
+    [body.id],
+  );
+  const defenseCount = tier >= INTEL_TIER_STRATEGIC
+    ? (await db.query(
+        `SELECT count(*)::int AS n FROM ground_units WHERE body_id=$1 AND status='installed' AND powered`,
+        [body.id],
+      )).rows[0]?.n ?? 0
+    : 0;
+
+  return planetFromRows(body, nowMs, buildingRows, depositRows, defenseCount);
+}
+
+/** Identical lazy quantities and whitelist inputs for a present world and
+ * the version that was on the chart at the edge of a probe's range. */
+export function planetFromRows(
+  body: pg.QueryResultRow, nowMs: number, buildingRows: pg.QueryResultRow[],
+  depositRows: pg.QueryResultRow[], defenseCount: number,
+): PlanetIntelFull {
   const spaceports = buildingRows.filter(
     (b) => b.key === 'spaceport' && b.status === 'active',
   );
@@ -60,11 +82,6 @@ export async function readPlanetFull(
       price: Number(o.price),
     }));
 
-  const { rows: depositRows } = await db.query(
-    `SELECT resource, initial_t, amount_t, rate_t_per_day, as_of
-     FROM deposits WHERE body_id = $1 ORDER BY resource`,
-    [body.id],
-  );
   const deposits = depositRows.map((d) => {
     const remaining = evalLazy(
       {
@@ -92,13 +109,6 @@ export async function readPlanetFull(
     };
   });
   const availability = drawnTechDna({ seed: body.seed, config: body.config });
-  const defenseCount = tier >= INTEL_TIER_STRATEGIC
-    ? (await db.query(
-        `SELECT count(*)::int AS n FROM ground_units WHERE body_id=$1 AND status='installed' AND powered`,
-        [body.id],
-      )).rows[0]?.n ?? 0
-    : 0;
-
   return {
     id: body.id,
     bodyType: body.body_type,

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # PROD_MIGRATIONS — contrat de déploiement (ATG)
 
@@ -124,6 +125,7 @@ aucun service déployé, aucun secret provisionné.
 | 146 | `146_port_services.sql` | Services du port (O3.10, SCHEMA §146). Sauvegarder la base et arrêter les écritures. Utiliser le migrateur du jeu à la vitesse de cet univers pour solder l’ancien débit d’acier. Vérifier les séjours et les taux puis déployer ensemble API, boucle du jeu et client. Aucun nouveau réglage. | 125, 139, 142 | Laisser finir les avances, arrêter les écritures, sauvegarder les reçus, appliquer le SQL inverse de la migration et revenir aux trois versions précédentes. En présence d’avances, restaurer la sauvegarde commune. |
 | 147 | `147_generic_mine.sql` | Mine générique (O5.34, SCHEMA §147). Arrêter les écritures et sauvegarder avant de migrer. Déployer ensemble la boucle du jeu, l’API et le client. Vérifier la présence de l’index unique `buildings_one_generic_mine`. Aucune variable nouvelle. | 139 | Bloc de retour en fin de migration avant toute utilisation. Après utilisation, conserver le code compatible ou restaurer la sauvegarde avec le code précédent. |
 | 148 | `148_radar_routes.sql` | Radar en vol (O1.102, SCHEMA §148). Arrêter les écritures, appliquer les deux index, déployer ensemble API, boucle de jeu et client. Vérifier la vue au passage d’une sonde et sa disparition. Aucune variable. | 002, 033 | Revenir aux versions précédentes et retirer les deux index de la migration. |
+| 150 | `150_probe_journal.sql` | Journal de chaque sonde (O1.103, SCHEMA §150). Sauvegarder et arrêter les écritures. Appliquer la migration puis livrer ensemble boucle de jeu, API et client. Vérifier un passage hors connexion, le refus à un tiers et la perte du journal avec la sonde. Aucune variable. | 135, 148 | Arrêter les écritures et restaurer la sauvegarde et les versions précédentes. |
 
 Retour arrière de la migration 131, API et worker arrêtés. L’ancien code
 ne lit ni les salaires, ni les levées, ni les dépôts en carburant : les trois
