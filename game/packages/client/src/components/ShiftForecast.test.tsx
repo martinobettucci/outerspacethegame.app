@@ -121,9 +121,9 @@ describe('Taking the team away (O5.38)', () => {
     expect(said()).toContain('settlers');
   });
 
-  it('keeps a visible assignment separate from a class using every hand', async () => {
+  it('leaves the advice to the top of the panel when nobody works there already', async () => {
     await open({ workforce: 100, runPct: 100 }, { shift: { ...shift(), attending: 100 } });
-    expect(said()).toContain('No team · output zero');
+    expect(said()).not.toContain('No team');
     for (const row of rows()) expect(row.slice(1, 3)).toEqual(['0', '0']);
   });
 });

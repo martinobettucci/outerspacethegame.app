@@ -80,8 +80,13 @@ test('One slider sets the crew, and only Apply orders it', async ({ page, browse
   await key('ArrowRight');
   await expect(field).toHaveValue('1');
   await key('PageUp');
-  expect(Number(await field.inputValue())).toBeGreaterThanOrEqual(1 + Math.max(1, Math.floor(limit / 10)));
+  const leap = Number(await field.inputValue());
+  expect(leap).toBeGreaterThanOrEqual(1 + Math.max(1, Math.floor(limit / 10)));
+  // The browser rounds its large step to a whole person: back near the start.
   await key('PageDown');
+  expect(Number(await field.inputValue())).toBeLessThan(leap);
+  await key('Home');
+  await key('ArrowRight');
   await expect(field).toHaveValue('1');
   await wheelTo(best);
   await shot(`${tag}-en-2-one-hand`);
