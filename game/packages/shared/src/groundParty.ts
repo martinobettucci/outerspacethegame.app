@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29.1 | docs/DESIGN_GUIDE.md §§3.2, 4.4 | docs/DAT.md §14.141 */
 import { settlerLosses, settlerTripRisk } from './colonization.js';
@@ -83,6 +84,15 @@ function asResidents(watch: Watch) {
   const r = emptyResidents();
   for (const p of PEOPLES) r[p].actives = watch[p];
   return r;
+}
+
+/** A transfer cannot combine fractions of different peoples. The home
+ * minimum, in contrast, applies to the whole census after departure. */
+export function groundDepartureLimit(residents: Residents) {
+  const total = residentTotals(residents);
+  const seats = PEOPLES.reduce((n, p) => n + boardingCapacity(residents[p]).actives, 0);
+  const reserve = Math.floor(headcount(total) + 1e-9 - HABITAT.leaveAtHome);
+  return Math.max(0, Math.min(seats, boardingCapacity(total).actives - 1, reserve));
 }
 
 function withdraw(source: GroundColony, request: TradeTargets, exact: boolean) {

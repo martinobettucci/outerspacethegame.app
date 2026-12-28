@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O6-83 | docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.1, 11.4 | docs/DAT.md §14.97 */
@@ -12,7 +13,7 @@ import {
   MIN_CREW, buildingBonus, isGovernorGrade, settleShift, specialityEffects, type NpcRole, type Rarity, type ResourceId,
 } from '@atg/shared';
 import { orderTrades } from '../services/mixedColony.js';
-import { groundSchool, groundReserve } from './groundCourse.js';
+import { groundDeskCourse, groundSchool, groundReserve } from './groundCourse.js';
 import { prepareGroundFleet, takeGround } from './groundProof.js';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
@@ -63,8 +64,8 @@ export type ConquestStage = (typeof conquestStages)[number];
  * recruit is paid through the ordinary services. The landing, the boarding,
  * the shots, the recycling and the council appointments are left to the players.
  * On Rysh the depot has a keeper and the captain can appoint one at the mine. */
-export async function seedConquest(pool: pg.Pool, stage: ConquestStage) {
-  if (stage === 'occupation' || stage === 'ground') await seedOccupation(pool, stage === 'ground');
+export async function seedConquest(pool: pg.Pool, stage: ConquestStage, desk = false) {
+  if (stage === 'occupation' || stage === 'ground') await seedOccupation(pool, stage === 'ground', desk);
   else if (stage === 'raider') await seedRaider(pool);
   else await seedCouncil(pool, stage === 'posts');
 }
@@ -111,8 +112,10 @@ const CAMPAIGN_DAYS = 26;
  * preparation took. The two histories stop this many days before. */
 const DEPARTURE_DAYS = 8;
 
-async function seedOccupation(pool: pg.Pool, ground: boolean) {
-  const end = Date.now() - days(ground ? 12 : DEPARTURE_DAYS);
+async function seedOccupation(pool: pg.Pool, ground: boolean, desk: boolean) {
+  // At the desk the long crossing belongs to the visit. The final days
+  // before the visit cover two shorter trips to the home star.
+  const end = Date.now() - days(desk ? 4 : ground ? 12 : DEPARTURE_DAYS);
   const clock = await beginLocalCareer(pool, pilot, end, FOUNDER_DAYS, 'returning-local');
   let rysh = '';
   let sail = async () => {};
@@ -122,7 +125,7 @@ async function seedOccupation(pool: pg.Pool, ground: boolean) {
     } },
     { host: clock, play: async ({ tick }) => {
       await tick(end - days(INVADER_DAYS + CAMPAIGN_DAYS));
-      sail = await armBattalion(pool, clock, tick, end, () => rysh, ground);
+      sail = await armBattalion(pool, clock, tick, end, () => rysh, ground, desk);
     } },
   ]);
   await sail();
@@ -183,7 +186,7 @@ async function foundRysh(pool: pg.Pool, host: IndustryHost, end: number, ground:
 /** The militarist: the ordinary combat career, a medium hull with three
  * recruits. The returned order is the flight that ends above Rysh. */
 async function armBattalion(
-  pool: pg.Pool, clock: IndustryHost, tick: IndustryHost['tick'], end: number, colony: () => string, ground: boolean,
+  pool: pg.Pool, clock: IndustryHost, tick: IndustryHost['tick'], end: number, colony: () => string, ground: boolean, desk: boolean,
 ) {
   const guest = await registerPlayer(pool, {
     ...careers.combat, password: LOCAL_CAREER_PASSWORD,
@@ -196,15 +199,15 @@ async function armBattalion(
     detail: () => planetDetail(pool, guest.playerId, guest.spawn.starterPlanetId, clock.nowMs),
   };
   const story = new Settlement(pool, host, 'combat', end - days(CAMPAIGN_DAYS), 'Velix',
-    raised(careers.combat.facilities, MEDIUM_BERTH));
+    raised(careers.combat.facilities, desk ? {...MEDIUM_BERTH,telescope:3} : MEDIUM_BERTH));
   await story.mark('registered');
   await story.start();
   // Set aside the extra silicon and carbon before closing the mines.
-  await story.finance(ground ? groundReserve : {});
+  await story.finance(desk ? groundDeskCourse.reserve : ground ? groundReserve : {});
   await story.present();
   await warehouseShip(pool, host.playerId, guest.spawn.cargoShipId, at(host));
   if (ground) {
-    const ships = await prepareGroundFleet(pool, host, end);
+    const ships = await prepareGroundFleet(pool, host, end, desk);
     await tick(end);
     return () => takeGround(pool, clock, host, colony(), ships);
   }

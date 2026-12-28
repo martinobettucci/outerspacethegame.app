@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
+/** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29.1 | docs/DAT.md §14.141
  * @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§29.1–2 | docs/DESIGN_GUIDE.md §§3.2, 4.4 */
 import { expect, it } from 'vitest';
@@ -6,7 +8,7 @@ import { HABITAT } from './orbitals.js';
 import { residentsOf, residentTotals } from './residents.js';
 import { tradeCounts } from './trades.js';
 import {
-  combineParties, crossWithParty, embarkParty, joinColony, landingCapacity, musterDefence,
+  combineParties, crossWithParty, embarkParty, groundDepartureLimit, joinColony, landingCapacity, musterDefence,
   partyLosses, partySize, type GroundColony,
 } from './groundParty.js';
 
@@ -18,6 +20,17 @@ const world: GroundColony = {
     training: { medic: 9 } },
 };
 const order = tradeCounts({ soldier: 95, engineer: 12, medic: 10 }, 120);
+
+it('shows only whole adult seats left after keeping the colony and its last worker', () => {
+  const port = (actives: number, children: number, others = {}) =>
+    groundDepartureLimit(residentsOf({ actives, children, seniors: 0 }, others));
+  expect(groundDepartureLimit(world.residents)).toBe(495 - HABITAT.leaveAtHome);
+  expect(port(1, HABITAT.leaveAtHome)).toBe(0);
+  expect(port(11, HABITAT.leaveAtHome)).toBe(10);
+  expect(port(80, HABITAT.leaveAtHome - 80.1)).toBe(0);
+  expect(port(25.8, HABITAT.leaveAtHome, { forged:{actives:8.9}, vess:{actives:8.95} })).toBe(23);
+  expect(port(32, HABITAT.leaveAtHome - 7)).toBe(25);
+});
 
 it('fits S/M/L containers alongside actual cargo, items, weighted vehicles and other passengers', () => {
   expect(landingCapacity({ hull: 'civil_s' })).toBe(25);

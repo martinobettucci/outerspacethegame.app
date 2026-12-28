@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -1731,6 +1732,7 @@ None since 2026-12-26.
 | Automatic orders | Ship > Trade > Automatic orders | exchange/AutoOrders.tsx |
 | Diplomacy decision dialog | Comms > the action | diplomacy/Pieces.tsx |
 | Defense confirmations | Defense > Board, Engage | combat/Instruments.tsx |
+| Ground command, private postings and review | Defense > Assaults, Reports > Operations | combat/ground/* |
 | Hull assembly and habitat navigator | Artificial planet yard > Prepare deployment | engineering/OrbitalInstruments.tsx, OrbitalNavigator.tsx |
 | Fleet, fleet command, expeditions | Rail > Fleet | screens/FleetScreen.tsx, watch/* |
 | Defense: contacts, scope, orders, fit, surface, battles, garrison, reserves, carriers, reports, encounter, loading, failure | Rail > Defense | combat/* |
@@ -2917,3 +2919,29 @@ available on a still frame and clear the caption on a change of camera.
 Use the review of §§14.142 and 14.149 for timed orders on worlds, on flying colonies and in holds. Name the actual store, time in game and real time, goods, daily take and hourly take under a day. Name the first shortage above the confirm key, including what is needed and what is free after the reserve. Keep the key open when only stock is short. The visitor sees the two possible steel prices and a shortage warning instead of a private inventory (§14.156). Show a boosted winch against the engine tank, taking station fuel into account. For a free change show time alone. An instant order retains its immediate price.
 
 Use the progress plate and the same Suspend, Resume and Abandon keys of §14.158 on the panel and in the list. A waiting order names the missing good, a queue names the turn, a manual stop says who can resume it. A stopped clock has no moving end. Abandon shows only what comes back to this store and explains the other end of a shared gate. Keep focus when the key changes. On a phone the amounts and keys wrap in reading order. Both languages use the same keyboard order, ordinary buttons, Escape and focus return.
+
+## 14.170 — Assaults in Defense (O4.23)
+
+Keep the Defense rail. The roster selects an operation, a Civil or an owned
+world. The centre shows the selected reading and the order keys sit alongside
+it. A marked selection and a heading identify the same subject. A ground
+alarm leads straight to that incident. Reports keeps the ordinary operations
+and adds a key for each live assault. The detail of a ground receipt opens
+the same incident. An unread list has its own waiting or retry state.
+
+Read whole thousands beside the available trades. Keep the port ceiling
+separate from room aboard. A departure or return opens one review under
+§14.95 with a fixed decision bar. Show changed net output in the two columns
+of the same row. Landing and relief show the Civil's own risk before and
+inside the decision. Withdrawal names those who stay. Escape and Cancel
+restore the key. An action removed by a new reading leaves a focus target.
+
+Order contacts by pressing their keys in sequence. Show the rank in words
+or figures, allow removal and a change of rank without dragging. Repeated
+names have separate marks. Show attacking control to the precision received,
+the inclusive threshold, the reader's own posts and losses. State what is
+unknown. Never draw a total from the survey. Keep signed and edited orders
+distinct. One announced change per event, silence for the ticking clock.
+Retain input through failure, lost sight and a newer order. Long names and
+figures wrap. Keep vertical access to every key on the small bridge and a
+phone, with 44 px targets and the same order by touch, mouse and keyboard.

@@ -1,5 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
-<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 # Defense and conquest · O4
 
 This chapter fixes the implementation contract for [O4](BACKLOG.md#O4),
@@ -559,9 +559,11 @@ Make three short alternative objectives available on a viable experimental landi
 
 ## 29. Taking a world by the ground
 
-The server serves the Civil assault alongside the ordinary force landing.
-The command screens belong to the next part of O4.23. The leaflet belongs
-to O4.24. The two thresholds, the trades of both populations,
+In Defense, Assaults commands the Civil party and the response on the ground.
+Contacts keeps the ordinary Force landing. A ground alert opens the operation
+directly. Reports lists live assaults alongside the other operations and opens
+the same view from a ground receipt (DAT §14.169). The leaflet belongs to
+O4.24. The two thresholds, the trades of both populations,
 the absent owner's protections and the fate of the survivors are owner rules.
 All other new quantities in this section are [TUNE].
 
@@ -729,7 +731,7 @@ The same protections and absent-owner floor apply.
 No last world, bonded starter, colony in grace, sanctuary, shielded owner or
 truce. Require military authority, war and a living occupier. Recheck at
 settlement. Keep the two rolls, the priorities, the denominator and the
-effect of hidden batteries private. See DAT §§14.141 and 14.166 for the order contract. Only the two
+effect of hidden batteries private. See DAT §§14.141, 14.166 and 14.169 for the order contract. Only the two
 commanders get ground alerts. They name the world, a change of control,
 the threshold or the result. A site outside sight stays unnamed.
 

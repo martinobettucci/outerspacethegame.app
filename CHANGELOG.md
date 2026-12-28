@@ -1,4 +1,4 @@
-<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 
@@ -14,7 +14,7 @@
 
 ## [Non publié]
 
-- Dans Défense, les alertes et les rapports vous signalent un débarquement, les bâtiments pris ou repris et le sort de votre planète.
+- Dans Défense, embarquez un groupe, choisissez les bâtiments à prendre, envoyez des renforts ou repliez-vous. Préparez la défense de vos planètes et répondez directement depuis l’alerte ou les rapports.
 
 - Vos travaux prennent les matières à mesure qu’ils avancent. En cas de manque, ils attendent la livraison. Vous pouvez les suspendre ou les abandonner pour récupérer la moitié des matières utilisées.
 

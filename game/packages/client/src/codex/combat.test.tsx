@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
+/** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @verifies docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/MANUAL_PLAN.md §10.130 */
@@ -51,6 +53,23 @@ it('explains who can be called and when a party can win, in both languages', () 
     }
     const pct = GROUND.threshold * 100 / BPS_BASE + (fr ? ' %' : '%');
     expect(part!.split(pct).length).toBeGreaterThanOrEqual(3);
+  }
+});
+it('walks both commanders through the controls that actually appear', () => {
+  for (const lang of ['en', 'fr'] as const) {
+    const fr = lang === 'fr';
+    const html = render(<BookLanguage lang={lang}><CombatBody/></BookLanguage>).replace(/\s/gu, ' ');
+    const part = html.split(fr ? 'Groupe de débarquement' : 'Landing party')[1]!;
+    for (const name of fr
+      ? ['Assauts','Vérifier l’embarquement','Vérifier le retour','Débarquer le groupe','Envoyer les priorités',
+        'Envoyer des renforts','Se retirer de l’assaut','Enregistrer les consignes','Répondre à l’assaut',
+        'Reprendre ma saisie','Opérations','milliers','télescope','guerre','Monter','Descendre','Réintégrer la colonie',
+        'Confirmer l’ordre','Annuler','Renforts pour','Ouverture du quai','Ouvrir dans Flotte']
+      : ['Assaults','Review embarkation','Review return','Land the party','Send priorities','Send relief',
+        'Withdraw from the assault','Save standing orders','Answer the assault','Reuse my entry',
+        'Operations','thousands','telescope','war','Move up','Move down','Return to the colony',
+        'Confirm order','Cancel','Relief for','Quay opens','Open in Fleet']) expect(part).toContain(name);
+    expect(part).not.toMatch(/leaflet|tract de bataille/i);
   }
 });
 it('says what the garrison spends to fire, from the shared table (O4.25)', () => {

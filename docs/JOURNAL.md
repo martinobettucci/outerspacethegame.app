@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
-<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
+<!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
+<!-- @verifies docs/BACKLOG.md#O4-23 | docs/DAT.md §14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 -->
 <!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
 <!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
 
@@ -12293,3 +12294,28 @@ calls only at worlds. No world lies on the 218.5 pc between Velix and Rysh,
 and a full small tank carries the loaded ship about 150 pc. The career now
 fits the larger tank, tops it up from a probe beside the port before the
 party boards, then crosses in one leg.
+
+## 2026-12-28 — Commanding the landing party (O4.23)
+
+In Defense, a ground alert and the Operations list lead to the same assault.
+The captain signs after reading the Civil's own risk. A change of ruler
+invalidates a declaration still on the table. The other captain can prepare
+a call in peace and replace it for a particular attack.
+
+The last call remains on the record after it has been applied. Reusing its
+numbers at each change of priority would call people twice. The defender
+alone reads whether a call is waiting, even when it asks for nobody. The
+owner also reads the real departure limit and the opening of the current
+quay. A change of session hides the figures, including the alert and counts.
+An entry stays with its captain in the open bridge.
+
+The first checks caught missing readings and controls, a stale order before
+touchdown and a false offer to attack a home world. The suites pass with
+3,163 shared, 3,977 server and 11,252 client tests, including 26 mounted
+screen tests for these commands. The closed-port and audio fixtures pass on
+rerun with local process access. The build, type checks and 91 configuration
+checks pass. The campaign register covers 106 technical and 200 played files.
+
+The extended database checks at both speeds, preparation of the two ferries,
+the six command visits, the alert visits and the review of the pictures
+remain with the coordinator. O4.23 stays open.

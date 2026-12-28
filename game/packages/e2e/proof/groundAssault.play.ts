@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
+/** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
 /** conquest ground at normal speed. The visit starts after the actual descent. */
@@ -15,9 +17,16 @@ async function readLanding(b: Bridge, side: string) {
   await b.shot(side + '-alert');
   await reach(b, alert);
 
+  const station = b.page.locator('.gd-station');
+  await expect(station.locator('.gd-heading')).toContainText('Rysh');
+  await expect(station.locator('.gd-watch')).toContainText(t('Fighting ashore','Combat au sol'));
+  await expect(station.locator('.gd-heading h2')).toBeFocused();
+  await b.shot(side + '-assault');
+  await reach(b, b.button(t('Read report','Lire le rapport'),station));
+
   const title = t('Party ashore', 'Groupe à terre') + ' · Rysh';
   const reports = b.page.locator('.def-reports');
-  // The alert itself must select this receipt. The incident also has a
+  // The alert and the assault must point to this receipt. There is a
   // second, folded list of events inside the detail.
   const row = reports.locator('.def-roster .def-choice').filter({ hasText:title });
   await expect(row).toHaveAttribute('aria-pressed','true', { timeout:25_000 });

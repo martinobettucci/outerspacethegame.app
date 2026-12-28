@@ -1,5 +1,6 @@
+/** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
-import { HARVEST_D_SAFE_PC, LANDING_SEATS, tradeCounts, type ResourceBundle, type Vec2 } from '@atg/shared';
+import { HARVEST_D_SAFE_PC, LANDING_SEATS, tradeCounts, type ResourceBundle, type TradeTargets, type Vec2 } from '@atg/shared';
 
 /** Its stock tank carries a loaded Civil S about 150 pc, and a hull with
  * settlers aboard only calls at planets. The transport therefore takes a
@@ -24,3 +25,16 @@ export const groundSchool = {
 };
 export const groundCall = tradeCounts({ soldier: 3 }, 7);
 export const groundDrill = tradeCounts({ soldier: 16, engineer: 3, medic: 2 }, LANDING_SEATS.s);
+
+/** The longer visit starts at the port. The pilot takes the first party
+ * aboard on the bridge. The second ship goes ahead with unassigned relief.
+ * The yard draws a quarter tank for each, then refuels the first from
+ * what remains after the M. At each meeting the transfer stops at full. */
+export const groundDeskCourse: {
+  reserve:ResourceBundle; first:TradeTargets; relief:TradeTargets; units:[number,number];
+} = {
+  reserve:{...groundReserve,steel_l:125,silicon:45,fuel_cells:10},
+  first:tradeCounts({soldier:12}, LANDING_SEATS.s),
+  relief:tradeCounts({soldier:4}, LANDING_SEATS.s),
+  units:[46,63],
+};
