@@ -27,6 +27,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/mine-moves-u/MISSION.md` | `mine-moves` (O1.91, deux bâtiments suivants : la mine et la ferme en mouvement, même moteur que la station de pompage) | livrée le 28/12 à 06:46, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-desk-u/MISSION.md` | `ground-desk` (O4.23, seconde partie : commander un assaut au sol et sa défense depuis les écrans) | lancée le 28/12 à 07:25 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/machine-sounds-u/MISSION.md` | `machine-sounds` (O1.90 et O1.91, un son propre à chaque machine en mouvement, base : la mine et la ferme pas encore publiées, 015ba442) | lancée le 28/12 à 07:42 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/phone-fit-u/MISSION.md` | `phone-fit` (O6.90, sept défauts du registre : largeur au téléphone, aide, étape du chantier, premier cadrage, munitions, noms de moteur, décimales) | lancée le 28/12 à 07:55 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
