@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/DAT.md §14.155 -->
 # ATG — Across The Galaxies (« Outerspace, The gamE »)
 
@@ -202,6 +203,12 @@ universe creates no account in advance: each player registers in the game.
 | `neighbor@atg.local` | `demo-password-2` | mercantile | guaranteed 150–240 pc neighbor; publishes an innate hospitality offer (water @ 2 ore/T, floor 10 T); sets one fuel rate (1 T ore = 0.5 T hot star-fuel) and leaves the others to the proposal |
 | `lucky-N@atg.local` | `demo-password-3` | civic | §2.2b pocket-luck demo: `N` is scanned deterministically (same secret luck stream `HMAC(LUCK_PEPPER, email)` as production) until the first e-mail rolling **≥ 2 starter planets** — the multi-starter spawn is demonstrated through the real flow, never fabricated; its first world orders a telescope with 2 people out of the 7 it needs, so the short service of O5.23 can be read on its panel (with the default `LUCK_PEPPER`, `N = 142`) |
 
+On a fresh seed the second world of Sovereign Lucky builds a probe pad.
+It launches a level-one probe to a point beyond the radar range of the
+departure world. Select that probe and open **Probe journal** to see
+the reading the flight collected. The departure world is still the
+captain's own, so it appears once on the chart.
+
 The seed goes through the real registration flow (`registerPlayer` →
 starter spawn), is idempotent, and is recreated by `pnpm resetDb`. Its
 deterministic tech DNA includes the waterworks → lab → clinic chain, so the
@@ -304,6 +311,13 @@ Play `proof/genericMine.play.ts` with `--grep "wide en"` for one run.
 Use a fresh preparation for each combination of `wide`, `small`, `phone`
 and `en`, `fr`. The conversion takes 72 real seconds at this speed.
 The six separate runs are listed in `game/packages/e2e/campaign.json`.
+
+For the probe journal, use a fresh migrated and seeded proof database
+for each view at `TIME_SCALE=2400`. Apply `proof/flyingRadar.sql` before
+`proof/probeJournal.play.ts`. The campaign has English and French views
+on both screens. Farwatch flies past Aster Vale. After the world leaves
+the radar, a click or tap on its dated mark reaches the chart. The
+database cases for the same rule run at `TIME_SCALE=1` and `3600`.
 
 The ammunition of the garrison has its own demonstration. On a migrated and seeded proof database, `game/packages/e2e/proof/garrisonAmmo.sql` places one turret in service on the starter worlds: `demo@` fires at full power, `lucky-N@` has ore alone and fires at 50 %, `neighbor@` has no ore. `proof/garrisonAmmo.play.ts` reads the three at TIME_SCALE=3600, then plays two battles on a fresh `combat` career at TIME_SCALE=2; `campaign.json` names each view.
 

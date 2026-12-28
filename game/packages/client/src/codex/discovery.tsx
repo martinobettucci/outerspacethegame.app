@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/DAT.md §14.85 | docs/MANUAL_PLAN.md §10.85 */
+import { JOURNAL_OPACITY } from '@atg/shared';
 import { Telescope } from 'lucide-react';
 import type { CodexSection } from './sections.tsx';
 import { useBook } from './language';
@@ -9,7 +11,7 @@ import { durationPair, useTimeBasis } from '../hooks/durations';
 import { discoveryCopy } from './discoveryCopy.ts';
 
 export function DiscoveryBody() {
-  const { c, lang, count } = useBook();
+  const { c, lang, count, pct } = useBook();
   const text = discoveryCopy[lang];
   const f = CODEX_FACTS.sight;
   const basis = useTimeBasis();
@@ -49,6 +51,9 @@ export function DiscoveryBody() {
       <p>{text.signals}</p>
       <Passage topic="probes" />
       <p>{text.probes(f.probeTelescope)}</p>
+      <h4>{text.journalTitle}</h4>
+      <p>{text.journal(pct(JOURNAL_OPACITY))}</p>
+      <p>{text.journalLife}</p>
       <details className="ls-codex-exact">
         <summary>{c.exactRuleToggle}</summary>
         <div className="ls-codex-exact__body">

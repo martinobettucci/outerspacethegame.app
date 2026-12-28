@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/DAT.md §14.139 | docs/MANUAL_PLAN.md §10.119 */
 import { useState } from 'react';
 import { cradleCapacity, cradleStopped, PROBE, probeAtPad, sameProbeSite, totalFuelUnits } from '@atg/shared';
 import { api, type ShipView } from '../api';
+import { journalLabels } from '../i18n/probeJournal';
 import { cradleLabels } from '../i18n/cradleLabels';
 import { routeValue } from '../i18n/issuedNames';
 import { useLanguage } from '../i18n/session';
@@ -31,9 +33,10 @@ interface Props {
   refresh: () => Promise<void>;
   failed: (error: unknown) => void;
   send: (id: string) => void;
+  journal?: (id: string, key: HTMLButtonElement) => void;
 }
 
-export function ProbeCradle({ ship, fleet, refresh, failed, send }: Props) {
+export function ProbeCradle({ ship, fleet, refresh, failed, send, journal }: Props) {
   const lang = useLanguage();
   const t = cradleLabels[lang];
   const [loading, chooseLoad] = useState('');
@@ -73,6 +76,8 @@ export function ProbeCradle({ ship, fleet, refresh, failed, send }: Props) {
         </option>)}
       </select>
     </label>}
+    {current && journal && <button type="button" className="chart-key" disabled={busy}
+      onClick={e => journal(current.id, e.currentTarget)}>{journalLabels[lang].title}</button>}
     {!stopped ? <small>{t.stop}</small> : <>
       {current && <button type="button" className="chart-key gx-start" disabled={busy}
         onClick={() => send(current.id)}>{t.send}</button>}
