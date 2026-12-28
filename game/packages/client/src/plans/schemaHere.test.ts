@@ -1,7 +1,7 @@
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 import { describe, expect, it } from 'vitest';
-import { foreignCount, heldSchemas, inDna, placeLines, printedKey, readerLines, schemaHere, schemaLines, schemaRule, type SchemaWorld } from './schemaHere';
+import { foreignCount, heldSchemas, heldText, inDna, placeLines, printedKey, readerLines, schemaHere, schemaLines, schemaRule, type SchemaWorld } from './schemaHere';
 
 const world = (tech: object = {}, over: object = {}) => ({
   tiles: 3,
@@ -46,7 +46,9 @@ describe('a plan read on a world', () => {
     expect(heldSchemas(store, 'casino')).toEqual({ levels: [[1, 2], [3, 1]], reads: 3 });
     expect(heldSchemas(store, 'farm')?.reads).toBe(1);
     expect(heldSchemas(store, 'clinic')).toBeUndefined();
-    expect(readerLines(store, 'casino', 'en').slice(0, 2)).toEqual(['Plans held here: L1 × 2, L3 × 1', 'The reader takes the L3 plan.']);
+    expect(heldText(store, 'casino', 'en')).toBe('L1 × 2, L3 × 1');
+    expect(heldText(store, 'clinic', 'en')).toBeUndefined();
+    expect(readerLines(store, 'casino', 'en')[0]).toBe('The reader takes the L3 plan.');
   });
 
   it('prints the limit of its own world', () => {

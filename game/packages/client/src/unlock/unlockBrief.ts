@@ -192,7 +192,7 @@ export function unlockBrief(
     known: world.tech.unlocked.includes(node) && !read?.gain,
     bar: unlockBar(world, node, payment === 'plan'),
     plans,
-    schema: held ? { level: held.reads, lines: (lang) => readerLines(world, node as BuildingKey, lang) } : null,
+    schema: held ? { level: held.reads, lines: (lang) => readerLines(world, node as BuildingKey, lang, false) } : null,
     price,
     payable: payment === 'plan' ? !!plans : price.every((line) => !line.missing),
     build,

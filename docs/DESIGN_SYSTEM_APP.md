@@ -3292,11 +3292,11 @@ and retain the chart gestures without taking the page's scroll.
 
 **Plots.** They carry the marks A1, A2 and A3 on the map, in the list of plots and in the works list. The structure itself reads A. They take the pointer, the finger, the arrows and Enter like the natural plots. A design with no place on natural ground here lights only these plots.
 
-**Panel.** The panel of the structure shows the plots used and open, the cells used a day, the store and the time left. In a cut it says what stops, that nothing is lost and what the store must hold. A building on a dark plot says so in place of its output and links to the structure. The works list keeps an alert until the restart, with the hour of the cut.
+**Panel.** The panel of the structure shows the plots used and open, the cells used a day, the store and the time left. In a cut it says what stops, that nothing is lost and what the store must hold. A building on a dark plot says so in place of its output and links to the structure. The works list keeps an alert until the restart, with the hour of the cut. The amount that restarts it stands in the panel alone (§14.190).
 
 **Reviews.** The review of a level names the plot that opens and the cells used before and after. The review of a dismantling names the plot that closes, the cells used after and the goods returned. When a building stands on that plot it says so and has no command.
 
-**Schemas.** The interface says « plan ». Its level is part of its name everywhere: L1 to L3 in English, N1 to N3 in French. Before a purchase, an unloading or a reading, one line says where the design can go here, one how many artificial plots are free, one what the copy teaches. A copy that teaches nothing new says it and has no command. In the tree a design read this way carries a mark with its limit and stays out of the count of the DNA.
+**Schemas.** The interface says « plan ». Its level is part of its name everywhere: L1 to L3 in English, N1 to N3 in French. Before a purchase, an unloading or a reading, one line says where the design can go here, one how many artificial plots are free, one what the copy teaches. In the review of a reading the place stands only under « Where it goes ». The reader gives the copies held once, with their levels, and replaces the state and the lower button of the dossier when a plan is the only way to learn a design. A copy that teaches nothing new says it and has no command. In the tree a design read this way carries a mark with its limit and stays out of the count of the DNA.
 
 ### 14.184 The five factories (O1.91, O1.94)
 
@@ -3313,3 +3313,112 @@ The large view keeps the frame, deck, palette and operator of §14.176. Each fac
 A level adds its stage above or beside the first one, at a height or a place that was empty. The eye finds it with the pictures side by side, without a legend. Glow belongs to hot metal, to the charge and to the contact of a tool. It goes out with the motor. Every main part answers to a touch and to the keyboard list with a plain name.
 
 The workshop has no recipe, so its fixture carries the order in hand. An empty fixture means that there is nothing to do. The status of the inspection then gives the one reason, for example a good that is missing.
+
+## 14.190 — One fact, one place (O1.107)
+
+Owner rule, 2026-12-28. It applies to every screen, old or new, and is checked
+before each publication.
+
+1. **One fact appears once** in a window with all its tabs, and once in a
+   review. A total and its breakdown share one block. An alarm shows the fact
+   in the alarm, not again below it.
+2. **Each fact stands where the player looks for it.** What one building makes
+   belongs to the panel of that building. The tabs of a world hold what
+   concerns the whole world.
+3. **One style.** Two graphs of the same kind have the same shape, colors and
+   legend. A new kind of resident adds a row to the present graph, never a
+   graph of its own.
+4. **Drawing before figure, figure before sentence.** A sentence stays only
+   when the drawing cannot say it. It is short and plain.
+5. **Nothing for one case only.** A subject gets the room that its weight in
+   the game deserves, not the room of the last question about it.
+6. **Review of the whole.** The person who integrates lists every fact of the
+   screen from its pictures and looks for doubles before publishing.
+
+### Planet stats (O1.107)
+
+**Frame.** The title is the name of the window and of the world, with no line
+above or below it. Above the tabs stand only the supplies that will run out:
+icon, name, how long is left, who suffers. One line each. A stable supply says
+nothing there. Its stock and flow are in Resources.
+
+**Population.** Four blocks, in this order.
+
+1. *Residents.* The total and the capacity of the world, once. Then one line
+   for each people present, all drawn alike: icon, name, total, then the flow
+   of its ages from left to right. Boxes sized by count hold the numbers of
+   children, adults and seniors. Between them an arrow holds how many pass each
+   day, with births entering on the left and deaths leaving on the right. The
+   Forged use the same line: built, in service, wearing out, worn out, and an
+   arrow back for the overhauled. This drawing replaces the ages block, the
+   daily changes, the cards of the peoples and every separate Forged reading.
+2. *Forecast.* The columns chosen by the owner, the same for all three peoples:
+   same shapes, same shades from young to old, same legend, nothing opened at
+   first. No sentence repeats the numbers.
+3. *Meals and needs.* One table, a row for each people, a column for each need,
+   the icon of the good in the heading. A cell gives what is received against
+   the need and turns red when short.
+4. *Births and health*, one line for each factor that changes them, then the
+   trades with the cost of training inside their block.
+
+**Work** (people only, O1.108). It answers who works, where and how.
+
+1. One bar for all adults: in buildings, on construction sites, in training,
+   as crews of ships, free. The number stands on each part. A building crew
+   splits into awake and resting where shifts exist.
+2. Where they work: one line for each kind of employer (extraction, food and
+   water, industry, services, defense, sites), a bar of people, split by people
+   with the icons and colors of the Population tab.
+3. The workers to come: the adults of the forecast at 30, 60, 90 and 120 days
+   against the posts now filled and the posts at the best crews, in the column
+   style the owner chose. It shows a lack or an excess before it happens.
+
+No output, input or efficiency of a building stands here.
+
+**Industry** (O1.108). One table, a row for each building, service and
+generator, in the groups Extraction, Food and water, Industry, Energy,
+Services, Defense, Sites excepted: a site has its own watch.
+
+| Column | Content |
+|---|---|
+| Building | icon, name, level, a mark for its state |
+| Takes | icon and amount a day of each input, red when short |
+| Gives | icon and amount a day, or what the service gives (docks, range, births) |
+| Crew | now / best |
+| Service level | 0 to 100 % of what this level can give, a bar and its figure |
+
+- The service level of an industry is its real output over the output of its
+  level at full rate and best crew. That of a service is its coverage as the
+  server counts it. When it is under 100 %, a short word names the first cause:
+  crew, rate, input, store full, energy, damage.
+- The whole row is a button. It closes the window and opens the panel of that
+  building, camera on it. Keyboard and finger alike.
+- Troubles first inside each group, then by name. On a phone the row takes two
+  lines, name and level of service first.
+- A generic mine shows « 12 basic materials » and its total, never the twelve.
+
+**Resources.** Unchanged, less anything already said in the frame.
+
+**Moved.** The order of new Forged and its costs go to the panel of the
+workshop. The outputs of a generic mine stay in its own panel, and once there:
+the forecast of a new setting gives the total before and after, not the twelve
+goods a second time.
+
+**Panel at the right of the map.** The population block keeps one line for each
+people, icon, name and total, the Forged like the others.
+
+### 14.191 One slider for the workforce (O5.43)
+
+> @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.169
+
+Owner request, 2026-12-28 22:47. Every building with a crew uses one control.
+
+- A horizontal slider from 0 to the workers the building has plus those free on
+  the world. The number stands once, beside it, and can also be typed.
+- A mark on the track, with its number, at the best crew. It replaces the
+  sentence that gave this number. When the best crew is beyond the end of the
+  track, the mark stands at the end and the button says how many can be had.
+- One button: « Best crew 70 », or « Fit 40 of 70 » when too few are free. It
+  moves the slider and orders nothing. The usual order button applies it.
+- Past the mark stays allowed. The curve and the forecast show what it does.
+- A building whose crew changes nothing has no mark and no button.

@@ -89,7 +89,7 @@ const planNoteFr =
 const buildingEffectsFr: Record<BuildingKey, string> = {
   solar_field: 'quelques piles à combustible grâce au soleil, moins sous les nuages. Un par planète, sans équipe',
   wind_turbine: 'quelques piles à combustible grâce au vent. Une par planète avec météo, sans équipe',
-  artificial_land: 'une parcelle de plus par niveau à côté de la terre principale. Une par planète, sans équipe, consomme des piles chaque jour',
+  artificial_land: 'une par planète, sans équipe',
   telescope: 'portée +200 pc par niveau. 1 seul par monde, exactement 1 case',
   // @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1
   probe_pad: `construit des sondes, ${PROBE.startsPerDay.pad.join('/')} départs par jour selon le niveau, une seule par planète, sans case`,

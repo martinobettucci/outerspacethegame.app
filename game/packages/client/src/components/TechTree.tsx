@@ -16,7 +16,7 @@ import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 import { PlanReader } from '../plans/PlanReader';
-import { foreignCap, foreignCount, heldSchemas, placeLines, readerLines, schemaHere } from '../plans/schemaHere';
+import { foreignCap, foreignCount, heldSchemas, heldText, placeLines, readerLines, schemaHere } from '../plans/schemaHere';
 import { landLabels } from '../i18n/landLabels';
 import { UnlockReview } from '../unlock/UnlockReview';
 import { FirstMineNotice } from './FirstMineNotice';
@@ -293,6 +293,7 @@ export function TechTree({
   }, [selectedKey, chart]);
   const selectedNode = TECH_NODES[selectedKey];
   const selectedState = states.get(selectedKey) ?? 'dna-absent';
+  const onlyByPlan = Boolean(selectedPlan && readPlan) && selectedState === 'readable';
   const opened = CHILDREN_BY_KEY.get(selectedKey) ?? [];
   const selectedChildren = opened.filter((key) => TECH_NODES[key].kind !== 'accessory');
   // What this world will never learn closes the list.
@@ -523,6 +524,7 @@ export function TechTree({
                 key={selectedKey}
                 {...selectedPlan}
                 title={displayName(selectedKey)}
+                held={heldText(planet, selectedPlan.design, noticeLang)}
                 facts={readerLines(planet, selectedPlan.design, noticeLang)}
                 reason={
                   !acceptsSurface(planet, selectedPlan.design)
@@ -537,7 +539,8 @@ export function TechTree({
                 }}
               />
             )}
-            <section className="tech-dossier__status" data-state={selectedState}>
+            {/* A design that only its plan can teach: the reader above says it all. */}
+            {!onlyByPlan && <section className="tech-dossier__status" data-state={selectedState}>
               <StateGlyph state={selectedState} />
               <div>
                 {selectedPlan && selectedState === 'resource-blocked' ? (
@@ -570,7 +573,7 @@ export function TechTree({
                   </>
                 )}
               </div>
-            </section>
+            </section>}
 
             <section className="hw-block">
               <span className="hw-block__title">{legends.capability}</span>
@@ -776,7 +779,7 @@ export function TechTree({
                   node={selectedKey}
                 />
               )}
-              <button
+              {!onlyByPlan && <button
                 type="button"
                 className="tech-dossier__unlock"
                 aria-describedby="tech-first-mine"
@@ -794,7 +797,7 @@ export function TechTree({
                       : isProgramme(selectedKey) && selectedState === 'resource-blocked'
                         ? legends.climateLimit
                         : stateCopy[selectedState].action}
-              </button>
+              </button>}
             </div>
           </aside>
         </div>

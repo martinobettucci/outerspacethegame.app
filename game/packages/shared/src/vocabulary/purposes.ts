@@ -23,8 +23,8 @@ const buildings: Record<BuildingKey, Sentence> = {
     fr: 'Produit quelques piles à combustible quand le vent souffle.',
   },
   artificial_land: {
-    en: 'Adds plots beside the main land.',
-    fr: 'Ajoute des parcelles à côté de la terre principale.',
+    en: 'Adds plots off the shore. Without fuel cells, their buildings stop.',
+    fr: 'Ajoute des parcelles au large. Sans piles, leurs bâtiments s’arrêtent.',
   },
   telescope: {
     en: 'Extends your view and, once upgraded, shows weather forecasts.',
