@@ -23,7 +23,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 
 | # | Key in the code | What is inside | Unit | State |
 |---|---|---|---|---|
-| 1 | `waterworks` | Water plant | O1.59 | served, played and filmed in both languages on three screens; lights when paused, three sounds, listening and full campaign open |
+| 1 | `waterworks` | Water plant | O1.59 | served, played and filmed in both languages on three screens, dark and silent when nothing is made; listening and full campaign open |
 | 2 | `spaceport` | Spaceport | O1.59 | served with all room recordings, listening and full campaign open |
 | 3 | `warehouse` | Warehouse | O1.59 | served with all room recordings, listening and full campaign open |
 | 4 | `residential` | Residential: homes and shared floors, by age group | O1.59 | next |

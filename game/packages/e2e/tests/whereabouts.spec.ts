@@ -51,7 +51,7 @@ test('whereabouts: ground, orbit, berths, overflow, and a finger on the port', a
   await page.getByTestId('galaxy-canvas').locator('canvas').first().focus();
   for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight');
   await expect(position).not.toHaveText(home);
-  await hauler.getByRole('button', { name: 'Track ship' }).click();
+  await hauler.getByRole('button', { name: /^(Follow|Following) ship$/ }).click();
   await expect(position).toHaveText(home);
   await openTab(hauler, 'Berth');
   await hauler.getByRole('button', { name: 'Undock' }).click();
@@ -214,7 +214,7 @@ test('whereabouts: a finger that drags the chart stops the following, and the ch
   await mark.tap();
   await page.getByRole('button', { name: /^Command Sovereign anchor/ }).tap();
   const helm = page.getByRole('complementary', { name: 'Sovereign anchor' });
-  const key = helm.getByRole('button', { name: 'Track ship' });
+  const key = helm.getByRole('button', { name: /^(Follow|Following) ship$/ });
   await expect(key).toHaveText('Following');
   const frame = (await page.getByTestId('galaxy-canvas').boundingBox())!, panel = (await helm.boundingBox())!;
   const x = (panel.x + panel.width + frame.x + frame.width) / 2, y = frame.y + frame.height * 0.7;
@@ -264,7 +264,7 @@ test('whereabouts: without a 3D picture, both views still list and track every c
   await page.getByTestId('galaxy-canvas').locator('canvas:visible').first().focus();
   for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight');
   await expect(position).not.toHaveText(home);
-  await page.getByRole('button', { name: 'Track ship' }).click();
+  await page.getByRole('button', { name: /^(Follow|Following) ship$/ }).click();
   await expect(position).toHaveText(home);
   await rail.getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
   const list = page.locator('.surface-craft');

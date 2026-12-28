@@ -68,6 +68,7 @@ const en = {
   full: 'The colony storage is full. The tanks have no room for another batch.',
   missing: (goods: string) => `An empty feed holds back the line. Missing: ${goods}.`,
   waterLine: (product: string, share: string) => `${product} · ${share} of full pace`,
+  tricklePace: 'less than 1%',
 };
 const fr: typeof en = {
   enter: 'Entrer',
@@ -134,5 +135,6 @@ const fr: typeof en = {
   full: 'Le stockage de la colonie est plein. Les cuves n’ont plus de place pour un lot.',
   missing: (goods) => `Une cuve vide retient la ligne. Il manque : ${goods}.`,
   waterLine: (product, share) => `${product} · ${share} du plein rythme`,
+  tricklePace: 'moins de 1\u202f%',
 };
 export const interiorLabels = { en, fr };

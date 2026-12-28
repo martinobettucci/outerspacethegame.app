@@ -6,14 +6,14 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import type { Lang } from './views';
 
 export const FOLLOW_WORDS = {
-  en: { spoken: 'Track ship', follow: 'Follow', following: 'Following', stays: 'The chart stays here', follows: 'The chart follows ',
+  en: { spoken: /^(Follow|Following) ship$/, follow: 'Follow', following: 'Following', stays: 'The chart stays here', follows: 'The chart follows ',
     strip: 'Active fleet operations' },
-  fr: { spoken: 'Suivre le vaisseau', follow: 'Suivre', following: 'Suivi', stays: 'La carte reste ici', follows: 'La carte suit ',
+  fr: { spoken: /^(Suivre le|Suivi du) vaisseau$/, follow: 'Suivre', following: 'Suivi', stays: 'La carte reste ici', follows: 'La carte suit ',
     strip: 'Opérations de flotte actives' },
 } as const;
 
 export const followKey = (helm: Locator, lang: Lang) =>
-  helm.getByRole('button', { name: FOLLOW_WORDS[lang].spoken, exact: true });
+  helm.getByRole('button', { name: FOLLOW_WORDS[lang].spoken });
 export const followNote = (page: Page) => page.locator('.chart-follow-note').getByRole('status');
 export const followRingOf = (page: Page) => page.locator('.chart-follow-ring:visible');
 
