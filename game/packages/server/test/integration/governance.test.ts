@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-35 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 */
 /** @verifies docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 */
@@ -13,7 +14,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
-import { effectiveMask, ROLE_TO_ARCHETYPE, TECH_NODES } from '@atg/shared';
+import { councilNode, effectiveMask, ROLE_TO_ARCHETYPE } from '@atg/shared';
 import { registerPlayer } from '../../src/services/players.js';
 import { planetDetail } from '../../src/services/planets.js';
 import {
@@ -130,8 +131,9 @@ describe('préview canon-obligatoire (lecture seule)', () => {
     expect(p.archetypes).toEqual(['mercantile']);
     // Vaisseau (industrialist) parqué + candidat mercantile : intersection.
     const expected = effectiveMask(['mercantile', 'industrialist']);
-    // An accessory follows its host: the preview names the hosts only (O2.41).
-    expect(p.maskAllowed).toEqual([...expected].filter((key) => TECH_NODES[key].kind !== 'accessory').sort());
+    // An accessory follows its host (O2.41) and a study is open to every
+    // council (O5.35): the preview names neither.
+    expect(p.maskAllowed).toEqual([...expected].filter(councilNode).sort());
     expect(p.maskLost.length).toBeGreaterThan(0);
     expect(p.g).toBe(1.06); // plein + min tier rare (3, échelle 1-based du chunk R) → +6 %
     // Aucune mutation.
