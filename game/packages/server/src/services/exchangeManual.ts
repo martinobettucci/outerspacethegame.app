@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
@@ -24,7 +25,7 @@ import {
 } from './exchangeBase.js';
 import { cargoItemIds } from './exchangeManifest.js';
 import { activeWarehouses, lockExchangeGround, transferStoredVehicle, warehouseAssets } from './exchangeInventory.js';
-import { restingReserve, settlePayment, signFuel, type Payment, type Tender } from './fuelPayment.js';
+import { settlePayment, signFuel, type Payment, type Tender } from './fuelPayment.js';
 
 interface Proposal {
   bodyId: string;
@@ -164,7 +165,7 @@ export function postProposal(
     const fuel = input.fuel && give.kind === 'resource' ? await signFuel(c, {
       ship, bodyId: world.id, resource: give.key, dueT: give.tons, nowMs, fuel: input.fuel,
       buying: get.kind === 'resource' ? get.key : undefined,
-      reserveT: await restingReserve(c, ship, nowMs),
+      delivery: get.kind === 'resource' ? { resource: get.key as ResourceId, tons: get.tons } : { gear: get.kind === 'item' },
     }) : null;
     const { rows: [row] } = await c.query(
       `INSERT INTO manual_offers
@@ -201,11 +202,12 @@ async function settleProposal(
   if (give.kind === 'resource') {
     const tender: Tender = signed ? { fuel: signed }
       : offer.fuel ? {
-        signed: offer.fuel, reserveT: await restingReserve(c, ship, nowMs), refusal: notices.signedFuelShort,
+        signed: offer.fuel, refusal: notices.signedFuelShort,
       } : {};
     paid = await settlePayment(c, {
       ship, bodyId: world.id, resource: give.key, dueT: give.tons, nowMs, tender, channel: 'manual',
       buying: get.kind === 'resource' ? get.key : undefined,
+      delivery: get.kind === 'resource' ? { resource: get.key as ResourceId, tons: get.tons } : { gear: get.kind === 'item' },
     });
     Object.assign(delta, paid.received);
   } else {

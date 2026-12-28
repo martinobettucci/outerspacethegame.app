@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
+/** @verifies docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @verifies docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
@@ -10,6 +12,7 @@ import { devices, expect, test, type Locator, type Page } from '@playwright/test
 import { aboard, button, enter, key, shot } from './channelSteps';
 import { collectClipping } from '../tests/clipping';
 import { wheelTo } from './wheelTo';
+import { acceptFuelException } from './fuelSteps';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const view = process.env.ATG_PHONE_VIEW === '1' ? phone
@@ -121,9 +124,10 @@ test('A charter, the bond of a sale and a scan report are paid in fuel', async (
   const buy = button(sheet, say('Buy report', 'Acheter le rapport'));
   await expect(buy).toBeDisabled();
   await pick(sheet, hot);
+  await acceptFuelException(plate(sheet), process.env.ATG_PHONE_VIEW === '1');
   await expect(plate(sheet)).toContainText(say('From the tank', 'Pris au réservoir'));
   await expect(buy).toBeEnabled();
-  await wheelTo(plate(sheet).locator('dl'));
+  await wheelTo(plate(sheet).locator('dl > div').nth(3));
   await read(guest, '26-report-in-fuel');
   await wheelTo(buy);
   await buy.click();

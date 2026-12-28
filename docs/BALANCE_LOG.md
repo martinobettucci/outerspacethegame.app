@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/BALANCE_LOG.md Rounds 71–73 -->
 <!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # BALANCE_LOG — simulated-campaign findings & applied patches
@@ -3229,3 +3230,103 @@ ask for 6.8 days and 204 T of ore besides the ore smelted. A first
 shipyard and its study compete for 60 T of that steel. The ranks cost
 enough to postpone while the player builds a fleet. No extra seed draw
 can break the chain or change an older discovery.
+
+## Round 71. Who can still reach fuel (O3.9) [TUNE]
+
+The decision concerns a payment from a tank. Count a loss only if the
+ship could reach a source before the payment. Require zero such losses.
+Measure price refusals separately, even at a price the old check would
+reject. Repeat with `server/test/unit/fuelLimitsRound.test.ts`.
+
+Use all nine ordinary hulls with each of the three engines, all three
+probe levels and the personal craft. For each of these 31 fits take the
+tank at 100, 50 and 5 %, the hold empty, half full (round up) and full,
+and fuel at 24, 80 and 150 pc. Add one occupied box if it fits. Pay for
+one or three missing tonnes of ore. Give each case two ports. In the
+rich case there are 100 T of each good in the census. In the poor case
+each star fuel falls to 50 T and ore rises to 170 T. The posted rates
+are 29 and 26 respectively. In the poor case an owned but dry stop
+stands a quarter of the way to the owner's fuel. These are independent
+stress trials on the same drive and tank arithmetic as departure.
+Empty racks repeat the same load. For probes the distance is to a
+position within scoop range of a visible star. The test assumes a hull
+that survives the scoop and one active slot. A probe does not acquire a hold or
+the right to sign a circuit by appearing in this test.
+
+Of 3,348 cases, 108 have no tank and 1,364 already lack the range.
+Of the 1,876 with a return, 906 can pay and still fly back loaded with
+a day to spare. The table counts losses of range when the price passes.
+
+| Hull | Reachable before | Can pay safely | No floor | Nearest world, old load | Loaded to fuel plus a day |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Combat S | 180 | 18 | 36 | 18 | 0 |
+| Combat M | 180 | 81 | 63 | 18 | 0 |
+| Combat L | 204 | 183 | 21 | 9 | 0 |
+| Cargo S | 180 | 36 | 54 | 18 | 0 |
+| Cargo M | 180 | 78 | 66 | 33 | 0 |
+| Cargo L | 192 | 168 | 24 | 12 | 0 |
+| Civil S | 156 | 18 | 36 | 21 | 0 |
+| Civil M | 160 | 63 | 67 | 34 | 0 |
+| Civil L | 192 | 162 | 30 | 18 | 0 |
+| Each probe level | 84 | 33 | 3 | 0 | 0 |
+| Personal | 0 | 0 | 0 | 0 | 0 |
+| Total | 1,876 | 906 | 406 | 181 | 0 |
+
+A day alone also loses 406. Adding it to the old route still loses
+180. A cold Civil S at 80 pc needs 17.248 u empty and 25.872 u after
+loading. Paying 29 of its 50 leaves only 21. Keep the loaded way and
+the day. Of the 181 failures, 169 occur by the dry stop and 12 even by
+the rich port. The safe cases use 39,822 u in total, averaging 31.16 %
+of the individual starting tanks. They split 618 / 288 / 0 by tank
+level and 633 / 273 by one or three tonnes.
+
+## Round 72. What a signed order may pay (O3.9) [TUNE]
+
+Add a 15 pc exit to the remaining flight. Allow a full hold throughout
+and one day at the end. Use the same price and an exchange of one for
+one. There are 753 safe fuel substitutions on this stricter path.
+The old comparison of the raw fuel tonnes with the basket stops all
+753. A ceiling of 28 per missing tonne still stops 369. A ceiling of
+30, half a small cargo tank, stops none. It leaves one unit of room
+over the ordinary high quote. At a quoted price of 31 the limit of
+30 refuses even the 660 cases
+with the range to pay. Keep the check of three times the named
+exchange price on the full ask including fees. Fuel completes that
+ask at a separately limited rate. Do not silently extend the debit
+authorised by a signature that predates this choice.
+
+Check actual circuit currencies separately on the nine cargo fits.
+Use one or three missing cells for as much carbon, or a toll of one
+or three ore within its signed cap. Of 972 trials per payment, 270
+purchases and 234 tolls leave the flight and its day. The old price
+check stops all 504. The two checks together on a fresh signature
+let all 270 purchases through. For a service, cap the whole fuel
+charge. Of the 234 tolls, 144 pass and 90 large bills stop by design.
+The captain may raise both applicable limits. There are no other
+price stops on an affordable, in-limit flight. These are independent
+settlements, without a promise of market depth, crew or permission.
+
+## Round 73. What the captain keeps (O3.9) [TUNE]
+
+Repeat the full hot cargo of Round 66 at 24 pc, returning alone
+without using the pump. Charge the ordinary services and both burns.
+At the poor port, pay for the missing food and light work at home at
+replacement cost, with no port markup. Charge a further service in
+ore on departure for home. The distance stays the same. Value all
+amounts at that case's quoted rates in cold fuel. The last two
+columns show the outcome if the captain accepted the larger bill.
+
+| Port and hull | Net before | Net after one | Tank home after one | Net after three | Tank home after three |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Poor S | 30.767 | 4.767 | 15.744 | −47.233 | −36.256 |
+| Poor M | 69.200 | 43.200 | 57.991 | −8.800 | 5.991 |
+| Poor L | 350.719 | 324.719 | 281.658 | 272.719 | 229.658 |
+| Rich S | 40.734 | 11.734 | 2.734 | −46.266 | −55.266 |
+| Rich M | 90.889 | 61.889 | 43.889 | 3.889 | −14.111 |
+| Rich L | 442.995 | 413.995 | 261.995 | 355.995 | 203.995 |
+
+A negative tank measures a shortfall. No ship actually flies with it.
+One tonne leaves all six a profit and the day. Three would strand
+three and cost the poor M its profit even though it gets home. Keep
+the service ceiling at 30. Larger ships can use a deliberate higher
+ceiling. A limit protects fuel, it cannot guarantee a profit.

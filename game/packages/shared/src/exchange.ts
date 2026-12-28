@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
@@ -259,6 +260,7 @@ export interface ExchangeShip {
   hull: ExchangeHull;
   /** This projection is restricted to the vessel owner. */
   autoTrade: AutoTradeRule[];
+  fuelLimits?: import('./fuelLimits.js').FuelLimits;
   /** Why an order bought nothing at its last check (docs/BACKLOG.md#O3-8). */
   autoTradeRefusals?: AutoTradeRefusals;
   tankFuel: string;

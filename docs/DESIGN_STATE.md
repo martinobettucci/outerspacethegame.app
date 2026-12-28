@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
@@ -32,7 +33,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Shield of a new account | For a time, near the first world, with a limit on goods received | 2026-07-12 | [DESIGN_GUIDE §2.2](DESIGN_GUIDE.md#22-new-player-spawn-the-fermi-pocket) | served | – |
 | Time | One clock for the whole simulation. Social delays stay in real time | 2026-07-24 | [DESIGN_GUIDE §1](DESIGN_GUIDE.md#1-time--simulation-model) | served | – |
 | Speed factor | Never shown or named in play. In production one game day lasts six real hours | 2026-12-25 | [OVERHAUL §O6.34](OVERHAUL.md#o634-player-time-and-the-development-clock) | served | O6.54 |
-| Currency | None is invented. Prices are in goods, and fuel is accepted everywhere | 2026-12-25 | [EXCHANGE §11](EXCHANGE.md#11-fuel-is-always-accepted) | partly served, nineteen payments of twenty, no limit set per ship | O3.8, O3.9 |
+| Currency | None is invented. Prices are in goods, and fuel is accepted everywhere | 2026-12-25 | [EXCHANGE §11](EXCHANGE.md#11-fuel-is-always-accepted) | nineteen payments, ship and order limits, O2.47 toll pending | O3.8, O3.9 |
 
 ## Start and frontier
 

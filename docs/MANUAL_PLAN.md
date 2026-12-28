@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
@@ -1170,3 +1171,16 @@ is explained where the branch is visible. Describe the panel and list
 keys, a suspension without payment, refund or end, the building that
 stays out of service, manual resume without a crew and the ordinary
 abandonment. No name or promise of an undiscovered benefit.
+
+## 10.142 — Keeping enough fuel (O3.9)
+
+From ship orders, the market, sales, proposals, a report, a gate, the
+port bill and a trade programme, explain the same rule in both languages.
+Show where to set the ship and the order, which limit wins, the two
+defaults, what to leave empty and how to forbid fuel. Follow the good,
+fuel in the hold and then the tank. Distinguish the price per missing
+tonne from a whole service. Explain the loaded return, dry stops, gate
+exits and hover. Explain the active slot and the way to a fuel star
+for a probe. Describe what an immediate exception signs, why a
+delayed offer cannot use it, and how to remedy a stopped order. Keep
+the source of proposed rates private. Read figures from shared.

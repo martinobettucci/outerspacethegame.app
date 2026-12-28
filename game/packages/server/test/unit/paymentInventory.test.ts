@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
+/** @verifies docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -16,7 +18,10 @@ const TAKES = [
   /\* ?stats\.burnPerPc/,
 ];
 /** Reads a cost or an autonomy and takes nothing. */
-const READERS = new Set(['services/fleetTravel.ts#assessFlight', 'services/flightCargo.ts#tripReserve', 'services/fuelPayment.ts']);
+const READERS = new Set([
+  'services/fleetTravel.ts#assessFlight', 'services/flightCargo.ts#tripReserve',
+  'services/fuelLimits.ts#fuelGuard', 'services/fuelPayment.ts',
+]);
 
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {

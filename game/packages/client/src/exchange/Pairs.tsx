@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -52,13 +53,13 @@ function SwapForm({ path, pools = [] }: { path?: ExchangePath; pools?: ExchangeP
   const giveT = Number(amount);
   const available = ship?.cargo[give] ?? 0;
   const cap = pair ? remainingInputs(pair, local.dailyMultiplier).left : Infinity;
-  const tender = useFuelTender({ bodyId: port.id, resource: give, dueT: giveT, buying: get,
-    purse: ship && purseOf({ cargo: ship.cargo, ...ship.reserves }) });
-  const fuelRows = useFuelReceipt(tender);
-  const max = Math.min(tender.affordableT, cap, pair?.mode === 'fixed' ? (pair.stockT ?? 0) / pair.rate : Infinity);
   const leg = path ? quoteExchangeLeg(path, give, giveT, local.dailyMultiplier) : null;
   const legs = path ? leg ? [leg] : [] : bestExchangeRoute(pools, give, get, giveT, local.dailyMultiplier);
   const gotT = legs.at(-1)?.gotT ?? 0;
+  const tender = useFuelTender({ bodyId: port.id, resource: give, dueT: giveT, buying: get,
+    delivery: { resource: get, tons: gotT }, purse: ship && purseOf({ id: ship.id, cargo: ship.cargo, ...ship.reserves }) });
+  const fuelRows = useFuelReceipt(tender);
+  const max = Math.min(tender.affordableT, cap, pair?.mode === 'fixed' ? (pair.stockT ?? 0) / pair.rate : Infinity);
   const payment: ExchangeParcel = { kind: 'resource', key: give, tons: tender.goodT };
   const output: ExchangeParcel = { kind: 'resource', key: get, tons: gotT };
   const reason = !ship?.docked || !ship.capacity ? t.chooseShip

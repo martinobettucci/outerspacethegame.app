@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -2115,9 +2116,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               )}
             </section>
           )}
-          {!['personal', 'probe'].includes(selectedShip.hullCategory) && (
-            <ShipOrders key={selectedShip.id} ship={selectedShip} feedback={setNotice} reload={refreshShips}/>
-          )}
+          <ShipOrders key={selectedShip.id} ship={selectedShip} feedback={setNotice} reload={refreshShips}/>
           </ShipBank>
           <ShipBank bank="Systems">
             {(selectedShip.noxSource||selectedShip.noxWork)&&

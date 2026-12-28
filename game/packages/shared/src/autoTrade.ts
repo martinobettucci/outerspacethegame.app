@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.5/§4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -14,6 +15,7 @@
  * marché local quand un réservoir passe sous son seuil ; la borne par
  * défaut refuse les prix abusifs (anti survival-extortion).
  */
+import { validFuelLimits, type FuelLimits } from './fuelLimits.js';
 import { refusals, type Notice } from './refusals/index.js';
 import { censusExchangePrice, type ExchangeLeg } from './exchange.js';
 import type { ResourceId } from './resources.js';
@@ -45,6 +47,8 @@ export function acceptsAutoTrade(
 }
 
 export interface AutoTradeRule {
+  /** Absent on orders signed before the captain saw the fuel limits. */
+  fuelLimits?: FuelLimits;
   /** Ressource à racheter (le « give » du slot marché côté monde). */
   resource: ResourceId;
   /** Seuil de déclenchement (T) sur le réservoir de DESTINATION. */
@@ -100,6 +104,7 @@ export function validateAutoTradeRules(rules: AutoTradeRule[]): Notice | null {
   }
   const seen = new Set<string>();
   for (const r of rules) {
+    if (r.fuelLimits !== undefined && !validFuelLimits(r.fuelLimits)) return refusals.notices.invalidFuelLimits;
     if (!Number.isFinite(r.belowT) || r.belowT < 0) return refusals.checks.trigger;
     if (!Number.isFinite(r.buyT) || r.buyT <= 0) return refusals.checks.purchasePositive;
     if (seen.has(r.resource)) return refusals.checks.uniqueRule;

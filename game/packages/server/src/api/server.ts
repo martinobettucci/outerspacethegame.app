@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
@@ -58,7 +59,7 @@ import { transferStores } from '../services/lifeSupport.js';
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 import { registerCombatRoutes } from './combat.js';
 import { registerDiplomacy } from './diplomacy.js';
-import { fuelSignature, registerExchangeRoutes } from './exchange.js';
+import { fuelLimitInput, fuelSignature, registerExchangeRoutes } from './exchange.js';
 /** @spec All declarations and algorithms in this file implement: docs/DAT.md §2/§4/§5; docs/BACKLOG.md §P1–§P4. */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.97 */
 import { RARITY_BASELINE_BONUS, RARITY_TIER_INDEX, ROLE_STAT, STAT_ROLL_RANGE } from '@atg/shared';
@@ -1717,7 +1718,8 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
           .array(
             z.object({
               resource: z.string().min(1).max(64),
-              belowT: z.number().min(0),
+              belowT: z.number().finite().min(0),
+              fuelLimits: fuelLimitInput.optional(),
               buyT: z.number().positive(),
             }).strict(),
           )

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
+/** @verifies docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
@@ -20,6 +22,7 @@ import { declareHostility, refreshDiplomaticRights } from '../../src/services/di
 import { buyOrBid, createSale } from '../../src/services/exchange.js';
 import { collectExchangeClaim } from '../../src/services/exchangeBase.js';
 import { exchangeBoard } from '../../src/services/exchangeBoard.js';
+import { setFuelLimits } from '../../src/services/fuelLimits.js';
 import { setFuelRates } from '../../src/services/fuelRates.js';
 import { lockGround } from '../../src/services/hullLocks.js';
 import { portReceipts } from '../../src/services/portLedger.js';
@@ -253,6 +256,11 @@ describe('one counter on either game clock', () => {
     expect(await p.held(fuel)).toBe(before);
     expect(await p.hull()).toMatchObject({ status: 'hovering', cargo: { ore: 1, [fuel]: 0.25 } });
     bill.lines[0]!.fuel!.maxT = 1;
+    await setFuelLimits(pool, p.visitor, p.ship, { maxFuelT: 0.9 });
+    await expect(p.sign(bill)).rejects.toMatchObject({ refusal: notices.fuelPriceKept });
+    expect(await p.held(fuel)).toBe(before);
+    expect(await p.receipts()).toEqual([]);
+    bill.lines[0]!.fuel!.cross = { maxFuelT: 0.9 };
     const rows = await p.sign(bill);
     expect(rows.find(r => r.line.service === 'landing')).toMatchObject({ paid: { ore: 1, [fuel]: 1 }, fromTankT: 0.75 });
     expect((await p.hull()).cargo).toEqual({});
@@ -294,6 +302,36 @@ describe('one counter on either game clock', () => {
     expect((await a.hull()).cargo.ore + (await b.hull()).cargo.ore).toBe(5);
     expect(await a.s.count('SELECT DISTINCT body_id FROM port_receipts WHERE player_id=$1 AND ref=$2',
       [a.visitor, landing.ref])).toBe(1);
+  });
+
+  it('checks both lines on the hull that pays and rolls back everything at the second refusal', async () => {
+    const p = await port({ cargo: {} });
+    const payer = await p.s.ship(p.visitor, 'Pilot', { category: 'cargo', size: 's', crew: 1, fuel: 5, dock: p.world });
+    await pool.query(`UPDATE ships SET survival='{"food_2":0.001,"water":0.001,"oxygen":0.001}' WHERE id=$1`, [p.ship]);
+    await p.price('water', 100);
+    await p.price('oxygen', 100);
+    await setFuelRates(pool, p.host, p.world, { resource: 'ore', rates: { fuel_cold: 1 } }, p.at);
+    const order = ticket(await p.board(), payer, ['water', 0.001], ['oxygen', 0.001]);
+    for (const line of order.lines) Object.assign(line, { fuel: { resource: 'fuel_cold', maxT: 0.1 }, rate: 1 });
+    await setFuelLimits(pool, p.visitor, p.ship, { maxFuelT: 0 });
+    await setFuelLimits(pool, p.visitor, payer, { reserveU: 4.85, maxFuelT: 0.1 });
+    await expect(p.sign(order)).rejects.toMatchObject({ refusal: notices.fuelReserveKept });
+    expect((await p.hull(payer)).fuel.cold).toBe(5);
+    expect(await p.held('water')).toBe(100);
+    expect(await p.held('oxygen')).toBe(10);
+    expect(await p.held('fuel_cold')).toBe(5);
+    expect(await p.receipts()).toEqual([]);
+    // Consent on the first line cannot carry over to another one.
+    order.lines[0]!.fuel!.cross = { reserveU: 4.85 };
+    await expect(p.sign(order)).rejects.toMatchObject({ refusal: notices.fuelReserveKept });
+    delete order.lines[0]!.fuel!.cross;
+    order.lines[1]!.fuel!.cross = { reserveU: 4.85 };
+    const rows = await p.sign(order);
+    expect(rows).toHaveLength(2);
+    expect(rows.every(r => r.payerId === payer && r.shipId === p.ship)).toBe(true);
+    expect((await p.hull(payer)).fuel.cold).toBeCloseTo(4.8, 9);
+    expect(await p.hull()).toMatchObject({ fuel: { cold: 5 }, survival: { water: 0.002, oxygen: 0.002 } });
+    expect(await p.held('fuel_cold')).toBeCloseTo(5.2, 9);
   });
 
   it('delivers food, water and air on one bill and never sells the last supplies of residents', async () => {

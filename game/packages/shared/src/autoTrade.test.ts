@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
+/** @verifies docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -62,4 +64,10 @@ describe('validateAutoTradeRules — bornes et unicité', () => {
   it('borne de prix par défaut : 3 T de contrepartie par tonne [TUNE-v1]', () => {
     expect(AUTO_TRADE_MAX_COST_PER_T).toBe(3);
   });
+});
+
+it('refuses a negative order ceiling even on a well formed purchase', () => {
+  const purchase = { resource: 'ore' as const, buyT: 1, belowT: 1 };
+  expect(validateAutoTradeRules([purchase])).toBeNull();
+  expect(validateAutoTradeRules([{ ...purchase, fuelLimits: { maxFuelT: -1 } }])).toBeTruthy();
 });

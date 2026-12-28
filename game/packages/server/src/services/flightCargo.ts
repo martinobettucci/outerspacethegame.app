@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -22,8 +23,9 @@ import { config } from '../config.js';
 import { readStock, assertTradeAccess, holdCapacity } from './exchangeBase.js';
 import { lockedPaths, swapOnClient } from './exchangeSwap.js';
 import { gateOnClient } from './stargates.js';
-import { evalShipFuel, hoverFuelDue } from '../sim/shipDrain.js';
+import { evalShipFuel } from '../sim/shipDrain.js';
 import { cargoOnClient, effectiveDrive, refuelOnClient } from './ships.js';
+import { fuelGuard } from './fuelLimits.js';
 import { unattendedTender } from './fuelPayment.js';
 import { denied, endpoint, gateTerms, over, position, type FlightContext } from './flightSnapshot.js';
 import { tankPercent } from './flightReadings.js';
@@ -74,7 +76,12 @@ export async function tripReserve(ctx: FlightContext, p: Passage, r: FlightRecor
   }
   const full = { ...ship, cargo: {}, item_cargo: [], vehicle_containers: holdCapacity(ship) };
   const { stats } = await effectiveDrive(c, full, position(ship), now, config.TIME_SCALE, []);
-  return pc * stats.burnPerPc + await hoverFuelDue(c, ship);
+  // Home can be dry. A full flight cannot erase a supply reachable
+  // once the consignment has been unloaded at the berth.
+  const home = await fuelGuard(c, { ...ship, cargo: {} }, now, {
+    at: p.home, travelDays: pc / stats.ordinarySpeed,
+  });
+  return pc * stats.burnPerPc + Math.max(...home.byLoadU);
 }
 
 /** What the hold may spend at this step. The consignment, its proceeds and the
@@ -116,7 +123,7 @@ export async function crossing(
     ...(short && {
       spendable: freeHold(ctx, p, r),
       tender: await unattendedTender(c, {
-        get: unit as ResourceId, gotT: Math.max(due, p.gate.tollCap), reserveT: await tripReserve(ctx, p, r),
+        get: unit as ResourceId, gotT: Math.max(due, p.gate.tollCap), reserveT: await tripReserve(ctx, p, r), limits: p.fuelLimits,
         lacking: manifest.toll(amount(due), unit),
       }),
     }),
@@ -186,7 +193,7 @@ export async function settleTrade(ctx: FlightContext, p: Passage, r: FlightRecor
       : { ...order, action: 'route', bodyId: world.id, give: offer.give, get: offer.get },
     now,
     short ? await unattendedTender(c, {
-      get: offer.get, gotT: offer.getT, reserveT: await tripReserve(ctx, p, r),
+      get: offer.get, gotT: offer.getT, reserveT: await tripReserve(ctx, p, r), limits: p.fuelLimits,
       lacking: manifest.proceeds(amount(proceeds), amount(offer.giveT)),
     }) : {},
     short ? { ...freeHold(ctx, p, r), fuel_cells: proceeds } : undefined,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -108,7 +109,7 @@ export function Report({ copy }: { copy: ScanCopy }) {
   const resource = copy.resource ? resourceName(lang, copy.resource) : '';
   const price = `${quantity(copy.tons, lang)} T ${resource}`;
   const tender = useFuelTender({ bodyId: copy.portId ?? '', resource: copy.resource ?? 'ore', dueT: copy.tons,
-    purse: chosen && purseOf(chosen) });
+    service: true, purse: chosen && purseOf(chosen) });
   const { signature } = tender;
   return (
     <section className="dip-sheet">

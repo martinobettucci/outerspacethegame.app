@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 # Flight instructions
 
 ## 1. Manual bridge
@@ -117,7 +118,10 @@ former captain’s instructions.
    The signed load and the toll allowance are distinct. A dispersed
    arrival requires an ordinary approach. A visitor needs the right to
    land. At the exchange the outward commodity pays for fuel cells,
-   then the realised proceeds alone buy a different return load.
+   then the realised proceeds pay for a different return load. Only
+   star-fuel may complete those proceeds, within the limits of
+   EXCHANGE §11.4. The same limits protect a gate toll. Never use
+   unrelated cells in the hold.
    Prices are net cells per tonne. Confirm a minimum outward price and
    maximum return price. Count fees, round conservatively and enforce
    limits under lock. A blocked purchase must never sell again.
@@ -168,9 +172,11 @@ same pair in reverse. The ship must fly to the entry, traverse, then
 approach the exit body from the actual dispersed position. Continue
 under ordinary power to the trading port if different. A captain who
 hosts either end pays nothing under ordinary gate policy. A foreign
-crossing charges real cargo taken aboard before signing. Protect the
-outward consignment, the actual return purchase and its remaining
-receipts. Insufficient separate toll funds stop the action before passage.
+crossing uses the uncommitted cargo first. Protect the outward
+consignment, the actual return purchase and its remaining receipts.
+Fuel can cover the missing toll within the ship and circuit limits of
+EXCHANGE §11.4. Stop before passage when the payment would exceed the
+price or draw on the reserve. Name the obstacle and how to resume.
 
 Some dispersed exits are closer to a fixed endpoint than the normal
 minimum distance for a free-space flight. Allow a paid approach from

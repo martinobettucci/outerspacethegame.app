@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -73,7 +74,8 @@ export function ProposalForm({ item, resource, counter }: Props) {
   const tender = useFuelTender({
     bodyId: port.id, resource: (tendered?.key ?? 'ore') as ResourceId, dueT: tendered?.tons ?? 0,
     buying: get.kind === 'resource' ? get.key as ResourceId : undefined, keptBy: ship?.id,
-    purse: ship && purseOf({ cargo: ship.cargo, ...ship.reserves }),
+    delivery: get.kind === 'resource' ? { resource: get.key as ResourceId, tons: get.tons } : { gear: get.kind === 'item' },
+    purse: ship && purseOf({ id: ship.id, cargo: ship.cargo, ...ship.reserves }),
   });
   const fuelRows = useFuelReceipt(tender);
   const loaded: ExchangeParcel = tendered ? { ...tendered, tons: tender.goodT } : give;
@@ -165,7 +167,8 @@ function AcceptCounter({ proposal: p }: { proposal: ExchangeProposal }) {
   const tender = useFuelTender({
     bodyId: p.bodyId, resource: give.key as ResourceId, dueT: give.tons,
     buying: p.get.kind === 'resource' ? p.get.key as ResourceId : undefined,
-    purse: craft && purseOf({ cargo: craft.cargo, ...craft.reserves }),
+    delivery: p.get.kind === 'resource' ? { resource: p.get.key as ResourceId, tons: p.get.tons } : { gear: p.get.kind === 'item' },
+    purse: craft && purseOf({ id: craft.id, cargo: craft.cargo, ...craft.reserves }),
   });
   const fuelRows = useFuelReceipt(tender);
   const loaded = { ...give, tons: tender.goodT };

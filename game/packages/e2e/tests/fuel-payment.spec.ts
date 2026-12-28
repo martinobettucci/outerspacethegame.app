@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
+/** @verifies docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.3, 11.5–11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @verifies docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.3, 11.5–11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** An owner sets a rate. A captain short of the asked good then pays a pair,
@@ -8,6 +10,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { createPool } from '../../server/src/db/pool.js';
 import { pickEmailByDna, pickEmailByPilot, registerSovereign } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
+import { acceptFuelException } from '../proof/fuelSteps.js';
 
 const run = Date.now().toString(36);
 const button = (root: Page | Locator, name: string | RegExp) =>
@@ -117,7 +120,8 @@ test('a port sets its fuel rates and a captain short of the asked good pays in f
   await expect(button(d, 'Review swap')).toBeDisabled();
   await expect(d.getByRole('status').last()).toContainText('Choose a type of fuel for the missing part.');
   const before = await tank();
-  await plate(g).getByRole('radio', { name: new RegExp(fuelName) }).check();
+  await plate(g).getByRole('radio', { name: new RegExp(fuelName) }).click();
+  await acceptFuelException(plate(g));
   await expect(plate(g)).toContainText('From the tank1.5 T');
   await guest.shot('03-pair-in-fuel');
   await button(d, 'Review swap').click();
@@ -130,6 +134,7 @@ test('a port sets its fuel rates and a captain short of the asked good pays in f
   expect(await tank()).toBeCloseTo(before, 1);
   await button(d, 'Back to terms').click();
   await expect(plate(g)).toContainText('From the tank2.7 T');
+  await acceptFuelException(plate(g));
   await host.post(`/bodies/${world}/fuel-rates`, { resource: 'ore', rates: { [fuel]: 0.5 } });
   await button(d, 'Review swap').click();
   await button(d, 'Confirm swap').click();
@@ -146,7 +151,8 @@ test('a port sets its fuel rates and a captain short of the asked good pays in f
   await g.getByRole('tab', { name: 'Hospitality' }).click();
   await button(g.getByRole('tabpanel'), /^Buy/).click();
   await field(d, 'You receive · Water (T)').fill('0.5');
-  await plate(g).getByRole('radio', { name: new RegExp(fuelName) }).check();
+  await plate(g).getByRole('radio', { name: new RegExp(fuelName) }).click();
+  await acceptFuelException(plate(g));
   await expect(plate(g)).toContainText('From the tank0.5 T');
   await guest.shot('05-hospitality-in-fuel');
   await button(d, 'Review transfer').click();
@@ -170,7 +176,8 @@ test('a port sets its fuel rates and a captain short of the asked good pays in f
   await button(g, 'Refresh exchange').click();
   await button(g.getByRole('navigation', { name: 'Market', exact: true }), 'Auctions').click();
   await button(g.getByRole('tabpanel'), 'Buy now').click();
-  await plate(g).getByRole('radio', { name: new RegExp(fuelName) }).check();
+  await plate(g).getByRole('radio', { name: new RegExp(fuelName) }).click();
+  await acceptFuelException(plate(g));
   await expect(plate(g)).toContainText('From the tank1.5 T');
   await guest.shot('06-sale-in-fuel');
   await button(d, 'Review purchase').click();
@@ -199,7 +206,8 @@ test('a port sets its fuel rates and a captain short of the asked good pays in f
   const crossing = button(passage, /^Traverse gate →/);
   await expect(crossing).toBeDisabled({ timeout: 20_000 });
   await expect(crossing).toContainText('Load 4 T more Ore');
-  await passage.getByRole('radio', { name: new RegExp(fuelName) }).check();
+  await passage.getByRole('radio', { name: new RegExp(fuelName) }).click();
+  await acceptFuelException(passage);
   await expect(crossing).toBeEnabled();
   await expect(crossing).toContainText(`With 2 T ${fuelName}`);
   await crossing.scrollIntoViewIfNeeded();

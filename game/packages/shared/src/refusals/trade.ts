@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/MANUAL_PLAN.md §10.106 | docs/DAT.md §14.106 */
@@ -196,13 +197,21 @@ export const trade = {
     'The vessel of the proposer can no longer pay as signed.',
     'Le vaisseau qui propose ne peut plus payer comme signé.',
   ),
+  invalidFuelLimits: pair(
+    'Check the fuel price and the units to keep in the tank.',
+    'Vérifiez le prix en carburant et les unités à garder dans le réservoir.',
+  ),
+  fuelPriceKept: pair(
+    'This exceeds the fuel price limit. Load the asked good or review the ship and order limits.',
+    'Le prix dépasse le plafond en carburant. Chargez la marchandise demandée ou revoyez les limites du vaisseau et de l’ordre.',
+  ),
   fuelReserveKept: pair(
-    'The hold cannot pay, and the tank keeps its reserve.',
-    'La soute ne peut pas payer et le réservoir garde sa réserve.',
+    'The tank keeps its reserve. Refuel or load the asked good in the hold.',
+    'Le réservoir garde sa réserve. Faites le plein ou chargez la marchandise demandée en soute.',
   ),
   fuelAboveLimit: pair(
-    'The price is above the limit for payments made without you.',
-    'Le prix dépasse la limite des paiements faits sans vous.',
+    'The price is above the automatic purchase limit. Choose a cheaper offer or review the order.',
+    'Le prix dépasse le plafond des achats automatiques. Cherchez une offre moins chère ou revoyez l’ordre.',
   ),
   noPairSells: (resource: Argument) =>
     pair(

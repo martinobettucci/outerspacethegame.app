@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -27,7 +28,7 @@ import {
 } from './exchangeBase.js';
 import { assertShipUnlisted } from './exchangeInventory.js';
 import { deliverSwap, lockedPaths } from './exchangeSwap.js';
-import { restingReserve, unattendedTender } from './fuelPayment.js';
+import { unattendedTender } from './fuelPayment.js';
 
 export function setAutoTrade(
   pool: pg.Pool, player: string, shipId: string, rules: AutoTradeRule[],
@@ -120,7 +121,7 @@ export async function runAutoTrade(c: pg.PoolClient, ship: Row, nowMs: number): 
       }
       const attempt = await tryExchange(c, async () => {
         const tender = withFuel ? await unattendedTender(c, {
-          get: rule.resource, gotT: leg.gotT, reserveT: await restingReserve(c, ship, nowMs),
+          get: rule.resource, gotT: leg.gotT, limits: rule.fuelLimits,
         }) : {};
         await deliverSwap(c, world, { ...ship }, [leg], nowMs, target === 'cargo' ? 'cargo' : 'stores', true, tender);
         if (target === 'tank') {

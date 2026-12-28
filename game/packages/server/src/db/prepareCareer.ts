@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
+/** @verifies docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -162,9 +164,9 @@ try {
     await seedPortServices(pool);
   } else if (career === 'commerce' && process.argv[3] === 'fuel') {
     const { seedCommerce } = await import('./commerceProof.js');
-    const { openFuelPort, openFuelCouncil, openFuelExchange } = await import('./fuelPaymentProof.js');
+    const { openFuelPort, openFuelCouncil, openFuelExchange, openFuelLimits } = await import('./fuelPaymentProof.js');
     await seedCommerce(pool);
-    const stages = { council: openFuelCouncil, exchange: openFuelExchange } as const;
+    const stages = { council: openFuelCouncil, exchange: openFuelExchange, limits: openFuelLimits } as const;
     await (stages[process.argv[4] as keyof typeof stages] ?? openFuelPort)(pool);
   } else if(career==='gate' && ['reserves','reserve-visit'].includes(process.argv[3]??'')){
     const {seedReserves}=await import('./reserveProof.js')

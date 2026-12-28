@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 <!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 # O3 · The planetary exchange
 
@@ -351,8 +352,7 @@ the ordinary trade panel and the version that has changed while open.
 ## 11. Fuel is always accepted
 
 O3.8 and O3.9. Owner decision, 2026-12-25. Served surface by surface: the
-table of §11.7 gives the state of each payment. The limits set per ship
-(§11.4) are not served yet.
+table of §11.7 gives the state of each payment. The ship and order limits are in §11.4.
 
 ### 11.1. The rates of a world
 
@@ -400,17 +400,55 @@ It supplies a compatible tank directly.
 
 ### 11.4. The last resort
 
-Each ship and each of its automatic orders has:
+Each ship, hover purchase and trade circuit has two limits.
 
-- the most it accepts to pay in fuel for a tonne of the good, or for a service;
-- the fuel it never spends.
+* **Most in fuel.** The default ship accepts 30 T [TUNE, BALANCE_LOG
+  Rounds 71–73] per missing tonne of the asked good. For a service
+  (one gate crossing, one report or one line at the port), the same
+  ceiling covers the fuel for the whole service. Count fuel from the
+  hold and the tank together. Zero rules out any substitution.
+* **Keep in the tank.** A number of units to keep in addition to the
+  protection of the route, taking the larger of the two. Zero or an
+  empty field leaves the route protected. Fuel in the hold stays cargo.
 
-The order of payment is fixed: the good asked for, then fuel. The default is
-active and safe: the known limit of automatic purchases (DESIGN_GUIDE §3.5)
-and a reserve that covers the rest of the trip plus one day of hover. A ship
-without a trip keeps enough to reach the nearest world of its owner, or a full
-day of hover if none is in range. The player sees the cost and what remains
-in the tank before signing by hand.
+An empty order field follows the ship. A number can only tighten the
+ship's terms. Take the smaller ceiling and the larger reserve, reading
+the ship again at each payment. Equality passes. The officer spends
+the asked good first. Only the missing part may cost fuel (§11.7).
+
+At rest, keep the direct way to the nearest stationary surviving world
+of the owner with usable fuel in range. Allow for the incoming cargo,
+the boxes freed, the actual fit and one day of hover. A load that would
+put that return out of reach cannot release the reserve. Count a supply
+only while the world can serve and has compatible fuel. A dry stop
+nearer than the supply does not shorten the way. Ignore traces too
+small to pump. If the new load would lose the last supply by slowing
+the ship, ask for a decision on the reserve even when the tank is
+full. Protect a newly longer return even if the fuel payment comes
+entirely from the hold. If no such supply is in full range, keep the
+way to the nearest reachable owned refuge and the day, or just the day
+when even that is out of range. A probe cannot
+fill from a world. Protect the approach within scooping distance of a
+visible fuel star while the hull can survive the scoop. Count all slots
+for the reserve. Only the active type can pay from the tank. No forecast
+reserves the stock itself. A flight keeps the rest of the signed trip
+at full load, every remaining gate's longest exit, then the day and
+the onward way to fuel if the home berth is dry. Never rely on a
+pickup, boost or public pump. For a hand crossing, protect the longest
+exit approach and, where the exit is on the chart, the onward flight to
+fuel from there. An unseen exit can change no figure. Keep at least
+the entrance reserve and the longest approach in that case, taking the
+larger. The bill never certifies a hidden destination.
+
+**The captain present.** Section 11.7 gives the captain the decision
+at the time of payment. An immediate signature may cross a limit only
+after the bill names it and the captain accepts that exception for
+this payment. The engine checks each crossed limit and the signed
+maximum. A new crossing needs another decision. The exception changes
+no setting. There is no exception for an absent captain, even for an
+offer that a captain proposes in person and the host settles later.
+A captain at a free port can, for example, deliberately spend return
+fuel to obtain food while waiting for another ship.
 
 ### 11.5. The fair value
 
@@ -468,19 +506,27 @@ reads the same tab without the controls.
 
 **The reserve.** By hand the screen shows what remains in the tank and the
 captain decides. An unattended payment (automatic purchase, signed flight)
-never goes below the reserve of §11.4. For a ship at rest, the nearest world
-of its owner counts when a full tank can reach it. For a signed flight, the
-reserve is the rest of the round trip, with the longest exit of each gate
-still to cross, plus one day of hover. The reserve protects the tank. Fuel
-carried as cargo is a good like another.
+never draws the tank below the reserve of §11.4. Carried fuel is
+cargo. A payment with cargo alone remains possible below the reserve
+unless the incoming load puts the return at risk. On a circuit, an
+extra occupied box still requires the remaining flight reserve, even
+if the payment touches no tank. An unchanged or lighter hold need not
+restore an already low tank.
 
-**The most an unattended payment accepts.** The known limit of automatic
-purchases, applied to the sum of what is paid in goods and in fuel. A toll
-paid by a signed flight follows the same limit, over the toll cap of its
-signature.
+**The most an unattended payment accepts.** The bound of DESIGN_GUIDE
+§3.5 covers the whole ask in the named good, including the part that
+fuel replaces. A flight compares a toll with its signed toll cap.
+Section 11.4 also limits the fuel actually paid. Until the captain
+reviews and signs the new limits, a standing order also keeps its
+original ceiling on the sum of the goods and raw fuel in the basket.
+For these orders and offers settled later keep at least the previous
+return allowance as well, even if a world no longer qualifies as a supply.
+No migration starts or enlarges a payment.
 
 **Which fuel, unattended.** A type of the hold that covers the missing part
-alone, the smallest quantity first. Otherwise the type of the tank.
+alone and fits the fuel ceiling, the smallest quantity first. Otherwise
+the type of the tank. An earlier order keeps its original choice. A
+new ceiling can block it but cannot switch it to the tank.
 
 **Two passes.** An automatic purchase first tries the pairs that the hold can
 pay in the asked good, then the same pairs with fuel. When it buys nothing,
@@ -521,9 +567,12 @@ the stock holds. The exact cost is charged. Rejected: the rate that the
 payer sets for visitors, which would let anyone lower their own bond.
 
 **What an unattended refusal says.** The order or the flight keeps the reason
-that its owner can act on: the good to load for a toll, the proceeds that no
-longer cover a purchase, the fuel kept for the way home. An automatic order
-keeps one reason per resource, with its date, until it buys or changes.
+that its owner can act on. Distinguish the maximum in fuel, the
+price of the bargain and the protected tank. Say whether to load the
+asked good, change the order, find a cheaper offer or refuel. If the
+tank price is already over the limit and the tank is also short, name
+the price limit first. An automatic order keeps one reason per resource,
+with its date, until it buys or changes.
 
 **Fuel promised to a toll.** A signed flight that carries fuel for a coming
 toll does not spend it on a purchase before that gate.

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
@@ -12101,3 +12102,28 @@ Migration 149 and the database and HTTP scenarios at both speeds await
 the coordinator. The six visits in the two languages and the separate
 recording need a fresh crews career each. Picture and sound review and
 the campaign remain open.
+
+## 2026-12-28 — Fuel kept for the way back (O3.9)
+
+EXCHANGE §11.4 and BALANCE_LOG Rounds 71–73. Choose 30 T per missing
+tonne or whole service, and the loaded return to fuel plus a day.
+The price check on a new order counts the full named ask. Existing
+orders retain their additional basket check. The stricter ship and
+order terms apply together. Only the captain paying immediately can
+accept an explicit exception. A host accepting an offer later has no
+such power. SCHEMA §152, DAT §14.162 and MANUAL_PLAN §10.142.
+
+Across 3,348 balance cases, the loaded reserve loses none of the
+1,876 returns that were in range. The earlier floor alone loses 181.
+The ordinary flight check permits 270 safe purchases and 144 gate
+tolls. The service ceiling stops the other 90 payable tolls. For a
+probe, the return is to a visible fuel star within scooping range.
+For a flight, adding a box must still leave the route even if the
+entire payment comes from the hold.
+
+The boundary checks, signature checks and bill tests pass in both
+languages where relevant. The configuration checks and type checks
+cover the six planned views. Two deployment guard files are outside
+the final server run. Migration 152, settlement and simultaneous
+requests at both speeds, the played journey and review of its pictures
+still need the coordinator. O3.9 stays open.

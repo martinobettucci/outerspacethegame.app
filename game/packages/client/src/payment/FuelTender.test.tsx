@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
+/** @verifies docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @verifies docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @verifies docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1, 11.2, 11.5, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
@@ -32,6 +34,7 @@ vi.mock('../state.tsx', () => ({
 
 const rates = (value: number) => Object.fromEntries(ALL_RESOURCE_IDS.map((id: ResourceId) =>
   [id, Object.fromEntries(STAR_FUELS.map((fuel, i) => [fuel, value * (i + 1)]))])) as FuelRates;
+const guarded = { body: { limits: {}, byLoadU: [1, 2, 3], reserveU: 1 } };
 const terms: FuelTerms = { bodyId: 'home', rates: rates(0.5) };
 
 let screen: LiveScreen | undefined;
@@ -81,6 +84,7 @@ describe('a toll that the hold cannot cover', () => {
   const crossing = () => screen!.find('button', /→ Velix/);
   let raised = false;
   const service = ({ method, path }: Request) => {
+    if (path.endsWith('/fuel-limits?gateId=g')) return guarded;
     if (path === '/bodies/home/fuel-rates') return { body: { bodyId: 'home', rates: rates(raised ? 0.9 : 0.5) } };
     if (method === 'POST' && raised) return { status: 409, body: { error: 'not_available' } };
     return { body: {} };
@@ -130,6 +134,7 @@ describe('a toll that the hold cannot cover', () => {
     raised = true;
     await screen.press(crossing());
     expect(screen.requests.filter((r) => r.path.endsWith('/fuel-rates'))).toHaveLength(2);
+    expect(screen.requests.filter((r) => r.path.endsWith('/fuel-limits?gateId=g'))).toHaveLength(2);
     expect(screen.all('.fuel-tender dl')[0]!.textContent).toContain('From the tank5.4 T');
   });
 
@@ -223,6 +228,7 @@ describe('the council desk', () => {
     } as never;
     let raised = false;
     screen = await mountScreen(<Desk><Report copy={copy} /></Desk>, (r) => {
+      if (r.path.endsWith('/fuel-limits')) return guarded;
       if (r.path.endsWith('/fuel-rates')) return { body: { bodyId: 'home', rates: rates(raised ? 0.9 : 0.5) } };
       return raised ? { status: 409, body: { error: 'not_available' } } : { body: { ok: true } };
     });
@@ -295,6 +301,7 @@ describe.each(['en', 'fr'] as const)('the sale quote in %s', (lang) => {
     };
     let refused = false;
     screen = await mountScreen(<ExchangeDeck page="auctions" onPage={() => {}} />, (r) => {
+      if (r.path.endsWith('/fuel-limits')) return guarded;
       if (r.path.endsWith('/fuel-rates')) return { body: { ...terms, rates: rates(0.001) } };
       if (!sealed && r.method === 'POST' && !refused) {
         refused = true;

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # SCHEMA — PostgreSQL authoritative schema (ATG)
@@ -1159,3 +1160,15 @@ leaves. The three ranks use `tech_unlocks` like the preceding study.
 Apply after 148 before enabling orders. Before use the reverse procedure
 is in the migration. After use restore code and backup together, since
 a former writer cannot represent the fractional slope or the suspension.
+
+### 152 — Fuel limits (O3.9)
+
+`152_fuel_limits.sql` adds `ships.fuel_limits`, a JSON object, empty
+by default. Optional numeric `maxFuelT` and `reserveU` are finite
+and between zero and 1,000 inclusive. A change of owner clears these
+private settings and the previous owner's automatic purchases and
+refusals. Existing rows need no backfill of orders. Each entry of
+`ships.auto_trade` and the trade signature in `ship_programmes` may
+carry the same object as `fuelLimits`. Absence preserves the additional
+basket check of EXCHANGE §11.7. Nothing here moves fuel, expires a
+signature, creates an event or pauses an existing trip.

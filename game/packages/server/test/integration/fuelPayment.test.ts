@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
+/** @verifies docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
@@ -9,7 +11,7 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  ALL_RESOURCE_IDS, PORT_MARGIN, AUCTION_HOURS, AUCTION_SECOND_PRICE_BUMP, AUTO_TRADE_MAX_COST_PER_T, CHARTER_CELLS, CHARTER_FOUNDERS, podPrices, STAR_FUELS, type FuelTerms, type ResourceId, type StarFuel,
+  ALL_RESOURCE_IDS, PORT_MARGIN, AUCTION_HOURS, AUCTION_SECOND_PRICE_BUMP, AUTO_TRADE_MAX_COST_PER_T, CHARTER_CELLS, CHARTER_FOUNDERS, podPrices, STAR_FUELS, type FuelGuard, type FuelLimits, type FuelTerms, type ResourceId, type StarFuel,
 } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
@@ -79,6 +81,15 @@ class Port extends CombatSite {
   }
   rate(resource: string, rates: Partial<Record<StarFuel, number | null>>, who = host) {
     return post(who, `/bodies/${this.world}/fuel-rates`, { resource, rates });
+  }
+  async guard(): Promise<FuelGuard> {
+    const reply = await read(visitor, `/ships/${this.shipId}/fuel-limits`);
+    expect(reply.statusCode, reply.body).toBe(200);
+    return reply.json();
+  }
+  async limits(limits: FuelLimits) {
+    const reply = await post(visitor, `/ships/${this.shipId}/fuel-limits`, { ...limits });
+    expect(reply.statusCode, reply.body).toBe(200);
   }
   hull(id = this.shipId) { return this.row('SELECT * FROM ships WHERE id=$1', [id]).then((r) => r!); }
   async tank(id = this.shipId) { return evalShipFuel(await this.hull(id), Date.now()).units; }
@@ -189,6 +200,80 @@ describe('the rates of a world', () => {
   });
 });
 
+describe('limits belong to the captain of this ship', () => {
+  it('refuses another captain, rejects exceptions on orders and clears authority on transfer', async () => {
+    const s = await new Port(pool).open('fuel_cold', {}, 20);
+    const path = `/ships/${s.shipId}`;
+    const url = path + '/fuel-limits';
+    expect((await s.guard()).limits).toEqual({});
+    const limits = { maxFuelT: 4.5, reserveU: 6.25 };
+    await s.limits(limits);
+    const rule = { resource: 'carbon', belowT: 1, buyT: 1, fuelLimits: { reserveU: 7 } };
+    expect((await post(visitor, path + '/auto-trade', { rules: [rule] })).statusCode).toBe(200);
+    expect((await read(host, url)).statusCode).toBe(403);
+    expect((await post(host, url, {})).statusCode).toBe(403);
+    expect((await post(host, path + '/auto-trade', { rules: [] })).statusCode).toBe(403);
+    const board = await read(host, '/exchange?bodyId=' + s.world);
+    expect(board.statusCode, board.body).toBe(200);
+    // The host can see the empty settings of the host's own ships.
+    expect(board.body).not.toContain(s.shipId);
+    expect(board.body).not.toMatch(/maxFuelT|reserveU|byLoadU/);
+    for (const bad of [{ maxFuelT: -1 }, { reserveU: null }, { maxFuelT: '7' }, { reserveU: 1001 }, { cross: limits }]) {
+      expect((await post(visitor, url, bad)).statusCode).toBe(400);
+      expect((await post(visitor, path + '/auto-trade', { rules: [{ ...rule, fuelLimits: bad }] })).statusCode).toBe(400);
+    }
+    expect(await s.hull()).toMatchObject({ fuel_limits: limits, auto_trade: [rule] });
+    expect((await s.guard()).limits).toEqual(limits);
+    await pool.query('UPDATE ships SET owner_id=$2 WHERE id=$1', [s.shipId, host.id]);
+    expect(await s.hull()).toMatchObject({ fuel_limits: {}, auto_trade: [], auto_trade_refusal: null });
+    expect((await read(visitor, url)).statusCode).toBe(403);
+  });
+
+  it('protects the loaded return past a nearer dry world at either clock speed', async () => {
+    const s = await new Port(pool).open('fuel_cold', {}, 120);
+    const dry = await s.planet(visitor.id, { dx: 1 });
+    const far = await s.planet(visitor.id, { dx: 20 });
+    await s.stock(dry, 'fuel_hot', 100);
+    const withoutFuel = await s.guard();
+    await s.stock(far, 'fuel_cold', 100);
+    const guard = await s.guard();
+    expect(guard.reserveU).toBeGreaterThan(withoutFuel.reserveU);
+    expect(guard.byLoadU[4]).toBeGreaterThan(guard.reserveU);
+    await s.fixed();
+    await s.rate('ore', { fuel_cold: 1 });
+    const due = { fuel: { resource: 'fuel_cold', maxT: 4 } };
+    const exact = guard.byLoadU[4]! + 4;
+    for (const delta of [-0.001, 0.001]) {
+      await pool.query('UPDATE ships SET fuel=$2 WHERE id=$1', [s.shipId, { cold: exact + delta }]);
+      const reply = await s.swap(due);
+      if (delta < 0) {
+        expect(reply.json().detail.key).toBe('notices.fuelReserveKept');
+        expect(await s.held('fuel_cold')).toBe(0);
+        expect((await s.hull()).cargo).toEqual({});
+      } else {
+        expect(reply.statusCode, reply.body).toBe(200);
+        expect(await s.tank()).toBeCloseTo(guard.byLoadU[4]! + delta, 9);
+        expect((await s.hull()).cargo).toEqual({ carbon: 4 });
+      }
+    }
+  });
+
+  it('uses the locked balance when both requests could individually leave the exact reserve', async () => {
+    const s = await new Port(pool).open('fuel_cold', {}, 120);
+    await s.fixed();
+    await s.rate('ore', { fuel_cold: 1 });
+    await s.limits({ reserveU: 116, maxFuelT: 1 });
+    const before = await s.totals();
+    const results = await Promise.all([1, 2].map(() => s.swap({ fuel: { resource: 'fuel_cold', maxT: 4 } })));
+    expect(results.map(r => r.statusCode === 200 ? 'paid' : r.json().detail.key).sort())
+      .toEqual(['notices.fuelReserveKept', 'paid']);
+    expect(await s.tank()).toBe(116);
+    expect(await s.held('fuel_cold')).toBe(4);
+    expect((await s.hull()).cargo).toEqual({ carbon: 4 });
+    near(before, await s.totals());
+  });
+});
+
 describe.each(STAR_FUELS)('paid by hand in %s', (fuel) => {
   const fuelPart = (maxT: number) => ({ fuel: { resource: fuel, maxT } });
 
@@ -197,7 +282,16 @@ describe.each(STAR_FUELS)('paid by hand in %s', (fuel) => {
     await s.fixed();
     await s.rate('ore', { [fuel]: 0.5 });
     const before = await s.totals();
-    const result = await s.swap(fuelPart(1.5));
+    const limits = { maxFuelT: 0.4, reserveU: 20 };
+    await s.limits(limits);
+    const withConsent = (cross: FuelLimits) => s.swap({ fuel: { ...fuelPart(1.5).fuel, cross } });
+    expect((await s.swap(fuelPart(1.5))).json().detail.key).toBe('notices.fuelPriceKept');
+    expect((await withConsent({ maxFuelT: 0.4 })).json().detail.key).toBe('notices.fuelReserveKept');
+    await s.limits({ ...limits, reserveU: 19.5 });
+    expect((await withConsent(limits)).json().detail.key).toBe('notices.fuelReserveKept');
+    near(before, await s.totals());
+    const result = await withConsent({ ...limits, reserveU: 19.5 });
+    expect((await s.guard()).limits).toEqual({ ...limits, reserveU: 19.5 });
     expect(result.statusCode, result.body).toBe(200);
     expect(result.json()).toMatchObject({ gotT: 4, paidFuel: { resource: fuel, tons: 1.5 }, replacedT: 3 });
     expect((await s.hull()).cargo).toEqual({ carbon: 4 });
@@ -220,7 +314,14 @@ describe.each(STAR_FUELS)('paid by hand in %s', (fuel) => {
       const before = await s.totals();
       const order = action === 'amm' ? { action, give: 'ore' }
         : { action, give: 'ore', get, bodyId: s.world, marketId: undefined, slotIndex: undefined };
-      const result = await s.swap({ ...order, expected: { give: 'ore', get, minimumT: 0.001 }, ...(pay === 'fuel' && fuelPart(8)) });
+      const bill = { ...order, expected: { give: 'ore', get, minimumT: 0.001 }, ...(pay === 'fuel' && fuelPart(8)) };
+      await s.limits({ maxFuelT: 0, reserveU: 20 });
+      if (pay === 'fuel') {
+        expect((await s.swap(bill)).json().detail.key).toBe('notices.fuelPriceKept');
+        near(before, await s.totals());
+        await s.limits({ maxFuelT: 2, reserveU: 12 });
+      }
+      const result = await s.swap(bill);
       expect(result.statusCode, result.body).toBe(200);
       near(before, await s.totals());
       return { gotT: result.json().gotT, ore: await s.pools('ore'), carbon: await s.pools('carbon'), stock: await s.held('ore'), fuel: await s.held(fuel) };
@@ -241,10 +342,15 @@ describe.each(STAR_FUELS)('paid by hand in %s', (fuel) => {
     await setInnateOffers(pool, host.id, s.world, [{ sell: 'water', want: 'ore', price: 2, keepFloorT: 0 }]);
     await s.rate('ore', { [fuel]: 0.5 });
     const tank = await s.tank();
-    const result = await post(visitor, '/exchange/supply', {
+    const supply = () => post(visitor, '/exchange/supply', {
       bodyId: s.world, shipId: s.shipId, offerIndex: 0, buyT: 2,
       expected: { sell: 'water', want: 'ore', maxT: 4 }, ...fuelPart(1.5),
     });
+    await s.limits({ reserveU: 20 });
+    expect((await supply()).json().detail.key).toBe('notices.fuelReserveKept');
+    expect(await s.held(fuel)).toBe(0);
+    await s.limits({});
+    const result = await supply();
     expect(result.statusCode, result.body).toBe(200);
     expect((await s.hull()).cargo).toEqual({ water: 2 });
     expect(await s.held(fuel)).toBeCloseTo(1.5, 9);
@@ -264,6 +370,10 @@ describe.each(STAR_FUELS)('paid by hand in %s', (fuel) => {
     expect((await cross({})).json().message).toMatch(/Not enough cargo for the toll/);
     expect((await cross(fuelPart(0.9))).json().message).toMatch(/has risen/);
     near(before, await s.totals());
+    await s.limits({ maxFuelT: 0.9 });
+    expect((await cross(fuelPart(1))).json().detail.key).toBe('notices.fuelPriceKept');
+    near(before, await s.totals());
+    await s.limits({ maxFuelT: 1 });
     const result = await cross(fuelPart(1));
     expect(result.statusCode, result.body).toBe(200);
     expect(await s.held(fuel)).toBeCloseTo(1, 9);
@@ -295,6 +405,10 @@ describe.each(STAR_FUELS)('paid by hand in %s', (fuel) => {
     expect((await buy(fuelPart(1))).json().detail.key).toBe('notices.fuelCostChanged');
     near(before, await s.totals());
     await s.rate('ore', { [fuel]: 0.5 });
+    await s.limits({ maxFuelT: 0 });
+    expect((await buy(fuelPart(2))).json().detail.key).toBe('notices.fuelPriceKept');
+    near(before, await s.totals());
+    await s.limits({ maxFuelT: 0.5 });
     const result = await buy(fuelPart(2));
     expect(result.statusCode, result.body).toBe(200);
     const { rows } = await pool.query(
@@ -336,6 +450,10 @@ describe.each(STAR_FUELS)('paid between two parties and to the game in %s', (fue
     expect((await buy()).json().error).toBe('insufficient_resources');
     expect((await buy(part(1.4))).statusCode).toBe(409);
     near(before, await s.totals());
+    await s.limits({ maxFuelT: 1.4 });
+    expect((await buy(part(1.5))).json().detail.key).toBe('notices.fuelPriceKept');
+    expect((await offer(visitor)).offered).toBe(true);
+    await s.limits({ maxFuelT: 1.5 });
     const result = await buy(part(1.5));
     expect(result.statusCode, result.body).toBe(200);
     near(before, await s.totals());
@@ -361,6 +479,7 @@ describe.each(STAR_FUELS)('paid between two parties and to the game in %s', (fue
     });
     expect((await list()).json().error).toBe('insufficient_resources');
     expect((await list(part(cost * 0.99))).json().detail.key).toBe('notices.fuelCostChanged');
+    expect((await list({ fuel: { ...part(cost).fuel, cross: { maxFuelT: 0 } } })).statusCode).toBe(400);
     expect(await s.held(fuel)).toBe(5_000);
     // The screen signs a little more than it shows. The exact cost is charged.
     const result = await list(part(cost * 1.02));
@@ -392,6 +511,7 @@ describe.each(STAR_FUELS)('paid between two parties and to the game in %s', (fue
       expect((await ratify()).json().error).toBe('insufficient_resources');
       expect((await ratify(part(cost * 0.9))).statusCode).toBe(409);
       expect(await s.held('fuel_cells')).toBe(CHARTER_CELLS - 100);
+      expect((await ratify({ fuel: { ...part(cost).fuel, cross: { reserveU: 1 } } })).statusCode).toBe(400);
       const result = await ratify(part(cost));
       expect(result.statusCode, result.body).toBe(200);
       expect(await s.held('fuel_cells')).toBe(0);
@@ -544,6 +664,39 @@ describe('an automatic purchase', () => {
     expect(ship.auto_trade_refusal.carbon.detail.key).toBe('notices.fuelAboveLimit');
   });
 
+  it('protects old orders and lets a reviewed order buy at a fair price under both limits', async () => {
+    const { rows: [reading] } = await pool.query(`INSERT INTO census_snapshots(taken_at,totals)
+      VALUES ((SELECT max(taken_at) + interval '1 day' FROM census_snapshots), $1) RETURNING id`,
+    [JSON.stringify(Object.fromEntries(ALL_RESOURCE_IDS.map(id => [id, { totalT: 100 }])))]);
+    try {
+      const s = await armed(120, 29);
+      expect((await wake(s)).auto_trade_refusal.carbon.detail.key).toBe('notices.fuelAboveLimit');
+      const sign = async (fuelLimits: FuelLimits) => {
+        const rule = { resource: 'carbon', belowT: 1, buyT: 1, fuelLimits } as const;
+        await setAutoTrade(pool, visitor.id, s.shipId, [rule]);
+        expect((await s.hull()).auto_trade).toEqual([rule]);
+      };
+      for (const [ship, order, key] of [
+        [{}, { maxFuelT: 28 }, 'notices.fuelPriceKept'],
+        [{ maxFuelT: 28 }, { maxFuelT: 50 }, 'notices.fuelPriceKept'],
+        [{}, { reserveU: 92 }, 'notices.fuelReserveKept'],
+        [{ reserveU: 92 }, { reserveU: 1 }, 'notices.fuelReserveKept'],
+      ] as const) {
+        await s.limits(ship);
+        await sign(order);
+        expect((await wake(s)).auto_trade_refusal.carbon.detail.key).toBe(key);
+        expect(await s.held('fuel_cold')).toBe(0);
+        expect((await s.hull()).cargo).toEqual({});
+      }
+      await s.limits({});
+      await sign({});
+      expect(await wake(s)).toMatchObject({ cargo: { carbon: 1 }, auto_trade_refusal: null });
+      expect(await s.held('fuel_cold')).toBeCloseTo(29, 9);
+    } finally {
+      await pool.query('DELETE FROM census_snapshots WHERE id=$1', [reading.id]);
+    }
+  });
+
   it('tries a pair payable in the asked good before any fuel', async () => {
     const s = await armed(120, 0.1, { water: 1 });
     const prices = podPrices(await censusTotals(pool));
@@ -637,6 +790,27 @@ describe.each(STAR_FUELS)('a manual offer signed for %s', (fuel) => {
     expect((await s.hull()).cargo).toEqual({ ore: 1, [fuel]: 0.5 });
   });
 
+  it('never signs an exception for later, and checks changed limits without telling the port', async () => {
+    const s = await port();
+    await s.limits({ maxFuelT: 0 });
+    expect((await offer(s)).json().detail.key).toBe('notices.fuelPriceKept');
+    expect((await offer(s, { fuel: { ...signed, cross: { maxFuelT: 0 } } })).statusCode).toBe(400);
+    await s.limits({});
+    const id = (await offer(s)).json().id;
+    const before = await s.totals();
+    for (const limits of [{ reserveU: 500 }, { maxFuelT: 0.4 }]) {
+      await s.limits(limits);
+      const refused = await answer(host, id, 'accept');
+      expect(refused.json().detail.key).toBe('notices.signedFuelShort');
+      expect(refused.body).not.toMatch(/fuelPriceKept|fuelReserveKept|reserveU|maxFuelT/);
+      expect((await shown(host, s, id)).status).toBe('open');
+      near(before, await s.totals());
+      expect(await s.tank()).toBe(500);
+    }
+    await s.limits({});
+    expect((await answer(host, id, 'accept')).statusCode).toBe(200);
+  });
+
   it('leaves the offer open and tells the owner nothing when the ship can no longer pay', async () => {
     const s = await port();
     const id = (await offer(s)).json().id as string;
@@ -664,7 +838,11 @@ describe.each(STAR_FUELS)('a manual offer signed for %s', (fuel) => {
     expect(stale.json().detail.key).toBe('notices.fuelCostChanged');
     // Attended: the captain may spend the reserve that an absence would keep.
     await fill(s, 5.5);
-    const done = await answer(visitor, id, 'accept', { fuel: { resource: fuel, maxT: 6 } }, 1);
+    const current = { resource: fuel, maxT: 6 };
+    const refused = await answer(visitor, id, 'accept', { fuel: current }, 1);
+    expect(refused.json().detail.key).toBe('notices.fuelReserveKept');
+    const cross = { reserveU: (await s.guard()).byLoadU[3]! };
+    const done = await answer(visitor, id, 'accept', { fuel: { ...current, cross } }, 1);
     expect(done.statusCode, done.body).toBe(200);
     expect((await s.hull()).cargo).toEqual({ carbon: 3 });
     expect(await s.tank()).toBeCloseTo(0, 9);
@@ -721,11 +899,19 @@ describe.each(STAR_FUELS)('sealed bids funded in %s', (fuel) => {
     await s.rate('ore', { [fuel]: 2 });
     expect((await bid(5)).statusCode).toBeGreaterThanOrEqual(400);
     expect((await bid(5, 1.9)).json().detail.key).toBe('notices.fuelCostChanged');
+    await s.limits({ maxFuelT: 0.4 });
+    expect((await bid(5, 2)).json().detail.key).toBe('notices.fuelPriceKept');
+    expect(await s.tank()).toBe(500);
+    await s.limits({ reserveU: 498.5, maxFuelT: 0.5 });
     const first = await bid(5, 2);
     expect(first.statusCode, first.body).toBe(200);
     expect((await s.hull()).cargo).toEqual({});
     expect(await s.tank()).toBeCloseTo(498.5, 9);
     expect((await bid(4, 2, rival, other)).statusCode).toBe(200);
+    expect((await bid(6, 0.5)).json().detail.key).toBe('notices.fuelReserveKept');
+    expect((await seen(visitor)).myBidT).toBe(5);
+    expect(await s.tank()).toBe(498.5);
+    await s.limits({});
     expect((await bid(6, 0.5)).statusCode).toBe(200);
     expect(await s.tank()).toBeCloseTo(498, 9);
 

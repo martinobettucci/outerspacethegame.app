@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/MANUAL_PLAN.md §10.115 */
@@ -16,6 +17,7 @@ import { Scale } from 'lucide-react';
 import { clearSealedSale, validExchangeQuantity } from '@atg/shared';
 import { levelMark, term, titleTerm } from '../i18n/catalogue';
 import { useBook } from './language';
+import { fuelGuide } from '../i18n/fuelLimitLabels';
 import { Passage } from './help';
 import { CODEX_FACTS } from './facts';
 import { codexEn as c } from './strings';
@@ -198,6 +200,7 @@ function ExchangeBody() {
       <Passage topic="fuelRates" />
       <p>{text.fuel}</p>
       <p>{text.fuelWhere}</p>
+      <p>{fuelGuide[book.lang].now}</p>
       <p>{text.fuelOffer}</p>
       <p>{text.fuelSale}</p>
       <p>{text.fuelSealed}</p>
@@ -205,6 +208,9 @@ function ExchangeBody() {
       <p>{text.fuelRates(f.fuelRateMin, f.fuelRateMax)}</p>
       <Passage topic="orders" />
       <p>{text.hover}</p>
+      <p>{fuelGuide[book.lang].set}</p>
+      <p>{fuelGuide[book.lang].keep}</p>
+      <p>{fuelGuide[book.lang].order}</p>
       <p>{text.guard(f.hoverMultiplier)}</p>
       <p>{text.orderFuel}</p>
       <Passage topic="sales" />

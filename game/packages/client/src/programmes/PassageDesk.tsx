@@ -1,10 +1,15 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
+import type { FuelLimits } from '@atg/shared';
+import { editLimits, FuelFields, readLimits } from '../payment/FuelFields';
+import { fuelLimitLabels } from '../i18n/fuelLimitLabels';
 import { Analog } from '../components/Hardware';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { Anchor, ClipboardCheck, Fuel, Package, RefreshCw, Route, X } from 'lucide-react';
 import './passage.css';
 
 export type CircuitOrder = {
+  fuelLimits?: FuelLimits;
   port: string;
   period: number;
   out: { resource: string; tons: number; floor: number; minimum: number };
@@ -28,6 +33,7 @@ export type World = {
 };
 
 export type PassageDeskProps = World & {
+  shipLimits?: FuelLimits;
   language: Language;
   busy: boolean;
   error?: string;
@@ -116,8 +122,7 @@ const EN = {
   backTons: 'Tonnes to buy per voyage',
   maximum: 'Maximum purchase price per tonne',
   maximumHint: 'Fuel cells per tonne, fees included. No purchase above this limit.',
-  noCredit:
-    'The return purchase is paid only from proceeds already realised by the sale. There is no credit and no advance.',
+  noCredit: fuelLimitLabels.en.trade,
   route: 'Route',
   direct: 'Direct route',
   directDetail: 'No gate, no toll.',
@@ -129,7 +134,7 @@ const EN = {
   routeHint:
     'After a gate passage, ships disperse on exit and still fly the approach to the port. The toll applies to each passage.',
   tollCap: (resource: string) => `Toll cap per passage, in ${resource}`,
-  tollCapHint: (resource: string) => `Only ${resource} is authorised, exactly as quoted.`,
+  tollCapHint: fuelLimitLabels.en.toll,
   fuel: 'Fuel',
   refill: 'Refuel when the tank falls below',
   refillHint: 'At 0% the threshold is never crossed; at 100% any fuel burned triggers refuelling.',
@@ -148,8 +153,7 @@ const EN = {
   notices: {
     stock: (value) =>
       `Today’s stock is ${value} T short of this load plus the floor. The floor takes priority.`,
-    coverage: (value) =>
-      `At both price limits, the sale falls ${value} short of the return purchase. Only realised proceeds can be spent.`,
+    coverage: fuelLimitLabels.en.missing,
     tollCap: () => 'The cap is below today’s toll: this passage is not authorised at the current quote.',
     sameCargo: () => 'The same cargo is sold and bought back at this port.',
   } as Record<Notice, (value: string) => string>,
@@ -209,8 +213,7 @@ const FR: Copy = {
   backTons: 'Tonnes à acheter par voyage',
   maximum: 'Prix d’achat maximal par tonne',
   maximumHint: 'Dans l’unité cotée par le port. Aucun achat au-dessus.',
-  noCredit:
-    'L’achat du retour est payé uniquement avec le produit déjà encaissé de la vente. Ni crédit, ni avance.',
+  noCredit: fuelLimitLabels.fr.trade,
   route: 'Route',
   direct: 'Route directe',
   directDetail: 'Sans portail ni péage.',
@@ -222,7 +225,7 @@ const FR: Copy = {
   routeHint:
     'Après le passage d’un portail, les vaisseaux se dispersent à la sortie et doivent encore voler en approche jusqu’au port. Le péage s’applique à chaque passage.',
   tollCap: (resource) => `Plafond de péage par passage, en ${resource}`,
-  tollCapHint: (resource) => `Seule la ressource cotée est autorisée\u00a0: ${resource}.`,
+  tollCapHint: fuelLimitLabels.fr.toll,
   fuel: 'Carburant',
   refill: 'Ravitailler quand le réservoir passe sous',
   refillHint:
@@ -242,8 +245,7 @@ const FR: Copy = {
   notices: {
     stock: (value) =>
       `Il manque aujourd’hui ${value}\u00a0T pour couvrir ce chargement et le plancher. Le plancher est prioritaire.`,
-    coverage: (value) =>
-      `Aux deux prix limites, il manque ${value} à la vente pour couvrir l’achat du retour. Seul le produit encaissé peut être dépensé.`,
+    coverage: fuelLimitLabels.fr.missing,
     tollCap: () =>
       'Le plafond est inférieur au péage du jour\u00a0: ce passage n’est pas autorisé à la cotation actuelle.',
     sameCargo: () => 'La même cargaison est vendue puis rachetée dans ce port.',
@@ -835,6 +837,8 @@ export function PassageDesk(props: PassageDeskProps) {
   const uid = useId();
   const reviewButton = useRef<HTMLButtonElement>(null);
   const [draft, setDraft] = useState<Draft>(() => createDraft(world));
+  const [limits, setLimits] = useState(() => editLimits());
+  const fuelLimits = readLimits(limits);
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [attempted, setAttempted] = useState(false);
 
@@ -864,15 +868,16 @@ export function PassageDesk(props: PassageDeskProps) {
 
   const submit = () => {
     if (busy) return;
-    if (order) {
+    if (order && fuelLimits) {
       // The fields are locked while busy, so park the focus on a control that stays reachable.
       reviewButton.current?.focus();
-      onReview(order);
+      onReview({ ...order, fuelLimits });
       return;
     }
     setAttempted(true);
     const target = stale.length > 0 ? 'stale' : FIELDS.find((field) => errors[field] !== undefined);
     if (target) document.getElementById(`${uid}-${target}`)?.focus();
+    else reviewButton.current?.form?.querySelector<HTMLInputElement>('.fuel-policy [aria-invalid=true]')?.focus();
   };
   const accept = () => {
     // The accept button disappears with the alert.
@@ -1077,6 +1082,7 @@ export function PassageDesk(props: PassageDeskProps) {
               </p>
               <FieldError id={refill.id} message={refill.message} />
             </div>
+            <FuelFields lang={language} scope="flight" draft={limits} change={setLimits} ship={props.shipLimits} />
           </Panel>
         </fieldset>
 

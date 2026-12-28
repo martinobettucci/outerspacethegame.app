@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.7 | docs/GAME_BOOK.md §13 | docs/DESIGN_GUIDE.md §3.5, §11.2 | docs/DAT.md §14.106 */
 /**
@@ -6,6 +7,7 @@
  * the screen previews with them. How a rate is proposed is not written here:
  * this module reaches the browser.
  */
+import type { FuelGuard, FuelLimits } from './fuelLimits.js';
 import { AUTO_TRADE_MAX_COST_PER_T } from './autoTrade.js';
 import { ALL_RESOURCE_IDS, type ResourceBundle, type ResourceId } from './resources.js';
 
@@ -41,12 +43,15 @@ export interface FuelTerms {
   chosen?: Partial<Record<ResourceId, StarFuel[]>>;
   /** Fuel that the tank of the named ship keeps under a payment settled later. */
   reserveT?: number;
+  guard?: FuelGuard;
 }
 
 /** What a captain signs: a type and the most of it that may be taken. */
 export interface FuelSignature {
   resource: StarFuel;
   maxT: number;
+  /** Named limits crossed by this immediate payment only. */
+  cross?: FuelLimits;
 }
 
 export interface PaymentParts {
@@ -90,6 +95,8 @@ export function unattendedFuel(input: {
   resource: string; dueT: number; rates: Record<StarFuel, number>;
   cargo: Readonly<Partial<Record<string, number>>>;
   tank: { fuel: StarFuel; units: number }; reserveT: number;
+  /** A price limit can rule out a carried type while the tank is cheaper. */
+  eligible?: (fuel: StarFuel, parts: PaymentParts) => boolean;
   /** The good being bought: a fuel never buys itself. */
   buying?: string;
 }): { fuel: StarFuel; parts: PaymentParts } | null {
@@ -99,7 +106,7 @@ export function unattendedFuel(input: {
       ...input, fuel, rate: input.rates[fuel],
       tankT: input.tank.fuel === fuel ? input.tank.units : 0,
     }),
-  }));
+  })).filter(({ fuel, parts }) => !input.eligible || input.eligible(fuel, parts));
   const carried = offers.filter(({ parts }) => covers(parts.fromHoldT, parts.fuelT))
     .sort((a, b) => a.parts.fuelT - b.parts.fuelT);
   return carried[0] ?? offers.find(({ fuel, parts }) => fuel === input.tank.fuel && !parts.shortT) ?? null;

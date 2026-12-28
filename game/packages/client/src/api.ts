@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
@@ -504,6 +505,7 @@ export interface ShipView {
   /** Docked on a world without an active spaceport: storage is refused. */
   withoutPort?: boolean;
   autoTrade: import('@atg/shared').AutoTradeRule[];
+  fuelLimits?: import('@atg/shared').FuelLimits;
   autoTradeRefusals?: import('@atg/shared').AutoTradeRefusals;
   probeLevel: number;
   atProbePad?: boolean;
@@ -1074,9 +1076,14 @@ export const api = {
       perDay: number;
       census: { takenAt: string; totals: Record<string, number> } | null;
     }>('GET', '/census/latest'),
+  fuelGuard: (shipId: string, gateId?: string) =>
+    call<import('@atg/shared').FuelGuard>('GET', `/ships/${shipId}/fuel-limits` +
+      (gateId ? '?gateId=' + encodeURIComponent(gateId) : '')),
+  setFuelLimits: (shipId: string, limits: import('@atg/shared').FuelLimits) =>
+    call<{ ok: boolean }>('POST', `/ships/${shipId}/fuel-limits`, limits),
   setAutoTrade: (
     shipId: string,
-    rules: { resource: string; belowT: number; buyT: number }[],
+    rules: import('@atg/shared').AutoTradeRule[],
   ) => call<{ ok: boolean }>('POST', `/ships/${shipId}/auto-trade`, { rules }),
   dump: (shipId: string, resource: string, tons: number) =>
     call<{ dumped: number; sunk: boolean }>('POST', `/ships/${shipId}/dump`, {

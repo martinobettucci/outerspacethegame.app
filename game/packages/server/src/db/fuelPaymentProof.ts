@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
+/** @verifies docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
@@ -61,6 +63,18 @@ async function fullTank(pool: pg.Pool, captain: string) {
   await pool.query(
     `UPDATE ships SET fuel=jsonb_build_object('hot',$2::numeric)
       WHERE owner_id=$1 AND hull_category='cargo' AND hull_size='s'`, [captain, HULLS.cargo_s.tankU]);
+}
+
+/** A full tank and a known price. Only the captain playing the journey
+ * changes the ship, writes an order or signs a payment. */
+export async function openFuelLimits(pool: pg.Pool) {
+  await openFuelPort(pool);
+  const { rows: [port] } = await pool.query(
+    `SELECT h.id AS host, b.id AS body, v.id AS captain FROM players h
+       JOIN bodies b ON b.owner_id=h.id JOIN players v ON v.email='freight-87@atg.local'
+      WHERE h.email='exchange-176@atg.local'`);
+  await fullTank(pool, port.captain);
+  await setFuelRates(pool, port.host, port.body, { resource: 'ore', rates: { fuel_hot: 0.25 } });
 }
 
 /**
