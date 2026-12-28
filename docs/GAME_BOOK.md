@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # ATG — Across The Galaxies · GAMEBOOK (canonical rules)
 
@@ -91,6 +92,11 @@ produce.** Scarcity, logistics and diplomacy are the game.
   building: it consumes **one surface tile** and gains +200 pc of scope per
   level (L1/L2/L3). Scope therefore grows by upgrading that instrument and by
   developing additional worlds, never by stacking telescopes on one world.
+- **Weather by telescope** (O2.53). The owner reads the forecast. A working
+  ground telescope from level 2 also reads it for every world within its
+  current circle, including the rim. Its holder and anyone with a live share
+  of that instrument can read the sky. Output on the ground stays private.
+  Radar, a shared planet and a better intelligence rating grant no forecast.
 - A player can **ping any planet within scope**.
 - New zones/planets are discovered by traveling there or by sending a **probe**
   to map the void. Exploration requires the right equipment/capacity.

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
+/** @verifies docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
@@ -17,12 +19,12 @@ it.each([1, 3600])('projects current sight and refuses a private reading uniform
   const reader = randomUUID(), id = randomUUID();
   const body = { id, owner_id: randomUUID(), seed: 'test-body', climate: 'temperate', artificial: false } as const;
   const source = { ...body, seed: skySeed(config.UNIVERSE_SEED, body.seed) };
-  let owner: string | null = body.owner_id;
+  let owner: string | null = body.owner_id, level = 0;
   const pool = {
     query: async (sql: string, values: unknown[]) => {
       if (sql.includes('FROM sessions')) return { rows: [{ id: reader }] };
       if (sql.includes('FROM sites')) return { rows: [body] };
-      if (sql.includes('FROM bodies')) return { rows: values[0] === id ? [{ ...body, owner_id: owner }] : [] };
+      if (sql.includes('FROM bodies')) return { rows: values[6] === id ? [{ ...body, owner_id: owner, weather_level: level }] : [] };
       throw new Error('Unexpected query');
     },
   } as unknown as pg.Pool;
@@ -55,6 +57,12 @@ it.each([1, 3600])('projects current sight and refuses a private reading uniform
     const { atMs, skies } = present.json();
     expect(skies).toEqual({ [id]: observedSky(worldSky(source, atMs, speed)) });
     expect(present.body).not.toMatch(/seed|daylight|changesAt|sunMinutes|spells|next/);
+    level = 2;
+    const remote = await get(path(id));
+    expect(remote.statusCode).toBe(200);
+    expect(remote.json()).toEqual(weatherBulletin(source, remote.json().atMs, speed));
+    level = 1;
+    expect((await get(path(id))).body).toBe(missing.body);
     owner = reader;
     const allowed = await get(path(id));
     expect(allowed.statusCode).toBe(200);

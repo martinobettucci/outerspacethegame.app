@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §§14.139, 14.150 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §§14.139, 14.142 | docs/GEAR_CATALOG.md §§1–6 */
@@ -20,8 +21,8 @@ const buildings: Record<BuildingKey, Sentence> = {
     fr: 'Produit quelques piles à combustible quand le vent souffle.',
   },
   telescope: {
-    en: 'Shows you more of the sky around this world.',
-    fr: 'Montre une plus grande part du ciel autour de ce monde.',
+    en: 'Extends your view and, once upgraded, shows weather forecasts.',
+    fr: 'Étend votre vue et, une fois amélioré, donne les prévisions météo.',
   },
   probe_pad: {
     en: 'Builds probes and sends them to look far from this world.',

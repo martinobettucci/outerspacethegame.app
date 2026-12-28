@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.142 */
@@ -63,6 +64,7 @@ const en = {
     hullL: 'Builds large hulls.',
     probeSight: 'Builds probes with a telescope, which hover on half the fuel.',
     probeTanker: 'Builds tanker probes, which refuel a ship.',
+    weather: 'Shows weather forecasts for worlds in range.',
     readingDeeper: 'Reads more about the worlds it watches.',
     scanReports: 'With a scientist at its quay, gives deeper scan reports.',
     sanctuary: 'This world can then count as a sanctuary.',
@@ -139,6 +141,7 @@ const fr: typeof en = {
     hullL: 'Construit les grandes coques.',
     probeSight: 'Construit des sondes à télescope, qui stationnent avec moitié moins de carburant.',
     probeTanker: 'Construit des sondes ravitailleuses, qui refont le plein d’un vaisseau.',
+    weather: 'Donne les prévisions météo des mondes à portée.',
     readingDeeper: 'En apprend davantage sur les mondes observés.',
     scanReports: 'Avec un scientifique à quai, donne des relevés plus poussés.',
     sanctuary: 'Ce monde peut alors compter comme sanctuaire.',

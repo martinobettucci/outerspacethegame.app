@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
-import { TERRAFORM_HOURS, TERRAFORM_CORES, PROBE } from '@atg/shared'
+import { WEATHER_TELESCOPE_LEVEL, TERRAFORM_HOURS, TERRAFORM_CORES, PROBE } from '@atg/shared'
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
 /** Every building has a role and an instance policy matching the catalogue. */
 export type CodexInstances = 'single' | 'multiple';
@@ -29,7 +30,7 @@ export const BUILDING_CODEX: Record<string, CodexBuildingEntry> = {
   telescope: {
     role: 'Opens your sky: each level extends how far this world can see and read other worlds.',
     instances: 'single',
-    note: 'One per world, on a tile — range grows by LEVELING the one telescope.',
+    note: `One per world, on a single plot. From level ${WEATHER_TELESCOPE_LEVEL}, its crew can read the weather bulletin of each world in range on the chart.`,
   },
   probe_pad: {
     role: 'Builds crewless solar-sail probes that hover here until you send them to scout.',

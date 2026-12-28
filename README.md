@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/DAT.md §14.155 -->
@@ -333,6 +334,8 @@ Trade, diplomacy, the registry and the sky have eight journeys. Use one fresh da
 | `weather power` | 4 | `proof/skyPower.play.ts` reads the placement hand and visits each level of both machines in both languages on the same three screens |
 | `regulator` | 3600 | `proof/worldRegulator.play.ts`, one title per fresh database, at once: the sale leaves the window four real minutes later |
 | `sanctuary` (two minutes, up to six on a busy machine) | 1 | `proof/landingClearance.play.ts`, `proof/worldSale.play.ts` |
+
+For weather by telescope (O2.53), `telescopeWeather.play.ts` uses a fresh seeded proof database at `TIME_SCALE=1` with `proof/telescopeWeather.sql`. On the chart, Demo opens Meridian’s bulletin without its solar output. The neighbour sees the level requirement on Daybreak. Each of `wide telescope weather`, `small telescope weather` and `phone telescope weather` covers both languages. Direct permission checks live in `test/integration/weather.test.ts` at both clock speeds.
 
 For the weather bulletin, prepare `weather` on a fresh local proof database with `TIME_SCALE=4`. Start the journey promptly. The two starter worlds have 10 % and 90 % daylight and read between 07:00 and 08:00 at preparation. The journey saves pictures of the colony, bulletin, strip and manual for each case. The filters `wide sky`, `small sky` and `phone sky` select one size each. The database test `test/integration/weather.test.ts` checks the same readings at the instant of each reply at both test speeds, 1 and 3600.
 

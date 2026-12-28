@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
+/** @verifies docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -69,6 +71,18 @@ describe('LevelUpReview', () => {
       }
     }
   }, 30_000);
+
+  it('shows the forecast in the telescope purpose and the first upgrade in both languages', async () => {
+    await open(world('telescope', 1));
+    for (const lang of ['en', 'fr'] as const) {
+      await screen.speak(lang);
+      const forecast = lang === 'fr' ? 'prévisions météo' : 'weather forecasts';
+      expect(purposeOf('building', 'telescope', lang)).toContain(forecast);
+      expect(words('.unlock-review')).toContain(purposeOf('building', 'telescope', lang));
+      expect(words('.unlock-review')).toContain(lang === 'fr'
+        ? 'Donne les prévisions météo des mondes à portée.' : 'Shows weather forecasts for worlds in range.');
+    }
+  });
 
   it('opens on Cancel and speaks the active language', async () => {
     await open(world('mine', 1));

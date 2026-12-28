@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §§14.142, 14.150 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
@@ -17,7 +18,7 @@ import { EFFICIENCY_MU, efficiency } from './formulas.js';
 import { GEAR } from './items.js';
 import { MARKET_SLOTS_BY_LEVEL } from './market.js';
 import { CLINIC_REDUCTION, NATALITY_BY_RESIDENTIAL } from './popv2.js';
-import { telescopeRangePc } from './radar.js';
+import { telescopeRangePc, WEATHER_TELESCOPE_LEVEL } from './radar.js';
 import { FARM_KEY, farmLineLimit, lineRuns, type FarmLine } from './farmLines.js';
 import { RECIPES, type RecipeId } from './recipes.js';
 import type { ResourceId } from './resources.js';
@@ -57,7 +58,7 @@ export type LevelGain =
   | {
       id:
         | 'instalments' | 'pools' | 'auctions' | 'bulkM' | 'hullL' | 'probeSight' | 'probeTanker'
-        | 'readingDeeper' | 'scanReports' | 'sanctuary' | 'exitM' | 'exitL';
+        | 'readingDeeper' | 'weather' | 'scanReports' | 'sanctuary' | 'exitM' | 'exitL';
     };
 
 export interface LevelRow {
@@ -214,6 +215,7 @@ function gains(key: BuildingKey, to: 2 | 3): LevelGain[] {
   if (key === 'probe_pad') found.push({ id: to === 2 ? 'probeSight' : 'probeTanker' });
   if (key === 'telescope') {
     found.push({ id: 'readingDeeper' });
+    if (to === WEATHER_TELESCOPE_LEVEL) found.push({ id: 'weather' });
     if (to === 3) found.push({ id: 'scanReports' });
   }
   if (key === 'diplomatic_district' && to === 3) found.push({ id: 'sanctuary' });

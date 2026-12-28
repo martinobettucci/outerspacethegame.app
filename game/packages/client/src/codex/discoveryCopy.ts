@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/DAT.md §14.85 | docs/MANUAL_PLAN.md §10.85 */
 /** Words of the discovery chapter. Every number arrives from the shared rules. */
+import { WEATHER_TELESCOPE_LEVEL } from '@atg/shared';
+
 export const discoveryCopy = {
   en: {
     title: 'Discovery & telescopes',
@@ -13,7 +16,7 @@ export const discoveryCopy = {
     journalLife: 'Every probe watches in flight and at rest, even while you are away. A return visit updates the last reading and keeps the first date. Storage or a cradle pauses the watch. You can read the journal from the cradle. Only the current holder can read the journal. It changes hands with the probe. If the probe runs out of fuel, is destroyed or is dismantled, its journal goes with it. Raising the pad changes only the probes you build later.',
     lead: 'Your chart holds what your worlds and craft can see now, and the views other Sovereigns lend you. A world that none of them covers leaves the chart. Your own worlds stay on it.',
     telescope: (base: number, step: number) =>
-      `A colony sees ${base} pc around it on its own. An active telescope adds ${step} pc per level, and its blue sweep shows the radius on the chart. Select your world and press the range beside Local telescope to frame it. While a telescope is being built or raised, it adds nothing.`,
+      `A colony sees ${base} pc around it on its own. An active telescope adds ${step} pc per level, and its blue sweep shows the radius on the chart. Select your world and press the range beside Local telescope to frame it. While a telescope is being built or raised, it adds nothing. From level ${WEATHER_TELESCOPE_LEVEL}, select a world in range and open Weather bulletin. A shared telescope works too. A short crew reduces range. Without a crew, or if coverage ends, the bulletin closes. Radar alone cannot give a forecast. Only the owner sees production.`,
     levelsLead: 'Select another world on the chart to open its card. The badge gives the level you reach, and each locked line names what is missing. The best single instrument that covers the world counts: levels do not add up. These readings apply to planets.',
     levels: [
       ['Level 1', 'Position, size, climate and ruler. Any cover gives it: a colony, a probe or the radar of a ship.'],
@@ -56,7 +59,7 @@ export const discoveryCopy = {
     title: 'Découverte et télescopes',
     lead: 'Votre carte montre ce que vos mondes et vos appareils voient en ce moment, et les vues que d’autres souverains vous prêtent. Un monde que rien de cela ne couvre quitte la carte. Vos propres mondes y restent.',
     telescope: (base: number, step: number) =>
-      `Seule, une colonie voit à ${base} pc. Un télescope actif ajoute ${step} pc par niveau, et son balayage bleu montre le rayon sur la carte. Sélectionnez votre monde et appuyez sur la portée à côté de Télescope local pour la cadrer. Pendant sa construction ou sa montée de niveau, le télescope n’ajoute rien.`,
+      `Seule, une colonie voit à ${base} pc. Un télescope actif ajoute ${step} pc par niveau, et son balayage bleu montre le rayon sur la carte. Sélectionnez votre monde et appuyez sur la portée à côté de Télescope local pour la cadrer. Pendant sa construction ou sa montée de niveau, le télescope n’ajoute rien. Dès le niveau ${WEATHER_TELESCOPE_LEVEL}, sélectionnez un monde à portée et ouvrez Bulletin météo. Un télescope partagé convient aussi. Une équipe réduite limite la portée. Sans équipe ou si la couverture cesse, le bulletin se ferme. Le radar seul ne donne pas les prévisions. Seul le propriétaire voit la production.`,
     levelsLead: 'Sélectionnez un autre monde sur la carte pour ouvrir sa fiche. La pastille indique le niveau atteint, et chaque ligne verrouillée nomme ce qui manque. Le meilleur instrument qui couvre le monde compte à lui seul : les niveaux ne s’additionnent pas. Ces relevés concernent les planètes.',
     levels: [
       ['Niveau 1', 'Position, taille, climat et maître des lieux. Toute couverture le donne : une colonie, une sonde ou le radar d’un vaisseau.'],

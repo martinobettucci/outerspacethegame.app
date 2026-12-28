@@ -1,12 +1,15 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
+/** @verifies docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
 /** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/DAT.md §14.146 */
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { observedSky, weatherBulletin, worldSky, type SkySource } from '@atg/shared';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { SERVICE_FLOOR, telescopeRangePc, observedSky, weatherBulletin, worldSky, type SkySource } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
+import { setBuildingSettings } from '../../src/services/planets.js';
 import { skySeed } from '../../src/services/weather.js';
 import { createTestPool } from './helpers.js';
 
@@ -36,7 +39,9 @@ beforeAll(async () => {
   owner = await register('Sunrise');
   guest = await register('Dusk');
   distant = await register('Midnight');
-  // Give the guest sight of the owner from a working telescope. No other home
+  // Integer coordinates make the exact rim reproducible.
+  await db.query('UPDATE bodies SET x=round(x), y=round(y) WHERE id=$1', [owner.home]);
+  // Give the guest sight of the owner from an active but unstaffed telescope. No other home
   // or ship of the two observers can put an accidental second circle here.
   for (const [reader, offset] of [[guest, 150], [distant, 10_000]] as const) {
     for (const table of ['bodies', 'ships']) {
@@ -94,7 +99,7 @@ describe('private weather and visible skies', () => {
     expect((await get(distant, '/galaxy/sky')).json().skies[owner.home]).toBeUndefined();
   });
 
-  it('refuses a telescope, a stranger, a free world and a missing world alike', async () => {
+  it('refuses an unstaffed telescope, a stranger, a free world and a missing world alike', async () => {
     for (const reader of [guest, distant]) {
       const missing = await get(reader, url(randomUUID()));
       expect(missing.statusCode).toBe(404);
@@ -166,6 +171,127 @@ describe('private weather and visible skies', () => {
       expect((await get(guest, url(station))).json().daylight).toEqual(original.daylight);
     } finally {
       await db.query('UPDATE bodies SET owner_id=$2 WHERE id=$1', [station, owner.id]);
+    }
+  });
+});
+
+describe('weather through a telescope at the configured clock speed', () => {
+  let scope: string;
+  const place = (distance: number, rates = {}) => db.query(
+    `UPDATE bodies b SET x=target.x+$3, y=target.y, service_rates=$4
+       FROM bodies target WHERE b.id=$1 AND target.id=$2`, [guest.home, owner.home, distance, rates]);
+  const chart = async (viewer: Reader) => {
+    const reply = await get(viewer, '/galaxy');
+    expect(reply.statusCode).toBe(200);
+    return reply.json().bodies.find((b: { id: string }) => b.id === owner.home);
+  };
+  const denied = async (viewer: Reader) => {
+    const missing = await get(viewer, url(randomUUID()));
+    const reply = await get(viewer, url(owner.home) + '?playerId=' + owner.id);
+    expect(reply.statusCode).toBe(404);
+    expect(reply.headers['cache-control']).toBe('private, no-store');
+    expect(reply.body).toBe(missing.body);
+  };
+  const read = async (viewer: Reader) => {
+    expect((await chart(viewer))?.weatherAccess).toBe('open');
+    const reply = await get(viewer, url(owner.home));
+    expect(reply.statusCode).toBe(200);
+    expect(reply.headers['cache-control']).toBe('private, no-store');
+    expect(reply.json()).toEqual(weatherBulletin(source, reply.json().atMs, config.TIME_SCALE));
+  };
+
+  beforeEach(async () => {
+    const { rows: [site] } = await db.query(
+      "UPDATE buildings SET workforce=20 WHERE body_id=$1 AND key='telescope' RETURNING id", [guest.home]);
+    scope = site.id;
+    await place(150);
+  });
+  afterEach(async () => {
+    await db.query("UPDATE buildings SET level=2,status='active',run_pct=100,abandoned_at=NULL,workforce=0 WHERE id=$1", [scope]);
+    await place(150);
+  });
+
+  it('offers the next level at one, opens at two and three and keeps both machines private', async () => {
+    await db.query(`INSERT INTO buildings(body_id,key,tile_index,status)
+      VALUES ($1,'solar_field',0,'active'),($1,'wind_turbine',1,'active')`, [owner.home]);
+    try {
+      expect((await get(owner, url(owner.home))).json().power.sites).toHaveLength(2);
+      await db.query('UPDATE buildings SET level=1 WHERE id=$1', [scope]);
+      expect((await chart(guest)).weatherAccess).toBe('upgrade');
+      await denied(guest);
+      for (const level of [2, 3]) {
+        await db.query('UPDATE buildings SET level=$2 WHERE id=$1', [scope, level]);
+        await read(guest);
+        expect((await get(guest, url(free))).statusCode).toBe(200);
+        expect((await get(guest, url(station))).json().now.weather).toBe('none');
+      }
+      await denied(distant);
+    } finally {
+      await db.query("DELETE FROM buildings WHERE body_id=$1 AND key IN ('solar_field','wind_turbine')", [owner.home]);
+    }
+  });
+
+  it('includes the rim, follows crew and post, and cannot combine range with another instrument', async () => {
+    await place(telescopeRangePc(2));
+    await read(guest);
+    await place(telescopeRangePc(2) + 0.01);
+    await denied(guest);
+    await place(telescopeRangePc(2, 0.5) + 1, { telescope: 0.5 });
+    await denied(guest);
+    await place(telescopeRangePc(2, 0.5) + 1, { telescope: 0.5, posts: { sight: 0.1 } });
+    await read(guest);
+    await place(30, { telescope: SERVICE_FLOOR, posts: { sight: 0.1 } });
+    await denied(guest);
+    await place(30);
+    await read(guest);
+    await setBuildingSettings(db, guest.id, guest.home, scope, { workforce: 0 });
+    expect(await chart(guest)).toBeDefined();
+    await denied(guest);
+  });
+
+  it.each(['constructing', 'demolishing', 'abandoned', 'stopped'])('rejects a %s site even inside local sight', async state => {
+    await place(30);
+    await read(guest);
+    if (state === 'stopped') await setBuildingSettings(db, guest.id, guest.home, scope, { runPct: 0 });
+    else if (state === 'abandoned') await db.query('UPDATE buildings SET abandoned_at=now() WHERE id=$1', [scope]);
+    else await db.query('UPDATE buildings SET status=$2 WHERE id=$1', [scope, state]);
+    expect(await chart(guest)).not.toHaveProperty('weatherAccess');
+    await denied(guest);
+  });
+
+  it('checks a shared instrument on every request even when the planet itself stays shared', async () => {
+    await db.query(`INSERT INTO planet_shares(giver_id,guest_id,body_id,kind)
+      VALUES($1,$2,$3,'planet')`, [owner.id, distant.id, owner.home]);
+    try {
+      await denied(distant);
+      await db.query(`INSERT INTO planet_shares(giver_id,guest_id,body_id,kind,telescope_id)
+        VALUES($1,$2,$3,'telescope',$4)`, [guest.id, distant.id, guest.home, scope]);
+      await read(distant);
+      await db.query('UPDATE buildings SET workforce=0 WHERE id=$1', [scope]);
+      await denied(distant);
+      await db.query('UPDATE buildings SET workforce=20 WHERE id=$1', [scope]);
+      await read(distant);
+      await db.query('DELETE FROM planet_shares WHERE guest_id=$1 AND telescope_id=$2', [distant.id, scope]);
+      expect(await chart(distant)).toMatchObject({ shared: true });
+      await denied(distant);
+    } finally {
+      await db.query('DELETE FROM planet_shares WHERE guest_id=$1 AND body_id IN ($2,$3)', [distant.id, owner.home, guest.home]);
+    }
+  });
+
+  it.each(['probe', 'cargo'])('does not pair a nearby %s with a distant telescope', async category => {
+    await place(telescopeRangePc(2) + 1);
+    const { rows: [ship] } = await db.query(
+      `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,probe_level)
+       SELECT $1,$2,CASE WHEN $2='cargo' THEN 's' END,'Watch',x,y,'idle',CASE WHEN $2='probe' THEN 2 ELSE 1 END
+       FROM bodies WHERE id=$3 RETURNING id`, [guest.id, category, owner.home]);
+    try {
+      const match = await chart(guest);
+      expect(match).toBeDefined();
+      expect(match).not.toHaveProperty('weatherAccess');
+      await denied(guest);
+    } finally {
+      await db.query('DELETE FROM ships WHERE id=$1', [ship.id]);
     }
   });
 });

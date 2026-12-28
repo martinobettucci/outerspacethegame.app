@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
@@ -2609,7 +2610,7 @@ Reference captures: `farmFoods.play.ts` at 1440 × 900, 1152 × 720 and on a pho
 
 ### 14.151 · The length of the day and the weather bulletin (O1.99, O2.53)
 
-The owner reads the bulletin. Telescope access belongs to O2.53.
+The world header and the star chart open the same window.
 
 **Length of the day.** The seed gives each world its share of daylight, from 10 % to 90 % of the 24-hour game day [TUNE], fixed for ever. Noon stays at 12:00: dawn and sunset stand at the same distance from it. A world of 10 % sees the sun for 2 h 24, a world of 90 % for 21 h 36. The hours, the light of the colony, the lamps, the globe, the battle and the sounds follow it. A world that already exists takes the share of its seed. An artificial world has its share too.
 
@@ -2624,7 +2625,7 @@ The owner reads the bulletin. Telescope access belongs to O2.53.
 
 An artificial world shows its dawn and sunset and the words « No weather ». Every state has words beside its picture. The window fits a phone, and follows the design of the other windows of the bridge.
 
-**Who reads it.** The owner of a world always reads its bulletin. O2.53 reserves the same bulletin on the chart for another world covered by a working telescope of level 2. At level 1, or out of range, the card says what is missing: level 2, or range. The shares of a telescope (treaties) count, as for its other readings.
+**Who reads it.** The owner of a world always reads its bulletin. On another world's card the server offers the weather key for a staffed, working telescope of level 2 or higher in range, including a shared one. Coverage by level 1 alone gives a sentence about level 2. Other contacts have neither. Losing access closes the window with one sentence. Escape and the close key return focus to the weather key. The purpose and upgrade review name the forecast (§14.139).
 
 **The server decides.** The coming weathers and the length of the day of another world are served only to who may read them, and a direct request is refused to the others. The series of the weathers therefore cannot be computed on the player's machine from the public identifier of the world: it needs a secret of the server.
 
@@ -2632,7 +2633,7 @@ An artificial world shows its dawn and sunset and the words « No weather ». Ev
 
 The placement card keeps its name, purpose, price, limit and order. Beside the order, show the present daily rate, the average over the coming game day and the equivalent upkeep in deployed units. The order also reads these figures aloud through its accessible description. The site gives these figures for this level and the next, together with the hours of sun and the share left by the sky, or the share of wind. The only order on the machine is stop or start. An upgrade and dismantling keep their ordinary keys.
 
-In the bulletin, show the daily rate of each machine on that world beside the weather. Show wind speed as a share of the maximum beside the turbine. Split a period when the wind changes even under the same sky. The forecast holds today's settings and room in store fixed. It belongs to the owner alone. The stock ledger names each machine. The planet statistics give the rate in cells, with no staff or efficiency to set. An artificial world explains the missing wind in the technology chart.
+In the owner's bulletin, show the daily rate of each machine on that world beside the weather. Show wind speed as a share of the maximum beside the turbine. Split a period when the wind changes even under the same sky. The forecast holds today's settings and room in store fixed. It belongs to the owner alone. The stock ledger names each machine. The planet statistics give the rate in cells, with no staff or efficiency to set. An artificial world explains the missing wind in the technology chart.
 
 ### 14.152 · Ammunition of the garrison (O4.25)
 

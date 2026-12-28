@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §10.94 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -179,7 +180,7 @@ export const codexEn = {
     daylight: (min: string, max: string, noon: string) =>
       `Each world has its own local time and gets sunlight for a fixed share of the game day, from ${min} to ${max}. Dawn and sunset are equally far from local noon at ${noon}. Even an artificial world has days and nights, though it has no weather.`,
     bulletin: (hours: number) =>
-      `Only the owner can read the forecast. On your world, check today’s and tomorrow’s dawn and sunset, the real time left until the next one and the hours of sun each day. Read the strip from left to right for the next ${hours} game hours. Gold marks daylight and blue stripes mark night. The list below gives the local time each change begins.`,
+      `Open the weather bulletin from your world or through a telescope on the chart. Only the owner sees production. Check today’s and tomorrow’s dawn and sunset, the real time left until the next one and the hours of sun each day. Read the strip from left to right for the next ${hours} game hours. Gold marks daylight and blue stripes mark night. The list below gives the local time each change begins.`,
     skyRules:
       'When you have a solar field or a wind turbine, each line also shows how many fuel cells it would make per day in those conditions. A new wind can change the rate under the same sky. The weather leaves other industries, flights and battles unchanged. After dark, what works is lit and what is stopped stays dark. If you reduce motion, the hour and the weather stay visible, without falling rain, passing clouds or lightning.',
     lead: `Your people live in three ages — children, actives and seniors — and only actives work. Humans and Vess age on a fixed schedule: children grow into workers, workers become seniors, seniors eventually die of old age. The pyramid is always visible in Planet stats, under Population. Population is counted in thousands: ${people(1, 'en')} stands for one thousand inhabitants.`,

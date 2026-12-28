@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.115 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
@@ -2965,7 +2966,7 @@ both are part of the shared package.
 - The local clock has a fixed shift. An independent draw gives the minutes from dawn to noon, between 10 and 90 % of half a game day [TUNE]. Sunset follows noon by the same number of minutes. Both arcs meet at the same speed, drawn independently for that world. A current direction alone gives no length. The globe uses that direction to turn the town towards its star.
 - Weather spells last four game hours with limits that move by up to 45 minutes. A spell is read from its number alone. The previous weather fades over the first hour of the present one. Heat haze needs daylight throughout that passage.
 - `GET /galaxy/sky` gives only the present picture for worlds in sight. Sight follows the chart, including direct shares, and covers the terrain of a local combat crew or a deployed garrison watching a battle. A saved report gives no current sight. An optional `bodyId` limits the reading to one world. The server chooses the instant. The hour travels in ten-minute steps, together with the present sun, parts of the sky, wind and ground. No seed, day length, future weather or time of change travels here.
-- `GET /planets/:id/weather` gives the owner the same reading, dawn, sunset, minutes of sun and a strip clipped to the coming game day. `mayReadBulletin` is the one decision for this reading, including the later telescope rule. A foreign, unowned or missing world gives the same refusal. Both readings are private and uncached.
+- `GET /planets/:id/weather` gives the owner the same reading, dawn, sunset, minutes of sun and a strip clipped to the coming game day. `mayReadBulletin` is the one decision for this reading, including telescope coverage (§14.160). A refusal is indistinguishable from a missing world. Both readings are private and uncached.
 - `lightning(id, instant, storm)` runs on real seconds, with one strike at most in five seconds.
 - The tables of frequencies, winds and grounds are [TUNE].
 
@@ -3016,7 +3017,7 @@ The machine was shared, so a difference below half a millisecond says nothing. T
 
 `sim/skyGeneration.ts` draws on that same private seed. For a world with an operating generator, the rebase supplies the present spell's steady wind and daily sunlight to `computeRates`. Each machine posts its own fuel cells before the colony takes its share. No crew or recipe enters that rate. The picture alone eases between winds. The next `sky_change` carries only the body id and falls on the first millisecond of the new spell, even under the same weather name. Like a stock edge it runs at the due instant, materialises the old rate, then replaces the pending edge under the world lock. A backlog follows every intervening spell in order. Pausing the last machine, sealing the world or losing the site removes the clock. Artificial worlds have no such clock.
 
-The owner receives a rate, daily average and upkeep equivalent with the planet detail. An installed machine adds its current sky, stop and comparison. Only the private weather bulletin carries the sequence of periods. Both routes require ownership, reject a mismatched viewer and forbid caching. The pure functions of `shared/src/skyPower.ts` also serve the hand, the ledger, the level comparison and the bulletin. The public projection never receives a seed, wind schedule or future output. Migration 145 describes the two designs and enforces the single plot of each kind.
+The owner receives a rate, daily average and upkeep equivalent with the planet detail. An installed machine adds its current sky, stop and comparison. Only the private weather bulletin carries the sequence of periods. Both routes require ownership for any machine reading, reject a mismatched viewer and forbid caching. The pure functions of `shared/src/skyPower.ts` also serve the hand, the ledger, the level comparison and the bulletin. The public projection never receives a seed, wind schedule or future output. Migration 145 describes the two designs and enforces the single plot of each kind.
 
 ## 14.150 — The tank of a trip under way (O2.52)
 
@@ -3222,3 +3223,22 @@ closed reading is never rebuilt from today's subject. Reading the journal
 is a private, uncached operation. The only live comparison for a closed
 entry is whether to suppress a duplicate mark. It grants no visibility,
 target, port, share, message or contact right.
+
+## 14.160 — Weather by telescope (O2.53)
+
+The chart and the direct request use the same visible bodies query. Each
+ground circle carries the level of its active instrument for weather only
+when staffed, running, intact enough to work and not abandoned. The ordinary
+service floor still gives sight with no crew. It cannot give a forecast.
+The existing radius includes the crew rate and the post bonus. A positive
+setting enables the reading without scaling the radius a second time.
+A live telescope share uses the same building. Hulls, direct world shares
+and titles contribute no instrument level.
+
+Take the highest such level among circles that actually cover each body.
+The chart sends only an indication to open or to explain the next level on
+another world's card. The weather route repeats the decision at request
+time in one statement with the sky source. Ownership also grants access.
+A refusal returns the missing world's 404. Only ownership allows a production
+snapshot. For all other readers the response ends at the ordinary sky
+projection in §14.146. There is no stored grant and no schema change.

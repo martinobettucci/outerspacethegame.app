@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §10.94 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -126,7 +127,7 @@ export const codexFr = {
     daylight: (min: string, max: string, noon: string) =>
       `Chaque monde a sa propre heure. Le soleil l’éclaire pendant une part fixe de la journée de jeu, de ${min} à ${max}. L’aube et le coucher du soleil sont à égale distance du midi local, à ${noon}. Même un monde artificiel connaît le jour et la nuit, sans météo.`,
     bulletin: (hours: number) =>
-      `Seul le propriétaire peut lire les prévisions. Sur votre monde, repérez l’aube et le coucher du soleil aujourd’hui et demain, le temps réel avant le prochain de ces événements et la durée du jour. Lisez la bande de gauche à droite pour les ${hours} prochaines heures de jeu. Le doré indique le jour et les rayures bleues la nuit. La liste en dessous donne l’heure locale de chaque changement.`,
+      `Ouvrez le bulletin météo depuis votre monde ou par télescope sur la carte. Seul le propriétaire voit la production. Repérez l’aube et le coucher du soleil aujourd’hui et demain, le temps réel avant le prochain de ces événements et la durée du jour. Lisez la bande de gauche à droite pour les ${hours} prochaines heures de jeu. Le doré indique le jour et les rayures bleues la nuit. La liste en dessous donne l’heure locale de chaque changement.`,
     skyRules:
       'Si vous avez un champ solaire ou une éolienne, chaque ligne donne aussi le nombre de piles que ce bâtiment produirait par jour dans ces conditions. Le vent peut changer sous un même ciel. La météo ne modifie ni les autres productions, ni les vols, ni les combats. À la nuit tombée, ce qui travaille est éclairé et ce qui est arrêté reste sombre. Si vous réduisez les animations, l’heure et la météo restent visibles, sans pluie qui tombe, nuages qui passent ni éclairs.',
     lead: `La population se répartit en trois âges. Les enfants deviennent actifs, les actifs deviennent seniors et les seniors finissent par mourir de vieillesse. Seuls les actifs travaillent. Chaque transition suit un calendrier fixe. Consultez la pyramide des âges dans Bilan planétaire, onglet Population. La population se compte en milliers\u00a0: ${people(1, 'fr')} représente mille habitants.`,

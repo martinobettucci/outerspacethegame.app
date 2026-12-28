@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
+/** @verifies docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.95, 14.145, 14.151 | docs/MANUAL_PLAN.md §10.125 */
 /** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 | docs/MANUAL_PLAN.md §10.125 */
 import { act, useState } from 'react';
@@ -8,6 +10,7 @@ import { HelpContext, type CodexTarget } from '../codex/help';
 import { skyLabels } from '../i18n/skyLabels';
 import { ACCOUNT_WATCH_MS, AppStateProvider, useAppState } from '../state';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
+import { ChartWeather } from './WeatherBulletin';
 import { SkyReading } from './SkyReading';
 import { latestSky, skyPollMs } from './three/sky/skyClock';
 import { useSkyFeed } from './useSkyFeed';
@@ -155,4 +158,57 @@ it('gives an abandoned world only the current weather and the key to its passage
   await screen.wait(skyPollMs(clock) * 2);
   expect(requests(current)).toBe(3);
   expect(requests(forecast)).toBe(0);
+});
+
+it('opens only by chart permission and closes on a refused poll in the current language', async () => {
+  let allowed = true;
+  const world = { ...planet, weatherAccess: 'open' as const };
+  screen = await mountScreen((lang) => (
+    <AppStateProvider><ChartWeather world={world} lang={lang} /></AppStateProvider>
+  ), ({ path }) => {
+    if (path === '/me') return { body: { player: { id: 'guest' }, timeScale: clock, planets: [] } };
+    if (path === forecast && allowed) return { body: weatherBulletin(source, Date.now(), clock) };
+    return undefined;
+  });
+  expect(requests(forecast)).toBe(0);
+  const button = screen.find('button', skyLabels.en.title);
+  await screen.press(button);
+  expect(screen.all('.sky-spells')).toHaveLength(1);
+  await key('Escape');
+  expect(screen.focused()).toBe(button);
+  await screen.press(button);
+  await screen.speak('fr');
+  allowed = false;
+  await screen.wait(skyPollMs(clock));
+  expect(screen.all('.sky-bulletin')).toHaveLength(0);
+  expect(screen.all('button')).toHaveLength(0);
+  expect(screen.find('status').textContent).toContain('bulletin');
+});
+
+it('explains level one, stays silent for plain sight and drops an open forecast on chart refresh', async () => {
+  let weatherAccess: 'open' | 'upgrade' | undefined;
+  screen = await mountScreen((lang) => (
+    <AppStateProvider><ChartWeather world={{ ...planet, weatherAccess }} lang={lang} /></AppStateProvider>
+  ), ({ path }) => {
+    if (path === '/me') return { body: { player: { id: 'guest' }, timeScale: clock, planets: [] } };
+    if (path === forecast) return { body: weatherBulletin(source, Date.now(), clock) };
+    return undefined;
+  });
+  expect(screen.all('button')).toHaveLength(0);
+  expect(screen.all('.gx-note')).toHaveLength(0);
+  weatherAccess = 'upgrade';
+  await screen.speak('fr');
+  expect(screen.find('.gx-note').textContent).toContain('niveau 2');
+  expect(screen.all('button')).toHaveLength(0);
+  expect(requests(forecast)).toBe(0);
+  weatherAccess = 'open';
+  await screen.speak('en');
+  await screen.press(screen.find('button', skyLabels.en.title));
+  expect(screen.all('.sky-spells')).toHaveLength(1);
+  weatherAccess = undefined;
+  await screen.speak('fr');
+  expect(screen.find('status').textContent).toBe(skyLabels.fr.lost);
+  expect(screen.all('.sky-bulletin')).toHaveLength(0);
+  await screen.wait(skyPollMs(clock));
+  expect(requests(forecast)).toBe(1);
 });

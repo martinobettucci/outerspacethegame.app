@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/COMBAT.md §15 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
@@ -12,6 +13,10 @@ export const PROBE_SCAN_PC = 60;
 export const SHIP_SCAN_PC = 20;
 /** Probe level that carries a telescope of the first level. */
 export const PROBE_TELESCOPE_LEVEL = 2;
+
+/** Forecasts require ground optics. An intelligence bonus cannot raise this level. */
+export const WEATHER_TELESCOPE_LEVEL = 2;
+export type ChartWeatherAccess = 'open' | 'upgrade';
 
 /** Sky of a world: its own horizon, plus its telescope at the rate of its crew. */
 export const telescopeRangePc = (level: number, rate = 1) => BASE_SKY_PC + TELESCOPE_SCOPE_PC_PER_LEVEL * level * rate;

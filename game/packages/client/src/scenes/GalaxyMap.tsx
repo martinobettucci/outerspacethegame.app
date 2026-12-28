@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
@@ -61,6 +62,7 @@ import {useVisitorStock} from '../watch/useVisitorStock';
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {NoxStation} from '../components/NoxStation'
 import {Collector} from '../components/Collector';
+import { ChartWeather } from './WeatherBulletin';
 import { FirstMineNotice } from '../components/FirstMineNotice';
 import { ConversionForecastPanel, junkIntake } from '../components/OutputForecast';
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
@@ -2493,6 +2495,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             <h2>{selected.name}</h2>
             <button type="button" className="chart-close" aria-label={legends.closeContact} onClick={closeContact}><X size={16}/></button>
           </header>
+          {!selected.owned && selected.bodyType === 'planet' &&
+            <ChartWeather key={selected.id} world={selected} lang={lang} />}
           {roster.length>0&&<section className="world-craft" aria-label={whereLabels[lang].craftHere} aria-busy={portPending}>
             {portPending?<p>{whereLabels[lang].reading}</p>
               :<CraftRoster groups={roster} lang={lang} codes={codes} onSelect={ship=>{

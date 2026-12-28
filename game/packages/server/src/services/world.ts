@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -24,6 +25,7 @@
 import { notices } from '../messages/catalogue.js';
 import {
   RADAR_STATUSES, PROBE_TELESCOPE_LEVEL, telescopeRangePc,
+  SERVICE_FLOOR, WEATHER_TELESCOPE_LEVEL, type ChartWeatherAccess,
   intelTierFromSources,
   starFieldRadiusPc,
   surveyIntelCap,
@@ -115,6 +117,13 @@ export const hullScopes = (owned: OwnerFilter, clock: 'now()' | '$8::timestamptz
           box(point($1::float8-${maxHullPc}, $7::float8-${maxHullPc}),
               point($1::float8+${maxHullPc}, $7::float8+${maxHullPc}))` : ''}`;
 
+// A service keeps some ordinary sight even with no hands. Check the crew
+// before the post bonus, which could otherwise lift an empty site above the floor.
+const weatherLevel = `CASE WHEN t.workforce > 0 AND t.run_pct > 0
+  AND t.abandoned_at IS NULL AND COALESCE(t.combat_hp,1) > 0
+  AND COALESCE((b.service_rates->>'telescope')::float8,1) > ${SERVICE_FLOOR}
+  THEN t.level ELSE 0 END`;
+
 /** Single sight footprint for planets, nearby hazards, wrecks and gates.
  * The sixth parameter excludes borrowed optics when licensing a report.
  * A direct world share is handled separately, it never projects a radius.
@@ -122,7 +131,7 @@ export const hullScopes = (owned: OwnerFilter, clock: 'now()' | '$8::timestamptz
  * @spec docs/BACKLOG.md#O1-65 | docs/COMBAT.md §15 | docs/DAT.md §14.92. */
 const sight = (owned: OwnerFilter) => `WITH scopes AS (
       SELECT b.x, b.y, $2::float + $3::float * COALESCE(max(t.level),0) * ${rateSql('b','telescope')} AS radius,
-             COALESCE(max(t.level),0) AS telescope_level
+             COALESCE(max(t.level),0) AS telescope_level, max(${weatherLevel}) AS weather_level
       FROM bodies b LEFT JOIN buildings t ON t.body_id=b.id
         AND t.key='telescope' AND t.status='active'
       WHERE b.owner_id ${owned}
@@ -130,12 +139,12 @@ const sight = (owned: OwnerFilter) => `WITH scopes AS (
         AND floor(b.y / ${width}) BETWEEN floor(($7::float8-${maxWorldPc})/${width}) AND floor(($7::float8+${maxWorldPc})/${width})` : ''}
       GROUP BY b.id
       UNION ALL
-      SELECT b.x,b.y,$2::float + $3::float * t.level * ${rateSql('b','telescope')},t.level
+      SELECT b.x,b.y,$2::float + $3::float * t.level * ${rateSql('b','telescope')},t.level,${weatherLevel}
         FROM active_planet_shares sh JOIN bodies b ON b.id=sh.body_id
         JOIN buildings t ON t.id=sh.telescope_id
        WHERE NOT $6::boolean AND sh.guest_id ${owned} AND sh.kind='telescope'
       UNION ALL
-      SELECT x,y,radius,telescope_level FROM (${hullScopes(owned)}) watch
+      SELECT x,y,radius,telescope_level,0 FROM (${hullScopes(owned)}) watch
     )`;
 export const sightScopes = sight('= $1');
 
@@ -168,7 +177,12 @@ export async function pointInSight(db: pg.Pool | pg.PoolClient, x: number, y: nu
   return !!rowCount;
 }
 
+export function mayReadBulletin(playerId: string, body?: { owner_id: string | null; weather_level?: number }): boolean {
+  return body?.owner_id === playerId || (body?.weather_level ?? 0) >= WEATHER_TELESCOPE_LEVEL;
+}
+
 export interface VisibleBody {
+  weatherAccess?: ChartWeatherAccess;
   id: string;
   bodyType: 'planet' | 'star' | 'black_hole';
   name: string;
@@ -198,8 +212,8 @@ export interface VisibleBody {
 }
 
 /** Same current sight for the chart and its skies. $7 optionally narrows it to a body. */
-export const visibleBodyIds = `${sightScopes}, visible AS (
-      SELECT found.id FROM scopes s CROSS JOIN LATERAL (
+export const visibleBodyIds = `${sightScopes}, coverage AS (
+      SELECT found.id, s.weather_level FROM scopes s CROSS JOIN LATERAL (
         SELECT b.id FROM bodies b WHERE
         floor(b.x / ${width}) BETWEEN floor((s.x-s.radius)/${width}) AND floor((s.x+s.radius)/${width})
         AND floor(b.y / ${width}) BETWEEN floor((s.y-s.radius)/${width}) AND floor((s.y+s.radius)/${width})
@@ -207,9 +221,11 @@ export const visibleBodyIds = `${sightScopes}, visible AS (
         AND ($7::uuid IS NULL OR b.id = $7)
         OFFSET 0
       ) found
-      UNION SELECT id FROM bodies WHERE owner_id=$1 AND ($7::uuid IS NULL OR id = $7)
-      UNION SELECT body_id FROM active_planet_shares
+      UNION ALL SELECT id, 0 FROM bodies WHERE owner_id=$1 AND ($7::uuid IS NULL OR id = $7)
+      UNION ALL SELECT body_id, 0 FROM active_planet_shares
         WHERE NOT $6::boolean AND guest_id=$1 AND kind='planet' AND ($7::uuid IS NULL OR body_id = $7)
+    ), visible AS (
+      SELECT id, max(weather_level) AS weather_level FROM coverage GROUP BY id
     )`;
 
 /**
@@ -227,7 +243,7 @@ export async function visibleBodies(
     ${visibleBodyIds}
     SELECT DISTINCT ON (b.id)
            b.id, b.body_type, b.name, b.x, b.y, b.size, b.climate, b.quality,
-           b.awaiting_founders,
+           b.awaiting_founders, v.weather_level,
            b.owner_id, p.display_name AS owner_name, b.is_starter,
            to_jsonb(banner) AS banner, direct.id IS NOT NULL AS shared,
            b.owner_id <> $1 AND NOT COALESCE(permit.banned,false)
@@ -261,6 +277,9 @@ export async function visibleBodies(
   return rows.map((r) => ({
     id: r.id,
     bodyType: r.body_type,
+    ...(r.body_type === 'planet' && r.climate && !r.annihilated && r.owner_id !== playerId && r.weather_level > 0
+      ? { weatherAccess: mayReadBulletin(playerId, r) ? 'open' as const : 'upgrade' as const }
+      : {}),
     name: r.name,
     x: r.x,
     y: r.y,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
 import { loadProductionSnapshot } from '../sim/rebase.js';
@@ -9,7 +10,7 @@ import {
   observedSky, weatherBulletin, worldSky, type Climate, type SkyObservation, type WeatherBulletin,
 } from '@atg/shared';
 import type { Config } from '../config.js';
-import { visibleBodyIds } from './world.js';
+import { mayReadBulletin, visibleBodyIds } from './world.js';
 
 export { skySeed } from '../sim/skyGeneration.js';
 
@@ -18,22 +19,22 @@ type Body = { id: string; owner_id: string | null; seed: string; climate: Climat
 const fields = `b.id, b.owner_id, b.seed, b.climate, b.config @> '{"artificial":true}' AS artificial`;
 const hasSky = `b.body_type='planet' AND b.climate IS NOT NULL AND b.config->>'annihilated' IS NULL`;
 
-/** The one decision for the private reading. O2.53 adds the telescope here. */
-export function mayReadBulletin(playerId: string, body: Pick<Body, 'owner_id'> | undefined): boolean {
-  return body?.owner_id === playerId;
-}
+export { mayReadBulletin };
 
 export async function bulletinFor(
   db: pg.Pool, playerId: string, bodyId: string, clock: SkyClock,
 ): Promise<WeatherBulletin | null> {
-  const { rows: [body] } = await db.query<Body & { equipped: boolean }>(
-    `SELECT ${fields}, EXISTS (SELECT FROM buildings g WHERE g.body_id=b.id AND g.key=ANY($2::text[])) AS equipped
-       FROM bodies b WHERE b.id=$1 AND ${hasSky}`, [bodyId, GENERATOR_KEYS],
+  const { rows: [body] } = await db.query<Body & { equipped: boolean; weather_level: number }>(
+    `${visibleBodyIds}
+     SELECT ${fields}, v.weather_level,
+            b.owner_id=$1 AND EXISTS (SELECT FROM buildings g WHERE g.body_id=b.id AND g.key=ANY($8::text[])) AS equipped
+       FROM visible v JOIN bodies b ON b.id=v.id WHERE b.id=$7 AND ${hasSky}`,
+    [playerId, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC, false, bodyId, GENERATOR_KEYS],
   );
   if (!body || !mayReadBulletin(playerId, body)) return null;
   const now = Date.now();
   const result = weatherBulletin(skySource(body, clock), now, clock.TIME_SCALE);
-  if (!body.equipped) return result;
+  if (body.owner_id !== playerId || !body.equipped) return result;
   const client = await db.connect();
   try {
     await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');

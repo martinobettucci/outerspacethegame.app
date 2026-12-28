@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.95, 14.145, 14.151 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
-import { SKY_DAY, skyLocalMinute, skyReadingHour, type SkyPicture, type SkyWeather } from '@atg/shared';
+import { WEATHER_TELESCOPE_LEVEL, SKY_DAY, skyLocalMinute, skyReadingHour, type SkyPicture, type SkyWeather } from '@atg/shared';
 
 type Labels = {
   weather: Record<SkyWeather | 'none', string>;
@@ -24,6 +25,8 @@ type Labels = {
   unavailable: string;
   retry: string;
   presentOnly: string;
+  lost: string;
+  upgrade: string;
   reading: (hour: string, weather: string) => string;
   explain: string;
 };
@@ -71,7 +74,9 @@ const en: Labels = {
   loading: 'Reading the sky…',
   unavailable: 'Forecast unavailable',
   retry: 'Try again',
-  presentOnly: 'Only the owner can read the forecast.',
+  presentOnly: 'For a forecast, check this world on the star chart.',
+  lost: 'The telescope can no longer read this weather bulletin.',
+  upgrade: `A level ${WEATHER_TELESCOPE_LEVEL} telescope shows the weather forecast here.`,
 };
 const fr: Labels = {
   weather: {
@@ -117,7 +122,9 @@ const fr: Labels = {
   loading: 'Lecture du ciel…',
   unavailable: 'Prévisions indisponibles',
   retry: 'Réessayer',
-  presentOnly: 'Seul le propriétaire peut lire les prévisions.',
+  presentOnly: 'Pour les prévisions, consultez ce monde sur la carte.',
+  lost: 'Le télescope ne peut plus lire ce bulletin météo.',
+  upgrade: `Un télescope de niveau ${WEATHER_TELESCOPE_LEVEL} donne ici les prévisions météo.`,
 };
 export const skyLabels = { en, fr };
 

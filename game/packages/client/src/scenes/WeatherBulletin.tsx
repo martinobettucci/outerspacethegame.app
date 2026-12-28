@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.95, 14.145, 14.151 | docs/DAT.md §14.146 | docs/MANUAL_PLAN.md §10.125 */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CloudSun, Moon, Sun, Sunrise, Sunset, Wind, X } from 'lucide-react';
 import { SKY_DAY, skyLocalMinute, type Daylight, type SkyPicture, type WeatherBulletin as Bulletin } from '@atg/shared';
-import { api, type Me } from '../api';
+import { api, type ApiError, type GalaxyBody, type Me } from '../api';
 import { SpellOutput } from '../components/GeneratorReadings';
 import { powerLabels } from '../i18n/powerLabels';
 import { HelpMark } from '../codex/help';
@@ -138,7 +139,9 @@ export function BulletinReading({ bulletin, scale, lang, elapsedMs }: {
 }
 
 type Receipt = { bulletin: Bulletin; received: number; account: Me };
-function OwnerReading({ id, account, scale, lang }: { id: string; account: Me; scale: number; lang: Lang }) {
+function LiveReading({ id, account, scale, lang, lost }: {
+  id: string; account: Me; scale: number; lang: Lang; lost?: () => void;
+}) {
   const [reading, set] = useState<Receipt | 'failed' | null>(null);
   const [attempt, retry] = useState(0);
   const now = useGameClock(), words = skyLabels[lang];
@@ -150,8 +153,11 @@ function OwnerReading({ id, account, scale, lang }: { id: string; account: Me; s
       try {
         const bulletin = await api.weather(account.player.id, id);
         if (!closed && !document.hidden) set(bulletin.id === id ? { bulletin, account, received: Date.now() } : 'failed');
-      } catch {
-        if (!closed) set('failed');
+      } catch (error) {
+        if (closed) return;
+        const status = (error as ApiError)?.status;
+        if (lost && (status === 404 || status === 403 || status === 401)) lost();
+        else set('failed');
       } finally {
         busy = false;
       }
@@ -168,7 +174,7 @@ function OwnerReading({ id, account, scale, lang }: { id: string; account: Me; s
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', visible);
     };
-  }, [id, account, scale, attempt]);
+  }, [id, account, scale, attempt, lost]);
   if (reading === 'failed') return (
     <div className="hw-block">
       <p role="status">{words.unavailable}</p>
@@ -181,7 +187,8 @@ function OwnerReading({ id, account, scale, lang }: { id: string; account: Me; s
   return <BulletinReading bulletin={reading.bulletin} scale={scale} lang={lang} elapsedMs={Math.max(0, now - reading.received)} />;
 }
 
-export function WeatherBulletin({ id, name, current, presentOnly, lang, scale, close }: {
+export function WeatherBulletin({ id, name, current, presentOnly, lang, scale, close, lost }: {
+  lost?: () => void;
   id: string; name?: string; current?: SkyPicture; presentOnly: boolean; lang: Lang; scale: number; close: () => void;
 }) {
   const dialog = useDialogFocus(close), words = skyLabels[lang];
@@ -207,9 +214,45 @@ export function WeatherBulletin({ id, name, current, presentOnly, lang, scale, c
               {current && <Present sky={current} lang={lang} />}
               <p>{words.presentOnly}</p>
             </>
-          ) : <OwnerReading key={me.player.id} account={me} id={id} lang={lang} scale={scale} />}
+          ) : <LiveReading lost={lost} key={me.player.id} account={me} id={id} lang={lang} scale={scale} />}
         </div>
       </div>
     </div>, document.body,
+  );
+}
+
+/** The card is keyed by world. A refused poll can beat the next chart refresh. */
+export function ChartWeather({ world, lang }: {
+  world: Pick<GalaxyBody, 'id' | 'name' | 'weatherAccess'>; lang: Lang;
+}) {
+  const { me } = useAppState();
+  const words = skyLabels[lang];
+  const [state, set] = useState<'closed' | 'open' | 'lost'>('closed');
+  const lost = useCallback(() => set('lost'), []);
+  const available = world.weatherAccess === 'open';
+  useEffect(() => {
+    set(previous => {
+      if (!available && previous === 'open') return 'lost';
+      if (available && previous === 'lost') return 'closed';
+      return previous;
+    });
+  }, [world, available]);
+  if (!me) return null;
+  return (
+    <>
+      {state === 'lost' && <p role="status" className="gx-note">{words.lost}</p>}
+      {world.weatherAccess === 'upgrade' && <p className="gx-note">{words.upgrade}</p>}
+      {available && state !== 'lost' && (
+        <button type="button" className="chart-key" aria-haspopup="dialog" aria-expanded={state === 'open'}
+          onClick={event => {
+            event.currentTarget.focus({ preventScroll: true });
+            set('open');
+          }}>
+          <CloudSun size={16} aria-hidden /> {words.title}
+        </button>
+      )}
+      {available && state === 'open' && <WeatherBulletin id={world.id} name={world.name}
+        presentOnly={false} lang={lang} scale={me.timeScale} close={() => set('closed')} lost={lost} />}
+    </>
   );
 }

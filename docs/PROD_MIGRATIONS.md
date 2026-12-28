@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # PROD_MIGRATIONS — contrat de déploiement (ATG)
@@ -191,8 +192,9 @@ inventaires et la file de travail lors d'un retour en arrière.
   supplémentaire. Au passage au calcul privé, l’heure locale et la météo des
   mondes existants peuvent changer une fois. Conserver ensuite `UNIVERSE_SEED`
   pour garder leurs heures, leur durée du jour et leur météo. Vérifier la
-  lecture du bulletin par le propriétaire et le refus identique pour un monde
-  étranger ou absent. Un retour arrière conjoint rétablit le calcul local et
+  lecture par le propriétaire et par un télescope de niveau 2 à portée
+  (O2.53). Vérifier que la production reste privée et qu’un refus après
+  retrait du partage est identique à celui d’un monde absent. Un retour arrière conjoint rétablit le calcul local et
   retire le bulletin.
 
 ## Services à déployer (au premier déploiement)

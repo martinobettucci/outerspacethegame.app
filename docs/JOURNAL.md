@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
@@ -11998,3 +11999,11 @@ serveur, 10 933 interface). Les cas en base passent à ×1 et ×3600, avec un es
 de panne sèche corrigé, qui lisait la dernière milliseconde de carburant. Les
 quatre vues du parcours passent et leurs images sont vues. Au téléphone, le texte
 du journal défile sous son introduction.
+
+## 2026-12-28 — O2.53 · Weather by telescope
+
+Keep a separate weather level on each existing circle. A probe can carry
+optics and a crewless service keeps some sight, so ordinary intelligence
+would overgrant access. Use the same chart intersections for every direct
+request. Leave all production readings with the owner, even on a world
+covered by a shared telescope. Database and played proofs are pending.

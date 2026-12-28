@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
+/** @verifies docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.125 */
 /** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
+import { mountScreen } from '../testkit/liveScreen';
 import { GENERATOR_CELLS, SOLAR_HOURS, SKY_DAY, UNIT_UPKEEP_CELLS_PER_DAY } from '@atg/shared';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
@@ -29,4 +32,24 @@ it.each(['en', 'fr'] as const)('teaches the weather key with the live figures in
   for (const n of [...GENERATOR_CELLS, SOLAR_HOURS, UNIT_UPKEEP_CELLS_PER_DAY])
     expect(power).toContain(n.toLocaleString(lang));
   expect(power).toContain(lang === 'fr' ? 'raffinerie' : 'refinery');
+});
+
+it.each(['en', 'fr'] as const)('explains the forecast on the chart and at the telescope in %s', async lang => {
+  const reading = lang === 'fr' ? /niveau 2[^.]*bulletin météo/i : /level 2[^.]*weather bulletin/i;
+  const Chart = CODEX_SECTIONS.find(page => page.id === 'discovery')!.Body;
+  const Guide = CODEX_SECTIONS.find(page => page.id === 'buildings')!.Body;
+  const render = (Body: typeof Guide) =>
+    renderToStaticMarkup(<BookLanguage lang={lang}><Body planetId={null} lang={lang} /></BookLanguage>);
+  expect(render(Chart)).toMatch(reading);
+  expect(render(Guide)).not.toMatch(reading);
+  const screen = await mountScreen(
+    <BookLanguage lang={lang}><Guide planetId="home" lang={lang} /></BookLanguage>,
+    ({ path }) => path === '/planets/home'
+      ? { body: { id: 'home', tech: { available: ['telescope'] }, buildings: [] } } : undefined, lang,
+  );
+  try {
+    expect(screen.all('li').some(row => reading.test(row.textContent ?? ''))).toBe(true);
+  } finally {
+    await screen.close();
+  }
 });

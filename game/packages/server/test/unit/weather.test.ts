@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
+/** @verifies docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/DAT.md §14.146 */
 /** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
 import type pg from 'pg';
 import { describe, expect, it, vi } from 'vitest';
-import { observedSky, worldSky } from '@atg/shared';
+import { observedSky, weatherBulletin, worldSky } from '@atg/shared';
 import { bulletinFor, mayReadBulletin, presentSkies, skySeed } from '../../src/services/weather.js';
 
 const row = { id: 'public', owner_id: 'owner', seed: 'stored-world', climate: 'cold', artificial: false } as const;
@@ -28,6 +30,20 @@ describe('access to the sky of a world', () => {
     const bulletin = await bulletinFor(database(row), 'owner', row.id, clock);
     expect(bulletin?.spells.at(-1)?.toMinute).toBe(1440);
     expect(JSON.stringify(bulletin)).not.toContain(row.seed);
+  });
+
+  it.each([0, 1, 2, 3])('uses only the covered weather level %i and never reads a foreign installation', async (level) => {
+    const body = { ...row, weather_level: level, equipped: true };
+    expect(mayReadBulletin('observer', body)).toBe(level >= 2);
+    for (const owner_id of ['owner', null]) {
+      const result = await bulletinFor(database({ ...body, owner_id }), 'observer', row.id, clock);
+      if (level < 2) expect(result).toBeNull();
+      else {
+        const seed = skySeed(clock.UNIVERSE_SEED, row.seed);
+        expect(result).toEqual(weatherBulletin({ ...row, seed }, result!.atMs, clock.TIME_SCALE));
+        expect(result).not.toHaveProperty('power');
+      }
+    }
   });
 
   it('projects only the current frame at the server clock, at both speeds', async () => {

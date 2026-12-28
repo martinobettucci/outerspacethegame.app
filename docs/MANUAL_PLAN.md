@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
@@ -1045,7 +1046,7 @@ chapter says that the key opens the unlock. Never list the accessories.
 
 ## 10.125 — The hour and the weather of a world (O1.95, O1.99)
 
-Population chapter, both languages, a heading « Hour and weather of a world » / « Heure et météo d’un monde », opened by the help key in the weather bulletin. The hour in the header opens that window. Read the present weather and wind, today’s and tomorrow’s dawn and sunset, the real time to the next crossing, the hours of sun and the strip of night, daylight and weather for the coming game day. An artificial world has no weather. Only the owner sees the forecast. One clock for everybody and an hour of its own for each world. Explain the fixed share of daylight and noon halfway between dawn and sunset. Figures come from the shared sky rules. The same sky for every captain who looks at it. The climate decides what can come, the character of the world how often. Sun and weather affect the two fuel cell buildings. Flight, combat and the other buildings keep their rules. No list of the weathers of a climate that the captain has not met, and no word about the speed of the clock.
+Population chapter, both languages, a heading « Hour and weather of a world » / « Heure et météo d’un monde », opened by the help key in the weather bulletin. The hour in the header opens that window. Read the present weather and wind, today’s and tomorrow’s dawn and sunset, the real time to the next crossing, the hours of sun and the strip of night, daylight and weather for the coming game day. An artificial world has no weather. The owner and telescope observers (§10.141) see the forecast. Only the owner sees production. One clock for everybody and an hour of its own for each world. Explain the fixed share of daylight and noon halfway between dawn and sunset. Figures come from the shared sky rules. The same sky for every captain who looks at it. The climate decides what can come, the character of the world how often. Sun and weather affect the two fuel cell buildings. Flight, combat and the other buildings keep their rules. No list of the weathers of a climate that the captain has not met, and no word about the speed of the clock.
 
 ### 10.125.1 — A few fuel cells from the sky (O5.30, O5.31)
 
@@ -1137,3 +1138,11 @@ marks cannot be hailed or used to plot a course, and how to see the place
 again. A second visit replaces the reading. Storage and a cradle suspend
 the watch. A sale passes the book on. Loss, including an empty tank, takes
 the book with the probe. Read opacity from the shared rule.
+
+## 10.141 — Weather on the chart (O2.53)
+
+In Discovery and the telescope guide, explain how to open the weather bulletin
+on a world in range. Give the minimum level from the shared rule. Explain
+staff, shared instruments, loss of coverage and the difference between
+seeing the sky and reading production. Teach the same limit in the weather
+passage, without naming any destination.
