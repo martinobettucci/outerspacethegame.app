@@ -150,6 +150,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await closePanel();
         await expect.poll(async () => (await places(page)).some(p =>
           p.id === ids[2] && (active ? p.power > 0 : p.power === 0))).toBe(true);
+        // Opening a panel from the keyboard steps the camera back. Listen at the pit.
+        await approach(page, ids[2]!, press);
         const map = await hear(tag + '-plot');
         expect(map.sources.some(v => v.id === ids[2])).toBe(active);
         expect(map.sources.some(v => v.id.startsWith(ids[2]! + '.'))).toBe(active);
