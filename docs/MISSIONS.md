@@ -28,7 +28,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/machine-sounds-u/MISSION.md` | `machine-sounds` (O1.90 et O1.91, un son propre à chaque machine en mouvement, base : la mine et la ferme pas encore publiées, 015ba442) | livrée le 28/12, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/phone-fit-u/MISSION.md` | `phone-fit` (O6.90, sept défauts du registre : largeur au téléphone, aide, étape du chantier, premier cadrage, munitions, noms de moteur, décimales) | livrée le 28/12, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/store-moves-u/MISSION.md` | `store-moves` (O1.91, O1.94, trois bâtiments suivants : habitations, dépôt en vrac et entrepôt en mouvement, trois niveaux visibles) | lancée le 28/12 à 08:06 |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/storm-level-u/MISSION.md` | `storm-level` (O1.96, pluie et vent d’orage 3 dB au-dessus d’un jour calme, choix du responsable) | lancée le 28/12 |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/storm-level-u/MISSION.md` | `storm-level` (O1.96, pluie et vent d’orage 3 dB au-dessus d’un jour calme, choix du responsable) | livrée, retouchée, dans la version jointe, à publier |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/engine-words-u/MISSION.md` | `engine-words` (O6.90, moteurs nommés en mots dans les statistiques, les chantiers et le journal de sonde) | lancée le 28/12 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
