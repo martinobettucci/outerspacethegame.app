@@ -2553,7 +2553,7 @@ or the class under way, always with the number trained out of the number to trai
 
 Owner feedback, 2026-12-27: the target key of the ship panel goes on and off with no visible effect. The chart follows a craft from the moment it is chosen, and a craft crosses the screen in hours. Nothing moves when the key is pressed, and its meaning is only in a tooltip.
 
-- **Words.** The key shows its icon and a word: « Follow » when the chart is free, « Following » when it is held. The same in French, « Suivre » and « Suivi ». Its spoken name stays « Track ship ».
+- **Words.** The key shows its icon and a word: « Follow » when the chart is free, « Following » when it is held. The same in French, « Suivre » and « Suivi ». Its spoken name begins with the visible word, « Follow ship » or « Following ship », « Suivre le vaisseau » or « Suivi du vaisseau », so that voice control finds the key.
 - **Each press is seen.** On: the chart glides to the craft and a ring closes on it once. Off: the ring opens once and fades. With reduced motion, the ring appears and disappears without moving.
 - **One short sentence on the chart**, for a few seconds and read aloud: « The chart follows Probe » or « The chart stays here ». Dragging the chart stops the following: the same sentence says it.
 - **The craft is really in sight.** The chart is centred on the part that the panel leaves free, not on a point hidden behind it.

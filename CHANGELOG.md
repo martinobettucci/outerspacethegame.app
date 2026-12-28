@@ -40,6 +40,8 @@
 
 ## [Non publié]
 
+- La commande vocale trouve la touche de suivi d’un vaisseau par le mot affiché, « Suivre » ou « Suivi » (O1.98).
+
 - Dans les cinq usines, on entend le métal couler, la scie mordre le cristal et la presse frapper. À la station de pompage, on distingue le râteau, le jet d’eau et le volant de vanne.
 
 - La fonderie, la raffinerie, l’extracteur de cristaux, l’usine de piles et l’atelier travaillent sous vos yeux. Ouvrez Machines pour suivre le métal, le cristal, les piles ou la pièce de votre commande. Chaque niveau ajoute une machine.
