@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** Technical camera check on the development deck. A stopped motor is
@@ -47,6 +49,8 @@ test('Waterworks keep the fitted parts and the held frame through the six camera
     await key('Machinery').click();
     await expect(canvas).toHaveAccessibleName(waterPlant.en.machine);
     await key(waterPlant.en.key).click();
+    await expect(key(waterPlant.en.feed[0])).toHaveCount(1);
+    await expect(key(waterPlant.en.filter[0])).toHaveCount(1);
     await expect(key(waterPlant.en.second[0])).toHaveCount(level >= 2 ? 1 : 0);
     await expect(key(waterPlant.en.meter[0])).toHaveCount(level >= 3 ? 1 : 0);
     await expect(key(waterPlant.en.bend[0])).toHaveCount(0);

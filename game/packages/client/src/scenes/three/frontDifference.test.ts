@@ -1,26 +1,35 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
 import { expect, it } from 'vitest';
 import { buildStructure } from './colonyModels';
-import { disposeTree } from './atelier';
+import { Atelier, disposeTree, paint } from './atelier';
 import { compareShapes } from './frontDifference';
 import { mechanismFor } from './worksite/site';
 import { equipment } from './worksite/equipment';
 import { dockMachine } from './worksite/mount';
+import { ALL_BUILDING_KEYS, GENERIC_MINE, type BuildingKey } from '@atg/shared';
+import { frontCases, sectionKeys } from './frontCases';
+import { machine, placed, titleOf } from './productionCases';
 
-for (const key of ['residential', 'depot', 'warehouse'] as const) {
-  it.each([1, 2, 3])('opens the inside of ' + key + ' L%i instead of repeating the plot', async level => {
-    const plot = buildStructure(key, level);
-    const make = await equipment[mechanismFor({ key, recipe: null })]();
-    const actor = make(17, undefined, level);
-    const berth = dockMachine(actor);
-    try {
-      const match = compareShapes(plot, berth);
-      console.info(key, level, 'common', match.common.toFixed(4), 'silhouette', match.silhouette.toFixed(4));
-      expect(match.copy, JSON.stringify(match)).toBe(false);
-    } finally { disposeTree(plot); actor.dispose(); }
-  }, 15_000);
+for (const level of [1, 2, 3]) {
+  const buildings = frontCases(level);
+  it('covers the entire catalogue at level ' + level, () => {
+    expect(new Set(buildings.map(b => b.key))).toEqual(new Set(ALL_BUILDING_KEYS));
+  });
+  for (const b of buildings) {
+    const name = b.key + ' L' + titleOf(b);
+    it('opens the inside of ' + name + ' without repeating the plot', async () => {
+      const plot = placed(b), actor = await machine(b, 17);
+      try {
+        const match = compareShapes(plot, dockMachine(actor));
+        console.info(name, 'common', match.common.toFixed(4), 'silhouette', match.silhouette.toFixed(4), 'assembly', match.assembly);
+        expect(match.copy, name + ' ' + JSON.stringify(match)).toBe(false);
+      } finally { disposeTree(plot); actor.dispose(); }
+    }, 15_000);
+  }
 }
 
 it('rejects a translated, scaled, rotated and relabelled building with a different finish', () => {
@@ -93,18 +102,68 @@ it('recognises a remeshed long object turned between the sampled directions', ()
   } finally { disposeTree(part); disposeTree(other); }
 });
 
+it('reserves each inspection factory for its own building across the whole catalogue', async () => {
+  const identities = new Map<unknown, Set<BuildingKey>>();
+  const catalog = frontCases(3);
+  for (const b of catalog) {
+    const make = await equipment[mechanismFor(b)]();
+    const keys = identities.get(make) ?? new Set<BuildingKey>();
+    identities.set(make, keys.add(b.key));
+  }
+  for (const [factory, keys] of identities) if ([...keys].some(k => sectionKeys.has(k)))
+    expect(keys.size, String(factory) + '/' + [...keys].join()).toBe(1);
+});
+
 it.each([1,2,3])('does not lend the same machinery to two sites at L%i', async level => {
   const fronts = [];
+  const plans: [BuildingKey, string | null][] = [
+    ['residential', null], ['depot', null], ['warehouse', null], ['waterworks', 'heavy_water'],
+    ['mine', 'extract:ore'], ['mine', 'extract:deuterium'], ['farm', 'food_1'],
+    ['solar_field', null], ['wind_turbine', null],
+  ];
+  if (level === GENERIC_MINE.level) plans.push(['mine', GENERIC_MINE.recipe]);
   try {
-    for (const key of ['residential','depot','warehouse'] as const) {
-      const make = await equipment[mechanismFor({ key,recipe:null })]();
-      const actor = make(37,undefined,level);
+    for (const [key, recipe] of plans) {
+      const make = await equipment[mechanismFor({ key, recipe })]();
+      const actor = make(37, undefined, level, 'temperate', recipe);
       const here = dockMachine(actor);
-      fronts.push({actor,here});
-      for (const { here: past } of fronts.slice(0,-1)) {
+      fronts.push({ actor, here, key });
+      for (const { here: past, key: other } of fronts.slice(0, -1)) {
+        if (key === other) continue;
         const match = compareShapes(past,here);
-        expect(match.copy,JSON.stringify(match)).toBe(false);
+        expect.soft(match.copy, key + '/' + other + ' ' + JSON.stringify(match)).toBe(false);
       }
     }
   } finally { for (const {actor} of fronts) actor.dispose(); }
-},15_000);
+}, 60_000);
+
+it('finds a transplanted bank inside different cases, but allows unrelated layouts of the same stock', () => {
+  function bank(inside: boolean, rearrange = false) {
+    const a = new Atelier(12, 3.8);
+    a.mark('parts', () => {
+      for (let i = 0; i < 32; i++) {
+        const x = .105 * (i % 8) - .37, y = .09 * Math.floor(i / 8);
+        a.box(paint.brass, [x, y + (rearrange ? i % 3 * .13 : 0), .1], [.03 + .001 * i, .056, .022]);
+      }
+      for (let i = 0; i < 64; i++) {
+        if (inside) a.box(paint.steel, [.01 * i, .51, 0], [.008, .62, .05]);
+        else a.drum(paint.slate, [0, .003 * i, -.1], .23, .003);
+      }
+    });
+    const model = a.finish('bank');
+    if (inside) {
+      model.scale.setScalar(.451);
+      model.rotation.y = 1.332;
+      model.position.set(1.3, .72, -3);
+    }
+    return model;
+  }
+  const plot = bank(false), copy = bank(true), different = bank(true, true);
+  try {
+    const match = compareShapes(plot, copy);
+    expect(match.common).toBeLessThan(.5);
+    expect(match.silhouette).toBeLessThan(.8);
+    expect(match.assembly && match.copy).toBe(true);
+    expect(compareShapes(plot, different).copy).toBe(false);
+  } finally { disposeTree(plot); disposeTree(copy); disposeTree(different); }
+});

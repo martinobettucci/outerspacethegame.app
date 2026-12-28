@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -121,9 +123,11 @@ function radius(part: Part, centre: Vector3) {
 /** An entire piston fits in the polygonal bore, including the lateral
  * play of the pin. Find the inner support of every projected triangle. */
 function inBore(a: Body, ring: Body) {
-  if (a.sweep?.kind !== 'travel') return false;
-  const centre = ring.rest.getCenter(new Vector3());
-  const r = radius(a.part, centre) + Math.max(Math.abs(a.sweep.low[0]), Math.abs(a.sweep.high[0]));
+  const s = a.sweep;
+  if (!s || (s.kind !== 'travel' && !(s.kind === 'turn' && Math.abs(s.axis[1]) === 1))) return false;
+  const centre = s.kind === 'turn' ? new Vector3(...s.pivot) : ring.rest.getCenter(new Vector3());
+  const play = s.kind === 'travel' ? Math.max(Math.abs(s.low[0]), Math.abs(s.high[0])) : 0;
+  const r = radius(a.part, centre) + play;
   const pts = vertices(ring.part);
   for (let i = 0; i < pts.length; i += 9) {
     let x = 0, z = 0;
@@ -152,7 +156,7 @@ function clear(a: Body, b: Body) {
   const left = a.part.name, right = b.part.name;
   if (left === 'bridge' && right === 'probe') {
     // The rod travels with the carriage. Cancel their common X displacement.
-    return a.rest.max.x < b.rest.min.x || a.rest.min.x > b.rest.max.x;
+    return a.rest.max.x <= b.rest.min.x + epsilon || a.rest.min.x >= b.rest.max.x - epsilon;
   }
   if (right === 'water' && (left === 'bridge' || left === 'probe')) {
     const depth = left === 'probe' ? .005 : .002;
@@ -161,6 +165,7 @@ function clear(a: Body, b: Body) {
       a.box.min.z >= b.box.min.z && a.box.max.z <= b.box.max.z;
   }
   if (left.startsWith('fan-') && right === left.replace('fan-', 'boss-')) return bladeClearance(a, b);
+  if (left.startsWith('fan-') && right === left.replace('fan-', 'lip-')) return inBore(a, b);
   if (left.startsWith('piston-') && right.startsWith('gland-')) return inBore(a, b);
   if (left.startsWith('sail-') && right === 'sail-pin') {
     const pin = b.rest.getCenter(new Vector3());
@@ -226,6 +231,18 @@ function bearings(bodies: Body[], faults: Set<string>) {
   if (Math.abs(Math.min(...probe.map(b => b.rest.min.y)) - water - .025) > epsilon ||
       Math.abs(Math.min(...probe.map(b => b.box.min.y)) - water + .005) > epsilon)
     faults.add('probe stroke');
+  // At maximum dip the moving rod must remain between the guides.
+  const rod = probe.reduce((a, b) => a.rest.max.y > b.rest.max.y ? a : b);
+  const mid = rod.rest.getCenter(new Vector3());
+  const fullDip = rod.rest.max.y + (rod.sweep?.kind === 'travel' ? rod.sweep.low[1] : 0);
+  const supported = (across: 'x' | 'z', along: 'x' | 'z') =>
+    [-1, 1].every(s => bridge.some(v => {
+      const centre = v.rest.getCenter(new Vector3());
+      return (centre[across] - mid[across]) * s > 0 && Math.abs(centre[across] - mid[across]) <= .012 &&
+        v.rest.min[along] < mid[along] && v.rest.max[along] > mid[along] &&
+        v.rest.min.y < fullDip && v.rest.max.y >= rod.rest.max.y - epsilon;
+    }));
+  if (rod.sweep?.kind !== 'travel' || !(supported('x', 'z') || supported('z', 'x'))) faults.add('unsupported probe');
   for (const index of [0, 1]) {
     const blades = named('fan-' + index), backing = named('backing-' + index)[0]!;
     const core = backing.rest.getCenter(new Vector3());

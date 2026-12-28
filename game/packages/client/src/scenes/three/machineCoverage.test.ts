@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 import { expect, it } from 'vitest';
@@ -23,6 +25,7 @@ function names(model: Object3D) {
 // Exhaustive names from the mounted sweeps, including the open cases of
 // the second pad. A new joint must join a known drive or have a reason.
 const silent = {
+  operator: 'The operator at the controls keeps still. There is no footfall.',
   wind: 'A passive sail or vane bends in the wind already heard from the sky.',
   gauge: 'Pressure moves the liquid or needle in silence. Hear its pump or line.',
   leaves: 'The crop bends in the air of the glasshouse. It has no motor.',
@@ -31,6 +34,7 @@ type Sound = PartSound | RoomHit | keyof typeof silent;
 const truck: [RegExp, Sound][] = [[/^truck\/(chassis|axle-?[\d.]+|charge)$/, 'tyres']];
 const match: Record<string, [RegExp, Sound][]> = {
   pitHoist: [
+    [/^face\/worker$/, 'operator'], [/^jaw\/(mate|chips)$/, 'crusher'],
     ...truck,
     [/^(winch\/(drum|sheave|fall)|lift\/(skip|rock))$/, 'cable'],
     [/^((drill|collector)\/(bit|dust\d)|flow-collector\/-[\d.]+)$/, 'drill'],
@@ -40,6 +44,7 @@ const match: Record<string, [RegExp, Sound][]> = {
     [/^(hopper|split)\/stream$/, 'tip'],
   ],
   ionWell: [
+    [/^coupler\/worker$/, 'operator'],
     ...truck,
     [/^(compressor|cooler)\/piston$/, 'compressor'],
     [/^(compressor|cooler)\/fan$/, 'fan'],
@@ -50,8 +55,9 @@ const match: Record<string, [RegExp, Sound][]> = {
     [/^coupler\/hose$/, 'slide'],
     [/^coupler\/nozzle$/, 'coupling'],
   ],
-  traceSeparator: [[/^(bins\/stream\d+|head|outlet)$/, 'separator']],
+  traceSeparator: [[/^(bins\/stream\d+|head(\/rotor)?|outlet)$/, 'separator']],
   glassOrchard: [
+    [/^gutter\/worker$/, 'operator'],
     [/^shutter\/door$/, 'shutter'], [/^shutter\/tray$/, 'tray'],
     [/^(vent|nursery)\/flap$/, 'vent'],
     [/^flow-tanks\/-[\d.]+$/, 'dose'],
@@ -64,6 +70,7 @@ const match: Record<string, [RegExp, Sound][]> = {
     [/^tap--?[\d.]+$/, 'tap'], [/^bridge$/, 'sampler'], [/^probe$/, 'dip'],
     [/^(meter|flow-(draw|outlet|meter))$/, 'draw'], [/^nozzle$/, 'coupling'],
     [/^operator$/, 'tread'], [/^flow-return-(up|down)$/, 'return'],
+    [/^feed\/worker$/, 'operator'], [/^flow-pump-1-0$/, 'pump'],
     [/^(pump-[01]|(flow-pump|piston)-[01]--?1)$/, 'pump'],
     [/^(sight--?[\d.]+|pressure)$/, 'gauge'],
     [/^(sail-[\d.]+|vane-\d-\d)$/, 'wind'],

@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -12,10 +14,10 @@ import { GENERIC_MINE, type FoodId } from '@atg/shared';
 import { visits } from '../../client/studies/yard/plantTargets';
 import { mineWords, siteName } from '../../client/src/i18n/genericMine';
 import { productionParts, productionTools } from '../../client/src/i18n/productionTools';
-import { waterPlant } from '../../client/src/i18n/waterPlant';
 import { button } from './channelSteps';
 import { places } from './earGauge';
 import { approach, plantFilm } from './plantFilm';
+import { sectionPictures, selectPart } from './sectionPictures';
 import { LANGUAGES, VIEWS } from './views';
 import { wheelTo } from './wheelTo';
 
@@ -26,18 +28,18 @@ const running = (active: boolean) => active ? 'on' : 'off';
 for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
   test(`From rock to truck and bed to tray · ${size} ${lang}`, async ({}, info) => {
     test.setTimeout(1_000_000);
-    const fr = lang === 'fr', words = productionTools[lang], actions = waterPlant[lang];
+    const fr = lang === 'fr', words = productionTools[lang];
     await plantFilm(info, 'production', size, lang, options, async page => {
       await expect.poll(async () => (await places(page)).filter(p => p.clip === 'farm' && p.power > 0).length).toBe(6);
       await expect.poll(async () => (await places(page)).filter(p => p.clip === 'mine' && p.power > 0).length).toBe(7);
-    }, async ({ page, press, picture, hear, recorded, out, panel, monitor, marker, openPlot, closePanel, back, fits, inspectSite }) => {
+    }, async ({ page, press, picture, hear, recorded, out, panel, monitor, marker, openPlot, closePanel, back, inspectSite }) => {
       const field = (plot: number) => visits[plot]!.recipe.startsWith('food_');
       const open = async (plot: number) => {
         const { level, recipe } = visits[plot]!;
         const label = siteName(lang, { key: field(plot) ? 'farm' : 'mine', recipe, works: null });
         await openPlot(plot, new RegExp(' — ' + label + ' ' + marker(level) + '$', 'i'));
       };
-      const focus = async (plot: number, tag: string, active = true, preserves = true) => {
+      const openMachinery = async (plot: number, tag: string, active = true, preserves = true) => {
         const { level, recipe } = visits[plot]!;
         const automatic = recipe === GENERIC_MINE.recipe, farm = field(plot);
         const canvas = await inspectSite(level, active, tag);
@@ -87,8 +89,9 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         const { level, recipe, finger: [x,y,touch], list } = visit;
         const tag = '04-plot-' + (plot+1);
         await open(plot);
-        const { canvas, id } = await focus(plot, tag, plot !== 10);
+        const { canvas, id } = await openMachinery(plot, tag, plot !== 10);
         ids.push(id);
+        await sectionPictures(monitor, press, info, tag + '-L' + level, lang);
         const glass = (await canvas.boundingBox())!;
         const position = { x: glass.width / 2 + x * glass.height, y: (.5 + y) * glass.height };
         if (size === 'phone') await canvas.tap({ position });
@@ -96,19 +99,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(monitor.getByRole('status')).toContainText(words[touch][1]);
         await picture(tag + '-touched');
         await press(monitor.locator('.work-tool button'));
-        await press(button(monitor, actions.key));
-        const keys = monitor.locator('.work-tools-list');
-        await fits(keys);
         const fitted = productionParts(field(plot) ? 'farm' : 'mine', level, recipe, foods.slice(0, level));
-        await expect(keys.getByRole('button')).toHaveText(fitted.map(part => words[part][0]));
-        if (size === 'phone') await press(button(keys, words[list][0]));
-        else {
-          for (let n = 0; n <= fitted.indexOf(list); n++) await page.keyboard.press('Tab');
-          await expect(button(keys, words[list][0])).toBeFocused();
-          await page.keyboard.press('Enter');
-        }
-        await expect(monitor.getByRole('status')).toContainText(words[list][1]);
-        await fits(monitor.locator('.work-tool'));
+        await selectPart(monitor, press, size, lang, fitted.map(part => words[part][0]), words[list]);
         await picture(tag + '-chosen');
         await press(monitor.locator('.work-tool button'));
         // Record a full handoff even for the short teams on this starter.
@@ -159,7 +151,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         expect(map.sources.some(v => v.id === ids[2])).toBe(active);
         expect(map.sources.some(v => v.id.startsWith(ids[2]! + '.'))).toBe(active);
         await open(2);
-        expect((await focus(2, tag, active)).id).toBe(ids[2]);
+        expect((await openMachinery(2, tag, active)).id).toBe(ids[2]);
         await back();
       }
       await closePanel();
@@ -188,7 +180,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         expect(map.sources.some(v => v.id.startsWith(farm + '.food_2.'))).toBe(active);
         expect(heard).toEqual(foods.filter(f => active || f !== 'food_2').map(f => farm + '.' + f));
         await open(9);
-        const { id } = await focus(9, tag, true, active);
+        const { id } = await openMachinery(9, tag, true, active);
         expect(id).toBe(farm);
         if (!active) {
           const beside = await hear(tag + '-beside-live-trays', 60_000);

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/MOVEMENTS.md §02 */
@@ -12,7 +14,8 @@ import { mechanismFor, mechanismLabels } from '../../src/scenes/three/worksite/s
 import { WorkshopMonitor } from '../../src/components/WorkshopMonitor';
 import { startMotion } from '../../src/access/motionChoice';
 import { siteName } from '../../src/i18n/genericMine';
-import { specimen, yardModels, type Ground } from './specimen';
+import { yardModels, type Ground } from './specimen';
+import { sectionScene, study, type Choice } from './sectionScenes';
 import { serviceScene } from './serviceTargets';
 import './yard.css';
 
@@ -21,10 +24,11 @@ const fr = query.get('lang') === 'fr',
   lang = fr ? 'fr' : 'en';
 const word = (en: string, label: string) => (fr ? label : en);
 function Yard() {
-  const scene = serviceScene(query.get('scene'));
+  const scene = serviceScene(query.get('scene')), section = sectionScene(query.get('scene'));
   const [biome, climate] = useState<Ground>('temperate');
-  const [level, grade] = useState(scene?.level ?? 2);
-  const [choice, choose] = useState(() => scene && yardModels(level,biome).find(m => m.key === scene.key));
+  const [level, grade] = useState(scene?.level ?? section?.level ?? 2);
+  const [choice, choose] = useState<Choice | undefined>(() =>
+    section?.choice ?? (scene && yardModels(level, biome).find(m => m.key === scene.key)));
   const [load, duty] = useState(1);
   const list = yardModels(level, biome);
   const plate = (design: string) => '/generated/models/' + design + '-' + level + '.webp';
@@ -93,7 +97,7 @@ function Yard() {
       {choice && (
         <WorkshopMonitor
           lang={lang}
-          site={specimen(choice.key, biome, choice.recipe, level, load)}
+          site={study(choice, biome, level, load)}
           sampleControl={
             <button type="button" className="work-sample" onClick={() => duty(load > 0 ? 0 : 1)}>
               {load > 0

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.151.1 | docs/MANUAL_PLAN.md §10.125.1 */
 import { percentSign, type Language, type PowerStop } from '@atg/shared';
@@ -66,6 +67,6 @@ const fr: typeof en = {
 export const powerLabels = { en, fr };
 
 export const powerMachines = {
-  sunTracker: ['Sun trackers', 'Panneaux orientables'],
-  windRotor: ['Wind rotors', 'Rotor et pales'],
+  sunTracker: ['Inverter hall', 'Salle des onduleurs'],
+  windRotor: ['Nacelle drive', 'Transmission de la nacelle'],
 } as const;

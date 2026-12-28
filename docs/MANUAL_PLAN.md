@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
+<!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -1281,3 +1282,14 @@ effect on every food line. The first hand restores the bell. Distinguish
 the ordinary trace mine from the generic mine and the two generators.
 Keep service and military rates separate, and explain what happens to
 stock, orders and the workshops of a Crusader. Read figures from shared.
+
+## 10.153 — See inside the machine (O1.105)
+
+From the building inspection open Machinery. Explain that the building at the back is the one on the map. In front, follow the product through the open equipment. Touch a part or choose it by name in Parts. Give the same instructions in English and French.
+
+- Water follows a filter and a rocking pump. Identify the two feeds, the return for heavy water, the second pump and the meter.
+- In the pit follow the rock from the drill to the rolls. In the well follow the neck of the selected gas to compression, cooling and the bottle. The automatic separator has a receiver for each material.
+- On the farm follow the roots or the culture vessels and the tray of each food. The nursery and the high dosing plant remain visible even with one food.
+- Open the solar inverter or the transmission of the wind turbine. Explain what moves with the sky and how the output reaches the cells. Night parks the solar tracker while the field can keep supplying cells.
+
+The mechanism illustrates the work. Read the actual stock and output in their panels. Explain the effect of holding the view and how to recognise an idle line. Read any game figures from the shared rules.

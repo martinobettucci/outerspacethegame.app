@@ -1,0 +1,24 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+import { ALL_BUILDING_KEYS, CRYSTAL_RESOURCES, recipesForBuilding } from '@atg/shared';
+import { specimen } from '../../../studies/yard/specimen';
+import { productionCases } from './productionCases';
+
+export const sectionKeys = new Set(['waterworks', 'mine', 'farm', 'solar_field', 'wind_turbine']);
+
+/** Resolve deposit products as at a live site. A farm can fit fewer lines
+ * than its level allows. The order controls which bay each food occupies. */
+export function frontCases(level: number) {
+  const cases = productionCases(level);
+  for (const key of ALL_BUILDING_KEYS) {
+    if (key === 'mine' || key === 'farm') continue;
+    const products = key === 'crystal_extractor'
+      ? CRYSTAL_RESOURCES.map(id => 'extract:' + id)
+      : recipesForBuilding(key).map(r => r.id);
+    for (const recipe of products.length ? products : [null])
+      cases.push(specimen(key, 'temperate', recipe, level, 1).building);
+  }
+  return cases;
+}
+
+export const sections = (level: number) => frontCases(level).filter(b => sectionKeys.has(b.key));

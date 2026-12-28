@@ -1,0 +1,104 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+import { Group, Mesh, MeshBasicMaterial, type Object3D } from 'three';
+import type { SkyPicture } from '@atg/shared';
+import type { PlanetBuilding, PlanetDetail } from '../../api';
+import { BuildingDrives } from './architecture/buildingDrive';
+import { machineSweeps } from './architecture/motionPlan';
+import { disposeTree } from './atelier';
+import { compareShapes } from './frontDifference';
+import { partsOf } from './jointSkin';
+import { machine, placed } from './productionCases';
+import { productionClearance } from './productionCheck';
+import { seedOf } from './seedOf';
+import { siteActivity } from './siteActivity';
+import { siteLamps } from './sky/siteLamps';
+import { utilitySignals } from './surfaceSignals';
+import { waterClearance } from './waterCheck';
+import { monitorMix } from './worksite/microphone';
+import { WorkLens } from './worksite/workLens';
+import { dockMachine, machineDrive } from './worksite/mount';
+import { equipped, mechanismFor, readWorksite } from './worksite/site';
+
+function positions(model: Object3D, prefix = '') {
+  const values: number[] = [];
+  // The tracker, rotor and distributor turn as groups. Other drives move corners
+  // inside welded batches. Observe each at its actual point of motion.
+  if (!prefix) model.traverse(o => {
+    if (!(o.name === 'pivot' && o.userData.poweredPlant) && o.name !== 'sun-table' && o.name !== 'wheel') return;
+    o.updateWorldMatrix(true, false);
+    values.push(...o.matrixWorld.elements);
+  });
+  for (const part of partsOf(model)) if (part.mobile && part.name.startsWith(prefix)) {
+    const xyz = part.geometry.getAttribute('position').array;
+    for (let i = 3 * part.first; i < 3 * (part.first + part.count); i++) values.push(xyz[i]!);
+  }
+  if (!values.length || !values.every(Number.isFinite)) throw Error('Missing or invalid working vertices');
+  return values;
+}
+
+const moved = (before: number[], after: number[]) =>
+  before.length !== after.length || before.some((n, i) => n !== after[i]);
+
+function lit(model: Object3D) {
+  const lamp = model.getObjectByName('lamps');
+  if (!(lamp instanceof Mesh && lamp.material instanceof MeshBasicMaterial)) throw Error('Missing working lights');
+  return lamp.material.color.r > 0;
+}
+
+/** Feed a saved planet and its actual sky to the inspection. Take the
+ * drive twice per frame, as on a map with the site camera open. Read the
+ * fitted meshes, changes of vertex position and the two lamp circuits. */
+export async function sectionReading(world: PlanetDetail, b: PlanetBuilding, scale: number, sky: SkyPicture) {
+  const motors = new BuildingDrives(world.id);
+  motors.reconcile(world.buildings, world.tiles);
+  const site = readWorksite(world, b, scale, motors);
+  const motor = motors.get(b.id), load = siteActivity(b, world).load;
+  const actor = await machine(b, seedOf(b.id), site.climate);
+  const rear = placed(b, site.climate), front = dockMachine(actor), yard = new Group();
+  try {
+    const match = compareShapes(rear, front);
+    const base = machineSweeps(actor.group) ? actor.group : actor.group.children[0]!;
+    const faults = b.key === 'waterworks' ? waterClearance(base, true) : productionClearance(base);
+    const step = machineDrive(actor, yard), rearStep = utilitySignals(rear, b, load > 0), lamps = siteLamps(rear);
+    const draw = (t: number, hold = false) => {
+      const reading = motor?.sample(t, load, hold, b);
+      rearStep(t, sky, hold, reading?.activity ?? load, reading);
+      lamps(Math.max(0, -sky.sun.height), reading?.activity ?? load);
+      const frame = site.drives?.get(b.id)?.sample(t, site.load, hold, b);
+      step(t, frame?.activity ?? site.load, hold, b, sky, frame);
+    };
+    const picture = () => ({
+      front: positions(front), rear: positions(rear),
+      rows: b.lines?.map(({ recipe }) => ({
+        front: positions(front, recipe + '/'), rear: positions(rear, recipe + '/'),
+      })),
+    });
+    for (let k = 0; k <= 10; k++) draw(k / 10);
+    const pose = picture();
+    draw(1.133);
+    const next = picture();
+    draw(1.266, true);
+    const held = picture();
+    const lens = new WorkLens(.92, .8);
+    lens.select('machine');
+    lens.resize(900, 600);
+    const mix = monitorMix(site, lens, world.serverNowMs, motor);
+    const live = mix.points.filter(v => v.power > 0);
+    const lines = b.lines?.map(({ recipe }, i) => ({
+      food: recipe,
+      working: moved(pose.rows![i]!.front, next.rows![i]!.front),
+      mapWorking: moved(pose.rows![i]!.rear, next.rows![i]!.rear),
+      voiced: live.some(v => v.id === b.id + '.' + recipe),
+    }));
+    return {
+      key: b.key, level: b.level, recipe: b.recipe, foods: b.lines?.map(l => l.recipe),
+      mechanism: mechanismFor(b), equipped: equipped(site, world.serverNowMs), match, faults,
+      load, inspection: site.load, shaft: motor?.activity ?? site.load,
+      working: moved(pose.front, next.front), mapWorking: moved(pose.rear, next.rear),
+      held: !moved(next.front, held.front), mapHeld: !moved(next.rear, held.rear),
+      voiced: live.some(v => v.clip === b.key), lines,
+      mapLights: lit(rear), machineLights: lit(front),
+    };
+  } finally { disposeTree(rear); actor.dispose(); }
+}

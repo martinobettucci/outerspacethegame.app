@@ -1,5 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
+import type { Object3D } from 'three';
+import { partsOf } from './jointSkin';
+import { separatorY, separatorZ } from './machinery/sectionBearings';
 import { BASIC_RESOURCES, GENERIC_MINE, type FoodId } from '@atg/shared';
 import { specimen } from '../../../studies/yard/specimen';
 import type { PlanetBuilding } from '../../api';
@@ -36,4 +41,21 @@ export const placed = (b: PlanetBuilding, climate = 'temperate') =>
   buildStructure(b.key, b.level, climate, b.status, b.recipe, undefined, cropsOf(b));
 export async function machine(b: PlanetBuilding, seed = 0, climate = 'temperate') {
   return (await equipment[mechanismFor(b)]())(seed, cropsOf(b), b.level, climate, b.recipe);
+}
+
+/** Measure the angle from the rendered vertices of the drum, including
+ * both its ports and its teeth. This catches a stopped skin too. */
+export function separatorTurn(root: Object3D) {
+  let cross = 0, dot = 0;
+  for (const part of partsOf(root)) if (part.name === 'head/rotor') {
+    const pos = part.geometry.getAttribute('position'), rest = part.rest!;
+    for (let i = 0; i < part.count; i++) {
+      const y = rest[3 * i + 1]! - separatorY, z = rest[3 * i + 2]! - separatorZ;
+      const v = pos.getY(i + part.first) - separatorY, w = pos.getZ(i + part.first) - separatorZ;
+      cross += y * w - z * v;
+      dot += y * v + z * w;
+    }
+  }
+  if (!(cross || dot)) throw new Error('missing drum');
+  return Math.atan2(cross, dot);
 }

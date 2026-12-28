@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -40,6 +41,7 @@ import {
 } from '../planetRelief';
 import { utilitySignals } from '../surfaceSignals';
 import { dayShare } from '../sky/skyLook';
+import { studySky } from '../architecture/skyDrive';
 import { skyNow } from '../sky/skyClock';
 import { siteLamps } from '../sky/siteLamps';
 import { SurfaceLibrary } from '../surfaces';
@@ -84,6 +86,7 @@ export async function inspectWorksite(
   const seed = seedOf(b.id);
   const create = await equipment[mechanismFor(b)]();
   if (stop.aborted) return;
+  const generator = isGenerator(b.key);
   const motor = hasDrive(b.key)
     ? site.drives?.get(b.id) ?? new BuildingDrive(seed / 4294967296) : undefined;
   const renderer = createRenderer({
@@ -307,8 +310,9 @@ export async function inspectWorksite(
     let cover = 0, elapsed = 0;
     actor = create(seed, cropsOf(b), b.level, climate, plantRecipe(b));
     berth = dockMachine(actor);
-    actor.tick(0, site.load, initial.reduced, site.worldId && actor.group.userData.skyMachine
-      ? skyNow({ id: site.worldId, climate, artificial: orbital }, initial.reduced) : undefined, motor);
+    // Size the generator in its service position. The first steering
+    // step belongs to both pads, after the surfaces are ready.
+    actor.tick(0, site.load, initial.reduced || generator, undefined, motor);
     berth.visible = equipped(site, gameNow());
     const top = machineTop(berth);
     camera = new WorkLens(height, top);
@@ -320,7 +324,7 @@ export async function inspectWorksite(
     if (platform) scene.add(platform.root);
     const yard = serviceYard(climate);
     const drive = machineDrive(actor, yard);
-    const yardLights = motor ? siteLamps(yard, true) : undefined;
+    const yardLights = motor || generator ? siteLamps(yard, true) : undefined;
     scene.add(yard, berth);
     picture = new Picture(
       renderer,
@@ -352,13 +356,14 @@ export async function inspectWorksite(
       invalidate();
     }
     render = () => {
-      const still = frame.reduced || (motor !== undefined && frame.still),
+      const still = frame.reduced || ((motor !== undefined || generator) && frame.still),
         load = motor?.activity ?? frame.site.load;
       const rig = camera.rig;
       if (!frame.still || first || still) {
         if (!motor) actor!.serve?.(cropsOf(frame.site.building) ?? []);
         const weather = frame.site.worldId && (lamps || actor!.group.userData.skyMachine)
-          ? skyNow({ id: frame.site.worldId, climate, artificial: orbital }, still) : undefined;
+          ? skyNow({ id: frame.site.worldId, climate, artificial: orbital }, still)
+          : generator ? studySky(seconds) : undefined;
         drive(seconds, load, still, frame.site.building, weather, motor);
         turnPage(still ? gameNow() : heldTime, Math.min(0.1, seconds - elapsed), still);
         elapsed = seconds;
@@ -378,7 +383,7 @@ export async function inspectWorksite(
       sea?.update(seconds, rig.camera, sun);
       picture!.draw(scene, rig.camera, exposure);
     };
-    if (motor && initial.selectPart) {
+    if ((motor || generator) && initial.selectPart) {
       canvas.addEventListener('pointerdown', begin);
       canvas.addEventListener('pointermove', drag);
       canvas.addEventListener('pointerup', pick);

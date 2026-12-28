@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import { describe, expect, it } from 'vitest';
@@ -153,4 +155,21 @@ it('keeps the delivery tube inside the overhead sleeve and both boots over the w
     for (let i = rail.first; i < rail.first + rail.count; i++) steps.setY(i, steps.getY(i) - .002);
     expect(waterClearance(model, false).some(issue => issue.includes('sole support'))).toBe(true);
   } finally { disposeTree(model); }
+});
+
+it('detects an inward bend of the new circular guard and a short filter rail', () => {
+  const actor = createWaterStation(12, undefined, 3, 'hot', 'water');
+  try {
+    const model = actor.group.getObjectByName('water-cutaway')!;
+    const parts = partsOf(model);
+    expect(waterClearance(model, true)).toEqual([]);
+    const guard = parts.filter(p => p.name === 'lip-0').sort((a, b) => b.count - a.count)[0]!;
+    const points = guard.geometry.getAttribute('position');
+    for (let i = guard.first; i < guard.first + guard.count; i++) points.setX(i, points.getX(i) - .012);
+    expect(waterClearance(model, true).some(f => f.includes('fan-0') && f.includes('lip-0'))).toBe(true);
+    const rail = parts.find(p => p.name === 'rail')!;
+    const track = rail.geometry.getAttribute('position');
+    for (let i = rail.first; i < rail.first + rail.count; i++) track.setX(i, track.getX(i) + .08);
+    expect(waterClearance(model, true).some(f => f.includes('unsupported shoe'))).toBe(true);
+  } finally { actor.dispose(); }
 });

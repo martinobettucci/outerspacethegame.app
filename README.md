@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
+<!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -489,6 +490,28 @@ This checks saved switches, rates, crew, an exhausted deposit and a change of
 food. The client tests `productionClearance.test.ts` and `productionPick.test.ts`
 exercise real volumes and parts without a browser. `mixedCost.test.ts` measures
 forty plots under the same conditions as the water sample.
+
+For the machinery in section (O1.105), keep the `-pair`, `-section` and
+`-side-cut` pictures in the water, mine and sky power visits above. They
+hold one stroke through all three angles. Check the level and the fitted
+goods beside the map building. Read the part selected in the picture and
+the one selected by name. Check the braked generators too.
+
+The separate service check uses a fresh local proof database per row at
+each of `TIME_SCALE=1` and `TIME_SCALE=3600`. Keep the same speed during
+preparation and the test. From `game/` run
+`pnpm --filter @atg/e2e exec playwright test --config playwright.sections.ts --grep "water sections"`
+with the matching selection below. It checks the real models against the
+saved planet, its sky, lamps, motion, sound sources and clearances. It
+stops and restarts the fitted processes and switches off the middle food
+alone while the other two keep working. Keep the attached
+`sections-*.json` readings. The test uses no browser fixture.
+
+| Selection after `--grep` | Fresh local preparation |
+| --- | --- |
+| `"water sections"` | Migrate, seed and apply `proof/waterMoves.sql` |
+| `"mine sections"` | Migrate, seed and apply `proof/mineMoves.sql` |
+| `"power sections"` | Prepare the `weather power` career with its three equipped worlds |
 
 For the homes, depot and warehouse (O1.91 and O1.94), use the same local
 proof setup. Seed a fresh migrated `atg_dev_proof_*` database and apply

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
+/** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import { describe, expect, it } from 'vitest';
@@ -13,7 +15,9 @@ import { equipment } from './worksite/equipment';
 import { deckY, dockMachine, equipmentBounds, machineTop, rigX } from './worksite/mount';
 import { WorkLens } from './worksite/workLens';
 import { mechanismFor } from './worksite/site';
-import { waterPartAt } from './worksite/waterPick';
+import { waterName, waterPartAt } from './worksite/waterPick';
+import { waterParts } from '../../i18n/waterPlant';
+import { accessible } from './pickFaces';
 
 const sample = (seconds: number, pressure = 1, phase = 0) => ({ seconds, pressure, phase, activity: pressure, engaged: Number(pressure > 0) });
 describe('Water on a complete cycle', () => {
@@ -118,11 +122,12 @@ it('picks the real faces of the moving and fixed equipment after docking, withou
         new Vector3(rigX + .88 * x, deckY + .88 * y, 1), new Vector3(0, 0, -1)));
       expect(pick(-.144, .37)).toBe('pump');
       expect(pick(-.349, .37)).toBe('second');
-      expect(pick(.075, .279)).toBe('meter');
-      expect(pick(-.078, .22)).toBe('pump'); // The piston hides this leg of the return.
-      expect(pick(-.036, .353)).toBe('bend');
+      expect(pick(.265, .616)).toBe('meter');
+      expect(pick(-.083, .22)).toBe('pump'); // The piston hides the filter behind it.
+      expect(pick(-.006, .379)).toBe('bend');
       expect(pick(.29, .147)).toBe('fans');
-      expect(pick(waterCycle(sample(t), 3).bridge, .66)).toBe('bridge');
+      expect(pick(-.16 + .64 * waterCycle(sample(t), 3).bridge, .667)).toBe('bridge');
+      expect(pick(-.198, .435)).toBe('filter');
       expect(pick(.3, .04)).toBeUndefined();
     }
   } finally { actuator.dispose(); }
@@ -197,6 +202,28 @@ it('plants one boot throughout each stride and keeps the jacket rigid while the 
     expect(crew.every(p => box(p).getSize(new Vector3()).length() === 0)).toBe(true);
   } finally { disposeTree(plot); }
 });
+
+it('reaches every listed water part on a phone and a wide screen for both feeds', async () => {
+  for (const recipe of ['water', 'heavy_water']) for (const level of [1, 2, 3]) {
+    const actor = (await equipment.waterStation())(1, undefined, level, 'temperate', recipe);
+    const berth = dockMachine(actor);
+    try {
+      const expected = waterParts(level, recipe).sort();
+      const tags = new Map<string, string>();
+      for (const { name } of partsOf(berth)) {
+        const part = waterName(name);
+        if (part) tags.set(name, part);
+      }
+      expect([...new Set(tags.values())].sort()).toEqual(expected);
+      for (const t of [0, 7.5, 19.5]) {
+        actor.tick(t, 1, false, undefined, sample(t));
+        berth.updateMatrixWorld(true);
+        expect(accessible(berth, tags, expected.length)).toEqual(expected);
+        expect(accessible(berth, tags, expected.length, 1218, 644)).toEqual(expected);
+      }
+    } finally { actor.dispose(); }
+  }
+}, 30_000);
 
 it('offers the right cooling head under a fingertip in the opening machinery view', async () => {
   for (const level of [1, 2, 3]) for (const recipe of ['water', 'heavy_water']) {

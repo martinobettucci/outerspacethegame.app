@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
@@ -18,11 +19,15 @@ Two views count:
 | own | the variant has its own shape in the code, not yet judged on pictures |
 | seen | own shape, judged on pictures side by side, with its animation |
 
-The states below come from reading the code. The mine, farm, homes and stores await a new side-by-side review. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
+The states below come from reading the code. The waterworks, mine, farm, solar field, turbine, homes and stores await side-by-side review in the game. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
 
 ## Buildings: 31 types, three levels, 93 variants
 
-The large view shows the building behind its working machine. Sun trackers have two, four or six panels. Wind rotors have three, four or five blades. Both follow the same sky as their building. The generic mine has its own separator at level 3, and its speed follows actual output. The site camera study offers it on natural ground at that level. Water has a pump, then its partner, then a meter and extra sample. Its return bend identifies heavy water in both views. The pit adds a second delivery and drilling plant. Wells differ by neck, column and cooling equipment. The open farm shows each food, the nursery and the high dosing plant. Inside the homes the plant room serves the kitchen by lift, stair and risers. The sleeping floor adds a laundry and the common room adds heat recovery. The bulk section exposes a screw, vat and gas receiver, then a screen and a high circulation plant. The warehouse aisle feeds a stacker from the sorting belt, then fits a press and a cold room. Their exteriors on the other pad keep their own silhouettes and fittings. Remaining machines keep one shape at all three levels and several buildings share one. Their speed follows the output.
+The large view keeps the map building at the back. The open machine shows the work hidden from the map. A level keeps the earlier stages. In front of the waterworks the filter feeds a beam pump. A second pump and then a meter join it. The feed vessels and return distinguish heavy water. In a pit the seam and the skip feed open rolls, a second delivery lane and then a second drilling station. A well has a single inlet, a fork or a return, then an open cold column and a second stage of compression. The automatic separator fits only the generic mine at level 3 on natural ground. Its horizontal drum feeds individual bins and bottles. The farm exposes roots or culture vats, a tray per fitted food, then a nursery and raised dosing tanks.
+
+The map keeps the solar leaves and the wind blades. Inside the solar field the tracking gears, electrical panel and cell rack serve an inverter bank, then a second bank and raised distribution bars. The turbine opens along its yaw ring, gearbox, brake and generator. It gains a cooling circuit, then a power converter. Both use the sky of the placed building.
+
+Inside the homes the plant room serves the kitchen by lift, stair and risers. The sleeping floor adds a laundry and the common room adds heat recovery. The bulk section exposes a screw, vat and gas receiver, then a screen and a high circulation plant. The warehouse aisle feeds a stacker from the sorting belt, then fits a press and a cold room. Their exteriors on the other pad keep their own silhouettes and fittings. Remaining machines keep one shape at all three levels and several buildings share one. Their speed follows the output.
 
 | Building | Recipes that must differ | Placed, L1 to L3 | Machine of the large view | Shared with | Machine, L1 | Machine, L2 | Machine, L3 |
 |---|---|---|---|---|---|---|---|
@@ -30,9 +35,9 @@ The large view shows the building behind its working machine. Sun trackers have 
 | probe pad | — | own | Probe cradle | — | own | to do | to do |
 | depot | — | own | Bulk storage gallery | — | own | own | own |
 | warehouse | — | own | Automated aisle | — | own | own | own |
-| mine | each mined resource and the generic mine at L3 | own | Pit hoist and haulage, gas traps or automatic sorter | — | own | own | own |
-| farm | staple rations, preserved food, cultured meals: one crop each, one to three at once by level | own | Hydroponic beds, one tray per fitted food | — | own | own | own |
-| waterworks | water, heavy water | own | Pump and sampler, second pump, meter and extra sample | — | own | own | own |
+| mine | each mined resource and the generic mine at L3 | own | Underground haulage and rolls, cut gas column or sorting drum | — | own | own | own |
+| farm | staple rations, preserved food, cultured meals: one crop each, one to three at once by level | own | Roots and vats, one tray per fitted food | — | own | own | own |
+| waterworks | water, heavy water | own | Filter and beam pump, opposed pump, meter and extra sample | — | own | own | own |
 | smelter | light steel, heavy steel | own | Pressure vessels | refinery | shared | to do | to do |
 | crystal extractor | each crystal | own | Crushing line | — | own | to do | to do |
 | refinery | fuel cells from Ignis crystal, fuel cells from Glace crystal, fuel cells from Virid crystal, fuel cells from Nox crystal | own | Pressure vessels | smelter | shared | to do | to do |
@@ -55,8 +60,10 @@ The large view shows the building behind its working machine. Sun trackers have 
 | stargate yard | — | own | Gantry crane | shipyard | shared | to do | to do |
 | terraformer | — | own | Air intake | — | own | to do | to do |
 | artificial planet yard | — | own | Solar collectors | — | own | to do | to do |
-| solar field | — | own | Sun trackers | — | own | own | own |
-| wind turbine | — | own | Wind rotors | — | own | own | own |
+| solar field | — | own | Inverter hall | — | own | own | own |
+| wind turbine | — | own | Nacelle drive | — | own | own | own |
+
+**Map and machine check (O1.105).** The [comparison](MOVEMENTS.md#the-front-machines) covers 190 pairs over all 31 buildings, including recipes, levels and ordered combinations of foods. All 76 pairs in these five buildings clear the copy check (water 6, mine 37, farm 27, solar 3, wind 3). Other failures among the 114 pairs of the other 26 buildings are **none**. Reuse between different buildings in the Shared with column is a separate issue. The geometry result leaves the picture rating at **own** until the played review.
 
 ## Hulls: nine, with their slots
 

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -6,10 +7,11 @@ import { X } from 'lucide-react';
 import type { PlanetBuilding } from '../api';
 import { cropsOf } from '../scenes/three/crops';
 import { plantRecipe } from '../scenes/three/siteActivity';
+import { generatorParts, generatorTools, type GeneratorPart } from '../i18n/generatorTools';
 import { serviceParts, serviceTools, type ServicePart } from '../i18n/serviceTools';
 import { productionParts, productionTools, type MachinePart, type ProductionPart } from '../i18n/productionTools';
 import type { Language } from '../i18n/terms';
-import { waterPlant, type WaterPart } from '../i18n/waterPlant';
+import { waterParts, waterPlant, type WaterPart } from '../i18n/waterPlant';
 
 interface Choice<P extends MachinePart = MachinePart> {
   lang: Language;
@@ -22,6 +24,9 @@ export function MachineTools({ building, lang, choose, selected }: Choice & { bu
   const recipe = plantRecipe(building);
   if (key === 'waterworks')
     return <WaterTools lang={lang} level={level} recipe={recipe} selected={selected} choose={choose} />;
+  const generator = generatorParts(key, level);
+  if (generator) return <PartList<GeneratorPart> lang={lang} selected={selected} choose={choose}
+    words={generatorTools[lang]} parts={generator} />;
   const fitted = serviceParts(key, level);
   if (fitted) return <PartList<ServicePart> lang={lang} selected={selected} choose={choose}
     words={serviceTools[lang]} parts={fitted} />;
@@ -34,11 +39,7 @@ export function MachineTools({ building, lang, choose, selected }: Choice & { bu
 export function WaterTools({ lang, level, recipe, selected, choose }:
     Choice<WaterPart> & { level: number; recipe: string | null }) {
   const words = waterPlant[lang];
-  const parts: WaterPart[] = ['feed', 'pump'];
-  if (level >= 2) parts.push('second');
-  parts.push('fans', 'bridge');
-  if (level >= 3) parts.push('meter');
-  if (recipe === 'heavy_water') parts.push('bend');
+  const parts = waterParts(level, recipe);
   return <PartList lang={lang} selected={selected} choose={choose} words={words} parts={parts} />;
 }
 

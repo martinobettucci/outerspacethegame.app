@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/SCHEMA.md §157 | docs/DESIGN_SYSTEM_APP.md §14.175 -->
+<!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
@@ -12583,3 +12584,9 @@ The full campaign remains.
 its `pnpm` function found itself instead of the program and never fell back to
 corepack. The game stayed closed from 12:57 to 13:00. The script now looks for
 a program only. The restart that followed had no `pnpm` on its path.
+
+## 2026-12-28 · The work behind the casing (O1.105)
+
+The rear pad already answers what stands on the plot. A smaller exterior on the other pad leaves the inside invisible. Open each front on the plane of a transfer, where a player can follow an input through a moving part to its product. Keep the existing drive and place the sounds at the exposed tools. Keep the generic conversion at its sole permitted level. The controls reject all 76 original pairs of the five buildings. The seven open machines pass at all 76 fittings. The other 114 pairs have no repeated exterior. The same recipe keeps its earlier equipment at all 44 upgrades. At the maximum the open machine uses 19,404 colour triangles and six draws. Across cases the median of the update medians rises from 37.2 to 47.4 µs on the development host. See [measurements and controls](MOVEMENTS.md#assembly-and-cost-tune).
+
+The local checks include the two pads, tapped faces, contact faults, a separate stop for the middle food and the first frame after a sunset during a hold. The service runs at both speeds, played visits, review of pictures and sound, and timing on a phone remain with coordination.
