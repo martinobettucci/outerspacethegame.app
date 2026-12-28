@@ -4479,6 +4479,12 @@ most. An agreement never is: the captain must read the new offers first.
 The card of the meeting says who already sits at the table. It reads this with
 the two sides, without another statement.
 
+**Cost.** On the development host, a table of 2×64 ships and 2×200 lines reads
+in 29 statements and 181 to 223 ms, for 180 kB sent. The second agreement takes
+53 statements and 320 to 392 ms. A table of one ship on each side takes 28 and 53
+statements, 43 to 64 ms and 80 to 114 ms. The number of statements does not grow
+with the ships or the lines.
+
 **Compromises.** Goods are not reserved, so a captain can still use them;
 the check at the second agreement protects both sides. People from several
 worlds go to the hulls by a fixed order, largest group first: a rare mix of
