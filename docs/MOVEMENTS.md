@@ -1,8 +1,9 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/DAT.md §14.165 -->
 # What moves when a building works
 
 O1.91 · Study for review · [Rule](DESIGN_SYSTEM_APP.md#14143--what-works-moves-and-is-heard-o190-to-o193) · [Levels](VARIANTS.md) · [Rooms](INTERIORS.md)
 
-**Scope.** The entries marked **Today** describe the working parts and the clips that play with them. Every instruction, job for a person, path, change, limit and timing below is a **proposal [TUNE]** unless marked as existing. The first 29 motion plans await review and implementation. Sheets 30 and 31 describe the two drives in service and await picture and sound review. No picture or sound is certified here. Inspection means the large model with a machine in front. A visit inside is a separate view.
+**Scope.** The entries marked **Today** describe the working parts and the clips that play with them. Every instruction, job for a person, path, change, limit and timing below is a **proposal [TUNE]** unless marked as existing. Sheets 01, 30 and 31 describe working drives and await picture and sound review. Sheets 02–29 await review and implementation. No picture or sound is certified here. Inspection means the large model with a machine in front. A visit inside is a separate view.
 
 [Sheet index and counts](#coverage) · [Inspection equipment](#the-front-machines) · [Cost for 40 sites](#forty-buildings-in-view) · [Clearance checks](#acceptance-evidence-to-collect)
 
@@ -16,19 +17,21 @@ O1.91 · Study for review · [Rule](DESIGN_SYSTEM_APP.md#14143--what-works-moves
 
 ## One drive for both views
 
-**Today.** `colonyModels.ts:88–96,138–181` routes the generic mine to its circular separator, the three gas recipes to a well, the other extractions to the pit and foods to the farm. `architecture/index.ts` gives three designs a separate rotor. The generic mine adds its own in `architecture/genericMine.ts`. `architecture/skyDrive.ts` controls the solar table and the yaw, pitch and rotation of the turbine in both views. `Atelier.part` and `finish` weld by finish within a kit (`atelier.ts:109–130,169–179,299–320`). Other tools in the placed architecture are fixed in the body. The separate yard, exhaust and project effects are listed below. `surfaceSignals.ts` uses a building offset and a yes/no gate for the three common rotors. The generators keep their angles while stopped. The colony passes a live load to the lamps and a boolean to the utility signals (`surfaceRuntime.ts:363–413,435–455,495–510`). Inspection rebuilds the house and ticks a separate machine (`worksite/workStage.ts:65–68,193–232,298–314`). The house signature includes the level for every building. The front machine uses it for the two generators (`worksite/site.ts`).
+**Water.** `architecture/buildingDrive.ts` holds the activity rule, clock and brake. It shares the visible clock with `architecture/skyDrive.ts`. The latter follows the sky for the solar table and for the yaw, pitch and rotation of the turbine. A process supplies its reading to the common drive. `surfaceRuntime.ts` and `worksite/workStage.ts` use the same world and building id. One frame can be read by both cameras without two advances. The current light level and `audio/locations.ts` read the same motor as the bearings. A manual hold or Reduce leaves both live. A hidden tab owes no turns when it comes back.
 
-**Today.** `siteActivity.ts:15–44` stops a sealed world. Works use a running order or completion time and population. Homes use the square root of occupancy. Industry uses the square root of effective batches divided by nominal batches, capped at one, with staff and run setting gates. A running machining order at host or factory can raise that to one. The generators read the fraction of peak output directly. They send no daily traffic. Other services use staffing times planet efficiency. Street traffic rounds live load to eighths (`siteActivity.ts:46–62`). Inspection also rejects abandonment, repair, zero health and invalid load (`worksite/site.ts:84–111`). These readings can differ.
+**Activity.** `siteActivity.ts` rejects a sealed world. Works use a running order or completion time and population. Homes use the square root of occupancy. Industry uses the square root of effective batches divided by nominal batches, capped at one, with staff and run setting gates. The water line also stops for repair, abandonment, zero integrity, no population or no inputs. Multiply by remaining integrity once. The construction crew and an order at the same host have their own activity. On other lines a machining order can still raise activity to one. The generators read their fraction of peak output directly. Other services use staffing times planet efficiency. Street traffic rounds live load to eighths.
 
-**Proposal.** Resolve one activity A in [0,1] per building from the served reading before drawing either view or requesting sound. Apply the inspection exclusions and the sealed, empty, paused and unstaffed stops first. Separate a running order from the recipe line it shares. Use actual per-line output where available. A staffed service can keep watch with no order. A delivery, launch, patient trip, stock change or contact needs evidence visible to this player. Without it, hold that action and show only the authorised service. Never invent freight, a guest, a secret contact or a change of stock. Do not infer a local tank quantity from a planet total.
+**Phase.** At water use `seedOf` on world, process and building id. Assign the nearest free twelfth of a turn in id order, excluding all eight neighbours. Keep each surviving motor through polls, a new angle, a change of recipe or a new level. Integrate visible seconds times the eased activity A. Start from the speed already reached and follow [ANIMATION §21](ANIMATION.md#21-the-water-plant-o191). The spring returns the probe and coupling on a stop. A lower production rate takes longer to make the stroke and reaches the same end stops.
 
-Keep a clock per building id and process. Start a closed cycle at the fractional hash of world, building id and line, using `seedOf` (`atelier.ts:35–40`). For equal neighbours, process ids in order. Select the nearest free phase at least 1/12 turn from the earlier neighbours. If the gaps are too small, take the midpoint of the widest gap. Offset identical tools by their index divided by count. Linked hands, hook, rope and cargo share one clock. Real events start at their real time. Never stagger a landing. Integrate elapsed visible seconds times A, ease from the current speed and pause off screen. Keep phase across polls, camera changes and changes of level for surviving parts. A clock jump resamples the authorised state once.
+**Other lines.** `colonyModels.ts` gives the generic mine a separator, the three gases a well, dry extractions a pit and crops to the farm. The three common pivots in `architecture/index.ts` use an offset and a yes/no gate. Outside the water and sky drives, many tools remain welded into their building. Inspection puts the full building behind a separate machine. The common yard, exhaust and project effects are listed below.
+
+**Proposal for the remaining sheets.** Resolve one activity in [0,1] per process before drawing either view or requesting sound. Use actual per-line output where available. A staffed service can keep watch with no order. A delivery, launch, patient trip, stock change or contact needs evidence visible to this player. Without it, hold that action and show only the authorised service. Never infer a local tank quantity from a planet total. Offset identical tools by their index divided by count. Linked hands, hook, rope and cargo share one clock. Real events start at their real time. Never stagger a landing.
 
 ### What the selected recipe changes
 
-**Today.** The placed dispatch in `colonyModels.ts:88–96` passes the resource to the two mine plans and the crop list to the farm. Other builders receive level and kit. The dry pit chooses tones from the mineral and the well chooses the gas colour (`mine.ts:4–16`, `gasworks.ts:4–8`). The crop list carries a work flag per food (`crops.ts:14–21`). The ordinary inspection factory receives no mineral or recipe argument (`worksite/equipment.ts:7–38`). A change of signature alone cannot give a different cup or die.
+**Today.** The placed dispatch in `colonyModels.ts` passes the resource to the two mine plans, the crop list to the farm and the recipe to water. The dry pit chooses tones from the mineral and the well chooses the gas colour. The crop list carries a work flag per food. Inspection passes the recipe to the factory. Water fits the extra return bend only for heavy water, on the plot and in the cutaway. The survey includes that same pipe.
 
-**Proposal for all levels.** Pass the visible recipe and level through both builds. Keep the tool socket and change the working end. The dry pit carries a different cut and grain for each load. Give hydrogen a single trap neck, oxygen a forked head and deuterium a return coil. Fit the water return bend only for heavy water. Use a deeper casting bed for heavy steel. Give Ignis, Glace, Virid and Nox visibly different crystal cuts in extraction and in both cell plants, with four outlet seats for Nox. Give the three medicines a field pack, clinical vial or sealed cartridge at the dose lock. On the farm keep each crop on its assigned conveyor when its neighbours stop. Withdraw unfinished loads from view behind a closed guard during a change of recipe. Keep the old product off the new line. These shapes illustrate the recipe without changing its cost or output.
+**Proposal for all levels.** Pass the visible recipe and level through both builds. Keep the tool socket and change the working end. The dry pit carries a different cut and grain for each load. Give hydrogen a single trap neck, oxygen a forked head and deuterium a return coil. Use a deeper casting bed for heavy steel. Give Ignis, Glace, Virid and Nox visibly different crystal cuts in extraction and in both cell plants, with four outlet seats for Nox. Give the three medicines a field pack, clinical vial or sealed cartridge at the dose lock. On the farm keep each crop on its assigned conveyor when its neighbours stop. Withdraw unfinished loads from view behind a closed guard during a change of recipe. Keep the old product off the new line. These shapes illustrate the recipe without changing its cost or output.
 
 ### Motion families and stops [TUNE]
 
@@ -52,14 +55,14 @@ At rest the table gives the cold pose. A sudden stop holds the last safe pose in
 
 | Today, file and builder | L1 | L2 | L3 | Proposal and reason |
 |---|---|---|---|---|
-| `colonyModels.ts:33–45` pad, steps, corner blocks and lamps | 1 mark | 2 marks | 3 marks | Fixed foundation and level count. Separate low safety marks from working lights. |
-| `colonyModels.ts:49–85` shelter, plates, service pipe and rings, hot shields, cold caps and ice, poison filters or temperate posts | fitted | fitted | fitted | Fixed protection. Light the service heads with A. Do not spin a filter casing. |
-| `surfaceSignals.ts:70–104` utilitySignals, two glows and conditional welding glow | present | present | present | Light at the cited anchors. Tie welding to the last joint. Remove idle process glow. Today `sky/siteLamps.ts:7–25` scales even idle lamp batches to 30% of base. |
+| `colonyModels.ts:43–64` pad, steps, corner blocks and lamps | 1 mark | 2 marks | 3 marks | Fixed foundation and level count. Separate low safety marks from working lights. |
+| `colonyModels.ts:66–127` shelter, plates, service pipe and rings, hot shields, cold caps and ice, poison filters or temperate posts | fitted | fitted | fitted | Fixed protection. Light the service heads with A. Do not spin a filter casing. |
+| `surfaceSignals.ts:79–143` utilitySignals, two glows and conditional welding glow | present | present | present | Light at the cited anchors. Tie welding to the last joint. Remove idle process glow. Water and the two sky machines turn off their working lamps. Other idle batches retain 30% of base. |
 | `dressCondition.ts:22–94` dressCondition, scorched shell, debris, fire, crew, emergency rig and steam leak | on damage | on damage | on damage | Keep the shell fixed. Follow actual incident heat and repair progress at the hatch. Keep the nozzle aligned with the fire. |
-| `workYards.ts:80–133,241–309` workYards, buildGantry and poseGantry | industry | industry | industry | Today a separate front rack at Z 0.425 carries a trolley along X, sprung jaws, lamp and two cases. Keep its existing grip and 0.05 lift only for matching freight. Reserve the strip or replace this pass with the sheet's handler. |
+| `workYards.ts:81–134,242–310` workYards, buildGantry and poseGantry | industry | industry | industry | Water reserves the strip for the draw-off. Elsewhere a separate front rack at Z 0.425 carries a trolley along X, sprung jaws, lamp and two cases. Keep its existing grip and 0.05 lift only for matching freight. Reserve the strip or replace this pass with the sheet's handler. |
 | `parcelLayout.ts:8–46,49–67` boardPlan and placeParcel | lot or pier | same | same | Fixed ground. A null tile goes on a pier at Y 0.22 and scale 0.78 with pilings or a collar. Apply that transform once. |
 
-The support under an orbital site stays separate. Today `orbitalPlatform.ts:105–157,200–214` builds the spur and collar and ticks the quays, collector, radiator, drive and deck. The inspection passes local load and zero drive demand (`worksite/workStage.ts:264–267,314`). Keep these on the platform clock. O1.93 covers the artificial world itself.
+The support under an orbital site stays separate. Today `orbitalPlatform.ts:105–157,200–214` builds the spur and collar and ticks the quays, collector, radiator, drive and deck. The inspection passes local load and zero drive demand (`worksite/workStage.ts:311–318,370`). Keep these on the platform clock. O1.93 covers the artificial world itself.
 
 ### Shared activity outside the shell
 
@@ -67,23 +70,23 @@ The support under an orbital site stays separate. Today `orbitalPlatform.ts:105�
 
 | Builders and levels | Existing path and driver | Proposal |
 |---|---|---|
-| `workYards.ts:37–96,118–134,256–290` step, choreograph and poseGantry, L1–L3 | Stations X −0.2, 0, 0.2. Lower in 0.9 s, grip in 0.5 s, lift in 1.4 s, haul in 1.5 s per interval, set in 1.3 s, release in 0.4 s, rise in 0.8 s and return in 0.95 s per interval. Speed varies with load and seed. | Reuse the carriage clock and tie the two jaws to the crate width. Give an arriving cart the clear bay only. Stop with the line. |
+| `workYards.ts:40–115,117–135,257–291` step, choreograph and poseGantry, L1–L3 | Stations X −0.2, 0, 0.2. Lower in 0.9 s, grip in 0.5 s, lift in 1.4 s, haul in 1.5 s per interval, set in 1.3 s, release in 0.4 s, rise in 0.8 s and return in 0.95 s per interval. Speed varies with load and seed. | Reuse the carriage clock and tie the two jaws to the crate width. Give an arriving cart the clear bay only. Stop with the line. |
 | `workingPorts.ts:15–51` outletPositions and portService, `stacks.ts:36–72,131–178` stacks | Smelter and gas mine use one outlet per level. Refinery has a hot outlet at L3 only. Smoke rises 0.18–0.46 in about 4.5–6 s, steam in 6.5–9 s. Hot throats throw embers over 1.7–2.6 s. Wind bends the plume. | Use these mouths once, including in inspection. Clip any local plume before the boundary. Keep the shorter steam rule for small new bleeds. |
 | `emergencyRig.ts:345–397,438–534,578–589,718–783,822–864` buildTrucks, buildWorker, buildArms, buildBoom, buildHook, buildRobot, buildTurret, poseCrew, poseHoist and poseRobot, L1–L3 | Trucks stay at the incident. Workers turn and lift tools at 0.5 and 1.1 rad/s phase. Boom swings ±0.07 rad around local Z at the truck pin at 0.45 rad/s phase. Hook sways ±0.05 at 0.9. Robot patrols ±0.07 on local X at 0.35. Turret yaws on Y and pitches on Z at its socket to aim foam at a target moving ±0.05 in X and Y. | Reserve the lane before deploying. Keep the response clock through a process shutdown. Fade the stream with actual heat and park the truck arm after the crew clears. |
 | `pitCrew.ts:4,25–35,177–260` pitCrew, `aftermath.ts:95,388–399` aftermath, `dereliction.ts:126` dereliction, `steamRupture.ts:288,405,510,870,992` sampleVapour, sampleDroplet, sampleSpark, buildPipes and createSteamRupture, L1–L3 | Two repair workers alternate over 36 s, rising on Y toward 0.16 + 0.58 times repair fraction with up to 0.05 variation, swapping sides after welding. Flame, debris and the broken pipe at (−0.25,0.062,0.265) before heading rotation follow heat or repair (`dressCondition.ts:66–94`). | Keep broken pipe and wreck fixed. Follow the existing particle paths while hot. Give each repair tool a contact point on the actual damaged face. Freeze the response too under Reduce. |
 
 ### Construction, all three levels and both views
 
-**Today.** `works/progress.ts:18–31` reads one clock. Shared `works.ts:9–26,49–67` caps progress at the next stop, reverses demolition from its starting share and gives unknown progress the semi-finished view. `colonyModels.ts:109–135` surveys the building and its rotor together. The separate production drive is absent on this path. `works/stages.ts:15–19,54–110` compares the kept and target pieces. `works/sorting.ts:14–44` reads explicit roles before shape. These stages apply to every **Works** cell.
+**Today.** `works/progress.ts:18–31` reads one clock. Shared `works.ts:9–26,49–67` caps progress at the next stop, reverses demolition from its starting share and gives unknown progress the semi-finished view. `colonyModels.ts:155–173` surveys the building and its rotor together. The separate production drive is absent on this path. `works/stages.ts:15–19,54–110` compares the kept and target pieces. `works/sorting.ts:14–44` reads explicit roles before shape. These stages apply to every **Works** cell.
 
 | Stage and source | Fixed parts today | Moving parts today and proposal |
 |---|---|---|
 | Grounds below 25% · `works/stages.ts:144–219,255–306` earthworks, footings, siteWorks | Trenches, stakes, lines, spoil, tracks, cabin and stores where space permits. Upgrade uses barriers and fresh footings. | `works/plant.ts:78–110` tracks and digger, `works/motion.ts:11–20,43–52` digPose. Body slews on Y at the chosen track centre from yaw to dump. Boom −0.10 to 0.40 and stick −0.28 to 0.49 rad on local Z at ARM and ELBOW. Earth rides at WRIST. Scoop, lift, turn, tip and return in 10 s. Keep the tracks planted. |
 | Structure from 25% · `works/frame.ts:35–123` skeleton and core, `works/stages.ts:73–85,255–264,310–334` berths | Footings, members, floors and shaped frames. Mast on the chosen corner. | `works/plant.ts:34–77` mast, jib and hook, `works/motion.ts:7–10,23–41` cranePose. Swing on Y at mast head from pick to place, trolley along local X between their reaches, twin ropes down Y to the measured tops. Raise steel to 0.052 drop. Carry in 6.2 s, return empty in 5 s, 27 s total. Reach 0.72. |
 | Semi from 60% · `works/frame.ts:124–179` cladding, `works/stages.ts:86–110,255–264,336–359` scaffolds | Partial skins, plant, staging and scaffold. Fresh detail and service lamps stay out. | Same crane, reach 0.62, panel pack in place of steel. The moving trolley, lines, block, loads and digger use `works/machinery.ts:68–117` pose. The pick and landing each retain a load. Use one visible owner per lifted bundle and check for overlap at handoff. |
-| Finished · `colonyModels.ts:148–181` buildStructure | Full architecture with climate fittings. | Release the works kit and enable only the drives on the sheet. Retooling keeps the full shell. Demolition reads the stages backwards. |
+| Finished · `colonyModels.ts:191–251` buildStructure | Full architecture with climate fittings. | Release the works kit and enable only the drives on the sheet. Retooling keeps the full shell. Demolition reads the stages backwards. |
 
-**Today.** Live works use `siteMachinery` on both views (`surfaceRuntime.ts:407–409,461–465,510`, `worksite/workStage.ts:193–209,309`). A still build can bake `parkedMachines` (`works/stages.ts:363–371`). Per-site clocks seed once, advance only while running and hold under Reduce (`works/machinery.ts:120–158`). A stage change can raise dust (`works/dust.ts:6–58` dustBurst, `surfaceRuntime.ts:280–301,403–405`, `worksite/workStage.ts:237–254`). The front yard uses `siteStores` with steel, pipes, pallets and two crates until equipment appears at semi, or throughout an upgrade it keeps the machine (`works/stores.ts:8–30`, `worksite/site.ts:126–131`, `worksite/workStage.ts:210–232`). The crew takes its cue from the crane (`deckCrew.ts:742–840,951–1103,1132–1150` advance, poseWorker and deckCrew, `worksite/workStage.ts:310–311`).
+**Today.** Live works use `siteMachinery` on both views (`surfaceRuntime.ts:426–431,480–484,544`, `worksite/workStage.ts:239–254,365`). A still build can bake `parkedMachines` (`works/stages.ts:363–371`). Per-site clocks seed once, advance only while running and hold under Reduce (`works/machinery.ts:120–158`). A stage change can raise dust (`works/dust.ts:6–58` dustBurst, `surfaceRuntime.ts:292–314,422–424`, `worksite/workStage.ts:283–301`). The front yard uses `siteStores` with steel, pipes, pallets and two crates until equipment appears at semi, or throughout an upgrade it keeps the machine (`works/stores.ts:8–30`, `worksite/site.ts:146–151`, `worksite/workStage.ts:256–276`). The crew takes its cue from the crane (`deckCrew.ts:742–840,951–1103,1132–1150` advance, poseWorker and deckCrew, `worksite/workStage.ts:366–367`).
 
 **Proposal.** Keep these curves, with no phase reset. Hold machine, hook, worker and welding light together at a supply stop, including a reached stop before the next poll. No dust on a held frame. Resume from that exact support. Retain the old level behind barriers during an upgrade. Only the served running state releases work. Tag new blades as plant and actual fluid, cargo, crops and hulls as last-stage detail in the survey before splitting a finished kit. Give the worker both feet on the deck at rest. In inspection keep the lens, selected part and sound owner across a change of stage.
 
@@ -91,15 +94,15 @@ The support under an orbital site stays separate. Today `orbitalPlatform.ts:105�
 
 | Today, at L1, L2 and L3 when the project exists | Drive to keep and clearance to check |
 |---|---|
-| `surfaceRuntime.ts:367–370,413–426,443–448`, `weatherTower.ts:5–7,299–437` weatherTower, `scrubCloud.ts:143–197` scrubCloud | The climate cycle controls tower, deck, vane, mist and wisps. The vane turns around Y at the tower centre eight times in 320 s with a 0.05 rad ripple. The cloud is offset back to the world centre and its front advances 1.3 rad over the cycle. Keep the tower on the plot. Test world weather separately from solid tools. |
-| `surfaceRuntime.ts:426–441`, `lattice.ts:30–42,349–368,410–461` lattice, drive, fly and glow | The project cradle sits at Y 0.95 at scale 0.52. Truss sections follow progress. Arms index in 0.08 bays along each local rail, welding for 45% of a step. Tips swing about local X through ±1.63 rad plus a small tremor. Sparks and seams follow the grip. Keep these progress curves and clip sparks to the work area. |
+| `surfaceRuntime.ts:380–383,432–443,462–467`, `weatherTower.ts:5–7,299–437` weatherTower, `scrubCloud.ts:143–197` scrubCloud | The climate cycle controls tower, deck, vane, mist and wisps. The vane turns around Y at the tower centre eight times in 320 s with a 0.05 rad ripple. The cloud is offset back to the world centre and its front advances 1.3 rad over the cycle. Keep the tower on the plot. Test world weather separately from solid tools. |
+| `surfaceRuntime.ts:444–460`, `lattice.ts:30–42,349–368,410–461` lattice, drive, fly and glow | The project cradle sits at Y 0.95 at scale 0.52. Truss sections follow progress. Arms index in 0.08 bays along each local rail, welding for 45% of a step. Tips swing about local X through ±1.63 rad plus a small tremor. Sparks and seams follow the grip. Keep these progress curves and clip sparks to the work area. |
 | `reactorHoist.ts:26–38,267–277,413–458` reactorHoist and tick | From two thirds to completion the hoist takes nacelles from local X 0.38 to 0.80 with a 0.135 Y lift. Jaws, spreader, trolley, slings and seated hull follow the same arm clock. Keep handoff and timing. Check the full rotated envelope after scaling, including the end of the rail at 0.93. |
 
 A rail coordinate of 0.93 times 0.52 gives 0.4836 before rotation. This is a reason to check transformed vertices, not proof of an overrun. Inspection needs the same public progress reading to show these jobs. Without it the front rig stays in its safe service pose.
 
 ### Sound for every row
 
-**Today.** The two figures on each sheet are the recording's integrated loudness and peak from `LOOP_LOUDNESS` (`audio.ts:209–240`), before mixing. `game/packages/client/src/audio/locations.ts:52–116` siteVoices and localIndustry place the building by id, reduce power with severity and add fire, repair or building work separately. `worksite/microphone.ts:9–34` monitorMix places process and emergency at the machine and house respectively. See [AUDIO_PLAN §§9 and 14](AUDIO_PLAN.md#14-a-working-place-is-heard-o190).
+**Today.** The two figures on each sheet are the recording's integrated loudness and peak from `LOOP_LOUDNESS` (`audio.ts:209–240`), before mixing. `game/packages/client/src/audio/locations.ts:54–126` siteVoices and localIndustry place the building by id, reduce power with severity and add fire, repair or building work separately. `worksite/microphone.ts:10–35` monitorMix places process and emergency at the machine and house respectively. See [AUDIO_PLAN §§9 and 14](AUDIO_PLAN.md#14-a-working-place-is-heard-o190).
 
 **Proposal.** Use one site loop for the whole chain. Start with the first authorised drive, follow A and fall to silence with the last brake within about 1.5 s. Preserve the sample offset on polls. Project each id separately, favour focus among at most eight local voices and let the city dominate at distance. Keep Machines independent of Ambience, respect mute and background suspension. A stopped line has no residual motor. Fire, repair and construction follow their own readings. Compare near and far against score and nature at default settings in both views. Keep the distance and pan rules of [AUDIO_PLAN §9.1](AUDIO_PLAN.md#91-listening-model) and the near gain of §14.1. Use distinct starts for duplicate loops. The existing trim aims at −21.5 LUFS with a +1 dBFS peak bound before final limiting (`audio.ts:264–272`). The clip figures alone do not prove audibility.
 
@@ -108,38 +111,36 @@ A rail coordinate of 0.93 times 0.52 gives 0.4836 before rotation. This is a rea
 
 ### 01 · `waterworks`
 
-Two hydrogen and one oxygen give one water. One water and one deuterium give one heavy water (`recipes.ts:70–81`, `buildings.ts:201–209`).<br>
+Two hydrogen and one oxygen give one water. One water and one deuterium give one heavy water (`recipes.ts:70–81`, `buildings.ts:219–226`).<br>
 Crew targets 50/120/250 (`popv2.ts:304`). 10/20/40 batches a day. Follow the chosen line from feed through cooling to dispatch.
 
-**Today · `waterworks.ts` · `build` at 4.** Numbers in this table refer to this file.
+**Served · `architecture/waterworks.ts` and `machinery/waterStation.ts`.** One clock drives the plot and the inspection. The dimensions below come from the bearings. A fixed blade bar would cross the hub and a rod ending at 0.47 would drag through the water. Use separate radial blades, seat the shoes on top of the rails and retract the probe. Trim each vane at both ends to clear the mast stays and the rear of the moving bridge. Keep the corner fittings out of the walk and the fan sweep.
 
-| Lines and parts | L1 | L2 | L3 | Proposed action and cause |
+| Parts | L1 | L2 | L3 | Working path or fixed support |
 |---|---|---|---|---|
-| 88–111,114–118,122,128–129 piers, arches, trough, coping and ladder | yes | yes | yes | Fixed. They carry the rail and contain the channel. The three arch lights follow pump pressure. |
-| 113 channel surface | yes | yes | yes | Flow +X from (−0.42,0.495,−0.06) over 0.84 after the riser primes. Hold a flat surface at rest. |
-| 119–127 shoes, braces, bridge, cab, lamp and dipping rod | yes | yes | yes | Slide as one on X from 0.14 to −0.25 and +0.25 in 24 s per round. At each sample stop lower the rod along −Y by 0.03 in 1 s from a raised tip at 0.52, dwell 1 s and retract before travel. |
-| 13–29 hoop, 131–136 manifold, elbows and riser | yes | yes | yes | Fixed expansion bends absorb stress. Flow toward −X then +Y and into the channel. Use the same path for the heavy line's return. |
-| 30–43 tank and bayTank, 139–141 rear cisterns and taps | 2 | 3 | 3 | Fixed glass, rings and feet. Fill from Y 0.11 over 0.19 at X 0, 0.28 then −0.28, Z −0.06. Turn each tap as a Y valve on intake. Light the sight strip on discharge. |
-| 44–50 frontTank, 142–143 well covers | 2 caps | 1 cap | none | Fixed seals keep dirt out until connected. |
-| 51–55 frontTank, 142–143 small tanks, arch, vent and branch | · | 1 | 2 | Fill over 0.11 at (−0.33,0.11,0.29) then (−0.10,0.11,0.29). Trace each branch on dispatch. Vent steam only on relief. Brace stays fixed. |
-| 56–61 fan, 145–154 condenser, paired blade sets and central bosses | yes | yes | yes | Turn about Y at (0.225,0.229,0.26) and (0.355,0.229,0.26) at 72 and 69 rpm on cooling demand. Leave brass lips, backing, vanes, base and casing fixed. Light both indicators. |
-| 156–163 kiosk, aerial and line | yes | yes | yes | Fixed watch post. Light the two faces with pressure. Put the needle on the +Z face. |
-| 63–86 sail, 165–166 twin sheets, stays, drain and rails | yes | yes | yes | Hold the posts and edges. Bow the middle ±0.004 in Z over 5 s with wind during collection. Flow down the drain. |
-| 168–201 spire, braces, discs, three vanes per tier, crown and outlet | 1 tier | 2 tiers | 3 tiers | Fixed mast and stays take the tension. Swing each vane ±3° about its top radial spar in 6 s with wind while pumping. Light the crown after flow reaches the top. Trace the outlet toward +Z. |
+| Piers, arches, trough, rails, ladder | yes | yes | yes | Fixed. The rails carry the two shoes at Y 0.529. Light the arches with pressure. |
+| Channel | yes | yes | yes | Water runs along +X from the riser. The surface at Y 0.495 holds the sample. |
+| Shoes, braces, cab, lamp, sampler | yes | yes | yes | Cross between X ±0.25 in a 24 s round. Each stop allows 1 s to dip from Y 0.52 to 0.49, 1 s to sample and 1 s to rise. The rod moves sideways only when fully raised. |
+| Manifold, expansion bends, riser | yes | yes | yes | Fixed pipes. Trace feed toward −X then +Y. Heavy water alone has the extra return bend. |
+| Rear cisterns and taps | 2 | 3 | 3 | At X 0, 0.28 then −0.28, open the valve about Y and lift water in an external sight tube. The tanks, rings, feet and covers stay fixed. |
+| Well covers | 2 caps | 1 cap | none | Seal the unused sockets. |
+| Front tanks and branches | · | 1 | 2 | Connect X −0.33 then −0.10. Transfer through the branch and sight tube. Fixed guards protect the fittings. No relief event is reported. |
+| Condenser | yes | yes | yes | Turn blades at 72 and 69 rpm about Y at (0.225,0.229,0.26) and (0.355,0.229,0.26). Leave lips, bosses, backing, grilles and housing fixed. Both indicators follow demand. |
+| Kiosk, dial, draw-off and operator | yes | yes | yes | Pressure moves the needle around +Z over 100°. It follows the pump beat and dips on draw. Lower the nozzle before drawing, shut it before lifting. The operator checks the controls, walks to the ladder foot and returns in 48 s. Keep the aerial, casing and receiver fixed. |
+| Twin sails | yes | yes | yes | Fixed stays and rails. Wind bows the middle by at most 0.004 in Z in 5 s. Trace the drain toward the cistern. |
+| Spire and outlet | 1 tier | 2 tiers | 3 tiers | Fixed braced mast and discs. Each tier has three vanes hinged on the top spar. Swing up to 3° in 6 s with the wind, trace the outlet toward +Z and light the crown. |
 
-**Smallest change.** Split blades from lips and take the bridge, probe and lamp out together. Shorten the rod into a sliding sleeve. Lift its tip from the present Y 0.47 before travel (line 127). Cut a narrow sight slot through each opaque tank surface and clip the fill there. Add one valve pointer to the kiosk. Give the heavy line a separate return bend.
+**Inspection.** A pump jack rocks ±16° about +Z every 2.5 s, feeding the exposed condenser and channel. L2 adds a second pump in opposition on the left. L3 adds the meter and a third sampling stop. The sampler, cooling pair and recipe bend use the same parts as the plot. A tap on a visible triangle or the Parts key identifies each fitted machine. A stopped motor holds its bearings. Pressure and the working lamps fall with the drive.
 
-**Inspection today** · supplySilo (`worksite/site.ts:41,66–70`, all levels). **Inspection proposal** · Pump jack feeding a cutaway condenser and sampler → second pump on the left bay → a metering loop and third sampling stop over the new front tank.
-
-**People and traffic.** A plant operator checks the kiosk, then the ladder foot. A tanker waits beyond the main until the outlet opens. The indicator falls only on a measured draw. **Existing loop** · `ambience/waterworks` (-22.0 LUFS, -12.7 dBFS peak, `audio.ts:238`).
+**People and traffic.** A captive tanker takes the draw on the front strip in place of the generic crate rack. There is no local tank reading or road order. Show the flow in a sight tube and keep the vehicle at the coupling. Never empty a tank to suggest a delivery. **Existing loop** · `ambience/waterworks` (−22.0 LUFS, −12.7 dBFS peak). It covers the whole process. Separate pump, valve, splash and footstep recordings are absent. The water room belongs to O1.59.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
-| Probe up, valves shut | Empty kiosk, fans coast | Stop feed, hold water | Isolate one bay and dim its strip | Dry arches, locked fans | Still blades and steady running strip |
+| Probe up, valves shut, dark and silent | No operator, fans coast | Stop feed, hold water | Slow and dim with integrity, stop for repair | Dry arches, locked fans | Hold all joints, keep live light and loop |
 
 ### 02 · `mine`
 
-One deposit supplies its selected material without a recipe input (`recipes.ts:44–50`). Hydrogen, oxygen and deuterium use the well (`colonyModels.ts:89–92`, `buildings.ts:183–191`).<br>
+One deposit supplies its selected material without a recipe input (`recipes.ts:44–50`). Hydrogen, oxygen and deuterium use the well (`colonyModels.ts:130–137`, `buildings.ts:183–191`).<br>
 Crew targets 50/120/250 (`popv2.ts:302`). 10/20/40 tonnes a day. Follow extraction, then crushing or compression and loading.
 
 **Today · `mine.ts` · `build` at 4.** Numbers in this table refer to this file.
@@ -167,7 +168,7 @@ Crew targets 50/120/250 (`popv2.ts:302`). 10/20/40 tonnes a day. Follow extracti
 
 **Smallest change.** Split cage, cable and wheels. Add a covered return under each belt and a slide at the hopper throat. Give the well a moving piston inside a cut window. Show the selected mineral on the chain or the named gas at the trap.
 
-**Inspection today** · oreConveyor / ionWell (`worksite/site.ts:47,66–70`, all levels). **Inspection proposal** · Pit chain and jaws or gas trap and piston → second hopper and diverter or raised cold leg → drill feed or finned return with second compressor.
+**Inspection today** · oreConveyor / ionWell (`worksite/site.ts:58,79–84`, all levels). **Inspection proposal** · Pit chain and jaws or gas trap and piston → second hopper and diverter or raised cold leg → drill feed or finned return with second compressor.
 
 **People and traffic.** A winch operator watches the cage from the cabin. Haulers reverse under the chute. A gas technician reads the gauge before a bottle cart couples. **Existing loop** · `ambience/mine` (-21.2 LUFS, -5.6 dBFS peak, `audio.ts:225`).
 
@@ -212,7 +213,7 @@ Crew targets 50/120/250 (`popv2.ts:303`). 10/20/40 nominal batches a day. Follow
 
 **Smallest change.** Keep the crop key on each bed. Free the three shutters and give each gutter a thin wet strip. Separate the vat meniscus from the shell.
 
-**Inspection today** · glassOrchard (`worksite/site.ts:38,66–70`, all levels). **Inspection proposal** · Grain, fruit or culture tray with its own feed shoe → independent nursery return and second feed shoe → third tray path with its own dosing head.
+**Inspection today** · glassOrchard (`worksite/site.ts:49,79–84`, all levels). **Inspection proposal** · Grain, fruit or culture tray with its own feed shoe → independent nursery return and second feed shoe → third tray path with its own dosing head.
 
 **People and traffic.** A grower checks wet roots at the balcony. A small cart collects the matching tray only when the corresponding hatch opens. **Existing loop** · `ambience/farm` (-21.2 LUFS, -10.4 dBFS peak, `audio.ts:220`).
 
@@ -240,7 +241,7 @@ Crew targets 50/120/250 (`popv2.ts:305`). 10/20/40 batches a day. Charge, heat, 
 
 **Smallest change.** Free the skip and ladle with their lines. Split liquid faces from the runners and add a lip at the mould. Show distinct light and heavy billet sections.
 
-**Inspection today** · retortBank (`worksite/site.ts:36,66–70`, all levels). **Inspection proposal** · Cutaway hearth and casting lip → second tap and mould bed → flue collector with a lifting relief cap.
+**Inspection today** · retortBank (`worksite/site.ts:47,79–84`, all levels). **Inspection proposal** · Cutaway hearth and casting lip → second tap and mould bed → flue collector with a lifting relief cap.
 
 **People and traffic.** A furnace keeper watches the tap from the house. A refractory cart waits at the cool end for a solid billet. **Existing loop** · `ambience/smelter` (-23.5 LUFS, -7.6 dBFS peak, `audio.ts:232`).
 
@@ -267,7 +268,7 @@ Crew targets 50/120/250 (`popv2.ts:306`). 8/16/32 tonnes a day. Follow the seam 
 
 **Smallest change.** Separate the isolator deck and pin each wrist. Stretch the light from muzzle to the actual hit. Give the roller bed a covered catch at the discharge end. Match facets to the selected crystal.
 
-**Inspection today** · oreConveyor (`worksite/site.ts:48,66–70`, all levels). **Inspection proposal** · A soft jaw around a faceted sample → a second cutter opposite the first → a third cutter and sorting comb.
+**Inspection today** · oreConveyor (`worksite/site.ts:59,79–84`, all levels). **Inspection proposal** · A soft jaw around a faceted sample → a second cutter opposite the first → a third cutter and sorting comb.
 
 **People and traffic.** A spotter reads the cabin display. A padded carrier leaves the chute after the beam goes dark. **Existing loop** · `ambience/crystal_extractor` (-25.6 LUFS, -6.5 dBFS peak, `audio.ts:216`).
 
@@ -292,7 +293,7 @@ Crew targets 50/120/250 (`popv2.ts:307`). 20/40/80 batches a day. Track separati
 
 **Smallest change.** Cut a sight strip in each bulb and split the pump end disc. Add a feed cup for the actual crystal and a discharge tray with two or four seats.
 
-**Inspection today** · retortBank (`worksite/site.ts:42,66–70`, all levels). **Inspection proposal** · Twin separators with a crystal cup → cross condenser and second receiver → third receiver and flare return.
+**Inspection today** · retortBank (`worksite/site.ts:53,79–84`, all levels). **Inspection proposal** · Twin separators with a crystal cup → cross condenser and second receiver → third receiver and flare return.
 
 **People and traffic.** A still operator climbs to the deck gauge. A sealed cart waits at the outlet for cooled cells. **Existing loop** · `ambience/refinery` (-27.6 LUFS, -14.6 dBFS peak, `audio.ts:228`).
 
@@ -318,7 +319,7 @@ Crew targets 50/120/250 (`popv2.ts:308`). 40/80/160 batches a day. Feed, charge 
 
 **Smallest change.** Separate the luminous cores from their fixed jackets. Add a short output slide under each panel and a feed socket shaped for the crystal. Keep the hydrogen vessel outside the recipe.
 
-**Inspection today** · deuteriumLoop (`worksite/site.ts:56,66–70`, all levels). **Inspection proposal** · Loop feeding three tilted cores with paired or four-seat trays → transformer bridge with an isolator → high coil and four discharge points.
+**Inspection today** · deuteriumLoop (`worksite/site.ts:67,79–84`, all levels). **Inspection proposal** · Loop feeding three tilted cores with paired or four-seat trays → transformer bridge with an isolator → high coil and four discharge points.
 
 **People and traffic.** A technician reads the house panel behind the shield. An insulated tug collects a discharged tray. **Existing loop** · `ambience/fuelcell_plant` (-21.3 LUFS, -9.6 dBFS peak, `audio.ts:221`).
 
@@ -344,7 +345,7 @@ Crew targets 40/96/200 (`popv2.ts:313`). 10/20/40 batches a day. Feed the cultur
 
 **Smallest change.** Add a clear dose tube beside each return and blades inside each roof drum. Detach the live sample. Change the sample carrier and dose end by medicine.
 
-**Inspection today** · vacuumBench (`worksite/site.ts:52,66–70`, all levels). **Inspection proposal** · Sterile dosing bench with the selected vial → second extraction head and sample lift → sealed field hood with an output lock.
+**Inspection today** · vacuumBench (`worksite/site.ts:63,79–84`, all levels). **Inspection proposal** · Sterile dosing bench with the selected vial → second extraction head and sample lift → sealed field hood with an output lock.
 
 **People and traffic.** A lab worker crosses the service bridge to inspect a tray. A clean cart collects sealed doses outside the lock. **Existing loop** · `ambience/lab` (-26.1 LUFS, -11.9 dBFS peak, `audio.ts:222`).
 
@@ -372,7 +373,7 @@ Crew targets 10/24/50 (`popv2.ts:300`). Follow staffed dispatch and known change
 
 **Smallest change.** Join the high trolley to its spreader with two paying cables. Separate the truck, wheels and fork carriage. Use the tank window for actual bulk flow only.
 
-**Inspection today** · supplySilo (`worksite/site.ts:43,66–70`, all levels). **Inspection proposal** · Metered hopper over a flatbed → travelling scale and second bin → third bin with a covered return belt.
+**Inspection today** · supplySilo (`worksite/site.ts:54,79–84`, all levels). **Inspection proposal** · Metered hopper over a flatbed → travelling scale and second bin → third bin with a covered return belt.
 
 **People and traffic.** A checker walks from the office to the bay after the fork stops. The driver leaves only after the load locks. **Existing loop** · `ambience/depot` (-23.2 LUFS, -6.4 dBFS peak, `audio.ts:217`).
 
@@ -399,7 +400,7 @@ Crew targets 20/48/100 (`popv2.ts:301`). Follow authorised storage and retrieval
 
 **Smallest change.** Split each shutter and its stripes as one leaf. Fit a low pallet shoe beneath the middle crate. Use the actual parked craft when known.
 
-**Inspection today** · groundHandler (`worksite/site.ts:49,66–70`, all levels). **Inspection proposal** · Shutter and pallet return into a rack → mezzanine stop for the fork → third rack and a sensor arch.
+**Inspection today** · groundHandler (`worksite/site.ts:60,79–84`, all levels). **Inspection proposal** · Shutter and pallet return into a rack → mezzanine stop for the fork → third rack and a sensor arch.
 
 **People and traffic.** A storekeeper checks the sill. The picker takes the centre case along the marked lane after the guide clears it. **Existing loop** · `ambience/warehouse` (-21.4 LUFS, -3.2 dBFS peak, `audio.ts:237`).
 
@@ -424,9 +425,9 @@ Crew targets 30/72/150 (`popv2.ts:309`). Follow real arrivals, dock use and tran
 | 162–167 small pad arm and hose | yes | yes | yes | Swing the tip ±8° on Y around T.p(0.222,0.235,0.36) over 6 s at service. Flow only while coupled. |
 | 66–71 skybridge, 168–170 terminal links | 1 | 2 | 2 | Fixed pedestrian crossings. Chase windows toward the boarding side during use. |
 
-**Smallest change.** Split radar, hose and telescoping jetway sleeves from their supports. Link each sleeve to the guest at its own berth (`berths.ts:20–43`, `groundCraft.ts:94–149,182`, `surfaceRuntime.ts:338–344`). Keep a physical stop short of the hull.
+**Smallest change.** Split radar, hose and telescoping jetway sleeves from their supports. Link each sleeve to the guest at its own berth (`berths.ts:20–43`, `groundCraft.ts:94–149,182`, `surfaceRuntime.ts:353–357`). Keep a physical stop short of the hull.
 
-**Inspection today** · groundHandler (`worksite/site.ts:39,66–70`, all levels). **Inspection proposal** · Pad loader and fuel coupling → medium passenger sleeve → large twin-height passenger bridge.
+**Inspection today** · groundHandler (`worksite/site.ts:50,79–84`, all levels). **Inspection proposal** · Pad loader and fuel coupling → medium passenger sleeve → large twin-height passenger bridge.
 
 **People and traffic.** A marshaller leaves the tower for the assigned stop. Buses and bowsers wait behind the clearance line. Only freight tenders circle above. **Existing loop** · `ambience/spaceport` (-20.9 LUFS, -9.1 dBFS peak, `audio.ts:233`).
 
@@ -452,7 +453,7 @@ Crew targets 15/36/75 (`popv2.ts:312`). Use occupancy for the inhabited floors, 
 
 **Smallest change.** Split the glazed leaf in two and insert a small car behind the gable mullions. Give each floor a separate window strip.
 
-**Inspection today** · civicLift (`worksite/site.ts:35,66–70`, all levels). **Inspection proposal** · Car behind an atrium gable → a side stop with a landing door → a garden stop and second counterweight.
+**Inspection today** · civicLift (`worksite/site.ts:46,79–84`, all levels). **Inspection proposal** · Car behind an atrium gable → a side stop with a landing door → a garden stop and second counterweight.
 
 **People and traffic.** Residents walk from the front pad by the gathering circle to the entrance. A service bus waits at the kerb. A caretaker checks the annex. **Existing loop** · `ambience/residential` (-22.7 LUFS, -10.5 dBFS peak, `audio.ts:230`).
 
@@ -479,7 +480,7 @@ Crew targets 30/72/150 (`popv2.ts:326`). Track staffed care and admitted transfe
 
 **Smallest change.** Split entrance glass and rover wheels. Put a small impeller under each air handler grille and open a real pocket behind the bay door.
 
-**Inspection today** · medTransfer (`worksite/site.ts:40,66–70`, all levels). **Inspection proposal** · Ambulance pad and sealed transfer lock → recovery corridor with a bed lift → road bay with a second stretcher path.
+**Inspection today** · medTransfer (`worksite/site.ts:51,79–84`, all levels). **Inspection proposal** · Ambulance pad and sealed transfer lock → recovery corridor with a bed lift → road bay with a second stretcher path.
 
 **People and traffic.** A medic waits on the terrace until the rescue craft locks. A porter escorts a stretcher to the sterile entrance. The rover yields to it. **Existing loop** · `ambience/clinic` (-23.2 LUFS, -10.3 dBFS peak, `audio.ts:214`).
 
@@ -505,7 +506,7 @@ Crew targets 30/72/150 (`popv2.ts:311`). Follow staffed stalls and visible trade
 
 **Smallest change.** Free the lectern globe and shopper bodies. Split the glass and hinge the canopy rims. Put a scale under the called goods.
 
-**Inspection today** · customsArch (`worksite/site.ts:45,66–70`, all levels). **Inspection proposal** · Stall scale at the customs stop → second auction counter with a shutter → third counter with a weighing arm.
+**Inspection today** · customsArch (`worksite/site.ts:56,79–84`, all levels). **Inspection proposal** · Stall scale at the customs stop → second auction counter with a shutter → third counter with a weighing arm.
 
 **People and traffic.** A broker moves between lectern and portal. Shoppers queue at open stalls. A van stops at customs before a handcart receives the box. **Existing loop** · `ambience/market` (-24.0 LUFS, -7.4 dBFS peak, `audio.ts:223`).
 
@@ -531,7 +532,7 @@ Crew targets 50/120/250 (`popv2.ts:321`). Follow office use and confirmed consig
 
 **Smallest change.** Join the train and both noses to one carrier. Add a visible car inside the glass shaft. Keep the courier tied down.
 
-**Inspection today** · customsArch (`worksite/site.ts:61,66–70`, all levels). **Inspection proposal** · Bonded rail scanner with a parcel car → transfer lift and second scan head → a roof dispatch lock for courier cases.
+**Inspection today** · customsArch (`worksite/site.ts:74,79–84`, all levels). **Inspection proposal** · Bonded rail scanner with a parcel car → transfer lift and second scan head → a roof dispatch lock for courier cases.
 
 **People and traffic.** A customs clerk meets the train at the square. A bonded van takes cleared cases from the trade house. **Existing loop** · `ambience/commerce_district` (-28.9 LUFS, -13.4 dBFS peak, `audio.ts:215`).
 
@@ -558,7 +559,7 @@ Crew targets 50/120/250 (`popv2.ts:320`). Use staff and visitors for the hall an
 
 **Smallest change.** Detach the coloured wheel sectors and spindle from the support. Cut sliding doors under the portico and put a quiet blower into the roof plant.
 
-**Inspection today** · civicLift (`worksite/site.ts:59,66–70`, all levels). **Inspection proposal** · Hotel car behind a roulette sign → a glazed winter garden landing → a private penthouse lift with a lit crown.
+**Inspection today** · civicLift (`worksite/site.ts:70,79–84`, all levels). **Inspection proposal** · Hotel car behind a roulette sign → a glazed winter garden landing → a private penthouse lift with a lit crown.
 
 **People and traffic.** A host receives guests on the carpet. A hotel shuttle bus waits beyond the steps and a porter takes cases to the lift. **Existing loop** · `ambience/casino` (-22.9 LUFS, -4.6 dBFS peak, `audio.ts:213`).
 
@@ -584,7 +585,7 @@ Crew targets 40/96/200 (`popv2.ts:319`). Follow staffed reception and visible ex
 
 **Smallest change.** Give cloth a fixed pole edge and split the portal glass. Add a signal shutter under each consular dome.
 
-**Inspection today** · microwaveField (`worksite/site.ts:46,66–70`, all levels). **Inspection proposal** · Paired receiving horns around a senate desk → two consular shutters on separate channels → a halo relay carrying the outward signal.
+**Inspection today** · microwaveField (`worksite/site.ts:57,79–84`, all levels). **Inspection proposal** · Paired receiving horns around a senate desk → two consular shutters on separate channels → a halo relay carrying the outward signal.
 
 **People and traffic.** An usher escorts delegates along the steps. A diplomatic car stops before the flags. A clerk watches the relay. **Existing loop** · `ambience/diplomatic_district` (-24.3 LUFS, -1.4 dBFS peak, `audio.ts:218`).
 
@@ -611,7 +612,7 @@ Crew targets 40/96/200 (`popv2.ts:322`). Track staffed watch and authorised broa
 
 **Smallest change.** Separate the pennon from its rigid boom and weight. Add sliding shutter segments and release the two watch heads.
 
-**Inspection today** · microwaveField (`worksite/site.ts:58,66–70`, all levels). **Inspection proposal** · Banner transmitter with a visible signal drum → a flank repeater with a cooling fan → a command bridge with paired signal heads.
+**Inspection today** · microwaveField (`worksite/site.ts:69,79–84`, all levels). **Inspection proposal** · Banner transmitter with a visible signal drum → a flank repeater with a cooling fan → a command bridge with paired signal heads.
 
 **People and traffic.** A duty officer crosses the bridge to the signal room. A courier car stops outside the state stair. Guards clear the hangar mouths. **Existing loop** · `ambience/faction_hq` (-23.9 LUFS, -10.5 dBFS peak, `audio.ts:219`).
 
@@ -638,7 +639,7 @@ Crew targets 10/24/50 (`popv2.ts:298`). Follow staffed observation and the curre
 
 **Smallest change.** Split the fork from the elevation shaft and sleeve its strut. Give each side bowl a neck bearing. Add a focus slide under the receiver.
 
-**Inspection today** · sweepArray (`worksite/site.ts:60,66–70`, all levels). **Inspection proposal** · Steerable dish with focus carriage → one independent comparison dish → second comparison dish and a phase reader.
+**Inspection today** · sweepArray (`worksite/site.ts:71,79–84`, all levels). **Inspection proposal** · Steerable dish with focus carriage → one independent comparison dish → second comparison dish and a phase reader.
 
 **People and traffic.** An observer climbs from the shed to the landing. A service van brings a coolant flask and stays outside the sweep. **Existing loop** · `ambience/telescope` (-23.4 LUFS, -8.9 dBFS peak, `audio.ts:235`).
 
@@ -664,7 +665,7 @@ Crew targets 30/72/150 (`popv2.ts:314`). Use staffed coverage. Do not infer a co
 
 **Smallest change.** Separate dome track, fork and tube. Sleeve both rams and add sliding shutters at the opening. Leave a gap for the guide scope.
 
-**Inspection today** · microwaveField (`worksite/site.ts:37,66–70`, all levels). **Inspection proposal** · Radio receiver with optical slit → guide scope and second feed → third timing spire and a coincidence lamp.
+**Inspection today** · microwaveField (`worksite/site.ts:48,79–84`, all levels). **Inspection proposal** · Radio receiver with optical slit → guide scope and second feed → third timing spire and a coincidence lamp.
 
 **People and traffic.** A watch officer enters the vestibule. A maintenance cart delivers optics only while the mount locks. **Existing loop** · `ambience/obs_station` (-27.7 LUFS, -13.4 dBFS peak, `audio.ts:226`).
 
@@ -692,7 +693,7 @@ Crew targets 15/36/75 (`popv2.ts:299`). 5/10/15 starts per rolling day at full c
 
 **Smallest change.** Hinge the four clamps. Split service arms, spreader and paired wing panels. Provide a latch on the collar. Separate a test fold from launch.
 
-**Inspection today** · probeDispatch (`worksite/site.ts:50,66–70`, all levels). **Inspection proposal** · Cradle and wing tester → booster feed with a cold coupling → second collar crane with a live grip.
+**Inspection today** · probeDispatch (`worksite/site.ts:61,79–84`, all levels). **Inspection proposal** · Cradle and wing tester → booster feed with a cold coupling → second collar crane with a live grip.
 
 **People and traffic.** A fitter withdraws to the bunker. A propellant cart leaves the ramp before the release lights run. Nobody boards. **Existing loop** · `ambience/probe_pad` (-22.8 LUFS, -7.2 dBFS peak, `audio.ts:227`).
 
@@ -717,7 +718,7 @@ Crew targets 50/120/250 (`popv2.ts:318`). Follow researchers and visible study a
 
 **Smallest change.** Separate the field light from the supporting stem. Add a moving scan band behind the panes and a sample drawer in the archive.
 
-**Inspection today** · vacuumBench (`worksite/site.ts:51,66–70`, all levels). **Inspection proposal** · Cryostat and sample carousel beneath a field frame → archive drawer and second sample port → a three-point field scanner above the bench.
+**Inspection today** · vacuumBench (`worksite/site.ts:62,79–84`, all levels). **Inspection proposal** · Cryostat and sample carousel beneath a field frame → archive drawer and second sample port → a three-point field scanner above the bench.
 
 **People and traffic.** A researcher walks from the cloister to the archive. A cart waits below the stair with a sealed case. **Existing loop** · `ambience/research_center` (-24.0 LUFS, -8.3 dBFS peak, `audio.ts:229`).
 
@@ -744,7 +745,7 @@ Crew targets 40/96/200 (`popv2.ts:310`). Follow the running repair or fabricatio
 
 **Smallest change.** Split the arms at their pins, add a latch to the hanging jaws and cut a small window in each supply tank. Put the ordered part on the fixture.
 
-**Inspection today** · assemblerLine (`worksite/site.ts:55,66–70`, all levels). **Inspection proposal** · Repair jig with two tools → accessory press and rail hoist → third welder with a separate feed.
+**Inspection today** · assemblerLine (`worksite/site.ts:66,79–84`, all levels). **Inspection proposal** · Repair jig with two tools → accessory press and rail hoist → third welder with a separate feed.
 
 **People and traffic.** A fitter checks the exposed frames after both tips withdraw. A tug delivers the matching component to the floor marks. **Existing loop** · `ambience/workshop` (-21.6 LUFS, -10.1 dBFS peak, `audio.ts:240`).
 
@@ -771,7 +772,7 @@ Crew targets 60/144/300 (`popv2.ts:315`). Drive the tools from the actual hull o
 
 **Smallest change.** Separate both hoists and give each load a receiving saddle. Split gantry from rails and fit a sliding torch head. Keep one owner for each panel.
 
-**Inspection today** · yardTrolley (`worksite/site.ts:44,66–70`, all levels). **Inspection proposal** · Keel cradle and plate carrier → second welder at the wing jig → large pod saddle and upper access bridge.
+**Inspection today** · yardTrolley (`worksite/site.ts:55,79–84`, all levels). **Inspection proposal** · Keel cradle and plate carrier → second welder at the wing jig → large pod saddle and upper access bridge.
 
 **People and traffic.** A rigger signals from the booth side. A steel carrier brings a plate to the foot of the free crane. Nobody walks under it. **Existing loop** · `ambience/shipyard` (-20.8 LUFS, -5.2 dBFS peak, `audio.ts:231`).
 
@@ -798,7 +799,7 @@ Crew targets 60/144/300 (`popv2.ts:316`). Use paid queue progress for assembly a
 
 **Smallest change.** Split watch heads and truck axles. Give the garage a sliding door and fit blades below both roof hubs. Never create a live unit from a prop.
 
-**Inspection today** · trainingRing (`worksite/site.ts:54,66–70`, all levels). **Inspection proposal** · Training capsule above a garage floor → a second simulator and a signal dish → a command repeater and battery check rig.
+**Inspection today** · trainingRing (`worksite/site.ts:65,79–84`, all levels). **Inspection proposal** · Training capsule above a garage floor → a second simulator and a signal dish → a command repeater and battery check rig.
 
 **People and traffic.** A sentry checks the vestibule. A mechanic guides the supply truck clear of the garage. A drill instructor watches the simulator. **Existing loop** · `ambience/military_district` (-23.6 LUFS, -10.4 dBFS peak, `audio.ts:224`).
 
@@ -825,7 +826,7 @@ Crew targets 60/144/300 (`popv2.ts:317`). Use the real item order. The visible g
 
 **Smallest change.** Free the caliper pins and hanging muzzle from the rigid stand. Give the furnace a short tap gate. Fit the selected item on the test stand.
 
-**Inspection today** · defenseTrack (`worksite/site.ts:57,66–70`, all levels). **Inspection proposal** · Bore gauge and cold alignment stand → second caliper on the centre rail → recuperator and charge reader.
+**Inspection today** · defenseTrack (`worksite/site.ts:68,79–84`, all levels). **Inspection proposal** · Bore gauge and cold alignment stand → second caliper on the centre rail → recuperator and charge reader.
 
 **People and traffic.** A foreman watches from behind the portal. A heat cart takes a cooled casting before a fitter measures it. **Existing loop** · `ambience/weapon_foundry` (-22.2 LUFS, -3.0 dBFS peak, `audio.ts:239`).
 
@@ -855,7 +856,7 @@ Crew targets 80/192/400 (`popv2.ts:323`). One simultaneous gate job per level. F
 
 **Smallest change.** Split four rollers, add a small trolley with a real hook behind the ring and separate locking dogs. Add index marks to the rollers so their direction reads.
 
-**Inspection today** · yardTrolley (`worksite/site.ts:62,66–70`, all levels). **Inspection proposal** · Curved segment in a ring jig → two overhead feed rolls and a locking head → a pair of focus arms testing the fitted segment.
+**Inspection today** · yardTrolley (`worksite/site.ts:75,79–84`, all levels). **Inspection proposal** · Curved segment in a ring jig → two overhead feed rolls and a locking head → a pair of focus arms testing the fitted segment.
 
 **People and traffic.** A rigger waits at the ramp foot while a segment carrier unloads. A controller watches from the bunker or high cab. **Existing loop** · `ambience/stargate_yard` (-25.6 LUFS, -8.7 dBFS peak, `audio.ts:234`).
 
@@ -883,7 +884,7 @@ Crew targets 60/144/300 (`popv2.ts:324`). Use the actual climate cycle for the h
 
 **Smallest change.** Split tips at the last pins, blades inside all four ducts and motor inserts from flanges. Avoid a second vane where the weather effect already provides it.
 
-**Inspection today** · coolingIntake (`worksite/site.ts:53,66–70`, all levels). **Inspection proposal** · Intake feeding a lower injector → duct fan bank and extra compressor → upper injection head with a containment ring.
+**Inspection today** · coolingIntake (`worksite/site.ts:64,79–84`, all levels). **Inspection proposal** · Intake feeding a lower injector → duct fan bank and extra compressor → upper injection head with a containment ring.
 
 **People and traffic.** An operator checks pressure from the protected cabin. A filter truck waits behind the bollards until the ducts close. **Existing loop** · `ambience/terraformer` (-25.2 LUFS, -9.5 dBFS peak, `audio.ts:236`).
 
@@ -913,7 +914,7 @@ Crew targets 100/240/500 (`popv2.ts:325`). Follow the hull order through the tru
 
 **Smallest change.** Separate welding probes from their braced arms and add a collar that slides toward the indexed seam. Keep the high project rig distinct from the small sphere.
 
-**Inspection today** · sunRack (`worksite/site.ts:63,66–70`, all levels). **Inspection proposal** · Collector supplying a spherical jig → second radial welder and equator rail → a polar alignment head and nacelle saddle.
+**Inspection today** · sunRack (`worksite/site.ts:76,79–84`, all levels). **Inspection proposal** · Collector supplying a spherical jig → second radial welder and equator rail → a polar alignment head and nacelle saddle.
 
 **People and traffic.** A controller watches from the corner house. A transporter meets the low gantry with a shell plate. Fitters clear the reactor lift. **Existing loop** · `ambience/artificial_planet_yard` (-24.5 LUFS, -10.3 dBFS peak, `audio.ts:212`).
 
@@ -961,7 +962,7 @@ The wind of the world turns the head and drives the blades. Crew targets 0/0/0. 
 
 ## The front machines
 
-**Today.** The key on each sheet selects the equipment. The factory takes the seed, crops, level and climate (`worksite/site.ts`, `worksite/equipment.ts`). Sheets 01–29 still share the same front machine across levels, except the generic mine, which exists at L3 only with its own separator. Sheets 30 and 31 have separate equipment by level. The house stands at (−0.48,0.061,0). The front tools use **Z up**. Keep the local pivots below. After each tool's own transform, `dockMachine` maps (x,y,z) to (0.56 + 0.88x, 0.078 + 0.88z, −0.88y) once. Preserve the metal masks and the original joints (`worksite/mount.ts:9–78`, `worksite/workStage.ts:193–232,298–314`). The pads, rubber isolators, rails, posts, crossings, power bus and coolant runs in `worksite/serviceYard.ts:9–96` stay fixed to support and connect the machine. Give the lamps a two-second chase from supply to berth along the bus on start. Trace coolant back along the pipe under load.
+**Today.** The key on each sheet selects the equipment. The factory takes the seed, crops, level, climate and recipe (`worksite/site.ts`, `worksite/equipment.ts`). Sheets 02–29 still share the same front machine across levels, except the generic mine, which exists at L3 only with its own separator. Sheets 01, 30 and 31 have separate equipment by level. Water uses the recipe to fit the return bend. The house stands at (−0.48,0.061,0). The front tools use **Z up**. Keep the local pivots below. After each tool's own transform, `dockMachine` maps (x,y,z) to (0.56 + 0.88x, 0.078 + 0.88z, −0.88y) once. Preserve the metal masks and the original joints (`worksite/mount.ts:13–83`, `worksite/workStage.ts:239–276,303–318,350–370`). The pads, rubber isolators, rails, posts, crossings, power bus and coolant runs in `worksite/serviceYard.ts:9–96` stay fixed to support and connect the machine. Water lights the berth with its motor. A two-second chase along the bus and an indication on the common coolant pipe await the work on the shared yard.
 
 **Proposal for all levels.** Keep the following full-load paths and speeds where the process fits. Apply the sheet's cause and six stops. Launch and brake the whole linkage together on its retained clock. A crane carrying a load locks in place within 1.2 s. A light mechanism brakes within 0.8 s. Quench spray and process light with the motor. Never let a whole cycle run on after loss of power. Check these transitions explicitly. For example, the current yard can finish at half speed and the assembly line can keep processing under Reduce (`yardTrolley.ts:3–16`, `assemblerLine.ts:2–14`). Reduce holds every joint in the proposal.
 
@@ -980,6 +981,7 @@ In these tables the file in the first column covers both cells. Numbers next to 
 
 | Machine and fixed support today | Working parts today |
 |---|---|
+| `waterStation.ts` · Fixed pump jackets, supports, guides and cutaway channel. | Sample and cool on the plot clock. Add a second reciprocating pump and then a metering loop. See [sheet 01](#01--waterworks). |
 | `supplySilo.ts` · buildTank 326, buildPump 449, buildPlumbing 472, buildSamplerAndLamp 551. Pressure walls, foundations and pipe runs hold the liquid. | buildBeam 602, buildCrank 628, buildCage 639, createSupplySilo 660, lines 50–60, 82–110, 821–881. Crank on Y at (0.02,−0.31,0.17), throw 0.045 at 2.2 rad/s. Paired links rock the beam on Y at (0.17,−0.31,0.42). The bridle lifts the rod vertically. Opposed check arms swing up to 0.8 rad with the stroke. Shutter swings 1.75 rad about Y at the sampler hinge on stroke three of four. Beads rise one pitch per stroke from Z 0.435 to 0.825. This glass shows flow only (lines 2–13). The lamp cage shakes up to 0.015 rad on X and 0.002 on Y with the pump. |
 | `oreConveyor.ts` · buildConveyor 317, buildCrusher 399, buildServices 493. Fixed truss, guarded throat and service pipes keep feed aligned. | trackPose 137, buildSlat 616, buildSprocket 625, buildRoller 636, buildRock 675, createOreConveyor 692, lines 2–13, 50–80, 937–959. Slats take rock up the +X incline at 0.14 units/s and return below. Sprockets turn on Y at belt speed divided by track radius. Crusher rolls counter-turn about Y at X 0.265 ± 0.084 and Z 0.4 at 13 × 0.14 = 1.82 rad/s. Stones tip at the head and fall into the nip in 0.32 s. Dust clears in 0.5 s. |
 | `traceSeparator.ts` · Fixed bins, feed pipes, collars, rail and catches. See §02. | `architecture/genericMine.ts` · Distributor, vanes, discharge and counterweight on one vertical bearing. A full turn takes 7.5 s at full flow. The lamps follow the same drive. |
@@ -1014,31 +1016,37 @@ In these tables the file in the first column covers both cells. Numbers next to 
 
 ## Assembly and cost [TUNE]
 
-Give each moving set a name before the builder welds it. Record the parent, rest transform, limits, drive, allowed contacts, attachment points, finish and construction role. A group can carry a second joint, as with the water bridge and rod. Keep the existing survey of the whole in the rest pose. Reuse the same descriptions for construction, the plot, the back of inspection and the larger tools where they match. Keep selection on the building. A changed load updates numbers in place. A new level or different recipe can change the shape. Release the old geometry and listener once.
+**Water.** `Atelier.mark` labels each solid and `jointSkin` keeps the moving vertices at the end of each finish. A bearing poses the original positions and normals, without accumulating round-off. An upload covers only the moving end of a changed batch. The shadow pass and picking read the same positions. A change of load keeps the rig, and a change of level or recipe replaces the geometry while keeping its motor. The survey for an upgrade includes the dry pipework and omits the operator, working lights and flowing water.
+
+**For the remaining sheets.** Give each moving set a name before the builder welds it. Record the parent, rest transform, limits, drive, allowed contacts, attachment points, finish and construction role. A group can carry a second joint, as with the water bridge and rod. Keep the existing survey of the whole in the rest pose. Reuse the same descriptions for construction, the plot, the back of inspection and the larger tools where they match. Keep selection on the building. A changed load updates numbers in place. A new level or different recipe can change the shape. Release the old geometry and listener once.
 
 Put rigid parts with one finish and one motion together. Pack near mechanisms into one joint-driven mesh per building with material zones and a matching shadow pose. At distance group small visible actions into four shared batches across the colony for shafts, carriages, links and loads. Carry the remaining motion in the existing surfaces with local phase, direction and limits. Keep light, flow and heat in the same pass. Hide detail below a pixel only when its effect is no longer visible. Keep full joint paths on the selected model. Preserve the close finishes and stage transitions of [ASSET_PIPELINE §10](ASSET_PIPELINE.md) and [ANIMATION §§8 and 19](ANIMATION.md).
 
 ### Forty buildings in view
 
-**Source calculation.** Take 40 healthy, active, fully supplied water plants on temperate land, all visible, for example 14 at L1 and 13 each at L2 and L3. This is a rendering example, independent of how often the player builds each type. Count one colour pass and one shadow pass with all casters in range. Count the buildings, utility lights and front racks only. Exclude ground, plot markings, streets, passing traffic, people, incident and project effects, inspection, selection and other picture passes. The example uses the same scene on both screens. These are counts from assembly, with no measured frame rate.
+**Repeatable check.** `waterCost.test.ts` builds 40 healthy, supplied water plants on temperate land, all in view at the same hour. It uses ordinary water for 14 at L1, 13 at L2 and 13 at L3. Count all visible batches in one colour pass and all casters in one sun shadow. Include the utility signals and handling strip. Leave out terrain, street traffic, plot markings, selection, incidents, other picture passes and the inspection. Both screen sizes use these same batches.
 
-- Each water plant uses glass, service, alloy, ceramic and lamp batches. The pad, tank and condenser alone exercise all five (`colonyModels.ts:33–45,49–85,149–175`, `waterworks.ts:30–37,56–61,145–154`, `atelier.ts:67–83,169–179,299–320`). Four cast shadows. Two signal sprites add two colour calls per building (`surfaceSignals.ts:70–104`, `atelier.ts:367–388`). The scene enables the sun shadow (`surfaceRuntime.ts:129–154,407–413`). Neither water fan has a separate transform.
-- The 40 industries get one common set of three rack draws, two casting shadows (`siteActivity.ts:30–62`, `streetLife.ts:41–75`, `workYards.ts:116–162,241–309`). Each pose rewrites 12 boxes, six beams and one lamp per site. The 19 include the waiting case. They are instance placements, not 19 independent motors. That gives 760 placements per full update plus 40 sets of signal changes.
-- For a different mix add the nonempty finishes of each body and each separate pivot, their non-lamp casters and the signal sprites. The generic mine, telescope, stargate yard and artificial planet yard have one pivot each. The solar table has one. The turbine has a head, a shaft and a joint per blade. Count any retained pivot against the proposed joint allowance. Count racks once if any qualify. Replace a site under works by its actual stage batches and signals. A mix of cranes and diggers adds up to five shared moving draws and five shadow draws on the colony (`works/machinery.ts:23–54,114–145`). Exhaust adds a shared batch when present (`stacks.ts:152–178`).
-
-| Forty plants with existing racks retained | Extra joint transforms per full update | Placement total including racks | Colour calls | Shadow calls | Combined |
+| Forty plants | Colour calls | Shadow calls | Combined | Colour triangles | Shadow triangles |
 |---|---:|---:|---:|---:|---:|
-| Today, either width | 0 | 760 | 40 × 7 + 3 = 283 | 40 × 4 + 2 = 162 | 445 |
-| Wide proposal, up to 8 near | 8 × 12 + 32 × 2 = 160 | 920 | ≤295 | ≤174 | ≤469 |
-| Phone proposal, up to 3 near | 3 × 8 + 37 × 1 = 61 | 821 | ≤290 | ≤169 | ≤459 |
+| Reference with crate racks | 283 | 162 | 445 | 530,364 | 499,196 |
+| Working or held at full output | 280 | 160 | 440 | 559,472 | 541,120 |
+| Stopped | 200 | 160 | 360 | 559,312 | 541,120 |
+| Wide ceiling with shared racks | 295 | 174 | 469 | — | — |
+| Phone ceiling with shared racks | 290 | 169 | 459 | — | — |
+| Wide ceiling without racks | 292 | 172 | 464 | — | — |
+| Phone ceiling without racks | 287 | 167 | 454 | — | — |
 
-The extra draw ceilings are eight or three close meshes plus up to four distant batches, each counted again for shadows. At water, reserve the first four near joints for two rotors, the bridge and its child probe. Use the other slots for the taps and gauge. Drive cloth, fill, vane flex and tiny rotations from vertex attributes. In the distance keep the bridge transform first and derive the fans from their own local axes and shared time. If the rack disappears everywhere, subtract 760 placements, three colour and two shadow calls. Prefer that option for water if the tanker takes the strip. Changing a batch or adding a separate glass pass requires a new count.
+Each site uses five finishes, four casting shadows, and two glows when working. The tanker occupies the strip. This saves the three common crate draws, two shadow draws and 760 instance placements. Count the matrix writes in a separate step, outside the timed interval. Subtract the racks from the full budgets of 920 placements on wide screens and 821 on phones. That leaves 160 on wide screens and 61 on phones. The line changes no object or instance matrices. It moves the vertices inside existing batches.
 
-Measure both screens at the same camera and hour, then at normal zoom, at full and zero output, during construction and under Reduce. Log actual draws by pass, triangles, active joints, frame time at the median and 95th percentile, memory after repeated visits and the cost of the selected machine alone. Use identical lots before and after. Keep shadow and colour poses together when lowering detail. Reuse buffers. A stopped clock writes no pose until a state changes.
+The 623 moving sets include two fans, a bridge, a probe, a coupling, an operator and a needle per plot, 106 taps and 237 hinged vanes. A further 744 surface ranges carry flow, fill or cloth flex. Place fixed pieces first, then sliding parts and finally the parts that turn or bend. Positions change only in the two moving groups. Only the last group needs new normals. Across forty sites these updates mark 280 buffer ranges totalling 2,512,080 bytes per live step. This measures the data requested by the client. A graphics capture must check actual transfers.
+
+**Local CPU sample [TUNE].** Feed 35 visible steps per second, discard 80 warm-up steps and time 360 updates of drives, geometry, lamps, glows and handling. Alternate the reference and the active line in one process. Over seven runs the medians of the 50th and 95th percentiles in milliseconds are 0.022 and 0.026 for the reference, 1.676 and 2.850 for working plants, 0.0019 and 0.0021 under Reduce and 0.0023 and 0.0026 after stopping. The working median ranges from 1.39 to 1.88 ms. A steady or held line writes no new pose. The separate L3 heavy-water machine needs five colour calls, four shadow calls and 8,452 and 8,172 triangles respectively. A separate sample gives 0.014 and 0.019 ms for its update. All six visits release the machine geometry. Repeat the measurement after changing a batch, a separate glass pass or a joint.
+
+**Still to measure.** These are counts from the assembled meshes and processor times. Measure the rendered frame time, graphics memory across visits, actual draw passes and visibility at the same camera and hour, then at normal zoom, on both screens. Include full output, zero output, construction and Reduce. For mixed colonies include the other buildings' pivots, any shared racks, the construction machines and exhaust once per non-empty batch. The finished water plant has no construction machine.
 
 ## Order for review and animation
 
-**Proposal.** Start with water at the owner's request. The rest is an estimate based on repeated early needs and visible traffic. No visit counts are available in this study. Compare against actual use before fixing the second group. Finish the model work of O1.81 first and review these sheets before animating. Take the inspection changes with O1.94. For each group review the three levels side by side from front, back, both sides, above and underneath, in motion and held.
+**Order.** Water is first at the owner’s request. The rest is an estimate based on repeated early needs and visible traffic. No visit counts are available in this study. Compare against actual use before fixing the second group. Finish the model work of O1.81 first and review these sheets before animating. Take the inspection changes with O1.94. For each group review the three levels side by side from front, back, both sides, above and underneath, in motion and held.
 
 1. **01** · Water establishes flow, two real fan axes, the travelling sample, draw-off, crew, lights and the same stop in both views.
 2. **02, 03, 12, 09, 10, 11** · The mine, food, homes, bulk store, warehouse and port show frequent work, from the first input to a visible handoff.
@@ -1049,10 +1057,10 @@ Measure both screens at the same camera and hour, then at normal zoom, at full a
 ### Acceptance evidence to collect
 
 1. **Completeness.** Join the catalogue to every level and recipe in [VARIANTS](VARIANTS.md). Include the three gas wells, all dry resources, all food combinations and a stopped line beside a live one. Require a recorded part owner, anchor, motion or reason to stay fixed, and a rest pose. Reject a missing key, a moving insert still present in the welded body or identical geometry for two variants required to differ. Check the actual shapes after assembly, independent of names, colour and seed.
-2. **Bounds.** Record the solid mesh of each rigid part in its own frame, including covers, tips, cable thickness, held loads and feet. For deforming parts bound the full surface displacement. Apply parent transforms in order. In plot space require both X and Z in [−0.47, 0.47], the rim from `works/sorting.ts:5–9`. Check the actual floor against slab height 0.084 except in named wells, trenches or embedded guides. Check the transformed pier or collar and neighbour lots separately. In inspection check the rear plot and the machine's own berth after mounting, including the gap and deck, using `worksite/serviceYard.ts:9–30` and `worksite/mount.ts:80–112`. Do not treat the whole two-pad yard as one plot.
+2. **Bounds.** Record the solid mesh of each rigid part in its own frame, including covers, tips, cable thickness, held loads and feet. For deforming parts bound the full surface displacement. Apply parent transforms in order. In plot space require both X and Z in [−0.47, 0.47], the rim from `works/sorting.ts:5–9`. Check the actual floor against slab height 0.084 except in named wells, trenches or embedded guides. Check the transformed pier or collar and neighbour lots separately. In inspection check the rear plot and the machine's own berth after mounting, including the gap and deck, using `worksite/serviceYard.ts:9–30` and `worksite/mount.ts:85–118`. Do not treat the whole two-pad yard as one plot.
 3. **Continuous motion.** Split each cycle at changes of grip, direction, visibility or speed. Bound translations at endpoints and internal extrema. Bound turns with the swept arc of each point, including intermediate quadrant extrema. Enclose linked transforms in intervals, with the maximum wind, flex, sway and stopping distance. Check pairs whose swept boxes overlap against the actual solids with continuous collision checks or conservative subdivision. For independent drives use every relative phase, or prove that their complete swept volumes are disjoint. A positive separation bound for the whole interval passes. Refine uncertain intervals and reject any that remain unresolved. Record the pair, time interval, seed, minimum gap, pose and offending vertex. Frame samples alone miss crossings.
 4. **Contact.** Permit only named surfaces at the right phase, such as a wheel on its rail, a pin in its bush, a jaw against a handle or a probe in water. Bound the depth and direction of that contact. No exemption for the whole assembly. A load has exactly one support through transfer. Test the clearance guard by lengthening a blade, delaying a shutter and moving an end stop beyond the plot. Each fault must be caught.
-5. **Water first.** At X ±0.25 the 0.09 shoes reach at most |X| 0.295. The bridge's 0.25 span about Z −0.06 reaches −0.185 to 0.065. The fluid top is 0.478 + 0.034 / 2 = 0.495. The proposed raised tip at 0.52 clears it by 0.025 and the lowered tip at 0.49 enters by 0.005 (`waterworks.ts:7–10,113–127`). Check both shoes on their rails, the fixed riser, ladder and spire outlet, the fan blades against the lip and each other, and the sails in a gust. These few dimensions alone cannot certify clearance.
+5. **Water first.** At X ±0.25 the 0.09 shoes reach at most |X| 0.295. The bridge's 0.25 span about Z −0.06 reaches −0.185 to 0.065. The fluid top is 0.4785 + 0.033 / 2 = 0.495. The raised tip at 0.52 clears it by 0.025 and the lowered tip at 0.49 enters by 0.005 (`waterParts.ts`, `channel`). Check both shoes on their rails, the fixed riser, ladder and spire outlet, the fan blades against the lip and each other, and the sails in a gust. These few dimensions alone cannot certify clearance.
 6. **Transitions.** Cover all levels, extreme seeds, climates, day and night, piers, damaged lots and adjacent copies. Exercise every works boundary on both sides, supply stops, resumed upgrades, demolition, repair, seal, abandonment and camera changes mid-lift. Compare identical elapsed time at different frame rates, long gaps and game speeds 1 and 3600. Check real landing times, asynchronous neighbours and steady frames with Reduce. Confirm a muted or hidden view cannot double a voice. Compare near and far levels under [AUDIO_PLAN §14.3](AUDIO_PLAN.md#143-evidence). Record desktop and phone journeys, pictures, motion and sound before accepting a row.
 
 ## What the next studies reuse
@@ -1102,4 +1110,4 @@ Count one row for each named part or group in a placed table, once per level whe
 
 **567 populated part-by-level cells.** The 31 keys give 93 building levels. Including the gas alternative gives 32 placed tables and 96 plan readings. The sheets contain 31 crew triples, 31 loop references, 31 inspection descriptions and 186 state entries.
 
-**Today.** Six placed plans have pivots. The 23 front mechanisms include the extra gas rig and the generic separator. Nine shared choices cover 19 buildings at L1. The first 29 buildings still need 58 upper-level front variants ([VARIANTS](VARIANTS.md#buildings-31-types-three-levels-93-variants)). The count alone certifies no motion, clearance, sound balance or performance limit. All 31 sheets await review.
+**Today.** Six placed plans have separate pivots. Water carries its joints inside its finish batches. The 24 front mechanisms include the extra gas rig and the generic separator. Eight shared choices cover 17 buildings at L1. Sheets 02–29 still need 56 upper-level front variants ([VARIANTS](VARIANTS.md#buildings-31-types-three-levels-93-variants)). The count alone certifies no motion, clearance, sound balance or performance limit. All 31 sheets await review.

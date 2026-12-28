@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -81,7 +82,10 @@ export const initialScale = 148 / Math.SQRT2;
 const headerFloor = 100;
 export const surfaceLimits = { minZoom: 0.5, maxZoom: 4.5 };
 export type ProjectedPost = { id:string; x:number; y:number };
+import { BuildingDrives, type DriveFrame } from './architecture/buildingDrive';
 type Events = {
+  drives?: BuildingDrives;
+  sound?: () => void;
   flash: (id: string, struckAt: number, storm: number) => void;
   speed: () => number;
   aim: (index: number) => void;
@@ -99,13 +103,14 @@ type Placed = {
   mesh: T.Group;
   signature: string;
   accessFace: number;
-  step: (time: number, utc: number, sky: ReturnType<typeof skyNow>, activity: number) => void;
+  step: (time: number, utc: number, sky: ReturnType<typeof skyNow>, activity: number, motor?: DriveFrame) => void;
   building: PlanetBuilding;
   stage: WorksStage;
   /** Instant of the next stage of the works. */
   turnsAt: number | null;
   running: boolean;
   lamps: ReturnType<typeof siteLamps>;
+  heard?: number;
   load: number;
 };
 /** Nobody is left in a ruin to light a window or a pier. */
@@ -170,6 +175,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   });
   sun.shadow.camera.updateProjectionMatrix();
   const world = skyWorld(planet);
+  const drives = events.drives ?? new BuildingDrives(planet.id);
   const over = sceneSky(scene, world, rigged, artificial ? { sun: 2.6, rim: 1.61, fill: 0.76, probe: 0.62 } : { sun: 5.3, rim: 1.84, fill: 1.16, probe: 0.76 }, { air });
   const fog = (scene.fog = new T.Fog(sky.haze));
   const platform = artificial ? orbitalPlatform(seed, true) : null;
@@ -326,6 +332,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     engines = !held && leg && !leg.interrupted ? 1 : 0;
     if (leg) heading = Math.atan2(leg.y - leg.from.y, leg.x - leg.from.x);
     const buildings = reading.buildings;
+    drives.reconcile(buildings, tiles);
     placing = card;
     // A probe installation does not consume any tile. A service pier on
     // the sheltered bank shows the pad separately from the buildable grid.
@@ -374,8 +381,8 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       const hull =
         !held && b.key === 'artificial_planet_yard' && b.status === 'active' ? reading.orbital?.hull : null;
       changing ||= !!cycle || !!hull?.startedAt;
-      const automatic = b.status === 'active' && isGenerator(b.key);
-      const active = b.status === 'active' && !automatic && !cycle && load === 0 ? 'idle' : b.status;
+      const liveLoad = b.status === 'active' && (isGenerator(b.key) || !!drives.get(b.id));
+      const active = b.status === 'active' && !liveLoad && !cycle && load === 0 ? 'idle' : b.status;
       changing ||= !!(b.condition?.repairDueAt || b.condition?.incidentAt);
       const plot = grid.sites[i] ?? piers[i - tiles]!;
       const accessFace = responseHeading(plot.x, plot.z);
@@ -388,7 +395,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         active,
         plantRecipe(b),
         cropMark(crops),
-        automatic || load > 0, b.works?.state === 'suspended',
+        liveLoad || load > 0, b.works?.state === 'suspended',
         b.condition?.revision,
         b.condition?.repairDueAt,
         pausedAt,
@@ -443,7 +450,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         cradle.scale.setScalar(0.52);
         mesh.add(cradle);
       }
-      const step = (t: number, utc: number, sky: ReturnType<typeof skyNow>, activity: number) => {
+      const step = (t: number, utc: number, sky: ReturnType<typeof skyNow>, activity: number, motor?: DriveFrame) => {
         if (jig && lift && hull?.readyAt && hull.startedAt) {
           const start = Date.parse(hull.startedAt),
             duration = Math.max(1, Date.parse(hull.readyAt) - start);
@@ -451,7 +458,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
           jig.tick(t, progress, movement.matches);
           lift.tick(t, progress, movement.matches);
         }
-        utility(t, sky, movement.matches, activity);
+        utility(t, sky, movement.matches, activity, motor);
         condition?.(t, utc, events.speed(), movement.matches);
         if (cycle && reactor && front) {
           const p = climateProgress(cycle, utc);
@@ -477,6 +484,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     }));
     paint();
   }
+  let coasting = false;
   function render(now: number) {
     if (stopped) return;
     frame = requestAnimationFrame(render);
@@ -484,7 +492,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       document.hidden ||
       resting ||
       // A calm picture still follows the hour, by one still picture after another.
-      (!dirty && now - last < (movement.matches ? (changing ? 500 : 2000) : 1000 / 35))
+      (!dirty && now - last < (movement.matches && !coasting ? (changing ? 500 : 2000) : 1000 / 35))
     )
       return;
     dirty = false;
@@ -505,7 +513,6 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     falling?.tick(t, movement.matches);
     pennants?.tick(t, movement.matches);
     streets?.tick(t, loads, look.lamps, movement.matches);
-    for (const site of structures.values()) site.lamps(look.lamps, site.load);
     for (const lamps of civic) lamps(look.lamps, awake);
     platform?.tick(t, demand, engines, movement.matches, heading);
     traffic.tick(t, movement.matches);
@@ -518,7 +525,22 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     (terrain ?? standby)?.herd?.tick(t, movement.matches);
     const utc = Date.now();
     turnStages(utc, lapse);
-    for (const s of structures.values()) s.step(t, utc, sky, s.load);
+    let changed = false;
+    coasting = false;
+    for (const s of structures.values()) {
+      const motor = drives.get(s.building.id);
+      if (motor) {
+        motor.sample(now * .001, s.building.status === 'active' ? s.load : 0, movement.matches);
+        // The inspection may have advanced the very same frame already.
+        changed ||= s.heard !== motor.activity;
+        s.heard = motor.activity;
+        coasting ||= motor.changing;
+      }
+      const load = s.mesh.userData.waterPlant && motor ? motor.activity : s.load;
+      s.lamps(look.lamps, load);
+      s.step(t, utc, sky, load, motor);
+    }
+    if (changed) events.sound?.();
     machinery.tick(t, movement.matches);
     sites.forEach((site, i) => site.paint(!structures.has(i), i === hover || i === selected, placing, t, look.lamps));
     picture.draw(scene, rig.camera, now);
@@ -588,6 +610,8 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   );
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(mount);
+  const visibility = () => { drives.suspend(); paint(); };
+  document.addEventListener('visibilitychange', visibility);
   movement.addEventListener('change', paint);
   resize();
   frame = requestAnimationFrame(render);
@@ -642,6 +666,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     aim,
     /** A room covers the colony: keep it, but draw nothing. */
     rest(on: boolean) {
+      if (resting !== on) drives.suspend();
       resting = on;
       paint();
     },
@@ -657,6 +682,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       stopped = true;
       clearTimeout(slow);
       cancelAnimationFrame(frame);
+      document.removeEventListener('visibilitychange', visibility);
       movement.removeEventListener('change', paint);
       resizeObserver.disconnect();
       detach();

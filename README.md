@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
 <!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
 <!-- @spec docs/BACKLOG.md#O1-96 | docs/DAT.md §14.161 | docs/AUDIO_PLAN.md §8.4 -->
@@ -378,6 +379,28 @@ Trade, diplomacy, the registry and the sky have nine journeys. Use one fresh dat
 | `weather power` | 4 | `proof/skyPower.play.ts` reads the placement hand and visits each level of both machines in both languages on the same three screens |
 | `regulator` | 3600 | `proof/worldRegulator.play.ts`, one title per fresh database, at once: the sale leaves the window four real minutes later |
 | `sanctuary` (two minutes, up to six on a busy machine) | 1 | `proof/landingClearance.play.ts`, `proof/worldSale.play.ts` |
+
+For water in motion (O1.91), use a fresh migrated and seeded local
+`atg_dev_proof_*` database per title at `TIME_SCALE=1`. Apply
+`game/packages/e2e/proof/waterMoves.sql` before play. The campaign entry
+`waterMoves.play.ts` runs each of `wide`, `small` and `phone` in English
+and French. For one visit select `--grep "wide en"`. The recording uses the
+same isolated playback sink as the depot visit and needs `pactl`, `parec`
+and `ffmpeg`. Keep the MP4, pictures and the levels in `water/levels.json`.
+Compare the three levels, including the heavy water return, and listen for
+the stop and restart. The technical `tests/water-moves.spec.ts` checks the
+camera and reduced motion on the development deck. Client tests
+`waterIntegration.test.ts` exercise the shared shift rule at ×1 and ×3600,
+`waterClearance.test.ts` checks swept volumes and `waterCost.test.ts` prints
+the cost of forty sites without a browser.
+
+For the separate water service integration, use the same local setup and
+SQL on another fresh database per run, first at `TIME_SCALE=1`, then at
+`TIME_SCALE=3600`. From `game/` run
+`pnpm --filter @atg/e2e exec playwright test --config playwright.water.ts`.
+This uses the local proof configuration with test endpoints off. It reads
+the saved settings and effective rates through the API after changing the
+crew and production rate in turn. It runs separately from the film.
 
 For weather by telescope (O2.53), `telescopeWeather.play.ts` uses a fresh seeded proof database at `TIME_SCALE=1` with `proof/telescopeWeather.sql`. On the chart, Demo opens Meridian’s bulletin without its solar output. The neighbour sees the level requirement on Daybreak. Each of `wide telescope weather`, `small telescope weather` and `phone telescope weather` covers both languages. Direct permission checks live in `test/integration/weather.test.ts` at both clock speeds.
 

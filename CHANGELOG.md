@@ -6,6 +6,9 @@
 
 ## [Non publié]
 
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 | docs/MANUAL_PLAN.md §10.145 -->
+- À la station de pompage, suivez l’eau du canal à la citerne et réglez l’effectif pour voir et entendre les machines s’arrêter ou repartir.
+
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
 - Les élèves prennent des vivres ou des piles au fil du cours. Si la réserve manque, la formation attend puis reprend seule. Le bilan distingue les gains actuels de ceux que vous visez.
 - Sur votre planète, l’ambiance suit le jour, la nuit et la météo. Le tonnerre arrive après l’éclair. Dans un bâtiment, les bruits du dehors s’effacent.

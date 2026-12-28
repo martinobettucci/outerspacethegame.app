@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.1 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 // aimMix.ts
@@ -12,6 +13,8 @@ export interface LocalSound {
   readonly selected: boolean;
   /** Brings the recording to the common loudness of the loops, once lifted. */
   readonly trim?: number;
+  /** A source that already brakes with the visible drive. */
+  readonly motor?: number;
 }
 
 export type Voice = {
@@ -124,7 +127,7 @@ export function aimMix(
   const reach = WIDE_REACH * (NEAR_REACH / WIDE_REACH) ** near;
 
   const candidates: Candidate[] = [];
-  for (const { id, x, y, power, selected, trim = 1 } of sources) {
+  for (const { id, x, y, power, selected, trim = 1, motor } of sources) {
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(power)) continue;
 
     const fade = edgeFade(x, y);
@@ -141,7 +144,10 @@ export function aimMix(
     const lifted = listen === 'inspect' ? 1 : nearness(focusLevel / (1 + (radius / NEARNESS.spread) ** 2));
     const t = listen === 'plain' ? 0 : lifted * fade;
     const activity = clamp(power, 0, 1);
-    const full = ((NEARNESS.floor + (1 - NEARNESS.floor) * activity) / activity) * NEARNESS.lift * trim;
+    // Do not amplify the last whisper of a coasting motor back to full level.
+    const opening = motor === undefined ? 1 : clamp(motor / .2, 0, 1);
+    const rise = opening * opening * (3 - 2 * opening);
+    const full = ((NEARNESS.floor * rise + (1 - NEARNESS.floor) * activity) / activity) * NEARNESS.lift * trim;
     const lift = 1 + t * (full - 1);
 
     candidates.push({
@@ -149,7 +155,7 @@ export function aimMix(
       gain,
       pan: MAX_PAN * x + 0, // + 0 turns -0 into 0
       cutoff: OPEN_CUTOFF_HZ * proximity ** CUTOFF_EXPONENT,
-      near: t,
+      near: t * rise,
       lift,
       rank: gain * lift * (incumbents.has(id) ? INCUMBENT_BONUS : 1),
     });

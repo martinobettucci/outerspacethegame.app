@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
@@ -8,6 +9,7 @@
 import * as T from 'three';
 import { GENERIC_MINE } from '@atg/shared';
 import { buildSeparator } from './architecture/genericMine';
+import { build as buildWaterworks } from './architecture/waterworks';
 import { build as buildDryMine } from './architecture/mine';
 import { build as buildGasWell } from './architecture/gasworks';
 import { build as buildFarm } from './architecture/farm';
@@ -38,10 +40,17 @@ function beacon(a: Atelier, x: number, y: number, z: number, h = 0.18) {
   a.ball(p.red, [x, y + h, z], [0.017, 0.017, 0.017], true);
 }
 
-function pad(a: Atelier, accent: number, level: number) {
-  a.box(p.carbon, [0, 0.034, 0], [0.845, 0.059, 0.845]);
-  a.box(p.slate, [0, 0.062, 0], [0.79, 0.019, 0.79]);
-  a.box(p.joint, [0, 0.076, 0], [0.68, 0.016, 0.68]);
+function pad(a: Atelier, accent: number, level: number, water = false) {
+  if (water) {
+    // Seat the foot on the inspection deck. One wide slab at Y .084
+    // supports the stays and walk without a second face at the same height.
+    a.box(p.carbon, [0, .03175, 0], [.845, .0635, .845]);
+    a.box(p.joint, [0, .07375, 0], [.922, .0205, .916]);
+  } else {
+    a.box(p.carbon, [0, 0.034, 0], [0.845, 0.059, 0.845]);
+    a.box(p.slate, [0, 0.062, 0], [0.79, 0.019, 0.79]);
+    a.box(p.joint, [0, 0.076, 0], [0.68, 0.016, 0.68]);
+  }
   for (const s of sides)
     for (const t of sides) {
       a.box(p.steel, [s * 0.365, 0.053, t * 0.365], [0.139, 0.094, 0.139]);
@@ -49,12 +58,12 @@ function pad(a: Atelier, accent: number, level: number) {
       a.box(p.frost, [s * 0.36, 0.075, t * 0.23], [0.08, 0.031, 0.13]);
     }
   for (let i = 0; i < level; i++)
-    a.lamp(p.amber, [-0.068 + i * 0.07, 0.062, 0.425], [0.048, 0.025, 0.014]);
+    a.lamp(p.amber, [-0.068 + i * 0.07, 0.062, water ? .462 : .425], [0.048, 0.025, 0.014]);
 }
 
 /** Service pipe, heat shields, weather shelters and foundation lights are
  * attached outside the operational volume, clear of rotating equipment. */
-function shelter(a: Atelier, climate: string) {
+function shelter(a: Atelier, climate: string, water = false) {
   for (const s of sides) {
     for (let i = 0; i < 5; i++) {
       const x = -0.242 + i * 0.121;
@@ -65,6 +74,31 @@ function shelter(a: Atelier, climate: string) {
     a.beam(p.carbon, [s * 0.426, 0.059, -0.32], [s * 0.426, 0.059, 0.32], 0.013);
     for (let i = 0; i < 5; i++)
       a.drum(c, [s * 0.426, 0.059, -0.3 + 0.15 * i], 0.016, 0.016, 0.016, 8, horizontal);
+    // At water the front is a staffed walkway and the rear carries guy
+    // wires. Fasten the climate kit to the otherwise clear rear service bay.
+    if (water) {
+      const x = s < 0 ? -.396 : -.074, z = -.405;
+      a.box(p.slate, [x, .093, z], [.09, .018, .087]);
+      if (climate === 'hot') {
+        a.beam(p.slate, [x, .102, z], [x, .208, z], .006);
+        a.box(p.cobalt, [x, .212, z], [.105, .01, .098], [-.16, 0, 0]);
+        for (const d of [-.032, 0, .032])
+          a.box(p.glass, [x + d, .219, z], [.028, .005, .092], [-.16, 0, 0]);
+      } else if (climate === 'cold') {
+        a.box(p.pearl, [x, .11, z], [.087, .016, .092]);
+        for (const d of [-.024, 0, .024])
+          a.drum(0x9abdd1, [x + d, .088, z - .047], .001, .042, .006, 5);
+      } else if (climate === 'poison') {
+        a.drum(p.slate, [x, .129, z], .036, .06, .022, 8);
+        a.drum(p.ochre, [x, .164, z], .022, .026, .022);
+        a.drum(p.steel, [x, .183, z], .016, .016, .029, 8);
+        a.lamp(p.lime, [x, .195, z], [.01, .008, .01]);
+      } else {
+        a.beam(p.steel, [x, .1, z], [x, .16, z], .006, .004);
+        a.lamp(p.amber, [x, .16, z], [.019, .01, .015]);
+      }
+      continue;
+    }
     for (const t of sides) {
       const x = s * 0.367,
         z = t * 0.36;
@@ -94,6 +128,7 @@ function shelter(a: Atelier, climate: string) {
 
 /** Lays the plan of a building on a kit, its moving part on another. */
 function layPlan(key: BuildingKey, level: number, recipe: string | null | undefined, a: Atelier, rotor: Atelier, crops?: readonly Crop[]) {
+  if (key === 'waterworks') return buildWaterworks(level, a, recipe);
   if (key === 'mine' && recipe === GENERIC_MINE.recipe) return buildSeparator(a, rotor);
   if (key === 'mine' && recipe?.startsWith('extract:')) {
     const resource = recipe.slice(8);
@@ -118,14 +153,19 @@ export interface WorksLook {
 const plans = new Map<string, Plan>();
 /** The sorted pieces of a design. They do not depend on the climate. */
 export function surveyed(key: BuildingKey, level: number, recipe?: string | null, crops?: readonly Crop[]) {
-  const id = [key, level, key === 'mine' ? recipe : cropMark(crops)].join('/');
+  const id = [key, level, key === 'mine' || key === 'waterworks' ? recipe : cropMark(crops)].join('/');
   let plan = plans.get(id);
   if (!plan) {
     const kit = new Survey(16, 3.55);
     layPlan(key, level, recipe, kit, kit, crops);
     if (key === 'solar_field') solar.parked(level, kit);
     if (key === 'wind_turbine') wind.parked(level, kit);
-    plans.set(id, (plan = planOf(kit.pieces)));
+    // An upgrade retains the old plan whole. Supply the dry plant, so
+    // neither the operator nor a streak of lit water gets cast into it.
+    const pieces = key === 'waterworks'
+      ? kit.pieces.filter(p => p.named !== 'detail' && !p.lit)
+      : kit.pieces;
+    plans.set(id, (plan = planOf(pieces)));
   }
   return plan;
 }
@@ -134,8 +174,8 @@ function buildWorks(key: BuildingKey, level: number, climate: string, status: st
   const goal = surveyed(key, look.goal ?? level, recipe, crops), kept = look.goal ? surveyed(key, level, recipe, crops) : null;
   const site = siteOf({ stage, goal, kept, demolishing: status === 'demolishing', colour: p.pearl });
   if (kept) {
-    pad(a, p.amber, level);
-    shelter(a, climate);
+    pad(a, p.amber, level, key === 'waterworks');
+    shelter(a, climate, key === 'waterworks');
   }
   for (const piece of site.pieces) piece.lay(a);
   if (!look.live) for (const piece of parkedMachines(site.machines, stage)) piece.lay(a);
@@ -172,12 +212,15 @@ export function buildStructure(
           : level === 2
             ? p.mint
             : p.blue;
-  pad(a, accent, level);
-  layPlan(key, level, recipe, a, rotor, crops);
+  if (key === 'waterworks') a.mark('foundation', () => pad(a, accent, level, true));
+  else pad(a, accent, level);
+  const line = layPlan(key, level, recipe, a, rotor, crops);
   const speed = key === 'stargate_yard' ? 0.31 : key === 'telescope' ? 0.17 : 0.26;
   const pivot: XYZ = [0, key === 'stargate_yard' ? 0.5 : 0, 0];
-  shelter(a, climate);
+  if (line) a.mark('climate', () => shelter(a, climate, true));
+  else shelter(a, climate);
   const model = a.finish(key + '-L' + level);
+  line?.attach(model);
   if (key === 'solar_field' || key === 'wind_turbine') {
     model.userData.skyMachine = true;
     const drive = key === 'solar_field' ? solar : wind;
@@ -196,8 +239,10 @@ export function buildStructure(
   }
   if (status !== 'active')
     model.traverse((m) => {
-      if (m instanceof T.Mesh && m.name === 'lamps')
-        m.material.color.setScalar(status === 'retooling' ? 0 : status === 'idle' ? 0.29 : 1.04);
+      if (m instanceof T.Mesh && m.name === 'lamps') {
+        if (line) m.userData.workingLevel = m.material.color.r;
+        m.material.color.setScalar(line || status === 'retooling' ? 0 : status === 'idle' ? 0.29 : 1.04);
+      }
     });
   if (status !== 'active' && recipe === GENERIC_MINE.recipe) mobile.traverse(part => {
     if (part instanceof T.Mesh && part.name === 'lamps') part.material.color.setScalar(0);

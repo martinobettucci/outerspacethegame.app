@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §10.94 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -119,6 +120,7 @@ import { useBook } from './language';
 import { Passage } from './help';
 import { CODEX_FACTS } from './facts.ts';
 import { mineWords } from '../i18n/genericMine';
+import { waterPlant } from '../i18n/waterPlant';
 import { mealsCopy } from './mealsCopy';
 import { peoplesCopy } from './peoplesCopy';
 import { portCopy } from './portCopy';
@@ -560,6 +562,10 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <p>{c.buildings.optics}</p>
       <p>{c.buildings.gas}</p>
       <p>{c.buildings.inspection}</p>
+      <section data-part="water-plant">
+        <h4>{titleTerm(lang, 'waterworks')}</h4>
+        {waterPlant[lang].guide.map(text => <p key={text}>{text}</p>)}
+      </section>
       <p>{c.buildings.stages(CODEX_FACTS.worksShares.structure, CODEX_FACTS.worksShares.semi)}</p>
       {import.meta.env.DEV && (
         <p><a href={'/studies/yard/?lang='+lang} target="_blank" rel="noopener noreferrer">

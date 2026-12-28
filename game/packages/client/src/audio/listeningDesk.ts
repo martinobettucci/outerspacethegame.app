@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/ASSET_PIPELINE.md §10.17 */
@@ -130,7 +131,7 @@ export class ListeningDesk {
     const { voices, near } = hearing(list, this.active?.zoom ?? 1, this.currents, !!this.active?.inspecting);
     this.currents = new Set(voices.map((v) => v.id));
     // A thing that has stopped winds down; one that only left the picture fades.
-    this.stage.update(voices, new Set(list.filter((p) => p.power <= 0).map((p) => p.id)));
+    this.stage.update(voices, new Set(list.filter((p) => p.power <= 0 && p.motor === undefined).map((p) => p.id)));
     this.tell(near);
   }
   private tell(near: number) {

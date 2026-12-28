@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 # Animation direction · O1 / O4 / O6
 
@@ -243,3 +244,23 @@ O1.95 and O1.99. The server gives one reading of the hour and weather (DAT §14.
 - **Ground.** Water darkens soil, roads and roofs and lies in small pools. Snow lies on what looks up. Both leave slowly, after the weather.
 - **Lightning.** On real seconds, whatever the speed of the game. At most one strike in five seconds, made of two soft pulses. It lights the masses from one side and never whitens the picture.
 - **Reduced motion.** The hour, the colour, the covers, the wet or white ground and the lamps stay. Nothing falls, drifts, bends or flashes. The dark sky, the wet or white ground and the word of the header say the weather. The picture takes the new hour once a minute, in one still step.
+
+## 21. The water plant (O1.91)
+
+The colony and both parts of the site camera read the same motor. Integrate its
+output over visible seconds. A change of load eases from the speed already
+reached, in 0.45 s under power and 0.8 s under braking [TUNE]. Keep the rotor
+angles and the last safe carriage position. A spring lifts a dipped sampler
+before the next traverse. A slow shift takes longer to reach the next stop.
+It still samples to the full depth and seats the outlet before drawing. The
+needle responds to the pump stroke and drops slightly during the draw.
+Pressure falls with the motor, closing the valves and returning the needle
+to zero. A held picture keeps its pose. The lamps and the ear still follow
+the load.
+
+[Sheet 01](MOVEMENTS.md#01--waterworks) gives the bearings, the operator's
+walk, the intake and the draw. Each level keeps the preceding tools. The
+exposed pump, the sight tubes and the sample make the path of a batch easy
+to follow. They count neither days nor units of stock. Keep the two shoes on
+the rails, the blade tips inside the lips and the top edges of the collectors
+pinned. Prove the travel between frames too.

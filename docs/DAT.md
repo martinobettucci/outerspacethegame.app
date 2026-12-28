@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.115 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
@@ -3408,3 +3409,25 @@ The local preparation `weather sound` selects three ordinary starter draws
 before registration. At speed 1 the day, dusk and night storm last through
 a half-hour visit. Each has the two working generators of the power career.
 The played proof records the browser and measures the sky and machine buses.
+
+## 14.165 — One building drive in both views (O1.91)
+
+The client keeps a clock for a site on the current world, independent of the
+mesh, camera and game speed. The colony and inspection sample the same
+monotonic instant. Repeated reads do no work twice. Phase comes from the
+world, building and process, staggered across adjacent sites. Drop hidden
+time. A held clock still supplies the current activity to the lights and sound.
+
+For water, take the square root of the capped ratio of effective to nominal
+batches at the installed level. Multiply by the remaining share of integrity
+once. The production calculation has no local damage term. Reject a closed,
+empty, paused, unstaffed, abandoned, broken, repairing or unfinished site.
+A machining order and the construction crew have their own activity. Neither
+can power the water line. The selected recipe controls the pipework.
+
+Keep the sky drive's binding of a motor to an assembly. Name moving solids
+before welding and pose their vertex ranges in the existing finish batches.
+Colour, shadows and picking then see the very same surface. Keep unmoving
+vertices and texture coordinates. Release the rig with its model. Check
+the actual swept solids, both deck transforms and the cost of forty sites
+as specified in [MOVEMENTS](MOVEMENTS.md#forty-buildings-in-view).

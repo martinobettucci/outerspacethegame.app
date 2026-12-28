@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 import type { ListeningDesk } from '../../../audio/listeningDesk';
@@ -10,6 +11,7 @@ export function monitorMix(
   { building, staffed, load, works, frozenAt, scale }: SiteReading,
   lens: WorkLens,
   ms: number,
+  motor?: number,
 ) {
   const rig = lens.rig;
   const pitch = (x: number, y: number) => ({
@@ -25,6 +27,7 @@ export function monitorMix(
     pitch(houseX, 0.26),
     ms,
     scale,
+    motor,
   );
   return { points: sources, zoom: rig.view.zoom * (lens.angle === 'machine' ? 3.88 : 1.55) };
 }
@@ -35,12 +38,13 @@ export function sitePickup(desk: ListeningDesk, token: object) {
   let last = '',
     closed = false;
   return {
-    place(site: SiteReading, lens: WorkLens, ms: number) {
+    place(site: SiteReading, lens: WorkLens, ms: number, motor?: number) {
       if (closed) return;
       const { building: b } = site;
       const { x, z, yaw, tilt, zoom } = lens.rig.view;
       const key = [
         site.load,
+        motor,
         site.works,
         site.staffed,
         b.status,
@@ -57,7 +61,7 @@ export function sitePickup(desk: ListeningDesk, token: object) {
       ].join('/');
       if (last === key) return;
       last = key;
-      const mix = monitorMix(site, lens, ms);
+      const mix = monitorMix(site, lens, ms, motor);
       desk.field(token, mix.points, mix.zoom, 15, true);
     },
     release() {

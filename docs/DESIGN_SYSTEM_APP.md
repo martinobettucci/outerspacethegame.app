@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
@@ -2851,3 +2852,23 @@ The Resources tab names Training separately from each people's meals.
 Under the supply forecasts, a separate line gives the remaining quantities
 included in their dates. Omit it when the school can take nothing.
 Keep the gestures and hardware of §14.146 in both languages and all three views.
+
+### 14.167 · Reading the water plant (O1.91)
+
+Follow the water up the riser and along the high channel. The bridge stops
+before it takes a sample. At the front, the turning fans cool the feed. A
+pointer shows pressure and a waiting tank receives the draw. A return bend
+identifies heavy water. The inspection shows the pump, then its partner,
+then the meter and extra sample. Choosing a tool gives its name and job.
+
+The operator walks between the controls and the ladder while a shift is at
+work. The sight tubes show circulation. No local stock or departure is
+reported. A stop closes the taps and extinguishes the working lights. Keep
+the same sound source from the plot to the inspection, with its level set by
+the same activity. Still and Reduce leave the lights and sound readable.
+
+In the production settings the crew slider and the exact headcount edit
+one draft. Apply sends the change. The adjacent production slider keeps
+its own setting. On the machinery camera, tap a part or choose it by name
+from the parts key. Offer only the fitted parts. Keep the names and jobs
+available on a still frame and clear the caption on a change of camera.

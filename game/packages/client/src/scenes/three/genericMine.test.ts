@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @verifies docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 */
 import { describe, expect, it } from 'vitest';
@@ -52,7 +54,7 @@ describe('The generic mine in the settlement and at the machine', () => {
     expect(offer(2, 'hot')).toEqual([]);
     expect(offer(3, 'orbital')).toEqual([]);
     expect(offer(3, 'hot')).toEqual([{ key: 'mine', recipe, design: 'generic-mine' }]);
-    expect(new Set(yardModels(3, 'hot').map(mechanismFor)).size).toBe(23);
+    expect(new Set(yardModels(3, 'hot').map(mechanismFor)).size).toBe(24);
   });
   it('changes the actual plan from the start, even with a gas concession still held', () => {
     expect(mechanismFor(construction.building)).toBe('traceSeparator');

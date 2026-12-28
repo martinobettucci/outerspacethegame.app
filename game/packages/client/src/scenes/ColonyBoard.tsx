@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 */
@@ -51,7 +52,9 @@ import { createSurface, surfaceLimits, type Projected,type ProjectedPost } from 
 import { boardPlan } from './three/parcelLayout';
 import type { PlanView } from './three/orbit';
 
+import type { BuildingDrives } from './three/architecture/buildingDrive';
 type BoardProps = {
+  drives?: BuildingDrives;
   closeUp: { id: string } | null;
   /** A room is open over the colony. */
   covered?: boolean;
@@ -98,6 +101,7 @@ export function ColonyBoard(props: BoardProps) {
   const mount = useRef<HTMLDivElement>(null);
   const parcelRadar = useRef<HTMLElement>(null);
   const surface = useRef<ReturnType<typeof createSurface> | null>(null);
+  const refreshSound = useRef<() => void>();
   const latest = useRef(props);
   latest.current = props;
   const { planet, card, selected, craft } = props;
@@ -128,6 +132,8 @@ export function ColonyBoard(props: BoardProps) {
       const { planet: initial, card, selected } = latest.current;
       try {
         const live = createSurface(host, initial, {
+          drives: latest.current.drives,
+          sound: () => refreshSound.current?.(),
           speed: () => latest.current.scale,
           flash: (id, at, storm) => manager.flash(id, at, storm),
           aim: setTarget,
@@ -173,10 +179,13 @@ export function ColonyBoard(props: BoardProps) {
       surface.current?.dispose();
       surface.current = null;
     };
-  }, [planet.id, planet.tiles, planet.climate, cycle]);
+  }, [planet.id, planet.tiles, planet.climate, cycle, props.drives]);
   useEffect(() => {
-    surface.current?.reconcile(planet, !!card, selected, craft);
-  }, [planet, card, selected, craft]);
+    if (surface.current) surface.current.reconcile(planet, !!card, selected, craft);
+    // The accessible plot list can open inspection before the first frame
+    // and while the map is recovering. Both cameras need the same clock.
+    else props.drives?.reconcile(planet.buildings, planet.tiles);
+  }, [planet, card, selected, craft, props.drives]);
   useEffect(() => surface.current?.rest(!!props.covered), [props.covered]);
   useEffect(() => {
     if (!props.closeUp) return;
@@ -189,23 +198,29 @@ export function ColonyBoard(props: BoardProps) {
   useEffect(() => {
     const layer = mount.current;
     if (!layer) return;
-    const { sources, working } = localIndustry(
-      planet,
-      positions,
-      layer.clientWidth,
-      layer.clientHeight,
-      selected,
-      Date.now(),
-      props.scale,
-    );
-    // @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2
-    sources.push(
-      ...garrisonNoise(planet.groundUnits ?? [], posts, layer.clientWidth, layer.clientHeight),
-      ...berthedNoise(craft ? [...craft.ground, ...craft.docked] : [], moored, layer.clientWidth, layer.clientHeight),
-    );
-    manager.listener.field(layer, sources, pose.zoom * 1.38);
-    manager.action.visible(layer, working ? 'work' : null);
-  }, [manager, planet, pose, positions, posts, moored, craft, selected, props.scale]);
+    const place = () => {
+      const { sources, working } = localIndustry(
+        planet,
+        positions,
+        layer.clientWidth,
+        layer.clientHeight,
+        selected,
+        Date.now(),
+        props.scale,
+        id => props.drives?.get(id)?.activity,
+      );
+      // @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2
+      sources.push(
+        ...garrisonNoise(planet.groundUnits ?? [], posts, layer.clientWidth, layer.clientHeight),
+        ...berthedNoise(craft ? [...craft.ground, ...craft.docked] : [], moored, layer.clientWidth, layer.clientHeight),
+      );
+      manager.listener.field(layer, sources, pose.zoom * 1.38);
+      manager.action.visible(layer, working ? 'work' : null);
+    };
+    refreshSound.current = place;
+    place();
+    return () => { refreshSound.current = undefined; };
+  }, [manager, planet, pose, positions, posts, moored, craft, selected, props.scale, props.drives]);
   useEffect(() => {
     const layer = mount.current;
     return () => {

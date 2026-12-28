@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -10,6 +11,8 @@
 import * as T from 'three';
 import { separatorDrive } from './architecture/genericMine';
 import type { SkyPicture } from '@atg/shared';
+import { waterDrive } from './architecture/waterDrive';
+import { BuildingDrive, type DriveFrame } from './architecture/buildingDrive';
 import { skyDrive } from './architecture/skyDrive';
 import type { Machines } from './works/stages';
 import { halo, randomFrom, seedOf, TAU } from './atelier';
@@ -74,9 +77,12 @@ export function surveySite(x: number, z: number) {
 }
 
 export function utilitySignals(model: T.Group, b: {id:string;status:string}, working: boolean) {
-  if (b.status === 'retooling') return () => {};
+  const water = waterDrive(model);
+  // A new return bend can arrive during braking. Seat the replacement
+  // geometry on the current bearings, even when it starts up cold.
+  if (!water && b.status === 'retooling') return () => {};
   const pulse = halo(
-    b.status === 'demolishing' ? 0xfe4a28 : b.status === 'active' ? 0x83deff : 0xff9f24,
+    b.status === 'demolishing' ? 0xfe4a28 : water || b.status === 'active' ? 0x83deff : 0xff9f24,
     0.46,
     0.5,
   );
@@ -87,10 +93,12 @@ export function utilitySignals(model: T.Group, b: {id:string;status:string}, wor
   const motor = model.getObjectByName('pivot');
   const separator = motor?.userData.separator ? separatorDrive(motor, seedOf(b.id)) : null;
   const drive = model.userData.skyMachine ? skyDrive(model) : undefined;
+  // A standalone study has no shared world or listener.
+  let local: BuildingDrive | undefined;
   // Welding under the crane, where the last load was laid. Bare ground has none.
   const site = model.userData.machines as Machines | undefined, joint = site?.crane;
   const hub =
-    working && b.status !== 'active' && b.status !== 'demolishing' && (!site || joint)
+    !water && working && b.status !== 'active' && b.status !== 'demolishing' && (!site || joint)
       ? halo(0xff9e32, joint ? 0.15 : 0.36, 0.91)
       : undefined;
   if (hub) model.add(hub);
@@ -101,8 +109,21 @@ export function utilitySignals(model: T.Group, b: {id:string;status:string}, wor
   const atlas = halo(0xffdea6, 0.68, 0.44);
   atlas.position.set(0, 0.092, 0.402);
   model.add(atlas);
-  if (drive && !active) pulse.visible = atlas.visible = false;
-  return (time: number, sky?: SkyPicture, still = false, load = working ? 1 : 0) => {
+  if (water) {
+    pulse.position.set(.366, .155, .332);
+    atlas.position.set(0, .5, .046);
+  }
+  if ((drive || water) && !active) pulse.visible = atlas.visible = false;
+  return (time: number, sky?: SkyPicture, still = false, load = working ? 1 : 0, reading?: DriveFrame) => {
+    if (water) {
+      const frame = reading ?? (local ??= new BuildingDrive(seedOf(b.id) / 4294967296))
+        .sample(time, b.status === 'active' ? load : 0, still);
+      water(frame, sky?.wind.speed ?? 0, still);
+      pulse.visible = atlas.visible = frame.activity > 0;
+      pulse.material.opacity = .24 * frame.activity;
+      atlas.material.opacity = .29 * frame.activity;
+      return;
+    }
     // A brake holds the bearings. Keep the rig and update its lights in place.
     const live = drive ? b.status === 'active' && load > 0 : active;
     if (drive) {
