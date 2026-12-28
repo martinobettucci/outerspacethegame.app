@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
@@ -11,7 +12,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { localFleet, localHull } from '../i18n/issuedNames';
 import { localOperation } from '../i18n/combatMail';
 import { useLanguage } from '../i18n/session';
-import { Swords, AlertTriangle, Check, FileText, Radar, RefreshCw, Shield, ShieldAlert, Flag, X } from 'lucide-react';
+import { RadarDesk } from '../components/RadarSwitch';
+import { radarLabels } from '../i18n/radarLabels';
+import { Bell, BellRing, Swords, AlertTriangle, Check, FileText, Radar, RefreshCw, Shield, ShieldAlert, Flag, X } from 'lucide-react';
 import type { CombatBoard, CombatReport, GroundDesk } from '@atg/shared';
 import { useAppState } from '../state';
 import { useCombatText } from './copy';
@@ -29,7 +32,7 @@ import { activeFront, type Selection } from './ground/model';
 
 const stations = [
   { id: 'contacts', icon: Radar }, { id:'battles', icon:Swords }, { id: 'garrison', icon: Shield },
-  { id: 'assaults', icon: Flag }, { id: 'reports', icon: FileText },
+  { id: 'assaults', icon: Flag }, { id: 'reports', icon: FileText }, { id: 'radar', icon: Bell },
 ] as const;
 
 export function CombatScreen() {
@@ -39,7 +42,7 @@ export function CombatScreen() {
 
 function DefenseConsole({ viewer }: {viewer:string}) {
   const {copy}=useCombatText();
-  const { view, setView } = useAppState();
+  const { view, setView, me } = useAppState();
   const active = view.kind === 'combat' ? view : { kind: 'combat' as const };
   const tab = active.tab ?? 'contacts';
   const actions = useDefenseOrders();
@@ -102,8 +105,11 @@ function DefenseConsole({ viewer }: {viewer:string}) {
         {stations.map(({ id, icon: Icon }) => <button key={id} type="button" className="def-btn"
           data-risk={id === 'reports' && hostile || id==='battles'&&!!pending ||
             id==='assaults'&&live.some(f => f.side==='defence') || undefined} aria-pressed={tab === id}
-          onClick={() => { openReport(undefined); setView({ ...active, tab: id }); }}>
-          <Icon size={18} aria-hidden />{copy.tabs[id]}
+          onClick={() => { openReport(undefined); setView({ ...active, tab: id, contactId: undefined }); }}>
+          {id === 'reports' && me?.radarBell
+            ? <BellRing className="radar-bell" size={18} aria-hidden />
+            : <Icon size={18} aria-hidden />}
+          {id === 'radar' ? radarLabels[lang].title : copy.tabs[id]}
           {id==='battles'&&pending>0&&<b>{pending}</b>}
           {id === 'assaults' && !!live.length && <b>{live.length}</b>}
           {id === 'reports' && allOperations > 0 && <b aria-label={copy.activity}>{allOperations}</b>}
@@ -139,6 +145,7 @@ function DefenseConsole({ viewer }: {viewer:string}) {
       <FileText size={17} aria-hidden />{copy.tabs.reports}
     </button>}
     {board ? tab === 'contacts' ? <FlightDeck board={board} shipId={active.shipId} controls={controls} />
+      : tab === 'radar' ? <RadarDesk viewer={viewer} revision={actions.revision} denied={loseSession} />
       : tab==='battles'? <EngagementWatch board={board} selected={active.battleId} controls={controls} />
       : tab === 'garrison' ? <Garrison board={board} bodyId={active.bodyId} controls={controls}
         revision={actions.revision} retry={actions.reload} />

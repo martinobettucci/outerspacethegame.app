@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
@@ -136,6 +137,7 @@ export async function call<T>(
 
 import type {ItemTicket,HullTicket,MachiningOrder} from '@atg/shared';
 export interface Me {
+  radarBell?: string;
   timeScale: number;
   player: { id: string; displayName: string; politics: Archetype };
   localRegistry?:boolean;
@@ -646,7 +648,7 @@ export const api = {
     call<import('@atg/shared').WeatherBulletin>('GET', '/planets/' + encodeURIComponent(id) + '/weather', undefined, viewer),
   probeJournal: (viewer: string, id: string) =>
     call<import('@atg/shared').ProbeJournal>('GET', '/probes/' + encodeURIComponent(id) + '/journal', undefined, viewer),
-  galaxy: () =>
+  galaxy: (viewer?: string) =>
     call<{
       bodies: GalaxyBody[];
       starfall?:string[];
@@ -655,7 +657,8 @@ export const api = {
       stargates: StargateView[];
       /** @spec docs/BACKLOG.md#O2-50 | docs/DAT.md §14.135 */
       beacons?: import('@atg/shared').TransponderBeacon[];
-    }>('GET', '/galaxy'),
+      contacts?: import('@atg/shared').ShipContact[];
+    }>('GET', '/galaxy', undefined, viewer),
   /** @spec docs/BACKLOG.md#O5-21 | docs/DAT.md §14.104 */
   sight: () => call<{ circles: import('@atg/shared').SightCircle[] }>('GET', '/galaxy/sight'),
   planet: async (id: string, viewer?: string) => {

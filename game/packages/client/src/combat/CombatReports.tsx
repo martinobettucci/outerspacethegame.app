@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
@@ -19,6 +20,7 @@ import {doctrineText} from './fleet/tacticsCopy';
 import { useCombatText } from './copy';
 import { GroundLink, GroundSignal, type GroundFeed } from './ground/GroundStation';
 import { activeFront } from './ground/model';
+import { radarLabels } from '../i18n/radarLabels';
 import { useGroundText } from './ground/Readings';
 import { shotBill } from './Ammo';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/COMBAT.md §7 | docs/MANUAL_PLAN.md §5 */
@@ -42,7 +44,8 @@ export function GroundAlert({ report, open }: { report: CombatReport; open: () =
   </button>;
 }
 
-export function ReportDetail({ report, entries, choose, openShip, openGround }: {
+export function ReportDetail({ report, entries, choose, openShip, openGround, openRadar }: {
+  openRadar?: () => void;
   openGround?: () => void;
   openShip?: () => void;
   report: CombatReport; entries: CombatReport[]; choose: (id: string) => void;
@@ -72,6 +75,9 @@ export function ReportDetail({ report, entries, choose, openShip, openGround }: 
     </div>
     <h2>{report.title}</h2>
     <p>{report.detail}</p>
+    {report.radar && openRadar && <button type="button" className="def-btn" onClick={openRadar}>
+      {radarLabels[fr ? 'fr' : 'en'].return} <ArrowRight size={17} aria-hidden />
+    </button>}
     {openGround && <button type="button" className="def-btn" onClick={openGround}>
       {t.open} <ArrowRight size={17} aria-hidden/>
     </button>}
@@ -205,7 +211,8 @@ export function CombatReports({ board, revision, retry, controls, opened, ground
         return <button key={report.id} type="button" className="def-choice" data-risk={threat || undefined}
           aria-pressed={report.id === selected?.id} onClick={() => choose(report.id)}>
           <Icon aria-hidden size={21} />
-          <span className="def-ident"><strong>{report.title}</strong><small>{format.date(report.eventAt)}</small></span>
+          <span className="def-ident"><strong>{report.title}</strong><small>{format.date(report.eventAt)}</small>
+            {report.radar && <small>{report.detail}</small>}</span>
         </button>;
       })}
       {failed && <p role="alert" data-risk>{copy.unavailable}</p>}
@@ -214,6 +221,7 @@ export function CombatReports({ board, revision, retry, controls, opened, ground
       </button>}
     </section>
     {selected ? <ReportDetail report={selected} entries={entries} choose={choose}
+      openRadar={selected.radar && (() => setView({ kind: 'galaxy', radarPoint: selected.radar }))}
       openGround={openGround && (selected.kind === 'ground' || ground?.value?.operations.some(f => f.id === selected.incident))
         ? () => openGround(selected.incident,selected) : undefined}
       openShip={own && (() => setView({ kind: 'galaxy', shipId: own.id, bank: 'Flight' }))} />

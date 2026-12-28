@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
@@ -1281,3 +1282,13 @@ effect on every food line. The first hand restores the bell. Distinguish
 the ordinary trace mine from the generic mine and the two generators.
 Keep service and military rates separate, and explain what happens to
 stock, orders and the workshops of a Crusader. Read figures from shared.
+
+## 10.155 — Who enters a radar (O2.55)
+
+In both languages the chart explains the diamond, groups, the index,
+friendly broadcasts and how sight ends. Defense explains each reading
+level, the bell and how to open a report at the place of entry. The instrument
+instructions show the private switch and group controls, initial and
+transferred settings, dormant instruments, the silent start, shared sight,
+friends, faction, handoffs, formation counts and the short quiet interval.
+Read the levels and duration from the shared rules.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/VEHICLE_FREIGHT.md | docs/DAT.md §14.100 */
@@ -86,7 +87,7 @@ function invalid(reply: FastifyReply) {
 
 /** Read the rights and their projections in a single snapshot. A world
  * changing hands during a request must never expose the new owner's manifests. */
-function readBoard<T>(pool: pg.Pool, project: (c: pg.PoolClient) => Promise<T>) {
+export function readBoard<T>(pool: pg.Pool, project: (c: pg.PoolClient) => Promise<T>) {
   return combatTransaction(pool, async (c) => {
     await c.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
     return project(c);

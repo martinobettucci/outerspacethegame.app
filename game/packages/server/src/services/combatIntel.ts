@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 import { reviewDescent, landingRights } from './combatDescent.js';
@@ -27,7 +28,7 @@ import { reviewDescent, landingRights } from './combatDescent.js';
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§2/§4/§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10/§11.3 | docs/MANUAL_PLAN.md §6 */
 import { guards, notices } from '../messages/catalogue.js';
-import { instrumentGrid } from './combatGrid.js';
+import { instrumentGrid, movingContacts } from './combatGrid.js';
 import { workingRigs } from './harvest.js';
 import {
   siteRate, colonyGraceUntilMs, combatDistance, evalJunkAmount, isLiveJunk, INTEL_TIER_STRATEGIC, shieldDeadlineMs,
@@ -43,7 +44,7 @@ import {
   combatMs, type CombatReader, groundGuard, isSanctuary,
   receivedToday, shieldCovers, shieldsFor,
 } from './combatRules.js';
-import { EXPOSED_HULL, fighters, hullPoint, hullRows, sanctuaryDock } from './combatHulls.js';
+import { EXPOSED_HULL, fighters, hullPoint, hullRows, sanctuaryDocks } from './combatHulls.js';
 import { asGroundVehicle, freightAccess, groundBalances, groundSlots, privateVehicleSpace } from './combatStorage.js';
 import { districtAuthority, hasMilitaryAuthority, unitCards, unitLines } from './combatIndustry.js';
 import { visitorRule } from './diplomacyAccess.js';
@@ -67,6 +68,10 @@ export async function visibleShipOwner(
   return tier === undefined ? null : ship.owner_id;
 }
 
+export async function chartContacts(c: CombatReader, player: string, now: number) {
+  return scopedContacts(c, player, now, await instruments(c, player, now));
+}
+
 async function scopedContacts(
   c: CombatReader, playerId: string, nowMs: number, scopes: Scope[], bodyId?: string,
 ): Promise<ShipContact[]> {
@@ -76,7 +81,7 @@ async function scopedContacts(
   const rows = await hullRows(c,
     `${EXPOSED_HULL} AND s.owner_id<>$1
      AND ($2::uuid IS NULL OR s.docked_body_id=$2 OR s.hover_body_id=$2 OR (s.status='hovering' AND leader.status='hovering' AND leader.hover_body_id=$2))
-     AND (s.status='transit' OR s.follow_ship_id IS NOT NULL OR s.id IN (${instrumentGrid}))`,
+     AND s.id IN (${instrumentGrid} UNION ALL ${movingContacts})`,
     [playerId, bodyId ?? null, scopes.map((s) => s.x), scopes.map((s) => s.y), scopes.map((s) => s.radius)],
   );
   const visible = rows.flatMap((row) => {
@@ -84,15 +89,17 @@ async function scopedContacts(
     const tier = contactTier(scopes, point);
     return tier === undefined ? [] : [{ row, point, tier }];
   });
+  if (!visible.length) return [];
   const shields = await shieldsFor(c, visible.map(({ row }) => row.owner_id));
+  const sanctuary = await sanctuaryDocks(c, visible.map(v => v.row));
   const manifests = visible.filter(v => v.tier === 3).map(v => v.row.id);
-  const { rows: units } = await c.query(
+  const { rows: units } = manifests.length ? await c.query(
     "SELECT ship_id,unit_key,level FROM ground_units WHERE ship_id=ANY($1::uuid[]) AND status='cargo' ORDER BY id", [manifests],
-  );
-  const { rows: hulls } = await c.query(
+  ) : { rows: [] };
+  const { rows: hulls } = manifests.length ? await c.query(
     'SELECT freight_ship_id,hull_category,hull_size FROM ships WHERE freight_ship_id=ANY($1::uuid[]) ORDER BY id',
     [manifests],
-  );
+  ) : { rows: [] };
   const rigs = visible.filter(v => v.tier === INTEL_TIER_STRATEGIC && v.row.harvesting_star_id);
   const pumping = new Set<string>();
   if (rigs.length) {
@@ -108,7 +115,7 @@ async function scopedContacts(
       id: row.id, name: row.name, category: row.hull_category, size: row.hull_size, status: row.status,
       ...(row.hull_category === 'probe' && tier === 3 && { probeLevel: Number(row.probe_level ?? 1) }),
       ...point, ownerName: row.display_name, tier,
-      protected: shieldCovers(shields.get(row.owner_id), point, nowMs) || await sanctuaryDock(c, row),
+      protected: shieldCovers(shields.get(row.owner_id), point, nowMs) || sanctuary.has(row.id),
     };
     const flight = row.leader ?? row;
     const dx = flight.dest_x - point.x;
@@ -118,12 +125,13 @@ async function scopedContacts(
     if (tier >= 1) ship.heading = enRoute ? { x: dx / distance, y: dy / distance } : null;
     if (tier >= 2) ship.destination = enRoute ? { x: Math.round(flight.dest_x), y: Math.round(flight.dest_y) } : null;
     if (tier >= 3) {
+      const { hp, maxHp } = evalShipHull(row, nowMs);
       ship.manifest = {
         cargo: row.cargo ?? {}, items: row.item_cargo ?? [], accessories: row.accessories ?? [],
         hulls: hulls.filter(h => h.freight_ship_id === row.id).map(h => ({ category: h.hull_category, size: h.hull_size })),
         units: units.filter((u) => u.ship_id === row.id).map((u) => ({ key: u.unit_key, level: u.level })),
         upgrades: row.upgrades ?? {}, engineType: row.engine_type ?? undefined,
-        harvesting: pumping.has(row.id), ...evalShipHull(row, nowMs),
+        harvesting: pumping.has(row.id), hp, maxHp,
       };
     }
     contacts.push(ship);

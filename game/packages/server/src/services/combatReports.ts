@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §3–§7 | docs/DESIGN_GUIDE.md §9/§10 | docs/MANUAL_PLAN.md §6 */
 import type pg from 'pg';
 import type { CombatHit, CombatReport, CombatSilhouette, HitPair, ReportKind } from '@atg/shared';
+import { radarMail } from '../messages/radarMail.js';
 import { frenchLineMail } from '../messages/lineMail.js';
 import { frenchReport } from '../messages/combatMail.js';
 import { type CombatReader, combatMs } from './combatRules.js';
@@ -87,7 +89,7 @@ export async function combatReports(
   c: CombatReader, playerId: string, before?: string,
 ): Promise<CombatReport[]> {
   const { rows } = await c.query(
-    `SELECT id,incident_id,event_at,kind,title,detail,round_no,hits FROM combat_reports
+    `SELECT id,incident_id,event_at,kind,title,detail,round_no,hits,radar FROM combat_reports
       WHERE player_id=$1
         AND ($2::bigint IS NULL OR (event_at,id) <
           (SELECT event_at,id FROM combat_reports WHERE player_id=$1 AND id=$2))
@@ -98,10 +100,11 @@ export async function combatReports(
 }
 
 export function viewReport(row: pg.QueryResultRow): CombatReport {
-  const french = frenchReport({ title: row.title, detail: row.detail, hits: row.hits });
+  const french = row.radar ? radarMail(row.radar, 'fr') : frenchReport({ title: row.title, detail: row.detail, hits: row.hits });
   return {
     ...(row.kind === 'world' && frenchLineMail(row.title, row.detail) && { stopShipId: row.incident_id }),
-    id: String(row.id), incident: row.incident_id, eventAt: combatMs(row.event_at),
+    ...(row.radar && { radar: row.radar }),
+    id: String(row.id), incident: row.incident_id, eventAt: row.radar?.crossing ?? combatMs(row.event_at),
     kind: row.kind, title: row.title, detail: row.detail, round: row.round_no, hits: row.hits,
     ...(french && { french }),
   };

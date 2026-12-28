@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/DESIGN_SYSTEM_APP.md §14.133 | docs/DAT.md §14.135 | docs/MANUAL_PLAN.md §10.116 */
 import { Flag, Radio, X } from 'lucide-react';
 import type { TransponderBeacon } from '@atg/shared';
@@ -9,6 +10,8 @@ import './transponder.css';
 
 interface Props {
   beacons: TransponderBeacon[];
+  reading?: React.ReactNode;
+  positions?: ReadonlyMap<string, { x: number; y: number }>;
   lang: Language;
   selected: string | null;
   select: (beacon: TransponderBeacon | null) => void;
@@ -21,14 +24,16 @@ export const beaconPoint = (point: { x: number; y: number }, lang: Language) =>
 
 /** The ships that others show to this captain. Their shape, not their color
  * alone, tells a friend from a member of the faction. */
-export function BeaconMarks({ beacons, lang, selected, select, project }: Props) {
+export function BeaconMarks({ beacons, lang, selected, select, project, reading, positions }: Props) {
   if (!beacons.length) return null;
   const t = transponderLabels[lang];
   const shown = beacons.map((beacon) => localHull(beacon, lang));
   const open = shown.find((beacon) => beacon.id === selected);
   const taken = new Map<string, number>();
   const placed = shown.flatMap((beacon) => {
-    const at = project(beacon.x, beacon.y);
+    // Keep the text at the last confirmed fix, even during a radar sweep.
+    const point = positions?.get(beacon.id) ?? beacon;
+    const at = project(point.x, point.y);
     if (!at) return [];
     const cell = `${Math.round(at.x / 24)}:${Math.round(at.y / 24)}`;
     const rank = taken.get(cell) ?? 0;
@@ -79,6 +84,7 @@ export function BeaconMarks({ beacons, lang, selected, select, project }: Props)
             {open.to && <><dt>{t.destination}</dt>
               <dd>{open.to.body ? open.to.body.name + ' · ' : ''}{beaconPoint(open.to, lang)}</dd></>}
           </dl>
+          {reading}
         </section>
       )}
     </>

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
@@ -2701,8 +2702,8 @@ An order which the database cancels runs again (§14.140), so `lockOrder.test.ts
 - **Item.** `beacon_transponder` and its enhanced grade, observation slot, made at an observation station, studied like any accessory (§14.112). Only Combat M and Combat L hulls have an observation slot, so only they carry one.
 - **State.** `ships.transponder_on`, false by default (SCHEMA §132). A trigger turns it off when the part leaves the hull or the hull changes hands, so every path of removal, plunder or sale is covered without a change to the commands.
 - **Switch.** `POST /ships/:id/transponder` with `{on}`, owner only: 401 without a session, 403 for another captain, 404 for an unknown ship, 409 without the part. The write locks the hull and nothing else, not its carrier.
-- **Rule.** `transponderAudience` (`shared/src/transponder.ts`) is the only place that says who sees what. A friend is a captain with an open pair channel (DIPLOMACY §1, the one mutual and accepted link of the game). The enhanced grade adds the current members of the captain's minted faction. Hostilities between the two, or a ban that either of them put on the other on one of their worlds, close both views; so does the end of the membership or of the channel. Rights of one world (the `ally` permit) are not friendship. Stored, abandoned and hulls docked aboard a carrier emit nothing. The game has no cloaking device; a ship that does not emit stays as hidden to others as before.
-- **Reading.** `GET /galaxy` gains `beacons`, computed at each call. The chart served no foreign ship before; the radar of the combat screen is not touched, so a beacon gives no target, order or manifest. Each entry holds the id, name, hull category and size, captain, link, position, and under way the point of the destination. A world where the ship stands or goes is named only when it is in the reader's own chart of that same call.
+- **Rule.** `transponderAudience` (`shared/src/transponder.ts`) is the only place that says who sees what. A friend is a captain with an open pair channel (DIPLOMACY §1, the one mutual and accepted link of the game). The enhanced grade adds the current members of the captain's minted faction. Hostilities between the two, or a ban that either of them put on the other on one of their worlds, close both views; so does the end of the membership or of the channel. Rights of one world (the `ally` permit) are not friendship. Stored, abandoned and hulls docked aboard a carrier emit nothing. Silence leaves radar sight unchanged (§14.177). A personal ship never appears to another captain.
+- **Reading.** `GET /galaxy` computes `beacons` at each call. A beacon alone gives no target, order or manifest. When the same hull is also a radar contact, the single beacon mark opens both readings. Each entry holds the id, name, hull category and size, captain, link, position, and under way the point of the destination. A world where the ship stands or goes is named only when it is in the reader's own chart of that same call.
 - **Client.** `TransponderSwitch` in the Systems tab, `BeaconMarks` over the chart, one group in the contact index.
 
 ## 14.136 — Trades of the population (O2.48)
@@ -3863,3 +3864,53 @@ the first request (SCHEMA §156). The migration is the first settlement of
 existing open worlds. It uses the same transaction and rates as the game.
 No read-only detail request writes a stock. A sealed world keeps its own
 clock and settles when it wakes.
+
+## 14.177 — Foreign ships and entry warnings (O2.55)
+
+The galaxy and Defense use `scopedContacts` with the same `instruments`,
+service rates, leader position and tier whitelist. Look up candidates by
+swept box, then test the actual point. A chart fix contains no route,
+clock or motion vector beyond its tier. A transponder is an independent
+grant. The chart keeps one mark and never turns a dated report into sight.
+
+Only the signed-in owner reads or sets a warning, singly or for all their
+worlds, ships or probes. The current holder determines access, including
+a probe in a cradle. A stored instrument remembers its setting. A borrowed
+instrument contributes no warning. A transfer restores the initial choice.
+`GET /galaxy/radar` lists these instruments. A `kind` and an `id` select
+one. `POST /galaxy/radar` sets `on` for that pair or for the family in
+`all`. A single order returns the instrument, a group order the full list.
+Both reads and writes return 404 for an instrument outside the account.
+A mismatched `x-atg-viewer` returns 403. The browser drops earlier replies.
+
+Under the timeline lock the worker uses the courses of §14.156. A narrow
+projection keeps changes of course, ownership and instrument separate
+from changes of stock and wear. A change at either end searches overlapping
+boxes and lifetimes by spatial index. The contact calculation splits relative
+motion at departures, speed changes and stops. A crossing strictly after
+the start of both versions can ring. The rim is closed. Time is the root
+in real milliseconds, rounded up only to wake the queue.
+
+Passive `combat_contact` events use version keys separate from attack orders.
+They have no effect on a command. Consume them in batches after commands up
+to the horizon and before discarding closed courses. Cut cancelled roots at
+the end of either version. At each entry check whether another active watch
+of this captain covered the hull immediately before the root. Resolve ties
+once, exclude friends and faction mates at the time of the crossing, apply
+the quiet interval from DESIGN_GUIDE §9.2 and group simultaneous formation
+members. Save the instrument, representative ship, owner, count, point
+and exact date in the captain's Defense reports.
+The watch retains the lifetimes of accepted channels and active members
+of minted factions until the worker has passed their end. A new friend
+cannot erase a past report. Closing a link never reveals an earlier
+friendly flight. A report gives no subsequent position or attack right.
+For one real minute after a crossing, the account refresh includes only
+the latest incident key for the Defense bell. The report stays in the log.
+
+With D changed tracks, N indexed tracks and C overlapping boxes, planning
+takes expected O(D log N + C) for straight courses plus the knots of each
+candidate. Due entries use local coverage checks in batches. A quiet wake
+tests indexed deadlines only. A crowded lane can still have quadratic
+overlap. The guard counts calls and times the full worker with simulated
+query results. The database exercise measures the same work with 3,000
+hulls and 300 instruments, including the cost of the queries.

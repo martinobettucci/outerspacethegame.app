@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DESIGN_SYSTEM_APP.md §14.135 | docs/MANUAL_PLAN.md §10.118 */
 import { landingRisk } from './descent';
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -18,7 +19,7 @@ import {useLanguage} from '../i18n/session'
 import { stamp } from '../watch/expeditionReadings'
 import {ShieldAlert} from 'lucide-react'
 import {useStrikeWing} from './WingCommands'
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Crosshair, Globe2, Info, Orbit, Radar, Shield, Swords, Target } from 'lucide-react';
 import {
   COMBAT, combatDistance, type CombatBoard, type CombatShip, type RaidWorld, type ShipContact,
@@ -234,13 +235,19 @@ function revealAttribution({ currentTarget }: { currentTarget: HTMLDetailsElemen
   if (currentTarget.open) currentTarget.querySelector('.def-readout')?.scrollIntoView({ block: 'nearest' });
 }
 
-export function TargetPanel({ board, ship, contacts, selected, select, ground, openGround, controls }: {
+export function TargetPanel({ board, ship, contacts, selected, select, ground, openGround, controls, jump }: {
+  jump?: string;
   board: CombatBoard; ship?: CombatShip; contacts: ShipContact[]; selected?: ShipContact;
   select: (id: string) => void; ground: boolean; openGround: (value: boolean) => void; controls: Controls;
 }) {
   const {copy, format}=useCombatText();
   const planet = ship?.status === 'hovering' && board.targets.find((p) => p.id === ship?.bodyId);
-  return <section className="def-lane def-right" aria-label={copy.signal}>
+  const lane = useRef<HTMLElement>(null);
+  const subject = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (jump) (subject.current ?? lane.current)?.focus();
+  }, [jump]);
+  return <section ref={lane} tabIndex={-1} className="def-lane def-right" aria-label={copy.signal}>
     <div className="def-pills def-toggle" role="group" aria-label={copy.signal}>
       <button type="button" className="def-btn" aria-pressed={!ground} onClick={() => openGround(false)}>
         <Radar size={17} aria-hidden />{copy.ships} <b>{contacts.length}</b>
@@ -264,7 +271,7 @@ export function TargetPanel({ board, ship, contacts, selected, select, ground, o
           </button>)}
         </div> : <State title={copy.noContacts} icon={Radar}>{copy.noContactsHint}</State>}
         {selected ? <>
-          <div className="def-subject">
+          <div ref={subject} tabIndex={-1} className="def-subject">
             <HullArt ship={selected} size={74} />
             <div><h3>{selected.name}</h3><span>{selected.ownerName}</span>
               <small>{format.hull(selected)} · {format.titleCase(selected.status)}</small></div>

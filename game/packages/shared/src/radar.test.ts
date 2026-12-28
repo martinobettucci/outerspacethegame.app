@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
+/** @verifies docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
 /** @verifies docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.97 */
 import { describe, expect, it } from 'vitest';
-import { hullRadar, radarRunning, telescopeRangePc } from './radar.js';
+import { radarGroupState, RADAR_QUIET_MINUTES, hullRadar, radarRunning, telescopeRangePc } from './radar.js';
 
 describe('radar range of a hull', () => {
   it('gives every ship its own reach, and the mirror extends it', () => {
@@ -24,4 +26,12 @@ describe('radar range of a hull', () => {
     expect(radarRunning('docked', 'carrier')).toBe(false);
     for (const status of ['derelict', 'under_construction', 'destroyed']) expect(radarRunning(status), status).toBe(false);
   });
+});
+
+it('distinguishes every group setting from an empty group, and keeps the proposed short silence', () => {
+  expect(radarGroupState([])).toBe('empty');
+  expect(radarGroupState([{ on: true }])).toBe('on');
+  expect(radarGroupState([{ on: false }])).toBe('off');
+  expect(radarGroupState([{ on: true }, { on: false }])).toBe('mixed');
+  expect(RADAR_QUIET_MINUTES).toBe(1);
 });

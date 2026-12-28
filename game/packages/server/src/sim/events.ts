@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
@@ -179,6 +180,21 @@ export async function enqueue(
   return rows[0]!.id;
 }
 
+/** A watch can meet a whole wing at once. Keep the fractional contact
+ * time in the payload. Only the wake is rounded up to a millisecond. */
+export async function enqueueContacts(
+  c: pg.PoolClient, contacts: (Record<string, unknown> & { crossing: number })[],
+) {
+  if (!contacts.length) return;
+  const { rows } = await c.query<{ id: string }>(
+    `INSERT INTO events(due_at,kind,payload)
+       SELECT to_timestamp(ceil((p->>'crossing')::float8)/1000), 'combat_contact', p
+       FROM jsonb_array_elements($1::jsonb) p RETURNING id`,
+    [JSON.stringify(contacts)],
+  );
+  for (const row of rows) noteQueued(row.id);
+}
+
 /** Advance the queue to one fixed horizon. Read it again after every
  * command. A handler can cancel or schedule work before the previous next
  * row, especially when catching up several days at high speed. */
@@ -223,6 +239,7 @@ export async function processDueEvents(
               floor(extract(epoch FROM next_event.due_at)*1000)::text,true)
            FROM (SELECT id, due_at, kind, payload FROM events
              WHERE processed_at IS NULL AND due_at <= $1
+               AND NOT (kind='combat_contact' AND payload ? 'radar')
                AND id <> ALL($2::bigint[])
              ORDER BY due_at, id LIMIT 1 FOR UPDATE) next_event`,
           [horizon, unhandled],
@@ -230,6 +247,8 @@ export async function processDueEvents(
         if (!row) {
           // The last batch also covers a horizon with no queued command.
           // Process the complete courses before releasing the timeline lock.
+          const { advanceRadar } = await import('./radarSchedule.js');
+          processed += await advanceRadar(client, horizon.getTime());
           const { advanceProbeJournals } = await import('./probeJournal.js');
           await advanceProbeJournals(client, horizon.getTime());
           exhausted = true;

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
@@ -3045,3 +3046,24 @@ is no average to show when nobody works. Where a food or water shortage
 is projected, the survival alarm names the stopped farm or waterworks
 before the last supplies run out. Keep the reserve date and any loss
 date separate. No warning for an automatic site or a slow service.
+
+### 14.178 · Ships in radar range (O2.55)
+
+A foreign contact is an amber diamond. Own craft keep their silhouettes
+and a friendly beacon keeps its disc or square. A beacon in range opens the
+same radar reading. Interpolate only between received positions and discard
+a lost reading immediately. Project in both renderers, clear the body
+labels and controls, join a displaced mark to the fix and group nearby
+marks by screen distance. A group opens a list. A single contact shows
+its name and owner when space permits. Every contact is in the keyboard
+index, with the full names and a touch target on its card. Escape returns
+to the chart. The card opens the current contact in Defense. A lost
+contact offers no live aim. A report frames the dated place. A recent
+entry lights a bell on Defense and Reports. Announce it without taking
+the captain away from an order, moving focus or playing a sound.
+
+Put « Warn me » beside the range in the world and flight panels. Defense
+lists the instruments by kind with individual and group controls. Show
+off, on, mixed groups, inactive instruments, waiting for confirmation,
+refusal and retry in words. Keep controls at least 44 px across and high.
+Use the same readings on a phone and with reduced motion.

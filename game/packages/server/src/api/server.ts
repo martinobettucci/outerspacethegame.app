@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
@@ -43,6 +44,9 @@ import {registerFlightProgrammes} from './programmes.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 import { cradleOrder } from '../services/probeCradle.js';
+import { RADAR_KINDS } from '@atg/shared';
+import { radarInstruments, setRadar } from '../services/radarSettings.js';
+import { chartContacts } from '../services/combatIntel.js';
 import { setTransponder, transponderBeacons } from '../services/transponder.js';
 import { deliverHabitat,launchHabitat } from '../services/orbitalWorlds.js';
 import { moveHabitat } from '../services/orbitalDrive.js';
@@ -61,7 +65,7 @@ import { orderSiteRepair } from '../services/structureRepair.js';
 import { transferStores } from '../services/lifeSupport.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
-import { registerCombatRoutes } from './combat.js';
+import { readBoard, registerCombatRoutes } from './combat.js';
 import { registerDiplomacy } from './diplomacy.js';
 import { fuelLimitInput, fuelSignature, registerExchangeRoutes } from './exchange.js';
 import { isExchangeResource, validExchangeQuantity } from '@atg/shared';
@@ -545,8 +549,17 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     return { ok: true };
   });
 
-  app.get('/me', async (req) => {
+  app.get('/me', async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
     const player = await requirePlayer(req);
+    // Keep the crossing in Reports. Only its random incident key lights
+    // the bridge for one real minute, at any game speed.
+    const now = Date.now();
+    const { rows: [bell] } = await deps.pool.query(
+      `SELECT incident_id FROM combat_reports WHERE player_id=$1 AND radar IS NOT NULL
+       AND event_at BETWEEN $2 AND $3 ORDER BY event_at DESC,id DESC LIMIT 1`,
+      [player.id, new Date(now - 60_000), new Date(now)],
+    );
     const { rows } = await deps.pool.query(
       `SELECT id, name, awaiting_founders AS "awaitingFounders", climate='poison' AS orbital,
               uncrewed_industries AS "uncrewedIndustries"
@@ -560,6 +573,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         politics: player.politics,
       },
       planets: rows,
+      ...(bell && { radarBell: bell.incident_id }),
       localRegistry:localRegistry(deps.config),
       timeScale: deps.config.TIME_SCALE,
     };
@@ -613,14 +627,50 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     return journal ?? reply.code(404).send({ error: 'not_found' });
   });
 
+  const instrument = z.object({ kind: z.enum(RADAR_KINDS), id: z.string().uuid() }).strict();
+  const radarOrder = z.union([
+    instrument.extend({ on: z.boolean() }),
+    z.object({ all: z.enum(RADAR_KINDS), on: z.boolean() }).strict(),
+  ]);
+  app.get('/galaxy/radar', async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    const player = await requirePlayer(req);
+    const viewer = req.headers['x-atg-viewer'];
+    if (viewer !== undefined && viewer !== player.id) return reply.code(403).send({ error: 'session_changed' });
+    const parsed = z.union([instrument, z.object({}).strict()]).safeParse(req.query);
+    if (!parsed.success) return reply.code(400).send({ error: 'invalid_input' });
+    const key = 'id' in parsed.data ? parsed.data : undefined;
+    const rows = await radarInstruments(deps.pool, player.id, key);
+    return key && !rows.length ? reply.code(404).send({ error: 'not_found' }) : rows;
+  });
+  app.post('/galaxy/radar', async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    const player = await requirePlayer(req);
+    const viewer = req.headers['x-atg-viewer'];
+    if (viewer !== undefined && viewer !== player.id) return reply.code(403).send({ error: 'session_changed' });
+    const parsed = radarOrder.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: 'invalid_body' });
+    return wrap(reply, async () => (await setRadar(deps.pool, player.id, parsed.data))
+      ?? reply.code(404).send({ error: 'not_found' }));
+  });
+
   app.get('/galaxy', async (req,reply) => {
     reply.header('Cache-Control','private, no-store');
     const player = await requirePlayer(req);
-    const bodies = await visibleBodies(deps.pool, player.id);
+    const viewer = req.headers['x-atg-viewer'];
+    if (viewer !== undefined && viewer !== player.id) return reply.code(403).send({ error: 'session_changed' });
+    const survey = await readBoard(deps.pool, async c => {
+      const now = Date.now();
+      const bodies = await visibleBodies(c, player.id, { atMs: now });
+      return {
+        bodies,
+        contacts: await chartContacts(c, player.id, now),
+        // @spec docs/BACKLOG.md#O2-50 | docs/DAT.md §14.135
+        beacons: await transponderBeacons(c, player.id, bodies, now),
+      };
+    });
     return {
-      bodies,
-      // @spec docs/BACKLOG.md#O2-50 | docs/DAT.md §14.135
-      beacons: await transponderBeacons(deps.pool, player.id, bodies),
+      ...survey,
       starfall:await starfallReports(deps.pool,player.id),
       junkFields: await visibleJunkFields(deps.pool, player.id, {
         baseSkyPc: BASE_SKY_PC,

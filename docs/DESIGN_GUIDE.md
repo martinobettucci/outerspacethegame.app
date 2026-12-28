@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
@@ -1483,6 +1484,17 @@ and attack. Only the compulsory day of a surprise spares the crew stores.
 An unpaid toll leaves the way back free. See FLIGHT §29 and DIPLOMACY §4.
 
 ### 9.2 Detection & interception
+- **Radar watch** (O2.55). Chart and Defense use the strongest single reading
+  at the current position. Only owned, running instruments with « Warn me »
+  on contribute to the warning area. A crossing of its closed rim counts,
+  including a tangent and a complete visit between worker wakes. A stop
+  inside or a handoff without a gap is the same visit. Starting inside,
+  arming a watch and loading a universe establish a silent baseline.
+  Friends and active members of the same faction are silent. Ships of one
+  formation entering together share one report. For the same observer and
+  hull allow a new report after one game minute [TUNE], measured from the
+  last report. This short interval damps repeated turns at the rim without
+  extending the silence on each turn. The warning orders no combat.
 - **Telescope intel** (canon): L1 heading; L2 + destination estimate; L3 +
   full loadout manifest **and junk-dump / star-harvest attribution** in scope
   [TUNE].

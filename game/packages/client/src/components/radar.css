@@ -1,0 +1,139 @@
+/* @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
+/* Amber diamonds on the chart. The target stays 44 px when the name folds. */
+.radar-leaders {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  stroke: var(--light-warm);
+  fill: var(--light-warm);
+  stroke-width: 1.3;
+}
+.radar-mark {
+  position: absolute;
+  display: flex;
+  box-sizing: border-box;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  align-items: center;
+  font: 500 12px/1.35 var(--font-body);
+  color: var(--light-warm);
+}
+.radar-mark[data-left] { flex-direction: row-reverse; }
+.radar-mark > span:first-child {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+}
+.radar-mark svg { position: absolute; fill: #231c13; filter: drop-shadow(0 1px 3px #000); }
+.radar-mark i { z-index: 1; background: currentColor; width: 6px; height: 6px; border-radius: 50%; }
+.radar-mark b { z-index: 1; padding-inline: 3px; border-radius: 4px; background: #231c13; }
+.radar-mark .radar-name {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+  border-radius: 4px;
+  padding: 4px 7px;
+  box-shadow: var(--well);
+  background: var(--smoke);
+}
+.radar-name > * { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radar-name small { color: var(--text-primary); }
+.radar-mark:is(:hover, [aria-pressed=true]) { background: #efb85d24; box-shadow: inset 0 0 0 1px currentColor; }
+.radar-mark:disabled { pointer-events: none; }
+.beacon-card:has(.watch-key) { max-height: calc(100% - 160px); overflow: auto; }
+.beacon-card .watch-key { margin-top: 8px; width: 100%; }
+
+.galaxy-panel .watch-local,
+.watch-desk .watch-instrument,
+.watch-local .watch-instrument {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font: 500 13px/1.4 var(--font-body);
+  color: var(--text-primary);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.watch-local > * { width: 100%; }
+.watch-instrument > div { flex: 1 1 126px; min-width: 0; }
+.watch-instrument small, .watch-receipt {
+  display: block;
+  font: 500 12px/1.5 var(--font-mono);
+  color: var(--text-secondary);
+}
+.watch-receipt:empty { display: none; }
+.watch-failure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  color: #ffb29c;
+}
+.def .watch-key, .galaxy-scene .watch-key {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 6px 10px;
+  color: var(--text-primary);
+  background: var(--cap);
+  box-shadow: var(--raised);
+  border-radius: 4px;
+  border: 1px solid var(--stroke-subtle);
+  font: 600 13px/1.4 var(--font-body);
+}
+.watch-key b { margin-left: auto; font: 600 12px/1.5 var(--font-mono); color: var(--text-secondary); }
+.watch-key:is([aria-pressed=true],[aria-checked=true]) b { color: var(--light-blue); }
+.watch-key:is(:hover,[aria-pressed=mixed]) b { color: var(--light-warm); }
+.def .watch-key[aria-disabled=true], .galaxy-scene .watch-key[aria-disabled=true] { cursor: wait; }
+.def .watch-key:is([aria-pressed=true],[aria-checked=true]),
+.galaxy-scene .watch-key[aria-checked=true] {
+  color: var(--light-blue);
+  background: var(--smoke);
+  box-shadow: var(--well);
+  border-color: var(--light-blue);
+}
+.watch-key:focus-visible, .radar-mark:focus-visible { outline: 2px solid var(--light-warm); outline-offset: 2px; }
+.galaxy-panel .radar-choice { display: grid; justify-content: start; gap: 2px; text-align: left; }
+.radar-choice small { font: 500 12px/1.4 var(--font-mono); }
+.def .def-header nav { flex-wrap: wrap; }
+.watch-desk { flex: 1 0 0; }
+.watch-desk > p { max-width: 78ch; color: var(--d-dim); }
+.watch-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+  gap: var(--d-gap);
+}
+.watch-groups > section { background: var(--smoke); box-shadow: var(--well); border-radius: 5px; padding: 8px; }
+.watch-desk .watch-all { width: 100%; font-size: 14px; text-align: left; }
+.watch-desk .watch-instrument { padding: 12px 4px; border-bottom: 1px solid var(--d-rim); }
+.watch-desk .watch-instrument:last-child { border-bottom: none; }
+@media (max-width: 960px) {
+  .watch-desk { flex-basis: auto; }
+}
+
+.radar-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ls-rail-button .radar-bell, .def-btn .radar-bell { color: var(--light-warm); }

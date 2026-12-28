@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
@@ -188,7 +189,8 @@ export function FlightDeck({ board, shipId, controls }: {
     return ()=>manager.listener.clear(key)
   },[board.ships,manager])
   const ship = board.ships.find((s) => s.id === shipId) ?? board.ships[0];
-  const [id, setId] = useState<string>();
+  const jump = view.kind === 'combat' ? view.contactId : undefined;
+  const [id, setId] = useState<string | undefined>(jump);
   const [ground, openGround] = useState(false);
   const contacts = [...board.contacts].sort((a,b) => (ship ? combatDistance(ship, a) - combatDistance(ship, b) : 0)
     || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
@@ -208,7 +210,7 @@ export function FlightDeck({ board, shipId, controls }: {
     {ship ? <FlightProfile key={ground?'orbit':'fleet'} ground={ground} board={board} ship={ship} contacts={contacts}
       selected={selected} select={select} controls={controls} />
       : <section className="def-lane def-cockpit"><State title={copy.chooseShip}>{copy.noFleet}</State></section>}
-    <TargetPanel board={board} ship={ship} contacts={contacts} selected={selected}
+    <TargetPanel jump={jump} board={board} ship={ship} contacts={contacts} selected={selected}
       select={select} ground={ground} openGround={openGround} controls={controls} />
   </div>;
 }

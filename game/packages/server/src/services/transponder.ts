@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DIPLOMACY.md §4 | docs/SCHEMA.md §132 | docs/DAT.md §14.135 */
 import type pg from 'pg';
 import { orderTransaction } from './orderTransaction.js';
@@ -41,7 +42,7 @@ export async function transponderBeacons(
          CASE WHEN leader.id IS NOT NULL THEN to_jsonb(leader) END AS leader
        FROM ships s JOIN players p ON p.id=s.owner_id
        LEFT JOIN ships leader ON leader.id=s.follow_ship_id
-      WHERE s.transponder_on AND s.owner_id<>$1
+      WHERE s.transponder_on AND s.owner_id<>$1 AND s.hull_category<>'personal'
         AND s.owner_id IN (SELECT id FROM friends UNION SELECT id FROM peers)
       ORDER BY p.display_name,s.name,s.id`,
     [playerId],

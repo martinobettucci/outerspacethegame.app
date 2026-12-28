@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
+/** @verifies docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @verifies docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
@@ -14,6 +16,7 @@ const receipt = { gotT: 1234.56, gotResource: 'ore' };
 
 /** One notice of each kind that carries values. Fixed text needs no example. */
 const examples: ChartNotice[] = [
+  tellChart('radarCrossing', { name: 'Sirius', captain: 'Eve', instrument: 'Sol', count: 1, x: 21.3, y: 205, crossing: Date.parse(at) }),
   tellChart('outOfSight', 'Ryne'),
   tellChart('line', 'harvestStarted'), tellChart('port', 'configured'), tellChart('refused', 'marketRefused', refusal),
   tellChart('failed', refusal), tellChart('undockFailed', refusal), tellChart('harvestRefused', refusal),

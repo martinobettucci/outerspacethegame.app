@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -68,6 +69,7 @@
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { cradleCapacity } from '@atg/shared';
 import { DINERS, FOODS, NEED_KEYS, PEOPLES, peopleNames, type Needs } from '@atg/shared';
+import { radarGuide } from '../i18n/radarGuide';
 import { lineGuide } from '../i18n/lineStops';
 import { resourceName } from '../i18n/terms';
 import { supplyName } from '../watch/crewReserves';
@@ -705,6 +707,8 @@ function FlightBody() {
       <h3>{copy.beaconTitle}</h3>
       <p>{copy.beaconSwitch}</p>
       <p>{copy.beaconSight}</p>
+      <p>{radarGuide[lang].sight}</p>
+      <p>{radarGuide[lang].instrument}</p>
       <h3>{copy.sightTitle}</h3>
       <p>{copy.seeCourse}</p>
       <p>{copy.unseenCourse}</p>
@@ -843,6 +847,7 @@ function CargoBody({lang='en'}: CodexBodyContext) {
         ? 'Le conditionnement animé est un exemple. Consultez le stock et le solde quotidien sur le moniteur, et le tonnage du manifeste pour les marchandises à bord. L’inspection ne déplace aucune cargaison.'
         : 'The animated packaging is an example. Check the monitor for colony stock and daily balance, and the manifest for actual mass aboard. Inspection never moves cargo.'}</p>
       <p>{c.cargo.items}</p>
+      <p>{radarGuide[lang].cargo}</p>
       <p>{c.cargo.dump(f.attribution.radius, f.attribution.dumps, f.attribution.level)}</p>
       <VehicleFreight />
       <p>{c.cargo.capacity}</p>

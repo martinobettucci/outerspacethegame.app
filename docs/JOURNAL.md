@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
@@ -12527,3 +12528,25 @@ give the same rates at the same instant. The six visits pass.
 Restoring that copy showed that a dump of the database cannot be put
 back. O6.92 holds the cause and the remedy. Left for O5.38: listening to
 the film and the full campaign.
+
+## 2026-12-28 · The first radar to see a ship (O2.55)
+
+The owner chooses all ships in range on the chart and a private switch
+on each instrument. A borrowed telescope gives sight only. Defense keeps
+the report even during an absence. One game minute [TUNE] is the first
+proposal for suppressing a quick return of the same hull. A tangent counts
+because the rim itself grants sight. The chart moves a mark between two
+permitted fixes, so no course needs to pass through the fog.
+
+The first checks caught the missing group state and the missing crossing
+and placement modules. The new tests exercise the four readings by direct
+request, a handoff, a complete pass between wakes and the loss of sight.
+In five runs with simulated database results, 3,000 hulls crossing 300
+separate watches took 62 calls each, with a median of 207.6 ms. A quiet
+wake made one call. The time including the database remains to be measured.
+
+The type checks and build passed. The full unit runs passed 3,195 shared,
+4,009 server and 11,692 client tests. All 93 campaign configuration and
+16 player input checks passed. The fifteen database cases at both clock
+speeds, the six played views with two captains, picture review and the
+campaign remain with the coordinator. O2.55 stays open for this work.
