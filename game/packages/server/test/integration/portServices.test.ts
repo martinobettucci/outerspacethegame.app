@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @verifies docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
@@ -22,6 +24,8 @@ import { collectExchangeClaim } from '../../src/services/exchangeBase.js';
 import { exchangeBoard } from '../../src/services/exchangeBoard.js';
 import { setFuelRates } from '../../src/services/fuelRates.js';
 import { lockGround } from '../../src/services/hullLocks.js';
+import { commandAboard } from '../../src/services/orderActions.js';
+import { abandonWork, commandWork } from '../../src/services/planets.js';
 import { portReceipts } from '../../src/services/portLedger.js';
 import { orderPortServices } from '../../src/services/portOrders.js';
 import { portBoard, setPortTerms } from '../../src/services/portPrices.js';
@@ -353,42 +357,120 @@ describe('the workshop and the advance', () => {
     expect(await p.held('ore')).toBe(0);
   });
 
-  it('runs out mid-order, across two steels, with the same result before and after the late edge', async () => {
-    const p = await port();
-    await p.price('repair', 0.2);
-    await setPortTerms(pool, p.host, p.world, { reserve: 'steel_l', tons: 1 });
-    await p.s.stock(p.world, 'steel_l', 1.3);
-    await p.s.stock(p.world, 'steel_h', 0.1);
-    const bill = await p.quote(['repair', 10]);
-    const [receipt] = await p.sign(bill);
-    expect(receipt).toMatchObject({ state: 'open', delivered: 0, paid: { ore: 2 } });
-    expect((await p.hull()).cargo.ore).toBe(1);
-    expect(await p.held('steel_l')).toBe(1);
-    expect(await p.held('steel_h')).toBe(0);
-    await expect(p.sign({ ...bill, ref: randomUUID() })).rejects.toMatchObject({ refusal: notices.portRepairBusy });
-    const event = await p.s.edge('hull_repaired', { shipId: p.ship }, false);
-    const end = event.dueAt.getTime();
-    expect(evalShipHull(await p.hull(), end + day).hp).toBeCloseTo(35, 7);
-    expect((await p.reading(end + day)).repair!.earned.ore).toBeCloseTo(1, 7);
-    await p.s.apply(event);
-    await p.s.apply(event);
-    expect((await p.receipts(end))[0]).toMatchObject({ state: 'steel' });
-    expect(await p.hull()).toMatchObject({ hull_repair_hp_per_day: 0, port_repair_until_ms: null });
-    expect(evalShipHull(await p.hull(), end + day).hp).toBeCloseTo(35, 7);
-    expect(await p.claim()).toBeCloseTo(1, 7);
-    expect(await p.held('ore') + await p.claim() + (await p.hull()).cargo.ore).toBeCloseTo(3, 9);
-    const reading = (await p.reading(end)).repair!;
-    expect(reading.used.steel_l! + await p.held('steel_l')).toBeCloseTo(1.3, 10);
-    expect(reading.used.steel_h! + await p.held('steel_h')).toBeCloseTo(0.1, 10);
-    expect(reading.earned.ore).toBeCloseTo(1, 9);
-    const halfway = p.at + Math.floor((end - p.at) / 2);
-    const cut = (await p.reading(halfway + PORT_READING_DAYS * day)).repair!;
-    expect(cut.used.steel_h).toBeCloseTo(0.1, 6);
-    expect(cut.used.steel_l).toBeCloseTo(0.05, 3);
-    await expect(p.sign({ ...bill, ref: randomUUID() }, end)).rejects.toMatchObject({ refusal: notices.portKeep });
+  it.each([1, 3600])('waits across both steels, honours the floor and takes only the earned points at ×%i', async speed => {
+    const original = config.TIME_SCALE;
+    try {
+      config.TIME_SCALE = speed;
+      const p = await port(), d = 86_400_000 / speed;
+      await p.price('repair', 0.125);
+      await setPortTerms(pool, p.host, p.world, { reserve: 'steel_l', tons: 1 });
+      await p.s.stock(p.world, 'steel_l', 1.5);
+      await p.s.stock(p.world, 'steel_h', 0.25);
+      const bill = await p.quote(['repair', 16]);
+      const [receipt] = await p.sign(bill);
+      expect(receipt).toMatchObject({ state: 'open', delivered: 0, paid: { ore: 2 } });
+      const id = receipt!.workId!;
+      expect(id).toBeTruthy();
+      expect((await p.hull()).cargo.ore).toBe(1);
+      expect(await p.held('steel_l')).toBe(1.5);
+      expect(await p.held('steel_h')).toBe(0.25);
+      await expect(p.sign({ ...bill, ref: randomUUID() })).rejects.toMatchObject({ refusal: notices.portRepairBusy });
+      const event = await p.s.edge('hull_repaired', { shipId: p.ship }, false);
+      const first = event.dueAt.getTime();
+      const shown = (await p.receipts(first + d))[0]!.delivered;
+      expect(shown).toBeGreaterThan(0);
+      expect(evalShipHull(await p.hull(), first + d).hp).toBeCloseTo(30 + shown, 7);
+      expect((await p.reading(first + d)).repair!.earned.ore).toBeCloseTo(shown * 0.125, 9);
+      await p.s.apply(event);
+      await p.s.apply(event);
+      let stop = first;
+      for (let turn = 0; turn < 8 && (await p.hull()).hull_repair_hp_per_day > 0; turn++)
+        stop = (await p.s.edge('hull_repaired', { shipId: p.ship })).dueAt.getTime();
+      const part = (await p.receipts(stop + d))[0]!;
+      expect(part).toMatchObject({ state: 'open', workId: id });
+      expect(part.delivered).toBeGreaterThan(9);
+      expect(part.delivered).toBeLessThan(10);
+      expect(await p.hull()).toMatchObject({ hull_repair_hp_per_day: 0, port_repair_until_ms: null });
+      expect(evalShipHull(await p.hull(), stop + d).hp).toBeCloseTo(30 + part.delivered, 7);
+      expect(await p.claim()).toBe(0);
+      const reading = (await p.reading(stop)).repair!;
+      expect(await p.held('steel_l')).toBeGreaterThanOrEqual(1);
+      expect(reading.used.steel_l! + await p.held('steel_l')).toBeCloseTo(1.5, 10);
+      expect(reading.used.steel_h! + await p.held('steel_h')).toBeCloseTo(0.25, 10);
+      expect(reading.earned.ore).toBeCloseTo(part.delivered * 0.125, 9);
+      const cut = (await p.reading(first + PORT_READING_DAYS * d)).repair!;
+      expect(cut.used.steel_h).toBeCloseTo(reading.used.steel_h!, 8);
+      expect(cut.used.steel_l ?? 0).toBeLessThan(0.001);
+      // The private reserve becomes available without a second purchase.
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(stop + d);
+      try { await setPortTerms(pool, p.host, p.world, { reserve: 'steel_l', tons: 0 }); }
+      finally { clock.mockRestore(); }
+      expect((await p.hull()).hull_repair_hp_per_day).toBeGreaterThan(0);
+      const end = (await p.s.edge('hull_repaired', { shipId: p.ship })).dueAt.getTime();
+      expect((await p.receipts(end))[0]).toMatchObject({ state: 'done', delivered: 16 });
+      expect(evalShipHull(await p.hull(), end + d).hp).toBeCloseTo(46, 7);
+      expect(await p.held('ore') + await p.claim() + (await p.hull()).cargo.ore).toBeCloseTo(3, 9);
+      expect(await p.s.count('SELECT FROM works WHERE id=$1', [id])).toBe(0);
+    } finally { config.TIME_SCALE = original; }
   });
 
-  it('counts the payment and the reserved steel exactly once, through work and the return to Claims', async () => {
+  it.each([1, 3600])('lets both parties control only their repair and credits the host once at ×%i', async speed => {
+    const original = config.TIME_SCALE;
+    try {
+      config.TIME_SCALE = speed;
+      const p = await port(), d = 86_400_000 / speed;
+      await p.price('repair', 0.25);
+      const [r] = await p.sign(await p.quote(['repair', 8]));
+      const id = r!.workId!;
+      const job = () => p.s.row('SELECT * FROM works WHERE id=$1', [id]);
+      expect((await job())!.state).toBe('waiting');
+      expect((await p.hull()).hull_repair_hp_per_day).toBe(0);
+      const stranger = await p.s.player('Outsider');
+      await expect(commandAboard(pool, stranger, p.ship, id, 'resume', p.at)).rejects.toMatchObject({ code: 'forbidden' });
+      await expect(commandWork(pool, p.visitor, p.world, id, { action: 'suspend' }, p.at)).rejects.toThrow();
+      await p.s.stock(p.world, 'steel_h', 1);
+      await p.change(c => recomputePlanetRates(c, p.world, p.at));
+      const total = Number((await job())!.total_ms);
+      const elapsed = Math.floor(total * 0.37);
+      const now = p.at + elapsed, points = 8 * elapsed / total;
+      const grams = Math.floor(400000 * elapsed / total);
+      await commandAboard(pool, p.visitor, p.ship, id, 'suspend', now);
+      expect((await job())!.state).toBe('suspended');
+      expect(Math.round(await p.held('steel_h') * 1e6)).toBe(1000000 - grams);
+      expect(evalShipHull(await p.hull(), now + d).hp).toBeCloseTo(30 + points, 7);
+      expect((await p.receipts(now + d))[0]!.delivered).toBeCloseTo(points, 8);
+      await commandWork(pool, p.host, p.world, id, { action: 'resume' }, now + d);
+      expect((await p.hull()).hull_repair_hp_per_day).toBeGreaterThan(0);
+      const back = { steel_h: Math.floor(grams / 2) / 1e6 };
+      const receipt = await commandAboard(pool, p.visitor, p.ship, id, 'abandon', now + d);
+      expect(receipt).toEqual({ returned: back });
+      expect(await commandAboard(pool, p.visitor, p.ship, id, 'abandon', now + d)).toEqual(receipt);
+      expect((await abandonWork(pool, p.host, p.world, id, { nowMs: now + d, timeScale: speed })).returned).toEqual(back);
+      expect(Math.round(await p.held('steel_h') * 1e6)).toBe(1000000 - grams + Math.floor(grams / 2));
+      expect(await p.claim()).toBeCloseTo(2 - 0.25 * points, 9);
+      expect(await p.held('ore') + await p.claim()).toBeCloseTo(2, 9);
+      expect((await p.receipts(now + d))[0]).toMatchObject({ state: 'closed' });
+    } finally { config.TIME_SCALE = original; }
+  });
+
+  it('honours the existing steel bin and date of an earlier purchase without starting new work', async () => {
+    const p = await port();
+    const line = { service: 'repair', price: { resource: 'ore', unitT: 0.5 }, quantity: 4 };
+    await pool.query(`INSERT INTO port_receipts(ref,body_id,host_id,player_id,ship_id,payer_id,service,ally,line,payment,
+      started_at,day_ms,state,as_of,materials,port_name)
+      VALUES($1,$2,$3,$4,$5,$5,'repair',false,$6,$7,$8,$9,'open',$8,$10,'Havre')`,
+      [randomUUID(), p.world, p.host, p.visitor, p.ship, line, { received: { ore: 2 } }, new Date(p.at), day, { steel_l: 0.4 }]);
+    await p.change(c => recomputePlanetRates(c, p.world, p.at));
+    const rate = (await p.hull()).hull_repair_hp_per_day;
+    const edge = await p.s.edge('hull_repaired', { shipId: p.ship });
+    expect(edge.dueAt.getTime()).toBe(Math.ceil(p.at + 4 * day / rate));
+    expect((await p.receipts(edge.dueAt.getTime()))[0]).toMatchObject({ state: 'done', delivered: 4 });
+    expect(await p.held('steel_l')).toBe(0);
+    expect(await p.held('ore')).toBe(2);
+    expect(await p.s.count('SELECT FROM works WHERE target_ship_id=$1', [p.ship])).toBe(0);
+  });
+
+  it('counts the held price and the free steel exactly once, through work and the return to Claims', async () => {
     const p = await port();
     await p.price('repair', 0.25);
     await p.s.stock(p.world, 'steel_l', 1);
@@ -407,16 +489,18 @@ describe('the workshop and the advance', () => {
     expect(opening.ore.totalT).toBeCloseTo(before.ore.totalT, 8);
     expect(opening.ore.escrowT - before.ore.escrowT).toBeCloseTo(2, 8);
     expect(opening.steel_l.totalT).toBeCloseTo(before.steel_l.totalT, 8);
-    expect(opening.steel_l.escrowT - before.steel_l.escrowT).toBeCloseTo(0.8, 8);
+    expect(opening.steel_l.escrowT - before.steel_l.escrowT).toBeCloseTo(0, 8);
     const rate = (await p.hull()).hull_repair_hp_per_day;
     const at = p.at + Math.floor(2 * day / rate);
     const current = await read(at);
     await p.leave(at);
     const closed = await read(at);
     expect(closed.ore.totalT).toBeCloseTo(current.ore.totalT, 8);
-    expect(closed.steel_l.totalT).toBeCloseTo(current.steel_l.totalT, 8);
+    // The census reads the continuous line before closing its last gram.
+    expect(Math.abs(closed.steel_l.totalT - current.steel_l.totalT)).toBeLessThan(1.0001e-6);
     expect(closed.ore.escrowT + await p.held('ore')).toBeCloseTo(current.ore.escrowT, 8);
-    expect(await p.held('steel_l')).toBeCloseTo(1 - (at - p.at) * rate * 0.1 / day, 8);
+    const used = (await p.reading(at)).repair!.used.steel_l!;
+    expect(Math.round((await p.held('steel_l') + used) * 1e6)).toBe(1000000);
   });
 
   it('can sign again after a late end, without letting that old event touch the new job', async () => {
@@ -480,7 +564,8 @@ describe('the workshop and the advance', () => {
         expect(captured.management!.reading).toEqual({});
         expect(captured.management!.settings.repair.mode).toBe('default');
       } else {
-        expect(await p.held('steel_l') + work * 0.1).toBeCloseTo(10, 8);
+        const used = (await p.reading(at)).repair!.used.steel_l!;
+        expect(Math.round((await p.held('steel_l') + used) * 1e6)).toBe(10000000);
         expect(await p.held('ore') + await p.claim()).toBeCloseTo(3, 8);
       }
       if (reason === 'break ties') {
@@ -496,16 +581,19 @@ describe('the workshop and the advance', () => {
   it('keeps the original units of a mixed advance in Claims even when rates change', async () => {
     const p = await port({ cargo: { ore: 1 } });
     await p.price('repair', 1);
-    await p.s.stock(p.world, 'steel_l', 0.2);
+    await p.s.stock(p.world, 'steel_l', 0.4);
     await setFuelRates(pool, p.host, p.world, { resource: 'ore', rates: { fuel_cold: 1 } }, p.at);
     const bill = await p.quote(['repair', 4]);
     Object.assign(bill.lines[0]!, { fuel: { resource: 'fuel_cold', maxT: 3 }, rate: 1 });
     await p.sign(bill);
     await setFuelRates(pool, p.host, p.world, { resource: 'ore', rates: { fuel_cold: 2 } }, p.at);
-    await p.s.edge('hull_repaired', { shipId: p.ship });
-    expect(await p.claim('ore')).toBeCloseTo(0.5, 10);
-    expect(await p.claim('fuel_cold')).toBeCloseTo(1.5, 10);
-    expect(await p.held('ore')).toBeCloseTo(0.5, 10);
+    const rate = (await p.hull()).hull_repair_hp_per_day;
+    const elapsed = Math.floor(2 * day / rate);
+    const fraction = elapsed * rate / day / 4;
+    await p.leave(p.at + elapsed);
+    expect(await p.claim('ore')).toBeCloseTo(1 - fraction, 10);
+    expect(await p.claim('fuel_cold')).toBeCloseTo(3 * (1 - fraction), 10);
+    expect(await p.held('ore')).toBeCloseTo(fraction, 10);
     expect(await p.held('fuel_cold') + await p.claim('fuel_cold') + (await p.hull()).fuel.cold).toBeCloseTo(10, 10);
   });
 });

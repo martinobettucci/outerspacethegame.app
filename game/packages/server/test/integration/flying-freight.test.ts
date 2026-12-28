@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
@@ -9,7 +11,7 @@ import { separateHull } from '../../src/services/combatDamage.js';
 import { afterAll, beforeAll, it, expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
-import { engineTravel, HULLS, CRUSADER, GEAR, MACHINING_STEPS } from '@atg/shared';
+import { engineTravel, HULLS, CRUSADER, GEAR } from '@atg/shared';
 import { createTestPool, readyTestHull, staffTestHull, LUCK_PEPPER } from './helpers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { fabricateGearAboard, uninstallGear, loadItemCargo } from '../../src/services/gear.js';
@@ -157,8 +159,8 @@ it('exposes an owner-scoped FIFO and the next bill for each mobile workshop', as
     name: 'cargo_netting',
     position: 1,
     stepsDone: 0,
-    stepsTotal: MACHINING_STEPS,
-    nextCost: { steel_l: GEAR.cargo_netting!.fabricationCost.steel_l! / MACHINING_STEPS },
+    stepsTotal: expect.any(Number),
+    nextCost: { steel_l: GEAR.cargo_netting!.fabricationCost.steel_l! },
   });
   expect(queue[1]).toMatchObject({ name: 'cargo_netting_enhanced', position: 2, status: 'queued' });
   expect((await fleet(pool, other)).find((s) => s.id === host)).toBeUndefined();
@@ -301,24 +303,25 @@ it('declines a fourth container while a cargo net is coming off, including item 
 
 it('does not continue the captured or abandoned manufacturing line or bill the next owner', async () => {
   const host = await carrier({ steel_l: 70, fuel_cells: 25 });
-  await fabricateGearAboard(pool, owner, host, 'cargo_netting');
-  await buildShipAboard(pool, owner, host, { category: 'cargo', size: 's', name: 'Orbit' });
-  const { rows: original } = await pool.query('SELECT id FROM work_orders WHERE ship_id=$1', [host]);
+  const nowMs = Date.now();
+  await fabricateGearAboard(pool, owner, host, 'cargo_netting', { nowMs });
+  await buildShipAboard(pool, owner, host, { category: 'cargo', size: 's', name: 'Orbit' }, { nowMs });
+  const { rows: original } = await pool.query('SELECT id FROM works WHERE ship_id=$1 AND closed_at IS NULL', [host]);
   expect(original).toHaveLength(2);
   const command = await row(host);
   const c = await pool.connect();
   try {
     await c.query('BEGIN');
-    await separateHull(c, command, { x: command.x, y: command.y }, Date.now());
+    await separateHull(c, command, { x: command.x, y: command.y }, nowMs);
     await c.query('UPDATE ships SET owner_id=$2 WHERE id=$1', [host, other]);
     await c.query('COMMIT');
   } finally {
     c.release();
   }
-  expect(await one('SELECT 1 FROM work_orders WHERE ship_id=$1', [host])).toBeUndefined();
+  expect(await one('SELECT 1 FROM works WHERE ship_id=$1 AND closed_at IS NULL', [host])).toBeUndefined();
   expect(
     await one(
-      "SELECT 1 FROM events WHERE kind='work_step' AND payload->>'orderId'=ANY($1::text[]) AND processed_at IS NULL",
+      "SELECT 1 FROM events WHERE payload->>'workId'=ANY($1::text[]) AND processed_at IS NULL",
       [original.map((r) => r.id)],
     ),
   ).toBeUndefined();

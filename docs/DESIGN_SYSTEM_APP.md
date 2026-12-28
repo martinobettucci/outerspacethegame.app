@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
@@ -240,9 +241,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   section gains a second form, `Propose to a foreign world (50/50
   split)` (select of visible foreign-owned worlds, `owner — name`
   labels); the TARGET world's view shows a "Gate proposals" inbox card
-  (`<proposer> proposes a 50/50 gate from <world>`) with `Accept & pay
-  half` / `Decline` buttons. Notices spell out the money: "both halves
-  are paid on acceptance."
+  (`<proposer> proposes a 50/50 gate from <world>`) with `Accept` / `Decline` buttons. The review shows each world's share paid as it goes.
 - **Stargates** — the stargate_yard panel opens
   a "Stargates" section (Orbit icon): per-gate mono lines
   (`→ <far world> · active · toll N res`) with an inline toll form
@@ -759,11 +758,7 @@ touches the cancel key.
 
 ### 14.6. Works and material controls
 
-On planets with L3 machining, distinguish immediate research and hulls or
-equipment in instalments. A construction and a level take their goods as they
-go, on every planet (§14.149). A funded unlock stays usable when a placement
-would require more than the stock on hand. Show the real local crystal.
-Name the next payment, paid steps, total steps, waiting reason and place
+Research is immediate. All orders that take time show progress, materials taken and still needed, the local crystal, pace, waiting reason and place
 in line. Use the actual target and host in the active works list, shipyard
 and equipment views. Keep names and part IDs intact. Suppress stale
 countdowns while material is missing. Give access to the affected
@@ -1015,7 +1010,7 @@ terraformer and after reconnection.
 
 ### 14.25. Orbital construction desk and artificial skies
 
-ARTIFICIAL_WORLDS §§1–4. Reuse the civil ledger for staged funding. Keep the
+ARTIFICIAL_WORLDS §§1–4. Review the remaining bill and the colonizers fitted during assembly. Keep the
 T5 protocol, local building and orbital hull visibly distinct. A lit assembly
 clock follows invested work and time. A deliberate review gives name, exact
 position, movement of residents and supplies, speed, fuel, duration or
@@ -2420,7 +2415,7 @@ No action that spends goods, or that cannot be undone, leaves on the first click
 
 The review of a level up shows, in this order: what the building is for (§14.139), a table with the present level beside the next one for everything that changes (output, staff, places, range, bonuses, new abilities such as recipes or sizes), the time and crew of §14.158, the price and the store of §14.149, then what the building stops doing meanwhile. What does not change is not listed. When the level needs more staff to give more, the review says so.
 
-An order paid in instalments never asks for its goods first. Its review says « Paid while the work runs », shows the price beside the stock without marking a shortage, and its key stays open. Aboard a Crusader the sentence names the ship, not a world, and says that the work waits for what is missing: items, plans, vehicles and hulls are paid this way (DAT §14.100), a probe is paid at once.
+Timed work uses the review of §14.166. Name the local store or the ship and keep the order available when supplies are short. A probe is paid at once.
 
 Missing goods or a refusal are named before the payment. Goods that a construction takes along the way do not refuse it: they are announced as a warning (§14.149). Cancel, the close key and Escape pay nothing. Only the key that names the price pays, once, even after a double click. The focus opens on Cancel, never on the key that pays.
 
@@ -2755,7 +2750,7 @@ portraits of all three peoples and genders.
 
 Use the existing port and ship controls. Put the posted tariff within reach before landing, in the berth controls and for a stored hull. The owner reaches the counter from the world or its access settings. Both parties can also open it from the trading port. Claims keeps personal receipts together even when the ship changes hands. The owner edits one line at a time, sees the proposal and can return to it. Name the asked good, the unit, the ally choice (same, half or free), the reserve by good and what the service took and brought in over the last 30 game days. A gift is a named choice, never the result of an empty field. A visitor reads prices and personal receipts only.
 
-One review (§14.142) combines the landing and the chosen stay. Name the ship, what it receives, quantity, paid days or points, and the paying ship. A different ship of the same captain on site may pay. Show the payment in goods and the §14.124 fuel control for any shortfall, with nothing selected. Show what leaves and what stays aboard, including the tank. Show the repair ceiling and where the unused share goes. Use a single amber signature, Cancel first for the keyboard and Escape to leave. A changed price gives the current bill for another decision. A refusal stays with the action. The receipt names the actual payment and delivery and any return. Keep the port's private floor and the origin of its prices off the visitor's screen.
+One review (§14.142) combines the landing and the chosen stay. Name the ship, what it receives, quantity, paid days or points, and the paying ship. A different ship of the same captain on site may pay. Show the payment in goods and the §14.124 fuel control for any shortfall, with nothing selected. Show what leaves and what stays aboard, including the tank. Show the repair ceiling, where the unused share goes, the workshop duration, both steel rates and a warning that shortages stop the work. Use the same keys at the workshop and on the visitor’s ship. Keep the quantities in the host’s store private. Use a single amber signature, Cancel first for the keyboard and Escape to leave. A changed price gives the current bill for another decision. A refusal stays with the action. The receipt names the actual payment and delivery and any return. Keep the port's private floor and the origin of its prices off the visitor's screen.
 
 ## 14.161 — The time of a retool (O5.36)
 
@@ -2851,3 +2846,9 @@ The Resources tab names Training separately from each people's meals.
 Under the supply forecasts, a separate line gives the remaining quantities
 included in their dates. Omit it when the school can take nothing.
 Keep the gestures and hardware of §14.146 in both languages and all three views.
+
+## 14.166 — The same works controls everywhere (O5.29)
+
+Use the review of §§14.142 and 14.149 for timed orders on worlds, on flying colonies and in holds. Name the actual store, time in game and real time, goods, daily take and hourly take under a day. Name the first shortage above the confirm key, including what is needed and what is free after the reserve. Keep the key open when only stock is short. The visitor sees the two possible steel prices and a shortage warning instead of a private inventory (§14.156). Show a boosted winch against the engine tank, taking station fuel into account. For a free change show time alone. An instant order retains its immediate price.
+
+Use the progress plate and the same Suspend, Resume and Abandon keys of §14.158 on the panel and in the list. A waiting order names the missing good, a queue names the turn, a manual stop says who can resume it. A stopped clock has no moving end. Abandon shows only what comes back to this store and explains the other end of a shared gate. Keep focus when the key changes. On a phone the amounts and keys wrap in reading order. Both languages use the same keyboard order, ordinary buttons, Escape and focus return.

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
@@ -3290,3 +3291,17 @@ The 6,006 allocations leave no common winner, including ties. Keep the
 extra ration at 1 kg of Human fine food and the class at 5 %. This study
 measures batches and stores at fixed population. Births, ageing, prices and
 later decisions of players are outside the comparison.
+
+## Round 77 — A young store (O5.29)
+
+Before changing production code, use the rule of Round 57 at ×1 and ×3600. The mixed starter world at index zero has 126 T of ore, 1.64 T of cells and no light steel. Protect its three days of needs. Hold other flows at zero to isolate payment. Order a first mine, a level one emergency repair at one HP and a small cargo hull at standard pace. These are store tests, assuming the permits and services already exist. The repair finishes at hour two, the mine at hour six. They leave 110 T of ore. The hull has used zero of either input. Bring 40 T of light steel and 10 T of cells at hour six. At hour eighteen the hull is paid, with no steel and the initial 1.64 T of cells left. Same results on both clocks.
+
+## Round 78 — A workshop at full load (O5.29)
+
+Give a workshop 200 T of light steel, 50 T of temperate crystal and 50 T of gold. Run ten harvesting rigs in succession at full service. Halfway through one day the current rig has taken 10, 2.5 and 2.5 T. Both clocks finish ten rigs in ten days and leave zero of all three goods. There is no throughput gain or loss for a supplied line.
+
+## Round 79 — Four works on the last tonne (O5.29)
+
+In order, a depot level, a rig fitting, a small cargo hull and a level one light turret at a 48 h district. Give them one tonne of light steel, 30 T of ore and 10 T of cells. After three hours only the depot has taken anything. It used 993,055 g of steel at ×1 and 993,333 g at ×3600. The difference is the last whole real millisecond at the one-minute stop. Used plus left is 1,000,000 g each time. Bring 69 T of steel. All four finish within the next 48 hours and nothing remains, to the gram. Put the hull first instead and all four wait without drawing a gram, since the first hour of the hull needs more than a tonne.
+
+Keep the priority and reserves of §6.0. Starting a cheap order ahead of a starved elder would keep the elder waiting. Suspending it explicitly is the way to give the next work its turn. The reproducible cases are in `balance/otherWorks.test.ts`. These measurements use stable flows, without weather, deliveries other than those named or changes of government.

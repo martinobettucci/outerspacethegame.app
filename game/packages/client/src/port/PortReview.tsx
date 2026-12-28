@@ -1,8 +1,15 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
+import { ResourceIcon } from '../components/InventoryVisuals';
+import { durationPair, useTimeBasis } from '../hooks/durations';
+import { orderWords } from '../i18n/orderWorks';
+import { takeAtPace } from '../unlock/WorksPrice';
+import { tonnes } from '../unlock/unlockCopy';
 import { useEffect, useId, useRef, useState } from 'react';
-import { PenLine } from 'lucide-react';
+import { PenLine, TriangleAlert } from 'lucide-react';
 import {
+  GAME_DAY_SECONDS, portRepairMs, steelChoices, type ResourceId,
   EXCHANGE_MIN_T, FOODS, isPortProvision, isStarFuel, KG_PER_TONNE, PORT_LEAVE_HOURS, portLineDue, portPreview, validExchangeQuantity, validPortCharge,
   type FoodId, type PortBoard, type PortOrder, type PortTill, type StarFuel,
 } from '@atg/shared';
@@ -39,6 +46,30 @@ function PaymentLine({ board, entry, fuel, pick }: {
     <FuelTender tender={tender} />
     {tender.signature && <p>{t.maximum(mass(tender.signature.maxT))}</p>}
     {tender.reason && <p className="port-note">{tender.reason}</p>}
+  </section>;
+}
+
+/** The stock and reserve are private. Show both full prices, not their sum. */
+function DockSteel({ points, maxHp, rate }: { points: number; maxHp: number; rate: number }) {
+  const { t, lang, resourceName } = useCounter();
+  const scale = useTimeBasis();
+  const day = GAME_DAY_SECONDS * 1000 / (scale ?? 1);
+  const total = portRepairMs(points, maxHp, rate, day);
+  return <section className="hw-block order-quote" data-part="dock-steel">
+    <h3 className="hw-block__title">{t.metals}</h3>
+    <p>{durationPair(total * (scale ?? 1), scale, lang)}</p>
+    <p>{orderWords[lang].steel}</p>
+    <ul className="unlock-bill">
+      {steelChoices(points, {}).menus.map(price => {
+        const good = Object.keys(price)[0] as ResourceId;
+        const amount = price[good]! / 1e6;
+        return <li key={good}>
+          <ResourceIcon resource={good} size={26} decorative />
+          <span>{resourceName(good)}</span><strong>{tonnes(amount, lang)}</strong>
+          <small>{takeAtPace(amount * day / total, total, day, lang)}</small>
+        </li>;
+      })}
+    </ul>
   </section>;
 }
 
@@ -133,7 +164,10 @@ export function PortReview({ board, ship, fleet, visit, action, cancel, submit, 
     </fieldset>
     {action === 'landing' && <p>{t.limit(number(dwell(board, ship)))}</p>}
     {days && askAmount && <p>{t.visit} {action === 'parking' ? t.parkEnd : t.berthEnd(number(PORT_LEAVE_HOURS))}</p>}
-    {action === 'repair' && <p>{t.advanced}</p>}
+    {action === 'repair' && <>
+      <p>{t.advanced}</p>
+      {valid && !!board.repairRate && <DockSteel points={amount} maxHp={ship.hull.maxHp} rate={board.repairRate} />}
+    </>}
     {valid && action !== 'crew' && !days && <p>{t.line} · {quantity(action, amount)}</p>}
     <fieldset className="port-lines" disabled={busy}>
       {parts.map(entry => {
@@ -151,6 +185,9 @@ export function PortReview({ board, ship, fleet, visit, action, cancel, submit, 
       <meter min={0} max={Math.max(payer.tankU, EXCHANGE_MIN_T)} value={remaining} aria-label={t.tank} />
       <p>{t.route}</p>
     </section>}
+    {action === 'repair' && valid && <p className="works-short-soon port-note" role="note">
+      <TriangleAlert size={16} aria-hidden /> {t.waits}
+    </p>}
     {problem && (!askAmount || problem !== t.invalid) && <p role="status" className="port-note">{problem}</p>}
     <div className="port-actions">
       <button type="button" disabled={busy || !!problem} className="hw-key port-sign" onClick={sign}>

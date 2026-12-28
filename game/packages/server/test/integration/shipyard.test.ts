@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Ship hulls”, “Free flight”, and “Hovering”; docs/GAME_BOOK.md §6/§7/§14/§21; docs/DESIGN_GUIDE.md §7–§9. */
 /**
@@ -145,10 +147,10 @@ describe('chantier naval (DG §381)', () => {
     await processAll();
   });
 
-  it('refus : ressources insuffisantes, catégorie inconnue, nom invalide', async () => {
-    await expect(
-      buildShip(pool, owner, starter, { category: 'cargo', size: 'm', name: 'Mule III' }, FAST),
-    ).rejects.toMatchObject({ code: 'insufficient_resources' });
+  it('attend les matériaux et refuse encore une catégorie ou un nom invalide', async () => {
+    await pool.query("UPDATE planet_stock SET amount_t=0,rate_t_per_day=0 WHERE body_id=$1 AND resource='steel_l'", [starter]);
+    await buildShip(pool, owner, starter, { category: 'cargo', size: 'm', name: 'Mule III' }, FAST);
+    expect((await pendingShipBuilds(pool, owner, starter)).find(t => t.name === 'Mule III')?.order?.status).toBe('starved');
     await expect(
       buildShip(pool, owner, starter, { category: 'probe' as never, size: 's', name: 'Nope' }, FAST),
     ).rejects.toMatchObject({ code: 'not_found' });

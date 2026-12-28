@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
+import { OrderAccount } from '../components/OrderAccount';
 import { ListAbout } from '../components/About';
 import {useLanguage} from '../i18n/session';
 import { Box, PackageOpen, Plus, Wrench, X } from 'lucide-react';
@@ -17,7 +19,7 @@ import { Deadline, Inactive, State, UnitArt, UnitName } from './Instruments';
 import type { Controls } from './useDefense';
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
 import { useState } from 'react';
-import { useWorldReading } from '../hooks/useOreOutlook';
+import { useWorkplace } from '../hooks/useOreOutlook';
 import { InstallReview, RemovalReview } from '../unlock/FittingReview';
 
 export function gearKeys(upgrades: InstalledUpgrades): string[] {
@@ -40,7 +42,9 @@ export function Refit({ ship, controls, siege, scale=1 }: { ship:CombatShip; con
   const lang=useLanguage();
   /** Fitting order under review. Only its review sends it. */
   const [fitting, setFitting] = useState<{ action: 'install' | 'remove'; key: string } | null>(null);
-  const store = useWorldReading(fitting?.action === 'install' ? ship.refit?.bodyId : null);
+  const { world: store, refresh } = useWorkplace(ship.installing ? ship.refit?.bodyId ?? ship.bodyId :
+    fitting?.action === 'install' ? ship.refit?.bodyId : null);
+  const job = store?.orders?.find(w => w.subject?.targetId === ship.id);
   const large = ship.category === 'combat' && ship.size === 'l';
   const inventory = ship.refit?.items.filter(({key}) => !!GEAR[key] && !GEAR[key]!.freightOnly);
   const upgrades = gearKeys(ship.upgrades);
@@ -55,10 +59,13 @@ export function Refit({ ship, controls, siege, scale=1 }: { ship:CombatShip; con
   return <section className="def-stack" aria-label={copy.setup}>
     {fitting?.action === 'remove' && <RemovalReview itemKey={fitting.key} shipName={ship.name} scale={scale}
       pay={() => order('remove', fitting.key)} close={() => setFitting(null)} />}
-    {fitting?.action === 'install' && <InstallReview itemKey={fitting.key} shipName={ship.name} where={ship.refit?.name}
+    {fitting?.action === 'install' && <InstallReview itemKey={fitting.key} shipName={ship.name} where={ship.refit?.name} store={store?.worksStore}
       held={store && ((resource) => store.stock[resource]?.amount ?? 0)} note={replaced ? copy.gearLoss : null}
       scale={scale} pay={() => order('install', fitting.key)} close={() => setFitting(null)} />}
-    {ship.installing && <div className="def-hold">
+    {job && store ? <OrderAccount work={job} owner={store} refresh={async () => {
+      controls.reload?.();
+      await refresh();
+    }} /> : ship.installing && <div className="def-hold">
       <Wrench size={17} aria-hidden />
       <strong>{copy.refitting}</strong>
       <GearLabel itemKey={ship.installing.replace(/^uninstall:/,'')} />

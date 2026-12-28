@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
@@ -22,7 +23,9 @@ import { enqueue, type GameEvent } from '../sim/events.js';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { loadProductionSnapshot, recomputePlanetRates, type ProductionSnapshot } from '../sim/rebase.js';
-import { CommandError, governingArchetypes, localResearchPrice, payCost, studyCost, worldLevelCap } from './planets.js';
+import { deliverOrder } from './orderDelivery.js';
+import { createWorkOrder } from './workOrders.js';
+import { CommandError, governingArchetypes, localResearchPrice, studyCost, worldLevelCap } from './planets.js';
 import { governanceOf } from './governance.js';
 import { combatMs, type CombatReader, gameHoursMs, isUnderSiege } from './combatRules.js';
 import { reportCombat } from './combatReports.js';
@@ -138,7 +141,10 @@ export async function unitLines(
        AND status='active' ORDER BY tile_index,id`, [body.id],
   );
   const { rows: jobs } = await c.query(
-    `SELECT * FROM unit_queue WHERE district_id=ANY($1::uuid[]) ORDER BY id`,
+    `SELECT q.*,coalesce(q.ready_at,w.due_at) AS end_at FROM unit_queue q
+       LEFT JOIN works w ON w.kind='unit' AND w.closed_at IS NULL AND w.host_id=q.district_id
+          AND w.payload->>'queue'=q.id::text
+       WHERE q.district_id=ANY($1::uuid[]) ORDER BY q.id`,
     [rows.map((d) => d.id)],
   );
   if (!rows.length) return [];
@@ -148,7 +154,7 @@ export async function unitLines(
     ...districtClock(d, Number(body.population), authority, team),
     jobs: jobs.filter((q) => q.district_id === d.id).map((q) => ({
       id: String(q.id), key: q.unit_key, level: q.level, durationMs: Number(q.duration_ms),
-      readyAt: q.ready_at ? combatMs(q.ready_at) : null, blocked: q.blocked,
+      readyAt: q.end_at ? combatMs(q.end_at) : null, blocked: q.blocked,
     })),
   }));
 }
@@ -157,7 +163,9 @@ export async function unitLines(
  * unique index on ready_at. Paid work behind it has no active deadline. */
 async function startNext(c: pg.PoolClient, districtId: string, nowMs: number) {
   const { rows } = await c.query(
-    'SELECT * FROM unit_queue WHERE district_id=$1 ORDER BY id LIMIT 1 FOR UPDATE', [districtId],
+    `SELECT * FROM unit_queue q WHERE district_id=$1 AND NOT EXISTS
+      (SELECT FROM works w WHERE w.host_id=$1 AND w.kind='unit' AND w.closed_at IS NULL AND w.payload->>'queue'=q.id::text)
+       ORDER BY id LIMIT 1 FOR UPDATE`, [districtId],
   );
   const head = rows[0];
   if (!head || head.ready_at) return;
@@ -205,19 +213,22 @@ export async function orderUnit(
   const team = await districtTeam(c, bodyId, nowMs);
   const { durationMs } = districtClock(district, Number(body.population), authority, team);
   if (!durationMs) throw new CommandError('workforce_invalid', notices.raiseDistrictProductionRate);
-  await payCost(c, bodyId, body.climate, unitBuildCost(key, level), nowMs);
-  await c.query(
-    'INSERT INTO unit_queue(district_id,unit_key,level,duration_ms) VALUES ($1,$2,$3,$4)',
+  const { rows: [job] } = await c.query(
+    'INSERT INTO unit_queue(district_id,unit_key,level,duration_ms) VALUES ($1,$2,$3,$4) RETURNING id',
     [districtId, key, level, durationMs],
   );
-  await startNext(c, districtId, nowMs);
-  await recomputePlanetRates(c, bodyId, nowMs);
+  await createWorkOrder(c, {
+    bodyId, kind: 'unit', hostId: districtId, factoryBuildingId: districtId,
+    payload: { bodyId, queue: String(job.id), unitKey: key, level },
+    cost: unitBuildCost(key, level), totalMs: durationMs, nowMs,
+  });
 }
 
 /** The retry is a watchdog for capacity changes outside the unit module,
  * e.g. completion of a warehouse during server downtime. The original
  * paid job and its finished-at time stay intact. */
-export async function completeUnit(c: pg.PoolClient, event: GameEvent) {
+export async function completeUnit(c: pg.PoolClient, event: GameEvent): Promise<void> {
+  if (event.payload.workId) return deliverOrder(c, event, completeUnit);
   const queue = String(event.payload.queue ?? '');
   if (!/^\d+$/.test(queue)) return;
   const { rows } = await c.query(
@@ -246,6 +257,7 @@ export async function completeUnit(c: pg.PoolClient, event: GameEvent) {
   await recordMaker(c, 'unit', units[0]!.id, q.owner_id, nowMs);
   await c.query('DELETE FROM unit_queue WHERE id=$1', [queue]);
   await startNext(c, q.district_id, nowMs);
+  await recomputePlanetRates(c, q.body_id, nowMs);
   await reportCombat(c, [q.owner_id], {
     incident: units[0]!.id, when: nowMs, kind: 'ground',
     title: `Reserve ready · ${q.name}`,

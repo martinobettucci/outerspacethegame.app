@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/DAT.md §14.143 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 | docs/MANUAL_PLAN.md §10.120 */
@@ -15,6 +16,8 @@ export interface WorkClock {
   state: WorkState;
   totalMs: number;
   doneMs: number;
+  /** Next physical checkpoint. Only a fresh reading can cross it. */
+  limitMs?: number;
   /** Instant at which `doneMs` was true. */
   asOf: string;
   /** Next stop foreseen: nothing is built after it until a new reading. */
@@ -24,7 +27,7 @@ export interface WorkClock {
 export function builtMs(w: WorkClock, nowMs: number): number {
   if (w.state !== 'running') return w.doneMs;
   const until = w.stop ? Math.min(nowMs, Date.parse(w.stop.at)) : nowMs;
-  return Math.min(w.totalMs, w.doneMs + Math.max(0, until - Date.parse(w.asOf)));
+  return Math.min(w.limitMs ?? w.totalMs, w.doneMs + Math.max(0, until - Date.parse(w.asOf)));
 }
 
 /** The part of a building the stages read. */

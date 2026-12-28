@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 */
@@ -65,7 +66,7 @@ const gearNotesFr: Record<string, string> = {
   ram_scoop: 'Récolte en route le carburant des champs stellaires. La traversée ronge la coque.',
   gravity_sling: 'Profite au départ du puits d’une étoile. De la vitesse contre des dégâts à la coque.',
   jump_primer: 'Chargez à l’arrêt, puis sautez. Vitesse accrue pendant trois fois la durée de charge.',
-  kedge_winch: 'Hale la coque sur le vide. Des parsecs lents, sans une goutte de carburant.',
+  kedge_winch: 'Hale la coque sur le vide. Le fond du réservoir prolonge le halage.',
   deep_scan_pulse: 'Impulsion d’une demi-journée. Relevé stratégique du monde observé le plus proche.',
   cryo_stasis_pod: 'Sommeil profond. Survie et vieillissement suspendus. Dix minutes pour se réveiller.',
   cargo_l1: `Coques cargo uniquement. Soute de base ×${french(holdL1)} avant les filets.`,

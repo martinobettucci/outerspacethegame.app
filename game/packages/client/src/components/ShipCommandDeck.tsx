@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §§14.128, 14.139 (the keys of an item stay in sight) */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -13,6 +14,7 @@
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.1 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.11 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { OrderAccount } from './OrderAccount';
 import { supplyName } from '../watch/crewReserves';
 import { assessSupplies, formatMass } from '../watch/supplyScale';
 import {slotName, term} from '../i18n/catalogue';
@@ -98,7 +100,7 @@ export function ShipCommandDeck({
   homeBerth,
   carrier,
   formationLeader,
-  refitWorld,
+  refitWorld, fittingAccount,
   notice,
   onSetConversion,
   onClose,
@@ -115,6 +117,7 @@ export function ShipCommandDeck({
   carrier?: ShipView;
   formationLeader?:ShipView;
   refitWorld?: string;
+  fittingAccount?: React.ReactNode;
   notice?: string | null;
   onSetConversion: (input: ConversionInput) => Promise<void> | void;
   onClose: () => void;
@@ -156,7 +159,7 @@ export function ShipCommandDeck({
     installed[0] ? { kind: 'installed', key: installed[0].key } : null,
   );
   const guest = !!carrier && carrier.id !== ship.id && ship.status === 'docked';
-  const mayFit = ship.status === 'warehoused' || guest || !!refitWorld;
+  const mayFit = !ship.installingItem && (ship.status === 'warehoused' || guest || !!refitWorld);
   const availableItems = useMemo(() => mayFit ? inventory.filter(item => GEAR[item.itemKey] && !GEAR[item.itemKey]?.freightOnly) : inventory, [inventory,mayFit]);
   const quay = useQuay(ship, homeBerth, carrier);
   const freight = useVehicleFreight(
@@ -262,6 +265,7 @@ export function ShipCommandDeck({
 
         <div className="cmd-ship-layout">
           <div ref={workbench} className="cmd-ship-workbench">
+            {fittingAccount}
             <section className="cmd-hull-bay" aria-label={legends.installedShipEquipment}>
               <div className="cmd-hull-bay__visual">
                 <VesselStage ship={trial ?? ship} leader={formationLeader} compact />
@@ -630,7 +634,7 @@ export function ShipCommandDeck({
                                       />
                                     </label>
                                   )}
-                                {conversion.kedge && !state?.processEndsAtMs && (
+                                {conversion.kedge && !state?.workId && !state?.processEndsAtMs && (
                                   <div className="cmd-target-fields">
                                     {(['x', 'y'] as const).map((axis) => (
                                       <label key={axis}>
@@ -661,7 +665,9 @@ export function ShipCommandDeck({
                                 )}
                                 <ConversionForecastPanel ship={ship} itemKey={selection.key} runPct={100}
                                   direction={'forward'} />
-                                <button
+                                {ship.aboard?.works.filter(w => w.id === state?.workId).map(work =>
+                                  <OrderAccount key={work.id} work={work} owner={ship} refresh={refresh} />)}
+                                {!state?.workId && <button
                                   type="button"
                                   className="ls-button ls-button--accent ls-button--block"
                                   onClick={() =>
@@ -682,7 +688,7 @@ export function ShipCommandDeck({
                                   }
                                 >
                                   {state?.processEndsAtMs ? legends.abortWake : legends.useSelectedSystem}
-                                </button>
+                                </button>}
                               </>
                             )}
                           </section>

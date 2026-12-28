@@ -1,12 +1,13 @@
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 # GEAR_CATALOG — le catalogue COMPLET des accessoires
 
 > Document faisant foi, miroir de `game/packages/shared/src/items.ts`
 > et `conversions.ts`. Trois classes :
 > **PASSIF** (avantage permanent) · **CONTINU** (mobile, modulable 5 %,
-> brûle du carburant, starvation → 0 %) · **BATCH** (intrants à
-> l'activation, arrêt + immobilisation, temps figé, zéro carburant,
-> plus efficace). Tout accessoire occupe UN slot de SA famille ;
-> upgrades et accessoires PARTAGENT la capacité de famille.
+> brûle du carburant, passe à 0 % si un intrant manque) · **BATCH** (la
+> soute fournit les intrants à mesure que le lot avance, coque immobile
+> et aucun carburant de procédé). Chaque accessoire occupe une place.
+> Les améliorations et les accessoires partagent les places de leur famille.
 > Grade **enhanced** : fabriqué sur bâtiment hôte L3, figé à la
 > fabrication (continu ×1,5 débit ; batch ÷1,5 temps ; passif effet
 > supérieur). L'installation n'exige AUCUNE techno ; la fabrication exige
@@ -77,14 +78,20 @@ au changement de capitaine ou si le berceau est arraché.
 
 ## 3. Accessoires ACTIFS BATCH (immobiles, zéro carburant, efficaces)
 
-| Accessoire | Slot | Gate | Procédé (arrêt + temps figé) std / enh | Statut |
+Les lots payants prennent leurs matières à mesure (DESIGN_GUIDE §6.0).
+Une commande sans stock attend de quoi repartir. Le capitaine peut
+suspendre le travail ou y renoncer et récupérer la moitié du prélèvement.
+Le lot livre sa production à la fin. Un procédé sans intrants conserve
+sa durée et ses conditions propres.
+
+| Accessoire | Slot | Gate | Procédé et durée de travail std / enh | Statut |
 |---|---|---|---|---|
 | cell_decompressor | accessory | fuelcell_plant | 1 fuel_cell → 24 h / 16 h → +50 fuel moteur (au réservoir) | ✔ |
 | cryo_stasis_pod | accessory | lab | stase 7 j — survie ET vieillissement GELÉS, coque immobile ; réveil à la demande en 10 min ; L2 (enhanced) : AUTOPILOTE — durée choisie (≤ 100 j), voyage en stase, irréveillable | ✔ |
 | jump_primer | engine | shipyard | charge LIBRE (1 h–10 j, gratuite, à l'arrêt) → boost vitesse ×1,5 pendant 3 × la charge (enhanced : ×4,5) | ✔ |
 | deep_scan_pulse | obs | research_center | 12 h → IMAGE DATÉE du corps sous scan le plus proche (cible figée à l'activation) : la lecture de palier 3 à la fin de l'impulsion, avec son instant. La vue vivante l'emporte champ par champ, l'image ne complète que les paliers qu'elle n'atteint pas, jamais le 4ᵉ. Une nouvelle impulsion remplace l'image | ✔ |
 | hull_patch_kit | accessory | workshop L2 | 1 T steel_l → 12 h → +25 % des HP MAX (borné au plein) | ✔ |
-| kedge_winch | accessory | spaceport | 1 j → 5 pc SANS carburant vers une cible ; MODE BOOST (< 1 u restant) : tout brûlé, 10 pc | ✔ |
+| kedge_winch | accessory | spaceport | 1 j → 5 pc sans carburant. Sous 1 u, le treuil parcourt 10 pc et prélève le reliquat du réservoir au fil du halage | ✔ |
 | electrolysis_vat | accessory | workshop L2 | 20 eau → 22 O2 + 22 H, 12 h (rendement +10 %) | ✔ |
 | hydroponic_run | accessory | farm | 10 O2 → 22 food_1, 12 h (+10 %) | ✔ |
 | smelting_run | accessory | smelter | 20 junk → 11 steel_l, 12 h (+10 %) | ✔ |

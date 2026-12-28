@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O6-83 | docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.1, 11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 (cultured meals feed Humans by half: larger harvests) */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -253,9 +255,8 @@ async function bringMeals(
 
 export async function seedOrbital(pool: pg.Pool, standing = false) {
   const end = Date.now();
-  // Ten thousand days, not eight thousand: the depots that hold the bills now
-  // ask for their crews (O5.23). On a town of some 800 residents they take near
-  // 180 of its hands, so each hull delivery of 1 230 T lasts about 390 days.
+  // The town produces the full habitat bill across many shifts. It also
+  // needs time to feed the residents and rebuild its departure reserves.
   const host = await beginLocalCareer(pool, pilot, end, 10_000, 'returning-local');
   const parent = new Settlement(pool, host, 'gate', end, 'Draxath');
   let story = parent;
@@ -326,9 +327,23 @@ export async function harvestRysh(s: Settlement) {
   await s.mark('first self sustained harvest');
 }
 
+// The whole hull costs more than the store can hold. Plan a few shifts
+// ahead and always read back paid grams before ordering the next supplies.
+export function yardSupply(work: { price: ResourceBundle; taken: ResourceBundle }) {
+  const aim = (good: keyof ResourceBundle, cap: number) =>
+    Math.min(cap, Math.ceil(Math.max(0, (work.price[good] ?? 0) - (work.taken[good] ?? 0))));
+  return {
+    steel_h: aim('steel_h', 240),
+    fuel_cells: aim('fuel_cells', 140),
+    crystal_temperate: aim('crystal_temperate', 48),
+  };
+}
+
 // Adjust the schedule at each shift. Farming, glass and cells all use
 // silicon. Keep an actual water and silicon buffer between runs.
-export async function campaign(s: Settlement, goals: ResourceBundle, maxTurns = 160, stopAt?: ResourceBundle) {
+export async function campaign(
+  s: Settlement, goals: ResourceBundle, maxTurns = 160, stopAt?: ResourceBundle, feedYard = false,
+) {
   const enough = (line: string, quantity: number) =>
     quantity - (line === 'food_3' || line === 'water' ? 6 : 0);
   for (let i = 0; i < maxTurns; i++) {
@@ -357,6 +372,12 @@ export async function campaign(s: Settlement, goals: ResourceBundle, maxTurns = 
       await s.run(w, {}, 1);
       return;
     }
+    const assembly = feedYard && w.orders.find(work => work.kind === 'habitat');
+    if (feedYard && !assembly) {
+      if (!w.orbital?.hull.readyAt || w.orbital.hull.assembling) throw Error('Assembly left the yard unfinished.');
+      await s.run(w, {}, 1);
+      return;
+    }
     const book = {
       ore: 60,
       carbon: 55,
@@ -366,8 +387,9 @@ export async function campaign(s: Settlement, goals: ResourceBundle, maxTurns = 
       water: 82,
       food_3: 73,
       ...goals,
+      ...(assembly && yardSupply(assembly)),
     };
-    if (Object.entries(book).every(([k, n]) => (w.stock[k]?.amount ?? 0) >= enough(k, n))) {
+    if (!assembly && Object.entries(book).every(([k, n]) => (w.stock[k]?.amount ?? 0) >= enough(k, n))) {
       await s.run(w, {}, 1);
       return;
     }
@@ -489,67 +511,35 @@ async function train(s: Settlement, standing: boolean) {
   const depot = (await s.world).buildings.find((b) => b.key === 'depot')!;
   await s.close((b) => b.id === depot.id);
   await s.build(['mine', 1, 'extract:silicon']);
-  for (let n = 0; n < HABITAT.price.cores; n++) {
-    const w = await s.world;
-    if (w.colony.stored) {
-      const p = w.orbital!.hull;
-      await deliverHabitat(
-        s.pool,
-        playerId,
-        bodyId,
-        {
-          id: p.id,
-          buildingId: yard.id,
-          revision: p.revision,
-          total: p.total,
-          delivery: { cores: 1, steel: 0, cells: 0, crystal: 0 },
-        },
-        s.host.nowMs,
-      );
-    }
-    if (n + 1 < HABITAT.price.cores) {
-      await campaign(s, { carbon: 230, hydrogen: 130 });
-      await crewService(s.pool, s.host, 'workshop');
-      const part = await fabricateGear(s.pool, playerId, bodyId, COLONIZER_ITEM_KEY, s.opts);
-      await s.host.tick(+part.completesAt);
-      await s.settleLine();
-    }
+  // Store the actual modules. Agreeing to a bill no longer clears a slot.
+  for (let n = (await s.world).colony.stored; n < HABITAT.price.cores; n++) {
+    await campaign(s, { carbon: 230, hydrogen: 130 });
+    await crewService(s.pool, s.host, 'workshop');
+    const part = await fabricateGear(s.pool, playerId, bodyId, COLONIZER_ITEM_KEY, s.opts);
+    await s.host.tick(+part.completesAt);
+    await s.settleLine();
   }
-  await s.mark('crew modules delivered');
-  await hull(s, standing);
-}
-async function hull(s: Settlement, standing: boolean) {
-  const { playerId, bodyId } = s.host;
-  const yard = (await s.world).buildings.find((b) => b.key === 'artificial_planet_yard')!;
-  for (let n = 1; n <= 20; n++) {
-    const p = (await s.world).orbital!.hull;
-    const delivery = {
-      steel: Math.max(0, Math.min(1230, p.total.steel - p.paid.steel - finalDelivery.steel)),
-      cells: Math.max(0, Math.min(655, p.total.cells - p.paid.cells - finalDelivery.cells)),
-      crystal: Math.max(0, Math.min(164, p.total.crystal - p.paid.crystal - finalDelivery.crystal)),
-      cores: 0,
-    };
-    if (!delivery.steel && !delivery.cells && !delivery.crystal) break;
-    await campaign(
-      s,
-      { steel_h: delivery.steel, fuel_cells: delivery.cells, crystal_temperate: delivery.crystal },
-      220,
-    );
-    const result = await deliverHabitat(
-      s.pool,
-      playerId,
-      bodyId,
-      { id: p.id, buildingId: yard.id, revision: p.revision, total: p.total, delivery },
-      s.host.nowMs,
-    );
-    await s.mark('hull ' + result.paid.steel + '/' + result.total.steel);
+  const w = await s.world;
+  if (w.colony.stored < HABITAT.price.cores) throw Error('The yard needs every completed colonizer.');
+  const p = w.orbital!.hull;
+  const delivery = standing ? { ...p.total } : {
+    steel: p.total.steel - finalDelivery.steel, cells: p.total.cells - finalDelivery.cells,
+    crystal: p.total.crystal - finalDelivery.crystal, cores: p.total.cores,
+  };
+  await crewService(s.pool, s.host, 'artificial_planet_yard');
+  const bill = await deliverHabitat(s.pool, playerId, bodyId,
+    { id: p.id, buildingId: yard.id, revision: p.revision, total: p.total, delivery }, s.host.nowMs);
+  if (standing) {
+    if (!bill.assembling) throw Error('Assembly unavailable');
+    await campaign(s, {}, 3600, undefined, true);
+    await s.mark('habitat delivered');
+  } else {
+    await s.mark('bill awaiting agreement');
   }
-  await s.mark('partial receipt');
   await provision(s, standing);
 }
 
 async function provision(s: Settlement, standing: boolean) {
-  const { playerId, bodyId } = s.host;
   const objective = {
     ore: 125,
     carbon: 95,
@@ -564,10 +554,7 @@ async function provision(s: Settlement, standing: boolean) {
   };
   await campaign(s, objective, 400);
   await s.mark('departure reserves');
-  const finalAssemblyDay = HABITAT.buildingDays - 2;
-  let paid = false;
-  if (s.end - s.host.nowMs < days(HABITAT.buildingDays + 6))
-    throw Error('Not enough time to prepare test residents');
+  if (s.end - s.host.nowMs < days(6)) throw Error('Not enough time to prepare test residents');
   // Maintain a working world until the date of the opening. The age rule
   // remains independent of the sector clock. All orders use normal services.
   while (true) {
@@ -576,20 +563,6 @@ async function provision(s: Settlement, standing: boolean) {
     if (rem < 0.002) break;
     if (w.population < 100 || w.storageU >= 1 || Object.keys(w.clockDeadlines).length)
       throw Error('Unstable living reserves');
-    if (!paid && standing && rem <= finalAssemblyDay) {
-      const p = w.orbital!.hull,
-        buildingId = w.buildings.find((b) => b.key === 'artificial_planet_yard')!.id;
-      const order = await deliverHabitat(
-        s.pool,
-        playerId,
-        bodyId,
-        { id: p.id, buildingId, revision: p.revision, total: p.total, delivery: finalDelivery },
-        s.host.nowMs,
-      );
-      if (!order.readyAt) throw Error('Assembly unavailable');
-      paid = true;
-      continue;
-    }
     const housed = w.buildings.some((b) => b.key === 'residential');
     if (rem > 1) {
       if (housed && w.population > 640 && rem > 44) {
@@ -601,17 +574,11 @@ async function provision(s: Settlement, standing: boolean) {
         continue;
       }
     }
-    // Alternate food and water only when the reserve has fallen. Keep
-    // a quiet yard on opening and retain the final uncommitted batch.
     const goal: ResourceBundle = {};
     for (const [key, n] of Object.entries(objective)) {
-      if (
-        n - (w.stock[key]?.amount ?? 0) > 35 &&
-        !(paid && ['fuel_cells', 'steel_h', 'crystal_temperate'].includes(key))
-      )
-        goal[key as keyof ResourceBundle] = n;
+      if (n - (w.stock[key]?.amount ?? 0) > 35) goal[key as keyof ResourceBundle] = n;
     }
-    const dt = Math.min(6, rem, standing && !paid && rem > finalAssemblyDay ? rem - finalAssemblyDay : 6);
+    const dt = Math.min(6, rem);
     await s.run(w, goal, dt);
     await s.pass(Math.min(days(dt), s.end - s.host.nowMs));
   }
@@ -621,7 +588,7 @@ async function provision(s: Settlement, standing: boolean) {
     ready.orbital?.cabins.issue ||
     !ready.orbital?.hull.id ||
     ready.machining.length ||
-    !!ready.orbital?.hull.readyAt !== standing ||
+    ready.orbital?.hull.assembling || !!ready.orbital?.hull.readyAt !== standing ||
     ready.population < 445
   )
     throw Error('Missing opening reserve ' + JSON.stringify(ready.orbital?.cabins));
@@ -630,7 +597,7 @@ async function provision(s: Settlement, standing: boolean) {
       profile: standing ? 'standing' : 'funding',
       project: ready.orbital.hull,
       crew: ready.orbital.cabins,
-      berths: (await fleet(s.pool, playerId, s.host.nowMs)).map((v) => [v.name, v.status]),
+      berths: (await fleet(s.pool, s.host.playerId, s.host.nowMs)).map((v) => [v.name, v.status]),
     }),
   );
 }

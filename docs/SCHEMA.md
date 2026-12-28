@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # SCHEMA — PostgreSQL authoritative schema (ATG)
@@ -240,7 +241,7 @@ exact command time.
 
 - `stargate_proposals` — 50/50 consent (canon): pinned proposal
   (open/accepted/declined/cancelled/expired), TTL of 48 real hours swept
-  lazily. Acceptance pays both halves and creates the gate (table stargates).
+  lazily. Acceptance creates the gate and the works of the two ends (§154).
 
 ## 021_auto_trade.sql
 
@@ -1143,7 +1144,7 @@ DAT §14.156 for timing and cost.
 `workers` counts the extra adults on site. `requested_workers` keeps
 the last order so a loss remains visible. Both start at zero. The
 `suspended` state admits neither workers nor awaited goods. Only a
-construction or a level accepts workers or this state. `terms` keeps
+construction or a level accepts workers. §154 allows suspension of the other works. `terms` keeps
 the target level, normal clock and industrial and character terms at
 signature. Older quotes allow NULL until their first settlement. A crew
 requires signed terms with a valid level, a positive day and industry
@@ -1159,3 +1160,9 @@ leaves. The three ranks use `tech_unlocks` like the preceding study.
 Apply after 148 before enabling orders. Before use the reverse procedure
 is in the migration. After use restore code and backup together, since
 a former writer cannot represent the fractional slope or the suspension.
+
+### 154 — Orders on worlds and ships (O5.29)
+
+`154_other_works.sql` extends `works` (§§139 and 149). A row belongs to one world or one ship. A ship has separate cargo and colony stores. The tank fuel key in the payload identifies a boosted winch, whose input comes from that engine tank alone. The unique open `building_id` remains the construction slot. Other orders use their own identifiers and may name a producer, a receiving ship and a production line. The price is whole grams, the duration and progress whole milliseconds. The private payload identifies the delivery, including the subject of a fitting, district ticket, gate, orbital receipt or course point. The announced date is nullable. Only construction and levels accept workers. Suspension clears the next turn. Closed rows keep an idempotent receipt.
+
+One world can have many orders on a yard and on separate farm lines. A lost producer or hull removes its open orders. An old terminal event without a work identifier represents a paid order. It retains its original date and price. A visitor repair links `port_receipts.work_id` to its physical work. A null link on an older repair keeps its funded steel bin. The receipt survives delivery. A new receipt holds the purchase ceiling alone. Outstanding workshop steps move to `works`, with real climate goods, their order, paid share and remaining time. Their alarms leave both the live and sleeping queues. Staged orbital agreements distinguish already paid material from the new price. Deploy with writers stopped and a verified backup. Restore schema, data and writers together on rollback.

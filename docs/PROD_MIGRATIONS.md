@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
@@ -128,6 +129,7 @@ aucun service déployé, aucun secret provisionné.
 | 148 | `148_radar_routes.sql` | Radar en vol (O1.102, SCHEMA §148). Arrêter les écritures, appliquer les deux index, déployer ensemble API, boucle de jeu et client. Vérifier la vue au passage d’une sonde et sa disparition. Aucune variable. | 002, 033 | Revenir aux versions précédentes et retirer les deux index de la migration. |
 | 149 | `149_construction_pace.sql` | Équipes et suspension des chantiers (O5.35, O5.37). Arrêter les écritures, sauvegarder puis migrer. Déployer l’API, la simulation et le client ensemble. Vérifier le progrès et le prix d’un chantier existant, suspendre, livrer puis reprendre. Aucune variable. | 139, 147, 148 | Avant usage, suivre la fin de la migration. Après usage, restaurer ensemble la sauvegarde et le code associé. |
 | 150 | `150_probe_journal.sql` | Journal de chaque sonde (O1.103, SCHEMA §150). Sauvegarder et arrêter les écritures. Appliquer la migration puis livrer ensemble boucle de jeu, API et client. Vérifier un passage hors connexion, le refus à un tiers et la perte du journal avec la sonde. Aucune variable. | 135, 148 | Arrêter les écritures et restaurer la sauvegarde et les versions précédentes. |
+| 154 | `154_other_works.sql` | Travaux des mondes et des vaisseaux (O5.29, SCHEMA §154). Vérifier que les reçus de réparation antérieurs gardent leur acier et ne portent aucun identifiant de travail. Arrêter les écritures, sauvegarder, migrer et livrer ensemble simulation, API et client. Contrôler les soldes partiels, les échéances déjà payées, une suspension et une reprise après livraison. Aucune variable. | 032, 077, 139, 147, 149 | Arrêter les écritures et restaurer ensemble données, schéma et versions précédentes. |
 
 Retour arrière de la migration 131, API et worker arrêtés. L’ancien code
 ne lit ni les salaires, ni les levées, ni les dépôts en carburant : les trois

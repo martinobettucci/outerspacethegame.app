@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -153,7 +154,8 @@ export function YardDesk({
   const legends = industryLabels[lang];
   const hull = world.orbital?.hull;
   const now = useClock(!!hull?.readyAt);
-  if (!hull) return null;
+  // The account at the yard owns progress and controls until delivery.
+  if (!hull || hull.assembling) return null;
   const { lines, labels, payable, blocked } = projectData(world, 'artificial_planet_yard', hull, lang);
   const wait = hull.readyAt ? Date.parse(hull.readyAt) - now : null;
   const yard = world.buildings.find((b) => b.id === site && b.status === 'active');
@@ -215,7 +217,7 @@ export function YardDesk({
             disabled={!live || !permit || blocked}
             onClick={deliver}
           >
-            {CIVIL_LINES.some((k) => payable[k]) ? legends.deliverMaterials : legends.inspectBill}
+            {CIVIL_LINES.some((k) => payable[k]) ? legends.assemblyReview : legends.inspectBill}
           </button>
         </>
       ) : (

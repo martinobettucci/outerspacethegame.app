@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/SCHEMA.md §147 | docs/MANUAL_PLAN.md §10.134 */
@@ -10,11 +11,12 @@
  */
 import {
   armourAt, GENERIC_MINE, abandonReturns, advanceWorks, begunGram, GAME_DAY_SECONDS, outlook, resolveCost, serveWorks, term, toGrams,
-  studyChange, toTonnes, usedGrams, workClock, workDone, workPerDay, changePace, constructionPace, constructionTerms,
+  steelChoices, studyChange, toTonnes, usedGrams, workClock, workDone, workPerDay, changePace, constructionPace, constructionTerms,
   PREFABRICATION, workGoods, type ConstructionTerms, type WorkLevel, type SchoolStore,
-  type Climate, type CostBundle, type PacedWork, type ResourceBundle, type ResourceFlow, type ResourceId,
+  type WorkOutlook, type OrderKind, type WorkSubject, type Climate, type CostBundle, type PacedWork, type ResourceBundle, type ResourceFlow, type ResourceId,
 } from '@atg/shared';
 import type pg from 'pg';
+import { orderSubject, writeOrderAlarm, type Delivery } from './orderClock.js';
 import { config } from '../config.js';
 import { enqueue } from '../sim/events.js';
 import { evalLazy, type LazyQuantity } from '../sim/lazy.js';
@@ -54,7 +56,10 @@ export interface SiteWork extends TimedWork {
   workers?: number;
   requestedWorkers?: number;
   buildingId: string;
-  kind: 'build' | 'level' | 'generic';
+  kind: 'build' | 'level' | 'generic' | OrderKind;
+  /** A non-site delivery uses its own id as the reading key, since many
+   * works can have the same producing building. */
+  order?: Delivery;
   /** Calculated from the actual turns when a late reading crosses delivery. */
   paidAtMs?: number;
   /** End announced on the building. */
@@ -69,20 +74,59 @@ export async function openWorks(client: pg.PoolClient, bodyId: string, forUpdate
   const { rows } = await client.query(
     `SELECT w.*, b.completes_at, coalesce((b.config->>'upgradeTo')::int,b.level) AS target,
        ARRAY(SELECT node_key FROM tech_unlocks WHERE body_id=$1 AND node_key=ANY($2::text[])) AS learned
-       FROM works w JOIN buildings b ON b.id=w.building_id
+       ,CASE WHEN w.kind='unit' THEN EXISTS (
+           SELECT FROM unit_queue q WHERE q.district_id=w.host_id AND q.ready_at IS NOT NULL
+             AND q.id::text<>w.payload->>'queue')
+         WHEN w.kind='item' AND w.payload->>'foundry'='true' THEN EXISTS (
+           SELECT FROM events e WHERE e.kind='item_fabricated' AND e.processed_at IS NULL
+             AND NOT (e.payload ? 'workId') AND NOT (e.payload ? 'finishedAtMs')
+             AND e.payload->>'hostId'=w.host_id::text)
+         ELSE false END AS blocked
+       FROM works w LEFT JOIN buildings b ON b.id=w.building_id
       WHERE w.body_id=$1 AND w.closed_at IS NULL ORDER BY w.started_at, w.seq${forUpdate ? ' FOR UPDATE OF w' : ''}`,
     [bodyId, PREFABRICATION]);
-  return rows.map((r): SiteWork => ({
-    ...(r.kind !== 'generic' && {
+  // The host survives losing its auxiliary line. A new factory is seen
+  // on the next change of rates, in age order under the world lock.
+  for (const r of rows) if (r.payload?.factory && !r.line_id) {
+    r.blocked = true;
+    if (forUpdate && r.state !== 'suspended') {
+      const { pickL3Factory } = await import('./workOrders.js');
+      const line = await pickL3Factory(client, bodyId);
+      if (line) {
+        await client.query('UPDATE works SET line_id=$2 WHERE id=$1', [r.id, line]);
+        r.line_id = line;
+        r.blocked = false;
+      }
+    }
+  }
+  return rows.map(workRow);
+}
+
+export function workRow(r: pg.QueryResultRow): SiteWork {
+  return {
+    ...((r.kind === 'build' || r.kind === 'level') && {
       workers: r.workers ?? 0, requestedWorkers: r.requested_workers ?? 0, learned: r.learned ?? [],
       signed: r.terms ?? priorTerms(r.target ?? 1, Number(r.total_ms)),
     }),
     ...(r.progress_step && { step: r.progress_step }),
-    id: r.id, buildingId: r.building_id, kind: r.kind, price: r.price, prepaid: r.prepaid,
+    // A ship can leave or be lost. Its lazy hull repair and the steel
+    // clock both stop at the very next turn until they are read together.
+    ...(r.kind === 'port' && {
+      ...steelChoices(r.payload.points, r.payload.floor), bill: r.payload.bill,
+      limitMs: r.state === 'running' ? Math.min(Number(r.total_ms),
+        Number(r.done_ms) + Math.max(0, ms(r.turn_at)! - ms(r.as_of)!)) : Number(r.done_ms),
+    }),
+    ...(!r.building_id && {
+      order: { kind: r.kind, bodyId: r.body_id ?? undefined, shipId: r.ship_id ?? undefined,
+        hostId: r.host_id ?? undefined, targetId: r.target_ship_id ?? undefined, gateId: r.gate_id ?? undefined,
+        cargo: !!r.cargo, payload: r.payload },
+      line: r.line_id ?? undefined, blocked: !!r.blocked, ...(r.limit_ms != null && { limitMs: Number(r.limit_ms) }),
+    }),
+    id: r.id, buildingId: r.building_id ?? r.id, kind: r.kind, price: r.price, prepaid: r.prepaid,
     totalMs: Number(r.total_ms), doneMs: Number(r.done_ms), state: r.state, waitingFor: r.waiting_for,
     asOfMs: ms(r.as_of)!, turnAtMs: ms(r.turn_at), wasRunning: r.state === 'running',
-    startedAtMs: ms(r.started_at)!, toldAtMs: ms(r.told_at), endsAtMs: ms(r.completes_at),
-  }));
+    startedAtMs: ms(r.started_at)!, toldAtMs: ms(r.told_at), endsAtMs: ms(r.building_id ? r.completes_at : r.due_at),
+  };
 }
 
 /** Older sites know their original quote but not its separate terms. */
@@ -147,9 +191,11 @@ export function bringWorks<T extends WorldWork>(
   // Until the next change foreseen the lines already hold the takes: only the
   // fraction of a gram that is begun has to be moved.
   const linear = works.map((w): T => w.state !== 'running' ? w
-    : { ...w, doneMs: Math.min(w.totalMs, w.doneMs + Math.max(0, Math.round(until - w.asOfMs))),
-      ...(w.kind === 'generic' && w.asOfMs + w.totalMs - w.doneMs <= until &&
-        { paidAtMs: w.asOfMs + w.totalMs - w.doneMs }) });
+    : { ...w, doneMs: Math.min(w.limitMs ?? w.totalMs, w.doneMs + Math.max(0, Math.round(until - w.asOfMs))),
+      ...((w.kind === 'generic' || (w.kind !== 'school' && w.order)) &&
+        w.doneMs < (w.limitMs ?? w.totalMs) &&
+        w.asOfMs + (w.limitMs ?? w.totalMs) - w.doneMs <= until &&
+        { paidAtMs: w.asOfMs + (w.limitMs ?? w.totalMs) - w.doneMs }) });
   const late = nowMs > until;
   const at = (r: ResourceId) => {
     const line = lines[r];
@@ -181,7 +227,8 @@ export function bringWorks<T extends WorldWork>(
   }
   return next.works.map((w, i) => {
     const prior = linear[i]!;
-    const end = prior.kind === 'generic' && next.turns.find(t => t.id === w.id && t.turn === 'finished');
+    const end = prior.kind !== 'school' && (prior.kind === 'generic' || prior.order) &&
+      next.turns.find(t => t.id === w.id && (t.turn === 'finished' || (t.turn === 'stopped' && !t.goods.length && w.limitMs === w.doneMs)));
     return { ...prior, ...w, asOfMs: nowMs, ...(end && { paidAtMs: until + end.atMs }) };
   });
 }
@@ -193,8 +240,8 @@ export interface ServedWorks {
 /** The same unrounded store and queue for every review. */
 export function worksStore(served: ServedWorks, stock: Goods): SchoolStore {
   return { stock, base: served.base, kept: served.kept, study: served.school?.study, dayMs: dayMs(),
-    queue: workQueue(served.works, served.school).map(({ id, price, totalMs, doneMs, step, state, waitingFor, prepaid, menus, bill }) =>
-      ({ id, price, totalMs, doneMs, step, state, waitingFor, prepaid, menus, bill })) };
+    queue: workQueue(served.works, served.school).map(({ id, price, totalMs, doneMs, step, state, waitingFor, prepaid, menus, bill, portFloor, line, blocked, limitMs }) =>
+      ({ id, price, totalMs, doneMs, step, state, waitingFor, prepaid, menus, bill, portFloor, line, blocked, limitMs })) };
 }
 
 type ShiftRates = { stockRates: Goods; flows: ResourceFlow[]; depositRates?: Goods };
@@ -211,6 +258,7 @@ export function serveSites(
   const studyDeposits = lesson && studyChange(normal.depositRates, lesson.depositRates);
   const day = dayMs();
   const awake = works.map((w): WorldWork => {
+    if (w.kind === 'port') w = { ...w, limitMs: undefined };
     if (w.state === 'suspended') return w;
     if (!open) return { ...w, state: 'held', waitingFor: [] };
     return w.state === 'held' ? { ...w, state: 'waiting' } : w;
@@ -234,7 +282,7 @@ export function serveSites(
 
 /** Writes the works back. Moves the end of each building whose end changed. */
 export async function writeWorks(
-  client: pg.PoolClient, world: { bodyId: string; ownerId: string | null; sealed: boolean; hadSchool?: boolean }, served: ServedWorks, nowMs: number,
+  client: pg.PoolClient, world: { bodyId: string; ownerId: string | null; sealed: boolean; shipName?: string; hadSchool?: boolean }, served: ServedWorks, nowMs: number,
 ) {
   const turnAt = served.nextMs === null ? null : new Date(nowMs + served.nextMs);
   const school = served.school;
@@ -257,7 +305,7 @@ export async function writeWorks(
   for (const w of served.works) {
     // One alert a game day for the same work: a store that is fed slowly stops
     // it again at each empty hour.
-    const tell = w.wasRunning && w.state === 'waiting' && (w.toldAtMs === null || nowMs - w.toldAtMs >= dayMs());
+    const tell = w.wasRunning && w.state === 'waiting' && w.waitingFor.length > 0 && (w.toldAtMs === null || nowMs - w.toldAtMs >= dayMs());
     if (tell) stopped.push(w);
     await client.query(
       `UPDATE works SET done_ms=$2, as_of=$3, state=$4, waiting_for=$5, turn_at=$6, told_at=coalesce($7,told_at),
@@ -267,7 +315,19 @@ export async function writeWorks(
         w.workers ?? 0, w.requestedWorkers ?? 0]);
     // A paid conversion is delivered by this same rebase. No new end
     // should be scheduled for a building that is already producing.
-    if (world.sealed || w.paidAtMs !== undefined) continue;
+    if (world.sealed) continue;
+    if (w.kind === 'port') {
+      // The hull_repaired alarm already follows this turn. No second
+      // completion effect, and no stock ever leaves through the receipt.
+      await client.query("UPDATE works SET price=$2, payload=$3 WHERE id=$1",
+        [w.id, w.price, { ...w.order!.payload, bill: w.bill }]);
+      continue;
+    }
+    if (w.order) {
+      await writeOrderAlarm(client, w, nowMs);
+      continue;
+    }
+    if (w.paidAtMs !== undefined) continue;
     const end = workDone(w) ? w.endsAtMs ?? nowMs : w.state === 'running' ? nowMs + w.totalMs - w.doneMs : null;
     if (end === w.endsAtMs) continue;
     await client.query('UPDATE buildings SET completes_at=$2 WHERE id=$1', [w.buildingId, end === null ? null : new Date(end)]);
@@ -284,17 +344,17 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.33. The mailbox keeps one
  * English wording; `messages/combatMail.ts` reads it in French. */
 async function tellStops(
-  client: pg.PoolClient, world: { bodyId: string; ownerId: string | null }, stopped: readonly SiteWork[], nowMs: number,
+  client: pg.PoolClient, world: { bodyId: string; ownerId: string | null; shipName?: string }, stopped: readonly SiteWork[], nowMs: number,
 ) {
-  const { rows } = await client.query(
-    `SELECT b.id, b.key, w.name FROM buildings b JOIN bodies w ON w.id=b.body_id WHERE b.id=ANY($1::uuid[])`,
-    [stopped.map((w) => w.buildingId)]);
+  const { rows } = world.shipName ? { rows: [{ id: null, key: null, name: world.shipName }] } : await client.query(
+    `SELECT b.id,b.key,w.name FROM bodies w LEFT JOIN buildings b ON b.body_id=w.id AND b.id=ANY($1::uuid[])
+       WHERE w.id=$2`, [stopped.map(w => w.order?.hostId ?? w.buildingId), world.bodyId]);
   for (const work of stopped) {
-    const site = rows.find((r) => r.id === work.buildingId);
+    const site = rows.find(r => r.id === (work.order?.hostId ?? work.buildingId)) ?? rows[0];
     if (!site) continue;
     await reportCombat(client, [world.ownerId], {
       incident: work.id, when: nowMs, kind: 'world', title: `${site.name} · works stopped`,
-      detail: `${capital(term('en', site.key))} waits for ${work.waitingFor.map((r) => term('en', r)).join(', ')}.`,
+      detail: `${capital(term('en', site.key ?? orderSubject(work)?.name ?? work.kind))} waits for ${work.waitingFor.map((r) => term('en', r)).join(', ')}.`,
     });
   }
 }
@@ -302,7 +362,7 @@ async function tellStops(
 /** Opens a work. The rates of the world must be computed next: they decide
  * whether it can start, and when it ends. */
 export async function startWork(client: pg.PoolClient, work: {
-  bodyId: string; buildingId: string; kind: SiteWork['kind']; climate: Climate; cost: CostBundle; totalMs: number; nowMs: number;
+  bodyId: string; buildingId: string; kind: 'build' | 'level' | 'generic'; climate: Climate; cost: CostBundle; totalMs: number; nowMs: number;
   signed?: SignedPace; workers?: number;
 }): Promise<string> {
   const { rows } = await client.query<{ id: string }>(
@@ -363,6 +423,8 @@ export async function workOf(client: pg.PoolClient, buildingId: string): Promise
 export interface WorkReading {
   id: string;
   kind: SiteWork['kind'];
+  subject?: WorkSubject;
+  steel?: Pick<PacedWork, 'price' | 'bill'>;
   state: SiteWork['state'];
   prepaid: boolean;
   workers?: number;
@@ -371,6 +433,7 @@ export interface WorkReading {
   level?: WorkLevel;
   totalMs: number;
   doneMs: number;
+  limitMs?: number;
   /** Instant at which `doneMs` is true. While the work runs it grows with the clock. */
   asOf: string;
   price: ResourceBundle;
@@ -385,14 +448,20 @@ export interface WorkReading {
   /** Credited if the work is given up now. */
   returns: ResourceBundle;
 }
-const hundredths = (b: ResourceBundle): ResourceBundle =>
-  Object.fromEntries(Object.entries(b).map(([r, t]) => [r, Math.round(t! * 100) / 100]));
-
 /** The end that the countdown shows, or null while the work stands still. It
  * comes from the reading itself, so a late worker never leaves a clock running
  * beside a stopped work. */
 export const countdownEnd = (w: WorkReading): string | null =>
   w.state === 'running' ? new Date(Date.parse(w.asOf) + Math.round(w.totalMs - w.doneMs)).toISOString() : null;
+
+// A partly furnished old habitat includes its prior, whole-tonne
+// contributions in the receipt, never in the daily rate.
+export function workReturn(w: SiteWork): ResourceBundle {
+  const prior: ResourceBundle | undefined = w.order?.payload.prior;
+  if (!prior) return abandonReturns(w);
+  const taken = addBundles(toTonnes(usedGrams(w)), prior);
+  return abandonReturns({ ...w, price: toGrams(taken), doneMs: w.totalMs });
+}
 
 export function worksReadings(served: ServedWorks, stocks: Goods, nowMs: number): Map<string, WorkReading> {
   if (!served.works.length) return new Map();
@@ -400,17 +469,23 @@ export function worksReadings(served: ServedWorks, stocks: Goods, nowMs: number)
   const ahead = outlook(workQueue(served.works, served.school), {
     stock: stocks, base: served.base, kept: served.kept, study: served.school?.study,
   }, day);
-  return new Map(served.works.map((w): [string, WorkReading] => {
-    const { endMs, stop } = ahead.get(w.id)!;
-    return [w.buildingId, {
-      id: w.id, kind: w.kind, state: w.state, prepaid: !!w.prepaid, ...workClock(w),
-      ...(w.signed && { workers: w.workers, requestedWorkers: w.requestedWorkers, terms: w.terms, level: w.signed.level }),
-      asOf: new Date(nowMs).toISOString(), price: hundredths(toTonnes(w.price)),
-      taken: hundredths(toTonnes(w.prepaid ? w.price : usedGrams(w))),
-      perDay: w.prepaid ? {} : workPerDay(w, day), waitingFor: w.waitingFor,
-      stop: stop && { at: new Date(nowMs + stop.atMs).toISOString(), goods: stop.goods },
-      endsAt: endMs === null ? null : new Date(nowMs + endMs).toISOString(),
-      returns: abandonReturns(w),
-    }];
-  }));
+  return new Map(served.works.map(w => [w.buildingId, workReading(w, nowMs, ahead.get(w.id)!)]));
+}
+
+export function workReading(w: SiteWork, nowMs: number, { endMs, stop }: WorkOutlook): WorkReading {
+  const sharePaid = w.kind === 'gate' && w.order?.payload.shared && workDone(w);
+  const awaiting = sharePaid || (w.kind === 'habitat' && w.state === 'waiting' && workDone(w));
+  return {
+    id: w.id, kind: w.kind, subject: orderSubject(w), state: sharePaid ? 'waiting' : w.state, prepaid: !!w.prepaid,
+    ...(w.kind === 'port' && { steel: { price: w.price, bill: w.bill } }),
+    ...workClock(w), ...(w.limitMs !== undefined && { limitMs: w.limitMs }),
+    ...(w.signed && { workers: w.workers, requestedWorkers: w.requestedWorkers, terms: w.terms, level: w.signed.level }),
+    asOf: new Date(nowMs).toISOString(), price: w.kind === 'port' ? toTonnes(usedGrams(w, w.totalMs))
+      : addBundles(toTonnes(w.price), w.order?.payload.prior ?? {}),
+    taken: addBundles(toTonnes(w.prepaid ? w.price : usedGrams(w)), w.order?.payload.prior ?? {}),
+    perDay: w.prepaid ? {} : workPerDay(w, dayMs()), waitingFor: w.waitingFor,
+    stop: stop && { at: new Date(nowMs + stop.atMs).toISOString(), goods: stop.goods },
+    endsAt: awaiting || endMs === null ? null : new Date(nowMs + endMs).toISOString(),
+    returns: workReturn(w),
+  };
 }

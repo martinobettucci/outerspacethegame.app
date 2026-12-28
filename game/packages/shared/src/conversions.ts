@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec All declarations and algorithms in this file implement: docs/MASTER_PLAN.md §W9b; JOURNAL 2026-07-22 (taxonomie définitive des accessoires). */
 /**
  * W9b — ACTIFS de conversion (taxonomie DÉFINITIVE, responsable
@@ -6,13 +7,23 @@
  *   modulables par pas de 5 %, intrants tirés de la SOUTE au fil de
  *   l'eau, MAIS brûlent activement du carburant (moins efficients) ;
  *   starvation d'un intrant/carburant → 0 % automatique.
- * - BATCH : intrants CONSOMMÉS À L'ACTIVATION, exigent L'ARRÊT et un
- *   TEMPS DE PROCÉDÉ figé (coque immobilisée), mais NE BRÛLENT PAS de
- *   carburant (seul le drain normal du navire court) et sont PLUS
- *   efficaces. Pas de throttle : une opération = temps figé,
- *   entrées→sorties figées. [TUNE]
+ * - BATCH : la soute fournit les intrants à mesure que le travail
+ *   avance. La coque reste immobilisée pendant les pauses. Un lot
+ *   terminé donne ses produits une seule fois. L'arrêt ne modifie
+ *   ni la recette, ni le temps de travail requis. [TUNE]
  */
-import type { ResourceId } from './resources.js';
+import type { ResourceBundle, ResourceId } from './resources.js';
+import type { StarFuel } from './fuelPayment.js';
+
+export const KEDGE_BOOST_UNITS = 1;
+
+/** The agreed remainder belongs to the engine tank. Zero still grants a
+ * dry rescue. A later delivery never increases the signed price. */
+export function kedgeFuel(type: string, units: number): ResourceBundle | null {
+  if (units >= KEDGE_BOOST_UNITS) return null;
+  const good = ('fuel_' + type) as StarFuel;
+  return { [good]: Math.floor(Math.max(0, units) * 1e6 + 1e-8) / 1e6 };
+}
 
 /** Clés de sortie SPÉCIALES (W9e) : `fuel` = unités du TYPE MOTEUR
  *  directement au réservoir (bornées à la capacité effective) ;
@@ -38,7 +49,7 @@ export interface ContinuousDef {
 export interface BatchDef {
   itemKey: string;
   mode: 'batch';
-  /** Entrées consommées À L'ACTIVATION (tonnes ; 'fuel' interdit ici). */
+  /** Entrées prélevées pendant le travail, en tonnes. Le carburant reste à part. */
   input: Partial<Record<ResourceId, number>>;
   /** Sorties au terme du procédé (clés spéciales : voir ci-dessus). */
   output: Partial<Record<ConversionOutputKey, number>>;
@@ -54,8 +65,8 @@ export interface BatchDef {
     boostDurationMult: number;
   };
   /** W9e kedge_winch : au terme, déplace la coque de `pc` VERS la cible
-   *  fournie à l'activation — sans carburant. MODE BOOST : lancé avec
-   *  < 1 u restant, tout est brûlé et la dérive passe à `boostPc`. */
+   *  fournie à l'activation. Sous le seuil, le reliquat de carburant
+   *  alimente le halage au fil du travail et la distance passe à `boostPc`. */
   kedge?: { pc: number; boostPc: number };
   /** W9e deep_scan_pulse : au terme, instantané d'intel du palier `tier`
    *  sur le corps SOUS SCAN le plus proche (figé à l'activation). */
@@ -216,7 +227,7 @@ export const CONVERSIONS: Record<string, ConversionDef> = {
     charge: { minHours: 1, maxHours: 240, boostSpeedMult: 1.5, boostDurationMult: 3 },
   },
   /** Treuil d'ancre : 1 j → 5 pc SANS carburant vers la cible fournie ;
-   *  MODE BOOST (< 1 u restant) : tout brûlé, dérive 10 pc/j. */
+   *  Sous le seuil, le reliquat alimente le halage renforcé de 10 pc/j. */
   kedge_winch: {
     itemKey: 'kedge_winch',
     mode: 'batch',

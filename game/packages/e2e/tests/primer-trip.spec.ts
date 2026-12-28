@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /**
  * A boosted departure flies two speeds. The review, the recorded arrival, the
@@ -37,7 +39,7 @@ test('A primer boost ends on the way, in the review, on the chart and at arrival
   const gear = panel.getByRole('region', { name: /Active gear — jump primer/ });
   await openTab(page, 'Systems');
   await gear.getByLabel(/Duration \(game-hours\)/).fill('24');
-  await gear.getByRole('button', { name: 'Start process (inputs consumed, hull held)' }).click();
+  await gear.getByRole('button', { name: 'Start process and hold the ship' }).click();
   await confirmSpend(page);
   await expect(gear.getByText(/Jump boost left/)).toBeVisible({ timeout: 90_000 });
   const until = (await read()).conversions.jump_primer!.boostUntilMs!;

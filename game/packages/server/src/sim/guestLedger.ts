@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §12 | docs/DAT.md §14.150 (a wreck settles its converters) */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
@@ -59,7 +60,7 @@ export async function leaveWreck(
   const shipId = ship.id;
   const nowMs = dead.getTime();
   // A converter at work has changed the hold, the tank and the hull since its
-  // last settlement. A batch gives nothing: its goods were taken at its start.
+  // last settlement. A batch leaves its unused inputs in the hold.
   const running = Object.entries((ship.conversions ?? {}) as Record<string, ConversionState>)
     .filter(([key, state]) => conversionOf(key)?.mode === 'continuous' && state.runPct > 0);
   if (running.length) {

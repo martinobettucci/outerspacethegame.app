@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { splitTrades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -41,7 +42,7 @@ import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { loadProductionSnapshot, recomputePlanetRates, type ProductionSnapshot } from '../sim/rebase.js';
 import { CommandError, loadOwnedPlanet, governingArchetypes, payCost } from './planets.js';
-import { consumeModules } from './civilEngineering.js';
+import { createWorkOrder, orderMaterials } from './workOrders.js';
 import { chronicleColony, chronicleGate } from './chronicle.js';
 import { recordMaker } from '../custody/makers.js';
 import { assertOffSiege } from './combatRules.js';
@@ -128,6 +129,7 @@ async function project(c: Client, world: string, lock = false): Promise<HabitatP
   }
   return {
     id: r.id,
+    prepaid: r.prepaid,
     revision: r.revision,
     paid: { steel: r.paid_steel, cells: r.paid_cells, crystal: r.paid_crystal, cores: r.paid_cores },
     total: { ...HABITAT.price },
@@ -151,6 +153,12 @@ export function asCourse(r: pg.QueryResultRow): OrbitalCourse {
 }
 export async function orbitalDesk(c: Client, s: ProductionSnapshot): Promise<OrbitalDesk> {
   const hull = await project(c, s.bodyId);
+  const assembly = s.works.works.find(w => w.kind === 'habitat');
+  if (assembly) {
+    hull.assembling = true;
+    hull.readyAt = assembly.state === 'running' && assembly.doneMs < assembly.totalMs
+      ? new Date(assembly.asOfMs + assembly.totalMs - assembly.doneMs).toISOString() : null;
+  }
   const {
     rows: [r],
   } = await c.query('SELECT * FROM orbital_courses WHERE body_id=$1', [s.bodyId]);
@@ -192,20 +200,12 @@ export function deliverHabitat(
   clock?: number,
 ) {
   return orbitTransaction(pool, async (c) => {
-    const { planet, hull } = await yard(c, player, world, offer.buildingId);
+    const { hull } = await yard(c, player, world, offer.buildingId);
     const next = reviewedPayment(hull, { ...offer, node: 'artificial_planet_yard' });
     if (!next || offer.id !== hull.id || hull.readyAt)
       throw denied(notices.reviewCurrentHullRemainingBalance);
     const at = clock ?? Date.now();
     const { steel, cells, crystal, cores } = offer.delivery;
-    await payCost(
-      c,
-      world,
-      planet.climate,
-      { steel_h: steel, fuel_cells: cells, crystal_any: crystal },
-      at,
-    );
-    await consumeModules(c, world, cores);
     const built = fullyFunded(next);
     const ready = built
       ? new Date(at + Math.max(1, Math.ceil(gameDaysToRealMs(HABITAT.buildingDays / await serviceRateOf(c, world, 'artificial_planet_yard'), config.TIME_SCALE))))
@@ -228,8 +228,26 @@ export function deliverHabitat(
         ready,
       ],
     );
-    await recomputePlanetRates(c, world, at);
-    const updated=await project(c,world);
+    const updated = await project(c, world);
+    if (ready) {
+      const { rows: [entry] } = await c.query('SELECT prepaid FROM orbital_projects WHERE body_id=$1', [world]);
+      const paid = entry.prepaid, totalMs = ready.getTime() - at;
+      const count = HABITAT.price.cores - (paid.cores ?? 0);
+      await createWorkOrder(c, {
+        bodyId: world, hostId: offer.buildingId, kind: 'habitat', nowMs: at, totalMs,
+        payload: { bodyId: world, projectId: updated.id, site: 'artificial_planet_yard', cores: count, mounted: [],
+          priorCores: paid.cores ?? 0, prior: await orderMaterials(c, world, {
+            steel_h: paid.steel ?? 0, fuel_cells: paid.cells ?? 0, crystal_any: paid.crystal ?? 0,
+          }) },
+        limitMs: count ? Math.ceil(totalMs / count) : undefined,
+        cost: {
+          steel_h: HABITAT.price.steel - (paid.steel ?? 0),
+          fuel_cells: HABITAT.price.cells - (paid.cells ?? 0),
+          crystal_any: HABITAT.price.crystal - (paid.crystal ?? 0),
+        },
+      });
+      updated.assembling = true;
+    }
     if(updated.id)await transition(c,'assembly',updated.id,at,{active:true,empire:player,world,revision:next.revision,delivery:{steel,cells,crystal,cores},initial:!hull.id})
     return updated;
   });
@@ -279,7 +297,8 @@ export function launchHabitat(
         throw denied(notices.choosePlaceAwayFromYard);
       const at = clock ?? Date.now(),
         date = new Date(at);
-      if (!hull.id || hull.id !== proposal.id || !hull.readyAt || Date.parse(hull.readyAt) > at)
+      if (!hull.id || hull.id !== proposal.id || !hull.readyAt || Date.parse(hull.readyAt) > at ||
+          (await c.query("SELECT FROM works WHERE body_id=$1 AND kind='habitat' AND closed_at IS NULL", [world])).rowCount)
         throw denied(notices.hullNotReadyDeploy);
       await assertPlaceKnown(c, player, proposal);
       const s = await loadProductionSnapshot(c, world, at, { forUpdate: true });

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
@@ -382,12 +383,15 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
         if (ship) await damageHull(c, ship.id, impact.hp, when);
         else if (unit) await c.query('UPDATE ground_units SET hp=$2 WHERE id=$1', [impact.id, impact.hp]);
         else {
+          const { rows: [repair] } = await c.query(
+            "SELECT body_id FROM works WHERE kind='repair' AND host_id=$1 AND closed_at IS NULL", [impact.id]);
+          if (repair) await recomputePlanetRates(c, repair.body_id, when);
           const { rows: [hit] } = await c.query(
             `UPDATE buildings SET combat_hp=$2,incident_at=$3,condition_revision=condition_revision+1,
              repair_due_at=NULL WHERE id=$1 RETURNING key, body_id`, [impact.id, impact.hp, new Date(when)],
           );
           // An interrupted repair no longer holds the generator offline.
-          if (hit && isGenerator(hit.key)) await recomputePlanetRates(c, hit.body_id, when);
+          if (hit && (repair || isGenerator(hit.key))) await recomputePlanetRates(c, hit.body_id, when);
         }
         continue;
       }

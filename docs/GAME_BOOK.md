@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # ATG — Across The Galaxies · GAMEBOOK (canonical rules)
@@ -226,7 +227,7 @@ instructions** (the §15 engine). Capability is gated by building type:
 
 - **Spaceport** → enables landing (needed to use the planet at all).
 - **Marketplace** → enables trading.
-- **Workshop** → enables repair of ships/accessories.
+- **Workshop** → enables repair of ships/accessories. A visitor can buy repairs by the point. The counter holds the quoted price and the workshop takes steel along the work. The host or the visitor can stop or resume it. Unused payment comes back in Claims.
 - **Mining / industry** → mint materials from the planet or transform them.
 
 **BUILD ≠ INSTALL — the economy's keystone (canon).** Manufacturing something
@@ -303,9 +304,8 @@ apart from a founding expedition (§12).
   produce three different outputs you need **three industries** = three tiles —
   another reason large planets matter for diversity (§18).
 - **Everything is paid as it is used** (owner, 2026-12-27). A trip burns its
-  fuel along the way, a construction takes its goods as it progresses. A
-  missing good stops the works, which start again when it is there. Works can
-  be abandoned: as for a demolition, half of what was taken comes back. What
+  fuel along the way, buildings, ships, units, articles, repairs, refits, gates, batches and orbital works take their goods as they progress. A boosted winch draws the remaining fuel as it hauls. A
+  missing good stops the works, which start again when it is there. The owner can suspend a work, which then waits for a manual restart. Abandoning it returns half of what it has taken. What
   has no duration is paid at once (DESIGN_GUIDE §6.0).
 - **One level 3 mine per planet can become a generic mine for good.**
   It keeps its plot, level and crew. It supplies all twelve basic materials
@@ -634,8 +634,7 @@ spaceports and three level-three warehouses form the fixed infrastructure.
 There is no onboard market. Carry up to 800 tonnes [TUNE] in stores,
 separate from cargo, equipment, crew provisions and fuel. Use shuttles
 to trade with the surface. The onboard queue can build eligible ships,
-equipment, every printed plan and ground vehicles, in instalments paid
-from shipboard stores. Finished vehicles wait in the three warehouses,
+equipment, every printed plan and ground vehicles, taking materials from shipboard stores as work progresses. Finished vehicles wait in the three warehouses,
 with separate places by size, and leave in the hold of a docked ship. One
 level-three pad builds five probes per game day [TUNE] while the ship is
 stopped. The ship never builds another Crusader nor a colonizer (owner,

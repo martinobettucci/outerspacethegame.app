@@ -1,6 +1,6 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
-import { followWorks } from './works.js';
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DAT.md §14.112 */
@@ -40,7 +40,7 @@ import { lockWithCarrier } from './hullLocks.js';
  * 2026-07-21) : fabrication d'ITEMS non-fongibles sur un monde (bâtiment
  * hôte ACTIF, coût au stock, temps), entreposés en `planet_items` sous
  * la balance d'items des warehouses (50 × mult — chunk AD réveillé) ;
- * installation sur une coque ENTREPOSÉE (item consommé à la commande,
+ * installation sur une coque ENTREPOSÉE (pièce confiée à l’atelier,
  * coût + temps d'immobilisation), slots = ceux de la coque (canon, pas
  * de rnd) ; un upgrade supérieur s'installe DIRECTEMENT (remplace,
  * l'ancien n'est pas rendu [TUNE-v1 annoncé]).
@@ -63,12 +63,10 @@ import {
   type HullSize,
 } from '@atg/shared';
 import type pg from 'pg';
-import { enqueue } from '../sim/events.js';
 import { config } from '../config.js';
-import { evalLazy } from '../sim/lazy.js';
 import { CommandError, governingArchetypes, worldLevelCap, worldTechAvailability } from './planets.js';
 import type {ItemTicket} from '@atg/shared';
-import { listWorkOrders,createWorkOrder, hasL3Factory, pickL3Factory } from './workOrders.js';
+import { listWorkOrders,createWorkOrder, pickL3Factory } from './workOrders.js';
 import { assertOffSiege, assertShipFree } from './combatRules.js';
 import { districtAuthority, districtClock, districtTeam } from './combatIndustry.js';
 import { batchProcessRunning } from './conversions.js';
@@ -81,10 +79,6 @@ type Row = Record<string, any>;
 
 function catalogueItem(itemKey: string) {
   return Object.hasOwn(GEAR, itemKey) ? GEAR[itemKey] : undefined;
-}
-
-function toMs(v: Date | string): number {
-  return new Date(v).getTime();
 }
 
 /** Listing, campaign and local store locks are common to refit and freight.
@@ -138,46 +132,6 @@ async function refitWorld(
   return String(world);
 }
 
-/** Paie un coût sur le stock lazy du monde (refus explicite sinon). */
-async function payStock(
-  client: pg.PoolClient,
-  bodyId: string,
-  cost: Record<string, number>,
-  nowMs: number,
-): Promise<void> {
-  await followWorks(client, bodyId, nowMs);
-  for (const [resource, amount] of Object.entries(cost)) {
-    const { rows } = await client.query(
-      `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
-       WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
-      [bodyId, resource],
-    );
-    const available = rows[0]
-      ? evalLazy(
-          {
-            amount: rows[0].amount_t,
-            ratePerDay: rows[0].rate_t_per_day,
-            asOfMs: toMs(rows[0].as_of),
-          },
-          nowMs,
-          config.TIME_SCALE,
-          { min: 0 },
-        )
-      : 0;
-    if (available + 1e-9 < amount) {
-      throw new CommandError(
-        'insufficient_resources',
-        notices.missingStock(resource, available.toFixed(1), amount),
-      );
-    }
-    await client.query(
-      `UPDATE planet_stock SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)
-       WHERE body_id = $1 AND resource = $2`,
-      [bodyId, resource, available - amount, nowMs],
-    );
-  }
-}
-
 /** A world makes an accessory only after its study. The refusal says whether a
  * study is possible here. A Crusader and the installation never ask for one. */
 async function assertStudied(client: pg.PoolClient, world: Row, itemKey: string): Promise<void> {
@@ -195,7 +149,7 @@ async function assertStudied(client: pg.PoolClient, world: Row, itemKey: string)
 /**
  * Fabrique un item (non-fongible) : étude faite, bâtiment hôte ACTIF, capacité
  * d'items des warehouses respectée (lignes + fabrications en cours),
- * coût payé, bord `item_fabricated`.
+ * coût au fil des travaux, bord `item_fabricated`.
  */
 export async function fabricateGear(
   pool: pg.Pool,
@@ -260,40 +214,12 @@ export async function fabricateGear(
       if (!durationMs) throw new CommandError('workforce_invalid', notices.raiseFoundryProductionRate);
       hours = durationMs * config.TIME_SCALE / 3_600_000;
     }
-    // W7 : une industrie L3 active bascule la fabrication en USINAGE
-    // PARTIEL (20 paliers de 5 %) — sinon paiement à la commande.
-    if (await hasL3Factory(client, planetId)) {
-      const factoryId = def.fabricator === 'weapon_foundry' ? hostId : await pickL3Factory(client, planetId);
-      const r = await createWorkOrder(client, {
-        bodyId: planetId,
-        factoryBuildingId: factoryId!,
-        kind: 'item',
-        payload: { bodyId: planetId, itemKey, hostId },
-        cost,
-        totalHours: hours,
-        nowMs,
-        timeScale,
-      });
-      return { completesAt: r.completesAt };
-    }
-    await payStock(client, planetId, cost, nowMs);
-    let start = nowMs;
-    if (def.fabricator === 'weapon_foundry') {
-      const { rows: last } = await client.query(
-        `SELECT max(due_at) AS eta FROM events WHERE kind='item_fabricated' AND processed_at IS NULL
-          AND payload->>'hostId'=$1`, [hostId],
-      );
-      if (last[0]?.eta) start = Math.max(start, toMs(last[0].eta));
-    }
-    const completesAt = new Date(
-      start + (hours * 3_600_000) / timeScale,
-    );
-    await enqueue(client, 'item_fabricated', completesAt, {
-      bodyId: planetId,
-      itemKey,
-      hostId,
+    const foundry = def.fabricator === 'weapon_foundry';
+    const { completesAt } = await createWorkOrder(client, {
+      bodyId: planetId, factoryBuildingId: foundry ? hostId : await pickL3Factory(client, planetId),
+      kind: 'item', payload: { bodyId: planetId, itemKey, hostId, foundry },
+      cost, totalHours: hours, nowMs, timeScale,
     });
-    await recomputePlanetRates(client, planetId, nowMs);
     return { completesAt };
   }, worlds.pending);
 }
@@ -301,8 +227,7 @@ export async function fabricateGear(
 /**
  * W8e — fabrication À BORD du Crusader : ADN COMPLET (canon) — TOUT
  * hôte est réputé actif L3 (grades enhanced fabricables d'office),
- * usinage partiel D'OFFICE (paliers de 5 % payés sur crusader_stock,
- * FIFO par Crusader), balance d'items de bord = 3 warehouses L3
+ * travaux sur les réserves, un à la fois par Crusader, balance d'items de bord = 3 warehouses L3
  * (itemCapacity 450 [TUNE]). PAS de markets à bord (structurel).
  */
 export async function fabricateGearAboard(
@@ -330,7 +255,6 @@ export async function fabricateGearAboard(
         notices.mobileWarehouseFull(space.reserved, space.capacity),
       );
     }
-    // ADN complet : aucune gate d'hôte — usinage partiel D'OFFICE.
     const r = await createWorkOrder(client, {
       bodyId: null,
       factoryBuildingId: null,
@@ -348,7 +272,7 @@ export async function fabricateGearAboard(
 
 /**
  * Installe un item du monde sur une coque ENTREPOSÉE ici : ligne
- * consommée À LA COMMANDE (atomique), coût payé, immobilisation
+ * gardée par le chantier, prix au fil de la pose, immobilisation
  * `installHours` puis bord `item_installed`. Slots de la coque (canon) :
  * accessoires ≤ slots.accessory ; upgrades 1 par famille [TUNE-v1], un
  * niveau SUPÉRIEUR remplace (l'ancien n'est pas rendu, annoncé).
@@ -415,24 +339,11 @@ export async function installGear(
       }
       items[itemKey]! -= 1;
       if (items[itemKey]! <= 0) delete items[itemKey];
-      const stock = { ...((host.crusader_stock ?? {}) as Record<string, number>) };
-      for (const [resource, amount] of Object.entries(def.installCost)) {
-        if ((stock[resource] ?? 0) + 1e-9 < (amount as number)) {
-          throw new CommandError(
-            'insufficient_resources',
-            notices.mobileStockShort(resource, Number(stock[resource] ?? 0).toFixed(1), amount),
-          );
-        }
-      }
-      for (const [resource, amount] of Object.entries(def.installCost)) {
-        stock[resource] = Math.max(0, (stock[resource] ?? 0) - (amount as number));
-        if (stock[resource]! <= 1e-9) delete stock[resource];
-      }
       const take = takeStoredItem(host, itemKey);
       itemId = take.itemId;
       await client.query(
-        `UPDATE ships SET crusader_items = $2, crusader_stock = $3, crusader_item_ids = $4 WHERE id = $1`,
-        [hostCrusaderId, JSON.stringify(items), JSON.stringify(stock), JSON.stringify(take.stores)],
+        `UPDATE ships SET crusader_items = $2, crusader_item_ids = $3 WHERE id = $1`,
+        [hostCrusaderId, JSON.stringify(items), JSON.stringify(take.stores)],
       );
     } else {
       if (!worldId) throw new CommandError('not_available', notices.noLocalWorkshop);
@@ -452,12 +363,7 @@ export async function installGear(
       }
       itemId = taken[0].id;
       await display(client,worldId,nowMs)
-      await payStock(client, worldId, def.installCost as Record<string, number>, nowMs);
-      await recomputePlanetRates(client, worldId, nowMs);
     }
-    const completesAt = new Date(
-      nowMs + (def.installHours * 3_600_000) / timeScale,
-    );
     await client.query(
       `UPDATE ships
          SET installing_item = $2, install_started_at = to_timestamp($3 / 1000.0),
@@ -466,11 +372,10 @@ export async function installGear(
       [shipId, itemKey, nowMs, JSON.stringify(removableGear(def)
         ? mountAccessory(ship, itemKey, itemId) : ship.accessory_ids)],
     );
-    await enqueue(client, 'item_installed', completesAt, {
-      shipId,
-      itemKey,
-      startedAtMs: nowMs,
-      bodyId: worldId,
+    const { completesAt } = await createWorkOrder(client, {
+      bodyId: worldId, shipId: hostCrusaderId ?? undefined, kind: 'install', targetShipId: shipId,
+      payload: { shipId, itemKey, itemId, startedAtMs: nowMs, bodyId: worldId, carrierId: hostCrusaderId },
+      cost: def.installCost, totalHours: def.installHours, nowMs, timeScale,
     });
     return { completesAt };
   });
@@ -507,7 +412,7 @@ export async function listPlanetGear(
     const { rows: fab } = await c.query(
       `SELECT id,payload->>'hostId' AS host_id,payload->>'itemKey' AS item_key, due_at,
               payload->>'waitingForStorage'='true' AS waiting FROM events
-       WHERE kind = 'item_fabricated' AND processed_at IS NULL
+       WHERE kind = 'item_fabricated' AND processed_at IS NULL AND NOT (payload ? 'workId')
          AND payload->>'bodyId' = $1
        ORDER BY due_at`,
       [planetId],
@@ -772,21 +677,16 @@ export async function uninstallGear(
       : await carrierItemSpace(client, (await client.query(
           'SELECT id,crusader_items FROM ships WHERE id=$1 FOR UPDATE', [carrierId],
         )).rows[0]);
-    const completesAt = new Date(nowMs + (UNINSTALL_HOURS * 3_600_000) / timeScale);
     await client.query(
       `UPDATE ships
          SET installing_item = $2, install_started_at = to_timestamp($3 / 1000.0)
        WHERE id = $1`,
       [shipId, `uninstall:${itemKey}`, nowMs],
     );
-    await enqueue(client, 'item_uninstalled', completesAt, {
-      shipId,
-      itemKey,
-      startedAtMs: nowMs,
-      bodyId: worldId,
-      playerId,
-      carrierId,
-      reserved: space.available > 0,
+    const { completesAt } = await createWorkOrder(client, {
+      bodyId: worldId, shipId: carrierId ?? undefined, kind: 'remove', targetShipId: shipId,
+      payload: { shipId, itemKey, startedAtMs: nowMs, bodyId: worldId, playerId, carrierId, reserved: space.available > 0 },
+      cost: {}, totalHours: UNINSTALL_HOURS, nowMs, timeScale,
     });
     return { completesAt };
   });

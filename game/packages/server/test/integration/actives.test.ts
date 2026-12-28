@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies This test file verifies: docs/GEAR_CATALOG.md §2–§3; docs/MASTER_PLAN.md §W9e; JOURNAL 2026-07-22. */
 /**
  * Intégration W9e (partie 1 — actifs « recette ») : cell_cracker
@@ -11,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { HULLS } from '@atg/shared';
+import { CombatSite } from './combatFixtures.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
@@ -69,21 +72,9 @@ async function drainEdges(): Promise<void> {
   }
 }
 
-/** Fixture §15 : force le terme d'un batch à MAINTENANT puis traite. */
-async function forceBatchTerm(shipId: string, itemKey: string): Promise<void> {
-  await pool.query(
-    `UPDATE ships SET conversions = jsonb_set(conversions,
-       ARRAY[$2, 'processEndsAtMs'], to_jsonb($3::bigint))
-     WHERE id = $1`,
-    [shipId, itemKey, Date.now() - 1000],
-  );
-  await pool.query(
-    `UPDATE events SET due_at = now() - interval '1 second'
-     WHERE processed_at IS NULL AND kind = 'conversion_edge'
-       AND payload->>'shipId' = $1`,
-    [shipId],
-  );
-  await processDueEvents(pool, baseHandlers(1));
+async function batchTerm(shipId: string, itemKey: string): Promise<void> {
+  const event = await new CombatSite(pool).edge('conversion_edge', { shipId, itemKey });
+  expect(event.payload.workId).toBeTruthy();
 }
 
 beforeAll(async () => {
@@ -155,7 +146,7 @@ describe('W9e — continus « recette »', () => {
 });
 
 describe('W9e — batch « recette »', () => {
-  it('smelting_run : 20 junk consommés à l\'activation → 11 steel_l au terme (zéro fuel)', async () => {
+  it('smelting_run : 20 junk consommés pendant le travail → 11 steel_l au terme (zéro fuel)', async () => {
     const id = await shipWith(`a-smelt-${run}`, ['smelting_run'], { junk: 20 });
     const fuelBefore = Number((await ship(id)).fuel.cold);
     await setConversion(
@@ -163,11 +154,12 @@ describe('W9e — batch « recette »', () => {
       { itemKey: 'smelting_run', runPct: 100 },
       { timeScale: 1 },
     );
-    expect((await ship(id)).cargo.junk ?? 0).toBe(0);
-    await forceBatchTerm(id, 'smelting_run');
+    expect((await ship(id)).cargo.junk).toBe(20);
+    await batchTerm(id, 'smelting_run');
     const s = await ship(id);
     expect(s.conversions.smelting_run).toBeUndefined();
     expect(Number(s.cargo.steel_l)).toBeCloseTo(11, 6);
+    expect(s.cargo.junk ?? 0).toBe(0);
     expect(Number(s.fuel.cold)).toBeCloseTo(fuelBefore, 0);
   });
 
@@ -181,10 +173,11 @@ describe('W9e — batch « recette »', () => {
       { timeScale: 1 },
     );
     const mid = await ship(id);
-    expect(Number(mid.cargo.steel_l)).toBeCloseTo(1, 6);
-    await forceBatchTerm(id, 'hull_patch_kit');
+    expect(Number(mid.cargo.steel_l)).toBeCloseTo(2, 6);
+    await batchTerm(id, 'hull_patch_kit');
     const s = await ship(id);
     expect(Number(s.hull_hp)).toBeCloseTo(start + 0.25 * maxHp, 0);
     expect(s.conversions.hull_patch_kit).toBeUndefined();
+    expect(s.cargo.steel_l).toBe(1);
   });
 });

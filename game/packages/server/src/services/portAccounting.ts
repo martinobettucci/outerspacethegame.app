@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** Cumulative quantities. A rebase posts only the difference between two
  * readings. The last return is by subtraction, never by a second quote. */
 import {
+  begunGram, builtMs, toTonnes, usedGrams, type PacedWork,
   daysBegun, portLineDue, REPAIR_STEEL_T_PER_HP as LIGHT, REPAIR_STEEL_H_T_PER_HP as HEAVY,
   type PortLine, type ResourceBundle, type ResourceId,
 } from '@atg/shared';
@@ -77,4 +79,20 @@ export function balanceAt(a: Advance, now: number, day: number) {
   const earned = fraction(paid, share);
   return { delivered, earned, used, unearned: less(paid, earned), unused: less(materials, used),
     done: now >= end, end, next };
+}
+
+/** The receipt earns the steel actually fitted by the shared works clock.
+ * The steel is already out of the store. Only the unused price is held. */
+export function workBalance(a: Advance, w: PacedWork & { asOfMs: number }, now: number) {
+  const { quantity, price } = a.line;
+  const doneMs = builtMs({ ...w, asOf: new Date(w.asOfMs).toISOString() }, Math.round(now));
+  const delivered = quantity * doneMs / w.totalMs;
+  const end = w.state === 'running' ? w.asOfMs + (w.limitMs ?? w.totalMs) - w.doneMs : Infinity;
+  const used = toTonnes(usedGrams(w, doneMs));
+  const inLight = Math.min(delivered, ((used.steel_l ?? 0) + begunGram({ ...w, doneMs }, 'steel_l')) / LIGHT);
+  const ceiling = portLineDue(a.line);
+  const value = inLight * price.unitT + (delivered - inLight) * (price.heavyT ?? price.unitT);
+  const earned = fraction(a.paid, ceiling ? capped(value / ceiling, 1) : 0);
+  return { delivered, earned, used, unearned: less(a.paid, earned), unused: {},
+    done: doneMs >= w.totalMs, end, next: end };
 }

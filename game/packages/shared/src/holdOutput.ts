@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/DESIGN_GUIDE.md §3.5/§8.2/§10.4 | docs/FLIGHT.md §9 */
 import { conversionOf, type BatchDef, type ConversionDef, type ContinuousDef } from './conversions.js';
+import { toTonnes, unusedGrams, type PacedWork } from './pacedWorks.js';
 import { JUNK_SCOOP_T } from './junk.js';
 import { junkScoopMult } from './passives.js';
 import { containersUsedTotal } from './ships.js';
@@ -71,7 +73,7 @@ function store(ship: ProcessShip, output: Record<string, number>, scale: number)
   return { cargo, fuel, hp, outputs };
 }
 
-/** The inputs left the hold at the start. Store what the batch delivers. */
+/** Once all inputs have been paid, store what the batch delivers. */
 export function finishBatch(def: BatchDef, ship: ProcessShip): ProcessResult {
   return store(ship, def.output as Record<string, number>, 1);
 }
@@ -120,7 +122,7 @@ export const CONVERSION_HORIZON_HOURS = 24;
 
 export interface ConversionForecast {
   mode: ConversionDef['mode'];
-  /** Tonnes short of a batch launch, or what keeps a continuous system
+  /** Tonnes needed to finish a batch, or what keeps a continuous system
    * from starting. `fuel` is the engine tank. */
   missing: { key: string; tons?: number }[];
   outputs: ProcessOutput[];
@@ -135,7 +137,9 @@ export function forecastConversion(
   order: {
     runPct: number;
     direction?: 'forward' | 'reverse';
-    /** A batch under way. */
+    /** The part of a paced batch already paid is out of the hold. */
+    batch?: PacedWork;
+    /** A batch fully paid at launch before the update. */
     running?: boolean;
     /** What a continuous system has done since the hold was last settled.
      * The order settles it first. */
@@ -148,8 +152,7 @@ export function forecastConversion(
   let missing: ConversionForecast['missing'] = [];
   let outputs: ProcessOutput[];
   if (def.mode === 'batch') {
-    // A running batch has already taken its inputs.
-    const inputs = order.running ? [] : Object.entries(def.input);
+    const inputs = Object.entries(order.batch ? toTonnes(unusedGrams(order.batch)) : order.running ? {} : def.input);
     missing = inputs
       .map(([key, tons]) => ({ key, tons: tons - (ship.cargo[key] ?? 0) }))
       .filter(({ tons }) => tons > 1e-9);

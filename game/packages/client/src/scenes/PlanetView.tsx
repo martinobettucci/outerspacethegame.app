@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -36,6 +37,7 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { OrderAccount } from '../components/OrderAccount';
 import { formatPeople, formatWatch } from '../i18n/displayUnits';
 import { BuildingPost } from '../components/BuildingPost';
 import { characterTerm, nextBerthUpgrade, isGovernorGrade } from '@atg/shared';
@@ -76,7 +78,7 @@ import { DamageAlarm, useSiteSound } from '../components/DamageAlarm';
 import { ColonyGrant } from '../components/ColonyGrant';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”, §P2 “Isometric planet view”/“Building catalog”/“Industry” and §P2.pop; docs/GAME_BOOK.md §9/§10/§17/§18/§26; docs/DESIGN_GUIDE.md §3/§5/§6; docs/ASSET_PIPELINE.md §1–§3; docs/DESIGN_SYSTEM_APP.md §5/§5.1. */
-import { enablesMachining, ProductionRow } from '../components/Machining';
+import { ProductionRow } from '../components/Machining';
 import { StillWorks, worksName } from '../components/WorksAccount';
 import { WorkRow, type SiteCommand } from '../components/ConstructionPace';
 import {ShiftReadings} from '../school/shipLog.ts';
@@ -313,7 +315,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   useEffect(() => refreshManualInbox(), [refreshManualInbox]);
   const [shipBuilds, setShipBuilds] = useState<Awaited<ReturnType<typeof api.shipBuilds>>['builds']>([]);
   const refreshShipBuilds = useCallback(() => {
-    api
+    return api
       .shipBuilds(planetId)
       .then((r) => setShipBuilds(r.builds))
       .catch(() => undefined);
@@ -328,7 +330,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     null,
   );
   const refreshGear = useCallback(() => {
-    api
+    return api
       .planetItems(planetId)
       .then((r) => setGearInventory(r))
       .catch(() => setGearInventory(null));
@@ -462,8 +464,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       for (const task of fallbacks) clearTimeout(task);
     };
   }, [atmosphericDeadline, refresh]);
-  const arrival = held?undefined:planet?.orbital?.course?.dueAt;
-  const ready = held?undefined:planet?.orbital?.hull.readyAt;
+  const drive = planet?.orders?.find(w => w.kind === 'course');
+  const arrival = held ? undefined : drive ? drive.endsAt : planet?.orbital?.course?.dueAt;
+  const assembly = planet?.orders?.find(w => w.kind === 'habitat');
+  const ready = held ? undefined : assembly ? assembly.endsAt : planet?.orbital?.hull.readyAt;
   useEffect(() => {
     const active = [arrival, ready].filter((d): d is string => !!d && Number.isFinite(Date.parse(d)));
     if (!active.length) return;
@@ -481,11 +485,14 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       document.removeEventListener('visibilitychange', wake);
     };
   }, [arrival, ready, refresh]);
-  const nextRepair = held?Infinity:
-    planet?.buildings.reduce(
-      (next, b) => Math.min(next, b.condition?.repairDueAt ?? Infinity),
-      Infinity,
-    ) ?? Infinity;
+  const nextRepair = held ? Infinity : Math.min(
+    ...(planet?.buildings ?? []).map(b => planet?.orders?.some(w => w.kind === 'repair' && w.subject?.hostId === b.id)
+      ? Infinity : b.condition?.repairDueAt ?? Infinity),
+    ...(planet?.orders ?? []).map(w => w.state === 'running' ? Math.min(
+      Date.parse(w.stop?.at ?? w.endsAt ?? '') || Infinity,
+      w.limitMs && w.doneMs < w.limitMs ? Date.parse(w.asOf) + w.limitMs - w.doneMs : Infinity,
+    ) : Infinity),
+  );
   useEffect(() => {
     if (!Number.isFinite(nextRepair)) return;
     const edge = setTimeout(() => void refresh(), Math.max(180, nextRepair - Date.now() + 180));
@@ -583,8 +590,9 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   };
   const usedTiles = occupiedLots(planet.buildings, planet.tiles).size;
   const sites=siteCodes(planet.buildings);
-  const activeBuildingWorks = planet.buildings.filter((building) => building.completesAt !== null || !!building.works);
-  const partial = enablesMachining(planet);
+  const orders = planet.orders ?? [];
+  const activeBuildingWorks = planet.buildings.filter(building => (building.completesAt !== null || !!building.works)
+    && !orders.some(w => w.kind === 'retool' && w.subject?.hostId === building.id));
   const production = [
     ...shipBuilds.map((ticket) => ({
       ticket,
@@ -594,9 +602,11 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       ticket,
       label: term(lang,ticket.itemKey),
     })),
-  ];
-  const alerts = planet.buildings.filter((b) => !!b.condition?.repairOre);
-  const activeWorkCount = activeBuildingWorks.length + production.length;
+  ].filter(({ ticket }) => !ticket.order || !planet.orders);
+  const refreshOrders = () => Promise.all([refresh(), refreshGear(), refreshShipBuilds()]);
+  const alerts = planet.buildings.filter(b => !!b.condition?.repairOre &&
+    !orders.some(w => w.kind === 'repair' && w.subject?.hostId === b.id));
+  const activeWorkCount = activeBuildingWorks.length + production.length + orders.length;
 
   return (
     <div className="planet-scene" data-climate={planet.climate}>
@@ -742,6 +752,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   </button>
                 </WorkRow>
               ))}
+              {orders.map(work => <OrderAccount key={work.id} compact work={work} owner={planet} refresh={refreshOrders}
+                onReturn={abandoned => setNotice({ abandoned })} />)}
               {production.map(({ ticket, label }) => (
                 <button
                   key={ticket.id}
@@ -779,7 +791,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             const b = planet.buildings.find((x) => x.id === selectedBuildingId);
             if (!b) return null;
             return (
-              <BuildingPanel lang={lang} bodyId={planet.id} refresh={refresh} site={readWorksite(planet,b,me?.timeScale??1)}
+              <BuildingPanel lang={lang} bodyId={planet.id} refresh={refreshOrders} site={readWorksite(planet,b,me?.timeScale??1)}
                 // Remonte le panneau à CHAQUE bâtiment sélectionné : sans
                 // cette clé, l'instance est réutilisée et les états locaux
                 // (workforce, run %, slot marché, confirmation) initialisés
@@ -816,11 +828,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 }
                 launchWorld={b.key === 'shipyard' ? planet : undefined}
                 climate={planet.climate}
-                partial={partial}
                 probes={planet.probes}
                 colony={planet.colony}
                 printDesk={b.key==='spaceport'&&<Suspense fallback={<p role="status">…</p>}>
-                  <SpaceportPress planet={planet} lang={lang}
+                  <SpaceportPress planet={planet} lang={lang} siteId={b.id}
                     printing={!!gearInventory?.fabricating.some(ticket=>ticket.hostId===b.id&&ticket.itemKey.startsWith('plan_'))}
                     order={async key=>{
                       await api.fabricateItem(planetId,key,b.id)
@@ -907,7 +918,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                     setNotice({error:err});
                   }
                 }}
-                shipBuilds={shipBuilds.filter((ticket) => !ticket.hostId || ticket.hostId === b.id)}
+                shipBuilds={shipBuilds.filter(ticket => (!ticket.hostId || ticket.hostId === b.id) && (!ticket.order || !planet.orders))}
                 gearInventory={gearInventory}
                 onFabricate={(itemKey) => setAsked({ kind: 'fabricate', hostId: b.id, itemKey })}
                 onStudy={setUnlocking}
@@ -926,17 +937,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 repairBlocked={!!planet.repairBlocked}
                 onLocate={() => locate({ id: b.id })}
                 onRepair={async (revision, ore) => {
-                  try {
-                    const order = await api.repairSite(planetId, b.id, revision, ore);
-                    setNotice({paidOre:order.paidOre});
-                  } catch (err) {
-                    const error = err as ApiError;
-                    setNotice(
-                      error.error === 'insufficient_resources'
-                        ? 'needOre'
-                        : {error},
-                    );
-                  }
+                  await api.repairSite(planetId, b.id, revision, ore);
+                  setNotice({ paidOre: 0 });
                   await refresh();
                 }}
                 onGenericMine={() => setAsked({ kind: 'generic', buildingId: b.id })}
@@ -1480,7 +1482,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           key={planet.id}
           world={planet}
           scale={me?.timeScale ?? 1}
-          yard={pilot.yard}
+          yard={pilot.yard} refresh={refresh}
           fleet={fleet && localFleet(fleet, lang)}
           close={() => setPilot(null)}
           complete={async (id) => {
@@ -1525,7 +1527,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
         />
       )}
       {asked && (
-        <PlanetSpends planet={planet} asked={asked} instalments={partial} scale={me?.timeScale ?? 1}
+        <PlanetSpends planet={planet} asked={asked} scale={me?.timeScale ?? 1}
           close={() => setAsked(null)} accepted={accepted} />
       )}
       {project && (

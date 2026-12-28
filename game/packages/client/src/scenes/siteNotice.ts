@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
+import { industryLabels } from '../i18n/industryLabels';
+import { orderWords } from '../i18n/orderWorks';
 import { crewWords } from '../i18n/construction';
 import { formatPeople } from '../i18n/displayUnits';
 import type { Gender, ResourceId, WorkState } from '@atg/shared';
@@ -54,10 +57,11 @@ export function describeNotice(lang: 'en' | 'fr', entry: SiteNotice): string {
       const copy = crewWords[lang];
       if (entry.work === 'suspended') return copy.suspended;
       const state = entry.work === 'waiting' ? copy.waitNotice : accountLabels[lang].running;
-      return state + ' · ' + copy.posted(formatPeople(lang, entry.workers));
+      return entry.workers ? state + ' · ' + copy.posted(formatPeople(lang, entry.workers)) : state;
     }
     if ('governor' in entry) return governorNamed(lang, entry.governor);
     if ('paidOre' in entry) {
+      if (!entry.paidOre) return orderWords[lang].starting;
       const ore = entry.paidOre.toLocaleString(fr ? 'fr-FR' : 'en-US', { maximumFractionDigits: 6 });
       return fr
         ? 'Équipe de réparation en route · ' + ore + ' T de minerai'
@@ -91,12 +95,8 @@ export function describeNotice(lang: 'en' | 'fr', entry: SiteNotice): string {
       return fr
         ? 'Cap confirmé. Les vaisseaux à quai accompagnent cet habitat.'
         : 'Course accepted. Docked ships travel with this habitat.';
-    case 'assembly':
-      return fr
-        ? 'Paiement intégral reçu. Assemblage en cours.'
-        : 'Full payment received. Assembly in progress.';
-    case 'delivery':
-      return fr ? 'Matériaux livrés au chantier orbital.' : 'Materials delivered to the orbital yard.';
+    case 'assembly': return industryLabels[lang].assemblyOrdered;
+    case 'delivery': return industryLabels[lang].assemblySaved;
     case 'research':
       return fr
         ? 'Livraison enregistrée. La recherche attend des fournitures.'

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
 <!-- @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
@@ -12158,3 +12159,11 @@ client and server unit suites pass (11,065 and 3,826 tests), as do the
 91 campaign configuration checks, workspace types and build, 17 database
 tests at both speeds and the six recorded visits on each screen. At the
 default faders the storm is as quiet as a calm sky. The owner decides by ear.
+
+## 2026-12-28 · The other works (O5.29)
+
+The inventory in DAT §14.164 identifies the orders on worlds and ships. Rounds 77 to 79 keep the first-hour test as a warning and the oldest work first. A production line only limits which job can run. The same clock accounts for each job and each end of a shared gate. Migration 154 keeps paid deliveries and the share already used by unfinished workshops. Ordinary instant probes and free changes stay immediate.
+
+The port takes steel above its private floor as the visitor's hull recovers. The receipt holds the agreed payment and returns the unearned share to the buyer. A boosted winch takes fuel from the active tank after station keeping. A fitting holds the original copy until installation or withdrawal.
+
+The three unit suites pass 18,149 checks, including the inventory and the six balance cases. The database replay at both speeds and the six visits in the two languages still require execution and inspection.

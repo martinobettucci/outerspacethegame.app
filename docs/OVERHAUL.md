@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 # Across The Galaxies · execution and acceptance
 
 Owner directive of 2026-12-23. Preserve the existing persistent universe,
@@ -295,20 +296,20 @@ of both the ordinary demo seed and the technical test API.
 
 ### O6.7 Machining and combat losses
 
-An industrial L3, as defined in W7, enables twenty equal instalments for
-hulls, items and units. A construction or a level is paid as it progresses
-on every world (DESIGN_GUIDE §6.0).
+A level three factory gives a world a production line (W7). Every hull,
+item, unit, construction and level draws from its store as it progresses
+on every world (DESIGN_GUIDE §6.0). Use the same rule aboard.
 An order paid on a planet uses that planet's climate crystal under DG §5.
-Record real resource keys when scheduling a new order. Convert any older
-generic crystal key on the next step. Combine duplicate requirements,
-charge each instalment atomically. Keep the payer and committed colour stable. The
+Record real resource keys when scheduling a new order. Migration 154
+resolves any generic key on a partial bill. Combine duplicate requirements,
+charge all the goods of each advance together and keep the colour stable. The
 order timestamp is its command time. Use the same deterministic order
 for the queue shown on screen and the worker. Any duration shown before
 completion is conditional on queue position and resources.
 
 Distinguish the required host from a machining line. If a separate L3
 line is destroyed or demolished, retain the work and its payments.
-Reassign to an eligible active line or suspend until one is available.
+Reassign to an eligible active line or wait until one is available.
 No further debits or ghost completions. If the actual shipyard, workbench
 or target is lost, cancel its own builds, including any pending delivery.
 A production order placed after this change remembers the original yard.

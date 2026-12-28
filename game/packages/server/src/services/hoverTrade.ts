@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -20,6 +21,7 @@ import type pg from 'pg';
 import { config } from '../config.js';
 import { enqueue } from '../sim/events.js';
 import { gameDaysToRealMs, whenReaches } from '../sim/lazy.js';
+import { settleStore } from './shipWorks.js';
 import { evalShipFuel, evalShipSurvival, readCrew, survivalOverdue, setTankBalance,rebaseShipSurvival } from '../sim/shipDrain.js';
 import { canUseTrade } from './diplomacyAccess.js';
 import {
@@ -90,6 +92,7 @@ export async function runAutoTrade(c: pg.PoolClient, ship: Row, nowMs: number): 
   if (!rules.length || (await c.query('SELECT 1 FROM ship_programmes WHERE ship_id=$1',[ship.id])).rowCount) return 0;
   const { rows: [world] } = await c.query('SELECT * FROM bodies WHERE id=$1 FOR UPDATE', [ship.hover_body_id]);
   if (!world?.owner_id || await worldMode(c,world.id)!=='active' || world.owner_id === ship.owner_id || survivalOverdue(ship,nowMs)) return 0;
+  await settleStore(c, ship, nowMs);
   const admitted = await canUseTrade(c, world.id, ship.owner_id);
   const refusals: Record<string, { at: string; detail: RefusalDetail }> = {};
   const prices = podPrices(await censusTotals(c));

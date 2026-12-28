@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/DESIGN_GUIDE.md §3.5/§8.2/§10.4 */
 import { describe, expect, it } from 'vitest';
 import { CONVERSIONS, conversionOf, ENHANCED_SUFFIX, type BatchDef, type ContinuousDef } from './conversions.js';
 import { finishBatch, forecastConversion, junkScoop, roomFor, runContinuous, type ProcessShip } from './holdOutput.js';
+import { newWork } from './pacedWorks.js';
 import { fittedContainers } from './passives.js';
 import { containersUsedTotal, HULLS } from './ships.js';
 
@@ -47,7 +50,17 @@ describe('Conversion forecast', () => {
     const extended = forecastConversion('electrolysis_vat', { runPct: 100 }, ship({ containers: 48, cargo: { water: 20 } }))!;
     expect(extended.clipped).toBe(false);
   });
-  it('names missing inputs and does not require them once the batch runs', () => {
+  it('projects only the outstanding bill before storing the finished batch', () => {
+    const batch = { ...newWork({ water: 20 }, 8, 'vat'), doneMs: 6 };
+    const order = { runPct: 100, batch };
+    expect(forecastConversion('electrolysis_vat', order, ship({ cargo: { water: 2 } }))).toMatchObject({
+      missing: [{ key: 'water', tons: 3 }], outputs: [],
+    });
+    const ready = forecastConversion('electrolysis_vat', order, ship({ cargo: { water: 5 } }))!;
+    expect(ready.missing).toEqual([]);
+    expect(ready.outputs.map(o => o.kept)).toEqual([22, 2]);
+  });
+  it('names missing inputs and recognises batches paid before the update', () => {
     const order = { runPct: 100 };
     expect(forecastConversion('electrolysis_vat', order, ship({ cargo: { water: 5 } }))).toMatchObject({
       missing: [{ key: 'water', tons: 15 }], outputs: [], clipped: false,

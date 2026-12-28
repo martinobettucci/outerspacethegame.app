@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
@@ -16,7 +17,7 @@ export type FlowSource =
   /** Hulls in port, those of the owner and those of visitors. */
   | { kind: 'repair' }
   | { kind: 'repairVisitor' }
-  /** An order aboard a Crusader, paid by instalments (DAT §14.132). */
+  /** An order aboard a Crusader, paid as it advances (DAT §14.164). */
   | { kind: 'order'; id: string }
   /** @spec docs/BACKLOG.md#O5-28. A building under works, by its id. */
   | { kind: 'works'; id: string };

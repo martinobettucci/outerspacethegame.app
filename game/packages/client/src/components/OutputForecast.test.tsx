@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { newWork } from '@atg/shared';
 import type { ShipView } from '../api';
 import { DurationProvider } from '../hooks/durations';
 import { LanguageScope } from '../i18n/session';
@@ -34,6 +37,14 @@ describe('Output shown before the order', () => {
     expect(read(ship({ cargo: { water: 5 } }), 'electrolysis_vat')).toMatch(/Missing aboard:.*15 T/);
     const running = ship({ cargo: {}, conversions: { electrolysis_vat: { runPct: 100, direction: 'forward', startedAtMs: 0, processEndsAtMs: 9 } } });
     expect(read(running, 'electrolysis_vat')).toContain('20 T will be lost');
+  });
+  it('reads the same unsettled bill as the batch row in both languages', () => {
+    const batch = { ...newWork({ water: 20 }, 8, 'vat'), doneMs: 6 };
+    const running = ship({ cargo: { water: 2 }, conversions: { electrolysis_vat: { runPct: 100, direction: 'forward', startedAtMs: 0, workId: 'vat' } },
+      aboard: { works: [], cargo: { queue: [batch], stock: { water: 2 }, kept: {}, base: {}, dayMs: 86400000 } } });
+    expect(read(running, 'electrolysis_vat')).toMatch(/Missing aboard:.*3 T/);
+    expect(read(running, 'electrolysis_vat', 'fr')).toMatch(/Il manque à bord :.*3 T/);
+    expect(read({ ...running, cargo: { water: 5 } }, 'electrolysis_vat')).toContain('20 T will be lost');
   });
   it('covers fuel, hull and continuous outputs and hides an idle or outputless system', () => {
     expect(read(ship({ cargo: { fuel_cells: 1 }, fuel: { cold: 380 } }), 'cell_decompressor')).toContain('30 u will be lost');

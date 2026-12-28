@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { settleStore } from './shipWorks.js';
 import { followWorks } from './works.js';
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §125 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -217,7 +219,7 @@ export function changeCargo(ship: Row, resource: string, delta: number): void {
 }
 
 /** Check the final pack, so paying out of the hold can free a box for the purchase. */
-export async function writeHold(c: pg.PoolClient, ship: Row): Promise<void> {
+export async function writeHold(c: pg.PoolClient, ship: Row, at: number): Promise<void> {
   const { occupied, capacity } = shipView(ship);
   if (occupied > capacity) unavailable(notices.tradeSpace(occupied, capacity));
   await c.query(
@@ -225,6 +227,7 @@ export async function writeHold(c: pg.PoolClient, ship: Row): Promise<void> {
     [ship.id, JSON.stringify(ship.cargo ?? {}), JSON.stringify(ship.item_cargo ?? []),
       JSON.stringify(cargoItemIds(ship))],
   );
+  await settleStore(c, ship, at);
 }
 
 export async function readStocks(c: Reader, bodyIds: string[], nowMs: number, lock = false) {
@@ -399,11 +402,12 @@ export function collectExchangeClaim(
       const vessel = await lockShip(c, source.id, playerId, input.shipId, true);
       // @spec docs/BACKLOG.md#O5-23. A parcel loaded at a berth waits like freight.
       await requireOpenQuay(c, vessel, nowMs);
+      await settleStore(c, vessel, nowMs);
       if (claim.item_key) {
         vessel.item_cargo_ids = [...cargoItemIds(vessel), claim.item_id ?? null];
         vessel.item_cargo = [...(vessel.item_cargo ?? []), claim.item_key];
       } else changeCargo(vessel, claim.resource, quantity);
-      await writeHold(c, vessel);
+      await writeHold(c, vessel, nowMs);
     } else {
       if (worlds.get(target)?.owner_id !== playerId) forbidden(notices.useVesselCollectPort);
       if (claim.item_key) await putGear(c, target, claim.item_key, claim.item_id ?? undefined);

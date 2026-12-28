@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
@@ -5,7 +6,7 @@
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
-import { heldAtPort, settlePort, timeWorkshop } from '../services/portLedger.js';
+import { clearRepairs, heldAtPort, settlePort, timeWorkshop } from '../services/portLedger.js';
 import { items } from '../services/portAccounting.js';
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
@@ -280,7 +281,8 @@ export async function loadProductionSnapshot(
   );
   // Only a full rebase changes the previous rate. A preview, even a
   // locked one, must leave the order and its original clock together.
-  const jobs = opts.settleServices ? await settlePort(client, bodyId, nowMs) : undefined;
+  const ended = new Set<string>();
+  const jobs = opts.settleServices ? await settlePort(client, bodyId, nowMs, false, ended) : undefined;
   const { rows: stockRows } = await client.query(
     `SELECT resource, amount_t, rate_t_per_day, as_of FROM planet_stock
      WHERE body_id = $1${lock}`,
@@ -384,8 +386,8 @@ export async function loadProductionSnapshot(
   }
 
   // @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §8.7.
-  // Only the owner draws automatic steel. A visitor works from the
-  // finite bin funded at signature, at the same staffed workshop rate.
+  // Only the owner draws automatic steel. A visitor needs the signed
+  // work of the port, or the paid bin on a prior receipt.
   const repairs: { ship: { id: string } & Record<string, unknown>; full: boolean; wear: number; top: number }[] = [];
   if (body.owner_id) {
     const { rows: dockedRows } = await client.query(
@@ -434,6 +436,12 @@ export async function loadProductionSnapshot(
   const queue = workQueue(await openWorks(client, bodyId, opts.forUpdate),
     old && { ...old, wasRunning: old.state === 'running' });
   let sites = bringWorks(queue, stockLines, stocks, kept, domesticMs, { lines: veins, amounts: deposits });
+  // The old stock line includes these jobs. Settle its last grams
+  // before releasing them and setting the next rate.
+  if (ended.size) {
+    sites = sites.filter(w => !ended.has(w.id));
+    await clearRepairs(client, [...ended]);
+  }
   const deliveredMine = !stopped
     ? sites.find((w): w is SiteWork => w.kind === 'generic' && w.paidAtMs !== undefined) : undefined;
   if (deliveredMine?.paidAtMs !== undefined) {
@@ -604,8 +612,13 @@ export async function loadProductionSnapshot(
   const repairShips: ProductionSnapshot['repairShips'] = [];
   for (const [i, { ship }] of repairs.entries()) {
     const job = jobs?.get(ship.id);
-    const rate = job ? repairHpPerDay(evalShipHull(ship, nowMs).maxHp, bestWorkshop) * (crewed.rates.workshop ?? 1) : 0;
-    const until = job ? await timeWorkshop(client, job, rate) : null;
+    const work = job?.work_id && works.works.find(w => w.id === job.work_id);
+    const fitting = work && work.state === 'running' && work.doneMs < work.totalMs;
+    const rate = !job ? 0 : job.work_id
+      ? fitting ? job.line.quantity * job.day_ms / work.totalMs : 0
+      : repairHpPerDay(evalShipHull(ship, nowMs).maxHp, bestWorkshop) * (crewed.rates.workshop ?? 1);
+    const turn = fitting ? nowMs + Math.min(work.totalMs - work.doneMs, works.nextMs ?? Infinity) : null;
+    const until = job ? await timeWorkshop(client, job, rate, turn) : null;
     repairShips.push({ ...ship, repairHpPerDay: crewed.repairHp[i]!, portHpPerDay: rate, portUntilMs: until });
   }
 

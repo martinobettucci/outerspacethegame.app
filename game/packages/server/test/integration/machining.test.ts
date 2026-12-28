@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -5,7 +7,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import {
   BUILDINGS,
   COMBAT,
-  MACHINING_STEPS,
+  toTonnes, toGrams,
   resolveCost,
   CLIMATE_CRYSTAL,
   type Climate,
@@ -16,7 +18,9 @@ import { registerPlayer } from '../../src/services/players.js';
 import { buildShip, pendingShipBuilds } from '../../src/services/ships.js';
 import { placeBuilding, demolishBuilding } from '../../src/services/planets.js';
 import { destroyBuilding, physicalMass } from '../../src/services/combatDamage.js';
-import { listWorkOrders } from '../../src/services/workOrders.js';
+import { recomputePlanetRates } from '../../src/sim/rebase.js';
+import { combatTransaction } from '../../src/services/combatRules.js';
+import { listWorkOrders, orderMaterials } from '../../src/services/workOrders.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { createTestPool, LUCK_PEPPER } from './helpers.js';
@@ -30,6 +34,7 @@ async function tick(nowMs: number) {
   expect(result.failed).toBe(0);
 }
 async function colony(withLine = true) {
+  setScale(timeScale);
   const seed = randomUUID();
   const p = await registerPlayer(pool, {
     displayName: 'Foundry' + seed.slice(0, 5),
@@ -88,7 +93,7 @@ async function colony(withLine = true) {
     Number(
       (
         await one(
-          "SELECT due_at FROM events WHERE processed_at IS NULL AND kind='work_step' AND payload->>'orderId'=$1 ORDER BY due_at LIMIT 1",
+          "SELECT due_at FROM events WHERE processed_at IS NULL AND kind='ship_built' AND payload->>'workId'=$1 ORDER BY due_at LIMIT 1",
           [id],
         )
       ).due_at,
@@ -98,11 +103,11 @@ async function colony(withLine = true) {
 beforeAll(async () => {
   pool = await createTestPool();
 });
-afterAll(() => pool.end());
+afterAll(() => { setScale(deployed); return pool.end(); });
 
 const HULL = { category: 'cargo', size: 's', name: 'Morning Sea' } as const;
 
-it('converts an old generic order and resumes only when the complete instalment is available', async () => {
+it('resolves a generic crystal once and waits for the material before paying anything', async () => {
   const { owner, home, crystal, stock, work, next, add, nowMs } = await colony();
   await add('shipyard', 1, 1);
   await stock('steel_l', 200);
@@ -113,20 +118,25 @@ it('converts an old generic order and resumes only when the complete instalment 
   await buildShip(pool, owner, home, HULL, { nowMs, timeScale });
   const [ticket] = await work();
   expect(ticket).toMatchObject({ name: HULL.name, position: 1, stepsDone: 0, status: 'running' });
-  const stored = await one('SELECT * FROM work_orders WHERE id=$1', [ticket!.id]);
-  expect(Number(stored.created_at)).toBe(nowMs);
-  // A pre-upgrade order had the catalogue alias and a separate local key.
-  await pool.query('UPDATE work_orders SET cost=$2 WHERE id=$1', [ticket!.id, { ...stored.cost, crystal_any: 10, [crystal]: 2 }]);
-  await tick(await next(ticket!.id));
+  const stored = await one('SELECT * FROM works WHERE id=$1', [ticket!.id]);
+  expect(Number(stored.started_at)).toBe(nowMs);
+  const cost = await combatTransaction(pool, async c => {
+    const bill = await orderMaterials(c, home, { ...toTonnes(stored.price), crystal_any: 10, [crystal]: 2 });
+    await c.query("UPDATE works SET price=$2,state='waiting' WHERE id=$1", [ticket!.id, toGrams(bill)]);
+    await c.query("UPDATE planet_stock SET rate_t_per_day=0 WHERE body_id=$1", [home]);
+    await recomputePlanetRates(c, home, nowMs);
+    return bill;
+  });
   expect((await work())[0]).toMatchObject({ status: 'starved', stepsDone: 0 });
   expect((await work())[0]!.nextCost).not.toHaveProperty('crystal_any');
   expect(await stock('steel_l')).toBeCloseTo(200, 8);
   await stock(crystal, 12);
+  await combatTransaction(pool, c => recomputePlanetRates(c, home, nowMs));
   await tick((await next(ticket!.id)) + 30_000);
   expect(await work()).toEqual([]);
   expect(await one('SELECT 1 AS built FROM ships WHERE name=$1 AND owner_id=$2', [HULL.name, owner])).toEqual({ built: 1 });
   expect(await stock(crystal)).toBeCloseTo(0, 7);
-  expect(await stock('steel_l')).toBeCloseTo(200 - stored.cost.steel_l, 7);
+  expect(await stock('steel_l')).toBeCloseTo(200 - cost.steel_l!, 7);
 });
 
 it.each(['attack', 'demolition'])(
@@ -142,21 +152,23 @@ it.each(['attack', 'demolition'])(
     const [a, b] = await work();
     expect(a!.name).toBe(HULL.name);
     expect(b).toMatchObject({ status: 'queued', position: 2, name: 'Evening Sea' });
-    const price = (await one('SELECT cost FROM work_orders WHERE id=$1', [a!.id])).cost.fuel_cells as number;
-    const due = await next(a!.id);
-    await tick(due);
-    expect((await work())[0]?.stepsDone).toBe(1);
-    if (reason === 'attack') await remove(line!, due + 1);
-    else await demolishBuilding(pool, owner, home, line!, { timeScale, nowMs: due + 1 });
+    const price = toTonnes((await one('SELECT price FROM works WHERE id=$1', [a!.id])).price).fuel_cells!;
+    const span = (await next(a!.id)) - nowMs;
+    const take = Math.floor(span / 20);
+    const due = nowMs + take;
+    await combatTransaction(pool, c => recomputePlanetRates(c, home, due));
+    expect((await work())[0]?.stepsDone).toBe(take);
+    if (reason === 'attack') await remove(line!, due);
+    else await demolishBuilding(pool, owner, home, line!, { timeScale, nowMs: due });
     await tick(due + 1000);
     const parked = await work();
     expect(parked).toHaveLength(2);
     expect(parked.every((w) => w.status === 'no_line' && w.position === null)).toBe(true);
-    expect(await stock('fuel_cells')).toBeCloseTo(200 - price / MACHINING_STEPS, 6);
+    expect(await stock('fuel_cells')).toBeCloseTo(200 - Math.floor(price * 1e6 * take / span) / 1e6, 6);
     const newLine = await add('smelter', 3);
-    await tick(due + 1450);
+    await combatTransaction(pool, c => recomputePlanetRates(c, home, due + 1450));
     expect((await work())[0]).toMatchObject({ factoryId: newLine, status: 'running' });
-    await tick(due + 60_000);
+    await tick(due + 1450 + 2 * span);
     expect(await work()).toEqual([]);
     expect((await pool.query("SELECT 1 FROM ships WHERE owner_id=$1 AND name IN ('Morning Sea','Evening Sea')", [owner])).rowCount).toBe(2);
     expect(await stock('fuel_cells')).toBeCloseTo(200 - 2 * price, 6);
@@ -197,7 +209,7 @@ it.each([true, false])(
     const receipt = await command(order);
     const pending = () => pendingShipBuilds(pool, owner, home);
     expect((await pending())[0]).toMatchObject({ name: order.name, hostId: yard });
-    expect((await pending())[0]?.completesAt === null).toBe(partial);
+    expect((await pending())[0]?.order).toMatchObject({ factoryId: partial ? expect.any(String) : null });
     await remove(alternate, nowMs + 1);
     expect(await pending()).toHaveLength(1);
     await remove(yard, nowMs + 2);

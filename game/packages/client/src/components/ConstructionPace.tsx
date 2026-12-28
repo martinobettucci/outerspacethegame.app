@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 import { useEffect, useId, useState, type ReactElement } from 'react';
 import { Ban, Pause, Play, Users } from 'lucide-react';
@@ -164,7 +165,7 @@ interface ActionKeys {
 export function WorkRow({ children, work, ...keys }: ActionKeys & {
   children: ReactElement; work?: WorkReading | null;
 }) {
-  if (!work || work.kind === 'generic') return children;
+  if (!work) return children;
   return <div className="work-row">{children}<WorkActions {...keys} work={work} compact /></div>;
 }
 
@@ -180,7 +181,7 @@ export function WorkActions({ work, lang, name, onOrder, onAbandon, busy, compac
   const label = (text: string) => compact ? text + ' · ' + name : text;
   return (
     <div className={compact ? 'crew-keys' : 'ls-building-actions ls-building-actions--works'} data-testid="work-actions">
-      {onOrder && work.kind !== 'generic' && work.state !== 'held' && (
+      {onOrder && work.state !== 'held' && (
         <button type="button" className="ls-button" aria-label={label(action)} title={label(action)}
           data-testid="work-toggle" aria-disabled={!!busy}
           onClick={() => { if (!busy) void onOrder(work.id, suspended ? 'resume' : 'suspend'); }}>

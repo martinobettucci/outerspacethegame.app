@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
+import { settleStore } from './shipWorks.js';
 import {
   FLEET_RULES,
   RESOURCES,
@@ -83,6 +85,7 @@ export async function resolveShips(
   round: number,
   when: number,
 ) {
+  for (const ship of fleet) await settleStore(c, ship.row, when);
   const statuses = fleet.map(station);
   const volley = fleetVolley(orders, statuses, round);
   // An order expires even on a vessel that became unavailable in the meantime.
@@ -122,6 +125,7 @@ export async function resolveShips(
         JSON.stringify(s.cargo ?? {}),
         JSON.stringify(s.accessories ?? []),
       ]);
+      await settleStore(c, s, when);
     }
     await c.query(
       `UPDATE combat_participants SET fired_round=$3,stalled_round=$4,guns_hit=$5,sensors_hit=$6

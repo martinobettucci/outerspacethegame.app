@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 # Flight, relief and settlement
 
 O2 execution contract for GAME_BOOK §§4–10, 12, 14–15, 18–22,
@@ -360,8 +361,7 @@ the existing fractional-tonne and occupied-container rules including
 vehicles, fittings and items. Apply the 800 T store limit to the sum of
 all commodities. Never silently truncate, switch hosts or turn a stale
 order into a planetary trade. A full or over-capacity store can
-still supply a withdrawal. The normal carrier consumption and next
-machining step read the updated stock. Do not lose or mint goods on a
+still supply a withdrawal. The normal carrier consumption and workshop clock read the updated stock. Do not lose or mint goods on a
 refused order, concurrent loads, cancellation or release of the berth.
 
 Show every already entitled operation. Over an owned world the carrier
@@ -370,7 +370,7 @@ workshops (GAME_BOOK §14, COMBAT §2). Docked guests fit from their carrier.
 Present the connected inventory, free tonnage and the name of the
 other end before confirmation. Filter impossible onboard products
 (including another flying colony or a colonizer). Keep the carrier's
-own FIFO visible with its current instalment, next bill and supply
+own FIFO visible with its progress, daily take and supply
 condition. Keep ownership-gated information in the flying colony
 chapter of the Codex. The diagram of three mobile ports, the occupancy
 ledger and the racks report actual attachments and holdings.
@@ -489,7 +489,7 @@ fallback works and when to stock or transfer.
 
 At inspection distance show the occupied side of the flying docks by
 default. Display whole counts adding up to the total aboard and the
-actual supply names and instalment amounts. Do not lose fractional
+actual supply names and amounts used. Do not lose fractional
 people from the simulation or round a workshop debit to tenths.
 
 ### 14.6 · The orbit leaves with the carrier

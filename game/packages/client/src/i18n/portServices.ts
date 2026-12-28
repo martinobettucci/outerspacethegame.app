@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.162 | docs/MANUAL_PLAN.md §10.139 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** The visible price is public. The owner alone sees the reserve and accounts. */
@@ -28,7 +29,9 @@ const en = {
   route: 'Keep enough fuel for the journey home. Another ship here can pay.',
   launch: 'With a paid berth, deployment takes this ship straight into orbit. Stock it before launch.',
   collection: 'The parking period ended. The ship is ready for collection.',
-  advanced: 'You advance the higher price. Unused payment goes to Claims here, including when steel runs out.',
+  advanced: 'You advance the higher price. The port earns it as it repairs the hull. Unused payment goes to Claims here.',
+  waits: 'If the port runs short of both steels, even at the start, your repair waits. It resumes when steel arrives.',
+  metals: 'Steel for the whole repair with either metal',
   visit: 'Each day begun is due. Unbegun days go to Claims if you leave early.',
   berthEnd: (hours: string) => `At the end, you have up to ${hours} game hour to leave, within the port’s stay limit.`,
   parkEnd: 'After the last day, the place is freed. You can still collect your ship.',
@@ -71,7 +74,9 @@ const fr: typeof en = {
   route: 'Gardez assez de carburant pour le retour. Un autre vaisseau présent peut payer.',
   launch: 'Quand le quai est payant, le redéploiement mène directement en orbite. Faites les provisions avant le départ.',
   collection: 'Le stationnement a pris fin. Vous pouvez récupérer le vaisseau.',
-  advanced: 'Vous avancez le tarif le plus élevé. La part inutilisée revient aux Retraits de ce port, même si l’acier vient à manquer.',
+  advanced: 'Vous avancez le tarif le plus élevé. Le port est payé à mesure qu’il répare la coque. La part inutilisée revient aux Retraits de ce port.',
+  waits: 'Si le port manque des deux aciers, même au départ, la réparation attend. Elle reprend dès que l’acier revient.',
+  metals: 'Acier pour toute la réparation selon le métal choisi',
   visit: 'Tout jour entamé est dû. En cas de départ anticipé, les jours non entamés reviennent aux Retraits.',
   berthEnd: hours => `À la fin, vous avez au plus ${hours} heure de jeu pour partir, dans la limite du séjour autorisé.`,
   parkEnd: 'À la fin du dernier jour, la place est libérée. Vous pouvez toujours récupérer le vaisseau.',

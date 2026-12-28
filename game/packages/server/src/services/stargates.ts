@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
@@ -46,12 +47,13 @@ import {
   type ResourceBundle,
 } from '@atg/shared';
 import type pg from 'pg';
-import { enqueue } from '../sim/events.js';
+import { createWorkOrder } from './workOrders.js';
+import { settleStore } from './shipWorks.js';
 import { config } from '../config.js';
 import { rebaseShipDrain } from '../sim/shipDrain.js';
 import { releaseClaim } from './junk.js';
 import { releaseHarvest } from './harvest.js';
-import { CommandError, payCost } from './planets.js';
+import { CommandError } from './planets.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { sightScopes } from './world.js';
 import { isPlanetAlly, isExcluded } from './diplomacyAccess.js';
@@ -124,8 +126,8 @@ export async function buildStargate(
       }
     }
     const { rows: yards } = await client.query(
-      `SELECT level FROM buildings
-       WHERE body_id = $1 AND key = 'stargate_yard' AND status = 'active'`,
+      `SELECT id,level FROM buildings
+       WHERE body_id = $1 AND key = 'stargate_yard' AND status = 'active' ORDER BY id`,
       [yardBodyId],
     );
     if (!yards[0]) {
@@ -153,17 +155,17 @@ export async function buildStargate(
         notices.yardSlotsUsed(building[0].n, capacity),
       );
     }
-    await payCost(client, yardBodyId, origin.climate, STARGATE_COST, nowMs);
     const hours = await hoursAtYard(client, yardBodyId, playerId);
-    const completesAt = new Date(Math.ceil(nowMs + hours * 3_600_000 / timeScale));
     const { rows: created } = await client.query(
       `INSERT INTO stargates (a_body_id, b_body_id, owner_id, status, completes_at, created_at)
-       VALUES ($1, $2, $3, 'building', $4, $5) RETURNING id`,
-      [yardBodyId, destBodyId, playerId, completesAt,new Date(nowMs)],
+       VALUES ($1, $2, $3, 'building', NULL, $4) RETURNING id`,
+      [yardBodyId, destBodyId, playerId, new Date(nowMs)],
     );
     await chronicleGate(client,created[0]!.id);
-    await enqueue(client, 'stargate_built', completesAt, {
-      gateId: created[0]!.id,
+    const gateId = created[0]!.id;
+    const { completesAt } = await createWorkOrder(client, {
+      bodyId: yardBodyId, kind: 'gate', hostId: yards[0]!.id, gateId, nowMs, totalHours: hours, timeScale,
+      payload: { gateId, bodyId: yardBodyId, site: 'stargate_yard' }, cost: STARGATE_COST,
     });
     return { gateId: created[0]!.id, completesAt };
   }, worlds.pending);
@@ -323,6 +325,7 @@ export async function gateOnClient(
     const toll =
       Number(gate.toll_amount) *
       gateTollMult(Array.isArray(ship.accessories) ? ship.accessories : []);
+    await settleStore(client, ship, nowMs);
     paid = await settlePayment(client, {
       ship, bodyId: at, resource: gate.toll_resource, dueT: toll, nowMs, channel: 'toll',
       tender: opts.tender ?? {}, spendable: opts.spendable, lacking: notices.tollCargo(toll, gate.toll_resource),
@@ -330,6 +333,7 @@ export async function gateOnClient(
     await recordTradeTransfer(client, playerId, origin.owner_id, paid.receivedT, nowMs);
     await observe(client,'toll',null,nowMs,{world:at,ship:ship.id,trader:playerId,owner:origin.owner_id,gate:gate.id,resource:gate.toll_resource,amount:toll});
     await client.query('UPDATE ships SET cargo=$2 WHERE id=$1', [shipId, JSON.stringify(ship.cargo ?? {})]);
+    await settleStore(client, ship, nowMs);
     await moveStock(client, at, paid.received, nowMs);
   }
   // Départ : récolte/réclamation abandonnées (on quitte la zone).
@@ -451,8 +455,7 @@ export async function visibleStargates(
 /**
  * Propose un gate 50/50 vers le monde d'AUTRUI (canon « both consent ») :
  * yard ACTIF côté proposeur, cible possédée par un AUTRE joueur, aucune
- * paire existante (gate ou proposition ouverte). L'acceptation paiera
- * LES DEUX moitiés — rien n'est débité à la proposition.
+ * paire existante (gate ou proposition ouverte). L’acceptation ouvre un travail sur chacun des deux mondes.
  */
 export async function proposeStargate(
   pool: pg.Pool,
@@ -540,9 +543,7 @@ async function expireStaleProposals(client: pg.PoolClient): Promise<void> {
 
 /**
  * Répond à une proposition (propriétaire du monde CIBLE uniquement —
- * §10). Accepter re-vérifie tout (yard, doublon, concurrence), paie LES
- * DEUX moitiés — chacune sur SON monde, cristal résolu par SON climat —
- * puis lance le chantier (l'événement stargate_built activera).
+ * §10). Chaque monde fournit sa moitié au fil du chantier.
  */
 export async function respondStargateProposal(
   pool: pg.Pool,
@@ -592,8 +593,8 @@ export async function respondStargateProposal(
       throw new CommandError('not_available', notices.oneTheseWorldsBeenDestroyed);
     }
     const { rows: yards } = await client.query(
-      `SELECT level FROM buildings
-       WHERE body_id = $1 AND key = 'stargate_yard' AND status = 'active'`,
+      `SELECT id,level FROM buildings
+       WHERE body_id = $1 AND key = 'stargate_yard' AND status = 'active' ORDER BY id`,
       [prop.from_body_id],
     );
     if (!yards[0]) {
@@ -620,20 +621,21 @@ export async function respondStargateProposal(
         notices.startingWorldNoFreeGate,
       );
     }
-    // LES DEUX moitiés, chacune chez soi (cristal résolu par climat).
-    await payCost(client, prop.from_body_id, origin.climate, STARGATE_SPLIT_COST, nowMs);
-    await payCost(client, prop.to_body_id, dest.climate, STARGATE_SPLIT_COST, nowMs);
     const hours = await hoursAtYard(client, prop.from_body_id, prop.proposer_id);
-    const completesAt = new Date(Math.ceil(nowMs + hours * 3_600_000 / timeScale));
     const { rows: created } = await client.query(
       `INSERT INTO stargates (a_body_id, b_body_id, owner_id, status, completes_at, created_at)
-       VALUES ($1, $2, $3, 'building', $4, $5) RETURNING id`,
-      [prop.from_body_id, prop.to_body_id, prop.proposer_id, completesAt,new Date(nowMs)],
+       VALUES ($1, $2, $3, 'building', NULL, $4) RETURNING id`,
+      [prop.from_body_id, prop.to_body_id, prop.proposer_id, new Date(nowMs)],
     );
     await chronicleGate(client,created[0]!.id);
-    await enqueue(client, 'stargate_built', completesAt, {
-      gateId: created[0]!.id,
+    const gateId = created[0]!.id;
+    for (const bodyId of ids) await createWorkOrder(client, {
+      bodyId, kind: 'gate', hostId: bodyId === prop.from_body_id ? yards[0]!.id : undefined,
+      gateId, nowMs, totalHours: hours, timeScale, cost: STARGATE_SPLIT_COST,
+      payload: { gateId, bodyId, shared: true, site: 'stargate_yard' },
     });
+    await client.query(`UPDATE stargates SET completes_at=(SELECT CASE WHEN bool_and(due_at IS NOT NULL)
+       THEN max(due_at) END FROM works WHERE gate_id=$1 AND closed_at IS NULL) WHERE id=$1`, [gateId]);
     await client.query(
       `UPDATE stargate_proposals SET status = 'accepted', resolved_at = now()
        WHERE id = $1`,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
@@ -7,6 +8,9 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
+import { OrderAccount } from '../components/OrderAccount';
+import { forecastOrder, stockOnly } from '../unlock/worksForecast';
+import { orderWords } from '../i18n/orderWorks';
 import {
   BadgeCheck, Boxes, ChevronRight, Clock3, Factory, Gauge, LockKeyhole,
   PackagePlus, Unlock, Users,
@@ -17,7 +21,7 @@ import {
 } from '@atg/shared';
 import { ResourceCost, ResourceInline } from '../components/InventoryVisuals';
 import { useState } from 'react';
-import { useWorldReading } from '../hooks/useOreOutlook';
+import { useWorkplace, useWorldReading } from '../hooks/useOreOutlook';
 import { UnlockReview } from '../unlock/UnlockReview';
 import { FirstMineNotice } from '../components/FirstMineNotice';
 import { useCombatText, english } from './copy';
@@ -57,14 +61,17 @@ export function productionReason(world: GroundWorld, card: GroundCard, level: nu
     if (!district.durationMs) return copy.noRate;
     if (UNITS[card.key].size === 'l' && world.capacity.l === 0) return copy.needSpace;
   }
-  return deficits(productionCost(card,level), world.supplies).length ? copy.needStock : null;
+  return !card.unlocked && deficits(productionCost(card,level), world.supplies).length ? copy.needStock : null;
 }
 
-export function ProductionGrid({ world, variant, district, selectLine, choose }: {
+export function ProductionGrid({ world, variant, district, selectLine, choose, reload }: {
   world: GroundWorld; variant: Variant; district?: GroundLine;
+  reload?: () => void;
   selectLine: (id: string) => void; choose: (v: Variant) => void;
 }) {
   const {copy, format, unitNames}=useCombatText();
+  const account = useWorkplace(world.own && district?.jobs.length ? world.id : null);
+  const refresh = async () => { reload?.(); await account.refresh(); };
   return <div className="def-stack">
     <div className="def-head">
       <h3 className="def-kicker"><Factory size={17} aria-hidden />{copy.cards}</h3>
@@ -99,7 +106,10 @@ export function ProductionGrid({ world, variant, district, selectLine, choose }:
         <Readout label={copy.rate} icon={Gauge}>{format.pct(district.runPct/100)}</Readout>
       </div>
       {!district.jobs.length && <p className="def-hint">{copy.emptyQueue}</p>}
-      {district.jobs.map((job, i) => <div key={job.id} className="def-queue">
+      {district.jobs.map((job, i) => {
+        const work = account.world?.orders?.find(w => w.kind === 'unit' && w.subject?.queue === job.id);
+        if (work) return <OrderAccount compact key={work.id} work={work} owner={world} refresh={refresh} />;
+        return <div key={job.id} className="def-queue">
         <span className="def-mono">{format.ordinal(i + 1)}</span>
         <UnitArt kind={job.key} level={job.level} size={51} />
         <UnitName kind={job.key} level={job.level} />
@@ -108,7 +118,8 @@ export function ProductionGrid({ world, variant, district, selectLine, choose }:
             : job.readyAt ? <Deadline label={copy.ready} at={job.readyAt} />
             : <span>{copy.waiting} · {format.lineTime(job.durationMs,world.timeScale)}</span>}
         </div>
-      </div>)}
+        </div>;
+      })}
       {district.jobs.some(job => job.blocked) && !world.siege &&
         <p className="def-hint" role="status">{copy.privateFull}</p>}
       {district.jobs.length > 1 && <p className="def-hint">{copy.lineBusy}</p>}
@@ -128,7 +139,7 @@ export function ProductionOrder({ world, variant, district, choose, controls }: 
   const [building, setBuilding] = useState<number | null>(null);
   const lang = useLanguage();
   // An open review keeps its reading, even once the unit is known.
-  const surface = useWorldReading(reviewing || (card && !card.unlocked) ? world.id : null);
+  const surface = useWorldReading(reviewing || building || (card && !card.unlocked) ? world.id : null);
   if (!card) return <Inactive reason={copy.noTech} />;
   const price = productionCost(card, level);
   const missing = deficits(price,world.supplies);
@@ -153,8 +164,9 @@ export function ProductionOrder({ world, variant, district, choose, controls }: 
     {reviewing && <UnlockReview world={surface} node={`unit_${reviewing}`} title={unitNames[reviewing]}
       pay={() => payUnlock(reviewing)} close={() => setReviewing(null)} />}
     {building && district && <SpendReview where={world.name} title={spendCopy[lang].order.unit(format.variant(key, building))}
-      action={spendCopy[lang].order.unitKey} cost={unitBuildCost(key, building)}
-      held={(resource) => world.supplies[resource] ?? 0} pay={() => payBuild(building)} close={() => setBuilding(null)}
+      action={spendCopy[lang].order.unitKey} works={forecastOrder(surface?.worksStore ?? stockOnly(world.supplies, world.timeScale),
+        unitBuildCost(key, building), (district.durationMs ?? 0) * world.timeScale / 3_600_000, district.id)}
+      pay={() => payBuild(building)} close={() => setBuilding(null)}
       before={<AboutSection kind="unit" itemKey={key} level={building} />}>
       {district.durationMs ? <ReviewBlock title={spendCopy[lang].duration} icon={<Clock3 size={15} aria-hidden />}>
         <p>{format.lineTime(district.durationMs, world.timeScale)}</p>
@@ -189,6 +201,7 @@ export function ProductionOrder({ world, variant, district, choose, controls }: 
         <FirstMineNotice
           id="unit-first-mine"
           worldId={world.id}
+          instalments={card.unlocked}
           oreT={price.ore ?? 0}
           node={card.unlocked ? undefined : `unit_${key}`}
         />
@@ -197,7 +210,7 @@ export function ProductionOrder({ world, variant, district, choose, controls }: 
         {card.unlocked ? <Factory size={17} aria-hidden /> : <Unlock size={17} aria-hidden />}
         {action}<ChevronRight size={17} aria-hidden />
       </button>
-      <p className="def-hint">{copy.paid}</p>
+      <p className="def-hint">{card.unlocked ? orderWords[lang].rule : copy.paid}</p>
     </div>
     {!card.unlocked && <details className="def-fold">
       <summary>{copy.build} · {format.level(level)}</summary>

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
+/** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O6-72 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
@@ -256,7 +258,7 @@ describe('Defense · garrison', () => {
     expect(productionReason(world,card,1)).toBe(copy.noDistrict);
     expect(productionReason(world,card,2,line)).toBe(copy.levelBlocked);
     expect(productionReason(world,card,1,{ ...line,durationMs:null })).toBe(copy.noRate);
-    expect(productionReason({ ...world, supplies: {} },card,1,line)).toBe(copy.needStock);
+    expect(productionReason({ ...world, supplies: {} },card,1,line)).toBeNull();
     expect(productionReason({ ...world,capacity:{ ...world.capacity,l:0 } },
       { ...card, key:'cannon' },1,line)).toBe(copy.needSpace);
   });
