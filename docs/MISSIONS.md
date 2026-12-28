@@ -28,8 +28,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/weather-ground-u/MISSION.md` | `weather-ground` (O1.104, la météo se voit sur le sol, les arbres et l’eau) | livré 13:05, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/radar-ships-u/MISSION.md` | `radar-ships` (O2.55, les vaisseaux vus au radar sur la carte et l’alerte par instrument) | en cours depuis le 28/12, base bdb53af2 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/announcements-u/MISSION.md` | `announcements` (O3.14, les annonces du marché, filtres « connu » et « accessible ») | en cours depuis 13:02 |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/gm-pause-words-u/MISSION.md` | `gm-pause-words` (O6.91, les phrases à la pause de l’horloge) | en cours depuis 13:15 |
-| `scripts/opencode-sandbox`, DeepSeek 4.1 Flash, gratuit | `.tmp/claude/ds-forged-facts-u/MISSION.md` | `ds-forged-facts` (O5.39, relevé des écrans et des calculs sur les Forgés, essai de retour de DeepSeek) | refusé par DeepSeek à 13:26, part chez Gemini dès sa place libre |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -294,6 +292,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `gm-lamp-code` (O6.90) | Gemini Flash Lite | OpenCode | 3 min | gratuit | acceptée telle quelle |
 | 28/12 | `save-return` (O6.92) | Gemini Flash Lite | OpenCode | 3 min | gratuit | retouchée ; l’essai cherchait les langages parmi les fonctions |
 | 28/12 | `dev-clock` (O6.91) | Astra 6.3, persistant | forfait Codex | 1 h 36 | forfait | retouchée : le curseur natif suivait aussi le doigt sur téléphone, corrigé pour tous les cadrans |
+| 28/12 | `gm-pause-words` (O6.91) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 5 min | 0 $ | refaite : relevé réduit à une liste de fichiers, phrases de l’horloge en marche cassées |
+| 28/12 | `ds-forged-facts` (O5.39) | Gemini 3.5 Flash Lite, après refus de DeepSeek | OpenCode, gratuit | 2 min | 0 $ | acceptée comme point de départ : graphe et statistiques oubliés |
 
 ## Preuves du coordinateur
 
