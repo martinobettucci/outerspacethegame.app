@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
+import { missionArrival } from '../sim/lineCourse.js';
 import { fleetRotation, type CombatShip, type CombatWatch, type ShipContact } from '@atg/shared';
 import { atmosphericState, fighters, exposed, hullRows } from './combatHulls.js';
 import { combatMs, type CombatReader } from './combatRules.js';
@@ -59,7 +61,7 @@ export async function activeBattles(
     [ids, player, new Date(when)],
   );
   const { rows: incoming } = await c.query(
-    `SELECT id,battle_id,name,due_at FROM fleet_expeditions
+    `SELECT id,battle_id,name,${missionArrival} AS due_at FROM fleet_expeditions
     WHERE owner_id=$1 AND battle_id=ANY($2::uuid[]) AND outcome='flying' ORDER BY due_at,id`,
     [player, ids],
   );
@@ -145,7 +147,7 @@ export async function activeBattles(
     });
     watch.relief = incoming
       .filter((e) => e.battle_id === battle.id)
-      .map((e) => ({ id: e.id, name: e.name, dueAt: combatMs(e.due_at) }));
+      .map((e) => ({ id: e.id, name: e.name, dueAt: e.due_at == null ? null : combatMs(e.due_at) }));
     if (battle.mode === 'duel') {
       const actors = firing.filter((s) => s.row.engagement_id === battle.id && !s.protected);
       const orders = await duelOrders(c, actors);

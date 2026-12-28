@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -9,6 +10,8 @@
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
+import { lineWords } from '../i18n/lineStops';
+import { StopList, StopSupplies } from '../components/LineStops';
 import { levelMark } from '../i18n/catalogue';
 import { formatWatch } from '../i18n/displayUnits';
 import { foundingLoad } from '../i18n/berthLabels';
@@ -128,7 +131,7 @@ export function OperationsLog({
           </div>
           {m.result === 'flying' && (
             <small>
-              {t('Leg', 'Étape')} {m.leg} · {remainingPair(Math.max(0, m.dueAt - now), basis, lang)}
+              {t('Leg', 'Étape')} {m.leg} · {m.dueAt == null ? lineWords[lang].hold : remainingPair(Math.max(0, m.dueAt - now), basis, lang)}
             </small>
           )}
           {m.kind === 'vengeance' && m.result === 'flying' && (
@@ -136,7 +139,7 @@ export function OperationsLog({
               {t('Stop after this leg', 'Arrêter après cette étape')}
             </button>
           )}
-          {['lost', 'stopped', 'refused'].includes(m.result) && m.dueAt > now && (
+          {['lost', 'stopped', 'refused'].includes(m.result) && m.dueAt != null && m.dueAt > now && (
             <small>
               {t('Chase over. Paid leg due in ', 'Chasse terminée. Fin de l’étape payée dans ')}
               {remainingPair(m.dueAt - now, basis, lang)}
@@ -239,6 +242,7 @@ export function CheckFlight({
           <div>
             {fmt(plan.distance, 4)} pc · {fmt(plan.speed)} {t('pc per game day', 'pc par jour de jeu')}
           </div>
+          {plan.stops && <StopList lang={lang} stops={plan.stops} warning scale={basis}/>}
           {boost && <span>{primerLabels[lang].boost} · {boost}</span>}
           <strong>{remainingPair(delay, basis, lang)}</strong>
           <span>
@@ -264,6 +268,7 @@ export function CheckFlight({
             {t('Fuel', 'Carburant')} · {fmt(r.consumed, 4)} u · {t('left', 'reste')} {fmt(r.remaining, 4)}{' '}
             u
           </span>
+          {r.lineReserve && <StopSupplies lang={lang} reserve={r.lineReserve} scale={basis} crew={r.crew > 0}/>}
           {r.loaded > 0 && (
             <span>
               {t('From port', 'Depuis le port')} · {fmt(r.loaded, 4)} u

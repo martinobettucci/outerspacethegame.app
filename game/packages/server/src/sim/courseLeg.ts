@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/SCHEMA.md §095 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §20/21 | docs/SCHEMA.md §101 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
@@ -10,6 +11,9 @@ import { leaveSortie } from '../services/pursuitWatch.js';
 import { formation, onStationHp } from './convoy.js';
 import { evaluatedSlots, transitHullHp, type ShipRow } from './shipDrain.js';
 import { tankInFlight } from './paidLeg.js';
+import { bodyGrid } from './hazardGrid.js';
+import { type LineWorld, LINE_RADIUS_PC } from '@atg/shared';
+import { stopBeforeTurn, type LineCourse } from './lineCourse.js';
 import type { GameEvent } from './events.js';
 
 /** A leg id distinguishes even two identical orders in one millisecond.
@@ -41,6 +45,25 @@ export function checkCourse(ship: ShipRow, dest: FlightDestination, now: number,
 export async function settleFlownLeg(
   c: pg.PoolClient, ship: ShipRow, point: Plot, now: number,
 ): Promise<FlightTurn> {
+  const course: LineCourse | null = ship.line_course;
+  if (course) {
+    // A turn cannot skip a stop already reached while the worker is late.
+    // Only the part actually flown can block it. Never inspect a future alarm.
+    const { rows } = await c.query<LineWorld & { due_at: Date }>(
+      `SELECT id,x,y,name,due_at FROM bodies CROSS JOIN
+        (SELECT due_at FROM events WHERE kind='line_watch' AND processed_at IS NULL
+           AND payload->>'wave'=$5 AND due_at<=$6 ORDER BY due_at LIMIT 1) watch
+        WHERE body_type='planet' AND config->>'annihilated' IS NULL
+        AND ${bodyGrid} AND x BETWEEN $1 AND $2 AND y BETWEEN $3 AND $4`,
+      [Math.min(ship.origin_x, point.x) - LINE_RADIUS_PC, Math.max(ship.origin_x, point.x) + LINE_RADIUS_PC,
+       Math.min(ship.origin_y, point.y) - LINE_RADIUS_PC, Math.max(ship.origin_y, point.y) + LINE_RADIUS_PC,
+       course.wave, new Date(now)]);
+    if (rows[0] && stopBeforeTurn(course, {
+      depart: new Date(ship.departed_at).getTime(), arrival: new Date(ship.arrives_at).getTime(),
+      bends: ship.flight_leg.bends,
+    }, rows, rows[0].due_at.getTime(), now))
+      throw new CommandError('not_available', notices.courseClockBehind);
+  }
   const removed = await c.query<{ kind: string; due_at: Date }>(
     `DELETE FROM events WHERE processed_at IS NULL AND payload ? 'legId' AND payload->>'legId'=$1
       AND kind IN ('ship_arrival','combat_contact','combat_crossing','survival_low','survival_out')

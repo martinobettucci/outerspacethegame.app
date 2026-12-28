@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
+/** @verifies docs/BACKLOG.md#O2-47 | docs/DAT.md §§14.143,14.163 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
 /** @verifies docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 */
 /**
@@ -34,6 +36,7 @@ export const PAYMENTS: Record<string, Payment> = {
   'services/orbitalDrive.ts#moveHabitat': { when: 'advance', takes: 'the cells of the whole course of an artificial world', lasts: 'the course', unit: 'O5.29' },
 
   // Nothing to change: day by day, or with the distance
+  'sim/lineStops.ts#hover': { when: 'daily', takes: 'the distance already flown, closing this stretch of the flight' },
   'services/ships.ts#dispatchFlight': { when: 'daily', takes: 'the fuel of the trip as it flies (O2.52); the port only fills the tank' },
   'services/combatGround.ts#payGroundService': { when: 'daily', takes: 'the upkeep of the garrison' },
   'services/garrisonAmmo.ts#chargeShot': { when: 'once', takes: 'the ammunition of one shot of the garrison, as it fires' },
@@ -55,6 +58,7 @@ export const PAYMENTS: Record<string, Payment> = {
   'services/ships.ts#cargoOnClient': { when: 'once', takes: 'goods moved to a hold' },
   'services/ships.ts#moveFlyingFreight': { when: 'once', takes: 'goods moved between two hulls' },
   'services/exchangeBase.ts#writeHold': { when: 'once', takes: 'goods sold or bought' },
+  'services/lineTolls.ts#collectLineToll': { when: 'once', takes: 'the visiting hull’s stop toll, credited to the host' },
   'services/stargates.ts#gateOnClient': { when: 'once', takes: 'a toll' },
   'services/lifeSupport.ts#transferStores': { when: 'once', takes: 'reserves moved between two hulls' },
   'services/junk.ts#dumpCargo': { when: 'once', takes: 'goods thrown away' },
@@ -69,5 +73,7 @@ export const PAYMENTS: Record<string, Payment> = {
   'services/workOrders.ts#payStep': { when: 'means', takes: 'one instalment' },
   'services/workOrders.ts#payStepAboard': { when: 'means', takes: 'one instalment' },
   'sim/handlers.ts#workStep': { when: 'means', takes: 'one instalment' },
+  'services/flightCargo.ts#programmeReserve': { when: 'means', takes: 'nothing, the remaining fuel of a signed circuit' },
+  'services/lineOrders.ts#depart': { when: 'means', takes: 'checks the fuel, then dispatchFlight accounts for the next stretch' },
   'services/crusaderLedger.ts#readCrusaderLedger': { when: 'means', takes: 'nothing: a forecast' },
 };

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
@@ -1170,3 +1171,11 @@ is explained where the branch is visible. Describe the panel and list
 keys, a suspension without payment, refund or end, the building that
 stays out of service, manual resume without a crew and the ordinary
 abandonment. No name or promise of an undiscovered benefit.
+
+## 10.143. Worlds along a course
+
+O2.47 · FLIGHT §29. In both languages the flight, chart, ship, messages and
+world pages explain what the reader can see and do there. Give the distance
+and day from the shared rule. Explain the spare day, the protected first
+watch at a surprise, the separate charge for landing, the choice of fuel
+and the free way back. Never name an unseen stop, its price or its count.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §12 | docs/DAT.md §14.150 (a wreck settles its converters) */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
@@ -16,6 +17,7 @@ import {
   emptyWatch,
   FOOD_VALUE,
   hostMenus,
+  lineStoresClosed,
   NEED_RESOURCE,
   storesAfter,
   TABLE_ORDER,
@@ -169,7 +171,10 @@ export async function serveGuests(
   let attached = 0;
   for (const g of guests) {
     const crew = crews.get(g.id) ?? emptyWatch();
-    const meal = guestMeal(g, crew, stock, nowMs);
+    // The compulsory surprise day protects the guests too, including a
+    // docked hull with no individual flight. Escort fuel is still due.
+    const stop = host.line_course?.held;
+    const meal = lineStoresClosed(stop, nowMs) ? null : guestMeal(g, crew, stock, nowMs);
     if (meal) {
       g.survival = storeSnapshot(g, meal.left);
       g.survival_as_of = event.dueAt;

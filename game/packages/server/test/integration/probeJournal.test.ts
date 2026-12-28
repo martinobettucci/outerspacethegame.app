@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
+/** @verifies docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 /** @verifies docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 import { randomUUID } from 'node:crypto';
@@ -78,7 +80,10 @@ describe('the simulation keeps the watch without a reader', () => {
       VALUES ($1,'ore',1000,1000,-10,$2)`, [world, new Date(start)]));
     const flyer = await probe(s, owner, -2 * reach), guard = await probe(s, owner, 0);
     const trip = await moveShip(pool, owner, flyer, { x: s.x + 2 * reach, y: s.y }, { nowMs: start, timeScale });
-    const finish = trip.arrivesAt.getTime(), duration = finish - start;
+    // The guard sees the world before launch. The ship still sees it
+    // through the compulsory day in orbit. Only the flight crosses the rim.
+    const finish = trip.arrivesAt.getTime(), duration = finish - start - day;
+    expect(duration).toBe(2 * day);
     const enter = start + duration / 4, leave = finish - duration / 4;
     // The change is already committed by the time the worker wakes. No
     // service on behalf of the absent captain has opened a chart or book.
@@ -92,7 +97,7 @@ describe('the simulation keeps the watch without a reader', () => {
     const saved = await s.row('SELECT * FROM probe_journal WHERE probe_id=$1 AND subject=$2', [flyer, world]);
     expect(saved).toMatchObject({ first_ms: enter, last_ms: leave, picture: {
       kind: 'planet', name: 'Summer', x: s.x, y: s.y, intel: {
-        tier: 4, quality: 'B', buildings: [], deposits: [{ resource: 'ore', remainingT: 985 }],
+        tier: 4, quality: 'B', buildings: [], deposits: [{ resource: 'ore', remainingT: 975 }],
       },
     } });
     expect(saved!.picture.intel).not.toHaveProperty('seed');
@@ -112,10 +117,13 @@ describe('the simulation keeps the watch without a reader', () => {
     });
     const back = finish + 2;
     const home = await moveShip(pool, owner, flyer, { x: s.x - 2 * reach, y: s.y }, { nowMs: back, timeScale });
-    const returned = home.arrivesAt.getTime();
+    // After losing the guard the port is only a memory. Its compulsory
+    // day is absent from the estimate and appears at the next radar entry.
+    expect(home.arrivesAt.getTime() - back).toBe(duration);
+    const returned = home.arrivesAt.getTime() + day;
     await drain(returned);
     expect(await record(owner, flyer, world, returned)).toMatchObject({
-      firstSeenMs: enter, lastSeenMs: back + (returned - back) * 0.75, name: 'Winter',
+      firstSeenMs: enter, lastSeenMs: returned - duration / 4, name: 'Winter',
       intel: { quality: 'A', buildings: [{ key: 'warehouse', level: 1 }], deposits: [] },
     });
     expect(await s.count('SELECT FROM probe_journal WHERE probe_id=$1 AND subject=$2', [flyer, world])).toBe(1);

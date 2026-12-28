@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 */
@@ -5,6 +6,18 @@
 import { pair } from './facts.js';
 
 export const ships = {
+  lineHeld: pair(
+    'Open the stop order on the ship. Settle the toll or turn back before changing course.',
+    'Ouvrez l’escale du vaisseau. Réglez le péage ou faites demi-tour avant de changer de cap.',
+  ),
+  lineDay: pair(
+    'The compulsory day is still running. You can already order a return.',
+    'La journée d’escale obligatoire continue. Vous pouvez déjà ordonner le retour.',
+  ),
+  lineStale: pair(
+    'This stop or its price has changed. Read the ship’s current orders.',
+    'L’escale ou le prix a changé. Relisez les ordres du vaisseau.',
+  ),
   noMatchingMobileBerthCheck: pair(
     'No matching mobile berth. Check your fleet.',
     'Aucun poste mobile correspondant. Vérifiez votre flotte.',

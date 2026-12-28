@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 import type * as T from 'three';
 import { type XYZ, seedOf } from './atelier';
@@ -49,7 +50,7 @@ export class EngineLog {
     const leg = !stowed && course.status === 'transit' ? course.mission : null;
     if (leg && leg !== this.leg) {
       this.leg = leg;
-      this.end = Date.parse(leg.arrivesAt);
+      this.end = Date.parse(leg.flightEndsAt ?? leg.arrivesAt);
       this.duration = (this.end - Date.parse(leg.departedAt)) * 0.001;
     }
     const since = (now - this.end) * 0.001;

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
@@ -2830,3 +2831,26 @@ amounts. Remove every date, active take, work light, movement and machine
 sound. A level keeps the building closed. Resume with an empty store
 shows the ordinary amber wait. A sealed world and a manual suspension
 have distinct wording. The current language also applies to refusals.
+
+## 14.165. Worlds along a course
+
+O2.47 · FLIGHT §29. The course review names the worlds on the chart in
+travel order, the days, hover fuel, provisions with a spare day, price per
+hull and earliest arrival. Give every ordinary flight the same short warning
+about other worlds. Keep the course and its clock readable on the chart.
+The held ship names the world, the earliest departure and what keeps it
+there. The captain can wait longer, continue, settle the shown price with
+the common fuel choice, or refuse and return to the named start. The world
+owner can post or clear the price. Use the same actions at every width, with
+keyboard focus and the ordinary reading order. A notice leads to the ship.
+A probe leaves its discoveries in its own journal.
+
+The Flight tab carries the stop orders. Its fixed key brings the reader
+back to that group and gives it keyboard focus. A long price or route
+wraps inside the instrument. The course review keeps its launch and
+cancel keys outside the scrolling readings. The fuel choice starts
+empty and the signature names the full debit. The captain can cancel it.
+A changed price needs a new signature. Fleet shows the current stop. The
+contact index marks stopped hulls. Reports in Defense reopen the ship
+only while the reader still commands it. The chart card on an owned world
+shows a closed price control with a good and a mass in kilograms.

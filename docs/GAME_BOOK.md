@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 # ATG — Across The Galaxies · GAMEBOOK (canonical rules)
@@ -140,13 +141,14 @@ produce.** Scarcity, logistics and diplomacy are the game.
      *safe* path. Not mandatory.
   2. **Free-flight** — a straight line to any coordinate, over time, burning
      fuel + survival per distance.
-- **A world on the line is a stop.** When the straight
-  line of a trip crosses a world, the ship stops there, even if nobody knew
-  that world at departure. The world appears when the ship's own sight reaches
-  it. The hull hovers at least one day. Its automatic trades run and events can
-  reach it, an attack for example. If the world asks a toll, the ship pays when
-  it can. Otherwise its mission stops and waits for the player. A gate
-  crosses nothing. Full rule: FLIGHT §29. Specified, not served (BACKLOG O2.47).
+- **A world on the line is a stop.** Each world within 1 pc of the straight
+  course between the endpoints holds the ship once per leg for at least one
+  game day. Probes stop too. A formation stops together. The personal ship
+  is exempt and a gate crosses nothing. Only worlds in sight affect the
+  review. The ship adds a discovery and corrects its arrival when its radar
+  reaches the world. The ship pays a toll when it can or waits for orders.
+  Refusal takes it back to the start, free of tolls. A stop never counts as
+  a passenger arrival. See FLIGHT §29.
 - **A Stargate route exists only if** you own both endpoints and build the
   Stargate, **or** the price is split between the two owners.
 - **Stargates are tied to their planet endpoints.** If a destination planet
@@ -185,6 +187,10 @@ produce.** Scarcity, logistics and diplomacy are the game.
 - **Hovering over a planet that is not yours** drains **the ship's own stock**.
   The ship may **auto-trade** to top up (e.g. `if food < 20, buy 200 food best
   effort` — best effort = the first available matching market pair).
+- **At a stop on the way** the ship trades, burns hover fuel and can come
+  under attack. Pack the known days and a spare day. A compulsory day at a
+  world unseen at launch uses no crew stores. Ordinary consumption resumes
+  when that day ends, even while the ship waits for payment or orders.
 
 ---
 
@@ -528,9 +534,8 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   the seller asked for. Fuel stays a physical good: it is only extracted or
   produced, it is carried, and it can be bought from a pair, an offer of
   hospitality or a port pump. Paying a toll in fuel is therefore a real choice.
-  EXCHANGE §§11–12 cover nineteen payments of twenty. The toll of a world
-  on the way comes with O2.47. The
-  limits set per ship are not served (O3.9).
+  EXCHANGE §§11–12 cover all twenty payments, including the toll at a stop.
+  Limits set per ship remain separate (O3.9).
 - **Goods are planet-local.** A building, industry or market operates only on
   resources **physically present on its planet**; a market trades that planet's
   stock. To use resources elsewhere you **haul them** with freighters (§14) —

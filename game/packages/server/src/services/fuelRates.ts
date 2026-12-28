@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
@@ -70,7 +71,9 @@ export function fuelTerms(pool: pg.Pool, player: string, bodyId: string): Promis
   return exchangeTransaction(pool, async (c) => {
     const { rows: [world] } = await c.query(
       `SELECT owner_id, EXISTS(SELECT 1 FROM ships WHERE owner_id=$2 AND
-         ((status='docked' AND docked_body_id=b.id) OR (status='hovering' AND hover_body_id=b.id))) AS present
+         ((status='docked' AND docked_body_id=b.id) OR (status='hovering' AND hover_body_id=b.id) OR
+          (status='hovering' AND line_course->'held'->'world'->>'id'=b.id::text AND EXISTS
+            (SELECT FROM ships host WHERE host.id=ships.follow_ship_id AND host.owner_id=$2 AND host.hover_body_id=b.id)))) AS present
        FROM bodies b WHERE id=$1 AND body_type='planet'`, [bodyId, player],
     );
     if (!world?.owner_id || (world.owner_id !== player && !world.present)) {

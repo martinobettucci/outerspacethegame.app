@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
@@ -121,7 +122,7 @@ export interface CombatWatch {
   targets:string[]
   ground:Array<{id:string;key:UnitKey;level:number;hp:number;ready:boolean;ammo?:GroundAmmo}>
   formations?:Array<{id:string;name:string;ships:string[];leader?:string}>;
-  relief?:Array<{id:string;name:string;dueAt:number}>;
+  relief?:Array<{id:string;name:string;dueAt:number|null}>;
   protectedSite?: boolean
   last?: CombatReport
 }
@@ -331,6 +332,8 @@ export interface GroundWorld extends DefenseWorld {
 
 export type ReportKind = 'contact' | 'round' | 'lost' | 'escape' | 'victory' | 'board' | 'occupy' | 'ground' | 'world' | 'cancel' | 'hazard';
 export interface CombatReport {
+  /** The captain can open this hull if it is still in the fleet. */
+  stopShipId?: string;
   id: string;
   incident: string;
   eventAt: number;

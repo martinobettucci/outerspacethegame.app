@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 <!-- @spec docs/BACKLOG.md#O3-13 | docs/EXCHANGE.md §§11.5, 12 | docs/DAT.md §14.158 | docs/MANUAL_PLAN.md §10.139 -->
 # O3 · The planetary exchange
 
@@ -525,6 +526,14 @@ that its owner can act on: the good to load for a toll, the proceeds that no
 longer cover a purchase, the fuel kept for the way home. An automatic order
 keeps one reason per resource, with its date, until it buys or changes.
 
+**At a stop along the way.** The ship offers the good, then fuel, under
+the same limit. It keeps at least the rest of the compulsory hover and
+the greater of the needs for the onward flight and the way back. A signed
+shipment, its proceeds, its gate allowance and the rest of its trip stay
+covered. An unsuccessful attempt takes nothing. The captain can sign the
+current price and the maximum fuel for the shortfall or return without a
+toll. No second charge for staying longer. See DIPLOMACY §4.
+
 **Fuel promised to a toll.** A signed flight that carries fuel for a coming
 toll does not spend it on a purchase before that gate.
 
@@ -629,7 +638,7 @@ included, from the stock of a world of the player. Nothing is converted there.
 | 13 | Exercise of an option | served |
 | 14 | Haulage pay | served |
 | 15 | Gate toll, by hand and in a signed flight | served |
-| 16 | Toll of FLIGHT §29 | waits for O2.47, which creates it |
+| 16 | Stop toll on a free flight (FLIGHT §29) | served |
 | 17 | Services of a port (§12) | served |
 | 18 | Recruitment pod | served |
 | 19 | Bond of a sale | served |

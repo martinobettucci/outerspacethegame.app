@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -72,6 +73,8 @@ import {
 import {PortClearance} from './PortClearance'
 import {dockForecast} from './dockForecast'
 import { api, type GalaxyBody, type ShipView, type PlanetDetail, type PlanetDocks } from '../api';
+import { StopList } from './LineStops';
+import { chartStops, lineHoverFuel, lineMeetings } from '@atg/shared';
 import { asReal } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
 import { tankLabel } from '../i18n/displayUnits';
@@ -275,7 +278,12 @@ export function CourseReview({
   const { departure } = leg;
   const engine = engineEffect(ship.hullCategory, ship.engineType, lang);
   const pc = Math.hypot(departure.x - target.x, departure.y - target.y);
-  const estimate = returnPassage(pc, leg);
+  const subjectToStops = ship.hullCategory !== 'personal';
+  const stops = surveyLive && subjectToStops ? chartStops(departure, target, bodies) : [];
+  const estimate = returnPassage(pc, leg, {
+    shares: lineMeetings(departure, target, stops).map(m => m.share),
+    hoverPerDay: subjectToStops ? lineHoverFuel(ship) : 0,
+  });
   const boost = boostSummary(leg.paces, pc, lang);
   const { outboundDays: duration, burn, arrivalFuel: left } = estimate;
   const wall = (duration * GAME_DAY_SECONDS * 1000) / (me?.timeScale ?? 1);
@@ -350,6 +358,8 @@ export function CourseReview({
         </header>
         <TripSight lang={lang} name={targetName} target={target} body={body} distancePc={pc} fleet={fleet} wrecks={wrecks}
           gate={activeGate} sight={sight} />
+        {subjectToStops && <StopList lang={lang} stops={stops} reserve={estimate.reserve}
+          scale={me?.timeScale ?? null} crew={ship.crewCount > 0} arrival={now + wall} warning/>}
         {surveyLive && star && <SolarApproach star={star} ship={ship} working={working} busy={busy} radius={radius} onMode={setWorking} onSet={setRadius}/>}
         {settlers.length > 0 && body?.size && <FoundingGovernors world={targetName} size={body.size} ships={settlers} />}
         <div className="course-console" data-powered={leg.capacity > 0}>

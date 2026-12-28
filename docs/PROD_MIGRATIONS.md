@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
@@ -128,6 +129,17 @@ aucun service déployé, aucun secret provisionné.
 | 148 | `148_radar_routes.sql` | Radar en vol (O1.102, SCHEMA §148). Arrêter les écritures, appliquer les deux index, déployer ensemble API, boucle de jeu et client. Vérifier la vue au passage d’une sonde et sa disparition. Aucune variable. | 002, 033 | Revenir aux versions précédentes et retirer les deux index de la migration. |
 | 149 | `149_construction_pace.sql` | Équipes et suspension des chantiers (O5.35, O5.37). Arrêter les écritures, sauvegarder puis migrer. Déployer l’API, la simulation et le client ensemble. Vérifier le progrès et le prix d’un chantier existant, suspendre, livrer puis reprendre. Aucune variable. | 139, 147, 148 | Avant usage, suivre la fin de la migration. Après usage, restaurer ensemble la sauvegarde et le code associé. |
 | 150 | `150_probe_journal.sql` | Journal de chaque sonde (O1.103, SCHEMA §150). Sauvegarder et arrêter les écritures. Appliquer la migration puis livrer ensemble boucle de jeu, API et client. Vérifier un passage hors connexion, le refus à un tiers et la perte du journal avec la sonde. Aucune variable. | 135, 148 | Arrêter les écritures et restaurer la sauvegarde et les versions précédentes. |
+| 153 | `153_line_stops.sql` | Escales en vol (O2.47, SCHEMA §153). Sauvegarder et suspendre les écritures. Appliquer les colonnes, les index et les trois déclencheurs, puis livrer ensemble simulation, API et client. Vérifier les dates des vols en cours, une découverte au radar, le crédit unique du péage et un retour gratuit. Aucune variable. | 095, 101, 125, 148, 150 | Après usage, restaurer ensemble la sauvegarde et les versions précédentes. Avant tout premier ordre, suivre le retrait ci-dessous. |
+
+**Retrait de 153 avant usage**, écritures et simulation arrêtées. Vérifier
+l’absence de `ships.line_course` et de `bodies.line_toll` non nuls et de
+tout événement `line_watch` ou `line_ready`. En présence de l’un de ces
+éléments, restaurer la sauvegarde et les versions correspondantes. Sinon,
+retirer dans une même transaction les déclencheurs `line_custody` sur
+`ships`, `line_title` et `line_arrival` sur `bodies`, leurs fonctions
+`clear_line_course()`, `clear_line_toll()` et `wake_line_watch()`, les
+index `ships_line_wave` et `line_watches` et les deux colonnes.
+Ne jamais retirer la destination d’un vaisseau en escale.
 
 Retour arrière de la migration 131, API et worker arrêtés. L’ancien code
 ne lit ni les salaires, ni les levées, ni les dépôts en carburant : les trois

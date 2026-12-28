@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 <!-- @spec docs/BACKLOG.md#O1-96 | docs/DAT.md §14.161 | docs/AUDIO_PLAN.md §8.4 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
@@ -328,6 +329,17 @@ Play `proof/genericMine.play.ts` with `--grep "wide en"` for one run.
 Use a fresh preparation for each combination of `wide`, `small`, `phone`
 and `en`, `fr`. The conversion takes 72 real seconds at this speed.
 The six separate runs are listed in `game/packages/e2e/campaign.json`.
+
+For stops along a course (O2.47), prepare a fresh migrated and seeded proof
+database for each view at `TIME_SCALE=3600`. Apply `proof/lineStops.sql` in
+that disposable database, then play `proof/lineStops.play.ts`. The six
+entries for this journey in `game/packages/e2e/campaign.json` cover English
+and French on a desk, small screen and phone. Oriel pays at Barca, discovers
+Vesper, waits for payment and returns from Tycho through both stops. A day
+lasts 24 real seconds. Inspect the chart, date, warning, fuel choice, notice,
+keyboard focus and return in the pictures. Run the database cases
+`lineStops.test.ts` and `courseSecrecy.test.ts` at both speeds (1 and 3600).
+The separate offline balance study is `server/test/balance/lineStops.test.ts`.
 
 For the probe journal, use a fresh migrated and seeded proof database
 for each view at `TIME_SCALE=2400`. Apply `proof/flyingRadar.sql` before

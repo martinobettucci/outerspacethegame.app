@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
+/** @verifies docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM_APP.md §14.165 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
@@ -57,6 +59,21 @@ const bargain: Passage = {
 };
 
 describe('flight review', () => {
+  it('prices a known stop on each scheduled flight, never on a gate crossing', () => {
+    const port = { id: 'm', x: 25, y: 16, name: 'Barca', bodyType: 'planet',
+      lineToll: { resource: 'ore', tons: 1 } } as GalaxyBody;
+    const empty = projectPath(freight, ship, locations, [], 'en')!;
+    const seen = projectPath(freight, ship, [...locations, port], [], 'en')!;
+    for (const [i, leg] of seen.legs.entries()) {
+      expect(leg.stops).toMatchObject([{ name: port.name, toll: port.lineToll }]);
+      expect(leg.days).toBeCloseTo(empty.legs[i]!.days + 1);
+      expect(leg.burn).toBeGreaterThan(empty.legs[i]!.burn);
+      expect(leg.reserve?.hover).toBeCloseTo(leg.burn - empty.legs[i]!.burn);
+      expect(leg.reserve?.packDays).toBeCloseTo(leg.days + 1);
+    }
+    const via = projectPath(bargain, ship, [...locations, port], [], 'fr')!;
+    expect(via.legs.flatMap(l => l.stops ?? [])).toEqual([]);
+  });
   it('uses the post-load drive, protects the reserve, and leaves the manifest alone', () => {
     const r = projectPath(freight, ship, locations, [], 'en', berth)!;
     expect(r.launchRefill).toBe(1);

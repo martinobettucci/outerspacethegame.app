@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
 <!-- @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
@@ -12117,3 +12118,33 @@ the sky over 48 renders, with no warning at the 52 channel seams. The
 client and server unit suites pass (11,027 and 3,810 tests), as do the
 91 campaign configuration checks, workspace types and build. Database
 integration, recorded play, picture review and listening remain open.
+
+## 2026-12-28 · A stop on the line (O2.47)
+
+A known world adds a day to the review. An unseen world changes nothing
+until radar contact. A separate arrival estimate leaves the position,
+burn, sight and combat clocks on the actual flown distance. The worker
+keeps one original segment through every stop. Old flights have no
+continuation order and keep their dates. A probe leaves no stop mail.
+
+Rounds 74–76 cover 152,892 trips on four generated skies. One spare day
+still leaves 8,591 crew at risk and 244,127 passengers on those transports.
+Closing the crew stores for the compulsory day of each surprise removes
+the extra crew losses in this sample. Assess the settlers only at the
+final destination. Keep the hover fuel, commerce and attack clocks running.
+More time in orbit uses ordinary provisions.
+
+The host can post a separate toll. The ship offers its available goods
+and then fuel within the automatic payment rules. A failed payment waits
+for the captain. A refusal orders a free return over the same hazards with
+the usual stops. A new course waits until the day and the bill are settled.
+The workspace type checks, the extra check on the integration scenarios
+and the build pass. Offline results are 3,105 shared tests, 11,079 client
+tests across two runs, 3,831 server tests in 98 files and 91 campaign
+configuration checks. Four checks in the separate account protection
+file failed in the restricted environment. That file is unchanged and
+excluded from the server rerun. The full server suite remains unconfirmed.
+
+The migration, database and direct requests at both speeds, the six
+played views and their visual inspection require coordinated verification
+before the unit can close.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/SCHEMA.md §095 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 */
 /** The recorded burn of a leg, and the tank that follows from it. */
@@ -28,6 +29,10 @@ export function burnRate(ship: ShipRow, now: number): number {
 
 /** The leg as its owner may read it, without the fields crossed. */
 export function ownerPayment(ship: ShipRow, now: number): FlightPayment | undefined {
+  return paymentAtShare(ship, flownShare(ship, now));
+}
+
+function paymentAtShare(ship: ShipRow, share: number): FlightPayment | undefined {
   const leg: PaidLeg | null = ship.flight_leg;
   if (!leg) return;
   const { scoop, ...paid } = leg;
@@ -35,7 +40,7 @@ export function ownerPayment(ship: ShipRow, now: number): FlightPayment | undefi
   if (!scoop) return { ...paid, balance };
   return { ...paid, balance, scoop: {
     grade: scoop.grade, limit: scoop.limit,
-    unearned: unearnedPickup(scoop.credited, scoop.arcs, flownShare(ship, now)),
+    unearned: unearnedPickup(scoop.credited, scoop.arcs, share),
   } };
 }
 
@@ -43,9 +48,14 @@ export function ownerPayment(ship: ShipRow, now: number): FlightPayment | undefi
  * An escort takes the route of its host for its position, never its burn. */
 export function tankInFlight(ship: ShipRow, now: number): (FlightTank & { unearned: number }) | null {
   if (ship.status !== 'transit' || !ship.departed_at || !ship.arrives_at) return null;
-  const payment = ship.flight_leg?.draws && ownerPayment(ship, now);
+  return tankAtShare(ship, flownShare(ship, now));
+}
+
+/** The wake is rounded up to a clock tick. A stop settles only the exact
+ * projected distance, including the fraction of a pickup already earned. */
+export function tankAtShare(ship: ShipRow, share: number): (FlightTank & { unearned: number }) | null {
+  const payment = ship.flight_leg?.draws && paymentAtShare(ship, share);
   if (!payment) return null;
-  const share = flownShare(ship, now);
   return {
     ...flightTank(payment.balance, payment.draws, share, payment.scoop),
     unearned: share < 1 ? payment.scoop?.unearned ?? 0 : 0,

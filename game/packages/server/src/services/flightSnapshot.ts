@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -139,6 +140,7 @@ export function leaderOf(ctx: FlightContext): Pilot {
 export async function capable(ctx: FlightContext, p: FlightProgramme) {
   const { ship, c, now } = ctx;
   if (ctx.moved) denied(notices.berthJustChangedReviewDeparture);
+  if (ship.line_course?.held) denied(notices.lineHeld);
   if (ship.follow_ship_id || !['docked', 'hovering', 'idle'].includes(ship.status))
     denied(notices.independentShipRestRequired);
   if (ship.auto_trade?.length) denied(notices.switchOffHoveringPurchasesReserving);

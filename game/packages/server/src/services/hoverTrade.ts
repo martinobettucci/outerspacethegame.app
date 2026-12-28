@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { refusalDetail, type RefusalDetail } from '@atg/shared';
 import { notices, type Notice } from '../messages/catalogue.js';
+import { lineFuelFloor } from './lineTolls.js';
 import { worldMode } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -81,14 +83,28 @@ function quoteForHold(
   return quote;
 }
 
+/** An exposed escort still draws on its carrier. Only at a line stop can
+ * it trade at that carrier's port, under the same world and hull locks. */
+async function tradingPort(c: pg.PoolClient, ship: Row): Promise<string | undefined> {
+  if (ship.status !== 'hovering') return;
+  if (ship.hover_body_id) return ship.hover_body_id;
+  if (ship.follow_ship_id && ship.line_course?.held) {
+    const { rows: [host] } = await c.query(
+      "SELECT hover_body_id FROM ships WHERE id=$1 AND owner_id=$2 AND status='hovering'",
+      [ship.follow_ship_id, ship.owner_id]);
+    if (host?.hover_body_id === ship.line_course.held.world.id) return host.hover_body_id;
+  }
+}
+
 /** First eligible market pair in tile and slot order: the pairs that the hold
  * can pay in the asked good, then the same pairs with fuel. All writes are in
  * the worker transaction. */
 export async function runAutoTrade(c: pg.PoolClient, ship: Row, nowMs: number): Promise<number> {
-  if (!ship.owner_id || ship.status !== 'hovering' || !ship.hover_body_id) return 0;
+  const port = await tradingPort(c, ship);
+  if (!ship.owner_id || !port) return 0;
   const rules: AutoTradeRule[] = ship.auto_trade ?? [];
   if (!rules.length || (await c.query('SELECT 1 FROM ship_programmes WHERE ship_id=$1',[ship.id])).rowCount) return 0;
-  const { rows: [world] } = await c.query('SELECT * FROM bodies WHERE id=$1 FOR UPDATE', [ship.hover_body_id]);
+  const { rows: [world] } = await c.query('SELECT * FROM bodies WHERE id=$1 FOR UPDATE', [port]);
   if (!world?.owner_id || await worldMode(c,world.id)!=='active' || world.owner_id === ship.owner_id || survivalOverdue(ship,nowMs)) return 0;
   const admitted = await canUseTrade(c, world.id, ship.owner_id);
   const refusals: Record<string, { at: string; detail: RefusalDetail }> = {};
@@ -120,7 +136,9 @@ export async function runAutoTrade(c: pg.PoolClient, ship: Row, nowMs: number): 
       }
       const attempt = await tryExchange(c, async () => {
         const tender = withFuel ? await unattendedTender(c, {
-          get: rule.resource, gotT: leg.gotT, reserveT: await restingReserve(c, ship, nowMs),
+          get: rule.resource, gotT: leg.gotT,
+          reserveT: Math.max(await restingReserve(c, ship, nowMs), ship.line_course?.held
+            ? lineFuelFloor(ship.line_course, nowMs, Math.max(0, -Number(ship.fuel_rate_u_per_day))) : 0),
         }) : {};
         await deliverSwap(c, world, { ...ship }, [leg], nowMs, target === 'cargo' ? 'cargo' : 'stores', true, tender);
         if (target === 'tank') {
@@ -160,10 +178,11 @@ export async function scheduleAutoTradeCheck(
     `DELETE FROM events WHERE processed_at IS NULL
        AND kind='auto_trade_check' AND payload->>'shipId'=$1`, [ship.id],
   );
-  if (ship.status !== 'hovering' || !ship.hover_body_id) return;
+  const port = await tradingPort(client, ship);
+  if (!port) return;
   const rules: AutoTradeRule[] = ship.auto_trade ?? [];
   if (!rules.length || (await client.query('SELECT 1 FROM ship_programmes WHERE ship_id=$1',[ship.id])).rowCount) return;
-  const { rows: [world] } = await client.query('SELECT owner_id FROM bodies WHERE id=$1', [ship.hover_body_id]);
+  const { rows: [world] } = await client.query('SELECT owner_id FROM bodies WHERE id=$1', [port]);
   if (!world?.owner_id || world.owner_id === ship.owner_id) return;
   const crew = await readCrew(client, ship.id);
   let earliest = Infinity;
