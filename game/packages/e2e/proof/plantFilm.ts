@@ -119,6 +119,9 @@ async function visit(page: Page, capture: () => Promise<Recording>, folder: stri
     await expect(panel).toBeVisible();
   };
   const closePanel = async () => {
+    // A card of the tray under the pointer opens, and Escape closes it first.
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(650);
     await page.keyboard.press('Escape');
     await expect(panel).toHaveCount(0);
   };
