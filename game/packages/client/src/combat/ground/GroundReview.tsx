@@ -13,6 +13,7 @@ import { landingRisk } from '../descent';
 import type { Carrier, Home } from './model';
 import { actionOf, reviewCheck, type Pending } from './orders';
 import { Facts, Roll, ShipInfo, useGroundText } from './Readings';
+import { digitsApart } from './model';
 import { Priority, useSiteNames } from './Sites';
 
 function Good({ resource }: { resource:ResourceId }) {
@@ -22,7 +23,7 @@ function Good({ resource }: { resource:ResourceId }) {
 }
 
 /** A sparse rate bundle omits a resource with no flow. Only show differences.
- * Keep enough precision to see a change smaller than one kilogram. */
+ * The kilogram is enough, unless the change is smaller. */
 function Departure({ receipt:r, home }: { receipt:PartyReview; home:Home }) {
   const { lang,t,count } = useGroundText();
   const site = useSiteNames(home.contacts);
@@ -30,7 +31,8 @@ function Departure({ receipt:r, home }: { receipt:PartyReview; home:Home }) {
   const resources = [...new Set([...Object.keys(r.before),...Object.keys(r.after)])] as ResourceId[];
   const changes = resources.filter(k => (r.before[k] ?? 0) !== (r.after[k] ?? 0));
   const figure = new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-US',{maximumSignificantDigits:9});
-  const tons = (value:number) => (value>0?'+':'') + figure.format(value) + ' T';
+  const tons = (value:number,digits:number) => (value>0?'+':'') +
+    value.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US',{maximumFractionDigits:digits}) + ' T';
   const destination = r.draft.kind === 'load' ? r.draft.operationId : undefined;
   return <>
     <Facts pairs={[[t.containers,r.containers],[t.lessons,count(r.pupilsLost)],
@@ -45,10 +47,13 @@ function Departure({ receipt:r, home }: { receipt:PartyReview; home:Home }) {
       {!changes.length ? <p>{t.unchanged}</p> :
         <table className="gd-table"><thead><tr>
           <th scope="col">{t.resource}</th><th scope="col">{t.before}</th><th scope="col">{t.after}</th>
-        </tr></thead><tbody>{changes.map(k => <tr key={k}>
-          <th scope="row"><Good resource={k}/></th>
-          <td>{tons(r.before[k] ?? 0)}</td><td>{tons(r.after[k] ?? 0)}</td>
-        </tr>)}</tbody></table>}
+        </tr></thead><tbody>{changes.map(k => {
+          const before = r.before[k] ?? 0, after = r.after[k] ?? 0, digits = digitsApart(before,after);
+          return <tr key={k}>
+            <th scope="row"><Good resource={k}/></th>
+            <td>{tons(before,digits)}</td><td>{tons(after,digits)}</td>
+          </tr>;
+        })}</tbody></table>}
     </section>
     <section className="hw-block">
       <h3>{t.daily}</h3>

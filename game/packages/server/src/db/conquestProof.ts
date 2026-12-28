@@ -199,7 +199,8 @@ async function armBattalion(
     detail: () => planetDetail(pool, guest.playerId, guest.spawn.starterPlanetId, clock.nowMs),
   };
   const story = new Settlement(pool, host, 'combat', end - days(CAMPAIGN_DAYS), 'Velix',
-    raised(careers.combat.facilities, desk ? {...MEDIUM_BERTH,telescope:3} : MEDIUM_BERTH));
+    raised(careers.combat.facilities, desk ? {...MEDIUM_BERTH,telescope:3} : MEDIUM_BERTH),
+    desk ? groundDeskCourse.harvest : {});
   await story.mark('registered');
   await story.start();
   // Set aside the extra silicon and carbon before closing the mines.

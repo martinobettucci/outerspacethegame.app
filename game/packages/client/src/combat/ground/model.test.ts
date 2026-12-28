@@ -2,7 +2,7 @@
 /** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import { describe, expect, it } from 'vitest';
 import { BPS_BASE, emptyParty, GROUND, LANDING_SEATS, tradeCounts, type GroundReading } from '@atg/shared';
-import { callEntry, controlText, editOrder, issueOrder, loadProblem, moveSite, parseCall, reuse, toggleSite,
+import { digitsApart, callEntry, controlText, editOrder, issueOrder, loadProblem, moveSite, parseCall, reuse, toggleSite,
   type Home } from './model';
 
 const call = tradeCounts({ soldier: 10 }, LANDING_SEATS.s);
@@ -82,4 +82,10 @@ describe('The private entry at the ground desk', () => {
     expect(controlText(GROUND.threshold,'en')).toBe('51%');
     expect(controlText(BPS_BASE,'en')).toBe('100%');
   });
+});
+
+it('a daily output reads to the kilogram, or further when the change is smaller', () => {
+  expect(digitsApart(-1.55931536,-1.52571536)).toBe(3);
+  expect(digitsApart(-0.00686325,-0.00661325)).toBe(4);
+  expect(digitsApart(0,1e-12)).toBe(9);
 });

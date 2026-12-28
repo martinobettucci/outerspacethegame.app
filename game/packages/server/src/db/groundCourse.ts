@@ -29,10 +29,13 @@ export const groundDrill = tradeCounts({ soldier: 16, engineer: 3, medic: 2 }, L
 /** The longer visit starts at the port. The pilot takes the first party
  * aboard on the bridge. The second ship goes ahead with unassigned relief.
  * The yard draws a quarter tank for each, then refuels the first from
- * what remains after the M. At each meeting the transfer stops at full. */
+ * what remains after the M. At each meeting the transfer stops at full.
+ * The harvest feeds the colony past the preparation, however long that
+ * takes on a busy machine: a game day lasts 72 seconds at this speed. */
 export const groundDeskCourse: {
-  reserve:ResourceBundle; first:TradeTargets; relief:TradeTargets; units:[number,number];
+  harvest:ResourceBundle; reserve:ResourceBundle; first:TradeTargets; relief:TradeTargets; units:[number,number];
 } = {
+  harvest:{food_3:300},
   reserve:{...groundReserve,steel_l:125,silicon:45,fuel_cells:10},
   first:tradeCounts({soldier:12}, LANDING_SEATS.s),
   relief:tradeCounts({soldier:4}, LANDING_SEATS.s),

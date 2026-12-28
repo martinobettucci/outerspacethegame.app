@@ -154,6 +154,8 @@ export async function takeGround(pool: pg.Pool, clock: IndustryHost, host: Indus
           TRADES.some(k => home.available[k] < first[k])) throw Error('No first party ready at Velix.');
       const contacts = await surveyed(c,playerId,target,rysh,false,host.nowMs);
       if (contacts.length < 2) throw Error('The Velix telescope cannot name two sites on Rysh.');
+      const meals = (await port.detail()).stock.food_3;
+      if (!meals || meals.amount + 14 * Math.min(0,meals.ratePerDay) < 0) throw Error('Velix needs two weeks of meals for the visit.');
     } finally { c.release(); }
     await moveShip(pool,playerId,actorId,{bodyId:target},at(host));
     await moveShip(pool,playerId,reliefId,{bodyId:target},at(host));

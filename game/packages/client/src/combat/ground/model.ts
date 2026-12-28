@@ -109,3 +109,10 @@ export function issueOrder(subject: Subject, entry: Entry): Proposal | undefined
     ? { action:'defend', operationId:subject.id, version, instructions:next }
     : { action:'standing', bodyId:subject.bodyId, version, instructions:next };
 }
+
+/** Decimals of a tonne that keep two readings apart, from the kilogram. */
+export function digitsApart(before: number, after: number) {
+  let digits = 3;
+  while (digits < 9 && before.toFixed(digits) === after.toFixed(digits)) digits++;
+  return digits;
+}
