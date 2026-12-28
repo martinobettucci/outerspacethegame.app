@@ -2,6 +2,8 @@
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
+/** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /** A fresh conquest posts career, at real speed, for each of the six views.
  * Rysh keeps three large depots. The first has a keeper. */
 import { ALL_RESOURCE_IDS } from '@atg/shared';
@@ -108,7 +110,7 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
     await b.shot('02-at-rest');
     await close(room);
     await useKey(shift.locator('summary'));
-    const target = shift.locator('footer button').first();
+    const target = shift.locator('.crew-slider__best');
     await expect(target).toBeEnabled();
     await useKey(target);
     await expect(staff).not.toHaveValue('0');

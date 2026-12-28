@@ -8,9 +8,12 @@
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
+/** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /** Each title starts on its own seeded proof database with waterMoves.sql.
  * The clock runs at normal speed. The only orders are made on screen. */
 import { test, expect as assertion, type Page } from '@playwright/test';
+import { crewSliderWords } from '../../client/src/i18n/crewSlider';
 import { waterParts, waterPlant } from '../../client/src/i18n/waterPlant';
 import { button } from './channelSteps';
 import { places, type Gauge } from './earGauge';
@@ -116,7 +119,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const audible = (reading: Gauge) => reading.loops.some(voice => voice.id === last && voice.gain > 0);
       expect(audible(await hear('07-before-stop'))).toBe(true);
       await open(3);
-      const crew = panel.getByRole('slider', { name: words.crew });
+      const crew = panel.getByRole('slider', { name: new RegExp('^' + crewSliderWords[lang].name) });
       const rate = panel.getByRole('slider', { name: fr ? 'Régime' : 'Run at', exact: true });
       const apply = button(panel, fr ? 'Appliquer' : 'Apply');
       const original = Number(await crew.inputValue());

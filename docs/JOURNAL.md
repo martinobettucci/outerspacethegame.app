@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.191 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
@@ -13074,3 +13075,28 @@ level 1 fails with the same 1.2 cm. The three stops of the reader are 10 cm
 nearer the middle of the aisle, 1.95 m, and the check passes at its default
 length and at ten minutes a case. Moving the slate in the hand was set aside:
 the same gesture serves every room. No tolerance changed.
+
+## 2026-12-28 — One slider for the workforce (O5.43)
+
+The crew of a building was set three ways: a typed field on an industry, a
+second slider with the same number on the water plant alone, and a field, a
+slider, a rule sentence and a key on a service. The best crew was given in four
+different sentences. `CrewSlider` replaces them all; the best crew is a mark on
+its track (DESIGN_SYSTEM_APP §14.191).
+
+Settled here:
+
+- Slider first, number second, in the order of the keyboard as on screen. The
+  inside of a building still opens on the number.
+- Both ends are written under the track (DESIGN_SYSTEM §6.9 bis). The upper end
+  is left out when the mark stands on it, so that one number is not written
+  twice.
+- The key reads « Fit L of N » and moves to the end of the track when too few
+  people are free. It never sends the order: the panel already has one order
+  key.
+- A service shows no count of idle hands while another building shares the
+  service or Forged are on standby, as before.
+- The range control of the game took a finger sideways only. It now lets a
+  vertical drag scroll the panel when the finger starts off the grip.
+
+The backlog had no unit O5.43: this change adds it.

@@ -2,6 +2,8 @@
 /** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/BACKLOG.md#O5-26 | docs/COMBAT.md §30 | docs/DESIGN_SYSTEM_APP.md §§14.152–14.153 | docs/MANUAL_PLAN.md §§10.130/10.132 */
 /** @verifies docs/BACKLOG.md#O4-25 | docs/BACKLOG.md#O5-26 | docs/COMBAT.md §30 | docs/DESIGN_GUIDE.md §§3.4.1/10.1.1 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §§14.152–14.153 | docs/MANUAL_PLAN.md §§10.130/10.132 */
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
+/** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /**
  * From the home page, with the mouse, the wheel and the keyboard only, or a
  * finger on a phone.
@@ -149,14 +151,16 @@ async function readBattery(browser: Browser, info: TestInfo, view: string,
     const shift = panel.locator('.service-shift');
     await reveal(page, shift.locator('summary'));
     await press(shift.locator('summary'));
-    const rule = shift.locator('.service-rule');
-    await expect(rule).toContainText(say('Full service from', 'Plein service à partir de'));
+    // O5.43: the best crew is the mark of the slider and the word of its key.
+    await expect(shift.locator('.crew-slider__mark')).toBeVisible();
+    await expect(shift.locator('.crew-slider__best')).toHaveText(say(/^(Best crew|Fit)/, /^(Meilleure équipe|Ajuster)/));
+    const rule = shift.locator('.crew-slider__note').last();
     const field = shift.getByRole('spinbutton');
     await reveal(page, field);
     await press(field);
     await page.keyboard.press('Control+a');
     await page.keyboard.type('20');
-    await expect(rule.locator('strong')).toContainText(say('add nothing here', 'sans effet ici'));
+    await expect(rule).toContainText(say('add nothing here', 'n’apportent rien ici'));
     await reveal(page, rule);
     await shot('telescope-staff');
   }

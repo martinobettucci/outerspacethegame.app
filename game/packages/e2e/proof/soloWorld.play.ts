@@ -8,6 +8,8 @@
 /** @verifies docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 /** @spec docs/BACKLOG.md §P0.4 | docs/BACKLOG.md#O6-30 | docs/MVP.md §§1–10 | docs/GAME_BOOK.md §§3–4, 9–11, 19 | docs/DESIGN_GUIDE.md §§2.2, 3.2-v2, 3.3–3.4, 5–6 | docs/DESIGN_SYSTEM_APP.md §8/14.30 | docs/MANUAL_PLAN.md §§6, 10.4, 10.8 */
 /** @verifies docs/BACKLOG.md §P0.4 | docs/BACKLOG.md#O6-30 | docs/MVP.md §§1–10 | docs/GAME_BOOK.md §§3–4, 9–11, 19 | docs/DESIGN_GUIDE.md §§2.2, 3.2-v2, 3.3–3.4, 5–6 | docs/DESIGN_SYSTEM_APP.md §8/14.30 | docs/MANUAL_PLAN.md §§6, 10.4, 10.8 */
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
+/** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 import { expect as check, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { confirmUnlock } from './confirmUnlock';
 
@@ -293,8 +295,8 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   // 6. An excessive shift is explained in place, then corrected.
   await inspect(2);
   await hand.type(crew, '999');
-  await expect(station.getByRole('alert')).toHaveText(/Choose up to (0|\d[\d,]*k) whole workers\./);
-  await expect(crew).toHaveAccessibleDescription(/Choose up to (0|\d[\d,]*k) whole workers\./);
+  await expect(station.getByRole('alert')).toHaveText(/Choose a whole number up to (0|\d[\d,]*k)\./);
+  await expect(crew).toHaveAccessibleDescription(/Choose a whole number up to (0|\d[\d,]*k)\./);
   await expect(apply).toBeDisabled();
   // Field, reason and key read together, on the small window too (O1.50).
   await expect(apply).toBeInViewport({ ratio: 1 });

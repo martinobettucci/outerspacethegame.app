@@ -148,12 +148,11 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     expect(screen!.orders()).toHaveLength(0);
   });
 
-  it('shows the last worker leaving on every line before Apply and separates the example', async () => {
+  it('shows the last worker leaving on every line before Apply', async () => {
     const planet = world(GENERIC_MINE.recipe);
     screen = await mountScreen(<ShiftForecast shift={planet.shift!} idle={[]} buildingId="site"
-      order={{ workforce: 0, runPct: 100 }} optimal={175} limit={1000} />, undefined, lang);
+      order={{ workforce: 0, runPct: 100 }} limit={1000} />, undefined, lang);
     expect(text('.shift-forecast__why')).toContain(noTeam[lang].stop);
-    expect(text('.shift-forecast__example')).toContain(formatPeople(lang, 175));
     const forecast = screen.all('.shift-forecast tbody tr');
     expect(forecast).toHaveLength(BASIC_RESOURCES.length);
     for (const row of forecast) expect(Array.from(row.children).slice(1).map(cell => cell.textContent)).toEqual(['2', '0', '−2']);

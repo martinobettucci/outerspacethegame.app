@@ -11,7 +11,6 @@ export const noTeam = {
     away: 'Wait for class to end or supply water and fuel cells to wake the Forged.',
     index: 'Open the building to check its team and assign workers.',
     relief: 'Bring supplies before the reserve runs out.',
-    example: (hands: string) => `With a team of ${hands} at full speed`,
   },
   fr: {
     edit: 'Régler l’équipe',
@@ -21,7 +20,6 @@ export const noTeam = {
     away: 'Attendez la fin du cours ou livrez de l’eau et des piles pour réveiller les Forgés.',
     index: 'Ouvrez le bâtiment pour vérifier son équipe et affecter du personnel.',
     relief: 'Livrez des provisions avant l’épuisement de la réserve.',
-    example: (hands: string) => `Avec une équipe de ${hands} à plein régime`,
   },
 } as const;
 

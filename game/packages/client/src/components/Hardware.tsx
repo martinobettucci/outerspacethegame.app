@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import {
   type CSSProperties, type InputHTMLAttributes, type PointerEvent,
@@ -92,17 +93,36 @@ type Props = {
   id?:string;
   describedBy?:string;
   onBlur?:()=>void;
+  /** A tick on a horizontal track, as a share of its length. */
+  mark?: number;
+  /** A finger that starts beside the grip leaves the page its vertical
+   * scroll. A tap or a sideways drag still sets the value (§14.191). */
+  pans?: boolean;
 };
+
+/** How far a finger may move and still count as a tap. */
+const TAP_PX = 8;
 
 /** A real range input owns focus and keyboard navigation. Direct manipulation
  * uses pointer capture so a fine adjustment can finish outside the panel. */
-export function Analog({ kind, min=0, max=100, step=1, value, disabled, onValue, name, formatted, testId, id, describedBy, onBlur }: Props) {
+export function Analog({ kind, min=0, max=100, step=1, value, disabled, onValue, name, formatted, testId, id, describedBy, onBlur, mark, pans }: Props) {
   const grip = useRef<Travel|null>(null);
   const range = useRef<HTMLInputElement>(null);
+  /** A finger beside the grip that has neither tapped nor gone sideways yet. */
+  const waiting = useRef<{id:number; x:number; y:number}|null>(null);
+  /** While it lasts, the browser's own reading of that finger is refused. */
+  const scrolling = useRef(false);
   const dial = kind==='rotary';
   const vertical = kind==='vertical';
   const span = max-min;
   const fraction = Math.min(1,Math.max(0,(value-min)/(span||1)));
+  const place = useRef(fraction);
+  place.current = fraction;
+  /** The 44 px grip travels 16 px inside each end of a horizontal track. */
+  function onGrip(input: HTMLInputElement, x: number) {
+    const box = input.getBoundingClientRect();
+    return Math.abs(x - box.left - 16 - (box.width-32)*place.current) <= 22;
+  }
   function adjust(v:number) {
     if(v===value) return;
     onValue(v);
@@ -123,6 +143,10 @@ export function Analog({ kind, min=0, max=100, step=1, value, disabled, onValue,
   }
   function pointerDown(e:PointerEvent<HTMLInputElement>) {
     if (disabled || e.button !== 0 || !e.isPrimary || grip.current) return;
+    if (pans && e.pointerType === 'touch' && !onGrip(e.currentTarget, e.clientX)) {
+      waiting.current = {id:e.pointerId, x:e.clientX, y:e.clientY};
+      return;
+    }
     e.preventDefault();
     e.stopPropagation();
     e.currentTarget.focus({preventScroll:true});
@@ -138,7 +162,38 @@ export function Analog({ kind, min=0, max=100, step=1, value, disabled, onValue,
     }
     grip.current={id:e.pointerId,x,y,angle,current:initial};
   }
+  /** The finger beside the grip has gone sideways: it now holds the value. */
+  function take(e:PointerEvent<HTMLInputElement>) {
+    const w=waiting.current!;
+    const dx=Math.abs(e.clientX-w.x), dy=Math.abs(e.clientY-w.y);
+    if (Math.max(dx,dy) <= TAP_PX) return;
+    waiting.current=null;
+    if (dy >= dx) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.focus({preventScroll:true});
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const {angle,x,y,length}=coordinates(e);
+    grip.current={id:e.pointerId,x,y,angle,current:commit(.5+x/length)};
+  }
+  function pointerUp(e:PointerEvent<HTMLInputElement>) {
+    const w=waiting.current;
+    if (w?.id===e.pointerId) {
+      waiting.current=null;
+      if (!disabled && Math.max(Math.abs(e.clientX-w.x), Math.abs(e.clientY-w.y)) <= TAP_PX) {
+        const {x,length}=coordinates(e);
+        e.currentTarget.focus({preventScroll:true});
+        commit(.5+x/length);
+      }
+    }
+    release(e);
+  }
+  function pointerCancel(e:PointerEvent<HTMLInputElement>) {
+    if (waiting.current?.id===e.pointerId) waiting.current=null;
+    release(e);
+  }
   function pointerMove(e:PointerEvent<HTMLInputElement>){
+    if (waiting.current?.id===e.pointerId) { take(e); return; }
     const g=grip.current;
     if (disabled || !g || g.id!==e.pointerId) return;
     e.preventDefault();
@@ -160,10 +215,20 @@ export function Analog({ kind, min=0, max=100, step=1, value, disabled, onValue,
   // and overrides the travel read above. React listens passively, so refuse here.
   useEffect(()=>{
     const input=range.current!;
-    const hold=(e:TouchEvent)=>e.preventDefault();
+    const hold=(e:TouchEvent)=>{
+      if (pans && !onGrip(input, e.touches[0]!.clientX)) scrolling.current=true;
+      else e.preventDefault();
+    };
+    const lift=()=>{ scrolling.current=false; };
     input.addEventListener('touchstart',hold,{passive:false});
-    return ()=>input.removeEventListener('touchstart',hold);
-  },[]);
+    input.addEventListener('touchend',lift);
+    input.addEventListener('touchcancel',lift);
+    return ()=>{
+      input.removeEventListener('touchstart',hold);
+      input.removeEventListener('touchend',lift);
+      input.removeEventListener('touchcancel',lift);
+    };
+  },[pans]);
   const style = {
     '--travel':fraction,
     '--hw-angle':(fraction-.5)*270+'deg',
@@ -173,11 +238,12 @@ export function Analog({ kind, min=0, max=100, step=1, value, disabled, onValue,
       <input ref={range} type="range" min={min} max={max} value={value} step={step} disabled={disabled}
         id={id} aria-describedby={describedBy} onBlur={onBlur} data-testid={testId} aria-label={name} aria-valuetext={formatted}
         aria-orientation={vertical?'vertical':'horizontal'}
-        onChange={e=>adjust(Number(e.target.value))}
+        onChange={e=>{ if (!scrolling.current) adjust(Number(e.target.value)); }}
         onPointerDown={pointerDown} onPointerMove={pointerMove}
-        onLostPointerCapture={release} onPointerCancel={release} onPointerUp={release}
+        onLostPointerCapture={release} onPointerCancel={pointerCancel} onPointerUp={pointerUp}
         onDragStart={e=>e.preventDefault()} />
       {!dial && <span className="hw-slot" aria-hidden="true"/>}
+      {mark !== undefined && <span className="hw-mark" aria-hidden="true" style={{'--at':mark} as CSSProperties}/>}
       <span className="hw-grip" aria-hidden="true">
         <HardwarePart kind={dial?'rotary':'fader'} value={fraction}/>
       </span>

@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** What a team makes and uses now, beside what Apply will give. The figures are
  * the rule of the server (`shared/src/shiftRule.ts`), run on the order shown. */
@@ -11,8 +12,7 @@ import {
 import { routeValue } from '../i18n/issuedNames';
 import { useLanguage } from '../i18n/session';
 import { resourceName, type Language } from '../i18n/terms';
-import { formatPeople } from '../i18n/displayUnits';
-import { noTeam, teamAdvice } from '../i18n/noTeam';
+import { teamAdvice } from '../i18n/noTeam';
 import { forecastCopy } from './forecastCopy';
 import './shiftForecast.css';
 
@@ -27,8 +27,7 @@ export interface ShiftForecastProps {
   order: Order;
   /** Also used by the marker on the curve. */
   preview?: RatesResult;
-  /** The best team of this building, and how many people can be posted to it. */
-  optimal?: number;
+  /** How many people can be posted to this building. */
   limit?: number;
   limitWords?: (key: string) => string;
 }
@@ -55,7 +54,7 @@ export function previewShift(shift: ShiftInput, buildingId: string, order: Order
     posts: input.posts.map(p => p.buildingId === buildingId ? { ...p, staffedDays: Infinity } : p) }).rates;
 }
 
-export function ShiftForecast({ shift, idle, buildingId, order, preview, optimal, limit, limitWords }: ShiftForecastProps) {
+export function ShiftForecast({ shift, idle, buildingId, order, preview, limit, limitWords }: ShiftForecastProps) {
   const lang = useLanguage();
   const copy = forecastCopy[lang];
   const post = shift?.posts.find((p) => p.buildingId === buildingId);
@@ -70,12 +69,6 @@ export function ShiftForecast({ shift, idle, buildingId, order, preview, optimal
   const paused = order.runPct === 0 && !post?.runPct && !empty;
   const standing = !post || paused;
   const shown = paused ? { ...order, runPct: 100 } : order;
-  // A recovery example must never replace the zero on the actual order.
-  const best = Math.min(optimal ?? 0, limit ?? Infinity);
-  const example = empty && best > 0
-    ? [...goods(run({ workforce: best, runPct: 100 }), buildingId).values()].filter(g => g.made && g.tPerDay > 0)
-    : [];
-
   const now = goods(settleShift(shift).rates, buildingId);
   const rates = paused ? run(shown) : draft;
   const next = goods(rates, buildingId);
@@ -118,10 +111,6 @@ export function ShiftForecast({ shift, idle, buildingId, order, preview, optimal
           </tbody>
         </table>
       )}
-      {example.length > 0 && <p className="shift-forecast__example">
-        {noTeam[lang].example(formatPeople(lang, best))} · {example.map(g =>
-          resourceName(lang, g.resource) + ' ' + figure(g.tPerDay, lang)).join(', ')}
-      </p>}
       {!empty && limiting && limiting !== 'ok' && limitWords && (
         <p className="shift-forecast__limit">{copy.limit} {limitWords(limiting)}</p>
       )}

@@ -33,7 +33,10 @@ describe('the reading of a building without a recipe', () => {
       expect(html, key).not.toContain('undefined');
       if (none) { expect(html).toContain('data-idle'); continue; }
       expect(html, key).toMatch(/50 ?%/);
-      expect(html, key).toMatch(/11[^<]*\/ 22/);
+      // The crew stands once, on the staff setting; sleepers add what it cannot tell.
+      expect(html, key).not.toMatch(/11[^<]*\/ 22/);
+      const base = site(key, 0.5);
+      expect(read({ ...base, service: { ...base.service!, standby: 2 } }, lang), key).toMatch(/11[^<]*\/ 22/);
       expect(html, key).toContain('data-short="true"');
       titles.add(html.match(/<strong>(.*?)<\/strong>/)![1]!);
     }
@@ -69,7 +72,8 @@ describe('the reading of a building without a recipe', () => {
     const service = { rate: 0.996, present: 6.94, needed: 7, standby: 0, lacks: [] };
     const html = read(site('telescope', null, { service, workforce: 7 }));
     expect(html).toMatch(/99 ?%/);
-    expect(html).toMatch(/6\.9[^<]*\/ 7/);
+    // The staff setting gives the crew: the reading does not repeat it.
+    expect(html).not.toContain('Crew at work');
     expect(html).toContain('data-short="false"');
     expect(html).toContain('Everyone is at work. A team on its first day counts for a little less.');
     expect(read(site('telescope', null, { service, workforce: 6 }))).toContain('data-short="true"');

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
+/** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 */
 import { readFileSync } from 'node:fs';
@@ -123,9 +125,9 @@ describe('a control of the hall', () => {
       expect(showDesk({ querySelector: () => null } as unknown as HTMLElement, desk)).toBe(false);
     } finally { vi.unstubAllGlobals(); }
     expect(control.focus).toHaveBeenCalledWith({ preventScroll: true });
-    // The panel really marks this control.
+    // The panel really marks this control; the crew is marked through its slider.
     const panel = readFileSync(new URL('../components/BuildingPanel.tsx', import.meta.url), 'utf8');
     expect(asked[0]).toContain(`[data-room-desk=${desk}]`);
-    expect(panel).toContain(`data-room-desk="${desk}"`);
+    expect(panel).toContain(desk === 'shift' ? 'room="shift"' : `data-room-desk="${desk}"`);
   });
 });

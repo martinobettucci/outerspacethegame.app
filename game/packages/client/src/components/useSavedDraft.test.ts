@@ -2,7 +2,7 @@ import { shiftCommand } from './useSavedDraft';
 /** @verifies docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 /** @verifies docs/BACKLOG.md#O6-30 | docs/MVP.md §7/8 | docs/DESIGN_GUIDE.md §3.2-v2 g | docs/GAME_BOOK.md §9/§10 */
 import { describe, expect, it } from 'vitest';
-import { shiftBudget } from './ServiceShift';
+import { shiftBudget } from './CrewSlider';
 import { followSaved } from './useSavedDraft';
 
 describe('a setting whose saved value moves while its form is open', () => {

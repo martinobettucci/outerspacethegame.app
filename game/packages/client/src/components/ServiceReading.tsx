@@ -56,8 +56,9 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
       <dl>
         <dt>{legends.servicePaceLabel}</dt>
         <dd data-low={short}>{formatMetric(lang, Math.floor(rate * 100 + 1e-6), '%', 0)}</dd>
-        <dt>{legends.crewPresent}</dt>
-        <dd>{formatPeople(lang, Math.floor(present * 10 + 1e-6) / 10, 1)} / {formatPeople(lang, needed)}</dd>
+        {/* The staff setting below gives the crew and the best one: only sleepers or a second building tell more. */}
+        {(asleep > 0 || standing > 1) && <><dt>{legends.crewPresent}</dt>
+          <dd>{formatPeople(lang, Math.floor(present * 10 + 1e-6) / 10, 1)} / {formatPeople(lang, needed)}</dd></>}
         {rows.map(([label, value]) => [<dt key={label}>{label}</dt>, <dd key={label + '='}>{value}</dd>])}
       </dl>
       {effect === 'births' && world?.ageForecast && <BirthSplit lang={lang} movements={world.ageForecast.movements} />}
