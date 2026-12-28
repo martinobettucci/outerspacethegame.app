@@ -43,7 +43,7 @@ import {
 import { utilitySignals } from '../surfaceSignals';
 import { dayShare } from '../sky/skyLook';
 import { studySky } from '../architecture/skyDrive';
-import { CALM_MS, skyNow } from '../sky/skyClock';
+import { CALM_MS } from '../sky/skyClock';
 import { lightWeather } from '../sky/wind';
 import { portService } from '../workingPorts';
 import { workSky } from './workSky';
