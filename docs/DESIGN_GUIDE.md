@@ -1235,6 +1235,20 @@ Same role and same level outputs as the solar field: 0.25, 0.35 and 0.42 cells a
 
 ---
 
+### 6.4 Artificial land and foreign schemas (O5.40)
+
+Not coded yet. Decided with the owner on 2026-12-28 (OWNER_DIRECTIVES).
+
+**The structure.** Artificial land is always in the DNA. It stands on the shore, outside the plots, one per world. Each level adds one plot beside the main land, joined by a small bridge. A small world stops at level 1, a medium one at level 2, a large one at level 3. Its price is late game: heavy steel, fuel cells and gold, several game days per plot, with people and energy [TUNE]. It then draws energy for good [TUNE].
+
+**The plots.** They hold ordinary buildings, never a crystal extractor or a mine, which need natural ground. Poison worlds and artificial worlds cannot have them. When energy runs out, the buildings on them stop, with lights out. Nothing is lost and they start again with the power. The structure cannot be dismantled or lose a level while a building stands on the plot concerned. Dismantling returns half of the materials spent. A conquered world passes with its land.
+
+**Foreign schemas.** Any world can read any schema, where the import was refused when its DNA lacked the design. A design the DNA lacks is then built only on an artificial plot. A design the DNA holds keeps its rules and can stand on either ground. The technologies that come before a design remain required. When the world lacks those too, their own schemas can be read, without building them. A design that needs no plot, or needs natural ground, stays refused where the DNA lacks it.
+
+**Level.** A schema carries the level limit of the world that printed it, and a foreign design never rises above it. The market, the stock and the hold show that level. A better schema of the same design raises the limit. Schemas printed before this rule take the limit of the world that printed them, or level 1 when it is unknown.
+
+**Said to the player.** Before a purchase or a reading, the screen says that the design can only be built on artificial land here, and how many of those plots are free.
+
 ## 7. Resources & carriage
 
 Master list per GAMEBOOK §24. Carriage:
