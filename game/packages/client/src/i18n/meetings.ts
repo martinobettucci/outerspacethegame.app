@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 import { MEETING_SHIPS, MEETING_LIMIT, MIN_FLIGHT_PC, type MeetingDecision } from '@atg/shared';
 import { routeValue } from './issuedNames';
+import { attackWords } from './meetingAttack';
 
 const english = {
   meeting: 'Deep space meeting', appointments: 'Meetings', none: 'No meetings scheduled.',
@@ -39,7 +41,7 @@ const english = {
   atHome: 'The commander returns on its own when the meeting ends. You can also turn home now.',
   records: {
     propose: 'Proposal', counter: 'New terms', accept: 'Agreed', decline: 'Declined', withdraw: 'Called off',
-    return: 'Return ordered', expire: 'Time up', end: 'Meeting ended',
+    return: 'Return ordered', expire: 'Time up', end: 'Meeting ended', attack: attackWords.en.record,
   } satisfies Record<MeetingDecision, string>,
 };
 
@@ -80,7 +82,7 @@ const french: typeof english = {
   atHome: 'Le commandant rentre seul à la fin du rendez-vous. Vous pouvez aussi repartir dès maintenant.',
   records: {
     propose: 'Proposition', counter: 'Nouvelles conditions', accept: 'Accord', decline: 'Refus', withdraw: 'Annulation',
-    return: 'Ordre de retour', expire: 'Délai écoulé', end: 'Fin du rendez-vous',
+    return: 'Ordre de retour', expire: 'Délai écoulé', end: 'Fin du rendez-vous', attack: attackWords.fr.record,
   },
 };
 

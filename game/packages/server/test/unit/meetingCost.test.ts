@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/DAT.md §14.189 */
+/** @verifies docs/BACKLOG.md#O3-17 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/DAT.md §14.186 */
 /** @verifies docs/BACKLOG.md#O3-16 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
@@ -44,6 +46,8 @@ function crowd(count: number, live: number, size: number) {
       const pair = pairs[index.get(values[0]!) ?? -1];
       return result(pair ? [{ ...pair.m, partner: 'Friend' }] : []);
     }
+    // The first shield of the reader. None of these accounts is new.
+    if (sql.includes('starter_primary')) return result([]);
     const i = Number(values?.[0]?.split('-')[1]);
     const entry = pairs[i];
     if (/^(BEGIN|COMMIT|ROLLBACK)/.test(sql) || sql.includes('FROM hostilities')) return result([]);
@@ -93,7 +97,7 @@ it('reads 500 calendars and both sides of 200 live meetings with one set of hull
   expect(totals).toMatchObject({ cards: 400, list: 500, ships: 400, berths: 3200 });
   // The two sides say who sits at the table: no more statements. Only the absent captain is called.
   expect(totals).toMatchObject({ called: 200 });
-  expect(totals.card).toBeLessThanOrEqual(400 * 9);
+  expect(totals.card).toBeLessThanOrEqual(400 * 10);
   console.info('O3.15 in-memory calendars and cards', JSON.stringify({ ...totals, ms: +ms.toFixed(2) }));
   const full = await crowd(500, 200, MEETING_SHIPS)();
   expect(full.card).toBe(totals.card);

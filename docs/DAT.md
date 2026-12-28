@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
@@ -4498,3 +4499,55 @@ once, even when a head stays down. Each other source follows its own joint
 on Machines. The three hand tools use the room microphone of §14.181.
 The ambience of the artificial land reads `machine/platform`, apart from
 the orbital deck.
+
+## 14.189 — Attack at a meeting (O3.17)
+
+EXCHANGE §13.3 is the rule, COMBAT §31 the battle, SCHEMA §166 the storage.
+`services/meetingAttack.ts` reads and executes, `services/meetingBerths.ts`
+marks the berths. There is no second combat engine: the service calls
+`openBattle`, `joinAll` and `observers` of `combatOrders.ts`, and
+`closeMeeting` for the return of the commanders and of the waiting ships.
+
+**Request.** `GET /channels/:id/meetings/attack` gives the private reading:
+own ships, count opposite, end of a shield or of an alliance, and `review`.
+`POST /channels/:id/meetings` takes `{kind:'attack', id, revision, review}`.
+A captain outside the channel gets the refusal of the channel. Every refusal
+of the attack comes from the reading, so the screen has it before any key.
+
+**Signature.** A digest of the meeting, its revision, the attacker, the two
+consequences, the attacker's ships with their arms and berths, the berths
+opposite and the last exchange. A ship opposite without a berth joins the
+battle, and neither the reading nor a refusal reveals it.
+
+**Locks.** Timeline, two captains by id, meeting, worlds and hulls by id,
+table, then the battle. This is the order of §14.186, so an exchange and an
+attack never wait for each other in a circle. The hulls are read once to be
+locked and once more under the lock; only the second reading is compared with
+the signature. The transaction voids the table, closes the meeting, opens the
+battle, ends the shield and the alliance and writes the reports and the
+message. A restart finds all of it or nothing, and the ordinary event of the
+next round goes on with the battle.
+
+**Berths.** `takeBerths` marks the docked ships at the opening of the window
+and at each later arrival. The trigger `leave_berth` clears the mark when the
+ship moves, follows another ship or changes owner. `fighters`, the chart and
+the probes read the mark before the shield of the account.
+
+**Who knows.** `meetings.battle` and `messages.battle` are read only through
+the channel of the two captains. The report of the captain attacked holds the
+name, that of a third owner whose escort joins holds names of ships. News,
+market, scores, announcements, contacts and junk fields read neither column.
+`meetingAttack.test.ts` asks each of these routes as a third captain.
+
+**Client.** `diplomacy/MeetingAttack.tsx` holds the key, the confirmation,
+the plate and the slip of the conversation. The window polls every 2.5 s. An
+attack read there closes the table and any order begun before it.
+
+**Cost.** Opening a battle takes 61 statements, for 2 ships as for 64 on each
+side, counted by `test/unit/meetingAttack.test.ts` on a simulated database.
+The time on a real database is measured by the integration test and still has
+to be recorded.
+
+**Compromises.** The alert of a captain who is away is the battle report and
+the message, as for any attack: the game has no other one. Ships docked before
+migration 166 keep their shield until they dock again, since nobody was warned.

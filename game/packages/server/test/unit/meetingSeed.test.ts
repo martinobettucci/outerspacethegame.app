@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/DAT.md §14.189 */
+/** @verifies docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @verifies docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
@@ -68,4 +70,10 @@ it('brings two full holds of different goods, passengers with free seats opposit
   expect(Object.values(host.travellers!).reduce((a, b) => a + b)).toBeLessThan(HULLS.civil_s.pax!);
   expect(guest.travellers).toBeUndefined();
   for (const need of ['water', 'food_1', 'oxygen']) expect(guest.cargo[need]).toBeGreaterThan(0);
+});
+
+it('gives each captain one escort, under a name of its own', () => {
+  const names = Object.values(TABLE_LOTS).flatMap(lot => [lot.freighter, lot.ferry, lot.escort]);
+  expect(new Set(names).size).toBe(6);
+  expect(TABLE_LOTS.host.escort).not.toBe(TABLE_LOTS.guest.escort);
 });

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
@@ -41,6 +42,8 @@ const titles: readonly Reading[] = [
   [/^(.+) · one probe pad per planet$/u, (world) => `${world} · une seule rampe de sondes par planète`],
   named('Intercept', 'Interception'),
   named('Siege', 'Siège'),
+  exact('Attacked at the meeting', 'Attaque subie au rendez-vous'),
+  exact('Attack at the meeting', 'Attaque au rendez-vous'),
   named('Ground fire', 'Tir au sol'),
   [/^Volley (\d+)$/u, (n) => 'Salve ' + n],
   named('Disengaged', 'Repli'),
@@ -89,6 +92,8 @@ const details: readonly Reading[] = [
     `${capital(catalogue(site!.charAt(0).toLowerCase() + site!.slice(1)))} attend : ${goods!.split(', ').map(catalogue).join(', ')}.`],
   exact('The occupation continues.', 'L’occupation continue.'),
   [/^(.+) opened fire at (\d+\.\d+) pc\.$/u, (team, pc) => `Tir ouvert par ${team} à ${decimal(pc)} pc.`],
+  [/^(.+) attacked your fleet\.$/u, (captain) => `${captain} a attaqué votre flotte.`],
+  [/^You attacked the fleet of (.+)\.$/u, (captain) => `Vous avez attaqué la flotte de ${captain}.`],
   [/^(.+) committed to ground fire\.$/u, (team) => `Tir sur la surface engagé par ${team}.`],
   [/^([a-z -]+) opened fire on (.+)\.$/u, (unit, target) => `${capital(system(unit!))} · tir ouvert sur ${target}.`],
   [/^(\d+) hits? · (\d+\.\d+) HP of fire$/u, (n, hp) =>

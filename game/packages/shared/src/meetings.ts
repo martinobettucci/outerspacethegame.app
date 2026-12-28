@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 */
 import { GAME_DAY_SECONDS, UNIVERSE_SIZE_PC } from './constants.js';
@@ -89,7 +90,7 @@ export type MeetingOrder =
   | ({ kind: 'propose' } & MeetingDraft)
   | ({ kind: 'counter' } & MeetingDraft & MeetingStamp)
   | ({ kind: 'accept'; ships: string[] } & MeetingStamp)
-  | ({ kind: 'depart'; review: string } & MeetingStamp)
+  | ({ kind: 'depart' | 'attack'; review: string } & MeetingStamp)
   | ({ kind: 'decline' | 'withdraw' | 'return' } & MeetingStamp);
 export interface MeetingVessel { name: string; issuedName?: import('./ships.js').IssuedName }
 export interface MeetingRoster {
@@ -104,6 +105,27 @@ export interface MeetingReview {
   bills: ReturnType<typeof meetingTrip>['bills'];
   stops: number;
   review: string;
+  /** The account still has its first shield, which a docked ship loses. */
+  unshielded?: true;
+}
+/** What an attack would do, for the captain who thinks of it. Of the other
+ * fleet, only the docked count that both captains already read. */
+export interface AttackReading {
+  ships: (MeetingVessel & { id: string; armed: boolean; docked: boolean })[];
+  opposite: number;
+  /** The attack ends the first shield of the attacker's account. */
+  voids: boolean;
+  /** The attack ends the help between two members of one faction. */
+  ally: boolean;
+  review: string;
+}
+export interface MeetingAttack {
+  mine: boolean;
+  battle: string;
+  /** This captain still has a ship in the battle. */
+  open: boolean;
+  /** Arrival of the own commander, null once landed. */
+  home: number | null;
 }
 export interface MeetingPresence {
   mine: boolean;
@@ -112,7 +134,7 @@ export interface MeetingPresence {
   since: number;
   until: number;
 }
-export type MeetingDecision = 'propose' | 'counter' | 'accept' | 'decline' | 'withdraw' | 'return' | 'expire' | 'end';
+export type MeetingDecision = 'propose' | 'counter' | 'accept' | 'decline' | 'withdraw' | 'return' | 'expire' | 'end' | 'attack';
 export interface MeetingRecord {
   mine: boolean | null;
   kind: MeetingDecision;
@@ -136,6 +158,10 @@ export interface MeetingCard extends Appointment {
   ships: string[];
   home: string | null;
   presence: MeetingPresence[];
+  /** Docked ships stand outside the first shield of this account. */
+  unshielded?: true;
+  /** How this meeting ended, for its two captains alone. */
+  attack?: MeetingAttack;
 }
 export interface MeetingPage {
   current: MeetingCard | null;

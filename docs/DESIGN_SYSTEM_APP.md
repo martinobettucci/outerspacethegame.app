@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
@@ -1777,6 +1778,7 @@ None since 2026-12-26.
 | Comms: Charts | Comms > Charts | diplomacy/Charts.tsx, Report.tsx |
 | Comms: Access, with visitors, ports, gates, war and peace | Comms > Access | diplomacy/Access.tsx, Facilities.tsx |
 | Table of exchange, with its records and the receipt in a conversation (not yet opened on screen) | Comms > channel > Deep space meeting, both fleets docked | diplomacy/ExchangeTable.tsx, TableHolds.tsx, TableGoods.tsx |
+| Attack at a meeting, with its confirmation, plate and slip (not yet opened on screen) | Comms > channel > Deep space meeting, both fleets docked | diplomacy/MeetingAttack.tsx |
 | Comms notices and delay banner | Comms after an action | diplomacy/Pieces.tsx |
 | Codex | Codex or ? | codex/Codex.tsx, HandbookMatches.tsx |
 | Bridge settings: Display and Commands | Ribbon > settings | access/BridgeAccess.tsx, BridgeCommands.tsx |
@@ -3364,3 +3366,45 @@ the main key 56 px. Whole words, no sideways scroll.
 **In the conversation.** The exchange takes the place of a message: a title,
 then given and received with pictures, names and amounts, and both values.
 The meeting window lists the earlier ones.
+
+## 14.189 — Attack at the meeting (O3.17)
+
+EXCHANGE §13.3. Everything stays in the meeting window of §14.182 and in the
+battle monitor of Defense. No new window.
+
+**The key.** It exists only while both fleets are docked, and only in the
+meeting window. The table of exchange has none, so it never stands near the
+agreement. It is the last thing of the window, below the earlier decisions,
+in a dark strip of its own with a salmon edge and one sentence. It is a plain
+metal key with salmon text and never takes the focus by itself.
+
+**The confirmation.** It replaces the content of the window, like the other
+decisions. In order: what ends and what begins, in five short lines with a
+Lucide icon, the last one the stake; my ships here, armed first, with « fires » or « unarmed » in
+words and, for a ship without a berth, « beyond the berths »; how many ships
+are docked opposite; then in amber what this attack costs its own captain,
+the end of a first shield or of an alliance. The ships of the other captain
+have no name and no strength. Cancel has the focus. The red key names the
+act. A refusal takes the place of the reading, with its reason and Read
+again, and there is no key to confirm.
+
+**The captain attacked.** Whatever part of the meeting is open, the table
+included, gives way within one reading to the same plate: a salmon edge, who
+attacked, « Your commander is safe » and its landing in game and real time,
+then the amber key « Open the battle ». It is an alert, said once. The
+attacker reads the same plate in its own words. When none of the captain's
+ships is left in the battle, the key opens the reports instead.
+
+**The battle.** The ordinary monitor, in open space as in orbit. Nothing in
+it recalls the meeting.
+
+**In the conversation.** The message is a slip with the crossed swords icon,
+the sentence in the language of the reader, the date and the same key.
+
+**The first shield.** One amber strip with the shield icon, in the review of
+the departure and on the card of the meeting until the fleet docks: « Docked
+at a meeting, your ships lose the initial protection of your account until
+they leave the point. » Both languages add that worlds and other ships keep it.
+
+**Widths.** One column at 390 px, keys of 44 px, whole words, no sideways
+scroll. Reference: `meetingAttack.play.ts`.

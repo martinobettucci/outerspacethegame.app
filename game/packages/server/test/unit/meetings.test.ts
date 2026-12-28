@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/DAT.md §14.189 */
+/** @verifies docs/BACKLOG.md#O3-17 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @verifies docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
@@ -118,13 +120,13 @@ it('withholds berths at once on loss of the proposing radar, a new obstruction o
   expect(reads).toBe(1);
 });
 
-it('rejects a stale viewer before any of the five handlers can read a private fleet or issue an order', async () => {
+it('rejects a stale viewer before any of the six handlers can read a private fleet or issue an order', async () => {
   type Route = (req: FastifyRequest, reply: FastifyReply) => Promise<unknown>;
   const routes: Route[] = [];
   const add = (_url: string, handler: Route) => routes.push(handler);
   registerMeetings({ get: add, post: add } as unknown as FastifyInstance, {} as pg.Pool,
     async () => ({ id }), async () => { throw Error('A stale viewer reached the service'); });
-  expect(routes).toHaveLength(5);
+  expect(routes).toHaveLength(6);
   for (const route of routes) {
     let code = 200, cache = '';
     const reply = {

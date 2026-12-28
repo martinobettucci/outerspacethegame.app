@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
@@ -13019,3 +13020,36 @@ EXCHANGE §13.2 was approved. It left these points open.
   second way to learn, with nothing more.
 - **Return of 161 after 165.** The table references the meetings. The return of
   165 comes first, in the test and in PROD_MIGRATIONS.
+
+## 2026-12-28 · Decisions for the attack at a meeting (O3.17)
+
+EXCHANGE §13.3 was approved. It left these points open.
+
+- **Both commanders go home.** A personal ship is unarmed and invulnerable. On
+  the field the attacker's would be a witness that nobody can chase away.
+- **Every docked ship fights, armed or not.** Leaving the unarmed out would
+  save the cargo, which is the stake. Unarmed ships that wait beyond the berths
+  go home: they were never at the table.
+- **The reading hides what waits opposite.** It gives the docked count, known
+  to both, and nothing of a gun beyond the berths. The attacker takes that
+  risk. A refusal cannot be used to search for it either.
+- **A mark on the ship, not on the account.** Lifting the shield of the account
+  would expose worlds. A mark computed from the meeting would vanish when the
+  attack closes it, in the middle of the battle. The mark leaves with the ship.
+- **Ships docked before the migration keep their shield.** Nobody warned them.
+- **A protected ship that waits stays out.** The shield would stop its fire as
+  well as the fire of others.
+- **The name in two places only.** The report and the message of the captain
+  attacked. An ally whose escort answers reads names of ships.
+- **No new alert.** An attack elsewhere leaves reports. This one leaves the
+  same, and a message.
+- **One transaction in the lock order of the table.** The exchange and the
+  attack then follow one another, and a restart finds neither half.
+- **The key is last in the window.** Beside the agreement a slip would cost a
+  fleet. The table has none at all.
+- **An attack replaces what was open.** The victim could otherwise confirm a
+  return already under way, or read « the meeting has changed » for a battle.
+- **Boarding needs a ship without fuel or crew.** The text first said « without
+  defence », which promised more than COMBAT §5 gives.
+- **No change of values.** Round 85 shows that an ambush costs more than it
+  brings. Paying ambushers better is a choice for every battle, not for this one.

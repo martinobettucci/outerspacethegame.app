@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 import {
   formatWatch, meetingWindow,
@@ -10,6 +11,7 @@ import { formatDeadline } from '../i18n/devClock';
 import { localHull, routeValue } from '../i18n/issuedNames';
 import { meetingWords } from '../i18n/meetings';
 import { useLanguage } from '../i18n/session';
+import { ShieldStrip } from './MeetingAttack';
 
 export function meetingStatus(card: Appointment & Partial<Pick<MeetingCard, 'presence'>>, lang: 'en' | 'fr') {
   const t = meetingWords[lang];
@@ -95,6 +97,7 @@ export function PassageReview({ review, roster, scale, limit }: {
       {review.bills.length > limit && <p className="meet-warning">{t.extra}</p>}
       {review.bills.some(b => b.waiting) && <p className="meet-warning">{t.needs}</p>}
     </section>
+    {review.unshielded && <ShieldStrip />}
     <div className="hw-block meet-warning">
       <strong>{t.blind}</strong>
       {review.home.helped && <p>{review.home.name} · {t.help}</p>}
