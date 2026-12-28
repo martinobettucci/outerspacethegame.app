@@ -3292,11 +3292,11 @@ and retain the chart gestures without taking the page's scroll.
 
 **Plots.** They carry the marks A1, A2 and A3 on the map, in the list of plots and in the works list. The structure itself reads A. They take the pointer, the finger, the arrows and Enter like the natural plots. A design with no place on natural ground here lights only these plots.
 
-**Panel.** The panel of the structure shows the plots used and open, the cells used a day, the store and the time left. In a cut it says what stops, that nothing is lost and what the store must hold. A building on a dark plot says so in place of its output and links to the structure. The works list keeps an alert until the restart, with the hour of the cut.
+**Panel.** The panel of the structure shows the plots used and open, the cells used a day, the store and the time left. In a cut it says what stops, that nothing is lost and what the store must hold. A building on a dark plot says so in place of its output and links to the structure. The works list keeps an alert until the restart, with the hour of the cut. The amount that restarts it stands in the panel alone (§14.190).
 
 **Reviews.** The review of a level names the plot that opens and the cells used before and after. The review of a dismantling names the plot that closes, the cells used after and the goods returned. When a building stands on that plot it says so and has no command.
 
-**Schemas.** The interface says « plan ». Its level is part of its name everywhere: L1 to L3 in English, N1 to N3 in French. Before a purchase, an unloading or a reading, one line says where the design can go here, one how many artificial plots are free, one what the copy teaches. A copy that teaches nothing new says it and has no command. In the tree a design read this way carries a mark with its limit and stays out of the count of the DNA.
+**Schemas.** The interface says « plan ». Its level is part of its name everywhere: L1 to L3 in English, N1 to N3 in French. Before a purchase, an unloading or a reading, one line says where the design can go here, one how many artificial plots are free, one what the copy teaches. In the review of a reading the place stands only under « Where it goes ». The reader gives the copies held once, with their levels, and replaces the state and the lower button of the dossier when a plan is the only way to learn a design. A copy that teaches nothing new says it and has no command. In the tree a design read this way carries a mark with its limit and stays out of the count of the DNA.
 
 ### 14.184 The five factories (O1.91, O1.94)
 

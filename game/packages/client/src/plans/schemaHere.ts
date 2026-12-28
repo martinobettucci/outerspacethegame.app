@@ -35,10 +35,10 @@ export function placeLines(world: SchemaWorld, design: BuildingKey, lang: Langua
   return place === 'shore' ? [copy.shore, copy.free(free, plots)] : [copy[place]];
 }
 
-/** The same in sentences, the place first. */
-export function schemaLines(world: SchemaWorld, design: BuildingKey, level: number, lang: Language): string[] {
+/** The same in sentences, the place first unless the screen says it elsewhere. */
+export function schemaLines(world: SchemaWorld, design: BuildingKey, level: number, lang: Language, where = true): string[] {
   const copy = landLabels[lang].schema, { place, cap, gain } = schemaHere(world, design, level);
-  const mark = (n: number) => levelMark(lang, n), lines = placeLines(world, design, lang);
+  const mark = (n: number) => levelMark(lang, n), lines = where ? placeLines(world, design, lang) : [];
   if (gain === null) return [...lines, copy.nothing];
   if (gain === 'raise') return [...lines, copy.raise(mark(cap ?? 1), mark(level))];
   return place === 'dna' ? lines : [...lines, copy.learn(mark(level))];
@@ -66,10 +66,10 @@ export function heldSchemas(world: Pick<PlanetDetail, 'tech'>, design: BuildingK
 }
 
 /** For the reader of plans: the copy it takes among several, and what that one brings. */
-export function readerLines(world: SchemaWorld, design: BuildingKey, lang: Language): string[] {
+export function readerLines(world: SchemaWorld, design: BuildingKey, lang: Language, where = true): string[] {
   const held = heldSchemas(world, design), copy = landLabels[lang].schema;
   if (!held) return [];
-  const lines = schemaLines(world, design, held.reads, lang);
+  const lines = schemaLines(world, design, held.reads, lang, where);
   return held.levels.length < 2 ? lines : [copy.reads(levelMark(lang, held.reads)), ...lines];
 }
 

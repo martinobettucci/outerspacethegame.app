@@ -95,7 +95,8 @@ describe('unlockBrief', () => {
     const tech = { available: ['mine', 'depot', 'artificial_land'], plans: { workshop: 3 }, schemas: { workshop: { 1: 2, 2: 1 } } };
     const open = unlockBrief(world(place as never, { tech, buildings: [land], land: shore } as never), 'workshop', 'plan');
     expect(open).toMatchObject({ payable: true, waits: [], site: { kind: 'shore', free: 2, total: 2 }, schema: { level: 2 } });
-    expect(open.schema!.lines('en')).toContain('Only on artificial land here.');
+    // Where it goes stands once in the review, in its own part.
+    expect(open.schema!.lines('en')).toEqual(['The reader takes the L2 plan.', 'Reading it teaches the design up to L2.']);
     const bare = unlockBrief(world(place as never, { tech, land: { ...shore, buildingId: null, plots: 0 } } as never), 'workshop', 'plan');
     expect(bare.waits).toEqual(['shore']);
     const none = unlockBrief(world(place as never, { tech, land: null } as never), 'workshop', 'plan');
