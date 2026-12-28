@@ -28,6 +28,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-serve-u/MISSION.md` | `ground-serve` (O4.23, première partie servie : ordres, horloge, règlement et vues privées de la prise d’un monde par le sol) | lancement le 28/12 à 04:06 (charge prévue : 120 min, 8 % de la semaine Codex, 1,5 Go ; essais en base par le coordinateur) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/crusader-deck-u/MISSION.md` | `crusader-deck` (O1.70, le Crusader montré comme une planète mobile, dans une vue à lui) | lancement le 28/12 à 04:53 (charge prévue : 120 min, 8 % de la semaine Codex, 1,5 Go ; parcours joués par le coordinateur) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/mine-moves-u/MISSION.md` | `mine-moves` (O1.91, deux bâtiments suivants : la mine et la ferme en mouvement, même moteur que la station de pompage) | lancement le 28/12 à 05:11 (charge prévue : 110 min, 7 % de la semaine Codex, 1,5 Go ; parcours filmés par le coordinateur) |
+| `scripts/opencode-sandbox`, DeepSeek V4.1 Flash | `.tmp/claude/grid-stable-u/MISSION.md` | `grid-stable` (essai d’index de `courseHazards.test.ts` instable selon les statistiques de la base) | lancement le 28/12 à 05:12, essai de retour de DeepSeek (charge prévue : 10 min, gratuit) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 

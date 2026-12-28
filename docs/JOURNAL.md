@@ -12249,7 +12249,7 @@ configuration checks and seven variant checks pass. The local shift
 tests cover ×1 and ×3600. At integration the camera test, the six recorded
 visits and the service test at both speeds pass. The service test found
 that the production curve keeps 12 % with nobody at work, although the
-panel and the machines show a stop: BACKLOG O5.38 decides that a building
-without its team gives nothing. Close to the plant the recording stands
+panel and the machines show a stop. The choice is the owner's: BACKLOG
+O5.38. Close to the plant the recording stands
 about 8 dB above the music. The graphics cost on a real phone is not
 measured.
