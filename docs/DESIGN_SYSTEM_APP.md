@@ -3299,3 +3299,23 @@ A level adds its stage above or beside the first one, at a height or a place tha
 
 The workshop has no recipe, so its fixture carries the order in hand. An empty fixture means that there is nothing to do. The status of the inspection then gives the one reason, for example a good that is missing.
 
+## 14.190 — One fact, one place (O1.107)
+
+Owner rule, 2026-12-28. It applies to every screen, old or new, and is checked
+before each publication.
+
+1. **One fact appears once** in a window with all its tabs, and once in a
+   review. A total and its breakdown share one block. An alarm shows the fact
+   in the alarm, not again below it.
+2. **Each fact stands where the player looks for it.** What one building makes
+   belongs to the panel of that building. The tabs of a world hold what
+   concerns the whole world.
+3. **One style.** Two graphs of the same kind have the same shape, colors and
+   legend. A new kind of resident adds a row to the present graph, never a
+   graph of its own.
+4. **Drawing before figure, figure before sentence.** A sentence stays only
+   when the drawing cannot say it. It is short and plain.
+5. **Nothing for one case only.** A subject gets the room that its weight in
+   the game deserves, not the room of the last question about it.
+6. **Review of the whole.** The person who integrates lists every fact of the
+   screen from its pictures and looks for doubles before publishing.
