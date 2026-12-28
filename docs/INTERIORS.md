@@ -9,7 +9,7 @@ Owner rule, 2026-12-26: **everything can be visited**: every building, hull, dom
 
 1. **In scale.** A person is the measure. The room fits inside the outline of its model, and a bigger hull or a higher level has more room, not bigger furniture.
 2. **People at work.** Real staff, crew or residents of this place, by people and age, each with a job that can be read. Nobody at work when nobody serves.
-3. **Fully animated.** Machines, doors, loads and people move, in step with the real recipe, stock, level and condition. Nothing goes through anything.
+3. **Fully animated.** Machines, doors, loads and people move, in step with the real recipe, stock, level and condition. Nothing goes through anything. At zero output (paused, input missing, store full, nobody) an industry stops and its lights go out, as on the map (DESIGN_SYSTEM_APP §14.143). A crew on duty then waits under one duty lamp by the control desk. The lamp that names the cause and the red marks of the doors stay lit. A line starved but still turning keeps its lights.
 4. **Heard.** Spatial sound that follows the screen.
 5. **Its own.** One composition for each row below, not a room with other furniture.
 6. **Private.** An interior shows only what its captain may already read. A visitor learns nothing more.
@@ -23,7 +23,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 
 | # | Key in the code | What is inside | Unit | State |
 |---|---|---|---|---|
-| 1 | `waterworks` | Water plant | O1.59 | served, played visit, listening and full campaign open |
+| 1 | `waterworks` | Water plant | O1.59 | served, played and filmed in both languages on three screens; lights when paused, three sounds, listening and full campaign open |
 | 2 | `spaceport` | Spaceport | O1.59 | served with all room recordings, listening and full campaign open |
 | 3 | `warehouse` | Warehouse | O1.59 | served with all room recordings, listening and full campaign open |
 | 4 | `residential` | Residential: homes and shared floors, by age group | O1.59 | next |
