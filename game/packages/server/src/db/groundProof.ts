@@ -1,21 +1,23 @@
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** A continuation of the paid occupation career. No hull, trade, movement,
  * title, descent, alert or historical event is written directly. */
-import { HULLS, MIN_CREW, PROBE, type ResourceId } from '@atg/shared';
+import { HULLS, MIN_CREW, type ResourceId } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { combatBoard } from '../services/combatIntel.js';
+import { fabricateGear, installGear } from '../services/gear.js';
 import { groundCommand } from '../services/groundCommands.js';
 import { groundReadings } from '../services/groundReadings.js';
 import { orderTrades } from '../services/mixedColony.js';
 import { placeBuilding } from '../services/planets.js';
 import { openPod, podPricing } from '../services/pods.js';
 import {
-  anchorTransferFuel, assignCrew, buildProbe, buildShip, fleet, moveShip, provisionShip, refuelShip, scoopProbeFuel,
+  anchorTransferFuel, assignCrew, buildProbe, buildShip, fleet, landShip, moveShip, provisionShip, refuelShip,
+  retrieveShip, scoopProbeFuel, warehouseShip,
 } from '../services/ships.js';
 import { visibleBodies } from '../services/world.js';
-import { groundCruise, groundDrill, groundSchool, groundCall } from './groundCourse.js';
+import { groundCruise, groundTank, groundDrill, groundSchool, groundCall } from './groundCourse.js';
 import { awaitQuay, crewService, Settlement, type IndustryHost } from './proofIndustry.js';
 
 const timeScale = config.TIME_SCALE;
@@ -56,6 +58,13 @@ export async function prepareGroundFleet(pool: pg.Pool, host: IndustryHost, end:
   const actor = ships.find(s => s.name === 'Comet Watch');
   const civil = ships.find(s => s.name === 'Morning Ferry');
   if (actor?.status !== 'docked' || civil?.status !== 'docked') throw Error('Both berths must be ready.');
+  const kit = await fabricateGear(pool, playerId, bodyId, groundTank, at(host));
+  await host.tick(+kit.completesAt);
+  await warehouseShip(pool, playerId, civil.id, at(host));
+  const fit = await installGear(pool, playerId, civil.id, groundTank, at(host));
+  await host.tick(+fit.completesAt);
+  const berth = await retrieveShip(pool, playerId, civil.id, at(host));
+  await host.tick(+berth.readyAt);
   await story.produce({ ore: 230 });
   await crewService(pool, host, 'probe_pad');
   const { probeId } = await buildProbe(pool, playerId, bodyId, { ...at(host), level: 3 });
@@ -81,17 +90,26 @@ export async function takeGround(pool: pg.Pool, clock: IndustryHost, host: Indus
   const star = sky.find(b => b.id === host.spawn.starId);
   if (!rysh || !star) throw Error('The crossing needs Rysh and the home star in sight.');
   const pc = Math.hypot(rysh.x - here.x, rysh.y - here.y);
-  const { station, meeting, units } = groundCruise(here, star, rysh);
+  const { station, meeting, units } = groundCruise(here, star);
   await groundCommand(pool, clock.playerId, { action: 'standing', bodyId: target, version: 0,
     instructions: { call: groundCall, priority: [], leaflet: 'refuse' } }, host.nowMs);
   const outward = await moveShip(pool, playerId, probeId, station, at(host));
   await clock.tick(+outward.arrivesAt);
   await scoopProbeFuel(pool, playerId, probeId, at(host));
   const probe = await moveShip(pool, playerId, probeId, meeting, at(host));
+  await clock.tick(+probe.arrivesAt);
+  await provisionShip(pool, playerId, shipId, at(host));
+  const out = await moveShip(pool, playerId, shipId, meeting, at(host));
+  await clock.tick(+out.arrivesAt);
+  const transfer = await anchorTransferFuel(pool, playerId, probeId, { toShipId: shipId, units, ...at(host) });
+  await clock.tick(+transfer.endsAt);
+  const back = await moveShip(pool, playerId, shipId, { bodyId }, at(host));
+  await clock.tick(+back.arrivesAt);
+  await landShip(pool, playerId, shipId, at(host));
+  await awaitQuay(pool, host, shipId);
 
-  // Even the slowest drive arrives with time for the transfer, descent and one hour.
-  const crossing = pc / HULLS.combat_m.speedPcPerDay + (units / PROBE.transferUPerHour + 1.5) / 24;
-  await clock.tick(Date.now() - days(crossing));
+  // Even the slowest drive arrives with time for the descent and one hour.
+  await clock.tick(Date.now() - days(pc / HULLS.combat_m.speedPcPerDay + 1.5 / 24));
   const review = await groundCommand(pool, playerId, { action: 'review',
     draft: { kind: 'load', shipId, bodyId, trades: groundDrill } }, host.nowMs);
   if (!('reviewId' in review)) throw Error('Missing departure review.');
@@ -99,12 +117,8 @@ export async function takeGround(pool: pg.Pool, clock: IndustryHost, host: Indus
   if (!('partyId' in loaded) || !loaded.partyId) throw Error('No party embarked.');
   await provisionShip(pool, playerId, shipId, at(host));
   const watch = await moveShip(pool, playerId, actorId, { bodyId: target }, at(host));
-  const first = await moveShip(pool, playerId, shipId, meeting, at(host));
-  await clock.tick(Math.max(+first.arrivesAt, +probe.arrivesAt));
-  const transfer = await anchorTransferFuel(pool, playerId, probeId, { toShipId: shipId, units, ...at(host) });
-  await clock.tick(+transfer.endsAt);
-  const second = await moveShip(pool, playerId, shipId, { bodyId: target }, at(host));
-  await clock.tick(Math.max(+watch.arrivesAt, +second.arrivesAt));
+  const ferry = await moveShip(pool, playerId, shipId, { bodyId: target }, at(host));
+  await clock.tick(Math.max(+watch.arrivesAt, +ferry.arrivesAt));
   const attack = await groundCommand(pool, playerId, { action: 'land', bodyId: target,
     actorId, shipId, partyId: loaded.partyId, priority: [] }, host.nowMs);
   if (!('operationId' in attack) || !attack.operationId) throw Error('No ground operation.');
