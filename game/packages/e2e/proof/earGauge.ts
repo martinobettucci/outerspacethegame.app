@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
+/** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §9.3 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 /** Reads the Web Audio graph of the development build from the page. Each family is
  * tapped where its sounds leave: nature before its fader, every machine strip, the
@@ -38,7 +40,7 @@ export async function gauge(page: Page, ms = 6000): Promise<Gauge> {
     };
     const taps = {
       // After the stage that steps nature back, when there is one.
-      nature: tap(manager.roomVoice ? [manager.natureStep ?? manager.roomVoice.gain] : [], manager.buses.ambience.gain.value),
+      nature: tap(manager.natureStep ? [manager.natureStep] : [], manager.buses.ambience.gain.value),
       machines: tap(strips.map((s) => s.pan), machineBus.gain.value),
       music: tap(manager.bgmVoice ? [manager.bgmVoice.gain] : [], manager.buses.music.gain.value * manager.bed.gain.value),
       mix: tap([manager.master], 1),
@@ -84,3 +86,15 @@ export const places = (page: Page) =>
       ({ id, clip, x, y, power }) => ({ id, clip, x, y, power }),
     );
   });
+
+/** Read actual connected tracks after the fade, including the room and chart boundaries. */
+export function skyTracks(page: Page) {
+  return page.evaluate(() => {
+    type Track = { file: string; source?: AudioBufferSourceNode; trim?: GainNode };
+    type Sky = { loops: Map<string, Track>; rolls: Set<Track> };
+    const { sky } = (window as unknown as { __atgAudio: { manager: { sky: Sky } } }).__atgAudio.manager;
+    return [...sky.loops.values(), ...sky.rolls]
+      .filter(v => v.source?.buffer && v.trim && v.trim.gain.value > 0.0001)
+      .map(v => v.file).sort();
+  });
+}

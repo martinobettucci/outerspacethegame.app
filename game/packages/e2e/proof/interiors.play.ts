@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
+/** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
 /** @verifies docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
 /** Prepared `commerce` career, from the home page: a port with a visiting hull
@@ -9,6 +11,7 @@
  * One more visit is filmed with its sound: each blow of the crane is on the side where the picture shows it. */
 import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { skyTracks } from './earGauge';
 import { studio } from './studio';
 import { wheelTo } from './wheelTo';
 
@@ -266,6 +269,7 @@ test('Hear both rooms, from the colony and back', async ({}, info) => {
     await page.waitForTimeout(5000);
     const sample = await capture();
     const colony = await sample('colony', 3000);
+    await expect.poll(() => skyTracks(page)).not.toEqual([]);
     const enter = async (site: RegExp, name: string) => {
       const box = (await page.locator('.planet-tile-keyboard-target').and(page.getByRole('button', { name: site })).boundingBox())!;
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
@@ -279,6 +283,7 @@ test('Hear both rooms, from the colony and back', async ({}, info) => {
     await enter(w.store, w.inStore);
     await sample('warehouse, opening', 3000);
     expect(await ambience()).toEqual(['warehouse']);
+    expect(await skyTracks(page)).toEqual([]);
     // The crane goes from one end of this picture to the other, and back: one whole cycle.
     await camera(w.left);
     await page.waitForTimeout(1500);
@@ -291,6 +296,7 @@ test('Hear both rooms, from the colony and back', async ({}, info) => {
     await page.waitForTimeout(1200);
     const back = await sample('colony again', 3000);
     expect(await ambience()).not.toEqual(['warehouse']);
+    await expect.poll(() => skyTracks(page)).not.toEqual([]);
     // The colony is itself again, neither doubled nor cut.
     expect(Math.abs(back.rms - colony.rms)).toBeLessThan(3);
     await page.keyboard.press('Escape');
@@ -298,6 +304,7 @@ test('Hear both rooms, from the colony and back', async ({}, info) => {
     await enter(w.port, w.inPort);
     await sample('spaceport, opening', 3000);
     expect(await ambience()).toEqual(['spaceport']);
+    expect(await skyTracks(page)).toEqual([]);
     cycles.push({ room: 'spaceport', ...(await sample('spaceport, one cycle of the crane', 78_000)) });
     for (const name of [w.closer, w.closer, w.right]) await camera(name);
     await sample('spaceport, closer', 12_000);
@@ -316,5 +323,5 @@ test('Hear both rooms, from the colony and back', async ({}, info) => {
   for (const id of ['crane', 'hoist', 'step-1', 'tread-1', 'case-1', 'pallet-1']) {
     expect(asked.some(path => path === '/audio/room/' + id + '.ogg' || path === '/audio/room/' + id + '.mp3'), id).toBe(true);
   }
-  expect(asked.filter(path => path.startsWith('/audio/sky/'))).toEqual([]);
+  expect(asked.some(path => path.startsWith('/audio/sky/'))).toBe(true);
 });

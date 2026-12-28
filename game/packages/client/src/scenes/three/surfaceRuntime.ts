@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
@@ -80,6 +81,7 @@ const headerFloor = 100;
 export const surfaceLimits = { minZoom: 0.5, maxZoom: 4.5 };
 export type ProjectedPost = { id:string; x:number; y:number };
 type Events = {
+  flash: (id: string, struckAt: number, storm: number) => void;
   speed: () => number;
   aim: (index: number) => void;
   pick: (index: number) => void;
@@ -514,6 +516,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     machinery.tick(t, movement.matches);
     sites.forEach((site, i) => site.paint(!structures.has(i), i === hover || i === selected, placing, t, look.lamps));
     picture.draw(scene, rig.camera, now);
+    if (over.strike !== null) events.flash(world.id, over.strike, look.storm);
   }
   type Spot = { x: number; z: number };
   let detour: { from: Spot; to: Spot } | null = null;

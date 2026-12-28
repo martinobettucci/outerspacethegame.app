@@ -6,6 +6,8 @@
 
 ## [Non publié]
 
+- Sur votre planète, l’ambiance suit le jour, la nuit et la météo. Le tonnerre arrive après l’éclair. Dans un bâtiment, les bruits du dehors s’effacent.
+
 - Au port, vous entrez les prix et les réserves en kilos, au gramme près. Les provisions se vendent au poids, avec un prix pour 100 kg. Les tarifs proposés pour les fournitures et les réparations incluent une marge de 19 %. Vos prix restent inchangés (O3.13).
 
 - Sur la carte, ouvrez le bulletin météo des mondes à portée d’un télescope en service de niveau 2 ou plus, même si on vous en partage la vue.

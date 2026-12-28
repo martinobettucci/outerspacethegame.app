@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
+/** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
@@ -7,7 +9,7 @@
 /** A local Linux proof, opt in only. A single browser is routed into its
  * own null sink and read with --monitor-stream. No system mix or mic. */
 import {localRun} from '../localRun';
-import { chromium, type Page } from '@playwright/test';
+import { chromium, type BrowserContextOptions, type Page } from '@playwright/test';
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -60,6 +62,7 @@ export async function studio(
   run: (page: Page, capture: () => Promise<Recording>) => Promise<void>,
   /** Also films the page. `film.json` says how long the film was running when the sound began. */
   film = false,
+  options: BrowserContextOptions = {},
 ) {
   const local=localRun('played')
   mkdirSync(path, { recursive: true });
@@ -88,8 +91,8 @@ export async function studio(
       ignoreDefaultArgs: ['--mute-audio'],
       args: ['--enable-unsafe-swiftshader'],
     });
-    const size = { width: 1440, height: 900 }, opened = Date.now();
-    const page = await browser.newPage({ viewport: size, ...(film ? { recordVideo: { dir: path, size } } : {}) });
+    const size = options.viewport ?? { width: 1440, height: 900 }, opened = Date.now();
+    const page = await browser.newPage({ ...options, viewport: size, ...(film ? { recordVideo: { dir: path, size } } : {}) });
     page.setDefaultTimeout(18000);
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('response', (r) => {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 import type { SkyWeather, WorldSky } from '@atg/shared';
 
@@ -72,6 +73,7 @@ const ease = (from: number, to: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
   return t * t * (3 - 2 * t);
 };
+export const dayShare = (height: number) => ease(-0.16, 0.24, height);
 const linear = (hex: number): RGB =>
   [16, 8, 0].map((s) => ((hex >> s) & 255) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)) as unknown as RGB;
 const MOON = linear(0x9fc2e6), NIGHT = linear(0x24405f), SHADE = linear(0x6f9cc4);
@@ -87,7 +89,7 @@ export function skyLook(sky: Pick<WorldSky, 'sun' | 'parts' | 'ground' | 'wind'>
   for (const { weather, strength } of sky.parts)
     for (const k of Object.keys(a) as (keyof Air)[]) a[k] += AIRS[weather][k] * strength;
   const h = sky.sun.height;
-  const day = ease(-0.16, 0.24, h), sunUp = ease(-0.01, 0.2, h), moonUp = ease(-0.03, -0.24, h);
+  const day = dayShare(h), sunUp = ease(-0.01, 0.2, h), moonUp = ease(-0.03, -0.24, h);
   const sunlit = sunUp > 0;
   const low = 1 - ease(0.06, 0.52, h);
   const twilight = palette.airless ? 0 : ease(-0.22, 0.02, h) * low;
