@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
+<!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
@@ -12283,6 +12284,47 @@ service checks at both speeds and the six recorded visits are prepared
 and await execution. The pictures, sound and graphics cost on real
 devices await review. The water journey shares the capture code and
 also needs a repeat.
+
+## 2026-12-28 · The upper decks of a Crusader (O1.70)
+
+<!-- @verifies docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
+
+A captain enters from Fleet or from the helm. A raised spine, two
+outriggers, pressure locks, batteries and a clear sky give the flying
+colony its own shape. The picture and the directory share the same places.
+The existing instruments keep the orders and their reviews. A small screen
+uses a single row of names and pairs of camera keys beside the ship.
+The private manual gives the same keys in both languages.
+
+A census by age and a separate total for each people cannot say which
+adults can work. The sole extra fleet field reads the shift by people
+against a copy of the present stores. The simulation keeps its settlement
+hour. Nothing is paid by a reading. Loss of command removes the private
+view. A receipt identifying the hull can explain its destruction or capture.
+
+The clearance check found a hoist touching its runway lights. The lamps
+now stand outside the stroke. With six walkers and thirty fitted loads,
+the three lines pass 2,100 poses and the badly damaged hull passes another
+90. A deliberate collision is detected. The loaded scene counts 193 calls
+and 529,476 triangles in the offline check. The heavier case counts 248 and
+661,706. These are geometry estimates. The rooms belong to O1.82.
+
+The first six visits found two faults, both in French by chance of timing
+and of longer names. A camera key given while a fleet reading was changing
+the scene was dropped: the ship stayed enlarged after Home. The commands now
+wait for the new scene and keep their order. On a phone, tabbing through the
+deck register scrolled the open deck's key out of view: leaving the register
+brings it back. Each fault has a test that failed before the correction.
+
+The works paid as they advance (O5.29) arrived at the same time. A selected
+order opens its own account, with suspend and abandon. The fleet reads the
+progress of an order from this account: the row alone stopped at the last
+settlement. After the merge: 81 database tests at ×1 and at ×3600, 3,975
+server tests, 11,304 client tests, 92 configuration tests and the six visits
+pass. In each picture the renderer stays under 330 calls, 740,972 triangles
+and 22.8 ms of preparation. The browser draws without a graphics card there:
+the cost on a real device remains to be measured, and the full campaign to
+be run.
 
 ## 2026-12-28 · The other works (O5.29)
 

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
+/** @verifies docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
@@ -34,9 +36,12 @@ describe('Topic search uses only the available chapters', () => {
       it('applies both rights before counting or searching ' + registry + '/' + carrier, () => {
         const chapters = readerPages(source, registry, carrier);
         expect(chapters.length).toBe(source.length - Number(!registry) - Number(!carrier));
-        for (const term of ['Flying colony', 'Crusader', 'carrier']) {
+        for (const term of ['Flying colony', 'Crusader', 'carrier', 'upper decks']) {
           expect(searchTopics(chapters, term, 'en').map((r) => r.id)).toEqual(carrier ? ['crusader'] : []);
         }
+        expect(searchTopics(chapters, 'ponts supérieurs', 'fr').map((r) => r.id)).toEqual(
+          carrier ? ['crusader'] : [],
+        );
         expect(searchTopics(chapters, 'porte-vaisseaux', 'fr').map((r) => r.id)).toEqual(
           carrier ? ['crusader'] : [],
         );

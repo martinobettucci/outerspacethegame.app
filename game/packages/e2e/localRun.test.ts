@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
+/** @verifies docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @verifies docs/BACKLOG.md#O6-41 | docs/OVERHAUL.md §O6.41 */
 import './playerInput.test.ts';
 /** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
@@ -96,4 +98,15 @@ describe('browser campaign types', () => {
     assert.equal(config.compilerOptions.strict, true);
     assert.deepEqual(config.include, ['*.ts', 'tests/**/*.ts', 'proof/**/*.ts']);
   });
+});
+
+it('gives each upper deck visit a crewed career in its own language and frame', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['crusaderDeck.play.ts'];
+  assert.deepEqual(entry?.prepare.career, ['carrier', 'decks']);
+  assert.ok(entry.keeps);
+  assert.equal(entry.timeScale, 300);
+  const visits = entry.views.map(({ env }: { env: Record<string, string> }) =>
+    [env.ATG_PROOF_LANG, env.ATG_PHONE === '1' ? 'phone' : env.ATG_SMALL_VIEW === '1' ? 'small' : 'wide'].join('/'));
+  assert.deepEqual(visits.sort(), ['en/phone', 'en/small', 'en/wide', 'fr/phone', 'fr/small', 'fr/wide']);
 });

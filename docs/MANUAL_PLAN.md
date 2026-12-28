@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
+<!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
@@ -1221,6 +1222,9 @@ stop the plant and how to recognise work in a still picture.
 ## 10.148 — Follow the material (O1.91, O1.94)
 
 On the production page, connect the pit, the gas trap and the automatic sorter to their visible handoffs. Explain the extra equipment by level, the automatic exception, and how to identify a part on the machine. On the farm name the foods by their shape and explain that each tray, lamp and sound follows its own line. A shortage or a refit on one line leaves the others at work. Explain the difference between a stopped process and a held picture. Give no production or stock estimate from a stroke. Use the same words in the two languages as the inspection.
+## 10.147. Walking the upper decks (O1.70)
+
+Only the existing Crusader chapter, visible and searchable when the captain has the craft, explains **Upper decks** in Fleet and at the ship instrument. In both languages it leads from the bridge to a working tool and the order behind it, to housing, supplies, full and empty locks, escorts, stores, the vehicle bay and the probe pad. A case on the roof opens the count for a kind of article across all the stores. Distinguish the eligible shift, jobs and crew, promises and stored machines, carried and nearby probes. Explain the shown count, damage, movement, register, camera, ship orders, return key and Escape. Give the names of the camera and work keys in the instrument's language. Explain how to find a key outside the narrow strip. Read the resident share at launch, as well as the exact figures, from the shared rules. No other chapter, search term or hint announces the ship in advance.
 ## 10.144 — The work and its store (O5.29)
 
 In both languages expand Goods of the works. Explain how to read the time, pace, next shortage and amount used, where the oldest order gets its turn and how to give it up or suspend it. Include a hull, an item or printed plan, a unit, a repair, a free change and an instant probe. Explain the article kept during a refit, a ship's hold, the engine tank of a boosted winch, visitor steel and the separate stores of a flying colony in their own chapters. Show the two ends of a gate, module fittings and the cells used as a habitat travels only where those subjects are known. Use the shared figures through the manual facts.

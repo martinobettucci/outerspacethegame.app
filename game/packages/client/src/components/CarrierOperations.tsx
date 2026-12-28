@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.114 */
@@ -26,6 +27,8 @@ import { ProbeBench } from './ProbeRack';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
+import type { Area } from '../crusader/layout';
+import { beside } from '../crusader/manifest';
 import { countResidents } from './carrierCensus';
 import { useState } from 'react';
 import { Anchor, Boxes, ChevronRight, Hammer, Orbit, Truck, Users } from 'lucide-react';
@@ -35,7 +38,6 @@ import {
   BUILD_FUEL_FRACTION,
   CRUSADER_UNIT_HOURS,
   crusaderVehicleCapacity,
-  ESCORT_RANGE_PC,
   FUEL_ORDER_DEFAULT,
   PROBE,
   resolveCost,
@@ -76,7 +78,7 @@ const sizes = ['s', 'm', 'l'] as const;
 /** Birth load of a probe: the server refuses a build with less aboard. */
 const probeLoad = PROBE.tankU * BUILD_FUEL_FRACTION;
 
-type Props = {
+export type CarrierProps = {
   ship: ShipView;
   fleet: ShipView[];
   openHull: () => void;
@@ -89,6 +91,8 @@ type Props = {
 };
 
 export function CarrierOperations({
+  page,
+  orderId,
   ship,
   fleet,
   openHull,
@@ -98,7 +102,7 @@ export function CarrierOperations({
   scale,
   feedback,
   refresh,
-}: Props) {
+}: CarrierProps & { page?: Area; orderId?: string }) {
   const lang = usePanelLanguage();
   const legends = fleetLabels[lang];
   const label = useText().galaxy;
@@ -155,11 +159,11 @@ export function CarrierOperations({
   };
   return (
     <section aria-label={label.cruTitle} className="mobile-port">
-      <strong>
+      {!page && <strong>
         <Orbit size={17} aria-hidden /> {label.cruTitle}
-      </strong>
-      <div className="carrier-ledger">
-        {pop && (
+      </strong>}
+      {(!page || page === 'quarters' || page === 'stores') && <div className="carrier-ledger">
+        {page !== 'stores' && pop && (
           <>
             <div>
               <Users size={14} aria-hidden />
@@ -190,8 +194,8 @@ export function CarrierOperations({
         {!FOOD_RESOURCES.some((k) => (c.stock[k] ?? 0) > 0) && (
           <span className="carrier-danger">{legends.foodExhaustedDeliverAnyGrade}</span>
         )}
-        {inventory.length > 0 && <div>{label.cruItems}</div>}
-        {inventory.map(([k, n]) => (
+        {!page && inventory.length > 0 && <div>{label.cruItems}</div>}
+        {!page && inventory.map(([k, n]) => (
           <div key={k}>
             <ItemIcon itemKey={k} size={28} />
             <span>
@@ -199,11 +203,14 @@ export function CarrierOperations({
             </span>
           </div>
         ))}
-      </div>
+      </div>}
+      {(!page || page === 'stores') && <>
       <ResourceLedger world={{ stock: readings, ledger: c.ledger, buildings: [], orders: works, aboard: { orders: c.orders } }} lang={lang} />
       <button type="button" className="chart-key" onClick={openHull}>
         <Boxes size={16} /> {refitWorld ? `${legends.holdRefit} ` + refitWorld : legends.openCarrierHold}
       </button>
+      </>}
+      {(!page || page === 'docks' || page === 'escorts') && <>
       <strong>
         <Anchor size={15} aria-hidden /> {legends.flyingDocks} <small>{escorts.length} {legends.escorting}</small>
       </strong>
@@ -229,7 +236,7 @@ export function CarrierOperations({
           {legends.undockACrewedShipAt}
         </small>
       )}
-      {guests.map((g) => (
+      {!page && guests.map((g) => (
         <button type="button" key={g.id} className="chart-key carrier-guest" onClick={() => choose(g)}>
           <img width="44" height="31" alt="" src={hullPortrait(g)} />
           <span>
@@ -253,6 +260,8 @@ export function CarrierOperations({
           {legends.escortFuelDepletedHereSupply}
         </span>
       )}
+      </>}
+      {(!page || page === 'orders') && <>
       <strong>
         <Hammer size={15} /> {legends.onboardWorkshops}{' '}
         <small>
@@ -260,8 +269,9 @@ export function CarrierOperations({
         </small>
         <HelpMark topic="workshops" />
       </strong>
-      {works ? works.map(work => <OrderAccount key={work.id} work={work} owner={ship} refresh={refresh} />)
-        : c.orders.map((order) => (
+      {works ? works.filter((work) => !orderId || work.id === orderId)
+        .map((work) => <OrderAccount key={work.id} work={work} owner={ship} refresh={refresh} />)
+        : c.orders.filter((order) => !orderId || order.id === orderId).map((order) => (
         <ProgressLine
           key={order.id}
           order={order}
@@ -269,6 +279,8 @@ export function CarrierOperations({
           details
         />
       ))}
+      </>}
+      {(!page || page === 'article') && <>
       <label className="service-target">
         {label.cruFabricate}
         <select aria-label={label.cruFabricate} value={item} onChange={(e) => setItem(e.target.value)}>
@@ -294,6 +306,8 @@ export function CarrierOperations({
       <button type="button" className="chart-key" disabled={pending} onClick={() => setAsked('item')}>
         {label.cruFabricateDo}
       </button>
+      </>}
+      {(!page || page === 'vehicles') && <>
       <strong>
         <Truck size={15} aria-hidden /> {legends.groundVehicles}
         <HelpMark topic="hangar" />
@@ -348,11 +362,11 @@ export function CarrierOperations({
         {legends.buildVehicle}
       </button>
       {!roomFor && <small>{legends.noPlaceOfThisSize}</small>}
-      <ProbeBench
+      </>}
+      {(!page || page === 'probes') && <ProbeBench
         quota={c.probes}
         stock={(resource) => c.stock[resource] ?? 0}
-        waiting={fleet.filter((s) => s.hullCategory === 'probe' && s.status === 'idle'
-          && Math.hypot(s.x - ship.x, s.y - ship.y) <= ESCORT_RANGE_PC)}
+        waiting={fleet.filter((s) => beside(s, ship))}
         place={legends.besideTheShip}
         help="hangar"
         build={async (probe) => {
@@ -365,7 +379,8 @@ export function CarrierOperations({
         send={sendProbe}
         refresh={refresh}
         feedback={feedback}
-      />
+      />}
+      {(!page || page === 'hulls') && <>
       <strong>{label.cruBuild}</strong>
       <div className="carrier-tools">
         <label className="service-target">
@@ -443,6 +458,7 @@ export function CarrierOperations({
       >
         {label.cruBuildDo}
       </button>
+      </>}
       {review && asked === 'item' && (
         <SpendReview {...review} title={order.make(term(lang, item))} action={order.makeKey}
           works={forecastOrder(store, resolveCost(def.fabricationCost, CRUSADER.climate), def.fabricationHours, ship.id)} before={<AboutSection kind="gear" itemKey={item} />}>

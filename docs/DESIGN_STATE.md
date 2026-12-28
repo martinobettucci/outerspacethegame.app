@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
+<!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 -->
@@ -179,7 +180,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 |---|---|---|---|---|---|
 | Flagship | Never lands, works as a small planet with fixed infrastructure and no market | 2026-07-21 | [GAME_BOOK §14](GAME_BOOK.md#14-ships) | served | – |
 | What it makes | Everything aboard except another Crusader and a colonizer: items, hulls, printed plans, ground vehicles and five probes a day | 2026-12-25 | [GAME_BOOK §14](GAME_BOOK.md#14-ships) | served | O2.46 |
-| How it is shown | As a mobile planet, in a view of its own | 2026-12-25 | [GAME_BOOK §14](GAME_BOOK.md#14-ships) | specified | O1.70 |
+| How it is shown | Upper decks in space, actual berths, work and damage, private shift on current stores | 2026-12-25 | [DESIGN_SYSTEM_APP §14.168](DESIGN_SYSTEM_APP.md#14168-the-upper-decks-of-a-crusader-o170) | served, full campaign left | O1.70 |
 | What follows it | Everything hovering with it. The captain may keep a hull behind at departure | 2026-07-21 | [GAME_BOOK §14](GAME_BOOK.md#14-ships) | implemented | O2.43 |
 
 ## Combat

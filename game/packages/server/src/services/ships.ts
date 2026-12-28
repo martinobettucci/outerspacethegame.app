@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/SCHEMA.md §152 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
@@ -161,6 +162,8 @@ import { carrierWorkOrders,listWorkOrders,createWorkOrder, pickL3Factory } from 
 import { batchProcessRunning } from './conversions.js';
 import { CommandError, worldLevelCap } from './planets.js';
 
+import { shiftAboard } from './crusaderShift.js';
+
 /** Whole residents of a mobile world by people. */
 function mobileCensus(pop: Record<string, unknown>): Record<People, number> {
   const ages = { children: Number(pop.children ?? 0), actives: Number(pop.actives ?? 0), seniors: Number(pop.seniors ?? 0) };
@@ -224,6 +227,7 @@ export interface ShipView {
     ledger: ResourceLedger;
     items: Record<string, number>;
     pop: { children: number; actives: number; seniors: number } | null;
+    shift: Record<People, number> | null;
     /** Residents of the mobile world by people. */
     peoples: Record<People, number> | null;
   } & CrusaderWorkshops | null;
@@ -507,7 +511,8 @@ export async function fleet(
   const positions = new Map(rows.map(row=>[row.id, shipPosition(row,nowMs)]));
   const carriers=rows.filter(r=>r.crusader_infra).map(r=>r.id);
   const aboard = await fleetWorks(pool, playerId, rows, nowMs);
-  const orders=await carrierWorkOrders(pool,playerId,carriers);
+  const orders=await carrierWorkOrders(pool,playerId,carriers,
+    new Map([...aboard.values()].flatMap(({ works }) => works.map((work) => [work.id, work]))));
   const workshops=await workshopsOf(pool,playerId,carriers,nowMs);
   // `rows` are the hulls of the player: no other captain receives a ledger.
   const ledgers=new Map<string,ResourceLedger>();
@@ -657,6 +662,7 @@ export async function fleet(
             ledger: ledgers.get(r.id)!,
             stock: aboard.get(r.id)?.colony?.stock ?? r.crusader_stock ?? {},
             items: (r.crusader_items ?? {}) as Record<string, number>,
+            shift: shiftAboard(r.crusader_pop, r.crusader_stock),
             peoples: r.crusader_pop ? mobileCensus(r.crusader_pop) : null,
             pop: r.crusader_pop
               ? {

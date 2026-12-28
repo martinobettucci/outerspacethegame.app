@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
@@ -19,6 +20,8 @@ import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { useRef } from 'react';
 import { useGameClock } from '../hooks/useGameClock';
+import { DeckKey } from '../crusader/DeckKey';
+import { commandShip } from '../crusader/manifest';
 import { fleetIndex, stageLabel, isDrawing } from '../watch/fleetIndex';
 import { MAX_QUERY_LENGTH } from '../watch/fleetSearch';
 import { SupplyStrip } from '../watch/SupplyStrip';
@@ -276,6 +279,9 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
             <VesselStage ship={current} leader={roster?.find((h) => h.id === current.followShipId)} />
           </div>
           <div className="atg-fleet-details">
+            {roster && !error && commandShip(current.id, roster) && <DeckKey
+              returning={view.kind === 'galaxy' && view.deck === 'back' && current.id === view.shipId}
+              open={() => setView({ kind: 'galaxy', shipId: current.id, deck: 'fleet' })} />}
             {current.line && <StopSummary line={current.line} lang={lang} now={now}/>}
             {job && <ActionInset lang={lang} now={now} {...job} job={job.job} />}
             <div className="atg-flight-readout">

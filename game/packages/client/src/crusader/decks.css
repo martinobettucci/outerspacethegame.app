@@ -1,0 +1,234 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
+/* The command keys belong to the same chassis in the roster and on the chart. */
+.helm .upper-key, .atg-fleet-details .upper-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  width: 100%;
+  color: var(--light-warm);
+  background: var(--cap);
+  border: 1px solid #977655;
+  border-radius: 5px;
+  box-shadow: var(--raised);
+  font: 600 14px/1.3 var(--font-body);
+}
+.helm-scroll > .upper-key { margin-bottom: 8px; }
+.upper-wait { height: 100%; }
+.upper-decks {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(340px, 30%, 456px);
+  gap: 8px;
+  padding: 8px;
+  background: var(--bezel);
+  box-shadow: var(--well);
+  color: #e2edf2;
+  font: 14px/1.45 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.upper-decks :is(h2,h3,p) { margin: 0; }
+.upper-decks :is(button,input,select) { font: inherit; }
+.upper-decks :is(button,select):enabled, .upper-key { cursor: pointer; }
+.upper-decks :is(button,input,select):disabled { opacity: .63; cursor: not-allowed; }
+.upper-decks :is(button,select,input,.upper-scroll,canvas):focus-visible, .upper-key:focus-visible {
+  outline: 3px solid #ffe4a8;
+  outline-offset: -3px;
+  z-index: 3;
+}
+.upper-decks :is(.upper-back,.upper-panel,.upper-camera button,.upper-bank button,.upper-slots button,.chart-key) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 9px;
+  gap: 7px;
+  color: #dcecf4;
+  font: 600 13px/1.22 var(--font-body);
+  background: var(--cap);
+  box-shadow: var(--raised);
+  border: 1px solid #465966;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+.upper-decks button svg { flex: none; }
+.upper-decks .upper-back {
+  color: #301f13;
+  border-color: #dbb984;
+  background: linear-gradient(172deg, #ffdb96, #d19b54 63%, #b8834e);
+}
+.upper-decks button:enabled:hover, .upper-key:hover { filter: brightness(1.19); border-color: #9dc9d3; }
+.upper-decks button[aria-pressed=true], .upper-decks button:enabled:active {
+  color: #ffda98;
+  border-color: #b88657;
+  background: var(--smoke);
+  box-shadow: var(--well), inset 0 -3px #efad5f;
+  text-shadow: var(--phosphor-amber);
+}
+.upper-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.4vw, 23px);
+  min-width: 0;
+}
+.upper-plate { flex: 1; min-width: 0; }
+.upper-plate h2 { font: 500 18px/1.35 var(--font-display); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.upper-state, .upper-hull, .upper-plate small, .upper-sight {
+  color: var(--light-blue);
+  font: 500 12px/1.35 var(--font-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.upper-state, .upper-hull { display: flex; gap: 7px; align-items: center; }
+.upper-state::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 7px #62d6da; }
+.upper-decks [data-warning=true], .upper-reading [role=alert] { color: #ffb677; }
+.upper-picture-bay { display: grid; min-width: 0; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
+.upper-picture, .upper-reading { min-height: 0; min-width: 0; border-radius: 6px; border: 1px solid #47606b; box-shadow: var(--well); }
+.upper-picture {
+  position: relative;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) 52px / minmax(0, 1fr);
+  overflow: hidden;
+  background: #030911;
+}
+.upper-held { grid-row: 1; }
+.upper-picture::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 24px #020711aa; pointer-events: none; }
+.upper-aperture { position: relative; grid-row: 2; min-width: 0; min-height: 0; }
+.upper-aperture canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.upper-aperture canvas:active { cursor: grabbing; }
+.upper-sight {
+  grid-row: 2;
+  position: absolute;
+  top: 8px;
+  left: 9px;
+  max-width: 85%;
+  padding: 5px 10px;
+  color: #ffce8b;
+  background: #081522df;
+  border-left: 2px solid currentColor;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.upper-message { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; padding: 16px; text-align: center; }
+.upper-message p { max-width: 42ch; }
+.upper-camera {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+  box-sizing: border-box;
+  background: var(--bezel);
+}
+.upper-decks .upper-camera button { flex: 0 1 61px; }
+.upper-camera button:nth-child(odd):not(:first-child) { margin-left: 6px; }
+.upper-bank {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.upper-decks .upper-bank button { flex-direction: column; padding: 7px 2px; gap: 4px; min-height: 56px; }
+.upper-reading { display: flex; flex-direction: column; gap: 7px; background: var(--smoke); padding: 10px 6px 8px 10px; }
+.upper-reading h3 { display: flex; gap: 8px; align-items: center; font: 500 16px/1.35 var(--font-display); color: var(--light-warm); overflow-wrap: anywhere; }
+.upper-reading h3 svg { flex-shrink: 0; }
+.upper-reading > p { font: 500 13px/1.35 var(--font-body); color: #9fe3cc; }
+.upper-slots, .upper-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding-right: 5px;
+  scrollbar-color: #527589 #06131c;
+}
+.upper-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; max-height: 28%; flex: none; }
+.upper-decks .upper-slots button { font-size: 13px; justify-content: flex-start; text-align: left; }
+.upper-scroll { flex: 1; overflow-wrap: anywhere; scrollbar-gutter: stable; }
+.upper-guide, .upper-values p { color: #b7cfda; font-size: 13px; padding: 7px 2px; }
+.upper-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-bottom: 1px solid #7ba7b62b; padding: 7px 1px; }
+.upper-line b { text-align: right; color: var(--light-blue); font: 500 13px/1.35 var(--font-mono); }
+.upper-line[data-warning] b { color: inherit; }
+.upper-values .chart-key, .upper-decks .upper-route { width: 100%; margin-top: 10px; color: var(--light-warm); }
+.upper-part { display: flex; align-items: center; gap: 8px; padding-top: 6px; }
+.upper-scroll .mobile-port:not(:empty), .upper-scroll .service-target {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  font-size: 13px;
+  margin-top: 6px;
+}
+.upper-scroll :is(select,input) {
+  color: #d5ecf2;
+  background: #0c202a;
+  border: 1px solid #497184;
+  border-radius: 4px;
+  min-height: 44px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 4px 8px;
+  box-shadow: var(--well);
+}
+.upper-scroll .mobile-port :is(input,select,button):not(.ls-help-mark) { min-height: 44px; }
+.upper-scroll .mobile-port > * { min-width: 0; }
+.upper-scroll .carrier-tools { flex-wrap: wrap; }
+@container (max-width: 1150px) {
+  .upper-decks .upper-bank button { font-size: 12px; }
+  .upper-picture-bay { gap: 4px; }
+}
+@container (max-width: 950px) {
+  .upper-hull { display: none; }
+  .upper-decks .upper-bank button { min-height: 44px; padding: 4px 1px; }
+  .upper-bank button svg { display: none; }
+  .upper-camera { gap: 2px; }
+  .upper-camera button:nth-child(odd):not(:first-child) { margin-left: 0; }
+}
+@media (max-height: 550px) {
+  /* Use the long dimension of the phone for the register. A second row
+     underneath the camera would squeeze a held ship to a narrow strip. */
+  .upper-decks { gap: 4px; padding: 4px; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .upper-picture-bay { display: contents; }
+  .upper-picture { grid-area: 2 / 1; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 92px; }
+  .upper-picture:not([data-state=open]) { grid-template-columns: minmax(0, 1fr); }
+  .upper-held, .upper-aperture, .upper-sight { grid-column: 1; }
+  .upper-sight { top: 4px; left: 4px; font-size: 11px; padding: 2px 6px; }
+  .upper-camera {
+    position: static;
+    grid-area: 1 / 2 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, 44px);
+    gap: 2px;
+    align-content: safe center;
+    overflow: auto;
+    padding: 1px;
+  }
+  .upper-camera button:nth-child(odd):not(:first-child) { margin-left: 0; }
+  .upper-bank {
+    grid-area: 3 / 1 / 4 / -1;
+    grid-template-columns: none;
+    grid-auto-columns: minmax(80px, 1fr);
+    grid-auto-flow: column;
+    overflow-x: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #527589 #06131c;
+  }
+  .upper-decks .upper-bank button { min-height: 44px; padding: 4px 1px; font-size: 12px; }
+  .upper-bank button svg { display: none; }
+  .upper-reading { grid-area: 2 / 2; overflow: auto; gap: 4px; padding: 5px 4px 5px 8px; }
+  .upper-slots { max-height: 27%; }
+  .upper-scroll { flex-basis: 76px; flex-shrink: 0; }
+}

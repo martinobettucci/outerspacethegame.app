@@ -207,6 +207,11 @@ describe('printed plans aboard a Crusader', () => {
     expect(await post(stranger, url, { itemKey: plan })).toMatchObject(refusal(403, notices.doNotCommandShip));
     expect((await post(captain, url, { itemKey: plan })).status).toBe(200);
     expect((await at.view())!.crusader!.orders).toMatchObject([{ kind: 'item', name: plan, status: 'running' }]);
+    // Between two settlements the bench advances with the account of the same order.
+    await new Promise((later) => setTimeout(later, 25));
+    const { crusader, aboard } = (await at.view())!;
+    expect(crusader!.orders[0]!.stepsDone).toBeGreaterThanOrEqual(20);
+    expect(crusader!.orders[0]).toMatchObject({ id: aboard!.works[0]!.id, stepsDone: aboard!.works[0]!.doneMs });
     await at.finish('item_fabricated');
     const after = await at.read();
     expect(after.crusader_items).toEqual({ [plan]: 1 });
@@ -239,7 +244,9 @@ describe('ground vehicles aboard a Crusader', () => {
     const steel = unitBuildCost('tank_ground', 3).steel_l!;
     expect(body.cost).toEqual({ steel_l: steel });
     let crusader = (await at.view())!.crusader!;
-    expect(crusader.orders).toMatchObject([{ kind: 'unit', name: 'tank_ground', level: 3, stepsDone: 0 }]);
+    expect(crusader.orders).toMatchObject([{ kind: 'unit', name: 'tank_ground', level: 3 }]);
+    // The reading already counts the instants since the order.
+    expect(crusader.orders[0]!.stepsDone).toBeLessThan(crusader.orders[0]!.stepsTotal);
     expect(crusader).toMatchObject({ vehicles: [], vehiclePlaces: { s: 0, m: 1, l: 0 } });
     await at.finish('unit_built');
     crusader = (await at.view())!.crusader!;

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
+/** @verifies docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 (cultured meals feed Humans by half: larger harvests) */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §12 */
@@ -49,14 +51,16 @@ const day = gameDaysToRealMs(1, config.TIME_SCALE);
 const days = (d: number) => Math.round(day * d);
 
 export async function seedGate(pool: pg.Pool, mobile = false, radio = false, stage = 'link') {
-  if (!['link', 'founders', 'short-pier', 'supply', 'lost', 'freight'].includes(stage))
+  const decks = mobile && !radio && stage === 'decks';
+  if (!decks && !['link', 'founders', 'short-pier', 'supply', 'lost', 'freight'].includes(stage))
     throw Error('Use link, founders, supply, short-pier, freight or lost for the gate career.');
   const lost = stage === 'lost';
   const freight = stage === 'freight';
-  const founders = stage !== 'link' && !lost && !freight;
+  const founders = !decks && stage !== 'link' && !lost && !freight;
   const shortPier = stage === 'short-pier';
   const convoy = stage === 'supply';
-  const end = Date.now();
+  // Keep the entire industrial history, with enough elapsed time for one more keel.
+  const end = Date.now() - (decks ? days(6) : 0);
   const history=radio?{...gatePlayer,email:'exchange-176@atg.local',displayName:'Portmaster'}
     :lost?{...gatePlayer,email:lostGateWorld().email}:gatePlayer
   // At normal speed the industrial history itself covers the crew's
@@ -296,6 +300,11 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
         Object.keys(final.clockDeadlines).length
       )
         throw Error('The yard is not ready.');
+      if (decks) {
+        const { prepareDeck } = await import('./crusaderDeckProof.js');
+        await prepareDeck(story, transport.id);
+        return;
+      }
       console.log(
         JSON.stringify({
           mode: 'mobile',

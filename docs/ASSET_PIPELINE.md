@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 # ASSET PIPELINE — geometry, materials, stills and recordings
 
@@ -536,3 +537,7 @@ latch, the heavy stop and the clamp that lets go of `exchange/load-1`,
 `exchange/load-3` and `exchange/delivery-1`. Somebody who welds uses
 `machine/repair`, a repair drone heard close with its spot welds. An arc held
 by hand would be more exact, but this is not an order.
+
+### 10.18. The Crusader from above (O1.70)
+
+The upper works use the room kit's existing plate, steel, service and thermal finishes, the craft and equipment builders, the walking crew, the chart sky and its known bodies. Use existing selection and distance recordings only. No new image or recording. There is no separate sound for a flying collar, a carrier turret turning, shield formation or the shipyard hoist, and no painted damage map for an individual plate. These have no substitute event or invented location. DESIGN_SYSTEM_APP §14.168 lists the unavailable state. The room inspection is separate in O1.82.

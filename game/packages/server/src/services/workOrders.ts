@@ -173,7 +173,11 @@ function orderView(r: pg.QueryResultRow, reading?: WorkReading): MachiningOrder 
   };
 }
 
-export async function carrierWorkOrders(pool: pg.Pool, owner: string, carriers: string[]) {
+/** The readings carry the progress of this instant. A row alone stops at the
+ * last settlement. */
+export async function carrierWorkOrders(
+  pool: pg.Pool, owner: string, carriers: string[], readings: Map<string, WorkReading>,
+) {
   const result = new Map<string, MachiningOrder[]>();
   if (!carriers.length) return result;
   const { rows } = await pool.query(
@@ -184,7 +188,7 @@ export async function carrierWorkOrders(pool: pg.Pool, owner: string, carriers: 
     [carriers, owner]);
   for (const row of rows) {
     const queue = result.get(row.ship_id) ?? [];
-    queue.push(orderView(row));
+    queue.push(orderView(row, readings.get(row.id)));
     result.set(row.ship_id, queue);
   }
   return result;

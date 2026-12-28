@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 -->
+<!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/DAT.md §14.166 | docs/MANUAL_PLAN.md §10.146 -->
 <!-- @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 -->
@@ -701,6 +702,14 @@ asset leaves the development universe.
 * For ground units on the colony, prepare `damage battery` on a new `atg_dev_proof_damage_*` database and run `proof/groundView.play.ts`, both at `TIME_SCALE=3600`, within a few minutes. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720. `ATG_VIEW_OFF=1` plays without 3D. Use one database for each run. `tests/ground-view.spec.ts` needs its own `atg_dev_e2e_*` database, otherwise it is skipped.
 * For the inside of the port and of the warehouse, prepare `commerce` at `TIME_SCALE=600` on a new `atg_dev_proof_*` database and run `proof/interiors.play.ts` at the same scale within 25 minutes. Later, the visiting hull has left. For both rooms at level 3, prepare `commerce rooms` on another database and add `ATG_PROOF_ROOMS=1`. Its test « Hear both rooms » records what the speakers play and needs PulseAudio with `parec`. To play ten minutes of every room and measure its volumes, run `ROOM_SECONDS=600 pnpm --filter @atg/client exec vitest run src/scenes/three/sideview/roomCheck.store.test.ts` and the same with `roomCheck.port.test.ts` and `roomCheck.depot.test.ts`.
 * For the three battlefields, prepare `damage battery` at `TIME_SCALE=3` on a new `atg_dev_proof_damage_*` database. Give each test of `proof/battlefields.play.ts` its own copy of that database and choose it with `-g "orbit: "`, `-g "hover: "` or `-g "landing: "`. The landing also needs the fixture of DAT §14.91. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720, `ATG_PHONE=1` on a phone.
+* For the upper decks of a Crusader, prepare `carrier decks` on a fresh
+  `atg_dev_proof_carrier_*` database at `TIME_SCALE=300`. This builds Northlight,
+  crews it and brings the first hauler alongside with light steel. Run
+  `proof/crusaderDeck.play.ts` at the same scale on one new copy per visit.
+  Choose `ATG_PROOF_LANG=en` or `ATG_PROOF_LANG=fr` for each of the three views
+  (wide, `ATG_SMALL_VIEW=1`, `ATG_PHONE=1`). Inspect the bridge, the quarters,
+  the gun stations, the berth, the order and departure. The two attached readings
+  give draw calls, triangles and mean update time at hover and in flight.
 * For conquest and salvage, prepare a stage of the `conquest` career on its own `atg_dev_proof_conquest_*` database, for example `prepareCareer.ts conquest raider`. Play one spec per copy of that database, always at the preparation scale:
   Run `proof/company.play.ts` on another fresh `carrier` career at
   `TIME_SCALE=3600` for the departure list of a Crusader.

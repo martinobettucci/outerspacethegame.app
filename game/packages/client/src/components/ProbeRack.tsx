@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -21,7 +22,7 @@ import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import {tankLabel,formatMetric} from '../i18n/displayUnits'
 import { fleetLabels } from '../i18n/fleetLabels';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Check, Radar, Satellite } from 'lucide-react';
 import { probeBuildCost, totalFuelUnits, type ProbeLevel, type ProbeQuota } from '@atg/shared';
 import { api, type ApiError, type PlanetDetail, type ShipView } from '../api';
@@ -198,6 +199,7 @@ type BenchProps = Updates & {
 export function ProbeBench({
   quota, stock, waiting, place, build: order, settled, send, unready, notice, stop, help = 'probes', refresh, feedback,
 }: BenchProps) {
+  const stopId = useId();
   const lang = usePanelLanguage();
   const legends = fleetLabels[lang];
   const t = useText();
@@ -273,13 +275,13 @@ export function ProbeBench({
           <button
             className="chart-key"
             type="button"
-            aria-describedby={stop ? 'probe-stop' : 'probe-first-mine'}
+            aria-describedby={stop ? stopId : help === 'probes' ? 'probe-first-mine' : undefined}
             disabled={busy || !slot || !priceOk || !level || !!stop}
             onClick={() => setReviewing(level ?? null)}
           >
             <Satellite size={16} /> {t.galaxy.buildProbe}
           </button>
-          {stop && <small id="probe-stop">{stop}</small>}
+          {stop && <small id={stopId}>{stop}</small>}
           {reviewing && (
             <SpendReview title={words.probe(levelMark(lang, reviewing))} action={words.probeKey}
               cost={probeBuildCost(reviewing, quota?.materialDiscount)} held={stock} pay={() => build(reviewing)}
