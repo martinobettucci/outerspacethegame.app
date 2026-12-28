@@ -599,7 +599,7 @@ button.ex-armed>span:last-child{margin-inline-start:auto;color:var(--light-blue)
   .market-screen.operations-page {scroll-padding-top:155px}
 }
 @media (max-width:540px) {
-  .market-screen .market-tabs .ops-tab {font-size:12px;gap:4px}
+  .market-screen .market-tabs .ops-tab {font-size:12px;gap:4px;padding-inline:1px;letter-spacing:-.03em}
   .ex-announcements .ex-dialog .ex-announcement-terms {grid-template-columns:minmax(0,1fr)}
   .ex-announcements .ex-dialog .ex-submit>.ex-action {width:100%}
 }

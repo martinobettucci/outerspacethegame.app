@@ -482,6 +482,27 @@
   .dip-art--banner .dip-seal { width: 46px; }
   .dip-art--banner { gap: 12px; }
 }
+/* An upright phone reads the desk as one column. The keys take a full
+ * row, then the rail, then the open file or the conversation. The page
+ * scrolls. Only the transcript keeps its own scroll. */
+@media (max-width: 760px) {
+  .operations-page.dip-screen { overflow-y: auto; }
+  .dip-top { flex-wrap: wrap; }
+  .dip-tabs { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit,minmax(88px,1fr)); }
+  .dip-screen .dip-tab { padding-inline: 4px; min-height: 44px; overflow-wrap: normal; }
+  .dip-usage { margin-inline-start: 0; }
+  .dip-usage div { display: flex; gap: 6px; }
+  .dip-top > .dip-icon { margin-inline-start: auto; }
+  .dip-screen .dip-body {
+    flex: none;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
+  }
+  .dip-screen :is(.comms-rail,.dip-sheet) { overflow-y: visible; }
+  .dip-screen .dip-conversation { height: max(480px,70dvh); }
+  .dip-art--banner { padding-inline-end: 0; }
+}
 @media (max-height: 690px) {
   .dip-screen .dip-chat-head { max-height: 30vh; }
   .dip-first-contact .signal-scope { width: 78px; height: 78px; }
