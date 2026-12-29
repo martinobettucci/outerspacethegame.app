@@ -26,12 +26,11 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/career-repair-u/MISSION.md` | `career-repair` (O6.95, les mondes préparés arrivent au bout) ; pas de gratuit : base de données et longues préparations ; base du commit de cette ligne | en cours, reprise le 29/12 à 14 h 40 après deux coupures par manque de mémoire (14 h 25 et 14 h 33) ; même session de travail, même dossier |
 | `scripts/opencode-sandbox`, DeepSeek, gratuit (Gemini épuisé jusqu’à 9 h) | `.tmp/claude/gm-civic-facts-u/MISSION.md` | `gm-civic-facts` (O1.59, relevé des faits du district diplomatique et du casino avant leurs intérieurs) ; lecture seule | en attente : DeepSeek refusé à 21 h 30, Gemini rouvre à 9 h le 30 décembre |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/fuelcell-room-u/MISSION.md` | `fuelcell-room` (O1.59, dixième salle : l’usine de piles) ; 3D et composition, donc Opus ; base : la branche avec fonderie et extracteur | livrée à 23 h 47, en cours d'intégration |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/workshop-room-u/MISSION.md` | `workshop-room` (O1.59, douzième salle : l’atelier, ses Forgés et ses établis) ; 3D et composition, donc Opus ; base : la branche avec fonderie et extracteur | en cours, départ le 30/12 à 0 h 05 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/clinic-room-u/MISSION.md` | `clinic-room` (O1.59, quatorzième salle : la clinique) ; 3D et composition, donc Opus ; base : la branche avec fonderie et extracteur | en attente du renouvellement de 22 h 20 |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/training-words-u/MISSION.md` | `training-words` (O2.56, le panneau de formation montre une classe d’un jour) ; écran : gratuits fermés ou faibles en code | en cours, départ le 30/12 à 0 h 15 |
 | `scripts/opencode-sandbox`, Gemini, gratuit | `.tmp/claude/ds-gate-facts-u/MISSION.md` | `ds-gate-facts` (O1.59, lecture : siège de faction et chantier de portes) ; refusée par DeepSeek à 0 h 18 | prête, après `gm-civic-facts`, Gemini rouvre à 9 h |
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/hail-wait-u/MISSION.md` | `hail-wait` (O1.119, un appel en attente remplace son bouton ; O1.120, un petit monde dit qu’il n’a pas besoin de gouverneur) ; quatre écrans et le serveur : gratuits fermés ou faibles en code | prête, part à la première place libre |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/hail-wait-u/MISSION.md` | `hail-wait` (O1.119, un appel en attente remplace son bouton ; O1.120, un petit monde dit qu’il n’a pas besoin de gouverneur) ; quatre écrans et le serveur : gratuits fermés ou faibles en code | en cours, départ le 30/12 à 0 h 55, 90 min prévues |
 | `scripts/opencode-sandbox`, Qwen 3.6, gratuit | `.tmp/claude/qw-terra-facts-u/MISSION.md` | `qw-terra-facts` (O1.59, lecture : terraformeur et chantier de planètes artificielles avant leurs intérieurs) ; relevé de lignes, à vérifier dans la source | en cours, départ le 30/12 à 0 h 32, 40 min prévues |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -359,6 +358,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 29/12 | `smelter-room` (O1.59) | Opus 5.6 | forfait Claude | 110 min | 0 $ | acceptée ; parcours joué et essai de confidentialité corrigés à l’intégration |
 | 29/12 | `extractor-room` (O1.59) | Opus 5.6 | forfait Claude | 75 min | 0 $ | acceptée ; parcours retouché : le râtelier passait sous la console de caméra sur téléphone |
 | 29/12 | `unlock-words` (O1.118) | Sonnet 5.6 | forfait Claude | 24 min | 0 $ | retouchée : prix dit deux fois, données d’un essai en base, nom d’un chapitre dans le parcours |
+| 30/12 | `fuelcell-room` (O1.59, dixième salle) | Opus 5.6 | forfait Claude | 85 min, dont un arrêt mémoire | 0 $ | acceptée : un compte faux dans le parcours corrigé, le second monde s’arrête au niveau 1 |
 
 ## Preuves du coordinateur
 
