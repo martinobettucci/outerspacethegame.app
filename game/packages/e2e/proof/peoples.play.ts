@@ -28,7 +28,7 @@ const WORDS = {
     left: / left$|None left/, order: 'Order', chapter: 'Population', heading: 'Three peoples',
     sharing: 'Farms and other industries share the rest in proportion to their needs.' },
   fr: { nav: 'Navigation principale', population: 'Population', stats: 'Bilan planétaire', mix: 'Habitants par peuple', people: ['Humains', 'Forgés', 'Vess'],
-    left: /^Reste |Réserve vide/, order: 'Commander', chapter: 'Anneau d’habitation', heading: 'Trois peuples',
+    left: /^\s*Reste |Réserve vide/, order: 'Commander', chapter: 'Anneau d’habitation', heading: 'Trois peuples',
     sharing: 'Les fermes et les autres industries se partagent le reste en proportion de leurs besoins.' },
 } as const;
 
