@@ -138,12 +138,13 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
   const move = (name: string) => b.press(b.button(name, camera));
   const right = t('Slide right', 'Aller à droite');
   if (sample) {
-    // At real speed a short shift takes up to 55 seconds. Hear the load on
+    // A short shift takes up to 55 seconds, more when the display is slow: the
+    // room never moves more than a tenth of a second per picture. Hear it on
     // both sides by moving past the gantry, leaving time on a slower display.
-    const [a, east] = await Promise.all([sample('Balance à droite', 70_000), soundLevels(page, 70_000)]);
+    const [a, east] = await Promise.all([sample('Balance à droite', 120_000), soundLevels(page, 120_000)]);
     await move(right);
     await move(right);
-    const [c, west] = await Promise.all([sample('Balance à gauche', 70_000), soundLevels(page, 70_000)]);
+    const [c, west] = await Promise.all([sample('Balance à gauche', 120_000), soundLevels(page, 120_000)]);
     await info.attach('balance.json', {
       contentType: 'application/json', body: JSON.stringify([{ ...east, from: a.from }, { ...west, from: c.from }]),
     });
@@ -246,7 +247,7 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
 
 if (film) {
   test('A filmed visit to the depot on Rysh with its own sound', async ({}, info) => {
-    test.setTimeout(520_000);
+    test.setTimeout(640_000);
     const folder = info.outputPath('depot');
     await studio(folder, (page, capture) => visit(page, info, capture), true);
     // Keep only the visit, starting with the first sound. The home page and
