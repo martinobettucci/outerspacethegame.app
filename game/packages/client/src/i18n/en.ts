@@ -115,8 +115,8 @@ export const t = {
     recruitRefused: 'Recruitment refused',
     recruitRoster: 'Your characters',
     recruitRosterEmpty: 'No characters yet — open a pod.',
-    recruitBoundUntil: 'account-bound until',
-    recruitBoundHost: 'bound to',
+    recruitBoundUntil: 'cannot be sold before',
+    recruitBoundHost: 'assignment:',
     recruitFree: 'unassigned',
   },
   archetypes: {

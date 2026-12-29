@@ -114,7 +114,7 @@ export const fr = {
     recruitRefused: 'Recrutement refusé',
     recruitRoster: 'Votre personnel',
     recruitRosterEmpty: 'Aucune recrue. Ouvrez une capsule.',
-    recruitBoundUntil: 'lien au compte jusqu’au',
+    recruitBoundUntil: 'pas de revente avant le',
     recruitBoundHost: 'affectation :',
     recruitFree: 'sans affectation',
   },

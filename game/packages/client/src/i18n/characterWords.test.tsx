@@ -74,6 +74,6 @@ describe('sentences about one character', () => {
   it('say of anybody, without agreement, how long they stay with the account', () => {
     // The card of a woman carried « lié au compte ». One line serves everyone.
     const lines = [fr.market.recruitBoundUntil, fr.market.recruitBoundHost, fr.market.recruitFree];
-    expect(lines).toEqual(['lien au compte jusqu’au', 'affectation :', 'sans affectation']);
+    expect(lines).toEqual(['pas de revente avant le', 'affectation :', 'sans affectation']);
   });
 });

@@ -78,7 +78,7 @@ test('pods : le puits de ressources produit un personnage', async ({ page }) => 
   );
   // Carte de révélation : rareté + stat visibles ; roster à 2 personnages
   // (le pilote du spawn + la recrue), la recrue liée au compte 60 j.
-  await expect(page.getByText(/account-bound until/).first()).toBeVisible();
+  await expect(page.getByText(/cannot be sold before/).first()).toBeVisible();
   const npcs = (await page.request.get('/api/npcs').then((r) => r.json())) as {
     npcs: { accountBoundUntil: string | null }[];
   };
