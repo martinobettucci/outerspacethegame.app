@@ -222,7 +222,7 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
               </div>
               {!work && gauge.maxKg !== null && (
                 <button type="button" disabled={pending || !gauge.maxKg} onClick={() => set(gauge.maxKg!)}>
-                  {gauge.maxKg ? `${legends.returnLimit} ` + mass(gauge.maxKg) : legends.noLoadWithReserve}
+                  {gauge.maxKg ? `${legends.returnLimit} ` + mass(gauge.maxKg / 1000) : legends.noLoadWithReserve}
                 </button>
               )}
               <p>

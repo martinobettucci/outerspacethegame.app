@@ -52,6 +52,7 @@
 
 ## [Non publié]
 
+- Le treuil à cristaux affichait une limite de retour mille fois trop grande. Elle se lit maintenant dans les mêmes kilogrammes que la soute (O2.22).
 - Vaisseaux, ordres et rencontres : chaque information ne s’affiche plus qu’à un endroit, la revue de route met les vivres à prévoir à côté de l’autonomie, et un monde sous scellés apparaît indisponible au recrutement avant tout appui (O1.115).
 
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 -->
