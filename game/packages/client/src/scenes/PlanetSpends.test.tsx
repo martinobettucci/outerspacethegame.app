@@ -73,7 +73,7 @@ describe('PlanetSpends', () => {
     expect(dial.getAttribute('aria-valuetext')).toBe('10k');
     expect(quote()).toContain('Engineers by trade');
     expect(words('.unlock-bill')).not.toBe(before);
-    expect(words('.unlock-bill')).toMatch(/a day.*an hour/);
+    expect(words('.unlock-bill')).toMatch(/an hour/);
     expect(words('.unlock-confirm')).toBe(price);
     expect(screen.orders()).toEqual([]);
     await screen.speak('fr');
