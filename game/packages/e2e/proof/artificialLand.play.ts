@@ -102,6 +102,8 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await choose(ARTIFICIAL_LAND);
       await press(tree.locator('.tech-dossier__unlock'));
       await pay(study);
+      // The key goes out once the world has the plan. The next one belongs to the window again.
+      await expect(tree.locator('.tech-dossier__unlock')).toBeDisabled();
       await closeTree();
 
       // The structure takes no plot: its card opens the review at once.

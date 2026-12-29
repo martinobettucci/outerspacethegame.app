@@ -117,7 +117,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(slider).toHaveValue(String(WORK_CREWS[level - 1]));
       await expect(glass.locator('[data-saving="workers"]')).toContainText('30');
       await expect(bill.locator('small')).not.toHaveText(pace);
-      await expect(bill.locator('small')).toContainText(say('a day', 'par jour'));
+      await expect(bill.locator('small')).toContainText(say('an hour', 'par heure'));
       await expect(bill.locator('strong')).toHaveText(price);
       await wheelIn(glass, bill);
       await shot(label + '-take');
