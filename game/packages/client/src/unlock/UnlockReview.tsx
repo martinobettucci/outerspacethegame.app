@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -302,7 +303,8 @@ export function UnlockReview({ world, node, title, withPlan = false, pay, close 
             </section>
           )}
           {PURPOSE_KINDS[brief.kind] && (
-            <AboutSection kind={PURPOSE_KINDS[brief.kind]!} itemKey={technologySubject(node)} />
+            <AboutSection kind={PURPOSE_KINDS[brief.kind]!} itemKey={technologySubject(node)} world={world}
+              said={{ one: brief.waits.includes('max'), plot: brief.site.kind === 'none' }} />
           )}
           <section className="unlock-block" data-part="price" id={id + '-paid'}>
             <h3>

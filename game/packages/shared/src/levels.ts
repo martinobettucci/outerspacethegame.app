@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
@@ -6,8 +7,8 @@
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §§14.142, 14.150 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /**
- * What the next level of a building changes. Each figure is read from the rule
- * that the server applies; nothing that stays the same is listed.
+ * The figures of a building at each level, and what the next level changes. Each
+ * figure is read from the rule that the server applies.
  */
 import { LAND_UPKEEP_CELLS } from './artificialLand.js';
 import { BUILDING_HP_BY_LEVEL, BUILDINGS, type BuildingKey } from './buildings.js';
@@ -39,6 +40,7 @@ import {
 import { REPAIR_FRACTION_PER_HOUR, REPAIR_LEVEL_MULT } from './wear.js';
 
 export type BuildingLevel = 1 | 2 | 3;
+export const BUILDING_LEVELS = [1, 2, 3] as const satisfies readonly BuildingLevel[];
 
 export type LevelValue =
   | { kind: 'count'; n: number }
@@ -70,6 +72,12 @@ export interface LevelRow {
   id: LevelRowId;
   from: LevelValue;
   to: LevelValue;
+}
+
+/** One figure at the three levels. A level that lacks it has none. */
+export interface LevelLine {
+  id: LevelRowId;
+  values: (LevelValue | null)[];
 }
 
 export interface LevelContext {
@@ -110,17 +118,17 @@ function flows(key: BuildingKey, level: BuildingLevel, { recipe, lines }: LevelC
   return Object.keys(day).length ? day : null;
 }
 
-/** Every figure of one level. A row that both levels share is dropped later. */
+/** Every figure of one level. The goods made a day say what the batches would. */
 function figures(key: BuildingKey, level: BuildingLevel, context: LevelContext): Partial<Record<LevelRowId, LevelValue>> {
   const at = level - 1;
   const rows: Partial<Record<LevelRowId, LevelValue>> = { armour: count(BUILDING_HP_BY_LEVEL[at]!) };
   const industry = BUILDINGS[key].batchesPerDayByLevel;
   if (industry) {
     rows.crew = count(crewNeeded(key, level, context.population));
-    rows.batches = count(industry[at]!);
-    if (key === FARM_KEY) rows.foods = count(farmLineLimit(level));
     const made = flows(key, level, context, 'outputs');
     const used = flows(key, level, context, 'inputs');
+    if (!made) rows.batches = count(industry[at]!);
+    if (key === FARM_KEY) rows.foods = count(farmLineLimit(level));
     if (made) rows.made = { kind: 'flows', flows: made };
     if (used) rows.used = { kind: 'flows', flows: used };
   }
@@ -201,13 +209,19 @@ function figures(key: BuildingKey, level: BuildingLevel, context: LevelContext):
   return rows;
 }
 
-/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139
- * The figures of the level a placement builds. */
-export function placedFigures(key: BuildingKey, context: LevelContext): { id: LevelRowId; value: LevelValue }[] {
-  return Object.entries(figures(key, 1, context)).map(([id, value]) => ({ id: id as LevelRowId, value }));
+/** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139
+ * The table of a building: its figures at each level. The recommended staff and
+ * the garrison depend on a world and are left out where none is read. */
+export function levelLines(key: BuildingKey, context?: LevelContext): LevelLine[] {
+  const levels = BUILDING_LEVELS.map((level) => figures(key, level, context ?? { population: 0, tiles: 0 }));
+  const ids = new Set(levels.flatMap((level) => Object.keys(level) as LevelRowId[]));
+  return [...ids]
+    .filter((id) => context || (id !== 'crew' && id !== 'garrison'))
+    .map((id) => ({ id, values: levels.map((level) => level[id] ?? null) }));
 }
 
-function gains(key: BuildingKey, to: 2 | 3): LevelGain[] {
+/** What a level opens and the level before does not have. */
+export function levelGains(key: BuildingKey, to: 2 | 3): LevelGain[] {
   const found: LevelGain[] = [];
   const items = Object.values(GEAR)
     .filter((def) => !def.design && def.fabricator === key && (def.fabricatorMinLevel ?? 1) === to)
@@ -242,5 +256,5 @@ export function levelChanges(key: BuildingKey, from: 1 | 2, context: LevelContex
     const next = after[id]!;
     if (JSON.stringify(old) !== JSON.stringify(next)) rows.push({ id, from: old, to: next });
   }
-  return { rows, gains: gains(key, to), needsStaff: rows.some((row) => row.id === 'crew') };
+  return { rows, gains: levelGains(key, to), needsStaff: rows.some((row) => row.id === 'crew') };
 }

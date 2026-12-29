@@ -2420,6 +2420,30 @@ The text has two parts, in this order. **What it is for**: one plain sentence th
 
 One source per thing, shared by every screen. A list shows the short sentence under the name; the full text opens with the selection, by click, finger or keyboard. A thing the player has not discovered yet stays unknown: no text reveals it.
 
+**A building is a table, then one limit.** For a building, « What it changes » is a small table: one line per figure and one column per level, Level 1 to Level 3, read from the rules (`levelLines` in `shared/src/levels.ts`) with the words and formats of the level review. A figure that is the same at the three levels has one merged cell. A level that does not have the figure shows a dash. The recommended staff and the garrison places depend on the world: where no world is read, these lines are absent. Where the table says what is made a day, it leaves out the batches a day, and so does the level review.
+
+What a level opens and that is no figure (large hulls, auctions, weather forecasts) stands under the table, one line for a level, with the words of the level review. The accessories it lets the building make are in their own list.
+
+Then one short sentence states a limit, only when it helps:
+
+| Building | Line |
+|---|---|
+| solar field, artificial land | One per planet, no crew. |
+| wind turbine | One per planet, no crew. Needs weather. |
+| telescope, clinic | One per planet. |
+| probe pad | One per planet, takes no plot. |
+| mine, crystal extractor | One per deposit. |
+| waterworks, smelter, lab | One recipe at a time. |
+| workshop | Colonizers are made at the spaceport. |
+| residential | No births without it. |
+| research centre | All discounts together: half price at most. |
+| diplomatic district | Sanctuary needs level 3 and only Diplomat governors. |
+| terraformer | Its research uses up stored colonizers. |
+
+The line leaves out what the same window already states: the refusal « one per planet », « no plot needed », the colonizers of an open research ledger.
+
+The table stands in the review before a placement, the unlock review, the technology dossier (programmes included) and wherever a printed plan shows its building. The building bar has none: the card keeps its sentence and its price. The level review already compares two levels and has no table. In a narrow box, the name of a line stands above its three values: the table never scrolls sideways.
+
 In the building bar, a card keeps its height and is 320 px wide, so that its sentence holds in three lines above its price, in both languages. A sentence that takes a fourth line is shortened, never cut.
 
 A building that a world holds once says « one per planet » beside its price, before the click (O5.25). Once the world has it, the card keeps its place in the bar and its key is replaced by the server’s refusal in words: « One per planet: this world already has it. ». The words are a limit, not a price: they have no well around them.

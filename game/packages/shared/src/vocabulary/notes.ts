@@ -1,18 +1,16 @@
-/** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
-/** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
-/** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.139 */
+/** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/GEAR_CATALOG.md §4–6 | docs/DESIGN_GUIDE.md §5.1/§8.2/§10.1 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
-import { BUILDINGS, type BuildingKey } from '../buildings.js';
 import { GEAR } from '../items.js';
-import { PROBE, UPGRADE_EFFECTS } from '../ships.js';
+import { UPGRADE_EFFECTS } from '../ships.js';
 import { UNITS, type UnitKey } from '../units.js';
 import type { Language } from './terms.js';
 
 /** The English text stays next to the figures it describes, in each catalogue.
- * notes.test.ts requires a French line for every key, with the same figures. */
+ * names.test.ts requires a French line for every key, with the same figures.
+ * Buildings have no note: their figures are a table (levelLines). */
 const [holdL1, holdL2] = UPGRADE_EFFECTS.cargo.containersMult;
 const french = (value: number) => String(value).replace('.', ',');
 
@@ -86,50 +84,6 @@ const gearNotesFr: Record<string, string> = {
 const planNoteFr =
   'Usage unique dans l’ADN technologique d’un monde habité. La construction se paie séparément.';
 
-const buildingEffectsFr: Record<BuildingKey, string> = {
-  solar_field: 'quelques piles à combustible grâce au soleil, moins sous les nuages. Un par planète, sans équipe',
-  wind_turbine: 'quelques piles à combustible grâce au vent. Une par planète avec météo, sans équipe',
-  artificial_land: 'une par planète, sans équipe',
-  telescope: 'portée +200 pc par niveau. 1 seul par monde, exactement 1 case',
-  // @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1
-  probe_pad: `construit des sondes, ${PROBE.startsPerDay.pad.join('/')} départs par jour selon le niveau, une seule par planète, sans case`,
-  depot: '+200/400/600 T de stockage en vrac',
-  warehouse:
-    'réserve de véhicules et d’objets. N1 = 2 L / 4 M / 6 S véhicules + 50 objets. N2 ×2, N3 ×3. Stationnement allié réglable. Le contenu ne consomme rien',
-  mine: 'extraction de base 10/20/40 T/jour × E. 1 extracteur au plus par gisement',
-  farm: 'nourriture 10/20/40 lots/jour × E, jusqu’à 1/2/3 nourritures côte à côte',
-  waterworks: 'eau 10/20/40 lots/jour × E (une recette par station)',
-  smelter: 'acier (léger ou lourd) 10/20/40 lots/jour × E (une recette par fonderie)',
-  crystal_extractor: 'cristal du climat 8/16/32 T/jour × E. 1 extracteur au plus par gisement',
-  refinery: 'piles à combustible 20/40/80 lots/jour × E (cristaux → piles)',
-  fuelcell_plant:
-    'chaîne réservée aux piles 40/80/160 lots/jour × E (2× une raffinerie du même niveau). Rendement des recettes inchangé',
-  spaceport:
-    'quais cumulés : N1 = 2 S, N2 = +2 M, N3 = +2 L. Un quai accepte les coques ≤ sa taille. Les quais fixent le nombre de visiteurs au sol et se réservent',
-  workshop: 'répare les coques et fabrique des accessoires dès N2 · les colonisateurs se font au spatioport',
-  market:
-    'emplacements = niveau (1/2/3). N1 taux fixe. N2 réserves de liquidité et enchères. N3 commission des apporteurs 25→20 pb',
-  residential:
-    'naissances 0,12/0,18/0,24 par adulte actif et par jour à N1/N2/N3. Aucune naissance sans habitations',
-  lab: 'médicaments 10/20/40 lots/jour × E (une recette par laboratoire)',
-  clinic: 'indice de maladie −0,10/−0,20/−0,35 selon le niveau (plancher 0). Une clinique par planète',
-  obs_station: 'rayon du dôme OBS au sol 5/8/12 pc',
-  shipyard: 'N1 construit les coques S et M. N2 séries de coques M (−25 % de coût). N3 construit les coques L (industriel)',
-  military_district:
-    'permet la conquête. Plafond de garnison +50 % par niveau. Production de 1 unité / 48·24·12 h × E selon le niveau (une file, unités de niveau ≤ celui du district, coût payé à la mise en file)',
-  weapon_foundry: 'fabrication continue d’objets dérivés : 1 objet / 168·84·42 h × E',
-  research_center:
-    'coûts de déblocage −10 % par niveau. Les remises se multiplient, meilleur scientifique seulement, total limité à −50 %',
-  diplomatic_district:
-    'appels +10/jour par niveau. Partages de vue +2 par niveau. N3 requis pour activer le sanctuaire (statut mérité)',
-  casino: 'revenu de la maison +5 % RELATIFS par niveau (jamais en points de pourcentage)',
-  commerce_district: 'plafonds quotidiens du marché +50 % par niveau',
-  faction_hq: 'siège de la charte et de la modération de la faction. Diffusion de la bannière',
-  stargate_yard: 'construit des portes stellaires, 1 à la fois par niveau de chantier',
-  terraformer: 'un grade de qualité permanent après mise en service · la recherche consomme des colonisateurs stockés',
-  artificial_planet_yard: 'construit des mondes artificiels',
-};
-
 const unitNotesFr: Record<UnitKey, string> = {
   turret_light: 'Un écran bon marché. Tire à pleine puissance sur les vaisseaux en vol stationnaire. N’a pas de blindage.',
   turret_heavy: 'Pilier de la défense. Tire sur les vaisseaux en vol stationnaire. Son blindage arrête 30 % des dégâts. Sa production exige de la place en entrepôt.',
@@ -149,10 +103,6 @@ export function gearNote(lang: Language, key: string): string {
   const base = gearNotesFr[enhanced ? key.slice(0, -9) : key];
   if (!base) return def.note;
   return enhanced ? `${base} Grade amélioré, fabrication N3.` : base;
-}
-
-export function buildingEffect(lang: Language, key: BuildingKey): string {
-  return lang === 'fr' ? buildingEffectsFr[key] : BUILDINGS[key].effects;
 }
 
 export function unitNote(lang: Language, key: UnitKey): string {

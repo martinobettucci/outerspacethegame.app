@@ -13,6 +13,12 @@ it('says in both languages that a thing is explained before it is paid', () => {
   expect(codexFr.purpose).toContain('« Ce que ça change »');
 });
 
+// @verifies docs/BACKLOG.md#O1-106 | docs/MANUAL_PLAN.md §10.122
+it('says in both languages that a building lists its figures level by level', () => {
+  expect(codexEn.purpose).toContain('in a small table, level by level');
+  expect(codexFr.purpose).toContain('dans un petit tableau, niveau par niveau');
+});
+
 it('says it in every chapter of a screen that sells, makes or studies', () => {
   expect(sections.match(/<p>\{c\.purpose\}<\/p>/g)).toHaveLength(3);
   expect(exchange).toContain('<p>{c.purpose}</p>');

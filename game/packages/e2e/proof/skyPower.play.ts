@@ -4,6 +4,7 @@
 /** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
+/** @verifies docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @verifies docs/DESIGN_SYSTEM_APP.md §14.151.1 | docs/MOVEMENTS.md §§30–31 | docs/MANUAL_PLAN.md §10.125.1 */
 /** Local weather power career, TIME_SCALE=4. Three pairs and a free hand.
  * Each visit leaves the machines running for the next language. */
@@ -72,12 +73,14 @@ for (const [view, options] of VIEWS) test.describe(view + ' power', () => {
           const line = bill.filter({ hasText: resourceName(lang, material) });
           await expect(line.locator('strong')).toHaveText(String(cost) + ' T');
         }
-        const peaks = review.locator('.level-table tr').filter({
+        // A placement shows the table of the building, its three levels; a
+        // level review compares the two levels it goes between.
+        const peaks = review.locator(target === 1 ? '.about-levels tr' : '.level-table tr').filter({
           hasText: fr ? 'Piles par jour à pleine puissance' : 'Fuel cells a day at full output',
         }).locator('td');
-        await expect(peaks).toHaveCount(target === 1 ? 1 : 2);
+        await expect(peaks).toHaveCount(target === 1 ? GENERATOR_CELLS.length : 2);
         expect((await peaks.allTextContents()).map(value))
-          .toEqual(GENERATOR_CELLS.slice(Math.max(0, target - 2), target));
+          .toEqual(target === 1 ? [...GENERATOR_CELLS] : GENERATOR_CELLS.slice(target - 2, target));
         await shot(page, info, tag + key + '-order');
         await page.keyboard.press('Escape');
         await expect(review).toHaveCount(0);

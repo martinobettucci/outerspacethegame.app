@@ -50,7 +50,10 @@
 
 ## [Non publié]
 
+- Ce que donne un bâtiment se lit maintenant dans un petit tableau, niveau par niveau, avec au plus une phrase pour sa limite. Les notes abrégées ont disparu (O1.106).
+
 - Dans la fenêtre d’un stock, la touche « Peut être dépensé » montre en images ce que ce monde peut commander avec cette marchandise. Un appui mène à l’endroit voulu, sans rien commander.
+
 
 - Des adultes libres raccourcissent un changement d’outillage et la transformation d’une mine, avec le même curseur qu’un chantier, avant de confirmer ou pendant les travaux (O5.46).
 

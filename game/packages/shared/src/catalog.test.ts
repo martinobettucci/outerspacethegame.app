@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 */
+/** @verifies docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -49,14 +50,13 @@ describe('complétude des catalogues (GB §24/§25, DG §5.1/§8.1/§10.1)', () 
     expect(ALL_RESOURCE_IDS).toHaveLength(31);
   });
 
-  it('32 bâtiments, tous avec coûts, niveaux et effets', () => {
+  it('32 bâtiments, tous avec coûts et niveaux', () => {
     expect(ALL_BUILDING_KEYS).toHaveLength(32);
     for (const key of ALL_BUILDING_KEYS) {
       const def = BUILDINGS[key];
       expect(Object.keys(def.unlockCost).length, key).toBeGreaterThan(0);
       expect(Object.keys(def.placementCost).length, key).toBeGreaterThan(0);
       expect(def.levelUpCost).toHaveLength(2);
-      expect(def.effects.length, key).toBeGreaterThan(0);
     }
   });
 

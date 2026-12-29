@@ -13466,3 +13466,32 @@ press goes to the place and orders nothing (§14.199).
   send the captain to choose it a second time. A posted offer is not replaced on
   screen, so it can still be read.
 
+## 2026-12-29 — What a building gives, as figures (O1.106)
+
+**Problem.** The « What it changes » part of a building was a note written like
+an engineer's memo (slash series, « × E », bp, OBS, LP), and it repeated the
+figures that the level review already draws.
+
+**Decision.** A table of the figures of the rules, levels 1 to 3, in `About`,
+with the labels and formats of the level review (`levelLines` in
+`shared/src/levels.ts`), then at most one limit sentence. The notes and the
+`effects` field of the catalogue are removed: nothing reads them. A window that
+reads no world shows no crew and no garrison. The placement review drops its
+own table of level 1. A line of batches is dropped wherever the line of what is
+made a day is shown, level review included. The farm sentence about one more
+food a level is dropped: the table says it.
+
+**Corrected lines.** The 50 % cap of research applies to all discounts together,
+not to the centres alone. Sanctuary needs the district at level 3 and only
+Diplomat governors in every seat. In French a mine and a probe pad are
+feminine (« Une par… »), a crystal extractor masculine.
+
+**What a level opens** (hull sizes of a shipyard, pools and auctions of a
+market, weather read by a telescope) is no figure: it stands under the table,
+one line for a level, with the words of the level review. The accessories made
+at a level are left to their own list.
+
+**Checks.** Unit and component tests of the table, of each building in both
+languages and of each window; typecheck; shared and client suites. The played
+journeys `purpose`, `skyPower`, `spendReview` and `artificialLand` have not been
+run and the windows have not been looked at in a browser.

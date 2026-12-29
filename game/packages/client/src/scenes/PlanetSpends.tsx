@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
@@ -21,9 +22,9 @@ import { orderWords } from '../i18n/orderWorks';
 import { characterName, postWords } from '../i18n/buildingPosts';
 import { Coins, Clock } from 'lucide-react';
 import {
-  ARTIFICIAL_LAND, isArtificialPlot, landUpkeep,
+  ARTIFICIAL_LAND, BUILDINGS, isArtificialPlot, landUpkeep,
   COLONIZER_ITEM_KEY, DEMOLISH_HOURS, disassemblyRefund,
-  GEAR, governancePrivileges, HULLS, placedFigures, recipeEngine, refusals,
+  GEAR, governancePrivileges, HULLS, recipeEngine, refusals,
   resolveCost, SHIP_BUILD_HOURS, shipBuildCost, gateBuildHours, STARGATE_COST,
   STARGATE_SPLIT_COST, type BuildingKey, type CostBundle, type EngineType, type HullCategory, type HullSize,
   type ResourceId, type WorkLevel,
@@ -37,12 +38,12 @@ import { retoolWords } from '../i18n/retool';
 import { durationPair, remainingPair } from '../hooks/durations';
 import { useLanguage } from '../i18n/session';
 import { resourceName, type Language } from '../i18n/terms';
-import { About, AboutSection, SchemaNote } from '../components/About';
+import { About, AboutSection, planSaid, SchemaNote } from '../components/About';
 import { landLabels } from '../i18n/landLabels';
 import { foreignCap, printedKey } from '../plans/schemaHere';
 import { mineWords, siteName } from '../i18n/genericMine';
 import { GenericMineReview } from '../unlock/GenericMineReview';
-import { levelFigure, LevelUpReview } from '../unlock/LevelUpReview';
+import { LevelUpReview } from '../unlock/LevelUpReview';
 import { spendCopy } from '../unlock/spendCopy';
 import { AboutBlock, ConstructionReview, HappensBlock, ReviewBlock, SpendReview, TimeBlock } from '../unlock/SpendReview';
 import { tonnes } from '../unlock/unlockCopy';
@@ -313,31 +314,11 @@ export function PlanetSpends({ planet, asked, scale, close, accepted }: {
       return (
         <ConstructionReview {...common} world={planet} building={asked.building} level={1} scale={scale}
           title={words.build(name)} action={words.buildHere}
-          before={<AboutSection kind="building" itemKey={asked.building}>
-            {asked.recipe && <p>{words.makes(recipeName(lang, asked.recipe))}</p>}
+          before={<AboutSection kind="building" itemKey={asked.building} world={planet} recipe={asked.recipe}>
+            {/* The table says what an industry makes. */}
+            {asked.recipe && !BUILDINGS[asked.building].batchesPerDayByLevel && <p>{words.makes(recipeName(lang, asked.recipe))}</p>}
             {isArtificialPlot(asked.tile, planet.tiles) && <p>{land.onPlot(asked.tile! - planet.tiles + 1)}</p>}
             {cap !== undefined && <p>{land.foreignLimit(levelMark(lang, cap))}</p>}
-            <table className="level-table">
-              <thead>
-                <tr>
-                  <th scope="col">{spendCopy[lang].level.figure}</th>
-                  <th scope="col">{spendCopy[lang].level.next(levelMark(lang, 1))}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {placedFigures(asked.building, {
-                  population: planet.population, recipe: asked.recipe, tiles: planet.tiles,
-                  otherDistrictLevels: planet.buildings
-                    .filter((b) => b.key === 'military_district' && b.status === 'active')
-                    .reduce((sum, b) => sum + b.level, 0),
-                }).map((row) => (
-                  <tr key={row.id}>
-                    <th scope="row">{spendCopy[lang].rows[row.id]}</th>
-                    <td>{levelFigure(row.value, row.id, lang)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
           </AboutSection>}
         />
       );
@@ -428,7 +409,7 @@ export function PlanetSpends({ planet, asked, scale, close, accepted }: {
           def.fabricator === 'weapon_foundry' ? host?.id : workshopLine(planet))} title={order.make(name)} action={order.makeKey}
           refusal={stopped ? stopped[lang] : null}
           before={<AboutSection kind="gear" itemKey={asked.itemKey}>
-            {def.design && <About kind="building" itemKey={def.design} />}
+            {def.design && <About kind="building" itemKey={def.design} world={planet} said={planSaid(def.design)} />}
             {def.design && <SchemaNote itemKey={printedKey(planet, def.design)} printed />}
           </AboutSection>}
         >

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
+/** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -52,7 +53,7 @@ import {
 } from '@atg/shared';
 import type { PlanetDetail } from '../api.js';
 import {resourceName, type Language} from '../i18n/terms';
-import { term, titleTerm, buildingEffect } from '../i18n/catalogue';
+import { term, titleTerm } from '../i18n/catalogue';
 import { textFor } from '../i18n/language';
 import '../styles/planet-panels.css';
 import { routeValue } from '../i18n/issuedNames';
@@ -266,7 +267,7 @@ export function CardHand({
         return (
           <article
             key={card.key}
-            title={card.reason ? `${card.reason} — ${buildingEffect(lang, card.key)}` : buildingEffect(lang, card.key)}
+            title={card.reason || undefined}
             tabIndex={0}
             aria-label={term(lang,card.key)+' · '+term(lang,card.status)}
             data-plan={card.key}
