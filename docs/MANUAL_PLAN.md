@@ -1622,3 +1622,9 @@ closed pod include a world under seal: it stands greyed in the world choice,
 with what to do, pick another world. The other chapters already describe the
 places that keep each fact. The second pass (O1.116) removes repetitions only:
 no passage of the Codex describes them, so none changes.
+
+## 10.186 — A checkbox confirms (O1.117)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.208. Every passage that told the player to type
+a name to confirm now says to tick the box, in both languages: the post of a
+building, the generic mine and the sale of a world.
