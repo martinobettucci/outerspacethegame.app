@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
+/** @spec docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -140,7 +140,7 @@ export function CrewEditor({ world, work, building, lang, scale, onOrder, busy }
       ))}
       {workers !== count && preview.stop && <p className="crew-dial__limit">
         {preview.stop.atMs ? words.runsShort(goodsList(preview.stop.goods, lang), time(preview.stop.atMs))
-          : words.waitsFor(goodsList(preview.stop.goods, lang))}{' '}
+          : words.waitsFor(goodsList(preview.stop.goods, lang))}.{' '}
         {preview.endMs === null ? words.noEnd : words.end(time(preview.endMs))}
       </p>}
       <button type="button" className="ls-button ls-button--block" data-preview={workers !== count} disabled={busy || workers === count} onClick={async () => {

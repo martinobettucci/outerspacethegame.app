@@ -1,10 +1,10 @@
-/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.191 */
+/** @spec docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.191 */
 .crew-slider{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 9px;min-width:0;align-items:end}
 .crew-slider>*{grid-column:1/-1;margin:0;min-width:0}
 .crew-slider__title{font:600 11px var(--font-mono);text-transform:uppercase;letter-spacing:.08em;color:#a6c4d6}
 .crew-slider>.crew-slider__track{grid-column:1;display:grid;gap:2px}
 /* The room of a building brings this field up: the mark above it stays in view. */
-.crew-slider>.crew-slider__field{grid-column:2;align-self:center;scroll-margin-top:32px}
+.crew-slider>.crew-slider__field{grid-column:2;align-self:center;scroll-margin-top:32px;display:flex;gap:6px;align-items:baseline}
 .crew-slider__field>input.ls-input{box-sizing:border-box;width:80px;margin:0;min-height:44px}
 /* The number follows its tick and stays inside the track at both ends. */
 .crew-slider__mark{

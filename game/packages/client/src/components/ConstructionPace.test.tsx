@@ -1,4 +1,4 @@
-/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
+/** @verifies docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -47,7 +47,9 @@ describe('the crew of an open work', () => {
     await screen.type(dial(), '10');
     const before = rate();
     expect(before).toMatch(/an hour/);
-    expect(screen.all('.crew-editor > .crew-dial__limit')[0]!.textContent).toMatch(/ore/i);
+    // Two sentences: the good that runs out, then the end of the works.
+    const limit = () => screen.all('.crew-editor > .crew-dial__limit')[0]!.textContent!;
+    expect(limit()).toMatch(/ore\. \p{Lu}/iu);
     await screen.type(dial(), '19');
     expect(rate()).not.toBe(before);
     expect(dial().getAttribute('aria-valuetext')).toBe('19k');
