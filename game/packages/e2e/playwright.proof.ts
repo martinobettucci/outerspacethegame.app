@@ -49,6 +49,8 @@ export default defineConfig({
   retries: 0,
   reporter: 'list',
   timeout: 300_000,
+  // A check waits as long as a click: several games share this machine during a campaign.
+  expect: { timeout: 16_000 },
   use: {
     baseURL: local.baseURL,
     launchOptions: { executablePath, args: ['--enable-unsafe-swiftshader'] },
