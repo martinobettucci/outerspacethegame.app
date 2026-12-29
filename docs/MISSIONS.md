@@ -27,6 +27,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/one-panel-u/MISSION.md` | `one-panel` (O1.110, un seul panneau de bâtiment, cohérent) ; pas de gratuit : refonte des 32 panneaux, base ba6d8c7b | livrée le 29/12, en intégration |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/stock-burn-u/MISSION.md` | `stock-burn` (O5.45, brûler un surplus à la fonderie) ; pas de gratuit : serveur, migration et écrans ensemble, base bdea8b3a | livrée le 29/12, en intégration |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/recruit-clear-u/MISSION.md` | `recruit-clear` (O1.113, recrutement compréhensible) ; pas de gratuit : serveur, écran et rendus à regarder, base 0c2f753f | livrée le 29/12 à 13 h 32, à intégrer |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/farm-room-u/MISSION.md` | `farm-room` (O1.59, cinquième salle : la ferme) ; 3D et composition, donc Opus ; base f66b95a2 (panneau unique compris) | en cours, lancée le 29/12 à 13 h 48 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
