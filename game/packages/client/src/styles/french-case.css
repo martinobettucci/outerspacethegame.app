@@ -48,7 +48,7 @@
 :root:lang(fr) .cmd-modal__header h2::first-letter,
 :root:lang(fr) .cmd-dossier h3::first-letter,
 :root:lang(fr) .cmd-dossier dd::first-letter,
-:root:lang(fr) .ls-panel-title > span:first-child::first-letter,
+:root:lang(fr) .ls-panel-title::first-letter,
 :root:lang(fr) .ls-modal-title::first-letter,
 :root:lang(fr) .planet-inspector table td:first-child::first-letter,
 :root:lang(fr) .crew-profile::first-letter,

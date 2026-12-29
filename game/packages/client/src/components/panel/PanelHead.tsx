@@ -72,7 +72,8 @@ export function PanelHead({ building, site, world, lang, crewLimit, closeKey, on
           <h3 className="ls-panel-title cmd-building-title">{siteName(lang, building)}</h3>
           <span className="panel-state">
             <b>{levelMark(lang, building.level)}{building.upgradeTo ? ' → ' + levelMark(lang, building.upgradeTo) : ''}</b>
-            <span className="ls-status-pill" data-tone={lamp}>{term(lang, building.status)}</span>
+            {/* A limit says the state by itself: never « active » above « no output ». */}
+            {!(building.status === 'active' && limit) && <span className="ls-status-pill" data-tone={lamp}>{term(lang, building.status)}</span>}
           </span>
         </div>
         <button type="button" className="ls-icon-button" ref={closeKey} onClick={onClose} aria-label={textFor(lang).planet.close}>

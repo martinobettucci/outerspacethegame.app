@@ -207,7 +207,7 @@
 }
 .ls-building-panel .ls-inspector-heading{min-width:0}
 .ls-building-panel .ls-inspector-heading .ls-panel-kicker{font-size:11px;color:#bed3e4;letter-spacing:.04em}
-.ls-building-panel .ls-inspector-heading .ls-panel-title{color:var(--light-warm);text-shadow:var(--phosphor-amber);font-size:14px}
+.ls-building-panel .ls-inspector-heading .ls-panel-title{display:block;color:var(--light-warm);text-shadow:var(--phosphor-amber);font-size:14px}
 .ls-building-panel .ls-operation-timer,.colony-grant{
   min-width:0;padding:10px;border:none;border-radius:4px;background:var(--smoke);box-shadow:var(--well);
 }
