@@ -30,6 +30,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/retool-crew-u/MISSION.md` | `retool-crew` (O5.46, équipe et ingénieurs au rééquipement) ; pas de gratuit : serveur, migration et écran ensemble, base 39f0ee27 | livrée le 29/12 à 02:52, en intégration |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/building-table-u/MISSION.md` | `building-table` (O1.106, ce qu’un bâtiment donne, en chiffres) ; pas de gratuit : plusieurs écrans et rendus à regarder, base 1c3c535a | lancée le 29/12 à 03:13 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/homes-room-u/MISSION.md` | `homes-room` (O1.59, entrer dans les logements) ; 3D, base 1c3c535a | lancée le 29/12 à 03:13 |
+| `scripts/opencode-sandbox`, DeepSeek v4.1 Flash, gratuit | `.tmp/claude/oc-double-facts-u/MISSION.md` | `oc-double-facts` (§14.190, relevé des doublons dans trois fenêtres) ; lecture | lancée le 29/12 à 03:17 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
