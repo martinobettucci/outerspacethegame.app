@@ -1,9 +1,12 @@
+/** @verifies docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 | docs/MANUAL_PLAN.md §10.187 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @verifies docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { unitNote } from '../i18n/catalogue';
-import { BUILDINGS, gearEffect, hullFigures, purposeOf, unitFigures } from '@atg/shared';
+import { BUILDINGS, GEAR, gearEffect, hullFigures, purposeOf, unitFigures } from '@atg/shared';
+import { resourceName } from '../i18n/terms';
+import { tonnes } from '../unlock/unlockCopy';
 import { mountScreen } from '../testkit/liveScreen';
 import { About, ListAbout, PurposeLine } from './About';
 
@@ -32,6 +35,16 @@ describe('About a thing (§14.139)', () => {
     expect(shown).toContain('Standard grade: ' + plain(gearEffect('bilge_purifier', 'en')));
     expect(shown).toContain('every hull');
     expect(shown).toContain('warehouse');
+  });
+
+  // @verifies docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209
+  it.each(['en', 'fr'] as const)('says that a copy serves one ship, and names no world of the captain (%s)', async (lang) => {
+    const cost = plain(tonnes(GEAR.cargo_netting!.installCost.steel_l!, lang)) + ' '
+      + resourceName(lang, 'steel_l').toLowerCase();
+    screen = await mountScreen(<About kind="gear" itemKey="cargo_netting" />, undefined, lang);
+    expect(screen.all('.about-line').map((line) => plain(line.textContent ?? ''))).toContain(lang === 'en'
+      ? `Each copy is fitted on one ship, for ${cost}. The ship must be stored in a warehouse or docked on your large combat hull.`
+      : `Chaque exemplaire se monte sur un seul vaisseau, pour ${cost}. Le vaisseau doit être rangé dans un entrepôt ou amarré à votre grand vaisseau de combat.`);
   });
 
   it('names only the hulls with a place for the fitting', async () => {

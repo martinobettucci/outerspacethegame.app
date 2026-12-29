@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §§5, 10.105 */
@@ -88,7 +89,7 @@ async function career(page: Page, info: TestInfo, { hand, site, item, from }: Vi
     }
     if (from === 'site') {
       await press(unlock);
-      await expect(review).toContainText(say('The right to make', 'Le droit de fabriquer'));
+      await expect(review).toContainText(say('learns to make', 'apprend à fabriquer'));
       await shot(lang + '-4-review');
       await unclipped(review);
       if (pays) await confirmUnlock(page, hand);
@@ -106,11 +107,12 @@ async function career(page: Page, info: TestInfo, { hand, site, item, from }: Vi
     await shot(lang + '-5-file');
     await press(entry);
     await expect(tree.locator('.tech-dossier')).toContainText(say('Made at', 'Fabriqué par'));
+    await expect(tree.locator('.tech-dossier')).toContainText(say('Each copy is fitted on one ship', 'Chaque exemplaire se monte sur un seul vaisseau'));
     await shot(lang + '-6-accessory');
     await unclipped(tree.locator('.tech-dossier'));
     if (from === 'tree') {
       await press(tree.locator('.tech-dossier__unlock'));
-      await expect(review).toContainText(say('The right to make', 'Le droit de fabriquer'));
+      await expect(review).toContainText(say('learns to make', 'apprend à fabriquer'));
       await shot(lang + '-7-review');
       await unclipped(review);
       if (pays) await confirmUnlock(page, hand);

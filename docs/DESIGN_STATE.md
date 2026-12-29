@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 -->
@@ -119,6 +120,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Surplus stock | A smelter burns one resource for star fuel, 40, 80 or 160 T a day by level at its best crew. It smelts nothing meanwhile. Nothing comes back | 2026-12-28 | [DESIGN_GUIDE §6.5](DESIGN_GUIDE.md#65-burning-surplus-stock-o545) | proof open | O5.45 |
 | Technology of a world | Each world draws a partial tree. The basic set is never hidden | 2026-07-24 | [GAME_BOOK §18](GAME_BOOK.md#18-tech-tree) | served | – |
 | Purchase of a technology | The player confirms that it gives the right to build only | 2026-12-25 | [DESIGN_SYSTEM_APP §14.94](DESIGN_SYSTEM_APP.md#1494--unlock-review) | served, proof open | O1.60 |
+| Where a technology is learned | On one planet only: each learns for itself, what it makes travels, a printed plan carries a building design | 2026-12-29 | [DESIGN_SYSTEM_APP §14.209](DESIGN_SYSTEM_APP.md#14209--an-unlock-belongs-to-its-planet-o1118) | built, proof open | O1.118 |
 | Finding a technology | The tree is searched by name and purpose and filtered by kind and by state; it closes up on what matches | 2026-12-28 | [DESIGN_SYSTEM_APP §14.192](DESIGN_SYSTEM_APP.md#14192-search-and-filter-in-the-technology-tree-o1109) | served, proof open | O1.109 |
 | Any spending | A review names the price, what changes and what comes back, then the player confirms | 2026-12-27 | [DESIGN_SYSTEM_APP §14.142](DESIGN_SYSTEM_APP.md#14142--a-spending-asks-first-o188) | served, proof open | O1.88 |
 | Purpose before the price | Each thing says in one sentence what it is for, then its figures, on every screen where it is chosen | 2026-12-27 | [DESIGN_SYSTEM_APP §14.139](DESIGN_SYSTEM_APP.md) | built, played; full campaign left | O1.85 |

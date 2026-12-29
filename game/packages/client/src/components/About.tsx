@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.209 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -44,7 +45,7 @@ function Figures({ rows, below }: { rows: Figure[]; below?: string }) {
   );
 }
 
-function fitting(lang: Language, key: string): string[] {
+function fitting(lang: Language, key: string, said: Said = {}): string[] {
   const copy = aboutCopy[lang];
   const def = GEAR[key];
   if (!def || def.design) return [];
@@ -57,7 +58,7 @@ function fitting(lang: Language, key: string): string[] {
     const tons = def.installCost[id as keyof typeof def.installCost];
     return tons ? [`${tonnes(tons, lang)} ${resourceName(lang, id).toLowerCase()}`] : [];
   }).join(', ');
-  return [copy.fits(names), copy.fitted(cost)];
+  return [copy.fits(names), ...(said.fitted ? [] : [copy.fitted(cost)])];
 }
 
 type World = Pick<PlanetDetail, 'population' | 'tiles' | 'buildings'>;
@@ -70,6 +71,8 @@ export interface Said {
   plot?: boolean;
   /** The colonizers of an open research ledger. */
   cores?: boolean;
+  /** The ship of a fitting and its price. */
+  fitted?: boolean;
 }
 
 /** A plan of a structure without a plot says so itself. */
@@ -150,7 +153,7 @@ function BuildingFigures({ building, world, recipe, said }: {
   );
 }
 
-function changes(lang: Language, kind: PurposeKind, key: string, level: number) {
+function changes(lang: Language, kind: PurposeKind, key: string, level: number, said?: Said) {
   const copy = aboutCopy[lang];
   if (kind === 'building') return { lines: [] };
   if (kind === 'unit') return {
@@ -167,7 +170,7 @@ function changes(lang: Language, kind: PurposeKind, key: string, level: number) 
       ...(prior ? [prior.grade === 'standard'
         ? copy.standard(prior.effect)
         : copy.level(levelMark(lang, prior.level), prior.effect)] : []),
-      ...fitting(lang, key),
+      ...fitting(lang, key, said),
     ],
   };
 }
@@ -249,7 +252,7 @@ export function SchemaNote({ itemKey, world, worldId, printed }: Parameters<type
 
 export function About({ kind, itemKey, level = 1, bare, world, recipe, said }: Thing & { bare?: boolean }) {
   const lang = useLanguage();
-  const { lines, rows, below } = changes(lang, kind, itemKey, level);
+  const { lines, rows, below } = changes(lang, kind, itemKey, level, said);
   return (
     <div className="about">
       {!bare && <p className="about-purpose">{purposeOf(kind, itemKey, lang)}</p>}

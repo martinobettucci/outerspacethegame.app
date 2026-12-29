@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.209 */
 /** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -69,7 +70,7 @@ export function InstallReview({ itemKey, shipName, where, held, store, note, sca
       refusal={held || store ? null : words.reading} pay={pay} close={close}
       icon={<Coins size={22} aria-hidden />}
       before={<>
-        <AboutSection kind="gear" itemKey={itemKey} />
+        <AboutSection kind="gear" itemKey={itemKey} said={{ fitted: true }} />
         <HappensBlock lines={[words.copy(shipName), orderWords[lang].fit, ...(note ? [note] : [])]} />
       </>}
     >
