@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
@@ -39,7 +40,7 @@ function store(state: Partial<RoomState> = {}, stored = { s: 0, m: 0, l: 0 }, ov
 }
 
 describe('the way in', () => {
-  it('opens the standing port, warehouse, depot, water plant, homes, mine and farm, including during an upgrade', () => {
+  it('opens the standing port, warehouse, depot, water plant, homes, mine, farm, refinery and smelter, including during an upgrade', () => {
     expect(hasInterior(site('spaceport'))).toBe(true);
     expect(hasInterior(site('warehouse', { status: 'constructing', upgradeTo: 3 }))).toBe(true);
     expect(hasInterior(site('warehouse', { status: 'constructing' }))).toBe(false);
@@ -54,7 +55,11 @@ describe('the way in', () => {
     expect(hasInterior(site('mine', { status: 'constructing' }))).toBe(false);
     expect(hasInterior(site('farm', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
     expect(hasInterior(site('farm', { status: 'constructing' }))).toBe(false);
-    expect(hasInterior(site('smelter'))).toBe(false);
+    expect(hasInterior(site('smelter', { status: 'retooling' }))).toBe(true);
+    expect(hasInterior(site('smelter', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('refinery', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
+    expect(hasInterior(site('refinery', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('fuelcell_plant'))).toBe(false);
   });
 });
 

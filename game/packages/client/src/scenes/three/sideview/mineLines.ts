@@ -230,7 +230,7 @@ export function posts(k: Kit, plates: Plates, S: number, level: number, on: numb
 }
 
 /** Pieces of what the mine digs, on a belt. They begin and end inside something closed. */
-class Lumps {
+export class Lumps {
   readonly mesh: T.InstancedMesh;
   private m = new T.Matrix4(); private q = new T.Quaternion(); private e = new T.Euler(); private p = new T.Vector3(); private s = new T.Vector3();
   constructor(m: Matter, readonly count: number, color: (i: number) => number, private size: number) {

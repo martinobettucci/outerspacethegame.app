@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
@@ -13,6 +14,7 @@ import { dice, Round, tasks, type Stop } from './rounds';
 import { BELLY, berthsOf, HULL_METRES } from './sidePlan';
 import { depotShift } from './depotCrew';
 import { storeShift } from './storeCrew';
+import { Way } from './drive';
 import { Traffic, type Shift } from './traffic';
 import { waterShift } from './waterCrew';
 import { farmShift, type LinePlace } from './farmCrew';
@@ -252,6 +254,15 @@ describe('a crew that keeps apart', () => {
     expect([p!.x, p!.z]).toEqual([0, -3]);
     play(t, 14);
     expect(p!.x).toBeCloseTo(-4);
+  });
+  it('leaves no machine on the road when nothing may move', () => {
+    const way = new Way({ x: 0, z: -8, yaw: 0 }, [{ rest: 5, tag: 'load' }, { go: 6 }, { rest: 5, tag: 'unload' }, { go: -6 }], 1, 0.6);
+    const t = new Traffic({ ...worker(), drivers: [{ id: 'cart', body: { half: 0.7, front: 1, back: 1 }, way }] }, 2), [m] = t.machines;
+    for (let i = 0; i < 400 && !m!.moving; i++) t.tick(0.05);
+    expect(m!.moving).toBe(true);
+    expect(t.rest(true, true)).toBe(true);
+    expect(m!.moving).toBe(false);
+    expect([-8, -2]).toContain(Math.round(m!.z * 100) / 100);
   });
   it('leaves a room without such ways as it was', () => {
     const shift = worker();

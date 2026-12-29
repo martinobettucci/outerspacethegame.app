@@ -804,7 +804,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -823,6 +823,9 @@ it into what the player hears. All of it is machine sound: it follows the
 | Farm, preserved food | The ring turns one step, the filler opens | `gate`, `dose` |
 | Farm, cultured meals | The paddles turn, the arm travels and dips | `separator`, `sampler`, `room/dip` |
 | Farm, sickle | The blade goes over the stubble | `machine/rake` |
+| Smelter (§14.199 of DAT) | The furnace works, metal leaves the spout and the ladle, the charge belt runs, the skip climbs, the blast fan turns, the moulds move, the rollers take the steel away | `furnace`, `pour`, `belt`, `cable`, `fan`, `slide`, `room/rollers` |
+| Smelter | The car of a ladle rolls, the lance opens the taphole, the bell of level three lets go | `rolling`, `drill`, `relief` |
+| Smelter, a burn | The flame of the burner. Of the rest only the charge belt is heard | `flare` |
 | Valve wheel, rake, lance | The wheel turns, the rake is drawn, the jet is open | `machine/wheel`, `machine/rake`, `machine/jet` (§16) |
 | Forklift, cart | They roll. Faster is louder and higher | `room/forklift`, `room/cart` |
 | Forks | They rise or come down with their load, and the pallet meets the floor | `room/forks`, `room/pallet` |
@@ -889,6 +892,15 @@ sound: one, two and three foods, stopped, being changed and with nobody.
 `farm.test.ts` ties each sound to the part that moves and keeps a line that
 stands silent. Recordings of its own that the farm would gain: a rocking press,
 an oven, a jar filler, a steam vessel, a blade in straw and a long rain on leaves.
+
+`smelterRoom.play.ts` films each visit of the four smelters of its world with
+their sound: both steels, paused, being fitted, burning and with nobody.
+`smelter.test.ts` ties each sound to the part that moves and keeps the furnace,
+the ladles, the hoist and the fan silent during a burn. Recordings of its own
+that the smelter would gain: a skip on its rails, a lance that opens a taphole,
+steam over hot moulds, a bar and a slab that fall, a bundle strapped, a sealed
+drum on rollers and the shutter of the burner.
+
 At level three the water visit checks the wheel, rake and jet after panning.
 The depot scene test checks the side and height of each strike at the lock,
 landing, weighing and release.

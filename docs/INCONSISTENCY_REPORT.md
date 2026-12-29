@@ -75,3 +75,17 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : la préparation du parcours joué `civil.play.ts` s’arrête avec « Exceeded the civil preparation window ». Le monde n’a pas encore réuni l’uranium et le silicium de sa recherche. Le scénario date d’avant les règles actuelles de naissances et de production ; aucun écran n’est en cause.
 - Mesure : 29 décembre, version `f66b95a20c`, arrêt au jour de jeu 1 476, 509 habitants, 0 T d’uranium, 0 T de silicium, 11 bâtiments.
 - Issue retenue : dans `server/src/db/civilProof.ts`, revoir l’ordre des productions et la taille de la ville, sans allonger la fenêtre, puis rejouer `civil`.
+
+### Des fentes claires sous le sol des salles
+
+- Status: open
+- Constat : dans les halles visitables ordinaires, la coupe du plancher laisse voir par endroits le ciel sous le sol. La station d’eau est touchée aussi.
+- Mesure : relevé par la mission `extractor-room`, 29 décembre, dans `cutFrame`, commun à toutes les salles.
+- Issue retenue : fermer la coupe dans `cutFrame`, puis étendre l’essai du ciel `extractorSky.test.ts` au dessous du sol de chaque salle. À faire avec le joint de 5 cm de `frame.ts`, en une seule mission.
+
+### Aucun monde de départ ne peut porter un extracteur de cristal Nox
+
+- Status: open
+- Constat : un monde toxique naît sans aucune case de construction (`rolls.ts`). Le cristal Nox s’obtient par le treuil d’une coque, mais l’extracteur qui l’accepte n’a pas de terrain. La salle le dessine tout de même.
+- Mesure : lu dans le code par la mission `extractor-room`, 29 décembre. Aucun chemin de jeu trouvé.
+- Issue retenue : vérifier que la terre artificielle ouvre ce chemin. Sinon, retirer Nox des recettes de l’extracteur.
