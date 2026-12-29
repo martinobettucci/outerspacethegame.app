@@ -488,10 +488,10 @@ export const marketFr = {
       'Attendez la fin de l’opération en cours.',
     'Unload the hold and disembark settlers before sale.':
       'Videz la soute et débarquez les colons avant la vente.',
-    'A crew member is still account-bound.':
-      'Un membre d’équipage est encore lié au compte.',
-    'This character is still account-bound.':
-      'Ce personnage est encore lié au compte.',
+    'A crew member cannot be sold yet.':
+      'Un membre d’équipage ne peut pas encore être vendu.',
+    'This character cannot be sold yet.':
+      'Ce personnage ne peut pas encore être vendu.',
   } as Record<string, string>,
   states: {
     open: 'En cours',

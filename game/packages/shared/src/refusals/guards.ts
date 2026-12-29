@@ -103,10 +103,10 @@ export const guards = {
   ),
   keepOneWorld: pair('Keep at least one inhabited world.', 'Conservez au moins un monde habité.'),
   boundGovernment: pair(
-    'A member of this government is still account-bound.',
-    'Un membre de ce gouvernement est encore lié au compte.',
+    'A member of this government cannot be sold yet.',
+    'Un membre de ce gouvernement ne peut pas encore être vendu.',
   ),
-  boundPlanet: pair('This planet is still account-bound.', 'Cette planète est encore liée au compte.'),
+  boundPlanet: pair('This planet cannot be sold yet.', 'Cette planète ne peut pas encore être vendue.'),
   boardingRange: (distance: number) =>
     pair(
       `Close to within ${distance} pc and maintain position.`,

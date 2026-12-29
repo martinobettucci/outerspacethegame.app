@@ -146,8 +146,8 @@ export const trade = {
     'Ce port ne peut pas servir le vaisseau. Vérifiez vos accès et les installations disponibles.',
   ),
   characterStillAccountBound: pair(
-    'This character is still account-bound.',
-    'Ce personnage est encore lié au compte.',
+    'This character cannot be sold yet.',
+    'Ce personnage ne peut pas encore être vendu.',
   ),
   reserveNotPublic: pair(
     'Move this reserve to an active public warehouse.',
@@ -359,8 +359,8 @@ export const trade = {
   ),
   objectAlready: pair('This object is already there.', 'Cet objet se trouve déjà ici.'),
   crewMemberStillAccountBound: pair(
-    'A crew member is still account-bound.',
-    'Un membre d’équipage est encore lié au compte.',
+    'A crew member cannot be sold yet.',
+    'Un membre d’équipage ne peut pas encore être vendu.',
   ),
   currentOwnerListWorld: pair(
     'Only the current owner can list a world.',

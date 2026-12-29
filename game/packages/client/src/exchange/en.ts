@@ -441,10 +441,10 @@ export const exchangeText = {
       'Wait for the current operation to finish.',
     'Unload the hold and disembark settlers before sale.':
       'Unload the hold and disembark settlers before sale.',
-    'A crew member is still account-bound.':
-      'A crew member is still account-bound.',
-    'This character is still account-bound.':
-      'This character is still account-bound.',
+    'A crew member cannot be sold yet.':
+      'A crew member cannot be sold yet.',
+    'This character cannot be sold yet.':
+      'This character cannot be sold yet.',
   } as Record<string, string>,
   states: {
     open: 'Open', withdrawn: 'Withdrawn', sold: 'Sold', void: 'Voided', unsold: 'Unsold',
