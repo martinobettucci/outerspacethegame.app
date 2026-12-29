@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 import { Hammer, X } from 'lucide-react';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ABANDON_RETURN, builtMs, type OrderKind, type ResourceId } from '@atg/shared';
-import { api, type WorkReading } from '../api';
+import { api, type PlanetDetail, type WorkReading } from '../api';
 import { remainingPair, useTimeBasis } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
 import { accountLabels, workMass } from '../i18n/accountLabels';
@@ -15,7 +16,7 @@ import { resourceName } from '../i18n/terms';
 import { workTitle } from '../i18n/workTitle';
 import { HappensBlock, ReviewBlock, SpendReview } from '../unlock/SpendReview';
 import { spendCopy } from '../unlock/spendCopy';
-import { WorkActions, WorkRow, type SiteCommand } from './ConstructionPace';
+import { CrewEditor, WorkActions, WorkRow, type SiteCommand } from './ConstructionPace';
 import { OperationTimer } from './OperationTimer';
 import { StillWorks, takenNow, workPercent, WorksAccount } from './WorksAccount';
 import { useDialogFocus } from './useDialogFocus';
@@ -28,6 +29,8 @@ interface OrderProps {
   refresh: () => Promise<unknown>;
   compact?: boolean;
   onReturn?: (returned: WorkReading['returns']) => void;
+  /** The world of the order: a work with a crew changes it here. */
+  world?: PlanetDetail;
 }
 
 function Details({ title, where, close, children }: {
@@ -106,19 +109,20 @@ function Withdrawal({ work, where, name, pay, close }: {
 
 /** One row in the world list, or the full account at the producer or aboard.
  * Both use the building keys. The identity of the work survives every refresh. */
-export function OrderAccount({ work, owner, refresh, compact, onReturn }: OrderProps) {
+export function OrderAccount({ work, owner, refresh, compact, onReturn, world }: OrderProps) {
   const lang = useLanguage(), name = workTitle(work, lang);
   const [detail, setDetail] = useState(false), [withdraw, setWithdraw] = useState(false);
   const [busy, setBusy] = useState(false), sent = useRef(false);
   const [error, setError] = useState<unknown>(null);
   const aboard = work.subject?.store !== 'world';
   const action: SiteCommand = async (id, command) => {
-    if (sent.current || typeof command === 'number') return;
+    // Only a work of a world takes a crew: a hold has no adults to send.
+    if (sent.current || (aboard && typeof command === 'number')) return;
     sent.current = true;
     setBusy(true);
     setError(null);
     try {
-      if (aboard) await api.commandAboard(owner.id, id, command);
+      if (aboard) await api.commandAboard(owner.id, id, command as 'suspend' | 'resume');
       else await api.commandWork(owner.id, id, command);
       await refresh();
     } catch (reason) { setError(reason); }
@@ -136,6 +140,8 @@ export function OrderAccount({ work, owner, refresh, compact, onReturn }: OrderP
     <OrderProgress label={name} work={work} />
     <WorksAccount works={work} lang={lang} />
     <WorkActions {...keys} />
+    {world && !finished && <CrewEditor key={work.state === 'suspended' ? 'paused' : 'live'} work={work}
+      world={world} lang={lang} scale={86_400_000 / world.worksStore.dayMs} onOrder={action} busy={busy} />}
     {refusal}
   </section>);
   return <>

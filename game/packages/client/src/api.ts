@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
@@ -740,8 +741,9 @@ export const api = {
     call<{ ok: true }>('POST', `/planets/${planetId}/chassis-order`, { count }),
   orderRecycle: (planetId: string, count: number) =>
     call<{ ok: true }>('POST', `/planets/${planetId}/chassis-recycle`, { count }),
-  restructureMine: (planetId: string, buildingId: string) =>
-    call<{ completesAt: string | null }>('POST', `/planets/${planetId}/buildings/${buildingId}/generic-mine`),
+  restructureMine: (planetId: string, buildingId: string, workers = 0) =>
+    call<{ completesAt: string | null }>('POST', `/planets/${planetId}/buildings/${buildingId}/generic-mine`,
+      { workers }),
   levelUp: (planetId: string, buildingId: string, workers = 0) =>
     call<{ newLevel: number; completesAt: string | null }>(
       'POST',
@@ -999,11 +1001,11 @@ export const api = {
   setFleePolicy: (shipId: string, armed: boolean) =>
     call<{ ok: true }>('POST', `/ships/${shipId}/flee-policy`, { armed }),
   /** `line` is a line of a farm, the first when it is absent. */
-  retoolBuilding: (planetId: string, buildingId: string, recipe: string, line?: number) =>
+  retoolBuilding: (planetId: string, buildingId: string, recipe: string, line?: number, workers = 0) =>
     call<{ instant: boolean; completesAt: string | null }>(
       'POST',
       `/planets/${planetId}/buildings/${buildingId}/retool`,
-      { recipe, ...(line !== undefined && { line }) },
+      { recipe, ...(line !== undefined && { line }), ...(workers > 0 && { workers }) },
     ),
   /** Stops a line of a farm, or starts it again. */
   switchFarmLine: (planetId: string, buildingId: string, line: number, on: boolean) =>

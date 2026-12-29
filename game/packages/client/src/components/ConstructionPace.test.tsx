@@ -1,10 +1,14 @@
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
+/** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { constructionPace, newWork, type WorkLevel } from '@atg/shared';
+import { constructionPace, FIXED_WORK_HOURS, newWork, type FixedWork, type WorkLevel } from '@atg/shared';
 import type { PlanetDetail, WorkReading } from '../api';
+import { durationPair } from '../hooks/durations';
+import { crewWords } from '../i18n/construction';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
 import { CrewEditor, WorkActions, WorkRow } from './ConstructionPace';
 
@@ -106,5 +110,26 @@ describe('the crew of an open work', () => {
     expect(order.mock.calls[1]).toEqual(['a', 'resume']);
     await screen.press(screen.all('button')[1]!);
     expect(abandon).toHaveBeenCalledWith('a');
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 */
+describe.each(['retool', 'generic'] as const)('the crew of a running %s', kind => {
+  it('keeps its own normal time, whatever building hosts it, and previews the new end', async () => {
+    const level = kind === 'generic' ? 3 : 1;
+    const site = atSite(0, 200, level as WorkLevel);
+    Object.assign(site.work, { kind, state: 'running', waitingFor: [] },
+      kind === 'retool' && { price: {}, taken: {} });
+    screen = await mountScreen(lang => <CrewEditor {...site} building={kind === 'generic' ? 'mine' : 'farm'}
+      lang={lang} scale={1} onOrder={async () => {}} />);
+    const pace = () => screen.all('[data-testid=construction-pace]')[0]!.textContent!.replace(/\s/gu, ' ');
+    const normal = durationPair(FIXED_WORK_HOURS[kind as FixedWork] * 3_600_000, 1, 'en').replace(/\s/gu, ' ');
+    expect(pace()).toContain(crewWords.en.normal + normal);
+    const editor = () => screen.all('.crew-editor')[0]!.textContent!;
+    // A work without a price has nothing paid to keep.
+    expect(editor()).toContain(kind === 'retool' ? crewWords.en.keptWork : crewWords.en.kept);
+    const before = pace();
+    await screen.type(dial(), String(level === 3 ? 100 : 20));
+    expect(pace()).not.toBe(before);
   });
 });

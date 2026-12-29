@@ -1,6 +1,8 @@
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
-import { buildHours } from './buildings.js';
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 */
+import { buildHours, RETOOL_HOURS } from './buildings.js';
+import { GENERIC_MINE } from './genericMine.js';
 import { tradeBenefit } from './trades.js';
 
 /** Round 63 [TUNE]. Counts are simulation seats, like a building's shift. */
@@ -9,6 +11,9 @@ export const WORK_CREW_SAVING = 0.30;
 export const WORK_MIN_DURATION = 0.25;
 export const PREFABRICATION = ['prefabrication_1', 'prefabrication_2', 'prefabrication_3'] as const;
 export const PREFABRICATION_SAVING = 0.05;
+/** Works on a standing building whose normal time does not depend on its level. */
+export const FIXED_WORK_HOURS = { retool: RETOOL_HOURS, generic: GENERIC_MINE.hours } as const;
+export type FixedWork = keyof typeof FIXED_WORK_HOURS;
 
 export type WorkLevel = 1 | 2 | 3;
 export interface ConstructionTerms {
@@ -29,10 +34,13 @@ export function prefabricationRank(learned: readonly string[]): number {
   return next < 0 ? PREFABRICATION.length : next;
 }
 
+/** `studied`: ranks already learned when the terms of a running work were
+ * written after its order. They do not shorten it a second time (DAT §14.194). */
 export function constructionTerms(
-  industry: number, engineer: number, engineers: number, adults: number, learned: readonly string[],
+  industry: number, engineer: number, engineers: number, adults: number, learned: readonly string[], studied = 0,
 ): ConstructionTerms {
-  return { industry, engineer, trade: tradeBenefit(engineers, adults), rank: prefabricationRank(learned) };
+  return { industry, engineer, trade: tradeBenefit(engineers, adults),
+    rank: Math.max(0, prefabricationRank(learned) - studied) };
 }
 
 /** Pupils leave the posted shifts first. Subtract them only once. */
@@ -51,13 +59,15 @@ export interface PaceLine {
   saving: number;
 }
 
-/** One calculation for signing, changing and explaining a construction or level.
+/** One calculation for signing, changing and explaining any work that takes a
+ * crew. `level` sets the full crew. `subject` sets the normal time: the building
+ * of a construction or level, or a work of fixed length.
  * The clock rounds once. The price is independent of every term here. */
 export function constructionPace(
   level: WorkLevel, terms: ConstructionTerms, workers: number, dayMs = 86_400_000,
-  building?: string,
+  subject?: string,
 ) {
-  const normalHours = buildHours(building, level);
+  const normalHours = FIXED_WORK_HOURS[subject as FixedWork] ?? buildHours(subject, level);
   const x = Math.min(1, Math.max(0, workers) / WORK_CREWS[level - 1]!);
   const crew = 2 * x / (1 + x);
   const lines: PaceLine[] = [];

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /** @spec docs/BACKLOG.md#O1-109 | docs/DESIGN_SYSTEM_APP.md §14.192 | docs/MANUAL_PLAN.md §10.170 */
@@ -306,11 +307,13 @@ export const codexEn = {
       'Follow the lights and the freight tenders above the spaceport roof to see a shift at work. A temperate coast needs a clear channel for launch traffic. These tenders are local scenery. Check staffing and output on the tile. The fire lane can carry foam before you order repairs. A cordon marks a cold site. Check the repair order for paid work. Sealing the world stops the shift while an existing fire can still burn out.',
     title: 'Buildings',
     retool:
-      'Select a building at work, choose Retool, then a recipe. The building starts the new recipe with the same crew and output setting. It must be running, with no repair under way. Two extractors cannot use the same deposit.',
+      'Select a building at work, choose Retool, then a recipe. The building starts the new recipe with the same staff and output setting. It must be running, with no repair under way. Two extractors cannot use the same deposit.',
     retoolPause: (hours: number) =>
       `The change normally takes ${hours} game hours. During a timed change, the building makes nothing and uses no ingredients. On a farm, only the food you change stops. You can suspend a timed change. Abandon it to keep your old recipe. Once it finishes, going back takes another change.`,
+    retoolCrew: (floor: string) =>
+      `Free adults shorten a timed change, as they do a construction. Move the slider before you confirm, or while the change runs. The full crew is the one listed above for the level of the building. The change never takes less than ${floor} of its normal time.`,
     retoolBefore:
-      'Before you confirm, check the stock of what this building supplies. Other buildings may run out during the stop. While the whole building is stopped, its crew counts as out of work. The building’s own timer shows the time left.',
+      'Before you confirm, check the stock of what this building supplies. Other buildings may run out during the stop. While the whole building is stopped, its staff counts as out of work. The building’s own timer shows the time left.',
     retoolYard:
       'A shipyard changes its engine tooling the same way. It cannot start a new hull during the stop.',
     retoolGovernment: (hours: number) =>

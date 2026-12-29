@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
+/** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
@@ -6,7 +8,7 @@
 /** @verifies docs/BACKLOG.md#O5-34 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/DESIGN_GUIDE.md §§3.3, 6.0 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  BASIC_RESOURCES, BUILDINGS, GENERIC_MINE, emptyResidents, gatherFlows, refusals, resourceName, settleShift,
+  BASIC_RESOURCES, BUILDINGS, GENERIC_MINE, constructionPace, emptyResidents, gatherFlows, refusals, resourceName, settleShift,
   type IndustryState, type Language, type ShiftInput,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
@@ -24,6 +26,8 @@ import { ResourceLedger } from './ResourceLedger';
 import { ShiftForecast } from './ShiftForecast';
 import { shiftScope } from './shiftScope';
 
+/** A game day at the clock of these reviews, one game hour a second. */
+const DAY_MS = 24_000;
 const world = (recipe = 'extract:ore', runPct = 100, left = 0, stock = 0, workforce = 175, attending = 0) => {
   const post: IndustryState = { buildingId: 'site', key: 'mine', level: 3, recipe, workforce, runPct, baseBatchesPerDay: 40 };
   const shift: ShiftInput = {
@@ -40,7 +44,7 @@ const world = (recipe = 'extract:ore', runPct = 100, left = 0, stock = 0, workfo
     deposits: [{ resource: 'ore', remainingT: left }], tech: { worksFactor: 0.75, governingArchetypes: [], unlocked: ['mine'] },
     stock: Object.fromEntries(BASIC_RESOURCES.map(good => [good, { amount: shift.world.stocks[good] ?? 0,
       ratePerDay: rates.stockRates[good] ?? 0 }])), ledger: gatherFlows(rates.flows),
-  } as unknown as PlanetDetail);
+  } as unknown as PlanetDetail, { dayMs: DAY_MS });
 };
 
 let screen: LiveScreen | undefined;
@@ -241,6 +245,23 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     await screen!.press(confirm());
     expect(screen!.orders()).toMatchObject([{ method: 'POST', path: '/planets/world/buildings/site/generic-mine' }]);
     expect(accepted).toHaveBeenCalledTimes(1);
+  });
+
+  /** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 */
+  it('takes a crew on the conversion and sends it with the permanent order', async () => {
+    const planet = world('extract:ore', 100, 300, 48);
+    withStore(planet, { dayMs: DAY_MS, freeWorkers: 200 });
+    await open(planet, lang);
+    const dial = screen!.all('input[type=range]')[0]!;
+    expect(dial.getAttribute('max')).toBe('100');
+    await screen!.type(dial, '100');
+    const time = (hours: number) => durationPair(hours * 3_600_000, 3600, lang).replace(/\s/gu, ' ');
+    const terms = { industry: 0.75, engineer: 0, trade: 0, rank: 0, agreed: true };
+    expect(text('[data-testid=construction-pace]'))
+      .toContain(time(constructionPace(3, terms, 100, undefined, 'generic').hours));
+    await screen!.type(screen!.all('[data-part="mine-confirmation"] input')[0]!, 'Étoile');
+    await screen!.press(confirm());
+    expect(screen!.orders()).toMatchObject([{ path: '/planets/world/buildings/site/generic-mine', body: { workers: 100 } }]);
   });
 
   it('shows a dry seam at zero and the reason a second conversion cannot go ahead', async () => {

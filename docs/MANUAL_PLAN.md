@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 -->
+<!-- @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 -->
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 -->
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
@@ -1493,3 +1494,15 @@ Construction chapter, in the passage on Technology DNA, both languages: the DNA
 of a world also sets how high most buildings can go there, the panel of the
 building says so when it stands at that limit, and another world can go higher.
 Name no building that the captain has not met.
+
+## 10.176 — A crew on a retool (O5.46)
+
+Buildings chapter, both languages. The passage on works says that the slider
+serves a construction, a level and a retool, and gives the full crew by the
+level of the building. The passage on changing the recipe says that free adults
+shorten a timed change, before the confirmation or while it runs, and gives the
+floor of the normal time. Its building staff is called « staff », to keep
+« crew » for the works. The guide of the generic mine, shown under its usual
+discovery condition, gives the full crew of the conversion and says that the
+price stays the same. The text of each Prefabrication study names retools.
+All figures come from the shared rules.

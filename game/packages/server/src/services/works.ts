@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/SCHEMA.md §170 */
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/SCHEMA.md §164 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
@@ -14,7 +15,7 @@
 import {
   armourAt, GENERIC_MINE, abandonReturns, advanceWorks, begunGram, GAME_DAY_SECONDS, outlook, resolveCost, serveWorks, term, toGrams,
   type BuildingKey, steelChoices, studyChange, toTonnes, usedGrams, workClock, workDone, workPerDay, changePace, constructionPace, constructionTerms,
-  PREFABRICATION, workGoods, type ConstructionTerms, type WorkLevel, type SchoolStore,
+  PREFABRICATION, workGoods, type ConstructionTerms, type FixedWork, type WorkLevel, type SchoolStore,
   type WorkOutlook, type OrderKind, type WorkSubject, type Climate, type CostBundle, type PacedWork, type ResourceBundle, type ResourceFlow, type ResourceId,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -28,11 +29,18 @@ import { schoolStop } from '../messages/combatMail.js';
 
 type Goods = Partial<Record<ResourceId, number>>;
 export interface SignedPace extends Pick<ConstructionTerms, 'industry' | 'engineer' | 'agreed'> {
-  /** Absent on a site signed before a design could have its own hours. */
-  key?: BuildingKey;
+  /** The building of a construction or level, or a work of fixed length.
+   * Absent on a site signed before a design could have its own hours. */
+  key?: BuildingKey | FixedWork;
   level: WorkLevel;
   dayMs: number;
+  /** Ranks of study already learned when these terms were written for a work
+   * already running. They do not shorten it by themselves (DAT §14.194). */
+  studied?: number;
 }
+
+/** A work quoted with the crew of the order, ready to be signed. */
+export interface CrewQuote { totalMs: number; signed: SignedPace; workers: number }
 
 interface TimedWork extends PacedWork {
   asOfMs: number;
@@ -53,7 +61,7 @@ export interface SchoolClock extends TimedWork {
 export type WorldWork = SiteWork | SchoolClock;
 
 export interface SiteWork extends TimedWork {
-  /** Absent on a mine conversion. */
+  /** Present on a work that takes a crew. */
   signed?: SignedPace;
   learned?: string[];
   terms?: ConstructionTerms;
@@ -108,7 +116,8 @@ export async function openWorks(client: pg.PoolClient, bodyId: string, forUpdate
 
 export function workRow(r: pg.QueryResultRow): SiteWork {
   const signed: SignedPace | undefined = r.kind === 'build' || r.kind === 'level'
-    ? r.terms ?? priorTerms(r.target ?? 1, Number(r.total_ms)) : undefined;
+    ? r.terms ?? priorTerms(r.target ?? 1, Number(r.total_ms))
+    : r.kind === 'retool' || r.kind === 'generic' ? r.terms ?? undefined : undefined;
   return {
     ...(signed && {
       workers: r.workers ?? 0, requestedWorkers: r.requested_workers ?? 0, learned: r.learned ?? [],
@@ -137,8 +146,8 @@ export function workRow(r: pg.QueryResultRow): SiteWork {
 
 /** What the whole site would take with no workers, the pace at which a start
  * is measured. The trade saving needs workers, so no census enters here. */
-const noCrewMs = ({ key, level, industry, engineer, dayMs: day }: SignedPace, learned: readonly string[]) =>
-  constructionPace(level, constructionTerms(industry, engineer, 0, 0, learned), 0, day, key).totalMs;
+const noCrewMs = ({ key, level, industry, engineer, studied, dayMs: day }: SignedPace, learned: readonly string[]) =>
+  constructionPace(level, constructionTerms(industry, engineer, 0, 0, learned, studied), 0, day, key).totalMs;
 
 /** Older sites know their original quote but not its separate terms. */
 function priorTerms(level: WorkLevel, totalMs: number): SignedPace {
@@ -158,12 +167,12 @@ export function paceSites(
   return works.map((w): WorldWork => {
     if (w.kind === 'school') return w;
     const signed = w.signed;
-    if (!signed || w.kind === 'generic') return w;
+    if (!signed) return w;
     const done = workDone(w), released = done || w.state === 'suspended';
     const workers = released ? 0 : Math.min(w.workers ?? 0, left);
     left -= workers;
-    const { key, level, industry, engineer, agreed } = signed;
-    const terms = constructionTerms(industry, engineer, local.engineers, local.adults, w.learned ?? []);
+    const { key, level, industry, engineer, agreed, studied } = signed;
+    const terms = constructionTerms(industry, engineer, local.engineers, local.adults, w.learned ?? [], studied);
     if (agreed) terms.agreed = true;
     const current = { ...w, workers, terms, noCrewMs: noCrewMs(signed, w.learned ?? []) };
     if (released) return done ? { ...current, requestedWorkers: 0 } : current;

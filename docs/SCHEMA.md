@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 -->
+<!-- @spec docs/BACKLOG.md#O5-46 | docs/DAT.md §14.194 | docs/DESIGN_GUIDE.md §6.0 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.193 | docs/SCHEMA.md §169 -->
@@ -1458,3 +1459,17 @@ scale. Ship the simulation, API and client together. To go back, stop writes,
 set `atg.return_ms` and `atg.return_scale` in the transaction, run
 `migrations/return/169_lasting_debris.sql`, then start the former code. Fields
 keep their mass of that instant. The names of former authors do not come back.
+
+### 170 — A crew on a retool (O5.46)
+
+`works_crew` accepts a crew on `generic` and `retool` as on `build` and
+`level`; `works_terms` accepts their terms, with the optional `studied`
+(0 to 3): the ranks of Prefabrication already learned when the terms of a
+running work were written, which do not shorten it again (DAT §14.194).
+
+In the same transaction the migrator gives every open retool and
+conversion its terms, from its signed length. No date, progress or price
+moves. `migrations/return/170_retool_crew.sql` removes those terms and the
+former constraints come back. It refuses while a crew is ordered on such a
+work: recall it first.
+

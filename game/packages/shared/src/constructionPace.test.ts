@@ -3,9 +3,12 @@
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
+/** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 */
 import { describe, expect, it } from 'vitest';
 import { constructionPace, constructionTerms, freeWorkers, assignableAdults, PREFABRICATION, prefabricationRank,
-  WORK_CREWS, type ConstructionTerms } from './constructionPace.js';
+  WORK_CREWS, FIXED_WORK_HOURS, type ConstructionTerms } from './constructionPace.js';
+import { RETOOL_HOURS } from './buildings.js';
+import { GENERIC_MINE } from './genericMine.js';
 import { advanceWorks, abandonReturns, begunGram, changePace, newWork, outlook, serveWorks, usedGrams,
   workDone, workPerDay, type PacedWork } from './pacedWorks.js';
 import { ALL_TECH_KEYS, councilNode, effectiveMask, planetTechAvailability, TECH_NODES } from './techtree.js';
@@ -145,5 +148,62 @@ describe('manual suspension', () => {
     expect(outlook([a], store, 24000).get('old')).toEqual({ endMs: null, startMs: null, stop: null });
     expect(advanceWorks([a], store, day, 24000).stock.ore).toBe(8);
     expect(abandonReturns(a)).toEqual({ ore: 1.333333 });
+  });
+});
+
+describe('a retool takes a crew like a construction, O5.46', () => {
+  it('starts from 24 h for a retool and 72 h for a generic mine, at any building level', () => {
+    expect(FIXED_WORK_HOURS).toEqual({ retool: RETOOL_HOURS, generic: GENERIC_MINE.hours });
+    for (const level of [1, 2, 3] as const) {
+      expect(constructionPace(level, plain, 0, day, 'retool')).toMatchObject({ normalHours: 24, factor: 1, totalMs: day });
+    }
+    expect(constructionPace(GENERIC_MINE.level, plain, 0, day, 'generic')).toMatchObject({ normalHours: 72, totalMs: 3 * day });
+  });
+
+  it('takes the full crew of the building level', () => {
+    for (const level of [1, 2, 3] as const) {
+      const crew = WORK_CREWS[level - 1]!;
+      expect(constructionPace(level, plain, crew, day, 'retool').factor).toBeCloseTo(0.7);
+      expect(constructionPace(level, plain, crew / 2, day, 'retool').factor).toBeCloseTo(0.8);
+      expect(constructionPace(level, plain, crew + 9, day, 'retool').factor).toBeCloseTo(0.7);
+    }
+  });
+
+  it('never goes below a quarter of the normal time', () => {
+    const terms = constructionTerms(0.5, 0.3, 4000, 4000, PREFABRICATION);
+    expect(constructionPace(1, terms, 20, day, 'retool')).toMatchObject({ limited: true, factor: 0.25, hours: 6 });
+    expect(constructionPace(3, terms, 100, day, 'generic')).toMatchObject({ limited: true, factor: 0.25, hours: 18 });
+  });
+
+  it('keeps the former time of a government without a crew', () => {
+    expect(constructionPace(2, { ...plain, industry: 0.6 }, 0, day, 'retool').totalMs)
+      .toBe(Math.round(RETOOL_HOURS * 0.6 * 3_600_000));
+  });
+
+  it('does not count again the ranks already studied when the terms were written', () => {
+    const rank = (learned: number, studied: number) =>
+      constructionTerms(1, 0, 0, 0, PREFABRICATION.slice(0, learned), studied).rank;
+    expect([rank(2, 0), rank(2, 2), rank(3, 2), rank(1, 2)]).toEqual([2, 0, 1, 0]);
+  });
+});
+
+describe.each([1, 3600])('a crew sent half way to a retool at ×%i', scale => {
+  const d = day / scale;
+  const quote = (n: number) => constructionPace(2, plain, n, d, 'retool').totalMs;
+  const store = { stock: {}, kept: {}, base: {} };
+  it('keeps what is done, shortens only the rest and reads the same at once or a hundred times', () => {
+    const half = advanceWorks([newWork({}, quote(0), 'r')], store, quote(0) / 2, d).works[0]!;
+    const crewed = changePace(half, quote(50));
+    expect(crewed.totalMs - crewed.doneMs).toBe(Math.ceil((1 - half.doneMs / half.totalMs) * quote(50)));
+    const span = crewed.totalMs - crewed.doneMs;
+    const once = advanceWorks([crewed], store, span, d);
+    let many = [crewed];
+    for (let i = 0, spent = 0; i < 100; i++) {
+      const step = i === 99 ? span - spent : Math.floor(span / 100);
+      spent += step;
+      many = advanceWorks(many, store, step, d).works as typeof many;
+    }
+    expect(workDone(once.works[0]!)).toBe(true);
+    expect(many[0]).toEqual(once.works[0]);
   });
 });

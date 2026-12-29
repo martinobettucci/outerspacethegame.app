@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.98 | docs/SCHEMA.md §138 */
 /**
@@ -9,6 +10,7 @@ import { farmLineLimit, farmLines, RECIPES, type FarmLine, type FoodId, type Rec
 import type pg from 'pg';
 import { notices } from '../messages/catalogue.js';
 import { createWorkOrder } from './workOrders.js';
+import type { CrewQuote } from './works.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { CommandError } from './planets.js';
 
@@ -27,9 +29,10 @@ async function write(client: pg.PoolClient, farmId: string, lines: FarmLine[]): 
 }
 
 /** Put a food on a line. A free line works at once. A fitted line is refitted
- * alone, for `refitMs`, or at once when `refitMs` is zero. */
+ * alone, with the crew that `quote` signs, or at once when it quotes nothing.
+ * A free line is fitted at once: `quote` is not asked. */
 export async function fitFarmLine(
-  client: pg.PoolClient, farm: Row, line: number, recipe: string, nowMs: number, refitMs: () => Promise<number>,
+  client: pg.PoolClient, farm: Row, line: number, recipe: string, nowMs: number, quote: () => Promise<CrewQuote | null>,
 ): Promise<{ instant: boolean; completesAt: Date | null }> {
   const lines = linesOf(farm), limit = farmLineLimit(farm.level);
   if (line >= limit) throw new CommandError('recipe_invalid', notices.farmLinesFull(limit));
@@ -46,13 +49,15 @@ export async function fitFarmLine(
       AND payload->>'previous'=$2`, [farm.id, recipe])).rowCount)
     throw new CommandError('recipe_invalid', notices.farmLineTwice);
   const food = recipe as FoodId;
-  const span = fitted ? Math.round(await refitMs()) : 0;
-  const completesAt = span > 0 ? new Date(nowMs + span) : null;
+  const crew = fitted ? await quote() : null;
+  const span = crew?.totalMs ?? 0;
+  const completesAt = crew ? new Date(nowMs + span) : null;
   lines[line] = { recipe: food, on: fitted?.on ?? true,
     ...(completesAt && { readyAt: completesAt.toISOString(), worksMs: span }) };
   await write(client, farm.id, lines);
   if (completesAt) await createWorkOrder(client, {
     bodyId: farm.body_id, hostId: farm.id, kind: 'retool', totalMs: span, cost: {}, nowMs,
+    signed: crew!.signed, workers: crew!.workers,
     payload: { bodyId: farm.body_id, buildingId: farm.id, line: food, previous: fitted!.recipe, recipe: food, site: farm.key },
   });
   return { instant: !completesAt, completesAt };

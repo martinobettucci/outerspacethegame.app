@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
+/** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
@@ -13,7 +15,8 @@
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ALL_RESOURCE_IDS, BUILDINGS, EFFICIENCY_MU, GEAR, disassemblyRefund, efficiency, purposeOf } from '@atg/shared';
+import { ALL_RESOURCE_IDS, BUILDINGS, EFFICIENCY_MU, GEAR, constructionPace, disassemblyRefund, efficiency, purposeOf } from '@atg/shared';
+import { durationPair } from '../hooks/durations';
 import type { PlanetDetail } from '../api';
 import { characterName, postWords } from '../i18n/buildingPosts';
 import { withStore } from '../testkit/fixtures';
@@ -115,6 +118,7 @@ describe('PlanetSpends', () => {
   it('switches the open review from a timed stop to the ship’s instant change', async () => {
     const planet = world({ key: 'mine', recipe: 'extract:ore' });
     planet.tech.governingArchetypes = ['industrialist'];
+    planet.tech.worksFactor = 0.75;
     planet.governance = { ...planet.governance, governors: [], personalShipParked: true };
     // A captain's local clock may be well ahead of this world.
     planet.receivedAtMs = Date.now();
@@ -150,11 +154,46 @@ describe('PlanetSpends', () => {
   it('shows only the shortened yard stop under mixed government', async () => {
     const planet = world({ key: 'shipyard', recipe: 'engine_cold' });
     planet.tech.governingArchetypes = ['industrialist', 'scientific'];
+    planet.tech.worksFactor = 0.75;
     planet.nextInstantRetoolMs = null;
     await open({ kind: 'retool', buildingId: 'b', recipe: 'engine_hot' }, planet);
     expect(words('.unlock-review')).toContain('18 h in game · 18 h real time');
     expect(words('.unlock-review')).toContain('this building does not work');
     expect(words('.unlock-review')).not.toMatch(/instant change|At once/);
+  });
+
+  /** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 */
+  it.each([['mine', 'extract:ore', 'extract:carbon', undefined], ['farm', 'food_1', 'food_3', 0]] as const)(
+    'puts a crew on the timed retool of a %s and sends it with the order', async (key, from, recipe, line) => {
+      const planet = world({ key, recipe: from, ...(line === 0 && { lines: [{ recipe: from, on: true }] }) }, { freeWorkers: 25 });
+      const terms = { industry: 1, engineer: 0, trade: 0, rank: 0 };
+      planet.tech.construction = terms;
+      planet.nextInstantRetoolMs = null;
+      await open({ kind: 'retool', buildingId: 'b', recipe, line }, planet);
+      const pace = () => words('[data-testid=construction-pace]');
+      const time = (workers: number) => durationPair(constructionPace(1, terms, workers, undefined, 'retool').hours * 3_600_000, 1, 'en')
+        .replace(/\s/gu, ' ');
+      expect(pace()).toContain('Normal duration' + time(0));
+      const dial = screen.all('input[type=range]')[0]!;
+      expect(dial.getAttribute('max')).toBe('20');
+      await screen.type(dial, '20');
+      expect(pace()).toContain('With this crew' + time(20));
+      // The duration is in the block of the crew and nowhere else.
+      const review = words('.unlock-review');
+      expect(review.split(time(20))).toHaveLength(2);
+      expect(review).not.toMatch(/cannot be cancelled|same goods/);
+      await screen.press(confirm());
+      expect(screen.orders()).toMatchObject([{ path: '/planets/home/buildings/b/retool', body: { recipe, workers: 20 } }]);
+    });
+
+  it('shows no crew for an instant change and sends none', async () => {
+    const planet = world({ key: 'mine', recipe: 'extract:ore' }, { freeWorkers: 25 });
+    planet.tech.governingArchetypes = ['industrialist'];
+    planet.nextInstantRetoolMs = 0;
+    await open({ kind: 'retool', buildingId: 'b', recipe: 'extract:carbon' }, planet);
+    expect(screen.all('[data-testid=construction-pace]')).toHaveLength(0);
+    await screen.press(confirm());
+    expect(screen.orders()[0]!.body).toEqual({ recipe: 'extract:carbon' });
   });
 
   it('takes one level of artificial land and says what closes', async () => {

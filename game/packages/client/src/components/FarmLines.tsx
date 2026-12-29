@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
 /**
@@ -39,8 +40,10 @@ export function lineState(line: FarmLineReading, others: boolean, lang: Language
   return made > 1e-6 ? { tone: 'success', text: words.working } : { tone: 'idle', text: words.idle };
 }
 
-export function FarmLines({ building, levelCap, lang, orders }: {
+export function FarmLines({ building, levelCap, lang, orders, timedAbove }: {
   building: PlanetBuilding; levelCap: number; lang: Language; orders?: FarmOrders;
+  /** The panel already shows the works of this farm with their countdown. */
+  timedAbove?: boolean;
 }) {
   const words = mealWords[lang].lines, lines = building.lines ?? [], limit = farmLineLimit(building.level);
   // A line can change while the farm stands: its works stop every line.
@@ -71,7 +74,7 @@ export function FarmLines({ building, levelCap, lang, orders }: {
               <strong className="farm-line__name">{words.line(i + 1, food)}</strong>
               <p className="farm-line__state"><i className="farm-line__lamp" aria-hidden /> {state.text}</p>
               {state.note && <p className="farm-line__note">{state.note}</p>}
-              {line.readyAt && <OperationTimer completesAt={line.readyAt} label={`${words.refit} · ${food}`} compact />}
+              {line.readyAt && !timedAbove && <OperationTimer completesAt={line.readyAt} label={`${words.refit} · ${food}`} compact />}
               <dl className="farm-line__flows">
                 <div><dt>{words.takes}</dt><dd>{flow(inputs)}</dd></div>
                 <div><dt>{words.gives}</dt><dd>{flow(outputs)}</dd></div>

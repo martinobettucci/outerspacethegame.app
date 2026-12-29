@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @verifies docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
+/** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/MANUAL_PLAN.md §10.176 */
 /** @verifies docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/MANUAL_PLAN.md §10.165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @verifies docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
@@ -22,7 +23,7 @@ import { tableWords } from '../i18n/exchangeTable';
 import { attackWords } from '../i18n/meetingAttack';
 import { routeValue } from '../i18n/issuedNames';
 import { COMBAT, ANNOUNCEMENT_DAYS, ANNOUNCEMENT_LIMIT, ANNOUNCEMENT_PAGE, EXCHANGE_MIN_T, INSTANT_RETOOL_WINDOW_HOURS, KG_PER_TONNE, PORT_PROVISION_KG, PORT_MARGIN, PORT_MAX_DAYS, PORT_READING_DAYS, PORT_REDUCTION,
-  RETOOL_HOURS, WORK_KEPT_DAYS, type ExchangeBoard } from '@atg/shared';
+  RETOOL_HOURS, WORK_KEPT_DAYS, WORK_MIN_DURATION, type ExchangeBoard } from '@atg/shared';
 import type { View } from '../state';
 import type { Language } from '../i18n/terms';
 import { t as en } from '../i18n/en';
@@ -159,6 +160,7 @@ describe('changing the recipe of a running building', () => {
     for (const line of [
       c.buildings.retool,
       c.buildings.retoolPause(RETOOL_HOURS),
+      c.buildings.retoolCrew(bookFor(lang).pct(WORK_MIN_DURATION)),
       c.buildings.retoolBefore,
       c.buildings.retoolYard,
       c.buildings.retoolGovernment(INSTANT_RETOOL_WINDOW_HOURS),
@@ -171,6 +173,7 @@ describe('changing the recipe of a running building', () => {
     for (const lang of LANGS) {
       const { buildings } = bookFor(lang).c;
       expect(buildings.retoolPause(777)).toContain('777');
+      expect(buildings.retoolCrew('12 %')).toContain('12 %');
       expect(buildings.retoolGovernment(777)).toContain('777');
       for (const line of [buildings.retool, buildings.retoolBefore, buildings.retoolYard])
         expect(line).not.toMatch(/\d/);

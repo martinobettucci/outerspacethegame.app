@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 */
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
@@ -301,7 +302,9 @@ const manualRespondSchema = z.object({
 });
 const governorSchema = z.object({ npcId: z.string().uuid() });
 const farmLineIndex = z.number().int().min(0).max(FOODS.length - 1);
-const retoolSchema = z.object({ recipe: z.string().min(1).max(64), line: farmLineIndex.optional() });
+const retoolSchema = z.object({
+  recipe: z.string().min(1).max(64), line: farmLineIndex.optional(), workers: workers.optional(),
+});
 const farmLineSchema = z.object({ line: farmLineIndex, on: z.boolean() });
 // W3 : ancrage & transfert d'une sonde L3.
 const anchorTransferSchema = z.object({
@@ -902,10 +905,10 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
   app.post('/planets/:id/buildings/:buildingId/generic-mine', async (req, reply) => {
     const player = await requirePlayer(req);
     const target = z.object({ id: z.string().uuid(), buildingId: z.string().uuid() }).safeParse(req.params);
-    if (!target.success || !z.object({}).strict().optional().safeParse(req.body).success)
-      return reply.status(400).send({ error: 'invalid_input' });
+    const input = z.object({ workers: workers.optional() }).strict().optional().safeParse(req.body);
+    if (!target.success || !input.success) return reply.status(400).send({ error: 'invalid_input' });
     return wrap(reply, () => restructureMine(deps.pool, player.id, target.data.id, target.data.buildingId, {
-      timeScale: deps.config.TIME_SCALE,
+      timeScale: deps.config.TIME_SCALE, workers: input.data?.workers,
     }));
   });
 
@@ -2377,7 +2380,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
     return wrap(reply, () =>
       retoolBuilding(deps.pool, player.id, id, bid, parsed.data.recipe, {
-        timeScale: deps.config.TIME_SCALE, line: parsed.data.line,
+        timeScale: deps.config.TIME_SCALE, line: parsed.data.line, workers: parsed.data.workers,
       }),
     );
   });

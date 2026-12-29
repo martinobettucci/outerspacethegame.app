@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §§5, 10.158 */
@@ -260,6 +261,7 @@ function MineGuide({ planetId }: CodexBodyContext) {
       <p>{rule(formatPeople(lang, known.crew))}</p>
       <p>{guide.where(genericMine.level, review)}</p>
       <p>{guide.paid}</p>
+      <p>{guide.crew(formatPeople(lang, WORK_CREWS[genericMine.level - 1]!))}</p>
       <ul className="ls-codex-facts">
         <Fact label={guide.limit} value={count(genericMine.limit)} />
         <Fact label={guide.time} value={count(genericMine.hours) + ' h'} />
@@ -509,7 +511,7 @@ function ConstructionGuide({ studies, trades }: { studies: ReturnType<typeof vis
 }
 
 function BuildingsBody({ planetId }: CodexBodyContext) {
-  const { c, lang, extra } = useBook();
+  const { c, lang, extra, pct } = useBook();
   const [available, setAvailable] = useState<
     | { kind: 'none' }
     | { kind: 'loading' }
@@ -583,6 +585,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <Passage topic="retool" />
       <p>{c.buildings.retool}</p>
       <p>{c.buildings.retoolPause(CODEX_FACTS.retoolHours)}</p>
+      <p>{c.buildings.retoolCrew(pct(WORK_MIN_DURATION))}</p>
       <p className="ls-codex-warn">{c.buildings.retoolBefore}</p>
       <p>{c.buildings.retoolYard}</p>
       <p>{c.buildings.retoolGovernment(CODEX_FACTS.instantRetoolHours)}</p>

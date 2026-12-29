@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
+<!-- @spec docs/BACKLOG.md#O5-46 | docs/DAT.md §14.194 | docs/SCHEMA.md §170 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
@@ -546,7 +547,7 @@ Each planet rolls 3–7 deposits [TUNE] from its seed (starter minimums: §2.2):
   abandoned work gives half back and leaves the level 3 mine as it was. The
   former deposit is free for another mine when the works end. The works take 48 T
   of ore, 24 T of carbon and 24 T of silicon over 72 game hours before
-  reductions [TUNE, BALANCE_LOG Round 62]. The mine keeps its plot and
+  reductions [TUNE, BALANCE_LOG Round 62]. A crew shortens them (§6.0). The mine keeps its plot and
   level. It can be dismantled. Sale, gift and conquest keep the change.
 
 ### 3.3b Fungible storage caps (depots)
@@ -1115,8 +1116,8 @@ A thing that lasts takes its goods all along, never at the signature. It holds f
 - **The player can suspend a work** (O5.37, owner, 2026-12-28). It keeps its progress, takes no good, gives none back and leaves its turn to the next works. Only the player's order starts it again: a full store never does. Its workers (O5.35) are free meanwhile and the site remembers how many it had. Resuming sends that number back, or as many as are free, and the screen says so when some are missing (O5.42). It can be abandoned while suspended, at the usual half. A building whose level rises stays out of service while its works are suspended. No limit of time or number. The suspension follows the world to a new owner.
 - **Abandoning is like demolishing.** Any work can be given up. Half of what it has really taken comes back, and nothing for what it had not taken yet. Round down to a whole gram or a whole physical module. A fitting releases the article it held. A shared gate opens once both ends are paid. Each end can suspend its share. Giving up closes the two shares and returns each part to its own world. An abandoned construction frees its plot after the demolition time. An abandoned level gives the building back at its former level, at work again.
 - **A trip burns its fuel along the way.** The tank goes down with the distance. A launch is still refused when the tank does not cover the trip: a crew is not sent to be lost. A trip that is cut, diverted or lost keeps in the tank what it had not burned. The fuel that the trip will still burn is promised to it: an order that wants it is refused and says so. Fuel lost on the way for another reason leaves the ship adrift where it runs dry.
-- **What shortens a construction or a level** (O5.35, owner, 2026-12-27). An industrial government and the best engineer character set the starting terms. Assign free adults on a slider at the order or during the works. With x the fraction of a full crew (20, 50, 100 by target level), q = 2x/(1+x), capped at one. Multiply duration by (1 − 0.30q) and by (1 − q times the engineer benefit of §4.4). The latter reaches 10% at 60% trained engineers among adults. No crew means no trade benefit. Multiply by 1 − 0.05 per rank of Prefabrication (one factor of 0.95, 0.90 or 0.85). Never go below one quarter of normal time. All values [TUNE], Round 63. The price stays the same and the daily take rises. The review shows normal time, each reduction, the result, the daily take and the improvements the player knows.
-- **What shortens a retool** (O5.46, owner, 2026-12-29). The same rule as a construction: free adults on a slider at the order or during the works, the engineers trained among them, the engineer character, an industrial government and Prefabrication. The full crew is that of the level of the building (20, 50, 100), the floor is one quarter of the normal time. It covers a building that changes its product, a line of a farm, the engine of a yard and a mine that becomes generic. The instant change of an industrial government needs no crew. A retool that already runs accepts a crew too. Without a crew the time stays what it was. [TUNE], Round 89.
+- **What shortens a construction, a level or a retool** (O5.35, owner, 2026-12-27; O5.46, 2026-12-29). An industrial government and the best engineer character set the starting terms. Assign free adults on a slider at the order or during the works. With x the fraction of a full crew (20, 50, 100 by the level built, or by the level of the building that retools), q = 2x/(1+x), capped at one. Multiply duration by (1 − 0.30q) and by (1 − q times the engineer benefit of §4.4). The latter reaches 10% at 60% trained engineers among adults. No crew means no trade benefit. Multiply by 1 − 0.05 per rank of Prefabrication (one factor of 0.95, 0.90 or 0.85). Never go below one quarter of normal time. All values [TUNE], Rounds 63 and 89. The price stays the same and the daily take rises. The review shows normal time, each reduction, the result, the daily take and the improvements the player knows.
+- **A retool follows the same rule** (O5.46, 2026-12-29): a building that changes its product, one line of a farm, the engine of a shipyard (24 h) and a mine that becomes generic (72 h, full crew of level 3). A retool has no price: a crew saves only time. The instant change of §4.1 and the food fitted in a free line take no time and no crew. The staff of the building stays assigned and idle, and is not the crew of the works. A farm keeps the shifts of its other lines. A retool already running keeps its date, takes a crew from then on, and never takes twice a reduction it was ordered with.
 - **Changing the crew.** Work done and paid stays. Each adult holds one place. A missing good leaves the crew on site until recalled, with no employment credit during the wait. Deaths or departures can thin a crew. The site says so and goes on at its new pace even without helpers. A study or a change of trained share also changes the remaining time. Completion and abandonment free the crew. Suspension frees it too, the site remembers its number and manual resume sends it back (O5.42).
 - **What has no duration is still paid at once:** a technology, a purchase, a toll, a gift.
 - **Works already paid** keep their date and finish without paying twice. For an order paid in part only the remaining amount is due. A prepaid construction abandoned part way also returns what it has not yet used.
@@ -1128,7 +1129,7 @@ Every amount follows from the start, the pace and the stops, computed in closed 
 - **Demolish:** any building → **50% resource refund**, tile freed, 6 h [TUNE].
 - **An ordinary industry makes one output.** Choose its recipe at
   construction. Changing it takes a 24 h retool [TUNE] before the
-  reductions and instant change of §4.1. A generic mine
+  reductions of §6.0 and the instant change of §4.1. A generic mine
   gives all basic materials together (§3.3) and cannot be retooled.
 - **The farm makes up to one food per level** (owner, 2026-12-27; O5.27). Its
   batches are shared equally between the foods in service, and each consumes
@@ -1381,8 +1382,8 @@ FLIGHT §§2, 9, 12 and 14.
 except probes (multi-fuel, §8.1) and the personal ship (no tank) has an
 `engine_type` **frozen at build**. Default = the natal star's fuel type.
 The shipyard carries an **engine tooling** (industry retool pattern:
-recipe `engine_<type>`, 24 h retool [TUNE] subject to the same reductions and
-world window as every other change in §4.1, NULL tooling = natal default) and every keel leaves the yard with
+recipe `engine_<type>`, 24 h retool [TUNE] subject to the same reductions (§6.0)
+and world window (§4.1) as every other change, NULL tooling = natal default) and every keel leaves the yard with
 its current tooling; laying a keel for another engine requires a yard
 tooled for it. Birth fuel (25 % of tank, §8.1) is drawn in the ENGINE's
 type. **Refuel and ship-to-ship transfers only accept the engine's fuel**;

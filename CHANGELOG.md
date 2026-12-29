@@ -50,7 +50,10 @@
 
 ## [Non publié]
 
+- Des adultes libres raccourcissent un changement d’outillage et la transformation d’une mine, avec le même curseur qu’un chantier, avant de confirmer ou pendant les travaux (O5.46).
+
 - **Des débris qui durent, et qui gênent sans punir (O4.26).** Seuls les combats laissent des débris, et un champ dure des mois. Il coûte quelques points de coque au plus à chaque atterrissage, décollage ou traversée, et presque rien à un vaisseau en orbite ; au sol, rien. La revue du vol annonce ces coûts avant l’ordre. Le fret largué est perdu, sans limite par jour ni zone interdite.
+
 - L’équipe d’une construction, d’une amélioration ou d’un chantier en cours se règle avec le même curseur que celle des bâtiments, avec le repère de l’équipe complète.
 - Un bâtiment que l’ADN de son monde empêche de monter plus haut le dit dans son panneau. Une ferme ajoute qu’un niveau supérieur ferait plus de nourritures.
 - **L’atelier des Forgés peut les recycler.** Choisissez un nombre : la population baisse et une partie de l’acier léger et du silicium revient au magasin, avec une revue avant l’ordre, qui peut être arrêté (O5.44).

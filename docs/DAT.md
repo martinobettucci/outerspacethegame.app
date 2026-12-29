@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 -->
+<!-- @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/SCHEMA.md §170 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 -->
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/SCHEMA.md §169 -->
@@ -4722,3 +4723,50 @@ of those who dumped.
 `debrisHit`, `lastingDebris`. Database at ×1 and ×3600: `debrisSurface`,
 `junk`, `courseHazards`, `lastingDebrisMigration`. Played: `debrisField`,
 `jettison`, `wreck`, `recovery`, `attribution`.
+
+## 14.194 — A crew shortens a retool (O5.46)
+
+**One engine.** `constructionPace` takes a subject: the building of a
+construction or level, or a work of fixed length, `FIXED_WORK_HOURS`
+(`retool` 24 h, `generic` 72 h). The level sets the full crew: the level
+built, the level of the building that retools, 3 for a generic mine.
+`quoteConstruction` signs the terms and the crew of all four works, after
+`checkCrew`: owner of the world, whole number, no more than the full crew
+nor than the free adults. A retool and a conversion therefore use the same
+reductions, floor, stops and closed form as a construction (§14.154,
+§14.190).
+
+**Requests.** `POST /planets/:id/buildings/:buildingId/retool` takes
+`{ recipe, line?, workers? }` and `…/generic-mine` takes `{ workers? }`.
+Without `workers` the work is ordered with nobody. The instant change of
+an industrial government and a free farm line have no work, no terms and
+no crew; a `workers` value is ignored there. The crew of a running work
+changes through the ordinary `…/works/:workId/workers`, with `suspend`,
+`resume` and `abandon` beside it. Closing a work sets its crew to zero.
+
+**Reading.** A retool is an order of its host: its crew, terms and end are
+those of its own row, so several works on one farm would each keep theirs.
+A new end moves the date of the building, or of the farm line that holds
+the recipe. A crew moves the end, never the start: the reading takes the
+start from the row of the work. The staff of the building stays assigned
+and idle while it is stopped, and each adult counts once in `assigned`.
+
+**Works already running.** The migrator writes the terms of each open
+retool and conversion in the transaction of SQL 170 (`fillRetoolTerms`):
+one `agreed` factor, read from the signed length, and `studied`, the ranks
+of Prefabrication learned at that moment. No date, progress or price
+moves. A rank learned later shortens the rest; a rank counted in `studied`
+does not.
+
+**Client.** `forecastRetool` and `forecastWorks` call the same engine for
+the review, and `forecastCrew` previews a change. The reviews, the
+building panel and the works list draw `CrewDial` and `CrewEditor`; no
+second computation exists. A farm line leaves out its own countdown while
+the panel shows the order of that farm.
+
+**Limit.** There are three foods and a refit holds its old recipe until it
+ends, so a farm cannot refit two lines at once today. The engine treats
+each work on its own row. A suspended farm refit keeps its former
+`readyAt` until it resumes, a date that the screens do not show while the
+work account is open.
+

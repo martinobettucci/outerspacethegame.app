@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -43,12 +44,14 @@ export function visibleStudies(tech: PlanetDetail['tech']) {
       TECH_NODES[key].prerequisites.every(parent => tech.unlocked?.includes(parent))));
 }
 
-/** Game hours of the works that bring a building of this world to a level. */
+/** A level of a building, or the permanent conversion of a mine. */
 type Stage = WorkLevel | 'generic';
 const termsOf = (tech: WorksWorld['tech']): ConstructionTerms =>
   tech.construction ?? { industry: tech.worksFactor ?? 1, engineer: 0, trade: 0, rank: 0, agreed: true };
-export const worksHours = (tech: WorksWorld['tech'], level: Stage, key?: BuildingKey) =>
-  level === 'generic' ? GENERIC_MINE.hours * (tech.worksFactor ?? 1) : constructionPace(level, termsOf(tech), 0, undefined, key).hours;
+/** A retool takes no goods: only its time, by the rule of a construction.
+ * The full crew is that of the level the building has. */
+export const forecastRetool = (world: Pick<WorksWorld, 'tech' | 'worksStore'>, level: WorkLevel, workers: number) =>
+  constructionPace(level, termsOf(world.tech), workers, world.worksStore.dayMs, 'retool');
 export const worksPrice = (key: BuildingKey, level: Stage) =>
   level === 'generic' ? GENERIC_MINE.cost : level === 1 ? BUILDINGS[key].placementCost : BUILDINGS[key].levelUpCost[level - 2]!;
 
@@ -72,11 +75,13 @@ export function forecastWorks(
   for (const [good, tons] of spent) stock[good as ResourceId] = Math.max(0, (stock[good as ResourceId] ?? 0) - tons);
   const store = { ...served, stock, base };
   const cost = resolveCost(worksPrice(key, level), world.climate);
-  const pace = level === 'generic' ? undefined : constructionPace(level, termsOf(world.tech), workers, dayMs, key);
-  const totalMs = pace?.totalMs ?? Math.max(1, Math.round((worksHours(world.tech, level, key) / 24) * dayMs));
+  const paceFor = (crew: number) => level === 'generic'
+    ? constructionPace(GENERIC_MINE.level, termsOf(world.tech), crew, dayMs, 'generic')
+    : constructionPace(level, termsOf(world.tech), crew, dayMs, key);
+  const pace = paceFor(workers);
+  const { totalMs } = pace;
   // The start is measured at the pace without workers, as on the server.
-  const work = { ...newWork(cost, totalMs, 'new'),
-    ...(level !== 'generic' && { noCrewMs: constructionPace(level, termsOf(world.tech), 0, dayMs, key).totalMs }) };
+  const work = { ...newWork(cost, totalMs, 'new'), noCrewMs: paceFor(0).totalMs };
   return {
     ...outlook([...queue, work], store, dayMs).get('new')!,
     cost, pace, totalMs, dayMs, perDay: workPerDay(work, dayMs),
@@ -125,7 +130,9 @@ export function forecastCrew(store: PlanetDetail['worksStore'], w: WorkReading, 
   const current = advanceWorks(queue, store, elapsed, dayMs);
   const site = current.works.find(row => row.id === w.id);
   if (!site || site.doneMs >= site.totalMs) return null;
-  const pace = constructionPace(w.level, w.terms, workers, dayMs, key);
+  // A retool and a conversion have their own normal time, whatever hosts them.
+  const pace = constructionPace(w.level, w.terms, workers, dayMs,
+    w.kind === 'retool' || w.kind === 'generic' ? w.kind : key);
   const changed = changePace(site, pace.totalMs);
   const ahead = outlook(current.works.map(row => row === site ? changed : row),
     { ...store, stock: current.stock }, dayMs).get(w.id)!;

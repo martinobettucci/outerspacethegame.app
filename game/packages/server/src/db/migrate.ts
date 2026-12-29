@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O4-26 | docs/DAT.md §14.193 | docs/SCHEMA.md §169 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 */
+/** @spec docs/BACKLOG.md#O5-46 | docs/SCHEMA.md §170 | docs/DAT.md §14.194 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/SCHEMA.md §162 | docs/DESIGN_GUIDE.md §6.4 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
@@ -15,7 +16,9 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type pg from 'pg';
-import { GENERIC_MINE } from '@atg/shared';
+import {
+  constructionPace, GAME_DAY_SECONDS, GENERIC_MINE, PREFABRICATION, prefabricationRank, type FixedWork, type WorkLevel,
+} from '@atg/shared';
 import { config } from '../config.js';
 import { withSavedClock } from '../sim/devClock.js';
 import { createPool } from './pool.js';
@@ -92,6 +95,26 @@ export async function gradeStoredSchemas(client: pg.PoolClient) {
   }
 }
 
+/** @spec docs/BACKLOG.md#O5-46 | docs/SCHEMA.md §170 | docs/DAT.md §14.194
+ * The retools and conversions already open never had terms. They receive one
+ * agreed factor, read from their signed length, so that their date does not
+ * move: the government and the engineer are already in it. The ranks studied by
+ * now are noted and do not count again. */
+export async function fillRetoolTerms(client: pg.PoolClient, dayMs: number) {
+  const { rows } = await client.query<{ id: string; kind: FixedWork; total_ms: string; level: WorkLevel; learned: string[] }>(
+    `SELECT w.id,w.kind,w.total_ms,b.level,
+       ARRAY(SELECT node_key FROM tech_unlocks t WHERE t.body_id=w.body_id AND t.node_key=ANY($1::text[])) AS learned
+     FROM works w JOIN buildings b ON b.id=coalesce(w.building_id,w.host_id)
+     WHERE w.kind IN ('generic','retool') AND w.closed_at IS NULL AND w.terms IS NULL`, [PREFABRICATION]);
+  for (const w of rows) {
+    const standard = constructionPace(w.level, { industry: 1, engineer: 0, trade: 0, rank: 0 }, 0, dayMs, w.kind).totalMs;
+    await client.query('UPDATE works SET terms=$2 WHERE id=$1', [w.id, {
+      key: w.kind, level: w.level, dayMs, industry: Number(w.total_ms) / standard, engineer: 0, agreed: true,
+      studied: prefabricationRank(w.learned),
+    }]);
+  }
+}
+
 export async function runMigrations(
   pool: pg.Pool,
   dir: string = MIGRATIONS_DIR,
@@ -134,6 +157,8 @@ export async function runMigrations(
             const { settleFormerDebris } = await import('./lastingDebris.js');
             await withSavedClock(pool, client, config.TIME_SCALE, at => settleFormerDebris(client, at));
           }
+          if (file === '170_retool_crew.sql')
+            await fillRetoolTerms(client, GAME_DAY_SECONDS * 1000 / config.TIME_SCALE);
           await client.query(
             'INSERT INTO schema_migrations (name) VALUES ($1)',
             [file],
