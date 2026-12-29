@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.134 | docs/MANUAL_PLAN.md §10.117 */
@@ -61,7 +62,7 @@ export function WorkshopDesk({ planet, lang, onOrdered }: {
   const waiting = capacity === 0 || hold === null || hold === 'workshop' ? null
     : hold === 'room' ? words.hold.room : words.hold.stock(words.goods[hold as 'silicon']);
   return (
-    <section className="ls-section workshop-desk" aria-label={words.workshop} data-testid="workshop-desk">
+    <section className="ls-section workshop-desk" aria-label={words.workshop} data-testid="workshop-desk" data-use-target="workshop">
       <div className="ls-section-heading"><Wrench size={14} aria-hidden /> {words.workshop}</div>
       <p className="ls-window-note">{words.workshopHint}</p>
       <dl className="ls-factor-list">
@@ -77,7 +78,7 @@ export function WorkshopDesk({ planet, lang, onOrdered }: {
       {waiting && <p className="ls-window-note workshop-desk__hold"><Hourglass size={14} aria-hidden /> {waiting}</p>}
       <div className="workshop-desk__order">
         <ForgedCount name={words.toBuild} lang={lang} value={entry} onValue={setEntry} />
-        <button type="button" className="hw-key" disabled={busy || count === null || capacity === 0}
+        <button type="button" className="hw-key" data-use-key disabled={busy || count === null || capacity === 0}
           onClick={() => count !== null && send(() => api.orderChassis(planet.id, count))}>{words.order}</button>
         {order > 0 && <button type="button" className="hw-key" disabled={busy}
           onClick={() => send(() => api.orderChassis(planet.id, 0))}>{words.stopOrder}</button>}

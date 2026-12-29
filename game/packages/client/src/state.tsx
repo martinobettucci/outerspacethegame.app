@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
@@ -42,13 +43,13 @@ import type { Bank } from './i18n/banks';
 import type { Entry } from './combat/ground/model';
 
 export type View =
-  | { kind: 'galaxy'; radarPoint?: import('@atg/shared').RadarReport; fleet?: boolean; formations?: boolean; reinforce?: string; vengeance?: string; shipId?: string; bank?: Bank; bodyId?: string; deck?: 'fleet' | 'chart' | 'back' }
+  | { kind: 'galaxy'; radarPoint?: import('@atg/shared').RadarReport; fleet?: boolean; formations?: boolean; reinforce?: string; vengeance?: string; shipId?: string; bank?: Bank; bodyId?: string; deck?: 'fleet' | 'chart' | 'back'; fit?: string; probe?: import('@atg/shared').ProbeLevel }
   | { kind: 'planet'; planetId: string; guide?:'telescope'|'curve'|'farm'|'mine'|'home'|'probe_pad'|'crew'|'workshop' }
   | { kind:'registry'; world?:string; custody?:boolean; subject?:string; drawer?:'ship'|'unit'|'world' }
   | { kind: 'comms'; tab?: 'signals' | 'tables' | 'charters' | 'charts' | 'access'; bodyId?: string; meetingChannel?: string }
-  | { kind: 'combat'; contactId?: string; unitId?:string; shipId?: string; bodyId?: string; tab?: 'contacts' | 'radar' | 'garrison' | 'reports' | 'battles' | 'assaults'; battleId?:string }
-  | { kind: 'market'; tab?: 'recruit'; returnShipId?: string }
-  | { kind: 'bourse' }
+  | { kind: 'combat'; contactId?: string; unitId?:string; shipId?: string; bodyId?: string; tab?: 'contacts' | 'radar' | 'garrison' | 'reports' | 'battles' | 'assaults'; battleId?:string; make?: { key: import('@atg/shared').UnitKey; level: number } }
+  | { kind: 'market'; tab?: 'recruit' | 'auctions'; returnShipId?: string; bodyId?: string; pay?: import('@atg/shared').ResourceId }
+  | { kind: 'bourse'; give?: import('@atg/shared').ResourceId; bodyId?: string }
   /** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 — a free world and its ruins, read only. */
   | { kind: 'ruins'; bodyId: string };
 

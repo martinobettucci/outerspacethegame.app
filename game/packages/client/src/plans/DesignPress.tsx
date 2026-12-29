@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -28,6 +29,8 @@ export interface PressDesign {
 export interface DesignPressProps {
   readonly locale: PressLocale;
   readonly designs: readonly PressDesign[];
+  /** The plan to show first, when the player came for one. */
+  readonly initial?: string;
   /** Resolves once the job is accepted (not finished); rejects otherwise. */
   readonly onPrint: (key: string) => Promise<void>;
   /** What the plan of this key is for, shown above its price (§14.139). */
@@ -315,11 +318,11 @@ export function ReviewPanel({
   );
 }
 
-export function DesignPress({ locale, designs, onPrint, outlook, stage, about }: DesignPressProps) {
+export function DesignPress({ locale, designs, onPrint, outlook, stage, about, initial }: DesignPressProps) {
   const id = useId();
   const copy = COPY[locale];
   const firstKey = designs[0]?.key ?? null;
-  const [selectedKey, setSelectedKey] = useState(firstKey);
+  const [selectedKey, setSelectedKey] = useState(initial ?? firstKey);
   const [state, dispatch] = useReducer(pressReducer, IDLE);
 
   const inFlight = useRef(false);
@@ -476,6 +479,7 @@ export function DesignPress({ locale, designs, onPrint, outlook, stage, about }:
         <button
           ref={triggerRef}
           type="button"
+          data-use-key
           className="design-press__button design-press__button--primary"
           aria-disabled={!design}
           onClick={review}

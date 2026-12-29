@@ -50,6 +50,8 @@
 
 ## [Non publié]
 
+- Dans la fenêtre d’un stock, la touche « Peut être dépensé » montre en images ce que ce monde peut commander avec cette marchandise. Un appui mène à l’endroit voulu, sans rien commander.
+
 - Des adultes libres raccourcissent un changement d’outillage et la transformation d’une mine, avec le même curseur qu’un chantier, avant de confirmer ou pendant les travaux (O5.46).
 
 - **Des débris qui durent, et qui gênent sans punir (O4.26).** Seuls les combats laissent des débris, et un champ dure des mois. Il coûte quelques points de coque au plus à chaque atterrissage, décollage ou traversée, et presque rien à un vaisseau en orbite ; au sol, rien. La revue du vol annonce ces coûts avant l’ordre. Le fret largué est perdu, sans limite par jour ni zone interdite.

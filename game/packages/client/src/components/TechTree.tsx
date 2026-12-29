@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -220,7 +221,8 @@ function canPay(planet: PlanetDetail, node: TechNodeKey): boolean {
   ).every(([resource, amount]) => ownedResource(planet, resource) >= (amount ?? 0));
 }
 
-function nodeState(planet: PlanetDetail, key: TechNodeKey): TechState {
+/** What the chart and its sheet say of a node on this world. */
+export function nodeState(planet: PlanetDetail, key: TechNodeKey): TechState {
   if (key === 'wind_turbine' && !acceptsSurface(planet, key)) return 'no-wind';
   if (key === ARTIFICIAL_LAND && !acceptsSurface(planet, key)) return 'no-shore';
   const lacking = !planet.tech.available.includes(key);
@@ -259,8 +261,11 @@ export function TechTree({
   readPlan,
   onUnlock,
   onClose,
+  focusNode,
 }: {
   planet: PlanetDetail;
+  /** The file the window opens on. */
+  focusNode?: TechNodeKey;
   /** Sends the order once the review is confirmed. Throws when it is refused. */
   onUnlock: (node: TechNodeKey) => Promise<void> | void;
   lang?: PlanLanguage;
@@ -279,6 +284,7 @@ export function TechTree({
     [planet],
   );
   const [selectedKey, setSelectedKey] = useState<TechNodeKey>(() => {
+    if (focusNode) return focusNode;
     return (
       BUILT_KEYS.find(
         (key) =>
@@ -618,7 +624,7 @@ export function TechTree({
             </div>
           </section>
 
-          <aside className="tech-dossier" aria-label={`${displayName(selectedKey)} ${legends.details}`}>
+          <aside className="tech-dossier" data-use-target={'tech:' + selectedKey} aria-label={`${displayName(selectedKey)} ${legends.details}`}>
             <header className="tech-dossier__header">
               <NodeGlyph kind={selectedNode.kind} />
               <div>
@@ -889,6 +895,7 @@ export function TechTree({
               {!onlyByPlan && <button
                 type="button"
                 className="tech-dossier__unlock"
+                data-use-key
                 aria-describedby="tech-first-mine"
                 data-ready={selectedState === 'unlockable' || undefined}
                 disabled={selectedState !== 'unlockable'}

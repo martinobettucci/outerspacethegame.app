@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -105,8 +106,8 @@ const legends = bridgeLabels[lang];
   const [eligibility, setEligibility] = useState<
     Awaited<ReturnType<typeof api.podPrices>>['eligibility'] | null
   >(null);
-  const [payWith, setPayWith] = useState('ore');
-  const [fromPlanet, setFromPlanet] = useState('');
+  const [payWith, setPayWith] = useState<string>(view.kind === 'market' && view.pay || 'ore');
+  const [fromPlanet, setFromPlanet] = useState(view.kind === 'market' && view.bodyId || '');
   const [notice, setNotice] = useState<'opened' | { error: unknown } | null>(null);
   const [lastOpened, setLastOpened] = useState<
     | {
@@ -219,7 +220,9 @@ const legends = bridgeLabels[lang];
 
       <div className="market-content">
         {tab === 'announcements' && <Announcements />}
-        {tab !== 'census' && tab !== 'recruit' && tab !== 'announcements' && <ExchangeDeck page={tab} onPage={setTab} />}
+        {tab !== 'census' && tab !== 'recruit' && tab !== 'announcements' && <ExchangeDeck page={tab} onPage={setTab}
+          initialPort={view.kind === 'market' ? view.bodyId : undefined}
+          initialSale={view.kind === 'market' && view.tab === 'auctions' ? 'sell' : undefined} />}
         {tab === 'recruit' && (
           <section aria-label={t.market.recruitTab} className="recruit-workspace">
             <div className="recruit-intro ops-panel">
@@ -264,7 +267,7 @@ const legends = bridgeLabels[lang];
               {prices === null ? (
                 <p className="ops-state ops-state--compact">{t.market.censusEmpty}</p>
               ) : (
-                <div className="recruit-controls">
+                <div className="recruit-controls" data-use-target="recruit">
                   <label className="ops-field">
                     <span>{t.market.recruitPayWith}</span>
                     <select
@@ -301,6 +304,7 @@ const legends = bridgeLabels[lang];
                   )}
                   <button
                     type="button"
+                    data-use-key
                     className="ops-button ops-button--historic recruit-open"
                     disabled={opening || !me?.planets.length || eligibility?.eligible === false}
                     aria-describedby={

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -107,8 +108,10 @@ export function ProbeRack({
   send,
   refresh,
   feedback,
+  initialLevel,
 }: Updates & {
   bodyId: string;
+  initialLevel?: ProbeLevel;
   ships: ShipView[];
   send: (id: string) => void;
 }) {
@@ -162,6 +165,7 @@ export function ProbeRack({
       ) : !quota.maxLevel ? (
         <p>{legends.activateAProbePadOn}</p>
       ) : undefined}
+      initialLevel={initialLevel}
       notice={(level) => planet && (
         <FirstMineNotice
           id="probe-first-mine"
@@ -175,6 +179,8 @@ export function ProbeRack({
 }
 
 type BenchProps = Updates & {
+  /** The mark asked for from a stock. */
+  initialLevel?: ProbeLevel;
   quota: ProbeQuota | undefined;
   stock: (resource: string) => number;
   /** Own probes that wait here for an order. */
@@ -197,13 +203,13 @@ type BenchProps = Updates & {
 /** The bench of a world or of a Crusader: daily places, bill, probes at
  * rest and the launch key. The host supplies the facts of its own stores. */
 export function ProbeBench({
-  quota, stock, waiting, place, build: order, settled, send, unready, notice, stop, help = 'probes', refresh, feedback,
+  quota, stock, waiting, place, build: order, settled, send, unready, notice, stop, help = 'probes', refresh, feedback, initialLevel,
 }: BenchProps) {
   const stopId = useId();
   const lang = usePanelLanguage();
   const legends = fleetLabels[lang];
   const t = useText();
-  const [choice, setLevel] = useState<ProbeLevel>();
+  const [choice, setLevel] = useState<ProbeLevel | undefined>(initialLevel);
   const [busy, setBusy] = useState(false);
   const [reviewing, setReviewing] = useState<ProbeLevel | null>(null);
   const maxLevel = quota?.maxLevel ?? 0;
@@ -229,7 +235,7 @@ export function ProbeBench({
     grade === 1 ? legends.scout : grade === 2 ? legends.orbitalTelescope : legends.telescopeFuelLine;
   const words = spendCopy[lang].order;
   return (
-    <section aria-label={legends.surveyOperations} className="probe-rack">
+    <section aria-label={legends.surveyOperations} className="probe-rack" data-use-target="probe">
       <header>
         <Radar size={17} aria-hidden /> {legends.surveyRack}
         {quota && quota.capacity > 0 && (
@@ -275,6 +281,7 @@ export function ProbeBench({
           <button
             className="chart-key"
             type="button"
+            data-use-key
             aria-describedby={stop ? stopId : help === 'probes' ? 'probe-first-mine' : undefined}
             disabled={busy || !slot || !priceOk || !level || !!stop}
             onClick={() => setReviewing(level ?? null)}

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { useEffect, useMemo, useState } from 'react';
@@ -54,6 +55,8 @@ export function useInterior(selected: string | null) {
       folded: open && folded,
       fold,
       leave,
+      /** Leave without taking the keyboard: the caller sends it elsewhere. */
+      quit: () => setEntered(null),
       panel,
       order(desk: Desk, item?: string, vehicle?: string) {
         // The reserve opens in its own window. The other desks are in the panel.

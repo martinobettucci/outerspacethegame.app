@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -32,6 +33,7 @@ import { spendCopy } from '../unlock/spendCopy';
 import { useLanguage } from '../i18n/session';
 
 import { Deadline, Inactive, Readout, UnitArt, UnitName } from './Instruments';
+import { productionBlock } from './productionBlock';
 import { UnitProfile } from './UnitProfile';
 import { HelpMark } from '../codex/help';
 import type { Controls } from './useDefense';
@@ -51,17 +53,16 @@ function deficits(cost: CostBundle, stock: GroundWorld['supplies']) {
 }
 
 export function productionReason(world: GroundWorld, card: GroundCard, level: number, district?: GroundLine, {copy,format}:Pick<typeof english,"copy"|"format">=english) {
-  if (!card.unlocked && !card.available) return copy.noTech;
-  if (!world.military) return copy.noPolitics;
-  if (!card.unlocked) {
-    if (card.missing.length) return format.nextTech(card.missing.map(format.titleCase));
-  } else {
-    if (!district) return copy.noDistrict;
-    if (district.level < level) return copy.levelBlocked;
-    if (!district.durationMs) return copy.noRate;
-    if (UNITS[card.key].size === 'l' && world.capacity.l === 0) return copy.needSpace;
+  switch (productionBlock(world, card, level, district)) {
+    case 'tech': return copy.noTech;
+    case 'politics': return copy.noPolitics;
+    case 'prerequisite': return format.nextTech(card.missing.map(format.titleCase));
+    case 'district': return copy.noDistrict;
+    case 'level': return copy.levelBlocked;
+    case 'rate': return copy.noRate;
+    case 'space': return copy.needSpace;
+    default: return !card.unlocked && deficits(productionCost(card,level), world.supplies).length ? copy.needStock : null;
   }
-  return !card.unlocked && deficits(productionCost(card,level), world.supplies).length ? copy.needStock : null;
 }
 
 export function ProductionGrid({ world, variant, district, selectLine, choose, reload }: {
@@ -160,7 +161,7 @@ export function ProductionOrder({ world, variant, district, choose, controls }: 
     const refused = await controls.send({ action: 'unit_unlock', bodyId: world.id, key: unit });
     if (refused) throw refused.refusal;
   };
-  return <section className="def-lane def-right" aria-label={copy.assembly}>
+  return <section className="def-lane def-right" aria-label={copy.assembly} data-use-target="production">
     {reviewing && <UnlockReview world={surface} node={`unit_${reviewing}`} title={unitNames[reviewing]}
       pay={() => payUnlock(reviewing)} close={() => setReviewing(null)} />}
     {building && district && <SpendReview where={world.name} title={spendCopy[lang].order.unit(format.variant(key, building))}
@@ -206,7 +207,7 @@ export function ProductionOrder({ world, variant, district, choose, controls }: 
           node={card.unlocked ? undefined : `unit_${key}`}
         />
       )}
-      <button className="def-btn def-gold" type="button" aria-describedby="unit-first-mine" disabled={!!reason || controls.busy} onClick={submit}>
+      <button className="def-btn def-gold" type="button" data-use-key aria-describedby="unit-first-mine" disabled={!!reason || controls.busy} onClick={submit}>
         {card.unlocked ? <Factory size={17} aria-hidden /> : <Unlock size={17} aria-hidden />}
         {action}<ChevronRight size={17} aria-hidden />
       </button>

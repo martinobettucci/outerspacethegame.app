@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
@@ -100,7 +101,7 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
       })),
     });
   };
-  return <Form onSubmit={submit} label={t.reviewSale} reason={reason} footnote={t.bondHelp}>
+  return <Form onSubmit={submit} label={t.reviewSale} reason={reason} footnote={t.bondHelp} useKey>
     <LotPreview lot={lot} />
     <p>{custody(messages, lot)}</p>
     <label className="ex-field">
@@ -330,7 +331,7 @@ export function Auctions({ panel, topic }: { panel: SalePanel; topic: HelpTopic 
           <Heading icon={BadgeDollarSign} title={t.live}>{!port.own && (!ship?.docked || !ship.capacity) && t.vesselNeeded}</Heading>
           <div className="ex-tiles">{local.listings.map((l) => <SaleCard sale={l} key={l.id} />)}</div>
         </>)}
-    {panel === 'sell' && <Seller />}
+    {panel === 'sell' && <div data-use-target="auction"><Seller /></div>}
     {panel === 'history' && (!board.history.length
       ? <Empty icon={History} title={t.noReceipts} message={t.noReceiptsHelp} />
       : <>

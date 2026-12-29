@@ -1506,3 +1506,12 @@ floor of the normal time. Its building staff is called « staff », to keep
 discovery condition, gives the full crew of the conversion and says that the
 price stays the same. The text of each Prefabrication study names retools.
 All figures come from the shared rules.
+
+## 10.177 — Where a stock can be spent (O1.112)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.199. In the passage on the stock window (cargo
+chapter), in both languages: the key « Can be spent », the second window, its
+groups under the names on the screen, what an amber figure means, that only
+what this world can order now is listed, that a press goes to the place and
+orders nothing, and that Escape returns to the bench. Name no good, building or
+order that the captain has not met. No figure: the window gives the amounts.

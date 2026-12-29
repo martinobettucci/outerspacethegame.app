@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -126,7 +127,8 @@ function BirthsHealth({ planet, lang }: { planet: PlanetDetail; lang: Lang }) {
   );
 }
 
-export function PlanetStats({ planet, lang: selectedLanguage, onClose, onOrdered, onWorkshop, onBuilding }: {
+export function PlanetStats({ planet, lang: selectedLanguage, onClose, onOrdered, onWorkshop, onBuilding, initialTab = 'resources' }: {
+  initialTab?: 'population' | 'work' | 'industry' | 'resources';
   planet: PlanetDetail;
   lang?: Lang;
   onClose: () => void;
@@ -140,7 +142,7 @@ export function PlanetStats({ planet, lang: selectedLanguage, onClose, onOrdered
   const activeLanguage = useLanguage();
   const lang = selectedLanguage ?? activeLanguage;
   const t = textFor(lang), words = ledgerLabels[lang];
-  const [tab, setTab] = useState<'population' | 'work' | 'industry' | 'resources'>('resources');
+  const [tab, setTab] = useState(initialTab);
   const { busy, problem, send } = useWorldOrder(onOrdered);
   const dialogRef = useDialogFocus(onClose);
   const resources = <>

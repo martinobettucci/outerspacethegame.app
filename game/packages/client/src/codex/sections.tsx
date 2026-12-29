@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/MANUAL_PLAN.md §10.176 */
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §§5, 10.158 */
@@ -83,6 +84,7 @@ import { meetingGuide } from '../i18n/meetingGuide';
 import { radarGuide } from '../i18n/radarGuide';
 import { lineGuide } from '../i18n/lineStops';
 import { resourceName } from '../i18n/terms';
+import { stockUseLabels } from '../i18n/stockUseLabels';
 import { supplyName } from '../watch/crewReserves';
 import { massOf } from '../watch/supplyScale';
 import { asGame, durationPair, useTimeBasis } from '../hooks/durations';
@@ -871,6 +873,10 @@ function CargoBody({lang='en'}: CodexBodyContext) {
   const basis = useTimeBasis();
   const { c, pct, extra } = useBook();
   const f = CODEX_FACTS;
+  const spendLabels = stockUseLabels[lang];
+  // The groups under the names the second window shows.
+  const spend = { block: spendLabels.block, groups: new Intl.ListFormat(lang, { type: 'conjunction' })
+    .format(Object.values(spendLabels.groups)) };
   return (
     <>
       <p>{c.cargo.lead}</p>
@@ -880,6 +886,10 @@ function CargoBody({lang='en'}: CodexBodyContext) {
       <p>{lang === 'fr'
         ? 'Sur la planète, ouvrez une case des stocks, même vide. Les flèches changent d’échantillon. Placez le focus sur le modèle pour le faire pivoter avec les flèches, puis appuyez sur 0 pour rétablir la vue. Échap ferme le moniteur. Sans 3D, une illustration prend le relais.'
         : 'On the planet, open a stock cell, even an empty one. Arrows change specimens. Focus the model to rotate it with the arrow keys and press 0 to reset the view. Escape closes the monitor. A still illustration takes over if 3D is unavailable.'}</p>
+      {/* @spec docs/BACKLOG.md#O1-112 | docs/MANUAL_PLAN.md §10.177 */}
+      <p>{lang === 'fr'
+        ? `Dans la même fenêtre, « ${spend.block} » ouvre une seconde fenêtre d’images : ce que ce monde peut commander maintenant avec cette marchandise, rangé sous ${spend.groups}. Un groupe vide est absent. Chaque image donne la quantité prise : pour un bâtiment de production, ce que prend une journée ; pour une arme de la garnison, un tir. Un chiffre ambre avec un signe d’alerte dit que le stock n’y suffit pas. Un appui vous mène à l’endroit voulu et ne commande rien. Échap revient à la fenêtre du stock.`
+        : `In the same window, “${spend.block}” opens a second window of pictures: what this world can order now with this good, sorted under ${spend.groups}. An empty group is absent. Each picture gives the amount taken: for a production building, what a day takes; for a garrison gun, one shot. An amber figure with a warning mark means the store holds too little. A press takes you to the place and orders nothing. Escape returns to the stock window.`}</p>
       <p>{lang === 'fr'
         ? 'Le conditionnement animé est un exemple. Consultez le stock et le solde quotidien sur le moniteur, et le tonnage du manifeste pour les marchandises à bord. L’inspection ne déplace aucune cargaison.'
         : 'The animated packaging is an example. Check the monitor for colony stock and daily balance, and the manifest for actual mass aboard. Inspection never moves cargo.'}</p>
