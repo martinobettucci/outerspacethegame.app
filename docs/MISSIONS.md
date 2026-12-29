@@ -30,6 +30,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/mine-room-u/MISSION.md` | `mine-room` (O1.59, sixième salle : la mine et ses cinq aspects) ; 3D et composition, donc Opus ; base du commit de cette ligne | en cours, reprise le 29/12 à 14 h 40 après deux coupures par manque de mémoire (14 h 25 et 14 h 33) ; même session de travail, même dossier |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-pass-words-u/MISSION.md` | `oc-pass-words` (O1.113, date de vente du livret et phrase du Codex en mots simples) ; base du commit de cette ligne | livrée le 29/12, à intégrer |
 | `scripts/opencode-sandbox`, DeepSeek, gratuit | `.tmp/claude/oc-double-units-u/MISSION.md` | `oc-double-units` (O5.43, unités mêlées et recyclage dit deux fois dans Ressources et la facture des travaux : lecture et correctifs proposés) ; base du commit de cette ligne | en cours sur Gemini 3.5 Flash Lite, lancée le 29/12 à 15 h 25 ; DeepSeek refusé à 15 h 16 (limite gratuite) |
+| `claude -p`, Sonnet, forfait Claude (gratuits écartés : Gemini invente sur les longues lectures, DeepSeek en limite) | `.tmp/claude/one-fact-ships-u/BRIEF.md` | `one-fact-ships` (O1.115, chaque information une seule fois sur les écrans de vaisseau, d’ordre et de rencontre ; DSA §14.204, MANUAL §10.182) ; base : intégration de phone-room | en cours, lancée le 29/12 à 15 h 25 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
