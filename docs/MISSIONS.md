@@ -29,6 +29,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `claude -p`, Sonnet, forfait Claude (gratuits écartés : Gemini invente sur les longues lectures, DeepSeek en limite) | `.tmp/claude/one-fact-ships-u/BRIEF.md` | `one-fact-ships` (O1.115, chaque information une seule fois sur les écrans de vaisseau, d’ordre et de rencontre ; DSA §14.204, MANUAL §10.182) ; base : intégration de phone-room | livrée le 29/12 à 16 h 25, à intégrer |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/smelter-room-u/MISSION.md` | `smelter-room` (O1.59, septième salle : la fonderie, ses deux aciers et le brûlage) ; 3D et composition, donc Opus ; base 29727501 (ferme et mine comprises) | en cours |
 | `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-works-facts-u/MISSION.md` | `gm-works-facts` (O1.59, faits de l’usine de piles, de l’atelier et de la clinique avant leurs intérieurs) ; lecture bornée, donc Gemini | en cours |
+| `scripts/opencode-sandbox`, DeepSeek, gratuit (essai de retour) | `.tmp/claude/ds-ship-reading-u/MISSION.md` | `ds-ship-reading` (O1.116, derniers défauts de lecture du panneau de vaisseau, de la revue de route et du recrutement) ; tâche bornée, base 0b8b026f | en cours |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
