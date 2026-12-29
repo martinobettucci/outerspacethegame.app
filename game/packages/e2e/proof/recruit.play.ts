@@ -81,10 +81,10 @@ for (const view of views) {
       await expect(tiles.first().getByRole('radio')).toBeChecked();
       await expect(tiles.first()).not.toHaveAttribute('data-short', 'true');
       await expect(tiles.first().getByRole('radio'))
-        .toHaveAccessibleName(say(/ T a pod, .* T in store/, / T la capsule, .* T en réserve/));
+        .toHaveAccessibleName(say(/\sT a pod, .*\sT in store/, /\sT la capsule, .*\sT en réserve/));
       const key = podKey(page);
       await expect(key).toBeEnabled();
-      await expect(key).toHaveText(say(/^Open a pod · [\d.,]+ T of /, /^Ouvrir une capsule · [\d\s,]+ T d(e |’)/));
+      await expect(key).toHaveText(say(/^Open a pod ·\s[\d.,]+\sT of /, /^Ouvrir une capsule ·\s[\d\s,]+\sT d(e |’)/));
       await expect(page.getByTestId('pod-count')).toContainText(say('Prices change in', 'Les prix changent dans'));
       await reveal(page, page.locator('.pod-deal .pod-title'));
       await shot('1-board');
@@ -94,7 +94,7 @@ for (const view of views) {
       await press(key);
       const recruit = page.locator('.pod-reveal');
       await expect(recruit).toBeVisible({ timeout: 30_000 });
-      await expect(recruit).toContainText(say(/Paid [\d.,]+ T of /, /Payé [\d\s,]+ T d(e |’)/));
+      await expect(recruit).toContainText(say(/Paid\s[\d.,]+\sT of /, /Payé\s[\d\s,]+\sT d(e |’)/));
       await reveal(page, recruit);
       await shot('2-recruit');
 
@@ -113,7 +113,7 @@ for (const view of views) {
       await press(short);
       await expect(short.getByRole('radio')).toBeChecked();
       await expect(key).toBeDisabled();
-      await expect(key).toHaveText(say(/^[\d.,]+ T of .+ missing$/, /^Il manque [\d\s,]+ T d/));
+      await expect(key).toHaveText(say(/^[\d.,]+\sT of .+ missing$/, /^Il manque\s[\d\s,]+\sT d/));
       // The chosen tile leaves the missing amount to the key.
       await expect(page.locator('.pod-tile:has(input:checked) .pod-tile__missing')).toBeHidden();
       await expect(recruit).toHaveCount(0);

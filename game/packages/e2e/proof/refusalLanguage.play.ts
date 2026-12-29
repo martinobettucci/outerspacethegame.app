@@ -63,7 +63,7 @@ test('The reason that holds an occupation and a refused recruitment are read in 
   await payWith(page, 'uranium');
   const deal = podKey(page);
   await expect(deal).toBeDisabled();
-  await expect(deal).toHaveText(/^[\d.,]+ T of uranium missing$/);
+  await expect(deal).toHaveText(/^[\d.,]+\sT of uranium missing$/);
   await read('03-recruitment-en');
   sent = orders.length;
   await speak('fr');
