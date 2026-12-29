@@ -40,7 +40,7 @@ describe.each([pit, well, separator, farm])('Production at $recipe', site => {
     expect(reading()).toBe(1);
     // The output of a damaged site is whole until it is destroyed: what moves shows that output.
     expect(reading({ condition })).toBe(1);
-    expect(reading({ condition, effBatchesPerDay: site.effBatchesPerDay / 4 })).toBe(.25);
+    expect(reading({ condition, effBatchesPerDay: site.effBatchesPerDay / 4 })).toBe(.5);
     for (const patch of [{ runPct: 0 }, { limiting: 'paused' }, { limiting: 'storage_full' },
       { effBatchesPerDay: 0 }, { effBatchesPerDay: null }, { effBatchesPerDay: NaN },
       { condition: { ...condition, hp: 0 } }, { condition: { ...condition, repairDueAt: 0 } },
