@@ -7,12 +7,15 @@ import {
   TECH_NODES, UNITS, buildableSizes, planStockKey, unitBuildCost,
   type CostBundle, type ResourceId, type TechNodeKey,
 } from '@atg/shared';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { ShipView } from '../api';
 import { hull as ship } from '../testkit/fixtures';
-import { groupUses, stockUses, type UsesReading } from './stockUses';
+import { groupUses, stockUses, techPicture, type UsesReading } from './stockUses';
 import { building, reading, unlocked, world, type Changes } from './world.fixture';
 
+const PUBLIC = fileURLToPath(new URL('../../public', import.meta.url));
 const goods = (cost: CostBundle) => (Object.entries(cost) as [string, number][])
   .filter(([, amount]) => amount > 0)
   .map(([good]) => (good === 'crystal_any' ? CLIMATE_CRYSTAL.temperate : good) as ResourceId);
@@ -230,7 +233,7 @@ describe('only what this world can order now', () => {
       tech: unlocked('mine', 'smelter', 'depot', 'residential') })();
     const groups = groupUses(stockUses('ore', value, 'en'));
     expect(groups.map((g) => g.group)).toEqual(
-      ['build', 'level', 'make', 'unlock', 'production', 'feed', 'sell'].filter((id) => groups.some((g) => g.group === id)));
+      ['build', 'level', 'make', 'print', 'unlock', 'production', 'feed', 'sell'].filter((id) => groups.some((g) => g.group === id)));
     expect(groups.every((g) => g.uses.length > 0)).toBe(true);
     for (const { uses } of groups) {
       const amounts = uses.map((u) => u.amount ?? -1);
@@ -267,5 +270,19 @@ describe('only what this world can order now', () => {
     expect(ids('water', value)).toEqual(expect.arrayContaining(['market:offer', 'market:pool', 'offer:o', 'bourse', 'recruit']));
     expect(stockUses('water', value, 'en').find((u) => u.id === 'offer:o')!.amount).toBe(7);
     expect(ids('water', at({}, { pods: { prices: { water: 12 }, eligibility: { eligible: false } } })())).not.toContain('recruit');
+  });
+
+  it('every technology has a picture that exists', () => {
+    const lost = (Object.keys(TECH_NODES) as TechNodeKey[])
+      .filter((node) => !existsSync(PUBLIC + techPicture(node)));
+    expect(lost).toEqual([]);
+  });
+
+  it('keeps the plans apart from the buildings they describe', () => {
+    const paper = Object.values(GEAR).find((def) => def.design)!;
+    const value = at({ buildings: [building('spaceport', { level: 3 })], tech: unlocked(...PLAN_DESIGNS) })();
+    const plans = stockUses(goods(paper.fabricationCost)[0]!, value, 'en').filter((use) => use.id.startsWith('print:'));
+    expect(plans.length).toBeGreaterThan(0);
+    expect(new Set(plans.map((use) => use.group))).toEqual(new Set(['print']));
   });
 });

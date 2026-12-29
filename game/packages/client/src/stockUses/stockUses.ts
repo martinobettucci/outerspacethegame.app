@@ -33,7 +33,7 @@ import { printingDesk } from '../plans/designs';
 import { stockUseLabels } from '../i18n/stockUseLabels';
 import type { Language } from '../i18n/terms';
 
-export const USE_GROUPS = ['build', 'level', 'make', 'unlock', 'production', 'feed', 'sell'] as const;
+export const USE_GROUPS = ['build', 'level', 'make', 'print', 'unlock', 'production', 'feed', 'sell'] as const;
 export type UseGroup = (typeof USE_GROUPS)[number];
 
 /** Where a press goes. `mark` names the block that holds the order key there. */
@@ -84,10 +84,12 @@ export const buildingPicture = (key: BuildingKey) => model('building-' + key + '
 const shipPicture = (ship: ShipView) => model('hull-' + (ship.hullCategory === 'probe' ? 'probe_' + (ship.probeLevel || 1)
   : ship.hullCategory === 'personal' ? 'personal' : ship.hullCategory + '_' + ship.hullSize));
 
-function techPicture(node: TechNodeKey): string {
+export function techPicture(node: TechNodeKey): string {
   const subject = technologySubject(node);
   if (TECH_NODES[node].kind === 'unit_card') return model('unit-' + subject + '-1');
   if (GEAR[subject]) return gearPicture(subject);
+  if (subject === 'colony_program') return model('gear-colonizer');
+  if (TECH_NODES[node].kind === 'study') return buildingPicture('research_center');
   return buildingPicture(subject as BuildingKey);
 }
 
@@ -183,7 +185,7 @@ export function stockUses(good: ResourceId, reading: UsesReading, lang: Language
     if (port && !gear?.fabricating.some((t) => t.hostId === port.id && t.itemKey.startsWith('plan_'))) {
       for (const design of printingDesk(planet, lang)) {
         const item = Object.values(GEAR).find((d) => d.key === design.key)!;
-        priced(item.fabricationCost, { id: 'print:' + design.key, group: 'make', name: design.label,
+        priced(item.fabricationCost, { id: 'print:' + design.key, group: 'print', name: design.label,
           picture: design.image, place: { ...panel(port, 'press'), item: design.key } });
       }
     }

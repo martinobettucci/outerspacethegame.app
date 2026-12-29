@@ -23,9 +23,9 @@ const views = [
 
 const words = {
   en: { language: 'English', nav: 'Main', planets: 'Planets', stock: 'Stock inspection', block: 'Can be spent',
-    surface: 'Planet surface tiles', enter: 'Go inside', build: 'Build', sell: 'Sell' },
+    surface: 'Planet surface tiles', enter: 'Go inside', build: 'Build', sell: 'Trade' },
   fr: { language: 'Français', nav: 'Navigation principale', planets: 'Planètes', stock: 'Inspection des stocks',
-    block: 'Peut être dépensé', surface: 'Cases de la planète', enter: 'Entrer', build: 'Construire', sell: 'Vendre' },
+    block: 'Peut être dépensé', surface: 'Cases de la planète', enter: 'Entrer', build: 'Construire', sell: 'Échanger' },
 } as const;
 
 function captain(page: Page, info: TestInfo, hand: Hand, lang: keyof typeof words) {
@@ -68,7 +68,14 @@ function captain(page: Page, info: TestInfo, hand: Hand, lang: keyof typeof word
       await page.keyboard.type('OrbitStage-47');
       await page.keyboard.press('Enter');
       await press(page.getByRole('button', { name: /^(Bridge settings|Réglages de passerelle)$/ }));
-      await press(page.getByRole('radio', { name: w.language, exact: true }));
+      const tongue = page.getByRole('radio', { name: w.language, exact: true });
+      if (hand !== 'keys') await press(tongue);
+      else if (!await tongue.isChecked()) {
+        // Tab stops on the chosen language only; the arrows change it.
+        await tabTo(page.getByRole('radio', { name: lang === 'fr' ? 'English' : 'Français', exact: true }));
+        await page.keyboard.press('ArrowRight');
+      }
+      await expect(tongue).toBeChecked();
       await page.keyboard.press('Escape');
       await expect(nav).toBeVisible();
     },

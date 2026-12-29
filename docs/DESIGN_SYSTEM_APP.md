@@ -3805,8 +3805,9 @@ With no use the block reads « Nothing here takes it. » / « Rien ici ne
 l’utilise. » and has no key.
 
 **The second window** is a board of icons, grouped by what the player does, in
-this order: Build, Level up, Make, Unlock, Use in production, Feed or train,
-Sell. An empty group is absent. An icon is the picture of the thing (the one of
+this order: Build, Level up, Make, Print a plan, Unlock, Use in production, Feed
+or train, Trade. A printed plan bears the picture and the name of its building,
+so it never stands beside the building itself. An empty group is absent. An icon is the picture of the thing (the one of
 the cards, the technology chart and the lists), its name and the amount of this
 good it takes. The picture of the good stands once, at the head of the window.
 There is no sentence. The uses that take the most stand first in their group;
@@ -3827,7 +3828,7 @@ the same predicate as the key that gives the order.
 
 **Where the uses belong.** Repairs, gates and the travelling habitat are works
 and stand under Build. The fee of a faction charter stands under Unlock. A
-recruit pod paid with goods and the deposit of an auction stand under Sell, the
+recruit pod paid with goods and the deposit of an auction stand under Trade, the
 group of the market.
 
 **A press** closes both windows and goes to the place itself: the building
