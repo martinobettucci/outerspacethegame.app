@@ -431,3 +431,4 @@ with the owner.
 ## 2026-12-30
 
 - **00:20 · A hail already sent.** « Instead of responding “A hail is already awaiting their reply.” on a hail action press, just disable the action and replace the button with the text. » Every place that offers a hail follows it. Unit: BACKLOG O1.119.
+- **00:40 · Why does my planet have no governor?** « Can you explain to me why my planet have and can't have no governor? Because it is a small planet? Is that so? » Checked: yes. Kala is small; a small world has no seat, needs nobody and loses nothing (GAME_BOOK §11). The panel only shows « 0/0 seats · G ×1 » and never says why. Decided by the coordinator: the panel says it in words. Unit: BACKLOG O1.120.
