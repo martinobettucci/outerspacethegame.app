@@ -4520,3 +4520,25 @@ right. What stands behind the gate goes past both edges of the widest screen.
 
 Check the four crystals at each level and a stopped extractor on 1440, 1152 and
 a phone held sideways, in both languages, against the tables above.
+
+### 14.213 The training panel shows a class of one day (O2.56)
+
+<!-- @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_GUIDE.md §4.4 | docs/MANUAL_PLAN.md §10.191 -->
+
+The rule is that of DESIGN_GUIDE §4.4: one class a game day, at most 5 % of the adults, for what is missing from the shares. The panel must not let the player read a queue or a course that starts again.
+
+- **While the shares are not reached.** One bar: people trained out of the target. Under it, today's class: its size and when it ends. The course has no second bar.
+- **Once they are reached**, up to one class of new adults: the block is called « Daily renewal ». It says how many new adults study today, when they finish, and what it takes a day in food. No « to train » total and no days of lessons.
+- **No class** (nothing missing, no housing, on hold, waiting for goods): one state, as today.
+- A figure appears once in the block (§14.190). The draft of new shares keeps its own estimate of people and days.
+
+### 14.214 A hail awaiting its reply takes the place of its button (O1.119)
+
+<!-- @spec docs/BACKLOG.md#O1-119 | docs/MANUAL_PLAN.md §10.192 -->
+
+While a hail to a captain awaits their reply, every place that offers a hail to that captain (ship, faction, planet, announcement) shows « A hail is already awaiting their reply. » where the button was. The player never presses to read a refusal. The button comes back when the hail is answered or dismissed.
+
+- Right after a press, the same text replaces the button: no greyed « Hail sent » key beside a second sentence.
+- The reading that feeds each place says whether a hail awaits. Where the screen does not name the captain, it says so only for the object that was hailed: the text must not reveal that two unnamed objects have the same owner.
+- If the state changes between the reading and the press, the server still refuses and the text takes the place of the button.
+- The text is announced once to a screen reader, and the focus stays on it when it replaces the pressed button.
