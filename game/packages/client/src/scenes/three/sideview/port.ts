@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §14 | docs/ANIMATION.md §8 | docs/DAT.md §§14.77, 14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import * as T from 'three';
@@ -171,16 +172,18 @@ function gallery(k: Kit, plates: Plates, on: number, H: number) {
 /** Sky behind the great doors. A painted sky of `generated/interiors` replaces a night view here. */
 export const skies = (climate: RoomPlan['climate'], evening: boolean) => `interiors/sky-${climate}-${evening ? 'dusk' : 'day'}`;
 /** Sky of the world outside, painted for its climate. */
+/** The sky outside. Its `day` goes down to 0 at night, for a room that knows the hour. */
 export function vista(m: Stage['matter'], L: number, D: number, { climate, evening }: Pick<Stage, 'climate' | 'evening'>) {
   // The horizon of the picture lies on its lower third and stands at eye height: only the sky is used.
   const w = L + 110, h = 34, picture = (h / 0.66) * 1.5;
   const mat = new T.ShaderMaterial({
-    uniforms: { view: { value: new T.Texture() }, wide: { value: w / picture }, gain: { value: 0 } },
+    uniforms: { view: { value: new T.Texture() }, wide: { value: w / picture }, gain: { value: 0 }, day: { value: 1 } },
     vertexShader: 'varying vec2 p;void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform sampler2D view;uniform float wide,gain;varying vec2 p;
+    fragmentShader: `uniform sampler2D view;uniform float wide,gain,day;varying vec2 p;
       void main(){
         vec3 c=texture2D(view,vec2(p.x*wide+.1,.34+p.y*.66)).rgb*gain;
-        gl_FragColor=vec4(c+vec3(.05,.09,.15)*exp(-p.y*5.),1.);
+        c=mix(dot(c,vec3(.3))*vec3(.07,.11,.2),c,day);
+        gl_FragColor=vec4(c+vec3(.05,.09,.15)*exp(-p.y*5.)*(.3+.7*day),1.);
       }`,
   });
   void m.map(skies(climate, evening), true).then((t) => {

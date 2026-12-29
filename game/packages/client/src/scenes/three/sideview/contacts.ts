@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 
@@ -23,6 +24,27 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['Spreader', 'lock', 7, 'the locks are part of the spreader'],
   ['Crane bridge/lock', 'Container/Container', 6, 'the locks turn in the corners of the container'],
   ['Crane bridge/hook', 'Engine/Engine', 3, 'the hook holds the ring of the sling'],
+  ['flight', 'house', 14, 'a flight is let into both floors, its rail into theirs'],
+  ['pendant', 'house', 4, 'a lamp hangs from a beam'],
+  ['Section', 'house', 7, 'the floor of a house lies on its cut slab'],
+  ['*cabin', 'house', 7, 'the cabin of a lift comes to rest in the floor'],
+  ['house', 'plants', 6, 'leaves brush the wall behind them'],
+  ['planter', 'plants', 5, 'the plants grow out of their box'],
+  ['pergola', 'plants', 8, 'the plants climb on it'],
+  ['lift shaft', 'house', 6, 'the shaft goes through the floors'],
+  ['bed', 'bedding', 3, 'the mattress lies between its boards'],
+  ['blanket', 'bed*', 16, 'a blanket is tucked in all round'],
+  // Somebody lies or sits there: soft under them.
+  ['person/*', 'blanket', 40, 'the blanket lies over somebody asleep'],
+  ['person/*', 'bedding', 12, 'the mattress and the pillow give way'],
+  ['person/pelvis', 'seat', 9, 'the cushion gives way'],
+  ['person/thigh *', 'seat', 6, 'the edge of the seat gives way'],
+  ['person/hand *', '*/cup', 3.2, 'the fingers close round the cup'],
+  ['person/hand *', '*/block', 3.2, 'the fingers hold the block'],
+  ['*handle', '*ladle bowl', 4, 'one tool'],
+  ['*handle', '*can', 4, 'one tool'],
+  ['*ladle bowl', 'pot', 5, 'the ladle turns in the soup'],
+  ['*handle', 'pot', 2, 'the ladle leans on the rim'],
   // Clothes and hands: soft on hard.
   ['own/thigh *', 'own/thigh *', 3, 'the cloth of both trousers'],
   ['own/foot *', 'own/foot *', 2.5, 'one shoe brushes the other on a turn'],
@@ -31,6 +53,12 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['person/foot *', 'stairs', 1, 'a sole brushes the edge of a step'],
   ['own/hand *', 'own/thigh *', 1.5, 'a hand brushes the trousers'],
   ['own/belly', 'own/thigh *', 2, 'somebody who kneels bends over their knee'],
+  ['person/foot *', 'flight', 1.7, 'a sole brushes the edge of a step'],
+  ['person/shin *', 'flight', 2, 'a trouser leg brushes the edge of a step'],
+  ['own/belly', 'own/hand *', 3.2, 'the hands lie on the lap'],
+  ['own/chest', 'own/hand *', 1, 'a sleeve brushes the shirt'],
+  ['own/pelvis', 'own/hand *', 1, 'the hands lie on the lap'],
+  ['own/belly', 'own/forearm *', 1.5, 'the sleeves lie on the lap'],
   ['person/shin *', 'stairs', 1.6, 'a trouser leg brushes the edge of a step'],
   ['person/hand *', '*/steering wheel', 3.2, 'the fingers close round the rim'],
   ['person/hand *', '*/rim', 3.2, 'the fingers close round the wheel of a valve'],

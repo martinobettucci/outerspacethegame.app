@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
-import type { Desk, RoomKey } from '../interior/roomPlan';
+import type { DayPart } from '../interior/homes';
+import type { Desk, HomePlace, RoomKey } from '../interior/roomPlan';
 
 const en = {
   enter: 'Go inside',
@@ -11,7 +13,7 @@ const en = {
   excess: (mass: string) => `${mass} over capacity`,
   openingStock: 'Opening stock inspection…',
   leave: 'Back to the colony',
-  inside: { spaceport: 'Inside the spaceport', warehouse: 'Inside the warehouse', depot: 'Inside the depot', waterworks: 'Inside the water plant' } as Record<RoomKey, string>,
+  inside: { spaceport: 'Inside the spaceport', warehouse: 'Inside the warehouse', depot: 'Inside the depot', waterworks: 'Inside the water plant', residential: 'Inside the homes' } as Record<RoomKey, string>,
   fold: 'Fold the panel',
   unfold: 'Show the panel',
   objects: 'Objects in this room',
@@ -68,6 +70,19 @@ const en = {
   missing: (goods: string) => `An empty feed holds back the line. Missing: ${goods}.`,
   waterLine: (product: string, share: string) => `${product} · ${share} of full pace`,
   tricklePace: 'less than 1%',
+  places: {
+    homes: (count) => `Homes · room for ${count} residents`,
+    circle: () => 'Gathering circle · peoples of this world',
+    children: (count) => `Children’s floor · ${count} children`,
+    seniors: (count) => `Seniors’ corner · ${count} seniors`,
+  } as Record<HomePlace, (count: string) => string>,
+  homesLine: (count: string, part: DayPart) => `${count} residents · ${{ morning: 'morning', work: 'work hours', evening: 'evening', night: 'night' }[part]}`,
+  vitals: { food: 'food', water: 'water' },
+  short: (goods: string) => `Running short here: ${goods}.`,
+  homesWorks: 'The building is being worked on. Its residents stay.',
+  homesRepair: 'The building is under repair. Its residents stay.',
+  homesDamaged: 'The building is damaged. The cracked panel is behind the barrier.',
+  homesUnserved: 'No one is on duty. The residents manage alone.',
 };
 const fr: typeof en = {
   enter: 'Entrer',
@@ -77,7 +92,7 @@ const fr: typeof en = {
   excess: (mass) => `${mass} en excédent`,
   openingStock: 'Ouverture de l’inspection des stocks…',
   leave: 'Retour à la colonie',
-  inside: { spaceport: 'Dans le spatioport', warehouse: 'Dans l’entrepôt', depot: 'Dans le dépôt', waterworks: 'Dans la station d’eau' },
+  inside: { spaceport: 'Dans le spatioport', warehouse: 'Dans l’entrepôt', depot: 'Dans le dépôt', waterworks: 'Dans la station d’eau', residential: 'Dans les habitations' },
   fold: 'Replier le panneau',
   unfold: 'Afficher le panneau',
   objects: 'Objets de la pièce',
@@ -134,5 +149,18 @@ const fr: typeof en = {
   missing: (goods) => `Une cuve vide retient la ligne. Il manque : ${goods}.`,
   waterLine: (product, share) => `${product} · ${share} du plein rythme`,
   tricklePace: 'moins de 1\u202f%',
+  places: {
+    homes: (count) => `Logements · de la place pour ${count} habitants`,
+    circle: () => 'Cercle commun · peuples de ce monde',
+    children: (count) => `Étage des enfants · ${count} enfants`,
+    seniors: (count) => `Coin des aînés · ${count} aînés`,
+  },
+  homesLine: (count, part) => `${count} habitants · ${{ morning: 'matin', work: 'heures de travail', evening: 'soir', night: 'nuit' }[part]}`,
+  vitals: { food: 'nourriture', water: 'eau' },
+  short: (goods) => `On va manquer ici de : ${goods}.`,
+  homesWorks: 'Le bâtiment est en travaux. Ses habitants restent.',
+  homesRepair: 'Le bâtiment est en réparation. Ses habitants restent.',
+  homesDamaged: 'Le bâtiment est endommagé. Le panneau fendu est derrière la barrière.',
+  homesUnserved: 'Personne n’est de service. Les habitants se débrouillent seuls.',
 };
 export const interiorLabels = { en, fr };

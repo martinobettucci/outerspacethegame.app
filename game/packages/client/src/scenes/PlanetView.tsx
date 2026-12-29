@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
@@ -149,7 +150,7 @@ import { GracePlaque, PlacementHint } from '../components/SurfaceNotes';
 import { WorksList } from '../components/WorksList';
 import { countsOf, lacksWorkshop } from '../components/colonyCensus';
 import { PeopleMix } from '../components/ColonyPeoples';
-import { PlanetStats } from '../components/PlanetStats.tsx';
+import { PlanetStats, type StatsTab } from '../components/PlanetStats.tsx';
 import { TechTree } from '../components/TechTree.tsx';
 import { OperationTimer } from '../components/OperationTimer.tsx';
 import { HelpMark } from '../codex/help';
@@ -248,7 +249,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const [notice, setNotice] = useState<SiteNotice | null>(null);
   const [workBusy, setWorkBusy] = useState(false);
   const changingWork = useRef(false);
-  const [statsOpen, setStatsOpen] = useState(false);
+  const [statsOpen, setStatsOpen] = useState<StatsTab | false>(false);
   const [project, setProject] = useState<Programme | null>(null);
   const [techOpen, setTechOpen] = useState(false);
   /** Unlock under review. Only the confirmed review sends the order. */
@@ -593,7 +594,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   /** The settlement dome leads to the windows that already serve its people. */
   const openAffairs = (desk: Desk) => {
     if (desk === 'statistics') {
-      setStatsOpen(true);
+      setStatsOpen('resources');
       return;
     }
     setSelectedCard(null);
@@ -718,7 +719,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           {planet.graceUntil && <GracePlaque until={planet.graceUntil} />}
           <button
             type="button"
-            onClick={() => setStatsOpen(true)}
+            onClick={() => setStatsOpen('resources')}
           >
             <BarChart3 size={13} aria-hidden /> {t.planet.statsPage}
           </button>
@@ -1004,7 +1005,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
 
         {inside && (
           <InteriorView key={'inside-' + inside.id} building={inside} planet={planet} craft={craft} gear={gearInventory} room={room} site={readWorksite(planet, inside, me?.timeScale ?? 1)}
-            command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })} />
+            command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })} people={() => setStatsOpen('population')} />
         )}
 
         {/* Panneau stats (droite) */}
@@ -1553,7 +1554,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           }}
         />
       )}
-      {statsOpen && <PlanetStats planet={planet} lang={lang} onWorkshop={onWorkshop} onClose={() => setStatsOpen(false)} onOrdered={refresh}
+      {statsOpen && <PlanetStats planet={planet} lang={lang} first={statsOpen} onWorkshop={onWorkshop} onClose={() => setStatsOpen(false)} onOrdered={refresh}
         onBuilding={(id) => { setSelectedCard(null); setSelectedBuildingId(id); locate({ id }); }} />}
       {techOpen && (
         <TechTree

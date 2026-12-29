@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 -->
@@ -2031,7 +2032,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, one quiet line takes that place and says that the inside does not open yet. It has no action or focus.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, one quiet line takes that place and says that the inside does not open yet. It has no action or focus.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them.
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
 - **Camera.** It faces the room, 34° wide, almost level. It slides along the room and comes closer. Closer, it also rises to the roof and comes back to the floor. It never turns. The first view is set on a person: at the back of the lane somebody measures at least 62 px, and a ninth of the height of the picture when the width allows five of them. The end of the zoom shows the whole height.
@@ -2052,7 +2053,7 @@ The first hall is 39.2 m long and 16.8 m deep. Each level adds 11.2 m on the rig
 
 **Rules of light.** One slanted key light with shadows, one cold light on the edges from behind, a low sky light. Warm hanging lamps over the lane, white and cool ones in the back, daylight through the far doors. Screens and small lamps say what works. Out of service, all go out except the red lamps of the doors; the contents stay in the dark.
 
-**Rules of people.** Their number follows the service crew: the figure of the plan, zero to six, times the level plus one, 24 at most. Their peoples follow the workers of the world by eighths. Each person has a list of tasks and does them in an order drawn from the identity of the building: two buildings never live the same minute, one building always lives the same. Everybody keeps to the right, walks round whoever stands, and leaves the way to a machine before it comes. Nobody goes through a machine, a load or another person.
+**Rules of people.** In a workplace their number follows the service crew: the figure of the plan, zero to six, times the level plus one, 24 at most. Their peoples follow the workers of the world by eighths. Each person has a list of tasks and does them in an order drawn from the identity of the building: two buildings never live the same minute, one building always lives the same. Everybody keeps to the right, walks round whoever stands, and leaves the way to a machine before it comes. Nobody goes through a machine, a load or another person.
 
 **Rules of machines.** A machine has a driver taken from the crew; at least half of the crew stays on foot. It follows a closed way with stops, turns more slowly than its way, and stops for whoever is already in front of it. A crane never sets its load down on somebody. A room with nothing to carry has no load in motion.
 
@@ -2097,7 +2098,7 @@ The times are those of the built client on the machine of DAT §14.96, median of
 4. A builder in small steps, a generator that ends with a `Scene`: `hall` and `cutFrame` for the shell, `Kit` for the parts, `Matter` for the surfaces, `crewOf` for the life, and one `mark` for each object of the plan: its boxes for the pointer, its points for the sign. Its first step hangs the lamps, those that people and machines carry included: their number never changes afterwards. It says `yield 'walls'` when the empty shell is complete, and `yield` after each part that takes more than a few milliseconds. Each part that has a meaning is named with `Kit.part`, because the check reads that name. Call `settle` once the building, the goods and the hulls are in place, and add whatever moves after it (DAT §14.96).
 5. The volumes: a `roomCheck.<room>.test.ts` that calls `checkRooms`. It must find nothing at every level, empty, half full and full. Then play ten minutes of each case with `ROOM_SECONDS=600`. A contact that is wanted is added to `contacts.ts` with its pair, its depth and its reason. Everything else is corrected in the room, never in the list.
 6. The gestures: ANIMATION §18. People come from `crewOf`, wheels from `drive.ts`, tools that stay at their post from `tools.ts`. Follow each person and each machine from close by over one round, at the speed of the game, and look at the pictures one by one.
-7. The stop, for a room with a pace: add its pace to `paceOf` in `standby.ts`, give the scene one `service` lamp near its desk and the shift its `wait` places, make the lamp that names the cause a `beacon`, and let `read` call `rest(standsBy(plan), direct)`. The lights, the glasses and the marks of the doors then follow by themselves (§14.181). Play stops and starts in `roomCheck` and `traffic.test.ts`.
+7. The stop, for a room with a pace: add its pace to `paceOf` in `standby.ts`, give the scene one `service` lamp near its desk and the shift its `wait` places, make the lamp that names the cause a `beacon`, and let `read` call `rest(standsBy(plan), direct)`. The lights, the glasses and the marks of the doors then follow by themselves (§14.181). Play stops and starts in `roomCheck` and `traffic.test.ts`. A place to live has no stop (§14.187): name its people with `Role`, give each one a seat, a bed or a way of their own (`Shift.apart`), and let `byDay` follow the sky.
 8. The sounds: the builder makes one `Chorus`, gives it to `crewOf` and returns it as `heard`. Each vehicle names its `motor`. What the room moves by itself gives its own voice or its own strike, from the state that also moves the picture. A new sound is a line in `roomSounds.ts` and, when no recording is right, an order in ASSET_PIPELINE. The building must have its tone in the catalogue of AUDIO_PLAN.
 9. The mood of the room in `rooms.ts`: strength and colour of the lights, haze, dust, exposure.
 10. Add its fullest reading to `rooms.test.ts` and keep it within the budget. Measure the opening on the built client, with an empty and a warm cache, then the pictures along the whole room, empty and full, at levels 1 and 3. Look at it at 1440×900, 1152×720 and on a phone.
@@ -3388,6 +3389,72 @@ row of the grid. Whole words, no sideways scroll.
 **In the conversation.** The receipt takes the place of a message: a title,
 then given and received with pictures, names and amounts, and both values. It
 is not written in the table window. The meeting window lists the earlier ones.
+
+## 14.187 — Inside the homes (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 -->
+
+A house cut open from the side, not a hall with furniture. Its outline is the
+one of the model: the steep roof of the atrium and its lit gable, then the
+glazed wing under its long slope, then the terrace.
+
+1. **Kitchen and table**, on the left of the ground floor. Shelves and water
+   tank show the stores of the world.
+2. **Gathering circle** in the middle, under the void of the atrium.
+3. **Seniors' corner** by the window on the right.
+4. **Homes** on the first floor, each with its bunk, its bed, its lamp and its
+   table.
+5. **Children's floor** under the roof, with its cradles, its blocks and its
+   drawings.
+6. **Glazed wing** (level 2): a winter garden and two more homes. **Terrace
+   wing** (level 3): a common room, two more homes and a planted terrace on the
+   roof. What a level had stays where it was.
+
+A stair in two flights and a glass lift join the floors.
+
+**Residents.** Their number in the picture is a sample, by age then by people,
+with one place at least for each age that exists. The heading gives the real
+number of residents. A world without children shows the children's floor empty,
+its blocks in their box. Forged do not eat and do not use a bed: they rest in
+an armchair.
+
+**Crew.** An apron and a cap tell the people who serve from the people who live
+there. They cook, repair, water the plants and look after the cradles. A short
+crew leaves work undone. With nobody, the house lives on: the lamps of the
+shared places are low, dishes stand in the sink, the plants hang and the
+laundry waits.
+
+**The hour of the world.**
+
+| Part | What is seen |
+|---|---|
+| Morning | Low sun at the gable, table in use, children up |
+| Work hours | Full day, fewer adults, seniors by the window, children at play |
+| Evening | Warm lamps, everybody at the table or in the circle |
+| Night | Beds taken, one small lamp per home, stairs and lift marked by low lights |
+
+At night the room keeps enough light to tell every person, bed and stair.
+
+**States at first sight.** Never by colour alone.
+
+| State | What is seen |
+|---|---|
+| Food short | Shelves that empty, no food on the plates at the end, a lamp over them, the sentence of the heading |
+| Water short | The glass of the tank is low, a lamp on it, the sentence |
+| Works | A scaffold, stores and a barrier outside, where the next wing goes, homes lived in |
+| Damage | A hole in the roof under its sheet, what fell from it and a bucket behind a barrier |
+| Repair | A scaffold and a work lamp at the same place |
+| Abandoned or closed | Dark, nobody, beds without linen |
+
+The rule of dark halls (§14.181) is for industries and never applies here.
+
+**Selecting.** Homes, circle, children's floor and seniors' corner open the
+people of the world. Shelves and tank open the stock. The duty board opens the
+crew, the level plate the level. Nothing is bought or changed by a click on the
+picture.
+
+Check each level by day and by night on 1440, 1152 and a phone held sideways,
+in both languages.
 
 ## 14.189 — Attack at the meeting (O3.17)
 

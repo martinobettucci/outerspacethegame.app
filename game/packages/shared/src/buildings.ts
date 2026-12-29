@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -38,6 +39,12 @@ export const ROOM_CREW_STEPS = 6;
 export const FEED_DAYS = 5; // [TUNE]
 export const roomCrewSize = (steps: number, level: number) => steps * (Math.min(3, Math.max(1, level)) + 1);
 export const MAX_ROOM_CREW = roomCrewSize(ROOM_CREW_STEPS, 3);
+/** People drawn in the homes, by level: the residents, then the crew that serves them (docs/DAT.md §14.187). The drawing and the handbook share them. */
+export const HOME_RESIDENTS: readonly [number, number, number] = [9, 13, 17]; // [TUNE]
+export const HOME_CREW: readonly [number, number, number] = [3, 5, 7]; // [TUNE]
+/** One at least as soon as somebody serves, all of them for a full shift. */
+export const homeCrewSize = (steps: number, level: number) =>
+  steps > 0 ? Math.max(1, Math.round((HOME_CREW[Math.min(3, Math.max(1, level)) - 1]! * Math.min(steps, ROOM_CREW_STEPS)) / ROOM_CREW_STEPS)) : 0;
 
 export type BuildingKey =
   | 'telescope'

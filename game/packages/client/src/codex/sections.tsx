@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
@@ -87,7 +88,7 @@ import { supplyName } from '../watch/crewReserves';
 import { massOf } from '../watch/supplyScale';
 import { asGame, durationPair, useTimeBasis } from '../hooks/durations';
 import {
-  FEED_DAYS, MAX_ROOM_CREW, type CostBundle, type ResourceId,
+  FEED_DAYS, HOME_CREW, HOME_RESIDENTS, MAX_ROOM_CREW, type CostBundle, type ResourceId,
   ABANDON_RETURN, DEMOLISH_HOURS, DEMOLISH_REFUND_RATIO, GOVERNORS_MAX, PLAN_PRINT_HOURS, WAREHOUSE_LEVEL_MULT, WORK_KEPT_DAYS, WORK_START_HOURS,
 } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -634,7 +635,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       )}
       <p>{c.buildings.berths}</p>
       <Passage topic="interior" />
-      {c.buildings.interior(MAX_ROOM_CREW, FEED_DAYS).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      {c.buildings.interior(MAX_ROOM_CREW, FEED_DAYS, HOME_RESIDENTS, HOME_CREW).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       <p>{c.buildings.traffic}</p>
       <p>{c.buildings.lead}</p>
       <p>{c.buildings.partial}</p>

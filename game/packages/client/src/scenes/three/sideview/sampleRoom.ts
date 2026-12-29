@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
-import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, WAREHOUSE_L1_CAPACITY, type FreightVehicle, type HullSize, type ResourceId, type UnitKey } from '@atg/shared';
+import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, FEED_DAYS, residentNeeds, WAREHOUSE_L1_CAPACITY, type FreightVehicle, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
 import type { ShipView } from '../../../api';
+import type { DayPart } from '../../../interior/homes';
 import { roomPlan, type RoomKey, type RoomPlan, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 
@@ -30,6 +32,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
     return roomPlan({ building, planet, craft: null, gear: null, vehicles: null });
   }
   if (key === 'waterworks') return sampleWater(level, fill, { id, active, workforce });
+  if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
   const vehicles: FreightVehicle[] = [], stored: ShipView[] = [];
   for (const s of ['s', 'm', 'l'] as const) for (let i = 0; i < n(s); i++) {
     if (s === 's' && i % 6 === 3) stored.push(ship('st-' + i, 'combat', 's'));
@@ -72,6 +75,27 @@ export function sampleWater(level: number, pace: number, { id = 'a', active = tr
     planet: {
       buildings: [building], stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 700, storagePooledT: 0,
       peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,
+    } as unknown as RoomState['planet'],
+  });
+}
+
+/** A usual hour and height of the sun for each part of the day. */
+const SKY: Record<DayPart, { hour: number; height: number }> = { morning: { hour: 6.8, height: 0.16 }, work: { hour: 12, height: 0.9 }, evening: { hour: 19, height: 0.04 }, night: { hour: 1, height: -0.6 } };
+const folk = ([children, actives, seniors]: readonly [number, number, number]) => ({ children, actives, seniors });
+/** Homes at one part of the day. `counts` are the residents of the world: Humans, the Forged at work and worn, the Vess. */
+export function sampleHomes(level: number, part: DayPart, { id = 'a', workforce = 100, food = 1, water = 1, human = [70, 110, 40], forged = [40, 8], vess = [20, 40, 12], births = 2, employment = 0.8, patch = {}, planet = {} }: {
+  id?: string; workforce?: number; food?: number; water?: number; human?: readonly [number, number, number]; forged?: readonly [number, number]; vess?: readonly [number, number, number]; births?: number; employment?: number; patch?: object; planet?: object;
+} = {}): RoomPlan {
+  const counts: Residents = { human: folk(human), forged: folk([0, ...forged]), vess: folk(vess) }, needs = residentNeeds(counts, false, 0);
+  const building = { id, key: 'residential', level, status: 'active', upgradeTo: null, workforce, workforceOptimal: 100, ...patch } as RoomState['building'];
+  const flow = (amount: number) => ({ amount, ratePerDay: 0 }), short = (share: number, name: string) => (share <= 0 ? { [name]: '2300-01-01T00:00:00Z' } : {});
+  return roomPlan({
+    building, craft: null, gear: null, vehicles: null, sky: SKY[part],
+    planet: {
+      buildings: [building], population: Object.values(counts).reduce((n, p) => n + p.children + p.actives + p.seniors, 0), popCap: 600,
+      peoples: { counts, needs, table: { served: needs.meals, eaten: { human: {}, vess: {} } }, forged: { awake: forged[0], standby: 0 } },
+      demographics: { employmentRate: employment, birthsPerDay: births }, clockDeadlines: { ...short(food, 'food'), ...short(water, 'water') },
+      stock: { food_1: flow(needs.food * FEED_DAYS * food), water: flow(needs.water * FEED_DAYS * water) }, ...planet,
     } as unknown as RoomState['planet'],
   });
 }

@@ -50,6 +50,8 @@
 
 ## [Non publié]
 
+- **Entrez dans les habitations.** La maison se visite en coupe : cuisine, cercle commun, logements, étage des enfants et coin des aînés, avec les habitants de ce monde par âge et par peuple. Elle vit à l’heure de la planète, de jour comme de nuit, et la cuisine montre ce qui va manquer (O1.59).
+
 - Des adultes libres raccourcissent un changement d’outillage et la transformation d’une mine, avec le même curseur qu’un chantier, avant de confirmer ou pendant les travaux (O5.46).
 
 - **Des débris qui durent, et qui gênent sans punir (O4.26).** Seuls les combats laissent des débris, et un champ dure des mois. Il coûte quelques points de coque au plus à chaque atterrissage, décollage ou traversée, et presque rien à un vaisseau en orbite ; au sol, rien. La revue du vol annonce ces coûts avant l’ordre. Le fret largué est perdu, sans limite par jour ni zone interdite.
