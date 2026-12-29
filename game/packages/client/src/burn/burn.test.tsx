@@ -98,8 +98,8 @@ describe('the review before the order', () => {
     'shows in %s what is lost, the fuel, the time and what is not made, then orders one day', async (lang, title, final) => {
       await review(planet(), lang);
       expect(text('[role="dialog"]')).toContain(title);
-      expect(all('[data-part="burn"] li').map((li) => li.getAttribute('data-good'))).toEqual(['ore', 'fuel_cold']);
-      expect(text('[data-part="burn"] li strong')).toMatch(/^40\sT 4\sT$/u);
+      expect((all('[data-part="burn"] input')[1] as unknown as HTMLInputElement).value).toBe('40');
+      expect(text('[data-part="burn-fuel"]')).toMatch(/· 4\sT/u);
       expect(all('[data-fuel]').map((b) => b.getAttribute('data-fuel'))).toEqual(['fuel_cold', 'fuel_hot', 'fuel_gas']);
       expect(all('[data-smelter]')).toHaveLength(0);
       expect(text('[role="dialog"]')).toContain(final);
@@ -116,8 +116,8 @@ describe('the review before the order', () => {
     await screen!.type(amount, '201');
     expect(confirm().getAttribute('aria-disabled')).toBe('true');
     expect(text('[role="dialog"]')).toContain('up to 200');
-    await screen!.press(screen!.find('button', 'All'));
-    expect(text('[data-part="burn"] li strong')).toMatch(/^200\sT 20\sT$/u);
+    await screen!.press(screen!.find('button', 'All · 200 T'));
+    expect(text('[data-part="burn-fuel"]')).toMatch(/· 20\sT/u);
     expect(text('.burn-warning')).toContain('runs short');
     expect(confirm().getAttribute('aria-disabled')).not.toBe('true');
   });

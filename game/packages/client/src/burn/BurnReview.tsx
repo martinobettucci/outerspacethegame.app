@@ -43,7 +43,6 @@ export function BurnReview({ planet, good, store, refresh, close }: {
   const [fuel, choose] = useState<StarFuel>(() => burnFuels(good, store, kept)[0]!);
   const spare = (r: StarFuel) => Math.max(0, (store[r] ?? 0) - (kept[r] ?? 0));
   const perDay = smelter && forecast ? burnPerDay(smelter.level, forecast.pace) : 0;
-  const lines: [ResourceId, number][] = valid ? [[good, tons], [fuel, burnFuel(tons)]] : [[good, 0], [fuel, 0]];
   return (
     <SpendReview title={words.title(resourceName(lang, good))} where={planet.name}
       action={valid ? `${words.key} · ${tonnes(tons, lang)}` : words.key}
@@ -71,20 +70,10 @@ export function BurnReview({ planet, good, store, refresh, close }: {
             aria-label={words.amount} onChange={(e) => type(e.target.value)} />
           <input id={id} type="number" inputMode="numeric" min={1} max={most} step={1} value={text}
             aria-invalid={!valid} onChange={(e) => type(e.target.value)} />
-          <button type="button" className="ls-button" aria-pressed={tons === most} onClick={() => type(String(most))}>{words.all}</button>
+          <button type="button" className="ls-button" aria-pressed={tons === most} onClick={() => type(String(most))}>{words.all(tonnes(most, lang))}</button>
         </div>
-        <ul className="unlock-bill">
-          {lines.map(([r, t]) => (
-            <li key={r} data-good={r}>
-              <ResourceIcon resource={r} size={26} decorative />
-              <span>{resourceName(lang, r)}</span>
-              <strong>{tonnes(t, lang)}</strong>
-              <small>{words.inStore(tonnes(store[r] ?? 0, lang, 'stock'))}</small>
-            </li>
-          ))}
-        </ul>
       </ReviewBlock>
-      <ReviewBlock title={words.fuel} icon={<Fuel size={15} aria-hidden />} wide>
+      <ReviewBlock title={valid ? words.fuelCost(tonnes(burnFuel(tons), lang)) : words.fuel} part="burn-fuel" icon={<Fuel size={15} aria-hidden />} wide>
         <div className="burn-choices" role="group" aria-label={words.fuel}>
           {burnFuels(good, {}, {}).map((r) => (
             <button type="button" className="ls-button" key={r} aria-pressed={r === fuel} data-fuel={r} onClick={() => choose(r)}>

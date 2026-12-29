@@ -16,7 +16,7 @@
 import { workTitle } from '../i18n/workTitle';
 import type { WorkReading } from '../api';
 import { useId, useMemo, useState } from 'react';
-import { Sun, Wind, ChevronDown, Crosshair, Factory, Fuel, GraduationCap, Hammer, HelpCircle, Package, Recycle, Shield, Users, Wrench, type LucideIcon } from 'lucide-react';
+import { Sun, Wind, ChevronDown, Crosshair, Factory, Flame, Fuel, GraduationCap, Hammer, HelpCircle, Package, Recycle, Shield, Users, Wrench, type LucideIcon } from 'lucide-react';
 import { GENERIC_MINE } from '@atg/shared';
 import { teamAdvice } from '../i18n/noTeam';
 import { siteName } from '../i18n/genericMine';
@@ -79,6 +79,7 @@ function describe(lang: Lang, resource: ResourceId, line: PrintedLine, buildings
     // @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149
     case 'works': {
       const work = orders?.find(w => w.id === source.id);
+      if (work?.kind === 'burn') return { icon: Flame, name: workTitle(work, lang) };
       if (work) return { icon: Hammer, name: accountLabels[lang].ledger(workTitle(work, lang)) };
       const site = buildings.find((b) => b.id === source.id);
       return { icon: Hammer, name: site ? accountLabels[lang].ledger(worksName(site, lang)) : words.other };

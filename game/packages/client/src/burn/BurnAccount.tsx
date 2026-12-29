@@ -76,6 +76,7 @@ export function BurnRow({ work, world, name, onOpen, onStop, busy, review }: {
   work: WorkReading; world?: World; name: string; review: string; onOpen: () => void; onStop: () => void; busy?: boolean;
 }) {
   const { lang, words, face, Icon, state, now } = useBurnState(work, world);
+  const share = words.share(workPercent(builtMs(work, now) / work.totalMs, lang));
   return (
     <div className="work-row">
       <button type="button" data-work-site={work.id} data-order="burn" aria-haspopup="dialog"
@@ -84,8 +85,8 @@ export function BurnRow({ work, world, name, onOpen, onStop, busy, review }: {
           <Icon size={15} aria-hidden />
           <span>
             <span className="works-still__label">{name}</span>
-            <strong>{state}</strong>
-            <small>{words.share(workPercent(builtMs(work, now) / work.totalMs, lang))}</small>
+            <strong>{face === 'waiting' ? state : share}</strong>
+            {face === 'waiting' && <small>{share}</small>}
           </span>
         </span>
       </button>

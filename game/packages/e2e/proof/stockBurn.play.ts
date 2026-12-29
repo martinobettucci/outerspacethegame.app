@@ -115,7 +115,7 @@ for (const [size, options] of frames) {
         await shot('01-stock');
         await press(key);
         await expect(review).toBeVisible();
-        await expect(review.locator('[data-part="burn"] li')).toHaveCount(2);
+        await expect(review.locator('[data-part="burn"] .ls-button')).toContainText('300');
         await expect(review.locator('[data-fuel]')).toHaveCount(3);
         await expect(review.locator('[data-fuel="fuel_cold"]')).toHaveAttribute('aria-pressed', 'true');
         await expect(review).toContainText(words.final);
@@ -137,6 +137,7 @@ for (const [size, options] of frames) {
         await expect(review).toHaveCount(0);
         await expect(key).toBeDisabled();
         await expect(key).toContainText(words.noSmelter);
+        await expect(stock).not.toContainText(fr ? 'Sans explication' : 'Not explained');
         await whole(stock);
         await shot('04-ordered');
         await closeStock();

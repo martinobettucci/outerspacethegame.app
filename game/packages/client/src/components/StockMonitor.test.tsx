@@ -35,5 +35,13 @@ describe('a stock key never issues an order', () => {
       expect(eaten).toContain(lang === 'fr' ? 'Réparations de vos vaisseaux au port' : 'Repairs of your ships in port');
       expect(eaten).not.toContain(water);
     });
+    it('names a burning in the used lines in ' + lang, () => {
+      const fire = { id: 'fire', kind: 'burn', state: 'running', totalMs: 1000, doneMs: 0, asOf: new Date().toISOString(), price: { ore: 40 },
+        taken: {}, perDay: { ore: 40 }, returns: {}, waitingFor: [], endsAt: null, stop: null, subject: { name: 'ore', hostId: 'h' } } as unknown as NonNullable<LedgerWorld['orders']>[number];
+      const burning = renderToStaticMarkup(<StockReadings selected="ore" lang={lang} world={{ stock: { ore: { amount: 200, ratePerDay: -40 } },
+        ledger: { ore: { made: [], used: [{ source: { kind: 'works', id: 'fire' }, tPerDay: 40 }], daily: [] } }, buildings: [], orders: [fire] }} />);
+      expect(burning).toContain(lang === 'fr' ? 'Incinération · Minerai' : 'Burn · Ore');
+      expect(burning).not.toContain(lang === 'fr' ? 'Sans explication' : 'Not explained');
+    });
   }
 });

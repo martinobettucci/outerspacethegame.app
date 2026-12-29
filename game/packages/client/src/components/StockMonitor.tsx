@@ -51,7 +51,7 @@ export function StockReadings({ world, selected, lang }: { world: LedgerWorld; s
   return (
     <>
       <ResourceFigures amount={flow?.amount ?? 0} reading={reading} known={!!world.ledger} lang={lang} />
-      {reading.moves && <ResourceBreakdown resource={selected} reading={reading} buildings={world.buildings} lang={lang} />}
+      {reading.moves && <ResourceBreakdown resource={selected} reading={reading} buildings={world.buildings} aboard={world.aboard} orders={world.orders} lang={lang} />}
     </>
   );
 }

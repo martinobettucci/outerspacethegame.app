@@ -3722,9 +3722,9 @@ the board of uses and no line of resources carries it.
 **The review** (§14.142, frame of §14.94), titled « Burn · resource ».
 - Smelter, only when there is a choice: keys with level and plot, highest
   level first.
-- What is lost: a slider and a number for the tonnes, a key « All », then the
-  resource and the fuel as pictures with their tonnes. One day of burning is
-  offered. The fuel is a choice of three keys with the store of each.
+- What is lost: a slider and a number for the tonnes, and a key « All » with
+  the tonnes that can burn. One day of burning is offered.
+- Star fuel, with its cost in the title: three keys with the store of each.
 - Time, as a game duration and the wait on the clock.
 - « Not made meanwhile »: what the smelter makes a day now, only if it makes
   something.
@@ -3737,7 +3737,8 @@ red.
 give it a small account of its own: the resource and the fuel, each with its
 bar and « left of ordered », the pace a day, the time left or what it waits
 for, and one red key « Stop burning », which asks first. In the list of works
-it is one line, with the share burned and the stop key. No suspend key, no crew
+it is one line: the share burned, or what it waits for, and the stop key. In
+the figures of a resource it is « Burn · resource », never « Not explained ». No suspend key, no crew
 dial: the crew is that of the smelter. The reason line of the smelter says that
 nothing is smelted, and its recipe shows no rate.
 
