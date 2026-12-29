@@ -67,6 +67,9 @@ export interface IndustryState {
   staffedDays?: number;
   /** The foods of a farm. Absent, one line on `recipe`. */
   lines?: readonly FarmLine[] | null;
+  /** @spec docs/BACKLOG.md#O5-45. A smelter with a burning open: its team
+   * burns, and the recipe neither takes nor makes anything. */
+  burning?: boolean;
 }
 
 export type LimitingFactor =
@@ -77,6 +80,8 @@ export type LimitingFactor =
   | 'storage_brake'
   | 'storage_full'
   | 'deposit_dry'
+  /** Burning surplus stock instead of its recipe (DAT §14.192). */
+  | 'burning'
   /** A line of a farm: stopped by the owner, or being refitted. */
   | 'stopped'
   | 'retooling'
@@ -96,6 +101,9 @@ export interface IndustryRate {
   limiting: LimitingFactor;
   /** What each line of a farm makes. `effBatchesPerDay` is their sum. */
   lines?: LineRate[];
+  /** Only on a burning site: the share of the burning rate of its level that
+   * its team gives. */
+  burnPace?: number;
 }
 
 export interface RatesInput {
@@ -189,6 +197,7 @@ interface Flow {
   potential: number; // lots/jour potentiels (avant partage d'intrants)
   workforceU: number;
   limiting: LimitingFactor;
+  burnPace?: number;
 }
 
 /** A farm at work: its batches are shared between the lines that run. */
@@ -289,6 +298,17 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
     }
 
     const team = teamWork(input.team ?? { forged: 0, vess: 0 }, ind.staffedDays ?? Infinity, input.maintained ?? 1);
+    // @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5. The team alone
+    // sets the pace of a burning. The recipe keeps its lines, at zero.
+    if (ind.burning) {
+      const recipe = RECIPES[ind.recipe as RecipeId];
+      const none = (goods: object = {}) => Object.fromEntries(Object.keys(goods).map((r) => [r, 0]));
+      flows.push({
+        buildingId: ind.buildingId, inputs: none(recipe?.inputs), outputs: none(recipe?.outputs), potential: 0,
+        workforceU, limiting: eWork === 0 ? 'no_team' : 'burning', burnPace: eWork * team.output,
+      });
+      continue;
+    }
     if (resource !== null) {
       const hasDeposit = (input.deposits[resource] ?? 0) > EMPTY;
       if (input.artificial || (!hasDeposit && !isTrace)) {
@@ -508,6 +528,7 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
       effBatchesPerDay: f.potential * k,
       workforceU: f.workforceU,
       limiting,
+      ...(f.burnPace !== undefined && { burnPace: f.burnPace }),
     });
   }
   farms.forEach((farm, n) => {

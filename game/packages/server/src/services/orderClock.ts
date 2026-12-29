@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
 /** A delivery belongs to a work. Its alarm is a consequence of the
  * clock, never authority to take goods or to finish an unpaid order. */
 import type pg from 'pg';
@@ -21,6 +22,7 @@ const effects = {
   ship: 'ship_built', item: 'item_fabricated', unit: 'combat_ground', install: 'item_installed',
   remove: 'item_uninstalled', repair: 'structure_mended', port: 'hull_repaired', gate: 'stargate_built',
   habitat: 'work_step', course: 'orbital_step', batch: 'conversion_edge', retool: 'retool_complete',
+  burn: 'work_step',
 } satisfies Record<OrderKind, EventKind>;
 
 export const deliveryKind = (o: Delivery): EventKind =>

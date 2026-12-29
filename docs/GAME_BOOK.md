@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
@@ -429,6 +430,12 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   restores the usual curve. An ordinary mine needs hands even for traces.
   A generic mine stops all its outputs together. A running order follows its own terms, including
   aboard a Crusader.
+- **A smelter can burn surplus stock.** A last resort for goods that can be
+  neither sold nor used. The player picks one resource and an amount. While it
+  burns, the smelter smelts nothing; its recipe, team and setting stay, and it
+  goes back to work by itself at the end, with no retool. It burns one tonne of
+  star fuel for every ten, both little by little. Nothing comes back, and it can
+  be stopped at any time (DESIGN_GUIDE §6.5).
 - **A service slows down without its people and never stops for lack of staff.** A port, a
   market, a warehouse, a clinic, a telescope and every other service without
   a recipe keeps its full service as soon as its recommended crew is present.

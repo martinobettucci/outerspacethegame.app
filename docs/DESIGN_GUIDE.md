@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-45 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.192 | docs/BALANCE_LOG.md Round 88 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-46 | docs/DAT.md §14.194 | docs/SCHEMA.md §170 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 -->
@@ -1303,6 +1304,51 @@ The study costs half of level 1: it is paid at once and must fit the 800 T store
 **Level.** A schema carries the level limit of the world that printed it, and a foreign design never rises above it. The market, the stock and the hold show that level. A better schema of the same design raises the limit. One that teaches nothing new is refused and kept. A Crusader prints schemas of level 1. Schemas printed before this rule and still in a world's store take the limit of that world when its DNA holds the design. All others are level 1.
 
 **Said to the player.** Before a purchase or a reading, the screen says that the design can only be built on artificial land here, and how many of those plots are free.
+
+### 6.5 Burning surplus stock (O5.45)
+
+Decided by the owner on 2026-12-28 (OWNER_DIRECTIVES). A last resort: the
+player pays to destroy stock that can be neither sold nor used.
+
+**The order.** One resource, a whole number of tonnes, one smelter and one
+star fuel. It is given from the stock window of the world, by its owner. The
+smelter must be at work and free. With several, the highest level is offered
+first. One smelter burns one order at a time.
+
+| Smelter level | Burned a game day at its best crew [TUNE] |
+|---|---:|
+| 1 | 40 T |
+| 2 | 80 T |
+| 3 | 160 T |
+
+**Pace.** The team rule of production: the curve of §3.4 on the hands present
+and the output of a new or mixed team (§3.2-v2). Nobody at work burns
+nothing. The run setting, a full store, governors, trade skills and the
+character who runs the building change nothing.
+
+**Fuel.** 1 T of star fuel for 10 T burned [TUNE]. Cold, hot or gas, chosen at
+the order, the most plentiful offered first. It is never the resource being
+burned. Both goods are taken little by little, as any work (§6.0).
+
+**What cannot burn.** The reserve of the people (§6.0), goods held by a market
+pool, an open offer or the port. Items and vehicles are not concerned.
+
+**Waiting.** A burning is served after every construction, order and class of
+the world, whatever their order: when the store runs short it is the first to
+wait. A missing fuel or resource makes it wait; it starts again by itself.
+A shortage never refuses the order: the review warns.
+
+**The smelter.** It smelts nothing while an order burns or waits. Its recipe,
+team and setting stay. It goes back to its recipe at the end, with no retool.
+
+**Stopping.** At any time. What is burned is lost, with its fuel. The rest
+stays in the store.
+
+**Events.** Demolition, even of one level, or destruction ends the order. A
+smelter under works, occupied or without power makes it wait. Damage changes
+nothing while the smelter works. A sealed or unowned world holds it. A new
+owner of the world keeps the order, as they keep its production, and can stop
+it.
 
 ## 7. Resources & carriage
 

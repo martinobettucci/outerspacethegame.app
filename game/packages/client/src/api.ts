@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM_APP.md §14.194 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
@@ -289,6 +290,9 @@ export interface PlanetBuilding {
   workforce: number;
   runPct: number;
   effBatchesPerDay: number | null;
+  /** @spec docs/BACKLOG.md#O5-45. A smelter with a burning open: the share of
+   * its level's burning rate that runs now. Its recipe makes nothing. */
+  burn?: { pace: number } | null;
   workforceOptimal: number;
   /** What was paid and what a demolition would give back, from the server. */
   demolition?: { paid: import('@atg/shared').ResourceBundle; returns: import('@atg/shared').ResourceBundle };
@@ -739,6 +743,10 @@ export const api = {
   orderTrades: (id:string,target:import('@atg/shared').TradeTargets)=>call<{ok:true}>('POST',`/planets/${id}/trades`,target),
   orderChassis: (planetId: string, count: number) =>
     call<{ ok: true }>('POST', `/planets/${planetId}/chassis-order`, { count }),
+  // @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192
+  orderBurn: (planetId: string, order: {
+    buildingId: string; resource: import('@atg/shared').ResourceId; fuel: import('@atg/shared').StarFuel; tonnes: number;
+  }) => call<{ orderId: string }>('POST', `/planets/${planetId}/burns`, order),
   orderRecycle: (planetId: string, count: number) =>
     call<{ ok: true }>('POST', `/planets/${planetId}/chassis-recycle`, { count }),
   restructureMine: (planetId: string, buildingId: string, workers = 0) =>

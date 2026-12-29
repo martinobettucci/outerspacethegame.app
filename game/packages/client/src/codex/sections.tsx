@@ -169,6 +169,7 @@ import { buildingGuideFr } from './buildingGuideFr';
 import { levelMark, term, titleTerm } from '../i18n/catalogue';
 import { BUILDING_CODEX, CODEX_BUILDING_KEYS } from './codexBuildings.ts';
 import { routeValue } from '../i18n/issuedNames';
+import { BurnRule, BurnStockNote } from './BurnGuide';
 
 /** Contexte de rendu d'un chapitre (planète actuellement ouverte). */
 export interface CodexBodyContext {
@@ -628,6 +629,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
         <h4>{(['smelter', 'refinery', 'crystal_extractor', 'fuelcell_plant', 'workshop'] as const).map(key => titleTerm(lang, key)).join(' · ')}</h4>
         {factoryTools[lang].guide.map(text => <p key={text}>{text}</p>)}
       </section>
+      <BurnRule lang={lang} />
       <p>{c.buildings.stages(CODEX_FACTS.worksShares.structure, CODEX_FACTS.worksShares.semi)}</p>
       {import.meta.env.DEV && (
         <p><a href={'/studies/yard/?lang='+lang} target="_blank" rel="noopener noreferrer">
@@ -869,7 +871,7 @@ function FlightBody() {
   );
 }
 
-function CargoBody({lang='en'}: CodexBodyContext) {
+function CargoBody({lang='en', planetId}: CodexBodyContext) {
   const basis = useTimeBasis();
   const { c, pct, extra } = useBook();
   const f = CODEX_FACTS;
@@ -886,6 +888,7 @@ function CargoBody({lang='en'}: CodexBodyContext) {
       <p>{lang === 'fr'
         ? 'Sur la planète, ouvrez une case des stocks, même vide. Les flèches changent d’échantillon. Placez le focus sur le modèle pour le faire pivoter avec les flèches, puis appuyez sur 0 pour rétablir la vue. Échap ferme le moniteur. Sans 3D, une illustration prend le relais.'
         : 'On the planet, open a stock cell, even an empty one. Arrows change specimens. Focus the model to rotate it with the arrow keys and press 0 to reset the view. Escape closes the monitor. A still illustration takes over if 3D is unavailable.'}</p>
+      <BurnStockNote key={planetId} planetId={planetId} lang={lang} />
       {/* @spec docs/BACKLOG.md#O1-112 | docs/MANUAL_PLAN.md §10.177 */}
       <p>{lang === 'fr'
         ? `Dans la même fenêtre, « ${spend.block} » ouvre une seconde fenêtre d’images : ce que ce monde peut commander maintenant avec cette marchandise, rangé sous ${spend.groups}. Un groupe vide est absent. Chaque image donne la quantité prise : pour un bâtiment de production, ce que prend une journée ; pour une arme de la garnison, un tir. Un chiffre ambre avec un signe d’alerte dit que le stock n’y suffit pas. Un appui vous mène à l’endroit voulu et ne commande rien. Échap revient à la fenêtre du stock.`

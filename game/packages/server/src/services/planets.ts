@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 */
@@ -336,6 +337,10 @@ export interface PlanetDetail extends StorageReading {
     workforce: number;
     runPct: number;
     effBatchesPerDay: number | null;
+    /** @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192. A smelter with a
+     * burning open: the share of its level's burning rate that runs now, none
+     * while it waits. Its recipe makes nothing meanwhile. */
+    burn: { pace: number } | null;
     workforceOptimal: number;
     /** What was paid for the building and what a demolition would give back. */
     demolition: DemolitionAccount;
@@ -736,6 +741,7 @@ export async function planetDetail(
         const refitStart = (line?: string) => snap.works.works.find(w =>
           w.kind === 'retool' && w.order?.hostId === b.id && w.order?.payload.line === line)?.startedAtMs;
         const r = rateByBuilding.get(b.id);
+        const burn = snap.works.works.find(w => w.kind === 'burn' && w.order?.hostId === b.id && !workDone(w));
         const lineMs = b.status === 'active' && (b.key === 'weapon_foundry' || b.key === 'military_district')
           ? districtClock(b, snap.population, military, districtTeam).durationMs : null;
         const generator = power.sites.find(site => site.buildingId === b.id);
@@ -773,7 +779,8 @@ export async function planetDetail(
           lines: farmReading(b, r, refitStart),
           workforce: b.workforce,
           runPct: b.run_pct,
-          effBatchesPerDay: r ? Math.round(r.effBatchesPerDay * 100) / 100 : null,
+          effBatchesPerDay: r && !burn ? Math.round(r.effBatchesPerDay * 100) / 100 : null,
+          burn: burn ? { pace: burn.state === 'running' ? r?.burnPace ?? 0 : 0 } : null,
           workforceOptimal: Math.round(optimal * 10) / 10,
           // The owner reads what was paid and what would come back (§14.142).
           demolition: demolitionAccount(body.climate as Climate, b.key as BuildingKey, b.level, b.config,
@@ -1972,6 +1979,8 @@ export async function commandWork(
       checkCrew(w.signed.level, order.workers, spareHands(snap) + (w.workers ?? 0));
       await client.query('UPDATE works SET workers=$2, requested_workers=$2 WHERE id=$1', [id, order.workers]);
     } else {
+      // @spec docs/BACKLOG.md#O5-45. A burning runs or is stopped, nothing else.
+      if (w.kind === 'burn') throw new CommandError('not_available', notices.burnStopOnly);
       await switchOrder(client, w, order.action === 'suspend');
       // The crew that was ordered comes back, or as many as are free.
       if (order.action === 'resume' && w.state === 'suspended' && w.signed) {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/MANUAL_PLAN.md §10.172 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
@@ -92,7 +93,7 @@ import { signPlace } from './signPlace';
 /** The list of a sign and its margins, as laid out in surface.css. */
 const listWidth=310;
 /** Stops that bring the output to zero. A brake or a short team still produces. */
-const STOPS = ['no_team', 'paused', 'stopped', 'storage_full', 'deposit_dry'];
+const STOPS = ['no_team', 'paused', 'stopped', 'storage_full', 'deposit_dry', 'burning'];
 export function ColonyBoard(props: BoardProps) {
   const {copy,format}=useCombatText();
   const [posts,setPosts]=useState<ProjectedPost[]>([]);

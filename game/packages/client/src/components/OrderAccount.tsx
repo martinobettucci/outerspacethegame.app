@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/MANUAL_PLAN.md §10.172 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -14,6 +15,7 @@ import { problemText } from '../i18n/problems';
 import { useLanguage } from '../i18n/session';
 import { resourceName } from '../i18n/terms';
 import { workTitle } from '../i18n/workTitle';
+import { BurnAccount, BurnRow, BurnStop } from '../burn/BurnAccount';
 import { HappensBlock, ReviewBlock, SpendReview } from '../unlock/SpendReview';
 import { spendCopy } from '../unlock/spendCopy';
 import { CrewEditor, WorkActions, WorkRow, type SiteCommand } from './ConstructionPace';
@@ -133,10 +135,15 @@ export function OrderAccount({ work, owner, refresh, compact, onReturn, world }:
     onReturn?.(receipt.returned ?? {});
     await refresh();
   };
+  // @spec docs/BACKLOG.md#O5-45. A burning takes no crew of its own and is only stopped.
+  const burn = work.kind === 'burn';
   const finished = work.doneMs >= work.totalMs && !work.subject?.parts?.waiting;
   const keys = { work, lang, name, busy, onOrder: finished ? undefined : action, onAbandon: () => setWithdraw(true) };
   const refusal = error ? <small role="alert">{problemText(error, lang, true)}</small> : null;
-  const panel = (<section className="order-account" aria-label={name} data-order={work.kind}>
+  const panel = burn ? <>
+    <BurnAccount work={work} world={world} name={name} busy={busy} onStop={() => setWithdraw(true)} />
+    {refusal}
+  </> : (<section className="order-account" aria-label={name} data-order={work.kind}>
     <OrderProgress label={name} work={work} />
     <WorksAccount works={work} lang={lang} />
     <WorkActions {...keys} />
@@ -145,7 +152,8 @@ export function OrderAccount({ work, owner, refresh, compact, onReturn, world }:
     {refusal}
   </section>);
   return <>
-    {compact ? <WorkRow {...keys}>
+    {compact ? burn ? <BurnRow work={work} world={world} name={name} review={orderWords[lang].review} busy={busy}
+      onOpen={() => setDetail(true)} onStop={() => setWithdraw(true)} /> : <WorkRow {...keys}>
       <button type="button" data-work-site={work.id} data-order={work.kind} aria-haspopup="dialog"
         aria-label={orderWords[lang].review + ' · ' + name} onClick={() => setDetail(true)}>
         <OrderProgress work={work} label={name} />
@@ -153,6 +161,7 @@ export function OrderAccount({ work, owner, refresh, compact, onReturn, world }:
       </button>
     </WorkRow> : panel}
     {compact && detail && <Details title={name} where={owner.name} close={() => setDetail(false)}>{panel}</Details>}
-    {withdraw && <Withdrawal work={work} where={owner.name} name={name} close={() => setWithdraw(false)} pay={abandon} />}
+    {withdraw && (burn ? <BurnStop work={work} where={owner.name} close={() => setWithdraw(false)} pay={abandon} />
+      : <Withdrawal work={work} where={owner.name} name={name} close={() => setWithdraw(false)} pay={abandon} />)}
   </>;
 }

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
@@ -36,7 +37,7 @@ export const ABANDON_RETURN = 0.5;
 export type WorkState = 'running' | 'waiting' | 'held' | 'suspended';
 type Tonnes = Partial<Record<ResourceId, number>>;
 
-export const ORDER_KINDS = ['ship', 'item', 'unit', 'install', 'remove', 'repair', 'port', 'gate', 'habitat', 'course', 'batch', 'retool'] as const;
+export const ORDER_KINDS = ['ship', 'item', 'unit', 'install', 'remove', 'repair', 'port', 'gate', 'habitat', 'course', 'batch', 'retool', 'burn'] as const;
 export type OrderKind = typeof ORDER_KINDS[number];
 /** Only public information about a delivery. Never pass an event payload to a client. */
 export interface WorkSubject {
@@ -58,6 +59,9 @@ export interface PacedWork {
   /** A production line runs one job at a time. A legacy delivery may still occupy it. */
   line?: string;
   blocked?: boolean;
+  /** It destroys instead of building: every other work is served before it,
+   * whatever their order (DESIGN_GUIDE §6.5). */
+  yields?: boolean;
   /** A physical delivery or the next checked position must precede further progress. */
   limitMs?: number;
   id: string;
@@ -288,10 +292,21 @@ export function keptForPeople(needs: ResidentNeeds): Tonnes {
 type Mark = { good: ResourceId; missing: number };
 type WaitingClass = { work: PacedWork; needs: Tonnes; marks: Mark[] };
 
+/** Serves the queue in the order of the starts, the works that yield last.
+ * The answer keeps the order it was given. */
+export function serveWorks(works: readonly PacedWork[], store: WorkStore, dayMs: number) {
+  if (!works.some(w => w.yields)) return serveQueue(works, store, dayMs);
+  const order = works.map((_, i) => i).sort((a, b) => Number(!!works[a]!.yields) - Number(!!works[b]!.yields) || a - b);
+  const served = serveQueue(order.map(i => works[i]!), store, dayMs);
+  const inPlace = [...works];
+  order.forEach((i, n) => { inPlace[i] = served.works[n]!; });
+  return { ...served, works: inPlace };
+}
+
 /** When the class can run, the whole queue must use the output of the
  * smaller shift. Otherwise everyone keeps working, including the pupils.
  * The harvest of the full shift fills the gap found with the smaller one. */
-export function serveWorks(works: readonly PacedWork[], { stock, base, kept, study }: WorkStore, dayMs: number) {
+function serveQueue(works: readonly PacedWork[], { stock, base, kept, study }: WorkStore, dayMs: number): ReturnType<typeof serveShift> {
   const school = study ? works.findIndex(w => w.menus && !w.portFloor && !workDone(w) && w.state !== 'held') : -1;
   if (!study || school < 0)
     return serveShift(works, { stock, base, kept }, dayMs);

@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/BALANCE_LOG.md Round 87 -->
 <!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 86 -->
+<!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 | docs/BALANCE_LOG.md Round 88 -->
 <!-- @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/BALANCE_LOG.md Rounds 62, 84 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -3878,3 +3879,41 @@ the full crew of its level can be held this way, at the cost of a new order
 several times a game day and of a food at each. Every other retool stops a
 building whose own staff is larger than the crew. No value changes.
 
+## Round 88. Burning surplus stock (O5.45) [TUNE]
+
+Question: what does it cost to clear a full store by burning, and is it ever
+better than selling, building a depot or stopping a mine? Read from the shared
+rules (`burn.ts`, `production.ts`, the depot ladder) and the fair value of
+Round 47. Not played.
+
+**Clearing 300 T.** A store of 1,000 T holding ore, brought back to the 70 %
+where the braking starts. Full team at the smelter.
+
+| Way | Goods lost, T | Star fuel, T | Time, game days | Cost or gain |
+| --- | ---: | ---: | ---: | --- |
+| Burn, smelter level 1 | 300 | 30 | 7.5 | 75 T of light steel not made |
+| Burn, level 2 | 300 | 30 | 3.75 | 75 T of light steel not made |
+| Burn, level 3 | 300 | 30 | 1.9 | 75 T of light steel not made |
+| Sell the ore | 0 | 0 | as the buyer comes | about 33 T of cold fuel earned |
+| Two level 1 depots | 0 | 0 | 6 h each | 20 T of ore, two plots, 400 T more for good |
+| Stop the mine | 0 | 0 | at once | nothing; the ore stays in the ground |
+
+The steel lost is the same at every level: the smelter burns four times the
+steel it would have made.
+
+**What burning really frees.** A level 1 smelter at work takes 30 T of inputs
+and gives 10 T of steel a day, so it already empties the store of 20 T a day.
+Burning empties it of 40 T. Below the full store it therefore gains only 20 T a
+day over letting the smelter work, when the smelter has its ore and carbon: 0.2 T
+of star fuel for each tonne truly gained. At a full store production has
+stopped, and the 40 T are all gained.
+
+**Order of choice.** Stopping a mine costs nothing. Selling a tonne of ore at
+the fair value of Round 47 earns about 0.11 T of cold fuel, where burning it
+costs 0.1 T. A depot keeps the goods for a few tonnes of ore. Burning is the
+worst choice, except on a world that is full, has no free plot and no buyer. No
+value changes.
+
+**Watched.** A captain with a stopped ship in open space can already throw cargo
+out without star fuel; it takes a ship, a hold and the trips. Burning costs a
+tenth in fuel and needs none of them.
