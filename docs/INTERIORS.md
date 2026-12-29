@@ -30,7 +30,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 5 | `farm` | Farm: planted steps, washing drum, one line for each food | O1.59 | served, volumes checked over ten game minutes at the three levels with one, two and three foods; played in both languages, wide and phone, filmed with its sound, pictures seen (2026-12-29); listening by the owner and full campaign open |
 | 6 | `mine` | Mine: five looks: ore, dry extraction, and the wells of hydrogen, oxygen and deuterium | O1.59 | served, volumes checked over ten game minutes at the three levels in the five looks and for the generic mine; visit played wide in English and on a phone in French, pictures seen, sound levels measured in the film; listening by the owner and full campaign open |
 | 7 | `smelter` | Smelter | O1.59 | to do |
-| 8 | `refinery` | Refinery: crystal bath, twin columns and glowing bulbs, one line of trays, bench for ship accessories | O1.59 | served, volumes checked over ten game minutes at the three levels with the four crystals; played visit, look at the true pictures, listening and full campaign open |
+| 8 | `refinery` | Refinery: crystal bath, twin columns and glowing bulbs, one line of trays, bench for ship accessories | O1.59 | served, volumes checked over ten game minutes at the three levels with the four crystals; played, filmed and looked at (French on a wide screen still to come); listening and full campaign open |
 | 9 | `crystal_extractor` | Crystal extractor | O1.59 | to do |
 | 10 | `fuelcell_plant` | Fuelcell plant | O1.59 | to do |
 | 11 | `depot` | Depot · bulk silos, bins, tanks, weighing and loading | O1.59 | served, visit played and filmed, conveyor and scale sounds, listening and campaign to do |
