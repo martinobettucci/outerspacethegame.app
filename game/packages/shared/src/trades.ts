@@ -70,6 +70,11 @@ export function censusTrades(state:Trades,before:Ages,after:Ages,retired=0,resto
   return splitTrades(aged,{actives:a,seniors:s},{actives:Math.max(0,a-tradeSeats(after.actives)),
     seniors:Math.max(0,s-tradeSeats(after.seniors))}).left;
 }
+/** @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_GUIDE.md §4.4
+ * The seats of one class among these adults. */
+export function classSeats(adults: number) {
+  return Math.max(SCHOOL.minClass, Math.floor(tradeSeats(adults) * SCHOOL.classPct / 100));
+}
 /** One population count. A pupil is a civilian until the course has
  * actually finished. A revised target can release pupils, never lend their
  * elapsed time to a different trade or a new class. */
@@ -89,7 +94,7 @@ export function advanceTrades(state: Trades, adults: number, school: boolean, fi
   }
   const continuing = tradeTotal(training) > 0;
   if (school && target && !continuing) {
-    let places = Math.max(SCHOOL.minClass, Math.floor(n * SCHOOL.classPct / 100));
+    let places = classSeats(adults);
     for (const k of SPECIALISTS) {
       const count = Math.min(places, tradeGoal(n, target[k]) - active[k]!);
       if (count) training[k] = count;

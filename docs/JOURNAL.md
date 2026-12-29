@@ -13985,3 +13985,42 @@ fall three times too slow, needed a test each. The whole unit suites, the types
 and the build. The played visit, the database test, the real picture and the
 sound are still to be looked at.
 
+
+## 2026-12-30 — The training panel: three states of one class (O2.56)
+
+<!-- @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_SYSTEM_APP.md §14.213 | docs/DESIGN_GUIDE.md §4.4 | docs/MANUAL_PLAN.md §10.191 -->
+
+**Problem.** The panel reads as a queue: a class shows the percent of its own day,
+which starts again from 0 at each count, beside the count of the whole plan and
+the goods left to take. The rule of DESIGN_GUIDE §4.4 does not change.
+
+**Observed.** No server reading tells catching up from the daily replacement of
+retired specialists. The panel holds what is needed to tell them: the order in
+force, the trained and studying specialists, the adults and the state of the
+class. The only screen that shows the progress of a class is this one. The Work
+tab counts the pupils among the adults and Resources shows their draw; neither
+shows progress.
+
+**Decided.**
+
+- A pure function of `shared` reads one of three states. *Renewal*: something is
+  missing from the shares, no more than one class can take, and the class under
+  way holds every missing seat, trade by trade. *Idle*: no order, nothing
+  missing, no class, a finished class awaiting the count, no housing, on hold,
+  or waiting for food or cells. *Catching up*: everything else. The class size
+  of §4.4 is read from one helper, shared with the enrolment.
+- “The block” that takes the name **Daily renewal** is the part of Trades that
+  holds the order in force. The map and its orders keep the title Trades.
+- Catching up and renewal give the date the class ends, which is the first daily
+  count after its remaining lessons, in place of a percent. Renewal gives only
+  the new adults studying, that date and the extra goods per day, plus the first
+  pause when one is forecast.
+- Idle keeps the reading it has (§14.213, “one state, as today”).
+- One figure, one place: the pupils per trade leave the list under the map,
+  because the line of the class names them; over an order in force, a draft
+  says only what the new shares take; a corner drops “Once trained” when it
+  would repeat today’s share and gain.
+
+**Consequence.** A plan that fits in one class reads as the renewal from its
+first class: the state compares what is missing with one class and keeps no
+memory of the shares having been reached once.

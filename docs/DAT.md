@@ -3378,6 +3378,11 @@ clock. Loss of the last school at the count cancels the class. A change of
 owner drops order and class, preserving the rolls. Extinction clears both.
 There is no new column, migration or periodic event.
 
+No server reading says what the class under way is for. The desk reads it with
+`schoolStage` of `shared/src/school.ts` (catching up, daily renewal or one
+state, DESIGN_SYSTEM_APP §14.213) and dates the end of the class with
+`classEndMs`. Both are pure and change no roll and no work.
+
 The private planet detail gives the time of the next count and the class in
 the queue of `worksStore`. The review uses this queue, the unrounded stock,
 the adult mix and present flows. It follows the counts to the requested shares

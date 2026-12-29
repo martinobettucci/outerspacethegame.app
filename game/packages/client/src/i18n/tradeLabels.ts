@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_GUIDE.md §4.4 | docs/DESIGN_SYSTEM_APP.md §14.213 | docs/MANUAL_PLAN.md §10.191 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM_APP.md §14.146 | docs/DESIGN_GUIDE.md §4.4 | docs/MANUAL_PLAN.md §10.117 */
@@ -24,7 +25,7 @@ const en = {
   spoken: (name: string, today: string, gain: string, share: string, future: string) =>
     `${name} today ${today}, ${gain}. Once trained ${share}, ${future}.`,
   once: 'Once trained',
-  facts: (time: string) => `Training in housing · ${time} away from work. Pupils take an extra ration as they study. Residents eat first.`,
+  facts: (time: string) => `Training in housing · a class lasts ${time}. Its pupils leave their posts and take an extra ration. Residents eat first.`,
   unhoused: 'No housing in service: the order waits for it. Nobody is trained until then.',
   lastSchool: 'If housing is still out of service at the next count, the class will be lost without a refund.',
   untilCount: 'Enough until the next count.',
@@ -34,9 +35,15 @@ const en = {
   order: 'Wanted',
   mark: (share: string) => `${share}: full gain`,
   raiseFirst: 'Raise a trade first.',
-  pupils: (count: string) => `${count} in training`,
   retired: (count: string) => `${count} retired`,
-  line: (name: string, facts: string[]) => `${name}: ${facts.join(' · ')}`,
+  line: (name: string, fact: string) => `${name}: ${fact}`,
+  seats: (count: string, name: string) => `${count} ${name}`,
+  mixed: (count: string, seats: string) => `${count} (${seats})`,
+  inClass: (who: string) => `In class: ${who}`,
+  todayClass: (who: string) => `Today’s class: ${who}`,
+  renewal: 'Daily renewal',
+  newAdults: (who: string) => `New adults studying today: ${who}`,
+  ends: 'Class ends',
   send: 'Set shares',
   unchanged: 'No change to send',
   nobody: 'Nobody to train',
@@ -75,7 +82,7 @@ const fr: typeof en = {
   spoken: (name, today, gain, share, future) =>
     `${name} aujourd’hui ${today}, ${gain}. Après formation ${share}, ${future}.`,
   once: 'Après formation',
-  facts: (time) => `Formation dans les logements · ${time} hors du poste. Les élèves prennent une ration de plus au fil du cours. Les habitants passent d’abord.`,
+  facts: (time) => `Formation dans les logements · une classe dure ${time}. Ses élèves quittent leur poste et prennent une ration de plus. Les habitants passent d’abord.`,
   unhoused: 'Aucun logement en service : l’ordre l’attend. Personne n’est formé d’ici là.',
   lastSchool: 'Si les logements restent hors service au prochain décompte, la classe sera perdue sans remboursement.',
   untilCount: 'Les réserves suffisent jusqu’au prochain décompte.',
@@ -85,9 +92,15 @@ const fr: typeof en = {
   order: 'Voulu',
   mark: (share) => `${share} : gain complet`,
   raiseFirst: 'Levez d’abord un métier.',
-  pupils: (count) => `En formation ${count}`,
   retired: (count) => `Retraite ${count}`,
-  line: (name, facts) => `${name} : ${facts.join(' · ')}`,
+  line: (name, fact) => `${name} : ${fact}`,
+  seats: (count, name) => `${count} ${name}`,
+  mixed: (count, seats) => `${count} (${seats})`,
+  inClass: (who) => `En classe : ${who}`,
+  todayClass: (who) => `Classe du jour : ${who}`,
+  renewal: 'Renouvellement quotidien',
+  newAdults: (who) => `Nouveaux actifs en cours aujourd’hui : ${who}`,
+  ends: 'Fin du cours',
   send: 'Fixer les parts',
   unchanged: 'Rien à envoyer',
   nobody: 'Personne à former',
@@ -130,15 +143,15 @@ export function schoolGuide(lang: Lang, days: (n: number) => string) {
   const minimum = formatPeople(lang, SCHOOL.minClass);
   const duration = days(SCHOOL.days), reserve = days(WORK_KEPT_DAYS);
   return lang === 'fr' ? [
-    `Métiers. Dans le Bilan planétaire, onglet Population, une carte règle les parts des actifs. Les civils sont en haut. Tirez une poignée, touchez un cran ou utilisez les flèches du clavier. Chaque cran vaut ${step}. Monter un métier prend d’abord aux civils. La forme pleine, les grands chiffres et les gains du jour décrivent les actifs d’aujourd’hui. Le contour et la ligne « Après formation » indiquent votre objectif.`,
-    `Avant de toucher « Fixer les parts », lisez la ration supplémentaire par jour, le stock disponible au-delà de la réserve, la première pénurie prévue et le total restant par produit. « Rétablir » revient à l’ordre en vigueur. Vous pouvez donner l’ordre même si le stock est vide. Seuls les spécialistes déjà formés donnent un gain.`,
-    `Formation. Au décompte quotidien, les spécialistes en surnombre redeviennent civils. Les logements en service accueillent jusqu’à ${size} des actifs par classe, au moins ${minimum}. Les ingénieurs passent en premier, puis les médecins, les fonctionnaires et les soldats. Les élèves restent civils et quittent leur poste pour ${duration} de cours. Le premier décompte après la fin des cours leur donne le métier. Sans logement en service au décompte, la classe est perdue sans remboursement. L’ordre reste en attente.`,
+    `Métiers. Dans le Bilan planétaire, onglet Population, une carte règle les parts des actifs. Les civils sont en haut. Tirez une poignée, touchez un cran ou utilisez les flèches du clavier. Chaque cran vaut ${step}. Monter un métier prend d’abord aux civils. La forme pleine, les grands chiffres et les gains du jour décrivent les actifs d’aujourd’hui. Le contour indique votre objectif, et la ligne « Après formation » ce qui changera.`,
+    `Avant de toucher « Fixer les parts », lisez la ration supplémentaire par jour, le stock disponible au-delà de la réserve, la première pénurie prévue et le total restant par produit. « Rétablir » revient à l’ordre en vigueur. Seules les dernières parts fixées comptent. Vous pouvez donner l’ordre même si le stock est vide. Seuls les spécialistes déjà formés donnent un gain.`,
+    `Formation. Une classe dure ${duration}. Au décompte quotidien, les logements en service en ouvrent une pour ce qui manque à vos parts : au plus ${size} des actifs, au moins ${minimum}. Les ingénieurs passent en premier, puis les médecins, les fonctionnaires et les soldats. Les élèves restent civils et quittent leur poste. Le premier décompte après le cours leur donne le métier, et ils gardent ce métier tant que vos parts le demandent : les spécialistes en trop redeviennent civils. Tant qu’il en manque, le lendemain en ouvre une autre. Vos parts atteintes, la classe continue pour les enfants devenus adultes, à la place des retraités : c’est le renouvellement quotidien. Plus vous gardez de civils, plus elle est petite. Sans logement en service au décompte, la classe est perdue sans remboursement. L’ordre reste en attente.`,
     `La classe reflète les peuples des actifs. Pour ${minimum} élèves, chaque jour de cours ajoute ${human} de conserves pour les Humains, ${vess} de repas de culture pour les Vess ou ${forged} de piles pour les Forgés. Les autres vivres se remplacent comme à la table des habitants. La formation ne prend ni eau, ni air, ni liquide de refroidissement. Dans Ressources, sa ligne indique ce que la classe prend au fil du cours.`,
     `Les habitants passent d’abord. La formation laisse de côté leur réserve de ${reserve}. Si les vivres ou les piles manquent, la classe garde son avance et les élèves reviennent au travail. Dès que la réserve le permet, le cours reprend tout seul.`,
   ] : [
-    `Trades. In the planet stats, under Population, a map sets the shares of the working adults. Civilians are at the top. Drag a handle, touch a rung or use the arrow keys. Each step is ${step}. Raising a trade takes from civilians first. The filled shape, large figures and current gains describe today’s adults. The outline and the Once trained line show your target.`,
-    `Before you press Set shares, check the extra ration per day, the stock above the reserve, the first expected shortage and the remaining total for each good. Reset returns to the order in force. You can give the order even on an empty store. Only trained specialists give a gain.`,
-    `Training. At each daily count surplus specialists become civilians. Housing in service takes up to ${size} of working adults per class, at least ${minimum}. Engineers go first, then medics, officials and soldiers. Pupils remain civilians and leave their posts for ${duration} of lessons. They gain the trade at the first count after finishing. If no housing is in service at a count, the class is lost without a refund. The order waits.`,
+    `Trades. In the planet stats, under Population, a map sets the shares of the working adults. Civilians are at the top. Drag a handle, touch a rung or use the arrow keys. Each step is ${step}. Raising a trade takes from civilians first. The filled shape, large figures and current gains describe today’s adults. The outline shows your target, and the Once trained line what will change.`,
+    `Before you press Set shares, check the extra ration per day, the stock above the reserve, the first expected shortage and the remaining total for each good. Reset returns to the order in force. Only the last shares you set count. You can give the order even on an empty store. Only trained specialists give a gain.`,
+    `Training. A class lasts ${duration}. At each daily count, housing in service opens one for what is missing from your shares: up to ${size} of working adults, at least ${minimum}. Engineers go first, then medics, officials and soldiers. Pupils remain civilians and leave their posts. The first count after the lessons gives them the trade, and they keep it for good while your shares ask for it: surplus specialists become civilians. While some are missing, the next day opens another class. Once your shares are reached, the class goes on for the children who become adults and replace those who retire: this is the daily renewal. The more civilians you keep, the smaller it is. If no housing is in service at a count, the class is lost without a refund. The order waits.`,
     `Each class reflects the peoples of the working adults. For ${minimum} pupils, a day of lessons adds ${human} of preserved food for Humans, ${vess} of cultured meals for Vess or ${forged} of fuel cells for the Forged. Foods can replace each other just as they do for the residents. Training takes no extra water, air or coolant. Under Resources, the Training line shows the draw as the class studies.`,
     `Residents come first. Training leaves their reserve of ${reserve} untouched. If food or cells run short, pupils go back to work and keep their progress. As soon as supplies allow, lessons resume on their own.`,
   ];

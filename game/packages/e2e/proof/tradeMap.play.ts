@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_SYSTEM_APP.md §14.213 */
+/** @verifies docs/BACKLOG.md#O2-56 | docs/DESIGN_SYSTEM_APP.md §14.213 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
@@ -410,7 +412,7 @@ async function emptyStore(page: Page, info: TestInfo, view: View, lang: keyof ty
 
   await fresh();
   await me.openStats(lang);
-  await expect(state).toContainText(fr ? /en cours · .*% accomplis/ : /studying · .*% complete/);
+  await expect(state).toContainText(fr ? /Classe du jour\s:\s[1-9]\d*k\sIngénieurs/ : /Today’s class:\s[1-9]\d*k\sEngineers/);
   await expect(corner.locator('b')).toHaveText(/^0\s*%$/);
   await wheelTo(state);
   await shot('06-studying');

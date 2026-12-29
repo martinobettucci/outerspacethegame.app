@@ -53,6 +53,13 @@
 .trade-review__state{color:var(--light-blue);font-size:15px;font-weight:700}
 .trade-review__state[data-wait]{color:var(--light-warm)}
 .trade-review__state span{display:block;font-size:13px}
+/* @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_SYSTEM_APP.md §14.213 */
+.trade-review__class{display:grid;gap:4px}
+.trade-review__class progress{appearance:none;width:100%;height:8px;border:0;border-radius:2px;overflow:hidden;background:#8fb4c447}
+.trade-review__class progress::-webkit-progress-bar{background:transparent}
+.trade-review__class progress::-webkit-progress-value{background:var(--light-blue)}
+.trade-review__class progress::-moz-progress-bar{background:var(--light-blue)}
+@media (forced-colors:active){.trade-review__class progress{border:1px solid CanvasText}}
 .trade-review__goods{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0}
 .trade-review__goods>div{flex:1 1 11rem;min-width:0;border-top:1px solid #8fb4c447;padding-top:5px}
 .trade-review__goods dt{display:flex;align-items:center;gap:6px;color:#eef5f3}

@@ -469,6 +469,12 @@ shares, checks two daily counts, unloads the cargo and watches a class earn
 its first gain. A game day lasts 24 seconds. The campaign prepares each
 visit separately. Run the database cases at both `TIME_SCALE=1` and `3600`.
 
+For the class of the day (O2.56), `proof/trainingClass.play.ts` plays at
+`TIME_SCALE=1` on a seeded proof database with `proof/trainingClass.sql`: the
+demo world is far from its shares and the neighbour's has reached them. Their
+daily count is due at once, so the server opens both classes. No order is sent,
+and one database serves the three views in both languages.
+
 For the generic mine (O5.34 and O5.41), use `prepareCareer.ts seam` at
 `TIME_SCALE=3600` on a fresh proof database in the usual local universe.
 Horizon (`seam-760@atg.local`) has an exhausted level 3 ore mine on plot 5.
