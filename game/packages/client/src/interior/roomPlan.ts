@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -8,6 +9,7 @@ import {
   FEED_DAYS,
   FOODS,
   GEAR,
+  GENERIC_MINE,
   RECIPES,
   ROOM_CREW_STEPS,
   roomCrewSize,
@@ -26,8 +28,11 @@ import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
 import { isStanding, portBerths } from '../scenes/berthPlan';
 import type { ColonyCraft } from '../scenes/colonyCraft';
 import { homesFacts, type HomeFacts, type Vital } from './homes';
+import { isWell, mineFacts, type MineFacts } from './mine';
 
-const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'] as const;
+const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential',
+  'mine',
+] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
   & Partial<Pick<PlanetBuilding, 'recipe' | 'limiting' | 'runPct'>>;
@@ -35,7 +40,8 @@ type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo'
 export const hasInterior = (b: Pick<Site, 'key' | 'status' | 'upgradeTo'>) =>
   roomKeys.some((key) => key === b.key) && isStanding(b);
 
-export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' | 'recipe' | 'pace';
+export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' | 'recipe' | 'pace'
+  | 'seam' | 'well' | 'winder' | 'flow';
 /** What the selection of an object opens. Every one of these already exists. */
 export type Action =
   | { open: 'ship'; ship: ShipView }
@@ -70,7 +76,8 @@ export type RoomNote =
   | { say: 'works' | 'refit' | 'repair' | 'paused' | 'full' | 'damaged' }
   | { say: 'missing'; goods: ResourceId[] }
   | { say: 'short'; goods: Vital[] }
-  | { say: 'homesWorks' | 'homesRepair' | 'homesDamaged' | 'homesUnserved' };
+  | { say: 'homesWorks' | 'homesRepair' | 'homesDamaged' | 'homesUnserved' }
+  | { say: 'mineWorks' | 'mineRefit' | 'mineRepair' | 'mineDamaged' | 'minePaused' | 'mineFull' | 'mineDry' };
 
 export type WaterRecipe = 'water' | 'heavy_water';
 export type WaterState = 'works' | 'refit' | 'repair' | 'closed' | 'unstaffed' | 'paused' | 'missing' | 'full' | 'running';
@@ -101,6 +108,7 @@ export interface RoomPlan {
   storage?: { used: number; cap: number; pooled: number; free: number };
   water?: WaterFacts;
   homes?: HomeFacts;
+  mine?: MineFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }
@@ -108,7 +116,8 @@ export interface RoomState {
   building: Site;
   planet: Pick<PlanetDetail, 'buildings' | 'vehicles'> & Partial<Pick<PlanetDetail,
     'climate' | 'peoples' | 'population' | 'tech' | 'hibernation' | 'shift' | 'stock' | 'storageUsedT' | 'storagePooledT' | 'storageCapT'
-    | 'demographics' | 'popCap' | 'survivalForecasts' | 'clockDeadlines'>>;
+    | 'demographics' | 'popCap' | 'survivalForecasts' | 'clockDeadlines'
+    | 'deposits'>>;
   craft: ColonyCraft | null;
   gear: { items: { itemKey: string; count: number }[]; capacity: number; fabricating: ItemTicket[] } | null;
   /** Vehicles of the reserve. Null until the first reading. */
@@ -144,7 +153,9 @@ function eighths(at: number[]): [number, number, number] {
   return out as [number, number, number];
 }
 
-const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'press', 'shift'], warehouse: ['store', 'shift'], depot: ['scale', 'shift', 'level'], waterworks: ['shift', 'recipe', 'pace', 'level'], residential: ['shift', 'level'] };
+const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'press', 'shift'], warehouse: ['store', 'shift'], depot: ['scale', 'shift', 'level'], waterworks: ['shift', 'recipe', 'pace', 'level'], residential: ['shift', 'level'],
+  mine: ['shift', 'seam', 'well', 'winder', 'flow', 'level'],
+};
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
   desksOf[key]
@@ -323,9 +334,25 @@ function residential(state: RoomState): Reading {
   return { homes, objects, notes, crew, active: lived, folk };
 }
 
+const mineNotes = { works: 'mineWorks', refit: 'mineRefit', repair: 'mineRepair', paused: 'minePaused', full: 'mineFull', dry: 'mineDry', closed: 'closed', unstaffed: 'unstaffed' } as const;
+/** One resource, or the twelve of a generic mine. A gas has wells and a flow, the others a face and a winder. */
+function mine(state: RoomState): Reading {
+  const { planet: w, building: b } = state, { open, crew, folk } = onDuty(state), facts = mineFacts(state, open, crew);
+  const well = isWell(facts.seams[0]!.resource) && facts.look !== 'generic', generic = b.recipe === GENERIC_MINE.recipe;
+  const gone: readonly Desk[] = [...(well ? ['seam', 'winder'] as const : ['well', 'flow'] as const), ...(generic ? ['seam', 'level'] as const : canRise(state) ? [] : ['level'] as const)];
+  const notes: RoomNote[] = facts.state === 'running' ? [] : [{ say: mineNotes[facts.state] }];
+  if (facts.damaged) notes.push({ say: 'mineDamaged' });
+  const objects = deskObjects('mine', open).filter((o) => o.kind !== 'desk' || !gone.includes(o.desk));
+  for (const { resource } of facts.goods)
+    objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: Math.max(0, w.stock?.[resource]?.amount ?? 0), action: { open: 'stock', resource } });
+  return { mine: facts, objects, notes, crew, active: open && crew > 0, folk };
+}
+
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes'>>;
-const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential };
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine'>>;
+const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential,
+  mine,
+};
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,
     key = building.key as RoomKey;

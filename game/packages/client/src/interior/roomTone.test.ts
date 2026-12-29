@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/AUDIO_PLAN.md §13 */
@@ -10,7 +12,7 @@ import { LOW, roomTone } from './useRoomSound';
 
 const at = { x: 0, y: 0, selected: false };
 describe('the sound of the building itself', () => {
-  it.each(['depot', 'warehouse', 'waterworks', 'residential'] as const)('is the voice of the %s on the colony, low', (key) => {
+  it.each(['depot', 'warehouse', 'waterworks', 'residential', 'mine'] as const)('is the voice of the %s on the colony, low', (key) => {
     const site = specimen(key, 'temperate', null, 2, 1), [own] = siteVoices(site.building, true, site.load, false, at, at, 0, 1).sources;
     expect(roomTone(site, true, 0)).toMatchObject({ id: own!.id, clip: key, rate: own!.rate });
     expect(roomTone(site, true, 0).power).toBeCloseTo(own!.power * LOW);

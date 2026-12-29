@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
@@ -19,7 +20,7 @@ let pool: pg.Pool;
 beforeAll(async () => { pool = await createTestPool(); });
 afterAll(async () => { await pool.end(); });
 
-it('sends the inside of a port, a private warehouse, two depots, a water plant and the homes to their owner alone', async () => {
+it('sends the inside of a port, a private warehouse, two depots, a water plant, the homes and a mine to their owner alone', async () => {
   const app = await buildServer({ pool, config: { ...config, UNIVERSE_SEED: randomUUID() } });
   try {
     const join = async (displayName: string) => {
@@ -36,6 +37,11 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant a
     const plant = await s.building(world, 'waterworks', 1);
     const homes = await s.building(world, 'residential', 1);
     await pool.query("UPDATE buildings SET recipe='water',run_pct=0,workforce=0 WHERE id=$1", [plant]);
+    // A mine that waits for its crew: neither its deposit nor its store moves during the visit.
+    const mine = await s.building(world, 'mine', 2);
+    await pool.query("UPDATE buildings SET recipe='extract:aluminium',run_pct=0,workforce=0 WHERE id=$1", [mine]);
+    await pool.query(`INSERT INTO deposits(body_id,resource,initial_t,amount_t) VALUES ($1,'aluminium',800.25,321.75)
+      ON CONFLICT (body_id,resource) DO UPDATE SET initial_t=800.25,amount_t=321.75`, [world]);
     // Gold has no flow. The clock cannot change either reading while the captain visits.
     await s.stock(world, 'gold', 123.5);
     const market = await s.building(world, 'market', 2);
@@ -55,7 +61,9 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant a
 
     // Everything that a room is built from.
     const readings = ['', '/items', '/vehicles'].map((part) => '/planets/' + world + part);
-    const secrets = [small, large, plant, homes, 'runPct', 'birthsPerDay', 'employmentRate', 'popCap', 'survivalForecasts', 'clockDeadlines', 'limiting', 'storageUsedT', 'storagePooledT', 'storageCapT', '123.5',
+    const secrets = [small, large, plant, homes,
+      mine, 'extract:aluminium', 'deposits', 'remainingT', '321.75',
+      'runPct', 'birthsPerDay', 'employmentRate', 'popCap', 'survivalForecasts', 'clockDeadlines', 'limiting', 'storageUsedT', 'storagePooledT', 'storageCapT', '123.5',
       berthed, kept, unit, port, store, 'Quiet Berth', 'Hidden Hull', 'tank_ground', 'armor_l3', 'visibility', 'privateFree'];
     const own = await Promise.all(readings.map((url) => app.inject({ method: 'GET', url, headers: owner.headers })));
     expect(own.map((r) => r.statusCode)).toEqual([200, 200, 200]);
@@ -66,6 +74,9 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant a
       expect.objectContaining({ id: plant, key: 'waterworks', level: 1, recipe: 'water', runPct: 0 }),
       expect.objectContaining({ id: homes, key: 'residential', level: 1 }),
     ]));
+    // What the faces of a mine are drawn from.
+    expect(detail.buildings.find((b: { id: string }) => b.id === mine)).toMatchObject({ key: 'mine', level: 2, recipe: 'extract:aluminium', limiting: expect.any(String) });
+    expect(detail.deposits.find((d: { resource: string }) => d.resource === 'aluminium')).toMatchObject({ initialT: 800.25, remainingT: 321.75 });
     // What the homes are drawn from: residents by people and by age, what they eat, their births and their work.
     for (const people of ['human', 'forged', 'vess'] as const) expect(detail.peoples.counts[people]).toEqual({ children: expect.any(Number), actives: expect.any(Number), seniors: expect.any(Number) });
     expect(detail.peoples).toMatchObject({ needs: { water: expect.any(Number), meals: expect.any(Object) }, table: { served: expect.any(Object) } });
@@ -81,6 +92,8 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant a
     const seen = own.map((r) => r.body).join();
     for (const word of [kept, unit, port, store, 'Hidden Hull', 'tank_ground', 'armor_l3', 'visibility', 'privateFree', homes, 'birthsPerDay', 'employmentRate', 'popCap', 'survivalForecasts', 'clockDeadlines'])
       expect(seen, word).toContain(word);
+
+    for (const word of [mine, 'extract:aluminium', 'deposits', 'remainingT', '321.75']) expect(seen, word).toContain(word);
 
     // The guest at the dock has no more rights on the inside than a stranger.
     for (const [who, headers] of [['guest', guest.headers], ['stranger', stranger.headers], ['nobody', {}]] as const) {

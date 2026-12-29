@@ -7,7 +7,7 @@ import { codexEn } from './strings';
 import { codexFr } from './stringsFr';
 
 describe.each([['en', codexEn], ['fr', codexFr]] as const)('the page of the interiors in %s', (lang, book) => {
-  const page = (residents: readonly number[], hands: readonly number[]) => book.buildings.interior(MAX_ROOM_CREW, FEED_DAYS, residents, hands);
+  const page = (residents: readonly number[], hands: readonly number[]) => book.buildings.interior(MAX_ROOM_CREW, FEED_DAYS, residents, hands, 3);
   it('gives the numbers of the shared rules, and no other', () => {
     expect(page(HOME_RESIDENTS, HOME_CREW)).toContain(HOME_RESIDENTS.join(', '));
     expect(page(HOME_RESIDENTS, HOME_CREW)).toContain(HOME_CREW.join(', '));

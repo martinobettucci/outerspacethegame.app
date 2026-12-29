@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/ANIMATION.md §18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/ANIMATION.md §18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -199,6 +201,62 @@ describe('a crew that waits for its line', () => {
   });
 });
 
+describe('a crew that keeps apart', () => {
+  const at = (x: number, z: number, more: Partial<Stop> = {}): Stop => ({ x, z, y: 0, ...more });
+  const gather = [at(0, -3), at(1, -2), at(6, -2, { face: 0.5 })];
+  const worker = (): Shift => ({ drivers: [], apart: true, walkers: [{ stops: [at(0, -3, { rest: 5, face: Math.PI }), at(-4, -4, { rest: 20, face: Math.PI, deed: 'work', exact: true, uses: 'drill' })], pace: 0.9, gather }] });
+  const play = (t: Traffic, seconds: number, each: () => void = () => undefined) => { for (let i = 0; i < seconds * 20; i++) { t.tick(0.05); each(); } };
+  it('ends the gesture in hand, goes to its own place by its own way, and stays there', () => {
+    const t = new Traffic(worker(), 1), [p] = t.people;
+    for (let i = 0; i < 2000 && (p!.stop !== 1 || p!.beat.moving || p!.since < 3); i++) t.tick(0.05);
+    expect(p!.x).toBeCloseTo(-4);
+    expect(t.rest(true)).toBe(true);
+    let x = p!.x, z = p!.z, turned = false;
+    play(t, 40, () => { expect(Math.hypot(p!.x - x, p!.z - z)).toBeLessThan(0.1); x = p!.x; z = p!.z; turned ||= Math.hypot(x - 1, z + 2) < 0.05; });
+    expect([p!.x, p!.z]).toEqual([6, -2]);
+    expect(turned).toBe(true);
+    const yaw = p!.yaw;
+    play(t, 60);
+    expect([p!.x, p!.z, p!.yaw]).toEqual([6, -2, yaw]);
+    expect(yaw).toBeCloseTo(0.5);
+  });
+  it('comes back the same way and takes its round up again', () => {
+    const t = new Traffic(worker(), 1), [p] = t.people;
+    play(t, 2);
+    t.rest(true); play(t, 40);
+    expect(t.rest(false)).toBe(true);
+    play(t, 60);
+    expect(p!.away).toBe(false);
+    expect(p!.x).toBeLessThan(0.01);
+  });
+  it('turns back on the way when the order changes, without a jump', () => {
+    const t = new Traffic(worker(), 1), [p] = t.people;
+    play(t, 2);
+    let x = p!.x, z = p!.z, on = true;
+    const calm = () => { expect(Math.hypot(p!.x - x, p!.z - z)).toBeLessThan(0.1); x = p!.x; z = p!.z; };
+    for (const seconds of [6, 2, 3, 1, 5, 40]) { t.rest(on); on = !on; play(t, seconds, calm); }
+    expect(p!.away).toBe(false);
+    t.rest(true); play(t, 40, calm);
+    expect([p!.x, p!.z]).toEqual([6, -2]);
+  });
+  it('is there at once, and back at once, when nothing may move', () => {
+    const t = new Traffic(worker(), 1), [p] = t.people;
+    expect(t.rest(true, true)).toBe(true);
+    expect([p!.x, p!.z]).toEqual([6, -2]);
+    expect(t.rest(true, true)).toBe(false);
+    play(t, 5);
+    expect([p!.x, p!.z]).toEqual([6, -2]);
+    expect(t.rest(false, true)).toBe(true);
+    expect([p!.x, p!.z]).toEqual([0, -3]);
+    play(t, 14);
+    expect(p!.x).toBeCloseTo(-4);
+  });
+  it('leaves a room without such ways as it was', () => {
+    const shift = worker();
+    delete shift.walkers[0]!.gather;
+    expect(new Traffic(shift, 1).rest(true)).toBe(false);
+  });
+});
 describe('rounds', () => {
   it('change from one building to another, never from one visit to the next', () => {
     const at = (seed: string) => storeShift(1, true, seed).walkers.map((w) => w.stops.map((s) => s.x.toFixed(2)).join());

@@ -1,12 +1,16 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+import type { RoomHit } from '@atg/shared';
 import { useEffect, useRef } from 'react';
 import { siteVoices } from '../audio/locations';
 import { useAudio } from '../audio/useAudio';
 import { roomMicrophone, type RoomMicrophone, type Tone } from '../scenes/three/sideview/microphone';
 import type { SiteReading } from '../scenes/three/worksite/site';
 
+/** Every short sound that the inside of a mine makes. */
+export const MINE_HITS = ['step', 'tread', 'lift', 'case', 'tip'] as const satisfies readonly RoomHit[];
 /** The building under its own work. With the nearness of the room it is about as loud as from the middle of the colony. */
 export const LOW = 0.8;
 /** The voice that the colony already plays for this building, by the same name: it goes on, and never plays twice.
@@ -42,6 +46,7 @@ export function useRoomSound(site: SiteReading, served: boolean) {
       manager.prepareHits(building.key === 'waterworks'
         ? ['step', 'tread', 'lift', 'case', 'dip', 'coupling', 'rest', 'release']
         : building.key === 'residential' ? ['step', 'tread', 'case']
+        : building.key === 'mine' ? [...MINE_HITS]
         : building.key === 'depot' ? ['step', 'tread', 'scale', 'hook', 'rest', 'release']
         : ['step', 'tread', 'lift', 'case', 'pallet', 'hook', 'rest', 'release']);
     }
