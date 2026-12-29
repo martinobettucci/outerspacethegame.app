@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14 | docs/DAT.md §14.88 */
@@ -13,7 +14,7 @@ import {
 import type pg from 'pg';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { settleShipWorks } from './shipWorks.js';
-import { workRow, type WorkReading } from './works.js';
+import { workRow, type SignedPace, type WorkReading } from './works.js';
 
 /** Industrie L3 active la MOINS chargée du monde (null : pas d'usine). */
 export async function pickL3Factory(client: pg.PoolClient, bodyId: string): Promise<string | null> {
@@ -45,6 +46,9 @@ type Order = {
   cost: CostBundle;
   nowMs: number;
   limitMs?: number;
+  /** A work that takes a crew: its terms and the adults sent at the order. */
+  signed?: SignedPace;
+  workers?: number;
 } & ({ totalMs: number } | { totalHours: number; timeScale: number });
 
 /** The caller holds the world or ship. Settle the old queue first so a new
@@ -62,11 +66,11 @@ export async function createWorkOrder(c: pg.PoolClient, input: Order) {
   await settle();
   const { rows: [job] } = await c.query(
     `INSERT INTO works(body_id,ship_id,cargo,host_id,target_ship_id,line_id,gate_id,kind,payload,price,
-                        total_ms,as_of,started_at,limit_ms)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$12,$13) RETURNING id`,
+                        total_ms,as_of,started_at,limit_ms,terms,workers,requested_workers)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$12,$13,$14,$15,$15) RETURNING id`,
     [bodyId, shipId ?? null, kind === 'batch' && !payload.tank, input.hostId ?? payload.hostId ?? null,
       input.targetShipId ?? null, line, input.gateId ?? null, kind, payload, price, totalMs, new Date(nowMs),
-      input.limitMs ?? null]);
+      input.limitMs ?? null, input.signed ?? null, input.workers ?? 0]);
   await settle();
   // Retain the nominal length for existing command receipts. Only the
   // reading on the work announces an actual delivery to the captain.

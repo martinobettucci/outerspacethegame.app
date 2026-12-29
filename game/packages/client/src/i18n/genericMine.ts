@@ -46,6 +46,8 @@ const en = {
     limit: 'Limit per planet, including work in progress',
     time: 'Base working time before reductions',
     paid: 'The mine stops as soon as you order. The work draws on the store as it goes. You can start with an empty store. Work waits for missing goods and continues when they arrive.',
+    crew: (full: string) =>
+      `Free adults shorten the work. Full crew: ${full}. Move the slider before you confirm, or while the work runs. The price stays the same, so the stock gives up the materials faster.`,
     returns: (abandon: string, demolish: string) =>
       `Give up before the end to keep the original mine and its deposit and recover ${abandon} of the materials already taken. Once finished, the change is permanent. Dismantling returns ${demolish} of the whole investment, including the conversion.`,
     read: 'The plot, level, crew and setting stay the same. If nobody is at work, select the alert on the planet to reach Workforce. Check the forecast and choose Apply. The old deposit becomes free when work ends. The run setting and a full store slow all outputs together. Compare the daily total in the team forecast. The panel of the mine gives each material.',
@@ -91,6 +93,8 @@ const fr: typeof en = {
     limit: 'Limite par planète, travaux en cours compris',
     time: 'Durée de base avant les réductions',
     paid: 'La mine s’arrête dès la commande. Les travaux puisent dans le stock au fur et à mesure. Vous pouvez les lancer même si le stock est vide. Ils attendent les matières manquantes et reprennent à leur arrivée.',
+    crew: full =>
+      `Des adultes libres raccourcissent les travaux. Équipe complète : ${full}. Déplacez le curseur avant de confirmer, ou pendant les travaux. Le prix reste le même : le stock cède les matières plus vite.`,
     returns: (abandon, demolish) =>
       `Si vous abandonnez en cours de route, vous gardez la mine initiale et son gisement et récupérez ${abandon} des matières déjà prises. Une fois les travaux finis, la transformation est définitive. La démolition rend ${demolish} de l’investissement total, transformation comprise.`,
     read: 'La parcelle, le niveau, l’équipe et le réglage restent les mêmes. Si personne ne travaille, sélectionnez l’alerte sur la planète pour régler le personnel. Vérifiez la prévision puis choisissez Appliquer. L’ancien gisement se libère à la fin des travaux. Le réglage et le remplissage du stock freinent toutes les sorties ensemble. Comparez le total du jour dans la prévision d’équipe. Le panneau de la mine donne chaque matière.',

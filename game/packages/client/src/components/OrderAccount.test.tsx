@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
+/** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -7,8 +9,8 @@ import { hull } from '../testkit/fixtures';
 import { ProductionGrid } from '../combat/Production';
 import type { GroundLine, GroundWorld } from '@atg/shared';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ORDER_KINDS, type OrderKind } from '@atg/shared';
-import type { WorkReading } from '../api';
+import { newWork, ORDER_KINDS, type OrderKind } from '@atg/shared';
+import type { PlanetDetail, WorkReading } from '../api';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
 import { accountLabels } from '../i18n/accountLabels';
 import { crewWords } from '../i18n/construction';
@@ -122,6 +124,29 @@ describe.each(['fr', 'en'] as const)('controls for an accepted order in %s', lan
     await screen.press(screen.all('.unlock-close')[0]!);
     expect(screen.focused()).toBe(row);
   });
+});
+
+/** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_SYSTEM_APP.md §14.198 */
+it.each(['en', 'fr'] as const)('changes the crew of a running retool where its end is read (%s)', async lang => {
+  const now = Date.now(), dayMs = 86_400_000;
+  const terms = { industry: 1, engineer: 0, trade: 0, rank: 0 };
+  const work: WorkReading = { ...workOf('retool'), state: 'running', price: {}, taken: {}, waitingFor: [], perDay: {},
+    returns: {}, workers: 0, requestedWorkers: 0, level: 1, terms, totalMs: dayMs, doneMs: dayMs / 2,
+    endsAt: new Date(now + dayMs / 2).toISOString() };
+  const planet = { ...owner, serverNowMs: now, receivedAtMs: now, tech: { worksFactor: 1 }, governance: null,
+    worksStore: { freeWorkers: 30, stock: {}, base: {}, kept: {}, dayMs,
+      queue: [{ ...newWork({}, dayMs, work.id), doneMs: dayMs / 2 }] } } as unknown as PlanetDetail;
+  screen = await mountScreen(() => <OrderAccount work={work} owner={owner} refresh={refresh} world={planet} />,
+    () => ({ body: { state: 'running', workers: 20 } }), lang);
+  const card = screen.all('.order-account')[0]!;
+  expect(card.querySelector('[data-testid=crew-editor]')).not.toBeNull();
+  // One clock: the countdown of the order, not a second one.
+  expect(screen.all('[role=timer]')).toHaveLength(1);
+  const dial = screen.all('input[type=range]')[0]!;
+  expect(dial.getAttribute('max')).toBe('20');
+  await screen.type(dial, '20');
+  await screen.press(screen.find('button', crewWords[lang].apply));
+  expect(screen.orders()).toMatchObject([{ path: '/planets/home/works/job/workers', body: { workers: 20 } }]);
 });
 
 it('includes the amount paid before an assembly once and rounds the return down to a gram', () => {

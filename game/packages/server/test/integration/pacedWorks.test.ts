@@ -444,6 +444,8 @@ describe('works paid before the migration', () => {
       // The trigger of 164 lives on the worlds and is still there: only its rule on this table is remade.
       const suspended = await readFile(new URL('../../migrations/164_suspended_crew.sql', import.meta.url), 'utf8');
       await c.query(suspended.slice(0, suspended.indexOf('-- A new owner')));
+      // Retools and conversions take a crew from 170 on.
+      await c.query(await readFile(new URL('../../migrations/170_retool_crew.sql', import.meta.url), 'utf8'));
       await c.query('COMMIT');
 
       const work = async (id: string) => (await pool.query('SELECT * FROM works WHERE building_id=$1', [id])).rows[0];

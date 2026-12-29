@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
+/** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3/§5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §§5/10.128 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { bestFed, DINERS, FOOD_VALUE, FOODS } from '@atg/shared';
@@ -60,6 +62,14 @@ describe('the foods of a farm', () => {
     await screen.press(key(/^Change Preserved food$/));
     await screen.press(key(/Add a food/));
     expect(orders.choose.mock.calls).toEqual([[1, true], [2, false]]);
+  });
+
+  /** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_SYSTEM_APP.md §14.198 */
+  it('leaves the countdown to the account of the works when the panel shows it', async () => {
+    const refit = farm(1, [line('food_1', { readyAt: '2999-01-01T00:00:00.000Z', effBatchesPerDay: 0 })]);
+    screen = await mountScreen((now) => <FarmLines building={refit} levelCap={3} lang={now} timedAbove />, () => undefined);
+    expect(screen.all('[role=timer]')).toHaveLength(0);
+    expect(read('.farm-line')[0]).toContain('Retooling');
   });
 
   it('keeps no key that cannot work', async () => {

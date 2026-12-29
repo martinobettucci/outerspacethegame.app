@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /** @spec docs/BACKLOG.md#O1-109 | docs/DESIGN_SYSTEM_APP.md §14.192 | docs/MANUAL_PLAN.md §10.170 */
@@ -255,6 +256,8 @@ export const codexFr = {
       'Sélectionnez un bâtiment en activité, choisissez Changer d’outillage, puis une recette. Le bâtiment reprend avec la nouvelle recette, le même personnel et la même cadence. Il doit fonctionner et ne pas être en réparation. Deux extracteurs ne peuvent pas exploiter le même gisement.',
     retoolPause: (hours: number) =>
       `Le changement prend normalement ${hours} heures de jeu. Pendant un changement minuté, le bâtiment ne produit rien et ne consomme aucun ingrédient. À la ferme, seule la production remplacée s’arrête. Vous pouvez suspendre un changement minuté. Abandonnez-le pour garder l’ancienne recette. Une fois les travaux finis, revenir en arrière demande un autre changement.`,
+    retoolCrew: (floor: string) =>
+      `Des adultes libres raccourcissent un changement minuté, comme un chantier. Déplacez le curseur avant de confirmer, ou pendant le changement. L’équipe complète est celle indiquée plus haut pour le niveau du bâtiment. Le changement dure au moins ${floor} du temps normal.`,
     retoolBefore:
       'Avant de confirmer, vérifiez le stock de ce que ce bâtiment fournit. D’autres bâtiments peuvent en manquer pendant l’arrêt. Pendant un arrêt complet, son personnel compte comme sans emploi. Le minuteur du bâtiment indique le temps restant.',
     retoolYard:

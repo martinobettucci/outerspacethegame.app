@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-46 | docs/DAT.md §14.194 | docs/DESIGN_GUIDE.md §6.0 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 -->
@@ -1411,3 +1412,16 @@ readable fallback.
 The end of the meeting deletes its row in the same transaction. `migrations/return/165_exchange_table.sql`
 removes the table and the structured records. Goods already exchanged stay
 with their new owner. The messages keep their plain text.
+
+### 170 — A crew on a retool (O5.46)
+
+`works_crew` accepts a crew on `generic` and `retool` as on `build` and
+`level`; `works_terms` accepts their terms, with the optional `studied`
+(0 to 3): the ranks of Prefabrication already learned when the terms of a
+running work were written, which do not shorten it again (DAT §14.194).
+
+In the same transaction the migrator gives every open retool and
+conversion its terms, from its signed length. No date, progress or price
+moves. `migrations/return/170_retool_crew.sql` removes those terms and the
+former constraints come back. It refuses while a crew is ordered on such a
+work: recall it first.

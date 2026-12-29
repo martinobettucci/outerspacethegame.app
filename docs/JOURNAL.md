@@ -13293,3 +13293,44 @@ not lead to its building.
 service level is compared with `computeRates`. The pictures of the four tabs
 showed a level mark cut in two lines and crowded goods on a phone, corrected.
 
+## 2026-12-29 — A crew shortens a retool (O5.46)
+
+**Problem.** A construction and a level take a crew. A retool signs 24 game
+hours that nothing moves, and the database refuses a crew on it.
+
+**Decisions.** The rule of a construction applies to every retool and to the
+conversion of a generic mine, with one engine.
+
+- *Full crew.* 20, 50 or 100 by the level of the building at the order; 3 for a
+  generic mine. A farm line takes the level of the farm, and several lines keep
+  their own crew each.
+- *Normal time.* 24 h for a retool, 72 h for a generic mine.
+- *No crew.* A new timed retool without workers still takes the government, the
+  posted engineer character and Prefabrication, as a construction does. An
+  instant change shows no crew and ignores one.
+- *Works already running.* The migration writes the terms they never had,
+  without moving their date: the share of the government already in the signed
+  time is read from it, and the ranks of Prefabrication already studied are
+  noted so that they do not shorten the works by themselves. A crew sent later
+  counts in full, and so does a rank studied later.
+- *Workers of the building.* They stay posted and idle. They are already among
+  the assigned adults, so no adult is counted twice. The shifts of a farm keep
+  its other lines at work and are not the crew of the works.
+- *Abandoning* frees the crew of the works like any other work.
+- *Review.* The sentence « The retool cannot be cancelled » was false, since the
+  works can be given up. It leaves the review.
+
+- *Screens.* The review replaces its line of duration with the crew block, so
+  the time is written once. A running work takes the slider in the account of
+  its order, and a farm line then leaves out its own countdown: one work, one
+  countdown. A work without a price says « Work already done stays », not that
+  goods are kept.
+
+**Balance.** BALANCE_LOG Round 89. A crew brings a retool from 24 h to 6 h at
+best. No good is created, so no loop exists; the values stay. A farm with a
+second line can hold a crew during a refit while its own staff stays at work:
+small, watched.
+
+**Observation.** There are three foods and a line holds its old one until the
+refit ends, so a farm never refits two lines at once. The rule « each work
+keeps its crew » is proved on the engine and on a shipyard beside a farm.

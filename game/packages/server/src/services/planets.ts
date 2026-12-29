@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/SCHEMA.md §162 | docs/DAT.md §14.183 */
@@ -97,7 +98,7 @@ import {
   BASIC_RESOURCES,
   armourAt, GENERIC_MINE, genericMineBlock,
   constructionPace, constructionTerms, freeWorkers, assignableAdults, WORK_CREWS, workClock, workDone,
-  GAME_DAY_SECONDS, PREFABRICATION, withPrefabrication, type ConstructionTerms, type WorkLevel,
+  GAME_DAY_SECONDS, PREFABRICATION, withPrefabrication, type ConstructionTerms, type FixedWork, type WorkLevel,
   type BuildingKey, type BuildingHolder, type ServiceKey, siteRate, articleRate,
   BUILDINGS,
   type Climate,
@@ -134,7 +135,6 @@ import {
   type ResourceBundle,
   type ResourceId,
   type StorageReading,
-  RETOOL_HOURS,
   ruleWorksMs,
   ROLE_TO_ARCHETYPE,
   spaceportDocks,
@@ -232,11 +232,15 @@ export interface FarmLineReading {
   effBatchesPerDay: number | null;
   limiting: string | null;
 }
-function farmReading(building: pg.QueryResultRow, rate: IndustryRate | undefined): FarmLineReading[] | null {
+function farmReading(
+  building: pg.QueryResultRow, rate: IndustryRate | undefined, refit: (recipe: string) => number | undefined,
+): FarmLineReading[] | null {
   const lines = farmLines(building as Parameters<typeof farmLines>[0]);
   return lines && lines.map((line, i) => ({
     recipe: line.recipe, on: line.on, readyAt: line.readyAt ?? null,
-    startedAt: line.readyAt && line.worksMs ? new Date(toMs(line.readyAt) - line.worksMs).toISOString() : null,
+    // A crew moves the end of a refit, never its start.
+    startedAt: line.readyAt && line.worksMs
+      ? new Date(refit(line.recipe) ?? toMs(line.readyAt) - line.worksMs).toISOString() : null,
     effBatchesPerDay: rate?.lines?.[i] ? Math.round(rate.lines[i]!.effBatchesPerDay * 100) / 100 : null,
     limiting: rate?.lines?.[i]?.limiting ?? null,
   }));
@@ -728,6 +732,9 @@ export async function planetDetail(
         .sort((a, b) => a.resource.localeCompare(b.resource)),
       buildings: buildingRows.map((b) => {
         const site = snap.works.works.find(w => w.buildingId === b.id);
+        // A retool is an order of its host, not a site of its own.
+        const refitStart = (line?: string) => snap.works.works.find(w =>
+          w.kind === 'retool' && w.order?.hostId === b.id && w.order?.payload.line === line)?.startedAtMs;
         const r = rateByBuilding.get(b.id);
         const lineMs = b.status === 'active' && (b.key === 'weapon_foundry' || b.key === 'military_district')
           ? districtClock(b, snap.population, military, districtTeam).durationMs : null;
@@ -756,14 +763,14 @@ export async function planetDetail(
           },
           tileIndex: b.tile_index,
           status: b.status,
-          startedAt: worksStart(b, snap.sealedMs ?? nowMs, site?.startedAtMs),
+          startedAt: worksStart(b, snap.sealedMs ?? nowMs, site?.startedAtMs ?? refitStart()),
           completesAt: worksOf.has(b.id)
             ? countdownEnd(worksOf.get(b.id)!)
             : b.completes_at ? new Date(b.completes_at).toISOString() : null,
           works: worksOf.get(b.id) ?? null,
           worksFrom: b.status === 'demolishing' ? Number(b.config?.worksFrom ?? 1) : null,
           recipe: b.recipe,
-          lines: farmReading(b, r),
+          lines: farmReading(b, r, refitStart),
           workforce: b.workforce,
           runPct: b.run_pct,
           effBatchesPerDay: r ? Math.round(r.effBatchesPerDay * 100) / 100 : null,
@@ -1244,7 +1251,7 @@ function spareHands(snap: ProductionSnapshot) {
   return freeWorkers(snap.workforce, snap.shift.assigned, tradeTotal(snap.trades.training), onWorks);
 }
 
-function checkCrew(level: WorkLevel, wanted: number, spare: number) {
+export function checkCrew(level: WorkLevel, wanted: number, spare: number) {
   const max = Math.min(WORK_CREWS[level - 1]!, spare);
   if (!Number.isInteger(wanted) || wanted < 0 || wanted > max)
     throw new CommandError('workforce_invalid', notices.worksCrewAvailable(max));
@@ -1258,9 +1265,11 @@ async function currentTerms(
     snap.trades.active?.engineer ?? 0, snap.pyramid.actives, learned);
 }
 
+/** One quote for every work that takes a crew: the normal time follows `key`,
+ * the full crew follows `level`. */
 async function quoteConstruction(
   client: pg.PoolClient, playerId: string, bodyId: string, nowMs: number, timeScale: number,
-  archetypes: Archetype[], key: BuildingKey, level: WorkLevel, workers: number,
+  archetypes: Archetype[], key: BuildingKey | FixedWork, level: WorkLevel, workers: number,
 ) {
   const snap = await loadProductionSnapshot(client, bodyId, nowMs);
   if (!snap) throw new CommandError('not_found', notices.planetNotFound);
@@ -1272,7 +1281,7 @@ async function quoteConstruction(
   const day = GAME_DAY_SECONDS * 1000 / Math.max(timeScale, 1e-9);
   const signed = { key, level, dayMs: day, industry: terms.industry, engineer: terms.engineer };
   const { totalMs } = constructionPace(level, terms, workers, day, key);
-  return { totalMs, signed, available: available - workers };
+  return { totalMs, signed, workers, available: available - workers };
 }
 
 /** The plots that the artificial land of this world offers now. */
@@ -1388,7 +1397,7 @@ export async function retoolBuilding(
   bodyId: string,
   buildingId: string,
   recipe: string,
-  opts: { nowMs?: number; timeScale?: number; line?: number } = {},
+  opts: { nowMs?: number; timeScale?: number; line?: number; workers?: number } = {},
 ): Promise<{ instant: boolean; completesAt: Date | null }> {
   const timeScale = Math.max(opts.timeScale ?? config.TIME_SCALE, 1e-9);
   return orderTransaction(pool, async (client) => {
@@ -1419,19 +1428,21 @@ export async function retoolBuilding(
         notices.waitUntilBuildingActiveRetooling,
       );
     }
-    // Chemin instantané : gouvernance TOUTE Industrialist, fenêtre libre.
+    // Chemin instantané : gouvernance TOUTE Industrialist, fenêtre libre. Il
+    // n'a pas de chantier, donc pas d'équipe.
     const refit = async () => {
       const archetypes = await governingArchetypes(client, bodyId, playerId);
-      const { instantRetool, industrialDuration } = governancePrivileges(archetypes);
+      const { instantRetool } = governancePrivileges(archetypes);
       if (instantRetool) {
         const { rows: marks } = await client.query(
           "SELECT config FROM buildings WHERE body_id = $1 AND config ? 'lastInstantRetoolMs'", [bodyId]);
         if (worldRetoolMs(planet.config, marks, timeScale, nowMs) <= nowMs) {
           await keepRetoolMark(client, bodyId, nowMs);
-          return 0;
+          return null;
         }
       }
-      return (RETOOL_HOURS * industrialDuration * 3_600_000) / timeScale;
+      return quoteConstruction(client, playerId, bodyId, nowMs, timeScale, archetypes,
+        'retool', b.level, opts.workers ?? 0);
     };
     if (b.key === FARM_KEY) {
       const fitted = await fitFarmLine(client, b, opts.line ?? 0, recipe, nowMs, refit);
@@ -1455,14 +1466,14 @@ export async function retoolBuilding(
       });
     }
 
-    const refitMs = await refit();
-    if (!refitMs) {
+    const crew = await refit();
+    if (!crew) {
       await client.query('UPDATE buildings SET recipe = $2 WHERE id = $1', [buildingId, recipe]);
       await recomputePlanetRates(client, bodyId, nowMs);
       return { instant: true, completesAt: null };
     }
 
-    const completesAt = new Date(nowMs + refitMs);
+    const completesAt = new Date(nowMs + crew.totalMs);
     await client.query(
       `UPDATE buildings
          SET status = 'retooling', recipe = $2, completes_at = $3,
@@ -1471,7 +1482,8 @@ export async function retoolBuilding(
       [buildingId, recipe, completesAt, completesAt.getTime() - nowMs],
     );
     await createWorkOrder(client, {
-      bodyId, hostId: buildingId, kind: 'retool', totalMs: completesAt.getTime() - nowMs, cost: {}, nowMs,
+      bodyId, hostId: buildingId, kind: 'retool', totalMs: crew.totalMs, cost: {}, nowMs,
+      signed: crew.signed, workers: crew.workers,
       payload: { bodyId, buildingId, previous: b.recipe, recipe, site: b.key },
     });
     return { instant: false, completesAt };
@@ -1698,7 +1710,7 @@ export async function creditBundle(
  * ours, and delivery alone releases its deposit. */
 export async function restructureMine(
   pool: pg.Pool, playerId: string, bodyId: string, buildingId: string,
-  opts: { nowMs?: number; timeScale?: number } = {},
+  opts: { nowMs?: number; timeScale?: number; workers?: number } = {},
 ): Promise<{ completesAt: Date | null }> {
   return orderTransaction(pool, async client => {
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
@@ -1715,10 +1727,9 @@ export async function restructureMine(
     }, !!(planet.config as { artificial?: boolean } | null)?.artificial, site.taken);
     if (reason) throw new CommandError(reason === 'genericMineTaken' ? 'max_instances' : 'not_available', notices[reason]);
 
-    const government = await governingArchetypes(client, bodyId, playerId);
-    const hours = GENERIC_MINE.hours * governancePrivileges(government).industrialDuration *
-      (1 - await postedRoll(client, 'engineer', bodyId, playerId));
-    const totalMs = Math.max(1, Math.round(hours * 3_600_000 / Math.max(opts.timeScale ?? config.TIME_SCALE, 1e-9)));
+    const { totalMs, signed, workers } = await quoteConstruction(client, playerId, bodyId, nowMs,
+      opts.timeScale ?? config.TIME_SCALE, await governingArchetypes(client, bodyId, playerId),
+      'generic', GENERIC_MINE.level, opts.workers ?? 0);
     try {
       await client.query(
         `UPDATE buildings SET status='constructing', completes_at=NULL, condition_revision=condition_revision+1,
@@ -1730,7 +1741,7 @@ export async function restructureMine(
       throw error;
     }
     await startWork(client, { bodyId, buildingId, kind: 'generic', climate: planet.climate,
-      cost: GENERIC_MINE.cost, totalMs, nowMs });
+      cost: GENERIC_MINE.cost, totalMs, nowMs, signed, workers });
     await recomputePlanetRates(client, bodyId, nowMs);
     return { completesAt: await endOfWorks(client, buildingId) };
   }, worlds.pending);

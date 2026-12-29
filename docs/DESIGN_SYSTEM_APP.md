@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/MANUAL_PLAN.md §10.176 -->
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §6.9 bis | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 -->
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
@@ -3624,3 +3625,26 @@ key. One line with the DNA icon takes its place: « The DNA of this world limits
 this building to level 1. » On a farm it adds « A farm of a higher level would
 make more foods. » At level 3 the key keeps « Max level ». The artificial land
 takes its limit from the size and climate of its world, and keeps its own words.
+
+### 14.198 A crew on a retool (O5.46)
+
+> @spec docs/BACKLOG.md#O5-46 | docs/DAT.md §14.194 | docs/MANUAL_PLAN.md §10.176
+
+A retool and the conversion to a generic mine show the block of a
+construction (§14.158, §14.191), with no style of their own.
+
+- **Review.** The crew block holds the normal time, each saving, the result and
+  the slider with its mark and « Best crew » key. It replaces the line of
+  duration: the time is written once. One short sentence says that the savings
+  follow one another, then comes the date of the next instant change when there
+  is one, then « What could shorten the works ». The confirmation key names the
+  new product only.
+- **Instant change.** The review says « At once » and shows no crew.
+- **Running work.** The account of the order carries the same slider under its
+  keys, in the building panel and in the card opened from the works list, with
+  the time left at the drafted crew. A work without a price says « Work already
+  done stays. »
+- **One countdown.** The account of the order counts down. A farm line in refit
+  keeps its state and no second countdown while the panel shows that order.
+- The review no longer says that a retool cannot be cancelled: the key to
+  abandon it stands beside the work.

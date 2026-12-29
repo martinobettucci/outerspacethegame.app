@@ -479,7 +479,7 @@ export const settlements = {
   ),
   /** @spec docs/BACKLOG.md#O5-28 */
   worksSuspended: pair('Resume these works before sending workers.', 'Reprenez les travaux avant d’envoyer des ouvriers.'),
-  constructionOnly: pair('Choose a construction or a level.', 'Choisissez une construction ou une montée de niveau.'),
+  constructionOnly: pair('Choose a construction, a level or a retool.', 'Choisissez une construction, une montée de niveau ou un réoutillage.'),
   worksNotFound: pair('These works no longer exist here.', 'Ces travaux n’existent plus ici.'),
   worksAlreadyFinished: pair('These works are finished.', 'Ces travaux sont terminés.'),
   demolitionAlreadyProgress: pair('Demolition is already in progress.', 'La démolition est déjà en cours.'),

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -13,7 +14,9 @@
  * Every order of the colony screen that spends goods or cannot be undone.
  * The screen records what was asked; only the key of the review sends it.
  */
-import { forecastOrder, workshopLine } from '../unlock/worksForecast';
+import { forecastOrder, forecastRetool, workshopLine } from '../unlock/worksForecast';
+import { CrewDial, PaceHints, crewLimit, useCrewDraft } from '../components/ConstructionPace';
+import { crewWords } from '../i18n/construction';
 import { orderWords } from '../i18n/orderWorks';
 import { characterName, postWords } from '../i18n/buildingPosts';
 import { Coins, Clock } from 'lucide-react';
@@ -21,9 +24,9 @@ import {
   ARTIFICIAL_LAND, isArtificialPlot, landUpkeep,
   COLONIZER_ITEM_KEY, DEMOLISH_HOURS, disassemblyRefund,
   GEAR, governancePrivileges, HULLS, placedFigures, recipeEngine, refusals,
-  resolveCost, RETOOL_HOURS, SHIP_BUILD_HOURS, shipBuildCost, gateBuildHours, STARGATE_COST,
+  resolveCost, SHIP_BUILD_HOURS, shipBuildCost, gateBuildHours, STARGATE_COST,
   STARGATE_SPLIT_COST, type BuildingKey, type CostBundle, type EngineType, type HullCategory, type HullSize,
-  type ResourceId,
+  type ResourceId, type WorkLevel,
 } from '@atg/shared';
 import { api, type PlanetDetail } from '../api';
 import { accountLabels, workMass } from '../i18n/accountLabels';
@@ -116,10 +119,11 @@ function RefundTable({ paid, paidTitle, back, held, lang, format = workMass }: {
 /** Sends the order of an asked action. Refusals reach the window. */
 async function send(planetId: string, ask: ColonyAsk, workers: number): Promise<ColonyAccepted> {
   switch (ask.kind) {
-    case 'generic': await api.restructureMine(planetId, ask.buildingId); break;
+    case 'generic': await api.restructureMine(planetId, ask.buildingId, workers); break;
     case 'levelUp': await api.levelUp(planetId, ask.buildingId, workers); break;
     case 'build': await api.build(planetId, ask.building, ask.tile, ask.recipe, workers); break;
-    case 'retool': return { ask, instant: (await api.retoolBuilding(planetId, ask.buildingId, ask.recipe, ask.line)).instant };
+    case 'retool': return { ask,
+      instant: (await api.retoolBuilding(planetId, ask.buildingId, ask.recipe, ask.line, workers)).instant };
     case 'demolish': return { ask, refunded: (await api.demolish(planetId, ask.buildingId, ask.holderId)).refunded };
     case 'abandon': return { ask, refunded: (await api.abandonWork(planetId, ask.workId)).returned };
     case 'fabricate': await api.fabricateItem(planetId, ask.itemKey, ask.hostId); break;
@@ -223,14 +227,13 @@ const list = (bundle: Partial<Record<ResourceId, number>>, lang: Language) =>
   Object.entries(bundle).map(([id, t]) => tonnes(t!, lang) + ' ' + resourceName(lang, id as ResourceId)).join(', ');
 
 /** Only this review needs the live clock. Keep it open across a new reading. */
-function RetoolReview({ planet, building, asked, scale, industrial, close, pay }: {
+function RetoolReview({ planet, building, asked, scale, close, pay }: {
   planet: PlanetDetail;
   building: PlanetDetail['buildings'][number];
   asked: Extract<ColonyAsk, { kind: 'retool' }>;
   scale: number;
-  industrial: number;
   close: () => void;
-  pay: () => Promise<void>;
+  pay: (workers: number) => Promise<void>;
 }) {
   const lang = useLanguage();
   const clock = useGameClock();
@@ -240,6 +243,8 @@ function RetoolReview({ planet, building, asked, scale, industrial, close, pay }
   const now = planet.receivedAtMs == null ? clock
     : planet.serverNowMs + Math.max(0, clock - planet.receivedAtMs);
   const instant = next != null && next <= now;
+  const level = building.level as WorkLevel;
+  const [workers, setDraft] = useCrewDraft(0, crewLimit(planet, level));
   const source = !planet.governance?.personalShipParked ? words.governors
     : planet.governance.governors.length ? words.both : words.ship;
   const line = asked.line === undefined ? undefined : building.lines?.[asked.line];
@@ -251,7 +256,7 @@ function RetoolReview({ planet, building, asked, scale, industrial, close, pay }
   const effects = [words.from(label(line ? line.recipe : building.recipe), label(asked.recipe))];
   if (!instant) effects.push(!line ? words.retoolStops : others ? words.lineStops : words.lineStopsAlone, orderWords[lang].noCost);
   return (
-    <SpendReview where={planet.name} close={close} pay={pay}
+    <SpendReview where={planet.name} close={close} pay={() => pay(instant ? 0 : workers)}
       title={words.retool(term(lang, building.key) + ' ' + levelMark(lang, building.level))}
       action={words.retoolTo(engine ? tankLabel(lang, engine) : recipeName(lang, asked.recipe))}
       before={<HappensBlock lines={effects} />}
@@ -261,10 +266,16 @@ function RetoolReview({ planet, building, asked, scale, industrial, close, pay }
           <p role="status">{words.now}</p>
           <p>{words.privilege(source)}</p>
         </ReviewBlock>
-      ) : (
-        <TimeBlock hours={RETOOL_HOURS * industrial} scale={scale}
-          note={next == null ? undefined : words.next(remainingPair(next - now, scale, lang))} />
-      )}
+      ) : <>
+        <ReviewBlock title={spendCopy[lang].time} icon={<Clock size={15} aria-hidden />} wide>
+          <CrewDial world={planet} lang={lang} level={level} scale={scale} workers={workers}
+            pace={forecastRetool(planet, level, workers)} onChange={setDraft} />
+          <p className="unlock-final">{crewWords[lang].savings}</p>
+          {next != null && <p>{words.next(remainingPair(next - now, scale, lang))}</p>}
+        </ReviewBlock>
+        <PaceHints world={planet} building="retool" lang={lang} level={level} workers={workers}
+          terms={planet.tech.construction} />
+      </>}
     </SpendReview>
   );
 }
@@ -332,7 +343,7 @@ export function PlanetSpends({ planet, asked, scale, close, accepted }: {
     }
     case 'retool':
       return building ? <RetoolReview planet={planet} building={building} asked={asked}
-        scale={scale} industrial={industrial} close={close} pay={pay} /> : null;
+        scale={scale} close={close} pay={pay} /> : null;
     case 'demolish': {
       if (!building) return null;
       const account = building.demolition ?? { paid: {}, returns: {} };

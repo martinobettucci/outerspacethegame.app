@@ -50,6 +50,7 @@
 
 ## [Non publié]
 
+- Des adultes libres raccourcissent un changement d’outillage et la transformation d’une mine, avec le même curseur qu’un chantier, avant de confirmer ou pendant les travaux (O5.46).
 - L’équipe d’une construction, d’une amélioration ou d’un chantier en cours se règle avec le même curseur que celle des bâtiments, avec le repère de l’équipe complète.
 - Un bâtiment que l’ADN de son monde empêche de monter plus haut le dit dans son panneau. Une ferme ajoute qu’un niveau supérieur ferait plus de nourritures.
 - À la table d’échange, les deux offres et votre accord restent en vue pendant que vous choisissez vos biens, rangés par vaisseau sur toute la largeur.

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/BALANCE_LOG.md Rounds 62, 84 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§29–30 | docs/DAT.md §14.166 | docs/BALANCE_LOG.md Rounds 80–82 -->
@@ -3639,3 +3640,38 @@ result because the curve is nonlinear. With nobody, no edge is due.
 | 800 | 23.33 | 28.33 | 36.58 | 73.15 | 60.31 |
 | 1,000 | 29.17 | 35.42 | 45.72 | 91.44 | 75.38 |
 | 1,200 | 35.00 | 42.50 | 54.87 | 109.73 | 90.46 |
+
+## Round 89. A crew on a retool (O5.46) [TUNE]
+
+Question: with a crew, how often can a plant change its product, and does it
+make a level 3 mine or a farm too flexible? Durations from
+`constructionPace`, full crew unless said, 40 t/day for a level 3 mine.
+
+| Case | Retool, h | Changes a day | Mine output lost per change, t | Conversion, h |
+|---|---:|---:|---:|---:|
+| Nobody | 24.0 | 1.0 | 40.0 | 72.0 |
+| Half crew | 19.2 | 1.25 | 32.0 | 57.6 |
+| Full crew | 16.8 | 1.4 | 28.0 | 50.4 |
+| + engineers by trade | 15.1 | 1.6 | 25.2 | 45.4 |
+| + Prefabrication III | 12.9 | 1.9 | 21.4 | 38.6 |
+| + best engineer character | 9.0 | 2.7 | 15.0 | 27.0 |
+| One industrialist, nobody | 18.0 | 1.3 | 30.0 | 54.0 |
+| Three industrialists, everything | 6.0 (floor) | 4.0 | 10.0 | 18.0 |
+
+**No loop.** A retool takes no good and creates none, so there is nothing to
+refund, and abandoning it gives back the old recipe only. Changing back and
+forth always loses the production of each stop: at the floor, one change a day
+still costs a level 3 mine a quarter of its day. The instant change of a
+government of industrialists, once a day and without loss, stays much
+stronger. A mine keeps one deposit at a time; two mines or a generic mine
+still do better than one that alternates.
+
+**Farm.** A line in refit is out of service and the other lines take its
+batches, so a farm of level 2 loses one food for the duration, not its
+output. That was true at 24 h. A crew shortens the gap.
+
+**Watched.** A retool has no price, so its crew never waits and counts as
+employed. A farm with a second line keeps its staff while a line refits: up to
+the full crew of its level can be held this way, at the cost of a new order
+several times a game day and of a food at each. Every other retool stops a
+building whose own staff is larger than the crew. No value changes.

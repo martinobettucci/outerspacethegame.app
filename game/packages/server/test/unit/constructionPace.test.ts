@@ -1,15 +1,16 @@
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @verifies docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 */
+/** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/SCHEMA.md §170 */
 import type pg from 'pg';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { constructionComplete } from '../../src/sim/handlers.js';
 import * as rebase from '../../src/sim/rebase.js';
 import * as works from '../../src/services/works.js';
-import { worksStart } from '../../src/services/planets.js';
+import { checkCrew, worksStart } from '../../src/services/planets.js';
 import { constructionPace, newWork, PREFABRICATION, usedGrams, workClock, workPerDay } from '@atg/shared';
 import { config } from '../../src/config.js';
-import { bringWorks, dayMs, paceSites, serveSites, worksReadings, type SiteWork } from '../../src/services/works.js';
+import { bringWorks, dayMs, paceSites, serveSites, worksReadings, workRow, type SiteWork } from '../../src/services/works.js';
 
 const deployed = config.TIME_SCALE;
 afterEach(() => { config.TIME_SCALE = deployed; vi.restoreAllMocks(); });
@@ -125,5 +126,85 @@ describe.each([1, 3600])('world account at ×%i', speed => {
     const [done] = bringWorks([{ ...now!, turnAtMs: at + left }], { ore: line }, stock, {}, at + left + 123);
     expect(stock.ore).toBeCloseTo(0, 9);
     expect(usedGrams(done!)).toEqual(start.price);
+  });
+});
+
+/** A retool is an order: its row has no building and its own reading key. */
+const retool = (id: string, workers: number, level: 1 | 2 | 3 = 1, learned: string[] = []): SiteWork => ({
+  ...newWork({}, dayMs(), id), buildingId: id, kind: 'retool', learned,
+  order: { kind: 'retool', bodyId: 'home', hostId: 'farm', cargo: false, payload: { line: id } },
+  asOfMs: 0, turnAtMs: null, wasRunning: true, startedAtMs: 0, toldAtMs: null, endsAtMs: dayMs(),
+  workers, requestedWorkers: workers, signed: { ...plain, key: 'retool', level, dayMs: dayMs() },
+});
+const row = (kind: string, terms: unknown, extra: Record<string, unknown> = {}) => ({
+  id: 'w', kind, building_id: kind === 'retool' ? null : 'site', body_id: 'home', host_id: 'site', payload: {},
+  price: {}, prepaid: false, total_ms: String(dayMs()), done_ms: '0', state: 'running', waiting_for: [],
+  as_of: new Date(0), turn_at: null, started_at: new Date(0), told_at: null, due_at: null, completes_at: null,
+  terms, workers: 0, requested_workers: 0, learned: [], ...extra,
+});
+
+describe.each([1, 3600])('a retool takes a crew, O5.46, at ×%i', speed => {
+  it('reads the crew of a retool and of a generic mine only when their terms were written', () => {
+    config.TIME_SCALE = speed;
+    for (const [kind, key, level] of [['retool', 'retool', 2], ['generic', 'generic', 3]] as const) {
+      const terms = { ...plain, key, level, dayMs: dayMs() };
+      expect(workRow(row(kind, terms, { workers: 5, requested_workers: 7 })))
+        .toMatchObject({ workers: 5, requestedWorkers: 7, signed: terms });
+      expect(workRow(row(kind, null)).signed).toBeUndefined();
+    }
+  });
+
+  it('shortens each farm line with its own crew, the oldest served first', () => {
+    config.TIME_SCALE = speed;
+    const [a, b] = paceSites([retool('water', 20), retool('algae', 20)], adults) as SiteWork[];
+    expect([a!.workers, b!.workers]).toEqual([20, 10]);
+    expect(a!.totalMs).toBe(Math.round(dayMs() * 0.7));
+    expect(b!.totalMs).toBe(constructionPace(1, { ...plain, trade: 0, rank: 0 }, 10, dayMs(), 'retool').totalMs);
+    expect(a!.noCrewMs).toBe(dayMs());
+    const read = worksReadings(serve([a!, b!]), {}, 0);
+    expect(read.get('water')).toMatchObject({ workers: 20, level: 1, state: 'running' });
+    expect(read.get('algae')!.terms).toMatchObject({ industry: 1, rank: 0 });
+  });
+
+  it('gives a generic mine its 72 hours and the crew of level 3', () => {
+    config.TIME_SCALE = speed;
+    const mine: SiteWork = { ...site('mine', 100), kind: 'generic', ...newWork({ ore: 8 }, 3 * dayMs(), 'mine'),
+      signed: { ...plain, key: 'generic', level: 3, dayMs: dayMs() } };
+    const [paced] = paceSites([mine], { ...adults, available: 100 }) as SiteWork[];
+    expect(paced!.totalMs).toBe(Math.round(3 * dayMs() * 0.7));
+    expect(paced!.noCrewMs).toBe(3 * dayMs());
+  });
+
+  it('keeps the date of a running retool until a crew or a new study counts', () => {
+    config.TIME_SCALE = speed;
+    const old = retool('water', 0, 1, PREFABRICATION.slice(0, 2));
+    old.signed = { ...old.signed!, industry: 0.6, agreed: true, studied: 2 };
+    old.totalMs = Math.round(dayMs() * 0.6);
+    const [same] = paceSites([old], adults) as SiteWork[];
+    expect(same!.totalMs).toBe(old.totalMs);
+    expect(same!.terms).toMatchObject({ agreed: true, rank: 0 });
+    const [studied] = paceSites([{ ...old, learned: [...PREFABRICATION] }], adults) as SiteWork[];
+    expect(studied!.totalMs).toBe(Math.round(dayMs() * 0.6 * 0.95));
+  });
+
+  it('frees the crew of a suspended or finished retool', () => {
+    config.TIME_SCALE = speed;
+    const paused: SiteWork = { ...retool('a', 20), workers: 0, state: 'suspended' };
+    const done: SiteWork = { ...retool('b', 20), doneMs: dayMs() };
+    const [held, over, next] = paceSites([paused, done, retool('c', 20)], { ...adults, available: 20 }) as SiteWork[];
+    expect([held!.workers, held!.requestedWorkers]).toEqual([0, 20]);
+    expect([over!.workers, over!.requestedWorkers]).toEqual([0, 0]);
+    expect(next!.workers).toBe(20);
+  });
+});
+
+describe('the crew a world can give', () => {
+  it('refuses more than the free adults or than a full crew, a part of a person and a negative number', () => {
+    for (const [wanted, spare, max] of [[21, 90, 20], [1, 0, 0], [6, 5, 5], [2.5, 90, 20], [-1, 90, 20]] as const) {
+      expect(() => checkCrew(1, wanted, spare)).toThrow(expect.objectContaining({
+        code: 'workforce_invalid', refusal: expect.objectContaining({ args: [max] }) }));
+    }
+    expect(() => checkCrew(1, 20, 20)).not.toThrow();
+    expect(() => checkCrew(3, 0, 0)).not.toThrow();
   });
 });
