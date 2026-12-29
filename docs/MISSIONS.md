@@ -28,8 +28,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-building-notes-u/MISSION.md` | `oc-building-notes` (O1.106, la seule limite utile de chaque bâtiment, sans chiffre répété) | livrée le 28/12 à 23 h 02, à intégrer avec la table des bâtiments (O1.106) |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/debris-rules-u/MISSION.md` | `debris-rules` (O4.26, débris qui durent et gênent sans punir ; ronde d’équilibrage d’abord), base c86a1a6b | livrée, à intégrer |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/stock-uses-u/MISSION.md` | `stock-uses` (O1.112, où dépenser un stock) ; pas de gratuit : chemins vers tous les panneaux, base 4cdf1a82 | lancée le 29/12 à 2 h 18, prévue 45 min |
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/retool-crew-u/MISSION.md` | `retool-crew` (O5.46, équipe et ingénieurs au rééquipement) ; pas de gratuit : serveur, migration et écran ensemble, base 39f0ee27 | lancée le 29/12 à 2 h 08, prévue 45 min |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-room-line-u/MISSION.md` | `oc-room-line` (O1.106, retirer la phrase des bâtiments sans salle), base 8eb7c3af | lancée le 29/12 à 02:45 |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/retool-crew-u/MISSION.md` | `retool-crew` (O5.46, équipe et ingénieurs au rééquipement) ; pas de gratuit : serveur, migration et écran ensemble, base 39f0ee27 | livrée le 29/12 à 02:52, en intégration |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -323,6 +322,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 29/12 | `clear-table` (O3.16, O1.107) | Sonnet 5.6 | forfait | ≈ 60 min | forfait | retouchée |
 | 29/12 | `meeting-attack` (O3.17) | Opus 5.6 | forfait | 46 min | forfait | retouchée |
 | 29/12 | `forged-recycle` (O5.44) | Sonnet 5.6 | forfait | 55 min | forfait | retouchée |
+| 29/12 | `oc-room-line` (O1.106) | Gemini 3.5 Flash Lite | gratuit | 4 min | 0 $ | acceptée |
 
 ## Preuves du coordinateur
 
