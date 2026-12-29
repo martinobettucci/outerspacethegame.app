@@ -277,8 +277,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await picture('26-its-row');
 
       // 9. Nobody serves: dark, still, silent and empty.
-      const shift = await openBlock(panel, 'shift', pressLine);
-      const hands = shift.locator('.production-workforce input'), apply = button(shift, say('Apply', 'Appliquer'));
+      const make = await openBlock(panel, 'make', pressLine);
+      const hands = make.locator('.production-workforce input'), apply = button(make, say('Apply', 'Appliquer'));
       await wheelTo(hands);
       await press(hands);
       await page.keyboard.press('Control+a');
