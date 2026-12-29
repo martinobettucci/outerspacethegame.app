@@ -4629,3 +4629,9 @@ While a hail to a captain awaits their reply, every place that offers a hail to 
 - The reading that feeds each place says whether a hail awaits. Where the screen does not name the captain, it says so only for the object that was hailed: the text must not reveal that two unnamed objects have the same owner.
 - If the state changes between the reading and the press, the server still refuses and the text takes the place of the button.
 - The text is announced once to a screen reader, and the focus stays on it when it replaces the pressed button.
+
+### 14.215 A small world needs no governor (O1.120)
+
+<!-- @spec docs/BACKLOG.md#O1-120 | docs/GAME_BOOK.md §11 | docs/MANUAL_PLAN.md §10.193 -->
+
+On a small world the Governance block shows one sentence, « A small world needs no governor », in the neutral tone. It has no seat count and no factor, since neither ever changes there. When the personal ship is landed, a second line says that the voice of its captain counts while it stays, not that « all required posts » are covered. Medium and large worlds keep their count and their factor.

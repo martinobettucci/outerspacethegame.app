@@ -1706,3 +1706,9 @@ In the passage on trades, both languages, read from `@atg/shared`: a class lasts
 <!-- @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 -->
 
 In the passage on hails, both languages, one sentence: a captain is hailed once at a time, and the button returns after their reply. Not added if the passage already says it.
+
+### 10.193 A small world and its captain (O1.120)
+
+<!-- @spec docs/BACKLOG.md#O1-120 | docs/DESIGN_SYSTEM_APP.md §14.215 -->
+
+The chapter on governance already says that a small world has no seat. Add, if missing, that the landed personal ship still brings the voice of its captain there.

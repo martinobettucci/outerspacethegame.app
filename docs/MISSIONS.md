@@ -31,7 +31,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/clinic-room-u/MISSION.md` | `clinic-room` (O1.59, quatorzième salle : la clinique) ; 3D et composition, donc Opus ; base : la branche avec fonderie et extracteur | en attente du renouvellement de 22 h 20 |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/training-words-u/MISSION.md` | `training-words` (O2.56, le panneau de formation montre une classe d’un jour) ; écran : gratuits fermés ou faibles en code | en cours, départ le 30/12 à 0 h 15 |
 | `scripts/opencode-sandbox`, Gemini, gratuit | `.tmp/claude/ds-gate-facts-u/MISSION.md` | `ds-gate-facts` (O1.59, lecture : siège de faction et chantier de portes) ; refusée par DeepSeek à 0 h 18 | prête, après `gm-civic-facts`, Gemini rouvre à 9 h |
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/hail-wait-u/MISSION.md` | `hail-wait` (O1.119, un appel en attente remplace son bouton) ; quatre écrans et le serveur : gratuits fermés ou faibles en code | prête, part à la première place libre |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/hail-wait-u/MISSION.md` | `hail-wait` (O1.119, un appel en attente remplace son bouton ; O1.120, un petit monde dit qu’il n’a pas besoin de gouverneur) ; quatre écrans et le serveur : gratuits fermés ou faibles en code | prête, part à la première place libre |
+| `scripts/opencode-sandbox`, Qwen 3.6, gratuit | `.tmp/claude/qw-terra-facts-u/MISSION.md` | `qw-terra-facts` (O1.59, lecture : terraformeur et chantier de planètes artificielles avant leurs intérieurs) ; relevé de lignes, à vérifier dans la source | en cours, départ le 30/12 à 0 h 32, 40 min prévues |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
