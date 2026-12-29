@@ -26,7 +26,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 1 | `waterworks` | Water plant | O1.59 | served, played and filmed in both languages on three screens, dark and silent when nothing is made; listening and full campaign open |
 | 2 | `spaceport` | Spaceport | O1.59 | served with all room recordings, listening and full campaign open |
 | 3 | `warehouse` | Warehouse | O1.59 | served with all room recordings, listening and full campaign open |
-| 4 | `residential` | Residential: homes and shared floors, by age group | O1.59 | served, volumes checked by day and by night at the three levels; played visit, film, listening and full campaign open |
+| 4 | `residential` | Residential: homes and shared floors, by age group | O1.59 | served, volumes checked by day and by night at the three levels; played in both languages, wide, small and phone, filmed with its sound (2026-12-29); listening by the owner and full campaign open |
 | 5 | `farm` | Farm | O1.59 | next |
 | 6 | `mine` | Mine: five looks: ore, dry extraction, and the wells of hydrogen, oxygen and deuterium | O1.59 | to do |
 | 7 | `smelter` | Smelter | O1.59 | to do |
