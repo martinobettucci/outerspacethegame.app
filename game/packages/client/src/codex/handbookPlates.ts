@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/MANUAL_PLAN.md §10.167 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/MANUAL_PLAN.md §10.165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
@@ -328,9 +329,9 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
       body: 'Open communications, manage relations with other governors and check agreements.',
       terms: [
         'diplomacy',
-        'meeting',
-        'deep space',
+        'deep space meeting',
         'table of exchange',
+        'attack',
         'treaties',
         'alliances',
         'negotiation',
@@ -344,9 +345,9 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
       body: 'Contactez les autres gouverneurs et consultez les relations diplomatiques et les accords en vigueur.',
       terms: [
         'diplomatie',
-        'rendez-vous',
-        'espace libre',
+        'rendez-vous en espace libre',
         'table des échanges',
+        'attaque',
         'traités',
         'alliances',
         'négociation',

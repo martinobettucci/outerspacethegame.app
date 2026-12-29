@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 -->
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
@@ -1762,6 +1763,7 @@ migration is added.
 The chart keeps one instrument per selected hull or world. `carryScope` in `scenes/three/telescope.ts` moves its mesh at each frame, from the same interpolated position as the hull. A new reading of the fleet does not rebuild it. The backup chart uses the same object.
 
 When the graphics context is lost, the dead canvas is hidden with priority over the inline style of the 3D library. Its place goes to the backup chart.
+
 ## 14.86 — Ports that wear hulls, and the order of locks
 
 O4.20, DESIGN_GUIDE §8.7. When a port is rebased, a damaged docked hull gets
@@ -3546,6 +3548,7 @@ For an active farm with output on several lines, take the site speed times the s
 The finished model packs bearings into the same finish batches as their supports. The inspection uses its own supports, local bearings and orientation for each process (§14.175). Its close parts carry the same names for a hit on posed triangles and a keyboard choice. The survey omits working light and moving product. The proof uses real vertices, complete swept bounds and timed interlocks, including deliberate faults. Measure a forty-site mix with its existing service effects, in addition to the water reference. The service and played checks belong with the campaign.
 
 `productionCheck.ts` sweeps the vertices of each solid, with internal arc extrema for a turn. Split the tracks at the union of their stops over the common period. Compare the faces of moving bounds directly over a shared eased leg. On different legs subdivide until there is a separating bound or reject the interval. Use full sweeps across independently braked foods. `productionContacts.ts` checks the support and timing of linked parts, including the continuous seating of the load on its carrier. The trajectory check separately follows the rendered corners on the two pads and checks their neighbours and piers. Keep the cases with deliberate faults.
+
 ## 14.167. A mobile world's upper decks (O1.70)
 
 `GET /fleet` is the authority for entry and continued use. Resolve the requested id against the latest successful roster of this session. Require a combat L with a Crusader record, outside custody. Never substitute the next ship, a remembered selection, a public beacon or a contact. The account boundary unmounts the station. A survey failure leaves an empty sky behind the private ship. A network delay keeps the last confirmed reading with a warning. A refusal of access clears the private instruments, including the contents of the hidden panel, and waits for a new authorised reading. A missing first reading always offers an exit. Drop the whole view, any outstanding confirmation and its scene on loss. Report destruction only from a matching own loss in a combat receipt or an explicit break-up in a debris receipt carrying this hull’s id. A reported impact alone proves no loss. Keep the last confirmed loss seen in Defence until the fleet answers, even if the mailbox is unavailable. Report capture only from a completed boarding with the operation id witnessed on this hull. On an accelerated clock shorten the Defence polling interval to see the boarding before it completes, down to the normal battle cadence. In the absence of such evidence say that command has ended. No lookup of a foreign ship, no match by name.
@@ -3578,6 +3581,7 @@ The lazy scene uses the existing renderer, picture, bearing camera, sky, celesti
 The geometric check uses the room kit's solids and the measured envelopes of all fitted loads. It tests pairs outside the same rigid assembly, with 3 mm tolerance, including the moving limbs, heads and gun carriages. A barrel slides in its own trunnion. Run each line to the last incomplete step and through one full round of the walk, including a recorded recoil. At 30 updates per second, check ten poses per second. A second check deliberately puts a hoist into the paid blank and must find the contact.
 
 The wide and phone comparisons use 120 updates after 25 warm-up frames. Keep the estimates of the loaded view under the 330 calls and 740,972 triangles of the finished level-one colony. The CPU update alone has to fit within 22.8 ms, the frame time of the finished level-two colony. This excludes the time of drawing on a card. The played visits record actual maxima for draw calls and triangles, with the mean CPU time spent updating, at hover and in flight.
+
 ## 14.164 — All the orders on one store (O5.29)
 
 **Inventory.** Every row below uses §14.143. The price is fixed at the order, in real goods of the local climate. Only progress takes grams. Shortage keeps the work and automatically resumes it when the goods return. The owner can suspend it indefinitely, resume it or abandon it for half of the grams already used, rounded down, once. Suspension keeps its place by age when resumed, gives up its turn meanwhile and survives a change of title. World orders go to the new ruler, ship orders stay with their ship. Loss ends unfinished work without a refund. The last column gives the exact subject lost or any exception.
@@ -4540,6 +4544,59 @@ once, even when a head stays down. Each other source follows its own joint
 on Machines. The three hand tools use the room microphone of §14.181.
 The ambience of the artificial land reads `machine/platform`, apart from
 the orbital deck.
+
+## 14.189 — Attack at a meeting (O3.17)
+
+EXCHANGE §13.3 is the rule, COMBAT §31 the battle, SCHEMA §166 the storage.
+`services/meetingAttack.ts` reads and executes, `services/meetingBerths.ts`
+marks the berths. There is no second combat engine: the service calls
+`openBattle`, `joinAll` and `observers` of `combatOrders.ts`, and
+`closeMeeting` for the return of the commanders and of the waiting ships.
+
+**Request.** `GET /channels/:id/meetings/attack` gives the private reading:
+own ships, count opposite, end of a shield or of an alliance, and `review`.
+`POST /channels/:id/meetings` takes `{kind:'attack', id, revision, review}`.
+A captain outside the channel gets the refusal of the channel. Every refusal
+of the attack comes from the reading, so the screen has it before any key.
+
+**Signature.** A digest of the meeting, its revision, the attacker, the two
+consequences, the attacker's ships with their arms and berths, the berths
+opposite and the last exchange. A ship opposite without a berth joins the
+battle, and neither the reading nor a refusal reveals it.
+
+**Locks.** Timeline, two captains by id, meeting, worlds and hulls by id,
+table, then the battle. This is the order of §14.186, so an exchange and an
+attack never wait for each other in a circle. The hulls are read once to be
+locked and once more under the lock; only the second reading is compared with
+the signature. The transaction voids the table, closes the meeting, opens the
+battle, ends the shield and the alliance and writes the reports and the
+message. A restart finds all of it or nothing, and the ordinary event of the
+next round goes on with the battle.
+
+**Berths.** `takeBerths` marks the docked ships at the opening of the window
+and at each later arrival. The trigger `leave_berth` clears the mark when the
+ship moves, follows another ship or changes owner. `fighters`, the chart and
+the probes read the mark before the shield of the account.
+
+**Who knows.** `meetings.battle` and `messages.battle` are read only through
+the channel of the two captains. The report of the captain attacked holds the
+name, that of a third owner whose escort joins holds names of ships. News,
+market, scores, announcements, contacts and junk fields read neither column.
+`meetingAttack.test.ts` asks each of these routes as a third captain.
+
+**Client.** `diplomacy/MeetingAttack.tsx` holds the key, the confirmation,
+the plate and the slip of the conversation. The window polls every 2.5 s. An
+attack read there closes the table and any order begun before it.
+
+**Cost.** Opening a battle takes 61 statements, for 2 ships as for 64 on each
+side, counted by `test/unit/meetingAttack.test.ts` on a simulated database.
+On PostgreSQL the whole request takes 78 statements and 70 ms for 2 ships a
+side, 84 statements and 102 ms for 64 (`meetingAttack.test.ts`, 2026-12-28,
+local machine during a browser campaign).
+
+**Compromises.** The alert of a captain who is away is the battle report and
+the message, as for any attack: the game has no other one. Ships docked before
+migration 166 keep their shield until they dock again, since nobody was warned.
 
 ## 14.190 — A crew never delays a start (O5.42)
 

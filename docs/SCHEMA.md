@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
@@ -1413,6 +1414,26 @@ The end of the meeting deletes its row in the same transaction. `migrations/retu
 removes the table and the structured records. Goods already exchanged stay
 with their new owner. The messages keep their plain text.
 
+### 166 — Attack at a meeting (O3.17)
+
+`166_meeting_attack.sql` adds what no present table could hold.
+
+| Column | Contract |
+|---|---|
+| `meeting_history.kind` | Accepts `attack`, with the attacker as `actor`. Read by the two captains. |
+| `meetings.battle` | Incident of the battle that ended this meeting. No foreign key: the reports outlive the engagement. |
+| `messages.battle` | The same incident on the message of the conversation. The ordinary text stays as a readable fallback. |
+| `ships.berth_exposed` | The ship stands outside the first shield of its account. Set when it docks at a meeting. |
+
+The trigger `leave_berth` clears the mark when the ship leaves the point,
+follows another ship, is no longer idle or stranded, or changes owner. The
+function `probe_hull` and its trigger read the mark, so that a probe sees the
+same protection as the chart. Ships docked before the migration keep their shield.
+
+`migrations/return/166_meeting_attack.sql` restores the former function and
+trigger, removes the columns and keeps each recorded attack as the end of a
+meeting. Battles already open go on. It comes before the returns of 165 and 161.
+
 ### 167 — The recycling order of a workshop (O5.44)
 
 `167_chassis_recycle.sql` adds `bodies.chassis_recycle` `numeric(9,3)`, not
@@ -1420,4 +1441,3 @@ null, default 0, between 0 and 10000: the Forged still to take apart, to the
 inhabitant. `forget_colony_orders()` also sets it to zero when a world changes
 hands. No existing row changes. The return restores the former function and
 drops the column; a waiting order is then lost, and nothing was taken for it.
-

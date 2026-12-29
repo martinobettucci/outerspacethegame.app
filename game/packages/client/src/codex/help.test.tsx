@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
+/** @verifies docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @verifies docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/MANUAL_PLAN.md §10.165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @verifies docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
@@ -17,8 +19,9 @@ import {
   MEETING_LIMIT, MEETING_SHIPS, MEETING_WINDOW_DAYS, MIN_FLIGHT_PC, TABLE_GRACE_MS, TABLE_LINES, VEHICLE_CARGO_CONTAINERS,
 } from '@atg/shared';
 import { tableWords } from '../i18n/exchangeTable';
+import { attackWords } from '../i18n/meetingAttack';
 import { routeValue } from '../i18n/issuedNames';
-import { ANNOUNCEMENT_DAYS, ANNOUNCEMENT_LIMIT, ANNOUNCEMENT_PAGE, EXCHANGE_MIN_T, INSTANT_RETOOL_WINDOW_HOURS, KG_PER_TONNE, PORT_PROVISION_KG, PORT_MARGIN, PORT_MAX_DAYS, PORT_READING_DAYS, PORT_REDUCTION,
+import { COMBAT, ANNOUNCEMENT_DAYS, ANNOUNCEMENT_LIMIT, ANNOUNCEMENT_PAGE, EXCHANGE_MIN_T, INSTANT_RETOOL_WINDOW_HOURS, KG_PER_TONNE, PORT_PROVISION_KG, PORT_MARGIN, PORT_MAX_DAYS, PORT_READING_DAYS, PORT_REDUCTION,
   RETOOL_HOURS, WORK_KEPT_DAYS, type ExchangeBoard } from '@atg/shared';
 import type { View } from '../state';
 import type { Language } from '../i18n/terms';
@@ -101,6 +104,17 @@ describe('each topic leads to one titled part of its chapter', () => {
     expect(plain(chapter('governance', lang))).toContain(fr ? 'longue portée' : 'long sight');
     const hits = searchTopics(CODEX_SECTIONS, fr ? 'rendez-vous' : 'meeting', lang);
     expect(hits.map(hit => hit.id)).toContain('diplomacy');
+  });
+
+  it.each(LANGS)('explains the attack at a meeting with its keys and live numbers · %s', lang => {
+    const t = attackWords[lang], fr = lang === 'fr';
+    const whole = plain(chapter('diplomacy', lang));
+    const page = plain(chapter('diplomacy', lang).split('data-passage="attack"')[1]!.split('<h4')[0]!);
+    for (const word of [t.key, t.confirm, t.battle, String(Math.round(COMBAT.salvageFraction * 100)),
+      fr ? 'commandants' : 'commanders', fr ? 'aborder' : 'board', fr ? 'fuir' : 'escape'])
+      expect(page).toContain(word);
+    expect(whole.split(page)[0]).toContain(fr ? 'protection initiale' : 'initial protection');
+    expect(searchTopics(CODEX_SECTIONS, fr ? 'attaque' : 'attack', lang).map(hit => hit.id)).toContain('diplomacy');
   });
 
   it.each(LANGS)('explains the table with its own keys and rules · %s', lang => {

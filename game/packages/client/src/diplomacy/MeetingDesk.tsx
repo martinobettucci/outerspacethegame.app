@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 import { CalendarDays, ChevronRight, X } from 'lucide-react';
@@ -8,9 +9,11 @@ import { HelpMark } from '../codex/help';
 import { useDialogFocus } from '../components/useDialogFocus';
 import { gameNow, scheduleCalendar } from '../hooks/devClock';
 import { tableWords } from '../i18n/exchangeTable';
+import { attackWords } from '../i18n/meetingAttack';
 import { meetingWords } from '../i18n/meetings';
 import { useLanguage } from '../i18n/session';
 import { useAppState } from '../state';
+import { AttackOrder, AttackPlate, AttackStrip, ShieldStrip } from './MeetingAttack';
 import { MeetingHistory } from './MeetingHistory';
 import { MeetingOrderForm, type Action } from './MeetingOrderForm';
 import { Fix, Presence, Terms, meetingStatus } from './MeetingReadings';
@@ -46,6 +49,9 @@ export function MeetingDesk({ channel, partner, requested }: Desk) {
   const feed = useFeed<MeetingPage>(path, open ? 2500 : 5000, me?.player.id);
   const card = feed.data?.current;
   useEdges(card, feed.retry);
+  // An attack closes the table: its captain reads the plate at once.
+  const struck = card?.attack?.battle;
+  useEffect(() => { if (struck) sit(false); }, [struck]);
   return <>
     <div className="meet-plate">
     <button className="hw-key meet-card" aria-expanded={open} aria-haspopup="dialog"
@@ -54,6 +60,7 @@ export function MeetingDesk({ channel, partner, requested }: Desk) {
       <span>{t.meeting}{card && <> · <strong>{meetingStatus(card, lang)}</strong></>}</span>
       {card && card.phase !== 'ended' && <span><Fix terms={card.terms} /> · {formatWatch(lang, card.terms.date, true)} · {t.limit} {card.terms.limit}</span>}
       {card?.tableCall && <span className="meet-call">{tableWords[lang].call}</span>}
+      {card?.attack && <span className="meet-call">{attackWords[lang].status}</span>}
       <ChevronRight size={18} aria-hidden />
     </button>
     <HelpMark topic="meetings" />
@@ -69,15 +76,21 @@ export function MeetingDesk({ channel, partner, requested }: Desk) {
 type Read = ReturnType<typeof useFeed<MeetingPage>>;
 interface Context { channel: string; sit: () => void; path: string; partner: string; viewer: string; scale: number; close: () => void }
 
+type Step = Action | 'attack';
+
 function version(card?: MeetingCard | null) {
   return [card?.id, card?.revision, card?.phase, card?.passage].join('/');
 }
 
 function MeetingWindow({ data, error, retry, close, sit, channel, path, partner, viewer, scale }: Context & Read) {
   const lang = useLanguage(), t = meetingWords[lang];
-  const [step, set] = useState<{ action: Action; card?: MeetingCard }>();
+  const [chosen, set] = useState<{ action: Step; card?: MeetingCard }>();
   const [sent, setSent] = useState<string>();
   const card = data?.current;
+  // An attack takes the place of any order begun before it.
+  const struck = card?.attack?.battle;
+  const step = struck && chosen?.card?.id === card?.id && chosen?.card?.phase !== 'ended' ? undefined : chosen;
+  const heading = (action: Step) => action === 'attack' ? attackWords[lang].title : t[action];
   const waiting = sent === version(card);
   const together = card?.phase === 'agreed' && card.presence.length === 2;
   const glass = useRef<HTMLDivElement>(null);
@@ -94,6 +107,7 @@ function MeetingWindow({ data, error, retry, close, sit, channel, path, partner,
   useEffect(() => {
     if (sent && !waiting) setSent(undefined);
   }, [sent, waiting]);
+  useEffect(() => { if (struck) set(undefined); }, [struck]);
   useEffect(() => {
     if (glass.current) glass.current.scrollTop = 0;
     if (!step || stale) exit.current?.focus();
@@ -107,7 +121,7 @@ function MeetingWindow({ data, error, retry, close, sit, channel, path, partner,
       <header className="hw-window__header">
         <CalendarDays size={22} aria-hidden />
         <div className="hw-window__name">
-          <h2 id="meet-title">{step ? t[step.action] : t.meeting}</h2>
+          <h2 id="meet-title">{step ? heading(step.action) : t.meeting}</h2>
           <p dir="auto">{partner}</p>
         </div>
         <button ref={exit} type="button" className="hw-key" aria-label={step ? t.back : t.close} onClick={leave}>
@@ -117,13 +131,17 @@ function MeetingWindow({ data, error, retry, close, sit, channel, path, partner,
       <div className="hw-window__glass meet-stack" ref={glass}>
         {error && <p role="alert">{error} <button className="hw-key" type="button" onClick={retry}>{t.retry}</button></p>}
         {stale ? <p role="alert">{t.newTerms}</p> : (!data || waiting) ? (!error && <p role="status">{t.loading}</p>) :
-          step ? <MeetingOrderForm {...step} scale={scale} viewer={viewer} path={path} cancel={cancel} busy={busy}
+          step?.action === 'attack' && step.card ? <AttackOrder card={step.card} viewer={viewer} path={path} cancel={cancel} busy={busy}
+            back={() => set(undefined)} done={() => { setSent(version(card)); set(undefined); retry(); }} /> :
+          step && step.action !== 'attack' ? <MeetingOrderForm {...step} action={step.action} scale={scale} viewer={viewer} path={path} cancel={cancel} busy={busy}
             back={() => set(undefined)} done={() => { setSent(version(card)); set(undefined); retry(); }} /> : <>
             <h3 role="status">{card ? meetingStatus(card, lang) : t.propose}</h3>
-            {(!card || card.phase === 'ended') && <p>{t.intro}</p>}
+            {!card && <p>{t.intro}</p>}
+            {card?.attack && <AttackPlate attack={card.attack} partner={partner} scale={scale} />}
             {card && <>
-              <Terms terms={card.terms} window={card} scale={scale} />
+              {card.phase !== 'ended' && <Terms terms={card.terms} window={card} scale={scale} />}
               <Presence card={card} />
+              {card.unshielded && !card.presence.some(p => p.mine) && <ShieldStrip />}
               {card.tableCall && <p className="meet-warning" role="status">{tableWords[lang].call}</p>}
               {card.home && <p>{t.returnTo} · {card.home}</p>}
               {card.passage === 'away' && <p>{t.atHome}</p>}
@@ -140,6 +158,7 @@ function MeetingWindow({ data, error, retry, close, sit, channel, path, partner,
             </div>
             {card && <TableHistory channel={channel} viewer={viewer} />}
             <MeetingHistory page={data} path={path} partner={partner} viewer={viewer} />
+            {together && <AttackStrip open={() => set({ action: 'attack', card })} />}
           </>}
       </div>
     </div>

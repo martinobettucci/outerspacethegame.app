@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { MeetingCard, MeetingDraft, MeetingOrder, MeetingReview, MeetingRoster } from '@atg/shared';
@@ -9,7 +10,8 @@ import { MeetingChoice } from './MeetingChoice';
 import { PassageReview, Terms } from './MeetingReadings';
 import { explain, requestUpdate, useFeed } from './orders';
 
-export type Action = MeetingOrder['kind'];
+/** The attack signs another reading and has its own confirmation. */
+export type Action = Exclude<MeetingOrder['kind'], 'attack'>;
 interface Props {
   action: Action;
   card?: MeetingCard;

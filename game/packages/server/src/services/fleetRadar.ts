@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/COMBAT.md §15 | docs/DAT.md §14.81 */
@@ -82,21 +83,18 @@ export async function witness(
   when: number,
 ) {
   const scopes = await instruments(c, observer, when);
-  for (const target of targets) {
-    const row = target.row;
-    if (
-      row.owner_id === observer ||
-      !exposed(row) ||
-      contactTier(scopes, hullPoint(row, when)) === undefined
-    )
-      continue;
-    await c.query(
-      `INSERT INTO hostile_sightings(observer_id,attacker_id,observed_ship_id,live_ship_id,incident_id,
-           aggressor,callsign,victim,witnessed_at) VALUES($1,$2,$3,$3,$4,$5,$6,$7,$8)
-           ON CONFLICT(observer_id,incident_id,observed_ship_id,attacker_id) DO NOTHING`,
-      [observer, row.owner_id, target.id, battle, row.display_name, target.name, victim, new Date(when)],
-    );
-  }
+  const seen = targets.filter(({ row }) => row.owner_id !== observer && exposed(row)
+    && contactTier(scopes, hullPoint(row, when)) !== undefined);
+  if (!seen.length) return;
+  await c.query(
+    `INSERT INTO hostile_sightings(observer_id,attacker_id,observed_ship_id,live_ship_id,incident_id,
+         aggressor,callsign,victim,witnessed_at)
+       SELECT $1,s.attacker,s.id,s.id,$2,s.aggressor,s.callsign,$3,$4
+         FROM jsonb_to_recordset($5) AS s(id uuid,attacker uuid,aggressor text,callsign text)
+         ON CONFLICT(observer_id,incident_id,observed_ship_id,attacker_id) DO NOTHING`,
+    [observer, battle, victim, new Date(when), JSON.stringify(seen.map(({ id, name, row }) =>
+      ({ id, attacker: row.owner_id, aggressor: row.display_name, callsign: name })))],
+  );
 }
 
 /** Choose a single owned scanner. The retained echo belongs to the current

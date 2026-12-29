@@ -1,15 +1,17 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import type pg from 'pg';
 import {
   MEETING_HISTORY, meetingBerths, tableHere,
-  type Appointment, type MeetingCard, type MeetingDecision, type MeetingPage, type MeetingPresence,
+  type Appointment, type MeetingCard, type MeetingDecision, type MeetingPage, type MeetingPresence, type MeetingAttack,
   type MeetingRecord, type MeetingTerms, type MeetingVessel,
 } from '@atg/shared';
 import { notices } from '../messages/catalogue.js';
 import { currentClock, gameNow } from '../sim/devClock.js';
 import { contactBlocked } from './comms.js';
 import { lockSovereigns, type Db } from './diplomacyCore.js';
+import { accountShielded } from './meetingBerths.js';
 import { pointCovered, type Clearance } from './meetingFleet.js';
 import { orderTransaction } from './orderTransaction.js';
 import { CommandError } from './planets.js';
@@ -26,6 +28,8 @@ export interface Meeting extends Channel {
   due_at: Date;
   opens_at: Date;
   closes_at: Date;
+  /** Incident of the attack that ended the meeting. */
+  battle: string | null;
 }
 export interface Side {
   meeting_id: string;
@@ -164,6 +168,19 @@ export async function appointments(c: Db, player: string) {
   return { appointments: rows.map(m => appointment(m, player)) };
 }
 
+/** How the last meeting ended, for one of its two captains. */
+async function meetingAttack(c: Db, m: { id: string; battle: string | null }, player: string): Promise<MeetingAttack | undefined> {
+  if (!m.battle) return undefined;
+  const { rows: [r] } = await c.query<{ actor: string; open: boolean; home: Date | null }>(
+    `SELECT h.actor,
+        EXISTS (SELECT FROM combat_participants p JOIN ships s ON s.id=p.ship_id
+                 WHERE p.engagement_id=$2 AND s.owner_id=$3) AS open,
+        (SELECT s.arrives_at FROM ships s WHERE s.meeting_id=$1 AND s.owner_id=$3
+            AND s.hull_category='personal' AND s.status='transit') AS home
+       FROM meeting_history h WHERE h.meeting_id=$1 AND h.kind='attack'`, [m.id, m.battle, player]);
+  return r && { mine: r.actor === player, battle: m.battle, open: r.open, home: r.home && +r.home };
+}
+
 /** The other captain sits at the table and this one does not. */
 function tableCall(sides: Side[], player: string) {
   const wall = currentClock()?.wallMs ?? Date.now();
@@ -185,11 +202,14 @@ export function meetingCard(pool: pg.Pool, player: string, id: string, before?: 
       const sides = await signedSides(c, m.id);
       const mine = sides.find(side => side.player_id === player);
       const dock = await meetingDocking(c, m, now, sides);
+      const attack = await meetingAttack(c, m, player);
       current = {
         ...appointment(m, player), phase: now >= +m.closes_at ? 'ended' : m.phase,
         home: mine?.home_name ?? null, ships: mine?.roster ?? [],
         ...(m.phase === 'agreed' && mine?.passage === 'ready' && mine.clearance && { reviewAgain: true }),
         presence: dock.map(s => privatePresence(s, player)),
+        ...(m.phase === 'agreed' && mine && await accountShielded(c, player, now) && { unshielded: true }),
+        ...(attack && { attack }),
         ...(dock.length === 2 && tableCall(sides, player) && { tableCall: true }),
       };
     }

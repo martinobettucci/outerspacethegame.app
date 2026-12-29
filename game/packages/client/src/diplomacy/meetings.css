@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 .dip-screen .meet-plate {
   display: flex;
@@ -106,6 +107,33 @@
   cursor: pointer;
 }
 :is(.meet-history, .table-history) ol { margin: 10px 0 0; padding: 0; }
+.meet-facts { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.meet-window .meet-facts .hw-block { gap: 2px; }
+.meet-line, .meet-struck { display: flex; gap: 10px; align-items: flex-start; }
+:is(.meet-line, .meet-struck) > svg { flex: none; margin-top: 1px; }
+.meet-line > span, .meet-struck > span { min-width: 0; }
+.meet-window .meet-struck, .meet-slip .meet-struck { color: #ffac8c; }
+.meet-window .meet-attack { border-inline-start: 4px solid #ffac8c; }
+.meet-slip { padding-inline-start: 10px; border-inline-start: 4px solid #ffac8c; }
+.meet-slip .hw-key {
+  justify-self: start;
+  max-width: 100%;
+  background: linear-gradient(168deg, #ffdb9c, #e09b39 54%, #f9b851);
+  color: #261b0c;
+}
+.meet-attack-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px 12px;
+  align-items: center;
+  margin-top: 24px;
+  padding: 12px;
+  border-radius: 5px;
+  background: #051218;
+}
+.meet-attack-strip .ls-help-mark { width: 44px; height: 44px; }
+.meet-window .meet-strike { color: #ffac8c; }
+.meet-window .meet-fire { justify-self: end; background: #982b12; color: #fff; }
 @media (max-width: 760px) {
   .dip-screen .dip-conversation:has(.meet-card) {
     height: auto;
@@ -126,4 +154,7 @@
   .meet-window .hw-window__glass { margin: 0 8px 8px; padding: 10px; }
   .meet-window .hw-block { padding: 10px; }
   .meet-window .meet-cancel { justify-self: stretch; }
+  .meet-attack-strip { grid-template-columns: minmax(0, 1fr) auto; }
+  .meet-attack-strip .meet-strike { grid-column: 1 / -1; }
+  .meet-window .meet-fire { justify-self: stretch; }
 }

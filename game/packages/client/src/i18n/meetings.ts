@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 import { MEETING_SHIPS, MEETING_LIMIT, MIN_FLIGHT_PC, type MeetingDecision } from '@atg/shared';
 import { routeValue } from './issuedNames';
+import { attackWords } from './meetingAttack';
 
 const english = {
   meeting: 'Deep space meeting', appointments: 'Meetings', none: 'No meetings scheduled.',
@@ -17,7 +19,7 @@ const english = {
   offered: 'Waiting for an answer', reply: 'Your answer', agreed: 'Meeting agreed', ended: 'Meeting ended',
   waiting: 'Waiting for supplies', away: 'On passage', docked: 'Your commander has docked',
   together: 'Fleets together', returning: 'Returning home', home: 'Commander home',
-  you: 'You', from: 'Departure world', returnTo: 'Home', present: 'Docked', since: 'Since', until: 'Until',
+  you: 'You', from: 'Departure world', returnTo: 'Home', present: 'Docked',
   history: 'Earlier decisions', older: 'Earlier', newest: 'Latest', date: 'Meeting date',
   point: 'Meeting point', chart: 'Choose the meeting point', pick: 'Tap the chart or move the cross with the arrows and press Enter. You can also type the coordinates.',
   rule: `Choose a point in your own radar, at least ${routeValue(MIN_FLIGHT_PC, 'en')} pc from every body. Borrowed sight does not count.`,
@@ -39,7 +41,7 @@ const english = {
   atHome: 'The commander returns on its own when the meeting ends. You can also turn home now.',
   records: {
     propose: 'Proposal', counter: 'New terms', accept: 'Agreed', decline: 'Declined', withdraw: 'Called off',
-    return: 'Return ordered', expire: 'Time up', end: 'Meeting ended',
+    return: 'Return ordered', expire: 'Time up', end: 'Meeting ended', attack: attackWords.en.record,
   } satisfies Record<MeetingDecision, string>,
 };
 
@@ -58,7 +60,7 @@ const french: typeof english = {
   offered: 'En attente de réponse', reply: 'À vous de répondre', agreed: 'Rendez-vous convenu', ended: 'Rendez-vous terminé',
   waiting: 'En attente de ravitaillement', away: 'En voyage', docked: 'Votre commandant est amarré',
   together: 'Flottes réunies', returning: 'Sur le chemin du retour', home: 'Commandant rentré',
-  you: 'Vous', from: 'Monde de départ', returnTo: 'Retour à', present: 'À quai', since: 'Depuis', until: 'Jusqu’au',
+  you: 'Vous', from: 'Monde de départ', returnTo: 'Retour à', present: 'À quai',
   history: 'Décisions précédentes', older: 'Plus anciennes', newest: 'Dernières', date: 'Date du rendez-vous',
   point: 'Point de rencontre', chart: 'Choisir le point de rencontre', pick: 'Touchez la carte ou déplacez la croix avec les flèches puis appuyez sur Entrée. Vous pouvez aussi saisir les coordonnées.',
   rule: `Choisissez un point sous votre propre radar, à au moins ${routeValue(MIN_FLIGHT_PC, 'fr')} pc de tout astre. Une vue prêtée ne compte pas.`,
@@ -80,7 +82,7 @@ const french: typeof english = {
   atHome: 'Le commandant rentre seul à la fin du rendez-vous. Vous pouvez aussi repartir dès maintenant.',
   records: {
     propose: 'Proposition', counter: 'Nouvelles conditions', accept: 'Accord', decline: 'Refus', withdraw: 'Annulation',
-    return: 'Ordre de retour', expire: 'Délai écoulé', end: 'Fin du rendez-vous',
+    return: 'Ordre de retour', expire: 'Délai écoulé', end: 'Fin du rendez-vous', attack: attackWords.fr.record,
   },
 };
 

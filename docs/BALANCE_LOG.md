@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/BALANCE_LOG.md Round 87 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/BALANCE_LOG.md Rounds 62, 84 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -3640,6 +3641,84 @@ result because the curve is nonlinear. With nobody, no edge is due.
 | 800 | 23.33 | 28.33 | 36.58 | 73.15 | 60.31 |
 | 1,000 | 29.17 | 35.42 | 45.72 | 91.44 | 75.38 |
 | 1,200 | 35.00 | 42.50 | 54.87 | 109.73 | 90.46 |
+
+## Round 85. An attack at a meeting (O3.17) [TUNE]
+
+**An ambush does not pay. It still hurts.** With today's rules nobody gets
+back in goods what an ambush costs in fuel at 40 pc. The captain attacked can
+lose a whole hauler, so a meeting asks for trust or for an escort that has
+the right order. No value of ordinary combat changes.
+
+`src/balance/ambushRound.ts` and its test reproduce every figure below from
+the shared rules: one shot a side in each round, simultaneous damage, then
+the withdrawal. Ships are bare hulls with a minimum crew and a full hold.
+The ambushers aim at the hauler first. Goods count in tonnes at equal
+scarcity, where one tonne of any material has the same census value. A small
+hauler with its load is worth 53 T, a medium one 156 T, a large one 474 T
+and a medium warship 150 T.
+
+| Hauler and escort | Against 1 medium warship | Against 3 medium | Against 1 large |
+|---|---|---|---|
+| Small, alone | destroyed, round 3 | destroyed, round 3 | destroyed, round 1 |
+| Medium, alone | escapes, 10 HP of 160 | the same | destroyed, round 1 |
+| Large, alone | escapes, 160 HP of 400 | the same | destroyed, round 2 |
+| Small, medium escort on its first settings | destroyed | destroyed | both destroyed |
+| Small, escort told to fight on | destroyed, ambusher destroyed too | both destroyed, 1 ambusher lost | both destroyed |
+| Small, escort with a pilot told to protect cargo | intact, escort and ambusher both destroyed | the same, 1 ambusher lost | both destroyed |
+| Small, two such escorts | intact, ambusher destroyed, no loss | intact, 2 lost on each side | intact, both escorts lost |
+
+Numbers do not add shots, since each side fires once a round. A second
+ambusher brings only spare hulls.
+
+**What the ambusher earns.** Debris keeps 15% of the cargo and of the build
+mass, and 20 T of it gives 11 T of light steel. The best case has a freighter
+with a collector on the spot that takes all of it at once. Fuel is for the
+warships alone, 40 pc each way. Ships use no ammunition in space.
+
+| Attack | Steel recovered, T | Fuel, T | Warships lost, T | Result, T |
+|---|---:|---:|---:|---:|
+| 1 medium on a small hauler | 4.4 | 32 | 0 | −27.6 |
+| 1 large on a small hauler | 4.4 | 80 | 0 | −75.6 |
+| 1 large on a medium hauler | 12.9 | 80 | 0 | −67.1 |
+| 1 large on a large hauler | 39.1 | 80 | 0 | −40.9 |
+| 1 medium on a small hauler with an escort that protects it | 24.8 | 32 | 150 | −157.3 |
+
+The best of the 90 cases loses 16.1 T. A lone medium warship breaks even on a
+small hauler only within 5.5 pc of its base. A rare cargo changes nothing for
+the ambusher, because debris is junk whatever it was. Cargo is taken whole
+only with a ship out of fuel or crew, which can be boarded.
+
+**Is the meeting worth it?** A market costs 0.25% of what is received in the
+order book, or the two fees and the price move of a pool. The table gives the
+chance of an ambush above which the market is cheaper for goods both can
+handle.
+
+| Load and loss | Order book | Pool of 1,000 T | Pool of 100 T |
+|---|---:|---:|---:|
+| 3 T, small hauler | 0.01% | 0.05% | 0.19% |
+| 6 T, medium hauler, large ambusher | 0.01% | 0.04% | 0.23% |
+| 24 T, large hauler, large ambusher | 0.01% | 0.14% | 1.00% |
+
+- **Hauler without an escort.** For ordinary goods with a stranger, use the
+  port. The fee is far smaller than the risk. A meeting is for a captain you
+  trust, or for what no market takes: characters, passengers, packed
+  vehicles, an uneven deal or a place without a port.
+- **Hauler with an escort.** One medium escort with a pilot and the order to
+  protect cargo saves the load from any number of medium warships and costs
+  the ambusher a ship. On its first settings the escort leaves and saves
+  nothing. A large warship still wins against one escort.
+- **New account.** Its ships are the first row, without the initial
+  protection. A loss is 53 T for a small hauler. Its worlds stay safe. The
+  warning before departure is therefore worth more than any number.
+
+**Proposals, all [TUNE], none applied.** Keep 15% of debris: raising it to
+100% would still leave one medium warship short of its fuel on a small hauler
+at 40 pc. If ambushes should pay one day, study a share of intact cargo left
+in space for whoever comes first, as a rule for every battle and never for
+meetings alone. If they should cost less to the victim, let the review of the
+departure suggest an escort told to protect cargo. Neither is needed to ship
+this rule. These figures have no pilots' skills, equipment marks, commander's
+fuel or played fights.
 
 ## Round 87. Recycling the Forged (O5.44) [TUNE]
 

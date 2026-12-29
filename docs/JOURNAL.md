@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.191 -->
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
@@ -2128,6 +2129,7 @@ S 3/2, refus « Docks saturés : aucun dock libre pour une coque S »
 visible en notice, L2 avec S 3/2 · M 0/2 (débordement S en dock M).
 Migration 011 appliquée en dev uniquement (docs/PROD_MIGRATIONS.md : 011 en
 attente d'instruction humaine).
+
 ## 2026-07-17 — Réparation E2E après synchronisation (§13)
 
 **Problème.** Le pull a apporté une refonte UI d'une autre session
@@ -2298,6 +2300,7 @@ complète : le roll de TAILLE du starter (S = 800 T de franchise)
 sur-dotait les mondes E2E — les specs AMM/route posent désormais un
 depot (+200 T), suggestion d'un filtre de taille consignée dans
 SUGGESTIONS.md.
+
 ## 2026-07-18 — Chunk W : gouvernance v1 (GB §11/§21, DG §4.1)
 
 **Contexte.** L'intersection des masques et le vaisseau-parqué-au-masque
@@ -10276,6 +10279,7 @@ Points tranchés :
 - **Sonde.** À bord, la charge de naissance entière, un quart du réservoir, doit être en soute. Ceci remplace « au plus un quart » du point 7 ci-dessus : une sonde payée puis perdue aussitôt n'apporte rien au joueur. Sur un monde, rien ne change. Le bouton, le refus et le Codex disent la même règle.
 
 **Vérifications.** Types et build verts. Essais unitaires verts : 2 387 du paquet partagé, 9 857 du client. Intégration complète verte aux horloges 3600 et 1 : 144 fichiers, 1 285 essais, dont vingt tours de deux ordres envoyés ensemble. Essais de navigateur sur ce code : `crusader` et `crusaderBuild` verts, captures regardées aux trois tailles et dans les deux langues. `french-names` vert à 1152 × 720. Deux rouges inscrits au registre : le repère coupé de 1,7 px au téléphone, et à 1440 × 900 un identifiant de vaisseau tiré au hasard, « 00DABB », pris pour un mot anglais.
+
 ### 2026-12-26 · Registre d’incohérences : cinq entrées fermées
 
 - Un seul nom français pour le bâtiment : « spatioport ». La table des noms disait « port spatial », presque tous les autres textes disaient « spatioport ». Changer la table touche le moins de phrases.
@@ -13022,6 +13026,39 @@ EXCHANGE §13.2 was approved. It left these points open.
 - **Return of 161 after 165.** The table references the meetings. The return of
   165 comes first, in the test and in PROD_MIGRATIONS.
 
+## 2026-12-28 · Decisions for the attack at a meeting (O3.17)
+
+EXCHANGE §13.3 was approved. It left these points open.
+
+- **Both commanders go home.** A personal ship is unarmed and invulnerable. On
+  the field the attacker's would be a witness that nobody can chase away.
+- **Every docked ship fights, armed or not.** Leaving the unarmed out would
+  save the cargo, which is the stake. Unarmed ships that wait beyond the berths
+  go home: they were never at the table.
+- **The reading hides what waits opposite.** It gives the docked count, known
+  to both, and nothing of a gun beyond the berths. The attacker takes that
+  risk. A refusal cannot be used to search for it either.
+- **A mark on the ship, not on the account.** Lifting the shield of the account
+  would expose worlds. A mark computed from the meeting would vanish when the
+  attack closes it, in the middle of the battle. The mark leaves with the ship.
+- **Ships docked before the migration keep their shield.** Nobody warned them.
+- **A protected ship that waits stays out.** The shield would stop its fire as
+  well as the fire of others.
+- **The name in two places only.** The report and the message of the captain
+  attacked. An ally whose escort answers reads names of ships.
+- **No new alert.** An attack elsewhere leaves reports. This one leaves the
+  same, and a message.
+- **One transaction in the lock order of the table.** The exchange and the
+  attack then follow one another, and a restart finds neither half.
+- **The key is last in the window.** Beside the agreement a slip would cost a
+  fleet. The table has none at all.
+- **An attack replaces what was open.** The victim could otherwise confirm a
+  return already under way, or read « the meeting has changed » for a battle.
+- **Boarding needs a ship without fuel or crew.** The text first said « without
+  defence », which promised more than COMBAT §5 gives.
+- **No change of values.** Round 85 shows that an ambush costs more than it
+  brings. Paying ambushers better is a choice for every battle, not for this one.
+
 ## 2026-12-28 · The screen of the table, made clear (O3.16)
 
 The six played visits passed and the screen was refused: the offers left the
@@ -13091,6 +13128,7 @@ crew that returns. The work list and the ledger keep the names of the goods.
 
 Database tests, migration 164 and the played visit are written and wait for
 a database and a browser.
+
 ## 2026-12-28 — The parts of the building aimed at (O1.90, O1.91)
 
 The smelter furnace is barely heard on the plot at full zoom. It stands
@@ -13317,4 +13355,3 @@ The owner decided the rule on 2026-12-28. Settled here:
 - **No change of the shares for the free Forged of a start.** Recycling all of
   them gives at most 3.36 T of light steel and 1.12 T of silicon, once
   (BALANCE_LOG Round 87).
-

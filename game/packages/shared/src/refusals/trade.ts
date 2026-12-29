@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
@@ -42,6 +43,22 @@ export const trade = {
   meetingChanged: pair(
     'The meeting has changed. Read the current terms before signing.',
     'Le rendez-vous a changé. Relisez les conditions avant de signer.',
+  ),
+  attackOver: pair(
+    'You can attack only while both fleets are docked.',
+    'Vous ne pouvez attaquer que si les deux flottes sont amarrées.',
+  ),
+  attackUnarmed: pair(
+    'None of your ships here can fire. An attack needs an armed ship with crew and fuel.',
+    'Aucun de vos vaisseaux présents ne peut tirer. Il faut un vaisseau armé, avec équipage et carburant.',
+  ),
+  attackNothing: pair(
+    'No docked ship to attack. A commander is always safe, and a ship already in another battle stays in it.',
+    'Aucun vaisseau amarré à attaquer. Un commandant est toujours à l’abri et un vaisseau déjà au combat reste dans sa bataille.',
+  ),
+  attackChanged: pair(
+    'The situation at the meeting has changed. Read the attack again before confirming.',
+    'La situation au rendez-vous a changé. Relisez l’attaque avant de confirmer.',
   ),
   meetingPoint: pair(
     'Choose a clear point in deep space inside your own radar.',

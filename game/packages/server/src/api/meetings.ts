@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { z } from 'zod';
 import { MEETING_SHIPS, UNIVERSE_SIZE_PC } from '@atg/shared';
 import { validation } from '../messages/catalogue.js';
+import { readAttack } from '../services/meetingAttack.js';
 import { appointments, meetingCard } from '../services/meetingState.js';
 import { meetingOrder, previewMeeting, readRoster } from '../services/meetings.js';
 import { invalidInput } from './problem.js';
@@ -25,6 +27,7 @@ export const meetingInput = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('counter'), ...stamp, terms, ships }).strict(),
   z.object({ kind: z.literal('accept'), ...stamp, ships }).strict(),
   z.object({ kind: z.literal('depart'), ...stamp, review: z.string().regex(/^[0-9a-f]{64}$/) }).strict(),
+  z.object({ kind: z.literal('attack'), ...stamp, review: z.string().regex(/^[0-9a-f]{64}$/) }).strict(),
   z.object({ kind: z.literal('decline'), ...stamp }).strict(),
   z.object({ kind: z.literal('withdraw'), ...stamp }).strict(),
   z.object({ kind: z.literal('return'), ...stamp }).strict(),
@@ -62,6 +65,11 @@ export function registerMeetings(
     const params = channel.safeParse(req.params);
     if (!params.success || !empty.safeParse(req.query).success) return invalid(reply);
     return wrap(reply, () => readRoster(pool, actor, params.data.id));
+  }));
+  app.get(path + '/attack', privateRoute(async (req, reply, actor) => {
+    const params = channel.safeParse(req.params);
+    if (!params.success || !empty.safeParse(req.query).success) return invalid(reply);
+    return wrap(reply, () => readAttack(pool, actor, params.data.id));
   }));
   app.post(path + '/review', privateRoute(async (req, reply, actor) => {
     const params = channel.safeParse(req.params), input = draft.safeParse(req.body);

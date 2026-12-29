@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import type pg from 'pg';
 import {
@@ -12,6 +13,8 @@ import { gameDaysToRealMs } from '../sim/lazy.js';
 import { contactBlocked } from './comms.js';
 import { lockSovereigns } from './diplomacyCore.js';
 import { lockGround } from './hullLocks.js';
+import { attackAtMeeting } from './meetingAttack.js';
+import { accountShielded, takeBerths } from './meetingBerths.js';
 import { cleared, meetingRoster, pointCovered, reviewFleet } from './meetingFleet.js';
 import { flyTogether } from './meetingFlight.js';
 import { closeMeeting, collectEscorts, landCommander } from './meetingReturn.js';
@@ -40,7 +43,9 @@ export function previewMeeting(pool: pg.Pool, actor: string, channel: string, dr
     if (!await valid(c, pair)) unavailable();
     // Never use a preview to probe a distant point. Only this captain's
     // own chart, departure site and stores contribute to the answer.
-    return (await reviewFleet(c, actor, draft, gameNow())).review;
+    const now = gameNow();
+    const { review } = await reviewFleet(c, actor, draft, now);
+    return { ...review, ...(await accountShielded(c, actor, now) && { unshielded: true as const }) };
   });
 }
 
@@ -161,6 +166,7 @@ export function meetingOrder(pool: pg.Pool, actor: string, channel: string, orde
       if (m) changed();
       await room(c, ch, actor);
     } else if (!m || m.channel_id !== ch.id || m.id !== order.id || m.revision !== order.revision) changed();
+    if (order.kind === 'attack') return attackAtMeeting(c, m!, sides, actor, order.review);
     if (order.kind === 'accept' && other) {
       // Only lock the other captain's signed ids. An input id cannot take
       // an unrelated hull lock by pretending to be one of our ships.
@@ -222,6 +228,7 @@ export const meetingEvent: EventHandler = async (c, event) => {
     else await collectEscorts(c, m, side, now);
     return;
   }
+  if (payload.dock) return takeBerths(c, m.id, now);
   if (m.phase === 'ended' || m.revision !== payload.revision) return;
   if (now >= +m.closes_at) return closeMeeting(c, m, sides, now, 'expire', null);
   if (!payload.check || m.phase !== 'agreed') return;
@@ -246,5 +253,6 @@ export const meetingEvent: EventHandler = async (c, event) => {
       }
     }
   }
+  await takeBerths(c, m.id, now);
   await armCheck(c, m, now);
 };
