@@ -6,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
+/** @verifies docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 import { describe, expect, it } from 'vitest';
 import { ALL_BUILDING_KEYS, BUILDING_HP_BY_LEVEL, BUILDINGS } from './buildings.js';
 import { spaceportDocks } from './docks.js';
@@ -13,7 +14,8 @@ import { EFFICIENCY_MU, efficiency } from './formulas.js';
 import { GEAR } from './items.js';
 import { telescopeRangePc } from './radar.js';
 import { crewNeeded } from './serviceCrew.js';
-import { levelChanges, placedFigures, type LevelContext } from './levels.js';
+import { depotStorageT } from './structures.js';
+import { BUILDING_LEVELS, levelChanges, levelLines, type LevelContext } from './levels.js';
 
 const world: LevelContext = { population: 2_000, tiles: 6, otherDistrictLevels: 0 };
 const row = (key: Parameters<typeof levelChanges>[0], from: 1 | 2, id: string, context = world) =>
@@ -106,7 +108,7 @@ describe('levelChanges', () => {
       expect(row('probe_pad', from, 'probeStarts')).toEqual({
         id: 'probeStarts', from: { kind: 'count', n: now }, to: { kind: 'count', n: next },
       });
-    expect(placedFigures('probe_pad', world)).toContainEqual({ id: 'probeStarts', value: { kind: 'count', n: 5 } });
+    expect(levelLines('probe_pad', world).find((line) => line.id === 'probeStarts')?.values[0]).toEqual({ kind: 'count', n: 5 });
   });
 
   it('names the abilities that only one level opens', () => {
@@ -124,5 +126,55 @@ describe('levelChanges', () => {
     expect(gains('telescope', 1)).toContain('readingDeeper');
     expect(gains('telescope', 1)).toContain('weather');
     expect(gains('telescope', 2)).not.toContain('weather');
+  });
+});
+
+describe('levelLines', () => {
+  const line = (key: Parameters<typeof levelLines>[0], id: string, context?: LevelContext) =>
+    levelLines(key, context).find((each) => each.id === id)?.values;
+  const producing: LevelContext = { ...world, recipe: 'steel_l' };
+
+  it('agrees with both level reviews for every building, with or without a recipe', () => {
+    expect(BUILDING_LEVELS).toEqual([1, 2, 3]);
+    for (const key of ALL_BUILDING_KEYS) {
+      for (const context of [world, producing]) {
+        const table = levelLines(key, context);
+        expect(new Set(table.map((each) => each.id)).size).toBe(table.length);
+        for (const from of [1, 2] as const) {
+          const reading = levelChanges(key, from, context).rows;
+          for (const each of table) {
+            const [before, after] = [each.values[from - 1], each.values[from]];
+            const change = reading.find((row) => row.id === each.id);
+            if (JSON.stringify(before) === JSON.stringify(after)) expect(change, `${key} ${each.id}`).toBeUndefined();
+            else expect([change?.from, change?.to], `${key} ${each.id}`).toEqual([before ?? { kind: 'count', n: 0 }, after]);
+          }
+          for (const row of reading) expect(table.map((each) => each.id)).toContain(row.id);
+        }
+      }
+    }
+  });
+
+  it('takes its figures from the rules at the three levels', () => {
+    for (const key of ALL_BUILDING_KEYS)
+      expect(line(key, 'armour', world)).toEqual(BUILDING_HP_BY_LEVEL.map((n) => ({ kind: 'count', n })));
+    for (const key of ALL_BUILDING_KEYS.filter((k) => BUILDINGS[k].batchesPerDayByLevel))
+      expect(line(key, 'batches', world)).toEqual(BUILDINGS[key].batchesPerDayByLevel!.map((n) => ({ kind: 'count', n })));
+    expect(line('telescope', 'range', world)).toEqual(BUILDING_LEVELS.map((n) => ({ kind: 'pc', n: telescopeRangePc(n) })));
+    expect(line('depot', 'storage', world)).toEqual(BUILDING_LEVELS.map((n) => ({ kind: 'tonnes', t: depotStorageT(n) })));
+    expect(line('spaceport', 'docks', world)).toEqual(BUILDING_LEVELS.map((n) => ({ kind: 'docks', ...spaceportDocks(n) })));
+    expect(line('telescope', 'crew', world)).toEqual(
+      BUILDING_LEVELS.map((n) => ({ kind: 'count', n: crewNeeded('telescope', n, world.population) })));
+  });
+
+  it('writes the goods made a day instead of the batches', () => {
+    expect(line('smelter', 'batches', producing)).toBeUndefined();
+    expect(line('smelter', 'made', producing)?.[0]).toEqual({ kind: 'flows', flows: { steel_l: 10 } });
+  });
+
+  it('leaves out the crew and the garrison where no world is read', () => {
+    expect(line('military_district', 'crew')).toBeUndefined();
+    expect(line('military_district', 'garrison')).toBeUndefined();
+    expect(line('mine', 'crew')).toBeUndefined();
+    expect(line('mine', 'batches')).toHaveLength(3);
   });
 });

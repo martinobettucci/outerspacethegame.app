@@ -1,11 +1,11 @@
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 */
+/** @verifies docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/MANUAL_PLAN.md §10.76 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, useState } from 'react';
 import { ALL_RESOURCE_IDS, ALL_TECH_KEYS, purposeOf, TECH_NODES, type TechNodeKey } from '@atg/shared';
-import { buildingEffect } from '../i18n/catalogue';
 import type { PlanetDetail } from '../api';
 import { withStore } from '../testkit/fixtures';
 import { mountScreen } from '../testkit/liveScreen';
@@ -69,7 +69,8 @@ describe('UnlockReview', () => {
     expect(about!.getAttribute('data-part')).toBe('about');
     expect(price!.getAttribute('data-part')).toBe('price');
     expect(about!.textContent).toContain(purposeOf('building', 'workshop', 'en'));
-    expect(about!.textContent).toContain(buildingEffect('en', 'workshop'));
+    expect(about!.textContent).toContain('Hull repaired a day');
+    expect(about!.textContent).toContain('Colonizers are made at the spaceport.');
   });
 
   it('states the price on the button and pays nothing before it is pressed', async () => {

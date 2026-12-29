@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 */
+/** @verifies docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /**
  * A new Sovereign reads what a mine is for before placing one, an industrialist
  * what a bilge purifier is for before making it, in both languages, then the same on a
@@ -7,8 +8,8 @@
  * waterworks.
  */
 import { devices, expect, test, type Browser, type Locator, type Page, type TestInfo } from '@playwright/test';
-import { buildingEffect } from '../../client/src/i18n/catalogue';
-import { gearEffect, purposeOf } from '@atg/shared';
+import { gearEffect, levelLines, purposeOf } from '@atg/shared';
+import { spendCopy } from '../../client/src/unlock/spendCopy';
 import { bridgeOrders } from './bridgeOrders';
 import { confirmUnlock } from './confirmUnlock';
 import { tabTo } from './tabTo';
@@ -80,7 +81,18 @@ async function mineBeforeItIsPlaced(browser: Browser, info: TestInfo, tag: strin
       else await ground.click({ position });
     }
     await expect(about).toContainText(purposeOf('building', 'mine', lang));
-    await expect(about).toContainText(buildingEffect(lang, 'mine'));
+    // One table of figures, its three levels, then the one limit; nothing twice.
+    const table = about.locator('.about-levels');
+    await expect(table).toHaveCount(1);
+    await expect(table.locator('thead th')).toHaveText(fr
+      ? [/./, 'Niveau 1', 'Niveau 2', 'Niveau 3'] : [/./, 'Level 1', 'Level 2', 'Level 3']);
+    await expect(table.locator('tbody th')).toHaveText(levelLines('mine', { population: 0, tiles: 0, recipe: 'extract:ore' })
+      .map(({ id }) => spendCopy[lang].rows[id]));
+    await expect(about.locator('.about-limit')).toHaveText(fr ? 'Une par gisement.' : 'One per deposit.');
+    await expect(review.locator('.level-table')).toHaveCount(0);
+    // The table fits the window: nothing to scroll sideways.
+    expect(await table.evaluate((node) => node.parentElement!.scrollWidth - node.parentElement!.clientWidth)).toBeLessThanOrEqual(0);
+    await wheelTo(table);
     await page.screenshot({ path: info.outputPath(`${tag}-${lang}-2-mine.jpeg`), type: 'jpeg', quality: 94 });
     await press(review.locator('.unlock-cancel'));
     await expect(review).toHaveCount(0);

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 */
+/** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
@@ -173,7 +174,7 @@ export * from './characters.js';
 export * from './voices.js';
 export { characterTerm, characterTitle } from './vocabulary/characterTerms.js';
 export { frenchOf, knownTerm, levelMark, localeFor, recipeName, slotName, term, titleTerm } from './vocabulary/catalogue.js';
-export { buildingEffect, gearNote, unitNote } from './vocabulary/notes.js';
+export { gearNote, unitNote } from './vocabulary/notes.js';
 export { purposeOf, type PurposeKind } from './vocabulary/purposes.js';
 export {
   gearEffect, gearHulls, gearPrior, hullFigures, unitFigures,

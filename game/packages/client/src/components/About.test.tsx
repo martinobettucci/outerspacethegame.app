@@ -1,8 +1,9 @@
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 */
+/** @verifies docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildingEffect, unitNote } from '../i18n/catalogue';
-import { gearEffect, hullFigures, purposeOf, unitFigures } from '@atg/shared';
+import { unitNote } from '../i18n/catalogue';
+import { BUILDINGS, gearEffect, hullFigures, purposeOf, unitFigures } from '@atg/shared';
 import { mountScreen } from '../testkit/liveScreen';
 import { About, ListAbout, PurposeLine } from './About';
 
@@ -21,7 +22,7 @@ describe('About a thing (§14.139)', () => {
   it('gives the sentence, then the figures of a building', async () => {
     const shown = await text(<About kind="building" itemKey="mine" />);
     expect(shown.indexOf(plain(purposeOf('building', 'mine', 'en')))).toBe(0);
-    expect(shown).toContain(plain(buildingEffect('en', 'mine')));
+    for (const batches of BUILDINGS.mine.batchesPerDayByLevel!) expect(shown).toContain(String(batches));
   });
 
   it('puts the standard grade beside an enhanced one, with the hulls and the place of fitting', async () => {

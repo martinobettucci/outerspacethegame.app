@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
+/** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
@@ -163,7 +164,7 @@ export const codexEn = {
   close: 'Close the Codex',
   open: 'Codex',
   purpose:
-    'Before you study, place, make, fit, order or buy something, the screen says what it is for, then its figures from the rules. A grade or a level shows the figures of the one below beside its own. In a list the sentence sits under the name, and “What it changes” opens the figures with a click, a finger or the keyboard.',
+    'Before you study, place, make, fit, order or buy something, the screen says what it is for, then its figures from the rules. A building lists them in a small table, level by level. A grade or a level shows the figures of the one below beside its own. In a list the sentence sits under the name, and “What it changes” opens the figures with a click, a finger or the keyboard.',
 
   deposits: {
     title: 'Deposits & mining',

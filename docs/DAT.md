@@ -1918,7 +1918,7 @@ The list of tabs has one source: the mounted families. A `MutationObserver` read
 
 ## 14.93 — Item names in both languages
 
-- `shared/src/vocabulary/names.ts` holds one table per kind: resources come from `resourceName`; buildings, units, fittings, hulls and recipes each have an English and a French table. `vocabulary/notes.ts` holds their short descriptions. `names.test.ts` fails when a catalogue key has no name in a language.
+- `shared/src/vocabulary/names.ts` holds one table per kind: resources come from `resourceName`; buildings, units, fittings, hulls and recipes each have an English and a French table. `vocabulary/notes.ts` holds the short descriptions of units and fittings; a building has none, its figures are read from the rules (DESIGN_SYSTEM_APP §14.139). `names.test.ts` fails when a catalogue key has no name in a language.
 - `term(lang, key)` gives the name inside a sentence, `titleTerm` at its start, `recipeName`, `slotName` and `levelMark` the others. `frenchOf(name)` writes « de » or « d’ ». `knownTerm` returns undefined for a key nobody named. No code builds a name from a key; `client/src/i18n/frenchNames.test.ts` reads the sources of client, server and shared and refuses the pattern.
 - Refusals (`shared/src/refusals/`) and server sentences (`server/src/messages/`) carry both languages and take their nouns from the same tables. Stored records keep keys, never names; combat reports get their French reading from the server when they are read (`server/src/messages/combatMail.ts`).
 - `ships.name` keeps the issued English name. The readings of the owner carry `issuedName: 'hauler' | 'anchor'` in the fleet, trade port, Exchange and custody. No other captain receives it (§14.64). `issuedNames.test.ts` (integration) checks both.

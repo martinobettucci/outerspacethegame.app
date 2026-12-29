@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
+/** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 */
@@ -29,7 +30,6 @@
  * L2 = 3 × placement, L3 = 6 × placement (ratio du ladder depot).
  */
 import type { CostBundle } from './resources.js';
-import { PROBE } from './ships.js';
 import type { Archetype } from './types.js';
 
 // A full shift in a cutaway. The drawing and the handbook share this scale.
@@ -99,8 +99,6 @@ export interface BuildingDef {
    * bâtiments-industrie à recette (DG §6). [TUNE]
    */
   batchesPerDayByLevel?: [number, number, number];
-  /** Description structurée des effets par niveau (source UI + moteur). */
-  effects: string;
 }
 
 /** HP des bâtiments par niveau [round 4b ×10]. */
@@ -165,7 +163,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     usesTile: true,
     unlockCost: { ore: 20, silicon: 10 },
     maxInstances: 1,
-    effects: 'scope +200 pc/level; max 1 instance; exactly 1 tile',
   }),
   probe_pad: def({
     key: 'probe_pad',
@@ -175,7 +172,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     unlockCost: { ore: 15, carbon: 10 },
     // @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1/§6
     maxInstances: 1,
-    effects: `builds probes, ${PROBE.startsPerDay.pad.join('/')} starts a day by level; one per planet; no tile`,
   }),
   depot: def({
     key: 'depot',
@@ -189,7 +185,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
       { ore: 30, steel_l: 10 },
       { ore: 60, steel_l: 30 },
     ],
-    effects: '+200/400/600 T fungible storage',
   }),
   warehouse: def({
     key: 'warehouse',
@@ -202,8 +197,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
       { ore: 80, steel_l: 40 },
       { ore: 160, steel_l: 80 },
     ],
-    effects:
-      'vehicle+item reserve: L1 = 2 L / 4 M / 6 S vehicles + 50 items; L2 ×2, L3 ×3; allied parking configurable; contents consume nothing',
   }),
   mine: def({
     key: 'mine',
@@ -212,7 +205,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     usesTile: true,
     unlockCost: { ore: 15 },
     batchesPerDayByLevel: [10, 20, 40],
-    effects: 'basic deposit extraction 10/20/40 T/day × E; max 1 extractor per deposit',
   }),
   farm: def({
     key: 'farm',
@@ -221,7 +213,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     usesTile: true,
     unlockCost: { carbon: 15, hydrogen: 5 },
     batchesPerDayByLevel: [10, 20, 40],
-    effects: 'food 10/20/40 batches/day × E, up to 1/2/3 foods side by side',
   }),
   waterworks: def({
     key: 'waterworks',
@@ -230,7 +221,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     usesTile: true,
     unlockCost: { ore: 15, hydrogen: 5 },
     batchesPerDayByLevel: [10, 20, 40],
-    effects: 'water 10/20/40 batches/day × E (one recipe per instance)',
   }),
   smelter: def({
     key: 'smelter',
@@ -239,7 +229,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     usesTile: true,
     unlockCost: { ore: 30, uranium: 5 },
     batchesPerDayByLevel: [10, 20, 40],
-    effects: 'steel (L/H) 10/20/40 batches/day × E (one recipe per instance)',
   }),
   crystal_extractor: def({
     key: 'crystal_extractor',
@@ -248,7 +237,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     usesTile: true,
     unlockCost: { ore: 25, lithium: 10 },
     batchesPerDayByLevel: [8, 16, 32],
-    effects: 'climate crystal 8/16/32 T/day × E; max 1 extractor per deposit',
   }),
   refinery: def({
     key: 'refinery',
@@ -257,7 +245,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     usesTile: true,
     unlockCost: { ore: 60, steel_l: 20 },
     batchesPerDayByLevel: [20, 40, 80],
-    effects: 'fuel cells 20/40/80 batches/day × E (crystals → cells)',
   }),
   fuelcell_plant: def({
     key: 'fuelcell_plant',
@@ -267,8 +254,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     // « 20 crystal » : cristal climatique de la planète [TUNE interp].
     unlockCost: { ore: 120, steel_l: 40, crystal_any: 20 },
     batchesPerDayByLevel: [40, 80, 160],
-    effects:
-      'dedicated cells line 40/80/160 batches/day × E (2× same-level refinery); recipe yields unchanged',
   }),
   spaceport: def({
     key: 'spaceport',
@@ -282,8 +267,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
       { ore: 120, steel_l: 60 },
       { ore: 240, steel_l: 120 },
     ],
-    effects:
-      'docks cumulative: L1 = 2 S; L2 = +2 M; L3 = +2 L; dock accepts hulls ≤ its size; docks = max simultaneous grounded visitors, reservable',
   }),
   workshop: def({
     key: 'workshop',
@@ -292,8 +275,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: null,
     usesTile: true,
     unlockCost: { ore: 30, silicon: 10 },
-    effects:
-      'repairs hulls and crafts accessories at L2+ · colonizers are made at spaceports',
   }),
   market: def({
     key: 'market',
@@ -308,8 +289,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
       { ore: 100, carbon: 40, fuel_cells: 25 },
       { ore: 200, carbon: 80, fuel_cells: 50 },
     ],
-    effects:
-      'trade slots = level (1/2/3); L1 fixed-rate; L2 AMM pools + auctions; L3 LP fee 25→20 bp',
   }),
   residential: def({
     key: 'residential',
@@ -325,8 +304,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
       { ore: 30, carbon: 30 },
       { ore: 150, carbon: 150, fuel_cells: 50 },
     ],
-    effects:
-      'births 0.12/0.18/0.24 per active adult per day at L1/L2/L3; no births without it',
   }),
   lab: def({
     key: 'lab',
@@ -336,7 +313,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     usesTile: true,
     unlockCost: { ore: 80, silicon: 30, lithium: 10 },
     batchesPerDayByLevel: [10, 20, 40],
-    effects: 'medicines 10/20/40 batches/day × E (one recipe per instance)',
   }),
   clinic: def({
     key: 'clinic',
@@ -350,8 +326,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     // Les réductions ne se cumulent pas : une seule clinique, dont le
     // niveau porte l'effet planétaire complet (DG §3.2-v2 h).
     maxInstances: 1,
-    effects:
-      'illness index reduction −0.10/−0.20/−0.35 by level (floor 0); one clinic per planet',
   }),
   obs_station: def({
     key: 'obs_station',
@@ -360,7 +334,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: null,
     usesTile: true,
     unlockCost: { ore: 60, silicon: 40 },
-    effects: 'ground OBS umbrella radius 5/8/12 pc',
   }),
   shipyard: def({
     key: 'shipyard',
@@ -376,8 +349,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
       { ore: 225, steel_l: 120, fuel_cells: 30 },
       { steel_l: 400, steel_h: 100, fuel_cells: 50 },
     ],
-    effects:
-      'L1 builds S+M hulls; L2 bulk M (−25% cost); L3 builds L hulls (Industrialist)',
   }),
   military_district: def({
     key: 'military_district',
@@ -385,8 +356,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: 'militarist',
     usesTile: true,
     unlockCost: { ore: 300, steel_h: 150, fuel_cells: 100 },
-    effects:
-      'enables conquest ops; garrison cap +50%/level; unit production 1 unit / 48·24·12 h × E by level (one queue; mints unit levels ≤ district level; per-unit cost paid at queue time)',
   }),
   weapon_foundry: def({
     key: 'weapon_foundry',
@@ -394,7 +363,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: 'militarist',
     usesTile: true,
     unlockCost: { steel_h: 250, fuel_cells: 150, gold: 20 },
-    effects: 'continuous derived-item mint: 1 item / 168·84·42 h × E',
   }),
   research_center: def({
     key: 'research_center',
@@ -403,8 +371,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: 'scientific',
     usesTile: true,
     unlockCost: { ore: 300, silicon: 200, fuel_cells: 100 },
-    effects:
-      'unlock costs −10%/level; discounts multiply, best scientist only, total capped −50%',
   }),
   diplomatic_district: def({
     key: 'diplomatic_district',
@@ -413,8 +379,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: 'diplomatic',
     usesTile: true,
     unlockCost: { ore: 250, steel_l: 100, fuel_cells: 100, gold: 20 },
-    effects:
-      'ping quota +10/day/level; share-grant slots +2/level; L3 required for sanctuary activation (earned status)',
   }),
   casino: def({
     key: 'casino',
@@ -423,7 +387,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: 'mercantile',
     usesTile: true,
     unlockCost: { ore: 200, steel_l: 100, fuel_cells: 150, gold: 30 },
-    effects: 'house-cut income +5% RELATIVE/level (never percentage points)',
   }),
   commerce_district: def({
     key: 'commerce_district',
@@ -432,7 +395,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: 'mercantile',
     usesTile: true,
     unlockCost: { ore: 250, steel_l: 150, fuel_cells: 100 },
-    effects: 'market daily limits +50%/level',
   }),
   faction_hq: def({
     key: 'faction_hq',
@@ -441,7 +403,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: 'diplomatic',
     usesTile: true,
     unlockCost: { ore: 300, steel_l: 150, fuel_cells: 100 },
-    effects: 'faction charter/moderation seat; banner broadcast',
   }),
   stargate_yard: def({
     key: 'stargate_yard',
@@ -450,7 +411,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: null,
     usesTile: true,
     unlockCost: { steel_h: 1_000, fuel_cells: 500, crystal_any: 200 },
-    effects: 'builds stargates, 1 at a time per yard level',
   }),
   terraformer: def({
     key: 'terraformer',
@@ -459,7 +419,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: 'civic',
     usesTile: true,
     unlockCost: { steel_h: 2_000, fuel_cells: 1_500, crystal_any: 500 },
-    effects: 'one permanent quality grade after commissioning · research consumes stored colonizers',
   }),
   artificial_planet_yard: def({
     key: 'artificial_planet_yard',
@@ -468,17 +427,14 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: 'industrialist',
     usesTile: true,
     unlockCost: { steel_h: 5_000, fuel_cells: 3_000, crystal_any: 1_000 },
-    effects: 'builds artificial planets',
   }),
   solar_field: def({
     key: 'solar_field', tier: 0, politics: null, usesTile: true, maxInstances: 1,
     unlockCost: { ore: 8, silicon: 4 },
-    effects: 'a few fuel cells from sunlight, less under clouds. One per planet, no crew',
   }),
   wind_turbine: def({
     key: 'wind_turbine', tier: 0, politics: null, usesTile: true, maxInstances: 1,
     unlockCost: { ore: 6, carbon: 2 },
-    effects: 'a few fuel cells from the wind. One per planet with weather, no crew',
   }),
   // The study is paid at once: it fits the 800 T store of a small world.
   artificial_land: def({
@@ -490,7 +446,6 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
       { steel_h: 2_000, fuel_cells: 1_000, gold: 80 },
     ],
     buildHoursByLevel: [96, 144, 192],
-    effects: 'one per planet, no crew',
   }),
 };
 

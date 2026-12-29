@@ -356,11 +356,15 @@ describe('PlanetSpends', () => {
   });
 
   // @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139
+  // @verifies docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139
   it('gives the figures of level 1 before a placement', async () => {
     await open({ kind: 'build', building: 'mine', tile: 1, recipe: 'extract:ore' });
     const made = BUILDINGS.mine.batchesPerDayByLevel![0]! * efficiency(EFFICIENCY_MU);
-    expect(rows()).toContain('Made a day, full staff' + `${made} T Ore`);
-    expect(rows().some((row) => row.startsWith('Armour'))).toBe(true);
+    const table = words('.about-levels tbody tr');
+    expect(table).toContain('Made a day, full staff' + `${made} T Ore`);
+    expect(table).toContain('Armour');
+    // One table only: the figures of level 1 are its first column.
+    expect(screen.all('.level-table')).toHaveLength(0);
   });
 
   it('shows half of the fabrication cost before an accessory is recycled', async () => {

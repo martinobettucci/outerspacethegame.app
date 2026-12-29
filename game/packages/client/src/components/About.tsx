@@ -1,9 +1,12 @@
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
-/** The purpose of a thing before its price: one sentence, then its figures. */
+/** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
+/** The purpose of a thing before its price: one sentence, then its figures. A
+ * building shows them at each level, in a table, with the limit that helps. */
 import {
-  ALL_HULL_KEYS, ALL_RESOURCE_IDS, GEAR, schemaLevel, gearEffect, gearHulls, gearPrior, hullFigures, purposeOf, unitFigures,
-  type BuildingKey, type Figure, type HullKey, type PurposeKind, type UnitKey,
+  ALL_HULL_KEYS, ALL_RESOURCE_IDS, BUILDING_LEVELS, BUILDINGS, foreignPlot, GEAR, levelLines, schemaLevel, gearEffect,
+  gearHulls, gearPrior, hullFigures, purposeOf, unitFigures,
+  type BuildingKey, type Figure, type HullKey, type LevelContext, type PurposeKind, type UnitKey,
 } from '@atg/shared';
 import { Info } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -11,9 +14,10 @@ import type { PlanetDetail } from '../api';
 import { useWorldReading } from '../hooks/useOreOutlook';
 import { landLabels } from '../i18n/landLabels';
 import { schemaLines, schemaRule } from '../plans/schemaHere';
+import { levelFigure } from '../unlock/levelFigure';
 import { spendCopy } from '../unlock/spendCopy';
 import { tonnes } from '../unlock/unlockCopy';
-import { buildingEffect, levelMark, term, unitNote } from '../i18n/catalogue';
+import { levelMark, term, unitNote } from '../i18n/catalogue';
 import { useLanguage } from '../i18n/session';
 import { resourceName, type Language } from '../i18n/terms';
 import { aboutCopy } from './aboutCopy';
@@ -55,9 +59,84 @@ function fitting(lang: Language, key: string): string[] {
   return [copy.fits(names), copy.fitted(cost)];
 }
 
+type World = Pick<PlanetDetail, 'population' | 'tiles' | 'buildings'>;
+
+/** A fact that the same window already states, so the limit leaves it out. */
+export interface Said {
+  /** The refusal « one per planet ». */
+  one?: boolean;
+  /** « No plot needed ». */
+  plot?: boolean;
+  /** The colonizers of an open research ledger. */
+  cores?: boolean;
+}
+
+/** A plan of a structure without a plot says so itself. */
+export const planSaid = (design: BuildingKey): Said => ({ plot: !BUILDINGS[design].usesTile && !foreignPlot(design) });
+
+const worldContext = (world: World, recipe?: string | null): LevelContext => ({
+  population: world.population,
+  tiles: world.tiles,
+  recipe,
+  otherDistrictLevels: world.buildings
+    .filter((b) => b.key === 'military_district' && b.status === 'active')
+    .reduce((sum, b) => sum + b.level, 0),
+});
+
+function limitLine(lang: Language, key: BuildingKey, said: Said = {}): string {
+  const limit = aboutCopy[lang].limits[key];
+  if (!limit) return '';
+  const known = (['one', 'plot', 'cores'] as const).filter((fact) => said[fact] && limit[fact] !== undefined);
+  // A line of two facts keeps nothing once both are said.
+  return known.length > 1 ? '' : known.length ? limit[known[0]!]! : limit.full;
+}
+
+/** One line for each figure of a building and one column for each level. A figure
+ * that no level changes has one cell. */
+function BuildingFigures({ building, world, recipe, said }: {
+  building: BuildingKey; world?: World; recipe?: string | null; said?: Said;
+}) {
+  const lang = useLanguage(), copy = aboutCopy[lang], spend = spendCopy[lang];
+  const lines = levelLines(building, world && worldContext(world, recipe));
+  const limit = limitLine(lang, building, said);
+  return (
+    <>
+      {lines.length > 0 && (
+        <div className="about-levels-box">
+          {/* The roles keep it a table where a narrow box lays its rows out as grids. */}
+          <table className="about-levels" role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">{spend.level.figure}</th>
+                {BUILDING_LEVELS.map((level) => <th key={level} scope="col" role="columnheader">{copy.column(level)}</th>)}
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {lines.map(({ id, values }) => {
+                const cells = values.map((value) => (value ? levelFigure(value, id, lang) : null));
+                return (
+                  <tr key={id} role="row">
+                    <th scope="row" role="rowheader">{spend.rows[id]}</th>
+                    {cells.every((cell) => cell === cells[0])
+                      ? <td role="cell" colSpan={cells.length} data-same>{cells[0]}</td>
+                      : cells.map((cell, at) => (
+                        <td key={at} role="cell" aria-label={cell === null ? copy.none : undefined}>{cell ?? '—'}</td>
+                      ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {limit && <p className="about-line about-limit">{limit}</p>}
+    </>
+  );
+}
+
 function changes(lang: Language, kind: PurposeKind, key: string, level: number) {
   const copy = aboutCopy[lang];
-  if (kind === 'building') return { lines: [buildingEffect(lang, key as BuildingKey)] };
+  if (kind === 'building') return { lines: [] };
   if (kind === 'unit') return {
     lines: [unitNote(lang, key as UnitKey)],
     rows: unitFigures(key as UnitKey, level, lang),
@@ -82,6 +161,11 @@ interface Thing {
   itemKey: string;
   /** Level of a unit under review. */
   level?: number;
+  /** The world that a building would stand on, for the figures that depend on it. */
+  world?: World;
+  /** Chosen recipe of a building under review. */
+  recipe?: string | null;
+  said?: Said;
 }
 
 /** The same, as the first part of a review window. */
@@ -122,7 +206,7 @@ export function GearAbout({ itemKey, world, worldId, printed }: {
   const design = GEAR[itemKey]?.design;
   return <>
     <About kind="gear" itemKey={itemKey} />
-    {design && <About kind="building" itemKey={design} />}
+    {design && <About kind="building" itemKey={design} world={world} said={planSaid(design)} />}
     {design && <SchemaNote itemKey={itemKey} world={world} worldId={worldId} printed={printed} />}
   </>;
 }
@@ -147,13 +231,14 @@ export function SchemaNote({ itemKey, world, worldId, printed }: Parameters<type
   );
 }
 
-export function About({ kind, itemKey, level = 1, bare }: Thing & { bare?: boolean }) {
+export function About({ kind, itemKey, level = 1, bare, world, recipe, said }: Thing & { bare?: boolean }) {
   const lang = useLanguage();
   const { lines, rows, below } = changes(lang, kind, itemKey, level);
   return (
     <div className="about">
       {!bare && <p className="about-purpose">{purposeOf(kind, itemKey, lang)}</p>}
-      {!bare && (lines.length > 0 || rows) && <p className="about-changes">{aboutCopy[lang].changes}</p>}
+      {!bare && (lines.length > 0 || rows || kind === 'building') && <p className="about-changes">{aboutCopy[lang].changes}</p>}
+      {kind === 'building' && <BuildingFigures building={itemKey as BuildingKey} world={world} recipe={recipe} said={said} />}
       {rows && <Figures rows={rows} below={below} />}
       {lines.map((line) => <p key={line} className="about-line">{line}</p>)}
     </div>

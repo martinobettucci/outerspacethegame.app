@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
+/** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -47,8 +48,8 @@ const buildings: Record<BuildingKey, Sentence> = {
     fr: 'Extrait d’un gisement de ce monde des matières de base, comme le minerai.',
   },
   farm: {
-    en: 'Makes food for your people from water, carbon and a third resource. Each level allows one more food.',
-    fr: 'Produit des vivres avec de l’eau, du carbone et une autre matière. Chaque niveau permet une nourriture de plus.',
+    en: 'Makes food for your people from water, carbon and a third resource.',
+    fr: 'Produit des vivres avec de l’eau, du carbone et une autre matière.',
   },
   waterworks: {
     en: 'Makes water for your people, your farms and your crews.',
