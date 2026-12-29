@@ -54,7 +54,7 @@ test('Winch crystals from orbit and unload a real hauler at home', async ({ page
     if (frame === '01-approach') await expect(review).toContainText('Poison world');
     if (frame === '10-return') {
       await expect(review).toContainText(home);
-      await expect(review).toContainText('Fuel at arrival');
+      await expect(review).toContainText('At the arrival');
     }
     await expect(button('Launch', review)).toBeEnabled();
     await shot(frame);
