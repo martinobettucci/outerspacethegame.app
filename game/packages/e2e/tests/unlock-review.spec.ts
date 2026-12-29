@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/MANUAL_PLAN.md §10.76 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
@@ -71,7 +72,7 @@ test('a card is unlocked only by the button that names the price', async ({ page
   // Every way out pays nothing.
   await ask();
   await expect(review(page)).toContainText('This payment does not come back.');
-  await expect(review(page)).toContainText('The right to build Workshop');
+  await expect(review(page)).toContainText('learns to build Workshop');
   await expect(review(page)).toContainText('Still to pay for one building');
   await expect(review(page)).toContainText(/\d+ of \d+ plots free/);
   await expect(pay(page)).toHaveText(`Unlock Workshop · ${cost.ore} T Ore, ${cost.silicon} T Silicon`);

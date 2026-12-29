@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 | docs/MANUAL_PLAN.md §10.187 */
 /** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @verifies docs/BACKLOG.md#O1-115 | docs/BACKLOG.md#O1-116 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** Each fact once on the ship, order and meeting screens. */
@@ -128,6 +129,10 @@ describe.each(languages)('the review of a fitting, %s', (lang) => {
     expect(read).not.toContain(lang === 'fr' ? 'ne peut pas partir' : 'cannot leave');
     expect(times(read, lang === 'fr' ? 'Le vaisseau reste ici' : 'The ship stays here')).toBe(1);
     expect(read).toContain(lang === 'fr' ? 'Un exemplaire quitte le stock' : 'One copy leaves the store');
+    // @verifies docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.209. The ship is
+    // chosen and the price has its own block: the fitting line would say both again.
+    expect(read).not.toContain(lang === 'fr' ? 'Chaque exemplaire se monte' : 'Each copy is fitted');
+    expect(read).toContain(lang === 'fr' ? 'Se monte sur :' : 'Fits:');
   });
 });
 

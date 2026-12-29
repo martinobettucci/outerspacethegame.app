@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 | docs/MANUAL_PLAN.md §10.187 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -11,6 +12,7 @@ import { ALL_TECH_KEYS, BUILDINGS, CLIMATE_CRYSTAL, TECH_NODES, type BuildingKey
 import type { PlanetDetail } from '../api';
 import { withStore } from '../testkit/fixtures';
 import { termsOf, unlockBrief, type BriefWorld } from './unlockBrief';
+import { crewWords } from '../i18n/construction';
 import { bill, refusalReason, unlockCopy } from './unlockCopy';
 
 const site = (key: BuildingKey, tileIndex: number | null = 0, over = {}) =>
@@ -199,5 +201,23 @@ describe('unlockBrief', () => {
     const terms = termsOf(unlockBrief(world(both), 'workshop'));
     expect(termsOf(unlockBrief(world({ ore: 1 }), 'workshop'))).toBe(terms);
     expect(termsOf(unlockBrief(world(both, { tech: { researchCostFactor: 0.9 } }), 'workshop'))).not.toBe(terms);
+  });
+});
+
+// @verifies docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209
+describe('an unlock belongs to its planet', () => {
+  it.each([
+    ['en', 'building', 'Only Aube learns to build Thing, for good. Nothing is built yet.'],
+    ['en', 'unit', 'Only Aube learns to build Thing, for good. No unit is delivered.'],
+    ['en', 'accessory', 'Only Aube learns to make Thing, for good. No copy is delivered.'],
+    ['fr', 'building', 'Seule la planète Aube apprend à construire, pour toujours\u00a0: Thing. Rien n’est encore bâti.'],
+    ['fr', 'unit', 'Seule la planète Aube apprend à construire, pour toujours\u00a0: Thing. Aucune unité n’est livrée.'],
+    ['fr', 'accessory', 'Seule la planète Aube apprend à fabriquer, pour toujours\u00a0: Thing. Aucun exemplaire n’est livré.'],
+  ] as const)('says in %s that only this world learns a %s', (lang, kind, said) => {
+    expect(unlockCopy[lang].grant[kind]('Thing', 'Aube')).toBe(said);
+  });
+
+  it.each(['en', 'fr'] as const)('names the world of a study once (%s)', (lang) => {
+    expect(crewWords[lang].applies('Prefabrication I', 'Aube').split('Aube')).toHaveLength(2);
   });
 });

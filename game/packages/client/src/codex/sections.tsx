@@ -1,4 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
+/** @spec docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 | docs/MANUAL_PLAN.md §10.187 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
@@ -573,6 +575,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <p>{c.buildings.panel(panelWords[lang].block)}</p>
       <p>{c.buildings.tree}</p>
       <p>{c.buildings.treeLimit}</p>
+      <p>{c.buildings.learned}</p>
       <p>{c.buildings.unlock}</p>
       <p>{c.purpose}</p>
       <p>{c.buildings.review}</p>
@@ -647,6 +650,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <p>{c.buildings.berths}</p>
       <Passage topic="interior" />
       {c.buildings.interior(MAX_ROOM_CREW, FEED_DAYS, HOME_RESIDENTS, HOME_CREW, CODEX_FACTS.mineGalleries, CODEX_FACTS.castingLines).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      {c.buildings.insideExtractor(CODEX_FACTS.extractorArms).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       <p>{c.buildings.traffic}</p>
       <p>{c.buildings.lead}</p>
       <p>{c.buildings.partial}</p>

@@ -804,7 +804,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -818,6 +818,8 @@ it into what the player hears. All of it is machine sound: it follows the
 | Mine (§14.197 of DAT) | The drills bite, the belts run, the winder turns, the crusher works, the skip takes stone and tips it | `drill`, `belt`, `cable`, `crusher`, `tip` |
 | Mine, a gas | The compressor and the separator run | `compressor`, `separator` |
 | Mine, cage of the people | A gate slides, the cage travels | `gate`, `platform` |
+| Crystal extractor (§14.201 of DAT) | The bed shakes, an arm travels, its beam cuts, the rollers run, the jets of the washer are open, the coolant goes round, the towers turn | `shaker`, `slide`, `saw`, `belt`, `jet`, `pump`, `fan` |
+| Crystal extractor, a piece | It lands on the bed, it drops into its drawer | `room/rest`, `room/tip` |
 | Farm (§14.196 of DAT) | The boom rolls and rains, the tanks are stirred, the drum turns, a tray climbs in its tower, the dispatch belt runs | `slide`, `irrigation`, `compressor`, `crusher`, `tray`, `belt` |
 | Farm, staple rations | The press comes down and strikes the slab | `tray`, `room/press` |
 | Farm, preserved food | The ring turns one step, the filler opens | `gate`, `dose` |
@@ -885,6 +887,10 @@ recordings of the building, hoist, roller bed and scale, and keeps the visit wit
 `mineRoom.play.ts` films each visit of the five mines of its world with their sound: at work, paused, with an empty deposit, being fitted and with nobody.
 `mine.test.ts` ties each of these sounds to the part that moves. Recordings of its own that the mine would gain:
 a pick on rock, the bell of the shaft, a fan in a gallery, falling water in the sump, and a gas valve that opens.
+
+`extractorRoom.play.ts` films each visit of the four extractors of its worlds with their sound: at work, paused, with an empty deposit and with nobody.
+`extractor.test.ts` ties each of these sounds to the part that moves. The beam borrows the saw of the colony. Recordings of its own that the extractor would gain:
+the hum of a cutting beam, a crystal that cracks, small crystals that ring on steel, and the soft landing of a piece on padding.
 
 The farm has one voice for each food on the colony. Inside, the strongest of
 them is the voice of the building. `farmRoom.play.ts` films each visit with its

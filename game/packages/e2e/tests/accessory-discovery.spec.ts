@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O1-87 | docs/DESIGN_SYSTEM_APP.md §14.141 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
@@ -91,7 +92,7 @@ test('the workshop asks for one unlock, then makes the accessory', async ({ page
   await expect(missing.getByRole('button')).toBeDisabled();
   const cost = TECH_NODES[NODE].unlockCost;
   await shop.getByRole('button', { name: 'Unlock ' + name, exact: true }).click();
-  await expect(review(page)).toContainText('The right to make ' + titleTerm('en', ITEM));
+  await expect(review(page)).toContainText('learns to make ' + titleTerm('en', ITEM));
   await expect(review(page)).toContainText('Still to pay for one copy');
   await expect(review(page)).toContainText('Workshop, level 2 or higher. Active here.');
   await expect(pay(page)).toHaveText(`Unlock ${titleTerm('en', ITEM)} · ${cost.steel_l} T Light steel, ${cost.silicon} T Silicon`);

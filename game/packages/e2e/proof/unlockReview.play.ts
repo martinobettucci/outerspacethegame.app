@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/MANUAL_PLAN.md §10.76 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.94 | docs/MANUAL_PLAN.md §§5, 10.76 */
 /**
@@ -98,7 +99,7 @@ async function career(page: Page, info: TestInfo, hand: 'mouse' | 'keyboard' | '
     if (fr) await speak(true);
     await ask();
     await expect(review).toContainText(fr ? 'Ce paiement n’est pas rendu.' : 'This payment does not come back.');
-    await expect(review).toContainText(fr ? 'Le droit de construire' : 'The right to build');
+    await expect(review).toContainText(fr ? 'apprend à construire' : 'learns to build');
     await expect(review).toContainText(fr ? 'Restera à payer pour un bâtiment' : 'Still to pay for one building');
     await shot(tag + '-1-review');
     for (const key of [pay, cancel, close]) expect(await reachable(key)).toBe(true);

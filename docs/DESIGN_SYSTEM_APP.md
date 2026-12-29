@@ -2230,7 +2230,7 @@ Reference captures: `worldRegulator.play.ts`, at 1440 × 900, 1152 × 720 and th
 - **The chart draws them.** Each accessory is a smaller key that hangs under the building that makes it, in the column of that building (§14.141). The six columns of §14.95 keep their width; the chart grows downwards. The counts of the header and of the kind keys (§14.192) count the same keys.
 - **The file of the host lists them.** "Accessories made here" stands after the costs: one key of 44 px for each accessory, with the glyph of its state, its name and the word of that state, the same as on the chart. Those absent from the DNA close the list. A selected accessory opens in the same file, with the puzzle glyph, one copy and the site that makes it under "After Unlock", and its host as prerequisite, which leads back.
 - **The card of the workshop.** Unlock takes the place of Fabricate, with the open lock, until the world knows the accessory. One sentence says that it is paid once. An accessory that the DNA does not hold keeps its card, at the end of the catalogue, with its reason and a Fabricate key out of reach: the player learns that it exists and that another world may make it. The level asked by the site is only shown once the accessory is known, because it does not prevent the unlock. A level that the DNA of the world never reaches is followed by one sentence, « This world cannot raise it that far. »: on the card of the site, beside « Made at » in the file of the accessory, on the locked size of a shipyard, and at the end of the matching refusals of the server. The cap is the one the tree already shows as world depth.
-- **One review.** Both ways open the window of §14.94. It says "The right to make", the price of one copy, and the site and level that make it, active or not.
+- **One review.** Both ways open the window of §14.94. It says that only this planet learns to make it (§14.209), the price of one copy, and the site and level that make it, active or not.
 - **Same words everywhere.** Unlock, Débloquer, and the states of the chart. The screens never say "study", which is the word of the documents.
 
 Reference captures: `accessoryDiscovery.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.
@@ -4346,6 +4346,11 @@ tables above.
   combat hull. » « One of your worlds » goes away.
 - A copy made on a planet can travel, be sold and be fitted elsewhere (GAME_BOOK
   §18). The knowledge does not travel: only a schema carries a building.
+- In the review of a fitting the ship is chosen and the price has its own block.
+  The fitting line is left out there, so nothing is said twice (§14.190).
+- The same holds on the ship deck, in a refit and in the review that switches an
+  accessory on: the ship is known and any price stands beside its key. A list of
+  things to make keeps the line, its only mention there.
 
 ### 14.205 · Inside the smelter (O1.59)
 
@@ -4429,3 +4434,89 @@ past both edges at the smallest zoom, on a window of 1920 px and beyond.
 
 Check both steels and a burn at each level on 1440, 1152 and a phone held
 sideways, in both languages, against the tables above.
+
+
+### 14.207 · Inside the crystal extractor (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/MANUAL_PLAN.md §10.185
+
+A high bright hall built over a living deposit. The glowing spires and the arms
+round them are the centre of the first picture. The matter goes from left to
+right and gets cleaner, smaller and quieter on the way.
+
+1. **Control cabin**, on the far left: pearl walls, a brass band, a glass side
+   towards the deposit, an ochre step. Its desk carries the column of lamps.
+2. **Deposit.** Rock comes up through the floor and the spires grow out of it.
+   The six-sided bed shakes round the rock on six steel feet with brass rings.
+3. **Arms**, in carbon, pearl, brass and slate. Each stands aside, comes to its
+   line, opens its red beam on one spire, closes it and leaves. Somebody aims it
+   from the floor, behind a dark visor fixed on its stand.
+4. **Chute and collector.** The pieces go round the bed to the chute and roll
+   away under pearl rails.
+5. **Washer.** Grey with dust before the jets, clear after them, behind a glass.
+6. **Sorter.** Three gaps, one wider than the other: small, middle and large
+   pieces drop into three closed drawers.
+7. **Check** under a lamp, on a bench, then **padded racks** and the store with
+   its glass, then the loading bay and the gate.
+
+Behind the line stand the cooling towers with their vanes and the glass coolant
+tanks, as on the colony.
+
+**Every crystal at first sight**, by its shape and never by colour alone. The
+shapes are those of the colony model and of its deposit. The spires, the pieces
+on the line, in the racks and on the bench all have them.
+
+| Crystal | Facets | Point | Body |
+|---|---|---|---|
+| Hot | Five | Long, half of the spire | Thin, slightly turned |
+| Cold | Six | Short | Broad and straight |
+| Temperate | Eight, almost round | Middle | Broad |
+| Nox | Four | Longest, cut flat | Thin, turned like a blade |
+
+The room and the manual name only the crystal that this building draws.
+
+**The deposit is real.** The bodies of the spires stand at the share of the
+deposit that is left and keep their pointed caps. At zero only grey cut stumps
+are left in the rock. The room says no figure about it: the planet panel has it.
+
+**Levels.** Machines keep their size and what a level had stays.
+
+| Level | At the deposit | In the hall |
+|---|---|---|
+| 1 | Five spires, one arm, a cooling tower, a coolant tank | One bay to check and shelve |
+| 2 | Nine spires, a second arm, its tower and its tank | Two bays |
+| 3 | Twelve spires, a third arm, the turning dish on its mast, an emitter on five corners of the bed | Three bays |
+
+A building carries no mounted accessory: only ships do. The parts of each level
+are what can be seen of its equipment.
+
+**States at first sight.** Never by colour alone.
+
+| State | What is seen |
+|---|---|
+| Running | The bed shakes, arms cut, pieces roll, at the pace of the day |
+| Paused | Dark, arms aside, beams closed, a blue lamp, everybody under a duty lamp. The break of each spire keeps a faint glow, as on the colony |
+| Empty deposit | As paused, only grey stumps, a red lamp at the top of the column |
+| Full store | As paused, the glasses are full, an amber lamp on the column and on each store |
+| Nobody | Dark, still, silent, nobody |
+| Works | The bars of the next arm on trestles behind a barrier, scaffold and work lamps at the last bay |
+| Refit | A new cutting head on trestles behind a barrier, a tool chest |
+| Damage | A broken arm guard on the floor in a pool of coolant, behind a barrier with beacons, the rest runs |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+
+The barrier stands in the first view of every screen, beside the deposit.
+
+**Beams.** One opening in each cycle of an arm, twelve seconds at full pace. A
+beam never blinks. It ends on the spire, over the bed. Nobody stands or walks
+there.
+
+**Selecting.** The spires open what the extractor draws, a store, a rack or the
+container its stock, the cabin and its desk the production rate, the duty board
+the number of the crew, the plate the level. Nothing is ordered by a click on
+the picture.
+
+**First view.** The deposit, its arms and the cabin. The line goes off to the
+right. What stands behind the gate goes past both edges of the widest screen.
+
+Check the four crystals at each level and a stopped extractor on 1440, 1152 and
+a phone held sideways, in both languages, against the tables above.

@@ -605,6 +605,16 @@ pictures against the tables of DESIGN_SYSTEM_APP §14.206. The temperate crystal
 is seen only as the next one of the first refinery, and a full rack not at all:
 `refinery.test.ts` proves them.
 
+For the inside of the crystal extractor (O1.59), use `proof/extractorRoom.sql` and
+`proof/extractorRoom.play.ts` with `TIME_SCALE=1` and `ATG_DEV_CLOCK=1`, one title
+per database. A deposit has one extractor, so four worlds have one each: level one
+at home, a damaged level two on Sarn, level three on Ilmar, and one on Tovik that
+its empty deposit has stopped. Each title pauses the first one, turns the shared
+dial until its crystal is used up, and sends the crew of the third one away. The
+film with its sound is in `extractor-room/`. Look at the pictures against the
+tables of DESIGN_SYSTEM_APP §14.207. A full store is not in this visit:
+`extractor.test.ts` proves it.
+
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`
 uses a fresh world at normal speed. Run wide, small and phone in both

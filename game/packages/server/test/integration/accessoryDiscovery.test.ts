@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 | docs/GAME_BOOK.md §18 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/SCHEMA.md §124 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/SCHEMA.md §124 | docs/DAT.md §14.112 */
 import { randomUUID } from 'node:crypto';
@@ -10,7 +11,7 @@ import {
 } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
-import { carriedTo, createTestPool, stockRecord } from './helpers.js';
+import { carriedTo, createTestPool, staffServices, stockRecord } from './helpers.js';
 
 let pool: pg.Pool;
 let app: Awaited<ReturnType<typeof buildServer>>;
@@ -39,17 +40,17 @@ async function captain(seed = seedWith(['workshop', KNOWN])) {
   const cookie = (Array.isArray(set) ? set[0] : set)!.split(';')[0]!;
   const world: string = reply.json().starterPlanetId;
   await pool.query('UPDATE bodies SET seed=$2 WHERE id=$1', [world, seed]);
-  for (const resource of ['ore', 'silicon', 'steel_l', 'gold', 'phosphor', 'aluminium', 'fuel_cells'])
+  for (const resource of ['ore', 'silicon', 'steel_l', 'gold', 'phosphor', 'aluminium', 'fuel_cells', 'uranium'])
     await pool.query(`INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES($1,$2,400,now())
       ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=400,as_of=now()`, [world, resource]);
   const send = (method: 'GET' | 'POST', url: string, payload?: object) =>
     app.inject({ method, url, headers: { cookie }, ...(payload ? { payload } : {}) });
   return {
-    world,
+    world, send,
     unlock: (node: string, at = world) => send('POST', `/planets/${at}/unlock`, { node }),
     make: (itemKey: string, at = world) => send('POST', `/planets/${at}/items`, { itemKey }),
-    tech: async () => (await send('GET', `/planets/${world}`)).json().tech as
-      { available: string[]; unlocked: string[]; researchCostFactor: number },
+    tech: async (at = world) => (await send('GET', `/planets/${at}`)).json().tech as
+      { available: string[]; unlocked: string[]; researchCostFactor: number; construction: { rank: number } },
     build: (key: string, level = 1) => pool.query(
       `INSERT INTO buildings(body_id,key,level,tile_index,status,workforce)
        SELECT $1,$2,$3,coalesce(max(tile_index),-1)+1,'active',0 FROM buildings WHERE body_id=$1`, [world, key, level]),
@@ -203,6 +204,71 @@ describe('O2.41 · a study before the manufacture', () => {
       expect(refused.statusCode).toBe(403);
     expect((await app.inject({ method: 'POST', url: `/planets/${c.world}/unlock`, payload: { node: KNOWN } })).statusCode).toBe(401);
     expect((await c.tech()).unlocked).not.toContain(KNOWN);
+  });
+});
+
+describe('O1.118 · an unlock belongs to its planet', () => {
+  const STUDY = 'prefabrication_1';
+
+  it('gives a second world of the same captain nothing that the first has learned', async () => {
+    // Both worlds could learn all of it: a refusal can only be about what was learned.
+    const dna = () => seedWith(['workshop', KNOWN, 'spaceport', 'smelter', STUDY]);
+    const c = await captain(dna());
+    const { rows: created } = await pool.query<{ id: string }>(
+      `INSERT INTO bodies(body_type,name,x,y,seed,size,climate,quality,tiles,owner_id,population,pop_as_of,colonized_at)
+       SELECT 'planet','Second',930000,930000,$2,'m','temperate','C',24,owner_id,400,now(),now()
+         FROM bodies WHERE id=$1 RETURNING id`, [c.world, dna()]);
+    const second = created[0]!.id;
+    await pool.query('DELETE FROM buildings WHERE body_id=$1', [c.world]);
+    for (const world of [c.world, second]) {
+      for (const resource of ['ore', 'silicon', 'steel_l', 'gold', 'phosphor', 'aluminium', 'fuel_cells', 'uranium'])
+        await pool.query(`INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES($1,$2,400,now())
+          ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=400,as_of=now()`, [world, resource]);
+      // The sites stand on both worlds: none of the refusals is a missing site.
+      await pool.query(`INSERT INTO buildings(body_id,key,level,tile_index,status,workforce)
+        VALUES($1,'workshop',3,0,'active',0),($1,'spaceport',1,1,'active',0)`, [world]);
+      await staffServices(pool, world);
+      await pool.query("INSERT INTO tech_unlocks(body_id,node_key) VALUES($1,'depot') ON CONFLICT DO NOTHING", [world]);
+    }
+    const build = (world: string, building: string, tileIndex: number) =>
+      c.send('POST', `/planets/${world}/build`,
+        { building, tileIndex, ...(building === 'smelter' ? { recipe: 'steel_l' } : {}) });
+    /** Whole length of the works of a building, whatever the clock speed. */
+    const length = async (buildingId: string) => Number((await pool.query(
+      'SELECT total_ms FROM works WHERE building_id=$1', [buildingId])).rows[0].total_ms);
+    const depot = async (world: string, tileIndex: number) => {
+      const placed = await build(world, 'depot', tileIndex);
+      expect(placed.statusCode, placed.body).toBe(200);
+      return placed.json().buildingId as string;
+    };
+    const firstBefore = await depot(c.world, 2), secondBefore = await depot(second, 2);
+    const firstLength = await length(firstBefore), secondLength = await length(secondBefore);
+
+    for (const node of ['workshop', KNOWN, 'smelter', STUDY]) {
+      const learned = await c.unlock(node);
+      expect(learned.statusCode, `${node} ${learned.body}`).toBe(200);
+    }
+
+    // The first world uses all of it.
+    for (const used of [await c.make(PART), await build(c.world, 'smelter', 3), await c.make('plan_smelter')])
+      expect(used.statusCode, used.body).toBe(200);
+    expect((await c.tech()).construction.rank).toBe(1);
+    expect(await length(await depot(c.world, 4))).toBeLessThan(firstLength);
+
+    // The second is refused the accessory, the building and the schema.
+    for (const refused of [await c.make(PART, second), await build(second, 'smelter', 3), await c.make('plan_smelter', second)]) {
+      expect(refused.statusCode, refused.body).toBe(409);
+      expect(refused.json()).toMatchObject({ error: 'not_unlocked' });
+    }
+    const tech = await c.tech(second);
+    for (const node of [KNOWN, 'smelter', STUDY]) {
+      expect(tech.available, node).toContain(node);
+      expect(tech.unlocked, node).not.toContain(node);
+    }
+    // Its works keep their length, the one already running and the next one.
+    expect(tech.construction.rank).toBe(0);
+    expect(await length(secondBefore)).toBe(secondLength);
+    expect(await length(await depot(second, 4))).toBe(secondLength);
   });
 });
 
