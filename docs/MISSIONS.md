@@ -30,7 +30,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/refinery-room-u/MISSION.md` | `refinery-room` (O1.59, huitième salle : la raffinerie, ses quatre cristaux et son établi) ; 3D et composition, donc Opus ; base e4526a8b (ferme et mine comprises) | en cours |
 | `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-once-u/MISSION.md` | `gm-once` (O1.116, points 7 à 10 : informations écrites deux fois) ; retouches dictées ; base 3e1eb39a de repo2 | livrée, retouchée, visites en cours avant publication |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/extractor-room-u/MISSION.md` | `extractor-room` (O1.59, neuvième salle : l’extracteur de cristaux) ; 3D et composition, donc Opus ; base 5f7542b4 | en cours |
-| `scripts/opencode-sandbox`, DeepSeek, gratuit (Gemini surchargé à 19 h 53, rien d’écrit) | `.tmp/claude/gm-civic-facts-u/MISSION.md` | `gm-civic-facts` (O1.59, relevé des faits du district diplomatique et du casino avant leurs intérieurs) ; lecture seule | en cours |
+| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit (surchargé à 19 h 53, DeepSeek refusé à 19 h 56) | `.tmp/claude/gm-civic-facts-u/MISSION.md` | `gm-civic-facts` (O1.59, relevé des faits du district diplomatique et du casino avant leurs intérieurs) ; lecture seule | en cours |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
