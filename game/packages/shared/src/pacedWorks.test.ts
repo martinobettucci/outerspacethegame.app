@@ -52,6 +52,18 @@ describe('a work takes its goods as it progresses', () => {
     expect(begunGram(w, 'copper')).toBe(0);
   });
 
+  it('plans no change when only the dust of a rounding feeds the store', () => {
+    // Made and used cancel out, but floating numbers leave 5e-17 T a day:
+    // the store would fill in millions of years, past any date.
+    const dust = 0.1 + 0.2 - 0.3;
+    expect(dust).toBeGreaterThan(0);
+    const { works, nextMs } = serveWorks([work('a', { steel: 24 }, 6)], store({ steel: 3 }, { steel: dust }), DAY);
+    expect(works[0]).toMatchObject({ state: 'waiting', waitingFor: ['steel'] });
+    expect(nextMs).toBeNull();
+    // A slow but real flow still announces its change.
+    expect(serveWorks([work('a', { steel: 24 }, 6)], store({ steel: 3 }, { steel: 0.001 }), DAY).nextMs).toBeGreaterThan(900 * DAY);
+  });
+
   it('starts with less than the price, and not with less than its first hour', () => {
     const w = work('a', { steel: 24 }, 6);
     expect(states(serveWorks([w], store({ steel: 4 }), DAY).works)).toBe('running');

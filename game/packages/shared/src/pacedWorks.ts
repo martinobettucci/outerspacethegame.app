@@ -325,6 +325,9 @@ function serveQueue(works: readonly PacedWork[], { stock, base, kept, study }: W
   return changed ? decide(first.works) : first;
 }
 
+/** Some thirty thousand years: no real flow of the game is that slow. */
+const NEVER_MS = 1e15;
+
 /** Decides, oldest first, which works the store can follow now. `works` are in
  * the order of their start. Nothing moves: only states and flows are answered. */
 function serveShift(works: readonly PacedWork[], { stock, base, kept }: WorkStore, dayMs: number, waiting?: WaitingClass) {
@@ -445,7 +448,9 @@ function serveShift(works: readonly PacedWork[], { stock, base, kept }: WorkStor
     nextMs = Math.min(nextMs, leftMs(w), (w.limitMs ?? w.totalMs) - w.doneMs);
     return { ...w, state: 'running', waitingFor: [], toStart: undefined };
   });
-  const at = (ms: number) => { nextMs = Math.min(nextMs, Math.max(1, Math.ceil(ms - 1e-3))); };
+  // Made and used can cancel out but for the dust of a rounding. The change
+  // would come in millions of years, past the last date: nothing is due.
+  const at = (ms: number) => { if (ms < NEVER_MS) nextMs = Math.min(nextMs, Math.max(1, Math.ceil(ms - 1e-3))); };
   for (const r of Object.keys(longest) as ResourceId[]) {
     if (!(flow(r) < 0)) continue;
     // Use the very same boundary as the admission check. Even a fraction
