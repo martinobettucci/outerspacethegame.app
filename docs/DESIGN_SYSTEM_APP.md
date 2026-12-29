@@ -4254,3 +4254,16 @@ proceeds stays closed until it is ticked, and closes again when it is cleared.
 
 Set aside: holding the key down, because it has no keyboard or screen reader
 equivalent; a second window, because it asks the same question twice.
+
+### 14.209 · An unlock belongs to its planet (O1.118)
+
+- The unlock review says it once, first, with the name of the planet: « Only
+  Kala learns it. » / « Seule Kala l’apprend. » It holds for the four kinds:
+  building, unit, accessory and study.
+- For an accessory, the steps after the unlock follow in order: made in its
+  building on this planet, then fitted. « Kala makes it in its telescope. The
+  finished item can then travel and be fitted on any of your ships. »
+- The place where a ship is fitted (stored in a warehouse, or docked on a large
+  combat hull) stays on the card of the item, where the player fits it. The unlock
+  review does not repeat it: nothing is fitted at that moment.
+- A study with a lasting effect says « works on Kala », never « your works ».

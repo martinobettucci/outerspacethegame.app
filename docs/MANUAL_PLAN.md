@@ -1628,3 +1628,9 @@ no passage of the Codex describes them, so none changes.
 Spec: `DESIGN_SYSTEM_APP.md` §14.208. Every passage that told the player to type
 a name to confirm now says to tick the box, in both languages: the post of a
 building, the generic mine and the sale of a world.
+
+## 10.187 — An unlock belongs to its planet (O1.118)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.209. The passage on the technology tree says that
+each planet learns for itself, that what it makes can be used elsewhere, and that
+a schema is the way to carry a building to another planet. No unseen name.
