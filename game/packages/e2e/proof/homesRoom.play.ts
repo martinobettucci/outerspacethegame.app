@@ -155,6 +155,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await picture('09-stock');
       await page.keyboard.press('Escape');
       await expect(inspection).toHaveCount(0);
+      const shift = panel.locator('.service-shift');
       const shown = async (name: RegExp, control: Locator, tag: string) => {
         await fold();
         await first();
@@ -164,7 +165,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(page.getByTestId('spend-review')).toHaveCount(0);
         await picture(tag);
       };
-      await shown(say(/^Duty board/, /^Tableau de service/), panel.locator('.production-workforce input'), '10-crew');
+      await shown(say(/^Duty board/, /^Tableau de service/), shift.locator('summary'), '10-crew');
       await shown(say(/^Level plate/, /^Plaque de niveau/), button(panel, say(/→ L2$/, /→ N2$/)), '11-level');
 
       // 3. Night: beds taken, small lamps, and everything still readable.
@@ -219,7 +220,9 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
 
       // 6. Nobody serves: the residents stay and manage alone.
       await unfold();
-      const hands = panel.locator('.production-workforce input'), apply = button(panel, say('Apply', 'Appliquer'));
+      const hands = shift.locator('input[type=number]'), apply = button(shift, say('Apply shift', 'Affecter l’équipe'));
+      await wheelTo(shift.locator('summary'));
+      await press(shift.locator('summary'));
       await wheelTo(hands);
       await press(hands);
       await page.keyboard.press('Control+a');
