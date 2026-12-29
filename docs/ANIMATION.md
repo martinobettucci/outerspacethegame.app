@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
@@ -227,6 +228,8 @@ O1.78. These rules serve every room seen from the side (DESIGN_SYSTEM_APP §14.1
 **Waiting for the line (O1.59).** When an industry room makes nothing, each person ends the gesture in hand within a few seconds, sets down a case where it belongs, steps back from a tool and walks to the service lamp. They go in file, far enough apart for a full step, turn on the spot at each corner and stand facing the lamp. A vehicle ends its run and waits at its stop. At the first production each one returns to the moment of the round that they left, and the case is taken up where it lay. Reduced motion puts everybody there at once.
 
 **In the mine (O1.59).** The bit of the drill stays on the rock and the body leans on it. The cage moves only with its rider behind closed gates. On a stop each floor waits under its own lamp. People finish the round that they are in without resting, then take a way of their own that crosses nobody, and come back along it.
+
+**In the crystal extractor (O1.59).** The hands stay on the grips of a sight and turn with it, and the visor on its stand is between the face and the beam. A beam opens once in a stroke, only on its line, and is closed before the arm leaves. A stop closes the beams first, then the arms stand aside. A piece in the air lands as fast as anything falls, whatever the pace, so nothing hangs.
 
 **Weighing in the depot (O1.59).** A sealed lot rolls from the loading end to the scale. The rollers turn with it and stop before the lifting head comes down. The head meets the lot before the ropes draw tight. The lot hangs for the reading, returns to the rollers and travels back only after the head clears it. The weighing vessel stays on its supports when empty. Without goods the line stops where it stands, even between two movements. Weighing never changes the ledger.
 

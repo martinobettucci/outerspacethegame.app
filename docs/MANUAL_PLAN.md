@@ -1621,3 +1621,17 @@ now shows it. In the recruitment passage, both languages, the reasons of a
 closed pod include a world under seal: it stands greyed in the world choice,
 with what to do, pick another world. The other chapters already describe the
 places that keep each fact.
+
+## 10.185 — Inside the crystal extractor (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207
+
+The chapter of the buildings says, in one passage, what the inside of an
+extractor shows: the spires in their shaking bed, one arm for each level, and the
+way of a piece through the chute, the washing, the sorting, the check and the
+padded racks. It tells how to read a deposit by the height of its spires, what a
+dark extractor means and which object opens which control.
+
+The number of arms comes from the highest level of `@atg/shared`. The passage
+names no crystal and does not say how many there are: a reader may have met one.
+It gives no tonnage and never says that another world holds something else.

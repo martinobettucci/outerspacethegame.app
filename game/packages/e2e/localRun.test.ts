@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
@@ -168,6 +169,17 @@ it('starts each visit of the mines on its own seeded world with the shared dial'
   assert.equal(entry.timeScale, 1);
   assert.deepEqual(entry.env, { ATG_DEV_CLOCK: '1' });
   assert.deepEqual(entry.sql, ['proof/mineRoom.sql']);
+  assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
+    ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
+});
+
+it('starts each visit of the crystal extractors on its own seeded world with the shared dial', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['extractorRoom.play.ts'];
+  assert.deepEqual(entry?.prepare, { database: 'migrated', seed: true });
+  assert.equal(entry.timeScale, 1);
+  assert.deepEqual(entry.env, { ATG_DEV_CLOCK: '1' });
+  assert.deepEqual(entry.sql, ['proof/extractorRoom.sql']);
   assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
     ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
 });

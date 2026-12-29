@@ -4230,3 +4230,88 @@ cost and an accessible name are never removed.
 
 A review keeps what changes and what is paid, the savings sentence of a crew
 (§14.158, §14.198) included: the panel it comes from does not show it.
+
+### 14.207 · Inside the crystal extractor (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/MANUAL_PLAN.md §10.185
+
+A high bright hall built over a living deposit. The glowing spires and the arms
+round them are the centre of the first picture. The matter goes from left to
+right and gets cleaner, smaller and quieter on the way.
+
+1. **Control cabin**, on the far left: pearl walls, a brass band, a glass side
+   towards the deposit, an ochre step. Its desk carries the column of lamps.
+2. **Deposit.** Rock comes up through the floor and the spires grow out of it.
+   The six-sided bed shakes round the rock on six steel feet with brass rings.
+3. **Arms**, in carbon, pearl, brass and slate. Each stands aside, comes to its
+   line, opens its red beam on one spire, closes it and leaves. Somebody aims it
+   from the floor, behind a dark visor fixed on its stand.
+4. **Chute and collector.** The pieces go round the bed to the chute and roll
+   away under pearl rails.
+5. **Washer.** Grey with dust before the jets, clear after them, behind a glass.
+6. **Sorter.** Three gaps, one wider than the other: small, middle and large
+   pieces drop into three closed drawers.
+7. **Check** under a lamp, on a bench, then **padded racks** and the store with
+   its glass, then the loading bay and the gate.
+
+Behind the line stand the cooling towers with their vanes and the glass coolant
+tanks, as on the colony.
+
+**Every crystal at first sight**, by its shape and never by colour alone. The
+shapes are those of the colony model and of its deposit. The spires, the pieces
+on the line, in the racks and on the bench all have them.
+
+| Crystal | Facets | Point | Body |
+|---|---|---|---|
+| Hot | Five | Long, half of the spire | Thin, slightly turned |
+| Cold | Six | Short | Broad and straight |
+| Temperate | Eight, almost round | Middle | Broad |
+| Nox | Four | Longest, cut flat | Thin, turned like a blade |
+
+The room and the manual name only the crystal that this building draws.
+
+**The deposit is real.** The bodies of the spires stand at the share of the
+deposit that is left and keep their pointed caps. At zero only grey cut stumps
+are left in the rock. The room says no figure about it: the planet panel has it.
+
+**Levels.** Machines keep their size and what a level had stays.
+
+| Level | At the deposit | In the hall |
+|---|---|---|
+| 1 | Five spires, one arm, a cooling tower, a coolant tank | One bay to check and shelve |
+| 2 | Nine spires, a second arm, its tower and its tank | Two bays |
+| 3 | Twelve spires, a third arm, the turning dish on its mast, an emitter on five corners of the bed | Three bays |
+
+A building carries no mounted accessory: only ships do. The parts of each level
+are what can be seen of its equipment.
+
+**States at first sight.** Never by colour alone.
+
+| State | What is seen |
+|---|---|
+| Running | The bed shakes, arms cut, pieces roll, at the pace of the day |
+| Paused | Dark, arms aside, beams closed, a blue lamp, everybody under a duty lamp. The break of each spire keeps a faint glow, as on the colony |
+| Empty deposit | As paused, only grey stumps, a red lamp at the top of the column |
+| Full store | As paused, the glasses are full, an amber lamp on the column and on each store |
+| Nobody | Dark, still, silent, nobody |
+| Works | The bars of the next arm on trestles behind a barrier, scaffold and work lamps at the last bay |
+| Refit | A new cutting head on trestles behind a barrier, a tool chest |
+| Damage | A broken arm guard on the floor in a pool of coolant, behind a barrier with beacons, the rest runs |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+
+The barrier stands in the first view of every screen, beside the deposit.
+
+**Beams.** One opening in each cycle of an arm, twelve seconds at full pace. A
+beam never blinks. It ends on the spire, over the bed. Nobody stands or walks
+there.
+
+**Selecting.** The spires open what the extractor draws, a store, a rack or the
+container its stock, the cabin and its desk the production rate, the duty board
+the number of the crew, the plate the level. Nothing is ordered by a click on
+the picture.
+
+**First view.** The deposit, its arms and the cabin. The line goes off to the
+right. What stands behind the gate goes past both edges of the widest screen.
+
+Check the four crystals at each level and a stopped extractor on 1440, 1152 and
+a phone held sideways, in both languages, against the tables above.

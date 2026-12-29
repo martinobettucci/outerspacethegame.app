@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.187 */
@@ -12,6 +13,8 @@ import type { SiteReading } from '../scenes/three/worksite/site';
 
 /** Every short sound that the inside of a mine makes. */
 export const MINE_HITS = ['step', 'tread', 'lift', 'case', 'tip'] as const satisfies readonly RoomHit[];
+/** Every short sound that the inside of a crystal extractor makes. */
+export const EXTRACTOR_HITS = ['step', 'lift', 'case', 'tip', 'rest'] as const satisfies readonly RoomHit[];
 /** The building under its own work. With the nearness of the room it is about as loud as from the middle of the colony. */
 export const LOW = 0.8;
 /** The voice that the colony already plays for this building, by the same name: it goes on, and never plays twice.
@@ -50,6 +53,7 @@ export function useRoomSound(site: SiteReading, served: boolean) {
         ? ['step', 'tread', 'lift', 'case', 'dip', 'coupling', 'rest', 'release']
         : building.key === 'residential' ? ['step', 'tread', 'case']
         : building.key === 'mine' ? [...MINE_HITS]
+        : building.key === 'crystal_extractor' ? [...EXTRACTOR_HITS]
         : building.key === 'farm' ? ['step', 'tread', 'lift', 'case', 'pallet', 'dip', 'press', 'rest', 'release']
         : building.key === 'depot' ? ['step', 'tread', 'scale', 'hook', 'rest', 'release']
         : ['step', 'tread', 'lift', 'case', 'pallet', 'hook', 'rest', 'release']);

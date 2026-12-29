@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
@@ -5,7 +6,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
-import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, FEED_DAYS, residentNeeds, WAREHOUSE_L1_CAPACITY, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
+import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, FEED_DAYS, residentNeeds, WAREHOUSE_L1_CAPACITY, type CrystalResource, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
 import type { FarmLineReading, ShipView } from '../../../api';
 import type { DayPart } from '../../../interior/homes';
 import { mined } from '../../../interior/mine';
@@ -36,6 +37,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
   }
   if (key === 'waterworks') return sampleWater(level, fill, { id, active, workforce });
   if (key === 'mine') return sampleMine(level, fill, { id, active, workforce });
+  if (key === 'crystal_extractor') return sampleExtractor(level, fill, { id, active, workforce });
   if (key === 'farm') return sampleFarm(level, fill, { id, active, workforce });
   if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
   const vehicles: FreightVehicle[] = [], stored: ShipView[] = [];
@@ -98,6 +100,26 @@ export function sampleMine(level: number, pace: number, { id = 'a', active = tru
     planet: {
       buildings: [building], stock: Object.fromEntries(goods.map((r, i) => [r, { amount: goods.length > 1 ? 20 + i * 12 : stock, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 500, storagePooledT: 0,
       deposits: goods.length > 1 ? [] : [{ resource: goods[0], remainingT: 5000 * left, initialT: 5000, ratePerDay: 10, dryAt: null }],
+      peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,
+    } as unknown as RoomState['planet'],
+  });
+}
+
+const CLIMATE_OF = { crystal_hot: 'hot', crystal_cold: 'cold', crystal_temperate: 'temperate', crystal_nox: 'poison' } as const satisfies Record<CrystalResource, string>;
+/** A crystal extractor at a pace, on the world of its crystal, its deposit down to `left`. */
+export function sampleExtractor(level: number, pace: number, { id = 'a', active = true, workforce = 100, crystal = 'crystal_cold', left = 0.7, stock = 300, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; crystal?: CrystalResource; left?: number; stock?: number; patch?: object; planet?: object;
+} = {}): RoomPlan {
+  const building = {
+    id, key: 'crystal_extractor', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: active ? workforce : 0, workforceOptimal: 100,
+    recipe: 'extract:' + crystal, limiting: pace ? 'ok' : 'paused', runPct: pace ? 100 : 0, ...patch,
+  } as RoomState['building'];
+  const workers = (actives: number) => ({ children: 0, actives, seniors: 0 });
+  return roomPlan({
+    building, craft: null, gear: null, vehicles: null, load: pace,
+    planet: {
+      climate: CLIMATE_OF[crystal], buildings: [building], stock: { [crystal]: { amount: stock, ratePerDay: 0 } }, storageCapT: 1000, storageUsedT: 500, storagePooledT: 0,
+      deposits: [{ resource: crystal, remainingT: 5000 * left, initialT: 5000, ratePerDay: 10, dryAt: null }],
       peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,
     } as unknown as RoomState['planet'],
   });

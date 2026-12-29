@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 import type { ResourceId } from '@atg/shared';
 import * as T from 'three';
@@ -5,11 +6,12 @@ import type { Seam } from '../../../interior/mine';
 import type { Kit } from './kit';
 import { hue, lamp, pallet } from './machines';
 import { FACE, FACES, PROPS } from './minePlan';
+import { cradle, crystalLooks, isCrystal } from './crystalLooks';
 import { chance } from './water';
 
 /** One look for each of the twelve extractions: its seam, its container and its care. The colours of
  * the stone and of its vein are those of the deposits on the surface. */
-interface Look { stone: number; vein: number; store: 'bin' | 'silo' | 'tank'; /** One block of the seam, one metre on each side, around its middle. */ block(k: Kit): void; /** Turns of a block that keep it apart from its neighbours. */ tilt: number }
+export interface Look { stone: number; vein: number; store: 'bin' | 'silo' | 'tank'; /** One block of the seam, one metre on each side, around its middle. */ block(k: Kit): void; /** Turns of a block that keep it apart from its neighbours. */ tilt: number }
 const crystal = (k: Kit, color: number, x: number, y: number, r: number, h: number, lean: number) =>
   k.add('tiles', color, new T.ConeGeometry(r, h, 6).rotateX(Math.PI / 2 - 0.25).rotateZ(lean).translate(x, y, 0.25));
 export const looks: Record<string, Look> = {
@@ -26,7 +28,7 @@ export const looks: Record<string, Look> = {
   oxygen: { stone: 0x2f4f4e, vein: 0x46bdb3, store: 'tank', tilt: 0, block: (k) => k.add('gauge', new T.Color(0x46bdb3).multiplyScalar(1.4), new T.IcosahedronGeometry(0.36, 2).translate(0, 0, 0.14)) },
   deuterium: { stone: 0x453c5c, vein: 0x8c79bc, store: 'tank', tilt: 0, block: (k) => { for (const s of [-1, 1]) k.add('gauge', new T.Color(0x8c79bc).multiplyScalar(1.6), new T.IcosahedronGeometry(0.23, 1).translate(s * 0.22, s * 0.05, 0.27)); } },
 };
-export const lookOf = (r: ResourceId): Look => looks[r] ?? looks.ore!;
+export const lookOf = (r: ResourceId): Look => looks[r] ?? crystalLooks[r] ?? looks.ore!;
 
 /** Blocks of one face: eight across, four up. What is left of a deposit is the heart of it, a trace is a thin vein. */
 export const COLUMNS = 8, ROWS = 4, VEIN = 12;
@@ -46,6 +48,7 @@ export function blocksOf(kind: Seam['kind'], tilt: number): T.Matrix4[] {
 export function container(k: Kit, r: ResourceId, on: number) {
   const { stone, vein } = lookOf(r), dark = 0x353c40;
   k.part('container', () => {
+    if (isCrystal(r)) return cradle(k, r, on);
     if (r === 'ore') {
       for (const s of [-1, 1]) { k.box('container', 0x6e3f2a, [0, 0.62, s * 0.58], [1.9, 0.86, 0.06]); k.box('container', 0x6e3f2a, [s * 0.93, 0.62, 0], [0.06, 0.86, 1.1]); k.box('steel', dark, [s * 0.7, 0.1, 0], [0.16, 0.2, 1.1]); }
       k.box('steel', dark, [0, 0.22, 0], [1.9, 0.06, 1.2]);

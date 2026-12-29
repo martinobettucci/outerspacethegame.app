@@ -2191,11 +2191,11 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 |---|---|
 | `stage.ts` | One renderer and one canvas: lights, picking, signs, quality, loop, end of life |
 | `view.ts` | Pure camera: slide, zoom, rise, first view set on the height of a person |
-| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, with the motions of a line |
+| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `crystalPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires and arms, with the motions of a line |
 | `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
-| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts` | Pure work of each room: who does what, which machines, which loads |
-| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts` | Models of each room and the marks of its objects |
-| `tools.ts`, `homeTools.ts`, `mineTools.ts`, `farmTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks; drill; sickle |
+| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `crystalCrew.ts` | Pure work of each room: who does what, which machines, which loads |
+| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts` | Models of each room and the marks of its objects |
+| `tools.ts`, `homeTools.ts`, `mineTools.ts`, `farmTools.ts`, `crystalTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks; drill; sickle; the sight of an arm |
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `gait.ts`, `limbs.ts`, `drive.ts` | Pure movement: feet that hold the ground, arms solved from the hand, wheels that follow their fixed axle (ANIMATION §18) |
 | `chorus.ts`, `microphone.ts` | What sounds and where; what the camera hears of it |
@@ -5070,3 +5070,81 @@ absent from every other world. The recruitment desk reads it to show such a
 world as unavailable before the press. The mark is a display aid: authority
 stays with `POST /pods/open`, which refuses a sealed world with
 `409 not_available`. No table, column or migration is added.
+
+## 14.201 — Inside the crystal extractor (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+
+**Rules read in the source.** The climate of a world gives its crystal
+(`CLIMATE_CRYSTAL` in `@atg/shared`): hot, cold, temperate, Nox. An extractor
+runs the recipe of that crystal and no other. It needs a deposit, one deposit
+takes one extractor, and artificial land takes none (`planets.ts`). A crystal is
+never drawn from a trace, so the room has no trace to show.
+
+**Facts.** `crystalFacts()` in `interior/crystal.ts` is pure and gives
+`plan.crystal`:
+
+- `resource`: the crystal of the recipe. An unknown recipe reads as the crystal
+  of the climate.
+- `left`: `remainingT / initialT` of the deposit that the planet panel already
+  lists, 0 when it lists none. No other deposit of the world is read.
+- `pace`: the `load` of `readWorksite`, the same number as on the surface view,
+  0 without a crew.
+- `share`: the crystal in stock as a share of what the store can still hold, as
+  the product glass of §14.181.
+- `state`: one of `refit`, `works`, `repair`, `closed`, `unstaffed`, `paused`,
+  `dry`, `full`, `running`, read in that order. `dry` is `deposit_dry`.
+- `damaged`: the structure is hurt, still stands and is not under repair.
+
+**Live and rebuilt.** Level, recipe, works, damage, crew and service build the
+room again. Pace, amounts, the share of the deposit, a stop, a full store and an
+empty deposit go through `read()`: `contentSignature` leaves them out.
+
+**Standing by.** `paceOf()` reads `plan.crystal.pace`. Everybody keeps to a
+stretch of the hall of their own (`Shift.apart`) and takes their own way
+(`Walker.gather`) to the duty lamp of their part of the hall.
+`Scene.service.also` holds the lamps after the first.
+
+**Places in metres.** `crystalPlan.ts` keeps everything up to `JOIN` at one
+place at every level. A level adds an arm round the same bed, then a bay of
+`WING` metres where crystals are checked and shelved. The loading bay stays at
+the right end.
+
+**One clock.** The bed, the arms, the beams, the pieces, the rollers, the
+washing and the fans follow one clock that runs at the pace of the reading. An
+arm works in a cycle of `LAP` seconds: it comes to its line, its beam opens once,
+cuts, closes, and the arm leaves. Each cut frees three pieces, one of each size.
+Where a piece is follows from the time since its cut alone (`pieceAt`): it falls
+on the bed, goes round to the chute, down to the rollers, through the washer, and
+drops into the closed drawer of its size. The arms are shifted so that their
+pieces reach the rollers in turn.
+
+**The arms.** `armAt` solves two bars of a fixed length for a point, so a joint
+never stretches. The beam goes from the muzzle to the face of the spire and
+stays over the bed, where nobody goes. It aims lower as the spire gets lower.
+
+**Shapes of the crystals.** `crystalLooks.ts` draws with `cuts`, the facets,
+proportions, twist and colours of the colony model. `container()` of
+`mineLooks.ts` gives each crystal its padded rack, `vessel()` its glass.
+
+**Short sounds.** `EXTRACTOR_HITS` in `useRoomSound.ts` names every short
+recording of the room. The page loads these on entry and `extractor.test.ts`
+compares them with what the room strikes.
+
+**Files.** `interior/crystal.ts` the facts. In `scenes/three/sideview/`:
+`crystalPlan.ts` the places and the pure motions, `crystalLooks.ts` the four
+crystals, `crystalCrew.ts` the work, `crystalLines.ts` the bed, the arms and the
+line, `crystalPosts.ts` the cabin, benches and boards, `crystalWorks.ts` the
+lamps and the props of each state, `crystalTools.ts` the sight of an arm,
+`extractor.ts` the room, its marks and its clock.
+
+**Checks.** `interior/crystal.test.tsx` the facts, the words and the way to each
+control. `crystalPlan.test.ts` the places, the motions and the ways of the crew.
+`roomCheck.extractor.test.ts` the volumes of each level with the four crystals,
+`roomCheck.extractorStates.test.ts` those of stops, starts and each state. `extractor.test.ts` the marks, the picture against
+the facts, the lamps and the sounds. `extractorSky.test.ts` the picture behind
+every point of the widest screen. `codex/extractorInside.test.ts` the passage of
+the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts
+stay with the owner. `proof/extractorRoom.play.ts` the visit on its own seeded
+worlds (`extractorRoom.sql`).
+See DESIGN_SYSTEM_APP §14.207 and MANUAL_PLAN §10.185.

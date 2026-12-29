@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/DAT.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
@@ -13827,3 +13828,46 @@ about food in a course review, a sealed world refused only by the server.
 
 **Checked.** Component tests, red first, then green. No database, server or
 browser: the integration test, the played journeys and the pictures are not run.
+
+## 2026-12-29 — Inside the crystal extractor (O1.59)
+
+**Read in the source.** The climate gives the crystal, one extractor for one
+deposit, no trace and no artificial land. A building has no mounted accessory:
+the word belongs to ships. On the colony the lamps of the spires never go out.
+
+**Decisions.**
+- *A hall above the ground, not a pithead.* The deposit breaks through the floor
+  and everything else stands round it. The levels follow the model: an arm more
+  round the same bed, then one more bay at the right end. A longer hall was
+  preferred to a gallery over the bed, which would have hidden the spires.
+- *The height of the spires is the deposit.* The bodies get shorter and keep
+  their caps, so the shape that names the crystal stays readable to the end.
+  Fewer spires would have said the same thing, but the level already sets their
+  number. At zero: grey stumps.
+- *Four shapes from the model.* Facets, length of the point, thickness and twist
+  of `cuts`, everywhere in the room. No new shape was drawn.
+- *The visor stands on the floor.* A dark glass on the stand of each arm: people
+  keep their faces, and the glass says why nobody looks at the beam.
+- *One beam in each cycle.* Twelve seconds at full pace, far under two flashes a
+  second, and it ends on the spire inside the bed.
+- *Three sizes, three drawers.* The pieces vanish in closed drawers. Nothing is
+  left over: dust is washed off and is no resource.
+- *A duty lamp for each part of the hall.* Everybody keeps to their own stretch
+  and waits under the nearest lamp, as on the floors of the mine. One lamp for
+  a hall of sixty metres would make some of them cross all the others.
+- *The empty deposit says no more than that.* One extractor for one deposit, one
+  crystal for one world: the sentence promises nothing else to extract.
+- *Four worlds for the played visit.* A world has one crystal and a deposit one
+  extractor, so the seed gives each extractor a colony of its own.
+
+**Found on the way.** The beam, once thicker, cut 1.5 cm into its own head: it
+starts three fingers further. An arm met an emitter when the spires were nearly
+gone: the emitters are lower and the stumps higher. The sky showed between the
+yard and the horizon: far hills close it.
+
+**Checked.** Volumes over ten minutes of game time: three levels with the four
+crystals, stops and starts, states. The sky up to 2,560 px. Six deliberate
+faults: four were seen at once, and two, the same shape for every crystal and a
+fall three times too slow, needed a test each. The whole unit suites, the types
+and the build. The played visit, the database test, the real picture and the
+sound are still to be looked at.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
@@ -29,12 +30,14 @@ import {
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
 import { isStanding, portBerths } from '../scenes/berthPlan';
 import type { ColonyCraft } from '../scenes/colonyCraft';
+import { crystalFacts, type CrystalFacts } from './crystal';
 import { farmFacts, type FarmFacts, type FarmLineState } from './farm';
 import { homesFacts, type HomeFacts, type Vital } from './homes';
 import { isWell, mineFacts, type MineFacts } from './mine';
 
 const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential',
   'mine', 'farm',
+  'crystal_extractor',
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
@@ -45,6 +48,7 @@ export const hasInterior = (b: Pick<Site, 'key' | 'status' | 'upgradeTo'>) =>
 
 export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' | 'recipe' | 'pace'
   | 'seam' | 'well' | 'winder' | 'flow'
+  | 'spires' | 'beams'
   | 'control' | 'line' | 'add';
 /** What the selection of an object opens. Every one of these already exists. */
 export type Action =
@@ -86,6 +90,7 @@ export type RoomNote =
   | { say: 'short'; goods: Vital[] }
   | { say: 'homesWorks' | 'homesRepair' | 'homesDamaged' | 'homesUnserved' }
   | { say: 'mineWorks' | 'mineRefit' | 'mineRepair' | 'mineDamaged' | 'minePaused' | 'mineFull' | 'mineDry' }
+  | { say: 'crystalWorks' | 'crystalRefit' | 'crystalRepair' | 'crystalDamaged' | 'crystalPaused' | 'crystalFull' | 'crystalDry' }
   | { say: 'farmWorks' | 'farmRefit' | 'farmRepair' | 'farmPaused' | 'farmFull' | 'farmDamaged' }
   | { say: 'farmMissing'; goods: ResourceId[] };
 
@@ -119,6 +124,7 @@ export interface RoomPlan {
   water?: WaterFacts;
   homes?: HomeFacts;
   mine?: MineFacts;
+  crystal?: CrystalFacts;
   farm?: FarmFacts;
   objects: RoomObject[];
   notes: RoomNote[];
@@ -166,6 +172,7 @@ function eighths(at: number[]): [number, number, number] {
 
 const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'press', 'shift'], warehouse: ['store', 'shift'], depot: ['scale', 'shift', 'level'], waterworks: ['shift', 'recipe', 'pace', 'level'], residential: ['shift', 'level'],
   mine: ['shift', 'seam', 'well', 'winder', 'flow', 'level'],
+  crystal_extractor: ['shift', 'spires', 'beams', 'level'],
   farm: ['shift', 'control', 'level'],
 };
 /** Printing and staffing stop with the service, like their sections of the panel. */
@@ -360,6 +367,17 @@ function mine(state: RoomState): Reading {
   return { mine: facts, objects, notes, crew, active: open && crew > 0, folk };
 }
 
+const crystalNotes = { works: 'crystalWorks', refit: 'crystalRefit', repair: 'crystalRepair', paused: 'crystalPaused', full: 'crystalFull', dry: 'crystalDry', closed: 'closed', unstaffed: 'unstaffed' } as const;
+/** One deposit, one crystal: its spires, the desk of the arms and what is stored of it. */
+function extractor(state: RoomState): Reading {
+  const { open, crew, folk } = onDuty(state), crystal = crystalFacts(state, open, crew), { resource } = crystal;
+  const notes: RoomNote[] = crystal.state === 'running' ? [] : [{ say: crystalNotes[crystal.state] }];
+  if (crystal.damaged) notes.push({ say: 'crystalDamaged' });
+  const objects = deskObjects('crystal_extractor', open).filter((o) => o.id !== 'desk-level' || canRise(state));
+  objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: Math.max(0, state.planet.stock?.[resource]?.amount ?? 0), action: { open: 'stock', resource } });
+  return { crystal, objects, notes, crew, active: open && crew > 0, folk };
+}
+
 const farmNotes = { works: 'farmWorks', refit: 'farmRefit', repair: 'farmRepair', closed: 'closed', unstaffed: 'unstaffed', paused: 'farmPaused', full: 'farmFull' } as const;
 /** One line for each food. The page of a line is its row in the panel. */
 function farmhouse(state: RoomState): Reading {
@@ -379,9 +397,10 @@ function farmhouse(state: RoomState): Reading {
 }
 
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'farm'>>;
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm'>>;
 const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential,
   mine, farm: farmhouse,
+  crystal_extractor: extractor,
 };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
@@ -83,6 +84,8 @@ const places: Record<Exclude<Desk, 'store'>, string> = {
   well: '[data-room-desk=recipe]',
   winder: '[data-room-desk=pace]',
   flow: '[data-room-desk=pace]',
+  spires: '[data-room-desk=recipe]',
+  beams: '[data-room-desk=pace]',
   control: '[data-room-desk=pace]',
   line: '[data-use-target^="line:"]',
   add: '[data-use-target="line-add"]',
