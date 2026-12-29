@@ -77,12 +77,12 @@ export function roomLine(plan: RoomPlan, lang: Language) {
   if (plan.homes) {
     return t.homesLine(formatPeople(lang, plan.homes.count), plan.homes.part);
   }
-  const paced = plan.water ?? plan.crystal ?? plan.farm ?? plan.refinery;
+  const paced = plan.water ?? plan.crystal ?? plan.farm ?? plan.refinery ?? plan.cells;
   if (paced) {
     const { pace } = paced;
     const share = pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%');
     if (plan.farm) return t.farmLine(plan.farm.lines.filter((line) => line.pace > 0).length, share);
-    return t.waterLine(resourceName(lang, plan.crystal?.resource ?? (plan.water ?? plan.refinery)!.product.resource), share);
+    return t.waterLine(resourceName(lang, plan.crystal?.resource ?? (plan.water ?? plan.refinery ?? plan.cells)!.product.resource), share);
   }
   if (plan.mine) {
     const { pace, goods } = plan.mine, what = goods.length > 1 ? t.mineGoods(goods.length) : resourceName(lang, goods[0]!.resource);

@@ -20,7 +20,7 @@ import type { ShipView } from '../../../api';
 import { roomPlan, type RoomKey, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 import { budget, rooms } from './rooms';
-import { sampleExtractor, sampleFarm, sampleHomes, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater } from './sampleRoom';
+import { sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater } from './sampleRoom';
 
 const asked = new Set<string>();
 vi.mock('../decodedPicture', () => ({
@@ -51,6 +51,8 @@ function full(key: RoomKey, level: number) {
   if (key === 'farm') return sampleFarm(level, 1, { foods: ['food_1', 'food_2', 'food_3'].slice(0, level) as ('food_1' | 'food_2' | 'food_3')[], patch: { condition: { hp: 50, maxHp: 100 } } });
   // Four cells on each tray, an article on the bench, and a split pipe its barrier.
   if (key === 'refinery') return sampleRefinery(level, 1, { recipe: 'cells_from_nox', item: 'heat_recycler_enhanced', patch: { condition: { hp: 50, maxHp: 100 } }, stock: { crystal_nox: 1e4, silicon: 1e4, fuel_cells: 1e6 } });
+  // The same for a fuel cell plant, with a broken insulator.
+  if (key === 'fuelcell_plant') return sampleFuelcell(level, 1, { recipe: 'cells_from_nox', item: 'solar_sails_enhanced', patch: { condition: { hp: 50, maxHp: 100 } }, stock: { crystal_nox: 1e4, silicon: 1e4, fuel_cells: 1e6 } });
   // The heavier steel has its shield, every rack is full, and a leak its barrier.
   if (key === 'smelter') return sampleSmelter(level, 1, { job: level > 1 ? 'steel_h' : 'steel_l', stock: { steel_l: 900, steel_h: 900 }, patch: { condition: { hp: 50, maxHp: 100 } } });
   const hull = (id: string, hullSize: HullSize, i: number) => ({ id, name: id, hullCategory: (['cargo', 'civil', 'combat'] as const)[i % 3], hullSize, upgrades: { engine: 2 }, accessories: [], engineType: 'cold', probeLevel: 0, status: 'docked' }) as unknown as ShipView;

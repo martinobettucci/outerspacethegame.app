@@ -1678,6 +1678,23 @@ The number of arms comes from the highest level of `@atg/shared`. The passage
 names no crystal and does not say how many there are: a reader may have met one.
 It gives no tonnage and never says that another world holds something else.
 
+## 10.188 — Inside the fuel cell plant (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210
+
+The chapter of the buildings says, in one passage, what the inside of a fuel cell
+plant shows: the crystal that is sliced, the slices and the silicon plates pressed
+into a stack, the banks that charge it one after the other, the turret that
+finishes the cells and the rack. It says in one sentence how it differs from a
+refinery, tells what each level adds, how to read a stop on the four lamps, what
+the bench makes, and which object opens which control. A click on the picture
+orders nothing.
+
+The days of a full glass come from `@atg/shared`. The passage speaks of the
+crystal of the recipe and names none of the four, gives no yield for one of them,
+and never says that a world hides another. One sentence of the passage on sounds
+names those of the plant.
+
 ### 10.191 Training: a class every day (O2.56)
 
 <!-- @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_SYSTEM_APP.md §14.213 -->

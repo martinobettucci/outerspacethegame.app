@@ -13985,3 +13985,50 @@ fall three times too slow, needed a test each. The whole unit suites, the types
 and the build. The played visit, the database test, the real picture and the
 sound are still to be looked at.
 
+## 2026-12-29 — Inside the fuel cell plant (O1.59)
+
+**Read in the source.** The recipes, their crystals and their yields are those of
+the refinery. The plant makes twice the batches a day at each level. Its bench
+makes the solar sails, the cell cracker and the cell decompressor, each with its
+better version. All are fitted to ships.
+
+**Decisions.**
+- *Dry and electrical.* The refinery is wet: bath, columns, bulbs, trays. Here a
+  crystal is sawn, its slices are stacked with silicon plates, charged, and
+  finished on a turret. No liquor, no tray and no belt under everything.
+- *The banks before the turret, both in the first view.* Three leaning banks as
+  high as the hall are what one sees of the building outside. The turret stands at
+  their right, and the bus bars of the second level run above it to the banks. At
+  the first level the model has no bars, so the room has none.
+- *A stack takes a third of its charge at each bank.* Three banks that all did the
+  same would tell nothing. A gauge on the carrier shows where a stack is.
+- *Slices keep the cut of the crystal.* The four crystals are still told apart
+  after the saw, in the press and at the foot of the banks.
+- *Cells appear under a bell.* The bell covers its seat, and the cells are there
+  when it rises. Nothing appears in the open.
+- *The bench and the rack of cells of the refinery.* The same trade and the same
+  product: the same furniture. Drawing them again would say that they differ.
+- *The coil glows, it does not spark.* One soft release a lap keeps far from two
+  flashes a second.
+- *A deck behind the turret, not over the banks.* A gallery in front of the banks
+  would have hidden them.
+- *Two worlds for the played visit.* The silicon of a world is common to its
+  buildings. The plant that lacks silicon needs a world of its own.
+
+**Found on the way.** The first run over the volumes found coolant pipes under the
+labels of the banks, crystals against the back of their rack, exhausts through a
+ceiling pipe, stays inside the wall columns, and a plate of the turret that jumped
+at the end of each lap: all are moved or drawn again. People at the consoles hid
+the crystal, the saw and the turret from the first view: their consoles stand
+between the machines now. A picture of the closed plant showed a line of daylight
+between the wall and the frame of a glass wall: a fillet closes the joint, and a
+test looks along the edges of each opening.
+
+**Checked.** Volumes over ten minutes of game time: three levels with the four
+crystals, stops and starts, each state. The sky up to 2,560 px, also under the
+floor. Seven deliberate faults: six were seen. The seventh put the control desk
+one metre forward, with the person who works there: that place was free, so there
+was nothing to see. Test pictures of each level and of nine states were drawn
+without a browser and looked at beside those of a refinery. The whole unit suites,
+the types and the build. The played visit, the database test, the real picture
+and the sound are still to be looked at.

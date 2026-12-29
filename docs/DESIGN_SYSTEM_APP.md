@@ -1731,7 +1731,7 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
 | Plan press and its review | Spaceport or workshop > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery and smelter, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter and fuel cell plant, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
 | Where a stock can be spent | Stock monitor > Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
@@ -2018,7 +2018,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, fuel cell plant, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
 - **Camera.** It faces the room, 34° wide, almost level. It slides along the room and comes closer. Closer, it also rises to the roof and comes back to the floor. It never turns. The first view is set on a person: at the back of the lane somebody measures at least 62 px, and a ninth of the height of the picture when the width allows five of them. The end of the zoom shows the whole height.
@@ -4520,6 +4520,93 @@ right. What stands behind the gate goes past both edges of the widest screen.
 
 Check the four crystals at each level and a stopped extractor on 1440, 1152 and
 a phone held sideways, in both languages, against the tables above.
+
+### 14.210 · Inside the fuel cell plant (O1.59)
+
+An electrical plant: slate, pearl and brass, terracotta insulators, a cool light.
+Nothing is wet and nothing is poured. That is how a visitor tells it from the
+refinery, which makes the same cells. Three tall leaning banks and the turret of
+cells beside them are the middle of the picture, as on the building outside. Read
+it from left to right.
+
+1. **What arrives.** Crystals lie in their rack above the saw, points towards the
+   viewer. Silicon fills a silo. Each is as full as the stock.
+2. **The saw.** One crystal slides into the closed saw. A disc turns behind its
+   window.
+3. **The press.** Slices of crystal come from the left, silicon plates from the
+   magazine on the right. They lie one on the other, three of each, and the ram
+   presses them into a stack.
+4. **The banks.** The stack stops at the foot of each bank. A contact closes on
+   it, light climbs the bank, a third of the gauge on its carrier fills, the
+   contact opens. The banks work one after the other. Coolant runs in a brass and
+   a frost main along their foot.
+5. **The turret.** The packer cuts the stack into cells. A bell sets them on the
+   turret, a head puts their caps on, the next one tests them, and a second bell
+   takes them away.
+6. **What leaves.** The same cells as in a refinery, in the same rack. Then the
+   bench for ship accessories, the control house and the gate.
+
+The hydrogen tank, two exhaust stacks and two fans of the building outside hang
+on the back wall. A deck runs behind the turret.
+
+**A crystal is known at first sight**, by the cut of §14.206: in the rack, in the
+bed of the saw and in each slice of a stack. The Nox crystal gives four cells on
+a seat of the turret, the others two.
+
+**Levels.** One: saw, press, three banks, turret. Two: a wing with three
+transformers. Two brass bars run from them over the turret to the heads of the
+banks, with an isolator that closes before the first bank and opens after the
+last. The control house gets its circuit storey. Three: another wing with the
+discharge coil. Its light climbs ring by ring during the lap, and the four tips
+let it go in one soft glow. Machines keep their size and what a level had stays.
+At the first level nothing crosses above the turret: the bars come with the
+transformers, as on the model.
+
+**States at first sight.** Never by colour alone. A column of four lamps stands on
+the control desk, as in §14.181.
+
+| State | What is seen |
+|---|---|
+| Running | Saw, plates, banks, turret and fans at the pace of the day |
+| Slowed by a good that runs out | The same, slower, a red frame round its glass or its rack |
+| Paused | Hall out, banks dark, everything where it stopped, a blue lamp, the crew under the lamps |
+| Missing crystal or silicon | As paused, the red lamp at the top, a red frame round the empty rack or silo |
+| Full store | As paused, the rack of cells complete in its amber frame, the amber lamp |
+| Nobody, closed, abandoned | Dark, still, silent, empty |
+| Works | Scaffold, stone and barrier in front of the banks, work lamps |
+| Change of recipe | A press die cut for the new crystal on trestles behind a barrier, a tool chest |
+| Damage | A broken insulator on the floor behind a barrier, a beacon, the rest runs |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+
+The barrier stands in the first view of every screen.
+
+**No flash.** The light of a bank swells and fades. The tips of the coil glow once
+a lap, that is once in sixteen seconds at full pace.
+
+**The bench.** The bench of the refinery with the three articles of this plant:
+the solar sails, a folded gold cloth on two booms; the cell cracker, a jaw round
+one cell; the cell decompressor, a bottle with a gauge. A better version has brass
+bands. The bench goes on when the line stands. All these accessories are fitted to
+ships. None is mounted on a plant, so the room shows none.
+
+**Words.** The heading says the product and the pace. One short sentence names a
+stop, and nothing repeats it.
+
+**Selecting.** The press and the banks open what the plant makes. The saw, the
+turret, the transformers, the coil and the control desk open the production rate.
+The rack of crystals, the silo and the rack of cells open their stock, the bench
+its article in the fabrication block, the duty board the number of the crew, the
+plate the level. The block that holds the control unfolds (§14.196). Nothing is
+ordered by a click on the picture. The keyboard, the list and the screen reader
+have the same objects and names. Under reduced motion the picture stands and still
+follows the readings.
+
+**The widest screen.** Sky and ground go past both edges at the smallest zoom, on
+a window of 1920 px and beyond. No slit of light shows under the floor.
+
+Check the four crystals at each level, the bench with its articles and a stopped
+plant on 1440, 1152 and a phone held sideways, in both languages, against the
+tables above. Open a refinery next: the two must never be mistaken.
 
 ### 14.213 The training panel shows a class of one day (O2.56)
 

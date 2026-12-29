@@ -36,6 +36,7 @@ import { crystalFacts, type CrystalFacts } from './crystal';
 import { farmFacts, type FarmFacts, type FarmLineState } from './farm';
 import { homesFacts, type HomeFacts, type Vital } from './homes';
 import { isWell, mineFacts, type MineFacts } from './mine';
+import { fuelcellFacts, type FuelcellFacts } from './fuelcell';
 import { refineryFacts, type RefineryFacts } from './refinery';
 import { smelterFacts, type SmelterFacts } from './smelter';
 
@@ -43,6 +44,7 @@ const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'
   'mine', 'farm',
   'refinery', 'smelter',
   'crystal_extractor',
+  'fuelcell_plant',
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
@@ -55,6 +57,7 @@ export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' |
   | 'seam' | 'well' | 'winder' | 'flow'
   | 'control' | 'line' | 'add'
   | 'column' | 'bench'
+  | 'banks'
   | 'furnace' | 'burner'
   | 'spires' | 'beams';
 /** What the selection of an object opens. Every one of these already exists. */
@@ -104,6 +107,7 @@ export type RoomNote =
   | { say: 'farmMissing'; goods: ResourceId[] }
   | { say: 'refineryWorks' | 'refineryRefit' | 'refineryRepair' | 'refineryPaused' | 'refineryFull' | 'refineryDamaged' }
   | { say: 'refineryMissing'; goods: ResourceId[] }
+  | { say: 'cellsWorks' | 'cellsRefit' | 'cellsRepair' | 'cellsPaused' | 'cellsDamaged' }
   | { say: 'smelterMissing' | 'smelterBurnMissing'; goods: ResourceId[] }
   | { say: 'smelterWorks' | 'smelterRefit' | 'smelterRepair' | 'smelterDamaged' | 'smelterPaused' | 'smelterFull' | 'smelterHeld' };
 
@@ -140,6 +144,8 @@ export interface RoomPlan {
   crystal?: CrystalFacts;
   farm?: FarmFacts;
   refinery?: RefineryFacts;
+  /** The fuel cell plant. */
+  cells?: FuelcellFacts;
   smelter?: SmelterFacts;
   objects: RoomObject[];
   notes: RoomNote[];
@@ -190,6 +196,7 @@ const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'pres
   crystal_extractor: ['shift', 'spires', 'beams', 'level'],
   farm: ['shift', 'control', 'level'],
   refinery: ['shift', 'column', 'control', 'level'],
+  fuelcell_plant: ['shift', 'banks', 'control', 'level'],
   smelter: ['shift', 'furnace', 'burner', 'control', 'level'],
 };
 /** Printing and staffing stop with the service, like their sections of the panel. */
@@ -429,6 +436,21 @@ function refine(state: RoomState): Reading {
   return { refinery, objects, notes, crew, active: open && crew > 0, folk };
 }
 
+const plantNotes = { works: 'cellsWorks', refit: 'cellsRefit', repair: 'cellsRepair', closed: 'closed', unstaffed: 'unstaffed', paused: 'cellsPaused', full: 'refineryFull' } as const;
+/** The goods of a refinery, sliced, stacked and charged. A full store and a missing good are said in the same words. */
+function plant(state: RoomState): Reading {
+  const { planet: w } = state, { open, crew, folk } = onDuty(state), cells = fuelcellFacts(state, open, crew), { feeds, product, bench } = cells;
+  const notes: RoomNote[] = [];
+  if (cells.state === 'missing') notes.push({ say: 'refineryMissing', goods: feeds.filter((f) => f.short).map((f) => f.resource) });
+  else if (cells.state !== 'running') notes.push({ say: plantNotes[cells.state] });
+  if (cells.damaged) notes.push({ say: 'cellsDamaged' });
+  const objects = deskObjects('fuelcell_plant', open).filter((o) => o.id !== 'desk-level' || canRise(state));
+  if (open) objects.push({ id: 'bench', kind: 'bench', item: bench?.item ?? null, making: !!bench?.making, action: { open: 'desk', desk: 'bench', item: bench?.item } });
+  for (const { resource } of [...feeds, product])
+    objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: Math.max(0, w.stock?.[resource]?.amount ?? 0), action: { open: 'stock', resource } });
+  return { cells, objects, notes, crew, active: open && crew > 0, folk };
+}
+
 const smelterNotes = { works: 'smelterWorks', refit: 'smelterRefit', repair: 'smelterRepair', closed: 'closed', unstaffed: 'unstaffed', paused: 'smelterPaused', full: 'smelterFull' } as const;
 /** A steel, or the stock that burns in its place. */
 function smelter(state: RoomState): Reading {
@@ -445,11 +467,12 @@ function smelter(state: RoomState): Reading {
 }
 
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter'>>;
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells'>>;
 const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential,
   mine, farm: farmhouse,
   refinery: refine, smelter,
   crystal_extractor: extractor,
+  fuelcell_plant: plant,
 };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,
