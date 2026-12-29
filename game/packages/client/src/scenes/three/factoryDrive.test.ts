@@ -31,10 +31,11 @@ describe.each(makers)('the drive of the %s', key => {
     expect(siteActivity(b, colony(b, world)).load).toBe(seen);
     return seen;
   };
-  it('turns at the rate that is really delivered, slowed once by damage', () => {
+  it('turns at the rate that is really delivered, whole under damage', () => {
     expect(load()).toBe(1);
     expect(load({ effBatchesPerDay: full / 4 })).toBe(.5);
-    expect(load({ condition })).toBe(.5);
+    expect(load({ condition })).toBe(1);
+    expect(load({ condition: { ...condition, hp: 0 } })).toBe(0);
   });
   it.each([
     ['no crew', { limiting: 'no_team', workforce: 0, workforceU: 0, effBatchesPerDay: 0 }, {}],

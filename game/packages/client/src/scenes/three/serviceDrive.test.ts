@@ -36,12 +36,12 @@ function setup() {
 }
 
 describe('home and stores on the common bearings', () => {
-  it('uses the occupancy of the world even without a service team, then its actual integrity once', () => {
+  it('uses the occupancy of the world even without a service team, damaged or not', () => {
     const home = { ...site('residential'), workforce: 0, workforceU: 0 };
     const w = { population: 75, popCap: 300, planetEfficiency: 0, buildings: [home] };
     expect(siteActivity(home, w)).toEqual({ load: .5, use: 'residential' });
     const condition = { revision: 1, hp: 12, maxHp: 24, abandoned: false, repairDueAt: null, repairOre: 2, incidentAt: null };
-    expect(siteActivity({ ...home, condition }, w).load).toBe(.25);
+    expect(siteActivity({ ...home, condition }, w).load).toBe(.5);
     expect(siteActivity(home, { ...w, population: 0 }).load).toBe(0);
     expect(hasDrive(home.key)).toBe(true);
     expect(mechanismFor(home)).not.toBe('civicLift');
@@ -282,7 +282,7 @@ describe('one brake, photograph and loop', () => {
       const reading = { ...w, ...world } as PlanetDetail;
       return readWorksite(reading, { ...b, ...change }, 3600).load;
     };
-    expect(load({ condition: half })).toBe(key === 'residential' ? .25 : .5);
+    expect(load({ condition: half })).toBe(key === 'residential' ? .5 : 1);
     expect(load({ condition: { ...half, hp: 0 } })).toBe(0);
     expect(load({ condition: { ...half, repairDueAt: 123 } })).toBe(0);
     expect(load({ condition: { ...half, abandoned: true } })).toBe(0);
