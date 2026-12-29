@@ -162,6 +162,15 @@ describe('PlanetSpends', () => {
     expect(words('.unlock-review')).not.toMatch(/instant change|At once/);
   });
 
+  it('names the engine of its star for a yard that was never retooled', async () => {
+    const planet = world({ key: 'shipyard', recipe: null });
+    planet.natalEngine = 'cold';
+    planet.nextInstantRetoolMs = null;
+    await open({ kind: 'retool', buildingId: 'b', recipe: 'engine_hot' }, planet);
+    expect(words('.unlock-review')).toContain('cold');
+    expect(words('.unlock-review')).not.toContain('from —');
+  });
+
   /** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 */
   it.each([['mine', 'extract:ore', 'extract:carbon', undefined], ['farm', 'food_1', 'food_3', 0]] as const)(
     'puts a crew on the timed retool of a %s and sends it with the order', async (key, from, recipe, line) => {

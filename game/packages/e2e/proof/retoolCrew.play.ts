@@ -119,6 +119,18 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(timer).toHaveCount(0);
       await close();
 
+      // Every adult is at work: the water plant lends its people first.
+      await open(/waterworks L1|station de pompage N1/i);
+      const desk = panel.locator('.production-tuning'), hands = desk.getByRole('slider');
+      await wheelTo(hands);
+      await tabTo(hands);
+      await page.keyboard.press('Home');
+      const free = desk.locator('button[data-preview]');
+      await wheelTo(free);
+      await press(free);
+      await expect(free).toHaveAttribute('data-preview', 'false');
+      await close();
+
       // A shipyard changes its engines with a crew.
       await open(/shipyard L1|chantier naval N1/i);
       const engines = panel.getByLabel(say('Retool engines', 'Changer l’outillage moteur'), { exact: true });

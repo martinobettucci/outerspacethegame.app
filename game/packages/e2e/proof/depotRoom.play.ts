@@ -222,8 +222,9 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
   await expect(shift.locator('summary')).toBeFocused();
   await expect(shift).toHaveAttribute('open', '');
   await page.keyboard.press('Tab');
-  await expect(staff).toBeFocused();
-  await expect(staff).toBeInViewport();
+  const dial = shift.locator('input[type=range]');
+  await expect(dial).toBeFocused();
+  await expect(dial).toBeInViewport();
   await expect(page.getByTestId('spend-review')).toHaveCount(0);
   await b.shot('08-crew');
   await close(room);

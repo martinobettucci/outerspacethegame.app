@@ -250,7 +250,8 @@ function RetoolReview({ planet, building, asked, scale, close, pay }: {
   const line = asked.line === undefined ? undefined : building.lines?.[asked.line];
   const others = building.lines?.some((other) => other !== line && other.on && !other.readyAt);
   const label = (recipe: string | null) => {
-    const type = recipeEngine(recipe);
+    // A yard without tooling makes the engine of its own star.
+    const type = recipeEngine(recipe) ?? (engine && !recipe ? planet.natalEngine : undefined);
     return type ? tankLabel(lang, type) : recipe ? recipeName(lang, recipe) : '—';
   };
   const effects = [words.from(label(line ? line.recipe : building.recipe), label(asked.recipe))];
