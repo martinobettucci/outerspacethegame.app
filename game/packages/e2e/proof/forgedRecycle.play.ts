@@ -37,7 +37,9 @@ for (const [view, device] of views) test.describe(view, () => {
     // A sideways phone shows less than a whole block: aim at one small reading,
     // and check the width of the block that holds it.
     const shot = async (label: string, target: Locator, block: Locator = target) => {
-      await wheelTo(target);
+      // Upright, the building panel lies under the middle of the window: the wheel turns over it, never over the map.
+      const low = view === 'narrow' && await target.evaluate(el => !!el.closest('.ls-building-panel'));
+      await wheelTo(target, low ? (await page.evaluate(() => window.innerHeight)) * 0.85 : undefined);
       await expect(target).toBeInViewport({ ratio: 0.98 });
       const overflow = await block.evaluate(el => el.scrollWidth - el.clientWidth);
       expect(overflow, label).toBeLessThanOrEqual(1);
