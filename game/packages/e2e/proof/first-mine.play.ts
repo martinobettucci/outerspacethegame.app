@@ -140,7 +140,7 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
   };
   await checkLights();
   const ordinary = await jobs.evaluateAll((buttons) => {
-    const clip = buttons[0]!.parentElement!.getBoundingClientRect();
+    const clip = buttons[0]!.closest('.planet-active-works__list')!.getBoundingClientRect();
     return buttons.slice(0, 2).every((b) => {
       const r = b.getBoundingClientRect();
       return r.top >= clip.top - 1 && r.bottom <= clip.bottom + 1;
@@ -155,8 +155,9 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
   await shot('03-turn');
   await button('Réinitialiser la vue').click();
   const firstSite = jobs.first();
-  await expect(firstSite).toContainText('en jeu');
+  // This world runs at the pace of the player: one of the two clocks is enough.
   await expect(firstSite).toContainText('réel');
+  await expect(firstSite).not.toContainText('en jeu');
   await firstSite.click();
   const panel = page.getByRole('region', { name: 'Réglages du bâtiment' });
   await expect(panel).toBeVisible();

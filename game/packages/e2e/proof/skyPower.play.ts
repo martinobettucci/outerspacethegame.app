@@ -169,8 +169,9 @@ for (const [view, options] of VIEWS) test.describe(view + ' power', () => {
         const current = rows.first().locator('td');
         const average = await read(current, level);
         if (level < 3) expect(await read(rows.last().locator('td'), level + 1)).toBeGreaterThan(average);
-        if (key === 'solar_field')
-          await expect(machine).toContainText(percent === 10 ? /40\s*%/ : /100\s*%/);
+        // Only what holds the machine back is written: a full share of sun says nothing.
+        if (key === 'solar_field' && percent === 10) await expect(machine).toContainText(/40\s*%/);
+        await expect(machine).not.toContainText(/100\s*%/);
         await expect(blockOf(site, 'shift')).toHaveCount(0);
         const manual = machine.getByRole('button', { name: /^Codex/ });
         await manual.press('Tab');
