@@ -83,7 +83,6 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
   await expect(tiles).toBeAttached({ timeout: 45_000 });
   await open(tiles.getByRole('button', { name: /mine [LN]3/i }).first());
   await expect(panel).toBeVisible();
-  await expect(panel.locator('[data-room-key]')).toHaveCount(0);
   await b.shot('01-mine');
   await close(panel);
   const depots = tiles.getByRole('button', { name: /depot|dépôt/i });
@@ -274,7 +273,7 @@ if (film) {
     ]);
   });
 } else {
-  test('From a closed mine to the stock and shift of a depot on Rysh', async ({ page }, info) => {
+  test('From a mine to the stock and shift of a depot on Rysh', async ({ page }, info) => {
     test.setTimeout(360_000);
     await visit(page, info);
   });

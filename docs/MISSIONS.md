@@ -339,6 +339,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 29/12 | `oc-double-units` (O5.43) | Gemini 3.5 Flash Lite | OpenCode | 4 min | gratuit | utile : deux doublons vrais corrigés ; le troisième écart est voulu, une unité par ligne |
 | 29/12 | `phone-room` (O1.114) | Sonnet | forfait Claude | 80 min | 0 $ | acceptée : un seul « ? » par bloc ajouté à la relecture |
 | 29/12 | `gm-smelter-facts` (O1.59) | Gemini Flash Lite | OpenCode, gratuit | 14 min (dont pauses de quota) | 0 $ | acceptée : sept recettes exactes, vérifiées dans la source ; liste des sons des scènes à recouper |
+| 29/12 | `gm-trade-facts` (O1.59) | Gemini Flash Lite | OpenCode, gratuit | 9 min | 0 $ | refaite par extraction directe : niveau des enchères faux, recettes, accessoires et sons du laboratoire manqués ; quatre bâtiments à la fois, c’est trop pour lui |
 
 ## Preuves du coordinateur
 
