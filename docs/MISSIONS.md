@@ -27,8 +27,9 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/meeting-attack-u/MISSION.md` | `meeting-attack` (O3.17, attaquer l’autre flotte à une rencontre), base e4bd8521 (table d’échange à publier) | livrée le 28/12 à 21 h 58, à intégrer : base et visites à jouer |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-plain-effects-u/MISSION.md` | `oc-plain-effects` (O1.106, « Ce que cela change » en phrases claires, 36 bâtiments, deux langues) | arrêtée sur quota, texte trop long et figures en double : reprise par oc-building-notes |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-building-notes-u/MISSION.md` | `oc-building-notes` (O1.106, la seule limite utile de chaque bâtiment, sans chiffre répété) | livrée le 28/12 à 23 h 02, à intégrer avec la table des bâtiments (O1.106) |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/debris-rules-u/MISSION.md` | `debris-rules` (O4.26, débris qui durent et gênent sans punir ; ronde d’équilibrage d’abord), base c86a1a6b | lancée le 29/12 à 0 h 45, prévue 70 min |
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/forged-recycle-u/MISSION.md` | `forged-recycle` (O5.44, recycler des Forgés) ; pas de gratuit : serveur, migration et écran ensemble, base c86a1a6b | lancée le 29/12 à 0 h 45, prévue 45 min |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/debris-rules-u/MISSION.md` | `debris-rules` (O4.26, débris qui durent et gênent sans punir ; ronde d’équilibrage d’abord), base c86a1a6b | livrée, à intégrer |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/forged-recycle-u/MISSION.md` | `forged-recycle` (O5.44, recycler des Forgés) ; pas de gratuit : serveur, migration et écran ensemble, base c86a1a6b | livrée, en intégration |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/retool-crew-u/MISSION.md` | `retool-crew` (O5.46, équipe et ingénieurs au rééquipement) ; pas de gratuit : serveur, migration et écran ensemble, base 39f0ee27 | lancée le 29/12 à 2 h 08, prévue 45 min |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
