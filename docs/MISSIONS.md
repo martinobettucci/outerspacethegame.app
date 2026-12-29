@@ -31,6 +31,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-once-u/MISSION.md` | `gm-once` (O1.116, points 7 à 10 : informations écrites deux fois) ; retouches dictées ; base 3e1eb39a de repo2 | livrée, retouchée, visites en cours avant publication |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/extractor-room-u/MISSION.md` | `extractor-room` (O1.59, neuvième salle : l’extracteur de cristaux) ; 3D et composition, donc Opus ; base 5f7542b4 | en cours |
 | OpenCode, Gemini Flash Lite, gratuit | `.tmp/claude/gm-arms-facts-u/MISSION.md` | `gm-arms-facts` (O1.59, relevé des faits du district militaire et de la fonderie d’armes avant leurs intérieurs) ; lecture seule, deux bâtiments au lieu de quatre | en cours |
+| OpenCode, Gemini Flash Lite, gratuit | `.tmp/claude/gm-civic-facts-u/MISSION.md` | `gm-civic-facts` (O1.59, relevé des faits du district diplomatique et du casino avant leurs intérieurs) ; lecture seule | en cours |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
