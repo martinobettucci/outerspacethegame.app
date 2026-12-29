@@ -4230,3 +4230,23 @@ cost and an accessible name are never removed.
 
 A review keeps what changes and what is paid, the savings sentence of a crew
 (§14.158, §14.198) included: the panel it comes from does not show it.
+
+### 14.208 · A checkbox confirms (O1.117)
+
+A decision that cannot be undone asks for one tick, never for a typed name.
+The box is the last line before the keys. It starts empty. The key that
+proceeds stays closed until it is ticked, and closes again when it is cleared.
+
+- One component for every screen, one label: « I confirm this choice » / « Je
+  confirme ce choix ». The title names the subject and the text above says the
+  consequence, so the label repeats neither.
+- The whole line is the target, at least 44 px high, with a mouse, a finger or
+  the space bar. The focus ring surrounds the line.
+- The box is cleared when the subject or its terms change, and each time the
+  window opens. It is disabled when the order is refused for another reason.
+- A closed key says why, as for any refusal: « Tick the box to confirm » /
+  « Cochez la case pour confirmer ».
+- The server checks stay as they are: the box only prevents a slip.
+
+Set aside: holding the key down, because it has no keyboard or screen reader
+equivalent; a second window, because it asks the same question twice.

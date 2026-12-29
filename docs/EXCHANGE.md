@@ -237,7 +237,7 @@ outstanding bids, uncollected fungible claims and physical pools once each.
    seller disclosures and acquisition. Claims presents property awaiting
    pickup and receipts. Forms name both assets, direction, capacity and
    charges. Irreversible actions require explicit confirmation. Planet sales
-   require typing the visible world name. The Player Codex explains the
+   require ticking a confirmation box (O1.117). The Player Codex explains the
    current controls with shared constants.
 4. To roll back, stop orders and the worker, reconcile active bids, listings,
    liens and uncollected property, restore a verified matching backup or
