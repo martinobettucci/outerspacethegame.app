@@ -27,7 +27,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/homes-room-u/MISSION.md` | `homes-room` (O1.59, entrer dans les logements) ; 3D, base 1c3c535a | livrée le 29/12 à 04:35, en intégration |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/one-panel-u/MISSION.md` | `one-panel` (O1.110, un seul panneau de bâtiment, cohérent) ; pas de gratuit : refonte des 32 panneaux, base ba6d8c7b | livrée le 29/12, en intégration |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/stock-burn-u/MISSION.md` | `stock-burn` (O5.45, brûler un surplus à la fonderie) ; pas de gratuit : serveur, migration et écrans ensemble, base bdea8b3a | livrée le 29/12, en intégration |
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/recruit-clear-u/MISSION.md` | `recruit-clear` (O1.113, recrutement compréhensible) ; pas de gratuit : serveur, écran et rendus à regarder, base 0c2f753f | lancée le 29/12 à 12:35 |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/recruit-clear-u/MISSION.md` | `recruit-clear` (O1.113, recrutement compréhensible) ; pas de gratuit : serveur, écran et rendus à regarder, base 0c2f753f | livrée le 29/12 à 13 h 32, à intégrer |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
