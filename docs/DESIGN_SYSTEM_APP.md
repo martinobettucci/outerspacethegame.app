@@ -3521,8 +3521,11 @@ presses the row of a stopped waterworks and lands in its panel.
 
 Owner request, 2026-12-28 22:47. Every building with a crew uses one control,
 `components/CrewSlider.tsx`: the desk of an industry and the staff setting of a
-service or of a military line. The crew of a construction site keeps the range of
-§14.158.
+service or of a military line. The crew of a construction, of a level-up and of a
+running site uses the same control, named « Construction crew »: its track ends
+at the full crew of the level, or at the free workers when they are fewer, and
+its mark is that full crew. The staff setting of a service or a military line
+stays folded, with its crew on the closed line (owner, 2026-12-29).
 
 - **The track** runs from 0 to the workers the building has plus those free on
   the world, in whole people. A population that has fallen still lets the
@@ -3610,3 +3613,14 @@ Owner request, 2026-12-28: search and filter the tree by kind.
 The sheet speaks plainly: « What it does », « Government » (« Any » when none is asked),
 « Requires », « Leads to », and the key « Unlock ». « Highest level here » is shown for a
 building only, since nothing else has levels.
+
+### 14.197 A building at the limit of its world (O1.111)
+
+> @spec docs/BACKLOG.md#O1-111 | docs/MANUAL_PLAN.md §10.175
+
+Owner decision, 2026-12-29 01:45. The DNA of a world limits the level of most
+buildings. A building that stands at such a limit, below level 3, has no level-up
+key. One line with the DNA icon takes its place: « The DNA of this world limits
+this building to level 1. » On a farm it adds « A farm of a higher level would
+make more foods. » At level 3 the key keeps « Max level ». The artificial land
+takes its limit from the size and climate of its world, and keeps its own words.

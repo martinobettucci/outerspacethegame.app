@@ -1439,3 +1439,10 @@ shared rules (`i18n/tableGuide.ts`). The help key of the window opens this
 passage. The search finds the chapter by the name of the table. The passage
 on the fleet of a meeting says that passengers may come and a ground party
 may not. Name no attack.
+
+## 10.175 — A building at the limit of its world (O1.111)
+
+Construction chapter, in the passage on Technology DNA, both languages: the DNA
+of a world also sets how high most buildings can go there, the panel of the
+building says so when it stands at that limit, and another world can go higher.
+Name no building that the captain has not met.

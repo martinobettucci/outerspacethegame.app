@@ -50,6 +50,8 @@
 
 ## [Non publié]
 
+- L’équipe d’une construction, d’une amélioration ou d’un chantier en cours se règle avec le même curseur que celle des bâtiments, avec le repère de l’équipe complète.
+- Un bâtiment que l’ADN de son monde empêche de monter plus haut le dit dans son panneau. Une ferme ajoute qu’un niveau supérieur ferait plus de nourritures.
 - À la table d’échange, les deux offres et votre accord restent en vue pendant que vous choisissez vos biens, rangés par vaisseau sur toute la largeur.
 
 - Au rendez-vous, asseyez-vous à la table avec l’autre capitaine. Posez ressources, pièces, plans, véhicules, passagers ou personnages, lisez les deux offres et ce qui manque de place. Quand vous êtes tous deux d’accord, tout change de main d’un coup.

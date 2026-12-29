@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-111 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.197 | docs/MANUAL_PLAN.md §10.175 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
@@ -87,6 +88,7 @@ import {
   Anchor,
   Orbit,
   ChevronsUp,
+  Dna,
   Gauge,
   LockOpen,
   Store,
@@ -122,6 +124,7 @@ import {
   recommendedCrew, levelThreeMineCrew,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDocks } from '../api.js';
+import { worldLimitText } from '../i18n/worldLimit';
 import {resourceName,type Language} from '../i18n/terms';
 import { term, levelMark, recipeName } from '../i18n/catalogue';
 import {InspectFacility} from './WorkshopMonitor';
@@ -437,6 +440,8 @@ export function BuildingPanel({
     : undefined;
   const forecast = preview?.industries.find(b => b.buildingId === building.id);
   const levelCap = Math.min(3, maxLevelBySeed);
+  // The land draws its limit from the size and climate of the world, never from its DNA.
+  const worldLimit = levelCap < 3 && building.level >= levelCap && building.key !== ARTIFICIAL_LAND;
   const canLevelUp =
     building.status === 'active' && !building.condition?.repairDueAt && building.level < levelCap;
   const levelUpCost =
@@ -1542,8 +1547,11 @@ export function BuildingPanel({
         </div>
       )}
 
+      {!building.works && worldLimit && <p className="ls-limiting-line" data-tone="success" data-world-limit>
+        <Dna size={15} aria-hidden /> <span>{worldLimitText(lang, levelCap, building.key === 'farm')}</span>
+      </p>}
       {!building.works && <div className="ls-building-actions">
-        {!generic && <button
+        {!generic && !worldLimit && <button
           type="button"
           className="ls-button ls-button--violet"
           data-room-desk="level"
