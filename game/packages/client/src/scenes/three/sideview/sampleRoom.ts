@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
@@ -9,6 +10,7 @@ import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, FEED_DAYS, residentNeeds, WAREHOUSE_L1
 import type { FarmLineReading, ShipView } from '../../../api';
 import type { DayPart } from '../../../interior/homes';
 import { mined } from '../../../interior/mine';
+import type { RefineryRecipe } from '../../../interior/refinery';
 import { roomPlan, type RoomKey, type RoomPlan, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 
@@ -37,6 +39,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
   if (key === 'waterworks') return sampleWater(level, fill, { id, active, workforce });
   if (key === 'mine') return sampleMine(level, fill, { id, active, workforce });
   if (key === 'farm') return sampleFarm(level, fill, { id, active, workforce });
+  if (key === 'refinery') return sampleRefinery(level, fill, { id, active, workforce });
   if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
   const vehicles: FreightVehicle[] = [], stored: ShipView[] = [];
   for (const s of ['s', 'm', 'l'] as const) for (let i = 0; i < n(s); i++) {
@@ -77,6 +80,26 @@ export function sampleWater(level: number, pace: number, { id = 'a', active = tr
   const workers = (actives: number) => ({ children: 0, actives, seniors: 0 });
   return roomPlan({
     building, craft: null, gear: null, vehicles: null, load: pace,
+    planet: {
+      buildings: [building], stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 700, storagePooledT: 0,
+      peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,
+    } as unknown as RoomState['planet'],
+  });
+}
+
+/** A refinery at a pace, its stores half full. `item` is the ship accessory on its bench. */
+export function sampleRefinery(level: number, pace: number, { id = 'a', active = true, workforce = 100, recipe = 'cells_from_cold', item = '', stock = {}, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; recipe?: RefineryRecipe; item?: string; stock?: Partial<Record<ResourceId, number>>; patch?: object; planet?: object;
+} = {}): RoomPlan {
+  const building = {
+    id, key: 'refinery', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: active ? workforce : 0, workforceOptimal: 100,
+    recipe, limiting: pace ? 'ok' : 'paused', runPct: pace ? 100 : 0, ...patch,
+  } as RoomState['building'];
+  const held = { [recipe.replace('cells_from_', 'crystal_')]: 60 * 2 ** (level - 1), silicon: 70 * 2 ** (level - 1), fuel_cells: 200, ...stock };
+  const workers = (actives: number) => ({ children: 0, actives, seniors: 0 });
+  return roomPlan({
+    building, craft: null, vehicles: null, load: pace,
+    gear: { items: [], capacity: 50, fabricating: item ? [{ id: 'ticket', itemKey: item, hostId: id, completesAt: null, order: { status: 'running' } }] : [] } as unknown as RoomState['gear'],
     planet: {
       buildings: [building], stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 700, storagePooledT: 0,
       peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,

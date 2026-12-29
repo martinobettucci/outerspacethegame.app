@@ -5070,3 +5070,66 @@ absent from every other world. The recruitment desk reads it to show such a
 world as unavailable before the press. The mark is a display aid: authority
 stays with `POST /pods/open`, which refuses a sealed world with
 `409 not_available`. No table, column or migration is added.
+
+## 14.200 — Inside the refinery (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/MANUAL_PLAN.md §10.184 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+
+**Facts.** `refineryFacts()` in `interior/refinery.ts` is pure and gives
+`plan.refinery`:
+
+- `crystal` and `cells`: from the recipe of the building, its crystal and the
+  cells of one batch, both read from `RECIPES`. An unknown recipe reads as the
+  first of the four.
+- `feeds`: the crystal, then the silicon. `share` is the stock against
+  `FEED_DAYS` of work at the full pace of this level, `short` marks the one that
+  is missing. `product` is the share of the free store that the cells fill.
+- `pace`: the `load` of `readWorksite`, the same number as on the surface view,
+  0 without a crew.
+- `state`: one of `refit`, `works`, `repair`, `closed`, `unstaffed`, `paused`,
+  `missing`, `full`, `running`, read in that order, as in §14.181.
+- `bench`: the article that this building is making, from the tickets of the
+  gear inventory whose `hostId` is this building. `making` is true when its order
+  runs, the building is open and somebody serves it. An order that waits for a
+  place in the reserve is finished: it is not on the bench.
+
+**Live and rebuilt.** Level, recipe, works, damage, crew, service and the
+article on the bench build the room again. Pace, amounts, a stop, a missing good
+and a full store go through `read()`: `contentSignature` leaves them out.
+
+**One batch, one lap.** `batchAt()` in `refineryPlan.ts` gives the whole line
+from one clock: the cup, the size of the crystal, the step of the trays, the
+filling heads, the press and the test. One lap is one batch: one crystal in the
+bath, one tray filled. The clock runs at the pace of the reading (`glide`), and
+`TEMPO` sets its speed at the full pace. The
+bench has its own clock, since its order does not depend on the line.
+
+**Standing by.** `paceOf()` reads `plan.refinery.pace`. People keep apart
+(`Shift.apart`, §14.197) and each has a way to a lamp of their floor:
+`Scene.service.also` holds the lamp of the filling line, that of the wing from
+level 2, and those of the deck.
+Whoever works at the bench has no such way: they go on while an article is made.
+
+**Places in metres.** `refineryPlan.ts`: everything up to `JOIN` stands at the
+same place at every level. A wing comes in there: exchangers and the second bulb
+at level 2, the third bulb and the flare at level 3. The filling line, the racks,
+the bench and the gate are always at the right end.
+
+**Files.** `interior/refinery.ts` the facts. In `scenes/three/sideview/`:
+`refineryPlan.ts` the places and the pure motions, `refineryLooks.ts` the four
+crystals, the cells and the two articles, `refineryLines.ts` the machines,
+`refineryWorks.ts` the lamps and the props of each state, `refineryCrew.ts` the
+work, `refineryShell.ts` the hall and what is seen outside, `refinery.ts` the
+room, its marks and its clock.
+
+**Checks.** `interior/refinery.test.tsx` the facts, the words and the way to each
+control. `refineryPlan.test.ts` the places, the motions and the ways of the crew.
+`roomCheck.refinery.test.ts` the volumes: each level with the four crystals, the
+bench, stops and starts, each state. `refinery.test.ts` the marks, the picture
+against the facts, the lamps and the sounds. `refinerySky.test.ts` the sky and
+the ground of the widest screen. `codex/refineryInside.test.ts` the passage of the manual. `rooms.test.ts`
+the budget. `interiorPrivacy.test.ts` that the facts stay with the owner.
+`proof/refineryRoom.play.ts` the visit on its own seeded world
+(`refineryRoom.sql`).
+See DESIGN_SYSTEM_APP §14.206 and MANUAL_PLAN §10.184.
+

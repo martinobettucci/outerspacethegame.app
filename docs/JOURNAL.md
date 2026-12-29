@@ -13827,3 +13827,56 @@ about food in a course review, a sealed world refused only by the server.
 
 **Checked.** Component tests, red first, then green. No database, server or
 browser: the integration test, the played journeys and the pictures are not run.
+
+## 2026-12-29 — Inside the refinery (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/MANUAL_PLAN.md §10.184 -->
+
+**Problem.** Eighth interior. Four recipes that differ by one crystal, a second
+trade beside the line (ship accessories), and a building whose outline is two
+columns, not a hall with machines in it.
+
+**Decisions.**
+
+- *One belt under everything.* The cases start at the foot of the silo, on the
+  left with the crystals, and pass before the bath, the columns and the bulbs. The
+  picture reads in one line, and the silicon arrives where the player looks first.
+  A silo beside the filling heads was set aside: the good would arrive at the end.
+- *One lap is one batch.* One crystal goes into the bath for one tray that steps
+  on. The tray holds the real yield, two cells or four.
+- *The crystal changes inside a deep loader.* Nothing appears in the air, and
+  nobody has to lift a crystal of a hundred kilos.
+- *The bulbs dim, they do not empty.* A stop would otherwise take away the middle
+  of the picture. The bubbles stop with the clock.
+- *The flare stands outside.* Behind the glass, as on the building of the colony.
+  A flame under a roof would be a fault of the plant.
+- *Height keeps the same, length grows.* A wing comes in after the columns, so the
+  first view is the same at every level.
+- *The bench has its own clock and its own hand.* An order goes on when the line
+  stands: the game says so, the picture too.
+- *The people keep apart*, as in the mine. The belt closes the back of the room, so
+  they have one strip in front, one stretch each.
+- *No accessory on the building.* Point settled by reading `items.ts`: every
+  accessory is fitted to a hull.
+
+**Observations.**
+
+- The hall ends on open ground. Between the far edge of the ground and the foot
+  of the sky a band of nothing showed through the gate: a bank stands there now,
+  and `refinerySky.test.ts` looks through every pane at the widest screen.
+- Whoever leaves for a lamp crosses whoever comes back. Each person waits in the
+  stretch where they work, so the wing has a lamp of its own from level 2.
+- At its first speed the cup swung like a hook. The line runs at three quarters of
+  it (`TEMPO`), the pace shown to the player is the same.
+- The three refineries of the proof world share one stock of silicon. None can be
+  short of it alone, so the visit uses it up with the shared dial, and the captain
+  orders the accessory by hand instead of finding it in the seed.
+- The joint between the end walls and the floor lets a line of 5 cm show in every
+  room (`frame.ts`). It belongs to the common frame and is not changed here.
+
+**Verified.** Twelve runs of ten game minutes, three levels by four crystals: no
+contact, no slide, no jump. Stops, starts, the bench alone and each state the same
+way. The places, the marks, the sky, the facts, the words, types, build and the
+three unit suites pass. The database test, the played visit, the true pictures and
+the sound stay to be run.
+

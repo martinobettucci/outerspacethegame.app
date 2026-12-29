@@ -183,6 +183,17 @@ it('starts each visit of the farms on its own seeded world with the shared dial'
     ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
 });
 
+it('starts each visit of the refineries on its own seeded world with the shared dial', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['refineryRoom.play.ts'];
+  assert.deepEqual(entry?.prepare, { database: 'migrated', seed: true });
+  assert.equal(entry.timeScale, 1);
+  assert.deepEqual(entry.env, { ATG_DEV_CLOCK: '1' });
+  assert.deepEqual(entry.sql, ['proof/refineryRoom.sql']);
+  assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
+    ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
+});
+
 it('prepares daylight ground weather on both screens at the ordinary clock', () => {
   const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
   const entry = book.played['weatherGround.play.ts'];

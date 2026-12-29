@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
@@ -45,6 +46,8 @@ export function objectName(o: RoomObject, lang: Language): string {
     }
     case 'free':
       return t.freeLine;
+    case 'bench':
+      return t.bench(o.item && titleTerm(lang, o.item), o.making);
     case 'arrivals':
       return t.arrivals(o.waiting.length);
   }
@@ -59,7 +62,7 @@ export function signText(o: RoomObject, lang: Language): string | null {
   if (o.kind === 'place') return o.place === 'children' || o.place === 'seniors' ? formatPeople(lang, o.count) : '';
   if (o.kind === 'arrivals') return o.waiting.length ? String(o.waiting.length) : null;
   if (o.kind === 'line') return String(o.n);
-  return o.kind === 'desk' || o.kind === 'free' ? '' : null;
+  return o.kind === 'desk' || o.kind === 'free' || o.kind === 'bench' ? '' : null;
 }
 
 /** One line under the name of the room. */
@@ -72,12 +75,12 @@ export function roomLine(plan: RoomPlan, lang: Language) {
   if (plan.homes) {
     return t.homesLine(formatPeople(lang, plan.homes.count), plan.homes.part);
   }
-  const paced = plan.water ?? plan.farm;
+  const paced = plan.water ?? plan.farm ?? plan.refinery;
   if (paced) {
     const { pace } = paced;
     const share = pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%');
     if (plan.farm) return t.farmLine(plan.farm.lines.filter((line) => line.pace > 0).length, share);
-    return t.waterLine(resourceName(lang, plan.water!.product.resource), share);
+    return t.waterLine(resourceName(lang, (plan.water ?? plan.refinery)!.product.resource), share);
   }
   if (plan.mine) {
     const { pace, goods } = plan.mine, what = goods.length > 1 ? t.mineGoods(goods.length) : resourceName(lang, goods[0]!.resource);
