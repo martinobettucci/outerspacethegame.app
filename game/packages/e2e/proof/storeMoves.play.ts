@@ -17,7 +17,7 @@ import { places } from './earGauge';
 import { approach, plantFilm } from './plantFilm';
 import { LANGUAGES, VIEWS } from './views';
 import { wheelTo } from './wheelTo';
-import { blockOf } from '../tests/panelBlocks';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 const expect = assertion.configure({ timeout: 20_000 });
 for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
@@ -161,6 +161,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       let count = 225;
       const recycle = async (tag: string) => {
         await open(warehouse);
+        await openBlock(panel, 'store', press);
         const key = button(panel, labels.openWarehouse);
         await wheelTo(key);
         await press(key);
