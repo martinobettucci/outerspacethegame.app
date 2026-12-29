@@ -804,7 +804,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -818,6 +818,11 @@ it into what the player hears. All of it is machine sound: it follows the
 | Mine (§14.197 of DAT) | The drills bite, the belts run, the winder turns, the crusher works, the skip takes stone and tips it | `drill`, `belt`, `cable`, `crusher`, `tip` |
 | Mine, a gas | The compressor and the separator run | `compressor`, `separator` |
 | Mine, cage of the people | A gate slides, the cage travels | `gate`, `platform` |
+| Farm (§14.196 of DAT) | The boom rolls and rains, the tanks are stirred, the drum turns, a tray climbs in its tower, the dispatch belt runs | `slide`, `irrigation`, `compressor`, `crusher`, `tray`, `belt` |
+| Farm, staple rations | The press comes down and strikes the slab | `tray`, `room/press` |
+| Farm, preserved food | The ring turns one step, the filler opens | `gate`, `dose` |
+| Farm, cultured meals | The paddles turn, the arm travels and dips | `separator`, `sampler`, `room/dip` |
+| Farm, sickle | The blade goes over the stubble | `machine/rake` |
 | Valve wheel, rake, lance | The wheel turns, the rake is drawn, the jet is open | `machine/wheel`, `machine/rake`, `machine/jet` (§16) |
 | Forklift, cart | They roll. Faster is louder and higher | `room/forklift`, `room/cart` |
 | Forks | They rise or come down with their load, and the pallet meets the floor | `room/forks`, `room/pallet` |
@@ -877,6 +882,13 @@ recordings of the building, hoist, roller bed and scale, and keeps the visit wit
 `mineRoom.play.ts` films each visit of the five mines of its world with their sound: at work, paused, with an empty deposit, being fitted and with nobody.
 `mine.test.ts` ties each of these sounds to the part that moves. Recordings of its own that the mine would gain:
 a pick on rock, the bell of the shaft, a fan in a gallery, falling water in the sump, and a gas valve that opens.
+
+The farm has one voice for each food on the colony. Inside, the strongest of
+them is the voice of the building. `farmRoom.play.ts` films each visit with its
+sound: one, two and three foods, stopped, being changed and with nobody.
+`farm.test.ts` ties each sound to the part that moves and keeps a line that
+stands silent. Recordings of its own that the farm would gain: a rocking press,
+an oven, a jar filler, a steam vessel, a blade in straw and a long rain on leaves.
 At level three the water visit checks the wheel, rake and jet after panning.
 The depot scene test checks the side and height of each strike at the lock,
 landing, weighing and release.

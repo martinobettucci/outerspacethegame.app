@@ -1731,7 +1731,7 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
 | Plan press and its review | Spaceport or workshop > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse, depot and water plant, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot, water plant, homes and farm, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
 | Where a stock can be spent | Stock monitor > Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
@@ -2018,7 +2018,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, farm, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
 - **Camera.** It faces the room, 34° wide, almost level. It slides along the room and comes closer. Closer, it also rises to the roof and comes back to the floor. It never turns. The first view is set on a person: at the back of the lane somebody measures at least 62 px, and a ninth of the height of the picture when the width allows five of them. The end of the zoom shows the whole height.
@@ -4129,6 +4129,81 @@ down go through the floors. Sky, ground and rock fill the widest screen.
 
 Check the five looks at each level, the generic mine and a stopped mine on 1440,
 1152 and a phone held sideways, in both languages, against the tables above.
+
+### 14.201 · Inside the farm (O1.59)
+
+A working greenhouse and food works, seen from the side at the size of a person.
+Read it from left to right: what grows, what is cooked, what leaves.
+
+1. **Water and nutrients.** The mixing tanks at the left end feed the terraces
+   through the pipes that run along each step. A wheel sets them.
+2. **Terraces.** Four planted steps climb to a glazed wall, each under its row
+   of grow lamps. A water boom rolls above them. The crops are those of the
+   foods of this farm: ears of grain, red fruit, trays of green culture.
+   Somebody sows on the walk beside them, somebody waters, somebody cuts.
+3. **Harvest.** A chute takes the cut heads from the steps into the washing
+   drum. The green main leaves the drum and passes behind every line.
+4. **One line for each food.** Its three containers stand above its machine,
+   each with its glass, and its packages leave by a belt into a hatch.
+5. **Dispatch.** Closed crates roll past the gate into the store. The tug brings
+   the packed food from the lines.
+
+**A food is known at first sight**, by its machine, its gesture and its package:
+
+| Food | Machine and gesture | Package |
+|---|---|---|
+| Staple rations | A press comes down on each slab, then the oven | Ochre bricks |
+| Preserved food | A ring of jars turns step by step under the filler, then the steam vessel | Red jars with a mint lid |
+| Cultured meals | Paddles turn in three lit glass vats, a dosing arm goes from one to the next | Pearl pots with a blue seal |
+
+The third container holds phosphor, sulfur or silicon. Carbon and water stand
+first and second at every line.
+
+**Levels.** One: the terraces and one line. Two: a wing with a second line and a
+nursery tower of young plants. Three: another wing with a third line, a second
+tower and two dosing tanks on legs. A wing comes in before dispatch. What a
+level had stays.
+
+**States of a line.** Never by colour alone: each lamp of its mast has its own
+height.
+
+| Line | What is seen |
+|---|---|
+| Works | Its machine moves at its own pace, the low green lamp |
+| Slowed | The same, slower, with the high red lamp and its empty container lit red |
+| Lacks an ingredient | It stands, the high red lamp, its empty container lit red |
+| Stopped by the player | It stands, the middle blue lamp |
+| Being changed | Its machine is open behind cones, a part hangs from the hoist, a fitter and a checker at work |
+| Free place | A bare base with its bolts, capped pipes and a plate with a plus |
+
+**States of the farm.** A column of four lamps on the control desk, as in
+§14.181.
+
+| Farm | What is seen |
+|---|---|
+| Nothing made | Hall and grow lamps out, every machine still, the crew under the duty lamp. The lamp of the cause stays lit |
+| Full store | As above, the pile of packages at each hatch is complete, an amber lamp |
+| Nobody, closed | Dark, still, silent, empty |
+| Works | Scaffold, pallets, barrier and work lamps before the last line |
+| Damage | A split water pipe, a puddle and a barrier beside the terraces while the rest runs |
+| Repair | A scaffold with work lamps at the same place, the rest dark |
+
+**Words.** The heading says how many lines work and the pace of the farm. One
+short sentence names a stop of the whole farm. A line that stops alone gets no
+sentence: its row in the panel says it, and the picture shows it. Its sign bears
+the number of its row.
+
+**Selecting.** A line opens its row, a free place the key that adds a food, a
+container or a package its stock, the duty board the crew, the control desk the
+pace, the plate the level. Nothing is ordered by a click on the picture. The
+keyboard, the list and the screen reader have the same objects and names. Under
+reduced motion the picture stands and still follows the readings.
+
+**The widest screen.** The sky and the ground behind the gate and the glazed
+wall go past both edges at the smallest zoom, on a window of 1920 px and beyond.
+
+Check one, two and three foods at each level on 1440, 1152 and a phone held
+sideways, in both languages, against the tables above.
 
 ### 14.204 · Each fact once: ships, orders and meetings (O1.115)
 

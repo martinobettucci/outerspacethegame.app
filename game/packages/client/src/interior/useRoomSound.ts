@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -17,7 +18,9 @@ export const LOW = 0.8;
  * A room where nobody serves is silent. */
 export function roomTone({ building, staffed, frozenAt, load, works, scale }: SiteReading, served: boolean, ms: number): Tone {
   const at = { x: 0, y: 0, selected: false };
-  const { id, clip, power, rate } = siteVoices(building, served && staffed && frozenAt === null, works ?? load, building.status !== 'active', at, at, ms, scale).sources[0]!;
+  const { sources } = siteVoices(building, served && staffed && frozenAt === null, works ?? load, building.status !== 'active', at, at, ms, scale);
+  // A farm has one voice for each of its foods: the strongest one stands for the whole hall.
+  const { id, clip, power, rate } = sources.filter((s) => s.clip === 'farm').reduce((a, b) => (b.power > a.power ? b : a), sources[0]!);
   return { id, clip, power: power * LOW, rate };
 }
 
@@ -47,6 +50,7 @@ export function useRoomSound(site: SiteReading, served: boolean) {
         ? ['step', 'tread', 'lift', 'case', 'dip', 'coupling', 'rest', 'release']
         : building.key === 'residential' ? ['step', 'tread', 'case']
         : building.key === 'mine' ? [...MINE_HITS]
+        : building.key === 'farm' ? ['step', 'tread', 'lift', 'case', 'pallet', 'dip', 'press', 'rest', 'release']
         : building.key === 'depot' ? ['step', 'tread', 'scale', 'hook', 'rest', 'release']
         : ['step', 'tread', 'lift', 'case', 'pallet', 'hook', 'rest', 'release']);
     }

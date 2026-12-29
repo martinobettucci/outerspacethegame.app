@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §§8, 18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -16,7 +17,7 @@ const DOWN = 1.5;
 const soft = (k: number) => { const u = Math.min(1, Math.max(0, k)); return u * u * u * (u * (u * 6 - 15) + 10); };
 /** From 0, on both feet, to 1, on the seat. */
 export const seated = ({ seat, rest = 0 }: Stop, since: number) => (!seat ? 0 : seat.stays ? 1 : soft((since - 0.25) / DOWN) * (1 - soft((since - rest + DOWN + 0.35) / DOWN)));
-export interface Touch { y: number; z: number; wide: number; flat?: boolean }
+export interface Touch { y: number; z: number; wide: number; flat?: boolean; /** Flat hands on something that has no keys. */ quiet?: boolean }
 /** One place of a round, in metres. `carry` and `pace` belong to the way that leaves it.
  * A gesture on a thing is `exact`: its place never changes. `load` is where a case lies. */
 export interface Stop { x: number; z: number; y?: number; deed?: Deed; face?: number; rest?: number; carry?: boolean; pace?: number; exact?: boolean; touch?: Touch; load?: readonly [number, number, number]; /** Name of the fixed tool under both hands (`tools.ts`). */ uses?: string; /** Whoever leaves does not turn first: they step back. */ keep?: boolean; seat?: Seat }
