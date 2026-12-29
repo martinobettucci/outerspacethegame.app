@@ -37,7 +37,7 @@ export const bankKeys: Record<Language, Record<Bank, string>> = {
     Systems: 'Systèmes',
   },
 };
-export const establishing = { en: 'Colony establishment', fr: 'Fondation de colonie' };
+export const establishing = { en: 'Colony founding', fr: 'Fondation de colonie' };
 /** Spoken and shown on hover beside a lit tab. The colour never carries it alone. */
 export const lampNotes = {
   en: { urgent: 'Needs attention', active: 'Work in progress' },

@@ -180,8 +180,8 @@ export function ShipInstrument({ship,contacts,fleet,hidden,openDeck,returning,en
       <strong title={alert?t.galaxy.strandedHint:undefined}><Indicator on={!alert}/>{alert?t.galaxy.stranded:ship.line?.held?lineWords[lang].hold:stageLabel(ship.status,lang)}</strong>
       <span>{position}</span>
     </div>
-    {ship.mission&&<OperationTimer completesAt={ship.mission.arrivesAt} label={t.galaxy.eta+' · '+ship.name} tone="violet"/>}
-    {!ship.mission&&ship.establishesAt&&<OperationTimer completesAt={ship.establishesAt} label={establishing[lang]+' · '+ship.name} tone="warning"/>}
+    {ship.mission&&<OperationTimer completesAt={ship.mission.arrivesAt} label={t.galaxy.eta} tone="violet"/>}
+    {!ship.mission&&ship.establishesAt&&<OperationTimer completesAt={ship.establishesAt} label={establishing[lang]} tone="warning"/>}
     {journal&&<JournalKey lang={lang} panel={journal}/>}
     {journal?.open&&<JournalList lang={lang} {...journal}/>}
     {tabs&&!journal?.open&&<div className="helm-index" role="tablist" aria-label={legends.shipInstruments} onKeyDown={steer}>

@@ -176,7 +176,7 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
   it('offers the full cost on dry ground, even with no ore', async () => {
     const ask = await panel(world(), lang);
     const key = screen!.all('[data-testid="generic-mine-review"]')[0]!;
-    expect(text('.mine-order')).toContain(mineWords[lang].permanent);
+    expect(text('.mine-order')).not.toContain(mineWords[lang].permanent);
     for (const [good, n] of Object.entries(GENERIC_MINE.cost)) {
       expect(text('.mine-order')).toContain(resourceName(lang, good));
       expect(text('.mine-order')).toContain(n + ' T');
@@ -228,6 +228,8 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     const accepted = await open(world('extract:ore', 50, 400), lang);
     expect(screen!.focused()).toBe(screen!.all('.unlock-cancel')[0]);
     expect(text('.unlock-review')).toContain(lang === 'fr' ? 'définitive' : 'permanent');
+    // What comes back is said once, with the price of the works.
+    expect(text('.unlock-review').match(lang === 'fr' ? /moitié/g : /\bhalf\b/gi)).toHaveLength(1);
     const before = text('[data-part="mine-change"]');
     expect(before).toContain(resourceName(lang, 'ore'));
     expect(before).toContain('400 T');

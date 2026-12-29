@@ -60,7 +60,6 @@ export function MineOrder({ world, site, lang, ask }: {
       <div className="mine-order">
       <p>{minePurpose(lang)}</p>
       <p>{words.rule(formatPeople(lang, levelThreeMineCrew(world.population)))}</p>
-      <p>{words.permanent}</p>
       <ul className="mine-outputs" aria-label={words.cost}>
         {Object.entries(GENERIC_MINE.cost).map(([key, amount]) => (
           <li key={key}>

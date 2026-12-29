@@ -342,8 +342,8 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await founding.getByTestId('founding-governor').scrollIntoViewIfNeeded();
   await shot(page, 'col-03b-founding-governors');
   await page.getByRole('button',{name:'Confirm establishment'}).click()
-  await expect(page.getByRole('timer', { name: /^Colony establishment/ }).first()).toBeVisible()
-  await expect(arkPanel.getByRole('timer', { name: /^Colony establishment/ })).toBeVisible({
+  await expect(page.getByRole('timer', { name: /^Colony founding/ }).first()).toBeVisible()
+  await expect(arkPanel.getByRole('timer', { name: /^Colony founding/ })).toBeVisible({
     timeout: 10_000,
   });
   await shot(page, 'col-04-establishing');
@@ -537,7 +537,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await shot(page, 'col-06-extinct-recolonization-ready');
   await phoenixPanel.getByRole('button', { name: 'Colonize', exact: true }).click();
   await page.getByRole('button',{name:'Confirm establishment'}).click()
-  await expect(page.getByRole('timer', { name: /^Colony establishment/ }).first()).toBeVisible()
+  await expect(page.getByRole('timer', { name: /^Colony founding/ }).first()).toBeVisible()
   await expect
     .poll(
       async () => {

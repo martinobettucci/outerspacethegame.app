@@ -54,7 +54,7 @@
 
 ## [Non publié]
 
-- La portée d’un radar, la durée d’une fondation, la date d’un rendez-vous et la transformation d’une mine en mine générique ne se lisent plus deux fois sur le même écran (O1.116).
+- La portée d’un radar, la durée d’une fondation, le nom d’un vaisseau sur son compte à rebours, la date d’un rendez-vous et la transformation d’une mine en mine générique ne se lisent plus deux fois sur le même écran (O1.116).
 - Le treuil à cristaux affichait une limite de retour mille fois trop grande. Elle se lit maintenant dans les mêmes kilogrammes que la soute (O2.22).
 - Vaisseaux, ordres et rencontres : chaque information ne s’affiche plus qu’à un endroit, la revue de route met les vivres à prévoir à côté de l’autonomie, et un monde sous scellés apparaît indisponible au recrutement avant tout appui (O1.115).
 - **Entrez dans la ferme.** Des gradins plantés jusqu’à la porte du stockage, chaque nourriture a sa machine, ses trois récipients et ses paquets, et l’on voit d’un coup d’œil la ligne qui travaille, celle que vous avez arrêtée et celle à qui il manque un ingrédient (O1.59).

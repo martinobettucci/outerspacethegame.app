@@ -4228,8 +4228,9 @@ cost and an accessible name are never removed.
 | Specialities of the character just opened | The reveal card. The roster gives them once the card leaves |
 | A world that cannot recruit | The world choice: listed, disabled, with its reason. The desk opens on another one |
 | Radar range of the ship, probe or world on screen (O1.116) | Beside the key that frames it. The watch below keeps its switch, and « Watch paused ». The Radar desk gives the range of each instrument |
+| Name of the ship on its own panel (O1.116) | The panel title. The timer under it names the step only: arrival, or colony founding |
 | A date of a rendezvous (O1.116) | One line while the game and the real clock read the same, two named lines when they differ |
-| A mine that becomes generic (O1.116) | The title says it is permanent. One sentence says that the mine can be dismantled but not changed back, and that the deposits stay. The table compares today and after, and the list names the twelve materials. What a generic mine does stays in the panel before the review |
+| A mine that becomes generic (O1.116) | The title says it is permanent. One sentence says that the mine can be dismantled but not changed back, and that the deposits stay. The table compares today and after, and the list names the twelve materials. The half that comes back is said once, with the price of the works. What a generic mine does and the crew it needs stay in the panel before the review, which does not repeat the warning |
 
 A review keeps what changes and what is paid, the savings sentence of a crew
 (§14.158, §14.198) included: the panel it comes from does not show it.

@@ -20,6 +20,7 @@ import { CourseReview } from './CourseReview';
 import { FleetOperations } from './FleetOperations';
 import { OrderAccount } from './OrderAccount';
 import { LifeSupport } from './ShipReadouts';
+import { ShipInstrument } from './ShipInstrument';
 
 vi.mock('../state.tsx', () => ({
   useAppState: () => ({ me: { ...pilot, player: { id: 'alice' } }, setView: () => {} }),
@@ -61,6 +62,25 @@ describe.each(languages)('the flight strip over the ship panel, %s', (lang) => {
   it('still says that a held ship waits for orders', () => {
     const held = hull({ id: 'h', line: { held: { until: Date.now() - 1000, world: { name: 'Sel' } } } as ShipView['line'] });
     expect(words(strip([held], 'h'))).toContain(lineWords[lang].orders);
+  });
+});
+
+describe.each(languages)('the timer of the ship panel, %s', (lang) => {
+  const later = new Date(Date.now() + 3_600_000).toISOString();
+  const panel = (ship: ShipView) => ssr(<ShipInstrument ship={ship} contacts={[]} fleet={[ship]} hidden={false}
+    bank="Flight" chooseBank={() => {}}
+    tracking={false} toggleTracking={() => {}} launch={() => {}} close={() => {}}>{null}</ShipInstrument>, lang);
+  const title = (ship: ShipView) => /timer__label">([^<]*)</.exec(panel(ship))?.[1];
+
+  it('names the step and leaves the name of the ship to the panel title', () => {
+    const founding = hull({ id: 'f', name: 'Calyptra', status: 'colonizing', establishesAt: later });
+    expect(title(founding)).toBe(lang === 'fr' ? 'Fondation de colonie' : 'Colony founding');
+    expect(panel(founding)).toContain('Calyptra');
+    const flying = hull({ id: 'v', name: 'Calyptra', status: 'transit', mission: {
+      originX: 10, originY: 10, destX: 20, destY: 10, destBodyId: null,
+      departedAt: new Date(Date.now() - 60_000).toISOString(), arrivesAt: later,
+    } as ShipView['mission'] });
+    expect(title(flying)).toBe(lang === 'fr' ? 'Arrivée prévue' : 'ETA');
   });
 });
 

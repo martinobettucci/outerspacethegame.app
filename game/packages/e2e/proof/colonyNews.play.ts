@@ -81,7 +81,7 @@ test('The news names the people who landed on a new colony', async ({ page }, in
   await shot('01-aboard');
   await button('Colonize', helm).click();
   await button('Confirm establishment').click();
-  await expect(page.getByRole('timer', { name: /^Colony establishment/ }).first()).toBeVisible();
+  await expect(page.getByRole('timer', { name: /^Colony founding/ }).first()).toBeVisible();
   await shot('02-establishing');
   // Three game days, then the colony joins the rail.
   await expect(button(destination, nav)).toBeVisible({ timeout: 200_000 });
