@@ -139,7 +139,7 @@ test('jettisoned ore leaves nothing, and the collector clears a field', async ({
   await haulerPanel.getByLabel('Dump tons').fill('2');
   await haulerPanel.getByRole('button', { name: 'Dump' }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Cargo jettisoned.');
+  await expect(page.locator('.galaxy-notice')).toContainText('Cargo jettisoned.');
   await expect(haulerPanel).toContainText(/ore · 1\.0/);
   type Sky = { junkFields: { x: number }[] };
   const here = async () => ((await page.request.get('/api/galaxy').then((r) => r.json())) as Sky)
@@ -175,7 +175,7 @@ test('jettisoned ore leaves nothing, and the collector clears a field', async ({
   await expect(haulerPanel.locator('#junk-intake')).toHaveText(/^Loads \d(\.\d+)? T\.$/);
   await haulerPanel.getByRole('button', { name: 'Collect junk' }).click();
   const afterScoop=Date.now()
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.locator('.galaxy-notice')).toContainText(
     'Scoop complete — junk aboard.',
   );
   await openTab(haulerPanel, 'Hold');

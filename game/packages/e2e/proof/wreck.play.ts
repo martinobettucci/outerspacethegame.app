@@ -80,8 +80,8 @@ test('Destroy a hull, collect its wreck and recycle it into steel', async ({ pag
   await expect(notice).toContainText(t('Scoop complete', 'Collecte terminée'));
   await b.shot('06-collected');
   await openTab(helm, 'Berth');
-  // Collected debris costs nothing any more.
-  await expect(helm.getByText(t(/^Debris overhead/, /^Débris au-dessus du port/))).toHaveCount(0, { timeout: 20_000 });
+  // The hold is full and some debris is left: the next landing costs less.
+  await expect.poll(() => overhead(helm, t('Landing', 'Atterrissage'))).toBeLessThan(quoted - 0.05);
   await reach(b, b.button(t('Land', 'Atterrir'), helm));
   await expect(notice).toContainText(t('Touchdown', 'Atterrissage'));
 

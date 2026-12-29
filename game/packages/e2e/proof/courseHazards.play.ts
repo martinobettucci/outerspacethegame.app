@@ -133,9 +133,10 @@ test('turn away inside a stellar field in French and read the wear already owed'
   await expect(review).toBeHidden();
   await expect(button('Changer de cap')).toBeVisible();
   const hull = page.getByRole('region', {name:'Coque', exact:true});
-  const reading = Number((await hull.innerText()).match(/([0-9]+(?:[.,][0-9]+)?)\s*\/\s*80/)?.[1]?.replace(',', '.'));
-  console.log('Turn owed', first, 'hull after the turn', reading);
-  expect(reading).toBeLessThan(80);
+  const reading = async () => Number((await hull.innerText()).match(/([0-9]+(?:[.,][0-9]+)?)\s*\/\s*80/)?.[1]?.replace(',', '.'));
+  // The gauge follows the next reading of the ship.
+  await expect.poll(reading, { timeout:20_000 }).toBeLessThan(80);
+  console.log('Turn owed', first, 'hull after the turn', await reading());
   await shot('03-retour');
   expect(errors).toEqual([]);
 });
