@@ -143,10 +143,10 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
   const lab = page.getByRole('complementary', { name: 'Lab details' });
   await button('Waterworks', lab).click();
   const dossier = page.getByRole('complementary', { name: 'Waterworks details' });
-  await button('Unlock Protocol', dossier).click();
+  await button('Unlock', dossier).click();
   await confirmUnlock(page);
   await expect(dossier).toContainText('Waterworks unlock command accepted.', { timeout: 12000 });
-  await expect(button('Protocol Unlocked', dossier)).toBeDisabled();
+  await expect(button('Technology unlocked', dossier)).toBeDisabled();
   await button('Close technology constellation').click();
   await expect(dossier).toHaveCount(0);
   const card = page.getByRole('article', { name: /^waterworks · placeable/i });
@@ -179,7 +179,7 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
   await expect(station.getByRole('alert')).toHaveText(/Choose a whole number up to (0|\d[\d,]*k)\./);
   await expect(apply).toBeDisabled();
   // A wheel over the focused number field can silently change the pending shift.
-  const assigned = station.locator('.crew-slider__left');
+  const assigned = station.locator('.crew-slider .shift-limit');
   await assigned.hover();
   await page.mouse.wheel(0, 130);
   await expect(workers).toHaveValue('9999');

@@ -38,6 +38,10 @@
 > It covers the icon-first command deck (§5.1), the surfaces of §5 and the 3D
 > client (§14). A change follows the same loop: specify, build, observe, amend.
 
+The sheet speaks plainly: « What it does », « Government » (« Any » when none is asked),
+« Requires », « Leads to », and the key « Unlock ». « Highest level here » is shown for a
+building only, since nothing else has levels.
+
 ## 1. Art direction
 
 **A live-action space opera seen on a 1990s tube set (§14.1).** Its dark base is

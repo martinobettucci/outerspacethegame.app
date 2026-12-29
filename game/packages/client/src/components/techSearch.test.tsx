@@ -86,7 +86,7 @@ describe('the search and the filter of the tree', () => {
 
   it.each([
     ['fr', 'Atelier', 'Prérequis manquant', 'Débloquez d’abord les technologies qui y mènent.'],
-    ['en', 'Mine', 'Protocol Unlocked', 'This protocol is permanently known on this world.'],
+    ['en', 'Mine', 'Technology unlocked', 'This world knows this technology for good.'],
   ] as const)('writes the state of the open file once, on its key (%s)', async (lang, name, word, why) => {
     await open(lang, name === 'Mine' ? ['mine'] : []);
     await screen.press(key(name));

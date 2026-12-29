@@ -383,9 +383,9 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await hand.press(button(/^Farm, tier 1/, dna));
   await expect(dna).toContainText('Placement cost');
   await shot('dna-farm');
-  await hand.press(button('Unlock Protocol', dna));
+  await hand.press(button('Unlock', dna));
   await confirmUnlock(page, hand === keys ? 'keyboard' : 'mouse');
-  await expect(button('Protocol Unlocked', dna)).toBeVisible();
+  await expect(button('Technology unlocked', dna)).toBeVisible();
   // The pressed control is now disabled. Escape must still belong to this window.
   await key('Escape');
   await expect(dna).toHaveCount(0);

@@ -140,9 +140,9 @@ test('Technology DNA lists the accessories in the file of their site', async ({ 
   await listed(tree, page, ITEM).click();
   await expect(tree.locator('.tech-dossier')).toContainText('Made at');
   await shot(page, 'accessory-discovery-dossier');
-  await tree.getByRole('button', { name: 'Unlock Protocol' }).click();
+  await tree.getByRole('button', { name: 'Unlock', exact: true }).click();
   await pay(page).click();
-  await expect(tree.getByRole('button', { name: 'Protocol Unlocked' })).toBeVisible();
+  await expect(tree.getByRole('button', { name: 'Technology unlocked' })).toBeVisible();
   expect((await read(page, id)).tech.unlocked).toContain(NODE);
 });
 
