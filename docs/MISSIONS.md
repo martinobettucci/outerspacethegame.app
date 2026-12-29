@@ -28,6 +28,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/career-repair-u/MISSION.md` | `career-repair` (O6.95, les mondes préparés arrivent au bout) ; pas de gratuit : base de données et longues préparations ; base du commit de cette ligne | en cours, reprise le 29/12 à 14 h 40 après deux coupures par manque de mémoire (14 h 25 et 14 h 33) ; même session de travail, même dossier |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/mine-room-u/MISSION.md` | `mine-room` (O1.59, sixième salle : la mine et ses cinq aspects) ; 3D et composition, donc Opus ; base du commit de cette ligne | livrée le 29/12 à 15 h 42, à intégrer |
 | `claude -p`, Sonnet, forfait Claude (gratuits écartés : Gemini invente sur les longues lectures, DeepSeek en limite) | `.tmp/claude/one-fact-ships-u/BRIEF.md` | `one-fact-ships` (O1.115, chaque information une seule fois sur les écrans de vaisseau, d’ordre et de rencontre ; DSA §14.204, MANUAL §10.182) ; base : intégration de phone-room | en cours, lancée le 29/12 à 15 h 25 |
+| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-smelter-facts-u/MISSION.md` | `gm-smelter-facts` (O1.59, lecture : recettes, modèles, sons et textes de la fonderie, de la raffinerie et de l’extracteur de cristaux, avant leurs salles) ; DeepSeek en limite | en cours |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
