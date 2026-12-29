@@ -218,10 +218,10 @@ test('Research, crew, embark and convert a transport into a surviving second col
     expect(tons, text).toBeDefined();
     return Number(tons);
   };
-  const food = await taken('Real meals', /Cultured meals\s+([\d.]+) T/);
-  expect(food).toBeGreaterThan(await taken('Real meals', /Cultured meals\s+[\d.]+ T\s+([\d.]+) T/));
-  const loaded = [['Cultured meals', food], ['Water', await taken('Water', /Water\s+([\d.]+) T/)],
-    ['Oxygen', await taken('Oxygen', /Oxygen\s+([\d.]+) T/)]] as const;
+  const food = await taken('Real meals', /Cultured meals\s+([\d.]+)\sT/);
+  expect(food).toBeGreaterThan(await taken('Real meals', /Cultured meals\s+[\d.]+\sT\s+([\d.]+)\sT/));
+  const loaded = [['Cultured meals', food], ['Water', await taken('Water', /Water\s+([\d.]+)\sT/)],
+    ['Oxygen', await taken('Oxygen', /Oxygen\s+([\d.]+)\sT/)]] as const;
   expect(loaded[1][1]).toBeLessThanOrEqual(COLONY_SEED_STOCK.water!);
   expect(loaded[2][1]).toBeLessThanOrEqual(COLONY_SEED_STOCK.oxygen!);
   await expect(bill).not.toContainText('missing');

@@ -40,7 +40,7 @@ test('A captain reads what a founding departure leaves at home, alone or with a 
   const goods: Record<string, string[]> = {};
   /** The tonnes of each good that leave, by reading: the single ship and the fleet. */
   const loads: Record<string, Record<string, number>> = {};
-  const tonnes = (text: string) => Number(/([\d.,]+) T/.exec(text)![1]!.replace(',', '.'));
+  const tonnes = (text: string) => Number(/([\d.,]+)\sT/.exec(text)![1]!.replace(',', '.'));
   let planet = '';
 
   const button = (root: Page | Locator, name: string | RegExp) =>
