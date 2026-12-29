@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
@@ -14,6 +15,7 @@ import { formatDeadline } from '../i18n/devClock';
 import { useState } from 'react';
 import { Hourglass, Users, Wrench } from 'lucide-react';
 import { breathesFromStock, CHASSIS_COST, CHASSIS_ORDER_MAX, emptyResidents, foodOrder, headcount, OVERHAUL_COST, PEOPLE_UNIT, PEOPLES,
+  recycleLimit,
   residentNeeds, type Climate, type Diner, type People } from '@atg/shared';
 import { api, type PlanetDetail } from '../api';
 import { formatMetric, formatPeople, formatWatch, peopleFieldName, weight } from '../i18n/displayUnits';
@@ -28,6 +30,7 @@ import { ResourceIcon } from './InventoryVisuals';
 import { problemText } from '../i18n/problems';
 import { useLanguage } from '../i18n/session';
 import { ForgedNotice, ForgedPace, ForgedSplit, worldForged, type ChassisCounts } from './ForgedReading';
+import { RecycleReview } from './RecycleReview';
 import { ToneIcon } from './SurfaceNotes';
 import './colonyPeoples.css';
 
@@ -126,7 +129,7 @@ export function ColonyPeoples({ planet, onOrdered }: { planet: PlanetDetail; onO
           </> : <span>{words.none}</span>}
         </span>
       </article>
-      <WorkshopDesk planet={planet} lang={lang} busy={busy} send={send} />
+      <WorkshopDesk planet={planet} lang={lang} busy={busy} send={send} onOrdered={onOrdered} />
       {peoples.trades && <TradeMap key={planet.id} planet={planet} busy={busy} send={send} />}
       {problem !== null && <p role="alert" className="colony-peoples__problem">{problemText(problem, lang)}</p>}
     </section>
@@ -207,8 +210,10 @@ function PeopleTable({ people, table, need, ration, lang }: {
 
 type Send = (order: () => Promise<unknown>) => void;
 
-function WorkshopDesk({ planet, lang, busy, send }: { planet: PlanetDetail; lang: Lang; busy: boolean; send: Send }) {
-  const words = peopleLabels[lang], { capacity, order, overhauls, hold, crew } = planet.peoples.workshop;
+function WorkshopDesk({ planet, lang, busy, send, onOrdered }: {
+  planet: PlanetDetail; lang: Lang; busy: boolean; send: Send; onOrdered?: () => unknown;
+}) {
+  const words = peopleLabels[lang], { capacity, order, overhauls, hold, crew, recycle } = planet.peoples.workshop;
   // Under one in two hundred the share would read as nothing.
   const overhaulShare = capacity > 0 && overhauls / capacity >= 0.005 ? overhauls / capacity : null;
   const [entry, setEntry] = useState('10');
@@ -226,6 +231,7 @@ function WorkshopDesk({ planet, lang, busy, send }: { planet: PlanetDetail; lang
       <dl className="ls-factor-list">
         <div><dt>{words.capacity}</dt><dd>{formatPeople(lang, capacity, 3)}</dd></div>
         <div><dt>{words.waiting}</dt><dd>{formatPeople(lang, order, 3)}</dd></div>
+        {recycle.order > 0 && <div><dt>{words.recycling}</dt><dd>{formatPeople(lang, recycle.order, 3)}</dd></div>}
         <div><dt>{words.buildCost}</dt><dd>{bill(lang, CHASSIS_COST)}</dd></div>
         <div><dt>{words.overhaulCost}</dt><dd>{bill(lang, OVERHAUL_COST)}</dd></div>
       </dl>
@@ -247,6 +253,38 @@ function WorkshopDesk({ planet, lang, busy, send }: { planet: PlanetDetail; lang
         {order > 0 && <button type="button" className="hw-key" disabled={busy}
           onClick={() => send(() => api.orderChassis(planet.id, 0))}>{words.stopOrder}</button>}
       </div>
+      <RecycleOrder planet={planet} lang={lang} busy={busy} send={send} onOrdered={onOrdered} />
     </article>
+  );
+}
+
+/** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171
+ * The number of Forged to recycle, reviewed before the order. */
+function RecycleOrder({ planet, lang, busy, send, onOrdered }: {
+  planet: PlanetDetail; lang: Lang; busy: boolean; send: Send; onOrdered?: () => unknown;
+}) {
+  const words = peopleLabels[lang], { capacity, recycle } = planet.peoples.workshop;
+  const [entry, setEntry] = useState('10');
+  const [asked, setAsked] = useState<number | null>(null);
+  const count = Number(entry), valid = entry !== '' && Number.isInteger(count) && count > 0 && count <= CHASSIS_ORDER_MAX;
+  const forged = worldForged(planet);
+  if (forged.actives + forged.seniors <= 0 && recycle.order <= 0) return null;
+  return (
+    <div className="people-order" data-testid="recycle-order">
+      <label className="ls-field">
+        <span>{words.toRecycle}</span>
+        <span className="people-field">
+          <input className="ls-input" type="number" min={1} max={CHASSIS_ORDER_MAX} step={1} value={entry}
+            aria-label={peopleFieldName(lang, words.toRecycle)} aria-invalid={!valid} onChange={(e) => setEntry(e.target.value)} />
+          <i className="people-unit" aria-hidden="true">{PEOPLE_UNIT}</i>
+        </span>
+      </label>
+      <button type="button" className="hw-key" data-destroys="true"
+        disabled={busy || !valid || capacity === 0 || recycleLimit(forged, planet.population) <= 0}
+        onClick={() => setAsked(count)}>{words.recycle}</button>
+      {recycle.order > 0 && <button type="button" className="hw-key" disabled={busy}
+        onClick={() => send(() => api.orderRecycle(planet.id, 0))}>{words.stopRecycle}</button>}
+      {asked !== null && <RecycleReview planet={planet} count={asked} onOrdered={onOrdered} close={() => setAsked(null)} />}
+    </div>
   );
 }

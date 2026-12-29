@@ -1,6 +1,6 @@
 /** @verifies docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 import { describe, it, expect } from 'vitest';
-import { survivingShifts } from '../../src/sim/staffing.js';
+import { overfullShifts, survivingShifts } from '../../src/sim/staffing.js';
 
 const crews = (values: readonly number[]) =>
   values.map((workforce, i) => ({ id: String(i).padStart(3, '0'), workforce }));
@@ -82,5 +82,21 @@ describe('The adult share of all shifts', () => {
     expect(() => survivingShifts(crews([3]), 3, 2, 1e9)).toThrow();
     expect(() => survivingShifts(crews([3]), 10, Number.NaN, 0)).toThrow();
     expect(() => survivingShifts(crews([-1]), 10, 0, 0)).toThrow();
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 */
+describe('Posts after a recycling', () => {
+  it('leaves every post while the free adults can take the place of those who left', () => {
+    expect(overfullShifts(crews([40, 20]), 100)).toBeNull();
+    expect(overfullShifts(crews([40, 20]), 60)).toBeNull();
+    expect(overfullShifts(crews([40, 20]), 60.4)).toBeNull();
+    expect(overfullShifts([], 0)).toBeNull();
+  });
+  it('empties only the posts that the adults left cannot hold, shared between the teams', () => {
+    const result = overfullShifts(crews([60, 30]), 75.5)!;
+    expect(count(result.retained)).toBe(75);
+    expect(sizes(result.retained)).toEqual([50, 25]);
+    expect(count(overfullShifts(crews([3, 3]), 0)!.retained)).toBe(0);
   });
 });

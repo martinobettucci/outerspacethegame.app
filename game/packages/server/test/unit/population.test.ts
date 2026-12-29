@@ -8,6 +8,7 @@
 /** @verifies docs/BACKLOG.md#O1-100 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 */
 import { config } from '../../src/config.js';
 import { colonyPeoples } from '../../src/services/mixedColony.js';
+import { resourceLedger } from '../../src/services/resourceLedger.js';
 import { survivingShifts } from '../../src/sim/staffing.js';
 import { gameDaysToRealMs } from '../../src/sim/lazy.js';
 import { ageForecast, readAgeForecast, populationDay } from '../../src/sim/ageForecast.js';
@@ -36,7 +37,7 @@ function snapshot(
     ownerId: 'owner',
     // No attendance, waiting orders or service settlement in the reference
     // reading. The boundary cases below supply the actual posts and rates.
-    artificial: false, trades: {}, chassisOrder: 0, holders: {}, shift: null, idle: [],
+    artificial: false, trades: {}, chassisOrder: 0, chassisRecycle: 0, holders: {}, shift: null, idle: [],
     works: { works: [], kept: {}, base: {}, nextMs: null },
     formerPort: { rate: 1, openQuays: undefined }, formerSight: 0, serviceSettles: null,
     size: 's',
@@ -647,6 +648,70 @@ describe('population by age', () => {
     const back = populationDay(workshop, now + 86_400_000, 1, 1);
     expect(back.shop.built).toBe(1);
     expect(back.shop.bill.steel_l).toBeGreaterThan(0);
+  });
+
+  /** @verifies docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 */
+  describe('a recycling order', () => {
+    const recycling = (order: number) => {
+      const snap = mixed(true);
+      snap.chassisOrder = 0;
+      snap.chassisRecycle = order;
+      return snap;
+    };
+
+    it('takes the worn ones of the day first, then those in service, and leaves the snapshot alone', () => {
+      const snap = recycling(6);
+      const before = structuredClone(snap);
+      const { shop, census } = populationDay(snap, now + 86_400_000, 1, 1);
+      const taken = shop.recycled!;
+      const sum = taken.worn + taken.inService;
+      expect(taken.worn).toBeCloseTo(1, 3);
+      expect(sum).toBeGreaterThan(3);
+      expect(sum).toBeLessThanOrEqual(4);
+      expect(taken.left).toBeCloseTo(6 - sum, 3);
+      // No overhaul can take back the worn one that was to leave.
+      expect(shop.overhauled).toBe(0);
+      expect(census.residents.forged.actives + census.residents.forged.seniors).toBeCloseTo(100 - sum, 2);
+      expect(taken.returns.steel_l).toBeGreaterThan(0);
+      expect(taken.returns).not.toHaveProperty('fuel_cells');
+      expect(snap).toEqual(before);
+    });
+
+    it('reads the running order in the forecast of the population', () => {
+      const answer = ageForecast(recycling(6), now, 1, 1);
+      expect(answer.points.map(p => p.forgedTotal)).toEqual([100, 94, 94, 94, 94]);
+      const still = ageForecast(recycling(0), now, 1, 1);
+      expect(still.points.map(p => p.forgedTotal)).toEqual([100, 100, 100, 100, 100]);
+      expect(answer.points[1]!.population).toBeLessThan(still.points[1]!.population - 5);
+    });
+
+    it('serves a new forecast as soon as the order changes', () => {
+      const read = (order: number) => {
+        const snap = recycling(order);
+        snap.popAsOfMs = now;
+        return readAgeForecast(snap, now, 1, 1, populationIndicators(snap));
+      };
+      expect(read(0).points[1]!.forgedTotal).toBe(100);
+      expect(read(6).points[1]!.forgedTotal).toBe(94);
+    });
+
+    it('tells the workshop panel who leaves today and how many posts there are', () => {
+      const snap = recycling(6);
+      const { workshop } = colonyPeoples(snap, { food: null, water: null, oxygen: null }, 2000, now);
+      expect(workshop.recycle.order).toBe(6);
+      expect(workshop.recycle.posts).toBe(0);
+      expect(workshop.recycle.today.worn + workshop.recycle.today.inService).toBeGreaterThan(3);
+    });
+
+    it('counts what comes back in the ledger of the store, apart from what is taken', () => {
+      const snap = recycling(6);
+      const ledger = resourceLedger(snap, 2000, 0);
+      const back = colonyPeoples(snap, { food: null, water: null, oxygen: null }, 2000, now).workshop.recycle.today;
+      expect(ledger.steel_l?.returned).toBeCloseTo((back.inService * 0.5 + back.worn * 0.25) * 0.12, 9);
+      expect(ledger.silicon?.returned).toBeCloseTo((back.inService * 0.5 + back.worn * 0.25) * 0.04, 9);
+      expect(ledger.fuel_cells?.returned).toBeUndefined();
+      expect(resourceLedger(recycling(0), 2000, 0).steel_l?.returned).toBeUndefined();
+    });
   });
 
   it('reports the gross movements, keeps the workshop order finite and leaves the snapshot alone', () => {

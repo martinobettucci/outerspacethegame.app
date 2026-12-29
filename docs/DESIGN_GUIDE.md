@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
@@ -511,7 +512,9 @@ Findings that stay true:
 | Births | yes | yes | built in a workshop |
 | Share of a starting world | the rest | 12 to 24 % | 8 to 16 % |
 
-A Forged in service takes 0.4 kg of silicon parts a day besides its cells. Each day 1 % of them wear out, 2 % without parts. On standby nobody wears out. A new Forged costs 120 kg of light steel, 40 kg of silicon and 50 kg of cells, an overhaul 40 kg of steel and 20 kg of silicon. A workshop at its best crew, 70 % of its posts, finishes 4, 10 or 20 of either a day, by level. With fewer or more workers it does less, never nothing while somebody works there. The work is counted to the inhabitant, so a day can finish a part of a thousand, and it pays exactly that part.
+A Forged in service takes 0.4 kg of silicon parts a day besides its cells. Each day 1 % of them wear out, 2 % without parts. On standby nobody wears out. A new Forged costs 120 kg of light steel, 40 kg of silicon and 50 kg of cells, an overhaul 40 kg of steel and 20 kg of silicon. A workshop at its best crew, 70 % of its posts, finishes 4, 10 or 20 a day by level, built, overhauled or recycled. With fewer or more workers it does less, never nothing while somebody works there. The work is counted to the inhabitant, so a day can finish a part of a thousand, and it pays exactly that part.
+
+**Recycling (O5.44).** The workshop takes apart the number its owner orders, worn Forged first, then those in service. The day's work goes to recycling, then to overhauls, then to new Forged: an overhaul before it would repair the Forged that were to leave. A Forged in service gives back 50 % of the light steel and silicon of a new one, a worn one 25 % [TUNE], never the cells (`RECYCLE_SHARE`, BALANCE_LOG Round 87). The goods enter the store at the daily count, whole even when it is full, as after a demolition, and the workshop does not spend them that day. Free adults absorb the loss first; only the posts that the adults left cannot hold are emptied, shared between the teams. A world keeps at least one inhabitant. The order closes when nothing more can be taken, returns to zero when the world changes hands, and stopping it loses nothing already done.
 
 A team has the mix of the residents able to work. Its Forged add 4 % of output while they receive their parts. Its Vess save 6 % of the inputs from the fourth day without a change. On the first day after a change, its Forged and Vess lose 10 % of output, its humans nothing.
 
@@ -1050,7 +1053,7 @@ carry that accessory in its DNA; a study already paid stays listed.
 | refinery | T1 | — | fuel cells 20/40/80 batches/day |
 | fuelcell_plant | T2 | — | own line: **40/80/160 batches/day × I** (2× same-level refinery); recipe yields unchanged |
 | spaceport | T1 | — | **base node never seed-masked (§5)**; docks cumulative: **L1 = 2 S; L2 = +2 M; L3 = +2 L** [TUNE]; a dock accepts hulls ≤ its size; docks = max simultaneous grounded visitors, reservable; **mints colonizer accessories — first per world free, rest basics-priced (§6/§12)** |
-| workshop | T1 | — | repair 5%/h ×1/2/4; L2+: crafts accessories; builds and overhauls Forged (§3.2-v2 n) |
+| workshop | T1 | — | repair 5%/h ×1/2/4; L2+: crafts accessories; builds, overhauls and recycles Forged (§3.2-v2 n) |
 | market | T1 | — (L2+: Mercantile) | **trade slots = level (1/2/3)**; L1 fixed-rate; L2 AMM pools + auctions; L3 **LP fee 25→20 bp** |
 | residential | T1 | (L2+: Civic) | births **0.12 / 0.18 / 0.24** per active and day (§3.2-v2 c). Capacity depends on size and quality alone |
 | lab | T2 | — | medicines 10/20/40 batches/day |

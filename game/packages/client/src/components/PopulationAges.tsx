@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 import { forgedParts, headcount, type AgeForecast, type People, type Pyramid } from '@atg/shared';
@@ -39,7 +40,8 @@ export function PopulationAges({ forecast, lang }: { forecast: AgeForecast; lang
       <div className="ages-groups">
         {present.map(who => {
           const rows = who === 'forged'
-            ? chassisFlows.map(key => [words[key], movements.forged[key]] as const)
+            ? [...chassisFlows.map(key => [words[key], movements.forged[key]] as const),
+              ...(movements.forged.recycled ? [[words.recycled, movements.forged.recycled] as const] : [])]
             : livingFlows.map(key => [words[key], movements[who][key]] as const);
           return <div key={who} data-folk={who}>
             <strong className="ages-name">{names[who]}</strong>

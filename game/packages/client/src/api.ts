@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
@@ -406,7 +407,10 @@ export interface PlanetDetail extends StorageReading {
     next: { supply: 'water' | 'food' | 'oxygen' | 'cells' | 'parts'; at: string; now: boolean } | null;
     trades?: import('@atg/shared').Trades;
     school?: import('@atg/shared').SchoolReading;
-    workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew };
+    workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew;
+      /** The Forged still to recycle, those that leave at the next daily count
+       * and the posts held on this world. */
+      recycle: { order: number; today: { worn: number; inService: number }; posts: number } };
   };
   /** What the residents eat a day and what each food receives, for the days of
    * real meals of a store (`foodDays`). */
@@ -733,6 +737,8 @@ export const api = {
   orderTrades: (id:string,target:import('@atg/shared').TradeTargets)=>call<{ok:true}>('POST',`/planets/${id}/trades`,target),
   orderChassis: (planetId: string, count: number) =>
     call<{ ok: true }>('POST', `/planets/${planetId}/chassis-order`, { count }),
+  orderRecycle: (planetId: string, count: number) =>
+    call<{ ok: true }>('POST', `/planets/${planetId}/chassis-recycle`, { count }),
   restructureMine: (planetId: string, buildingId: string) =>
     call<{ completesAt: string | null }>('POST', `/planets/${planetId}/buildings/${buildingId}/generic-mine`),
   levelUp: (planetId: string, buildingId: string, workers = 0) =>

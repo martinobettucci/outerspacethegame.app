@@ -9,7 +9,7 @@
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §§5/10.98 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { CHASSIS_PARTS_T, emptyResidents, keptForPeople, PEOPLE_NEEDS, residentNeeds, type Trade, type Trades } from '@atg/shared';
+import { CHASSIS_PARTS_T, emptyResidents, keptForPeople, PEOPLE_NEEDS, residentNeeds, type Trade, type Trades, RECYCLE_SHARE } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { CODEX_FACTS } from '../codex/facts';
 import { peoplesCopy } from '../codex/peoplesCopy';
@@ -31,7 +31,8 @@ function peoples(change: Partial<PlanetDetail['peoples']> = {}): PlanetDetail['p
     counts: mixed, boardable: emptyResidents(), forged: { awake: 30, standby: 10, maintained: 0.5 },
     needs: { food: 0.25, meals: { human: 0.2, vess: 0.05 }, water: 0.3, oxygen: 0.2, cells: 0.04, coolant: 0.01, parts: 0.016 },
     next: { supply: 'cells', at: '2026-12-25T21:07:00.000Z', now: false },
-    workshop: { capacity: 4, order: 12, overhauls: 0, hold: 'steel_l', crew: { state: 'best', crew: 28, best: 28 } },
+    workshop: { capacity: 4, order: 12, overhauls: 0, hold: 'steel_l', crew: { state: 'best', crew: 28, best: 28 },
+      recycle: { order: 0, today: { worn: 0, inService: 0 }, posts: 0 } },
     table: { served: { human: 0.15, vess: 0.05 }, eaten: { human: { food_1: 0.1, food_2: 0.05, food_3: 0.05 }, vess: { food_3: 0.05 } } },
     ...change,
   } as PlanetDetail['peoples'];
@@ -86,7 +87,8 @@ describe('the peoples of a world', () => {
   });
 
   const desk = (lang: Lang, workshop: Partial<PlanetDetail['peoples']['workshop']> = {}) => panel(lang, { workshop: {
-    capacity: 4, order: 0, overhauls: 0, hold: null, crew: { state: 'best', crew: 28, best: 28 }, ...workshop } })
+    capacity: 4, order: 0, overhauls: 0, hold: null, crew: { state: 'best', crew: 28, best: 28 },
+    recycle: { order: 0, today: { worn: 0, inService: 0 }, posts: 0 }, ...workshop } })
     .split('data-testid="forged-workshop"')[1]!.split('</article>')[0]!;
   const orderKey = (html: string) => html.match(/<button[^>]*>(Order|Commander)<\/button>/)![0];
 
@@ -181,6 +183,19 @@ describe('the peoples in the Codex', () => {
     expect(fr.paragraphs.join(' ')).not.toContain('Un Forgé en service s’use');
     expect(en.facts.find(([label]) => label?.includes('wear'))?.[0]).toContain('awake Forged');
     expect(fr.facts.find(([label]) => label?.includes('Usure'))?.[0]).toContain('Forgés éveillés');
+  });
+
+  // @verifies docs/BACKLOG.md#O5-44 | docs/MANUAL_PLAN.md §10.171
+  it('teaches recycling with the shares of the live rules', () => {
+    const half = RECYCLE_SHARE.inService * 100, quarter = RECYCLE_SHARE.worn * 100;
+    for (const lang of ['en', 'fr'] as const) {
+      const unit = lang === 'fr' ? ' %' : '%', copy = peoplesCopy(lang);
+      const text = plain(copy.paragraphs.join(' '));
+      expect(text).toContain(lang === 'en' ? 'Recycle' : 'Recycler');
+      expect(text).toContain(`${half}${unit}`);
+      expect(text).toContain(`${quarter}${unit}`);
+      expect(copy.facts.map(([, value]) => plain(value!))).toContain(`${half}${unit} / ${quarter}${unit}`);
+    }
   });
 
   it('reads every figure from the live rules', () => {

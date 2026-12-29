@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §9/§12 | docs/DAT.md §14.98 */
@@ -170,7 +171,8 @@ export function ageResidents(r: Residents) {
 
 export const FORECAST_DAYS = [0, 30, 60, 90, 120] as const;
 export type AgeMovements = Record<'human' | 'vess', ReturnType<typeof agingFlows> & { born: number }> & {
-  forged: { built: number; worn: number; overhauled: number };
+  /** `recycled` only when the workshop takes some apart that day. */
+  forged: { built: number; worn: number; overhauled: number; recycled?: number };
 };
 export interface AgeForecast {
   movements: AgeMovements;

@@ -64,3 +64,12 @@ export function survivingShifts(
   });
   return { retained, credit: nextCredit };
 }
+
+/** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191
+ * The Forged taken apart leave the free adults first. Only the posts that the
+ * adults left cannot hold are emptied, shared between the teams. Null when every
+ * post still has its adult. */
+export function overfullShifts(rows: readonly Crew[], adults: number): { retained: Crew[]; credit: number } | null {
+  const occupied = rows.reduce((total, row) => total + row.workforce, 0);
+  return occupied > Math.floor(adults + 1e-6) ? survivingShifts(rows, occupied, adults, 0) : null;
+}

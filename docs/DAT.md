@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
@@ -2291,7 +2292,7 @@ The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by
 
 **Flows.** Boarding, landing, founding, conquest, sale and evacuation move the census with the totals in the same transaction. No code draws it again. `spawn.ts` draws the mix of a starting world on the stream `starter-peoples:<player>:<n>`, separate from every other draw.
 
-**Day of a world (`pop_daily`).** Ageing and wear, births of humans and Vess, unemployment, illness, then the workshop: overhauls, then the standing order, each unit paid when it is finished. A Forged built today looks for work tomorrow.
+**Day of a world (`pop_daily`).** Ageing and wear, births of humans and Vess, unemployment, illness, then the workshop: recycling (§14.191), overhauls, then the standing order, each unit paid when it is finished. A Forged built today looks for work tomorrow.
 
 **One table of the foods (O5.27).** `FOOD_VALUE` in `shared/src/meals.ts` is the only place that says what a tonne is worth: staple rations 0.75 for both peoples, preserved food 1 for the Humans and 0.5 for the Vess, cultured meals 0.5 and 1. A need is written in real meals, tonnes of the fine food of the eater, and tonnes are meals divided by the value. The fine food of a people and the order of its table are read from the table itself. `meals.test.ts` walks the sources of the three packages and refuses a second table.
 
@@ -4482,3 +4483,39 @@ stays, so a short or repeated resume loses nothing and the ordinary line
 about fewer workers names the gap. A change of title clears the number
 on the suspended works of the world (SCHEMA §164): the new owner posts
 only the crews that they order.
+
+## 14.191 — The workshop takes Forged apart (O5.44)
+
+**Rule.** `shared/src/chassis.ts` holds it, as pure functions. `RECYCLE_SHARE`
+is the part of `CHASSIS_COST` given back, without the cells. `recycleTake`
+chooses worn Forged, then those in service, and never the last inhabitant.
+`recycleLimit` is the most an order can take now. `workshopDay` takes an
+optional `recycle` order: it spends the work of the day on it before the
+overhauls and the building order, and returns `recycled` with the two counts,
+what is left of the order and the goods. There is no second workshop engine.
+`serviceChassis` removes the Forged from the census. `recycleForecast` counts
+the days of an order day by day, wear included, for the review.
+
+**Order.** `bodies.chassis_recycle` (SCHEMA §167), beside `chassis_order`; the
+two may stand together. `POST /planets/:id/chassis-recycle` with `{ count }`
+sets it, for the owner only; zero stops it. The server keeps at most
+`recycleLimit` of the number asked, and refuses when the world has no working
+workshop or nothing to take. `GET /planets/:id` serves
+`peoples.workshop.recycle`: the order, who it takes today and the whole posts
+of the world.
+
+**Daily count.** `popDaily` applies the census, credits the goods with
+`creditBundle`, whole even past the capacity of the store as a demolition
+does, and writes what is left of the order. Posts: losses thin the teams in
+proportion (`thinShifts`), except the Forged taken apart, which leave free
+adults first; `trimShifts` and `overfullShifts` then empty only the posts that
+the adults left cannot hold.
+
+**Readings.** The age forecast (`ageForecast.ts`) reads the standing order, so
+population and stock follow it; `movements.forged.recycled` is served when it
+is not zero. The resource ledger serves the goods as `returned`, apart from
+what is taken once a day and outside the rate balance.
+
+**Proof.** `shared/src/chassisRecycle.test.ts`, the workshop cases of
+`population.test.ts` and `staffing.test.ts`, `chassisRecycle.test.ts` in server
+integration, `RecycleReview.test.tsx`, `e2e/proof/forgedRecycle.play.ts`.

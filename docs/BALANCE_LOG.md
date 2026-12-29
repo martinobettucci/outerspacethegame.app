@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/BALANCE_LOG.md Round 87 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/BALANCE_LOG.md Rounds 62, 84 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§29–30 | docs/DAT.md §14.166 | docs/BALANCE_LOG.md Rounds 80–82 -->
@@ -3639,3 +3640,36 @@ result because the curve is nonlinear. With nobody, no edge is due.
 | 800 | 23.33 | 28.33 | 36.58 | 73.15 | 60.31 |
 | 1,000 | 29.17 | 35.42 | 45.72 | 91.44 | 75.38 |
 | 1,200 | 35.00 | 42.50 | 54.87 | 109.73 | 90.46 |
+
+## Round 87. Recycling the Forged (O5.44) [TUNE]
+
+**Keep half for a Forged in service, a quarter for a worn one, and no fuel
+cell.** Building then recycling loses at every step, and neither the arc
+furnace nor the market turns it into a gain.
+
+Figures per 1k Forged, from `CHASSIS_COST`, `OVERHAUL_COST` and
+`RECYCLE_SHARE`:
+
+| Step | Light steel, T | Silicon, T | Fuel cells, T |
+|---|---:|---:|---:|
+| Build | −0.12 | −0.04 | −0.05 |
+| Recycle in service | +0.06 | +0.02 | 0 |
+| Recycle worn | +0.03 | +0.01 | 0 |
+| Build, then recycle in service | −0.06 | −0.02 | −0.05 |
+| Overhaul a worn one, then recycle it in service instead of worn | −0.01 | −0.01 | 0 |
+
+The arc furnace takes junk. No step of building or recycling makes junk, so
+it adds no link to the chain. The market only exchanges goods: each good comes
+back from the round trip in a smaller amount than it went in, so selling the
+goods directly always brings more than passing them through a Forged. An
+overhaul made only to recycle costs more than it adds, and recycling is served
+before overhauls.
+
+A new home world holds 28k to 56k Forged that cost its captain nothing
+(`STARTER_SHARES.forged` of `STARTER_POP`). Taking all of them apart gives at
+most 3.36 T of light steel and 1.12 T of silicon, once, at 4k a day in a level
+1 workshop, and costs those hands for good: a Forged is only replaced at full
+price. The sum is small beside a single building level and is kept.
+
+`src/chassisRecycle.test.ts` in `shared` holds the bound over 200 seeded
+cases: what comes back never exceeds half of what a build takes.

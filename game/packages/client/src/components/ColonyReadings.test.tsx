@@ -56,7 +56,8 @@ function humansOnly(human: { children: number; actives: number; seniors: number 
     counts: { human, forged: nobody, vess: nobody }, forged: { awake: 0, standby: 0, maintained: 1 },
     table: { served: { human: 0.3, vess: 0 }, eaten: { human: { food_2: 0.3 }, vess: {} } },
     needs: { food: 0.3, meals: { human: 0.3, vess: 0 }, water: 0.3, oxygen: 0, cells: 0, coolant: 0, parts: 0 },
-    next: null, workshop: { capacity: 0, order: 0, overhauls: 0, hold: null, crew: { state: 'none', crew: 0, best: 0 } }, silicon: null,
+    next: null, workshop: { capacity: 0, order: 0, overhauls: 0, hold: null, crew: { state: 'none', crew: 0, best: 0 },
+      recycle: { order: 0, today: { worn: 0, inService: 0 }, posts: 0 } }, silicon: null,
   };
 }
 

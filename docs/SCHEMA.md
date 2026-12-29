@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
@@ -1385,3 +1386,11 @@ path. No row changes at the migration: works suspended before it hold
 zero and resume without a crew. To roll back, drop the trigger and its
 function, set `requested_workers` to zero on suspended works, then restore
 the constraint of migration 154.
+
+### 167 — The recycling order of a workshop (O5.44)
+
+`167_chassis_recycle.sql` adds `bodies.chassis_recycle` `numeric(9,3)`, not
+null, default 0, between 0 and 10000: the Forged still to take apart, to the
+inhabitant. `forget_colony_orders()` also sets it to zero when a world changes
+hands. No existing row changes. The return restores the former function and
+drops the column; a waiting order is then lost, and nothing was taken for it.

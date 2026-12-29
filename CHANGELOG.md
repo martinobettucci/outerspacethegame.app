@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 -->
 
 <!-- @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/SCHEMA.md §164 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 -->
@@ -45,6 +46,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- **L’atelier des Forgés peut les recycler.** Choisissez un nombre : la population baisse et une partie de l’acier léger et du silicium revient au magasin, avec une revue avant l’ordre, qui peut être arrêté (O5.44).
 
 - **Un seul curseur pour les équipes.** Dans chaque bâtiment, glissez ou saisissez le nombre de personnes ; une marque montre la meilleure équipe et un bouton y place le curseur, sans donner l’ordre.
 

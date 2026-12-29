@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-44 | docs/DESIGN_SYSTEM_APP.md §14.193 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/DAT.md §14.111 */
 import { describe, expect, it } from 'vitest';
@@ -54,6 +55,12 @@ describe('the printed figures of a resource', () => {
     expect(r.used.map((l) => l.source.kind)).toEqual(['people', 'other']);
     expect(plain(printBalance('en', r))).toBe('-1.50 T');
     expect(readResource(undefined, { amount: 0, ratePerDay: 0.4 }).made[0]!.source.kind).toBe('other');
+  });
+
+  it('counts what recycling gives back as a movement, outside the balance', () => {
+    const r = readResource({ ...entry([], []), returned: 0.06 }, { amount: 0, ratePerDay: 0 });
+    expect([r.returned, r.moves, r.balance]).toEqual([0.06, true, 0]);
+    expect(readResource(entry([], []), undefined).returned).toBeUndefined();
   });
 
   it('puts what moves first, the heaviest loss ahead, and keeps the rest', () => {

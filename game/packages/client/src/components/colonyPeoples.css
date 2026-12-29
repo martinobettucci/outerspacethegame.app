@@ -16,6 +16,8 @@
 .people-card__needs{display:flex;flex-wrap:wrap;gap:3px 12px;margin:3px 0 0;padding:0;list-style:none;font-size:13px;color:#c0d2d8}
 .people-card__needs strong{font:600 13px/1.35 var(--font-mono);color:#eef5f3}
 .people-order{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+/* @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_SYSTEM_APP.md §§14.112, 14.193 */
+.people-order .hw-key[data-destroys]{color:#ffa984}
 .people-hold{display:flex;align-items:center;gap:7px}
 .people-hold svg{flex:none;color:var(--light-warm)}
 .colony-peoples__problem{color:#ffb29c;font-size:13px}

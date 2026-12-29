@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
@@ -25,6 +26,7 @@ export function peoplesCopy(lang: L) {
   const ages = ageGuide(lang, [CODEX_FACTS.childDays, CODEX_FACTS.activeDays, CODEX_FACTS.seniorDays],
     f.vessAges, f.wear, f.forecastDays, pct(f.wearWarning));
   const training = schoolGuide(lang, days);
+  const half = pct(f.recycle.inService), quarter = pct(f.recycle.worn);
   const bestCrew = pct(CODEX_FACTS.efficiencyPeakU);
   return fr ? {
     title: 'Trois peuples',
@@ -33,7 +35,8 @@ export function peoplesCopy(lang: L) {
       ...ages,
       'Un nouveau monde natal réunit les trois peuples, dans des proportions qui varient, avec des provisions adaptées. Les colons gardent leur peuple de l’embarquement au débarquement. Dans Cabine, Qui voyage permet de faire partir un seul peuple et de lui fonder un monde.',
       'Chaque peuple vit sur ses propres réserves. Les Humains et les Vess partagent la nourriture. Sans piles ou sans eau, les Forgés passent en veille. Ils gardent leur poste sans travailler et reprennent dès le ravitaillement. Le Bilan planétaire nomme la prochaine pénurie et ce qu’elle arrêtera.',
-      `Un atelier doté d’une équipe construit des Forgés et révise ceux qui sont usés. Il travaille au mieux avec ${bestCrew} de ses postes occupés, et fait moins avec une équipe plus petite ou plus nombreuse. Commandez le nombre voulu dans le Bilan planétaire. Les révisions passent d’abord\u00a0: le panneau dit quelle part du travail du jour elles prennent, et la commande n’avance qu’avec le reste. Le travail avance sans interruption\u00a0: un jour peut terminer une partie d’un millier et paie cette part. Une commande sans matériaux attend simplement. Un Forgé usé ne travaille plus et attend sa révision. Il ne meurt pas d’usure.`,
+      `Un atelier doté d’une équipe construit des Forgés, révise ceux qui sont usés et recycle ceux que vous lui confiez. Il travaille au mieux avec ${bestCrew} de ses postes occupés, et fait moins avec une équipe plus petite ou plus nombreuse. Commandez le nombre voulu dans le Bilan planétaire. Le recyclage passe d’abord, puis les révisions. Le panneau dit quelle part du travail du jour les révisions prennent, et la commande de nouveaux Forgés n’avance qu’avec le reste. Le travail avance sans interruption\u00a0: un jour peut terminer une partie d’un millier et paie cette part. Une commande sans matériaux attend simplement. Un Forgé usé ne travaille plus et attend sa révision. Il ne meurt pas d’usure.`,
+      `Recycler démonte des Forgés pour réduire la population et récupérer des matériaux. Choisissez un nombre, lisez le bilan, puis confirmez. Les usés partent d’abord, puis ceux en service. Un Forgé en service rend ${half} de l’acier et du silicium de sa construction, un usé ${quarter}. Les piles à combustible ne reviennent jamais. Les Forgés partent jour après jour, et la matière entre en magasin au même rythme, même si le magasin est plein. Les adultes libres reprennent d’abord les postes\u00a0: un poste se vide seulement quand personne ne peut le reprendre, et le bilan le compte. Un monde garde son dernier habitant. Vous pouvez arrêter à tout moment\u00a0: ce qui est fait reste fait.`,
       `Tous les postes sont ouverts à tous. Une équipe reflète les peuples du monde capables de travailler. Ses Forgés ajoutent ${pct(f.forgedOutput)} de production tant qu’ils reçoivent leurs pièces. Ses Vess économisent ${pct(f.vessSaving)} des ingrédients après ${days(f.steadyDays)} sans changement d’effectif. Après un changement, les Forgés et les Vess de l’équipe perdent ${pct(f.newTeamLoss)} de leur production pendant ${days(f.settlingDays)}. Les humains changent de poste sans perte.`,
       ...training,
       `Les civils assurent tous les travaux. Les ingénieurs accélèrent l’extraction ordinaire, les médecins la production de vivres et de médicaments, les fonctionnaires celle d’acier et d’eau, les soldats celle de piles. Le gain augmente avec leur part, jusqu’à ${pct(SCHOOL.maxPct/100)} pour ${pct(SCHOOL.saturationPct/100)} des actifs. Les lots supplémentaires consomment leurs ingrédients. Les colons gardent leur métier. À la retraite, il ne donne plus de gain.`,
@@ -44,7 +47,8 @@ export function peoplesCopy(lang: L) {
       ['Âges des Vess, dans l’ordre enfants, actifs et seniors', f.vessAges.map(days).join(' / ')],
       ['Un nouveau Forgé', bill(f.chassis)],
       ['Une révision', bill(f.overhaul)],
-      [`Forgés construits ou révisés par jour, selon le niveau d’un atelier à sa meilleure équipe, ${bestCrew} de ses postes`, f.perDay.map((n) => formatPeople(lang, n)).join(' / ')],
+      ['Rendu par le recyclage, en service puis usé\u00a0: acier léger et silicium d’un neuf', `${half} / ${quarter}`],
+      [`Forgés construits, révisés ou recyclés par jour, selon le niveau d’un atelier à sa meilleure équipe, ${bestCrew} de ses postes`, f.perDay.map((n) => formatPeople(lang, n)).join(' / ')],
       ['Usure quotidienne des Forgés éveillés, avec puis sans pièces', f.wear.map(pct).join(' / ')],
       [`Pièces en silicium pour ${formatPeople(lang, 100)} Forgés, par jour`, kg(f.parts * 100)],
     ],
@@ -55,7 +59,8 @@ export function peoplesCopy(lang: L) {
       ...ages,
       'A new starting world holds all three peoples, in shares that vary, with supplies to match. Settlers keep their people from boarding to landing. In the Cabin, Who travels lets one people leave alone, so that you can found a world for it.',
       'Each people lives on its own reserves. Humans and Vess share the food. Without fuel cells or water, the Forged go on standby. They keep their posts, do no work, and start again as soon as they are supplied. The stats page names the next shortage and what it will stop.',
-      `A workshop with a crew builds Forged and overhauls the worn ones. It works best with ${bestCrew} of its posts held, and does less with a smaller or a larger crew. Order the number you want on the stats page. Overhauls come first: the panel says what share of the day’s work they take, and the order moves only with the rest. The work goes on without a break: a day can finish part of a thousand, and pays for that part. An order without materials simply waits. A worn Forged stops working and waits for its overhaul. It does not die of wear.`,
+      `A workshop with a crew builds Forged, overhauls the worn ones and recycles those you give it. It works best with ${bestCrew} of its posts held, and does less with a smaller or a larger crew. Order the number you want on the stats page. Recycling comes first, then overhauls. The panel says what share of the day’s work overhauls take, and the order of new Forged moves only with the rest. The work goes on without a break: a day can finish part of a thousand, and pays for that part. An order without materials simply waits. A worn Forged stops working and waits for its overhaul. It does not die of wear.`,
+      `Recycle takes Forged apart to lower the population and get material back. Choose a number, read the review, then confirm. Worn ones leave first, then those in service. A Forged in service gives back ${half} of the steel and silicon used to build it, a worn one ${quarter}. The fuel cells never come back. The Forged leave day by day, and the material reaches the store at the same pace, even when the store is full. Free adults take over the posts first: a post empties only when nobody can take it, and the review counts it. A world keeps its last inhabitant. You can stop at any time: what is done stays done.`,
       `Every job is open to everyone. A team has the same mix as the people of the world who can work. Its Forged add ${pct(f.forgedOutput)} to output while they receive their parts. Its Vess save ${pct(f.vessSaving)} of the ingredients after ${days(f.steadyDays)} without a change of staff. After a change, the Forged and Vess of the team lose ${pct(f.newTeamLoss)} of their output for ${days(f.settlingDays)}. Humans change posts without loss.`,
       ...training,
       `Civilians can do every job. Engineers speed up ordinary mining, medics food and medicine, officials steel and water, soldiers fuel cells. The gain rises with their share to ${pct(SCHOOL.maxPct/100)} at ${pct(SCHOOL.saturationPct/100)} of working adults. Extra batches use their ingredients. Settlers keep their trades. Retired specialists give no gain.`,
@@ -66,7 +71,8 @@ export function peoplesCopy(lang: L) {
       ['Vess age spans (children / actives / seniors)', f.vessAges.map(days).join(' / ')],
       ['One new Forged', bill(f.chassis)],
       ['One overhaul', bill(f.overhaul)],
-      [`Forged built or overhauled each day, by level of a workshop at its best crew, ${bestCrew} of its posts`, f.perDay.map((n) => formatPeople(lang, n)).join(' / ')],
+      ['Given back by recycling, in service then worn: light steel and silicon of a new one', `${half} / ${quarter}`],
+      [`Forged built, overhauled or recycled each day, by level of a workshop at its best crew, ${bestCrew} of its posts`, f.perDay.map((n) => formatPeople(lang, n)).join(' / ')],
       ['Daily wear among awake Forged, with parts, then without', f.wear.map(pct).join(' / ')],
       [`Silicon parts for ${formatPeople(lang, 100)} Forged, each day`, kg(f.parts * 100)],
     ],

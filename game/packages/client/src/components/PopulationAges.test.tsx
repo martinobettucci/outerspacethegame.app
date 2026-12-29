@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-44 | docs/DESIGN_SYSTEM_APP.md §14.193 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
@@ -134,4 +135,12 @@ it('teaches the threshold, the hatched part and why the graph differs from a con
     expect(text).toMatch(lang === 'fr' ? /hachurée.*même nombre.*recalcule/ : /hatched.*same number.*recalculates/);
     expect(text).toMatch(lang === 'fr' ? /plan de l’atelier/ : /workshop plan/);
   }
+});
+
+it('adds the Forged recycled in the coming day, only when there are some', () => {
+  const data = wornWorld();
+  expect(render(data, 'en')).not.toContain('Recycled');
+  data.movements.forged.recycled = 4;
+  expect(render(data, 'en')).toMatch(/<dt>Recycled<\/dt><dd>4k<\/dd>/);
+  expect(render(data, 'fr')).toMatch(/<dt>Recyclés<\/dt><dd>4k<\/dd>/);
 });

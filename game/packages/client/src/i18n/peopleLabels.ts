@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
@@ -10,7 +11,7 @@ const en = {
   chassis: {
     service: 'In service', worn: 'Worn out', standby: (n: string) => `Those in service include ${n} on standby.`,
     atPort: 'Forged at the port who can board',
-    work: 'A Forged workshop overhauls worn Forged and builds new ones. Births never add Forged.',
+    work: 'A Forged workshop builds, overhauls and recycles Forged. Births never add Forged.',
     wear: 'Wearing out per game day', empty: 'None left in service.',
     steady: 'No net loss from service.', caught: 'No net loss. Overhauls cover wear.',
     until: (n: string, span: string) => `If ${n} leave service each day, none will remain in service in ${span}.`,
@@ -35,7 +36,7 @@ const en = {
   },
   workshop: 'Forged workshop',
   overhaulShare: (share: string) => `Overhauls take ${share} of the day’s work.`,
-  workshopHint: 'Worn Forged are overhauled first, then new ones are built. Each day pays for the part done that day.',
+  workshopHint: 'Recycling goes first, then overhauls, then new Forged. Each day settles the work done that day.',
   capacity: 'Work each day',
   waiting: 'Still to build',
   buildCost: 'One new Forged',
@@ -43,6 +44,14 @@ const en = {
   toBuild: 'Forged to build',
   order: 'Order',
   stopOrder: 'Cancel the rest',
+  toRecycle: 'Forged to recycle',
+  recycle: 'Recycle',
+  stopRecycle: 'Stop recycling',
+  recycling: 'Still to recycle',
+  recycleReview: {
+    title: 'Recycle Forged', leaves: 'Leaves the population', comes: 'Comes back',
+    posts: 'Workers lost', last: 'The last inhabitant stays.', stop: 'You can stop it at any time.',
+  },
   crew: {
     empty: (best: string) => `The workshop has no crew. It works best with ${best}.`,
     small: (crew: string, best: string) => `The crew of ${crew} is too small. The workshop works best with ${best}.`,
@@ -67,7 +76,7 @@ const fr: typeof en = {
   chassis: {
     service: 'En service', worn: 'Usés', standby: n => `Parmi les Forgés en service, ${n} sont en veille.`,
     atPort: 'Forgés au port qui peuvent embarquer',
-    work: 'L’atelier des Forgés révise les Forgés usés et en construit de nouveaux. Les naissances n’ajoutent jamais de Forgés.',
+    work: 'L’atelier construit, révise et recycle les Forgés. Les naissances n’ajoutent jamais de Forgés.',
     wear: 'Usure par jour de jeu', empty: 'Aucun Forgé en service.',
     steady: 'Aucune perte nette en service.', caught: 'Aucune perte nette. Les révisions compensent l’usure.',
     until: (n, span) => `À raison de ${n} de moins par jour, il ne restera aucun Forgé en service dans ${span}.`,
@@ -92,7 +101,7 @@ const fr: typeof en = {
   },
   workshop: 'Atelier des Forgés',
   overhaulShare: (share: string) => `Les révisions prennent ${share} du travail du jour.`,
-  workshopHint: 'Les Forgés usés sont révisés d’abord, puis les nouveaux sont construits. Chaque jour paie la part réalisée ce jour-là.',
+  workshopHint: 'Le recyclage passe d’abord, puis les révisions, puis les nouveaux. Chaque jour règle le travail du jour.',
   capacity: 'Travail par jour',
   waiting: 'Restent à construire',
   buildCost: 'Un nouveau Forgé',
@@ -100,6 +109,14 @@ const fr: typeof en = {
   toBuild: 'Forgés à construire',
   order: 'Commander',
   stopOrder: 'Annuler le reste',
+  toRecycle: 'Forgés à recycler',
+  recycle: 'Recycler',
+  stopRecycle: 'Arrêter le recyclage',
+  recycling: 'Restent à recycler',
+  recycleReview: {
+    title: 'Recycler des Forgés', leaves: 'Quittent la population', comes: 'Retour au magasin',
+    posts: 'Postes vidés', last: 'Le dernier habitant reste.', stop: 'Vous pouvez arrêter à tout moment.',
+  },
   crew: {
     empty: (best: string) => `L’atelier n’a pas d’équipe. Il travaille au mieux avec ${best}.`,
     small: (crew: string, best: string) => `L’équipe de ${crew} est trop petite. L’atelier travaille au mieux avec ${best}.`,

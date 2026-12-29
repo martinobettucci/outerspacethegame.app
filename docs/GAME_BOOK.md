@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
@@ -393,6 +394,14 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   new home holds all three peoples. Humans and Vess are born and grow old.
   Forged are built in a workshop, wear out in service and are overhauled.
   Every job is open to everyone.
+- **The workshop takes Forged apart.** The owner orders a number. Worn ones
+  go first, then those in service. The workshop does one amount of work a day:
+  recycling first, then overhauls, then new Forged. The population falls as
+  they are taken apart, and the store receives half of the light steel and
+  silicon of a new one for each Forged in service, a quarter for a worn one,
+  never the fuel cells. A post empties only when no adult is left to hold it.
+  A world never loses its last inhabitant this way. The order can be stopped:
+  what is done stays done.
 - **Population reads in thousands.** One person of the simulation stands for
   one thousand inhabitants, so 178 of 12300 is shown as 178k of 12300k. The
   unit is display only: every rule, cost and rate below uses the plain number.

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.191 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
@@ -13100,3 +13101,27 @@ Settled here:
   vertical drag scroll the panel when the finger starts off the grip.
 
 The backlog had no unit O5.43: this change adds it.
+
+## 2026-12-29 — The workshop takes Forged apart (O5.44)
+
+The owner decided the rule on 2026-12-28. Settled here:
+
+- **A second order, `chassis_recycle`, beside the building order.** One field
+  for both would lose a waiting building order.
+- **Recycling comes first in the day, then overhauls, then building.** After
+  overhauls, the worn Forged would be repaired before they could leave, and the
+  order would take the ones in service.
+- **The goods are credited whole, past the capacity of the store**, as after a
+  demolition: nothing is lost in silence. They are not spent the same day.
+- **Free adults absorb the loss before the teams do.** Thinning every team in
+  proportion, as for a death, would empty posts while adults stay free.
+- **The server keeps only what can leave now**, and refuses when that is
+  nothing. An order for more than the world has would wait and take new Forged
+  as they are built.
+- **The order returns to zero when the world changes hands**, like the building
+  order: the new owner destroys nothing they did not ask for.
+- **The returns stand apart in the resource ledger**, outside the balance, like
+  the other payments of a day.
+- **No change of the shares for the free Forged of a start.** Recycling all of
+  them gives at most 3.36 T of light steel and 1.12 T of silicon, once
+  (BALANCE_LOG Round 87).

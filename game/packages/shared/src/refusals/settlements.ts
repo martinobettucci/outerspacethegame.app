@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -104,6 +105,14 @@ export const settlements = {
   chassisWorkshop: pair(
     'Forged are built in a workshop. Build one here first.',
     'Les Forgés sont construits dans un atelier. Construisez-en un ici d’abord.',
+  ),
+  chassisRecycleWorkshop: pair(
+    'Forged are recycled in a workshop. Build one here first.',
+    'Les Forgés sont recyclés dans un atelier. Construisez-en un ici d’abord.',
+  ),
+  chassisNoneToRecycle: pair(
+    'No Forged can be recycled here. A world keeps its last inhabitant.',
+    'Aucun Forgé à recycler ici. Un monde garde son dernier habitant.',
   ),
   tooFewOfPeople: pair(
     'Too few people of one of the peoples in an age group. Review who travels.',
