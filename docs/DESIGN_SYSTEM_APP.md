@@ -1731,7 +1731,7 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
 | Plan press and its review | Spaceport or workshop > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse, depot, water plant, homes and farm, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot, water plant, homes, farm and refinery, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
 | Where a stock can be spent | Stock monitor > Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
@@ -2018,7 +2018,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, farm, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, farm, refinery, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
 - **Camera.** It faces the room, 34° wide, almost level. It slides along the room and comes closer. Closer, it also rises to the roof and comes back to the floor. It never turns. The first view is set on a person: at the back of the lane somebody measures at least 62 px, and a ninth of the height of the picture when the width allows five of them. The end of the zoom shows the whole height.
@@ -4254,3 +4254,84 @@ proceeds stays closed until it is ticked, and closes again when it is cleared.
 
 Set aside: holding the key down, because it has no keyboard or screen reader
 equivalent; a second window, because it asks the same question twice.
+
+### 14.206 · Inside the refinery (O1.59)
+
+A tall glass hall round two columns, seen from the side at the size of a person.
+The columns and the glowing bulbs at their foot are the middle of the picture, as
+on the building outside. Read it from left to right.
+
+1. **What arrives.** Crystals stand in the cradles of an open rack, silicon fills
+   a silo. Each is as full as the stock. A press at the foot of the silo makes the
+   empty silicon cases and sets them on trays.
+2. **The bath.** The cup takes one crystal from the loader, rides along its rail
+   and goes down into the lit bath. The crystal gets smaller until it is gone.
+   The cup comes back empty.
+3. **The columns.** The liquor climbs through the banded twin columns, pearl domes
+   on top, and rests in the glass bulbs, where bubbles rise. A spiral stair goes
+   round the first column up to the railed deck.
+4. **The trays.** They pass under everything on one belt: filled by the heads,
+   sealed by the press, checked in the test arch.
+5. **What leaves.** Fuel cells stand in their rack, as many as the store holds.
+   Behind them the bench for ship accessories, then the gate.
+
+**A crystal is known at first sight**, by its cut before its colour. The cuts are
+those of the surface (`factoryCycles.ts`):
+
+| Crystal | Cut | Liquor | Cells on a tray |
+|---|---|---|---|
+| Hot | Five sides, twisted, a high point | Red to amber | 2 |
+| Cold | Six sides, straight, a low point | Blue to ice | 2 |
+| Temperate | Eight sides, broad | Green to mint | 2 |
+| Nox | Four sides, strongly twisted, a flat top | Violet to rose | 4 |
+
+**Levels.** One: the columns, the deck and one bulb. Two: a wing with two
+exchangers on a braced trestle, their fan, a second bulb, and the deck goes on
+over it. Three: another wing with a third bulb, an upper deck on the first column
+and the flare outside, behind the glass. Machines keep their size. What a level
+had stays. The flare burns only while the refinery works.
+
+**States at first sight.** Never by colour alone. A column of four lamps stands on
+the control desk, as in §14.181.
+
+| State | What is seen |
+|---|---|
+| Running | Cup, bubbles, trays, heads and fan at the pace of the day |
+| Slowed by a good that runs out | The same, slower, a red frame round its glass or its rack |
+| Paused | Hall out, bulbs dull, everything where it stopped, a blue lamp, the crew under the lamps |
+| Missing crystal or silicon | As paused, the red lamp at the top, a red frame round the empty rack or silo |
+| Full store | As paused, the rack of cells complete, the amber lamp |
+| Nobody, closed, abandoned | Dark, still, silent, empty |
+| Works | Scaffold, stone and barrier beside the columns, work lamps |
+| Change of recipe | A length of pipe on trestles behind a barrier, a tool chest |
+| Damage | A split pipe and its puddle behind a barrier, a beacon, the rest runs |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+
+The barrier of works, change, damage and repair stands in the first view.
+
+**The bench.** An empty jig when nothing is ordered. Otherwise the article itself
+is on it: the finned coil of the heat recycler, or the wide mouth of the ram
+scoop. The tool moves only while the order runs. Its name says the article. The
+bench goes on when the line stands.
+
+**Accessories.** All those of the game are fitted to ships. None is mounted on a
+refinery, so the room shows none.
+
+**Words.** The heading says the product and the pace. One short sentence names a
+stop, and nothing repeats it.
+
+**Selecting.** A column or a bulb opens what the refinery makes, the bath, the
+trays and the control desk the production rate, the crystal rack, the silo and
+the rack of cells their stock, the bench its article in the fabrication block,
+the duty board the number of the crew, the plate the level. The block that holds
+the control unfolds (§14.196). Nothing is ordered by a click on the picture. The
+keyboard, the list and the screen reader have the same objects and names. Under
+reduced motion the picture stands and still follows the readings.
+
+**The widest screen.** Sky and ground behind the glass and the gate go past both
+edges at the smallest zoom, on a window of 1920 px and beyond.
+
+Check the four crystals at each level, the bench with both articles and a stopped
+refinery on 1440, 1152 and a phone held sideways, in both languages, against the
+tables above.
+

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
@@ -32,9 +33,11 @@ import type { ColonyCraft } from '../scenes/colonyCraft';
 import { farmFacts, type FarmFacts, type FarmLineState } from './farm';
 import { homesFacts, type HomeFacts, type Vital } from './homes';
 import { isWell, mineFacts, type MineFacts } from './mine';
+import { refineryFacts, type RefineryFacts } from './refinery';
 
 const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential',
   'mine', 'farm',
+  'refinery',
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
@@ -45,7 +48,8 @@ export const hasInterior = (b: Pick<Site, 'key' | 'status' | 'upgradeTo'>) =>
 
 export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' | 'recipe' | 'pace'
   | 'seam' | 'well' | 'winder' | 'flow'
-  | 'control' | 'line' | 'add';
+  | 'control' | 'line' | 'add'
+  | 'column' | 'bench';
 /** What the selection of an object opens. Every one of these already exists. */
 export type Action =
   | { open: 'ship'; ship: ShipView }
@@ -67,7 +71,9 @@ export type Content =
   /** One food of a farm, under the number of its row in the panel. */
   | { kind: 'line'; n: number; food: FoodId; state: FarmLineState }
   /** Room for another food. */
-  | { kind: 'free' };
+  | { kind: 'free' }
+  /** The bench of a plant that also makes ship accessories, and the one ordered there. */
+  | { kind: 'bench'; item: string | null; making: boolean };
 export type HomePlace = 'homes' | 'circle' | 'children' | 'seniors';
 export type RoomObject = Content & { id: string; action: Action };
 
@@ -87,7 +93,9 @@ export type RoomNote =
   | { say: 'homesWorks' | 'homesRepair' | 'homesDamaged' | 'homesUnserved' }
   | { say: 'mineWorks' | 'mineRefit' | 'mineRepair' | 'mineDamaged' | 'minePaused' | 'mineFull' | 'mineDry' }
   | { say: 'farmWorks' | 'farmRefit' | 'farmRepair' | 'farmPaused' | 'farmFull' | 'farmDamaged' }
-  | { say: 'farmMissing'; goods: ResourceId[] };
+  | { say: 'farmMissing'; goods: ResourceId[] }
+  | { say: 'refineryWorks' | 'refineryRefit' | 'refineryRepair' | 'refineryPaused' | 'refineryFull' | 'refineryDamaged' }
+  | { say: 'refineryMissing'; goods: ResourceId[] };
 
 export type WaterRecipe = 'water' | 'heavy_water';
 export type WaterState = 'works' | 'refit' | 'repair' | 'closed' | 'unstaffed' | 'paused' | 'missing' | 'full' | 'running';
@@ -120,6 +128,7 @@ export interface RoomPlan {
   homes?: HomeFacts;
   mine?: MineFacts;
   farm?: FarmFacts;
+  refinery?: RefineryFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }
@@ -167,6 +176,7 @@ function eighths(at: number[]): [number, number, number] {
 const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'press', 'shift'], warehouse: ['store', 'shift'], depot: ['scale', 'shift', 'level'], waterworks: ['shift', 'recipe', 'pace', 'level'], residential: ['shift', 'level'],
   mine: ['shift', 'seam', 'well', 'winder', 'flow', 'level'],
   farm: ['shift', 'control', 'level'],
+  refinery: ['shift', 'column', 'control', 'level'],
 };
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
@@ -378,10 +388,27 @@ function farmhouse(state: RoomState): Reading {
   return { farm, objects, notes, crew, active: open && crew > 0, folk };
 }
 
+const refineryNotes = { works: 'refineryWorks', refit: 'refineryRefit', repair: 'refineryRepair', closed: 'closed', unstaffed: 'unstaffed', paused: 'refineryPaused', full: 'refineryFull' } as const;
+/** A crystal, silicon and fuel cells, and the bench where ship accessories are made. */
+function refine(state: RoomState): Reading {
+  const { planet: w } = state, { open, crew, folk } = onDuty(state), refinery = refineryFacts(state, open, crew), { feeds, product, bench } = refinery;
+  const notes: RoomNote[] = [];
+  if (refinery.state === 'missing') notes.push({ say: 'refineryMissing', goods: feeds.filter((f) => f.short).map((f) => f.resource) });
+  else if (refinery.state !== 'running') notes.push({ say: refineryNotes[refinery.state] });
+  if (refinery.damaged) notes.push({ say: 'refineryDamaged' });
+  const objects = deskObjects('refinery', open).filter((o) => o.id !== 'desk-level' || canRise(state));
+  // Accessories are ordered in the panel of a building in service only.
+  if (open) objects.push({ id: 'bench', kind: 'bench', item: bench?.item ?? null, making: !!bench?.making, action: { open: 'desk', desk: 'bench', item: bench?.item } });
+  for (const { resource } of [...feeds, product])
+    objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: Math.max(0, w.stock?.[resource]?.amount ?? 0), action: { open: 'stock', resource } });
+  return { refinery, objects, notes, crew, active: open && crew > 0, folk };
+}
+
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'farm'>>;
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'farm' | 'refinery'>>;
 const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential,
   mine, farm: farmhouse,
+  refinery: refine,
 };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,

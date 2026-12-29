@@ -1628,3 +1628,20 @@ no passage of the Codex describes them, so none changes.
 Spec: `DESIGN_SYSTEM_APP.md` §14.208. Every passage that told the player to type
 a name to confirm now says to tick the box, in both languages: the post of a
 building, the generic mine and the sale of a world.
+
+## 10.184 — Inside the refinery (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206
+
+The chapter of the buildings says, in one passage, what the inside of a refinery
+shows: the crystal that goes down into the bath and disappears, the liquor in the
+columns and the glass bulbs, the trays that are filled, sealed and checked, and
+the rack of cells. It tells what each level adds, how to read a stop on the four
+lamps, what the bench makes, and which object opens which control. A click on the
+picture orders nothing.
+
+The days of a full glass come from `@atg/shared`. The passage speaks of the
+crystal of the recipe and names none of the four, gives no yield for one of them,
+and never says that a world hides another. One sentence of the passage on sounds
+names those of the refinery.
+

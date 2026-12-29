@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
@@ -86,11 +87,13 @@ const places: Record<Exclude<Desk, 'store'>, string> = {
   control: '[data-room-desk=pace]',
   line: '[data-use-target^="line:"]',
   add: '[data-use-target="line-add"]',
+  column: '[data-room-desk=recipe]',
+  bench: '[data-use-target^="make:"]',
 };
 /** Unfolds the block that holds these controls, brings it under the eyes and
- * gives the keyboard to its first control. `item` tells one line of a farm from the others. */
+ * gives the keyboard to its first control. `item` tells one line of a farm, or one accessory, from the others. */
 export function showDesk(panel: HTMLElement | null, desk: Exclude<Desk, 'store'>, item?: string) {
-  const section = panel?.querySelector<HTMLElement>(desk === 'line' && item ? `[data-use-target="line:${item}"]` : places[desk]);
+  const section = panel?.querySelector<HTMLElement>(item && (desk === 'line' || desk === 'bench') ? `[data-use-target="${desk === 'line' ? 'line' : 'make'}:${item}"]` : places[desk]);
   if (!section) return false;
   unfold(section);
   section.scrollIntoView({ block: 'start', behavior: 'instant' });
