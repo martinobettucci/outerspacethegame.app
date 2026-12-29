@@ -6,6 +6,7 @@
 /** @verifies docs/BACKLOG.md#O2-47 | docs/DAT.md §§14.143,14.163 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
 /** @verifies docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 */
+/** @verifies docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 */
 /**
  * Every order of the server that takes goods, by file and function.
  *
@@ -34,6 +35,7 @@ export const PAYMENTS: Record<string, Payment> = {
   'services/orbitalDrive.ts#moveHabitat': { when: 'paced', takes: 'cells', lasts: 'over the course' },
   'services/planets.ts#retoolBuilding': { when: 'paced', takes: 'nothing', lasts: 'timed change' },
   'services/farmLines.ts#fitFarmLine': { when: 'paced', takes: 'nothing', lasts: 'timed change' },
+  'services/burns.ts#orderBurn': { when: 'paced', takes: 'surplus goods and star fuel', lasts: 'as it burns' },
 
   // Nothing to change: day by day, or with the distance
   'sim/lineStops.ts#hover': { when: 'daily', takes: 'the distance already flown, closing this stretch of the flight' },

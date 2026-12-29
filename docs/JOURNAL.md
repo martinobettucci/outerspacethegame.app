@@ -13495,3 +13495,32 @@ at a level are left to their own list.
 languages and of each window; typecheck; shared and client suites. The played
 journeys `purpose`, `skyPower`, `spendReview` and `artificialLand` have not been
 run and the windows have not been looked at in a browser.
+
+## 2026-12-29 — Burning surplus stock (O5.45)
+
+**Problem.** A full store of goods that nobody buys and nothing uses has no way
+out. The owner decided on 2026-12-28 that a smelter burns it, for star fuel.
+
+**Model.** A paid work of kind `burn` hosted by the smelter, chosen over a new
+table or a new flow: it already takes goods little by little, waits and starts
+again, enters the ledger and the forecasts, survives a late worker and ends
+with its building. Only the pace differs: it follows the team of the smelter.
+
+**Settled here**, the owner's text leaving them open:
+- Pace: team curve and team output only. The run setting, the store brake,
+  governors, trade skills and the holder of the building are about making
+  goods. The brake above all: a full store must not slow what empties it.
+- A burning is served after every other work: destroying never takes before
+  building.
+- The reserve of the people is the « reserved » goods that never burn.
+- The smelter smelts nothing while its order waits, as told « it stops
+  meanwhile »; the player can stop the order.
+- Events follow production and works: demolition or destruction end it; a
+  smelter under works, occupied or unpowered makes it wait; damage changes
+  nothing; a sealed world holds it; a conquest or a sale keeps it, as it keeps
+  production queues.
+- No suspension and no crew of its own.
+
+**To watch.** A seller can leave a burning open on a world sold on the market,
+and the buyer's stock burns until they stop it. Kept because production passes
+in the same way; the owner can ask for the order to end at a change of title.

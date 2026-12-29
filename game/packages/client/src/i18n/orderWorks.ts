@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/MANUAL_PLAN.md §10.172 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 import type { OrderKind } from '@atg/shared';
 
@@ -5,7 +6,7 @@ const en = {
   name: {
     ship: 'Hull', item: 'Workshop', unit: 'Ground unit', install: 'Fitting', remove: 'Removal',
     repair: 'Repair', port: 'Dock repair', gate: 'Stargate', habitat: 'Habitat assembly', course: 'Habitat course',
-    batch: 'Hold', retool: 'Retool',
+    batch: 'Hold', retool: 'Retool', burn: 'Burn',
   } satisfies Record<OrderKind, string>,
   progress: 'Work completed',
   queue: 'Waiting for the line',
@@ -47,7 +48,7 @@ const fr: typeof en = {
   name: {
     ship: 'Coque', item: 'Atelier', unit: 'Unité terrestre', install: 'Pose', remove: 'Dépose',
     repair: 'Réparation', port: 'Réparation à quai', gate: 'Porte stellaire', habitat: 'Assemblage de l’habitat', course: 'Trajet de l’habitat',
-    batch: 'Soute', retool: 'Rééquipement',
+    batch: 'Soute', retool: 'Rééquipement', burn: 'Incinération',
   },
   progress: 'Avancement des travaux',
   queue: 'Attend son tour sur la ligne',

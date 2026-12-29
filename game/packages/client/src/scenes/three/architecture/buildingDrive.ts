@@ -32,6 +32,8 @@ export type DriveFrame = Readonly<{
 export const unit = (value: number) => Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
 
 function crewed(b: PlanetBuilding) {
+  // @spec docs/BACKLOG.md#O5-45. The furnace that burns a surplus turns at the pace of the burning.
+  if (b.burn) return Math.sqrt(unit(b.burn.pace));
   // Served output already includes actual presence, attendance and supply.
   const nominal = b.recipe === GENERIC_MINE.recipe ? GENERIC_MINE.totalPerDay
     : BUILDINGS[b.key].batchesPerDayByLevel?.[b.level - 1] ?? 0;
@@ -81,8 +83,10 @@ export function driveDemand(b: PlanetBuilding, staffing: number, inhabited = tru
   const reading = processes[b.key];
   if (!reading) return;
   const health = b.condition;
-  if (!inhabited || b.status !== 'active' || b.works || (b.key !== 'residential' && !(b.runPct > 0)) ||
-      (b.key !== 'residential' && (b.limiting === 'paused' || b.limiting === 'storage_full' || b.limiting === 'stopped')) ||
+  // A burning does not follow the run setting of the recipe it replaces.
+  const recipe = b.key !== 'residential' && !b.burn;
+  if (!inhabited || b.status !== 'active' || b.works || (recipe && !(b.runPct > 0)) ||
+      (recipe && (b.limiting === 'paused' || b.limiting === 'storage_full' || b.limiting === 'stopped')) ||
       health?.abandoned || health?.repairDueAt != null) return 0;
   return unit(reading(b, staffing, occupancy, shift, job)) * (health ? unit(health.hp / health.maxHp) : 1);
 }

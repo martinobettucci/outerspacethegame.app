@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM.md §§6–9 | docs/MANUAL_PLAN.md §10.172 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 -->
@@ -3713,6 +3714,39 @@ workshop on the map runs its frame while it takes Forged apart.
 
 Reference captures: `forgedRecycle.play.ts`, at 1440 × 900, 1152 × 720 and on a
 phone held sideways, in both languages.
+
+### 14.194 — Burning surplus stock (O5.45)
+
+**One key in the stock window.** Under « Can be spent » (§14.199), a quieter
+key « Burn » with a flame. It is absent when the world has no smelter or when
+nothing of the good stands above the reserve of the people. It is disabled,
+with the words « No smelter free », when none can take an order. It is not on
+the board of uses and no line of resources carries it.
+
+**The review** (§14.142, frame of §14.94), titled « Burn · resource ».
+- Smelter, only when there is a choice: keys with level and plot, highest
+  level first.
+- What is lost: a slider and a number for the tonnes, a key « All », then the
+  resource and the fuel as pictures with their tonnes. One day of burning is
+  offered. The fuel is a choice of three keys with the store of each.
+- Time, as a game duration and the wait on the clock.
+- « Not made meanwhile »: what the smelter makes a day now, only if it makes
+  something.
+- Warnings, never refusals: not enough fuel, nobody at the smelter.
+- « Nothing comes back. You can stop at any time. »
+Cancel takes the focus. The key that pays reads « Burn » with the tonnes, in
+red.
+
+**The order on screen.** The panel of the smelter and the window of an order
+give it a small account of its own: the resource and the fuel, each with its
+bar and « left of ordered », the pace a day, the time left or what it waits
+for, and one red key « Stop burning », which asks first. In the list of works
+it is one line, with the share burned and the stop key. No suspend key, no crew
+dial: the crew is that of the smelter. The reason line of the smelter says that
+nothing is smelted, and its recipe shows no rate.
+
+**Motion.** A burning smelter runs its furnace at the pace of the burning, with
+the same sound. A waiting one is still.
 
 ### 14.195 — What debris costs a hull (O4.26)
 

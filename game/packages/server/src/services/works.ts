@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 | docs/SCHEMA.md §171 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/SCHEMA.md §170 */
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/SCHEMA.md §164 */
@@ -13,7 +14,7 @@
  * second half, on a world that it holds.
  */
 import {
-  armourAt, GENERIC_MINE, abandonReturns, advanceWorks, begunGram, GAME_DAY_SECONDS, outlook, resolveCost, serveWorks, term, toGrams,
+  armourAt, burnTotalMs, GENERIC_MINE, abandonReturns, advanceWorks, begunGram, GAME_DAY_SECONDS, outlook, resolveCost, serveWorks, term, toGrams,
   type BuildingKey, steelChoices, studyChange, toTonnes, usedGrams, workClock, workDone, workPerDay, changePace, constructionPace, constructionTerms,
   PREFABRICATION, workGoods, type ConstructionTerms, type FixedWork, type WorkLevel, type SchoolStore,
   type WorkOutlook, type OrderKind, type WorkSubject, type Climate, type CostBundle, type PacedWork, type ResourceBundle, type ResourceFlow, type ResourceId,
@@ -67,6 +68,8 @@ export interface SiteWork extends TimedWork {
   terms?: ConstructionTerms;
   workers?: number;
   requestedWorkers?: number;
+  /** A burning: the level of its smelter, when that smelter is at work. */
+  burnLevel?: 1 | 2 | 3;
   buildingId: string;
   kind: 'build' | 'level' | 'generic' | OrderKind;
   /** A non-site delivery uses its own id as the reading key, since many
@@ -137,6 +140,7 @@ export function workRow(r: pg.QueryResultRow): SiteWork {
         cargo: !!r.cargo, payload: r.payload },
       line: r.line_id ?? undefined, blocked: !!r.blocked, ...(r.limit_ms != null && { limitMs: Number(r.limit_ms) }),
     }),
+    ...(r.kind === 'burn' && { yields: true }),
     id: r.id, buildingId: r.building_id ?? r.id, kind: r.kind, price: r.price, prepaid: r.prepaid,
     totalMs: Number(r.total_ms), doneMs: Number(r.done_ms), state: r.state, waitingFor: r.waiting_for,
     asOfMs: ms(r.as_of)!, turnAtMs: ms(r.turn_at), wasRunning: r.state === 'running',
@@ -261,11 +265,27 @@ export interface ServedWorks {
 /** The same unrounded store and queue for every review. */
 export function worksStore(served: ServedWorks, stock: Goods): SchoolStore {
   return { stock, base: served.base, kept: served.kept, study: served.school?.study, dayMs: dayMs(),
-    queue: workQueue(served.works, served.school).map(({ id, price, totalMs, noCrewMs, doneMs, step, state, waitingFor, prepaid, menus, bill, portFloor, line, blocked, limitMs }) =>
-      ({ id, price, totalMs, noCrewMs, doneMs, step, state, waitingFor, prepaid, menus, bill, portFloor, line, blocked, limitMs })) };
+    queue: workQueue(served.works, served.school).map(({ id, price, totalMs, noCrewMs, doneMs, step, state, waitingFor, prepaid, menus, bill, portFloor, line, blocked, limitMs, yields }) =>
+      ({ id, price, totalMs, noCrewMs, doneMs, step, state, waitingFor, prepaid, menus, bill, portFloor, line, blocked, limitMs, ...(yields && { yields }) })) };
 }
 
-type ShiftRates = { stockRates: Goods; flows: ResourceFlow[]; depositRates?: Goods };
+type ShiftRates = {
+  stockRates: Goods; flows: ResourceFlow[]; depositRates?: Goods;
+  /** What each smelter that burns does on this shift. */
+  industries?: readonly { buildingId: string; burnPace?: number }[];
+};
+
+/** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192
+ * The crew of the smelter on duty sets the length of a burning. With nobody,
+ * or no smelter at work, it waits and takes nothing. */
+function paceBurns(works: readonly WorldWork[], shift: ShiftRates, day: number): WorldWork[] {
+  return works.map((w): WorldWork => {
+    if (w.kind !== 'burn' || workDone(w)) return w;
+    const pace = shift.industries!.find((i) => i.buildingId === w.order!.hostId)?.burnPace ?? 0;
+    const totalMs = w.burnLevel ? burnTotalMs(w.order!.payload.tonnes, w.burnLevel, pace, day) : null;
+    return totalMs === null ? { ...w, blocked: true } : { ...changePace(w, totalMs), blocked: false };
+  });
+}
 
 /** Serves the queue with what the world leaves, and adds each take to the
  * rates and ledger of the shift actually on duty. An unowned, uninhabited
@@ -284,11 +304,19 @@ export function serveSites(
     if (!open) return { ...w, state: 'held', waitingFor: [] };
     return w.state === 'held' ? { ...w, state: 'waiting' } : w;
   });
-  const served = serveWorks(awake, { stock: stocks, base, kept, study }, day);
+  // The burnings come after the class: it is decided without them, and the
+  // shift then on duty sets their pace.
+  let queue = awake;
+  if (normal.industries && awake.some((w) => w.kind === 'burn')) {
+    const others = awake.filter((w) => w.kind !== 'burn');
+    const studying = !!lesson && serveWorks(others, { stock: stocks, base, kept, study }, day).studying;
+    queue = paceBurns(awake, studying ? lesson! : normal, day);
+  }
+  const served = serveWorks(queue, { stock: stocks, base, kept, study }, day);
   const rates = served.studying && lesson ? lesson : normal;
   Object.assign(rates.stockRates, served.rates);
   const next = served.works.map((w, i): WorldWork => {
-    const row = { ...awake[i]!, ...w };
+    const row = { ...queue[i]!, ...w };
     return row.kind === 'school' ? { ...row, study, studyDeposits } : row;
   });
   for (const w of next) {
@@ -482,6 +510,8 @@ export const countdownEnd = (w: WorkReading): string | null =>
 // A partly furnished old habitat includes its prior, whole-tonne
 // contributions in the receipt, never in the daily rate.
 export function workReturn(w: SiteWork): ResourceBundle {
+  // @spec docs/BACKLOG.md#O5-45. What is burned is lost; nothing was set aside.
+  if (w.kind === 'burn') return {};
   const prior: ResourceBundle | undefined = w.order?.payload.prior;
   if (!prior) return abandonReturns(w);
   const taken = addBundles(toTonnes(usedGrams(w)), prior);

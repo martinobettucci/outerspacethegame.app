@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/SCHEMA.md §167 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 */
@@ -514,6 +515,15 @@ export async function loadProductionSnapshot(
       });
     }
   }
+
+  // @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192
+  // A smelter with a burning open burns instead of smelting, until its end.
+  sites = sites.map((w) => {
+    if (w.kind !== 'burn' || workDone(w)) return w;
+    const smelter = industries.find((i) => i.buildingId === w.order!.hostId);
+    if (smelter) smelter.burning = true;
+    return { ...w, burnLevel: smelter?.level };
+  });
 
   const teamDays = (staffedAt: Date | null) =>
     staffedAt ? ((nowMs - toMs(staffedAt)) * config.TIME_SCALE) / 86_400_000 : undefined;

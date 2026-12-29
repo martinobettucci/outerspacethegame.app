@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 | docs/SCHEMA.md §171 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 -->
 <!-- @spec docs/BACKLOG.md#O5-46 | docs/DAT.md §14.194 | docs/DESIGN_GUIDE.md §6.0 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
@@ -1473,3 +1474,10 @@ moves. `migrations/return/170_retool_crew.sql` removes those terms and the
 former constraints come back. It refuses while a crew is ordered on such a
 work: recall it first.
 
+### 171 — A smelter burns surplus stock (O5.45)
+
+`works.kind` accepts `burn`: `building_id` null, `host_id` the smelter,
+`price` two goods (the resource and its star fuel), payload `name` (resource),
+`fuel` and `tonnes`. The unique index `works_burn` keeps one open burning for a
+smelter. `migrations/return/171_burn_stock.sql` restores the former kinds; it
+refuses while a burning is open: stop it in the game first.

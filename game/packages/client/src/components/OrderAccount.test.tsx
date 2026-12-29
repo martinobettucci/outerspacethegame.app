@@ -43,7 +43,8 @@ describe.each(['fr', 'en'] as const)('controls for an accepted order in %s', lan
     expect(screen.orders()).toHaveLength(0);
   });
 
-  it.each(ORDER_KINDS)('%s keeps focus and quotes the refund before giving up', async kind => {
+  // O5.45: a burning is only stopped and returns nothing; `burn/burn.test.tsx` proves its account.
+  it.each(ORDER_KINDS.filter(kind => kind !== 'burn'))('%s keeps focus and quotes the refund before giving up', async kind => {
     const work = workOf(kind);
     const labels = accountLabels[lang], crew = crewWords[lang];
     screen = await mountScreen(() => <OrderAccount work={work} owner={owner} refresh={refresh} />,

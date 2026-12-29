@@ -191,6 +191,8 @@ export * from './worldSky.js';
 export * from './skyPower.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 export * from './pacedWorks.js';
+// @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192
+export * from './burn.js';
 export * from './constructionPace.js';
 export * from './portServices.js';
 export * from './meetings.js';

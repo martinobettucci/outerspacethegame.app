@@ -489,6 +489,12 @@ export const settlements = {
   /** @spec docs/BACKLOG.md#O5-28 */
   worksSuspended: pair('Resume these works before sending workers.', 'Reprenez les travaux avant d’envoyer des ouvriers.'),
   constructionOnly: pair('Choose a construction, a level or a retool.', 'Choisissez une construction, une montée de niveau ou un réoutillage.'),
+  // @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5
+  burnSmelterAtWork: pair('Choose a smelter of this world that is at work.', 'Choisissez une fonderie de ce monde en service.'),
+  burnSmelterBusy: pair('This smelter is already burning. Stop it first.', 'Cette fonderie brûle déjà. Arrêtez-la d’abord.'),
+  burnOtherFuel: pair('Choose a star fuel other than what you burn.', 'Choisissez un autre carburant d’étoile que celui que vous brûlez.'),
+  burnTooMuch: pair('The store does not hold that much above what your people keep.', 'Le stock n’en contient pas autant au-delà de la réserve des habitants.'),
+  burnStopOnly: pair('A burning can only be stopped.', 'Une incinération peut seulement être arrêtée.'),
   worksNotFound: pair('These works no longer exist here.', 'Ces travaux n’existent plus ici.'),
   worksAlreadyFinished: pair('These works are finished.', 'Ces travaux sont terminés.'),
   demolitionAlreadyProgress: pair('Demolition is already in progress.', 'La démolition est déjà en cours.'),

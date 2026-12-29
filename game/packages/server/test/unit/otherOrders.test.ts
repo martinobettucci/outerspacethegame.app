@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
+/** @verifies docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 */
 import { describe, expect, it } from 'vitest';
 import { newWork, ORDER_KINDS, steelChoices, usedGrams, type OrderKind } from '@atg/shared';
 import { deliveryKind, orderDeadline, orderSubject, type Delivery } from '../../src/services/orderClock.js';
@@ -10,7 +11,7 @@ import { bringWorks, dayMs, serveSites, worksReadings, workReturn, type SiteWork
 const events = {
   ship: 'ship_built', item: 'item_fabricated', unit: 'combat_ground', install: 'item_installed',
   remove: 'item_uninstalled', repair: 'structure_mended', port: 'hull_repaired', gate: 'stargate_built',
-  habitat: 'work_step', course: 'orbital_step', batch: 'conversion_edge', retool: 'retool_complete',
+  habitat: 'work_step', course: 'orbital_step', batch: 'conversion_edge', retool: 'retool_complete', burn: 'work_step',
 };
 function order(kind: OrderKind): SiteWork {
   const delivery: Delivery = { kind, payload: { playerId: 'private', secret: 'private', itemKey: 'harvest_rig', mounted: [], cores: 4 },
@@ -42,7 +43,8 @@ describe.each(ORDER_KINDS)('%s delivery', kind => {
     const reading = worksReadings(paused, stocks, at).get(w.id)!;
     expect(reading).toMatchObject({ kind, state: 'suspended', doneMs: 757, endsAt: null });
     expect(reading.taken.ore ?? 0).toBe(used / 1e6);
-    expect(workReturn(paused.works[0]!).ore ?? 0).toBe(Math.floor(used / 2) / 1e6);
+    // What a smelter burned is lost: a burning gives nothing back (DG §6.5).
+    expect(workReturn(paused.works[0]!).ore ?? 0).toBe(kind === 'burn' ? 0 : Math.floor(used / 2) / 1e6);
     const next = serve({ ...paused.works[0]!, state: 'waiting' }, stocks.ore).works[0]!;
     expect(orderDeadline(next, at + 563)).toBe(at + 563 + 1234 - 757);
   });
