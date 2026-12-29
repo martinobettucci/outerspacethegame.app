@@ -27,8 +27,9 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-plain-effects-u/MISSION.md` | `oc-plain-effects` (O1.106, « Ce que cela change » en phrases claires, 36 bâtiments, deux langues) | arrêtée sur quota, texte trop long et figures en double : reprise par oc-building-notes |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-building-notes-u/MISSION.md` | `oc-building-notes` (O1.106, la seule limite utile de chaque bâtiment, sans chiffre répété) | livrée le 28/12 à 23 h 02, à intégrer avec la table des bâtiments (O1.106) |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/stock-uses-u/MISSION.md` | `stock-uses` (O1.112, où dépenser un stock) ; pas de gratuit : chemins vers tous les panneaux, base 4cdf1a82 | livrée le 29/12 à 03:28, en intégration : plans à part, images manquantes |
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/building-table-u/MISSION.md` | `building-table` (O1.106, ce qu’un bâtiment donne, en chiffres) ; pas de gratuit : plusieurs écrans et rendus à regarder, base 1c3c535a | lancée le 29/12 à 03:13 |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/building-table-u/MISSION.md` | `building-table` (O1.106, ce qu’un bâtiment donne, en chiffres) ; pas de gratuit : plusieurs écrans et rendus à regarder, base 1c3c535a | livrée le 29/12 à 03:48, en intégration (réunie dans repo2) |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/homes-room-u/MISSION.md` | `homes-room` (O1.59, entrer dans les logements) ; 3D, base 1c3c535a | lancée le 29/12 à 03:13 |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/one-panel-u/MISSION.md` | `one-panel` (O1.110, un seul panneau de bâtiment, cohérent) ; pas de gratuit : refonte des 32 panneaux, base ba6d8c7b | lancée le 29/12 à 04:03 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
