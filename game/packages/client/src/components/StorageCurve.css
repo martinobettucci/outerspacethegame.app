@@ -61,6 +61,8 @@
 .storage-curve__ticks span {
   position: absolute;
   transform: translateX(-50%);
+  /* The last mark stands on the edge: without this its digits stack. */
+  white-space: nowrap;
 }
 /* Keep the middle tick legible as overflow compresses the space between marks. */
 .storage-curve__ticks[data-condensed='true'] span:nth-child(2) { transform: translateX(-100%); }

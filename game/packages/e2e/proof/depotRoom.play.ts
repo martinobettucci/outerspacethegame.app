@@ -222,7 +222,7 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
   await firstView();
   await sign(t(/^Duty board/, /^Tableau de service/));
   await expect(shift).toHaveAttribute('open', '');
-  const dial = shift.locator('input').first();
+  const dial = shift.locator('.crew-slider__field input');
   await expect(dial).toBeFocused();
   await expect(dial).toBeInViewport();
   await expect(page.getByTestId('spend-review')).toHaveCount(0);
