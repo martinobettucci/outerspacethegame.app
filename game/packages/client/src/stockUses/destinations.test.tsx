@@ -215,6 +215,8 @@ describe('the market', () => {
   });
 });
 
+const NOBODY = { children: 0, actives: 0, seniors: 0 };
+
 describe('the desks of a building', () => {
   it('the permanent mine', async () => {
     screen = await one('mine', { level: 3, recipe: 'extract:ore' });
@@ -222,8 +224,9 @@ describe('the desks of a building', () => {
   });
 
   it('the Forged of the workshop', async () => {
-    const planet = world({ buildings: [building('workshop')], planet: { peoples: { counts: null, school: null,
-      workshop: { capacity: 2, order: 0, overhauls: 0, hold: null, crew: { state: 'best', crew: 28, best: 28 } } } } });
+    const planet = world({ buildings: [building('workshop')], planet: { peoples: { counts: { forged: NOBODY }, school: null,
+      workshop: { capacity: 2, order: 0, overhauls: 0, hold: null, crew: { state: 'best', crew: 28, best: 28 },
+        recycle: { order: 0, today: { worn: 0, inService: 0 }, posts: 0 } } } } });
     screen = await mountScreen(<WorkshopDesk planet={planet} lang="en" />);
     await onKey('workshop');
   });
