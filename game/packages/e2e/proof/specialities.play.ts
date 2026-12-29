@@ -47,14 +47,18 @@ test('Read the cards, open a pod, seat an engineer and find the figure in the bu
   await b.press(b.button(t('Recruitment', 'Recrutement')));
   const cards = page.locator('.roster-card .speciality');
   await expect(cards.first()).toBeVisible({ timeout: 30_000 });
-  const people = await cards.count();
+  const roster = page.locator('.roster-card');
+  const people = await roster.count();
+  await expect(cards).toHaveCount(people);
   await payWith(page, 'lithium', b.press);
   await b.shot('1-recruitment');
   await reach(b, b.button(t(/^Open a pod/, /^Ouvrir une capsule/)));
   const recruit = page.locator('.pod-reveal');
   await expect(recruit.locator('.speciality b').first()).toBeVisible({ timeout: 25_000 });
   const promised = await recruit.locator('.speciality b').first().innerText();
-  await expect(cards).toHaveCount(people + 1);
+  // The new card leaves its effect to the reveal above: never twice on one screen.
+  await expect(roster).toHaveCount(people + 1);
+  await expect(cards).toHaveCount(people);
   await roll(recruit.locator('.speciality'));
   await b.shot('2-new-recruit');
 
