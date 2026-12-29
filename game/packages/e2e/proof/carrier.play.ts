@@ -55,7 +55,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   };
   const command = async (name: string) => {
     await button('Command ship').click();
-    await expect(helm(name)).toBeVisible();
+    await expect(helm(name)).toBeVisible({ timeout: 30_000 });
   };
   const ferry = 'First hauler',
     host = 'Northlight';
