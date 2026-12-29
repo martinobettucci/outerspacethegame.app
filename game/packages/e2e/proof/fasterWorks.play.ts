@@ -106,7 +106,9 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await tapRange(slider, 0.6);
       await expect(slider).not.toHaveValue('0');
       await expect(result).not.toHaveText(time);
-      await expect(result).toContainText(say('real time', 'temps réel'));
+      // At the ordinary clock both times are the same: one figure says it.
+      await expect(result).toHaveText(/^\d+ (d|j|h|min)\b/);
+      await expect(result).not.toContainText(say('real time', 'temps réel'));
       await expect(glass.locator('[data-saving="trade"]')).toContainText(say('Engineers by trade', 'Ingénieurs de métier'));
       await fits(glass);
       await shot(label + '-duration');
