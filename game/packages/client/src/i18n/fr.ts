@@ -214,7 +214,6 @@ export const fr = {
     pilotAssigned: 'Pilote à bord. Remisez le vaisseau dans un entrepôt pour libérer l’équipage.',
     colonize: 'Coloniser',
     colonizeStarted: 'Vaisseau posé. La fondation de la colonie commence.',
-    colonizing: 'Fondation de la colonie',
     wildColonizable: 'Monde sauvage colonisable',
     wildPoison: 'Monde toxique définitivement inhabitable.',
     landed: 'Atterrissage réussi.',

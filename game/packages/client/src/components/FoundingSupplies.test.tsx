@@ -1,4 +1,4 @@
-/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 */
+/** @verifies docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 */
 /** @verifies docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
@@ -33,6 +33,15 @@ describe('founding supplies in the course review', () => {
     expect(page).toContain('<td>11.2 T</td>');
     expect(page).toContain('Taken from Dawn at launch');
     expect(page).not.toContain('data-short');
+  });
+
+  it('keeps every weight on one line with its unit', () => {
+    const page = renderToStaticMarkup(<LanguageScope lang="en">
+      <SupplyReview world="Dawn" stock={{ food_2: 4, food_3: 100, water: WATER, oxygen: AIR }} unknown={false} expeditions={1} />
+    </LanguageScope>);
+    const table = page.slice(page.indexOf('<table'), page.indexOf('</table>'));
+    expect(table).toMatch(/\d\u00a0T/u);
+    expect(table).not.toMatch(/\d T/u);
   });
 
   it('names the foods that make the meals, and what each weighs', () => {

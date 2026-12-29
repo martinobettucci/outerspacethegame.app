@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-116 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -56,7 +57,6 @@ import {
 import { api, type GalaxyBody, type PlanetDetail, type ShipView } from '../api';
 import { textFor } from '../i18n/language';
 import { Analog, Indicator } from './Hardware';
-import { OperationTimer } from './OperationTimer';
 import { QuayWait } from './QuayWait';
 import { duty } from './CrewBoard';
 import { routeValue } from '../i18n/issuedNames';
@@ -280,9 +280,8 @@ export function SettlementPanel({
       ) : canFound && wild && (
         <small data-alert>{words.suppliesElsewhere}</small>
       )}
-      {ship.status === 'colonizing' && ship.establishesAt ? (
-        <OperationTimer label={t.galaxy.colonizing} completesAt={ship.establishesAt} />
-      ) : (
+      {/* While a colony is founded, the head of the panel counts the days. */}
+      {!(ship.status === 'colonizing' && ship.establishesAt) && (
         <>
           {canFound && under && !wild && (
             <small data-alert={!under.owned}>{settlementReadout(under,lang).label}</small>

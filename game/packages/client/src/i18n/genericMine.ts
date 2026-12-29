@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 */
+/** @spec docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 */
 /** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
@@ -15,23 +15,21 @@ const en = {
   title: 'Generic mine · permanent change',
   ordered: 'Conversion to a generic mine ordered.',
   purpose: (count: number, each: string, total: string) =>
-    `Gather all ${count} basic materials together, up to ${each} of each per game day (${total} in all). The deposits stay intact. No crystals.`,
-  permanent: 'Once the work ends, this change is permanent. You can dismantle the mine, but you cannot change it back.',
+    `Gather all ${count} basic materials together, up to ${each} of each per game day (${total} in all). No crystals.`,
+  permanent: 'You can dismantle the mine later, but you cannot change it back. The deposits stay intact.',
   stop: 'The mine stops immediately. It keeps its plot, level, crew and run setting. Its former deposit is free for another mine only when the work ends.',
   abandon: 'If you abandon the work, the original mine starts again with its deposit. Half of what the work has taken comes back.',
   cancelWork: 'The original mine keeps its level, crew and deposit. It resumes work at its former setting.',
   compare: 'What changes',
   now: 'Today',
   after: 'After the work',
-  good: 'Material',
-  all: (count: number) => `All ${count} basic materials`,
   perDay: 'Total per game day',
   best: (crew: string) => `Recommended crew: ${crew}`,
   present: 'At work',
   left: 'Left in the deposit',
   trace: 'No deposit',
   free: (left: string) => `${left} · free`,
-  basis: (run: string) => `Both columns use the same assignments, run setting (${run}) and stock. The number at work can change if supplies wake the Forged. A fuller store slows all outputs together.`,
+  basis: 'A fuller store slows all outputs together.',
   daily: 'Each game day',
   rule: (crew: string) =>
     `The separator needs the same crew as a level ${GENERIC_MINE.level} mine. Aim for ${crew} workers here. Without a crew it stops. Too few or too many workers slow every outlet.`,
@@ -62,23 +60,21 @@ const fr: typeof en = {
   title: 'Mine générique · transformation définitive',
   ordered: 'Transformation en mine générique commandée.',
   purpose: (count, each, total) =>
-    `Recueillez les ${count} matières de base à la fois, jusqu’à ${each} de chaque par jour de jeu (${total} au total). Les gisements restent intacts. Aucun cristal.`,
-  permanent: 'Une fois les travaux terminés, la transformation est définitive. Vous pourrez démolir la mine, mais plus revenir en arrière.',
+    `Recueillez les ${count} matières de base à la fois, jusqu’à ${each} de chaque par jour de jeu (${total} au total). Aucun cristal.`,
+  permanent: 'Vous pourrez démolir la mine, mais plus revenir en arrière. Les gisements restent intacts.',
   stop: 'La mine s’arrête immédiatement. Elle garde sa parcelle, son niveau, son équipe et son réglage. Son ancien gisement se libère pour une autre mine à la fin des travaux.',
   abandon: 'Si vous abandonnez les travaux, la mine initiale reprend avec son gisement. Vous récupérez la moitié des matières déjà prises.',
   cancelWork: 'La mine initiale garde son niveau, son équipe et son gisement. Elle reprend au réglage précédent.',
   compare: 'Ce qui change',
   now: 'Aujourd’hui',
   after: 'Après les travaux',
-  good: 'Matière',
-  all: count => `Les ${count} matières de base`,
   perDay: 'Total par jour de jeu',
   best: crew => `Équipe conseillée\u00a0: ${crew}`,
   present: 'Au travail',
   left: 'Reste du gisement',
   trace: 'Aucun gisement',
   free: left => `${left} · libre`,
-  basis: run => `Les deux colonnes conservent les mêmes affectations, le régime actuel (${run}) et le même stock. Les présences peuvent changer si les nouvelles ressources réveillent des Forgés. Quand le stock se remplit, toutes les sorties ralentissent ensemble.`,
+  basis: 'Quand le stock se remplit, toutes les sorties ralentissent ensemble.',
   daily: 'Chaque jour de jeu',
   rule: crew =>
     `Le séparateur demande la même équipe qu’une mine de niveau ${GENERIC_MINE.level}. Visez ${crew} personnes au travail. Sans équipe, il s’arrête. Trop ou trop peu de personnel ralentit toutes les sorties.`,

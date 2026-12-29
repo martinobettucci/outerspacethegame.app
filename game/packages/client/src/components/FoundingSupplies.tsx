@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O5-27 | docs/DAT.md §14.88 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
+/** @spec docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O5-27 | docs/DAT.md §14.88 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/12 | docs/DAT.md §14.88 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
@@ -54,7 +54,7 @@ export function SupplyTable({ stock, expeditions = 1 }: { stock: Pantry; expedit
   const lang = useLanguage(), words = berthLabels[lang];
   const { lines } = foundingSupplies(stock, expeditions);
   const tons = (value: number, round: (n: number) => number) =>
-    (round(value * 10) / 10).toLocaleString(localeFor(lang), { maximumFractionDigits: 1 }) + ' T';
+    (round(value * 10) / 10).toLocaleString(localeFor(lang), { maximumFractionDigits: 1 }) + '\u00a0T';
   return (<>
     <table className="founding-supplies">
       <thead>

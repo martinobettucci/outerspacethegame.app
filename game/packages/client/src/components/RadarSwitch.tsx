@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
+/** @spec docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, BellOff, SlidersHorizontal } from 'lucide-react';
 import {
@@ -92,10 +92,10 @@ function Instrument({ row, lang, busy, save, inline }: Controls & { row: RadarIn
   const name = localHull(row, lang).name;
   const Icon = row.on ? Bell : BellOff;
   return <div className="watch-instrument">
-    <div>{!inline && <strong>{name}</strong>}
-      <small>{t.range} · {routeValue(row.radiusPc, lang, 2)} pc</small>
+    {(!inline || !row.running) && <div>
+      {!inline && <><strong>{name}</strong><small>{t.range} · {routeValue(row.radiusPc, lang, 2)} pc</small></>}
       {!row.running && <small>{t.paused}</small>}
-    </div>
+    </div>}
     <button type="button" className="watch-key" role="switch" aria-checked={row.on}
       aria-label={t.warn + ' · ' + name} aria-disabled={busy} onClick={() => {
         if (!busy) save({ kind: row.kind, id: row.id, on: !row.on });
