@@ -1,4 +1,4 @@
-/* @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.200 */
+/* @spec docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /* The recruitment desk, in the materials of the Market: caps for the tiles and
    the key, glass wells for the readings. Nothing on it moves by itself. */
 .recruit-workspace { display: grid; gap: 12px; }
@@ -60,7 +60,7 @@
 .pod-odds__rarities { display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 12px; }
 .pod-odds__rarities li { display: inline-flex; align-items: center; gap: 5px; }
 .pod-odds__rarities i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.pod-odds__trades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pod-odds__trades { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(100px, 30%), 1fr)); gap: 6px; }
 .pod-odds__trades li { display: flex; align-items: center; gap: 6px; min-width: 0; color: #cfe0e8; font-size: 12px; overflow-wrap: break-word; }
 .pod-odds__trades svg { flex: 0 0 auto; color: var(--light-blue); }
 .pod-odds p { color: var(--text-secondary); font-size: 12px; }

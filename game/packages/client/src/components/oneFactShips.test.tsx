@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
-/** @verifies docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.204 | docs/MANUAL_PLAN.md §10.182 */
+/** @verifies docs/BACKLOG.md#O1-115 | docs/BACKLOG.md#O1-116 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** Each fact once on the ship, order and meeting screens. */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -150,6 +150,13 @@ describe.each(languages)('the review of a course, %s', (lang) => {
     const row = at.parentElement!.childNodes as unknown as { textContent: string }[];
     return plain(row[row.indexOf(at as never) + 1]!.textContent);
   };
+
+  it('never lets a number leave its unit at the end of a line', async () => {
+    const dialog = await review(runner(), lang);
+    const read = dialog.textContent ?? '';
+    expect(read).toMatch(/\d\u00a0(pc|u)/);
+    expect(read.match(/.{12}\d (pc|u|game d|j de jeu)(?![\p{L}\p{N}])/gu)).toBeNull();
+  });
 
   it('puts the food to pack beside the endurance of the crew, and no normal refill', async () => {
     const dialog = await review(runner(), lang);

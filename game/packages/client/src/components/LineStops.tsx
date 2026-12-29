@@ -20,7 +20,7 @@ import { FuelTender } from '../payment/FuelTender';
 import { purseOf, useFuelTender } from '../payment/tender';
 import '../styles/lineStops.css';
 
-const units = (amount: number, lang: Language) => routeValue(amount, lang, 3) + ' u';
+const units = (amount: number, lang: Language) => routeValue(amount, lang, 3) + '\u00a0u';
 const days = (count: number, scale: number | null, lang: Language) =>
   durationPair(count * GAME_DAY_SECONDS * 1000, scale, lang);
 

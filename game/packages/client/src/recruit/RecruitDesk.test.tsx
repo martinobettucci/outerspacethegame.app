@@ -72,6 +72,7 @@ describe('the board', () => {
     expect(tiles()).toEqual(['sulfur', 'ore', 'water']);
     expect(chosen()).toBe('sulfur');
     expect(words(key())).toBe('Open a pod · 5 T of sulfur');
+    expect(key().textContent).toContain('5\u00a0T');
     expect(key().disabled).toBe(false);
     expect(words(screen.all('.pod-tile')[0]!)).toBe('Sulfur5 T16 T in store');
     expect(words(screen.all('.pod-tile')[2]!)).toContain('7 T missing');

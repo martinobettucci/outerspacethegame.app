@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
+/** @spec docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
@@ -384,7 +384,7 @@ export function CourseReview({
           <dl>
             {legId && !changedLeg && <>
               <dt>{legends.turnPosition}</dt>
-              <dd>{routeValue(departure.x, lang, 2)} · {routeValue(departure.y, lang, 2)} pc</dd>
+              <dd>{routeValue(departure.x, lang, 2)} · {routeValue(departure.y, lang, 2)}&nbsp;pc</dd>
             </>}
             {settlement && (
               <>
@@ -394,7 +394,7 @@ export function CourseReview({
             )}
             <dt>{legends.speedHold}</dt>
             <dd>
-              {routeValue(leg.speed, lang, 2)} {legends.pcDay} {Math.round(leg.hold * 100)}{percentSign(lang)}
+              {routeValue(leg.speed, lang, 2)}&nbsp;{legends.pcDay} {Math.round(leg.hold * 100)}{percentSign(lang)}
               {engineSpeed !== 1 && ` · ${engineLabels[lang].engine} ${engineShift(engineSpeed, lang)}`}
             </dd>
             {boost && (
@@ -419,7 +419,7 @@ export function CourseReview({
             )}
             <dt>{legends.flightTime}</dt>
             <dd>
-              {routeValue(duration, lang, 3) + (lang === 'fr' ? ' j de jeu' : ' game d')} · {realWait(wall, lang)}
+              {routeValue(duration, lang, 3) + (lang === 'fr' ? '\u00a0j de jeu' : '\u00a0game d')} · {realWait(wall, lang)}
             </dd>
             {leg.slingWear > 0 && (
               <>
@@ -435,7 +435,7 @@ export function CourseReview({
                     <Users size={15} /> {legends.crewEndurance}
                   </dt>
                   <dd data-low={low}>
-                    {routeValue(leg.crewDays, lang, 2)} {legends.dayShort} · {leg.crewRange == null ? null : routeValue(leg.crewRange, lang, 1)} pc
+                    {routeValue(leg.crewDays, lang, 2)}&nbsp;{legends.dayShort} · {leg.crewRange == null ? null : routeValue(leg.crewRange, lang, 1)}&nbsp;pc
                   </dd>
                 </>}
                 {pack}
@@ -447,7 +447,7 @@ export function CourseReview({
                   </dd>
                 </Fragment>)}
                 <dt>{legends.emergencyReturn}</dt>
-                <dd>{ship.fleeArmed ? `${legends.armedAt} ` + Math.round(alarm * 100) + percentSign(lang)+(stores?' · '+(routeValue(+stores.alarm.toFixed(2), lang))+' '+legends.dayShort:'') : legends.disarmed}</dd>
+                <dd>{ship.fleeArmed ? `${legends.armedAt} ` + Math.round(alarm * 100) + percentSign(lang)+(stores?' · '+(routeValue(+stores.alarm.toFixed(2), lang))+'\u00a0'+legends.dayShort:'') : legends.disarmed}</dd>
               </>
             )}
           </dl>
@@ -463,14 +463,14 @@ export function CourseReview({
                       <dd>{gradeList(departure.unburned, lang)}</dd>
                       {!!ship.mission?.payment?.scoop && <>
                         <dt>{legends.unearnedPickup}</dt>
-                        <dd>−{routeValue(ship.mission.payment.scoop.unearned, lang, 2)} u</dd>
+                        <dd>−{routeValue(ship.mission.payment.scoop.unearned, lang, 2)}&nbsp;u</dd>
                       </>}
                     </>}
                     <dt>
                       <Fuel size={15} /> {legends.fuelAtLaunch}
                     </dt>
                     <dd>
-                      {routeValue(leg.usable, lang, 2)} / {leg.capacity} u
+                      {routeValue(leg.usable, lang, 2)}&nbsp;/&nbsp;{leg.capacity}&nbsp;u
                     </dd>
                     {!!port && (
                       <>
@@ -480,18 +480,18 @@ export function CourseReview({
                             ? legends.unknown
                             : loading
                               ? legends.reading
-                              : '+' + routeValue(leg.topUp, lang, 2) + ' u ' + tankLabel(lang, ship.fuelType)}
+                              : '+' + routeValue(leg.topUp, lang, 2) + '\u00a0u ' + tankLabel(lang, ship.fuelType)}
                         </dd>
                       </>
                     )}
                     {leg.fuelRange !== null && <>
                       <dt>{legends.poweredRange}</dt>
-                      <dd>{routeValue(leg.fuelRange, lang, 2)} pc</dd>
+                      <dd>{routeValue(leg.fuelRange, lang, 2)}&nbsp;pc</dd>
                     </>}
                     <dt>{legends.tripBurn}</dt>
-                    <dd>{routeValue(burn, lang, 2)} u</dd>
+                    <dd>{routeValue(burn, lang, 2)}&nbsp;u</dd>
                     <dt>{legends.fuelAtArrival}</dt>
-                    <dd data-low={left < 0}>{routeValue(Math.max(0, left), lang, 2)} u</dd>
+                    <dd data-low={left < 0}>{routeValue(Math.max(0, left), lang, 2)}&nbsp;u</dd>
                   </>
                 )}
               </dl>
@@ -524,14 +524,14 @@ export function CourseReview({
                     </span>
                     <strong>
                       {estimate.fuelMargin < -1e-9 ? '−' : '+'}
-                      {routeValue(Math.abs(estimate.fuelMargin), lang, 2)} u
+                      {routeValue(Math.abs(estimate.fuelMargin), lang, 2)}&nbsp;u
                     </strong>
                   </div>
-                  <p>{legends.sameLoadNormalThrust} {routeValue(estimate.homeDays, lang, 2)} {legends.dayShort} {body?.owned?legends.backToDeparture:legends.home}</p>
+                  <p>{legends.sameLoadNormalThrust} {routeValue(estimate.homeDays, lang, 2)}&nbsp;{legends.dayShort} {body?.owned?legends.backToDeparture:legends.home}</p>
                   {estimate.crewMargin != null && (
                     <p data-alert={estimate.crewMargin <= 0 || undefined}>
                       {legends.crewMargin} {estimate.crewMargin >= 0 ? '+' : ''}
-                      {routeValue(estimate.crewMargin, lang, 2)} {legends.dayShort}
+                      {routeValue(estimate.crewMargin, lang, 2)}&nbsp;{legends.dayShort}
                       {leg.limiting && !named.includes(leg.limiting) && ` · ${legends.firstShort}${supplyNoun(lang, leg.limiting)}`}
                     </p>
                   )}

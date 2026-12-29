@@ -214,7 +214,7 @@ describe('the market', () => {
       : r.path === '/npcs' ? { body: { npcs: [] } }
       : r.path === '/planets/w' ? { body: world() } : undefined);
     const key = await onKey('recruit');
-    expect(key.textContent).toBe('Open a pod · 3 T of water');
+    expect(key.textContent).toBe('Open a pod · 3\u00a0T of water');
   });
 });
 

@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.147 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.113 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
@@ -85,6 +85,7 @@
 .bearing-controls button:active,.chart-abort:active,.galaxy-zoom .galaxy-zoom__btn:active{box-shadow:var(--well);transform:translateY(1px)}
 .galaxy-scene:has(.galaxy-panel--ship:not([hidden])) .galaxy-scene__readout{display:none}
 .galaxy-scene .galaxy-notice{bottom:102px;pointer-events:none;max-width:min(500px,42%);padding:7px 12px;color:var(--light-blue);background:var(--smoke);border:1px solid #8eafbe58;border-radius:5px;line-height:1.55}
+.galaxy-scene:has(.galaxy-panel--ship:not([hidden])) .galaxy-notice{left:calc(50% + (var(--helm-width) + 15px) / 2);max-width:min(500px,100% - var(--helm-width) - 39px)}
 .chart-sight{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;color:var(--light-warm);z-index:5;filter:drop-shadow(0 1px 3px #000)}
 .chart-abort{position:absolute;z-index:11;bottom:110px;left:17px;display:flex;gap:5px;width:auto;padding:0 12px;color:var(--light-warm);font-size:12px}
 .galaxy-scene[data-aim] .fleet-operations{display:none}
