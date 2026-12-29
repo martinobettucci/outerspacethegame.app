@@ -26,9 +26,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/career-repair-u/MISSION.md` | `career-repair` (O6.95, les mondes préparés arrivent au bout) ; pas de gratuit : base de données et longues préparations ; base du commit de cette ligne | en cours, reprise le 29/12 à 14 h 40 après deux coupures par manque de mémoire (14 h 25 et 14 h 33) ; même session de travail, même dossier |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/smelter-room-u/MISSION.md` | `smelter-room` (O1.59, septième salle : la fonderie, ses deux aciers et le brûlage) ; 3D et composition, donc Opus ; base 29727501 (ferme et mine comprises) | livrée à 20 h 22, fusion et essais en cours |
-| `scripts/opencode-sandbox`, Qwen 3.6, gratuit (DeepSeek refusé à 18 h 50) | `.tmp/claude/ds-ship-reading-u/MISSION.md` | `ds-ship-reading` (O1.116, derniers défauts de lecture du panneau de vaisseau, de la revue de route et du recrutement) ; tâche bornée, base 0b8b026f | en cours |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/extractor-room-u/MISSION.md` | `extractor-room` (O1.59, neuvième salle : l’extracteur de cristaux) ; 3D et composition, donc Opus ; base 5f7542b4 | livrée le 29/12 à 20 h 41, à intégrer |
-| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit (surchargé à 19 h 53, DeepSeek refusé à 19 h 56) | `.tmp/claude/gm-civic-facts-u/MISSION.md` | `gm-civic-facts` (O1.59, relevé des faits du district diplomatique et du casino avant leurs intérieurs) ; lecture seule | en attente : service surchargé, rien d'écrit ; la place passe à confirm-check, demande du responsable |
+| `scripts/opencode-sandbox`, DeepSeek, gratuit (Gemini épuisé jusqu’à 9 h) | `.tmp/claude/gm-civic-facts-u/MISSION.md` | `gm-civic-facts` (O1.59, relevé des faits du district diplomatique et du casino avant leurs intérieurs) ; lecture seule | en cours, essai de retour de DeepSeek à 21 h 30 |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/unlock-words-u/BRIEF.md` | `unlock-words` (O1.118, un déblocage appartient à sa planète) ; dossier prêt, départ sur la base publiée après confirm-check | en attente du renouvellement de 22 h 20 : forfait Claude à 92 % des cinq heures, Gemini et DeepSeek au quota du jour |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -352,6 +351,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 29/12 | `gm-once` (O1.116, points 7 à 11) | Gemini Flash Lite | OpenCode, gratuit | 9 min | 0 $ | retouchée : cinq répétitions de plus vues sur les images, essais réécrits |
 | 29/12 | `confirm-check` (O1.117) | Codex Astra 6.3, effort moyen | OpenCode, crédit OpenAI | 5 min | 1,41 $ | acceptée ; trois répétitions de « définitif » et la couleur de la coche retouchées à l’intégration |
 | 29/12 | `refinery-room` (O1.59) | Opus 5.6 | forfait Claude | 66 min | 0 $ | acceptée ; seul le parcours joué est corrigé à l’intégration (un stock n’a pas de repère permanent) |
+| 29/12 | `ds-ship-reading` (O1.116, points 1 à 4) | Qwen 3.6 | OpenCode, gratuit | 150 min | 0 $ | refaite à l’intégration : code d’espace affiché en toutes lettres, message placé du mauvais côté, aucun essai ; ne plus lui confier d’écran |
 
 ## Preuves du coordinateur
 
