@@ -28,6 +28,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/career-repair-u/MISSION.md` | `career-repair` (O6.95, les mondes préparés arrivent au bout) ; pas de gratuit : base de données et longues préparations ; base du commit de cette ligne | en cours, lancée le 29/12 à 14 h 13 |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/phone-room-u/MISSION.md` | `phone-room` (O1.114, de la place pour lire un panneau au téléphone) ; pas de gratuit : pièce partagée entre plusieurs écrans et rendus à regarder ; base du commit de cette ligne | en cours, lancée le 29/12 à 14 h 13 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/mine-room-u/MISSION.md` | `mine-room` (O1.59, sixième salle : la mine et ses cinq aspects) ; 3D et composition, donc Opus ; base du commit de cette ligne | en cours, lancée le 29/12 à 14 h 18 |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-recruit-words-u/MISSION.md` | `oc-recruit-words` (O1.113, mots des fiches de personnages : six remplacements dictés) ; base du commit de cette ligne | en cours, lancée le 29/12 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
