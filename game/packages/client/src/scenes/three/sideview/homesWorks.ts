@@ -69,13 +69,15 @@ export function vitalLamps(m: Matter, root: T.Group) {
     return changed;
   };
 }
+/** Metres of sky past each end of the house: no screen, however wide, sees where it stops. */
+export const SKY_SIDE = 130;
 /** The night over the glass of the house. */
 export function stars(L: number) {
-  const n = 260, mesh = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ toneMapped: false }), n), m = new T.Matrix4(), c = new T.Color();
+  const n = Math.round((L + SKY_SIDE * 2) * 2.4), mesh = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ toneMapped: false }), n), m = new T.Matrix4(), c = new T.Color();
   const r = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
   for (let i = 0; i < n; i++) {
     const s = 0.06 + 0.12 * r(i, 3) ** 3;
-    mesh.setMatrixAt(i, m.makeScale(s, s, s).setPosition(-45 + r(i, 1) * (L + 90), FLOORS[1] + 1 + r(i, 2) * 26, -HOUSE.depth - 66));
+    mesh.setMatrixAt(i, m.makeScale(s, s, s).setPosition(-SKY_SIDE + r(i, 1) * (L + SKY_SIDE * 2), FLOORS[1] + 1 + r(i, 2) * 26, -HOUSE.depth - 66));
     mesh.setColorAt(i, c.setHSL(0.55 + 0.1 * r(i, 4), 0.4, 0.75).multiplyScalar(0.5 + 1.8 * r(i, 5)));
   }
   mesh.name = 'Stars'; mesh.frustumCulled = false;

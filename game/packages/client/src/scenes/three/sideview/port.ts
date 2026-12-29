@@ -173,9 +173,10 @@ function gallery(k: Kit, plates: Plates, on: number, H: number) {
 export const skies = (climate: RoomPlan['climate'], evening: boolean) => `interiors/sky-${climate}-${evening ? 'dusk' : 'day'}`;
 /** Sky of the world outside, painted for its climate. */
 /** The sky outside. Its `day` goes down to 0 at night, for a room that knows the hour. */
-export function vista(m: Stage['matter'], L: number, D: number, { climate, evening }: Pick<Stage, 'climate' | 'evening'>) {
+/** `side`: metres of sky past each end of the room. A room cut in the open air needs more: nothing hides the end of the picture. */
+export function vista(m: Stage['matter'], L: number, D: number, { climate, evening }: Pick<Stage, 'climate' | 'evening'>, side = 55) {
   // The horizon of the picture lies on its lower third and stands at eye height: only the sky is used.
-  const w = L + 110, h = 34, picture = (h / 0.66) * 1.5;
+  const w = L + side * 2, h = 34, picture = (h / 0.66) * 1.5;
   const mat = new T.ShaderMaterial({
     uniforms: { view: { value: new T.Texture() }, wide: { value: w / picture }, gain: { value: 0 }, day: { value: 1 } },
     vertexShader: 'varying vec2 p;void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -191,6 +192,7 @@ export function vista(m: Stage['matter'], L: number, D: number, { climate, eveni
     mat.uniforms.view!.value = t; mat.uniforms.gain!.value = evening ? 1.5 : 0.75;
   }).catch(() => undefined);
   const sky = new T.Mesh(new T.PlaneGeometry(w, h), mat);
+  sky.name = 'Sky';
   sky.position.set(L / 2, 2.2 + h / 2, -D - 74);
   return sky;
 }

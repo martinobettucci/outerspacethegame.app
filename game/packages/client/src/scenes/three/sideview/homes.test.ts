@@ -63,6 +63,19 @@ describe('inside the homes', () => {
   });
 });
 
+describe('the sky around the house', () => {
+  it.each(levels)('level %i: goes past the edges of the widest screen, from end to end', (level) => {
+    const { room, start, narrow } = place(level), view = new SideView(room, start, narrow), { named } = sceneOf(level, 'evening');
+    const sky = named('Sky')[0] as T.Mesh<T.PlaneGeometry>, reach = sky.geometry.parameters.width / 2;
+    for (const [w, h, aside] of [...screens, [1010, 290, 314], [2400, 720, 345]] as const) for (const zoom of [view.min, view.max]) for (const end of [-1e3, 1e3]) {
+      view.aside = aside; view.resize(w, h);
+      view.zoom = zoom; view.x = end; view.settle();
+      const s = view.shot(), half = s.half * (s.distance - sky.position.z) / s.distance;
+      expect(Math.abs(s.x - sky.position.x) + half, `${w} × ${h}, zoom ${zoom}`).toBeLessThan(reach);
+    }
+  });
+});
+
 describe('the house follows the readings', () => {
   it('moves its stores, its lamps and its daylight, and builds nothing', () => {
     const { root, read, plan, named, openings } = sceneOf(1, 'evening', { food: 1, water: 1 }), before = [...root.children], [jars] = named('Stores'), was = count(jars!);

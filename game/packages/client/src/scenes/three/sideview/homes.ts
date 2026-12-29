@@ -13,7 +13,7 @@ import {
 } from './homesRooms';
 import { floors, glazing, openingsOf, rails, roofs, shaft, stairs, walls, yard } from './homesShell';
 import { blocks, cup, ladle, spout, wateringCan } from './homeTools';
-import { houseBoards, houseProps, stars, vitalLamps } from './homesWorks';
+import { houseBoards, houseProps, SKY_SIDE, stars, vitalLamps } from './homesWorks';
 import { Kit, settle, type V3 } from './kit';
 import { hue, shadeless } from './machines';
 import type { Matter } from './matter';
@@ -146,7 +146,7 @@ export function* buildHomes(stage: Stage, plan: RoomPlan, root: T.Group): Buildi
   yield;
   yield* cutFrame(root, m, room, [], lived, 5, false, true);
   add('Yard', (k) => yard(k, L, plan.climate, facts.daylight < 0.35 || facts.part === 'night' ? 1 : 0.1), true);
-  const sky = vista(m, L, D, { climate: plan.climate, evening: facts.part !== 'work' }), day = (sky.material as T.ShaderMaterial).uniforms.day!, night = stars(L);
+  const sky = vista(m, L, D, { climate: plan.climate, evening: facts.part !== 'work' }, SKY_SIDE), day = (sky.material as T.ShaderMaterial).uniforms.day!, night = stars(L);
   root.add(sky, night);
   yield 'walls';
 
