@@ -225,12 +225,12 @@ describe('PersonnelPass', () => {
     const html = render({ bindingExpiresAt: NOW + 1_500 });
     expect(html).toContain('dateTime="2026-12-24T14:03:10.500Z"');
     expect(html).toContain(`Remaining: 2${NBSP}s`);
-    expect(html).toContain('Binding active');
+    expect(html).toContain('Cannot be sold yet');
   });
 
   it('flags an ended binding without opening the foldout', () => {
     const html = render({ bindingExpiresAt: NOW });
-    expect(html).toContain('Binding ended');
+    expect(html).toContain('Can be sold');
     expect(html).toContain('ppass-led--amber" data-lit="true"');
   });
 

@@ -85,7 +85,7 @@ export const exchangeFr = {
   recruit: {
     what: 'Une capsule amène un nouveau personnage sur votre compte. Il a l’une des six spécialités ci-dessous, toutes avec la même chance, et une rareté tirée au sort.',
     chances: (list: string) => `Chances par rareté : ${list}.`,
-    bound: (days: number) => `Une nouvelle recrue reste liée à votre compte pendant ${days} jours réels.`,
+    bound: (days: number) => `Une nouvelle recrue ne peut pas être vendue pendant les ${days} premiers jours réels.`,
     tiles: 'À l’écran, chaque case est une marchandise : son prix pour une capsule, et une jauge de ce que le monde choisi en détient face à ce prix. Les marchandises que ce monde peut payer viennent en premier ; celle qui prend la plus petite part de sa réserve ouvre la marche. Une case grisée dit combien il manque. Les marchandises que ce monde ne détient pas sont repliées sous « Absentes de la réserve ».',
     why: 'Plus la galaxie détient d’une marchandise, plus une capsule en coûte. Payez avec ce qui est rare.',
     example: (dear: PodSide, cheap: PodSide) => `En ce moment, une capsule coûte ${dear.price} ${dear.of} mais seulement ${cheap.price} ${cheap.of} : la galaxie compte plus ${dear.of} que ${cheap.of}.`,

@@ -60,7 +60,7 @@ export const exchangeEn = {
   recruit: {
     what: 'A pod brings one new character to your account. Each has one of the six specialities below, all with the same chance, and a rarity drawn by chance.',
     chances: (list: string) => `Chances by rarity: ${list}.`,
-    bound: (days: number) => `A new recruit stays bound to your account for ${days} real days.`,
+    bound: (days: number) => `You cannot sell a new recruit during the first ${days} real days.`,
     tiles: 'On the screen, each tile is one good: its price for one pod, and a gauge of what the chosen world holds against that price. The goods this world can pay come first; the one that takes the smallest share of its store leads. A dimmed tile says how much is missing. Goods this world does not hold are folded under “Not in store”.',
     why: 'The more of a good the galaxy holds, the more of it a pod costs. Pay with what is rare.',
     example: (dear: PodSide, cheap: PodSide) => `Right now a pod costs ${dear.price} ${dear.of} but only ${cheap.price} ${cheap.of}: the galaxy holds more ${dear.name} than ${cheap.name}.`,
