@@ -95,7 +95,7 @@ test('retool : instantané Industrialist, puis fenêtre occupée → 24 h minut�
     })
     .toBe('retooling:extract:carbon');
   await board.openPanel(board.tilePx(0), /mine · L1/);
-  await expect(board.panel.getByText(/Retooling · /)).toBeVisible();
+  await expect(board.panel.getByRole('timer', { name: /^Retool · carbon/i })).toBeVisible();
   await shot(page, 'ret-02-retooling');
 
   // Éveil : 24 h-jeu ÷ 7200 = 12 s réelles.

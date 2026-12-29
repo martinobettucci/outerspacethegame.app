@@ -25,7 +25,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     const retool = button(panel, say('Retool', 'Changer d’outillage'));
     const review = page.getByTestId('spend-review');
     const notice = page.locator('.planet-notice');
-    const timer = panel.getByRole('timer').filter({ hasText: /Retooling|Changement d’outillage/ });
+    const timer = panel.getByRole('timer').filter({ hasText: /^(Retool|Rééquipement) · / });
     const route = panel.locator('.ls-production-route');
     const open = async (tile: number) => {
       const plot = page.locator('.planet-tile-keyboard-target').and(button(page, new RegExp('^\\S+ ' + tile + ' —')));
