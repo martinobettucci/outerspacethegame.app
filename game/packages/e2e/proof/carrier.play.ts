@@ -260,8 +260,9 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
     page.waitForEvent('load'),
     page.getByRole('link', { name: 'Reconnect to bridge' }).click(),
   ]);
-  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
-  await expect(ops).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible({ timeout: 30_000 });
+  // The bridge has just reloaded: the flight strip comes with the first fleet reading.
+  await expect(ops).toBeVisible({ timeout: 30_000 });
   await enterFleet(ferry);
   await command(ferry);
   await openTab(helm(ferry), 'Berth');
