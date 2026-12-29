@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/SCHEMA.md §171 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 -->
 <!-- @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/SCHEMA.md §170 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 -->
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
@@ -3601,6 +3602,7 @@ The wide and phone comparisons use 120 updates after 25 warm-up frames. Keep the
 | `services/orbitalDrive.ts` | `moveHabitat` | Cells over the course | Artificial world. Abandon leaves it at the last reached point. Capture, battle, loss or obstruction ends the course. Unburnt cells stay in store. |
 | `services/planets.ts` | `retoolBuilding` | No materials during a timed change | World. The building stays down. Abandon restores its old recipe. Loss ends the change. |
 | `services/farmLines.ts` | `fitFarmLine` | No materials during a timed change | World. Only that line stops. Abandon restores it. Loss of the farm ends the change. |
+| `services/burns.ts` | `orderBurn` | The surplus and a tenth of it in star fuel, as it burns (§14.192) | World. A stop returns nothing. Demolition or destruction of the smelter ends it. A new owner of the world keeps it. |
 
 The same stock already serves construction, levels and mine conversions (§§14.143, 14.153–154), then or before the class according to age (§14.159). Trips burn by distance (§14.150). Chassis, garrison and people draw by day. Automatic repairs, Nox repairs and continuous processes draw at a rate. A port sale is an immediate commercial agreement (§14.152). Its time in the workshop has a row above. Neither a sale nor daily upkeep opens a second production order. Probes from either cradle, technologies including civil contributions, pods, shots, tolls, purchases and the free instant change have no work time. First supplies and transfers only move existing goods. A batch without inputs (scan, charge, ordinary winch or stasis) keeps its own effects and safety checks.
 
@@ -4660,6 +4662,41 @@ what is taken once a day and outside the rate balance.
 **Proof.** `shared/src/chassisRecycle.test.ts`, the workshop cases of
 `population.test.ts` and `staffing.test.ts`, `chassisRecycle.test.ts` in server
 integration, `RecycleReview.test.tsx`, `e2e/proof/forgedRecycle.play.ts`.
+
+## 14.192 — A smelter burns surplus stock (O5.45)
+
+**No second engine.** A burning is a paid work (§14.164) of kind `burn`: no
+building of its own, `host_id` = the smelter, payload `{ name, fuel, tonnes }`,
+price `{ resource: tonnes, fuel: tonnes / 10 }` in whole grams. Progress is
+whole milliseconds, so what is taken depends on the progress alone and a late
+worker takes nothing twice. Flows, ledger, forecasts, storage curve, the
+"works stopped" alert, delivery (`work_step`) and the removal of the orders of
+a lost building are those of every work.
+
+**Rule.** `shared/src/burn.ts`: `BURN_T_PER_DAY`, `BURN_FUEL_PER_T`, the
+price, the pace, the free tonnes, the offered fuel and the refusal of an order.
+The crew factor comes from `computeRates`: an industry marked `burning` makes
+and takes nothing, reads `limiting: 'burning'` and gives `burnPace`, the team
+curve times the output of the team. The client forecasts read the same input.
+
+**Server.** `POST /planets/:id/burns` `{ buildingId, resource, fuel, tonnes }`,
+owner of the world only, under the lock of the world, after its rates are
+settled. It refuses another kind of building, a smelter not at work or already
+burning (unique index `works_burn`), a fuel that is not a star fuel or equals
+the resource, and more tonnes than the store holds above the reserve of the
+people. Stopping is the ordinary `…/works/:workId/abandon`, which returns
+nothing for this kind. `suspend`, `resume` and `workers` are refused.
+
+**Pace.** At each calculation the length of the order is `tonnes / (rate of the
+level × crew factor)`; `changePace` keeps the built share. With no crew, or a
+smelter not at work, the work is `blocked`: it waits, takes nothing and
+reserves nothing. A burning work carries `yields`: `serveWorks` serves it after
+every other work and the class, whatever their order of start, so destroying
+never takes before building.
+
+**Reading.** The order is listed in `orders` with its subject (resource and
+smelter). The smelter reads `burn: { pace }`, the share of the rate of its
+level, which drives its machinery and furnace sound, and no batches a day.
 
 ## 14.193 — Debris that lasts, and annoys whoever passes (O4.26)
 

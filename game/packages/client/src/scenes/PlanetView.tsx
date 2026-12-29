@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
+/** @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM_APP.md §14.194 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -620,7 +621,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     }
     arriveAt(markOf(place));
   };
-  const uses = { go: goToUse, reading: { planet, gear: gearInventory, ships: fleet ? localFleet(fleet, lang) : [], gates,
+  const uses = { go: goToUse, refresh: () => refresh(), reading: { planet, gear: gearInventory, ships: fleet ? localFleet(fleet, lang) : [], gates,
     ownWorlds: myPlanets, foreignWorlds: foreignPlanets, proposals: gateProposals, offers: manualInbox } };
   /** The settlement dome leads to the windows that already serve its people. */
   const openAffairs = (desk: Desk) => {

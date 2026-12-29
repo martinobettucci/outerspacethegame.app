@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
@@ -110,6 +111,8 @@ import { orderUnitAboard } from '../services/crusaderWorkshops.js';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { ALL_RESOURCE_IDS, STAR_FUELS, type ResourceId } from '@atg/shared';
+import { orderBurn } from '../services/burns.js';
 import { ARCHETYPES, ALL_BUILDING_KEYS, ALL_TECH_KEYS, FOODS, MAX_AUTO_TRADE_RULES, SUPPLY_KEYS } from '@atg/shared';
 import type { Archetype, BuildingKey, SupplyKey, TechNodeKey } from '@atg/shared';
 import type { Config } from '../config.js';
@@ -306,6 +309,11 @@ const retoolSchema = z.object({
   recipe: z.string().min(1).max(64), line: farmLineIndex.optional(), workers: workers.optional(),
 });
 const farmLineSchema = z.object({ line: farmLineIndex, on: z.boolean() });
+// @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192
+const burnSchema = z.object({
+  buildingId: z.string().uuid(), resource: z.enum(ALL_RESOURCE_IDS as [ResourceId, ...ResourceId[]]), fuel: z.enum(STAR_FUELS),
+  tonnes: z.number().int().positive().max(Number.MAX_SAFE_INTEGER / 1e7),
+}).strict();
 // W3 : ancrage & transfert d'une sonde L3.
 const anchorTransferSchema = z.object({
   toShipId: z.string().uuid(),
@@ -960,6 +968,15 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       return wrap(reply, () => commandWork(deps.pool, player.id, id, workId, { action }));
     });
   }
+
+  /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
+  app.post('/planets/:id/burns', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const target = z.object({ id: z.string().uuid() }).safeParse(req.params);
+    const input = burnSchema.safeParse(req.body);
+    if (!target.success || !input.success) return reply.status(400).send({ error: 'invalid_input' });
+    return wrap(reply, () => orderBurn(deps.pool, player.id, target.data.id, input.data));
+  });
 
   /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
   app.post('/planets/:id/works/:workId/abandon', async (req, reply) => {

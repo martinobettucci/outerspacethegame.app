@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 -->
+<!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/DAT.md §14.192 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 -->
@@ -1473,6 +1474,15 @@ never the cells; that the population falls and posts empty only when no adult
 is left; that the last inhabitant stays and the order can be stopped. Shares
 come from `RECYCLE_SHARE`. The building guide names the three works of the
 workshop.
+
+## 10.172 — Burning surplus stock (O5.45)
+
+Buildings chapter, both languages, in the passage on industries, shown with the
+smelter like the rest of that passage: what burning is for, the key in the
+stock window, the pace by level at the best crew, the star fuel per tonne, that
+the smelter smelts nothing meanwhile, waiting, stopping and that nothing comes
+back. All figures come from the shared rule. The passage on the stock window
+names the key only once a smelter stands on the world.
 
 ## 10.173 — What debris does (O4.26)
 

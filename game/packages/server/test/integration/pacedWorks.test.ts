@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-45 | docs/SCHEMA.md §171 */
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/SCHEMA.md §164 */
 /** @verifies docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/SCHEMA.md §164 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
@@ -446,6 +447,8 @@ describe('works paid before the migration', () => {
       await c.query(suspended.slice(0, suspended.indexOf('-- A new owner')));
       // Retools and conversions take a crew from 170 on.
       await c.query(await readFile(new URL('../../migrations/170_retool_crew.sql', import.meta.url), 'utf8'));
+      // A burning is a kind of work from 171 on.
+      await c.query(await readFile(new URL('../../migrations/171_burn_stock.sql', import.meta.url), 'utf8'));
       await c.query('COMMIT');
 
       const work = async (id: string) => (await pool.query('SELECT * FROM works WHERE building_id=$1', [id])).rows[0];

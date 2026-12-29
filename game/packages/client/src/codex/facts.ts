@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-45 | docs/MANUAL_PLAN.md §10.172 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -53,6 +54,7 @@ import {
   JUNK_HIT_HP_PER_T, JUNK_HIT_MAX_HP, JUNK_DECAY_KEEP_PER_DAY, JUNK_FIELD_EPSILON_T, JUNK_LAST_POINT_DAYS, junkWearMost,
 } from '@atg/shared';
 import { ESCORT_RANGE_PC } from '@atg/shared';
+import { BURN_FUEL_PER_T, BURN_T_PER_DAY } from '@atg/shared';
 import { diplomacyFacts } from './diplomacyFacts';
 import { combatFacts } from './combatFacts';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
@@ -176,6 +178,8 @@ const tidy = (value: number) => Number(value.toPrecision(6));
 /** Live values, pulled from the shared canon. No literals — see contract above. */
 export const CODEX_FACTS = {
   sky: SKY_DAY,
+  /** O5.45: tonnes a day by smelter level, and tonnes burned for one of fuel. */
+  burn: { perDay: BURN_T_PER_DAY, tonnesPerFuel: Math.round(1 / BURN_FUEL_PER_T) },
   power: {
     hours: SOLAR_HOURS, levels: GENERATOR_CELLS, cover: SOLAR_SKY,
     prices: GENERATOR_KEYS.map(key => {

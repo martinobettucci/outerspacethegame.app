@@ -53,6 +53,7 @@
 
 - Tous les bâtiments ont maintenant le même panneau : une ligne par sujet, avec son chiffre, qui s’ouvre d’un appui et passe à l’ambre quand elle a besoin de vous. L’équipe et la production restent ouvertes, le reste est replié, fabrication d’équipement comprise. Chaque information n’y figure qu’une fois (O1.110).
 
+- Une fonderie peut brûler un stock en trop, contre du carburant d’étoile, depuis la fenêtre des stocks ; rien ne revient.
 - Ce que donne un bâtiment se lit maintenant dans un petit tableau, niveau par niveau, avec au plus une phrase pour sa limite. Les notes abrégées ont disparu (O1.106).
 
 - Dans la fenêtre d’un stock, la touche « Peut être dépensé » montre en images ce que ce monde peut commander avec cette marchandise. Un appui mène à l’endroit voulu, sans rien commander.
