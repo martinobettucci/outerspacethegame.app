@@ -40,7 +40,7 @@ async function captain(seed = seedWith(['workshop', KNOWN])) {
   const cookie = (Array.isArray(set) ? set[0] : set)!.split(';')[0]!;
   const world: string = reply.json().starterPlanetId;
   await pool.query('UPDATE bodies SET seed=$2 WHERE id=$1', [world, seed]);
-  for (const resource of ['ore', 'silicon', 'steel_l', 'gold', 'phosphor', 'aluminium', 'fuel_cells'])
+  for (const resource of ['ore', 'silicon', 'steel_l', 'gold', 'phosphor', 'aluminium', 'fuel_cells', 'uranium'])
     await pool.query(`INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES($1,$2,400,now())
       ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=400,as_of=now()`, [world, resource]);
   const send = (method: 'GET' | 'POST', url: string, payload?: object) =>
@@ -221,7 +221,7 @@ describe('O1.118 · an unlock belongs to its planet', () => {
     const second = created[0]!.id;
     await pool.query('DELETE FROM buildings WHERE body_id=$1', [c.world]);
     for (const world of [c.world, second]) {
-      for (const resource of ['ore', 'silicon', 'steel_l', 'gold', 'phosphor', 'aluminium', 'fuel_cells'])
+      for (const resource of ['ore', 'silicon', 'steel_l', 'gold', 'phosphor', 'aluminium', 'fuel_cells', 'uranium'])
         await pool.query(`INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES($1,$2,400,now())
           ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=400,as_of=now()`, [world, resource]);
       // The sites stand on both worlds: none of the refusals is a missing site.
@@ -231,7 +231,8 @@ describe('O1.118 · an unlock belongs to its planet', () => {
       await pool.query("INSERT INTO tech_unlocks(body_id,node_key) VALUES($1,'depot') ON CONFLICT DO NOTHING", [world]);
     }
     const build = (world: string, building: string, tileIndex: number) =>
-      c.send('POST', `/planets/${world}/build`, { building, tileIndex });
+      c.send('POST', `/planets/${world}/build`,
+        { building, tileIndex, ...(building === 'smelter' ? { recipe: 'steel_l' } : {}) });
     /** Whole length of the works of a building, whatever the clock speed. */
     const length = async (buildingId: string) => Number((await pool.query(
       'SELECT total_ms FROM works WHERE building_id=$1', [buildingId])).rows[0].total_ms);
