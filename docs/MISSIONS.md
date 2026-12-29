@@ -28,9 +28,9 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/smelter-room-u/MISSION.md` | `smelter-room` (O1.59, septième salle : la fonderie, ses deux aciers et le brûlage) ; 3D et composition, donc Opus ; base 29727501 (ferme et mine comprises) | en cours |
 | `scripts/opencode-sandbox`, Qwen 3.6, gratuit (DeepSeek refusé à 18 h 50) | `.tmp/claude/ds-ship-reading-u/MISSION.md` | `ds-ship-reading` (O1.116, derniers défauts de lecture du panneau de vaisseau, de la revue de route et du recrutement) ; tâche bornée, base 0b8b026f | en cours |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/refinery-room-u/MISSION.md` | `refinery-room` (O1.59, huitième salle : la raffinerie, ses quatre cristaux et son établi) ; 3D et composition, donc Opus ; base e4526a8b (ferme et mine comprises) | en cours |
-| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-once-u/MISSION.md` | `gm-once` (O1.116, points 7 à 10 : informations écrites deux fois) ; retouches dictées ; base 3e1eb39a de repo2 | livrée, en retouche : portée radar et revue de la mine à corriger, point 11 ajouté |
+| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-once-u/MISSION.md` | `gm-once` (O1.116, points 7 à 10 : informations écrites deux fois) ; retouches dictées ; base 3e1eb39a de repo2 | livrée, retouchée, visites en cours avant publication |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/extractor-room-u/MISSION.md` | `extractor-room` (O1.59, neuvième salle : l’extracteur de cristaux) ; 3D et composition, donc Opus ; base 5f7542b4 | en cours |
-| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-sky-facts-u/MISSION.md` | `gm-sky-facts` (O1.59, faits de la station d’observation, du télescope, du champ de sondes et du chantier naval) ; lecture seule | en cours |
+| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit (surchargé à 19 h 53, DeepSeek refusé à 19 h 56) | `.tmp/claude/gm-civic-facts-u/MISSION.md` | `gm-civic-facts` (O1.59, relevé des faits du district diplomatique et du casino avant leurs intérieurs) ; lecture seule | en cours |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -348,6 +348,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 29/12 | `farm-room` (O1.59) | Opus 5.6 | forfait Claude | 150 min, coupures comprises | 0 $ | acceptée : aucune retouche d’image, un essai joué à corriger |
 | 29/12 | `gm-crew-words` (O1.116, points 5 et 6) | Gemini Flash Lite | OpenCode, gratuit | 12 min (dont pauses de quota) | 0 $ | retouchée : un mot français dans le texte anglais, trois contrôles d’un essai retirés puis remis |
 | 29/12 | `one-fact-ships` (O1.115) | Sonnet | forfait Claude | — | 0 $ | acceptée ; trois parcours périmés remis à jour à l’intégration |
+| 29/12 | `gm-sky-facts` (O1.59, station d’observation, télescope, plateforme de sondes, chantier naval) | Gemini Flash Lite | OpenCode, gratuit | 13 min | 0 $ | acceptée comme point de départ ; couleurs des modèles et effets de niveau sans source, à vérifier dans chaque mission de salle |
+| 29/12 | `gm-arms-facts` (O1.59, district militaire et fonderie d’armes) | Gemini Flash Lite | OpenCode, gratuit | 5 min | 0 $ | retouchée : recettes et pièces du modèle exactes sur l’échantillon relu, niveau requis des unités et fichiers de sons faux (CORRECTIONS.md) ; deux bâtiments à la fois lui conviennent |
 
 ## Preuves du coordinateur
 
