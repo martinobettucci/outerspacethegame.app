@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/MANUAL_PLAN.md §10.179 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
@@ -15,6 +16,7 @@ import {
   Armchair, Baby, BedDouble, ChevronsUp, Gauge, Scale, Cylinder, Waypoints, UsersRound, Warehouse, type LucideIcon,
   Wrench,
   Flame, Pickaxe, UtensilsCrossed,
+  Gem,
 } from 'lucide-react';
 import type { FreightDeck, ResourceId } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
@@ -46,7 +48,8 @@ const deskIcons: Record<Desk, LucideIcon> = { landing: Anchor, press: FileText, 
   seam: Pickaxe, well: Waypoints, winder: Gauge, flow: Gauge,
   control: Gauge, line: UtensilsCrossed, add: Plus,
   column: Waypoints, bench: Wrench,
-  furnace: Waypoints, burner: Flame };
+  furnace: Waypoints, burner: Flame,
+  spires: Gem, beams: Gauge };
 const placeIcons: Record<HomePlace, LucideIcon> = { homes: BedDouble, circle: UsersRound, children: Baby, seniors: Armchair };
 function SignIcon({ o }: { o: RoomObject }) {
   const Icon = o.kind === 'desk' ? deskIcons[o.desk]
@@ -173,7 +176,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   // Leave the full reach of each key below it and outside the camera.
   const inPlate = plan.key === 'depot' || plan.key === 'waterworks' || plan.key === 'residential'
     || plan.key === 'mine' || plan.key === 'farm'
-    || plan.key === 'refinery' || plan.key === 'smelter';
+    || plan.key === 'refinery' || plan.key === 'smelter'
+    || plan.key === 'crystal_extractor';
   const top = inPlate ? (plate.current?.offsetHeight ?? 52) + 32 : SIGN.top;
   const corner = room.folded && inPlate && keys.current
     ? { x: width - keys.current.offsetWidth, y: height - keys.current.offsetHeight } : undefined;

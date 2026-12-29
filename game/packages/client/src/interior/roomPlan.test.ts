@@ -40,7 +40,7 @@ function store(state: Partial<RoomState> = {}, stored = { s: 0, m: 0, l: 0 }, ov
 }
 
 describe('the way in', () => {
-  it('opens the standing port, warehouse, depot, water plant, homes, mine, farm, refinery and smelter, including during an upgrade', () => {
+  it('opens the standing port, warehouse, depot, water plant, homes, mine, farm, refinery, smelter and crystal extractor, including during an upgrade', () => {
     expect(hasInterior(site('spaceport'))).toBe(true);
     expect(hasInterior(site('warehouse', { status: 'constructing', upgradeTo: 3 }))).toBe(true);
     expect(hasInterior(site('warehouse', { status: 'constructing' }))).toBe(false);
@@ -60,6 +60,8 @@ describe('the way in', () => {
     expect(hasInterior(site('refinery', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
     expect(hasInterior(site('refinery', { status: 'constructing' }))).toBe(false);
     expect(hasInterior(site('fuelcell_plant'))).toBe(false);
+    expect(hasInterior(site('crystal_extractor', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
+    expect(hasInterior(site('crystal_extractor', { status: 'constructing' }))).toBe(false);
   });
 });
 

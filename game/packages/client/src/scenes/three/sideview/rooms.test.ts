@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
@@ -19,7 +20,7 @@ import type { ShipView } from '../../../api';
 import { roomPlan, type RoomKey, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 import { budget, rooms } from './rooms';
-import { sampleFarm, sampleHomes, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater } from './sampleRoom';
+import { sampleExtractor, sampleFarm, sampleHomes, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater } from './sampleRoom';
 
 const asked = new Set<string>();
 vi.mock('../decodedPicture', () => ({
@@ -42,6 +43,8 @@ function full(key: RoomKey, level: number) {
   if (key === 'residential') return sampleHomes(level, 'evening', { births: 9, patch: { condition: { hp: 50, maxHp: 100 } } });
   // Heavy water has one more machine, and a leak its barrier.
   if (key === 'waterworks') return sampleWater(level, 1, { recipe: 'heavy_water', patch: { condition: { hp: 50, maxHp: 100 } } });
+  // The rarest crystal, a full store, and a broken guard its barrier.
+  if (key === 'crystal_extractor') return sampleExtractor(level, 1, { crystal: 'crystal_nox', left: 1, stock: 900, patch: { condition: { hp: 50, maxHp: 100 } } });
   // The generic mine has every seam, twelve stores and its gas lines, and a broken prop its barrier.
   if (key === 'mine') return sampleMine(level, 1, { recipe: level > 2 ? 'generic_mine' : 'extract:uranium', left: 1, patch: { condition: { hp: 50, maxHp: 100 } } });
   // Three foods at once, each with its machine, and a leak its barrier.
