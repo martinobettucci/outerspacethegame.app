@@ -31,6 +31,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/training-words-u/MISSION.md` | `training-words` (O2.56, le panneau de formation montre une classe d’un jour) ; écran : gratuits fermés ou faibles en code | livrée à 00 h 50, fusionnée dans repo4 ; première classe jamais dite renouvellement ; essais et visites en cours |
 | `scripts/opencode-sandbox`, Gemini, gratuit | `.tmp/claude/ds-gate-facts-u/MISSION.md` | `ds-gate-facts` (O1.59, lecture : siège de faction et chantier de portes) ; refusée par DeepSeek à 0 h 18 | prête, après `gm-civic-facts`, Gemini rouvre à 9 h |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/hail-wait-u/MISSION.md` | `hail-wait` (O1.119, un appel en attente remplace son bouton ; O1.120, un petit monde dit qu’il n’a pas besoin de gouverneur) ; quatre écrans et le serveur : gratuits fermés ou faibles en code | en cours, départ le 30/12 à 0 h 55, 90 min prévues |
+| `scripts/opencode-sandbox`, Qwen 3.6, gratuit | `.tmp/claude/qw-sun-facts-u/MISSION.md` | `qw-sun-facts` (O1.59, lecture : champ solaire, éolienne, sol artificiel) ; 30 min prévues, 0 $, sans essai | lancée le 30/12 à 00 h 57 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
