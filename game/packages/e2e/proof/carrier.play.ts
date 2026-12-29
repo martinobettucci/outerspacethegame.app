@@ -169,7 +169,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await confirmSpend(page);
   const works = mobile.getByTestId('works-account');
   await expect(works).toHaveAttribute('data-state', 'waiting', { timeout: 15500 });
-  await expect(works).toContainText(/Waits for: .*light steel/i);
+  await expect(works).toContainText(/Starts at .* of light steel/i);
   await expect(mobile.getByTestId('work-toggle')).toBeEnabled();
   await shot('08-starved');
 

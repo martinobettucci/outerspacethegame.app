@@ -223,7 +223,7 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await button('Fabricate', desk).click();
   await confirmSpend(page);
   await expect(desk).toContainText('2 orders', { timeout: 15_000 });
-  await expect(desk.locator('[data-order="unit"]').getByTestId('works-account')).toContainText('Waits for', { timeout: 15_000 });
+  await expect(desk.locator('[data-order="unit"]').getByTestId('works-account')).toContainText(/Starts at .* of /, { timeout: 15_000 });
   await expect(desk.locator('[data-order="item"]').getByTestId('works-account')).toContainText('Waiting for the line');
   await wheelTo(desk.getByText('2 orders'));
   await shot('01-orders-await-stock');

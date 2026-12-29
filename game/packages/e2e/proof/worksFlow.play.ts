@@ -16,7 +16,7 @@ import { blockOf, openBlock } from '../tests/panelBlocks';
 const words = {
   en: {
     nav: 'Main', planets: 'Planets', unlock: 'Unlock', place: 'Place', raise: 'Level up → L2', price: 'Taken while it is built',
-    short: 'The store runs short in', rule: 'Nothing is paid now.', plate: 'Goods of the works', waits: 'Waits for: Silicon',
+    short: 'The store runs short in', rule: 'Nothing is paid now.', plate: 'Goods of the works', waits: 'Waits for: Silicon', restarts: /Restarts at .* of silicon/,
     abandon: 'Abandon the works', keep: 'Keep the works', back: 'What comes back', done: /^Works abandoned/, list: /^(Active works|Surface watch)$/,
     stats: 'Planet stats', takes: 'Still to take by the works', defense: 'Defense', reports: 'Reports', history: 'Report history',
     mail: /works stopped/, detail: 'Event detail', kind: 'Colony', waitsFor: 'waits for silicon.', level: 'telescope L1',
@@ -24,7 +24,7 @@ const words = {
   },
   fr: {
     nav: 'Navigation principale', planets: 'Planètes', unlock: 'Débloquer', place: 'Placer', raise: 'Améliorer → N2', price: 'Pris pendant les travaux',
-    short: 'Le stock manque dans', rule: 'Rien n’est payé maintenant.', plate: 'Matières des travaux', waits: 'Attend : Silicium',
+    short: 'Le stock manque dans', rule: 'Rien n’est payé maintenant.', plate: 'Matières des travaux', waits: 'Attend : Silicium', restarts: /Reprend à .* de silicium/,
     abandon: 'Abandonner les travaux', keep: 'Garder les travaux', back: 'Ce qui revient', done: /^Travaux abandonnés/, list: /^(Chantiers en cours|Veille de surface)$/,
     stats: 'Bilan planétaire', takes: 'Encore à prendre par les travaux', defense: 'Défense', reports: 'Rapports', history: 'Historique des rapports',
     mail: /travaux arrêtés/, detail: 'Détail de l’événement', kind: 'Colonie', waitsFor: 'silicium', level: 'télescope N1',
@@ -151,7 +151,7 @@ async function play(browser: Browser, info: TestInfo, view: (typeof VIEWS)[numbe
   // 3. The silicon runs out. The oldest work names what it waits for, everywhere.
   await press(PLOTS[0]);
   await expect(plate).toHaveAttribute('data-state', 'waiting', { timeout: 240_000 });
-  await expect(plate).toContainText(w.waits);
+  await expect(plate).toContainText(w.restarts);
   await shot('4-panel-waiting');
   await expect(list).toContainText(w.waits);
 

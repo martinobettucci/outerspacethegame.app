@@ -53,7 +53,7 @@ test('a level waits for its steel, is given up for half, then ends when the stee
   await confirmSpend(page);
   const plate = page.getByTestId('works-account');
   await expect(plate).toHaveAttribute('data-state', 'waiting', { timeout: 60_000 });
-  await expect(plate).toContainText('Waits for: Light steel');
+  await expect(plate).toContainText(/Starts at .* of light steel/);
   const waiting = (await depot()).works!;
   expect(waiting.waitingFor).toEqual(['steel_l']);
   expect(waiting.taken.steel_l).toBeCloseTo(quarter, 1);
