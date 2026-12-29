@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§6/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /**
@@ -12,6 +13,7 @@ import { aboard, button, key } from './channelSteps';
 import { wheelTo } from './wheelTo';
 import { openTab } from './shipTabs';
 import { confirmSpend } from './confirmUnlock';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 /** Which prepared career this database holds: commerce, combat or carrier. */
 const career = process.env.ATG_HELP_CAREER ?? 'commerce';
@@ -83,7 +85,10 @@ async function consultAll(page: Page, station: Locator, topics: HelpTopic[]) {
     .toEqual(topics);
   for (const topic of new Set(topics)) {
     const help = mark(station, topic).first();
-    if (!(await help.isVisible())) await station.locator('summary').first().click();
+    if (!(await help.isVisible())) {
+      const folded = station.locator('.panel-block:not([open])').filter({ has: page.locator('.ls-help-mark[data-help="' + topic + '"]') });
+      await folded.first().locator(':scope > summary').click();
+    }
     await wheelTo(help);
     await help.click();
     await reads(page, topic);
@@ -159,6 +164,7 @@ test('Read about a recipe change, start it and follow the stop', async ({ page }
   await choose(page, '11 — ', station);
   await shot('20-building');
   await consult(page, station, 'shift');
+  await openBlock(station, 'change');
   await wheelTo(mark(station, 'retool'));
   expect(await station.evaluate(collectClipping)).toEqual([]);
   await shot('21-retool-key');
@@ -173,9 +179,8 @@ test('Read about a recipe change, start it and follow the stop', async ({ page }
   await list.locator('.ls-recipe-option').nth(heavy ? 0 : 1).click();
   await confirmSpend(page);
   await expect(list).toHaveCount(0);
-  await expect(station).toContainText(say('Production is stopped until this timer ends.', 'La production est arrêtée jusqu’à la fin de ce minuteur.'));
-  // The line speaks of the timer, so the timer stays whole above it.
-  const timer = station.locator('.ls-operation-timer');
+  // The timer of the works says it all, and stays whole.
+  const timer = blockOf(station, 'works').locator('.ls-operation-timer');
   await expect(timer).toBeVisible();
   expect(await timer.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
   expect(await station.evaluate(collectClipping)).toEqual([]);
@@ -187,16 +192,16 @@ test('Read about a recipe change, start it and follow the stop', async ({ page }
   );
   await shot('24-stop-codex');
   await key(page, 'Escape');
-  await expect(station).not.toContainText(say('Production is stopped', 'La production est arrêtée'), { timeout: 90_000 });
+  await expect(blockOf(station, 'works')).toHaveCount(0, { timeout: 90_000 });
   await expect(button(station, say('Retool', 'Changer d’outillage'))).toBeVisible();
   await shot('25-running');
   await key(page, 'Escape');
   await expect(station).toHaveCount(0);
   const others: [string, string, HelpTopic[]][] = [
-    ['8 — ', 'workshop', ['service', 'shift', 'gear']],
-    ['7 — ', 'warehouse', ['interior', 'service', 'shift', 'warehouse', 'gear']],
-    ['6 — ', 'spaceport', ['interior', 'service', 'shift', 'gear', 'press']],
-    ['12 — ', 'market', ['service', 'shift', 'pairs', 'pairs']],
+    ['8 — ', 'workshop', ['shift', 'service', 'gear']],
+    ['7 — ', 'warehouse', ['interior', 'shift', 'service', 'warehouse', 'gear']],
+    ['6 — ', 'spaceport', ['interior', 'shift', 'service', 'gear', 'press']],
+    ['12 — ', 'market', ['shift', 'service', 'pairs', 'pairs']],
   ];
   for (const [tile, name, topics] of others) {
     await choose(page, tile, station);
@@ -214,6 +219,7 @@ test('Read about a recipe change, start it and follow the stop', async ({ page }
   await shot('27-host');
   // The port opens the chart on this world, where the probe rack stands.
   await choose(page, '6 — ', station);
+  await openBlock(station, 'landing');
   await button(station, say('Open orbital chart', 'Ouvrir la carte orbitale')).click();
   const rack = page.getByRole('region', exact(say('Survey operations', 'Opérations de reconnaissance')));
   await expect(rack).toBeVisible({ timeout: 20_000 });
@@ -248,12 +254,13 @@ test('Lay a keel, then consult the workshops of the new Crusader', async ({ page
   await page.getByTestId('planet-canvas').locator('canvas').waitFor();
   const station = page.getByRole('region', exact(say('Building settings', 'Réglages du bâtiment')));
   await choose(page, say('\\d+ — shipyard', '\\d+ — chantier naval'), station);
-  const yard = page.getByRole('region', exact(say('Shipyard — lay a keel', 'Chantier naval — pose de quille')));
+  const yard = blockOf(station, 'hulls');
   await expect(yard).toBeVisible();
   await shot('40-yard');
-  await consultAll(page, station, ['service', 'shift', 'hull', 'retool', 'gear']);
+  await consultAll(page, station, ['shift', 'service', 'hull', 'gear', 'retool']);
   expect(await station.evaluate(collectClipping)).toEqual([]);
   await shot('41-yard-tooling');
+  await openBlock(station, 'hulls');
   for (const [field, value] of [[say('Category', 'Catégorie'), 'combat'], [say('Size', 'Taille'), 'l']] as const) {
     const select = yard.getByLabel(field, { exact: true });
     await select.click();

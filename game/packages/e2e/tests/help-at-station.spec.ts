@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§6/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§6/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /**
@@ -12,6 +13,7 @@ import { collectClipping } from './clipping.js';
 import { codex, expectRound, helpMark, readsPart, visit } from './helpMark.js';
 import { openTab } from '../proof/shipTabs.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { blockOf, openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -49,8 +51,9 @@ test('production: every ? opens its part, before and during the stop', async ({ 
   await board.openPanel(board.tilePx(0), /mine · L1/);
   const { panel } = board;
   const mark = (name: string, root: Page | Locator = panel) => helpMark(root, name);
-  await expect(panel.getByRole('button', { name: 'Retool', exact: true })).toBeVisible();
   await visit(page, mark('Staff and output'), 'Staff and output');
+  await openBlock(panel, 'change');
+  await expect(panel.getByRole('button', { name: 'Retool', exact: true })).toBeVisible();
   await mark('Change what a building makes').scrollIntoViewIfNeeded();
   await shot(page, 'help-01-production');
   await visit(page, mark('Change what a building makes'), 'Change what a building makes');
@@ -65,7 +68,7 @@ test('production: every ? opens its part, before and during the stop', async ({ 
   await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('production paused until the timer ends');
   await board.openPanel(board.tilePx(0), /mine · L1/);
-  await expect(panel.getByText('Production is stopped until this timer ends.')).toBeVisible();
+  await expect(blockOf(panel, 'works').getByRole('timer')).toBeVisible();
   await mark('Change what a building makes').click();
   await readsPart(page, 'Change what a building makes');
   await expect(codex(page).getByText(`normally takes ${RETOOL_HOURS} game hours`)).toBeVisible();

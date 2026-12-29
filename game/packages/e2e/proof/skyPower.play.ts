@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
@@ -17,6 +18,7 @@ import { generatorVisit } from '../../client/studies/yard/generatorTargets';
 import { button, shot } from './channelSteps';
 import { sectionPictures, selectPart } from './sectionPictures';
 import { LANGUAGES, VIEWS } from './views';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 const worlds = [[10, 1], [90, 2], [50, 3], [25, 0]] as const;
 const value = (text: string) => Number(text.trim().replace(',', '.'));
@@ -161,7 +163,7 @@ for (const [view, options] of VIEWS) test.describe(view + ' power', () => {
         const name = term(lang, key) + ' ' + levelMark(lang, level);
         const tile = new RegExp('^' + (fr ? 'Case' : 'Tile') + ' \\d+ — ' + name, 'i');
         await page.getByRole('button', { name: tile }).press('Enter');
-        const machine = site.locator('[data-generator="' + key + '"]');
+        const machine = blockOf(site, 'power').filter({ has: page.locator('[data-generator="' + key + '"]') });
         const rows = machine.locator('tr[data-output]');
         await expect(rows).toHaveCount(level === 3 ? 1 : 2);
         const current = rows.first().locator('td');
@@ -169,7 +171,7 @@ for (const [view, options] of VIEWS) test.describe(view + ' power', () => {
         if (level < 3) expect(await read(rows.last().locator('td'), level + 1)).toBeGreaterThan(average);
         if (key === 'solar_field')
           await expect(machine).toContainText(percent === 10 ? /40\s*%/ : /100\s*%/);
-        await expect(site.locator('.service-shift')).toHaveCount(0);
+        await expect(blockOf(site, 'shift')).toHaveCount(0);
         const manual = machine.getByRole('button', { name: /^Codex/ });
         await manual.press('Tab');
         await expect(machine.getByRole('button', { name: fr ? 'Arrêter' : 'Stop', exact: true })).toBeFocused();
@@ -235,7 +237,7 @@ for (const [view, options] of VIEWS) test.describe(view + ' power', () => {
         await expect(machine.getByRole('status')).toHaveCount(0);
         await read(current, level);
         if (level < 3) {
-          await press(site.locator('.ls-building-actions .ls-button--violet'));
+          await press((await openBlock(site, 'change', press)).locator('[data-room-desk=level]'));
           await quote(key, level === 1 ? 2 : 3);
           await expect(machine).toBeVisible();
         }

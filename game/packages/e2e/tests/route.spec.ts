@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Markets” and “Cells-star routing”; docs/GAME_BOOK.md §13; docs/DESIGN_GUIDE.md §11.2. */
@@ -14,6 +15,7 @@ import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -69,6 +71,7 @@ test('route ore→water via cells (double frais) + nudge triade', async ({
     )
     .toBe('active');
   await board.openPanel(board.tilePx(0), /market · L1/);
+  await openBlock(board.panel, 'change');
   await board.panel.getByRole('button', { name: 'Level up → L2' }).click();
   await confirmSpend(page);
   await expect
@@ -88,22 +91,22 @@ test('route ore→water via cells (double frais) + nudge triade', async ({
 
   // Étoile-cellules : ore/cells puis cells/water — jamais d'ore/water.
   await board.openPanel(board.tilePx(0), /market · L2/);
-  const amm = board.panel.getByRole('region', { name: 'AMM pool (L2+)' });
+  const amm = await openBlock(board.panel, 'pool');
   await expect(amm.getByTestId('triad-nudge')).toBeVisible();
   for (const [x, y, dx, dy] of [
     ['ore', 'fuel_cells', '60', '40'],
     ['fuel_cells', 'water', '40', '40'],
   ] as const) {
-    await amm.getByLabel('Leg X').selectOption(x);
-    await amm.getByLabel('Leg Y').selectOption(y);
-    await amm.getByLabel('Deposit X (T)').fill(dx);
-    await amm.getByLabel('Deposit Y (T)').fill(dy);
+    await amm.getByLabel('First good').selectOption(x);
+    await amm.getByLabel('Second good').selectOption(y);
+    await amm.getByLabel('First deposit (T)').fill(dx);
+    await amm.getByLabel('Second deposit (T)').fill(dy);
     await amm.getByRole('button', { name: 'Seed pool' }).click();
     await confirmSpend(page);
     await expect(page.getByRole('status')).toContainText('Pool seeded');
     await expect(
       amm.getByTestId('amm-pool-line').filter({
-        hasText: `${term('en', x)} ⇄ ${term('en', y)}`,
+        hasText: new RegExp(`${term('en', x)}.*${term('en', y)}`, 'i'),
       }),
     ).toBeVisible();
   }
@@ -163,16 +166,15 @@ test('route ore→water via cells (double frais) + nudge triade', async ({
     .first()
     .click();
   await board.openPanel(board.tilePx(0), /market · L2/);
-  const cellsWater = amm
-    .locator('.ls-queue-item')
-    .filter({ hasText: 'fuel cells ⇄ water' });
-  await cellsWater.getByLabel('Withdraw (%)').fill('100');
+  await openBlock(board.panel, 'pool');
+  const cellsWater = amm.locator('.panel-pool').filter({ hasText: /fuel cells.*water/i });
+  await cellsWater.getByLabel('Share to withdraw (%)').fill('100');
   await cellsWater.getByRole('button', { name: 'Withdraw' }).click();
   await expect(page.getByRole('status')).toContainText('liquidity updated');
-  await amm.getByLabel('Leg X').selectOption('food_1');
-  await amm.getByLabel('Leg Y').selectOption('fuel_cells');
-  await amm.getByLabel('Deposit X (T)').fill('20');
-  await amm.getByLabel('Deposit Y (T)').fill('20');
+  await amm.getByLabel('First good').selectOption('food_1');
+  await amm.getByLabel('Second good').selectOption('fuel_cells');
+  await amm.getByLabel('First deposit (T)').fill('20');
+  await amm.getByLabel('Second deposit (T)').fill('20');
   await amm.getByRole('button', { name: 'Seed pool' }).click();
   await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Pool seeded');

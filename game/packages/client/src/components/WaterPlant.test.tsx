@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -85,25 +86,25 @@ describe.each(['en', 'fr'] as const)('Water plant controls in %s', lang => {
 
   it.each([[1, 20, 0], [3600, 0, 20]])('at ×%d sends only the chosen crew from %d to %d on Apply', async (scale, crew, next) => {
     const page = await open(crew, scale);
-    const sliders = page.all('.production-tuning input[type="range"]');
+    const sliders = page.all('[data-block=make] input[type="range"]');
     expect(sliders.length).toBe(2);
     const [hands, rate] = sliders;
     expect(hands!.getAttribute('aria-label')).toContain(fr ? 'Équipe' : 'Crew');
     expect(hands!.getAttribute('max')).toBe('30');
     expect(hands!.value).toBe(String(crew));
     const words = noTeam[lang];
-    const reason = () => page.all('.ls-limiting-line')[0]!.textContent;
+    const reason = () => page.all('.ls-limiting-line')[0]?.textContent ?? '';
     const draft = () => page.all('.shift-forecast')[0]!.textContent;
-    const curve = () => page.all('.production-tuning .ls-efficiency__readout')[0]!.textContent;
-    expect(reason()!.includes(words.stop)).toBe(crew === 0);
+    const curve = () => page.all('.ls-efficiency__readout')[0]!.textContent;
+    expect(reason().includes(words.stop)).toBe(crew === 0);
     // The reason at the top of the panel says it alone, until a draft empties the crew.
     expect(draft()).not.toContain(words.stop);
-    expect(curve()!.includes('E = 0')).toBe(crew === 0);
+    expect(curve()!.match(/(Output|Rendement) ?0/) !== null).toBe(crew === 0);
     await page.type(hands!, String(next));
     // The preview moves with the slider. The confirmed setting does not move before Apply.
-    expect(reason()!.includes(words.stop)).toBe(crew === 0);
+    expect(reason().includes(words.stop)).toBe(crew === 0);
     expect(draft()!.includes(words.stop)).toBe(next === 0);
-    expect(curve()!.includes('E = 0')).toBe(next === 0);
+    expect(curve()!.match(/(Output|Rendement) ?0/) !== null).toBe(next === 0);
     const rows = page.all('.shift-forecast tbody tr');
     expect(rows.length).toBe(3);
     for (const row of rows) {
@@ -114,7 +115,7 @@ describe.each(['en', 'fr'] as const)('Water plant controls in %s', lang => {
     expect(box.value).toBe(String(next));
     expect(rate!.value).toBe('100');
     expect(apply).not.toHaveBeenCalled();
-    await page.press(page.all('.production-tuning button[data-preview="true"]')[0]!);
+    await page.press(page.all('button[data-preview="true"]')[0]!);
     expect(apply).toHaveBeenCalledWith({ workforce: next });
     await page.type(box, '12');
     expect(hands!.value).toBe('12');

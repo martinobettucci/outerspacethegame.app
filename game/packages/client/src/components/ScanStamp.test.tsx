@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/DESIGN_SYSTEM_APP.md §14.102 | docs/MANUAL_PLAN.md §10.85 */
 /** @verifies docs/BACKLOG.md#O2-42 | docs/DESIGN_SYSTEM_APP.md §14.102 | docs/MANUAL_PLAN.md §10.85 */
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -17,7 +18,9 @@ describe('the note above a deep scan picture', () => {
     expect(text).toContain(`dateTime="${takenAt}"`);
     expect(text).toContain('30 Jul 2026');
     expect(text).toContain('UTC');
-    expect(text).toMatch(/Age: \d[^<]* in game/);
+    // At the pace of the clock on the wall, the age reads once.
+    expect(text).toMatch(/Age: \d[^<]*/);
+    expect(text).not.toMatch(/in game|real time/);
     expect(text).toContain('From here on: as it was then');
   });
   it('says when the whole reading is old', () => {

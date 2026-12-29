@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @verifies docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 import type { ReactNode } from 'react';
@@ -63,7 +64,7 @@ describe('the appointment in the channel', () => {
     expect(accept).toContain('101,5');
   });
   it('gives both clocks and keeps shortage, waiting and the effect on the world visible', () => {
-    const review = <><Terms terms={terms} scale={1} /><PassageReview review={bill} roster={roster} scale={1} limit={1} /></>;
+    const review = <><Terms terms={terms} scale={4} /><PassageReview review={bill} roster={roster} scale={4} limit={1} /></>;
     const fr = show('fr', review), en = show('en', review);
     for (const word of ['Faro', 'Orion', '16,4', 'carburant', 'vivres', 'attend', 'longue portée', 'aide', 'en jeu', 'temps réel', 'UTC'])
       expect(fr).toContain(word);

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Stargates”; docs/GAME_BOOK.md §6; docs/DESIGN_GUIDE.md §9.3–§9.4. */
@@ -20,6 +21,7 @@ import {
 } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -118,8 +120,7 @@ test('consentement 50/50 : proposer, accepter, traverser co-payeur', async ({
     .click();
   const board2 = await boardHelpers(page, alicePlanet);
   await board2.openPanel(board2.tilePx(0), /stargate yard · L1/);
-  const gateSection = board2.panel.getByRole('region', { name: 'Stargates' });
-  await expect(gateSection).toBeVisible();
+  const gateSection = await openBlock(board2.panel, 'gates');
   await expect(async () => {
     const select = gateSection.getByLabel(
       'Propose to a foreign world (50/50 split)',

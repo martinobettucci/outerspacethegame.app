@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
@@ -9,6 +10,7 @@ import { siteName } from '../i18n/genericMine';
 import { textFor } from '../i18n/language';
 import { teamAdvice } from '../i18n/noTeam';
 import type { Language } from '../i18n/terms';
+import { unfold } from './panel/unfold';
 import { reservedPosts } from './shiftScope';
 
 type Supplies = Pick<PlanetDetail, 'buildings'> &
@@ -44,8 +46,10 @@ export function teamAlerts(world: Supplies) {
 
 export function focusCrew(container: Element | null) {
   const field = container?.querySelector<HTMLInputElement>('.production-workforce input');
-  field?.focus({ preventScroll: true });
-  field?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+  if (!field) return;
+  unfold(field);
+  field.focus({ preventScroll: true });
+  field.scrollIntoView?.({ block: 'center', inline: 'nearest' });
 }
 
 export function TeamAlert({ b, good, alarm, free, code, lang, locate }: {

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
@@ -26,6 +27,7 @@ import { foundingGovernors, peopleCounts, peoplesByNumber, settlerLosses, settle
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 import { partyTotal } from '../proof/statsTabs.js';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -128,6 +130,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
 
   // Workshop → L2 (le terraform core exige un atelier de niveau 2).
   await openPanel(TILE.c, /workshop · L1/);
+  await openBlock(panel, 'change');
   await panel.getByRole('button', { name: /Level up/ }).click();
   await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Level-up construction started.');
@@ -152,7 +155,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
 
   // 4. Coque Civil M au chantier.
   await openPanel(TILE.b, /shipyard · L1/);
-  const yard = panel.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const yard = await openBlock(panel, 'hulls');
   await yard.getByLabel('Category').selectOption('civil');
   await yard.getByLabel('Size').selectOption('m');
   const arkName = `Ark ${runId}`;

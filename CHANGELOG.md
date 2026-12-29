@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 
@@ -49,6 +50,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Tous les bâtiments ont maintenant le même panneau : une ligne par sujet, avec son chiffre, qui s’ouvre d’un appui et passe à l’ambre quand elle a besoin de vous. L’équipe et la production restent ouvertes, le reste est replié, fabrication d’équipement comprise. Chaque information n’y figure qu’une fois (O1.110).
 
 - Ce que donne un bâtiment se lit maintenant dans un petit tableau, niveau par niveau, avec au plus une phrase pour sa limite. Les notes abrégées ont disparu (O1.106).
 

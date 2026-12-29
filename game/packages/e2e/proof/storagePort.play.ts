@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/DESIGN_SYSTEM_APP.md §14.108 | docs/MANUAL_PLAN.md §10.92 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/DESIGN_SYSTEM_APP.md §14.108 | docs/MANUAL_PLAN.md §10.92 */
 /** Storage and its way out, from the home page, with mouse and keyboard.
@@ -9,6 +10,7 @@ import { openTab } from './shipTabs';
 import { tabTo } from './tabTo';
 import { wheelTo } from './wheelTo';
 import { confirmSpend } from './confirmUnlock';
+import { openBlock } from '../tests/panelBlocks';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const desk = { width: 1440, height: 900 };
@@ -144,6 +146,7 @@ test('a stored hauler comes out although its world has lost its only port', asyn
   await tabTo(port);
   await page.keyboard.press('Enter');
   const site = page.getByRole('region', { name: 'Building settings' });
+  await openBlock(site, 'change');
   await wheelTo(site.getByRole('button', { name: 'Demolish', exact: true }));
   await site.getByRole('button', { name: 'Demolish', exact: true }).click();
   await confirmSpend(page);

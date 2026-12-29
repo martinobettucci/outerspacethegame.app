@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Card hand UI”/“Card hand v2”; docs/GAME_BOOK.md §17/§18; docs/DESIGN_SYSTEM_APP.md §5. */
 /**
@@ -106,8 +107,7 @@ test('AO + telescope : tranche accessible, pose sur tuile et plafond d’un seul
   };
   const telescope = detail.buildings.find((b) => b.key === 'telescope');
   expect(telescope?.tileIndex).toBe(0);
-  await board.openPanel(tile0, /^telescope$/i);
-  await expect(board.panel).toContainText('Surface unit / telescope');
+  await board.openPanel(tile0, /^telescope · L1$/i);
   await shot(page, 'ao-02-telescope-on-tile-panel');
 
   // CŒUR DE LA RÉGRESSION : un seul par planète atteint, la carte ne disparaît PAS.

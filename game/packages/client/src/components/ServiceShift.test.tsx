@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-26 | docs/BACKLOG.md#O5-43 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §§14.153, 14.191 */
 /** @verifies docs/BACKLOG.md#O5-26 | docs/BACKLOG.md#O5-43 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §§10.132, 10.169 */
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -12,8 +13,8 @@ const read = (props: Partial<React.ComponentProps<typeof ServiceShift>>, lang: '
   </LanguageScope>).replace(/\u00a0|\u202f/g, ' ');
 
 describe('what extra people do on the staff setting of a service (O5.26)', () => {
-  it.each([['en', 'Past the mark, more people add nothing.', '3k add nothing here. Use them elsewhere.', 'Best crew'],
-    ['fr', 'Au-delà du repère, personne de plus n’apporte rien.', '3k n’apportent rien ici. Affectez-les ailleurs.',
+  it.each([['en', 'People past the mark add nothing.', '3k add nothing here.', 'Best crew'],
+    ['fr', 'Au-delà du repère, le personnel n’apporte rien.', '3k n’apportent rien ici.',
       'Meilleure équipe']] as const)(
     'marks the recommended staff and counts the idle hands · %s', (lang, rule, idle, key) => {
       const shown = read({ value: 10, rule: 'capped' }, lang);
@@ -26,7 +27,7 @@ describe('what extra people do on the staff setting of a service (O5.26)', () =>
 
   it('does not count idle hands while some of the crew sleep or another building shares the service', () => {
     const shown = read({ value: 10, rule: 'capped', pooled: true });
-    expect(shown).toContain('Past the mark, more people add nothing.');
+    expect(shown).toContain('People past the mark add nothing.');
     expect(shown).not.toContain('add nothing here');
   });
 
@@ -43,9 +44,9 @@ describe('what extra people do on the staff setting of a service (O5.26)', () =>
     expect(shown).not.toContain('add nothing');
   });
 
-  it('sends the hands of a house with no delay elsewhere, with no mark', () => {
+  it('says that a crew changes nothing in a house without a service, with no mark', () => {
     const shown = read({ value: 3, rule: 'free' });
-    expect(shown).toContain('These people are more useful elsewhere.');
+    expect(shown).toContain('A crew changes nothing here.');
     expect(shown).not.toContain('Best crew');
     expect(shown).not.toContain('hw-mark');
   });

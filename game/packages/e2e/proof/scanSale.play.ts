@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md §O3.6 | docs/DIPLOMACY.md §3 | docs/GAME_BOOK.md §11 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md §O3.6 | docs/DIPLOMACY.md §3 | docs/GAME_BOOK.md §11 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** Career: prepareCareer.ts commerce, with TIME_SCALE=1440. The visitor is
@@ -9,6 +10,7 @@ import {
 } from './courtSteps';
 import { openTab } from './shipTabs';
 import { confirmSpend } from './confirmUnlock';
+import { openBlock } from '../tests/panelBlocks';
 
 test.use({ viewport: screen });
 const PRICE = 1.25;
@@ -95,6 +97,7 @@ test('Buy a dated scan from the hold and reopen the same copy later', async ({ p
       const tile = (await site.boundingBox())!;
       await host.mouse.click(tile.x + tile.width / 2, tile.y + tile.height / 2);
       const station = host.getByRole('region', { name: 'Building settings' });
+      await openBlock(station, 'change');
       await button(station, 'Level up → L2').click();
       await confirmSpend(host);
       await expect(button(host, /^Tile \d+ — mine L2/i)).toHaveCount(2, { timeout: 120_000 });

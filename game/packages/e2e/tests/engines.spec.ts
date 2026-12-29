@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W2; docs/BACKLOG.md §P3 “Sondes L3 & multi-carburant”; docs/DESIGN_GUIDE.md §8.1–§8.3. */
@@ -12,6 +13,7 @@
 import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -74,14 +76,15 @@ test('moteurs typés : outillage natal, retool moteur, quille au nouveau type', 
 
   // 2. Outillage par défaut affiché : étoile natale.
   await board.openPanel(board.tilePx(0), /shipyard · L1/);
-  const yard = board.panel.getByRole('region', { name: 'Shipyard — lay a keel' });
-  await expect(yard.getByText('natal star (default)')).toBeVisible();
+  await openBlock(board.panel, 'hulls');
+  await expect(board.panel.locator('tr[aria-current=true]')).toContainText('fitted by this yard');
+  const refit = await openBlock(board.panel, 'change');
   await shot(page, 'eng-01-natal-tooling');
 
   // 3. Retool moteur vers un AUTRE type : standard (Scientific), le
   //    chantier passe en retooling puis s'éveille outillé engine_<other>.
-  await yard.getByLabel('Retool engines').selectOption(other);
-  await yard.getByRole('button', { name: 'Retool engines' }).click();
+  await refit.getByLabel('Engine fitted here').selectOption(other);
+  await refit.getByRole('button', { name: 'Retool' }).click();
   await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Yard retooling');
   await expect
@@ -113,7 +116,9 @@ test('moteurs typés : outillage natal, retool moteur, quille au nouveau type', 
 
   // 4. Quille : la coque naît au moteur de l'outillage.
   await board.openPanel(board.tilePx(0), /shipyard · L1/);
-  await expect(yard.getByText(/Engine tooling/)).toContainText(other);
+  await openBlock(board.panel, 'change');
+  await expect(refit.getByLabel('Engine fitted here')).toHaveValue(other);
+  const yard = await openBlock(board.panel, 'hulls');
   await yard.getByLabel('Category').selectOption('cargo');
   await yard.getByLabel('Size').selectOption('s');
   const shipName = `Typed ${runId}`;
@@ -160,13 +165,13 @@ test('an all-Industrialist yard changes its engines at once and says so', async 
   };
   await expect.poll(async () => (await site())?.status, { timeout: 90_000 }).toBe('active');
   await board.openPanel(board.tilePx(0), /shipyard · L1/);
-  const yard = board.panel.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const refit = await openBlock(board.panel, 'change');
   // The home star gives the yard its first engine. The change takes the two others.
-  const natal = await yard.getByLabel('Retool engines').inputValue();
+  const natal = await refit.getByLabel('Engine fitted here').inputValue();
   const [first, second] = ['cold', 'hot', 'gas'].filter((engine) => engine !== natal);
   for (const [engine, notice] of [[first!, 'instant retool'], [second!, 'Yard retooling']] as const) {
-    await yard.getByLabel('Retool engines').selectOption(engine);
-    await yard.getByRole('button', { name: 'Retool engines' }).click();
+    await refit.getByLabel('Engine fitted here').selectOption(engine);
+    await refit.getByRole('button', { name: 'Retool' }).click();
     await confirmSpend(page);
     await expect(page.getByRole('status')).toContainText(notice);
     expect((await site())?.recipe).toBe(`engine_${engine}`);

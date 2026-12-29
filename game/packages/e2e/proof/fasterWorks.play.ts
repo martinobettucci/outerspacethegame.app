@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -11,6 +12,7 @@ import { aboard, button } from './channelSteps';
 import { studio } from './studio';
 import { LANGUAGES, VIEWS, wheelIn, type Lang } from './views';
 import { wheelTo } from './wheelTo';
+import { openBlock } from '../tests/panelBlocks';
 
 const expect = check.configure({ timeout: 25_000 });
 type Press = (target: Locator) => Promise<void>;
@@ -72,7 +74,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
     const dial = panel.getByTestId('work-crew'), toggle = panel.getByTestId('work-toggle');
     const rows = active(page), review = page.getByTestId('spend-review'), glass = review.locator('.unlock-body');
     const close = async () => {
-      await press(button(panel, say('Cancel', 'Annuler')));
+      await press(button(panel, say('Close', 'Fermer')));
       await expect(panel).toHaveCount(0);
     };
     const stop = say('Suspend works', 'Suspendre les travaux'), resume = say('Resume works', 'Reprendre les travaux');
@@ -128,21 +130,18 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await wheelTo(dial);
       await tapRange(dial, 0.75);
       await expect(dial).not.toHaveValue('6');
-      const drafted = await dial.inputValue();
-      await expect(account).toContainText('6k');
       await fits(panel);
       await shot('01-crew-draft');
       const apply = button(panel, say('Change the crew', 'Changer l’équipe'));
       await wheelTo(apply);
       await press(apply);
-      await expect(account).toContainText(drafted + 'k');
+      await expect(apply).toBeDisabled();
       await wheelTo(dial);
       await reach(page, dial);
       await page.keyboard.press('Home');
       await expect(dial).toHaveValue('0');
       await press(button(panel, say('Call the workers back', 'Rappeler les ouvriers')));
       await expect(apply).toBeDisabled();
-      await expect(account).not.toContainText(drafted + 'k');
       await wheelTo(toggle);
       await press(toggle);
       await expect(toggle).toHaveAccessibleName(resume);
@@ -226,6 +225,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
         .and(button(page, /warehouse L1|entrepôt N1/i));
       await reach(page, warehouse);
       await page.keyboard.press('Enter');
+      await openBlock(panel, 'change', press);
       const raise = button(panel, /^(Level up → L2|Améliorer → N2)$/);
       await wheelTo(raise);
       await press(raise);
@@ -252,7 +252,6 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await press(warehouseRow.locator('[data-work-site]'));
       await expect(account).toHaveAttribute('data-state', 'running');
       await expect(dial).toHaveValue(String(WORK_CREWS[1]));
-      await expect(account).toContainText(say(crew + ' adults on site.', crew + ' adultes sur place.'));
       await wheelTo(account.locator('.works-account__state'));
       await shot('09-level-resumed');
       // Call them back so that the next order finds enough free adults.
@@ -260,7 +259,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await reach(page, dial);
       await page.keyboard.press('Home');
       await press(button(panel, say('Call the workers back', 'Rappeler les ouvriers')));
-      await expect(account).not.toContainText(crew);
+      await expect(apply).toBeDisabled();
       await close();
 
       // Place another depot on an empty plot. The slider remains a draft until the signed order.

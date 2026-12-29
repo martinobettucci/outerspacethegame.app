@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
 /** @verifies docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
 /**
@@ -11,6 +12,7 @@ import { LANGUAGES, VIEWS, type Lang } from './views';
 import { wheelTo } from './wheelTo';
 import { openTab } from './shipTabs';
 import { confirmSpend } from './confirmUnlock';
+import { openBlock } from '../tests/panelBlocks';
 
 // The workstation is shared: a loaded machine draws the chart slowly.
 const expect = expected.configure({ timeout: 30_000 });
@@ -119,7 +121,7 @@ test('a flying colony leaves with its orbit', async ({ browser }, info) => {
   await expect(yardKey).toBeAttached();
   for (let i = 0; i < 95 && !(await yardKey.and(page.locator(':focus')).count()); i++) await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
-  const yard = page.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const yard = await openBlock(page, 'hulls');
   for (const [field, value] of [['Category', 'combat'], ['Size', 'l']] as const) {
     const select = yard.getByLabel(field, { exact: true });
     await select.click();

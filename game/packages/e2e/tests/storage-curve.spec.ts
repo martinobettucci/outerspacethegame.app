@@ -1,9 +1,11 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @verifies docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 import { expect, test, type Locator } from '@playwright/test';
 import { storageBrake, STORAGE_EDGE_FRACTIONS, type StorageReading } from '@atg/shared';
 import { pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { confirmSpend } from '../proof/confirmUnlock.js';
+import { openBlock } from './panelBlocks';
 
 interface World extends StorageReading {
   tech: { unlocked: string[] };
@@ -63,12 +65,13 @@ test('the depot, market and ledger follow the same live storage brake', async ({
 
   const panel = page.getByRole('region', { name: 'Building settings' });
   await page.getByRole('button', { name: /^Tile 2 — market L2/i }).press('Enter');
+  await openBlock(panel, 'storage');
   await expect(curve(panel)).toContainText(/Market pools 0\s*T/);
-  const amm = panel.getByRole('region', { name: 'AMM pool (L2+)' });
-  await amm.getByLabel('Leg X').selectOption('ore');
-  await amm.getByLabel('Leg Y').selectOption('water');
-  await amm.getByLabel('Deposit X (T)').fill('60');
-  await amm.getByLabel('Deposit Y (T)').fill('30');
+  const amm = await openBlock(panel, 'pool');
+  await amm.getByLabel('First good').selectOption('ore');
+  await amm.getByLabel('Second good').selectOption('water');
+  await amm.getByLabel('First deposit (T)').fill('60');
+  await amm.getByLabel('Second deposit (T)').fill('30');
   await amm.getByRole('button', { name: 'Seed pool' }).click();
   await confirmSpend(page);
   await expect(curve(panel)).toContainText(/Market pools 90\s*T/);
@@ -77,6 +80,7 @@ test('the depot, market and ledger follow the same live storage brake', async ({
   await shot(page, 'storage-market');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: /^Tile 1 — depot L1/i }).press('Enter');
+  await openBlock(panel, 'storage');
   await expect(curve(panel)).toHaveAccessibleDescription(/Market pools 90\s*tonnes, included in the total/);
   await expect(curve(panel)).toHaveAttribute('data-state', 'braking');
   await shot(page, 'storage-depot');

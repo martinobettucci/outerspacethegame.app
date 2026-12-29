@@ -1,9 +1,11 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 /** @verifies docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { confirmSpend } from './confirmUnlock';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -146,17 +148,17 @@ test('Invest materials, earn a permanent grade and preserve it on reconnection',
     await button('Inspect terraformer constructing').click();
     await shot('08-site');
   }
+  await openBlock(page, 'climate');
   await expect(button('Review cycle', control)).toBeVisible({ timeout: 35500 });
   await expect(control).toContainText('20,400k → 26,400k');
   await shot('09-machine');
   // A work lasts 24 game hours divided by the service of the machine (DESIGN_GUIDE
   // §3.4.1): the captain gives it the recommended crew before the cycle.
-  const shift = page.locator('.ls-building-panel details.service-shift');
-  await shift.locator('summary').click();
-  await button(/^(Best crew|Fit)/, shift).click();
+  const shift = blockOf(page, 'shift');
+  await button(/^(Best crew|Take everyone)/, shift).click();
   // Nothing to apply when the machine already holds every free adult: the
   // announced time below is then longer.
-  const apply = button('Apply shift', shift);
+  const apply = button('Apply', shift);
   if (await apply.isEnabled()) await apply.click();
   await expect(apply).toBeDisabled();
   await shot('09b-crew');

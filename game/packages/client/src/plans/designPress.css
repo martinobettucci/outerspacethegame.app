@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.112 */
 /* @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /* DesignPress: every selector lives under the .design-press block. */
@@ -61,22 +62,8 @@ font-size: 0.8125rem;
 }
 
 .design-press__select {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 8px;
-  font: inherit;
   font-size: 1rem; /* Keeps iOS from zooming on focus. */
   text-overflow: ellipsis;
-  color: #b9ffef;
-  background-color: #07121d;
-  border: 0;
-  border-radius: 3px;
-  box-shadow: var(--well);
-}
-
-.design-press__select:disabled {
-  color: #8fa9b0;
 }
 
 /* Scanner and building preview: the 86px content box excludes the bezel. */
@@ -196,55 +183,8 @@ font-size: 0.8125rem;
   padding-bottom: 3px;
 }
 
-.design-press__actions > .design-press__button--primary {
+.design-press__actions > .ls-button {
   flex: 1 1 130px;
-}
-
-.design-press__actions > .design-press__button {
-  flex-grow: 1;
-}
-
-/* Physical keys */
-
-.design-press__button {
-  min-height: 44px;
-  padding: 8px 12px;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 600;
-  touch-action: manipulation;
-  transition:
-    transform 80ms ease-out,
-    box-shadow 80ms ease-out,
-    filter 120ms ease-out;
-  border: 0;
-  border-radius: 4px;
-  background: var(--cap);
-  box-shadow: var(--raised);
-  color: #dbe8ee;
-}
-
-.design-press__button--primary {
-  background: linear-gradient(#ffe69e, #ffb64f);
-  box-shadow: var(--raised);
-  color: #16150f;
-}
-
-.design-press__button:not([aria-disabled='true']):active {
-  transform: translateY(2px);
-  box-shadow: var(--well);
-}
-
-.design-press__button[aria-disabled='true'] {
-cursor: not-allowed;
-  background: #22323d;
-  color: #b9cfd4;
-}
-
-@media (hover: hover) {
-  .design-press__button:not([aria-disabled='true']):hover {
-    filter: brightness(1.08);
-  }
 }
 
 .design-press :is(button, select, [tabindex='-1']):focus-visible {
@@ -252,23 +192,7 @@ cursor: not-allowed;
   outline-offset: 2px;
 }
 
-/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
-:where(:root[data-motion='reduce']) {
-  .design-press__button {
-    transition: none;
-  }
-
-  .design-press__button:not([aria-disabled='true']):active {
-    transform: none;
-  }
-}
-
 @media (forced-colors: active) {
-  .design-press__button[aria-disabled='true'] {
-    border-color: GrayText;
-    color: GrayText;
-  }
-
   .design-press :is(button, select, [tabindex='-1']):focus-visible {
     outline-color: Highlight;
   }

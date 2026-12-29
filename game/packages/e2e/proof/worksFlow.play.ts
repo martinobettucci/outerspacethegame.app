@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/BACKLOG.md#O5-32 | docs/DESIGN_GUIDE.md §6.0 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/BACKLOG.md#O5-32 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
 /** A new Sovereign starts more works than the silicon of the store can feed. The
@@ -10,6 +11,7 @@ import { expect, test, type Browser, type Page, type TestInfo } from '@playwrigh
 import { planetTechAvailability } from '@atg/shared';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { awaken, VIEWS, wheelIn, type Lang } from './views';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 const words = {
   en: {
@@ -89,7 +91,8 @@ async function emptyStore(browser: Browser, info: TestInfo, view: (typeof VIEWS)
   await confirmSpend(page);
   await press(PLOTS[0]);
   const raise = page.getByRole('button', { name: w.raise, exact: true });
-  await expect(raise).toBeVisible({ timeout: 120_000 });
+  await expect(blockOf(page, 'change')).toBeVisible({ timeout: 120_000 });
+  await openBlock(page, 'change');
   await raise.click();
   await expect(review.getByTestId('works-short')).toHaveText(w.empty);
   await expect(review.getByTestId('works-short-soon')).toContainText(w.will);
@@ -128,13 +131,15 @@ async function play(browser: Browser, info: TestInfo, view: (typeof VIEWS)[numbe
   await expect(plate).toHaveAttribute('data-state', 'running');
   await shot('2-panel-running');
   const raise = page.getByRole('button', { name: w.raise, exact: true });
-  await expect(raise).toBeVisible({ timeout: 90_000 });
+  await expect(blockOf(page, 'change')).toBeVisible({ timeout: 90_000 });
 
   // 2. Two second levels ask more silicon than there is: a warning, never a refusal.
   await press(PLOTS[0]);
+  await openBlock(page, 'change');
   await raise.click();
   await confirmSpend(page);
   await press(PLOTS[1]);
+  await openBlock(page, 'change');
   await raise.click();
   await expect(review.getByTestId('works-short')).toContainText(w.short);
   // On every screen the key that orders and the warning are read together.

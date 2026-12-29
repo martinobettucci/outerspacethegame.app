@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 import { takeColonizer,transportCrew } from './lib.js'
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
@@ -15,6 +16,7 @@ import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -214,8 +216,7 @@ test('stargate : chantier au yard, traversée instantanée dispersée', async ({
   await board.placeCard('stargate_yard', board.tilePx(3));
   await activeAll('stargate_yard');
   await board.openPanel(board.tilePx(3), /stargate yard · L1/);
-  const gateSection = board.panel.getByRole('region', { name: 'Stargates' });
-  await expect(gateSection).toBeVisible();
+  const gateSection = await openBlock(board.panel, 'gates');
   await gateSection
     .getByLabel('Destination (your worlds)')
     .selectOption({ label: wild.name });

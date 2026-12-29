@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -38,6 +39,7 @@ import {
 } from './lib.js';
 import { helpMark, visit as consult } from './helpMark.js';
 import { openTab } from '../proof/shipTabs.js';
+import { openBlock, panelTitle } from './panelBlocks';
 
 const CAPTURES = new URL('../captures/', import.meta.url).pathname;
 mkdirSync(CAPTURES, { recursive: true });
@@ -248,7 +250,7 @@ test('boucle colonie : mine + recette → production réelle → réglages du b�
   const panel = page.getByRole('region', { name: 'Building settings' });
   await expect(panel).toBeVisible();
   await expect(panel.getByText(/Extracting ore/)).toBeVisible();
-  await expect(panel.getByText('Running clean', { exact: true })).toBeVisible();
+  await expect(panel.getByTestId('panel-stop')).toHaveCount(0);
   await shot(page, '11-building-panel');
 
   // Réglage : cadence 50 % → le débit affiché baisse.
@@ -301,10 +303,12 @@ test('niveaux & démolition : mine L1→L2, page stats, démolition remboursée'
   const panel = page.getByRole('region', { name: 'Building settings' });
   await expect(async () => {
     await page.mouse.click(tileX, tileY);
-    await expect(panel.getByText('Running clean', { exact: true })).toBeVisible({ timeout: 2_000 });
+    await expect(panel.locator('.ls-status-pill')).toHaveText('active', { timeout: 2_000 });
+    await expect(panel.getByTestId('panel-stop')).toHaveCount(0);
   }).toPass({ timeout: 25_000 });
 
   // Montée de niveau L1 → L2.
+  await openBlock(panel, 'change');
   await panel.getByRole('button', { name: /Level up/ }).click();
   await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText(
@@ -316,7 +320,7 @@ test('niveaux & démolition : mine L1→L2, page stats, démolition remboursée'
   // re-staffer), qu'on vérifie ici.
   await expect(async () => {
     await page.mouse.click(tileX, tileY);
-    await expect(panel.getByText(/mine · L2/)).toBeVisible({ timeout: 2_000 });
+    await expect.poll(() => panelTitle(panel), { timeout: 4_000 }).toBe('mine · L2');
     await expect(
       panel.getByText('Understaffed — assign workforce', { exact: true }),
     ).toBeVisible({ timeout: 1_000 });
@@ -340,6 +344,7 @@ test('niveaux & démolition : mine L1→L2, page stats, démolition remboursée'
 
   // Démolition : la revue dit ce qui revient, remboursement 50 %.
   await page.mouse.click(tileX, tileY);
+  await openBlock(panel, 'change');
   await panel.getByRole('button', { name: 'Demolish' }).click();
   const demolition = page.getByTestId('spend-review');
   await expect(demolition).toContainText('Comes back');
@@ -453,7 +458,6 @@ test('la Silence se brise : télescope → ping → ping-back → canal (GB §5)
     }, { timeout: 30_000 })
     .toBe('active');
   await board.openPanel(board.tilePx(telescope!.tileIndex!), /telescope · L1/i);
-  await expect(board.panel).toContainText('Surface unit / telescope');
   await shot(page, '19-telescope-on-tile');
 
   // Carte galaxie : le monde du voisin est entré dans le ciel. Son nom
@@ -698,12 +702,11 @@ test('marché L1 taux fixe : poster une offre → échanger à quai (GB §9/§13
   const [mtX, mtY] = bh.tilePx(marketTile);
   await expect(async () => {
     await page.mouse.click(mtX, mtY);
-    await expect(panel.getByText(/market · L1/)).toBeVisible({ timeout: 2_000 });
+    await expect.poll(() => panelTitle(panel), { timeout: 4_000 }).toBe('market · L1');
   }).toPass({ timeout: 45_000 });
 
   // Poster l'offre : achète ore, paie water @ 0,5 (slot 0 — L1 = 1 slot).
-  const slotForm = panel.getByRole('region', { name: 'Trade slot' });
-  await expect(slotForm).toBeVisible();
+  const slotForm = await openBlock(panel, 'market');
   await slotForm.getByLabel('Buys').selectOption('ore');
   await slotForm.getByLabel('pays').selectOption('water');
   await slotForm.getByLabel(/Rate/).fill('0.5');
@@ -970,12 +973,11 @@ test('chantier naval : poser la quille → le vaisseau rejoint la flotte (GB §1
   const [ytX, ytY] = bhYard.tilePx(yardTile);
   await expect(async () => {
     await page.mouse.click(ytX, ytY);
-    await expect(panel.getByText(/shipyard · L1/)).toBeVisible({ timeout: 2_000 });
+    await expect.poll(() => panelTitle(panel), { timeout: 4_000 }).toBe('shipyard · L1');
   }).toPass({ timeout: 30_000 });
 
   // Pose la quille d'un Cargo S — nom unique par run.
-  const yard = panel.getByRole('region', { name: 'Shipyard — lay a keel' });
-  await expect(yard).toBeVisible();
+  const yard = await openBlock(panel, 'hulls');
   const shipName = `Keel ${runId}`;
   await yard.getByLabel('Category').selectOption('cargo');
   await yard.getByLabel('Size').selectOption('s');

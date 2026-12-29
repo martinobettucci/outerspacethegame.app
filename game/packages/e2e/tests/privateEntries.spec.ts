@@ -1,9 +1,11 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
 import { FREE_GROUND_BUFFER, WAREHOUSE_L1_CAPACITY, type ExchangeBoard } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, raiseWorkshop, registerSovereign } from './lib.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { blockOf, openBlock } from './panelBlocks';
 
 test('a public-only warehouse cannot take a paid delivery, reopening private space releases it once', async ({ page }, proof) => {
   test.setTimeout(240_000);
@@ -49,12 +51,16 @@ test('a public-only warehouse cannot take a paid delivery, reopening private spa
   await expect(page.getByTestId('planet-canvas')).toBeVisible({ timeout: 60_000 });
   const board = await boardHelpers(page, planetId);
   await raiseWorkshop(page, planetId, 0);
-  const workshop = () => board.openPanel(board.tilePx(0), /workshop · L2/);
-  const gear = board.panel.getByRole('region', { name: 'Gear fabrication' });
+  const workshop = async () => {
+    await board.openPanel(board.tilePx(0), /workshop · L2/);
+    await openBlock(board.panel, 'gear');
+  };
+  const gear = blockOf(board.panel, 'gear');
   const button = gear.getByRole('button', { name: 'Fabricate hull patch kit', exact: true });
   const makePrivate = async () => {
     await board.openPanel(board.tilePx(1), /warehouse · L1/);
-    const visibility = board.panel.getByRole('combobox', { name: 'Warehouse visibility' });
+    await openBlock(board.panel, 'store');
+    const visibility = board.panel.getByRole('combobox', { name: 'Who may look' });
     await expect(visibility).toHaveValue('public', { timeout: 15_000 });
     await visibility.selectOption('private');
     await expect.poll(async () => (await room())?.visibility).toBe('private');

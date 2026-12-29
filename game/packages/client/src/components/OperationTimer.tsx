@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -53,7 +54,9 @@ export function OperationTimer({
     ? (lang === 'fr' ? 'FINALISATION' : 'FINALIZING')
     : !real ? pauseWords[lang]
     : (lang === 'fr' ? real.display.replace(/d /, 'j ') : real.display) + ' ' + realLabel;
-  const game = !wait && state === 'active' && basis && basis > 0 && countdown
+  // On a world where both clocks run at the same pace, one of them is enough.
+  const twin = !!real && basis === 1;
+  const game = !wait && state === 'active' && basis && basis > 0 && countdown && !twin
     ? asGame(countdown.milliseconds * basis, lang) : '';
   const accessibleState = [game, display].filter(Boolean).join(' · ');
 

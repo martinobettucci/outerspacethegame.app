@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
@@ -14,6 +15,7 @@ import { board, french, screen, t } from './conquestBridge';
 import { gauge as soundLevels } from './earGauge';
 import { studio, type Recording } from './studio';
 import { tabTo } from './tabTo';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 test.use(screen);
 const touch = process.env.ATG_PHONE === '1', small = process.env.ATG_SMALL_VIEW === '1';
@@ -86,6 +88,7 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
   const depots = tiles.getByRole('button', { name: /depot|dépôt/i });
   await expect(depots).toHaveCount(3);
   await open(depots.first());
+  await openBlock(panel, 'post', useKey);
   await expect(panel.getByTestId('building-post')).toContainText(t('In charge', 'En poste'));
   await expect(panel.locator('.room-unavailable')).toHaveCount(0);
   await expect(enter).toBeInViewport();
@@ -93,7 +96,7 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
   // The mayor can leave this depot idle when the world's basic allowance
   // covers the harvest. See it at rest, then give it the available crew
   // with the same controls a captain uses, before the recorded visit.
-  const shift = panel.locator('.service-shift');
+  const shift = blockOf(panel, 'shift');
   const staff = shift.locator('input[type=number]');
   const idle = t('No one is on duty here.', 'Personne n’est de service ici.');
   if (await staff.inputValue() === '0') {
@@ -102,12 +105,11 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
     await expect(room.locator('.room-sign')).toHaveCount(ALL_RESOURCE_IDS.length + 2, { timeout: 60_000 });
     await b.shot('02-at-rest');
     await close(room);
-    await useKey(shift.locator('summary'));
     const target = shift.locator('.crew-slider__best');
     await expect(target).toBeEnabled();
     await useKey(target);
     await expect(staff).not.toHaveValue('0');
-    const apply = b.button(t('Apply shift', 'Affecter l’équipe'), shift);
+    const apply = b.button(t('Apply', 'Appliquer'), shift);
     await expect(apply).toBeEnabled();
     await useKey(apply);
     await expect(apply).toBeDisabled({ timeout: 30_000 });
@@ -219,10 +221,8 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
   await fold();
   await firstView();
   await sign(t(/^Duty board/, /^Tableau de service/));
-  await expect(shift.locator('summary')).toBeFocused();
   await expect(shift).toHaveAttribute('open', '');
-  await page.keyboard.press('Tab');
-  const dial = shift.locator('input[type=range]');
+  const dial = shift.locator('input').first();
   await expect(dial).toBeFocused();
   await expect(dial).toBeInViewport();
   await expect(page.getByTestId('spend-review')).toHaveCount(0);

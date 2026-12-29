@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §14 */
 /** @verifies docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 */
@@ -8,6 +9,7 @@ import { devices, expect, test, type Page } from '@playwright/test';
 import { boardHelpers, E2E_PASSWORD, openCard, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 type Fleet = { ships: { id: string; name: string; status: string }[] };
@@ -85,7 +87,7 @@ test('whereabouts: ground, orbit, berths, overflow, and a finger on the port', a
   await expect(async () => {
     await openPanel(tilePx(1), /shipyard · L1/);
   }).toPass({ timeout: 60_000 });
-  const yard = panel.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const yard = await openBlock(panel, 'hulls');
   // The yard refuses a third small hull at a full port. Only a new civil M may
   // leave it without a berth, for its first departure.
   for (const [name, category, hull] of [[`Berth A ${runId}`, 'cargo', 's'], [`Berth B ${runId}`, 'civil', 'm']] as const) {

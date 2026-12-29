@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.191 -->
@@ -13495,3 +13496,42 @@ at a level are left to their own list.
 languages and of each window; typecheck; shared and client suites. The played
 journeys `purpose`, `skyPower`, `spendReview` and `artificialLand` have not been
 run and the windows have not been looked at in a browser.
+
+## 2026-12-29 — One building panel (O1.110)
+
+**Problem.** Gear fabrication filled the panel of a building, and each house had
+its own shapes. Every panel was rendered before the work: 32 buildings, five
+states, two languages. Of 320 renders, 62 gave at least one fact twice, 124
+repeats in all; tables, bills and lists of articles, which repeat a figure by
+nature, are not counted. Seven shapes of order key and two of list stood side by
+side.
+
+**Decision.** One component, `PanelBlock`, a native `details`, so that the
+keyboard and a reader work without added code. One order in `PANEL_BLOCKS`. Works, production, crew and power stand open, because they are
+what a captain comes for; on a site being built, taken down or retooled only the
+works do. Production stays one press away there: the server accepts a crew order
+in any state.
+
+**Settled on the way.**
+
+- The best crew is 100 % on the gauge and on its axis. The former axis counted
+  the posts, so that the best crew read 70 %, while the slider marked the same
+  crew as the best.
+- The refit of a shipyard and the retool of an industry stand in
+  « Transformation » with the level and the demolition: all of them change what
+  the building is.
+- Garrison is a block of its own, after the character.
+- What a colonizer costs is read in its article of Gear fabrication only.
+- A duration is written once when game time and real time are equal, on every
+  screen that uses `durationPair`.
+- The plan press wrote a duration with all its decimals once a crew was short.
+  It gives the tenth of an hour.
+- A choice of the player lives as long as the panel. Storing it was left out: the
+  next panel would open in a state that its building does not explain.
+
+**Checks.** The guard test failed first on a wrong order, a forbidden word and a
+repeated fact, then passed on the whole catalogue. Same census, same
+rule after the work: 320 renders, no fact twice, folded or unfolded, one shape
+of order key and one of list. The whole client suite, types, build and
+`test:config` pass. No browser was at hand: `onePanel.play.ts` and the journeys
+that open a panel have not been played and no picture has been looked at.

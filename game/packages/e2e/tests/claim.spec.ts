@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
@@ -16,6 +17,7 @@ import { expect, test } from '@playwright/test';
 import { boardHelpers, installRigViaPipeline, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -83,6 +85,7 @@ test('salvage : le cimetière est un marché — épave réclamée en 2 h', asyn
     )
     .toBe('active,active,active');
   await board.openPanel(board.tilePx(0), /workshop · L1/);
+  await openBlock(board.panel, 'change');
   await board.panel.getByRole('button', { name: /Level up → L2/ }).click();
   await confirmSpend(page);
   await expect
@@ -103,7 +106,7 @@ test('salvage : le cimetière est un marché — épave réclamée en 2 h', asyn
   // 2. La future ÉPAVE : un Cargo S né au chantier, pilote granté (§15),
   //    envoyé en survol SAUVAGE, provisions quasi nulles → survival_out.
   await board.openPanel(board.tilePx(1), /shipyard · L1/);
-  const yard = board.panel.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const yard = await openBlock(board.panel, 'hulls');
   await yard.getByLabel('Category').selectOption('cargo');
   await yard.getByLabel('Size').selectOption('s');
   const victimName = `Doomed ${runId}`;

@@ -1,8 +1,10 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
 import { confirmSpend, confirmUnlock } from '../proof/confirmUnlock';
 import { boardHelpers, ensurePort, pickEmailByDna, registerSovereign } from './lib.js';
+import { blockOf, openBlock } from './panelBlocks';
 
 test('Warehouse orders use the visible site and require its own level', async ({ page }, info) => {
   test.setTimeout(300_000);
@@ -30,8 +32,8 @@ test('Warehouse orders use the visible site and require its own level', async ({
   };
   await expect.poll(async () => (await warehouse())?.status, { timeout: 90_000 }).toBe('active');
   await board.openPanel(board.tilePx(0), /warehouse · L1/i);
-  const panel = board.panel.getByRole('region', { name: 'Gear fabrication' });
-  await expect(panel).toBeVisible({ timeout: 20_000 });
+  await expect(blockOf(board.panel, 'gear')).toBeVisible({ timeout: 20_000 });
+  const panel = await openBlock(board.panel, 'gear');
   await panel.getByRole('button', { name: 'Unlock cargo netting', exact: true }).first().click();
   await confirmUnlock(page);
   const order = panel.getByRole('button', { name: 'Fabricate cargo netting', exact: true });

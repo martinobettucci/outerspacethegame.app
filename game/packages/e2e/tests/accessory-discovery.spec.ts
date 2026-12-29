@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O1-87 | docs/DESIGN_SYSTEM_APP.md §14.141 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DAT.md §14.112 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
@@ -6,6 +7,7 @@ import { devices, expect, test, type Locator, type Page } from '@playwright/test
 import { TECH_NODES, accessoryNode, term, titleTerm, type TechNodeKey } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, raiseWorkshop, registerSovereign, shot } from './lib.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { openBlock } from './panelBlocks';
 
 const run = Date.now().toString(36);
 const ITEM = 'repair_cassette';
@@ -81,7 +83,7 @@ test('the workshop asks for one unlock, then makes the accessory', async ({ page
 
   const board = await boardHelpers(page, id);
   await board.openPanel(board.tilePx(0), /workshop · L2/);
-  const shop = board.panel.getByRole('region', { name: 'Gear fabrication' });
+  const shop = await openBlock(board.panel, 'gear');
   const name = term('en', ITEM);
   await expect(shop.getByRole('button', { name: 'Fabricate ' + name, exact: true })).toHaveCount(0);
   const missing = shop.locator('article').filter({ has: page.getByRole('button', { name: 'Fabricate ' + term('en', absent.slice(5)), exact: true }) });

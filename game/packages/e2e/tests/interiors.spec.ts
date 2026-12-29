@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -12,6 +13,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { tabTo } from '../proof/tabTo.js';
 import { openTab } from '../proof/shipTabs.js';
+import { blockOf } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 type Detail = {
@@ -240,7 +242,7 @@ test('interiors: empty and full rooms, the same hull, one picture, and a closed 
   }
   await expect(free).toHaveAttribute('data-shown', 'true');
   await free.click();
-  await expect(panel.getByRole('region', { name: 'Landing policy' }).getByRole('combobox').first()).toBeFocused();
+  await expect(blockOf(panel, 'landing').getByRole('combobox').first()).toBeFocused();
   // The keyboard brings the other berth back into the picture.
   await berth.focus();
   await page.keyboard.press('Enter');
@@ -315,7 +317,7 @@ test('interiors: without a 3D picture, the list keeps every object and its contr
   await expect(list.getByRole('button')).toHaveCount(5);
   await shot(flat, 'room-05-list');
   await list.getByRole('button', { name: /^Duty board/ }).click();
-  await expect(flat.locator('.ls-building-panel .service-shift')).toHaveAttribute('open', '');
+  await expect(blockOf(flat, 'shift')).toHaveAttribute('open', '');
   await list.getByRole('button', { name: /First hauler/ }).click();
   await expect(flat.getByRole('complementary', { name: 'First hauler' })).toBeVisible();
 });
@@ -353,7 +355,7 @@ test('interiors: reading a depot does not spend, and a delivery updates the open
   await board.placeCard('depot', board.tilePx(0));
   const site = async () => (await detail(page, world)).buildings.find(b => b.key === 'depot');
   await expect.poll(async () => (await site())?.status, { timeout: 60_000 }).toBe('active');
-  await board.openPanel(board.tilePx(0), /^depot$/i);
+  await board.openPanel(board.tilePx(0), /^depot · L1$/i);
   const key = button(page, 'Go inside'), inside = room(page, 'depot');
   const before = await living(page);
   await key.click();

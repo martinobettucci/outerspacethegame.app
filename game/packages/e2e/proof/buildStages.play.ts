@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 | docs/MANUAL_PLAN.md §10.120 */
@@ -12,6 +13,7 @@ import { planetTechAvailability } from '@atg/shared';
 import { awaken, VIEWS, type Lang } from './views';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { openingReading } from './phoneReadings';
+import { openBlock } from '../tests/panelBlocks';
 
 const words = {
   en: {
@@ -124,6 +126,7 @@ test('a waterworks rises on its plot and under the eye of the inspection, grows 
   await s.shot('4-finished-planet');
 
   // The second level grows on a building that stays.
+  await openBlock(page, 'change');
   await page.getByRole('button', { name: s.w.raise }).click();
   await confirmSpend(page);
   for (const [n, step] of ['grounds', 'structure', 'semi'].entries()) {
@@ -140,6 +143,7 @@ test('a waterworks rises on its plot and under the eye of the inspection, grows 
   await s.shot('5-level2-planet');
 
   // The demolition walks the same stages backwards.
+  await openBlock(page, 'change');
   await page.getByRole('button', { name: s.w.down, exact: true }).click();
   await confirmSpend(page);
   // The order closes the settings. The plot opens them again.

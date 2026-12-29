@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
@@ -32,6 +33,10 @@ export interface ShiftForecastProps {
   /** How many people can be posted to this building. */
   limit?: number;
   limitWords?: (key: string) => string;
+  /** The reason that the head of the panel already gives. */
+  known?: string | null;
+  /** The panel gives the present figures beside each line. */
+  shown?: boolean;
 }
 
 /** `null` stands for all the goods of a generic mine: its panel lists them once. */
@@ -59,7 +64,7 @@ export function previewShift(shift: ShiftInput, buildingId: string, order: Order
     posts: input.posts.map(p => p.buildingId === buildingId ? { ...p, staffedDays: Infinity } : p) }).rates;
 }
 
-export function ShiftForecast({ shift, idle, buildingId, order, preview, limit, limitWords }: ShiftForecastProps) {
+export function ShiftForecast({ shift, idle, buildingId, order, preview, limit, limitWords, known, shown: listed }: ShiftForecastProps) {
   const lang = useLanguage();
   const copy = forecastCopy[lang];
   const post = shift?.posts.find((p) => p.buildingId === buildingId);
@@ -93,18 +98,26 @@ export function ShiftForecast({ shift, idle, buildingId, order, preview, limit, 
     : !post ? copy.works
     : paused ? copy.paused : null;
 
+  // A closed site without a crew: its works say the rest.
+  if (!post && empty) return null;
+
+  // Nothing to compare before the draft changes something.
+  const steady = !standing && keys.every((key) => Math.abs(of(next, key) - of(now, key)) < 0.005);
+  const held = !empty && limiting && limiting !== 'ok' && limiting !== known && limitWords ? limitWords(limiting) : null;
+  if (steady && listed && !why && !held && !grows.length) return null;
+
   return (
     <div className="shift-forecast" role="group" aria-label={copy.title}>
       <strong className="shift-forecast__title">{copy.title}</strong>
       {why && <p className="shift-forecast__why">{why}</p>}
-      {keys.length === 0 ? <p>{copy.nothing}</p> : (
+      {keys.length === 0 ? <p>{copy.nothing}</p> : !(steady && listed) && (
         <table>
           <thead>
             <tr>
               <th scope="col">{copy.good}</th>
               <th scope="col">{copy.now}</th>
-              <th scope="col">{standing ? copy.would : copy.after}</th>
-              {!standing && <th scope="col">{copy.change}</th>}
+              {!steady && <th scope="col">{standing ? copy.would : copy.after}</th>}
+              {!standing && !steady && <th scope="col">{copy.change}</th>}
             </tr>
           </thead>
           <tbody>
@@ -114,16 +127,14 @@ export function ShiftForecast({ shift, idle, buildingId, order, preview, limit, 
                   {nameOf(good(key))}{good(key).resource && <> <small>{good(key).made ? copy.made : copy.used}</small></>}
                 </th>
                 <td>{figure(of(now, key), lang)}</td>
-                <td>{figure(of(next, key), lang)}</td>
-                {!standing && <td>{signed(of(next, key) - of(now, key), lang)}</td>}
+                {!steady && <td>{figure(of(next, key), lang)}</td>}
+                {!standing && !steady && <td>{signed(of(next, key) - of(now, key), lang)}</td>}
               </tr>
             ))}
           </tbody>
         </table>
       )}
-      {!empty && limiting && limiting !== 'ok' && limitWords && (
-        <p className="shift-forecast__limit">{copy.limit} {limitWords(limiting)}</p>
-      )}
+      {held && <p className="shift-forecast__limit">{copy.limit} {held}</p>}
       {grows.length > 0 && (
         <p className="shift-forecast__training">
           {copy.training}{' '}

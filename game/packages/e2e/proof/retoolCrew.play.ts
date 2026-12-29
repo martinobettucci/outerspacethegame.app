@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** Prepared `flight` career, ×1: a farm, a shipyard, an industrial government
@@ -9,6 +10,7 @@ import { pickOption } from './pickOption';
 import { tabTo } from './tabTo';
 import { LANGUAGES, VIEWS, wheelIn } from './views';
 import { wheelTo } from './wheelTo';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 const expect = check.configure({ timeout: 25_000 });
 /** A shipyard and a farm of level 1 take the same full crew. */
@@ -36,7 +38,6 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
     const timer = panel.getByRole('timer');
     /** The end written on the countdown of the site. */
     const end = async () => Date.parse((await timer.locator('time').getAttribute('datetime'))!);
-    const onSite = (crew: number) => say(crew + 'k adults on site.', crew + 'k adultes sur place.');
     const open = async (site: RegExp) => {
       const plot = page.locator('.planet-tile-keyboard-target').and(button(page, site));
       await tabTo(plot);
@@ -44,7 +45,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(panel).toBeVisible();
     };
     const close = async () => {
-      await press(button(panel, say('Cancel', 'Annuler')));
+      await press(button(panel, say('Close', 'Fermer')));
       await expect(panel).toHaveCount(0);
     };
     const sign = async () => {
@@ -89,7 +90,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
     };
     /** Sends the people of the open building back among the free adults. */
     const lend = async () => {
-      const desk = panel.locator('.production-tuning'), hands = desk.getByRole('slider').first();
+      const desk = blockOf(panel, 'make'), hands = desk.getByRole('slider').first();
       await wheelTo(hands);
       await tabTo(hands);
       await page.keyboard.press('Home');
@@ -141,11 +142,12 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
 
       // A shipyard changes its engines with a crew.
       await open(/shipyard L1|chantier naval N1/i);
-      const engines = panel.getByLabel(say('Retool engines', 'Changer l’outillage moteur'), { exact: true });
+      await openBlock(panel, 'change', press);
+      const engines = panel.getByLabel(say('Engine fitted here', 'Moteur monté ici'), { exact: true });
       await wheelTo(engines);
       const fitted = await engines.inputValue();
       await pickOption(engines, fitted === 'gas' ? 'hot' : 'gas');
-      const retool = button(panel, say('Retool engines', 'Changer l’outillage moteur'));
+      const retool = button(blockOf(panel, 'change'), say('Retool', 'Changer d’outillage'));
       await wheelTo(retool);
       await press(retool);
       await expect(review).toBeVisible();
@@ -153,7 +155,6 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await sign();
       await expect(account).toHaveAttribute('data-state', 'running');
       await expect(dial).toHaveValue(String(yard));
-      await expect(account).toContainText(onSite(yard));
       // One countdown for one work.
       await expect(timer).toHaveCount(1);
       const manned = await end();
@@ -168,7 +169,6 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       const recall = button(panel, say('Call the workers back', 'Rappeler les ouvriers'));
       await wheelTo(recall);
       await press(recall);
-      await expect(account).not.toContainText(onSite(yard));
       await expect.poll(end).toBeGreaterThan(manned);
       const alone = await end();
       await wheelTo(dial);
@@ -177,7 +177,6 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       const apply = button(panel, say('Change the crew', 'Changer l’équipe'));
       await wheelTo(apply);
       await press(apply);
-      await expect(account).toContainText(onSite(yard));
       await expect.poll(end).toBeLessThan(alone);
       await wheelTo(account);
       await shot('04-yard-crew-again');
@@ -189,7 +188,6 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await press(row);
       const card = page.getByTestId('order-detail');
       await expect(card.getByTestId('work-crew')).toHaveValue(String(yard));
-      await expect(card.getByTestId('works-account')).toContainText(onSite(yard));
       await expect(card.getByRole('timer')).toHaveCount(1);
       await fits(card.locator('.unlock-body'));
       await shot('05-strip');
@@ -205,7 +203,6 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(line.locator('.farm-line__state')).toContainText(say('Retooling', 'Réoutillage'));
       await expect(account).toHaveAttribute('data-state', 'running');
       await expect(dial).toHaveValue(String(farm));
-      await expect(account).toContainText(onSite(farm));
       await expect(timer).toHaveCount(1);
       await expect(line.getByRole('timer')).toHaveCount(0);
       await fits(panel);

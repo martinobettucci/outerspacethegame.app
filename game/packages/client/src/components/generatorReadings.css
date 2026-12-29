@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.151.1 | docs/MANUAL_PLAN.md §10.125.1 */
 /* The warning about the first mine still has the full row. */
@@ -24,7 +25,7 @@
 .sky-yield div + div { border-inline-start: 1px solid #405065; }
 .sky-yield dd { margin: 0; color: var(--light-warm); font: 600 12px/1.35 var(--font-mono); }
 .sky-machine { display: grid; min-width: 0; gap: 8px; color: #d3e2ef; font-size: 13px; }
-.sky-machine p, .sky-machine small { margin: 0; line-height: 1.45; }
+.sky-machine small { margin: 0; line-height: 1.45; }
 .sky-machine small { font-size: 12px; color: #bfcedd; }
 .sky-machine strong[role=status] { color: #ffcd8b; }
 .sky-machine .sky-output { border-collapse: collapse; width: 100%; font-size: 12px; }
@@ -32,7 +33,9 @@
 .sky-machine .sky-output th { color: #b8dcee; font-weight: 500; }
 .sky-machine .sky-output th:first-child { text-align: start; overflow-wrap: anywhere; }
 .sky-machine .sky-output td { font: 600 13px var(--font-mono); color: var(--light-warm); }
-.sky-machine .ls-button { min-height: 44px; }
+.sky-machine__limits { display: grid; gap: 4px; margin: 0; }
+.sky-machine__limits > div { display: flex; justify-content: space-between; gap: 12px; }
+.sky-machine__limits dd { margin: 0; color: var(--light-warm); font: 600 13px var(--font-mono); white-space: nowrap; }
 .sky-bulletin .sky-spells li:has(.sky-spell-rate) {
   flex-wrap: wrap;
   align-content: start;

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 import { describe, expect, it } from 'vitest';
@@ -39,7 +40,8 @@ describe.each(['en', 'fr'] as const)('opening a building · %s', lang => {
       const [panel] = screen.all('.ls-building-panel');
       const [header, first] = panel!.children;
       expect(header!.localName).toBe('header');
-      expect(first!.className).toBe('site-stage');
+      expect(first!.getAttribute('data-block')).toBe('works');
+      expect(first!.open).toBe(true);
       expect(first!.querySelectorAll('[data-state=now]')).toHaveLength(1);
       expect(first!.textContent).toContain(lang === 'fr' ? 'Étape 2 sur 4 · Structure' : 'Stage 2 of 4 · Structure');
       const progress = () => first!.querySelector('.site-stage__share')?.textContent.replace(/\s/gu, ' ');

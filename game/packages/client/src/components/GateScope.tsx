@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -18,10 +19,13 @@ export function GateScope({
   routes,
   at,
   name,
+  quiet = false,
 }: {
   routes: Route[];
   at: string;
   name: (id: string) => string | undefined;
+  /** The list under it already gives the state and the far end of each gate. */
+  quiet?: boolean;
 }) {
   const lang = usePanelLanguage();
   const legends = bridgeLabels[lang];
@@ -39,6 +43,7 @@ export function GateScope({
     <section className="gate-inspection" data-mode={mode} data-one-way={!!gate.lostBodyId} aria-label={legends.gateInspection}>
       {local.length > 1 && (
         <select
+          className="ls-select"
           aria-label={legends.gateToInspect}
           value={gate.id}
           onChange={(event) => pick(event.target.value)}
@@ -50,13 +55,13 @@ export function GateScope({
           ))}
         </select>
       )}
-      <div>
+      {!quiet && <div>
         <Indicator on={mode === 'active'} />
         <strong>
           {gate.lostBodyId && mode === 'active' ? legends.oneWayExitFarWorld : gateLabel(mode, lang)}
         </strong>
         <span>{destination(gate)}</span>
-      </div>
+      </div>}
       {gate.status === 'building' && gate.completesAt && (
         <OperationTimer
           compact
@@ -66,7 +71,7 @@ export function GateScope({
         />
       )}
       <button
-        className="chart-key"
+        className={quiet ? 'ls-button' : 'chart-key'}
         type="button"
         aria-expanded={expanded}
         onClick={() => toggle(!expanded)}

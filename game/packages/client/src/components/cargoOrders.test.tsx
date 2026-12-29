@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
@@ -61,8 +62,8 @@ describe('Local fabrication orders', () => {
       const keys = buttons.map(([, label]) => byName.get(label!) ?? label!);
       const plans = [...html.matchAll(/<option[^>]*value="(plan_[^"]+)"[^>]*>/g)].map(([, key]) => key!);
       if (host === 'spaceport') {
-        expect(html).toMatch(/<select[^>]*class="design-press__select"[^>]*>/);
-        expect(html).not.toMatch(/<select[^>]*class="design-press__select"[^>]*disabled/);
+        expect(html).toMatch(/<select[^>]*class="ls-select design-press__select"[^>]*>/);
+        expect(html).not.toMatch(/<select[^>]*class="ls-select design-press__select"[^>]*disabled/);
         expect(html).toMatch(/<button[^>]*>Review print<\/button>/);
       }
       // One line for each design. The world adds its level to what it prints.

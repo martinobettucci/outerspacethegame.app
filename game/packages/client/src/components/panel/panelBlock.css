@@ -1,0 +1,108 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
+/* One line that folds, one body: the frame of every block of a building panel. */
+.panel-block {
+  position: relative;
+  min-width: 0;
+  border-radius: 4px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+  color: #cfe0ea;
+}
+.panel-block > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  color: var(--light-blue);
+  font: 600 13px/1.3 var(--font-mono);
+  text-shadow: var(--phosphor);
+  list-style: none;
+  cursor: pointer;
+}
+.panel-block > summary::-webkit-details-marker { display: none; }
+.panel-block > summary > svg { flex: none; }
+.panel-block > summary::after { content: '+'; flex: none; width: 14px; text-align: center; font-size: 17px; line-height: 1; }
+.panel-block[open] > summary::after { content: '−'; }
+.panel-block > summary:hover { filter: brightness(1.16); }
+.panel-block > summary:focus-visible { outline: 2px solid var(--light-warm); outline-offset: 2px; }
+.panel-block__name { min-width: 0; flex: 1 1 auto; overflow-wrap: break-word; }
+.panel-block__figure {
+  flex: 0 1 auto;
+  max-width: 58%;
+  color: #e5f4f7;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+/* Open, the content gives the figure. The help takes its place on the line. */
+.panel-block[open] > summary > .panel-block__figure { display: none; }
+.panel-block[open]:has(> .panel-block__body > .ls-help-mark) > summary { padding-right: 58px; }
+.panel-block__body > .ls-help-mark[data-help] { position: absolute; top: 8px; right: 28px; margin: 0; }
+.panel-block[open]:has(> .panel-block__body > .ls-help-mark) > summary::after { position: absolute; right: 12px; }
+.panel-block[data-warn] > summary { color: var(--light-warm); text-shadow: var(--phosphor-amber); }
+.panel-block[data-warn] > summary > .panel-block__figure { color: var(--light-warm); }
+
+.panel-block__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  padding: 10px;
+  font: 13px/1.45 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.panel-block__body p { margin: 0; }
+.panel-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+/* A block has one frame: what stands in it lies flat. */
+.panel-block__body :is(.building-post, .service-reading, .works-account, .crew-editor, .mine-order, .mine-yield, .building-condition, .design-press) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.panel-block__body :is(.farm-lines, .land-desk, .sky-machine, .terra-monitor, .orbital-works) { min-width: 0; }
+
+/* Fields and keys of a block keep one height and one look. */
+.panel-block__body :is(.ls-select, .ls-input) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; }
+.panel-block__body .ls-field > span:first-child { font: 500 12px/1.35 var(--font-body); color: #b9cfd4; }
+.panel-block__body .ls-inline-fields { align-items: end; }
+.panel-block__body .ls-section-subtitle { font-size: 12px; line-height: 1.45; color: #b9cfd4; }
+
+/* A name and its figure. */
+.panel-reading, .panel-readings > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.panel-readings { display: grid; gap: 5px; margin: 0; }
+.panel-readings dd { margin: 0; }
+.panel-reading b, .panel-readings dd { font: 600 13px/1.4 var(--font-mono); color: var(--signal-ivory); font-variant-numeric: tabular-nums; text-align: right; }
+.panel-product { display: flex; align-items: center; gap: 9px; }
+.panel-product strong { color: var(--signal-ivory); font: 600 13px/1.35 var(--font-body); }
+.panel-product__icons { display: inline-flex; flex: none; gap: 3px; }
+.panel-rooms { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.panel-rooms :is(th, td) { padding: 4px 3px; text-align: right; font-weight: 500; }
+.panel-rooms :is(th:first-child) { text-align: left; color: #b9cfd4; }
+.panel-rooms td { font: 600 13px/1.4 var(--font-mono); color: var(--signal-ivory); white-space: nowrap; }
+.panel-gate { display: grid; gap: 6px; }
+.panel-gate__toll { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 8px; }
+.panel-gate__toll > button { grid-column: 1 / -1; }
+.panel-gate + .panel-gate, .panel-pool + .panel-pool { padding-top: 9px; border-top: 1px solid #7fa6b533; }
+
+/* The head: the name, then the level beside the state. */
+.panel-state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; font: 600 13px/1.3 var(--font-mono); color: #dcebf2; }
+.panel-stop { display: grid; gap: 7px; }
+
+@media (forced-colors: active) {
+  .panel-block { border: 1px solid CanvasText; }
+  .panel-block[data-warn] > summary { border-inline-start: 4px solid Highlight; }
+  .panel-block > summary:focus-visible { outline-color: Highlight; }
+}

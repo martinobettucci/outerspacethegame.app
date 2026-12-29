@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -134,9 +135,9 @@ describe('the peoples of a world', () => {
 
   it('tells apart no crew, a crew too small and one too large, in both languages', () => {
     const cases = [
-      ['empty', 0, 0, 'The workshop has no crew. It works best with 28k.', 'L’atelier n’a pas d’équipe. Il travaille au mieux avec 28k.'],
-      ['small', 4, 0.708, 'The crew of 4k is too small. The workshop works best with 28k.', 'L’équipe de 4k est trop petite. L’atelier travaille au mieux avec 28k.'],
-      ['large', 40, 0.541, 'The crew of 40k is too large. The workshop works best with 28k.', 'L’équipe de 40k est trop nombreuse. L’atelier travaille au mieux avec 28k.'],
+      ['empty', 0, 0, 'The workshop has no crew.', 'L’atelier n’a pas d’équipe.'],
+      ['small', 4, 0.708, 'The crew is too small.', 'L’équipe est trop petite.'],
+      ['large', 40, 0.541, 'The crew is too large.', 'L’équipe est trop nombreuse.'],
     ] as const;
     for (const [state, crew, capacity, en, fr] of cases) {
       const workshop = { capacity, crew: { state, crew, best: 28 } };
@@ -148,7 +149,7 @@ describe('the peoples of a world', () => {
 
   it('keeps the crew and the missing material as two sentences', () => {
     const html = desk('en', { capacity: 0.541, order: 3, hold: 'steel_l', crew: { state: 'large', crew: 40, best: 28 } });
-    expect(html).toContain('The crew of 40k is too large.');
+    expect(html).toContain('The crew is too large.');
     expect(html).toContain('Waiting for stock · Light steel.');
   });
 

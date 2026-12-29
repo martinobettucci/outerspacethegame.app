@@ -1,9 +1,11 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { expect, test, type Locator } from '@playwright/test';
 import { printMine } from './printMine';
 import { openTab } from './shipTabs';
+import { openBlock } from '../tests/panelBlocks';
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
   viewport: small ? { width: 1152, height: 720 } : { width: 1366, height: 840 },
@@ -99,6 +101,7 @@ test('Keep one of two identical plans under seal, embark the other and return fo
   await wait(920);
   const rect = (await warehouse.boundingBox())!;
   await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await openBlock(page, 'store');
   await button('Open warehouse').click();
   const locked = page.getByRole('region', { name: 'Locked storage' });
   await expect(locked).toContainText(first);

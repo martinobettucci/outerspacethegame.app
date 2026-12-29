@@ -132,7 +132,7 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
     '3 days / 10 days',
   );
   await button('Efficiency & employment', reader).click();
-  await read('Efficiency & employment', 'Output peaks at this fraction of a building’s optimal staffing.');
+  await read('Efficiency & employment', 'Industry with nobody at work.');
   await expect(article.getByText('Fill level at which production stops.', { exact: true })).toBeVisible();
   await shot('02-shift-rule');
   await key('Escape');

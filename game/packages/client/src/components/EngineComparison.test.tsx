@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @verifies docs/BACKLOG.md#O6-72 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §5 */
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -22,9 +23,10 @@ describe('Engine effects before the order', () => {
     }
     expect(text(html)).toContain('fitted by this yard');
   });
-  it('shows the speed of the fitted engine in the yard readout', () => {
-    expect(text(renderToStaticMarkup(<YardReadout category="cargo" size="s" engine="hot" />))).toContain('24.48 pc/day');
-    expect(text(renderToStaticMarkup(<YardReadout category="cargo" size="s" engine="cold" />))).toContain('24 pc/day');
+  it('leaves the speed of the fitted engine to the table of the engines', () => {
+    const yard = text(renderToStaticMarkup(<YardReadout category="cargo" size="s" engine="hot" />));
+    expect(yard.split('24.48')).toHaveLength(2);
+    expect(yard).not.toMatch(/pc\/day ·|slots/);
   });
   it('counts a crew of one in the singular', () => {
     const yard = (size: 's' | 'm', lang: 'en' | 'fr') =>

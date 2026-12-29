@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -17,6 +18,7 @@ import { awaken, VIEWS, wheelIn, type Lang } from './views';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { wheelTo } from './wheelTo';
 import { peopleLabels } from '../../client/src/i18n/peopleLabels';
+import { openBlock } from '../tests/panelBlocks';
 
 const expect = check.configure({ timeout: 30_000 });
 const FARM = 5, TILES = { carbon: 2, hydrogen: 4, sulfur: 8, phosphor: 9 };
@@ -32,11 +34,11 @@ function address(): string {
 
 const words = {
   en: {
-    planets: 'Planets', stats: 'Planet stats', population: 'Population', panel: 'Building settings', add: 'Add a food', leave: 'Cancel',
+    planets: 'Planets', stats: 'Planet stats', population: 'Population', panel: 'Building settings', add: 'Add a food', leave: 'Close',
     stop: 'Stop Cultured meals', start: 'Start Cultured meals', change: 'Change Preserved food', zoomOut: 'Zoom out', inspect: 'Inspect site', back: 'Return to building',
   },
   fr: {
-    planets: 'Planètes', stats: 'Bilan planétaire', population: 'Population', panel: 'Réglages du bâtiment', add: 'Ajouter une nourriture', leave: 'Annuler',
+    planets: 'Planètes', stats: 'Bilan planétaire', population: 'Population', panel: 'Réglages du bâtiment', add: 'Ajouter une nourriture', leave: 'Fermer',
     stop: 'Arrêter · Repas de culture', start: 'Démarrer · Repas de culture', change: 'Changer · Conserves', zoomOut: 'Dézoomer', inspect: 'Inspecter le site', back: 'Retour au bâtiment',
   },
 };
@@ -186,6 +188,7 @@ test('A farm grows from one food to three, runs out of sulfur and feeds two peop
   };
   const raise = async (level: 2 | 3) => {
     await desk.open(FARM);
+    await openBlock(station, 'change');
     const key = station.getByRole('button', { name: `Level up → L${level}`, exact: true });
     await wheelTo(key);
     await key.click();

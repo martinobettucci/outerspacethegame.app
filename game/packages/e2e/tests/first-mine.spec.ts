@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §§6.0, 17 | docs/DESIGN_SYSTEM_APP.md §14.79 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
@@ -15,6 +16,7 @@ import { confirmSpend, confirmUnlock } from '../proof/confirmUnlock';
 import { BUILDINGS, probeBuildCost, TECH_NODES, term } from '@atg/shared';
 import { boardHelpers, openCard, pickEmailByDna, registerSovereign, revealCard, selectFleetShip, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
+import { openBlock } from './panelBlocks';
 
 const MINE_T = BUILDINGS.mine!.placementCost.ore!;
 const NOTES = 'first-mine-notice';
@@ -376,8 +378,9 @@ test('the building panel, the infrastructure row and the probe rack say the same
 
   // 2. The panel of a building. The same click starts the work.
   const board = await boardHelpers(page, planetId);
-  await board.openPanel(board.tilePx(0), /^depot$/i);
+  await board.openPanel(board.tilePx(0), /^depot · L1$/i);
   const upgradeButton = board.panel.getByRole('button', { name: 'Level up → L2' });
+  await openBlock(board.panel, 'change');
   await expect(upgradeButton).toHaveAccessibleDescription(text(left - upgrade.ore!));
   for (const [width, height] of [[1440, 900], [1152, 720]] as const) {
     await page.setViewportSize({ width, height });

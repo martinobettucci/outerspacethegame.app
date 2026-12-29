@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Markets” and “Cells-star routing”; docs/GAME_BOOK.md §13; docs/DESIGN_GUIDE.md §11.2. */
 /**
@@ -14,6 +15,7 @@ import { ammQuote, AMM_FEE_LP_BP, AMM_FEE_HOUSE_BP } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -75,6 +77,7 @@ test('AMM L2 : seed = prix initial, swap à quai, retrait libère', async ({
     )
     .toBe('active');
   await board.openPanel(board.tilePx(0), /market · L1/);
+  await openBlock(board.panel, 'change');
   await board.panel.getByRole('button', { name: 'Level up → L2' }).click();
   await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Level-up');
@@ -95,22 +98,19 @@ test('AMM L2 : seed = prix initial, swap à quai, retrait libère', async ({
 
   // 3. Seed 60 ore / 30 water : l'aperçu affiche le prix induit 0,5.
   await board.openPanel(board.tilePx(0), /market · L2/);
-  const amm = board.panel.getByRole('region', { name: 'AMM pool (L2+)' });
-  await expect(amm).toBeVisible();
-  await amm.getByLabel('Leg X').selectOption('ore');
-  await amm.getByLabel('Leg Y').selectOption('water');
-  await amm.getByLabel('Deposit X (T)').fill('60');
-  await amm.getByLabel('Deposit Y (T)').fill('30');
+  const amm = await openBlock(board.panel, 'pool');
+  await amm.getByLabel('First good').selectOption('ore');
+  await amm.getByLabel('Second good').selectOption('water');
+  await amm.getByLabel('First deposit (T)').fill('60');
+  await amm.getByLabel('Second deposit (T)').fill('30');
   await expect(amm.getByTestId('amm-implied-price')).toContainText(
-    'Initial price: 0.5 water/ore',
+    /^First price 0\.5/,
   );
   await shot(page, 'amm-01-seed-form');
   await amm.getByRole('button', { name: 'Seed pool' }).click();
   await confirmSpend(page);
   await expect(page.getByRole('status')).toContainText('Pool seeded');
-  await expect(amm.getByTestId('amm-pool-line')).toContainText(
-    'ore ⇄ water · 60/30 T · spot 0.5 · 25+25 bp',
-  );
+  await expect(amm.getByTestId('amm-pool-line').locator('dd')).toHaveText([/60.*ore.*30.*water/i, /0\.5/, /0\.5\s*%/]);
   await shot(page, 'amm-02-pool-live');
 
   // 4. Swap à quai : 3 T d'ore (= 3 conteneurs, la soute S est pleine)
@@ -176,7 +176,8 @@ test('AMM L2 : seed = prix initial, swap à quai, retrait libère', async ({
     .first()
     .click();
   await board.openPanel(board.tilePx(0), /market · L2/);
-  await amm.getByLabel('Withdraw (%)').fill('100');
+  await openBlock(board.panel, 'pool');
+  await amm.getByLabel('Share to withdraw (%)').fill('100');
   await amm.getByRole('button', { name: 'Withdraw' }).click();
   await expect(page.getByRole('status')).toContainText('liquidity updated');
   await expect(amm.getByTestId('amm-pool-line')).not.toBeVisible();

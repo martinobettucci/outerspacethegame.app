@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | CLAUDE.md §15 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
@@ -21,6 +22,7 @@ import { BUILDINGS, GEAR, PEOPLES, planetTechAvailability, SeededStream, TECH_NO
 import { createHmac } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { loadConfig } from '../../server/src/config.js';
+import { openBlock, panelTitle } from './panelBlocks';
 
 export const CAPTURES = new URL('../captures/', import.meta.url).pathname;
 mkdirSync(CAPTURES, { recursive: true });
@@ -326,7 +328,7 @@ export async function boardHelpers(
   const openPanel = async (tile: readonly [number, number], text: RegExp) => {
     await expect(async () => {
       await activateTile(tile);
-      await expect(panel.getByText(text)).toBeVisible({ timeout: 2_000 });
+      await expect.poll(() => panelTitle(panel), { timeout: 4_000 }).toMatch(text);
     }).toPass({ timeout: 40_000 });
   };
 
@@ -475,6 +477,7 @@ export async function raiseWorkshop(page: Page, planetId: string, tileIndex: num
   }
   const board = await boardHelpers(page, planetId);
   await board.openPanel(board.tilePx(tileIndex), /workshop · L1/);
+  await openBlock(board.panel, 'change');
   await board.panel.getByRole('button', { name: 'Level up → L2', exact: true }).click();
   await confirmSpend(page);
   await expect.poll(async () => {

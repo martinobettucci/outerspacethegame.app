@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
@@ -7,6 +8,7 @@ import { bridgeOrders } from './bridgeOrders';
 import { wheelTo } from './wheelTo';
 import { openTab } from './shipTabs';
 import { confirmSpend } from './confirmUnlock';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -37,13 +39,13 @@ test('Order at the warehouse and yard, inspect both extensions, fit and remove t
   await nav.getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().press('Enter');
   const tiles = page.getByRole('group', { name: 'Planet surface tiles' });
   const panel = page.getByRole('region', { name: 'Building settings' });
-  const shop = panel.getByRole('region', { name: 'Gear fabrication' });
+  const shop = blockOf(panel, 'gear');
   const open = async (label: RegExp) => {
     const tile = button(label, tiles).first();
     // The projected tile buttons appear when the surface has finished loading.
     await expect(tile).toBeVisible({ timeout: 45_000 });
     await tile.press('Enter');
-    await expect(shop).toBeVisible({ timeout: 15_000 });
+    await openBlock(panel, 'gear');
   };
 
   await open(/Tile .*warehouse/i);
@@ -189,7 +191,7 @@ test('Read the same orders, rules and hull dossier in French', async ({ page }, 
   const yard = button(/chantier naval|shipyard/i, tiles).first();
   await expect(yard).toBeVisible({ timeout: 45_000 });
   await yard.press('Enter');
-  const shop = page.getByRole('region', { name: 'Fabrication d’équipement' });
+  const shop = await openBlock(page, 'gear');
   await expect(button('Fabriquer extension de soute N1', shop)).toBeEnabled();
   await expect(button('Fabriquer extension de soute N2', shop)).toBeEnabled();
   await expect(shop).toContainText('Soute d’origine ×3 avant le filet');

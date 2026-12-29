@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -18,6 +19,7 @@ import { VIEWS, type Lang } from './views';
 import { wheelTo } from './wheelTo';
 import { confirmSpend } from './confirmUnlock';
 import { FOLLOW_WORDS, followKey, headIsClear, press } from './followKey';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 const ark = 'Northlight', ferry = 'First hauler', hold = 3;
 const places = crusaderVehicleCapacity();
@@ -166,16 +168,17 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await rate.click();
   await key('End');
   await expect(rate).toHaveValue('100');
-  const apply = button('Apply', station.locator('.production-tuning'));
+  const apply = button('Apply', blockOf(station, 'make'));
   await apply.click();
   await expect(apply).toHaveAttribute('data-preview', 'false');
+  await openBlock(station, 'change');
   await button('Retool', station).click();
   await button(/Extract silicon/, page.getByRole('dialog', { name: /^Choose what this industry will mint/ })).click();
   await confirmSpend(page);
   await wait(600);
   await key('Escape');
   await tile(/Tile \d+ — shipyard L3/i);
-  const yard = page.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const yard = await openBlock(page, 'hulls');
   for (const [field, value] of [['Category', 'combat'], ['Size', 'l']] as const) {
     const select = yard.getByLabel(field, { exact: true });
     await select.click();

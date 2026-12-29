@@ -1,8 +1,10 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
 import { wheelTo } from './wheelTo';
 import { confirmSpend } from './confirmUnlock';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 /** Prepared `flight` career. Only the rendered controls, mouse and keyboard. */
 test('Compare engines at the yard, retool it, lay a keel and read the effect before launch', async ({ page }, info) => {
@@ -35,7 +37,7 @@ test('Compare engines at the yard, retool it, lay a keel and read the effect bef
     await key('Enter');
   };
   await openYard();
-  const yard = page.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const yard = await openBlock(page, 'hulls');
   const table = yard.getByRole('table', { name: 'Engine comparison for this hull' });
   await expect(table).toBeVisible();
   await expect(table.getByRole('row')).toHaveCount(4);
@@ -46,19 +48,23 @@ test('Compare engines at the yard, retool it, lay a keel and read the effect bef
   console.log('Yard', (await table.innerText()).replace(/\s+/g, ' '));
   await shot('01-yard-comparison');
 
-  const list = yard.getByLabel('Retool engines');
-  await expect(button('Retool engines', yard)).toBeDisabled();
+  const refit = await openBlock(page, 'change');
+  const list = refit.getByLabel('Engine fitted here');
+  await expect(button('Retool', refit)).toBeDisabled();
   const fitted = await list.inputValue();
   const other = fitted === 'gas' ? 'hot' : 'gas';
   await list.click();
   await page.keyboard.type(other);
   await key('Enter');
   await expect(list).toHaveValue(other);
-  await button('Retool engines', yard).click();
+  await button('Retool', refit).click();
   await confirmSpend(page);
   await shot('02-retooling');
   await expect(async () => {
-    if (!(await table.isVisible())) await openYard();
+    if (!(await table.isVisible())) {
+      if (!(await blockOf(page, 'hulls').isVisible())) await openYard();
+      await openBlock(page, 'hulls');
+    }
     await expect(current).toContainText(other, { timeout: 2_000 });
   }).toPass({ timeout: 120_000 });
   expect(await current.innerText()).not.toBe(before);

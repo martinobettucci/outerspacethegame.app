@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
@@ -9,6 +10,7 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { tabTo } from './tabTo';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -145,7 +147,8 @@ test('Keep the colony supplied, inspect its pier, tilt the camera and recover sa
   await expect(berth).toHaveCount(1);
   const pier = (await berth.boundingBox())!;
   await page.mouse.click(pier.x + pier.width / 2, pier.y + pier.height / 2);
-  await expect(station).toContainText('Rolling probe quota');
+  await openBlock(station, 'probes');
+  await expect(station).toContainText('Started in the last game day');
   await shot('pier');
   await key('Escape');
   await tune(2, 100, 21);
@@ -158,7 +161,7 @@ test('Keep the colony supplied, inspect its pier, tilt the camera and recover sa
   await shot('supplied');
   await plot(2);
   const panel = page.getByRole('region', { name: 'Building settings' });
-  await expect(panel).toContainText('Production tuning');
+  await expect(blockOf(panel, 'make')).toHaveAttribute('open', '');
   await expect(panel.locator('.ls-status-pill').first()).toHaveText('active');
   await shot('control');
   await key('Escape');
@@ -205,13 +208,11 @@ test('Level, retool, cancel a demolition, confirm and settle on the vacated parc
   const station = page.getByRole('region', { name: 'Building settings' });
   const promote = async (i: number) => {
     await plot(i);
+    await openBlock(station, 'change');
     await button('Level up → L2', station).click();
     await confirmSpend(page);
     await expect(
-      station
-        .getByText('Level up · L2', { exact: false })
-        .or(station.getByText(/constructing|leveling|upgrading/i))
-        .first(),
+      blockOf(station, 'works'),
     ).toBeVisible({ timeout: 4200 });
     await shot('upgrade');
     await expect(station.locator('.ls-status-pill').first()).toHaveText('active', { timeout: 44000 });
@@ -222,6 +223,7 @@ test('Level, retool, cancel a demolition, confirm and settle on the vacated parc
   };
   await promote(2);
   await plot(2);
+  await openBlock(station, 'change');
   await button('Retool', station).click();
   await button(/Extract lithium/i, page.getByRole('dialog')).click();
   await confirmSpend(page);
@@ -230,11 +232,13 @@ test('Level, retool, cancel a demolition, confirm and settle on the vacated parc
   await shot('lithium');
   await key('Escape');
   await plot(6);
+  await openBlock(station, 'change');
   await button('Demolish', station).click();
   await expect(page.getByTestId('spend-review')).toContainText('Comes back');
   await shot('confirm');
   await key('Escape');
   await plot(6);
+  await openBlock(station, 'change');
   await button('Demolish', station).click();
   await confirmSpend(page);
   await expect(station).toHaveCount(0);

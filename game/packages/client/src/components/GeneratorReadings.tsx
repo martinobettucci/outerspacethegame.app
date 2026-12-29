@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -7,11 +8,11 @@ import {
   GENERATOR_CELLS, SOLAR_HOURS, UNIT_UPKEEP_CELLS_PER_DAY, generatorOutput,
   type GeneratorKey, type PowerSiteSummary, type PowerSummary, type PowerReading, type Language, type PowerForecast, type PowerPeriod,
 } from '@atg/shared';
-import { HelpMark } from '../codex/help';
 import { levelMark, titleTerm } from '../i18n/catalogue';
 import { formatDuration } from '../i18n/displayUnits';
 import { powerLabels, powerNumber, powerShare } from '../i18n/powerLabels';
 import { skyLabels } from '../i18n/skyLabels';
+import { PanelBlock } from './panel/PanelBlock';
 import './generatorReadings.css';
 
 type Frame = { power: PowerSummary; lang: Language };
@@ -56,23 +57,31 @@ export function GeneratorPanel({ site, lang, onRun }: {
   const { reasons } = site.reading;
   const rows = [site];
   if (site.next) rows.push({ ...site, reading: site.next, level: level === 1 ? 2 : 3 });
+  // What holds the machine under its full output. A share of 100 % says nothing.
+  const limits: [string, number][] = key === 'solar_field' ? [
+    [copy.sunlight(formatDuration(lang, site.sunMinutes * 60, 'short'), formatDuration(lang, SOLAR_HOURS * 3600, 'short')), reasons.sun],
+    [weather, reasons.cover],
+  ] : [[weather, reasons.wind]];
   const halted = stop === 'paused';
   const Switch = halted ? Play : Pause;
   return (
-    <section className="ls-section sky-machine" aria-label={copy.now} data-generator={key}>
-      <div className="ls-section-heading"><Icon size={16} aria-hidden />{copy.now}<HelpMark topic="power" /></div>
+    <PanelBlock id="power" icon={Icon} open help="power" warn={!!stop && !halted}
+      figure={powerNumber(site.reading.now, lang) + ' ' + copy.unit}>
+      <div className="sky-machine" data-generator={key}>
       <Comparison sites={rows} lang={lang} />
       {reasons.stop && <strong role="status">{copy.reasons[reasons.stop]}</strong>}
-      <p>{copy.max} · <b>{powerNumber(GENERATOR_CELLS[level - 1]!, lang)} {copy.unit}</b></p>
-      {key === 'solar_field' && <p>{copy.sunlight(formatDuration(lang, site.sunMinutes * 60, 'short'),
-        formatDuration(lang, SOLAR_HOURS * 3600, 'short'), powerShare(reasons.sun, lang))}</p>}
-      <p>{key === 'solar_field' ? copy.sky(weather, powerShare(reasons.cover, lang))
-        : copy.wind(weather, powerShare(reasons.wind, lang))}</p>
-      <small>{copy.average} {copy.units(powerNumber(UNIT_UPKEEP_CELLS_PER_DAY, lang))}</small>
+      <dl className="sky-machine__limits">
+        <div><dt>{copy.max}</dt><dd>{powerNumber(GENERATOR_CELLS[level - 1]!, lang)}</dd></div>
+        {limits.map(([name, share]) => (
+          <div key={name}><dt>{name}</dt>{share < 1 && <dd>× {powerShare(share, lang)}</dd>}</div>
+        ))}
+      </dl>
+      <small>{copy.units(powerNumber(UNIT_UPKEEP_CELLS_PER_DAY, lang))}</small>
       {onRun && <button type="button" className="ls-button ls-button--block" onClick={() => onRun(halted ? 100 : 0)}>
         <Switch size={14} aria-hidden />{halted ? copy.start : copy.stop}
       </button>}
-    </section>
+      </div>
+    </PanelBlock>
   );
 }
 

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §§5, 10.105 */
 /**
@@ -12,6 +13,7 @@ import { bridgeOrders } from './bridgeOrders';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { tabTo } from './tabTo';
 import { wheelTo } from './wheelTo';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 interface Visit {
@@ -37,7 +39,7 @@ async function career(page: Page, info: TestInfo, { hand, site, item, from }: Vi
   const nav = page.getByRole('navigation', { name: /^(Main|Navigation principale)$/ });
   const tree = page.getByRole('dialog').filter({ has: page.locator('.tech-dossier') });
   const review = page.getByRole('dialog', { name: /^(Unlock |Débloquer)/ });
-  const shop = page.getByRole('region', { name: /^(Gear fabrication|Fabrication d’équipement)$/ });
+  const shop = blockOf(page, 'gear');
   const unclipped = async (root: Locator) => expect(await root.evaluate(collectClipping)).toEqual([]);
 
   for (const lang of ['en', 'fr'] as const) {
@@ -69,6 +71,7 @@ async function career(page: Page, info: TestInfo, { hand, site, item, from }: Vi
       await tabTo(tile);
       await page.keyboard.press('Enter');
       await expect(shop).toBeVisible({ timeout: 20_000 });
+      await openBlock(page, 'gear', press);
     };
     await openSite();
     // The enhanced grade offers the same unlock on its own card.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
@@ -14,6 +15,7 @@ import { mineWords } from '../i18n/genericMine';
 import { resourceName } from '../i18n/terms';
 import { tonnes } from '../unlock/unlockCopy';
 import { ResourceIcon } from './InventoryVisuals';
+import { PanelBlock } from './panel/PanelBlock';
 import '../styles/generic-mine.css';
 
 export function mineReason(world: PlanetDetail, site: PlanetBuilding, lang: Language) {
@@ -34,7 +36,7 @@ export function MineOutputs({ ledger, site, lang }: { ledger?: ResourceLedger; s
   const amount = (t: number) => formatMetric(lang, t, 'T', 2);
   return (
     <section className="mine-yield" aria-label={words.name}>
-      <strong>{words.name} · {words.daily}</strong>
+      <strong>{words.daily}</strong>
       <ul className="mine-outputs">
         {BASIC_RESOURCES.map(good => (
           <li key={good}>
@@ -54,8 +56,8 @@ export function MineOrder({ world, site, lang, ask }: {
   const id = useId(), words = mineWords[lang];
   const reason = mineReason(world, site, lang);
   return (
-    <section className="ls-section mine-order" aria-label={words.name} data-use-target="generic">
-      <strong>{words.name}</strong>
+    <PanelBlock id="generic" icon={Pickaxe} target="generic">
+      <div className="mine-order">
       <p>{minePurpose(lang)}</p>
       <p>{words.rule(formatPeople(lang, levelThreeMineCrew(world.population)))}</p>
       <p>{words.permanent}</p>
@@ -68,10 +70,11 @@ export function MineOrder({ world, site, lang, ask }: {
         ))}
       </ul>
       {reason && <p className="mine-refusal" id={id}>{reason}</p>}
-      <button type="button" className="ls-button ls-button--violet" aria-haspopup="dialog"
+      <button type="button" className="ls-button ls-button--block" aria-haspopup="dialog"
         data-testid="generic-mine-review" data-use-key disabled={!!reason} aria-describedby={reason ? id : undefined} onClick={ask}>
         <Pickaxe size={16} aria-hidden /> {words.review}
       </button>
-    </section>
+      </div>
+    </PanelBlock>
   );
 }

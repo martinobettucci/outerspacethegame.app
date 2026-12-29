@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §§6.0, 17 | docs/DESIGN_SYSTEM_APP.md §14.79 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
@@ -162,7 +163,7 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
   await page.waitForTimeout(450);
   await checkLights();
   await shot('03-location');
-  await panel.getByRole('button', { name: 'Annuler', exact: true }).click();
+  await panel.getByRole('button', { name: 'Fermer', exact: true }).click();
   await expect(panel).toHaveCount(0);
   await button('Réinitialiser la vue').click();
   await page.mouse.move(2, 2);
@@ -174,7 +175,7 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
   await expect(jobs.last()).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(panel).toBeVisible();
-  await panel.getByRole('button', { name: 'Annuler', exact: true }).click();
+  await panel.getByRole('button', { name: 'Fermer', exact: true }).click();
   await button('Réinitialiser la vue').click();
   await language('Réglages de passerelle', 'English');
 

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -9,13 +10,16 @@ import {
   type BuildingHolder, type Language,
 } from '@atg/shared';
 import { useState } from 'react';
+import { UserRound } from 'lucide-react';
 import { api, type PlanetBuilding, type PlanetDetail } from '../api';
 import { characterName, postEffect, postPercent, postRoles, postWords } from '../i18n/buildingPosts';
 import { teamAdvice } from '../i18n/noTeam';
 import { routeValue } from '../i18n/issuedNames';
+import { panelWords } from '../i18n/panelBlocks';
 import { useLanguage } from '../i18n/session';
 import { ReviewBlock, SpendReview } from '../unlock/SpendReview';
 import { CrewPortrait } from './CrewPortrait';
+import { PanelBlock } from './panel/PanelBlock';
 import './buildingPost.css';
 
 export type PostPerson = Omit<BuildingHolder, 'supplied' | 'bonus'>;
@@ -158,13 +162,13 @@ export function BuildingPost({ building, world, hand, refresh }: Site & {
   const [open, expand] = useState(false);
   const rule = BUILDING_POSTS[building.key];
   // Nobody works at a solar field, a wind turbine or on artificial land: nothing to say about a post.
-  if (runsAlone(building.key)) return null;
-  if (!rule) return <p className="building-post">{t.noPost}</p>;
+  if (runsAlone(building.key) || !rule) return null;
   const score = (p: PostPerson) => buildingBonus(building.key, p, !world.shift
     || buildingPostSupply(p.people, world.shift.world.stocks, breathesFromStock(world.climate)));
   const candidates = hand?.filter((p) => rule.roles.includes(p.role)).sort((a, b) => score(b) - score(a)) ?? [];
   const holder = building.holder;
-  return <section className="building-post" aria-label={t.title} data-testid="building-post">
+  return <PanelBlock id="post" icon={UserRound} figure={holder ? characterName(holder.id) : panelWords[lang].vacant}>
+    <div className="building-post" data-testid="building-post">
     <h4>{holder ? t.held : t.empty} · {postRoles(lang, building.key)}</h4>
     {holder ? <PostFigure building={building} person={holder} world={world} /> : <>
       <span>{postEffect(lang, rule.effect)}</span>
@@ -184,5 +188,6 @@ export function BuildingPost({ building, world, hand, refresh }: Site & {
     </>}
     {(competesForSpeciality(rule.effect) || rule.effect === 'limits') && <span>{t.best}</span>}
     {chosen && <PostReview person={chosen} building={building} world={world} refresh={refresh} close={() => choose(null)} />}
-  </section>;
+    </div>
+  </PanelBlock>;
 }

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -339,10 +340,10 @@ describe('dates away from the colony', () => {
 });
 
 describe('the percent sign on a screen', () => {
-  const raw = (lang: Lang) => renderToStaticMarkup(<LanguageScope lang={lang}><EfficiencyCurve u={0.7} label="Staff" /></LanguageScope>);
+  const raw = (lang: Lang) => renderToStaticMarkup(<LanguageScope lang={lang}><EfficiencyCurve u={0.35} label="Staff" /></LanguageScope>);
   it('follows the language, and no stray mark stands before it', () => {
-    expect(raw('en')).toContain('u = 70%');
-    expect(raw('fr')).toContain('u = 70\u00a0%');
+    expect(raw('en')).toContain('50% of the best');
+    expect(raw('fr')).toContain('50\u00a0% de la meilleure');
     for (const lang of ['en', 'fr'] as const) expect(raw(lang)).not.toMatch(/\$\s?%/);
   });
 });

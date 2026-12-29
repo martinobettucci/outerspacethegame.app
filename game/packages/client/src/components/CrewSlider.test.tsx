@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @verifies docs/BACKLOG.md#O1-111 | docs/DESIGN_SYSTEM_APP.md §14.197 | docs/MANUAL_PLAN.md §10.175 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
@@ -50,7 +51,10 @@ describe('the range of the crew slider (§14.191)', () => {
     expect(track().getAttribute('max')).toBe('20');
     expect(track().getAttribute('step')).toBe('1');
     expect(field().getAttribute('max')).toBe('20');
-    expect(said('.crew-slider__left')).toContain('Free after change 10k');
+    // The people left free are a result of a change: nothing to say before one.
+    expect(screen!.all('.crew-slider__left')).toHaveLength(0);
+    await screen!.type(field(), '12');
+    expect(said('.crew-slider__left')).toContain('Free after change 8k');
   });
 
   it('still lets a falling population release its crew', async () => {
@@ -85,9 +89,9 @@ describe('the range of the crew slider (§14.191)', () => {
 });
 
 describe.each([
-  ['en', 'Best crew', 'Fit 40k of 70k', 'Fit 0 of 70k'],
-  ['fr', 'Meilleure équipe', 'Ajuster à 40k sur 70k', 'Ajuster à 0 sur 70k'],
-] as const)('the mark and its button · %s', (lang, best, fit, none) => {
+  ['en', 'Best crew', 'Take everyone free'],
+  ['fr', 'Meilleure équipe', 'Prendre tout le personnel libre'],
+] as const)('the mark and its button · %s', (lang, best, everyone) => {
   it('marks the best crew and moves the slider there, with no order', async () => {
     const heard = vi.fn();
     await open({ heard }, lang);
@@ -104,11 +108,16 @@ describe.each([
     expect(screen!.orders()).toHaveLength(0);
   });
 
-  it('stands at the end of the track and says how many can be had', async () => {
+  it('points past the end of the track when too few are free', async () => {
+    await open({ adults: 70 }, lang);
+    expect(plain(mark()!.textContent!)).toBe('70k');
+    expect(mark()!.hasAttribute('data-beyond')).toBe(false);
+    await screen!.close();
     await open({ adults: 40 }, lang);
     expect(Number(mark()!.style['--at'])).toBe(1);
-    expect(plain(mark()!.textContent!)).toBe('70k');
-    expect(plain(key()!.textContent!)).toBe(fit);
+    expect(mark()!.hasAttribute('data-beyond')).toBe(true);
+    expect(plain(mark()!.textContent!)).toBe('70k →');
+    expect(plain(key()!.textContent!)).toBe(everyone);
     await screen!.press(key()!);
     expect(field().value).toBe('40');
   });
@@ -116,7 +125,7 @@ describe.each([
   it('has nothing to move when nobody is there', async () => {
     await open({ current: 0, adults: 0 }, lang);
     expect(track().disabled).toBe(true);
-    expect(plain(key()!.textContent!)).toBe(none);
+    expect(plain(key()!.textContent!)).toBe(everyone);
     expect(key()!.disabled).toBe(true);
   });
 });
@@ -205,51 +214,50 @@ const serve = async (more: Partial<ComponentProps<typeof ServiceShift>> = {}, la
 
 describe('what the drawing cannot say on a service or a line', () => {
   it.each([
-    ['en', 'Past the mark, more people add nothing.', '30k add nothing here. Use them elsewhere.'],
-    ['fr', 'Au-delà du repère, personne de plus n’apporte rien.', '30k n’apportent rien ici. Affectez-les ailleurs.'],
+    ['en', 'People past the mark add nothing.', '30k add nothing here.'],
+    ['fr', 'Au-delà du repère, le personnel n’apporte rien.', '30k n’apportent rien ici.'],
   ] as const)('says that extra hands stand idle · %s', async (lang, rule, idle) => {
     await serve({}, lang);
-    expect(said('.service-shift')).not.toContain(rule);
+    expect(said('[data-block=shift]')).not.toContain(rule);
     await screen!.type(field(), '100');
-    expect(said('.service-shift')).toContain(idle);
-    expect(said('.service-shift')).not.toContain(rule);
-    expect(said('.service-shift')).not.toMatch(/Full service from|Plein service/);
+    expect(said('[data-block=shift]')).toContain(idle);
+    expect(said('[data-block=shift]')).not.toContain(rule);
+    expect(said('[data-block=shift]')).not.toMatch(/Full service from|Plein service/);
   });
 
   it('counts no idle hands when one setting alone cannot give them', async () => {
     await serve({ value: 100, pooled: true });
-    expect(said('.service-shift')).toContain('Past the mark, more people add nothing.');
+    expect(said('[data-block=shift]')).toContain('People past the mark add nothing.');
   });
 
   it('says that a military line slows past the mark', async () => {
     await serve({ rule: 'curve' });
-    expect(said('.service-shift')).not.toContain('Past the mark');
+    expect(said('[data-block=shift]')).not.toContain('Past the mark');
     await screen!.type(field(), '100');
-    expect(said('.service-shift')).toContain('Past the mark, the work slows down.');
-    expect(said('.service-shift')).not.toContain('Best at');
+    expect(said('[data-block=shift]')).toContain('Past the mark, the work slows down.');
+    expect(said('[data-block=shift]')).not.toContain('Best at');
     // 0.7 × 100 hands, rounded as an industry rounds its crew.
     expect(plain(mark()!.textContent!)).toBe('70k');
   });
 
-  it('sends the hands of a house without a delay elsewhere, without a mark', async () => {
+  it('says once that a crew changes nothing, without a mark', async () => {
     await serve({ rule: 'free' });
     expect(mark()).toBeUndefined();
     expect(key()).toBeUndefined();
-    expect(said('.service-shift')).toContain('These people are more useful elsewhere.');
-    // The reading of the building already says that the crew changes nothing.
-    expect(said('.service-shift')).not.toContain('changes nothing');
+    expect(said('[data-block=shift]')).toContain('A crew changes nothing here.');
   });
 
   it('writes the best number on its mark only', async () => {
     await serve();
-    expect(times(said('.service-shift'), '70k')).toBe(1);
-    expect(said('.service-shift')).not.toContain('Adults · planet');
-    expect(said('.service-shift')).not.toContain('Other shifts');
+    expect(times(said('[data-block=shift]'), '70k')).toBe(1);
+    expect(said('[data-block=shift]')).not.toContain('Adults · planet');
+    expect(said('[data-block=shift]')).not.toContain('Other shifts');
   });
 
-  it('names the remedy when too few are free', async () => {
+  it('leaves it to the mark when too few are free', async () => {
     await serve({ adults: 50 });
-    expect(said('.service-shift')).toContain('Free people elsewhere to reach it.');
+    expect(said('.crew-slider__mark')).toBe('70k →');
+    expect(screen!.all('.crew-slider__note')).toHaveLength(0);
   });
 });
 
@@ -293,13 +301,13 @@ describe('the industry panel', () => {
     await screen!.press(key()!);
     expect(field().value).toBe(String(best));
     expect(apply).not.toHaveBeenCalled();
-    await screen!.press(screen!.all('.production-tuning button[data-preview="true"]')[0]!);
+    await screen!.press(screen!.all('[data-block=make] button[data-preview="true"]')[0]!);
     expect(apply).toHaveBeenCalledWith({ workforce: best });
   });
 
   it.each(['en', 'fr'] as const)('keeps no sentence for what the mark says, even with no crew · %s', async (lang) => {
     const { best } = await panel(0, lang);
-    const text = said('.production-tuning');
+    const text = said('[data-block=make]');
     expect(text).not.toMatch(/An industry is best|Une industrie est au mieux/);
     expect(text).not.toMatch(/planet-wide|sur la planète/);
     expect(screen!.all('.shift-forecast__example')).toHaveLength(0);
@@ -310,7 +318,7 @@ describe('the industry panel', () => {
     await panel(10, 'en', 20);
     await screen!.type(field(), '21');
     expect(plain(screen!.find('alert').textContent)).toBe('Choose a whole number up to 20k.');
-    expect(screen!.all('.production-tuning button[data-preview="true"]')[0]!.disabled).toBe(true);
+    expect(screen!.all('[data-block=make] button[data-preview="true"]')[0]!.disabled).toBe(true);
     expect(field().getAttribute('aria-describedby')).toBe(screen!.find('alert').id);
   });
 });
@@ -359,7 +367,7 @@ describe('every building of the catalogue', () => {
     await screen.close();
     screen = await show('farm', 3, 3);
     expect(said('[data-world-limit]')).toBe('');
-    expect(said('[data-room-desk="level"]')).toContain('Max level');
+    expect(said('[data-last-level]')).toBe('This is the highest level.');
     await screen.close();
     screen = await show('farm', 1, 2);
     expect(said('[data-world-limit]')).toBe('');

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @verifies docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 import { readFileSync } from 'node:fs';
@@ -75,7 +76,7 @@ const DRAWING: Readonly<Record<string, readonly string[]>> = {
   'diplomacy/OneWayPass.tsx': ['value.toExponential()'],
   // A request and what a field holds, both read back as numbers.
   'bourse/api.ts': ['mT'],
-  'components/BuildingPanel.tsx': ["slot0?.rate ?? '0.5'", 'slot0?.rate', "slot0?.dailyLimitT ?? '0'", 'slot0?.dailyLimitT'],
+  'components/panel/MarketBlocks.tsx': ["slot0?.rate ?? '0.5'", 'slot0?.rate', "slot0?.dailyLimitT ?? '0'", 'slot0?.dailyLimitT'],
   'exchange/AutoOrders.tsx': ['rule.belowT', 'rule.buyT'],
   'exchange/Hospitality.tsx': ['offer?.keepFloorT ?? 0', 'offer?.keepFloorT', 'offer?.price ?? 1', 'offer?.price'],
   'exchange/MarketTerms.tsx': ['terms.dailyLimitT', 'terms.absoluteLimitT', 'previous?.rate ?? 1', 'previous?.rate'],

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -19,13 +20,9 @@ const en = {
   now: 'Fuel cells a day',
   max: 'At full output',
   alone: 'Automatic',
-  average: 'Average over the coming game day, with the same settings and room in storage.',
-  units: (cost: string) => 'One deployed unit uses ' + cost + ' cells a day. The store carries the surplus into lean hours.',
-  sunlight: (actual: string, threshold: string, share: string) =>
-    'Sunlight per day · ' + actual + '. Full output from ' + threshold + '. Before cloud cover, the field runs at ' + share + ' day and night.',
-  sky: (name: string, share: string) => name + ' · the field keeps ' + share + ' of that output.',
+  units: (cost: string) => 'One deployed unit uses ' + cost + ' cells a day.',
+  sunlight: (actual: string, threshold: string) => 'Sunlight ' + actual + ' a day, full from ' + threshold,
   windSpeed: (share: string) => 'Wind at ' + share + ' of top speed',
-  wind: (name: string, share: string) => name + ' · the wind gives ' + share + ' of full output.',
   forecast: 'Fuel cells per day at each change of weather or wind. Settings and room in storage stay the same.',
   start: 'Start', stop: 'Stop',
   reasons: {
@@ -46,13 +43,9 @@ const fr: typeof en = {
   now: 'Piles par jour',
   max: 'À pleine puissance',
   alone: 'Automatique',
-  average: 'Moyenne du prochain jour de jeu, à réglages et place en stock inchangés.',
-  units: (cost) => 'Une unité déployée utilise ' + cost + ' pile par jour. Le stock garde les surplus pour les heures creuses.',
-  sunlight: (actual, threshold, share) =>
-    'Soleil par jour · ' + actual + '. Pleine puissance dès ' + threshold + '. Par ciel clair, le champ produit à ' + share + ' de jour comme de nuit.',
-  sky: (name, share) => name + ' · le champ conserve ' + share + ' de cette production.',
+  units: (cost) => 'Une unité déployée utilise ' + cost + ' pile par jour.',
+  sunlight: (actual, threshold) => 'Soleil ' + actual + ' par jour, complet dès ' + threshold,
   windSpeed: (share) => 'Vent à ' + share + ' du maximum',
-  wind: (name, share) => name + ' · le vent donne ' + share + ' de la pleine puissance.',
   forecast: 'Piles par jour à chaque changement de météo ou de vent. Les réglages et la place en stock restent identiques.',
   start: 'Redémarrer', stop: 'Arrêter',
   reasons: {

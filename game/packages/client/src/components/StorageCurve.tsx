@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.110 */
@@ -12,7 +13,7 @@ import { routeValue } from '../i18n/issuedNames';
 
 const copy = defineCopy({
   title: { en: 'Colony storage', fr: 'Stockage de la colonie' },
-  fill: { en: 'Storage', fr: 'Stockage' },
+  fill: { en: 'Filled', fr: 'Rempli' },
   factor: { en: 'Output', fr: 'Production' },
   ready: { en: 'Ready', fr: 'Disponible' },
   pools: { en: 'Market pools', fr: 'Réserves du marché' },

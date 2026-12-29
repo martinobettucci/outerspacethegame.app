@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -50,7 +51,8 @@ export function CrewDial({ world, level, pace, workers, present = 0, onChange, s
   const result = remainingPair(remaining ?? pace.totalMs, scale, lang);
   return (
     <div className="crew-dial" data-testid="construction-pace">
-      <dl>
+      {/* Without a saving, the normal duration is the one written below. */}
+      {pace.lines.length > 0 && <dl>
         <div><dt>{copy.normal}</dt><dd>{time(pace.normalHours)}</dd></div>
         {pace.lines.map(({ kind, saving }) => (
           <div key={kind} data-saving={kind}>
@@ -58,16 +60,16 @@ export function CrewDial({ world, level, pace, workers, present = 0, onChange, s
             <dd>{saving < 0 ? '+' : '−'}{savingText(lang, Math.abs(saving))}</dd>
           </div>
         ))}
-      </dl>
+      </dl>}
       {pace.limited && <p className="crew-dial__limit">{copy.minimum(savingText(lang, WORK_MIN_DURATION))}</p>}
-      <div className="crew-dial__result">
+      {(remaining == null || workers !== present) && <div className="crew-dial__result">
         <span>{remaining == null ? copy.result : copy.remaining}</span>
         <strong aria-live={remaining == null ? 'polite' : 'off'} aria-atomic="true">{result}</strong>
-      </div>
+      </div>}
       <CrewSlider value={workers} edit={amount => onChange(Math.min(limit, Math.max(0, Math.floor(amount))))}
         current={present} assigned={present} adults={(world.worksStore.freeWorkers ?? 0) + present}
-        best={full} cap={full} title={copy.crew} testId="work-crew" remedy={limit > 0} />
-      <small>{limit ? copy.crewRule : copy.noHands}</small>
+        best={full} cap={full} title={copy.crew} testId="work-crew" />
+      {!limit && <small>{copy.noHands}</small>}
     </div>
   );
 }
@@ -129,7 +131,8 @@ export function CrewEditor({ world, work, building, lang, scale, onOrder, busy }
     <section className="crew-editor" data-testid="crew-editor">
       <CrewDial world={world} level={work.level} pace={preview.pace} workers={workers} present={count}
         onChange={setDraft} scale={scale} lang={lang} remaining={preview.remaining} />
-      {Object.entries(preview.perDay).map(([key, amount]) => (
+      {/* The account above gives the present pace of each good. */}
+      {workers !== count && Object.entries(preview.perDay).map(([key, amount]) => (
         <div className="crew-editor__rate" key={key}>
           <span>{resourceName(lang, key as ResourceId)}</span>
           <strong>{takeAtPace(amount!, preview.pace.totalMs, world.worksStore.dayMs, lang)}</strong>
@@ -140,8 +143,7 @@ export function CrewEditor({ world, work, building, lang, scale, onOrder, busy }
           : words.waitsFor(goodsList(preview.stop.goods, lang))}{' '}
         {preview.endMs === null ? words.noEnd : words.end(time(preview.endMs))}
       </p>}
-      <small>{Object.keys(work.price).length ? copy.kept : copy.keptWork}</small>
-      <button type="button" className="ls-button" disabled={busy || workers === count} onClick={async () => {
+      <button type="button" className="ls-button ls-button--block" data-preview={workers !== count} disabled={busy || workers === count} onClick={async () => {
         await onOrder(work.id, workers);
         setDraft(count);
       }}>{workers === 0 && count > 0 ? copy.recall : copy.apply}</button>

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -15,6 +16,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { reveal } from './reach';
 import { openTab } from './shipTabs';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({ viewport: small ? { width: 1152, height: 720 } : { width: 1440, height: 900 } });
@@ -81,7 +83,7 @@ test('Research, crew, embark and convert a transport into a surviving second col
   const surface = page.getByRole('group', { name: 'Planet surface tiles' });
   const dock = button(/Tile .*shipyard/i, surface);
   const plan = page.getByRole('region', { name: 'Programs' });
-  const assay = page.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const assay = blockOf(page, 'hulls');
   await nav.getByRole('group',{name:'Planets'}).getByRole('button').first().click();
   await dock.waitFor();
   await wait(2500);
@@ -97,6 +99,7 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await key('Escape');
   await reach(dock);
   await key('Enter');
+  await openBlock(page, 'hulls');
   const exit = assay.locator('.yard-exit');
   await pick(assay.getByLabel('Category'), 'cargo');
   await pick(assay.getByLabel('Size'), 's');

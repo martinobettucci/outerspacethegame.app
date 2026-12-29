@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.112 */
 /* @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -138,62 +139,12 @@ font-family: var(--font-mono);
   color: #ffb29c;
 }
 
-.ls-section {
-  display: grid;
-  gap: 9px;
-  padding: 12px;
-  background:
-    radial-gradient(circle at 100% 0, rgba(74, 45, 140, 0.14), transparent 46%),
-    rgba(6, 8, 16, 0.3);
-  border: 1px solid rgba(110, 150, 232, 0.14);
-  border-radius: 10px;
-}
-
-.ls-section-heading {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  color: var(--text-primary);
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.055em;
-  line-height: 1.3;
-  text-transform: uppercase;
-}
-
-.ls-section-heading svg {
-  flex: 0 0 auto;
-  color: var(--light-warm);
-}
-
 .ls-section-subtitle,
 .ls-muted-copy {
   margin: 0;
   color: #b9cfd4;
   font-size: 12px;
   line-height: 1.45;
-}
-
-.ls-production-route {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 11px 12px;
-  background: var(--smoke);
-  border-radius: 4px;
-  box-shadow: var(--well);
-  color: #b9cfd4;
-  font-size: 12px;
-}
-
-.ls-production-route strong {
-font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--light-blue);
-  text-shadow: var(--phosphor);
 }
 
 .ls-limiting-line {

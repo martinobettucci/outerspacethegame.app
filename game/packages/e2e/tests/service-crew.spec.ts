@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
@@ -12,6 +13,7 @@ import { quayWaitHours, SERVICE_FLOOR, telescopeRangePc } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, selectFleetShip, shot } from './lib.js';
 import { helpMark, visit } from './helpMark.js';
 import { openTab } from '../proof/shipTabs.js';
+import { blockOf } from './panelBlocks';
 
 interface World {
   buildings: { key: string; status: string; workforce: number; workforceOptimal: number; service: { rate: number; present: number; needed: number } | null }[];
@@ -44,11 +46,10 @@ test('a service without its crew slows down, never stops, and comes back', async
   const board = await boardHelpers(page, planetId);
   const reading = board.panel.getByRole('region', { name: 'Service of this building' });
   const staff = async (people: number | 'target') => {
-    const shift = board.panel.locator('.service-shift');
-    if (!(await shift.evaluate((e: HTMLDetailsElement) => e.open))) await shift.locator('summary').click();
-    if (people === 'target') await shift.getByRole('button', { name: /^(Best crew|Fit)/ }).click();
+    const shift = blockOf(board.panel, 'shift');
+    if (people === 'target') await shift.getByRole('button', { name: /^(Best crew|Take everyone)/ }).click();
     else await shift.getByRole('spinbutton').fill(String(people));
-    await shift.getByRole('button', { name: 'Apply shift' }).click();
+    await shift.getByRole('button', { name: 'Apply' }).click();
   };
   const floor = Math.floor(SERVICE_FLOOR * 100) + ' %';
   const percent = (value: string) => new RegExp('^' + value.replace(' ', '\\s*') + '$');

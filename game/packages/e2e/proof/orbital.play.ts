@@ -1,9 +1,11 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import { expect, test, type Page, type Locator } from '@playwright/test';
 import { openTab } from './shipTabs';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 test('Earn the final hull, depart through a reviewed manifest and revisit the moved gate', async ({
@@ -52,7 +54,7 @@ test('Earn the final hull, depart through a reviewed manifest and revisit the mo
     ]);
     await expect(nav).toBeVisible();
   }
-  const works = page.getByRole('region', { name: 'Orbital yard', exact: true });
+  const works = blockOf(page, 'world');
   const account = page.getByRole('region', { name: 'Building settings' })
     .locator('.order-account[data-order="habitat"]').getByTestId('works-account');
   const site = button(/Tile \d+ — artificial planet yard L1/i);
@@ -68,6 +70,7 @@ test('Earn the final hull, depart through a reviewed manifest and revisit the mo
   await shot('01-rysh');
   await pressTile(site);
   await expect(works).toBeVisible();
+  await openBlock(page, 'world');
   await wait(930);
   await shot('02-assembly');
   if (await button('Review assembly', works).isVisible()) {

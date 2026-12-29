@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
@@ -13,6 +14,7 @@
 import { expect, test } from '@playwright/test';
 import type { Residents } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 interface Detail {
@@ -67,10 +69,11 @@ test('the peoples of a colony and their workshop', async ({ page, browser }) => 
     await expect(panel).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 40_000 });
   await openWorkshop();
+  await openBlock(panel, 'forged');
   await expect(desk).toBeVisible();
   // The crew placed by default is the best one: the panel has nothing to say about it.
   expect((await read()).peoples.workshop).toMatchObject({ capacity: 4, crew: { state: 'best', crew: 28, best: 28 } });
-  await expect(desk).not.toContainText('works best');
+  await expect(desk).not.toContainText('The crew is too');
   await desk.getByRole('spinbutton', { name: /Forged to build/ }).click();
   await page.keyboard.press('ControlOrMeta+A');
   await page.keyboard.type('6');
@@ -82,11 +85,10 @@ test('the peoples of a colony and their workshop', async ({ page, browser }) => 
   expect(heads((await read()).peoples.counts.forged)).toBeCloseTo(before + 6, 3);
 
   // At all its posts the workshop still works, by parts of a thousand, and says which crew is best.
-  await panel.locator('summary').filter({ hasText: /crew/ }).first().click();
   await panel.getByRole('spinbutton', { name: /Workforce/ }).fill('40');
-  await panel.getByRole('button', { name: 'Apply shift', exact: true }).click();
+  await panel.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect.poll(async () => (await read()).peoples.workshop.capacity, { timeout: 30_000 }).toBe(0.541);
-  await expect(desk).toContainText('The crew of 40k is too large. The workshop works best with 28k.', { timeout: 20_000 });
+  await expect(desk).toContainText('The crew is too large.', { timeout: 20_000 });
   await expect(desk).toContainText('0.541k');
   await shot(page, 'peoples-03-crew-too-large');
 

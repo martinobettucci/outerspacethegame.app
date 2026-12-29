@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
@@ -111,7 +112,7 @@ describe('PlanetSpends', () => {
     expect(words('[data-testid=pace-hints]')).toMatch(/Prefabrication II\b/);
     expect(words('.unlock-review')).not.toContain('Prefabrication III');
     await screen.type(screen.all('input[type=range]')[0]!, '20');
-    expect(words('[data-testid=construction-pace]')).toContain('1 h 30 min in game');
+    expect(words('[data-testid=construction-pace]')).toContain('1 h 30 min');
     expect(words('[data-testid=construction-pace]')).toMatch(/minimum/i);
     expect(screen.all('[data-testid=pace-hints]')).toHaveLength(0);
   });
@@ -126,9 +127,9 @@ describe('PlanetSpends', () => {
     planet.nextInstantRetoolMs = planet.serverNowMs + 1800;
     await open({ kind: 'retool', buildingId: 'b', recipe: 'extract:carbon' }, planet);
     const review = () => words('.unlock-review');
-    expect(review()).toContain('18 h in game · 18 h real time');
+    expect(review()).toContain('18 h');
     expect(review()).toContain('this building does not work');
-    expect(review()).toMatch(/Next instant change on this world in .* in game · .* real time/);
+    expect(review()).toMatch(/Next instant change on this world in \d+ s\./);
     await screen.wait(3000);
     expect(review()).toContain('At once');
     expect(review()).toContain('docked personal ship');
@@ -157,7 +158,7 @@ describe('PlanetSpends', () => {
     planet.tech.worksFactor = 0.75;
     planet.nextInstantRetoolMs = null;
     await open({ kind: 'retool', buildingId: 'b', recipe: 'engine_hot' }, planet);
-    expect(words('.unlock-review')).toContain('18 h in game · 18 h real time');
+    expect(words('.unlock-review')).toContain('18 h');
     expect(words('.unlock-review')).toContain('this building does not work');
     expect(words('.unlock-review')).not.toMatch(/instant change|At once/);
   });
@@ -182,7 +183,7 @@ describe('PlanetSpends', () => {
       const pace = () => words('[data-testid=construction-pace]');
       const time = (workers: number) => durationPair(constructionPace(1, terms, workers, undefined, 'retool').hours * 3_600_000, 1, 'en')
         .replace(/\s/gu, ' ');
-      expect(pace()).toContain('Normal duration' + time(0));
+      expect(pace()).toContain(time(0));
       const dial = screen.all('input[type=range]')[0]!;
       expect(dial.getAttribute('max')).toBe('20');
       await screen.type(dial, '20');
@@ -319,7 +320,7 @@ describe('PlanetSpends', () => {
       const { close, accepted } = await open(asked, world({ status: 'constructing', works }));
       expect(rows()[0]).toMatch(/20.*10.*110/);
       expect(words('.unlock-review')).toContain('Half of what the works took comes back');
-      expect(words('.unlock-review')).toContain('The plot is free after 6 h in game');
+      expect(words('.unlock-review')).toContain('The plot is free after 6 h');
       expect(screen.focused()!.textContent).toBe('Keep the works');
       await screen.press(screen.all('.unlock-cancel')[0]!);
       expect(close).toHaveBeenCalledTimes(1);

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
@@ -14,6 +15,7 @@ import { devices, expect, test, type Locator, type Page } from '@playwright/test
 import { bridgeOrders } from './bridgeOrders';
 import { tabTo } from './tabTo';
 import { wheelTo } from './wheelTo';
+import { blockOf } from '../tests/panelBlocks';
 
 const NAV = /^(Main|Navigation principale)$/;
 const SMELTER = /smelter|fonderie/i;
@@ -43,8 +45,8 @@ test('The output is read before the order is given', async ({ page, browser }, i
   const panel = page.getByRole('region', { name: /^(Building settings|Réglages du bâtiment)$/ });
   const forecast = panel.getByRole('group', { name: /^(Forecast|Prévision)/ });
   const team = panel.locator('.production-workforce input');
-  const rate = panel.locator('.production-tuning').getByRole('slider', { name: /^(Run at|Régime)$/ });
-  const apply = panel.locator('.production-tuning button[data-preview]');
+  const rate = blockOf(panel, 'make').getByRole('slider', { name: /^(Run at|Régime)$/ });
+  const apply = blockOf(panel, 'make').locator('button[data-preview]');
   const type = async (value: number) => {
     await wheelTo(team);
     await team.click();
@@ -77,7 +79,8 @@ test('The output is read before the order is given', async ({ page, browser }, i
   await wheelTo(apply);
   await apply.click();
   await expect(apply).toHaveAttribute('data-preview', 'false');
-  await expect.poll(async () => (await lines(forecast)).every(([, now, after]) => now === after && number(now!) > 0))
+  // Nothing is left to compare: one figure for each good.
+  await expect.poll(async () => (await lines(forecast)).every((line) => line.length === 2 && number(line[1]!) > 0))
     .toBe(true);
   await wheelTo(forecast);
   await shot(`${tag}-en-3-present`);
@@ -158,12 +161,12 @@ test('The output is read before the order is given', async ({ page, browser }, i
   const sheet = hand.getByRole('region', { name: /^(Building settings|Réglages du bâtiment)$/ });
   const read = sheet.getByRole('group', { name: /^Prévision/ });
   const hands = sheet.locator('.production-workforce input');
-  const key2 = sheet.locator('.production-tuning button[data-preview]');
+  const key2 = blockOf(sheet, 'make').locator('button[data-preview]');
   const present = Number(await hands.inputValue());
   await hands.tap();
   await hand.keyboard.press('Control+a');
   await hand.keyboard.type(String(present + 1));
-  const track = sheet.locator('.production-tuning').getByRole('slider', { name: /^(Run at|Régime)$/ });
+  const track = blockOf(sheet, 'make').getByRole('slider', { name: /^(Run at|Régime)$/ });
   const box = (await track.boundingBox())!;
   await track.tap({ position: { x: box.width * 0.8, y: box.height / 2 } });
   const promised = await lines(read);

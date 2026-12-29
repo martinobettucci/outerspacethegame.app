@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
@@ -15,6 +16,7 @@ import { expect as assertion, test, type Locator } from '@playwright/test';
 import { aboard } from './channelSteps';
 import { VIEWS, LANGUAGES, wheelIn } from './views';
 import { wheelTo } from './wheelTo';
+import { openBlock } from '../tests/panelBlocks';
 
 const expect = assertion.configure({ timeout: 20_000 });
 const words = {
@@ -116,6 +118,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     }
     const box = (await plot.boundingBox())!;
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await openBlock(panel, 'generic', press);
     const action = panel.getByTestId('generic-mine-review');
     await expect(action).toBeEnabled();
     await wheelTo(action);
@@ -230,7 +233,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     const alarm = page.locator('.site-alarm[data-state="no-team"]').filter({ hasText: w.mine });
     await staff(0);
     await outputs(panel, 0);
-    await expect(panel.locator('.ls-limiting-line')).toContainText(noTeam[lang].stop);
+    await expect(panel.getByTestId('panel-stop')).toContainText(noTeam[lang].stop);
     await wheelTo(panel.locator('[data-action="assign-crew"]'));
     await shot('11-no-team');
     await readMachine(false, '11-stopped-drum');
@@ -284,7 +287,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     await readMachine(false, '13-paused');
     await returnToPanel();
     await page.keyboard.press('Escape');
-    if (await panel.isVisible()) await press(button(panel, lang === 'fr' ? 'Annuler' : 'Cancel'));
+    if (await panel.isVisible()) await press(button(panel, lang === 'fr' ? 'Fermer' : 'Close'));
     await expect(panel).toHaveCount(0);
     await shot('14-dark-planet');
     await press(page.getByRole('button', { name: w.stats, exact: true }));

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3 | docs/DESIGN_SYSTEM_APP.md §14.104 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -76,10 +77,8 @@ export function YardReadout({
         <div>
           <strong>{carrier ? 'Crusader' : term(lang, category) + ' ' + size.toUpperCase()}</strong>
           <span>
-            {MIN_CREW[size]} {MIN_CREW[size] === 1 ? legends.crewInlineOne : legends.crewInline} {hull.containers} {legends.slots}
-          </span>
-          <span>
-            {routeValue(+(hull.speedPcPerDay * engineTravel(category, engine).speed).toFixed(2), lang)} {legends.pcDay} {SHIP_BUILD_HOURS[size]} {legends.hBase}
+            {/* The hull article above gives the hold and the speed. */}
+            {MIN_CREW[size]} {MIN_CREW[size] === 1 ? legends.crewInlineOne : legends.crewInline} {SHIP_BUILD_HOURS[size]} {legends.hBase}
           </span>
         </div>
       </div>

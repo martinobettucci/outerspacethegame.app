@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/BACKLOG.md#O5-26 | docs/COMBAT.md §30 | docs/DESIGN_SYSTEM_APP.md §§14.152–14.153 | docs/MANUAL_PLAN.md §§10.130/10.132 */
@@ -18,6 +19,7 @@ import { expect as check, test, type Browser, type Locator, type Page, type Test
 import { collectClipping } from '../tests/clipping';
 import { reveal } from './reach';
 import { VIEWS, type Lang } from './views';
+import { blockOf } from '../tests/panelBlocks';
 
 const expect = check.configure({ timeout: 45_000 });
 const LUCKY = process.env.ATG_LUCKY ?? 'lucky-142@atg.local';
@@ -148,12 +150,10 @@ async function readBattery(browser: Browser, info: TestInfo, view: string,
     await press(at.worlds.first());
     await expect(tile).toBeAttached();
     await tile.press('Enter');
-    const shift = panel.locator('.service-shift');
-    await reveal(page, shift.locator('summary'));
-    await press(shift.locator('summary'));
+    const shift = blockOf(panel, 'shift');
     // O5.43: the best crew is the mark of the slider and the word of its key.
     await expect(shift.locator('.crew-slider__mark')).toBeVisible();
-    await expect(shift.locator('.crew-slider__best')).toHaveText(say(/^(Best crew|Fit)/, /^(Meilleure équipe|Ajuster)/));
+    await expect(shift.locator('.crew-slider__best')).toHaveText(say(/^(Best crew|Take everyone)/, /^(Meilleure équipe|Prendre tout)/));
     const rule = shift.locator('.crew-slider__note').last();
     const field = shift.getByRole('spinbutton');
     await reveal(page, field);

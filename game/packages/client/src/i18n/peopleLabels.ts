@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -32,9 +33,7 @@ const en = {
     posts: 'Workers lost', last: 'The last inhabitant stays.', stop: 'You can stop it at any time.',
   },
   crew: {
-    empty: (best: string) => `The workshop has no crew. It works best with ${best}.`,
-    small: (crew: string, best: string) => `The crew of ${crew} is too small. The workshop works best with ${best}.`,
-    large: (crew: string, best: string) => `The crew of ${crew} is too large. The workshop works best with ${best}.`,
+    empty: 'The workshop has no crew.', small: 'The crew is too small.', large: 'The crew is too large.',
   },
   hold: {
     room: 'This world is full.',
@@ -74,9 +73,7 @@ const fr: typeof en = {
     posts: 'Postes vidés', last: 'Le dernier habitant reste.', stop: 'Vous pouvez arrêter à tout moment.',
   },
   crew: {
-    empty: (best: string) => `L’atelier n’a pas d’équipe. Il travaille au mieux avec ${best}.`,
-    small: (crew: string, best: string) => `L’équipe de ${crew} est trop petite. L’atelier travaille au mieux avec ${best}.`,
-    large: (crew: string, best: string) => `L’équipe de ${crew} est trop nombreuse. L’atelier travaille au mieux avec ${best}.`,
+    empty: 'L’atelier n’a pas d’équipe.', small: 'L’équipe est trop petite.', large: 'L’équipe est trop nombreuse.',
   },
   hold: {
     room: 'Ce monde est plein.',

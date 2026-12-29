@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
@@ -124,6 +125,7 @@ describe('Taking the team away (O5.38)', () => {
   it('leaves the advice to the top of the panel when nobody works there already', async () => {
     await open({ workforce: 100, runPct: 100 }, { shift: { ...shift(), attending: 100 } });
     expect(said()).not.toContain('No team');
-    for (const row of rows()) expect(row.slice(1, 3)).toEqual(['0', '0']);
+    // Nothing changes: one column is enough.
+    for (const row of rows()) expect(row.slice(1)).toEqual(['0']);
   });
 });

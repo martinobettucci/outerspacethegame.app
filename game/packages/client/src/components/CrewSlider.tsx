@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §6.9 bis | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
@@ -32,7 +33,6 @@ export function CrewSlider({
   testId,
   fieldClass,
   room,
-  remedy = true,
   children,
 }: {
   value: number;
@@ -51,8 +51,6 @@ export function CrewSlider({
   fieldClass?: string;
   /** The desk that the inside of a building opens. */
   room?: 'shift';
-  /** Off when the panel already names how to find more people. */
-  remedy?: boolean;
   /** What the drawing cannot say. */
   children?: ReactNode;
 }) {
@@ -73,8 +71,8 @@ export function CrewSlider({
       <span className="crew-slider__title" aria-hidden="true">{heading}</span>
       <div className="crew-slider__track">
         {at !== undefined && (
-          <span className="crew-slider__mark" aria-hidden="true" style={{ '--at': at } as CSSProperties}>
-            {formatPeople(lang, best)}
+          <span className="crew-slider__mark" aria-hidden="true" data-beyond={best > track || undefined} style={{ '--at': at } as CSSProperties}>
+            {formatPeople(lang, best)}{best > track && ' →'}
           </span>
         )}
         <Analog
@@ -117,12 +115,11 @@ export function CrewSlider({
         <small id={noticeId} className="shift-limit" role="alert">
           {legends.chooseAWholeNumberUp} {formatPeople(lang, limit)}.
         </small>
-      ) : (
+      ) : (value !== current || left < 0) && (
         <p className="crew-slider__left" data-low={left < 0}>
           {left < 0 ? legends.overbooked : legends.freeAfterChange} <strong>{formatPeople(lang, Math.abs(left))}</strong>
         </p>
       )}
-      {remedy && at !== undefined && limit < best && <p className="crew-slider__note">{words.remedy}</p>}
       {children}
       {at !== undefined && (
         <button
@@ -133,7 +130,7 @@ export function CrewSlider({
         >
           {limit >= best
             ? words.best
-            : words.fit(formatPeople(lang, limit), formatPeople(lang, best))}
+            : words.everyone}
         </button>
       )}
     </div>

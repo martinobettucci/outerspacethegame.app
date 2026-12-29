@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
 /** @spec docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
 /** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
@@ -16,6 +17,7 @@
 import { expect, type Browser, type TestInfo, type Page } from '@playwright/test';
 import { localRun } from '../localRun';
 import type { Recording } from './studio';
+import { openBlock } from '../tests/panelBlocks';
 export async function conductRaid(
   browser: Browser,
   page: Page,
@@ -134,6 +136,7 @@ export async function conductRaid(
     await expect(attacker.getByText(/Surface strike ordered/)).toBeVisible();
     await page.bringToFront();
     await stepTo(damage);
+    await openBlock(page, 'integrity');
     await expect(condition).toContainText('Fire');
     if (hear) {
       await button('Audio mixer').click();
@@ -151,6 +154,7 @@ export async function conductRaid(
       await expect(area).toContainText('HP');
     }
     await page.waitForTimeout(720);
+    await openBlock(page, 'integrity');
     await expect(button('Review repair')).toBeEnabled({ timeout: 25000 });
     const before = await condition.locator('header').innerText();
     expect(before).not.toMatch(/(1,500 \/ 1,500|3,000 \/ 3,000|6,000 \/ 6,000)/);
@@ -183,6 +187,7 @@ export async function conductRaid(
     const beacon = page.getByRole('button', { name: /^Locate telescope .* Fire/ });
     await beacon.click();
     await page.waitForTimeout(880);
+    await openBlock(page, 'integrity');
     await expect(condition.locator('header')).toHaveText(before, { useInnerText: true });
     await expect(condition).toContainText('Fire');
     await shot('06-live-after-reconnect');
@@ -225,6 +230,7 @@ export async function conductRaid(
       await expect(area).toContainText('HP');
     }
     await page.waitForTimeout(650);
+    await openBlock(page, 'integrity');
     await expect(condition).toContainText('Site repair');
     await shot('11-resume');
     await expect(condition).not.toContainText('Site repair', { timeout: 48000 });

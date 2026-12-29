@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O1-89 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/FLIGHT.md §5 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
@@ -15,6 +16,7 @@
 import { expect, test } from '@playwright/test';
 import { boardHelpers, ensurePort, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -134,9 +136,8 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
     .first()
     .click();
   await board.openPanel(board.tilePx(0), /warehouse · L1/);
-  await expect(page.getByTestId('vehicles-usage')).toContainText(
-    'Vehicles S 1/8 · M 0/6 · L 0/2',
-  );
+  await openBlock(board.panel, 'store');
+  await expect(page.getByTestId('vehicles-usage').locator('tbody tr').first().locator('td')).toHaveText(['1 / 8', '0 / 6', '0 / 2']);
   await shot(page, 'wh-02-vehicle-balances');
 
   // 5. Redéploiement : notice, puis la coque REVIENT à quai (S = 1 h ÷
