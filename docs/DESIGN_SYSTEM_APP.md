@@ -4046,3 +4046,84 @@ compressed clock, takes its place under it, on the right.
 
 **Guards.** `buildingPanel.test.tsx` (one mark per block over the whole
 catalogue), `FoldingConsole.test.tsx`, `codex/help.test.tsx` (the links).
+
+### 14.203 · Inside the mine (O1.59)
+
+A pithead in the open air and the ground cut open under it. The depth is the
+first thing one reads: sky, hall, then one gallery under another, at the end of
+the same shaft.
+
+1. **Headframe and shaft**, on the left. The winder turns, its rope runs over the
+   sheave, the skip goes up behind and the cage of the people in front.
+2. **Galleries**, to the right of the shaft. Steel sets hold the roof. Three
+   faces stand in the back wall, the belt runs at their foot to the loading
+   pocket, somebody works at each face.
+3. **Hall.** Crusher beside the shaft, winder and its desk, the belt that climbs
+   to the stores, the stores with their glasses, the containers by the gate.
+
+**A well** keeps the shaft, the cage and the hall. In place of faces it has gas
+pockets and a valve tree in front of each, the pipe string goes up the shaft to
+the wellhead, a separator stands in place of the crusher and a compressor in
+place of the winder. Nobody holds a drill there.
+
+**Every recipe at first sight**, by its seam, its container and its care, never
+by colour alone:
+
+| Extraction | Seam | Container | Care |
+|---|---|---|---|
+| Ore | Red rock, broad blocks | Open steel tub | None: the open tub is its sign |
+| Carbon | Black bands | Covered hopper | Water spray over the belt |
+| Lithium | Pink plates | Sealed canisters | Dry air hood |
+| Sulfur | Yellow crystals | Sacks on a pallet | Wide air duct |
+| Gold | Gold threads in dark rock | Strongbox | Locked grille |
+| Uranium | Green nodules | Heavy round cask | Thick shield with a window, between the face and the person |
+| Aluminium | Pale slabs | Stacked billets | Lifting beam |
+| Phosphor | Orange lumps | Drums in a water bath | Water trough |
+| Silicon | Violet prisms | Padded glass trays | Fine curtain |
+| Hydrogen | Many small bubbles | Tall thin bottles | Thin high neck |
+| Oxygen | Round bubbles | Two round cold tanks | Forked neck |
+| Deuterium | Bubbles in pairs | Double vessel | Return loop |
+
+A generic mine shows its nine solid seams on its nine faces and its three gases
+as one pipe in each gallery. All shares are equal, as its output is.
+
+**The deposit is real.** Each face is made of blocks, and their number is the
+share of the deposit that is left. A trace is a thin vein that does not shrink.
+A dry deposit is bare rock with the marks of the cutters, and everybody waits.
+The room says no figure about it: the planet panel has it.
+
+**Levels.** One gallery, then two, then three, with one more store each time.
+Machines keep their size. What a level had stays.
+
+**States at first sight.** Never by colour alone.
+
+| State | What is seen |
+|---|---|
+| Running | Drills, belts, skip and crusher at the pace of the day |
+| Paused | Dark, everything where it stopped, a blue lamp, everybody under the lamp of their floor |
+| Dry deposit | As paused, bare faces, a red lamp at the top of the column |
+| Full store | As paused, the glasses are full, an amber lamp |
+| Nobody | Dark, still, silent, nobody |
+| Works | The steel of the next gallery behind a barrier in the hall, scaffold and work lamps at the end of the lowest gallery |
+| Change of extraction | The drill head on trestles behind a barrier, red tags on the faces |
+| Damage | A split prop and fallen stones behind a barrier, a beacon, the rest runs |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+
+The barrier of works, change, damage and repair stands in the first view. On a
+phone held sideways the work lamps of a repair show there, the fallen prop one
+slide lower.
+
+**Lamps of a stop.** One warm lamp on each floor, over the place where its people
+gather. The rest follows §14.181.
+
+**Selecting.** A face or a valve tree opens what the mine extracts, a store or a
+container its stock, the winder or the compressor and their desk the production
+rate, the duty board the number of the crew, the plate the level. Nothing is
+ordered by a click on the picture.
+
+**First view.** Hall and shaft first, as deep as people of 62 px allow. Up and
+down go through the floors. Sky, ground and rock fill the widest screen.
+
+Check the five looks at each level, the generic mine and a stopped mine on 1440,
+1152 and a phone held sideways, in both languages, against the tables above.
+

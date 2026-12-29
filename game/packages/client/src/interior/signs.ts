@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -66,6 +67,10 @@ export function roomLine(plan: RoomPlan, lang: Language) {
     const { pace } = plan.water;
     const share = pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%');
     return t.waterLine(resourceName(lang, plan.water.product.resource), share);
+  }
+  if (plan.mine) {
+    const { pace, goods } = plan.mine, what = goods.length > 1 ? t.mineGoods(goods.length) : resourceName(lang, goods[0]!.resource);
+    return t.waterLine(what, pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
   }
   if (plan.storage) {
     const { used, cap, free } = plan.storage;

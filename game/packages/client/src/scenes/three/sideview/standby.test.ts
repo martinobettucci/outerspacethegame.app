@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.181 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.181 */
 import { describe, expect, it } from 'vitest';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
-import { sampleRoom, sampleWater } from './sampleRoom';
+import { sampleMine, sampleRoom, sampleWater } from './sampleRoom';
+import { galleriesOf, surfaceOf } from './minePlan';
 import { glide, lightOf, sourcesOf, standsBy } from './standby';
 
 const mood = rooms.waterworks.mood;
@@ -84,5 +87,22 @@ describe('the real lights of the water plant', () => {
     expect(total(half.shafts)).toBeLessThan(total(scene.shafts));
     expect(late.pools).toHaveLength(1);
     expect(late.pools[0]!.power).toBeLessThan(sourcesOf(scene, lightOf(mood, true, 0)).pools[0]!.power);
+  });
+});
+
+describe('the lamps of a mine that stands', () => {
+  it('burn on every floor, one each, and only then', () => {
+    for (const level of [1, 2, 3]) {
+      const scene = openRoom(rooms.mine.build, sampleMine(level, 1)), rest = sourcesOf(scene, lightOf(rooms.mine.mood, true, 0)), work = sourcesOf(scene, lightOf(rooms.mine.mood, true, 1));
+      for (const list of [rest.pools, rest.shafts]) expect(list.map((l) => Math.floor(l.at.y / 4.4)).sort()).toEqual([...galleriesOf(level), surfaceOf(level)].map((y) => Math.round(y / 4.4)).sort());
+      expect(rest.openings).toEqual([]);
+      // As many real lights as the finest pictures draw: five over the work, four near the walls.
+      expect(work.pools.length).toBeLessThanOrEqual(5);
+      expect(work.glows.length).toBeLessThanOrEqual(4);
+    }
+  });
+  it('need a crew and an output of nothing', () => {
+    expect(standsBy(sampleMine(1, 0))).toBe(true);
+    for (const plan of [sampleMine(1, 0.02), sampleMine(1, 0, { workforce: 0 }), sampleMine(1, 0, { patch: { status: 'retooling' } })]) expect(standsBy(plan)).toBe(false);
   });
 });

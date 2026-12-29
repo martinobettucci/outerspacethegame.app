@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -34,6 +35,14 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['lift shaft', 'house', 6, 'the shaft goes through the floors'],
   ['bed', 'bedding', 3, 'the mattress lies between its boards'],
   ['blanket', 'bed*', 16, 'a blanket is tucked in all round'],
+  ['rock', 'seam', 12, 'a seam lies in its wall'],
+  ['Skip/skip', 'Rope/rope', 24, 'the rope holds the skip by its ring'],
+  ['*rope', '*sheave', 5, 'the rope lies in the groove of its wheel'],
+  ['rubble', 'rock', 12, 'broken rock lies in its own dust'],
+  ['fallen rock', 'rock', 12, 'broken rock lies in its own dust'],
+  ['gas line', 'seam', 12, 'the pipe of a well goes into the rock'],
+  ['gallery lamp', 'set', 4, 'the lamps hang from the sets'],
+  ['burning lens', 'desk', 8, 'a lit lens closes round its lamp'],
   // Somebody lies or sits there: soft under them.
   ['person/*', 'blanket', 40, 'the blanket lies over somebody asleep'],
   ['person/*', 'bedding', 12, 'the mattress and the pillow give way'],

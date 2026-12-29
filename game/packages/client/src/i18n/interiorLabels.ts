@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -13,7 +14,8 @@ const en = {
   excess: (mass: string) => `${mass} over capacity`,
   openingStock: 'Opening stock inspection…',
   leave: 'Back to the colony',
-  inside: { spaceport: 'Inside the spaceport', warehouse: 'Inside the warehouse', depot: 'Inside the depot', waterworks: 'Inside the water plant', residential: 'Inside the homes' } as Record<RoomKey, string>,
+  inside: { spaceport: 'Inside the spaceport', warehouse: 'Inside the warehouse', depot: 'Inside the depot', waterworks: 'Inside the water plant', residential: 'Inside the homes',
+    mine: 'Inside the mine' } as Record<RoomKey, string>,
   fold: 'Fold the panel',
   unfold: 'Show the panel',
   objects: 'Objects in this room',
@@ -44,6 +46,10 @@ const en = {
     level: 'Level plate · view upgrade',
     recipe: 'Valve board · recipe',
     pace: 'Pump desk · production rate',
+    seam: 'Rock face · what the mine extracts',
+    well: 'Valve trees · what the mine extracts',
+    winder: 'Winder · production rate',
+    flow: 'Compressor · production rate',
   } as Record<Desk, string>,
   bank: (size: string, stored: number, capacity: number) => `Size ${size} bays: ${stored} stored, ${capacity} places`,
   itemBank: (stored: number, capacity: number) => `Articles: ${stored} stored, ${capacity} places`,
@@ -83,6 +89,14 @@ const en = {
   homesRepair: 'The building is under repair. Its residents stay.',
   homesDamaged: 'The building is damaged. The cracked panel is behind the barrier.',
   homesUnserved: 'No one is on duty. The residents manage alone.',
+  mineGoods: (count: number) => `${count} resources`,
+  mineWorks: 'Work on the mine is under way. It starts again when it is done.',
+  mineRefit: 'The mine is being fitted for something else. It starts again when it is done.',
+  mineRepair: 'The mine is under repair. It starts again when it is done.',
+  mineDamaged: 'The mine is damaged. The broken prop is behind the barrier.',
+  minePaused: 'The mine is paused. The production rate starts it again.',
+  mineFull: 'The colony storage is full. Nothing more can come up.',
+  mineDry: 'The deposit is used up. The mine can extract something else.',
 };
 const fr: typeof en = {
   enter: 'Entrer',
@@ -92,7 +106,8 @@ const fr: typeof en = {
   excess: (mass) => `${mass} en excédent`,
   openingStock: 'Ouverture de l’inspection des stocks…',
   leave: 'Retour à la colonie',
-  inside: { spaceport: 'Dans le spatioport', warehouse: 'Dans l’entrepôt', depot: 'Dans le dépôt', waterworks: 'Dans la station d’eau', residential: 'Dans les habitations' },
+  inside: { spaceport: 'Dans le spatioport', warehouse: 'Dans l’entrepôt', depot: 'Dans le dépôt', waterworks: 'Dans la station d’eau', residential: 'Dans les habitations',
+    mine: 'Dans la mine' },
   fold: 'Replier le panneau',
   unfold: 'Afficher le panneau',
   objects: 'Objets de la pièce',
@@ -123,6 +138,10 @@ const fr: typeof en = {
     level: 'Plaque de niveau · voir l’amélioration',
     recipe: 'Tableau de vannes · recette',
     pace: 'Pupitre des pompes · rythme de production',
+    seam: 'Front de taille · ce que la mine extrait',
+    well: 'Têtes de puits · ce que la mine extrait',
+    winder: 'Treuil · rythme de production',
+    flow: 'Compresseur · rythme de production',
   },
   bank: (size, stored, capacity) => `Baies de taille ${size} : ${stored} en réserve, ${capacity} places`,
   itemBank: (stored, capacity) => `Articles : ${stored} en réserve, ${capacity} places`,
@@ -162,5 +181,13 @@ const fr: typeof en = {
   homesRepair: 'Le bâtiment est en réparation. Ses habitants restent.',
   homesDamaged: 'Le bâtiment est endommagé. Le panneau fendu est derrière la barrière.',
   homesUnserved: 'Personne n’est de service. Les habitants se débrouillent seuls.',
+  mineGoods: (count) => `${count} ressources`,
+  mineWorks: 'La mine est en travaux. Elle repartira ensuite.',
+  mineRefit: 'La mine est rééquipée pour autre chose. Elle repartira ensuite.',
+  mineRepair: 'La mine est en réparation. Elle repartira ensuite.',
+  mineDamaged: 'La mine est endommagée. L’étai cassé est derrière la barrière.',
+  minePaused: 'La mine est en pause. Le rythme de production la relance.',
+  mineFull: 'Le stockage de la colonie est plein. Plus rien ne peut remonter.',
+  mineDry: 'Le gisement est épuisé. La mine peut extraire autre chose.',
 };
 export const interiorLabels = { en, fr };

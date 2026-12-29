@@ -13682,3 +13682,48 @@ the game's own database.
 **Seen, not changed.** In a phone held sideways the « ? » of an open block sits
 lower than its name. At 915 × 412 the hull panel of the chart keeps almost no
 room for its body, with or without the camera keys.
+
+## 2026-12-29 — Inside the mine (O1.59): points settled
+
+**Problem.** One room for a pit, a well and a mine that works every seam, at
+three levels, without bigger furniture and without a word on what the captain has
+not seen.
+
+**Decisions.**
+
+- *A level digs a gallery, the lowest one.* The hall stays where it is and keeps
+  its machines. A longer hall was set aside: depth is what a mine has of its own.
+- *Three faces a gallery.* Three levels give nine faces, the number of solid
+  resources, so a generic mine shows each of them on a real face with an equal
+  share. Its three gases are one pipe in each gallery.
+- *A well is not a pit without picks.* Valve trees, a pipe string, a separator and
+  a compressor take the places of the faces, the skip, the crusher and the winder.
+  The cage, the hall and the stores are the same, so the two read as one building.
+- *A face is made of blocks and their number is the share left.* No figure: the
+  planet panel has it. A trace is a thin vein that does not shrink, since the game
+  never empties it.
+- *The number of blocks changes in place.* A deposit moves all the time. Building
+  the room again for each block would blink.
+- *Each floor has its own duty lamp.* Climbing to one lamp would keep the cage
+  busy for minutes after a stop. Each person ends the gesture in hand, then takes
+  a way that crosses nobody.
+- *Material never ends in the air.* The belt enters a closed pocket, the skip
+  tips into a chute, the crusher is closed and the climbing belt enters a store.
+- *The skip takes and tips stone with one recording.* The electrical snap that
+  serves the cell plant does not belong in a mine.
+- *The barrier of a state stands in the first view.* At the far end of the room,
+  works, change and repair looked like a mine with nobody. The scaffold of a new
+  gallery stays where the gallery grows, and its steel waits in the hall.
+
+**Observations.** The gates of the cage move once in a long round: a short
+rehearsal took them for walls, so the check of the mine rehearses 150 seconds.
+The sky test on the widest screen found two gaps, beside the rock and at the foot
+of the shaft, both closed. Pictures drawn from the real shapes showed two more,
+thinner than its grid, at the joints of the rock walls: a plate stands behind them
+and a finer sweep follows the joints. Five deliberate faults (no plate, the barrier
+on a way of the crew, a stop inside a roof jack, faces that never shrink, a waiting
+place inside the desk) each turned a test red.
+
+**Verified and not verified.** The figures are in the unit O1.59. The database
+test, the played visit, the true picture and the sound are still to be seen.
+

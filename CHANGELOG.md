@@ -51,8 +51,13 @@
 
 ## [Non publié]
 
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 -->
+
+- **Descendez dans la mine.** Le bâtiment à l’air libre et, dessous, le sol ouvert en coupe : le puits, une galerie par niveau, les fronts de taille qui rétrécissent avec le gisement, ou les têtes de puits quand on tire un gaz. Chaque extraction a sa roche, ses récipients et ses précautions, et une mine à l’arrêt dit pourquoi d’un coup d’œil (O1.59).
+
 - Sur un téléphone tenu à l’horizontale, les commandes de caméra se replient en une barre quand un panneau est ouvert : on lit bien plus du panneau, et « + » les rouvre. Chaque bloc d’un bâtiment n’a plus qu’un « ? » (O1.114).
 - La facture d’un chantier donne un seul rythme de prélèvement, et le recyclage quotidien se lit une seule fois dans l’onglet Ressources (O5.43).
+
 
 - Recrutement : chaque marchandise montre son prix et votre réserve, la touche dit ce que vous allez payer ou pourquoi elle est fermée, et le prix ne bouge plus avant le recensement suivant (O1.113).
 
