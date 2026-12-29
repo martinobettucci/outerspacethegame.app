@@ -13691,6 +13691,14 @@ room for its body, with or without the camera keys.
 - **Effet.** Le même cas aurait bloqué un événement du monde d'un joueur. Aucune trace dans le journal du serveur local.
 - **Preuve.** `pacedWorks.test.ts`, rouge (1,5e24 ms) puis vert ; 3 398 essais de `shared` verts. Reste à rejouer la préparation.
 
+## 2026-12-29 — Une ligne muette prise pour l'avis de l'écran (O2.55)
+
+- **Constat.** Le parcours `voyage` échoue après l'ouverture d'une capsule : `getByRole('status')` trouve deux lignes.
+- **Cause.** Depuis les alertes de radar du 28 décembre, `GameShell` porte sur chaque écran une ligne d'annonce, vide la plupart du temps. Tout essai qui cherche « la » ligne d'état de la page peut tomber dessus.
+- **Décision.** Le jeu ne change pas : une annonce vocale doit exister avant son texte. 86 recherches dans 31 fichiers d'essai l'écartent maintenant.
+- **Correction de trace.** Le commit 8b4e9449 cite O3.15 par erreur ; l'unité est O2.55.
+- **Preuve.** Types et `test:config` verts. Reste à rejouer `voyage` et les essais techniques touchés.
+
 ## 2026-12-29 — Inside the mine (O1.59): points settled
 
 **Problem.** One room for a pit, a well and a mine that works every seam, at
