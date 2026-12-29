@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.181 | docs/ANIMATION.md §18 */
 import * as T from 'three';
@@ -7,7 +8,8 @@ import type { Mood, Scene } from './stage';
 
 /** What the line of a room makes, from 0 to 1. A room that makes nothing by
  * nature has none. Each industry room adds its own facts here. */
-export const paceOf = (plan: RoomPlan): number | undefined => plan.water?.pace;
+export const paceOf = (plan: RoomPlan): number | undefined => plan.water?.pace
+  ?? plan.mine?.pace;
 
 /** The crew is there and the line makes nothing: the room goes dark and its
  * people wait. The pace alone decides, so the lamps never go out over a
@@ -72,12 +74,12 @@ export interface Source { at: T.Vector3; power: number; color?: T.Color }
 export function sourcesOf(made: Pick<Scene, 'pools' | 'glows' | 'shafts' | 'openings' | 'service' | 'lamps'>, { hall, wait }: Pick<Light, 'hall' | 'wait'>): { pools: Source[]; glows: Source[]; shafts: Shaft[]; openings: Opening[] } {
   const s = made.service;
   if (wait > 0 && s) {
-    const color = new T.Color(s.color);
+    const color = new T.Color(s.color), all = [s.at, ...(s.also ?? [])];
     return {
-      pools: [{ at: s.at, color, power: s.power * wait }],
+      pools: all.map((at) => ({ at, color, power: s.power * wait })),
       // Seen from the room, its light also reaches the faces.
-      glows: [{ at: s.at.clone().add(new T.Vector3(0, -1.1, 1.1)), color, power: 0.24 * s.power * wait }],
-      shafts: [{ at: s.at, color, power: 0.75 * wait, spread: 0.5 }], openings: [],
+      glows: all.map((at) => ({ at: at.clone().add(new T.Vector3(0, -1.1, 1.1)), color, power: 0.24 * s.power * wait })),
+      shafts: all.map((at) => ({ at, color, power: 0.75 * wait, spread: 0.5 })), openings: [],
     };
   }
   const colour = (p: T.Vector3) => made.shafts.find((o) => Math.abs(o.at.x - p.x) < 0.01 && Math.abs(o.at.z - p.z) < 0.01)?.color;

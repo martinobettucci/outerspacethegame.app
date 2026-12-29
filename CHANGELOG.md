@@ -51,6 +51,10 @@
 
 ## [Non publié]
 
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 -->
+
+- **Descendez dans la mine.** Le bâtiment à l’air libre et, dessous, le sol ouvert en coupe : le puits, une galerie par niveau, les fronts de taille qui rétrécissent avec le gisement, ou les têtes de puits quand on tire un gaz. Chaque extraction a sa roche, ses récipients et ses précautions, et une mine à l’arrêt dit pourquoi d’un coup d’œil (O1.59).
+
 - Recrutement : chaque marchandise montre son prix et votre réserve, la touche dit ce que vous allez payer ou pourquoi elle est fermée, et le prix ne bouge plus avant le recensement suivant (O1.113).
 
 - Tous les bâtiments ont maintenant le même panneau : une ligne par sujet, avec son chiffre, qui s’ouvre d’un appui et passe à l’ambre quand elle a besoin de vous. L’équipe et la production restent ouvertes, le reste est replié, fabrication d’équipement comprise. Chaque information n’y figure qu’une fois (O1.110).

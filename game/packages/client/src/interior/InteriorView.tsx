@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -8,6 +9,7 @@ import { Fragment, Suspense, useEffect, useMemo, useRef, useState, useSyncExtern
 import {
   Anchor, ArrowLeft, Boxes, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, FileText, Focus, Minus, PackageOpen, PanelRightClose, PanelRightOpen, Plus, Rocket, Tractor,
   Armchair, Baby, BedDouble, ChevronsUp, Gauge, Scale, Cylinder, Waypoints, UsersRound, Warehouse, type LucideIcon,
+  Pickaxe,
 } from 'lucide-react';
 import type { FreightDeck, ResourceId } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
@@ -34,7 +36,8 @@ import { useRoomSound } from './useRoomSound';
 import '../styles/interior.css';
 import { routeValue } from '../i18n/issuedNames';
 
-const deskIcons: Record<Desk, LucideIcon> = { landing: Anchor, press: FileText, shift: UsersRound, store: Warehouse, scale: Scale, level: ChevronsUp, recipe: Waypoints, pace: Gauge };
+const deskIcons: Record<Desk, LucideIcon> = { landing: Anchor, press: FileText, shift: UsersRound, store: Warehouse, scale: Scale, level: ChevronsUp, recipe: Waypoints, pace: Gauge,
+  seam: Pickaxe, well: Waypoints, winder: Gauge, flow: Gauge };
 const placeIcons: Record<HomePlace, LucideIcon> = { homes: BedDouble, circle: UsersRound, children: Baby, seniors: Armchair };
 function SignIcon({ o }: { o: RoomObject }) {
   const Icon = o.kind === 'desk' ? deskIcons[o.desk]
@@ -156,7 +159,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const inFrame = (p: Pin) => p.x > 0 && p.x < width && p.y > 0 && p.y < height;
   // The keeper and the shared reading can make the depot plate wrap.
   // Leave the full reach of each key below it and outside the camera.
-  const inPlate = plan.key === 'depot' || plan.key === 'waterworks' || plan.key === 'residential';
+  const inPlate = plan.key === 'depot' || plan.key === 'waterworks' || plan.key === 'residential'
+    || plan.key === 'mine';
   const top = inPlate ? (plate.current?.offsetHeight ?? 52) + 32 : SIGN.top;
   const corner = room.folded && inPlate && keys.current
     ? { x: width - keys.current.offsetWidth, y: height - keys.current.offsetHeight } : undefined;

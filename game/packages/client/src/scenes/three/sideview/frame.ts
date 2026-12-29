@@ -106,7 +106,7 @@ export class Plates {
 }
 
 /** Rock around the room: broken blocks, never a flat wall. */
-function rock(k: Kit, x0: number, x1: number, y0: number, y1: number, z: number, seed: number) {
+export function rock(k: Kit, x0: number, x1: number, y0: number, y1: number, z: number, seed: number, color = 0x2a2b2e) {
   const step = 1.5, nx = Math.max(1, Math.round((x1 - x0) / step)), ny = Math.max(1, Math.round((y1 - y0) / step));
   const at = (i: number, j: number) => {
     const n = i * 57 + j * 131 + seed, edge = i === 0 || j === 0 || i === nx || j === ny;
@@ -120,7 +120,7 @@ function rock(k: Kit, x0: number, x1: number, y0: number, y1: number, z: number,
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
-  k.add('rock', 0x2a2b2e, g);
+  k.add('rock', color, g);
 }
 
 /** The section of the building, cut in front of the viewer. `open`: a house in the open air, on

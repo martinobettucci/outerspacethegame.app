@@ -576,6 +576,16 @@ evening, night, morning and the work hours, opens every reading from the house,
 repairs it, sends the crew away, then lets the food run out. The film with its
 sound is in `homes-room/`. Look at the pictures against DESIGN_SYSTEM_APP §14.187.
 
+For the inside of the mine (O1.59), use `proof/mineRoom.sql` and
+`proof/mineRoom.play.ts` with `TIME_SCALE=1` and `ATG_DEV_CLOCK=1`, one title
+per database. Five mines stand on the seeded world: ore, a dry extraction with a
+damaged structure, a well, a generic mine and a mine whose deposit is empty. Each
+title pauses the first one, turns the shared dial until its ore is used up, fits
+it for something else, and sends the crew of the generic mine away. The film with
+its sound is in `mine-room/`. Look at the pictures against the tables of
+DESIGN_SYSTEM_APP §14.203. A full store is not in this visit: `mine.test.ts`
+proves it.
+
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`
 uses a fresh world at normal speed. Run wide, small and phone in both

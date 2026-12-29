@@ -1567,3 +1567,17 @@ The example compares the dearest and the cheapest basic material, so it names no
 good the player has not met; when the prices cannot be read, the rule stands
 without a figure. The formula and its three settings close the passage, folded,
 and the exact table of the chapter repeats none of them.
+
+## 10.181 — Inside the mine (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203
+
+The chapter of the buildings says, in one passage, what the inside of a mine
+shows: the hall and its shaft, one gallery for each level, three faces in each,
+and the wells that take their place for a gas. It tells how to read a deposit on
+the faces, what a dark mine means and which object opens which control.
+
+The number of galleries comes from the highest level of `@atg/shared`. The
+passage names no resource, since a reader may not have met all of them, gives no
+tonnage, and never says that a world hides something. The generic mine keeps its
+own passage (§10.134), which gains one sentence on its faces.

@@ -2190,11 +2190,11 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 |---|---|
 | `stage.ts` | One renderer and one canvas: lights, picking, signs, quality, loop, end of life |
 | `view.ts` | Pure camera: slide, zoom, rise, first view set on the height of a person |
-| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats and beds, with the motions of a line |
+| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, with the motions of a line |
 | `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
-| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts` | Pure work of each room: who does what, which machines, which loads |
-| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts` | Models of each room and the marks of its objects |
-| `tools.ts`, `homeTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks |
+| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts` | Pure work of each room: who does what, which machines, which loads |
+| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts` | Models of each room and the marks of its objects |
+| `tools.ts`, `homeTools.ts`, `mineTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks; drill |
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `gait.ts`, `limbs.ts`, `drive.ts` | Pure movement: feet that hold the ground, arms solved from the hand, wheels that follow their fixed axle (ANIMATION §18) |
 | `chorus.ts`, `microphone.ts` | What sounds and where; what the camera hears of it |
@@ -4924,3 +4924,77 @@ the player row), the ownership of the world and the store are checked by
 payment in fuel, hover trade, inventory and table of the Exchange) read the
 snapshot directly and are unchanged.
 
+
+## 14.197 — Inside the mine (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+
+Client only. No route, table or field is added. The room uses the owner's
+planet reading and the frame of §14.96.
+
+**Facts.** `mineFacts()` in `interior/mine.ts` is pure and gives `plan.mine`:
+
+- `look`: `ore`, `dry`, `hydrogen`, `oxygen`, `deuterium` or `generic`, from
+  `recipe`. The twelve `extract:*` recipes and `GENERIC_MINE.recipe` are all
+  covered. An unknown recipe reads as ore.
+- `seams`: one entry for the resource of the recipe, twelve equal ones for the
+  generic mine. `left` is `remainingT / initialT` of the deposit that the planet
+  panel already lists. `kind` is `deposit`, `trace` (the world lists none, or the
+  mine is generic) or `none` (`deposit_dry` without a deposit). No other deposit
+  of the world is read.
+- `pace`: the `load` of `readWorksite`, the same number as on the surface view,
+  0 without a crew.
+- `state`: one of `works`, `refit`, `repair`, `closed`, `unstaffed`, `paused`,
+  `dry`, `full`, `running`, read in that order. `dry` is `deposit_dry`.
+- `goods`: each product and the share of the free store that it fills, as the
+  product glass of §14.181.
+
+**Live and rebuilt.** Level, recipe, works, damage, crew and service build the
+room again. Pace, amounts, the share of a deposit, a stop, a full store and a
+dry deposit go through `read()`: `contentSignature` leaves them out.
+
+**Standing by.** `paceOf()` reads `plan.mine.pace`. A mine has several floors
+and its people keep apart (`Shift.apart`): each has a way that crosses nobody.
+`Walker.gather` is their way from the first stop of their round to a place under
+the lamp of their floor. When the line stops, each ends the gesture in hand,
+finishes the round without resting, then takes that way. At the start they come
+back along it. `Scene.service.also` holds the lamps of the other floors.
+
+**Places in metres.** `minePlan.ts` puts the lowest gallery at y = 0 and the
+surface at `STOREY × level`: a level digs one gallery under the others. The
+shaft is on the left, the galleries go right, the hall stands over all of it.
+Three faces a gallery: 3, 6, 9. The nine faces of level 3 are the nine solid
+seams of a generic mine, and each gallery carries one gas line of it.
+
+**Short sounds.** `MINE_HITS` in `useRoomSound.ts` names every short recording of
+the room. The page loads these on entry and `mine.test.ts` compares them with what
+the room strikes.
+
+**First view.** `Place.deep` opens on the top of the room and shows as much of
+its depth as people of 62 px allow. The other rooms keep their first view.
+`TROUBLE` in `minePlan.ts` is the place of works, change, damage and repair:
+`minePlan.test.ts` holds it inside the first view of each screen.
+
+**One clock.** Cutters, belts, skip, crusher and compressors share one flywheel
+(`glide`) at the pace of the reading. Material leaves a face, rides the belt into
+the closed pocket, goes up in the skip, falls through the chute into the closed
+crusher and climbs into the store: nothing ends in the air.
+
+**Files.** `interior/mine.ts` the facts. In `scenes/three/sideview/`:
+`minePlan.ts` the places and the pure motions, `mineLooks.ts` the twelve looks,
+their containers and their care, `mineCrew.ts` the work, `mineShell.ts` the hall,
+the galleries, the rock and the sky, `mineLines.ts` the machines, `mineWorks.ts`
+the lamps and the props of each state, `mineTools.ts` the drill, `mine.ts` the
+room, its marks and its clock.
+
+**Checks.** `interior/mine.test.tsx` the facts, the words and the way to each
+control. `minePlan.test.ts` the places, the motions and the ways of the crew.
+`roomCheck.mine.test.ts` the volumes: each level with the five looks, every
+recipe, the generic mine, stops and starts, each state. `mine.test.ts` the
+marks, the picture against the facts, the lamps and the sounds. `mineSky.test.ts`
+the sky, the ground and the rock behind every point of the widest screen, and no
+slit between two walls.
+`codex/mineInside.test.ts` the passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts`
+that the facts stay with the owner. `proof/mineRoom.play.ts` the visit on its own
+seeded world (`mineRoom.sql`).
+See DESIGN_SYSTEM_APP §14.203 and MANUAL_PLAN §10.181.

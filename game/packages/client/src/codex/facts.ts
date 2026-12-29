@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/MANUAL_PLAN.md §10.172 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
@@ -269,6 +270,8 @@ export const CODEX_FACTS = {
   basicMaterials: BASIC_RESOURCES.length,
   genericMine: GENERIC_MINE,
   levelThreeMineCrew,
+  /** One gallery for each level (O1.59). */
+  mineGalleries: BUILDINGS.mine.batchesPerDayByLevel!.length,
   workedSeam: BUILDINGS.mine.batchesPerDayByLevel![GENERIC_MINE.level - 1]!,
   // Efficiency & employment
   efficiencyPeakU: EFFICIENCY_MU,

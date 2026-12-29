@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -6,6 +7,7 @@
 import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, FEED_DAYS, residentNeeds, WAREHOUSE_L1_CAPACITY, type FreightVehicle, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
 import type { ShipView } from '../../../api';
 import type { DayPart } from '../../../interior/homes';
+import { mined } from '../../../interior/mine';
 import { roomPlan, type RoomKey, type RoomPlan, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 
@@ -32,6 +34,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
     return roomPlan({ building, planet, craft: null, gear: null, vehicles: null });
   }
   if (key === 'waterworks') return sampleWater(level, fill, { id, active, workforce });
+  if (key === 'mine') return sampleMine(level, fill, { id, active, workforce });
   if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
   const vehicles: FreightVehicle[] = [], stored: ShipView[] = [];
   for (const s of ['s', 'm', 'l'] as const) for (let i = 0; i < n(s); i++) {
@@ -74,6 +77,25 @@ export function sampleWater(level: number, pace: number, { id = 'a', active = tr
     building, craft: null, gear: null, vehicles: null, load: pace,
     planet: {
       buildings: [building], stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 700, storagePooledT: 0,
+      peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,
+    } as unknown as RoomState['planet'],
+  });
+}
+
+/** A mine at a pace, its known deposit down to `left`. No `left`: the world lists none. */
+export function sampleMine(level: number, pace: number, { id = 'a', active = true, workforce = 100, recipe = 'extract:ore', left = 0.7, stock = 300, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; recipe?: string; left?: number; stock?: number; patch?: object; planet?: object;
+} = {}): RoomPlan {
+  const building = {
+    id, key: 'mine', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: active ? workforce : 0, workforceOptimal: 100,
+    recipe, limiting: pace ? 'ok' : 'paused', runPct: pace ? 100 : 0, ...patch,
+  } as RoomState['building'];
+  const workers = (actives: number) => ({ children: 0, actives, seniors: 0 }), goods = mined(recipe);
+  return roomPlan({
+    building, craft: null, gear: null, vehicles: null, load: pace,
+    planet: {
+      buildings: [building], stock: Object.fromEntries(goods.map((r, i) => [r, { amount: goods.length > 1 ? 20 + i * 12 : stock, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 500, storagePooledT: 0,
+      deposits: goods.length > 1 ? [] : [{ resource: goods[0], remainingT: 5000 * left, initialT: 5000, ratePerDay: 10, dryAt: null }],
       peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,
     } as unknown as RoomState['planet'],
   });

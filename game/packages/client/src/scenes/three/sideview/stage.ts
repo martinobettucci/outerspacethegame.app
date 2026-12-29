@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -65,14 +66,14 @@ export function pickMark(marks: ReadonlyMap<string, Mark>, ray: T.Ray, hit = new
 }
 
 /** What is known of a room before anything is built: its size and the first place of the camera, on a wide and on a narrow screen. */
-export interface Place { room: Room; start: number; narrow?: number }
+export interface Place { room: Room; start: number; narrow?: number; /** Height of the ground, over a room that goes down under it. */ deep?: number }
 export interface Scene {
   marks: Map<string, Mark>;
   shafts: Shaft[]; pools: T.Vector3[]; glows: { at: T.Vector3; color: number; power: number }[]; openings: Opening[];
   /** Lamps under low ceilings: each has its own strength, and is lit whatever the hour of the machines. */
   lamps?: { pools: Source[]; glows: Source[] };
   /** The one lamp that burns while the line stands and its crew waits: standby.ts. */
-  service?: { at: T.Vector3; color: number; power: number };
+  service?: { at: T.Vector3; color: number; power: number; /** The same lamp on each of the other floors. */ also?: T.Vector3[] };
   /** What sounds in the room, renewed by each `tick`. */
   heard?: Heard;
   /** Read live instruments without resetting the camera or the work in progress. `direct`: nothing
@@ -105,14 +106,17 @@ export interface StageEvents {
 
 /** Only facts that change a model. The sight glasses and scale update in place. */
 export const contentSignature = (plan: RoomPlan) =>
-  JSON.stringify([plan.id, plan.key, plan.level, plan.active, plan.crew, plan.folk, plan.climate, plan.objects, plan.water, plan.homes], (key, value) =>
+  JSON.stringify([plan.id, plan.key, plan.level, plan.active, plan.crew, plan.folk, plan.climate, plan.objects, plan.water, plan.homes,
+    plan.mine], (key, value) =>
     key === 'action'
     // Homes: the stores, the light and the counts of the signs move in place.
-    || (plan.homes && ['amount', 'count', 'food', 'water', 'short'].includes(key)) || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short'].includes(key)) ? undefined
+    || (plan.homes && ['amount', 'count', 'food', 'water', 'short'].includes(key)) || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short'].includes(key))
+    || (plan.mine && ['amount', 'share', 'left', 'pace'].includes(key)) ? undefined
     // Lamps are lit at dusk, once.
     : plan.homes && key === 'daylight' ? (value as number) < DARK
     // A line that stops keeps its hall: only its lamps change.
     : plan.water && key === 'state' && ['paused', 'missing', 'full'].includes(value as string) ? 'running'
+    : plan.mine && key === 'state' && ['paused', 'dry', 'full'].includes(value as string) ? 'running'
     : key === 'ship' && value ? [value.id, hullSignature(value)] : value,
   );
 
@@ -125,7 +129,7 @@ const LATE = 8000;
  * whole room as its lamps come up. No step holds the page for long. A change of level or of
  * service opens the stage again. Everything else is rebuilt in place. */
 export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEvents, force?: Grade) {
-  const { place, build, mood } = rooms[first.key], on = first.active, { room, start, narrow } = place(first.level);
+  const { place, build, mood } = rooms[first.key], on = first.active, { room, start, narrow, deep } = place(first.level);
   const renderer = createRenderer({ powerPreference: 'high-performance', antialias: false });
   renderer.setClearColor(0x05070a, 1);
   renderer.shadowMap.enabled = true;
@@ -147,7 +151,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   let walls: ReadonlySet<T.Object3D> = new Set();
   let plan = first, signature = contentSignature(first), root = new T.Group();
   let made: Scene = { marks: new Map(), shafts: [], pools: [], glows: [], openings: [], tick: () => undefined };
-  const view = new SideView(room, start, narrow);
+  const view = new SideView(room, start, narrow, deep);
   // From work (1) to rest (0): the lamps, the haze and the reflections follow one number.
   let work = standsBy(first) ? 0 : 1, glare = byDay(lightOf(mood, on, work), mood.keyColor, first.homes?.daylight), mirrored = false;
   lens.set({ back: room.depth, haze: mood.haze, exposure: mood.exposure * lamps });
@@ -222,12 +226,14 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   }
   function lights(x: number, half: number) {
     const reach = Math.min(25, half + 5);
-    key.target.position.set(x, 3.5, -9);
-    key.position.set(x - 14, 17, 21);
+    // Over several floors the shadows are drawn around the middle one.
+    const aim = deep === undefined ? 3.5 : room.height * 0.42;
+    key.target.position.set(x, aim, -9);
+    key.position.set(x - 14, aim + 13.5, 21);
     Object.assign(key.shadow.camera, { left: -reach, right: reach, top: 17, bottom: -14, near: 4, far: 62 });
     key.shadow.camera.updateProjectionMatrix();
     rim.position.set(x + 9, 13, -room.depth - 8); rim.target.position.set(x, 1, 0);
-    const near = (p: { x: number }) => Math.abs(p.x - x), fade = (p: { x: number }, edge: number) => Math.min(1, Math.max(0, (edge - near(p)) / 3));
+    const row = view.shot(eye).middle, near = (p: { x: number; y: number }) => Math.abs(p.x - x) + (deep === undefined ? 0 : Math.abs(p.y - row) / 2), fade = (p: { x: number; y: number }, edge: number) => Math.min(1, Math.max(0, (edge - near(p)) / 3));
     const source = sourcesOf(made, glare), pools = source.pools.sort((a, b) => near(a.at) - near(b.at)), spots = source.glows.sort((a, b) => near(a.at) - near(b.at));
     const poolEdge = pools[q.pools] ? near(pools[q.pools]!.at) : Infinity, glowEdge = spots[q.glows] ? near(spots[q.glows]!.at) : Infinity;
     pool.forEach((l, i) => {
