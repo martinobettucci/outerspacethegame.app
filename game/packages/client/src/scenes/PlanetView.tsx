@@ -1282,7 +1282,6 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                           → {govPreview.archetypes.map(key => term(lang,key)).join(' + ')} · G ×{routeValue(govPreview.g, lang)}
                         </span>
                         <GovernanceMask allowed={govPreview.maskAllowed.length} lost={govPreview.maskLost} />
-                        <p className="insp-note" data-tone="warm">{t.planet.governanceConfirmHint}</p>
                         <ConfirmCheck id={govConfirmId} checked={govConfirm} onChange={setGovConfirm} />
                         <button
                           type="button"
