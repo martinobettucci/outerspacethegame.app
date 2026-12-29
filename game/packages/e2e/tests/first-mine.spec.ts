@@ -83,11 +83,11 @@ test('spending the ore of the first mine is announced and stays possible', async
   await openTree();
   for (const key of studies) {
     await pick(key);
-    await expect(tree.getByRole('button', { name: 'Unlock Protocol' })).toBeEnabled();
+    await expect(tree.getByRole('button', { name: 'Unlock', exact: true })).toBeEnabled();
     await expect(tree.getByTestId(NOTES)).toHaveCount(0);
-    await tree.getByRole('button', { name: 'Unlock Protocol' }).click();
+    await tree.getByRole('button', { name: 'Unlock', exact: true }).click();
     await confirmUnlock(page);
-    await expect(tree.getByRole('button', { name: 'Protocol Unlocked' })).toBeVisible();
+    await expect(tree.getByRole('button', { name: 'Technology unlocked' })).toBeVisible();
   }
   const closeTree = () => tree.getByRole('button', { name: 'Close technology constellation' }).click();
   await closeTree();
@@ -147,8 +147,8 @@ test('spending the ore of the first mine is announced and stays possible', async
   await expect(tree.getByRole('note')).toHaveText(
     `Leaves ${left - TECH_NODES.waterworks.unlockCost.ore!} T of ore. The first ore mine costs ${MINE_T} T and would have to wait.`,
   );
-  await expect(tree.getByRole('button', { name: 'Unlock Protocol' })).toBeEnabled();
-  await expect(tree.getByRole('button', { name: 'Unlock Protocol' })).toHaveAccessibleDescription(/first ore mine/);
+  await expect(tree.getByRole('button', { name: 'Unlock', exact: true })).toBeEnabled();
+  await expect(tree.getByRole('button', { name: 'Unlock', exact: true })).toHaveAccessibleDescription(/first ore mine/);
   await shot(page, 'first-mine-02-research-1152');
   await page.setViewportSize({ width: 1440, height: 900 });
   await shot(page, 'first-mine-02-research-1440');

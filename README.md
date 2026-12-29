@@ -573,8 +573,8 @@ For the last worker (O5.38), use the same local setup with
 uses a fresh world at normal speed. Run wide, small and phone in both
 languages. Compare the filmed waterworks, the site lights and the stereo
 levels before the order, during the stop and after the return. Read the
-projected water shortage, the World index and the Work tab. The alarm
-opens the same station. The server integration file
+projected water shortage, the World index and the Industry tab. The row
+of that tab and the alarm open the same station. The server integration file
 `test/integration/noCrew.test.ts` covers both clocks and exercises migration
 156 on the test database inside a transaction that rolls back.
 

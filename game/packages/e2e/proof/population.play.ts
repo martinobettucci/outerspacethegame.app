@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -10,25 +12,26 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { wheelTo } from './wheelTo';
 import { openTab } from './shipTabs';
+import { partyOf, readTabs } from './statsTabs';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
 /** A head count in thousands, or a bare zero. */
-const HEADS = /^(0|\d{1,3}([,\u202f]\d{3})*k)$/;
+const HEADS = /^(0|\d{1,3}([,\u202f]\d{3})*([.,]\d{1,3})?k)$/;
 
 const WORDS = {
   en: {
     nav: 'Main', stats: 'Planet stats', roster: 'Fleet roster', command: 'Command ship',
     cabin: 'Settlers', unit: 'thousands', slider: 'People to embark', seats: /(0|\d[\d,]*k) (stay home|seats)/,
     review: 'Review departure', dialog: 'Review abandonment', keep: 'Keep the colony',
-    receipt: /(0|\d[\d,]*k) children · (0|\d[\d,]*k) working adults · (0|\d[\d,]*k) seniors/,
+    travellers: 'Who travels',
   },
   fr: {
     nav: 'Navigation principale', stats: 'Bilan planétaire', roster: 'Liste des vaisseaux',
     command: 'Commander le vaisseau', cabin: 'Colons', unit: 'milliers', slider: 'Passagers à embarquer',
     seats: /(0|\d[\d\u202f]*k) (restent|places)/,
     review: 'Vérifier le départ', dialog: 'Vérifier l’abandon', keep: 'Garder la colonie',
-    receipt: /(0|\d[\d\u202f]*k) enfants · (0|\d[\d\u202f]*k) adultes actifs · (0|\d[\d\u202f]*k) seniors/,
+    travellers: 'Qui voyage',
   },
 } as const;
 
@@ -79,16 +82,15 @@ test('Population reads in thousands on the colony, its statistics and the depart
     await button(words.stats).click();
     const ledger = page.getByRole('dialog', { name: words.stats });
     await ledger.getByRole('tab', { name: 'Population' }).click();
-    await expect(ledger.locator('.ls-stat-tile__value').first()).toHaveText(HEADS);
-    for (const row of await ledger.locator('.ls-pyramid__row strong').allInnerTexts()) {
-      expect(row).toMatch(HEADS);
-    }
+    await expect(ledger.locator('.residents-total')).toHaveText(/^\d[\d,\u202f]*k (of|sur) \d[\d,\u202f]*k$/);
+    const ages = await ledger.getByTestId('residents').locator('.people-flow__box b').allInnerTexts();
+    expect(ages.length).toBeGreaterThan(0);
+    for (const age of ages) expect(age).toMatch(HEADS);
     await shot(lang + '-02-statistics');
     await ledger.getByRole('tab', { name: lang === 'fr' ? 'Travail' : 'Work' }).click();
-    const employment = ledger.getByTestId('employment-stats');
-    await wheelTo(employment);
-    await expect(employment).toContainText(/(0|\d[\d,\u202f]*k) \/ (0|\d[\d,\u202f]*k)/);
+    for (const part of await ledger.getByTestId('adults-bar').locator('b').allInnerTexts()) expect(part).toMatch(HEADS);
     await shot(lang + '-03-employment');
+    await readTabs(ledger, (item) => item.click(), (name) => shot(lang + '-03-' + name));
     await key('Escape');
 
     // The settlers cabin and the last departure review.
@@ -99,10 +101,6 @@ test('Population reads in thousands on the colony, its statistics and the depart
     const cabin = page
       .getByRole('complementary', { name: 'Steel Dawn' })
       .getByRole('region', { name: words.cabin, exact: true });
-    await wheelTo(cabin.getByRole('group', { name: /: C / }));
-    await expect(cabin.getByRole('group', { name: /: C / })).toHaveAccessibleName(
-      /: C (0|\d[\d,\u202f]*k), A (0|\d[\d,\u202f]*k), S (0|\d[\d,\u202f]*k)$/,
-    );
     const field = cabin.getByRole('spinbutton').first();
     await wheelTo(field);
     await expect(field).toHaveAccessibleName(new RegExp('\\(' + words.unit + '\\)$'));
@@ -121,7 +119,9 @@ test('Population reads in thousands on the colony, its statistics and the depart
       await wheelTo(leave);
       await leave.click();
       const review = page.getByRole('dialog', { name: words.dialog });
-      await expect(review).toContainText(words.receipt);
+      const party = await partyOf(review.getByRole('list', { name: words.travellers }));
+      expect(party.length).toBeGreaterThan(0);
+      for (const figure of party) expect(figure).toMatch(HEADS);
       await shot(lang + '-05-departure');
       await button(words.keep, review).click();
       await expect(review).toHaveCount(0);

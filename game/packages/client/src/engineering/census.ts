@@ -1,13 +1,14 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 // census.ts
 // Pure canvas painter: every frame depends only on its arguments.
-// `t` is in seconds. Strata are ordered youngest to oldest.
+// `t` is in seconds. Strata are ordered youngest to oldest. The list under the
+// instrument counts the people; the instrument only shows their shares.
 
-import { peopleUnit } from '@atg/shared';
-import { drawnFigure, engravings } from '../i18n/engravings';
+import { engravings } from '../i18n/engravings';
 import type { Language } from '../i18n/terms';
 type Triple = readonly [number, number, number];
 type Stop = readonly [offset: number, colour: string];
@@ -35,6 +36,7 @@ const HALF_SPAN = Math.PI / 3; // needle travel either side of vertical
 const MARGIN = 9;
 const GAP = 6;
 const MAX_VALUE = 999e12;
+const CELLS = 12;
 
 export function census(
   ctx: CanvasRenderingContext2D,
@@ -59,6 +61,7 @@ export function census(
   const stayTotal = sum(stay);
   const awayTotal = sum(away);
   const danger = stayTotal < 1;
+  const everybody = Math.min(MAX_VALUE, stayTotal + awayTotal);
 
   const gaugeW = clamp(width * 0.28, 84, 150);
   const bayW = (width - 2 * MARGIN - gaugeW - 2 * GAP) / 2;
@@ -82,8 +85,8 @@ export function census(
     ctx.textBaseline = 'middle';
 
     drawPanel(ctx, width, height);
-    drawBay(ctx, left, plates.remaining, stay, stayTotal, danger ? ORANGE : MINT, s, clock, 0, lang);
-    drawBay(ctx, right, plates.travelling, away, awayTotal, ICE, s, clock, 2.1, lang);
+    drawBay(ctx, left, plates.remaining, stay, everybody, danger ? ORANGE : MINT, s, clock, 0, lang);
+    drawBay(ctx, right, plates.travelling, away, everybody, ICE, s, clock, 2.1, lang);
     drawGauge(ctx, middle, stayTotal, awayTotal, danger, s, clock, lang);
     drawReflections(ctx, width, height, clock);
   } finally {
@@ -117,28 +120,6 @@ function sum(v: Triple): number {
 /** Maps [0, infinity) to [0, 1), with 1 at the exact midpoint. */
 function saturate(v: number): number {
   return v / (1 + v);
-}
-
-/**
- * Whole numbers stay whole; fractions get three decimals. Truncating rather
- * than rounding keeps 0.9996 from reading as 1.000 while the alarm is lit.
- * Every figure here counts inhabitants and carries their unit.
- */
-function figure(value: number): string {
-  if (value > 0 && value < 0.001) return peopleUnit('<.001');
-  const [scaled, suffix]: readonly [number, string] =
-    value >= 1e12
-      ? [value / 1e12, 'T']
-      : value >= 1e9
-        ? [value / 1e9, 'G']
-        : value >= 1e6
-          ? [value / 1e6, 'M']
-          : value >= 1e5 && !Number.isInteger(value)
-            ? [value / 1e3, 'K']
-            : [value, ''];
-  if (Number.isInteger(scaled)) return peopleUnit(`${scaled}${suffix}`);
-  const thousandths = Math.floor(scaled * 1000 + 1e-7);
-  return peopleUnit(`${(thousandths / 1000).toFixed(3)}${suffix}`);
 }
 
 // ---------------------------------------------------------------- primitives
@@ -283,7 +264,7 @@ function drawBay(
   b: Box,
   title: string,
   values: Triple,
-  total: number,
+  everybody: number,
   tint: Triple,
   s: number,
   clock: number,
@@ -300,10 +281,10 @@ function drawBay(
     'center',
     rgba(CREAM, 0.88),
   );
-  drawDrums(ctx, drawnFigure(figure(total), lang), { x: b.x + 5, y: b.y + b.h * 0.16, w: b.w - 10, h: b.h * 0.29 }, tint);
+  drawStrip(ctx, { x: b.x + 5, y: b.y + b.h * 0.2, w: b.w - 10, h: b.h * 0.2 }, share(sum(values), everybody), CELLS, tint);
 
   const nameSize = 8.5 * s;
-  const figureW = b.w - 20 * s - 5 * ADVANCE * nameSize;
+  const barX = b.x + 18 * s + 5 * ADVANCE * nameSize;
 
   for (const i of STRATA) {
     const name = engravings[lang].census.ages[i]!;
@@ -318,55 +299,25 @@ function drawBay(
     const level = value > 0 ? (0.6 + 0.4 * saturate(value)) * shimmer : 0;
     drawBulb(ctx, b.x + 8 * s, y, 3.3 * s, tint, level);
 
-    const text = drawnFigure(figure(value), lang);
     label(ctx, name, b.x + 14 * s, y, nameSize, 'left', rgba(CREAM, 0.82));
-    label(
-      ctx,
-      text,
-      b.x + b.w - 5 * s,
-      y,
-      fit(text, 11 * s, figureW),
-      'right',
-      rgba(CREAM, value > 0 ? 1 : 0.62),
-    );
+    drawStrip(ctx, { x: barX, y: y - 3 * s, w: b.x + b.w - 5 * s - barX, h: 6 * s }, share(value, sum(values)), CELLS / 2, tint);
   }
 }
 
-/** One cylinder per glyph; the decimal point rides on a half-width drum. */
-function drawDrums(ctx: CanvasRenderingContext2D, text: string, b: Box, tint: Triple): void {
-  const glyphs = [...text.padStart(4, ' ')];
-  const units = glyphs.reduce((n, g) => n + (g === '.' || g === ',' ? 0.5 : 1), 0);
-  const pitch = Math.min(b.w / units, b.h * 0.66);
-  const size = Math.min(b.h * 0.8, (pitch - 1.5) / ADVANCE);
+/** Somebody never reads as nobody, however small the part. */
+const share = (part: number, whole: number) => (whole > 0 ? clamp(part / whole, 0, 1) : 0);
 
+/** Cells lit from the left, in proportion to a share. */
+function drawStrip(ctx: CanvasRenderingContext2D, b: Box, lit: number, cells: number, tint: Triple): void {
+  const pitch = b.w / cells;
+  const count = lit > 0 ? Math.max(1, Math.round(lit * cells)) : 0;
   roundedPath(ctx, b, 2);
   ctx.fillStyle = '#020303';
   ctx.fill();
-
-  const cylinder = ramp(ctx.createLinearGradient(0, b.y, 0, b.y + b.h), [
-    [0, '#040505'],
-    [0.28, '#232928'],
-    [0.46, '#303736'],
-    [0.75, '#1c2120'],
-    [1, '#030404'],
-  ]);
-
-  let x = b.x + (b.w - pitch * units) / 2;
-  for (const glyph of glyphs) {
-    const advance = glyph === '.' || glyph === ',' ? pitch / 2 : pitch;
-    ctx.fillStyle = cylinder;
-    ctx.fillRect(x + 0.5, b.y + 1, advance - 1, b.h - 2);
-    line(ctx, x + 1, b.y + 2, x + 1, b.y + b.h - 2, rgba(WHITE, 0.09), 0.7);
-    if (glyph !== ' ') {
-      label(ctx, glyph, x + advance / 2, b.y + b.h * 0.52, size, 'center', rgba(tint, 1));
-    }
-    x += advance;
+  for (let i = 0; i < cells; i += 1) {
+    ctx.fillStyle = i < count ? rgba(tint, cells === CELLS ? 0.95 : 0.7) : '#1c2120';
+    ctx.fillRect(b.x + i * pitch + 1, b.y + 1, pitch - 2, b.h - 2);
   }
-
-  roundedPath(ctx, b, 2);
-  ctx.strokeStyle = rgba(WHITE, 0.13);
-  ctx.lineWidth = 0.8;
-  ctx.stroke();
 }
 
 function drawBulb(
@@ -442,10 +393,10 @@ function drawGauge(
 
   label(
     ctx,
-    'THRESHOLD',
+    engravings[lang].census.threshold,
     cx,
     b.y + b.h * 0.085,
-    fit('THRESHOLD', 9 * s, b.w - 10),
+    fit(engravings[lang].census.threshold, 9 * s, b.w - 10),
     'center',
     rgba(CREAM, 0.88),
   );

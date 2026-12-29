@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -7,6 +11,8 @@
 /** @verifies docs/BACKLOG.md#O6-38 | docs/OVERHAUL.md §§O6.32, O6.38 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @verifies docs/BACKLOG.md#O1-36 | docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Stats planète” | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §10/18 | docs/DESIGN_SYSTEM_APP.md §5/8/14.50 | docs/MANUAL_PLAN.md §2–7/10.28 */
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
+/** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 import { expect, test, type Locator } from '@playwright/test';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
 
@@ -60,9 +66,9 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
   const stats = button('Planet stats');
   const dialog = page.getByRole('dialog', { name: 'Planet stats', exact: true });
   const close = button('Close', dialog);
-  const alarms = dialog.getByRole('region', { name: 'Survival alarms' });
-  const water = alarms.getByRole('article').filter({ hasText: /Water ·/ });
-  const food = alarms.getByRole('article').filter({ hasText: /Food ·/ });
+  const alarms = dialog.getByTestId('survival-alarms');
+  const water = alarms.locator('[data-supply="water"]');
+  const food = alarms.locator('[data-supply="food"]');
   const store = dialog.getByRole('figure', { name: 'Colony storage' });
   const readStorage = async () => {
     await expect(close).toBeFocused();
@@ -81,10 +87,10 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
     await stats.click({ timeout: 50000 });
     await expect(close).toBeFocused();
     await expect(dialog.getByRole('heading', { name: /^Planet stats —/ })).toBeVisible();
-    await expect(dialog).toContainText('Demographic pyramid');
-    await expect(dialog).toContainText('Employed actives');
-    await expect(dialog).toContainText('Illness & clinic');
-    await expect(dialog).toContainText('Projected births');
+    await expect(dialog).toContainText('Residents');
+    await expect(dialog).toContainText('What the adults do');
+    await expect(dialog).toContainText('Births and health');
+    await expect(dialog).toContainText('If supplies, housing and crews stay as they are.');
   };
   const leaveLedger = async () => {
     await key('Escape');
@@ -99,10 +105,10 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
   await surface();
   await enterLedger();
   const heading = await dialog.getByRole('heading').first().innerText();
-  await expect(water).toContainText('Projected depletion');
-  await expect(water).toContainText('Stock-out projected');
-  await expect(food).toContainText('Projected depletion');
-  await expect(food).toContainText('Total loss by');
+  await expect(water).toContainText('Water');
+  await expect(water.locator('time')).toHaveText(/ left$/);
+  await expect(food.locator('time')).toHaveText(/ left$/);
+  await expect(food).toContainText('all lost by');
   await shot('01-water-and-food');
   await readStorage();
   await shot('01-storage');
@@ -137,10 +143,10 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
   const lab = page.getByRole('complementary', { name: 'Lab details' });
   await button('Waterworks', lab).click();
   const dossier = page.getByRole('complementary', { name: 'Waterworks details' });
-  await button('Unlock Protocol', dossier).click();
+  await button('Unlock', dossier).click();
   await confirmUnlock(page);
   await expect(dossier).toContainText('Waterworks unlock command accepted.', { timeout: 12000 });
-  await expect(button('Protocol Unlocked', dossier)).toBeDisabled();
+  await expect(button('Technology unlocked', dossier)).toBeDisabled();
   await button('Close technology constellation').click();
   await expect(dossier).toHaveCount(0);
   const card = page.getByRole('article', { name: /^waterworks · placeable/i });
@@ -170,10 +176,10 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
   await expect(station.locator('.ls-status-pill').first()).toHaveText('active', { timeout: 12000 });
   await input(workers, '9999');
   await expect(workers).toHaveAttribute('aria-invalid', 'true');
-  await expect(station.getByRole('alert')).toHaveText(/Choose up to (0|\d[\d,]*k) whole workers\./);
+  await expect(station.getByRole('alert')).toHaveText(/Choose a whole number up to (0|\d[\d,]*k)\./);
   await expect(apply).toBeDisabled();
   // A wheel over the focused number field can silently change the pending shift.
-  const assigned = station.getByText(/assigned planet-wide/i);
+  const assigned = station.locator('.crew-slider .shift-limit');
   await assigned.hover();
   await page.mouse.wheel(0, 130);
   await expect(workers).toHaveValue('9999');
@@ -194,9 +200,9 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
   await expect(rate).toHaveValue('15');
   await key('Escape');
   await enterLedger();
-  await expect(water).toContainText('Stable at current flow', { timeout: 45000 });
-  await expect(water).not.toContainText('Total loss by');
-  await expect(food).toContainText('Projected depletion');
+  // A supply that no longer runs out leaves the list.
+  await expect(water).toHaveCount(0, { timeout: 45000 });
+  await expect(food.locator('time')).toHaveText(/ left$/);
   await shot('04-water-stable');
   await leaveLedger();
 
@@ -204,16 +210,16 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
   await surface();
   await enterLedger();
   await expect(dialog.getByRole('heading').first()).toHaveText(heading, { useInnerText: true });
-  await expect(water).toContainText('Stable at current flow');
-  await expect(food).toContainText('Projected depletion');
+  await expect(food.locator('time')).toHaveText(/ left$/);
+  await expect(water).toHaveCount(0);
   const net = (resource: string) => dialog.locator(`li[data-resource="${resource}"] > .ledger-row .ledger-figure b`).last();
   await expect(net('water')).toHaveText(/^\+/);
   await expect(net('hydrogen')).toHaveText(/^-/);
   await expect(net('oxygen')).toHaveText(/^-/);
   await readStorage();
-  await dialog.getByRole('tab', { name: 'Work' }).click();
-  const row = dialog.getByRole('row').filter({ hasText: /waterworks · water/i });
-  await expect(row).toContainText('active');
+  await dialog.getByRole('tab', { name: 'Industry' }).click();
+  const row = dialog.locator('[data-site][data-building="waterworks"]').filter({ hasText: /waterworks/i });
+  await expect(row.locator('.industry-name em')).toHaveCount(0);
   await expect(row).toContainText(/30k \/ \d+k/);
   await expect(row).toBeInViewport({ timeout: 15000 });
   await shot('05-cost-of-water');

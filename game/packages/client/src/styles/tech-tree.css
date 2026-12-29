@@ -2,6 +2,7 @@
 /* @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /* @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §14.81 */
 /* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Tech tree runtime”; docs/GAME_BOOK.md §18; docs/DESIGN_GUIDE.md §5. */
+/* @spec docs/BACKLOG.md#O1-109 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.192 | docs/MANUAL_PLAN.md §10.170 */
 /* The frame, keys and blocks come from station-windows.css. */
 .tech-tree-layer {
   z-index: 2200;
@@ -57,39 +58,143 @@
   background: var(--smoke);
   box-shadow: var(--well);
 }
+/* The search, the kinds and, below, the states: the filter of the chart. */
 .tech-tree-map__toolbar {
+  position: relative;
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px 16px;
-  padding: 7px 14px;
+  gap: 6px 10px;
+  padding: 8px 10px;
   border-bottom: 1px solid #7fa6b52e;
   font: 500 12px/1.35 var(--font-mono);
 }
-.tech-tree-map__toolbar > div {
-  display: grid;
+.tech-filter__search {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 340px;
+  min-height: 44px;
+  padding-left: 11px;
+  border-radius: 5px;
+  background: #050e14;
+  box-shadow: var(--well), inset 0 0 0 1px #7fa6b54d;
   color: #b9cdd4;
 }
-.tech-tree-map__toolbar strong {
-  font-weight: 650;
-  color: var(--light-blue);
-  text-shadow: var(--phosphor);
+.tech-filter__search:focus-within {
+  outline: 2px solid #ffe691;
+  outline-offset: 2px;
+}
+.tech-filter__search > svg {
+  flex: none;
+}
+.tech-filter__search input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 8px 0 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #eef5f3;
+  font: 500 16px var(--font-body);
+  appearance: none;
+}
+.tech-filter__search input::placeholder {
+  color: #9db2ba;
+  opacity: 1;
+}
+.tech-filter__search input::-webkit-search-cancel-button {
+  display: none;
+}
+.tech-filter__clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #dbe8ee;
+  cursor: pointer;
+}
+.tech-filter__kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tech-filter__kind,
+.tech-tree-legend button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px 10px 4px 4px;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  font: 600 12px/1.2 var(--font-mono);
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+.tech-filter__kind {
+  color: #dbe8ee;
+}
+.tech-filter__kind strong {
+  font-size: 13px;
+  color: var(--light-warm);
+}
+.tech-filter__kind:hover,
+.tech-tree-legend button:hover {
+  filter: brightness(1.25);
+}
+/* Held: the key stays down, ringed and underlined, not told by colour alone. */
+.tech-filter__kind[aria-pressed='true'],
+.tech-tree-legend button[aria-pressed='true'] {
+  background: linear-gradient(90deg, #ff9e2942, #221b15e8), #12202a;
+  box-shadow: var(--well), inset 0 -3px #ffd38d, 0 0 0 1px #ffd38d;
+}
+.tech-filter__kind[aria-pressed='true'] {
+  color: #ffe0a6;
 }
 .tech-tree-legend {
   display: flex;
+  flex: 1 0 100%;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 2px 14px;
+  gap: 4px;
   list-style: none;
 }
 .tech-tree-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  display: flex;
+}
+.tech-tree-legend button {
   color: var(--lamp);
 }
-.tech-tree-legend li,
+.tech-filter__count {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tech-tree-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 36px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: #c0d2d8;
+}
+.tech-tree-legend button,
 .tech-tree-node,
 .tech-dossier__accessories button,
 .tech-dossier__status {
@@ -233,6 +338,12 @@
 }
 .tech-tree-node__copy svg {
   flex: none;
+}
+/* A building kept only for the accessory found under it. */
+.tech-tree-node[data-dimmed]:not([data-selected], :focus-visible, :hover) {
+  opacity: 0.72;
+  outline: 1px dashed #b9cdd4;
+  outline-offset: -1px;
 }
 /* A narrow glass keeps the whole name. The dossier shows the kind. */
 .tech-tree-canvas[data-compact] .tech-tree-node > svg {
@@ -499,10 +610,30 @@
     gap: 9px;
   }
 }
-/* The colony behind already carries the world's story. */
-@media (max-height: 620px) {
-  .tech-tree-shell .hw-window__name p {
-    display: none;
+/* @spec docs/BACKLOG.md#O1-109 | docs/DESIGN_SYSTEM_APP.md §14.192 */
+/* A short or narrow window, a phone held sideways among them: the search has its
+   line and the kinds are their icon and number. The name stays for a reader. */
+@media (max-width: 900px), (max-height: 620px) {
+  .tech-filter__search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .tech-filter__kind > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .tech-filter__kind {
+    position: relative;
+  }
+}
+/* A wide screen with little height: the states follow the kinds on their line. */
+@media (max-height: 620px) and (min-width: 901px) {
+  .tech-tree-legend {
+    flex: 1 1 300px;
   }
 }
 
@@ -510,4 +641,54 @@
 .tech-tree-map [data-state='readable'],
 .tech-dossier__status[data-state='readable'] {
   --lamp: #8fdcff;
+}
+
+/* @spec docs/BACKLOG.md#O6-94 | docs/DESIGN_SYSTEM_APP.md §§7, 14.172 */
+/* A narrow window: the counts pass under the title and the dossier under the chart. */
+@media (max-width: 900px) {
+  .tech-tree-shell .hw-window__header {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding-inline: 12px;
+  }
+  .tech-tree-shell .hw-window__name {
+    flex: 1 1 0;
+  }
+  .tech-tree-counts {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .tech-tree-counts span {
+    flex: 1;
+    min-width: 0;
+  }
+  /* The chart keeps at least half of its panel under the filter. */
+  .tech-tree-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 13fr) minmax(0, 7fr);
+  }
+  /* The states of both languages hold two lines at 390 px. */
+  .tech-tree-map__toolbar {
+    gap: 4px;
+    padding: 6px;
+  }
+  .tech-tree-legend button {
+    gap: 4px;
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+}
+
+/* @spec docs/BACKLOG.md#O1-109 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.192 */
+/* Without shadows, a border still draws each key of the filter and the held ones. */
+@media (forced-colors: active) {
+  .tech-filter__search,
+  .tech-filter__kind,
+  .tech-tree-legend button {
+    border: 1px solid ButtonText;
+  }
+  .tech-filter__kind[aria-pressed='true'],
+  .tech-tree-legend button[aria-pressed='true'] {
+    border: 3px solid Highlight;
+  }
 }

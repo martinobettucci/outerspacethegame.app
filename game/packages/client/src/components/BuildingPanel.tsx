@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
@@ -51,13 +52,17 @@ import { yardExitOf } from '@atg/shared';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { BuildingCondition } from './BuildingCondition';
-import { tankLabel, formatPeople, peopleFieldName } from '../i18n/displayUnits';
+import { tankLabel, formatPeople } from '../i18n/displayUnits';
 import { FirstMineNotice } from './FirstMineNotice';
 import {YardReadout,type LaunchWorld} from './YardReadout';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
-import {ServiceShift,serviceRule,shiftBudget} from './ServiceShift';
+import {ServiceShift,serviceRule} from './ServiceShift';
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
+import { CrewSlider, shiftBudget } from './CrewSlider';
+import { crewSliderWords } from '../i18n/crewSlider';
 import { GeneratorPanel } from './GeneratorReadings';
 import { ServiceReading } from './ServiceReading';
+import { WorkshopDesk } from './WorkshopDesk';
 import { HelpMark } from '../codex/help';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
@@ -67,7 +72,6 @@ import { GateScope } from "./GateScope";
 import { ColonyGrant } from './ColonyGrant';
 import type { PlanetDetail } from '../api';
 import { Analog } from './Hardware';
-import { waterPlant } from '../i18n/waterPlant';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”, §P2 “Building catalog”/“Industry” and §P4 “Markets”/“Docks”/“Manual channel”; docs/MASTER_PLAN.md §W2/§W6/§W7; docs/GAME_BOOK.md §9/§13/§14/§25; docs/DESIGN_GUIDE.md §5.1/§6/§8/§11; docs/DESIGN_SYSTEM_APP.md §5.1. */
@@ -76,7 +80,7 @@ import { waterPlant } from '../i18n/waterPlant';
  * unchanged; the presentation groups them into readable instrument modules
  * with the unit's efficiency and limiting factor kept in the foreground.
  */
-import {useId,useState,useRef,useEffect} from 'react';
+import {useState,useRef,useEffect} from 'react';
 import {useSavedDraft,shiftCommand} from './useSavedDraft';
 import {
   AlertTriangle,
@@ -113,7 +117,6 @@ import {
   type HullCategory,
   type HullSize,
   type StorageReading,
-  PEOPLE_UNIT,
   beyondWorld,
   PROBE,
   recommendedCrew, levelThreeMineCrew,
@@ -145,7 +148,7 @@ import { showDesk, type PanelInterior } from '../interior/useInterior';
 import '../styles/planet-panels.css';
 import { About, ListAbout } from './About';
 import { FarmLines, type FarmOrders } from './FarmLines';
-import { mineWords, siteName } from '../i18n/genericMine';
+import { siteName } from '../i18n/genericMine';
 import { sitePicture } from '../scenes/three/siteActivity';
 import { MineOrder, MineOutputs } from './GenericMine';
 import { previewShift, ShiftForecast } from './ShiftForecast';
@@ -363,7 +366,6 @@ export function BuildingPanel({
       if(before?.isConnected)before.focus({preventScroll:true});
     };
   },[building.id]);
-  const noticeId=useId();
   const [workforce, setWorkforce] = useSavedDraft(building.workforce);
   const [runPct, setRunPct] = useSavedDraft(building.runPct);
   const [warehouseOpen, setWarehouseOpen] = useState(false);
@@ -598,6 +600,7 @@ export function BuildingPanel({
         locate={world?.land?.buildingId && openSite ? () => openSite(world.land!.buildingId!) : undefined} />}
       {building.key === ARTIFICIAL_LAND && world && <LandDesk world={world} lang={lang} />}
       {!runsAlone(building.key) && <ServiceReading building={building} world={world} />}
+      {building.key === 'workshop' && building.status === 'active' && world && <WorkshopDesk planet={world} lang={lang} onOrdered={refresh} />}
       {!isIndustry && !runsAlone(building.key) && building.status==='active'&&
         <ServiceShift current={building.workforce} optimal={building.workforceOptimal}
          rule={serviceRule(building.key)} pooled={(building.service?.standby??0)>=.05
@@ -1479,9 +1482,6 @@ export function BuildingPanel({
             {(workforce !== building.workforce || runPct !== building.runPct) && <span>{legends.preview}</span>}
             <HelpMark topic="shift" />
           </div>
-          {building.workforceOptimal > 0 && <p className="service-rule">
-            {(generic || converting ? mineWords[lang].rule : legends.industryBest)(formatPeople(lang, bestCrew))}
-          </p>}
           {(building.workforceU !== null || forecast) && (
             <EfficiencyCurve
               u={forecast?.workforceU ?? (workforce !== building.workforce && building.workforceOptimal > 0
@@ -1489,33 +1489,13 @@ export function BuildingPanel({
               label={siteName(lang, building)}
             />
           )}
-          <label className="ls-field production-workforce" data-room-desk="shift">
-            <span>
-              {t.planet.workforce} <small>({formatPeople(lang, workforceAssigned)}/
-              {formatPeople(lang, workforceAssignable)} {legends.assignedPlanetWide}</small>
-            </span>
-            <span className="people-field">
-              <input
-                aria-label={peopleFieldName(lang, `${t.planet.workforce} (${formatPeople(lang, workforceAssigned)}/${formatPeople(lang, workforceAssignable)} ${legends.assignedPlanetWide})`)}
-                className="ls-input"
-                type="number"
-                min={0}
-                max={crewLimit} aria-invalid={illegalShift} aria-describedby={illegalShift?noticeId:undefined}
-                value={workforce}
-                onChange={(event) =>
-                  setWorkforce(Math.max(0, Number(event.target.value)))
-                }
-              />
-              <i className="people-unit" aria-hidden="true">{PEOPLE_UNIT}</i>
-            </span>
-          </label>
-          {building.key === 'waterworks' && (
-            <Analog kind="horizontal" name={peopleFieldName(lang, waterPlant[lang].crew)}
-              max={Math.max(1, crewLimit)} disabled={crewLimit === 0} step={1}
-              value={Math.min(crewLimit, Math.floor(workforce))} onValue={setWorkforce}
-              formatted={formatPeople(lang, Math.min(crewLimit, Math.floor(workforce)))} />
-          )}
-          {illegalShift&&<small id={noticeId} className="shift-limit" role="alert">{legends.chooseUpTo} {formatPeople(lang, crewLimit)} {legends.wholeWorkers}</small>}
+          <CrewSlider room="shift" fieldClass="production-workforce" value={workforce} edit={setWorkforce}
+            current={building.workforce} assigned={workforceAssigned} adults={workforceAssignable}
+            best={building.workforceOptimal > 0 ? bestCrew : 0} remedy={crewLimit > 0}>
+            {/* The drawing cannot say that a mine gives nothing at all without hands. */}
+            {(generic || converting) && workforce > 0 && building.limiting !== 'no_team' &&
+              <p className="crew-slider__note">{crewSliderWords[lang].mineStops}</p>}
+          </CrewSlider>
           <label className="ls-field" data-room-desk="pace">
             <span>
               {t.planet.runPct} {runPct}{percentSign(lang)}
@@ -1526,7 +1506,7 @@ export function BuildingPanel({
           {!illegalShift && world && (
             <ShiftForecast shift={world.shift ?? null} idle={world.idle ?? []} buildingId={building.id}
               order={{ workforce, runPct }} preview={preview}
-              optimal={bestCrew} limit={crewLimit}
+              limit={crewLimit}
               limitWords={limitWords}/>
           )}
           <button

@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM_APP.md §§14.95, 14.146 | docs/DESIGN_GUIDE.md §4.4 | docs/MANUAL_PLAN.md §10.117 */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import {
   GAME_DAY_SECONDS, SCHOOL, SPECIALISTS, TRADES, schoolPlan, tradeCounts, tradeGoal, tradeSeats, tradeTotal, type Trade, type TradeTargets,
 } from '@atg/shared';
-import { HeartPulse, Landmark, Pickaxe, RotateCcw, Shield, Users, type LucideIcon } from 'lucide-react';
+import { GraduationCap, HeartPulse, Landmark, Pickaxe, RotateCcw, Shield, Users, type LucideIcon } from 'lucide-react';
 import { api, type PlanetDetail } from '../api';
 import { durationPair, useTimeBasis } from '../hooks/durations';
 import { formatPeople } from '../i18n/displayUnits';
@@ -244,7 +246,7 @@ export function TradeMap({ planet, busy, send }: Props) {
 
   return (
     <article className="hw-block trade-school" data-testid="trade-school">
-      <h4>{words.title}</h4>
+      <h4 className="hw-block__title"><GraduationCap size={14} aria-hidden /> {words.title}</h4>
       <p className="ls-window-note">{words.facts(durationPair(SCHOOL.days * GAME_DAY_SECONDS * 1000, scale, lang))}</p>
       {!housed && <p className="ls-window-note trade-school__idle" role="status">{losing ? words.lastSchool : words.unhoused}</p>}
       <div className="trade-map">
@@ -268,7 +270,7 @@ export function TradeMap({ planet, busy, send }: Props) {
               <circle className="trade-map__hub" cx={centre.x} cy={centre.y} r={5} />
             </svg>
             {TRADES.map((trade) => (
-              <div key={trade} className="trade-map__corner" data-corner={trade} style={corners(trade)}>
+              <div key={trade} className="trade-map__corner" data-corner={trade} data-tight={label < 100 || undefined} style={corners(trade)}>
                 <strong>{words.names[trade]}</strong>
                 <b data-fine={today(trade).length > 5 || undefined}>{today(trade)}</b>
                 <span>{words.today} · {formatPeople(lang, counts[trade])}</span>

@@ -9,7 +9,9 @@ import {
   isActorSound,
   isSiteSound,
   machineSources,
+  isRoomLoop,
   loopTrim,
+  LOOP_LOUDNESS,
   type MachineSound,
   type ActorSound,
   type BuildingKey,
@@ -45,9 +47,24 @@ export function hearing(
   const sources = points.map((p) => ({ ...p, trim: loopTrim(p.clip) }));
   const index = new Map(sources.map((e) => [e.id, e]));
   const listen = inspecting ? 'inspect' : 'near';
-  const voices = aimMix(sources, zoom, incumbents, AMBIENCE_MAX_VOICES, listen).map((v) => {
+  const mix = aimMix(sources, zoom, incumbents, AMBIENCE_MAX_VOICES, listen);
+  // Measuring the parts of the building aimed at from its plot changes what is
+  // heard of it, never how much: together its voices are at most as loud as
+  // they would be, each at its own distance.
+  let now = 0, there = 0;
+  for (const v of mix) {
     const point = index.get(v.id)!;
-    return { ...v, cutoff: Math.min(v.cutoff, point.ceiling ?? Infinity), clip: point.clip, rate: point.rate ?? 1 };
+    if (!point.from || isRoomLoop(point.clip)) continue;
+    const power = 10 ** (LOOP_LOUDNESS[point.clip][0] / 10);
+    const [own] = aimMix([{ ...point, from: undefined }], zoom, new Set(), 1, listen);
+    now += v.gain ** 2 * power;
+    there += (own?.gain ?? 0) ** 2 * power;
+  }
+  const held = now > there ? Math.sqrt(there / now) : 1;
+  const voices = mix.map((v) => {
+    const point = index.get(v.id)!;
+    return { ...v, gain: point.from ? v.gain * held : v.gain,
+      cutoff: Math.min(v.cutoff, point.ceiling ?? Infinity), clip: point.clip, rate: point.rate ?? 1 };
   });
   return { voices, near: voices.reduce((most, v) => Math.max(most, v.near), 0) };
 }

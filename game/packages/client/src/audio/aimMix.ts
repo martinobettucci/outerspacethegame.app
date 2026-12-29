@@ -18,6 +18,11 @@ export interface LocalSound {
   readonly motor?: number;
   /** A part's share of its machine, retained even under the near lift. */
   readonly weight?: number;
+  /** Where its nearness is measured, when that is not where it is heard: the
+   * plot of the building aimed at, for that building and its parts. */
+  readonly from?: { readonly x: number; readonly y: number };
+  /** A continuous part of the building aimed at. It keeps its voice. */
+  readonly holds?: boolean;
 }
 
 export type Voice = {
@@ -65,6 +70,7 @@ const CUTOFF_EXPONENT = 0.8;
 interface Candidate extends Voice {
   readonly lift: number;
   readonly rank: number;
+  readonly holds: boolean;
 }
 
 function clamp(value: number, low: number, high: number): number {
@@ -105,6 +111,7 @@ export function detailAt(x: number, y: number, zoom: number) {
 
 /** Total order over audible output, so input order can never affect the result. */
 function compareCandidates(a: Candidate, b: Candidate): number {
+  if (a.holds !== b.holds) return a.holds ? -1 : 1;
   if (a.rank !== b.rank) return b.rank - a.rank;
   if (a.id !== b.id) return a.id < b.id ? -1 : 1;
   if (a.pan !== b.pan) return a.pan - b.pan;
@@ -139,13 +146,13 @@ export function aimMix(
   const reach = WIDE_REACH * (NEAR_REACH / WIDE_REACH) ** near;
 
   const candidates: Candidate[] = [];
-  for (const { id, x, y, power, selected, trim = 1, motor, weight = 1 } of sources) {
+  for (const { id, x, y, power, selected, trim = 1, motor, weight = 1, from, holds = false } of sources) {
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(power) || !Number.isFinite(weight)) continue;
 
     const fade = edgeFade(x, y);
     if (fade === 0) continue;
 
-    const radius = Math.hypot(x, y) / reach;
+    const radius = Math.hypot(from?.x ?? x, from?.y ?? y) / reach;
     const proximity = listen === 'inspect' ? focusLevel ** NEARNESS.inspect : focusLevel / (1 + radius * radius);
     const boost = selected ? SELECTED_BOOST : 1;
     const gain = clamp(power, 0, 1) * clamp(weight, 0, 1) * NEAR_GAIN * proximity * fade * boost;
@@ -170,6 +177,7 @@ export function aimMix(
       near: t * rise,
       lift,
       rank: gain * lift * (incumbents.has(id) ? INCUMBENT_BONUS : 1),
+      holds,
     });
   }
 

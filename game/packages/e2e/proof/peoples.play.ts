@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
@@ -6,12 +8,13 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §§5/10.98 */
 /**
- * A new captain reads who lives on the first world, what each people needs, what
- * runs out next and why no Forged can be built yet,
+ * A new captain reads who lives on the first world, what will run out, how each
+ * people changes in a day and in the days to come, and what it needs and receives,
  * then finds the rules in the Codex. From the home page, with the mouse, the wheel
  * and the keyboard only, or a finger on a phone. Both languages.
  */
 import { devices, expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { readTabs } from './statsTabs';
 import { wheelTo } from './wheelTo';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
@@ -22,10 +25,10 @@ const views = {
 };
 const WORDS = {
   en: { nav: 'Main', population: 'Population', stats: 'Planet stats', mix: 'Residents by people', people: ['Humans', 'Forged', 'Vess'],
-    hold: 'Build a workshop.', order: 'Order', chapter: 'Population', heading: 'Three peoples', next: 'Next shortage',
+    left: / left$|None left/, order: 'Order', chapter: 'Population', heading: 'Three peoples',
     sharing: 'Farms and other industries share the rest in proportion to their needs.' },
   fr: { nav: 'Navigation principale', population: 'Population', stats: 'Bilan planétaire', mix: 'Habitants par peuple', people: ['Humains', 'Forgés', 'Vess'],
-    hold: 'Construisez un atelier.', order: 'Commander', chapter: 'Anneau d’habitation', heading: 'Trois peuples', next: 'Prochaine pénurie',
+    left: /^Reste |Réserve vide/, order: 'Commander', chapter: 'Anneau d’habitation', heading: 'Trois peuples',
     sharing: 'Les fermes et les autres industries se partagent le reste en proportion de leurs besoins.' },
 } as const;
 
@@ -82,75 +85,75 @@ async function live(page: Page, info: TestInfo, view: keyof typeof views) {
     await press(nav.getByRole('group', { name: lang === 'en' ? 'Planets' : 'Planètes', exact: true }).getByRole('button').first());
     await expect(page.getByTestId('planet-canvas').locator('canvas')).toBeVisible({ timeout: 60_000 });
 
-    // Who lives here, beside the population.
+    // Who lives here, beside the population: one line for each people.
     const mix = page.getByRole('list', { name: words.mix });
     await wheelTo(mix);
     await expect(mix.getByRole('listitem')).toHaveCount(3);
     for (const [i, name] of words.people.entries()) await expect(mix.getByRole('listitem').nth(i)).toContainText(name);
     await shot(`${lang}-1-colony`);
 
-    // The stats page: each people, the next shortage and the workshop.
+    // Above the tabs, only what will run out: how long is left and who suffers.
     await press(button(words.stats));
     const page1 = page.getByRole('dialog', { name: words.stats });
-    const residents = page1.getByRole('tab', { name: 'Population' });
-    await press(residents);
+    const alarms = page1.getByTestId('survival-alarms').locator('li');
+    await expect(alarms).not.toHaveCount(0);
+    for (const alarm of await alarms.all()) {
+      await expect(alarm.locator('.shortages__time')).toHaveText(words.left);
+      await expect(alarm.locator('.shortages__who')).not.toBeEmpty();
+    }
+    await shot(`${lang}-2-shortages`);
+
+    // The residents: a line for each people, its ages and what passes in a day.
+    await press(page1.getByRole('tab', { name: 'Population' }));
+    const lines = page1.getByTestId('residents').locator('.people-flow > li');
+    await expect(lines).toHaveCount(3);
+    for (const [i, name] of words.people.entries()) await expect(lines.nth(i)).toContainText(name);
+    for (const who of ['human', 'vess'])
+      for (const pass of ['born', 'toActives', 'toSeniors', 'seniorDeaths'])
+        await expect(page1.locator(`.people-flow [data-people="${who}"] [data-pass="${pass}"]`)).toHaveCount(1);
+    for (const pass of ['built', 'worn', 'overhauled'])
+      await expect(page1.locator(`.people-flow [data-people="forged"] [data-pass="${pass}"]`)).toHaveCount(1);
+    await wheelFar(lines.nth(1));
+    await shot(`${lang}-3-residents`);
+
     const ages = page1.getByTestId('population-ages');
-    await expect(ages.locator('dl')).toHaveCount(3);
-    await expect(ages).toContainText(lang === 'fr' ? 'Décès de vieillesse' : 'Deaths from old age');
-    await expect(ages).toContainText(lang === 'fr' ? 'Révisés' : 'Overhauled');
-    await wheelFar(ages.locator('dl').first());
-    await shot(`${lang}-2-daily`);
     const groups = ages.locator('.ages-chart');
     await expect(groups).toHaveCount(3);
-    if (finger) {
-      const first = (await groups.first().boundingBox())!;
-      expect((await groups.nth(1).boundingBox())!.y).toBeGreaterThanOrEqual(first.y + first.height - 1);
-    }
+    // Today stands in the residents above: only the days to come open.
     const columns = groups.first().getByRole('button');
-    await expect(columns).toHaveCount(5);
-    const column = columns.nth(1);
+    await expect(columns).toHaveCount(4);
+    const column = columns.first();
     await wheelFar(column);
     await press(column);
     await expect(column).toHaveAttribute('aria-expanded', 'true');
     if (!finger) {
       await page.keyboard.press('Tab');
-      await expect(columns.nth(2)).toBeFocused();
+      await expect(columns.nth(1)).toBeFocused();
       await page.keyboard.press('Enter');
-      await expect(columns.nth(2)).toHaveAttribute('aria-expanded', 'true');
+      await expect(columns.nth(1)).toHaveAttribute('aria-expanded', 'true');
       await expect(column).toHaveAttribute('aria-expanded', 'false');
     }
-    const key = groups.first().locator('.ages-key');
-    await expect(key.locator('b')).toHaveCount(3);
-    await expect(key).toContainText(lang === 'fr' ? 'Adultes' : 'Adults');
+    const reading = groups.first().locator('.ages-reading');
+    await expect(reading.locator('b')).toHaveCount(3);
+    await expect(reading).toContainText(lang === 'fr' ? 'Adultes' : 'Adults');
     const rows = groups.first().getByRole('table').locator('tbody tr');
-    await expect(rows).toHaveCount(5);
-    const cells = rows.nth(finger ? 1 : 2).getByRole('cell');
+    await expect(rows).toHaveCount(4);
+    const cells = rows.nth(finger ? 0 : 1).getByRole('cell');
     await expect(cells).toHaveCount(4);
     for (let i = 0; i < 3; i++)
-      await expect(key.locator('b').nth(i)).toHaveText(await cells.nth(i).textContent() ?? '');
-    await wheelTo(key);
-    await expect(key).toBeInViewport({ ratio: 0.99 });
+      await expect(reading.locator('b').nth(i)).toHaveText(await cells.nth(i).textContent() ?? '');
+    await wheelTo(reading);
+    await expect(reading).toBeInViewport({ ratio: 0.99 });
     expect(await ages.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-    await shot(`${lang}-3-ages-open`);
-    const cards = page1.locator('[data-people]');
-    await expect(cards).toHaveCount(3);
-    await wheelFar(cards.first());
-    await shot(`${lang}-4-peoples`);
-    const next = page1.getByTestId('next-shortage');
-    await expect(next).toContainText(words.next);
-    await wheelTo(next);
-    await shot(`${lang}-5-shortage`);
-    const workshop = page1.getByTestId('forged-workshop');
-    await wheelTo(workshop.getByText(words.hold));
-    await expect(button(words.order, workshop)).toBeDisabled();
-    await expect(page1.getByTestId('silicon-order')).toHaveCount(0);
-    const block = page1.getByTestId('colony-peoples');
-    await expect(block.locator(':scope > [data-testid="forged-workshop"]')).toHaveCount(1);
-    const row = (await block.boundingBox())!, card = (await workshop.boundingBox())!;
-    expect(Math.abs(card.x - row.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(card.width - row.width)).toBeLessThanOrEqual(1);
-    expect(await workshop.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-    await shot(`${lang}-6-workshop`);
+    await shot(`${lang}-4-forecast-open`);
+
+    const needs = page1.getByTestId('needs');
+    await expect(needs.locator('tbody tr')).toHaveCount(3);
+    await wheelFar(needs.locator('tbody tr').nth(1));
+    await shot(`${lang}-5-needs`);
+    // Forged are ordered at the workshop, and this world has none.
+    await expect(button(words.order, page1)).toHaveCount(0);
+    await readTabs(page1, press, name => shot(`${lang}-6-${name}`));
     await page.keyboard.press('Escape');
 
     // The same rules in the Codex.

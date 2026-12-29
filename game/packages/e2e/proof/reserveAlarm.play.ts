@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/MANUAL_PLAN.md §10.111 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/BACKLOG.md#O1-77 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
 /**
@@ -11,19 +13,17 @@ import { LANGUAGES, VIEWS } from './views';
 import { wheelTo } from './wheelTo';
 
 const words = {
-  en: { planets: 'Planets', stats: 'Planet stats', alarms: 'Survival alarms', oxygen: /Oxygen ·/, food: /Food ·/,
-    state: 'Projected depletion', dry: 'Stock-out projected', stable: /Stable at current flow/, loss: /total loss/i,
-    chapter: 'Efficiency & employment', passage: /never while an empty reserve leaves people short/ },
-  fr: { planets: 'Planètes', stats: 'Bilan planétaire', alarms: 'Alertes de survie', oxygen: /Oxygène ·/, food: /Nourriture ·/,
-    state: 'Épuisement prévu', dry: 'Rupture prévue', stable: /Stable au rythme actuel/, loss: /Perte totale/,
-    chapter: 'Salle des opérations', passage: /jamais tant qu’une réserve vide laisse des habitants à court/ },
+  en: { planets: 'Planets', stats: 'Planet stats', empty: 'None left', left: / left$/, loss: /Humans, Vess · die at once/, spared: 'Nobody is lost',
+    chapter: 'Efficiency & employment', passage: /When nobody is lost, another supply still feeds them/ },
+  fr: { planets: 'Planètes', stats: 'Bilan planétaire', empty: 'Réserve vide', left: /^Reste /, loss: /Humains, Vess · mort immédiate/, spared: 'Personne n’en meurt',
+    chapter: 'Salle des opérations', passage: /Si personne n’en meurt, une autre provision nourrit encore ces habitants/ },
 };
 
 for (const [view, use] of VIEWS) {
   for (const lang of LANGUAGES) {
     test.describe(`${view} ${lang}`, () => {
       test.use(use);
-      test('neither the empty oxygen nor the falling food store reads « stable »', async ({ page }, info) => {
+      test('the empty oxygen and the falling food store each have their line', async ({ page }, info) => {
         const w = words[lang];
         const errors: string[] = [];
         page.on('pageerror', (error) => errors.push(error.message));
@@ -47,20 +47,17 @@ for (const [view, use] of VIEWS) {
         await nav.getByRole('group', { name: w.planets, exact: true }).getByRole('button').first().click();
         await page.getByRole('button', { name: w.stats, exact: true }).click({ timeout: 90_000 });
         const stats = page.getByRole('dialog');
-        const alarm = (name: RegExp) =>
-          stats.getByRole('region', { name: w.alarms }).getByRole('article').filter({ hasText: name });
+        const alarm = (supply: string) => stats.getByTestId('survival-alarms').locator(`[data-supply="${supply}"]`);
         // No air in store and none made: the loss is now.
-        const oxygen = alarm(w.oxygen);
-        await expect(oxygen).toContainText(w.state);
-        await expect(oxygen).not.toContainText(w.stable);
+        const oxygen = alarm('oxygen');
+        await expect(oxygen).toHaveAttribute('data-tone', 'danger');
+        await expect(oxygen).toContainText(w.empty);
         await expect(oxygen).toContainText(w.loss);
         // The store falls under the crew above while the farm still feeds the residents.
-        const food = alarm(w.food);
-        await expect(food).toContainText(w.state);
-        await expect(food).toContainText(w.dry);
-        await expect(food).not.toContainText(w.stable);
-        await expect(food).not.toContainText(w.loss);
-        for (const card of [oxygen, food]) await expect(card.locator('.ls-survival-alert__reading')).toBeVisible();
+        const food = alarm('food');
+        await expect(food).toHaveAttribute('data-tone', 'warning');
+        await expect(food.locator('time')).toHaveText(w.left);
+        await expect(food).toContainText(w.spared);
         await wheelTo(food);
         await shot('1-alarms');
         await page.keyboard.press('Escape');

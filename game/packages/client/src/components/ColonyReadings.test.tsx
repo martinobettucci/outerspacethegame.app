@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
@@ -19,7 +23,7 @@ import { FORECAST_DAYS } from '@atg/shared';
 /** @verifies docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§3, 6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.51, 14.55, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { PlanetBuilding, PlanetDetail } from '../api';
 import { LastDeparture } from './LastDeparture';
 import { airTime } from '../broadcast/copy';
@@ -92,114 +96,113 @@ function world(change: Record<string, unknown> = {}): PlanetDetail {
 }
 const ledger = (lang: Lang, change?: Record<string, unknown>) =>
   show(<PlanetStats planet={world(change)} lang={lang} onClose={() => undefined} />, lang);
-const alert = (html: string, tone: string) =>
-  html.split('<article').find((part) => part.includes(`ls-survival-alert" data-tone="${tone}"`)) ?? '';
+const words = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+/** The line of a supply above the tabs, or nothing. */
+const line = (html: string, supply: string) =>
+  html.split('data-testid="survival-alarms"')[1]?.split('</ul>')[0]!.split('<li').find((part) => part.includes(`data-supply="${supply}"`)) ?? '';
+const block = (html: string, id: string) => words(html.split(`data-testid="${id}"`)[1]!.split('</section>')[0]!.replace(/^[^>]*>/, ''));
+
 const TRIANGLE = /lucide-(?:triangle-alert|alert-triangle)/;
 
 describe('planet ledger', () => {
-  it.each(['en', 'fr'] as const)('shows the remaining supplies counted in the forecast separately from daily rates (%s)', lang => {
-    const training = { charged: { food_2: 0.00225, fuel_cells: 0.000125 }, cellsPerDay: 0.00025, kept: {} };
-    const html = ledger(lang, { table: { training } });
-    const line = html.split('data-testid="school-forecast"')[1]?.split('</p>')[0]?.replace(/<[^>]+>/g, '');
-    expect(line).toMatch(lang === 'fr'
-      ? /Formation.*prévisions.*Conserves.*2,25 kg.*Piles.*125 g/
-      : /Training.*forecast.*Preserved food.*2.25 kg.*Fuel cells.*125 g/);
-    expect(line).not.toContain('250 g');
-    expect(ledger(lang, { table: { training: { ...training, charged: {} } } })).not.toContain('school-forecast');
-    expect(ledger(lang)).not.toContain('school-forecast');
+  // The food runs out one day after the reading.
+  beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'], now: Date.parse(DRY) - 86_400_000 }); });
+  afterAll(() => { vi.useRealTimers(); });
+
+  it.each(['en', 'fr'] as const)('gives the cost of a course once, and the part counted in the dates only when it is not all of it (%s)', lang => {
+    const target = { civilian: 80, engineer: 20, medic: 0, official: 0, soldier: 0 };
+    const plan = (charged: object) => ({ trained: 0, goal: 38, people: 38, days: 4, coverDays: 1, stop: null,
+      daily: { food_2: 0.003 }, total: { food_2: 0.012 }, charged });
+    const html = (charged: object) => ledger(lang, { peoples: { ...world().peoples, trades: { target },
+      school: { asOfMs: 0, nextCountMs: 3_600_000, plan: plan(charged) } }, worksStore: { stock: {}, base: {}, kept: {}, queue: [], dayMs: 86_400_000 } });
+    const whole = html({ food_2: 0.012 }), part = html({ food_2: 0.0045 });
+    expect(words(whole).match(/12 kg/g)).toHaveLength(1);
+    expect(whole).not.toContain('school-counted');
+    expect(block(part, 'school-counted').slice(0, 60)).toMatch(lang === 'fr' ? /^ ?Compté dans les échéances 4,5 kg/ : /^ ?Counted in the supply dates 4\.5 kg/);
+    expect(html({})).not.toContain('school-counted');
   });
 
-  it('keeps the warning triangle for a reserve that runs out', () => {
+  it('names above the tabs only a reserve that runs out', () => {
     const html = ledger('en');
-    expect(alert(html, 'success')).toContain('Stable');
-    expect(alert(html, 'success')).not.toMatch(TRIANGLE);
-    expect(alert(html, 'success')).toContain('lucide-circle-check');
-    expect(alert(html, 'warning')).toMatch(TRIANGLE);
+    expect(line(html, 'food')).toContain('data-tone="warning"');
+    expect(line(html, 'water')).toBe('');
+    // Its stock and its flow stand in Resources.
+    expect(words(line(html, 'food'))).not.toMatch(/40 T|[-−]2 T/);
+    const { water } = world().survivalForecasts;
+    expect(ledger('en', { survivalForecasts: { water, food: null, oxygen: null } })).not.toContain('survival-alarms');
   });
 
   it('counts whole residents, as the rest of the bridge does', () => {
-    expect(ledger('en')).toContain('>344k</strong>');
+    expect(ledger('en')).toContain('>344k of 1,200k</strong>');
     expect(ledger('en')).not.toContain('343.7');
-    expect(ledger('fr')).toContain('>344k</strong>');
-    expect(ledger('fr', { popCap: 1200.4 })).toContain('1 200k ');
+    expect(ledger('fr', { popCap: 1200.4 })).toContain('>344k sur 1 200k</strong>');
   });
 
   it('keeps the decimals of a rate', () => {
-    expect(ledger('en')).toContain('1.26k /day');
-    expect(ledger('fr')).toContain('1,26k');
-  });
-
-  it('reads kilograms where a tonne would round to nothing', () => {
-    const { food } = world().survivalForecasts;
-    expect(ledger('en', { survivalForecasts: { food: { ...food, ratePerDay: -0.033 } } })).toContain('-33 kg /day');
+    expect(block(ledger('en'), 'residents')).toContain('1.26k born');
+    expect(block(ledger('fr'), 'residents')).toContain('1,26k naissent');
   });
 
   it('names who is lost when a reserve does not feed everyone', () => {
     const { food } = world().survivalForecasts;
     const deadly = { survivalForecasts: { food: { ...food, deathAt: DRY } } };
-    expect(ledger('en', deadly)).not.toMatch(/UTC · Humans/);
     const some = { children: 0, actives: 5, seniors: 0 };
     const base = humansOnly({ children: 90, actives: 190, seniors: 64 });
     const peoples = { ...base, counts: { ...base.counts, forged: some, vess: some },
       needs: { ...base.needs, meals: { human: 0.3, vess: 0.004 } }, table: { ...base.table, served: { human: 0.2, vess: 0.004 } } };
-    expect(ledger('en', { ...deadly, peoples })).toContain('Dec 25, 2026, 21:07 UTC · Humans<');
-    expect(ledger('fr', { ...deadly, peoples })).toContain('21:07 UTC · Humains<');
+    const points = world().ageForecast.points.map(p => ({ ...p, residents: peoples.counts }));
+    const home = { ...deadly, peoples, ageForecast: { ...world().ageForecast, points } };
+    expect(words(line(ledger('en', home), 'food'))).toContain('Humans · all lost by Dec 25, 2026, 21:07 UTC');
+    expect(words(line(ledger('fr', home), 'food'))).toContain('Humains · tous perdus avant le 25 déc. 2026, 21:07 UTC');
     // Both peoples miss meals: both are named.
-    expect(ledger('en', { ...deadly, peoples: { ...peoples, table: { ...peoples.table, served: { human: 0.2, vess: 0.002 } } } }))
-      .toContain('21:07 UTC · Humans, Vess<');
+    expect(words(line(ledger('en', { ...home, peoples: { ...peoples, table: { ...peoples.table, served: { human: 0.2, vess: 0.002 } } } }), 'food')))
+      .toContain('Humans, Vess · all lost by');
   });
 
   it('dates a reserve in UTC and says so', () => {
-    expect(ledger('en')).toContain('Dec 25, 2026, 21:07 UTC');
-    expect(ledger('fr')).toContain('25 déc. 2026, 21:07 UTC');
+    expect(line(ledger('en'), 'food')).toContain('title="Dec 25, 2026, 21:07 UTC"');
+    expect(line(ledger('fr'), 'food')).toContain('title="25 déc. 2026, 21:07 UTC"');
   });
 
-  it.each(['en', 'fr'] as const)('shows works on both population and employment, without inventing a building shift · %s', lang => {
+  it.each(['en', 'fr'] as const)('shows the works in the Work tab alone, without inventing a building shift · %s', lang => {
     const demographics = { ...world().demographics, onWorks: 12, waitingOnWorks: 3, employedActives: 9 };
     const html = ledger(lang, { demographics, worksStore: { freeWorkers: 17 } });
-    for (const tab of ['population', 'work']) {
-      const part = html.split('data-panel="' + tab + '"')[1]!.split('role="tabpanel"')[0]!;
-      expect(part).toContain(lang === 'fr' ? 'Adultes sur les chantiers' : 'Adults on works');
-      for (const n of [12, 3, 17]) expect(part).toContain('<dd>' + n + 'k</dd>');
-    }
-    expect(html).toContain(lang === 'fr' ? '<dd>Aucune équipe en activité</dd>' : '<dd>No active shifts</dd>');
+    const bar = html.split('data-testid="adults-bar"')[1]!.split('</ul>')[0]!;
+    // Nine work, three wait: twelve adults are on site.
+    expect(words(bar)).toMatch(lang === 'fr' ? /12k Équipes de chantier dont 3k en attente de matières.*Libres/ : /12k Construction crews 3k waiting for goods.*Free/);
+    expect(bar).not.toContain('data-part="posts"');
+    expect(words(html.split('data-panel="population"')[1]!.split('role="tabpanel"')[0]!)).not.toMatch(/Construction crews|Équipes de chantier/);
+    expect(html).toContain(lang === 'fr' ? '<dt>Personne au travail</dt>' : '<dt>Nobody at work</dt>');
   });
 
-  it.each(['en', 'fr'] as const)('shows zero on the farm and how to restore the food reserve · %s', lang => {
-    const words = noTeam[lang];
-    const farm = { key: 'farm', recipe: 'food_2', level: 3, id: 'field', status: 'active', workforce: 0,
+  it.each(['en', 'fr'] as const)('shows zero and the lack of a crew on the row of a farm nobody works in · %s', lang => {
+    const farm = { key: 'farm', recipe: 'food_2', level: 3, id: 'field', status: 'active', workforce: 0, runPct: 100,
       workforceOptimal: 250, workforceU: 0, limiting: 'no_team', effBatchesPerDay: 0 };
     const html = ledger(lang, { buildings: [farm], workforceAssignable: 190 });
-    const row = html.split('<tr>').slice(1).find(t => t.includes(words.stop))!.split('</tr>')[0]!;
-    expect(row).toContain(words.assign);
-    expect(row).not.toMatch(/1[34] ?%/);
-    expect(row.match(/>0 ?%<\/td>/g)).toHaveLength(2);
-    const alarm = html.split('data-testid="survival-alarms"')[1]!.split('</section>')[0]!;
-    expect(alarm).toContain(words.stop);
-    expect(alarm).toContain(words.assign);
-    expect(alarm).toContain('21:07 UTC');
-    const away = ledger(lang, { buildings: [{ ...farm, workforce: 10 }],
-      demographics: { ...world().demographics, onShift: 0, employedActives: 10 } });
-    expect(away).toContain(words.away);
-    expect(away).toContain(lang === 'fr' ? 'Aucune équipe en activité' : 'No active shifts');
+    const row = html.split('data-site="field"')[1]!.split('</li>')[0]!;
+    expect(words(row)).toMatch(lang === 'fr' ? / 0 \/ 17\dk .*Niveau de service 0\s% Équipe/ : / 0 \/ 17\dk .*Service level 0% Crew/);
+    // What to do about it stands in the panel of the farm, one press away.
+    expect(html).not.toContain(noTeam[lang].assign);
+    expect(line(html, 'food')).not.toContain(noTeam[lang].stop);
   });
 
   it('gives no mean efficiency to an empty shift', () => {
     const html = ledger('en');
-    expect(html).toContain('<dd>No active shifts</dd>');
+    expect(html).toContain('<dt>Nobody at work</dt>');
     expect(html).not.toContain('70.0%');
     expect(html).not.toContain('0.700');
-    expect(ledger('fr')).toContain('<dd>Aucune équipe en activité</dd>');
+    expect(ledger('fr')).toContain('<dt>Personne au travail</dt>');
   });
 
   it('still reads the mean of a working shift', () => {
     const demographics = { ...world().demographics, employedActives: 15, meanEfficiency: 0.883 };
     const html = ledger('en', { demographics });
-    expect(html).toContain('<dd>88.3%</dd>');
-    // The births say it in words too, never as a bare symbol (O1.97).
-    expect(html).toContain('<dt>Work efficiency 88.3%</dt>');
+    // It stands with the births, which it changes, and nowhere else.
+    expect(html).toContain('<dd>88.3% · ');
+    expect(html.match(/88\.3%/g)).toHaveLength(1);
+    expect(html).toContain('<dt>Efficiency of the crews</dt>');
     expect(html).not.toContain('0.883');
-    expect(html).not.toContain('No active shifts');
+    expect(html).not.toContain('Nobody at work');
   });
 });
 
@@ -357,30 +360,26 @@ describe('Forged in Planet stats', () => {
     }
     return { ...home };
   }
-  it.each(['en', 'fr'] as const)('separates the pyramid, wear, standby and births · %s', lang => {
+  it.each(['en', 'fr'] as const)('gives each people one line, the Forged like the others · %s', lang => {
     const html = ledger(lang, mixed());
-    const words = (s: string) => s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-    const pyramid = words(html.split('data-testid="population-pyramid"')[1]!.split('</article>')[0]!);
-    expect(pyramid).toMatch(lang === 'fr' ? /Humains et Vess.*Seniors 32k/ : /Humans and Vess.*Seniors 32k/);
-    expect(pyramid).toMatch(lang === 'fr' ? /Forgés.*Total 54k.*En service 22,3k.*Usés 31,7k/ : /Forged.*Total 54k.*In service 22.3k.*Worn out 31.7k/);
-    const births = words(html.split('data-testid="birth-split"')[1]!.split('</article>')[0]!);
-    expect(births).toMatch(lang === 'fr' ? /Humains 1k.*Vess 0,26k.*Forgés 0/ : /Humans 1k.*Vess 0.26k.*Forged 0/);
-    expect(html.match(/data-testid="forged-warning"/g)).toHaveLength(1);
+    const residents = block(html, 'residents');
+    expect(residents).toMatch(lang === 'fr' ? /Humains 290k 1k naissent 90k Enfants.*32k Seniors.*meurent âgés/ : /Humans 290k 1k born 90k Children.*32k Seniors.*die of age/);
+    expect(residents).toMatch(lang === 'fr' ? /Forgés 54k.*0 construits 22,3k En service 0,223k s’usent 0 révisés 31,7k Usés/
+      : /Forged 54k.*0 built 22\.3k In service 0\.223k wear out 0 overhauled 31\.7k Worn out/);
+    expect(residents).not.toMatch(/en veille|on standby/);
+    expect(html.match(/data-testid="no-workshop"/g)).toHaveLength(1);
+    // Without a plan to show there is no key.
     expect(html).not.toContain('data-testid="go-workshop"');
     expect(html).not.toContain('role="alert"');
   });
-  it('clears the notice and deadline when the crew catches up, even at a high worn share', () => {
-    const html = ledger('en', mixed(4));
-    expect(html).not.toContain('data-testid="forged-warning"');
-    expect(html).not.toContain('100 d in game');
-    expect(html).toContain('No net loss');
-    expect(ledger('fr', mixed(4))).toContain('Aucune perte nette');
+  it('drops the mark once the overhauls cover the wear, even at a high worn share', () => {
+    expect(ledger('en', mixed(4))).not.toContain('data-testid="no-workshop"');
   });
 });
 
 it('separates the living and the two Forged states in the last departure review', () => {
-  const html = show(<LastDeparture name="Home" crew={{ children: 1, actives: 17, seniors: 8 }}
-    forged={{ actives: 10, seniors: 5 }} valid busy={false} cancel={() => {}} confirm={() => {}} />)
+  const html = show(<LastDeparture name="Home" party={{ human: { children: 1, actives: 7, seniors: 3 },
+    forged: { children: 0, actives: 10, seniors: 5 }, vess: { children: 0, actives: 0, seniors: 0 } }} valid busy={false} cancel={() => {}} confirm={() => {}} />)
     .replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-  expect(html).toMatch(/1k children · 7k working adults · 3k seniors.*Forged.*Total 15k.*In service 10k.*Worn out 5k/);
+  expect(html).toMatch(/Humans 11k 1k Children 7k Adults 3k Seniors Forged 15k 10k In service 5k Worn out/);
 });

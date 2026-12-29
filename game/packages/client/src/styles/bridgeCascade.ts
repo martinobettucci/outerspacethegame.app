@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -100,7 +102,12 @@ import '../components/foundingSupplies.css';
 import '../components/specialityLines.css';
 import '../components/colonyPeoples.css';
 import '../components/populationAges.css';
-import '../components/forgedReading.css';
+import '../components/peopleFlow.css';
+import '../components/stackTable.css';
+import '../components/shortages.css';
+import '../components/industryReading.css';
+import '../components/workReading.css';
+import '../components/workshopDesk.css';
 import '../components/foodValue.css';
 import '../components/farmLines.css';
 import '../components/tradeMap.css';
@@ -146,4 +153,5 @@ import '../scenes/weatherBulletin.css';
 import '../components/generatorReadings.css';
 import '../components/shiftForecast.css';
 import '../components/buildingPost.css';
+import '../components/crewSlider.css';
 import './phoneFit.css';

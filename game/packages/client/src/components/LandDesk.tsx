@@ -61,7 +61,6 @@ export function LandAlarm({ land, lang, locate }: { land: LandReading; lang: Lan
         <strong>{copy.title}</strong>
         <span>{copy.cut}</span>
         {land.cutAt && <span>{formatWatch(lang, Date.parse(land.cutAt), false)}</span>}
-        <span>{copy.restart(workMass(land.restartCells, lang, 'price'))}</span>
       </span>
     </button>
   );

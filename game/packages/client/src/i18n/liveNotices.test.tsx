@@ -372,7 +372,7 @@ describe('civil engineering', () => {
   it('repeats why the climate cannot change', async () => {
     const site = { id: 'b1', key: 'terraformer', status: 'active' } as never;
     screen = await mountScreen(<Atmosphere world={world()} site={site} scale={1} refresh={still} locate={() => {}} />);
-    await follow(() => screen.find('status'), 'Research this protocol first', 'Recherchez d’abord ce protocole');
+    await follow(() => screen.find('status'), 'Research this technology first', 'Recherchez d’abord cette technologie');
   });
   const yard = (changes: object, cabins: Notice | null = null, readyAt: string | null = null) =>
     world({

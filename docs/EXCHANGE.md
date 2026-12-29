@@ -853,9 +853,9 @@ before or after: goods stay in use until the exchange itself.
 | Characters without a post | Not under account lock, seal or sale |
 
 A ship, a governor, a character at a post, a crew, a mounted part, sealed
-freight and the stores of a Crusader stay aboard. The owner alone reads
-why, line by line. The crew of a hull is its exact minimum, so nobody in it
-is ever spare.
+freight and the stores of a Crusader stay aboard. The owner alone reads how
+many things stay; the Player Codex says why. The crew of a hull is its exact
+minimum, so nobody in it is ever spare.
 
 **Agreeing.** Each captain fills only their own side and sees both. One
 large key gives agreement. The two agreements bear on the same revision.

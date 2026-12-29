@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
@@ -33,7 +35,10 @@ describe('the reading of a building without a recipe', () => {
       expect(html, key).not.toContain('undefined');
       if (none) { expect(html).toContain('data-idle'); continue; }
       expect(html, key).toMatch(/50 ?%/);
-      expect(html, key).toMatch(/11[^<]*\/ 22/);
+      // The crew stands once, on the staff setting; sleepers add what it cannot tell.
+      expect(html, key).not.toMatch(/11[^<]*\/ 22/);
+      const base = site(key, 0.5);
+      expect(read({ ...base, service: { ...base.service!, standby: 2, lacks: [] } }, lang), key).toMatch(/11[^<]*\/ 22/);
       expect(html, key).toContain('data-short="true"');
       titles.add(html.match(/<strong>(.*?)<\/strong>/)![1]!);
     }
@@ -69,7 +74,8 @@ describe('the reading of a building without a recipe', () => {
     const service = { rate: 0.996, present: 6.94, needed: 7, standby: 0, lacks: [] };
     const html = read(site('telescope', null, { service, workforce: 7 }));
     expect(html).toMatch(/99 ?%/);
-    expect(html).toMatch(/6\.9[^<]*\/ 7/);
+    // The staff setting gives the crew: the reading does not repeat it.
+    expect(html).not.toContain('Crew at work');
     expect(html).toContain('data-short="false"');
     expect(html).toContain('Everyone is at work. A team on its first day counts for a little less.');
     expect(read(site('telescope', null, { service, workforce: 6 }))).toContain('data-short="true"');
@@ -121,5 +127,7 @@ it.each(['en', 'fr'] as const)('shows which people have children at the housing 
   const html = renderToStaticMarkup(<LanguageScope lang={lang}>
     <ServiceReading building={block} world={{ size: 's', buildings: [block], ageForecast }} />
   </LanguageScope>).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-  expect(html).toMatch(lang === 'fr' ? /Humains 0,5k.*Vess 0,2k.*Forgés 0/ : /Humans 0.5k.*Vess 0.2k.*Forged 0/);
+  // The Forged are built: they have no births to show.
+  expect(html).not.toMatch(/Forged|Forgés/);
+  expect(html).toMatch(lang === 'fr' ? /Humains[^·]* 0,5k.*Vess[^·]* 0,2k/ : /Humans[^·]* 0\.5k.*Vess[^·]* 0\.2k/);
 });

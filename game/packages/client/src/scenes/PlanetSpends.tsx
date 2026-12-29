@@ -303,7 +303,6 @@ export function PlanetSpends({ planet, asked, scale, close, accepted }: {
           title={words.build(name)} action={words.buildHere}
           before={<AboutSection kind="building" itemKey={asked.building}>
             {asked.recipe && <p>{words.makes(recipeName(lang, asked.recipe))}</p>}
-            {asked.building === ARTIFICIAL_LAND && <p>{land.rule}</p>}
             {isArtificialPlot(asked.tile, planet.tiles) && <p>{land.onPlot(asked.tile! - planet.tiles + 1)}</p>}
             {cap !== undefined && <p>{land.foreignLimit(levelMark(lang, cap))}</p>}
             <table className="level-table">

@@ -62,7 +62,7 @@ const DRAWING: Readonly<Record<string, readonly string[]>> = {
   'combat/fleet/aerosolCurtain.ts': ['value.toFixed(5)'],
   'programmes/passagePort.ts': ['THROAT_RADIUS.toFixed(3)'],
   // A canvas font size.
-  'engineering/census.ts': ['size.toFixed(2)', '(thousandths / 1000).toFixed(3)'],
+  'engineering/census.ts': ['size.toFixed(2)'],
   // Digits handed to `drawnFigure` where they are painted or spoken.
   'engineering/clearance.ts': ['v.toExponential(2)', 'v.toFixed(places)'],
   'engineering/lifeline.ts': ['(Math.floor(v * 10) / 10).toFixed(1)'],

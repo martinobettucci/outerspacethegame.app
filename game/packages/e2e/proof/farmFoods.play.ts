@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.150 | docs/MANUAL_PLAN.md §10.128 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.150 | docs/DAT.md §14.98 | docs/MANUAL_PLAN.md §10.128 */
 /**
@@ -12,6 +16,7 @@ import { planetTechAvailability } from '@atg/shared';
 import { awaken, VIEWS, wheelIn, type Lang } from './views';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { wheelTo } from './wheelTo';
+import { peopleLabels } from '../../client/src/i18n/peopleLabels';
 
 const expect = check.configure({ timeout: 30_000 });
 const FARM = 5, TILES = { carbon: 2, hydrogen: 4, sulfur: 8, phosphor: 9 };
@@ -72,15 +77,30 @@ function farmDesk(page: Page, lang: Lang) {
     async openPopulation() {
       await page.getByRole('button', { name: w.stats, exact: true }).click();
       await stats.getByRole('tab', { name: w.population, exact: true }).click();
-      await expect(stats.getByTestId('table-human')).toBeVisible();
+      await expect(stats.getByTestId('needs')).toBeVisible();
     },
     async closeStats() {
       await page.keyboard.press('Escape');
       await expect(stats).toHaveCount(0);
     },
-    /** The foods on the plate of a people, as the desk shows them. */
-    plate: (people: 'human' | 'vess') =>
-      stats.getByTestId('table-' + people).locator('li').evaluateAll((rows) => rows.map((row) => (row as HTMLElement).dataset.food)),
+    /** The foods a people eats, read in the uses of each food on the Resources tab. */
+    async plates() {
+      await stats.getByRole('tab').last().click();
+      const eaten: Record<'human' | 'vess', string[]> = { human: [], vess: [] };
+      for (const food of ['food_1', 'food_2', 'food_3']) {
+        const row = stats.locator(`.ledger-rows > li[data-resource="${food}"]`);
+        if (!(await row.count())) continue;
+        const key = row.locator('.ledger-row');
+        if ((await key.getAttribute('aria-expanded')) === 'false') {
+          await wheelIn(stats.locator('.hw-window__glass'), key);
+          await key.click();
+        }
+        const names = await row.locator('[data-source="people"] .ledger-source').allInnerTexts();
+        for (const people of ['human', 'vess'] as const)
+          if (names.includes(peopleLabels[lang].names[people])) eaten[people].push(food);
+      }
+      return eaten;
+    },
   };
 }
 
@@ -227,9 +247,11 @@ test('A farm grows from one food to three, runs out of sulfur and feeds two peop
 
   // The desk of two peoples who eat three foods between them.
   await desk.openPopulation();
-  await expect.poll(async () => [await desk.plate('human'), await desk.plate('vess')], { timeout: 400_000 })
-    .toEqual([['food_2', 'food_1'], ['food_3']]);
-  await wheelTo(desk.stats.getByTestId('table-vess'));
+  await wheelTo(desk.stats.getByTestId('needs'));
+  await shot(page, 'desk-meals');
+  await expect.poll(() => desk.plates(), { timeout: 400_000 })
+    .toEqual({ human: ['food_1', 'food_2'], vess: ['food_3'] });
+  await wheelTo(desk.stats.locator('li[data-resource="food_3"] [data-source="people"]'));
   await shot(page, 'desk-three-foods');
   await desk.closeStats();
 
@@ -354,7 +376,7 @@ test('A farm grows from one food to three, runs out of sulfur and feeds two peop
     await there.leave();
     await there.openPopulation();
     for (const people of ['human', 'vess']) {
-      await wheelTo(there.stats.getByTestId('table-' + people));
+      await wheelTo(there.stats.getByTestId('needs').locator(`tr[data-people="${people}"]`));
       await shot(target, `desk-${people}-${tag}`);
     }
   };

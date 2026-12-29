@@ -178,17 +178,17 @@ test('technology, printed plan and colony programme use the same review', async 
   await tree.getByRole('button', { name: 'Review plan' }).click();
   const before = await read(page, id);
   await pay(page).click();
-  await expect(tree.getByRole('button', { name: 'Protocol Unlocked' })).toBeVisible();
+  await expect(tree.getByRole('button', { name: 'Technology unlocked' })).toBeVisible();
   const learned = await read(page, id);
   expect(learned.tech.unlocked).toContain('farm');
   expect(learned.tech.plans?.farm ?? 0).toBe(0);
   expect(learned.stock.hydrogen!.amount).toBeCloseTo(before.stock.hydrogen!.amount, 0);
 
   await pick('waterworks');
-  await tree.getByRole('button', { name: 'Unlock Protocol' }).click();
+  await tree.getByRole('button', { name: 'Unlock', exact: true }).click();
   await expect(pay(page)).toHaveText('Unlock Waterworks · 15 T Ore, 5 T Hydrogen');
   await pay(page).click();
-  await expect(tree.getByRole('button', { name: 'Protocol Unlocked' })).toBeVisible();
+  await expect(tree.getByRole('button', { name: 'Technology unlocked' })).toBeVisible();
   // The button that opened the review is now disabled: focus stays in the tree.
   expect(await tree.evaluate((n) => n.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Escape');

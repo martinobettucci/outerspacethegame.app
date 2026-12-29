@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** An accessory is studied like any other technology: from the tree or from the site that makes it. */
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -24,6 +26,7 @@ const site = (key: string, level = 1): PlanetBuilding => ({
 }) as PlanetBuilding;
 const world = (unlocked: TechNodeKey[], amount = 900, buildings = [site('workshop')]) => ({
   id: 'home', name: 'Aube', climate: 'temperate', tiles: 8, buildings, deposits: [], hibernation: null,
+  peoples: { workshop: { capacity: 0, order: 0, overhauls: 0, hold: null, crew: { state: 'empty', crew: 0, best: 28 } } },
   colony: { issued: false, stored: 0, port: false, researched: false, cost: { ore: 5 } },
   stock: Object.fromEntries(ALL_RESOURCE_IDS.map((k) => [k, { amount, ratePerDay: 0 }])),
   tech: {
@@ -47,7 +50,9 @@ describe('the tree', () => {
     expect(screen.all('.tech-tree-node--accessory')).toHaveLength(ACCESSORY_NODES.length);
     expect(screen.all('.tech-tree-node[data-state="unlocked"]')).toHaveLength(3);
     expect(words('.tech-tree-counts')).toContain('3');
-    expect(words('.tech-tree-counts')).toContain(String(ALL_TECH_KEYS.length));
+    // @verifies docs/BACKLOG.md#O1-109 | docs/DESIGN_SYSTEM_APP.md §14.192. The kind keys share out every key.
+    expect(screen.all('.tech-filter__kind strong').reduce((sum, n) => sum + Number(n.textContent), 0))
+      .toBe(ALL_TECH_KEYS.length);
   });
 
   it.each(['en', 'fr'] as const)('opens the file of an accessory from its key on the chart (%s)', async (lang) => {
@@ -94,7 +99,8 @@ describe('the tree', () => {
     await screen.press(screen.all('.tech-tree-node').find((n) => n.textContent.includes('Atelier'))!);
     await screen.press(screen.all('.tech-dossier__accessories button').find((r) => r.textContent.includes(titleTerm('fr', 'hull_patch_kit')))!);
     expect(words('.tech-dossier__header')).toContain('accessoire');
-    expect(words('.tech-dossier__status')).toContain('Prérequis manquant');
+    // @verifies docs/BACKLOG.md#O1-109 | docs/DESIGN_SYSTEM_APP.md §14.192. The key writes the state.
+    expect(words('.tech-dossier__unlock')).toContain('Prérequis manquant');
     expect(words('.tech-dossier__links')).toContain('Atelier');
   });
 });

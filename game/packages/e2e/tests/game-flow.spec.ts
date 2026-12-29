@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
@@ -319,16 +323,18 @@ test('niveaux & démolition : mine L1→L2, page stats, démolition remboursée'
   }).toPass({ timeout: 40_000 });
   await shot(page, '13-mine-level2');
 
-  // Page stats : chaque unité avec u, E, facteur limitant (canon GB §10).
+  // Page stats : chaque bâtiment avec son équipe, son rendement et ce qui le freine (canon GB §10).
   await page.getByRole('button', { name: 'Planet stats' }).click();
   const stats = page.getByRole('dialog', { name: 'Planet stats' });
   await expect(stats.getByTestId('net-production')).toBeVisible();
   await stats.getByRole('tab', { name: 'Population' }).click();
-  await expect(stats.getByTestId('population-pyramid')).toBeVisible();
+  await expect(stats.getByTestId('residents')).toBeVisible();
   await stats.getByRole('tab', { name: 'Work' }).click();
-  await expect(stats.getByTestId('employment-stats')).toBeVisible();
-  await expect(stats.getByText(/mine · ore/)).toBeVisible();
-  await expect(stats.getByText('L2')).toBeVisible();
+  await expect(stats.getByTestId('work-adults')).toBeVisible();
+  await stats.getByRole('tab', { name: 'Industry' }).click();
+  const mine = stats.locator('[data-site][data-building="mine"]');
+  await expect(mine.locator('.industry-gives')).toContainText(/ore/i);
+  await expect(mine).toContainText('L2');
   await shot(page, '14-planet-stats');
   await stats.getByRole('button', { name: 'Close' }).click();
 

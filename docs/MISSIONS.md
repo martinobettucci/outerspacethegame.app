@@ -24,10 +24,16 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/artificial-land-u/MISSION.md` | `artificial-land` (O5.40, terre artificielle et plans étrangers) | livrée, à intégrer |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/exchange-table-u/MISSION.md` | `exchange-table` (O3.16, la table d’échange entre deux capitaines) | livrée à 20 h 19, à intégrer |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/exchange-table-u/MISSION.md` | `exchange-table` (O3.16, la table d’échange entre deux capitaines) | livrée, six visites passées, refusée à l’image : reprise par clear-table |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/meeting-attack-u/MISSION.md` | `meeting-attack` (O3.17, attaquer l’autre flotte à une rencontre), base e4bd8521 (table d’échange à publier) | livrée le 28/12 à 21 h 58, à intégrer : base et visites à jouer |
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/near-sound-u/MISSION.md` | `near-sound` (O1.91 et O1.59, le four s’entend sur la carte, l’ardoise du dépôt) ; pas de gratuit : mesures et essais à lancer dans une copie du dépôt | en cours, lancée le 28/12 à 21 h 56, prévue 35 min |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-plain-effects-u/MISSION.md` | `oc-plain-effects` (O1.106, « Ce que cela change » en phrases claires, 36 bâtiments, deux langues) | arrêtée sur quota, texte trop long et figures en double : reprise par oc-building-notes |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/clear-stats-u/MISSION.md` | `clear-stats` (O1.107 puis O1.108, l’onglet Industrie) ; conception d’écran, demande pressante du responsable | en cours, premier lot livré le 28/12 à 23 h 44 (≈ 59 min), reprise à 23 h 53 par `REPRISE.md` pour O1.108, prévue 50 min |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/crew-slider-u/MISSION.md` | `crew-slider` (O5.43, un seul curseur pour les équipes, repère et bouton), base 61739ed7 ; pas de gratuit : grands fichiers au-delà du quota de Gemini par minute | livrée le 28/12 à 23 h 36, retouchée et fondue dans repo6 sur le son et les équipes, 12 542 essais du client verts, visites à jouer |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/clear-table-u/MISSION.md` | `clear-table` (O3.16 et O1.107, la table d’échange claire : offres toujours visibles, rien en double), base 9971465b (repo2) ; pas de gratuit : mise en page à regarder en images | livrée le 28/12 à 23 h 56, retouchée et fondue dans repo2, images vues, visites à jouer |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-building-notes-u/MISSION.md` | `oc-building-notes` (O1.106, la seule limite utile de chaque bâtiment, sans chiffre répété) | livrée le 28/12 à 23 h 02, à intégrer avec la table des bâtiments (O1.106) |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/tech-search-u/MISSION.md` | `tech-search` (O1.109, recherche et filtres dans l’arbre des technologies), base 49f8e769 (repo3) ; pas de gratuit : grand fichier et mise en page à regarder | livrée 00 h 30, à intégrer après le curseur des équipes, visites à jouer |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/debris-rules-u/MISSION.md` | `debris-rules` (O4.26, débris qui durent et gênent sans punir ; ronde d’équilibrage d’abord), base c86a1a6b | lancée le 29/12 à 0 h 45, prévue 70 min |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/forged-recycle-u/MISSION.md` | `forged-recycle` (O5.44, recycler des Forgés) ; pas de gratuit : serveur, migration et écran ensemble, base c86a1a6b | lancée le 29/12 à 0 h 45, prévue 45 min |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -310,6 +316,10 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `oc-follow-name` (O1.98) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 5 min | 0 | acceptée sans retouche |
 | 28/12 | `oc-low-pace` (O1.59) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 3 min | 0 | acceptée sans retouche |
 | 28/12 | `water-room` (O1.59) | Opus 5.6 | forfait Claude | 61 min, puis reprise de 152 min | forfait | acceptée, visite retouchée à l’intégration |
+| 28/12 | `artificial-land` (O5.40) | Opus 5.6 | forfait | 86 min | forfait | retouchée : informations répétées dans les revues et le lecteur de plans |
+| 29/12 | `near-sound` (O1.91, O1.59) | Sonnet 5.6 | forfait | 26 min | forfait | acceptée |
+| 29/12 | `oc-narrow-tech` (O6.94) | Gemini 3.5 Flash Lite | gratuit | 1,5 min | 0 $ | acceptée |
+| 29/12 | `crew-start` (O5.42) | Sonnet 5.6 | forfait | 55 min | forfait | retouchée |
 
 ## Preuves du coordinateur
 

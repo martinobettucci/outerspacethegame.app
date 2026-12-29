@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @verifies docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
@@ -99,7 +103,7 @@ async function tour(page: Page, size: string) {
     await expect(stats.getByRole('tab').first()).toBeInViewport({ ratio: 0.99 });
     await expect.poll(() => glass.evaluate((n) => n.scrollHeight - n.clientHeight - n.scrollTop)).toBeLessThan(2);
     await look(stats, '2-stats-end');
-    for (const name of fr ? ['Population', 'Travail'] : ['Population', 'Work']) {
+    for (const name of fr ? ['Population', 'Travail', 'Industrie'] : ['Population', 'Work', 'Industry']) {
       await stats.getByRole('tab', { name }).click();
       await look(stats, `2-stats-${name.toLowerCase()}`);
     }
@@ -156,7 +160,7 @@ test.describe('phone', () => {
   test('the same windows on a phone held sideways', ({ page }) => tour(page, 'phone'));
 });
 
-test('the staff table of a busy world fits every size', async ({ page }) => {
+test('the buildings of a busy world fits every size', async ({ page }) => {
   test.setTimeout(240_000);
   const id = await registerSovereign(page, `e2e-windows-staff-${run}@test.local`, 'Ansa');
   const world = await (await page.request.get('/api/planets/' + id)).json();
@@ -176,6 +180,8 @@ test('the staff table of a busy world fits every size', async ({ page }) => {
       body.buildings = [mine, ...rows.map(([key, recipe, limiting, status], i) => ({
         ...mine, id: `${mine.id.slice(0, -1)}${i}`, key, recipe, limiting, status, tileIndex: i + 1,
         workforce: 1250, workforceOptimal: 2500, workforceU: 0.5, effBatchesPerDay: 1234.5,
+        // A building under its next level still stands: a first construction has no row.
+        ...(status === 'constructing' && { upgradeTo: 2 }),
       }))];
     await route.fulfill({ response: answer, json: body });
   });
@@ -184,16 +190,16 @@ test('the staff table of a busy world fits every size', async ({ page }) => {
     if (fr) await speak(page, true);
     await page.getByRole('button', { name: fr ? 'Bilan planétaire' : 'Planet stats' }).click();
     const stats = page.getByRole('dialog', { name: fr ? 'Bilan planétaire' : 'Planet stats' });
-    await stats.getByRole('tab', { name: fr ? 'Travail' : 'Work' }).click();
-    await expect(stats.locator('.ls-data-table tbody tr')).toHaveCount(4);
+    await stats.getByRole('tab', { name: fr ? 'Industrie' : 'Industry' }).click();
+    await expect(stats.getByTestId('industry').locator('[data-site]')).toHaveCount(4);
     for (const [size, width, height] of [['1440', 1440, 900], ['1152', 1152, 720], ['phone', 1280, 577]] as const) {
       await page.setViewportSize({ width, height });
       // From its tab, Page Down reads to the end.
       await stats.getByRole('tab', { selected: true }).focus();
       for (let i = 0; i < 6; i++) { await page.keyboard.press('PageDown'); await page.waitForTimeout(150); }
-      await expect(stats.locator('.ls-data-table tbody tr').last()).toBeInViewport();
+      await expect(stats.getByTestId('industry').locator('[data-site]').last()).toBeInViewport();
       await page.waitForTimeout(500);
-      await shot(page, `station-windows-${size}-${fr ? 'fr' : 'en'}-6-staff`);
+      await shot(page, `station-windows-${size}-${fr ? 'fr' : 'en'}-6-industry`);
       expect.soft(await faults(stats), size).toEqual([]);
     }
     await page.setViewportSize({ width: 1440, height: 900 });

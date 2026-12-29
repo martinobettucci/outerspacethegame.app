@@ -1,12 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
-import { people, peoplePlural, type FoodStock } from '@atg/shared';
+import { addResidents, emptyResidents, people, peoplePlural, type FoodStock } from '@atg/shared';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import {
-  COHORTS,
   EMPTY_DESK,
   closeReview,
   headcount,
@@ -18,7 +18,7 @@ import {
 } from './pierPlan';
 import type { Desk, Fault, LandingPlan, Manifest, Notice, Pyramid, Tender } from './pierPlan';
 import { peopleLabels } from '../i18n/peopleLabels';
-import { ForgedSplit, livingAges } from '../components/ForgedReading';
+import { flowLines, PeopleFlow } from '../components/PeopleFlow';
 import { SustainPanel } from './SustainPanel';
 import './pier.css';
 
@@ -48,7 +48,6 @@ interface Words {
   lead: string;
   companions: string;
   noCompanions: string;
-  cohorts: Record<keyof Pyramid, string>;
   total: string;
   people: string;
   minimum: string;
@@ -79,7 +78,6 @@ const WORDS: Record<Lang, Words> = {
     lead: 'Main transport, always included',
     companions: 'Companion transports',
     noCompanions: 'No other transport with settlers is docked here.',
-    cohorts: { children: 'Children', actives: 'Actives', seniors: 'Seniors' },
     total: 'Landing total',
     people: 'People',
     minimum: 'Minimum',
@@ -123,7 +121,6 @@ const WORDS: Record<Lang, Words> = {
     lead: 'Transport principal, toujours inclus',
     companions: 'Transports d’accompagnement',
     noCompanions: 'Aucun autre transport avec des colons n’est à quai ici.',
-    cohorts: { children: 'Enfants', actives: 'Actifs', seniors: 'Aînés' },
     total: 'Total débarqué',
     people: 'Personnes',
     minimum: 'Minimum',
@@ -181,30 +178,11 @@ function showPeople(lang: Lang, count: number): string {
   return WORDS[lang].headcount(showCount(lang, count), !peoplePlural(count, lang, 3));
 }
 
-function Cohorts({ id, lang, people, aboard }: { id?: string; lang: Lang; people: Pyramid; aboard: readonly Tender[] }) {
-  const forged = aboard.reduce((sum, ship) => ({
-    actives: sum.actives + (ship.settlerPeoples?.forged.actives ?? 0),
-    seniors: sum.seniors + (ship.settlerPeoples?.forged.seniors ?? 0),
-  }), { actives: 0, seniors: 0 });
-  const ages = livingAges(people, forged);
-  const hasForged = forged.actives + forged.seniors > 0;
-  const words = peopleLabels[lang];
-  const bands = (
-    <dl className="pier-cohorts" id={hasForged ? undefined : id}>
-      {COHORTS.map((cohort) => (
-        <div className="pier-cell" key={cohort}>
-          <dt>{WORDS[lang].cohorts[cohort]}</dt>
-          <dd>{showCount(lang, ages[cohort])}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-  return hasForged ? <div id={id}>
-    <span>{words.chassis.ages}</span>
-    {bands}
-    <span>{words.names.forged}</span>
-    <ForgedSplit lang={lang} counts={forged} />
-  </div> : bands;
+/** A roster that does not name its peoples carries humans. */
+function Cohorts({ id, lang, aboard }: { id?: string; lang: Lang; aboard: readonly Tender[] }) {
+  const party = aboard.reduce((sum, ship) => addResidents(sum, ship.settlerPeoples
+    ?? { ...emptyResidents(), human: ship.settlerManifest }), emptyResidents());
+  return <div id={id}><PeopleFlow lang={lang} lines={flowLines(party)} label={peopleLabels[lang].travellers} /></div>;
 }
 
 function HullName({ ship }: { ship: Tender }) {
@@ -242,7 +220,7 @@ function CompanionBerth({
           <HullName ship={ship} />
         </label>
       </div>
-      <Cohorts id={`${id}-people`} lang={lang} people={ship.settlerManifest} aboard={[ship]} />
+      <Cohorts id={`${id}-people`} lang={lang} aboard={[ship]} />
     </li>
   );
 }
@@ -255,7 +233,7 @@ function Tally({ lang, plan }: { lang: Lang; plan: LandingPlan }) {
   return (
     <div className="pier-tally">
       <h4 className="pier-subtitle">{words.total}</h4>
-      <Cohorts lang={lang} people={plan.totals} aboard={plan.aboard} />
+      <Cohorts lang={lang} aboard={plan.aboard} />
       <dl className="pier-readings" data-short={plan.missingPeople > 0}>
         <div className="pier-reading">
           <dt>{words.people}</dt>
@@ -400,7 +378,7 @@ function BerthConsole({ lang, busy, submit, stock, daily, ...survey }: LandingBe
             <p className="pier-hull">
               <HullName ship={roster.value.lead} />
             </p>
-            <Cohorts lang={lang} people={roster.value.lead.settlerManifest} aboard={[roster.value.lead]} />
+            <Cohorts lang={lang} aboard={[roster.value.lead]} />
           </div>
 
           <fieldset className="pier-companions">

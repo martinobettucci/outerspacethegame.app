@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.147 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.113 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
@@ -211,11 +212,11 @@
 @media (forced-colors:active){.chart-follow-ring{border-color:Highlight}.chart-follow-note p{border-color:CanvasText}}
 
 .galaxy-panel .passenger-office {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start;color:#d9ebf6}
-.galaxy-panel .passenger-office>strong,.passenger-coupling,.passenger-list,.passenger-range{
+.galaxy-panel .passenger-office>strong,.passenger-coupling,.passenger-range{
   display:flex;align-items:center;gap:8px;color:var(--light-warm);font:500 12px/1.35 var(--font-mono);
 }
-.passenger-list span,.passenger-range span{margin-right:auto;min-width:0}
-.passenger-list,.passenger-range b,.passenger-coupling {color:var(--light-blue)}
+.passenger-range span{margin-right:auto;min-width:0}
+.passenger-range b,.passenger-coupling {color:var(--light-blue)}
 .voyage-risk {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;
   font:12px/1.36 var(--font-body);color:#ccdae6;box-shadow:var(--well);padding:10px;background:var(--smoke);border-radius:4px}
 .voyage-risk strong {text-align:right;color:var(--light-blue);font:12px/1.36 var(--font-mono)}

@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 -->
+<!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
@@ -1761,6 +1762,7 @@ migration is added.
 The chart keeps one instrument per selected hull or world. `carryScope` in `scenes/three/telescope.ts` moves its mesh at each frame, from the same interpolated position as the hull. A new reading of the fleet does not rebuild it. The backup chart uses the same object.
 
 When the graphics context is lost, the dead canvas is hidden with priority over the inline style of the 3D library. Its place goes to the backup chart.
+
 ## 14.86 — Ports that wear hulls, and the order of locks
 
 O4.20, DESIGN_GUIDE §8.7. When a port is rebased, a damaged docked hull gets
@@ -2207,7 +2209,7 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 - **One program for the matters.** Every solid matter is the same drawing for the card, and its numbers tell concrete from steel. A room asks for 44 to 48 programs, shadows included, prepared together and not one by one. No program may appear after the first full picture: a new way of drawing adds its sample in `matter.samples`, or in `samples` and `wares` of `stage.ts`. In the built client the notes of the card about each program are not read, because reading them holds the page.
 - One room at a time. While it is open, `rest(true)` stops the drawing of the colony, which stays in memory. Leaving disposes geometry, materials, textures, observers and the WebGL context. A lost context or a failed load gives the list and a key to retry. The browser remembers a module that did not arrive, so `interior/scene.ts` asks for it again at a new address.
 - Pictures: 3.9 MB in `public/generated/interiors/`, of which a room asks only for its own matters, its sky and its peoples. The loader shares each picture and frees it with the room. A picture that does not arrive leaves the plain colour of the part, and never holds the room back more than eight seconds.
-- **Check of the volumes (O1.78).** `roomCheck.ts` builds a room with its own builder, without a picture, and plays it with its own clock. `Kit` keeps the box, the bar or the hose behind each part while a check asks for it, so what is measured is what is drawn. Limbs are bars on the bones, hulls their real surfaces. Several times a second the solids that meet are measured, and a pair deeper than the depth given in `contacts.ts` is a finding. The same run finds a planted foot that moves, somebody who stands still away from their feet, a part that jumps and a thing that appears or disappears. `roomCheck.store.test.ts`, `roomCheck.port.test.ts` and `roomCheck.depot.test.ts` play levels 1 to 3, empty, half full and full. `ROOM_SECONDS=600` plays ten minutes of each case.
+- **Check of the volumes (O1.78).** `roomCheck.ts` builds a room with its own builder, without a picture, and plays it with its own clock. `Kit` keeps the box, the bar or the hose behind each part while a check asks for it, so what is measured is what is drawn. Limbs are bars on the bones, hulls their real surfaces. Several times a second the solids that meet are measured, and a pair deeper than the depth given in `contacts.ts` is a finding. The same run finds a planted foot that moves, somebody who stands still away from their feet, a part that jumps and a thing that appears or disappears. `roomCheck.store.test.ts`, `roomCheck.port.test.ts` and `roomCheck.depot.test.ts` play levels 1 to 3, empty, half full and full. The full rooms and the half full store play the whole 76 s cycle of their machines. `ROOM_SECONDS=600` plays ten minutes of each case.
 - **What does not move costs nothing (O1.78).** `settle` in `kit.ts` keeps the place of everything built before the machines, so three.js does not work it out for each picture. Whoever is out of the picture is not posed, and the sparks of the torch rest while it is out. A new part that moves is added after `settle`. `spared.test.ts` compares what is drawn with what the room asks for, and fails when a moving part was settled.
 - **Sound (O1.78, AUDIO_PLAN §13).** The builder fills a `Chorus` with the same tick as the picture. `stage.ts` hands it over with the place of the camera, `interior/useRoomSound.ts` opens a `microphone` on the listening desk of the colony, and leaves it when the room closes. Steady voices go to the machines bus as emissions of the desk, single sounds to the same bus through `audio/roomRack.ts`, six at most. `shared/roomSounds.ts` names every recording. Vite reads the pairs present in `public/audio/room/` when it starts and gives their list to the client (`__ROOM_SOUNDS__`), so a missing recording is never asked for. After adding one, start the development server again, or build.
 - A page in the background draws nothing. Under reduced motion the loop draws only after a change.
@@ -2898,7 +2900,7 @@ The last line holds 1.5 % more triangles than the finished level 2, in 5 % fewer
 **Rule.** `shared/src/pacedWorks.ts` is the only place that knows how a work is paid (DESIGN_GUIDE §6.0). It is pure and closed. Constructions, levels, mine conversions (§14.153) and courses (§14.159) use it. All other timed orders draw on it too (§14.164). The fuel of a trip follows the distance instead (§14.150).
 
 - The clock measures whole real milliseconds. The price is a whole number of grams. What is taken is `floor(price × built share)` (§14.154), so it depends on the progress alone and never on how often somebody looked.
-- `serveWorks` decides, oldest first, who can go on. A running work needs one minute of its goods in the store, a stopped or new one needs an hour of them (or the rest of its price if less), at the flows of the moment. Without that gap a work would stop and start at each gram. It also gives the next instant when something changes: an end, a good that runs short, a good that is back.
+- `serveWorks` decides, oldest first, who can go on. A running work needs one minute of its goods in the store, a stopped or new one needs an hour of them at the pace it would have without workers (or the rest of its price if less, §14.190), at the flows of the moment. Without that gap a work would stop and start at each gram. It also gives the next instant when something changes: an end, a good that runs short, a good that is back.
 - A good that a work waits for goes to nobody younger. The start it already holds of its other goods is kept for it too, or a younger work would eat it and the elder would never start again. A younger work that needs neither goes on.
 - `advanceWorks` lets time pass from change to change. One long step equals many short ones: the goods to the gram, the instants to the millisecond.
 - `outlook` runs the same rule forward and names the first stop, its goods and the end. `abandonReturns` gives half of what was used, and all that a work paid before the rule had not used.
@@ -3332,9 +3334,9 @@ mine warning ignores the ore of suspended jobs. When two ore mines are
 under construction it uses the one that can still run. If every mine
 is suspended, it still warns of a shortage for the first one on resume.
 The building stays under construction. No countdown or completion event
-remains. A seal preserves this state. On manual resume it returns with
-zero workers to the ordinary start check, so a shortage can still hold
-it. Abandon uses the ordinary receipt even during suspension. All changes
+remains. A seal preserves this state. On manual resume its crew comes
+back with it (§14.190) and it goes to the ordinary start check, so a
+shortage can still hold it. Abandon uses the ordinary receipt even during suspension. All changes
 and the replacement stock flows and events commit together.
 
 ## 14.159 — Rations for a class (O2.54)
@@ -3545,6 +3547,7 @@ For an active farm with output on several lines, take the site speed times the s
 The finished model packs bearings into the same finish batches as their supports. The inspection uses its own supports, local bearings and orientation for each process (§14.175). Its close parts carry the same names for a hit on posed triangles and a keyboard choice. The survey omits working light and moving product. The proof uses real vertices, complete swept bounds and timed interlocks, including deliberate faults. Measure a forty-site mix with its existing service effects, in addition to the water reference. The service and played checks belong with the campaign.
 
 `productionCheck.ts` sweeps the vertices of each solid, with internal arc extrema for a turn. Split the tracks at the union of their stops over the common period. Compare the faces of moving bounds directly over a shared eased leg. On different legs subdivide until there is a separating bound or reject the interval. Use full sweeps across independently braked foods. `productionContacts.ts` checks the support and timing of linked parts, including the continuous seating of the load on its carrier. The trajectory check separately follows the rendered corners on the two pads and checks their neighbours and piers. Keep the cases with deliberate faults.
+
 ## 14.167. A mobile world's upper decks (O1.70)
 
 `GET /fleet` is the authority for entry and continued use. Resolve the requested id against the latest successful roster of this session. Require a combat L with a Crusader record, outside custody. Never substitute the next ship, a remembered selection, a public beacon or a contact. The account boundary unmounts the station. A survey failure leaves an empty sky behind the private ship. A network delay keeps the last confirmed reading with a warning. A refusal of access clears the private instruments, including the contents of the hidden panel, and waits for a new authorised reading. A missing first reading always offers an exit. Drop the whole view, any outstanding confirmation and its scene on loss. Report destruction only from a matching own loss in a combat receipt or an explicit break-up in a debris receipt carrying this hull’s id. A reported impact alone proves no loss. Keep the last confirmed loss seen in Defence until the fleet answers, even if the mailbox is unavailable. Report capture only from a completed boarding with the operation id witnessed on this hull. On an accelerated clock shorten the Defence polling interval to see the boarding before it completes, down to the normal battle cadence. In the absence of such evidence say that command has ended. No lookup of a foreign ship, no match by name.
@@ -3577,6 +3580,7 @@ The lazy scene uses the existing renderer, picture, bearing camera, sky, celesti
 The geometric check uses the room kit's solids and the measured envelopes of all fitted loads. It tests pairs outside the same rigid assembly, with 3 mm tolerance, including the moving limbs, heads and gun carriages. A barrel slides in its own trunnion. Run each line to the last incomplete step and through one full round of the walk, including a recorded recoil. At 30 updates per second, check ten poses per second. A second check deliberately puts a hoist into the paid blank and must find the contact.
 
 The wide and phone comparisons use 120 updates after 25 warm-up frames. Keep the estimates of the loaded view under the 330 calls and 740,972 triangles of the finished level-one colony. The CPU update alone has to fit within 22.8 ms, the frame time of the finished level-two colony. This excludes the time of drawing on a card. The played visits record actual maxima for draw calls and triangles, with the mean CPU time spent updating, at hover and in flight.
+
 ## 14.164 — All the orders on one store (O5.29)
 
 **Inventory.** Every row below uses §14.143. The price is fixed at the order, in real goods of the local climate. Only progress takes grams. Shortage keeps the work and automatically resumes it when the goods return. The owner can suspend it indefinitely, resume it or abandon it for half of the grams already used, rounded down, once. Suspension keeps its place by age when resumed, gives up its turn meanwhile and survives a change of title. World orders go to the new ruler, ship orders stay with their ship. Loss ends unfinished work without a refund. The last column gives the exact subject lost or any exception.
@@ -3811,7 +3815,14 @@ shaft when another food brakes. Neither a change in language nor a second
 camera creates a second clock.
 
 `ListeningDesk` ranks the audible loops before requesting their files.
-Keep eight steady voices, including other buildings. `RoomRack` shares
+Keep eight loop voices, including other buildings. `localIndustry` takes as
+aimed at the building whose plot is nearest the middle of the picture.
+`siteVoices` gives its loops and contacts that place (`from`), where `aimMix`
+measures their nearness. `machineParts` marks with `run` the parts that turn
+for as long as their line does, and `aimMix` ranks them and the general loop
+of that building first (`holds`). `hearing` holds the loops of that building
+to the energy that they would have, each at its own distance, weighted by
+`LOOP_LOUDNESS`. `RoomRack` shares
 six strikes across things on the Machines bus. Only the foreground view
 arms a visible contact. Compare the same owner’s consecutive readings
 at most 250 ms apart. Accept one closing edge or one new planted foot.
@@ -4179,10 +4190,35 @@ census, the next day and the bills keep their inputs.
 The first day's `movements` gives births by living people and the actual
 wear, overhauls and builds after crew, stocks and room. The wear
 reading uses the amount moved before adding it to the worn count, so
-a small flow beside a large count keeps its precision. The constant
-daily loss gives a conditional number of game days, rounded up. The
-forecast continues to repeat the daily calculation. The notice uses
-the worn share and effective overhauls. It writes no event.
+a small flow beside a large count keeps its precision. The forecast
+repeats the daily calculation. The mark of a missing workshop uses
+`forgedPace.warn`, the worn share against the overhauls, on a world without
+that building. It writes no event.
+
+**Reading (O1.107).** Client only: no route, field or rule is added.
+`colonyCensus.censusOf` gives the ages of each people once, from today's
+point of the forecast, or from `peoples.residents` without a forecast. The
+lines of the residents, the needs and the supplies running out read it.
+`Shortages` takes the dates from `survivalForecasts`, those who are lost
+from `clockPeoples` of `@atg/shared`, and the cells or parts of the Forged
+from `peoples.next`. `NeedsTable` compares `residentNeeds` with the table of
+the peoples for meals and with the ledger for the other goods. `PeopleFlow`
+draws every list of people, with or without movements.
+
+**Work and Industry (O1.108).** Client only as well. `workforce.adultParts`
+splits the adults from `demographics`: hands at work, Forged on standby,
+construction crews with those who wait, pupils, free. `employers` shares the
+hands at work by kind of building (`EMPLOYER_OF`) and by people, rounded
+together. `workersAhead` reads the adults from `ageForecast.points` and the
+posts at the best crews from `bestCrew`. `serviceLevel` divides the served
+`effBatchesPerDay` by the output of the level: base rate, bonus of the post,
+`industryEfficiency` of the best crew, governance and the work of a team used
+to each other. The number of days that a new crew has served is left out, so
+it reads under 100 % until it knows the post. A service reads `service.rate`,
+a generator its power now over `GENERATOR_CELLS`. The first cause is the
+condition, then the served `limiting`, then the larger loss between the run
+rate and the crew. `IndustryReading` takes the goods of each building from
+the ledger. A press calls the selection that a press on the map calls.
 
 The private fleet reading adds `crusader.forgedCensus` with service, worn
 and daily wear, null without a census. The shift and this reading share
@@ -4484,7 +4520,9 @@ reading never replaces a newer one. The sign of presence makes no sound. An
 offer overtaken by another revision is sent again over it, four tries at
 most. An agreement never is: the captain must read the new offers first.
 The card of the meeting says who already sits at the table. It reads this with
-the two sides, without another statement.
+the two sides, without another statement. `TableBoard` draws the whole window
+from one reading, so it can be drawn from fixed readings. The reading still says
+why each thing stays aboard; the window shows their count.
 
 **Cost.** On the development host, a table of 2×64 ships and 2×200 lines reads
 in 29 statements and 181 to 223 ms, for 180 kB sent. The second agreement takes
@@ -4558,3 +4596,34 @@ local machine during a browser campaign).
 **Compromises.** The alert of a captain who is away is the battle report and
 the message, as for any attack: the game has no other one. Ships docked before
 migration 166 keep their shield until they dock again, since nobody was warned.
+
+## 14.190 — A crew never delays a start (O5.42)
+
+**Start.** A stopped or new work needs what it would draw in
+`WORK_START_HOURS` at the pace it would have without workers, less what
+the flows bring meanwhile. The paced work carries that length as
+`noCrewMs`: the same price, terms and research with nobody. The server
+computes it from the signed terms at each reading and never stores it.
+The forecast of the client takes it from `constructionPace`. An order
+that takes no crew has one length. `serveWorks` answers the short goods
+and their amounts in `toStart`, which `worksStore` serves. `outlook` gives
+the first instant the store reaches them (`startMs`), served as `startsAt`. The panel, the
+warning of the review (`startShortfall`) and the first stop (`outlook`)
+read this one rule. The stop threshold stays `WORK_STOP_MINUTES` at the
+pace of the crew.
+
+**Minimum run.** When production nearly feeds the works, that amount is
+too small for a crew, which takes faster: the work would turn between
+running and waiting without end, down to runs of a few milliseconds. A
+crewed work therefore also needs what it takes beyond production in
+`WORK_CREW_RUN_MINUTES` [TUNE] at its own pace. With a full crew and no
+engineers this only counts above about 86 % of the pace without workers.
+
+**Suspension and resume.** Suspending frees the adults (`workers` is
+zero) and keeps `requested_workers`. On `resume`, `commandWork` posts the
+least of that number, the free adults of the world and the full crew of
+the level, after `checkCrew`, in the same transaction. The number asked
+stays, so a short or repeated resume loses nothing and the ordinary line
+about fewer workers names the gap. A change of title clears the number
+on the suspended works of the world (SCHEMA §164): the new owner posts
+only the crews that they order.

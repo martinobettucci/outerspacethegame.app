@@ -314,7 +314,7 @@ S → †  : S / 30 per day        (senior life 30 days) [TUNE]
 
 Stable pyramid ≈ **18.2 % C / 54.5 % A / 27.3 % S** (validated anchor).
 Only **actives** are employable (≈ 55 % of the population).
-The planet stats page must show the pyramid explicitly.
+The planet stats page must show the ages of each people explicitly.
 
 #### b) Consumption (per 1 000 heads per day)
 - Food/water: actives 1 T each; children and seniors **0.6 ×** [TUNE]. This is the human ration of §4.2. Vess take theirs with the same weights. Forged have no ages: one in service takes a whole ration of cells and coolant, a worn one nothing.
@@ -594,10 +594,10 @@ E(u) = max(0.12, exp( −(u−μ)² / (2σ(u)²) ))
   illness/mortality parabola.
 
 **Expected behavior/UI (canon):** every resource/unit view
-renders its curve with the live position marked; the per-planet ledger lists
-every unit's jobs/optimum, `u`, `E`, output and dominant limiting factor, plus
-the demographic pyramid, employment, illness/natality factors, signed net
-flows and projected survival-loss alarms.
+renders its curve with the live position marked; the planet stats list
+every building's crew and best crew, output, service level and dominant
+limiting factor, plus the ages of each people, the work of the adults,
+illness/natality factors, signed net flows and projected survival-loss alarms.
 
 #### 3.4.1 Industry and services (O5.38, O5.23)
 
@@ -1105,14 +1105,15 @@ A thing that lasts takes its goods all along, never at the signature. It holds f
 
 - **At the pace of the work.** Half of the works done, half of the price taken. No good is set aside: the store shows what is really there, and the screen shows what the works will still take.
 - **Starting asks for no full store.** The review names the total, the daily take, what the store covers and when it runs short. Missing goods are a warning, never a refusal: the player may plan to bring them from elsewhere (owner, 2026-12-27). An order given on an empty store is accepted; its work waits from the start, takes nothing, names what it lacks and starts by itself when the good arrives.
-- **A missing good stops the work.** It keeps its progress, takes nothing, and says which good it waits for. It starts again by itself when the good is there. Its end moves by the time lost. The player is told once when it stops.
+- **A missing good stops the work.** It keeps its progress, takes nothing, and says which good it waits for. It starts again by itself once the store covers one hour of its work. The screen gives that amount and the time left: « Restarts at 4.2 T of ore, in 7 hours » (O5.42, owner, 2026-12-28). Its end moves by the time lost. The player is told once when it stops.
+- **A crew never delays a start** (O5.42, owner, 2026-12-28). A work starts when the store covers its first hour at the pace it would have without workers. A larger crew takes the goods faster once at work, but does not raise that amount. The one exception is the minimum run of « Paced works, numbers » below, when production nearly feeds the works.
 - **Several works on one store.** The oldest is served first, the others with what is left. Food, water, air and the reserves already protected for people come before any work.
 - **The only source of a good.** A building stops while its level rises or a mine is being restructured. When it alone digs or makes a good that the works take, the works can stop for good. The review says it before the order: no end can be foreseen. Bringing the good or abandoning gets out of it. The same happens when works started together ask more than the store holds (Round 57).
-- **The player can suspend a work** (O5.37, owner, 2026-12-28). It keeps its progress, takes no good, gives none back and leaves its turn to the next works. Only the player's order starts it again: a full store never does. Its workers (O5.35) are free meanwhile. It can be abandoned while suspended, at the usual half. A building whose level rises stays out of service while its works are suspended. No limit of time or number. The suspension follows the world to a new owner.
+- **The player can suspend a work** (O5.37, owner, 2026-12-28). It keeps its progress, takes no good, gives none back and leaves its turn to the next works. Only the player's order starts it again: a full store never does. Its workers (O5.35) are free meanwhile and the site remembers how many it had. Resuming sends that number back, or as many as are free, and the screen says so when some are missing (O5.42). It can be abandoned while suspended, at the usual half. A building whose level rises stays out of service while its works are suspended. No limit of time or number. The suspension follows the world to a new owner.
 - **Abandoning is like demolishing.** Any work can be given up. Half of what it has really taken comes back, and nothing for what it had not taken yet. Round down to a whole gram or a whole physical module. A fitting releases the article it held. A shared gate opens once both ends are paid. Each end can suspend its share. Giving up closes the two shares and returns each part to its own world. An abandoned construction frees its plot after the demolition time. An abandoned level gives the building back at its former level, at work again.
 - **A trip burns its fuel along the way.** The tank goes down with the distance. A launch is still refused when the tank does not cover the trip: a crew is not sent to be lost. A trip that is cut, diverted or lost keeps in the tank what it had not burned. The fuel that the trip will still burn is promised to it: an order that wants it is refused and says so. Fuel lost on the way for another reason leaves the ship adrift where it runs dry.
 - **What shortens a construction or a level** (O5.35, owner, 2026-12-27). An industrial government and the best engineer character set the starting terms. Assign free adults on a slider at the order or during the works. With x the fraction of a full crew (20, 50, 100 by target level), q = 2x/(1+x), capped at one. Multiply duration by (1 − 0.30q) and by (1 − q times the engineer benefit of §4.4). The latter reaches 10% at 60% trained engineers among adults. No crew means no trade benefit. Multiply by 1 − 0.05 per rank of Prefabrication (one factor of 0.95, 0.90 or 0.85). Never go below one quarter of normal time. All values [TUNE], Round 63. The price stays the same and the daily take rises. The review shows normal time, each reduction, the result, the daily take and the improvements the player knows.
-- **Changing the crew.** Work done and paid stays. Each adult holds one place. A missing good leaves the crew on site until recalled, with no employment credit during the wait. Deaths or departures can thin a crew. The site says so and goes on at its new pace even without helpers. A study or a change of trained share also changes the remaining time. Completion and abandonment free the crew. Suspension frees it too and manual resume sends nobody back without an order.
+- **Changing the crew.** Work done and paid stays. Each adult holds one place. A missing good leaves the crew on site until recalled, with no employment credit during the wait. Deaths or departures can thin a crew. The site says so and goes on at its new pace even without helpers. A study or a change of trained share also changes the remaining time. Completion and abandonment free the crew. Suspension frees it too, the site remembers its number and manual resume sends it back (O5.42).
 - **What has no duration is still paid at once:** a technology, a purchase, a toll, a gift.
 - **Works already paid** keep their date and finish without paying twice. For an order paid in part only the remaining amount is due. A prepaid construction abandoned part way also returns what it has not yet used.
 
@@ -1154,9 +1155,12 @@ Every amount follows from the start, the pace and the stops, computed in closed 
   pace of the works (§6.0) → active. Resources may be hauled from other owned
   planets (canon), also while the works go on.
 - **Paced works, numbers [TUNE]:** a stopped or new work sets off with one game
-  hour of its goods in the store, and stops when less than one game minute is
-  left. Three days of what the residents eat, drink, breathe and wear out stay
-  out of its reach. Half comes back on abandon.
+  hour of its goods in the store, at the pace it would have without workers, and
+  stops when less than one game minute is left. A work with a crew also needs
+  what it takes beyond production in 15 game minutes at its own pace, which only
+  counts when production nearly feeds it (DAT §14.190). Three days of what the
+  residents eat, drink, breathe and wear out stay out of its reach. Half comes
+  back on abandon.
 - **BUILD ≠ INSTALL (canon, GAMEBOOK §9) — the economy's keystone.**
   Ground units, ship upgrades, weapons, accessories and derived items are
   **manufactured as portable items** where tech/politics/industry allow, then
@@ -1656,7 +1660,7 @@ buildings (HP §6) only (canon).
 
 ### 10.4 Junk fields
 Dump/kill drops junk at site: hazard **15 HP per 30 T** in a 0.5 pc cell,
-**max 1 field per cell**, **decay 10%/day**, dump limit 5/day/ship [TUNE];
+**max 1 field per cell**, **decay 10%/day** (1.5 % once O4.26 is built, owner, 2026-12-28), dump limit 5/day/ship [TUNE] (dumped cargo leaves no debris once O4.26 is built);
 attribution readable at telescope L3; **no-dump zone: 50 pc around any
 only-planet starter** [TUNE]. Black holes accept dumps with zero consequence
 (canon). Collectable (§8.8).

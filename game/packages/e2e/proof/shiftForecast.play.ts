@@ -2,6 +2,8 @@
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** @verifies docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
+/** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /**
  * A Portmaster moves the team and the rate of a smelter, reads what Apply
  * will give, applies, and reads the same figure in the panel and in the
@@ -41,7 +43,7 @@ test('The output is read before the order is given', async ({ page, browser }, i
   const panel = page.getByRole('region', { name: /^(Building settings|Réglages du bâtiment)$/ });
   const forecast = panel.getByRole('group', { name: /^(Forecast|Prévision)/ });
   const team = panel.locator('.production-workforce input');
-  const rate = panel.locator('.production-tuning').getByRole('slider');
+  const rate = panel.locator('.production-tuning').getByRole('slider', { name: /^(Run at|Régime)$/ });
   const apply = panel.locator('.production-tuning button[data-preview]');
   const type = async (value: number) => {
     await wheelTo(team);
@@ -60,11 +62,11 @@ test('The output is read before the order is given', async ({ page, browser }, i
   expect(standing.length).toBeGreaterThan(0);
   for (const [, now, would] of standing) expect(number(would!)).toBeGreaterThan(number(now!));
   await shot(`${tag}-en-1-paused`);
-  // No workers means zero on the order. The best team is a separate example.
+  // No workers means zero on the order, with no staffed example beside it (O5.43).
   await type(0);
   await expect(forecast).toContainText('No team · output zero');
   for (const [, , after] of await lines(forecast)) expect(number(after!)).toBe(0);
-  await expect(forecast.locator('.shift-forecast__example')).toContainText('With a team');
+  await expect(forecast).not.toContainText('With a team');
   await wheelTo(forecast);
   await shot(`${tag}-en-2-nobody`);
 
@@ -161,7 +163,7 @@ test('The output is read before the order is given', async ({ page, browser }, i
   await hands.tap();
   await hand.keyboard.press('Control+a');
   await hand.keyboard.type(String(present + 1));
-  const track = sheet.locator('.production-tuning').getByRole('slider');
+  const track = sheet.locator('.production-tuning').getByRole('slider', { name: /^(Run at|Régime)$/ });
   const box = (await track.boundingBox())!;
   await track.tap({ position: { x: box.width * 0.8, y: box.height / 2 } });
   const promised = await lines(read);

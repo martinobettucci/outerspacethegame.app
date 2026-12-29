@@ -1,34 +1,15 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /* @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /* @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_SYSTEM.md §§4–9 | docs/DESIGN_SYSTEM_APP.md §14.117 */
-.people-mix{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none;font-size:13px;color:#c0d2d8}
-.people-mix>li{display:inline-flex;align-items:center;gap:5px}
-.people-mix > .people-mix__forged { display: grid; grid-template-columns: minmax(0, 1fr); flex-basis: 100%; gap: 2px }
-.people-mix__forged > span:first-child { display: flex; align-items: center; gap: 5px }
-.people-mix strong{font-family:var(--font-mono);color:#eef5f3}
-.colony-peoples{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
-.colony-peoples>header{display:grid;gap:3px}
-.colony-peoples h4{display:flex;align-items:center;gap:8px;margin:0;font:650 15px/1.3 var(--font-body);color:#eef5f3}
-.colony-peoples p{margin:0}
-.people-card .ls-stat-tile__value small{font-size:13px;color:#c0d2d8}
-.people-card__daily{font-size:12px;color:#b9cfd4}
-.people-card__needs{display:flex;flex-wrap:wrap;gap:3px 12px;margin:3px 0 0;padding:0;list-style:none;font-size:13px;color:#c0d2d8}
-.people-card__needs strong{font:600 13px/1.35 var(--font-mono);color:#eef5f3}
-.people-order{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
-.people-hold{display:flex;align-items:center;gap:7px}
-.people-hold svg{flex:none;color:var(--light-warm)}
-.colony-peoples__problem{color:#ffb29c;font-size:13px}
+.people-mix{display:grid;gap:3px;margin:0;padding:0;list-style:none;font-size:13px;color:#c0d2d8}
+.people-mix>li{display:flex;align-items:center;gap:6px}
+.people-mix strong{margin-left:auto;font-family:var(--font-mono);color:#eef5f3}
 .passenger-peoples{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;border:0}
 .passenger-peoples legend{padding:0 0 4px;font-size:12px;color:#b9cfd4}
 .passenger-peoples label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .passenger-peoples input{accent-color:var(--light-blue);margin:0}
 
-.people-table{display:grid;gap:4px}
-.people-table__foods{display:grid;gap:3px;margin:0;padding:0;list-style:none;font-size:13px;color:#c0d2d8}
-.people-table__foods>li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:0 7px}
-.people-table__foods strong{font:600 13px/1.35 var(--font-mono);color:#eef5f3}
-.people-table__foods small{grid-column:2/-1;font-size:12px;color:#b9cfd4}
-.people-table__none{font-size:13px;color:#ffb29c}
 .passenger-ages[data-chassis] { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 .passenger-ages[data-chassis] input { min-height: 44px }

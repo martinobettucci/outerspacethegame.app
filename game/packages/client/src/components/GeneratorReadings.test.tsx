@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -6,7 +9,7 @@ import { generatorOutput, powerSummary, powerReading, weatherBulletin, type Powe
 import { LanguageScope } from '../i18n/session';
 import { acceptsSurface } from '../plans/designs';
 import { BulletinReading } from '../scenes/WeatherBulletin';
-import { GeneratorCard, GeneratorPanel, GeneratorStats } from './GeneratorReadings';
+import { GeneratorCard, GeneratorPanel } from './GeneratorReadings';
 import { powerLabels, powerNumber } from '../i18n/powerLabels';
 import type { PlanetBuilding, PlanetDetail } from '../api';
 import { readWorksite } from '../scenes/three/worksite/site';
@@ -32,12 +35,11 @@ describe('From a card to the next day of wind', () => {
       for (const site of summary.sites) {
         const card = show(<GeneratorCard kind={site.key} power={summary} lang={lang} />);
         const panel = show(<GeneratorPanel site={site} lang={lang} onRun={() => {}} />);
-        const stats = show(<GeneratorStats power={summary} lang={lang} />);
         const preview = powerReading(site.key, 1, power.day);
         const installed = powerReading(site.key, site.level, power.day);
         for (const k of ['now', 'average', 'units'] as const) {
           expect(card).toContain(powerNumber(preview[k], lang));
-          for (const screen of [panel, stats]) expect(screen).toContain(powerNumber(installed[k], lang));
+          expect(panel).toContain(powerNumber(installed[k], lang));
         }
         const next = generatorOutput[site.key](site.level === 1 ? 2 : 3, power.day[0]!);
         expect(panel).toContain(powerNumber(next, lang));

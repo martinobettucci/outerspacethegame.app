@@ -1,4 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
+<!-- @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.191 -->
+<!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
@@ -2126,6 +2128,7 @@ S 3/2, refus « Docks saturés : aucun dock libre pour une coque S »
 visible en notice, L2 avec S 3/2 · M 0/2 (débordement S en dock M).
 Migration 011 appliquée en dev uniquement (docs/PROD_MIGRATIONS.md : 011 en
 attente d'instruction humaine).
+
 ## 2026-07-17 — Réparation E2E après synchronisation (§13)
 
 **Problème.** Le pull a apporté une refonte UI d'une autre session
@@ -2296,6 +2299,7 @@ complète : le roll de TAILLE du starter (S = 800 T de franchise)
 sur-dotait les mondes E2E — les specs AMM/route posent désormais un
 depot (+200 T), suggestion d'un filtre de taille consignée dans
 SUGGESTIONS.md.
+
 ## 2026-07-18 — Chunk W : gouvernance v1 (GB §11/§21, DG §4.1)
 
 **Contexte.** L'intersection des masques et le vaisseau-parqué-au-masque
@@ -10274,6 +10278,7 @@ Points tranchés :
 - **Sonde.** À bord, la charge de naissance entière, un quart du réservoir, doit être en soute. Ceci remplace « au plus un quart » du point 7 ci-dessus : une sonde payée puis perdue aussitôt n'apporte rien au joueur. Sur un monde, rien ne change. Le bouton, le refus et le Codex disent la même règle.
 
 **Vérifications.** Types et build verts. Essais unitaires verts : 2 387 du paquet partagé, 9 857 du client. Intégration complète verte aux horloges 3600 et 1 : 144 fichiers, 1 285 essais, dont vingt tours de deux ordres envoyés ensemble. Essais de navigateur sur ce code : `crusader` et `crusaderBuild` verts, captures regardées aux trois tailles et dans les deux langues. `french-names` vert à 1152 × 720. Deux rouges inscrits au registre : le repère coupé de 1,7 px au téléphone, et à 1440 × 900 un identifiant de vaisseau tiré au hasard, « 00DABB », pris pour un mot anglais.
+
 ### 2026-12-26 · Registre d’incohérences : cinq entrées fermées
 
 - Un seul nom français pour le bâtiment : « spatioport ». La table des noms disait « port spatial », presque tous les autres textes disaient « spatioport ». Changer la table touche le moins de phrases.
@@ -11298,7 +11303,6 @@ de la Bourse. EXCHANGE §11.7 porte les règles. Points tranchés :
    immédiat, prime, levée) ou dont l’offre est lue avant d’être prise (solde
    d’un transport). Écarté : couvrir un ordre posé en carburant, qui livrerait
    du carburant à qui venait acheter un bien précis.
-
 
 ### Défauts trouvés à l’écran, puis tour d’équilibrage
 
@@ -13053,3 +13057,276 @@ EXCHANGE §13.3 was approved. It left these points open.
   defence », which promised more than COMBAT §5 gives.
 - **No change of values.** Round 85 shows that an ambush costs more than it
   brings. Paying ambushers better is a choice for every battle, not for this one.
+
+## 2026-12-28 · The screen of the table, made clear (O3.16)
+
+The six played visits passed and the screen was refused: the offers left the
+screen while goods were picked, half of the window was empty, a pilot's reason
+was repeated once per pilot, the other captain was named twice, two sentences
+of explanation were always on screen and the receipt pushed the new offers
+away. DESIGN_SYSTEM_APP §14.186 holds the new screen. No rule, no refusal, no
+confirmation and no server call changes.
+
+- **Two columns at every width**, not two tabs. A tab hides one offer at the
+  moment of agreeing, which is the fault to remove.
+- **The agreement belongs to its column.** Under the offers, not in a footer:
+  what is agreed to and the agreement are read in one look.
+- **Room is told under the goods it concerns.** Under my offer, whether my
+  goods fit with the other captain; under theirs, whether theirs fit with me.
+- **The reason stays near the key, the explanation does not.** « Everything
+  moves once both captains agree », « The other captain agrees » (the plate says
+  it), the rule of the ships, the sentence on the value and « People have no
+  price » leave the window. The Player Codex says them.
+- **What stays aboard is a count.** The reasons of each thing leave the screen
+  and their texts leave the client. EXCHANGE §13.2 follows. The server still
+  sends them.
+- **No folding of ships.** A ship with nothing to give is not listed, which
+  removes what folding was for.
+- **The pictures of the screen are left to the coordinator.** The mission
+  forbids a browser and a server in the clone. A fixed page renders the window
+  from fixed readings, with a script that takes the pictures.
+
+## 2026-12-28 — A crew never delays a start, resuming brings it back (O5.42)
+
+Seen in play at x60: a spaceport ordered with 20 workers waited for ore,
+started once suspended and resumed, and had lost its crew. The amount
+needed to start was one hour at the pace of the crew, and a site released
+by a suspension forgot the number asked.
+
+**Start.** The amount is now one hour at the pace without workers, carried
+on the paced work so that the server, the review and the panel agree. The
+stop threshold is unchanged. A pure run of ten game days, level 1
+spaceport, ore alone, with a store that refills at a steady rate, counted
+the turns between running and waiting. Pace without workers: 80 T of ore
+a day. Pace with 20 workers: 114.3 T.
+
+| Production, T/day | 0.8 | 20 | 40 | 72 | 79 | 80 | 114 |
+|---|---|---|---|---|---|---|---|
+| Before, no crew | 4 | 122 | 244 | 439 | 482 | 1 | 1 |
+| Before, 20 workers | 2 | 84 | 170 | 307 | 337 | 341 | 487 |
+| After, no crew | 4 | 122 | 244 | 439 | 482 | 1 | 1 |
+| After, 20 workers | 4 | 134 | 321 | 1295 | 1421 | 1439 | 2051 |
+
+With the new amount alone, a crewed work fed at 80 T a day or more turned
+every few milliseconds and the run ran out of memory. A crewed work
+therefore also needs what it takes beyond production in 15 game minutes at
+its own pace. Kept out: 2 minutes (up to 28,609 turns) and 10 minutes (up
+to 3,191). 30 minutes halves the worst case but raises the amount from
+about 57 % of the pace without workers, against 86 % at 15 minutes.
+
+**Crew.** The number asked stays on a suspended work and resume posts it,
+or as many as are free. The number is not replaced by what is left after
+deaths: the player asked for it. Today the crews of running works go with a
+world that changes hands, and a suspended work has none. A new owner must
+not get a crew from an order of the former one, so a trigger clears the
+number on any change of title. The constraint of migration 154 refused a
+number on a suspended work: migration 164 was needed.
+
+**Screens.** The panel says at what amount the work starts and when, and the
+crew that returns. The work list and the ledger keep the names of the goods.
+
+Database tests, migration 164 and the played visit are written and wait for
+a database and a browser.
+
+## 2026-12-28 — The parts of the building aimed at (O1.90, O1.91)
+
+The smelter furnace is barely heard on the plot at full zoom. It stands
+high and set back, so its own distance from the middle of the picture puts
+it half outside the near range. The pours then outrank it among the eight
+voices.
+
+**Aimed at.** The building whose plot is nearest the middle of the picture.
+A hover does not exist on a finger and a click opens the monitor, so
+neither can tell what the player looks at on the map. The monitor always
+aims at its building.
+
+**Nearness.** Every part of that building is as near as the building: its
+level, its lift and its brightness are measured at the plot. Its side and
+its fade at the edge stay where the part is on the picture.
+
+**Voices.** A continuous part of that building (one that turns or blows for
+as long as the line runs) and its general loop keep their voice. The
+strokes (a pour, a press loop, a cut, a slide) share the rest by rank. The
+contacts already have six voices of their own. Eight loop voices as before.
+
+**Not louder.** Measured at its plot, the aimed building would add 1.3 to
+3.4 dB to the colony, its parts gaining while its general loop keeps the
+lead. So its voices share what they would add up to each at its own
+distance, at the loudness of their recordings. The furnace comes up and the
+general loop, the blower and the strokes give way together. Lowering the
+general loop by a fixed share was set aside: the excess differs from one
+building to the next. The short contacts are outside this sum.
+
+**Measured** with the camera of the colony, a smelter in the middle at full
+zoom, on a picture of 1100 by 720. The furnace asked for 0.27 before and
+1.06 after, at levels 1 to 3. The blower goes from 0.72 to 0.91 and the
+general loop from 1.55 to 1.25. The furnace and the blower are voiced at
+every tenth of a second of two cycles at levels 1 and 3. The sum of the
+voices of a crowded colony is the same within 0.11 dB, never higher by more
+than 0.02 dB, whichever of the mines, the water plant or the five factories
+is aimed at. The power stations have no parts and keep 2.60 and 2.63. The
+general loop gives way by 0.8 to 3.2 dB over a cycle as the strokes start.
+On a section of the refinery at level 3 seven voices run, and the strokes
+take the eighth in turn: each recording is still heard over a cycle. The
+played factory visit, which asks for the furnace at `03-smelter-close`, and
+listening are still to run.
+
+## 2026-12-28 — The slate beside the store racks (O1.59)
+
+In the half full warehouse of level 1, a slate entered a piece of equipment
+by 1.2 cm, 320 times. The goods of a side rack stand 16 cm out into the
+aisle, and the reader stopped 2.05 m from its middle. The check played that
+filling for 24 s only and met the contact later.
+
+The half full store now plays the whole 76 s cycle, at the three levels:
+level 1 fails with the same 1.2 cm. The three stops of the reader are 10 cm
+nearer the middle of the aisle, 1.95 m, and the check passes at its default
+length and at ten minutes a case. Moving the slate in the hand was set aside:
+the same gesture serves every room. No tolerance changed.
+
+## 2026-12-28 — One slider for the workforce (O5.43)
+
+The crew of a building was set three ways: a typed field on an industry, a
+second slider with the same number on the water plant alone, and a field, a
+slider, a rule sentence and a key on a service. The best crew was given in four
+different sentences. `CrewSlider` replaces them all; the best crew is a mark on
+its track (DESIGN_SYSTEM_APP §14.191).
+
+Settled here:
+
+- Slider first, number second, in the order of the keyboard as on screen. The
+  inside of a building still opens on the number.
+- Both ends are written under the track (DESIGN_SYSTEM §6.9 bis). The upper end
+  is left out when the mark stands on it, so that one number is not written
+  twice.
+- The key reads « Fit L of N » and moves to the end of the track when too few
+  people are free. It never sends the order: the panel already has one order
+  key.
+- A service shows no count of idle hands while another building shares the
+  service or Forged are on standby, as before.
+- The range control of the game took a finger sideways only. It now lets a
+  vertical drag scroll the panel when the finger starts off the grip.
+
+The backlog had no unit O5.43: this change adds it.
+
+## 2026-12-28 — Search and filter in the technology tree (O1.109)
+
+The chart holds every technology a world can learn, accessories included, and
+could only be read by scrolling. Decisions:
+
+- The filter is a pure function (`components/techFilter.ts`); the layout takes
+  the kept keys and closes up. With nothing held the chart is laid out as before.
+- The state keys are the existing words of the legend. « Ready » is the state of
+  a key that can be unlocked now; no new word and no second list of states.
+- The search reads the name and the sentence of purpose. The file shows that
+  sentence in every state, so it reveals nothing that the chart does not give.
+- Facts said twice leave the window: « Global » (the sum of the kind keys), the
+  title of the toolbar (the window title), the tier note (the tier marks) and the
+  sentence under the title. « Unlocked » and « In DNA » stay: nothing else says
+  them. The state keys carry no number.
+- A phone shows the desktop layout scaled to 1280 px (§7). The compact rules
+  therefore follow the height (620 px) as well as the width (900 px).
+- The file of a key wrote its state twice, as a title and on the key at its
+  foot. The title leaves; the line keeps the reason.
+- The keys of the filter wrap rather than scroll sideways, so none is hidden.
+  Accent folding moves to `directory/normalizeSearch.ts`: imported from the list
+  of worlds, it carried that list's style sheet into the bridge.
+
+Checks: the unit and component tests of the filter, the whole client suite, the
+type check, the build and the journey configuration tests pass. The played
+journey and the measures on screen are still to run.
+
+## 2026-12-28 — Planet stats, cleared (O1.107)
+
+**Problem.** The owner finds the window cluttered. The total of the Forged was
+written five times in one tab, the ages three times, the adults at work in two
+tabs, the next shortage twice, and the goods of a generic mine in three places.
+The Forged had a bar, a pace and a chart that no other people had.
+
+**Rule.** One fact once in the window with all its tabs, where the player looks
+for it, in one style for things of the same kind (DESIGN_SYSTEM_APP §14.190).
+
+**Decisions.**
+
+- *Above the tabs*, only what runs out. A stable alarm repeated the ledger. The
+  stock and the flow stay in Resources. The exact stock-out date sits under the
+  pointer of the time left, the date of loss with those who die. The server
+  names one shortage of the Forged, so cells or parts appear when they are the
+  next to fail. The advice for a stopped farm stays on its row in Work only.
+- *One component for every people.* `PeopleFlow` draws the residents, the
+  passengers and the quarters of a mobile world. A Forged differs by its words
+  and its two boxes. The parts are rounded with their total, which costs a last
+  digit on a part and keeps the sum exact on the screen.
+- *No workshop.* One mark on the line of the Forged, from 40 % worn
+  as before, and only when the world has no workshop at all. The older notice
+  also spoke when a workshop lacked a crew or silicon. The panel of the
+  workshop says those two.
+- *Forecast.* The column of today has no figure: it stands in the line above.
+  The three peoples keep one scale, the choice of the owner, so a small people
+  has low columns.
+- *Needs.* Received against needed, from the table of the peoples and from the
+  ledger. The cooling water of the Forged is in their water, as they draw it
+  from the same store.
+- *Adults.* The four parts of the design left out the Forged on standby and the
+  pupils. A fifth part holds them when there are some, because a bar for all
+  adults that leaves some out would be false. The total is not written: it is
+  the sum of the adults in Population.
+- *Generators.* Present output in Work, average in Resources.
+- *Training.* What the supply dates count for the school is written beside the
+  good in the bill of the training, and only when it differs from what is left
+  to take.
+- *Mobile worlds.* The server counts the ages of the living together. The living
+  share one line there. A line for each people would need a new field.
+
+**Figures left out** because the screen already gives what they came from: share
+of the world and share of idle mouths, rates of employment, `u`, the days of
+service left at a constant loss, births of the day for both peoples together.
+
+**Proofs.** A test mounts the window with three peoples, a generic mine, works
+and a shortage, opens each tab and fails on a labelled figure read twice or on a
+good of the mine named in Work. Its eight cases fail on the former window and
+pass on this one. The window was drawn from fixed data in both languages at
+1440, 1152, 1280 on a phone and 390 pixels and its pictures looked at. They
+showed crowded arrows and long prices, both corrected. The played visits and
+browser specs are rewritten and still to run.
+
+## 2026-12-29 — Industry apart from Work (O1.108)
+
+**Problem.** The Work tab mixed two questions: what people do, and how each
+building runs. The words « On works 0 » were not understood, and a row could
+not lead to its building.
+
+**Decisions.**
+
+- *Order of the tabs.* Population, Work, Industry, Resources. Resources still
+  opens first: it is the most frequent question.
+- *Service level.* One figure for an industry, a service and a generator:
+  what it gives over what its level can give. The full output leaves out the
+  days that a crew has served, so a new crew reads under 100 % and the word
+  is Crew. The figures come from the present reading of the world; no field
+  was missing on the server.
+- *First cause.* State, damage, energy, the limit served by the simulation,
+  then the larger loss between crew and run rate. One word only.
+- *Crew column.* Hands at work now, not posts assigned: pupils and Forged on
+  standby are away. The best crew is the one of the building panel.
+- *Kinds.* Only the solar field and the turbine are Energy. Artificial land and
+  the rest without a product are Services. A first construction is a site and
+  has no row.
+- *Construction crews.* One part of the bar, with a mark for those who wait for
+  goods. The standby of the Forged moves from their line in Population to the
+  bar, where the other adults are.
+- *Crews of ships.* The design gave them a part. They are characters outside
+  the census of the world, so a part for them would add people who are not
+  among its adults.
+- *Moved or removed.* The mean efficiency stays with the births that it
+  changes. The levels of housing and clinic are in Industry only. The remedy
+  for a stopped building is in its panel, one press away. The block of the
+  solar field and the turbine leaves Resources: their panels hold it.
+- *Employer figures* share one unit and one precision, so lines compare.
+- *Last departure.* The instrument keeps its lamps and bars without figures;
+  the word of its threshold is translated.
+- *« Manque : Eau ».* A colon needs no elision, whatever the good.
+
+**Proofs.** The window test failed on the former tabs (10 cases) and passes. The
+service level is compared with `computeRates`. The pictures of the four tabs
+showed a level mark cut in two lines and crowded goods on a phone, corrected.

@@ -1,4 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 -->
+<!-- @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 -->
+<!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
@@ -792,6 +794,7 @@ thousands: 1k stands for one thousand inhabitants. Every head count rendered by
 the Codex, live figures included, goes through the shared formatter. The oxygen
 and medicine rates read "per 1,000k inhabitants"; their values are unchanged.
 Nothing else is revealed.
+
 ## 10.86 — Workshop in an exposed port
 
 Buildings chapter, note of the workshop, in both languages. Where the port
@@ -907,7 +910,7 @@ gives up.
 
 ## 10.98 — Three peoples
 
-Population, births and ages (O1.100, §5). Births enter childhood. Give the daily shares becoming adults, retiring and dying of age for Humans and Vess, and wear with and without parts and on standby for the Forged. Read the spans, wear and forecast days from the shared rules. Explain the daily movements, then the columns by people, shade and date, the hatching for worn Forged (§10.157), their common scale and how to open one. Today's birth conditions, supplies, housing and staff are held steady. A forecast can change.
+Population, births and ages (O1.100, §5). Births enter childhood. Give the daily shares becoming adults, retiring and dying of age for Humans and Vess, and wear with and without parts and on standby for the Forged. Read the spans, wear and forecast days from the shared rules. Explain the line of a people and its arrows (§10.168), then the columns by people, shade and date, their common scale and how to open one. Today's birth conditions, supplies, housing and staff are held steady. A forecast can change.
 
 In the chapter Population, both languages, every figure read from `@atg/shared` through `facts.ts`. Say, in this order: who the three peoples are and which ones are born; that a starting world holds all three and that settlers keep their people; what happens when each reserve ends; how a workshop builds and overhauls Forged, that it does its best at 70 % of its posts (read from `EFFICIENCY_MU`), that a day can finish a part of a thousand and pays that part, with the daily figures given for that best crew; that overhauls come before the order and that the panel gives their share of the day; what a mixed team changes; how an empty silicon store leaves the incoming supply to the parts of the Forged first, then to farms and other industries in proportion to their needs. The needs of a person stay in the flight chapter (§10.90) and are not repeated. Name no world, no place and no recipe.
 
@@ -981,8 +984,8 @@ No new passage. The Codex names the five sources of a field and describes no col
 
 ## 10.111 — Reading the resources of a world (O1.77)
 
-- Population chapter, passage on Planet stats, both languages: the three tabs, alarms above them, Resources first. Each alarm gives the stock of its reserve and its change in a day.
-- Same passage: an alarm says stable only when no stock-out is ahead, and never while an empty reserve leaves people short. A stock-out date without a date of loss means that nobody is lost when that store empties: another supply still feeds them, or those who use it can wait. Name no people and no diet.
+- Population chapter, passage on Planet stats, both languages: the four tabs, Resources open first, and above them only the supplies that will run out (§10.168).
+- Same passage: no line means that no stock-out is ahead. A line that says nobody is lost means that another supply still feeds them, or that those who use it can wait. Name no people and no diet.
 - Storage passage, both languages: how to read a row (stock, made, used, balance), how to open it, what the lines are, why a stopped building is still listed, and that lines add up to the balance.
 - Say that workshop and garrison pay once a day, outside the balance, and give the upkeep of one ground unit read live from the shared constant.
 - Say that Supplies opens the same reading. Name no resource or building that the captain has not met.
@@ -1082,7 +1085,7 @@ Spec: `DESIGN_SYSTEM_APP.md` §14.148. Flight chapter, both languages, a heading
 
 ## 10.127 — The goods of the works (O5.28)
 
-Buildings chapter, both languages, a heading « Goods of the works » / « Matières des travaux », opened by the help mark of the plate in the panel of a building. Nothing is paid at the start and the goods go at the pace of the works. The works can be ordered on an empty store: they wait, then begin once the first hour of goods is there. How to read the total, the pace, what is available and the amber line. The people come first. A missing good stops the works, which start again by themselves, oldest first. Where the state, the expected end and the report are. What abandoning gives back, and what becomes of the plot or of the level. Figures read from `WORK_START_HOURS`, `WORK_KEPT_DAYS`, `ABANDON_RETURN` and `DEMOLISH_HOURS`. The passage on instalments speaks of hulls and equipment only. No good is named that the captain has not met.
+Buildings chapter, both languages, a heading « Goods of the works » / « Matières des travaux », opened by the help mark of the plate in the panel of a building. Nothing is paid at the start and the goods go at the pace of the works. The works can be ordered on an empty store: they wait, then begin once the first hour of goods is there, at the pace without workers: a crew does not raise that amount, except by a little when production almost covers the works (O5.42). How to read the total, the pace, what is available and the amber line. The people come first. A missing good stops the works, which start again by themselves, oldest first. Where the state, the expected end and the report are. What abandoning gives back, and what becomes of the plot or of the level. Figures read from `WORK_START_HOURS`, `WORK_KEPT_DAYS`, `ABANDON_RETURN` and `DEMOLISH_HOURS`. The passage on instalments speaks of hulls and equipment only. No good is named that the captain has not met.
 
 ## 10.128 — Three foods, and the lines of a farm (O5.27)
 
@@ -1195,8 +1198,10 @@ back, shortages of hands and of goods, where to see these adults in the
 population, and the difference between a trade and a character. A study
 is explained where the branch is visible. Describe the panel and list
 keys, a suspension without payment, refund or end, the building that
-stays out of service, manual resume without a crew and the ordinary
-abandonment. No name or promise of an undiscovered benefit.
+stays out of service, the crew that returns on resume or as many as are
+free, a crew that does not raise what the works need to start unless
+production almost covers them, and the
+ordinary abandonment. No name or promise of an undiscovered benefit.
 
 ## 10.140 — What the school takes (O2.54)
 
@@ -1241,9 +1246,11 @@ stop the plant and how to recognise work in a still picture.
 ## 10.148 — Follow the material (O1.91, O1.94)
 
 On the production page, connect the pit, the gas trap and the rotary separator to their visible handoffs. Explain the extra equipment by level, the common stop without hands, and how to identify a part on the machine. On the farm name the foods by their shape and explain that each tray, lamp and sound follows its own line. A shortage or a refit on one line leaves the others at work. Explain the difference between a stopped process and a held picture. Give no production or stock estimate from a stroke. Use the same words in the two languages as the inspection.
+
 ## 10.147. Walking the upper decks (O1.70)
 
 Only the existing Crusader chapter, visible and searchable when the captain has the craft, explains **Upper decks** in Fleet and at the ship instrument. In both languages it leads from the bridge to a working tool and the order behind it, to housing, supplies, full and empty locks, escorts, stores, the vehicle bay and the probe pad. A case on the roof opens the count for a kind of article across all the stores. Distinguish the eligible shift, jobs and crew, promises and stored machines, carried and nearby probes. Explain the shown count, damage, movement, register, camera, ship orders, return key and Escape. Give the names of the camera and work keys in the instrument's language. Explain how to find a key outside the narrow strip. Read the resident share at launch, as well as the exact figures, from the shared rules. No other chapter, search term or hint announces the ship in advance.
+
 ## 10.144 — The work and its store (O5.29)
 
 In both languages expand Goods of the works. Explain how to read the time, pace, next shortage and amount used, where the oldest order gets its turn and how to give it up or suspend it. Include a hull, an item or printed plan, a unit, a repair, a free change and an instant probe. Explain the article kept during a refit, a ship's hold, the engine tank of a boosted winch, visitor steel and the separate stores of a flying colony in their own chapters. Show the two ends of a gate, module fittings and the cells used as a habitat travels only where those subjects are known. Use the shared figures through the manual facts.
@@ -1338,11 +1345,10 @@ lifetimes and mass boundary from shared.
 ## 10.157 — Reading wear in Population (O5.39)
 
 In both languages, show how to read the total, service including standby,
-and the hatched worn part. Follow a day of wear from one part to the
-other. Explain the difference between losing the same number each day
-and the graph which applies a share to those still working. Read the
-warning threshold from the shared rules. Lead to the workshop, explain
-overhauls and new builds and say whose children the birth figures count.
+and the worn part, on the same line as the other peoples (§10.168). Follow a
+day of wear from one box to the other and back after an overhaul. Lead to the
+workshop, where new ones are ordered, explain overhauls and new builds and
+say whose children the birth figures count.
 
 ## 10.158 — Inside the water plant (O1.59)
 
@@ -1387,14 +1393,47 @@ Take the levels, hours, cells and shares from the shared rules (`codex/landCopy.
 
 Explain in the inspection chapter how to follow the smelter, the refinery, the crystal extractor, the fuel cell plant and the workshop. Name the parts as the inspection names them, from `i18n/factoryTools.ts`. Say which part comes with a level without announcing a level that the player has not seen. Give the signs of a stop and where to read its reason. Quantities come from the resource panel, never from the moving goods. Do not name a crystal of another climate.
 
+## 10.169 — One slider for the workforce (O5.43)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.191. Chapter on output, both languages, opened by the help key of a staff setting. Say what the slider runs from and to, that the number beside it can be typed, what the mark is, that Best crew (or Fit when too few are free) only moves the slider and that Apply gives the order. A service and a military line have the same control; a house that does not follow its crew has no mark. No figure: the track and the key give the numbers live.
+
+## 10.170 — Finding a technology (O1.109)
+
+In the construction chapter, at the end of the passage on the technology chart,
+in both languages: the search field and what it reads, the kind keys and their
+number, the state words as keys, the dimmed building that holds a found
+accessory, the chart that closes up, the open file that stays, the clear key,
+« / » and Escape. Name no design and no later tier.
+
+## 10.168 — Planet stats (O1.107, O1.108)
+
+Population chapter, both languages, and the help keys of the window.
+
+- **Above the tabs.** Only what will run out: how long is left and who suffers. No line, no shortage ahead.
+- **Residents.** How to read one line: total, boxes, arrows, births on the left and deaths on the right. The Forged on the same line, the arrow back, and what « No workshop » asks for.
+- **Forecast.** Columns, shades and conditions (§10.98).
+- **Meals and needs.** What the two figures of a cell are and what red means.
+- **Births and health.** Which line helps and which one holds back, in the words of the screen.
+- **Work.** People only: what every adult does, where they work, the adults of the coming days against the posts.
+- **Industry.** One row for each building: what it takes and gives, its crew, its service level from zero to all that its level can give, the word that names what holds it back first. A row opens the building.
+- **No team.** The passage on a stopped building sends to Industry.
+- **Solar fields and turbines.** Industry gives their service level, Resources their fuel cells.
+- **Workshop.** Its passage opens from the panel of the building, where the order is.
+- **Generic mine.** Its goods are in its own panel, its total in the forecast (§10.134).
+
+Every figure is read from `@atg/shared`. No more words than the screen needs: the drawing explains itself. Name no people or building that the captain has not met.
+
 ## 10.165 — The table of exchange (O3.16)
 
 After the meeting, in the diplomacy chapter, in both languages. The keys are
 named as on the screen. Where to sit down, who must be there and what a lost
 connection does. How to put a piece, an amount or people on the table and take
 them off, and that nothing leaves a ship before the exchange. What can be
-given, where to read what stays aboard and why, and who sees which hold. How
-to read « Fits » and each thing that can be missing, the places taken by a
+given, what the count « Not for exchange » holds and why those things stay, that a
+ship with nothing to give is not listed, and who sees which hold. That both
+offers stay at the top and that pressing a good of mine takes it off. How
+to read « Fits » under an offer, which speaks of the captain who would receive
+those goods, and each thing that can be missing, the places taken by a
 tonne, a piece and a vehicle, seats and supplies for passengers. How to agree,
 take it back, and what cancels both agreements. What the reference value is,
 the two limits of a new captain, and where the record stays.

@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
 const en = {
   tabs: 'Sections of the ledger',
-  tab: { resources: 'Resources', population: 'Population', work: 'Work' },
+  tab: { population: 'Population', work: 'Work', industry: 'Industry', resources: 'Resources' },
   title: 'Resources each day',
   hint: 'Open a resource to see what makes it and what uses it.',
   resource: 'Resource', stock: 'In store', made: 'Made', used: 'Used', balance: 'Balance',
@@ -14,10 +15,9 @@ const en = {
   fired: 'Fired by the garrison, last game day',
   shots: (count: number) => `${count} ${count === 1 ? 'shot' : 'shots'}`,
   births: {
-    efficiency: (share: string) => `Work efficiency ${share}`,
-    nobody: 'Work efficiency: nobody at work',
+    efficiency: 'Efficiency of the crews',
+    nobody: 'Nobody at work',
     local: 'Local food, water and air',
-    both: 'Both together',
     change: (signed: string) => `${signed} births`,
     same: 'births unchanged',
     noReduction: 'no reduction',
@@ -45,7 +45,7 @@ const en = {
 const fr: typeof en = {
   training: 'Formation',
   tabs: 'Rubriques du registre',
-  tab: { resources: 'Ressources', population: 'Population', work: 'Travail' },
+  tab: { population: 'Population', work: 'Travail', industry: 'Industrie', resources: 'Ressources' },
   title: 'Ressources par jour',
   hint: 'Ouvrez une ressource pour voir ce qui la produit et ce qui la consomme.',
   resource: 'Ressource', stock: 'En stock', made: 'Produit', used: 'Consommé', balance: 'Solde',
@@ -56,10 +56,9 @@ const fr: typeof en = {
   fired: 'Tiré par la garnison, dernier jour de jeu',
   shots: (count: number) => `${count} ${count < 2 ? 'tir' : 'tirs'}`,
   births: {
-    efficiency: (share: string) => `Rendement des équipes : ${share}`,
-    nobody: 'Rendement des équipes : personne au travail',
+    efficiency: 'Rendement des équipes',
+    nobody: 'Personne au travail',
     local: 'Vivres, eau et air produits sur place',
-    both: 'Les deux ensemble',
     change: (signed: string) => `${signed} de naissances`,
     same: 'naissances inchangées',
     noReduction: 'sans effet',

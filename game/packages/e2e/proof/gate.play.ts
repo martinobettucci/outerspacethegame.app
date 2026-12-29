@@ -9,6 +9,8 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/DAT.md §14.107 */
+/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
+/** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { tabTo } from './tabTo';
 import { people } from '@atg/shared';
@@ -73,7 +75,7 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   const shift = page.locator('.service-shift');
   const openShift = shift.locator('summary');
   await openShift.click();
-  const allocation = shift.getByRole('slider', { name: 'Service workers' });
+  const allocation = shift.getByRole('slider', { name: /^Crew/ });
   const assigned = Number(await allocation.inputValue());
   const revised = Math.max(0, assigned - 3);
   await expect(allocation).toBeEnabled();

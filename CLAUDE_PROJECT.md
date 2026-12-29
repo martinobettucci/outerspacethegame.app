@@ -222,6 +222,15 @@ Les commandes font foi dans `README.md`. Correspondance pour
   tous les messages, sans les sorties d’outils, par tranches et jusqu’au bout :
   `jq -r 'select((.type=="user" or .type=="assistant") and (.isSidechain|not)) | "[\(.timestamp)] \(.type): " + (.message.content | if type=="string" then . else [.[]? | select(.type=="text") | .text] | join("\n") end)' <journal> | grep -vE '^\[[^]]*\] (user|assistant): $'`.
   Ce texte peut contenir une clé : ne le copier nulle part.
+- **Un écran clair, jamais deux fois la même information (exigence du
+  responsable, 28 décembre 2026).** À l’intégration de tout changement
+  d’interface, le coordinateur ouvre l’écran entier et ceux du même ensemble
+  (tous les onglets d’une fenêtre, une revue et le panneau dont elle vient),
+  pas seulement la partie ajoutée. Il ne publie que si chaque information y
+  figure une seule fois, à la place où le joueur la cherche, dans le style des
+  éléments voisins. Un dessin ou un chiffre remplace une phrase dès qu’il
+  suffit, et une phrase restante est simple. Ce qui encombre est retiré avant
+  la publication. Détail : `docs/DESIGN_SYSTEM_APP.md` §14.190.
 - **Player Codex — porte de la Definition of Done (exigence du responsable).**
   Le jeu embarque un manuel joueur in-game (« le Codex », `game/packages/client/src/codex/`,
   spec `docs/MANUAL_PLAN.md`). **Tout chunk qui change ce que le joueur VOIT ou

@@ -78,13 +78,12 @@ export function readGood(good: TableGood, lang: Language): { name: string; amoun
   }
 }
 
-export function GoodText({ good, source }: { good: TableGood; source?: string }) {
-  const lang = useLanguage(), { name, amount, notes } = readGood(good, lang);
+export function GoodText({ good }: { good: TableGood }) {
+  const { name, amount, notes } = readGood(good, useLanguage());
   return <span className="table-text">
     <strong>{name}</strong>
     <span className="table-amount">{amount}</span>
     {notes.map(note => <span key={note}>{note}</span>)}
-    {source && <span>{tableWords[lang].from} {source}</span>}
   </span>;
 }
 
