@@ -179,7 +179,7 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
   await expect(station.getByRole('alert')).toHaveText(/Choose a whole number up to (0|\d[\d,]*k)\./);
   await expect(apply).toBeDisabled();
   // A wheel over the focused number field can silently change the pending shift.
-  const assigned = station.locator('.crew-slider .shift-limit');
+  const assigned = station.locator('.crew-slider');
   await assigned.hover();
   await page.mouse.wheel(0, 130);
   await expect(workers).toHaveValue('9999');
