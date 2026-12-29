@@ -893,6 +893,12 @@ At level three the water visit checks the wheel, rake and jet after panning.
 The depot scene test checks the side and height of each strike at the lock,
 landing, weighing and release.
 
+`refineryRoom.play.ts` films each visit of the three refineries of its world with
+their sound: at work, with an article on the bench, paused, without silicon, being
+fitted and with nobody. `refinery.test.ts` ties each sound to the part that moves.
+Recordings of its own that the refinery would gain: a bath that bubbles, liquor
+that rises in glass, a cell being filled and a lid being sealed.
+
 Reference mix before adding the 28 room recordings, RMS: colony −30 dB, warehouse −37 dB, spaceport −41 dB,
 colony again −30 dB. The crane reaches −14 dB at the peak in that reference. The complete room mix still needs a recorded visit and a listening pass.
 

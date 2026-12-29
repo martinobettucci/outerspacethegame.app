@@ -594,6 +594,17 @@ line, fits a third food, then turns the shared dial until the sulfur is used up
 and its line stands still. The film with its sound is in `farm-room/`. Look at
 the pictures against the tables of DESIGN_SYSTEM_APP §14.201.
 
+For the inside of the refinery (O1.59), use `proof/refineryRoom.sql` and
+`proof/refineryRoom.play.ts` with `TIME_SCALE=1` and `ATG_DEV_CLOCK=1`, one
+title per database. Three refineries stand on the seeded world, one per level,
+each on another crystal, the second with a damaged structure. Each title orders
+a ship accessory at the first one, pauses it and gives it another crystal, then
+turns the shared dial until the last silicon is used up, and sends the crew of
+the third one away. The film with its sound is in `refinery-room/`. Look at the
+pictures against the tables of DESIGN_SYSTEM_APP §14.206. The temperate crystal
+is seen only as the next one of the first refinery, and a full rack not at all:
+`refinery.test.ts` proves them.
+
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`
 uses a fresh world at normal speed. Run wide, small and phone in both

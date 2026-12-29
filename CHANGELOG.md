@@ -59,6 +59,7 @@
 - Chantier : ce qu’il attend n’est plus répété sous le curseur de l’équipe (O5.43).
 - Une industrie abîmée tourne, s’entend et s’affiche à l’allure de sa vraie production ; seuls les dégâts qui la détruisent l’arrêtent (O1.59, O1.91).
 - **Descendez dans la mine.** Le bâtiment à l’air libre et, dessous, le sol ouvert en coupe : le puits, une galerie par niveau, les fronts de taille qui rétrécissent avec le gisement, ou les têtes de puits quand on tire un gaz. Chaque extraction a sa roche, ses récipients et ses précautions, et une mine à l’arrêt dit pourquoi d’un coup d’œil (O1.59).
+- **Entrez dans la raffinerie.** Le cristal descend dans son bain et y disparaît, la liqueur monte dans les colonnes et luit dans les ampoules de verre, les piles se remplissent et se rangent. Chaque cristal a sa taille et sa teinte, chaque niveau agrandit la salle, et l’établi montre l’accessoire de vaisseau que vous y faites fabriquer (O1.59).
 
 - Sur un téléphone tenu à l’horizontale, les commandes de caméra se replient en une barre quand un panneau est ouvert : on lit bien plus du panneau, et « + » les rouvre. Chaque bloc d’un bâtiment n’a plus qu’un « ? » (O1.114).
 - Un monde qui produit exactement ce qu’il consomme ne peut plus bloquer un chantier : un reste d’arrondi donnait une date impossible (O5.29).
