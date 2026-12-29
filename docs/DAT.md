@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.204 -->
 <!-- @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.200 | docs/MANUAL_PLAN.md §10.178 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/SCHEMA.md §171 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 -->
@@ -4998,3 +4999,12 @@ slit between two walls.
 that the facts stay with the owner. `proof/mineRoom.play.ts` the visit on its own
 seeded world (`mineRoom.sql`).
 See DESIGN_SYSTEM_APP §14.203 and MANUAL_PLAN §10.181.
+
+## 14.196 — A sealed world in the account reading (O1.115)
+
+`GET /me` marks with `sealed: true` each owned world listed in
+`sleeping_worlds` (a world custody receipt in its sealed phase); the field is
+absent from every other world. The recruitment desk reads it to show such a
+world as unavailable before the press. The mark is a display aid: authority
+stays with `POST /pods/open`, which refuses a sealed world with
+`409 not_available`. No table, column or migration is added.

@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.150 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.90 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.90 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
+/** @verifies docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /**
  * A crew draws what its people need. The Forged pilot of a first hauler lives
  * on coolant and fuel cells, cannot leave port without them even by a direct
@@ -50,7 +51,9 @@ test('a Forged pilot without cells holds the hull in port until its reserve is f
   test.setTimeout(300_000);
   const hull = await firstHauler(page, 'forged', 'Anvil');
   await openTab(hull.panel, 'Flight');
-  await expect(hull.life).toContainText('1 crew · Forged × 1');
+  // The crew key counts the people aboard; this block says who they are.
+  await expect(hull.panel.getByRole('button', { name: /Crew manifest 1\// })).toBeVisible();
+  await expect(hull.life).toContainText('Forged × 1');
   await expect(hull.row('water')).toContainText('60 kg');
   await expect(hull.row('cells')).toContainText('50 kg');
   await expect(hull.row('cells')).toContainText('200 d');
@@ -100,7 +103,7 @@ test('a Vess pilot eats cultured meals and lives on any other food at its value'
   test.setTimeout(300_000);
   const hull = await firstHauler(page, 'vess', 'Tidal');
   await openTab(hull.panel, 'Flight');
-  await expect(hull.life).toContainText('1 crew · Vess × 1');
+  await expect(hull.life).toContainText('Vess × 1');
   await expect(hull.row('food')).toContainText('Cultured meals 160 kg');
   await expect(hull.row('food')).toContainText('200 d');
   await expect(hull.row('cells')).toHaveCount(0);

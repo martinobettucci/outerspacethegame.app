@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 */
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
@@ -25,7 +26,7 @@ const en = {
   good: 'Material',
   all: (count: number) => `All ${count} basic materials`,
   perDay: 'Total per game day',
-  crew: 'Assigned crew',
+  best: (crew: string) => `Recommended crew: ${crew}`,
   present: 'At work',
   left: 'Left in the deposit',
   trace: 'No deposit',
@@ -72,7 +73,7 @@ const fr: typeof en = {
   good: 'Matière',
   all: count => `Les ${count} matières de base`,
   perDay: 'Total par jour de jeu',
-  crew: 'Équipe affectée',
+  best: crew => `Équipe conseillée\u00a0: ${crew}`,
   present: 'Au travail',
   left: 'Reste du gisement',
   trace: 'Aucun gisement',

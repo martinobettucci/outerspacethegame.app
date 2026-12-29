@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 | docs/SCHEMA.md §171 -->
 <!-- @spec docs/BACKLOG.md#O5-46 | docs/DAT.md §14.194 | docs/SCHEMA.md §170 -->
@@ -305,6 +306,7 @@ valeurs, l’univers naît avec les inscriptions des joueurs. `pnpm runDev` et
 - Étapes des travaux (O1.81) : aucune migration, aucune variable. Déployer l’API, le worker et le client ensemble. Les chantiers déjà ouverts prennent la durée de la règle. Avec une ancienne API, le nouveau client montre un chantier semi-fini. Un retour arrière laisse les clés `worksMs` et `worksFrom` dans `buildings.config`, que l’ancien code ignore.
 
 - Réoutillage (O5.36). Livrer ensemble API, client et traitement des événements. Aucune migration ni variable. Vérifier deux mines du même monde. Un retour arrière ignore la marque du monde et permet de réutiliser le privilège.
+- Une information, une place (O1.115) : aucune migration, aucune variable. API et client se déploient sans ordre imposé : une ancienne API laisse un monde sous scellés choisissable au recrutement et refuse toujours l’ouverture ; un ancien client ignore la marque. Vérifier qu’un monde scellé paraît indisponible au recrutement.
 
 ## Risques connus
 

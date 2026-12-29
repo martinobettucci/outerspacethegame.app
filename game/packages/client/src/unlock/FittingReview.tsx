@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/GEAR_CATALOG.md §§1–6 | docs/MANUAL_PLAN.md §10.121 */
@@ -17,7 +18,7 @@ const copy = {
   en: {
     install: (item: string) => 'Fit ' + item,
     installKey: 'Fit',
-    copy: (ship: string) => `One copy leaves the store and is fitted to ${ship}, which cannot leave until the work ends.`,
+    copy: (ship: string) => `One copy leaves the store and is fitted to ${ship}.`,
     remove: (item: string) => 'Remove ' + item,
     stays: (ship: string) => `${ship} cannot leave until the work ends.`,
     again: 'Fitting it again takes the materials of the installation once more.',
@@ -27,7 +28,7 @@ const copy = {
   fr: {
     install: (item: string) => 'Installer\u00a0: ' + item,
     installKey: 'Installer',
-    copy: (ship: string) => `Un exemplaire quitte le stock et se monte sur ${ship}, qui ne peut pas partir avant la fin des travaux.`,
+    copy: (ship: string) => `Un exemplaire quitte le stock et se monte sur ${ship}.`,
     remove: (item: string) => 'Retirer\u00a0: ' + item,
     stays: (ship: string) => `${ship} ne peut pas partir avant la fin des travaux.`,
     again: 'Le remonter coûtera de nouveau les matières de l’installation.',

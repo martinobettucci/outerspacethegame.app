@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-113 | docs/MANUAL_PLAN.md §10.178 */
 /** @verifies docs/BACKLOG.md#O1-113 | docs/MANUAL_PLAN.md §10.178 | docs/DESIGN_GUIDE.md §11.4 */
+/** @verifies docs/BACKLOG.md#O1-115 | docs/MANUAL_PLAN.md §10.182 */
 /** The recruitment passage of the Codex: its order, its figures, its example of the moment. */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -60,6 +61,15 @@ describe('the recruitment passage', () => {
     for (const { weight } of shared.POD_RARITY_TABLE) {
       expect(html).toContain(`${Math.round((1000 * weight) / whole) / 10}%`);
     }
+  });
+
+  it.each([
+    ['en', 'No recruiting under seal'], ['fr', 'Aucun recrutement sous scellés'],
+  ] as const)('says what to do when a world is under seal (%s)', async (lang, start) => {
+    screen = await mountScreen(<RecruitGuide />, () => undefined, lang);
+    await screen.wait(0);
+    expect(screen.all('li').map((item) => plain(item.textContent))
+      .filter((item) => item.startsWith(start))).toHaveLength(1);
   });
 
   it('reads the age, the binding and the minute of grace from the rules', () => {

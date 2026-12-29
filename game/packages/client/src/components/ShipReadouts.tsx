@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-89 | docs/DESIGN_SYSTEM_APP.md §14.5 */
@@ -12,7 +13,8 @@ import { resourceName } from '../i18n/terms';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { crewLines, foodsIn, storedLine, supplyName } from '../watch/crewReserves';
-import { assessSupplies, formatDays, formatMass, massOf } from '../watch/supplyScale';
+import { assessSupplies, formatDays, formatMass, lossDaysApart, massOf } from '../watch/supplyScale';
+import { duty } from './CrewBoard';
 import {tankLabel,formatMetric} from '../i18n/displayUnits'
 import { fleetLabels } from '../i18n/fleetLabels';
 import {pressure} from './recovery'
@@ -153,6 +155,8 @@ export function LifeSupport({
   const [busy, wait] = useState(false);
   if (!ship.crewCount) return null;
   const rack=pressure(ship);
+  // The crew key beside this block counts the people aboard.
+  const counted = duty(ship) > 0 && !ship.custody;
   const saving = survivalDrainMult(ship.accessories);
   const { readings } = assessSupplies(ship.survival, ship.crewPeople, saving);
   const lines = rack ? crewLines(lang, rack.outlook, ship.survival) : [];
@@ -186,7 +190,7 @@ export function LifeSupport({
       </strong>
       {rack&&<Scope rack={rack}/>}
       <p>
-        {ship.crewCount} {ship.crewCount === 1 ? legends.crewOne : legends.crew}{' '}
+        {!counted && <>{ship.crewCount} {ship.crewCount === 1 ? legends.crewOne : legends.crew}{' '}</>}
         {PEOPLES.filter((people) => ship.crewPeople[people] > 0)
           .map((people) => `${peopleNames[lang][people]} × ${ship.crewPeople[people]}`).join(' · ')}
       </p>
@@ -202,11 +206,12 @@ export function LifeSupport({
           </li>
         ))}
       </ul>
-      {lines.map(({ tone, text }) => (
-        <p key={text} className="helm-loss" data-tone={tone}>
-          {text}{tone === 'plain' && rack?.outlook.next ? ' · ' + formatDays(rack.outlook.next.days, lang) : ''}
-        </p>
-      ))}
+      {lines.map(({ tone, text }) => {
+        const until = tone === 'plain' ? lossDaysApart(rack?.outlook.next ?? null, readings, lang) : null;
+        return <p key={text} className="helm-loss" data-tone={tone}>
+          {text}{until && ' · ' + until}
+        </p>;
+      })}
       {rack&&<p className="watch-reference">{legends.refillTarget} {ration(rack.nominal)} {days}{rack.extra>.005?' · +'+ration(rack.extra)+` ${legends.dInReserve}`:''}{armed?` ${legends.returnAt} `+ration(rack.alarm)+' '+days:''}</p>}
       <span>
         {watch && crewSize(watch) > 0

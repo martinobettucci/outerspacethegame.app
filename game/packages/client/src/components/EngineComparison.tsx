@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/DESIGN_SYSTEM_APP.md §§14.10–14.12/14.54 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §5 */
 import {
   ENGINE_TYPES,
@@ -18,15 +19,16 @@ export function engineShift(multiplier: number, lang: L): string {
   return (shift > 0 ? '+' : shift < 0 ? '−' : '') + routeValue(Math.abs(shift), lang) + (lang === 'fr' ? '\u00a0%' : '%');
 }
 
-/** One line for a flight review. Null when the craft has no engine effect. */
-export function engineEffect(category: string, engine: string | null, lang: L): string | null {
+/** One line for a flight review. Null when the craft has no engine effect.
+ * `speedApart` leaves the speed to a screen that reads it beside its speed figure. */
+export function engineEffect(category: string, engine: string | null, lang: L, speedApart = false): string | null {
   if (!engine) return null;
   const travel = engineTravel(category, engine);
   if (travel.speed === 1 && travel.burn === 1 && travel.wear === 1) return null;
   const t = engineLabels[lang];
   return [
     tankLabel(lang, engine),
-    `${t.effectSpeed} ${engineShift(travel.speed, lang)}`,
+    ...(speedApart ? [] : [`${t.effectSpeed} ${engineShift(travel.speed, lang)}`]),
     `${t.effectBurn} ${engineShift(travel.burn, lang)}`,
     `${t.effectWear} ${engineShift(travel.wear, lang)}`,
   ].join(' · ');

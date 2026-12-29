@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @verifies docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+/** @verifies docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 import { expect, test, type Page, type Locator } from '@playwright/test';
 import { openTab } from './shipTabs';
 const reduced = process.env.ATG_SMALL_VIEW === '1';
@@ -51,7 +52,10 @@ test('Winch crystals from orbit and unload a real hauler at home', async ({ page
     const review = page.getByRole('dialog', { name: 'Review course' });
     await expect(review).toBeVisible();
     if (frame === '01-approach') await expect(review).toContainText('Poison world');
-    if (frame === '10-return') await expect(review).toContainText('Arrival at ' + home);
+    if (frame === '10-return') {
+      await expect(review).toContainText(home);
+      await expect(review).toContainText('Fuel at arrival');
+    }
     await expect(button('Launch', review)).toBeEnabled();
     await shot(frame);
     await button('Launch', review).click();

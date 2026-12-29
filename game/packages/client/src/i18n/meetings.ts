@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 import { MEETING_SHIPS, MEETING_LIMIT, MIN_FLIGHT_PC, type MeetingDecision } from '@atg/shared';
@@ -35,6 +36,7 @@ const english = {
   fuelShort: 'Short of fuel for the trip.', storesShort: 'Short of supplies for the trip.',
   reviewAgain: 'The trip changed while the fleet was waiting. Review departure again before leaving.',
   needs: 'The order will wait for supplies. It can start on its own if the fleet can still arrive on time.',
+  startsAlone: 'It can start on its own if the fleet can still arrive on time.',
   blind: 'The commander loses long sight until it returns.',
   help: 'This world loses the commander’s help until the ship docks again.',
   absence: 'Commander away at a meeting. Long sight is off. Help resumes on docking.',
@@ -76,6 +78,7 @@ const french: typeof english = {
   fuelShort: 'Il manque du carburant pour le voyage.', storesShort: 'Il manque des vivres pour le voyage.',
   reviewAgain: 'Le trajet a changé pendant l’attente. Vérifiez à nouveau le départ avant de partir.',
   needs: 'L’ordre attend le ravitaillement. La flotte partira seule si elle peut encore arriver à temps.',
+  startsAlone: 'La flotte partira seule si elle peut encore arriver à temps.',
   blind: 'Le commandant perd sa vue à longue portée jusqu’au retour.',
   help: 'Ce monde perd l’aide du commandant jusqu’à son prochain amarrage.',
   absence: 'Commandant parti en rendez-vous. La vue à longue portée est coupée. L’aide reprend à l’amarrage.',

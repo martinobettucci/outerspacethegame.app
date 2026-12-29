@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
@@ -51,11 +52,14 @@
 
 ## [Non publié]
 
+- Vaisseaux, ordres et rencontres : chaque information ne s’affiche plus qu’à un endroit, la revue de route met les vivres à prévoir à côté de l’autonomie, et un monde sous scellés apparaît indisponible au recrutement avant tout appui (O1.115).
+
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 -->
 
 - Chantier : ce qu’il attend n’est plus répété sous le curseur de l’équipe (O5.43).
 - Une industrie abîmée tourne, s’entend et s’affiche à l’allure de sa vraie production ; seuls les dégâts qui la détruisent l’arrêtent (O1.59, O1.91).
 - **Descendez dans la mine.** Le bâtiment à l’air libre et, dessous, le sol ouvert en coupe : le puits, une galerie par niveau, les fronts de taille qui rétrécissent avec le gisement, ou les têtes de puits quand on tire un gaz. Chaque extraction a sa roche, ses récipients et ses précautions, et une mine à l’arrêt dit pourquoi d’un coup d’œil (O1.59).
+
 
 - Sur un téléphone tenu à l’horizontale, les commandes de caméra se replient en une barre quand un panneau est ouvert : on lit bien plus du panneau, et « + » les rouvre. Chaque bloc d’un bâtiment n’a plus qu’un « ? » (O1.114).
 - Un monde qui produit exactement ce qu’il consomme ne peut plus bloquer un chantier : un reste d’arrondi donnait une date impossible (O5.29).

@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
+/** @verifies docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 import { expect, test } from '@playwright/test';
 import { openTab } from './shipTabs';
 
@@ -32,7 +33,9 @@ test('Reassign the original pilot, visit Recruitment and return to the same ship
   await expect(nav).toBeVisible();
 
   await key('f');
-  await expect(manifest).toContainText('1/1');
+  // In Fleet the crew is read on its tile; the key opens the roster.
+  const aboard = page.getByRole('region', { name: 'Fleet telemetry' });
+  await expect(aboard).toContainText(/1 \/ 1 aboard/);
   await manifest.click();
   const ready = page.getByText('All stations staffed');
   await expect(ready).toBeVisible();
@@ -67,7 +70,8 @@ test('Reassign the original pilot, visit Recruitment and return to the same ship
   await expect(page.getByTestId('recruit-age-lock')).toHaveCount(0);
   await shot('04-recruitment');
   await button('Return to ship').click();
-  await expect(manifest).toContainText('1/1');
+  await expect(aboard).toContainText(/1 \/ 1 aboard/);
+  await expect(manifest).toBeVisible();
   await shot('05-return');
   await Promise.all([
     page.waitForEvent('load'),

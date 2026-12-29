@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
 /** @spec docs/BACKLOG.md#O1-113 | docs/DAT.md §14.195 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 */
@@ -611,7 +612,8 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     );
     const { rows } = await deps.pool.query(
       `SELECT id, name, awaiting_founders AS "awaitingFounders", climate='poison' AS orbital,
-              uncrewed_industries AS "uncrewedIndustries"
+              uncrewed_industries AS "uncrewedIndustries",
+              EXISTS (SELECT FROM sleeping_worlds w WHERE w.body_id = bodies.id) AS sealed
          FROM bodies WHERE owner_id = $1 ORDER BY awaiting_founders, (starter_primary AND starter_owner_id=$1) DESC NULLS LAST, created_at,id`,
       [player.id],
     );
@@ -621,7 +623,8 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         displayName: player.displayName,
         politics: player.politics,
       },
-      planets: rows,
+      // Only a sealed world carries the mark: its services refuse every order.
+      planets: rows.map(({ sealed, ...planet }) => ({ ...planet, ...(sealed && { sealed }) })),
       ...(bell && { radarBell: bell.incident_id }),
       localRegistry:localRegistry(deps.config),
       ...(deps.config.ATG_DEV_CLOCK ? { devClock: currentClock() } : {}),

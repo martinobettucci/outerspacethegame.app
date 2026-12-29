@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -30,7 +31,6 @@ export function GenericMineReview({ world, site, scale, pay, close }: {
   const ore = site.recipe?.startsWith('extract:') ? site.recipe.slice(8) : null;
   const seam = world.deposits.find(d => d.resource === ore);
   const left = seam ? tonnes(seam.remainingT, lang, 'stock') : words.trace;
-  const team = formatPeople(lang, site.workforce);
   const shift = world.shift;
   // Only the recipe changes. The same assignments can yield different
   // attendance if the new silicon lets a plant supply cells to the Forged.
@@ -47,7 +47,6 @@ export function GenericMineReview({ world, site, scale, pay, close }: {
   const rows = [
     [words.good, ore ? resourceName(lang, ore) : '—', words.all(BASIC_RESOURCES.length)],
     [words.perDay, tonnes(site.effBatchesPerDay ?? 0, lang), tonnes(Math.round(total * 100) / 100, lang)],
-    [words.crew, team, team],
     [words.present, present(now), present(next)],
     [words.left, left, seam ? words.free(left) : left],
   ] as const;
@@ -60,7 +59,7 @@ export function GenericMineReview({ world, site, scale, pay, close }: {
         <ReviewBlock title={words.compare} wide part="mine-change">
           <p className="unlock-final"><strong>{words.permanent}</strong></p>
           <p>{minePurpose(lang)}</p>
-          <p className="mine-crew">{words.rule(formatPeople(lang, levelThreeMineCrew(world.population)))}</p>
+          <p className="mine-crew">{words.best(formatPeople(lang, levelThreeMineCrew(world.population)))}</p>
           {preview?.limiting === 'no_team' &&
             <p className="mine-refusal">{teamAdvice(lang, site.workforce, freePosts(world))}</p>}
           <table className="level-table">

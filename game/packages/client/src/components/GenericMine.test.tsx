@@ -7,6 +7,7 @@
 /** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @verifies docs/BACKLOG.md#O5-34 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/DESIGN_GUIDE.md §§3.3, 6.0 */
+/** @verifies docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   BASIC_RESOURCES, BUILDINGS, GENERIC_MINE, constructionPace, emptyResidents, gatherFlows, refusals, resourceName, settleShift,
@@ -95,11 +96,12 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
       const planet = world('extract:ore', 100, 300, 48, workers, pupils);
       await open(planet, lang);
       const change = text('[data-part="mine-change"]');
+      // The review keeps the figure. The panel behind it says the rule.
       expect(text('.mine-crew')).toContain(formatPeople(lang, 175));
-      expect(text('.mine-crew')).toContain(String(GENERIC_MINE.level));
-      expect(screen!.all('[data-part="mine-change"] tbody tr')[3]!.textContent).toContain(formatPeople(lang, workers - pupils));
-      expect(text('.mine-crew')).toMatch(lang === 'fr' ? /équipe/iu : /crew/iu);
-      expect(text('.mine-crew')).toMatch(lang === 'fr' ? /sans|personne/iu : /without|nobody/iu);
+      expect(change).not.toContain(mineWords[lang].rule(formatPeople(lang, 175)));
+      const listed = screen!.all('[data-part="mine-change"] tbody tr');
+      expect(listed).toHaveLength(4);
+      expect(listed[2]!.textContent).toContain(formatPeople(lang, workers - pupils));
       const none = workers === pupils;
       if (none) expect(change).toContain(noTeam[lang].stop);
       if (pupils === 175) expect(change).toContain(noTeam[lang].away);
@@ -131,8 +133,8 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     await open(planet, lang);
     const rows = screen!.all('[data-part="mine-change"] tbody tr');
     const people = (row: number) => Array.from(rows[row]!.children).slice(1).map(cell => cell.textContent);
-    expect(people(2)).toEqual([formatPeople(lang, 175), formatPeople(lang, 175)]);
-    expect(people(3)).toEqual([formatPeople(lang, 0), formatPeople(lang, 175)]);
+    expect(text('.mine-crew')).toContain(formatPeople(lang, 175));
+    expect(people(2)).toEqual([formatPeople(lang, 0), formatPeople(lang, 175)]);
     expect(rows[1]!.children[2]!.textContent).toMatch(/^24\sT$/u);
     expect(screen!.orders()).toHaveLength(0);
   });

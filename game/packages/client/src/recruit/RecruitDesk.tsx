@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.195 | docs/MANUAL_PLAN.md §10.178 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
@@ -39,7 +40,9 @@ export function RecruitDesk() {
 
   const worlds = (me?.planets ?? []).filter((planet) => !planet.awaitingFounders);
   const [picked, setPicked] = useState(asked?.bodyId ?? '');
-  const worldId = worlds.some((planet) => planet.id === picked) ? picked : worlds[0]?.id;
+  // A sealed world recruits nobody: it is listed with its reason and never chosen.
+  const hiring = worlds.filter((planet) => !planet.sealed);
+  const worldId = hiring.some((planet) => planet.id === picked) ? picked : hiring[0]?.id;
   const { world, refresh } = useWorkplace(worldId);
   const store: PodStore | null = !me ? null : !worldId ? {}
     : world ? Object.fromEntries(Object.entries(world.stock).map(([good, held]) => [good, held.amount])) : null;
@@ -102,7 +105,8 @@ export function RecruitDesk() {
           <label className="ops-field pod-world">
             <span>{t.market.recruitWorld}</span>
             <select value={worldId ?? ''} onChange={(event) => { setPicked(event.target.value); turnPage(); }}>
-              {worlds.map((planet) => <option key={planet.id} value={planet.id}>{planet.name}</option>)}
+              {worlds.map((planet) => <option key={planet.id} value={planet.id} disabled={planet.sealed}>
+                {planet.sealed ? `${planet.name} · ${t.market.recruitSealed}` : planet.name}</option>)}
             </select>
           </label>
           {asked?.returnShipId && <button type="button" className="ops-button"
@@ -136,7 +140,7 @@ export function RecruitDesk() {
                     : recruit ? t.market.recruitOpened : null}
                 </p>
                 <FirstMineNotice key={openings} id="pod-first-mine" world={world} oreT={oreT} />
-                <PodKey lang={lang} list={list} good={chosen} heldT={held} hasWorld={!!worldId}
+                <PodKey lang={lang} list={list} good={chosen} heldT={held} hasWorld={!!worldId} sealed={!worldId && worlds.length > 0}
                   busy={busy} describedBy={oreT > 0 ? 'pod-first-mine' : undefined} onOpen={open} />
                 <PodsLeft left={list.day.left} cap={list.day.cap} />
               </div>
@@ -146,7 +150,8 @@ export function RecruitDesk() {
         )}
       </div>
 
-      <RosterPanel lang={lang} roster={roster} />
+      {/* The card above already reads the effects of the character it shows. */}
+      <RosterPanel lang={lang} roster={roster} revealed={ready ? recruit?.id : undefined} />
     </section>
   );
 }

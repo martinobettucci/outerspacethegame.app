@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -149,15 +150,19 @@ export function WorksAccount({ works: w, lang, crewBeside }: {
 }
 
 /** A work that has no countdown: it waits, or its world stands still. */
-export function StillWorks({ works: w, label, lang }: { works: WorkReading; label: string; lang: Language }) {
+export function StillWorks({ works: w, label, lang, bare }: {
+  works: WorkReading; label: string; lang: Language;
+  /** The account under this head already says the state. */
+  bare?: boolean;
+}) {
   const words = accountLabels[lang], face = faceOf(w), Icon = ICONS[face];
   return (
     <span className="works-still" data-state={face}>
       <Icon size={15} aria-hidden />
       <span>
         <span className="works-still__label">{label}</span>
-        <strong>{face === 'suspended' ? crewWords[lang].suspended
-          : face === 'waiting' ? waitLabel(w, lang) : words.held}</strong>
+        {!bare && <strong>{face === 'suspended' ? crewWords[lang].suspended
+          : face === 'waiting' ? waitLabel(w, lang) : words.held}</strong>}
         <small>{words.built(workPercent(w.doneMs / w.totalMs, lang))}</small>
       </span>
     </span>

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @verifies docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
+/** @verifies docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 import { expect, test, type Locator } from '@playwright/test';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
@@ -61,7 +62,8 @@ test('Track guest escales before and after the full redeployment interval', asyn
       await expect(telemetry.locator('header')).toContainText(code);
       codes.push(code);
       await expect(telemetry).toContainText('Velix');
-      await expect(button(/Crew manifest/, telemetry)).toContainText('1/1');
+      await expect(button(/Crew manifest/, telemetry)).toBeVisible();
+      await expect(telemetry).toContainText(/1 \/ 1 aboard/);
       const stay = telemetry.locator('.port-watch');
       const stored = (await current.innerText()).toLowerCase().includes('warehoused');
       await shot('01-berth-' + i);
