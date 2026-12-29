@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
@@ -23,7 +24,7 @@ import { ledgerLabels } from '../i18n/ledgerLabels';
 import { resourceName, type Language } from '../i18n/terms';
 import { paceOf } from '../unlock/worksForecast';
 import { goodsList } from '../unlock/WorksPrice';
-import { HelpMark } from '../codex/help';
+import { InnerHelpMark } from '../codex/help';
 import { ResourceIcon } from './InventoryVisuals';
 import '../styles/works-account.css';
 
@@ -98,7 +99,7 @@ export function WorksAccount({ works: w, lang, crewBeside }: {
   const spoken = face === 'waiting' ? toStartLabel(w, lang, () => '') : state;
   return (
     <section className="works-account" aria-label={words.plate} data-state={face} data-testid="works-account">
-      <div className="ls-help-row"><h4>{words.plate}</h4><HelpMark topic="works" /></div>
+      <div className="ls-help-row"><h4>{words.plate}</h4><InnerHelpMark topic="works" /></div>
       <p className="works-account__state">
         <Icon size={15} aria-hidden />
         <span>

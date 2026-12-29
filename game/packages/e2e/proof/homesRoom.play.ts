@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with homesRoom.sql, at
@@ -11,6 +12,7 @@ import { plantFilm } from './plantFilm';
 import { tabTo } from './tabTo';
 import { LANGUAGES, VIEWS } from './views';
 import { wheelTo } from './wheelTo';
+import { cameraKeys } from './cameraKeys';
 
 const expect = assertion.configure({ timeout: 20_000 });
 /** On the scale of the dial, from its centre, at 0.42 of its width. */
@@ -57,7 +59,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         if (!await panel.isVisible()) await press(button(room, say('Show the panel', 'Afficher le panneau')));
         await expect(panel).toBeVisible();
       };
-      const move = async (name: string) => { await press(button(camera, name)); await page.waitForTimeout(700); };
+      const move = async (name: string) => { await cameraKeys(camera, press); await press(button(camera, name)); await page.waitForTimeout(700); };
       const right = say('Slide right', 'Aller à droite'), left = say('Slide left', 'Aller à gauche');
       const first = () => move(say('First view', 'Première vue'));
       const along = camera.locator('.surface-bearing > span').last();

@@ -2018,7 +2018,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
 - **Way in (O1.59).** A standing depot, warehouse, water plant, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
-- **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them.
+- **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
 - **Camera.** It faces the room, 34° wide, almost level. It slides along the room and comes closer. Closer, it also rises to the roof and comes back to the floor. It never turns. The first view is set on a person: at the back of the lane somebody measures at least 62 px, and a ninth of the height of the picture when the width allows five of them. The end of the zoom shows the whole height.
 - **Signs.** 24 px high, mono 11 px, with a 44 px reach. A sign stands above its object, never on it. When two signs meet, the further one steps aside, or moves up when that is not enough. Berths carry their number and size, bays and articles their count over their capacity, control desks an icon. A place repeated along the room keeps one sign, on the copy nearest to the middle of the picture. An article and a vehicle have no permanent sign: aiming at one shows its name, and amber corners around every place that it fills.
@@ -4005,3 +4005,44 @@ The introduction paragraph of the screen goes away: the board says it.
 - *Small screens.* The card or the drawing passes under the key, and the tiles narrow, down to 390 px; every target keeps 44 px.
 
 The desk lives in `client/src/recruit/`; `shared/src/podBoard.ts` holds the order, the default good and what is missing.
+
+### 14.202 · Room to read a panel on a phone (O1.114)
+
+> @spec docs/BACKLOG.md#O1-114 | docs/MANUAL_PLAN.md §10.180
+
+**Low screen.** One rule, `LOW_SCREEN` in `hooks/useLowScreen.ts`: under 640 px
+of height. A desk of 1440 × 900 or 1152 × 720 is not concerned.
+
+**The console folds.** On a low screen, while a panel shares its column, a
+camera console is one bar of 44 px: its name, the magnification and « + », made
+like a line of a panel block (§14.196). One piece does it, `FoldingConsole`, for
+the colony, the rooms (while their panel is unfolded) and the chart (under a
+hull panel). The panel takes the freed height at once, without animation.
+
+**Opened by hand** it stays open until the panel closes; another panel folds it
+again. Nothing is stored. Open, the same line shows « − » and folds it: on the
+colony and in a room it stands in the place of the console's title; on the
+chart it is a single key of 44 px beside the camera keys, so that the hull
+panel keeps its whole height.
+
+**Untouched.** Gestures on the picture and the keyboard keys of the camera work
+folded or not. A console over a picture in error never folds. The panel of a
+body or a signal, on the right of the chart, lies over the contact index and not
+over the camera keys: nothing folds for it.
+
+**Focus** is never lost: a key that folds away gives it to the bar; a bar that
+leaves gives it to the first key.
+
+**One « ? » per block.** A panel block has one help mark, on its open line, for
+the part that explains the most: services for a service crew (what a telescope
+sees, for a telescope), foods for a farm's production, the change of recipe or
+the goods of works, accessories for gear fabrication. Where a second part is
+needed, the part opened ends with a « See also » link to it. A title inside a
+block has no mark.
+
+**Readings stay whole.** In the service reading neither a name nor a value is
+cut. A value too long to stand beside its name, as the game and real pair of a
+compressed clock, takes its place under it, on the right.
+
+**Guards.** `buildingPanel.test.tsx` (one mark per block over the whole
+catalogue), `FoldingConsole.test.tsx`, `codex/help.test.tsx` (the links).

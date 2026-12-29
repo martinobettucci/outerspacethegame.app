@@ -745,7 +745,10 @@ In both languages the Buildings chapter explains how to change what a running bu
 
 | `?` beside | Part |
 |---|---|
-| Production, Service crew | Efficiency and employment: crew and output |
+| Production; Service crew of a building without a service | Efficiency and employment: crew and output |
+| Service crew of a service | Efficiency: services and their crew |
+| Production of a farm | Buildings: the foods of a farm |
+| Works | Buildings: goods of the works |
 | Retool, recipe list for a change, the stop line, yard engine tooling | Buildings: change what a building makes |
 | Plan press | Buildings: building plans |
 | Keel form | Flight: new hull |
@@ -765,6 +768,12 @@ In both languages the Buildings chapter explains how to change what a running bu
 | Census, Recruitment, Warehouse, Proposals, Auctions, Claims, Pool shares, Announcements | Market: part of the same name |
 | Hospitality tab, hospitality form of a world, hospitality offers of a ship | Market: hospitality |
 | Automatic orders of a ship, at the port or at the helm | Market: automatic orders |
+
+A block of a building panel has one `?`, for the part that explains the most.
+Where that part needs a second one, it ends with a link to it, « See also »:
+services to staff and output, telescope to services, foods of a farm to staff and
+output, change of production to goods of the works, accessories to building plans.
+No title inside a block has a `?`.
 
 No `?` stands inside a native dialog, beside a pure reading such as the storage curve, or beside the first recipe choice of a new building. The rail button stays the way in there.
 
@@ -979,7 +988,7 @@ No new passage. The Codex names the five sources of a field and describes no col
 
 ## 10.107 — Services and their crew (O5.23)
 
-- Efficiency chapter, passage "Services and their crew" / « Les services et leur équipe », opened by the `?` of the reading in a building panel, both languages. Say that a building without a recipe gives its full service with the recommended crew, that more workers add nothing, that it slows down along the curve below that, and that buildings of one kind count their crews together on a world.
+- Efficiency chapter, passage "Services and their crew" / « Les services et leur équipe », opened by the `?` of the service crew block in a building panel, both languages. Say that a building without a recipe gives its full service with the recommended crew, that more workers add nothing, that it slows down along the curve below that, and that buildings of one kind count their crews together on a world.
 - Say what the panel shows: the service, the crew at work out of the crew needed, then the figures that change.
 - Say that when Forged of the building are on standby, the reading says how many and what they lack, fuel cells or water.
 - Say that a hull landing at a port short of crew waits before freight and people move, where the opening is shown, that an automatic order waits by itself, that the quay always opens, so a delivery of food always gets through, and that an open quay stays open until the ship leaves.
@@ -1089,7 +1098,7 @@ Spec: `DESIGN_SYSTEM_APP.md` §14.148. Flight chapter, both languages, a heading
 
 ## 10.127 — The goods of the works (O5.28)
 
-Buildings chapter, both languages, a heading « Goods of the works » / « Matières des travaux », opened by the help mark of the plate in the panel of a building. Nothing is paid at the start and the goods go at the pace of the works. The works can be ordered on an empty store: they wait, then begin once the first hour of goods is there, at the pace without workers: a crew does not raise that amount, except by a little when production almost covers the works (O5.42). How to read the total, the pace, what is available and the amber line. The people come first. A missing good stops the works, which start again by themselves, oldest first. Where the state, the expected end and the report are. What abandoning gives back, and what becomes of the plot or of the level. Figures read from `WORK_START_HOURS`, `WORK_KEPT_DAYS`, `ABANDON_RETURN` and `DEMOLISH_HOURS`. The passage on instalments speaks of hulls and equipment only. No good is named that the captain has not met.
+Buildings chapter, both languages, a heading « Goods of the works » / « Matières des travaux », opened by the `?` of the works block in the panel of a building, and from the part on changing production. Nothing is paid at the start and the goods go at the pace of the works. The works can be ordered on an empty store: they wait, then begin once the first hour of goods is there, at the pace without workers: a crew does not raise that amount, except by a little when production almost covers the works (O5.42). How to read the total, the pace, what is available and the amber line. The people come first. A missing good stops the works, which start again by themselves, oldest first. Where the state, the expected end and the report are. What abandoning gives back, and what becomes of the plot or of the level. Figures read from `WORK_START_HOURS`, `WORK_KEPT_DAYS`, `ABANDON_RETURN` and `DEMOLISH_HOURS`. The passage on instalments speaks of hulls and equipment only. No good is named that the captain has not met.
 
 ## 10.128 — Three foods, and the lines of a farm (O5.27)
 
@@ -1097,7 +1106,7 @@ Spec: `DESIGN_SYSTEM_APP.md` §14.150. Both languages, every figure read from `@
 
 - **Population chapter, « Who eats what ».** Humans and Vess eat the three foods, but a food is not worth the same for both. The table of the values, read from `FOOD_VALUE`. A real meal is what a tonne of the best food of a people gives; at 75 % a tonne lasts three quarters of the time. The order at the table: its best food first, then staple rations, shared by what each people still lacks, then what the other people leaves. Reserves are counted in days of real meals, all foods together. The Forged do not eat.
 - **Building chapter, under the farm, « The foods of a farm ».** One food by level, side by side. The foods at work share the batches in equal parts and each uses its own resources. A food without its resource stands still, the others take its share, and it resumes by itself. A new line starts at once and costs nothing; a timed change stops that line only (§10.138). Any line can be stopped and started.
-- The question mark of the panel opens the second passage, that of the cards of the peoples the first.
+- The `?` of the production block of a farm opens the second passage, that of the cards of the peoples the first.
 - Say the system, not a plan: no advice on the food to choose, and no word on where a resource is found.
 
 ## 10.129 — One probe pad per planet (O5.25)
@@ -1567,3 +1576,11 @@ The example compares the dearest and the cheapest basic material, so it names no
 good the player has not met; when the prices cannot be read, the rule stands
 without a figure. The formula and its three settings close the passage, folded,
 and the exact table of the chapter repeats none of them.
+
+## 10.180 — Room to read a panel on a phone (O1.114)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.202. Buildings chapter, in the passage that
+says where the camera controls stand, both languages: on a low screen, such as a
+phone held sideways, they fold into a bar with the magnification while a panel is
+open, inside a building and on the chart too; « + » brings them back until the
+panel closes, « − » folds them; the finger and the keyboard still move the view.

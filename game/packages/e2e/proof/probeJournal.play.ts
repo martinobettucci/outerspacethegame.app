@@ -1,7 +1,9 @@
+/** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 /** @verifies docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 import { devices, expect, test, type Locator } from '@playwright/test';
 import { JOURNAL_OPACITY } from '@atg/shared';
+import { cameraKeys } from './cameraKeys';
 
 // A fresh flyingRadar.sql sky per view. Cover lasts 36 seconds at ×2400.
 // All the contact, the flight and both openings happen at the bridge.
@@ -65,6 +67,7 @@ test('the last reading survives a passage but cannot be chosen', async ({ page }
   await expect(page.locator('.galaxy-label', { hasText: world })).toBeInViewport({ timeout: 18_000 });
   await image('02-live');
   // Keep the entire stretch behind us in view all the way to arrival.
+  await cameraKeys(page, press);
   for (let i = 0; i < 4; i++) await press(button(fr ? 'Dézoomer' : 'Zoom out'));
   await expect(worldOption).toHaveCount(0, { timeout: 70_000 });
   await expect(page.locator('.galaxy-label', { hasText: world })).toHaveCount(0);

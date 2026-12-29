@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
@@ -109,9 +110,9 @@ for (const [name, lang, use] of [
       expect(await page.locator('body').evaluate(collectClipping)).toEqual([]);
       await shot('2-port-empty');
 
-      // The rule, from the mark of the reading.
+      // The rule, from the mark of the block.
       const title = say('Services and their crew', 'Les services et leur équipe');
-      await press(button(say('Codex: ', 'Codex : ') + title, reading));
+      await press(button(say('Codex: ', 'Codex : ') + title, shift));
       const book = page.getByRole('dialog', { name: 'Codex', exact: true });
       await expect(book.getByRole('article').getByRole('heading', { name: title, exact: true })).toBeInViewport();
       await shot('3-codex');

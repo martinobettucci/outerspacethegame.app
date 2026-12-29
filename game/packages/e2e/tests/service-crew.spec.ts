@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
@@ -65,7 +66,8 @@ test('a service without its crew slows down, never stops, and comes back', async
   await expect(reading).toHaveAttribute('data-short', 'true');
   await reading.scrollIntoViewIfNeeded();
   await shot(page, 'service-01-telescope');
-  await visit(page, helpMark(reading, 'Services and their crew'), 'Services and their crew');
+  // The one mark of the block: a telescope opens the part about its sight.
+  await visit(page, helpMark(blockOf(board.panel, 'shift'), 'What a telescope sees'), 'What a telescope sees');
   await staff('target');
   // Everyone is back. A team that has just changed keeps a few thousandths to win for a day.
   await expect(reading).toHaveAttribute('data-short', 'false');

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
@@ -216,6 +217,7 @@ import { createChart, type ChartActions } from './three/orrery';
 import { type ChartLabel, chartZoom } from './three/chartLayout';
 import type { PlanView } from './three/orbit';
 import { BearingControls } from '../components/BearingControls';
+import { FoldingConsole } from '../components/FoldingConsole';
 import { X, Crosshair, Home, Scan } from 'lucide-react';
 import { hasRuins } from './settlement';
 import { settlementLabels } from '../i18n/settlementLabels';
@@ -1155,28 +1157,33 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         <span>{pose && routeValue(pose.x, lang, 1)} · {pose && routeValue(pose.z, lang, 1)} pc</span>
         <small>{legends.dragToPanRightDrag}</small>
       </div>
-      <div className="galaxy-zoom" role="group" aria-label={legends.galaxyZoom}>
-        <button
-          type="button"
-          className="galaxy-zoom__btn"
-          aria-label={legends.zoomOut}
-          onClick={() => applyZoom(zoomLevel * 0.8)}
-        >
-          −
-        </button>
-        <Analog kind="rotary" min={ZOOM_MIN} max={ZOOM_MAX} step={0.01}
-          value={zoomLevel} onValue={applyZoom} name={lang==='fr'?'Niveau de zoom':'Zoom level'} formatted={localZoom(zoomLevel)}/>
-        <span className="hw-zoom-value">{localZoom(zoomLevel)}</span>
-        <button
-          type="button"
-          className="galaxy-zoom__btn"
-          aria-label={legends.zoomIn}
-          onClick={() => applyZoom(zoomLevel * 1.25)}
-        >
-          +
-        </button>
-      </div>
-      <BearingControls name="Galaxy" turn={key=>sceneRef.current?.key(key)}/>
+      {/* The hull panel shares the left column: on a low screen the console folds.
+          A world or signal panel stands on the right, over the contact index. */}
+      <FoldingConsole className="galaxy-console" title={legends.galaxyCamera} magnification={localZoom(zoomLevel)}
+        panel={selectedShip && !targeting ? selectedShip.id : null}>
+        <div className="galaxy-zoom" role="group" aria-label={legends.galaxyZoom}>
+          <button
+            type="button"
+            className="galaxy-zoom__btn"
+            aria-label={legends.zoomOut}
+            onClick={() => applyZoom(zoomLevel * 0.8)}
+          >
+            −
+          </button>
+          <Analog kind="rotary" min={ZOOM_MIN} max={ZOOM_MAX} step={0.01}
+            value={zoomLevel} onValue={applyZoom} name={lang==='fr'?'Niveau de zoom':'Zoom level'} formatted={localZoom(zoomLevel)}/>
+          <span className="hw-zoom-value">{localZoom(zoomLevel)}</span>
+          <button
+            type="button"
+            className="galaxy-zoom__btn"
+            aria-label={legends.zoomIn}
+            onClick={() => applyZoom(zoomLevel * 1.25)}
+          >
+            +
+          </button>
+        </div>
+        <BearingControls name="Galaxy" turn={key=>sceneRef.current?.key(key)}/>
+      </FoldingConsole>
       {course&&subject&&<CourseReview lang={lang} fleet={ships} ship={subject} target={course} bodies={bodies}
         fields={junkFields} codes={codes} surveyLive={!error}
         wrecks={derelicts} sight={courseView}

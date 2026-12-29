@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
@@ -219,6 +220,16 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
   await expect(gauge).toBeFocused();
   await expect(gauge).toBeInViewport();
   await b.shot('07-storage');
+  // Under the panel of a phone the room's camera keys are one bar, which one press opens.
+  const bar = camera.locator('.console-line');
+  if (await page.evaluate(() => innerHeight < 640)) {
+    await expect(bar).toHaveAttribute('aria-expanded', 'false');
+    await expect(camera.getByRole('button')).toHaveCount(1);
+    await b.press(bar);
+    await expect(b.button(t('First view', 'Première vue'), camera)).toBeVisible();
+    await b.press(bar);
+    await expect(camera.getByRole('button')).toHaveCount(1);
+  } else await expect(bar).toBeHidden();
   await fold();
   await firstView();
   await sign(t(/^Duty board/, /^Tableau de service/));

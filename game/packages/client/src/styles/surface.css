@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
@@ -688,9 +689,12 @@
   display:grid;gap:6px;min-width:0;color:#bcdae7;font:12px/1.4 var(--font-mono)
 }
 .service-reading strong{color:var(--light-blue);font-weight:600}
-.service-reading dl{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:4px 12px;margin:0}
-.service-reading dt{min-width:0;overflow-wrap:break-word}
-.service-reading dd{margin:0;white-space:pre-line;text-align:right;color:#e5f4f7;font-variant-numeric:tabular-nums}
+/* A name is never cut, nor is a value: a value too long to stand beside its
+   name takes its place under it, on the right. */
+.service-reading dl{display:flow-root;margin:0}
+.service-reading dt{float:left;clear:left;margin-right:12px;white-space:nowrap}
+.service-reading dd{margin:0 0 4px;white-space:pre;text-align:right;color:#e5f4f7;font-variant-numeric:tabular-nums}
+.service-reading dd:last-of-type{margin-bottom:0}
 .service-reading>small{font-size:11px;line-height:1.45;color:#a9c8d6}
 .service-reading[data-short=true] strong,.service-reading [data-low=true]{
   color:var(--light-warm);text-shadow:var(--phosphor-amber)

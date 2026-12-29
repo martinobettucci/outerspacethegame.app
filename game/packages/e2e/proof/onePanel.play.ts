@@ -1,9 +1,12 @@
+/** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174
  * Normal speed, one new onePanel.sql seed for each visit. A captain opens the
  * panel of seven buildings at work, then places an eighth and opens its site.
  * Each time the same lines stand in the same order, only what the building
- * makes is open, and every other line opens by the mouse, the keyboard or the finger. */
+ * makes is open, and every other line opens by the mouse, the keyboard or the finger.
+ * On the phone held sideways the camera keys stand folded into one bar under
+ * each panel, and the finger opens and folds them. */
 import { devices, expect as assertion, test, type Locator, type Page } from '@playwright/test';
 import { term } from '@atg/shared';
 import { PANEL_BLOCKS, panelWords, type PanelBlockId } from '../../client/src/i18n/panelBlocks';
@@ -97,6 +100,36 @@ for (const [view, use] of [...VIEWS, ['upright', upright]] as const) {
           await expect(panel).toHaveCount(0);
         };
 
+        /** Under a panel, the camera keys of a phone held sideways are one bar.
+         * The first panel opens it with the finger, zooms from the keyboard
+         * while it is folded, and every later panel finds it folded again. */
+        const cameraBar = async (first: boolean) => {
+          const optics = page.locator('.surface-console:not(.room-console)');
+          const bar = optics.locator('.console-line');
+          if (view !== 'phone') {
+            await expect(bar).toBeHidden();
+            return;
+          }
+          await expect(bar).toHaveAttribute('aria-expanded', 'false');
+          await expect(optics.getByRole('button')).toHaveCount(1);
+          if (!first) return;
+          const zoom = bar.locator('.console-line__figure'), rest = await zoom.innerText();
+          await tabTo(page.getByTestId('planet-canvas').locator('canvas'));
+          await page.keyboard.press('+');
+          await expect(zoom).not.toHaveText(rest);
+          await page.keyboard.press('-');
+          const height = async () => (await panel.boundingBox())!.height;
+          const room = await height();
+          await press(bar);
+          await expect(bar).toHaveAttribute('aria-expanded', 'true');
+          await expect(optics.locator('.surface-zoom button').first()).toBeVisible();
+          expect(await height()).toBeLessThan(room - 100);
+          await picture('0-camera-open');
+          await press(bar);
+          await expect(bar).toHaveAttribute('aria-expanded', 'false');
+          expect(await height()).toBeCloseTo(room, 0);
+        };
+
         /** The order, the default and the size of the lines, at the first look. */
         const firstLook = async (wanted: readonly PanelBlockId[]) => {
           const read = await lines(panel), ids = read.map(({ id }) => id as PanelBlockId);
@@ -113,6 +146,7 @@ for (const [view, use] of [...VIEWS, ['upright', upright]] as const) {
         for (const [plot, [key, wanted]] of SITES.entries()) {
           await open(plot);
           await expect(panel.locator('.cmd-building-title')).toContainText(term(lang, key), { ignoreCase: true });
+          await cameraBar(plot === 0);
           const read = await firstLook(wanted);
           expect(read.filter((line) => line.open).map((line) => line.id)).toEqual([wanted[0]]);
           await picture(`${plot + 1}-${key}`);

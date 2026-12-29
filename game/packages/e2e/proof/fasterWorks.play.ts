@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -12,7 +13,7 @@ import { aboard, button } from './channelSteps';
 import { studio } from './studio';
 import { LANGUAGES, VIEWS, wheelIn, type Lang } from './views';
 import { wheelTo } from './wheelTo';
-import { openBlock } from '../tests/panelBlocks';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 const expect = check.configure({ timeout: 25_000 });
 type Press = (target: Locator) => Promise<void>;
@@ -192,7 +193,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await press(rows.locator('[data-work-site]'));
       await expect(account.locator('li strong')).toHaveText(paid);
       await expect(panel.locator('.site-stage strong')).toHaveText(stage);
-      await press(account.locator('[data-help="works"]'));
+      await press(blockOf(panel, 'works').locator('[data-help="works"]'));
       const guide = page.locator('[data-part="construction-guide"]');
       await expect(guide).toContainText(resume);
       await expect(guide.getByText(/^pr[eé]fabrication II$/i)).toHaveCount(1);

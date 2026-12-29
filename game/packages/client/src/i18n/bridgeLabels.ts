@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
@@ -45,6 +46,7 @@ const en = {
   sectorChart: 'Sector chart',
   dragToPanRightDrag: 'Drag to pan · Right drag to orbit',
   galaxyZoom: 'Galaxy zoom',
+  galaxyCamera: 'Galaxy camera',
   zoomOut: 'Zoom out',
   zoomIn: 'Zoom in',
   cancelCourseEsc: 'Cancel course · Esc',
@@ -150,6 +152,7 @@ const fr: typeof en = {
   sectorChart: 'Carte du secteur',
   dragToPanRightDrag: 'Glisser pour déplacer · Bouton droit pour pivoter',
   galaxyZoom: 'Zoom galactique',
+  galaxyCamera: 'Caméra de la galaxie',
   zoomOut: 'Dézoomer',
   zoomIn: 'Zoomer',
   cancelCourseEsc: 'Annuler la route · Échap',

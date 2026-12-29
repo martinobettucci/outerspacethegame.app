@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
@@ -11,7 +12,7 @@
 import { Pause, Play, Plus, Repeat2 } from 'lucide-react';
 import { farmLineLimit, FOODS, RECIPES } from '@atg/shared';
 import type { FarmLineReading, PlanetBuilding } from '../api';
-import { HelpMark } from '../codex/help';
+import { InnerHelpMark } from '../codex/help';
 import { weight } from '../i18n/displayUnits';
 import { noTeam } from '../i18n/noTeam';
 import { mealWords } from '../i18n/mealWords';
@@ -58,7 +59,7 @@ export function FarmLines({ building, levelCap, lang, orders, timedAbove, known 
     <section className="farm-lines" aria-label={words.title} data-testid="farm-lines">
       <div className="ls-help-row">
         <strong>{words.title} <span>{words.room(String(lines.length), String(limit))}</span></strong>
-        <HelpMark topic="farm" />
+        <InnerHelpMark topic="farm" />
       </div>
       {limit > 1 && <p className="ls-section-subtitle">{words.rule}</p>}
       <ol>

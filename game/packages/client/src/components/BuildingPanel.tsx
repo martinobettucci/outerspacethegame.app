@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
@@ -48,8 +49,7 @@
  * §14.196. Each block has its file in `panel/`. */
 import { useEffect, useRef, useState } from 'react';
 import { Orbit } from 'lucide-react';
-import { ARTIFICIAL_LAND, BUILDINGS, GENERIC_MINE, recipeEngine, runsAlone } from '@atg/shared';
-import { HelpMark } from '../codex/help';
+import { ARTIFICIAL_LAND, BUILDINGS, GENERIC_MINE, isService, recipeEngine, runsAlone } from '@atg/shared';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { textFor, useLanguage } from '../i18n/language';
 import type { PanelBlockId } from '../i18n/panelBlocks';
@@ -145,15 +145,13 @@ export function BuildingPanel(props: PanelProps) {
             farmOrders={props.farmOrders} onApply={onApply} />}
         {!isIndustry && !runsAlone(key) && active &&
           <ServiceShift current={building.workforce} optimal={building.workforceOptimal} rule={serviceRule(key)} pooled={shared}
+            help={key === 'telescope' ? 'telescope' : isService(key) ? 'service' : 'shift'}
             assigned={assigned} adults={adults} value={workforce} edit={setWorkforce} commit={() => onApply({ workforce })}
             warning={service ? service.rate < 1 && building.workforce < service.needed : building.limiting === 'understaffed'}
             reading={<>
               <ServiceReading building={building} world={world} />
-              {key === 'telescope' && <div className="ls-help-row">
-                {props.openChart ? <button className="ls-button" type="button" onClick={props.openChart}>
-                  <Orbit size={14} aria-hidden /> {legends.openOrbitalChart}</button> : <span />}
-                <HelpMark topic="telescope" />
-              </div>}
+              {key === 'telescope' && props.openChart && <button className="ls-button" type="button" onClick={props.openChart}>
+                <Orbit size={14} aria-hidden /> {legends.openOrbitalChart}</button>}
             </>} />}
         {generator && <GeneratorPanel site={generator} lang={lang} onRun={active ? (pct) => onApply({ runPct: pct }) : undefined} />}
 

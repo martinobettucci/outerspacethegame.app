@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
@@ -16,6 +17,7 @@ import { skyTracks } from './earGauge';
 import { studio } from './studio';
 import { wheelTo } from './wheelTo';
 import { blockOf } from '../tests/panelBlocks';
+import { cameraKeys } from './cameraKeys';
 
 const great = process.env.ATG_PROOF_ROOMS === '1', captain = great ? 'exchange-428@atg.local' : 'exchange-176@atg.local', level = great ? 3 : 1;
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
@@ -80,6 +82,7 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
     await page.keyboard.press('Enter');
   };
   const slideTo = async (sign: Locator) => {
+    await cameraKeys(page.locator('.room-console'));
     for (let i = 0; i < 12 && (await sign.getAttribute('data-shown')) !== 'true'; i++) {
       const right = await sign.evaluate((n) => parseFloat(n.style.left) > n.parentElement!.clientWidth / 2);
       await page.locator('.room-console').getByRole('button', { name: right ? w.right : w.left, exact: true }).click();
@@ -158,6 +161,7 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('+');
   } else {
+    await cameraKeys(camera, press);
     for (const name of [w.right, w.right, w.closer]) await press(camera.getByRole('button', { name, exact: true }));
   }
   await expect(place).not.toHaveText(start!);
@@ -279,7 +283,10 @@ test('Hear both rooms, from the colony and back', async ({}, info) => {
       await expect(page.getByRole('region', { name, exact: true }).locator('.room-sign').first()).toBeAttached({ timeout: 30_000 });
       await button(w.fold).click();
     };
-    const camera = (name: string) => page.locator('.room-console').getByRole('button', { name, exact: true }).click();
+    const camera = async (name: string) => {
+      await cameraKeys(page.locator('.room-console'));
+      await page.locator('.room-console').getByRole('button', { name, exact: true }).click();
+    };
     const ambience = () => page.evaluate(() => (window.__atgAudio!.snapshot() as { ambience: string[] }).ambience);
 
     await enter(w.store, w.inStore);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -11,7 +12,7 @@ import {
   probeStartsPerDay, quayWaitHours, telescopeRangePc, type AgeMovements,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
-import { HelpMark } from '../codex/help';
+import { InnerHelpMark } from '../codex/help';
 import { durationPair, useTimeBasis } from '../hooks/durations';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { formatMetric, formatPeople } from '../i18n/displayUnits';
@@ -58,7 +59,7 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
     <section className="service-reading" data-short={short} aria-label={legends.serviceReading}>
       <div className="ls-help-row">
         <strong>{legends.servicePace[effect]}</strong>
-        <HelpMark topic="service" />
+        <InnerHelpMark topic="service" />
       </div>
       <dl>
         <dt>{legends.servicePaceLabel}</dt>

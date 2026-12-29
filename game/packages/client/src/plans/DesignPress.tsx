@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -7,7 +8,7 @@
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import { useEffect, useId, useReducer, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode, Ref } from 'react';
-import { HelpMark } from '../codex/help';
+import { InnerHelpMark } from '../codex/help';
 import './designPress.css';
 
 export type PressLocale = 'en' | 'fr';
@@ -385,7 +386,7 @@ export function DesignPress({ locale, designs, onPrint, outlook, stage, about, i
         <h3 id={`${id}-title`} className="design-press__title">
           {copy.title}
         </h3>
-        <HelpMark topic="press" />
+        <InnerHelpMark topic="press" />
       </div>
 
       <div className="design-press__field">
