@@ -3667,6 +3667,8 @@ the block « Service crew », open like the block « Production » of an industr
   An industry with no free adult at all already says so in its first reason
   (§14.174). The forecast repeats that reason only when
   the draft, not the present crew, is what empties the building.
+  On a running site the goods that stop it stand in the account above. The crew
+  block names them, with the new end, only while the slider differs from the crew in place.
 - **Past the mark** stays allowed. The curve and the forecast show what it does.
 - **A building whose crew changes nothing** has no mark and no key.
 - **One line** reads « Free after change N » once the draft differs from the crew in place, or « Overbooked N » in words. A refused number shows only its limit.

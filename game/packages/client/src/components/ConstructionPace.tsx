@@ -131,14 +131,14 @@ export function CrewEditor({ world, work, building, lang, scale, onOrder, busy }
     <section className="crew-editor" data-testid="crew-editor">
       <CrewDial world={world} level={work.level} pace={preview.pace} workers={workers} present={count}
         onChange={setDraft} scale={scale} lang={lang} remaining={preview.remaining} />
-      {/* The account above gives the present pace of each good. */}
+      {/* The account above gives the present pace of each good, and what the present crew waits for. */}
       {workers !== count && Object.entries(preview.perDay).map(([key, amount]) => (
         <div className="crew-editor__rate" key={key}>
           <span>{resourceName(lang, key as ResourceId)}</span>
           <strong>{takeAtPace(amount!, preview.pace.totalMs, world.worksStore.dayMs, lang)}</strong>
         </div>
       ))}
-      {preview.stop && <p className="crew-dial__limit">
+      {workers !== count && preview.stop && <p className="crew-dial__limit">
         {preview.stop.atMs ? words.runsShort(goodsList(preview.stop.goods, lang), time(preview.stop.atMs))
           : words.waitsFor(goodsList(preview.stop.goods, lang))}{' '}
         {preview.endMs === null ? words.noEnd : words.end(time(preview.endMs))}

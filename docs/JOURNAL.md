@@ -13741,3 +13741,9 @@ test, the played visit, the true picture and the sound are still to be seen.
 - **Cause.** `driveDemand` multipliait l'allure des machines par la part de PV. Le serveur ne retire rien à la production tant que le site n'est pas détruit.
 - **Décision.** Les machines, les sons et la plaque suivent la production réelle. Un site détruit, abandonné ou en réparation reste arrêté. Baisser la production avec les dégâts serait une nouvelle règle de jeu, que personne n'a demandée. La phrase du Codex de la station d'eau qui annonçait un ralentissement est corrigée.
 - **Preuve.** `buildingDrive.test.ts`, rouge (0,125 au lieu de 1) puis vert ; 559 essais des salles et des sons verts. Reste la visite jouée de la mine.
+
+## 2026-12-29 — L’équipe d’un chantier ne répète plus ce qu’il attend (O5.43)
+
+- **Constat.** Un chantier sans acier dit deux fois dans le même panneau que rien ne ramène l’acier : dans ses matières, puis sous le curseur de l’équipe. Vu dans la visite jouée `worksFlow`.
+- **Décision.** Les matières gardent la phrase. Sous le curseur, elle n’apparaît que si l’équipe choisie diffère de l’équipe en place, comme le rythme de chaque matière.
+- **Preuve.** `ConstructionPace.test.tsx` et `WorksAccount.test.tsx`, 30 essais verts. `worksFlow.play.ts` suit le texte « Commence à … d’acier léger » et vérifie l’absence du doublon ; à rejouer.

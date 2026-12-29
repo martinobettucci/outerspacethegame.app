@@ -43,10 +43,11 @@ describe('the crew of an open work', () => {
     screen = await mountScreen(lang => <CrewEditor {...site} lang={lang} scale={3600} onOrder={order} />);
     // The account above gives the present pace: only a change shows a new one.
     expect(screen.all('.crew-editor__rate')).toHaveLength(0);
+    expect(screen.all('.crew-editor > .crew-dial__limit')).toHaveLength(0);
     await screen.type(dial(), '10');
     const before = rate();
     expect(before).toMatch(/an hour/);
-    expect(screen.all('.crew-editor')[0]!.textContent).toMatch(/ore/i);
+    expect(screen.all('.crew-editor > .crew-dial__limit')[0]!.textContent).toMatch(/ore/i);
     await screen.type(dial(), '19');
     expect(rate()).not.toBe(before);
     expect(dial().getAttribute('aria-valuetext')).toBe('19k');

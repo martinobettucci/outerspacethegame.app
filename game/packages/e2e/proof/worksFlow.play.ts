@@ -20,7 +20,7 @@ const words = {
     abandon: 'Abandon the works', keep: 'Keep the works', back: 'What comes back', done: /^Works abandoned/, list: /^(Active works|Surface watch)$/,
     stats: 'Planet stats', takes: 'Still to take by the works', defense: 'Defense', reports: 'Reports', history: 'Report history',
     mail: /works stopped/, detail: 'Event detail', kind: 'Colony', waitsFor: 'waits for silicon.', level: 'telescope L1',
-    empty: /does not cover the first hour of the works: Light steel .*You can start them now/, will: 'Will wait for: Light steel', steel: 'Waits for: Light steel',
+    empty: /does not cover the first hour of the works: Light steel .*You can start them now/, will: 'Will wait for: Light steel', steel: 'Waits for: Light steel', starts: /Starts at .* of light steel/,
   },
   fr: {
     nav: 'Navigation principale', planets: 'Planètes', unlock: 'Débloquer', place: 'Placer', raise: 'Améliorer → N2', price: 'Pris pendant les travaux',
@@ -28,7 +28,7 @@ const words = {
     abandon: 'Abandonner les travaux', keep: 'Garder les travaux', back: 'Ce qui revient', done: /^Travaux abandonnés/, list: /^(Chantiers en cours|Veille de surface)$/,
     stats: 'Bilan planétaire', takes: 'Encore à prendre par les travaux', defense: 'Défense', reports: 'Rapports', history: 'Historique des rapports',
     mail: /travaux arrêtés/, detail: 'Détail de l’événement', kind: 'Colonie', waitsFor: 'silicium', level: 'télescope N1',
-    empty: /ne couvre pas la première heure des travaux\s: Acier léger .*Vous pouvez les lancer maintenant/, will: 'Attendra : Acier léger', steel: 'Attend : Acier léger',
+    empty: /ne couvre pas la première heure des travaux\s: Acier léger .*Vous pouvez les lancer maintenant/, will: 'Attendra : Acier léger', steel: 'Attend : Acier léger', starts: /Commence à .* d’acier léger/,
   },
 };
 /** The telescope stands on the first plot, the workshop on the second. */
@@ -101,7 +101,9 @@ async function emptyStore(browser: Browser, info: TestInfo, view: (typeof VIEWS)
   await shot('a-review-empty-store');
   await confirmSpend(page);
   await expect(plate).toHaveAttribute('data-state', 'waiting');
-  await expect(plate).toContainText(w.steel);
+  await expect(plate).toContainText(w.starts);
+  // The account says it. The crew under it repeats nothing until the slider moves.
+  await expect(page.getByTestId('crew-editor')).not.toContainText(w.will);
   await expect(list).toContainText(w.steel);
   await shot('b-panel-waits-from-the-start');
   expect(errors).toEqual([]);

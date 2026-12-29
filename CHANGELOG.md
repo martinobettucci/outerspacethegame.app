@@ -53,6 +53,7 @@
 
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 -->
 
+- Chantier : ce qu’il attend n’est plus répété sous le curseur de l’équipe (O5.43).
 - Une industrie abîmée tourne, s’entend et s’affiche à l’allure de sa vraie production ; seuls les dégâts qui la détruisent l’arrêtent (O1.59, O1.91).
 - **Descendez dans la mine.** Le bâtiment à l’air libre et, dessous, le sol ouvert en coupe : le puits, une galerie par niveau, les fronts de taille qui rétrécissent avec le gisement, ou les têtes de puits quand on tire un gaz. Chaque extraction a sa roche, ses récipients et ses précautions, et une mine à l’arrêt dit pourquoi d’un coup d’œil (O1.59).
 
