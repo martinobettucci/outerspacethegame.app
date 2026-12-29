@@ -62,7 +62,7 @@ import {
   type HullCategory,
   type HullSize,
 } from '@atg/shared';
-import { api, type ApiError, type ShipView } from '../api';
+import { api, type ShipView } from '../api';
 import { useText } from '../i18n/language';
 import { hullPortrait } from '../scenes/three/VesselStage';
 import { ItemIcon, ResourceCost } from './InventoryVisuals';

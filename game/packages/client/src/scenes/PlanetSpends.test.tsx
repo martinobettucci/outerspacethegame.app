@@ -64,7 +64,9 @@ describe('PlanetSpends', () => {
     expect(dial.getAttribute('max')).toBe(kind === 'build' ? '20' : '25');
     const before = words('.unlock-bill'), price = words('.unlock-confirm');
     await screen.type(dial, '10');
-    expect(quote()).toContain('10k');
+    // The crew is written once, in its own field.
+    expect(screen.all('.crew-slider input[type=number]')[0]!.value).toBe('10');
+    expect(dial.getAttribute('aria-valuetext')).toBe('10k');
     expect(quote()).toContain('Engineers by trade');
     expect(words('.unlock-bill')).not.toBe(before);
     expect(words('.unlock-bill')).toMatch(/a day.*an hour/);

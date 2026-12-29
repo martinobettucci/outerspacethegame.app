@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 -->
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §6.9 bis | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 -->
@@ -3387,6 +3388,51 @@ row of the grid. Whole words, no sideways scroll.
 then given and received with pictures, names and amounts, and both values. It
 is not written in the table window. The meeting window lists the earlier ones.
 
+## 14.189 — Attack at the meeting (O3.17)
+
+EXCHANGE §13.3. Everything stays in the meeting window of §14.182 and in the
+battle monitor of Defense. No new window.
+
+**The key.** It exists only while both fleets are docked, and only in the
+meeting window. The table of exchange has none, so it never stands near the
+agreement. It is the last thing of the window, below the earlier decisions,
+in a dark strip of its own with a salmon edge and one sentence. It is a plain
+metal key with salmon text and never takes the focus by itself.
+
+**The confirmation.** It replaces the content of the window, like the other
+decisions. In order: what ends and what begins, in five short lines with a
+Lucide icon, the last one the stake; my ships here, armed first, with « fires » or « unarmed » in
+words and, for a ship without a berth, « beyond the berths »; how many ships
+are docked opposite; then in amber what this attack costs its own captain,
+the end of a first shield or of an alliance. The ships of the other captain
+have no name and no strength. Cancel has the focus. The red key names the
+act. A refusal takes the place of the reading, with its reason and Read
+again, and there is no key to confirm.
+
+**The captain attacked.** Whatever part of the meeting is open, the table
+included, gives way within one reading to the same plate: a salmon edge, who
+attacked, « Your commander is safe » and its landing in game and real time,
+then the amber key « Open the battle ». It is an alert, said once. The
+attacker reads the same plate in its own words. When none of the captain's
+ships is left in the battle, the key opens the reports instead.
+Under the plate nothing of the meeting is left: no introduction, point, date or
+countdown (§14.190). While the fleets are docked, the closing time is written once,
+in the terms, and a side only gives its commander and its count.
+
+**The battle.** The ordinary monitor, in open space as in orbit. Nothing in
+it recalls the meeting.
+
+**In the conversation.** The message is a slip with the crossed swords icon,
+the sentence in the language of the reader, the date and the same key.
+
+**The first shield.** One amber strip with the shield icon, in the review of
+the departure and on the card of the meeting until the fleet docks: « Docked
+at a meeting, your ships lose the initial protection of your account until
+they leave the point. » Both languages add that worlds and other ships keep it.
+
+**Widths.** One column at 390 px, keys of 44 px, whole words, no sideways
+scroll. Reference: `meetingAttack.play.ts`.
+
 ## 14.190 — One fact, one place (O1.107)
 
 Owner rule, 2026-12-28. It applies to every screen, old or new, and is checked
@@ -3520,8 +3566,11 @@ presses the row of a stopped waterworks and lands in its panel.
 
 Owner request, 2026-12-28 22:47. Every building with a crew uses one control,
 `components/CrewSlider.tsx`: the desk of an industry and the staff setting of a
-service or of a military line. The crew of a construction site keeps the range of
-§14.158.
+service or of a military line. The crew of a construction, of a level-up and of a
+running site uses the same control, named « Construction crew »: its track ends
+at the full crew of the level, or at the free workers when they are fewer, and
+its mark is that full crew. The staff setting of a service or a military line
+stays folded, with its crew on the closed line (owner, 2026-12-29).
 
 - **The track** runs from 0 to the workers the building has plus those free on
   the world, in whole people. A population that has fallen still lets the
@@ -3664,3 +3713,79 @@ reads as zero. French writes a decimal comma.
   outlast the hull. In every other case the gauge alone gives the wear.
 - **Jettison.** The review says that the cargo is lost for good. No distance,
   no daily limit, no word about a field.
+
+### 14.196 One building panel (O1.110)
+
+> @spec docs/BACKLOG.md#O1-110 | docs/MANUAL_PLAN.md §10.174
+
+Every building panel is built the same way, for the 32 buildings, at work,
+stopped, retooling and under construction.
+
+**The head** never folds: picture, name, level, state, and the reason of a stop.
+Nothing below repeats it.
+
+**The order of the blocks**, the same everywhere. An absent block leaves no gap.
+
+1. The works under way, with their crew.
+2. What it makes: product, workforce, pace, forecast. For a service, its service
+   shift. This is the block that the player comes for: it is open.
+3. Its own orders: Forged, land, yard, port, gate, market, warehouse, probe pad.
+4. Gear fabrication.
+5. Storage.
+6. Its character and its garrison.
+7. What it changes, integrity.
+8. The keys: level up or the limit of the world, retool, demolish.
+
+**One block, one component**, on the model of the service shift. Closed, one line:
+icon, name, the one key figure at the right, the sign « + ». Open, the same line
+with « − » and the content. All are closed by default except block 2 and works
+under way. A closed line turns amber when the block needs the captain, and only
+then. The player's choice is kept while the panel is open, never stored.
+
+**One vocabulary.** A block name is a noun of one to three words. The words
+« u = », « E = », « the tilted bell » go: a gauge says « Crew 44 % of the best »
+and « Output 76 % ». A key is a verb. One height of field and key, 44 px. One
+colour for an order, one for a destruction, one for a warning.
+
+**Once only.** A figure on a closed line is not written again inside it. The head,
+a line and a neighbour block never give the same fact.
+
+**Guard.** A test reads the whole catalogue in both languages and in the four
+states. It refuses a block made otherwise, another order, a fact written twice and
+a word of the forbidden list.
+
+### 14.197 A building at the limit of its world (O1.111)
+
+> @spec docs/BACKLOG.md#O1-111 | docs/MANUAL_PLAN.md §10.175
+
+Owner decision, 2026-12-29 01:45. The DNA of a world limits the level of most
+buildings. A building that stands at such a limit, below level 3, has no level-up
+key. One line with the DNA icon takes its place: « The DNA of this world limits
+this building to level 1. » On a farm it adds « A farm of a higher level would
+make more foods. » At level 3 the key keeps « Max level ». The artificial land
+takes its limit from the size and climate of its world, and keeps its own words.
+
+### 14.199 Where a stock can be spent (O1.112)
+
+> @spec docs/BACKLOG.md#O1-112 | docs/MANUAL_PLAN.md §10.177
+
+The stock inspection window gets one block for the good on the bench: « Can be
+spent », with the number of uses, as one key. The key opens a second window over
+the first. Escape or the cross comes back to the bench.
+
+- **The second window is a board of icons**, grouped by what the player does:
+  Build, Level up, Make, Unlock, Use in production, Feed or train, Sell. A group
+  without a use is absent. Each icon is the picture of the thing, with its name
+  and the amount of this good that it takes. No sentence.
+- **Only what this world can order now.** The DNA, the requirements, the
+  government and the free plot allow it. What is not open is absent, so nothing
+  hidden is revealed. A short stock does not remove a use: orders are warned,
+  never refused. The amount is then in amber.
+- **A press goes to the place itself**: both windows close, the building, card or
+  technology opens, its block unfolds and its key takes the focus. The press
+  orders nothing.
+- The uses that take the most of this good stand first in their group.
+- Nothing takes it: « Nothing here takes it. », and no key.
+- Only this window has the block. The planet stats, the panel at the right of the
+  map and the building panels do not repeat it.
+- The burning of stock (O5.45), once built, is the last group.

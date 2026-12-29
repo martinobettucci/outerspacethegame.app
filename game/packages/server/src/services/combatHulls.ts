@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -115,14 +116,17 @@ async function supportFor(c: CombatReader, rows: ShipRow[], nowMs: number) {
     [points.map((p) => p.x), points.map((p) => p.y), Math.max(...COMBAT.stationRadiiPc) * (1 + POST_MAX)],
   );
   supports.push(...await flagships(c, points, nowMs));
+  // One reading per station and captain, however many of its hulls are near.
+  const friends = new Map<string, boolean>();
   for (const [i, hull] of needy.entries()) {
     for (const station of supports) {
       const radius = station.level ? COMBAT.stationRadiiPc[station.level - 1]! * station.rate : COMBAT.flagshipRadiusPc;
       if (combatDistance(points[i]!, station) > radius) continue;
-      const friendly = station.owner_id === hull.owner_id || (station.level
+      const key = station.id + '/' + hull.owner_id;
+      if (!friends.has(key)) friends.set(key, station.owner_id === hull.owner_id || (station.level
         ? await isPlanetAlly(c, station.id, hull.owner_id)
-        : await isPlayerAlly(c, station.owner_id, hull.owner_id));
-      if (friendly) { supported.add(hull.id); break; }
+        : await isPlayerAlly(c, station.owner_id, hull.owner_id)));
+      if (friends.get(key)) { supported.add(hull.id); break; }
     }
   }
   return supported;
@@ -203,7 +207,7 @@ export async function fighters(c: CombatReader, rows: ShipRow[], nowMs: number) 
       && (fuel > 0 || inTransit);
     result.push({
       ...actor, row: ship, position, fit, maxHp, stats, occupied, mobile, containers, used,
-      protected: !exposed(ship) || shieldCovers(shields.get(ship.owner_id), position, nowMs)
+      protected: !exposed(ship) || (!ship.berth_exposed && shieldCovers(shields.get(ship.owner_id), position, nowMs))
         || await sanctuaryDock(c, ship),
     });
   }

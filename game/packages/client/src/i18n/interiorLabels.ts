@@ -5,7 +5,6 @@ import type { Desk, RoomKey } from '../interior/roomPlan';
 
 const en = {
   enter: 'Go inside',
-  unavailable: 'This building is not open for visits yet.',
   sharedDepot: 'All depots on this world show the same stock.',
   unstaffed: 'No one is on duty here.',
   free: (mass: string) => `${mass} free`,
@@ -72,7 +71,6 @@ const en = {
 };
 const fr: typeof en = {
   enter: 'Entrer',
-  unavailable: 'L’intérieur ne se visite pas encore.',
   sharedDepot: 'Tous les dépôts de ce monde montrent le même stock.',
   unstaffed: 'Personne n’est de service ici.',
   free: (mass) => `${mass} libres`,

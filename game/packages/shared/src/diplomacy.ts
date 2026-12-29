@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
 import type { AnnouncementQuote } from './announcements.js';
@@ -160,6 +161,8 @@ export interface SignalDesk {
 export interface Transmission {
   exchange?: import('./exchangeTable.js').TableExchange;
   announcement?: AnnouncementQuote;
+  /** An attack at a meeting. `open` while the reader has a ship in it. */
+  attack?: { battle: string; open: boolean };
   id: string;
   body: string;
   authorName: string;

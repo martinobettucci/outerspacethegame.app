@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
@@ -109,6 +110,7 @@ import { convertExpedition, expeditionCrew, validExpedition } from '../services/
 import { destroyShip,separateHull } from '../services/combatDamage.js';
 import { abandonGround } from '../services/combatGround.js';
 import { meetingEvent } from '../services/meetings.js';
+import { takeBerths } from '../services/meetingBerths.js';
 import { contactAtRest, planCombatPath } from '../services/combatWatch.js';
 import { combatHandlers } from './combat.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1/8.1 | docs/MASTER_PLAN.md §W9a */
@@ -1025,6 +1027,11 @@ export const shipArrival: EventHandler = async (client, event) => {
      WHERE id = $1 AND status = 'transit' AND arrives_at <= $2`,
     [shipId, event.dueAt, arrivedHp],
   );
+  // A berth takes the ship out of the first shield of its account. The
+  // commander opens those of the escorts already there, in an event of its own.
+  if (ship.meeting_id && ship.hull_category === 'personal')
+    await enqueue(client, 'meeting', event.dueAt, { meeting: ship.meeting_id, dock: true });
+  else if (ship.meeting_id) await takeBerths(client, ship.meeting_id, event.dueAt.getTime(), shipId);
   await arriveInFormation(client,ship,followers,event.dueAt.getTime(),{x:ship.dest_x,y:ship.dest_y});
   if(passage){
     const id=passage.expedition_id

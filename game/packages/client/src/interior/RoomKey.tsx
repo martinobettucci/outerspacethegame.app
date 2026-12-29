@@ -9,7 +9,7 @@ import type { PanelInterior } from './useInterior';
 /** The way in and out, at the top of the building panel. */
 export function RoomKey({ interior }: { interior?: PanelInterior }) {
   const t = interiorLabels[useLanguage()];
-  if (!interior) return <p className="room-unavailable">{t.unavailable}</p>;
+  if (!interior) return null;
   const { inside, enter, leave } = interior;
   const Icon = inside ? LogOut : DoorOpen;
   return (

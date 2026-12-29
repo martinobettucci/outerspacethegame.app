@@ -24,7 +24,7 @@
   align-items: baseline;
   gap: 2px 12px;
 }
-.crew-dial dd, .crew-editor__rate strong, .crew-dial__result strong, .crew-dial output {
+.crew-dial dd, .crew-editor__rate strong, .crew-dial__result strong {
   color: var(--signal-ivory);
   font: 600 13px/1.4 var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -35,33 +35,6 @@
   border-inline-start: 3px solid var(--light-blue);
   background: color-mix(in srgb, var(--light-blue) 9%, transparent);
 }
-.crew-dial > label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 4px;
-  color: var(--signal-ivory);
-}
-.crew-dial > label svg { color: var(--light-blue); flex-shrink: 0; }
-.crew-dial output { margin-inline-start: auto; font-size: 15px; }
-.crew-dial__scale {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 9px;
-  font: 12px/1.3 var(--font-mono);
-}
-.crew-dial__scale input[type='range'] {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  accent-color: var(--light-blue);
-  cursor: pointer;
-  touch-action: pan-y;
-}
-.crew-dial__scale input:disabled { cursor: default; }
 .crew-dial input:focus-visible, .crew-keys button:focus-visible, .crew-editor button:focus-visible {
   outline: 2px solid var(--light-warm);
   outline-offset: 2px;

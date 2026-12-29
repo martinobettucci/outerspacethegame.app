@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
@@ -9,6 +10,7 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
 import { meetingGuide } from '../i18n/meetingGuide';
+import { attackGuide } from '../i18n/attackGuide';
 import { tableGuide } from '../i18n/tableGuide';
 import { Passage } from './help';
 import { lineGuide } from '../i18n/lineStops';
@@ -139,6 +141,7 @@ export function DiplomacyBody() {
       <p>{meetingGuide[book.lang].fleet}</p>
       <p>{meetingGuide[book.lang].stores}</p>
       <p>{meetingGuide[book.lang].home}</p>
+      <p>{attackGuide[book.lang].shield}</p>
       <Passage topic="table" />
       <p>{tableGuide[book.lang].sit}</p>
       <p>{tableGuide[book.lang].offer}</p>
@@ -146,6 +149,11 @@ export function DiplomacyBody() {
       <p>{tableGuide[book.lang].room}</p>
       <p>{tableGuide[book.lang].agree}</p>
       <p>{tableGuide[book.lang].value}</p>
+      <Passage topic="attack" />
+      <p>{attackGuide[book.lang].strike}</p>
+      <p>{attackGuide[book.lang].fight}</p>
+      <p>{attackGuide[book.lang].stake}</p>
+      <p>{attackGuide[book.lang].told}</p>
       <h4>{text.tableTitle}</h4>
       <p>{text.tables}</p>
       <p>{text.neutral}</p>

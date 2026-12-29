@@ -79,7 +79,8 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
     const stopped = say('Suspended by you', 'Suspendu par vous');
     const tapRange = async (range: Locator, fraction: number) => {
       const box = (await range.boundingBox())!;
-      expect(box.height).toBeGreaterThanOrEqual(44);
+      // A scaled phone rounds the measure by a hair.
+      expect(box.height).toBeGreaterThan(43.99);
       const position = { x: box.width * fraction, y: box.height / 2 };
       if (touch) await range.tap({ position }); else await range.click({ position });
     };

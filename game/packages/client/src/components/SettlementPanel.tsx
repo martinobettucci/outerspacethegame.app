@@ -53,7 +53,7 @@ import {
   settlerManifestTotal,
   type SettlerManifest,
 } from '@atg/shared';
-import { api, type ApiError, type GalaxyBody, type PlanetDetail, type ShipView } from '../api';
+import { api, type GalaxyBody, type PlanetDetail, type ShipView } from '../api';
 import { textFor } from '../i18n/language';
 import { Analog, Indicator } from './Hardware';
 import { OperationTimer } from './OperationTimer';

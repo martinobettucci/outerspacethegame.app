@@ -561,6 +561,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
     <>
       <p>{c.buildings.placement}</p>
       <p>{c.buildings.tree}</p>
+      <p>{c.buildings.treeLimit}</p>
       <p>{c.buildings.unlock}</p>
       <p>{c.purpose}</p>
       <p>{c.buildings.review}</p>

@@ -27,6 +27,9 @@ export function CrewSlider({
   assigned,
   adults,
   best,
+  cap,
+  title,
+  testId,
   fieldClass,
   room,
   remedy = true,
@@ -40,6 +43,11 @@ export function CrewSlider({
   adults: number;
   /** The crew marked on the track; 0 for a building whose crew changes nothing. */
   best: number;
+  /** The most that the work can take, when more people are free. */
+  cap?: number;
+  /** Another name for the crew than the one of a building. */
+  title?: string;
+  testId?: string;
   fieldClass?: string;
   /** The desk that the inside of a building opens. */
   room?: 'shift';
@@ -52,8 +60,9 @@ export function CrewSlider({
   const noticeId = useId();
   const legends = colonyLabels[lang];
   const words = crewSliderWords[lang];
-  const title = textFor(lang).planet.workforce;
-  const { elsewhere, limit } = shiftBudget(current, assigned, adults);
+  const heading = title ?? textFor(lang).planet.workforce;
+  const { elsewhere, limit: free } = shiftBudget(current, assigned, adults);
+  const limit = Math.min(free, cap ?? free);
   const refused = !Number.isSafeInteger(value) || value < 0 || value > limit;
   const left = adults - elsewhere - value;
   const shown = Math.min(limit, Math.max(0, Math.floor(value)));
@@ -61,7 +70,7 @@ export function CrewSlider({
   const at = best > 0 ? Math.min(1, best / track) : undefined;
   return (
     <div className="crew-slider">
-      <span className="crew-slider__title" aria-hidden="true">{title}</span>
+      <span className="crew-slider__title" aria-hidden="true">{heading}</span>
       <div className="crew-slider__track">
         {at !== undefined && (
           <span className="crew-slider__mark" aria-hidden="true" style={{ '--at': at } as CSSProperties}>
@@ -71,6 +80,7 @@ export function CrewSlider({
         <Analog
           kind="horizontal"
           name={peopleFieldName(lang, words.name)}
+          testId={testId}
           max={track}
           disabled={limit === 0}
           value={shown}
@@ -89,7 +99,7 @@ export function CrewSlider({
       <label className={fieldClass ? `people-field crew-slider__field ${fieldClass}` : 'people-field crew-slider__field'}
         data-room-desk={room}>
         <input
-          aria-label={peopleFieldName(lang, title)}
+          aria-label={peopleFieldName(lang, heading)}
           className="ls-input"
           type="number"
           step={1}

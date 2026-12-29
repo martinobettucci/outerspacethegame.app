@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-17 | docs/SCHEMA.md §166 */
 /** @verifies docs/BACKLOG.md#O3-16 | docs/SCHEMA.md §165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @verifies docs/BACKLOG.md#O4-26 | docs/DAT.md §14.193 */
@@ -469,7 +470,8 @@ it('protects an absent commander and reverses and reapplies 161 without losing t
     await c.query('ROLLBACK');
     await until(start + 4 * day);
     await c.query('BEGIN');
-    // The table of exchange rests on the meetings, so it goes first.
+    // The attack and the table of exchange rest on the meetings, so they go first.
+    await c.query(await migration(true, '166_meeting_attack.sql'));
     await c.query(await migration(true, '165_exchange_table.sql'));
     await c.query(await migration(true));
     expect((await c.query("SELECT to_regclass('meetings') AS name")).rows[0].name).toBeNull();

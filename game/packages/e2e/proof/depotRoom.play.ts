@@ -20,7 +20,6 @@ const touch = process.env.ATG_PHONE === '1', small = process.env.ATG_SMALL_VIEW 
 const film = french && !touch && !small;
 const inside = t('Inside the depot', 'Dans le dépôt');
 const shared = t('All depots on this world show the same stock.', 'Tous les dépôts de ce monde montrent le même stock.');
-const closed = t('This building is not open for visits yet.', 'L’intérieur ne se visite pas encore.');
 
 async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recording>) {
   page.setDefaultTimeout(40_000);
@@ -80,13 +79,7 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
   await b.press(b.nav.getByRole('button', { name: /Rysh/ }));
   await expect(tiles).toBeAttached({ timeout: 45_000 });
   await open(tiles.getByRole('button', { name: /mine [LN]3/i }).first());
-  const notice = panel.getByText(closed, { exact: true });
-  await expect(notice).toBeInViewport();
-  expect(await notice.evaluate(el => {
-    const words = document.createRange();
-    words.selectNodeContents(el);
-    return words.getClientRects().length;
-  })).toBe(1);
+  await expect(panel).toBeVisible();
   await expect(panel.locator('[data-room-key]')).toHaveCount(0);
   await b.shot('01-mine');
   await close(panel);

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
 # Defense and conquest · O4
@@ -24,7 +25,8 @@ For 14 real days after registration a new account's assets have a shield
 within 100 pc of the founding pocket's primary starter, boundary included.
 Primary means the starter at the original spawn position. Distance uses
 the current asset position, including flight interpolation. Leaving the
-radius exposes that asset. First hostile fire, initiating a boarding or
+radius exposes that asset. So does docking at a meeting, for that ship alone
+and until it leaves the point (§31). First hostile fire, initiating a boarding or
 an occupation, or an inter-account transfer permanently voids the
 account's shield. Changes of posture alone have no effect. Any transfer
 between players, including a non-fungible, affects both parties. The gross
@@ -774,3 +776,25 @@ guest reads for his own unit the share of power and the missing material, never
 tonnes in store nor shots left. The attacker reads nothing of the materials.
 Only the owner of the world and the owner of the unit keep in their report what
 a shot spent, and the report that closes a battle gives them the total.
+
+## 31. Attack at a meeting
+
+EXCHANGE §13.3 sets when a captain can attack at a meeting (BACKLOG O3.17).
+The battle is an ordinary engagement in open space. Nothing in it is random
+and it has no damage rule of its own.
+
+**Entry.** The attacker's ships take the attacking side and wait for the
+attacker's term before they withdraw (§3). The ships of the captain attacked
+take the defending side. All enter in one cohort at round zero, without an
+imposed target: each fires by its own priority. The first volley resolves one
+round later. Escorts within range answer by §2. Reinforcements enter by
+FLIGHT §23 and by the order of §16.
+
+**Protection.** The mark of a berth removes the account shield of §1 from the
+ship alone, from docking until it leaves the point or changes hands. It holds
+for every attacker, for boarding, and on the chart. The world, the ships
+beyond the berths and the shield of the account itself do not change.
+
+**Reports.** The captain attacked reads the name of the attacker in the first
+report. Other owners in the battle read the names of ships. A volley, a
+withdrawal, a loss and the end of contact keep their ordinary reports.

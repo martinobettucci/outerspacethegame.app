@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
+/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
@@ -118,7 +119,7 @@ async function scopedContacts(
       id: row.id, name: row.name, category: row.hull_category, size: row.hull_size, status: row.status,
       ...(row.hull_category === 'probe' && tier === 3 && { probeLevel: Number(row.probe_level ?? 1) }),
       ...point, ownerName: row.display_name, tier,
-      protected: shieldCovers(shields.get(row.owner_id), point, nowMs) || sanctuary.has(row.id),
+      protected: (!row.berth_exposed && shieldCovers(shields.get(row.owner_id), point, nowMs)) || sanctuary.has(row.id),
     };
     const flight = row.leader ?? row;
     const dx = flight.dest_x - point.x;

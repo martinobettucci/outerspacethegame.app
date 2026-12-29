@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
@@ -6,7 +7,6 @@
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 -->
 
 <!-- @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/SCHEMA.md §164 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 -->
-
 
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 
@@ -17,7 +17,6 @@
 
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
-
 
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 
@@ -37,7 +36,6 @@
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 | docs/MANUAL_PLAN.md §10.146 -->
 
-
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 <!-- @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 | docs/SCHEMA.md §153 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 -->
@@ -53,8 +51,10 @@
 ## [Non publié]
 
 - **Des débris qui durent, et qui gênent sans punir (O4.26).** Seuls les combats laissent des débris, et un champ dure des mois. Il coûte quelques points de coque au plus à chaque atterrissage, décollage ou traversée, et presque rien à un vaisseau en orbite ; au sol, rien. La revue du vol annonce ces coûts avant l’ordre. Le fret largué est perdu, sans limite par jour ni zone interdite.
-
+- L’équipe d’une construction, d’une amélioration ou d’un chantier en cours se règle avec le même curseur que celle des bâtiments, avec le repère de l’équipe complète.
+- Un bâtiment que l’ADN de son monde empêche de monter plus haut le dit dans son panneau. Une ferme ajoute qu’un niveau supérieur ferait plus de nourritures.
 - **L’atelier des Forgés peut les recycler.** Choisissez un nombre : la population baisse et une partie de l’acier léger et du silicium revient au magasin, avec une revue avant l’ordre, qui peut être arrêté (O5.44).
+- Au rendez-vous, un capitaine peut attaquer l’autre flotte. La table se ferme, la bataille s’ouvre sur place et les deux commandants rentrent sains et saufs. Seul le capitaine attaqué apprend qui a frappé. À quai, les vaisseaux d’un nouveau compte n’ont plus leur protection initiale, et la vérification du départ vous en avertit.
 
 - À la table d’échange, les deux offres et votre accord restent en vue pendant que vous choisissez vos biens, rangés par vaisseau sur toute la largeur.
 
@@ -68,9 +68,7 @@
 
 - **Un seul curseur pour les équipes.** Dans chaque bâtiment, glissez ou saisissez le nombre de personnes ; une marque montre la meilleure équipe et un bouton y place le curseur, sans donner l’ordre.
 
-
 - Les ouvriers ne retardent plus le démarrage d’un chantier, et la reprise après une suspension les ramène (O5.42).
-
 
 - **La fenêtre des technologies se lit dans une fenêtre étroite (O6.94).** Sous 900 px, les comptes passent sous le titre et le dossier sous la carte.
 
@@ -98,11 +96,9 @@
 
 - Les Forgés gardent le même total quand ils s’usent. Vous voyez combien restent en service, combien s’usent chaque jour et quand ouvrir l’atelier pour les réviser.
 
-
 - Dans le Marché, publiez ce que vous cherchez ou proposez et contactez les autres capitaines sans révéler votre position.
 
 - Sur un téléphone tenu debout, les Communications se lisent en une colonne : onglets, liste, puis conversation.
-
 
 - La carte montre les vaisseaux à portée de radar. Activez « Me prévenir » sur un monde, un vaisseau ou une sonde pour retrouver chaque entrée dans les rapports de Défense.
 
@@ -110,13 +106,11 @@
 
 - Ouvrez Machines pour voir les pompes et les filtres, descendre au fond de la mine, suivre les racines des cultures ou découvrir comment le soleil et le vent produisent des piles. Touchez une pièce pour comprendre son rôle.
 
-
 - En développement, ouvrez Durées pour accélérer la partie, la mettre en pause ou revenir à la vitesse de départ sans perdre vos travaux en cours.
 
 - Une sauvegarde de l’univers se remet en place, et une sauvegarde abîmée ne remplace plus la partie en cours.
 
 - Sans équipe, une industrie s’arrête et ne consomme plus rien. L’Index des mondes vous indique où affecter du personnel et une alerte vous prévient si l’eau ou la nourriture risque de manquer.
-
 
 - Dans Défense, embarquez un groupe, choisissez les bâtiments à prendre, envoyez des renforts ou repliez-vous. Préparez la défense de vos planètes et répondez directement depuis l’alerte ou les rapports.
 - Sur petit écran, la Flotte et la Défense tiennent en largeur. Vous voyez les pontons, l’étape du chantier et les munitions dès l’ouverture. Les moteurs portent leur nom et les comptes des travaux indiquent les quantités inférieures à un kilo.
@@ -131,7 +125,6 @@
 - Depuis la Flotte ou les commandes de votre Crusader, vous pouvez parcourir ses ponts en 3D, voir les vaisseaux amarrés et lancer une fabrication, même en vol.
 - Dans Défense, les alertes et les rapports vous signalent un débarquement, les bâtiments pris ou repris et le sort de votre planète.
 
-
 - Vos travaux prennent les matières à mesure qu’ils avancent. En cas de manque, ils attendent la livraison. Vous pouvez les suspendre ou les abandonner pour récupérer la moitié des matières utilisées.
 
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/DESIGN_SYSTEM_APP.md §14.167 | docs/MANUAL_PLAN.md §10.145 -->
@@ -139,29 +132,23 @@
 
 - Vos vaisseaux font escale au moins un jour de jeu sur les mondes rencontrés en route. Si un péage reste dû, vous pouvez le régler ou faire demi-tour sans payer de péage au retour.
 
-
 - Pour chaque vaisseau et chaque ordre, vous pouvez limiter le prix payé en carburant et garder de quoi rentrer. La facture vous avertit si vous dépassez une limite.
-
 
 <!-- @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 -->
 - Les élèves prennent des vivres ou des piles au fil du cours. Si la réserve manque, la formation attend puis reprend seule. Le bilan distingue les gains actuels de ceux que vous visez.
 
 - Sur votre planète, l’ambiance suit le jour, la nuit et la météo. Le tonnerre arrive après l’éclair. Dans un bâtiment, les bruits du dehors s’effacent.
 
-
 - Vous voyez ce qui raccourcit vos chantiers et les matières qu’ils prennent chaque jour. Vous pouvez y affecter des adultes libres, étudier la préfabrication et suspendre ou reprendre les travaux sans perdre ce qui est construit.
-
 
 - Au port, vous entrez les prix et les réserves en kilos, au gramme près. Les provisions se vendent au poids, avec un prix pour 100 kg. Les tarifs proposés pour les fournitures et les réparations incluent une marge de 19 %. Vos prix restent inchangés (O3.13).
 
 - Sur la carte, ouvrez le bulletin météo des mondes à portée d’un télescope en service de niveau 2 ou plus, même si on vous en partage la vue.
 
-
 - Dans le panneau du dépôt, choisissez « Entrer » pour voir les stocks et la place libre. Sélectionnez une cuve pour examiner son contenu. Les autres bâtiments indiquent si leur intérieur est encore fermé.
 
 <!-- @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/MANUAL_PLAN.md §10.137 -->
 - Ouvrez le journal d’une sonde pour revoir sur la carte ce qu’elle a vu et à quelle date. Si vous perdez la sonde, son journal disparaît avec elle.
-
 
 - Avant de changer la production, vous voyez si le changement est immédiat ou combien de temps le bâtiment s’arrête. Les industriels accordent un changement immédiat par monde toutes les 24 heures de jeu.
 
@@ -169,20 +156,16 @@
 - **Services du port (O3.10).** Vous fixez les prix et les réserves de votre monde. En visite, vous voyez le prix avant de vous poser, achetez de quoi repartir et retrouvez dans « Retraits » le paiement des jours non entamés et des réparations non effectuées.
 - Sur chaque monde, vous pouvez poser un champ solaire et, s’il y a du vent, une éolienne pour produire quelques piles sans personnel ni cristaux. Le bulletin météo indique ce qu’ils produiront (O5.30, O5.31).
 
-
 - Vous pouvez transformer définitivement une mine de niveau 3 par planète pour obtenir chaque jour 2 T de chacune des 12 matières de base sans épuiser les gisements (O5.34).
-
 
 - En vol, vos vaisseaux et vos sondes voient les mondes à portée de radar. Un monde quitte la carte quand plus aucun instrument ne le voit.
 
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 - Vous pouvez confier un bâtiment à un personnage pour de bon. Vous voyez le gain avant de choisir et son nom avant de le perdre en démolissant le bâtiment (O2.51).
 
-
 - **Chaque monde a sa propre durée du jour (O1.99).** Sur vos mondes, appuyez sur l’heure pour voir l’aube, le coucher du soleil, la durée du jour et la météo des 24 prochaines heures de jeu.
 
 - Quand le stock de silicium est vide, les pièces des Forgés passent en premier, puis les fermes et les autres industries se partagent automatiquement le reste selon leurs besoins (O5.33).
-
 
 - **Ventes (O3.12).** Avant de signer, vous voyez les taux de carburant et leur origine. Si le vendeur ne possède pas le port, le jeu applique la juste valeur. Sous pli fermé, les taux restent ceux de l’ouverture.
 

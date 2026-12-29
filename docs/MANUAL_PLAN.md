@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 -->
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 -->
@@ -793,6 +794,7 @@ thousands: 1k stands for one thousand inhabitants. Every head count rendered by
 the Codex, live figures included, goes through the shared formatter. The oxygen
 and medicine rates read "per 1,000k inhabitants"; their values are unchanged.
 Nothing else is revealed.
+
 ## 10.86 — Workshop in an exposed port
 
 Buildings chapter, note of the workshop, in both languages. Where the port
@@ -1244,9 +1246,11 @@ stop the plant and how to recognise work in a still picture.
 ## 10.148 — Follow the material (O1.91, O1.94)
 
 On the production page, connect the pit, the gas trap and the rotary separator to their visible handoffs. Explain the extra equipment by level, the common stop without hands, and how to identify a part on the machine. On the farm name the foods by their shape and explain that each tray, lamp and sound follows its own line. A shortage or a refit on one line leaves the others at work. Explain the difference between a stopped process and a held picture. Give no production or stock estimate from a stroke. Use the same words in the two languages as the inspection.
+
 ## 10.147. Walking the upper decks (O1.70)
 
 Only the existing Crusader chapter, visible and searchable when the captain has the craft, explains **Upper decks** in Fleet and at the ship instrument. In both languages it leads from the bridge to a working tool and the order behind it, to housing, supplies, full and empty locks, escorts, stores, the vehicle bay and the probe pad. A case on the roof opens the count for a kind of article across all the stores. Distinguish the eligible shift, jobs and crew, promises and stored machines, carried and nearby probes. Explain the shown count, damage, movement, register, camera, ship orders, return key and Escape. Give the names of the camera and work keys in the instrument's language. Explain how to find a key outside the narrow strip. Read the resident share at launch, as well as the exact figures, from the shared rules. No other chapter, search term or hint announces the ship in advance.
+
 ## 10.144 — The work and its store (O5.29)
 
 In both languages expand Goods of the works. Explain how to read the time, pace, next shortage and amount used, where the oldest order gets its turn and how to give it up or suspend it. Include a hull, an item or printed plan, a unit, a repair, a free change and an instant probe. Explain the article kept during a refit, a ship's hold, the engine tank of a boosted winch, visitor steel and the separate stores of a flying colony in their own chapters. Show the two ends of a gate, module fittings and the cells used as a habitat travels only where those subjects are known. Use the shared figures through the manual facts.
@@ -1440,6 +1444,24 @@ passage. The search finds the chapter by the name of the table. The passage
 on the fleet of a meeting says that passengers may come and a ground party
 may not. Name no attack.
 
+## 10.167 — Attack at the meeting (O3.17)
+
+Two places in the diplomacy chapter, in both languages. In the passage on the
+meeting, one paragraph on the initial protection that docked ships lose, for
+how long, and what keeps it, because the review of the departure warns of it.
+After the table, a passage of its own, opened by the help mark beside the key.
+
+It gives the key and its confirmation by their names on the screen, what an
+attack needs, what ends at once, who is in the battle and who goes home. Say
+that both sides can fire, that ships keep their orders and that an unarmed one
+tries to escape. Say what is lost with a destroyed ship, what debris holds and
+when a ship can be boarded. Say who learns the name and what happens to a
+captain who is away. An attack by a protected account ends its protection.
+
+Take the share of debris from the shared rules (`i18n/attackGuide.ts`). The
+search finds the chapter by « attack ». No other chapter mentions this attack,
+and the text gives no advice from the simulations.
+
 ## 10.171 — Taking Forged apart (O5.44)
 
 Chapter on population, both languages, at the workshop. Say that recycling goes
@@ -1465,3 +1487,9 @@ cargo scatters and is lost, and that a review comes first. The combat chapter
 says that a wreck costs a few hull points to whoever passes. Nowhere does the
 book suggest laying debris.
 
+## 10.175 — A building at the limit of its world (O1.111)
+
+Construction chapter, in the passage on Technology DNA, both languages: the DNA
+of a world also sets how high most buildings can go there, the panel of the
+building says so when it stands at that limit, and another world can go higher.
+Name no building that the captain has not met.

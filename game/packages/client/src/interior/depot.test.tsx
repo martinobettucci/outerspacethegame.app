@@ -28,10 +28,9 @@ const desks = (plan: RoomPlan) => plan.objects.flatMap((o) => o.kind === 'desk' 
 const good = (plan: RoomPlan, id: ResourceId) => plan.objects.find((o) => o.kind === 'bulk' && o.resource === id)!;
 
 describe('the way into a building', () => {
-  it.each([['en', 'This building is not open for visits yet.'], ['fr', 'L’intérieur ne se visite pas encore.']] as const)('has one line and no key for a missing room in %s', (lang, words) => {
+  it.each([['en'], ['fr']] as const)('says nothing for a missing room in %s', (lang) => {
     const html = renderToStaticMarkup(<LanguageScope lang={lang}><RoomKey /></LanguageScope>);
-    expect(html).toContain(words);
-    expect(html).not.toMatch(/<button|tabindex|data-room-key|role="button"/i);
+    expect(html).toBe('');
   });
 });
 

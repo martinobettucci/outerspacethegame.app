@@ -1,6 +1,8 @@
+/** @verifies docs/BACKLOG.md#O1-111 | docs/DESIGN_SYSTEM_APP.md §14.197 | docs/MANUAL_PLAN.md §10.175 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
-import { BUILDINGS, emptyResidents, jobsOptimal, recommendedCrew, settleShift, type ShiftInput } from '@atg/shared';
+import { ARTIFICIAL_LAND, BUILDINGS, emptyResidents, isGenerator, type BuildingKey, jobsOptimal, recipesForBuilding, recommendedCrew, settleShift, type ShiftInput } from '@atg/shared';
+import { readFileSync } from 'node:fs';
 import { act, useState, type ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { specimen } from '../../studies/yard/specimen';
@@ -310,5 +312,65 @@ describe('the industry panel', () => {
     expect(plain(screen!.find('alert').textContent)).toBe('Choose a whole number up to 20k.');
     expect(screen!.all('.production-tuning button[data-preview="true"]')[0]!.disabled).toBe(true);
     expect(field().getAttribute('aria-describedby')).toBe(screen!.find('alert').id);
+  });
+});
+
+describe('every building of the catalogue', () => {
+  const idle = () => {};
+  const show = (key: BuildingKey, level = 1, cap = 3, lang: Language = 'en') => {
+    const site = specimen(key, 'temperate', recipesForBuilding(key)[0]?.id ?? null, level, 1);
+    const planet = { id: 'home', buildings: [site.building], idle: [], tiles: 4, deposits: [],
+      peoples: { counts: { forged: { children: 0, actives: 0, seniors: 0 } },
+        workshop: { capacity: 0, order: 0, overhauls: 0, hold: null, crew: { state: 'empty', crew: 0, best: 28 },
+          recycle: { order: 0, today: { worn: 0, inService: 0 }, posts: 0 } } },
+      stock: { ore: { amount: 100, ratePerDay: 0 } }, tech: { unlocked: [], available: [] } } as unknown as PlanetDetail;
+    return mountScreen(<LanguageScope lang={lang}>
+      <BuildingPanel lang={lang} bodyId="home" world={planet} refresh={async () => {}}
+        site={site} building={site.building} scale={1} ore={0} repairBlocked={false}
+        gearInventory={{ items: [], capacity: 50, privateFree: 50, fabricating: [] }}
+        storage={{ storageUsedT: 0, storageCapT: 100, storagePooledT: 0, storageU: 0, storageNext: null }}
+        workforceAssignable={100} workforceAssigned={20} maxLevelBySeed={cap} onApply={idle} onLocate={idle}
+        onRepair={async () => {}} onLevelUp={idle} onDemolish={idle} onClose={idle}
+        colony={{ researched: true, issued: false, stored: 0, port: true, cost: {} }}
+        onFabricate={idle} onStudy={idle} onBuildShip={idle} />
+    </LanguageScope>, undefined, lang);
+  };
+  const keys = Object.keys(BUILDINGS) as BuildingKey[];
+  const crewless = (key: BuildingKey) => isGenerator(key) || key === ARTIFICIAL_LAND;
+
+  it.each(keys)('%s sets its people with this control, or has none', async (key) => {
+    screen = await show(key);
+    expect(screen.all('.crew-slider')).toHaveLength(crewless(key) ? 0 : 1);
+    expect(screen.all('.crew-slider input[type="range"]')).toHaveLength(crewless(key) ? 0 : 1);
+  });
+
+  it.each(keys)('%s says that its world stops it below level 3', async (key) => {
+    screen = await show(key, 1, 1);
+    const line = said('[data-world-limit]');
+    if (key === ARTIFICIAL_LAND) return expect(line).toBe('');
+    expect(line).toContain('The DNA of this world limits this building to level 1.');
+    expect(line.includes('more foods')).toBe(key === 'farm');
+    expect(screen.all('[data-room-desk="level"]')).toHaveLength(0);
+  });
+
+  it('says it in French, and nothing of it at level 3 or while a level is left', async () => {
+    screen = await show('farm', 2, 2, 'fr');
+    expect(said('[data-world-limit]')).toContain('L’ADN de ce monde limite ce bâtiment au niveau 2. Une ferme de niveau supérieur ferait plus de nourritures.');
+    await screen.close();
+    screen = await show('farm', 3, 3);
+    expect(said('[data-world-limit]')).toBe('');
+    expect(said('[data-room-desk="level"]')).toContain('Max level');
+    await screen.close();
+    screen = await show('farm', 1, 2);
+    expect(said('[data-world-limit]')).toBe('');
+  });
+});
+
+describe('the handle of every slider', () => {
+  it('hides the one of the browser in any window, reviews included', () => {
+    const css = readFileSync(new URL('../styles/bridge.css', import.meta.url), 'utf8');
+    const native = css.split('\n').filter((line) => /\.hw-(range|switch|horizontal|vertical|rotary)>input\[type=/.test(line));
+    expect(native.length).toBeGreaterThan(3);
+    for (const line of native) expect(line).toMatch(/^:root \.hw-/);
   });
 });
