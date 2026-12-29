@@ -220,7 +220,6 @@ export const t = {
     pilotAssigned: 'Pilot aboard. Store the ship in a warehouse to release the crew.',
     colonize: 'Colonize',
     colonizeStarted: 'Colony ship landed — establishment under way.',
-    colonizing: 'Establishing colony',
     wildColonizable: 'Wild world — colonizable',
     wildPoison: 'Poison world — unbuildable, forever.',
     landed: 'Touchdown.',

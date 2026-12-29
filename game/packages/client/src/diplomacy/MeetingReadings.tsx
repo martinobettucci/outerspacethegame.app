@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
+/** @spec docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 import {
   formatWatch, meetingWindow,
@@ -31,10 +31,18 @@ export function Fix({ terms }: { terms: MeetingTerms }) {
 export function Instant({ at }: { at: number }) {
   useClockSetting();
   const lang = useLanguage(), t = meetingWords[lang];
-  return <span className="meet-times">
-    <span>{t.game} · {formatWatch(lang, at, true)}</span>
-    <span>{t.real} · {formatDeadline(lang, at, true)}</span>
-  </span>;
+  const watch = formatWatch(lang, at, true);
+  const deadline = formatDeadline(lang, at, true);
+  return watch === deadline ? (
+    <span className="meet-times">
+      <span>{watch}</span>
+    </span>
+  ) : (
+    <span className="meet-times">
+      <span>{t.game} · {watch}</span>
+      <span>{t.real} · {deadline}</span>
+    </span>
+  );
 }
 
 export function DateReading({ at, scale }: { at: number; scale: number }) {

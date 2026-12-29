@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
-/** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 import { emptyResidents } from '@atg/shared';
@@ -51,5 +51,17 @@ it('separates the Forged at the port from those aboard and offers only service a
     expect(screen.find('.passenger-ages').textContent).toMatch(/En service.*28k.*Usés.*26k/);
     expect(screen.all('.passenger-ages input')).toHaveLength(2);
     expect(screen.orders()).toEqual([]);
+  } finally { await screen.close(); }
+});
+
+it('leaves the days of a founding to the head of the ship panel', async () => {
+  const ship = { id: 'ark', status: 'colonizing', establishesAt: '2099-01-01T00:00:00.000Z', hullCategory: 'civil', hullSize: 'm',
+    cargo: {}, itemCargo: [], vehicleContainers: 0, containers: 20, settlers: 0, settlersPax: 80,
+    settlerManifest: { children: 0, actives: 0, seniors: 0 }, settlerPeoples: emptyResidents() } as unknown as ShipView;
+  const screen = await mountScreen(lang => <SettlementPanel lang={lang} ship={ship} bodies={[]} fleet={[ship]}
+    released={() => {}} refresh={async () => {}} feedback={() => {}} />);
+  try {
+    expect(screen.all('.passenger-office')).toHaveLength(1);
+    expect(screen.all('[role="timer"]')).toHaveLength(0);
   } finally { await screen.close(); }
 });

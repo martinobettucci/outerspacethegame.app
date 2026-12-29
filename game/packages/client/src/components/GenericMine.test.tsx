@@ -1,6 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
-/** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
+/** @verifies docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
@@ -100,14 +100,16 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
       expect(text('.mine-crew')).toContain(formatPeople(lang, 175));
       expect(change).not.toContain(mineWords[lang].rule(formatPeople(lang, 175)));
       const listed = screen!.all('[data-part="mine-change"] tbody tr');
-      expect(listed).toHaveLength(4);
-      expect(listed[2]!.textContent).toContain(formatPeople(lang, workers - pupils));
+      expect(listed).toHaveLength(3);
+      expect(screen!.all('[data-part="mine-change"] p').map(p => p.textContent)).not.toContain(mineWords[lang].name);
+      expect(change).toContain(mineWords[lang].permanent);
+      expect(listed[1]!.textContent).toContain(formatPeople(lang, workers - pupils));
       const none = workers === pupils;
       if (none) expect(change).toContain(noTeam[lang].stop);
       if (pupils === 175) expect(change).toContain(noTeam[lang].away);
       const daily = none ? '0' : workers === 250 ? '3.25' : '20.38';
       // The total stands in the comparison alone, the goods below it.
-      expect(screen!.all('[data-part="mine-change"] tbody tr')[1]!.children[2]!.textContent.replace(/\s/gu, ' '))
+      expect(screen!.all('[data-part="mine-change"] tbody tr')[0]!.children[2]!.textContent.replace(/\s/gu, ' '))
         .toBe((lang === 'fr' ? daily.replace('.', ',') : daily) + ' T');
       expect(screen!.all('.mine-yield p')).toHaveLength(0);
       expect(screen!.all('.mine-yield li')).toHaveLength(BASIC_RESOURCES.length);
@@ -134,8 +136,8 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     const rows = screen!.all('[data-part="mine-change"] tbody tr');
     const people = (row: number) => Array.from(rows[row]!.children).slice(1).map(cell => cell.textContent);
     expect(text('.mine-crew')).toContain(formatPeople(lang, 175));
-    expect(people(2)).toEqual([formatPeople(lang, 0), formatPeople(lang, 175)]);
-    expect(rows[1]!.children[2]!.textContent).toMatch(/^24\sT$/u);
+    expect(people(1)).toEqual([formatPeople(lang, 0), formatPeople(lang, 175)]);
+    expect(rows[0]!.children[2]!.textContent).toMatch(/^24\sT$/u);
     expect(screen!.orders()).toHaveLength(0);
   });
 

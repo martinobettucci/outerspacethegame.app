@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
-/** @verifies docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
+/** @verifies docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { RadarInstrument, ShipContact } from '@atg/shared';
@@ -102,6 +102,7 @@ describe('radar controls', () => {
     const html = renderToStaticMarkup(<RadarGroups rows={rows} lang={lang} busy={false} save={idle} />);
     expect(html.match(/role="switch"/g)).toHaveLength(3);
     expect(html).toContain('aria-pressed="mixed"');
+    expect(html).toContain(lang === 'fr' ? '22,00 pc' : '22.00 pc');
     expect(html).toContain(lang === 'fr' ? 'Tous les mondes' : 'All worlds');
     expect(html).toContain(lang === 'fr' ? 'Tous les vaisseaux' : 'All ships');
     expect(html).toContain(lang === 'fr' ? 'Toutes les sondes' : 'All probes');
@@ -124,6 +125,8 @@ it('confirms changes from the server, rereads on retry and never guesses after a
   const button = () => screen.all('[role="switch"]')[0]!;
   try {
     expect(button().getAttribute('aria-checked')).toBe('false');
+    // The panel around it already gives the range, beside the key that frames it.
+    expect(screen.all('.watch-instrument')[0]!.textContent).not.toContain('60');
     await screen.press(button());
     expect(button().getAttribute('aria-checked')).toBe('true');
     await screen.speak('fr');
