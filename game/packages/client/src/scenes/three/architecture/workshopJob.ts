@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM_APP.md §14.184 | docs/MANUAL_PLAN.md §10.161 */
 import type { ChassisHold } from '@atg/shared';
 import type { PlanetDetail } from '../../../api';
@@ -13,7 +14,9 @@ export function workshopJob(id: string, world: ShopWorld): WorkshopJob | null {
   if (order) return order.kind === 'ship' ? 'hull' : order.kind === 'item' ? 'item' : 'vehicle';
   const shop = world.peoples?.workshop;
   if (!shop || !(shop.capacity > 0)) return null;
-  return shop.overhauls > 0 || (shop.order > 0 && !shop.hold) ? 'frame' : null;
+  // Forged taken apart at the next count are on the fixture too.
+  const apart = (shop.recycle?.today.worn ?? 0) + (shop.recycle?.today.inService ?? 0);
+  return apart > 0 || shop.overhauls > 0 || (shop.order > 0 && !shop.hold) ? 'frame' : null;
 }
 
 /** What an empty fixture waits for. Null while there is a part on it. */

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §6.9 bis | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 -->
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
@@ -2288,7 +2289,7 @@ Reference captures: `serviceCrew.play.ts`, at 1440 × 900, 1152 × 720 and the p
 - **One row for each resource**: specimen, name, stock, made per day, used per day, balance. Made and used never carry a sign, the balance always does. In a narrow panel each figure keeps its own full label under the name. The four figures form two pairs, then a single column when space runs short. Color repeats the sign and never replaces it.
 - **Opening a row** lists sources, then uses, largest first: the building and its recipe, a people, crews and fuel of ships above, automatic repairs of the captain's ships. The service counter gives the corresponding reading for the orders of visitors (§14.156). A stopped building stays in the list with its reason. A run setting at 0% reads **Production paused** on the building panel, in the ledger and on the inspection screen, and its machinery stands still. A stop the player did not choose is named instead only when it would remain after resuming: deposit dry, storage full, or an ingredient neither in store nor arriving. Short staff and storage braking only slow a shift, so Paused wins over them. An order machined on that line has its own progress and keeps it moving. Several rows can be open at once.
 - **The lines add up as they are printed.** One resource uses one unit and one number of decimals for all its figures, kilograms under one tonne a day. The printed lines are rounded together, by largest remainder, so that their sum is the printed total. A flow smaller than the last decimal reads "under" that decimal, never zero. If a remainder ever appears it is one more line, named "Not explained".
-- **Once a day.** Workshop and garrison take their goods in one payment. They stand under the lines, in their own block, "Taken once a day, outside the balance", and the closed row says so with the amount.
+- **Once a day.** Workshop and garrison take their goods in one payment. They stand under the lines, in their own block, "Taken once a day, outside the balance", and the closed row says so with the amount. What a recycling gives back stands in its own block, "Given back once a day, outside the balance" (§14.193).
 - **Order.** Resources that move or pay come first, most negative balance first. The others follow as plain tiles under "No movement", those in store first. Both groups are always open: nothing is hidden behind a key.
 - **Supplies in the colony panel** opens its monitor on the same reading, with the same component and the same words. No other screen writes its own version. The Systems tab of a Crusader shows the same component in place of its list of goods, under the total of the stores. Its figures come from another calculation (DAT §14.132). In that narrow panel each row always takes the compact form of a narrow window, the lines of a row stand in one column, and the hint of the resources without movement says that nothing takes them in the coming day. Crews and escorts are named as ships with the colony, and an order aboard is one more line under Used by, with a note when it waits for materials.
 
@@ -3197,8 +3198,8 @@ sleeping Forged can wake with supplies. A worn one needs an overhaul.
 
 On a world the arrows give wear, overhauls and construction separately. The
 standby is a mark beside the total. In the graph each date recalculates wear
-on the remaining hands. The workshop overhauls and builds: its order stands
-in its own panel (§14.117).
+on the remaining hands. The workshop overhauls, builds and recycles: its
+orders stand in its own panel (§14.117).
 
 At a worn share of 40 % [TUNE] on a world without a workshop, their line
 carries the mark **No workshop**, with the key that shows its plan when this
@@ -3613,6 +3614,35 @@ Owner request, 2026-12-28: search and filter the tree by kind.
 The sheet speaks plainly: « What it does », « Government » (« Any » when none is asked),
 « Requires », « Leads to », and the key « Unlock ». « Highest level here » is shown for a
 building only, since nothing else has levels.
+
+### 14.193 Taking Forged apart (O5.44)
+
+> @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.171
+
+The workshop block (§14.117) holds one more order under the building order, in
+the same shape: a number in thousands, then the key « Recycle » / « Recycler ».
+The key takes salmon text, because what it starts destroys (§14.112). « Stop
+recycling » and the line « Still to recycle » exist only while an order runs. A
+world without Forged and without an order shows none of it. The key waits for a
+working crew.
+
+The key opens the spending review (§14.142), with the name of the world:
+
+1. **Leaves the population**: the total, then worn out and in service. « Workers
+   lost » only when posts will empty, in the danger tone. « The last inhabitant
+   stays. » only when that shortens the order.
+2. **Comes back**: the goods as icons, names and amounts.
+3. **Time**, in game and real time (§14.56), with « You can stop it at any
+   time. » Without a working crew there is no time to give.
+
+The panel writes no share and no amount given back: the review has them. The
+ledger shows what returns today in its own block (§14.129). The line of
+the Forged in Residents ends with one more arrow, « recycled », only on a day that
+has some (§14.190). The
+workshop on the map runs its frame while it takes Forged apart.
+
+Reference captures: `forgedRecycle.play.ts`, at 1440 × 900, 1152 × 720 and on a
+phone held sideways, in both languages.
 
 ### 14.196 One building panel (O1.110)
 

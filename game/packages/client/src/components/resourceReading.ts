@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /**
@@ -18,6 +19,8 @@ export interface ResourceReading {
   made: PrintedLine[]; used: PrintedLine[];
   madeGrains: number; usedGrains: number; balance: number;
   daily: DailyTake[];
+  /** Tonnes that recycling gives back once a day. */
+  returned?: number;
   /** What the guns of the garrison took in the last game day. */
   fired?: GarrisonFire;
   /** Something makes it, uses it, or would if it were not stopped. */
@@ -57,7 +60,8 @@ export function readResource(entry: ResourceLedgerEntry | undefined, flow: Flow 
   const total = (lines: PrintedLine[]) => lines.reduce((n, line) => n + line.grains, 0);
   const madeGrains = total(madeLines), usedGrains = total(usedLines), daily = entry?.daily ?? [];
   return { scale, made: madeLines, used: usedLines, madeGrains, usedGrains, balance: madeGrains - usedGrains, daily,
-    moves: made.length + used.length + daily.length > 0 || !!entry?.fired, fired: entry?.fired };
+    moves: made.length + used.length + daily.length > 0 || !!entry?.fired || !!entry?.returned, fired: entry?.fired,
+    returned: entry?.returned };
 }
 
 export function printGrains(lang: L, grains: number, { unit, digits }: Scale): string {

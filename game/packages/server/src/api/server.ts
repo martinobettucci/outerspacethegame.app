@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
@@ -140,7 +141,7 @@ import {
   stopHarvest,
 } from '../services/harvest.js';
 import { disassembleGear, fabricateGear, fabricateGearAboard, installGear, listPlanetGear, loadItemCargo, uninstallGear, unloadItemCargo } from '../services/gear.js';
-import { orderTrades, orderChassis } from '../services/mixedColony.js';
+import { orderTrades, orderChassis, orderRecycle } from '../services/mixedColony.js';
 import { setConversion } from '../services/conversions.js';
 import {
   assignCrew,
@@ -881,6 +882,19 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
     return wrap(reply, async () => {
       await orderChassis(deps.pool, player.id, id, parsed.data.count);
+      return { ok: true };
+    });
+  });
+
+  /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191. The owner only: the
+   * service checks the title under its lock. */
+  app.post('/planets/:id/chassis-recycle', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const { id } = req.params as { id: string };
+    const parsed = z.object({ count: z.number().int() }).strict().safeParse(req.body);
+    if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
+    return wrap(reply, async () => {
+      await orderRecycle(deps.pool, player.id, id, parsed.data.count);
       return { ok: true };
     });
   });

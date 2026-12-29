@@ -320,7 +320,9 @@ describe('every building of the catalogue', () => {
   const show = (key: BuildingKey, level = 1, cap = 3, lang: Language = 'en') => {
     const site = specimen(key, 'temperate', recipesForBuilding(key)[0]?.id ?? null, level, 1);
     const planet = { id: 'home', buildings: [site.building], idle: [], tiles: 4, deposits: [],
-      peoples: { workshop: { capacity: 0, order: 0, overhauls: 0, hold: null, crew: { state: 'empty', crew: 0, best: 28 } } },
+      peoples: { counts: { forged: { children: 0, actives: 0, seniors: 0 } },
+        workshop: { capacity: 0, order: 0, overhauls: 0, hold: null, crew: { state: 'empty', crew: 0, best: 28 },
+          recycle: { order: 0, today: { worn: 0, inService: 0 }, posts: 0 } } },
       stock: { ore: { amount: 100, ratePerDay: 0 } }, tech: { unlocked: [], available: [] } } as unknown as PlanetDetail;
     return mountScreen(<LanguageScope lang={lang}>
       <BuildingPanel lang={lang} bodyId="home" world={planet} refresh={async () => {}}

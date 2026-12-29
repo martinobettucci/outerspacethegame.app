@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
@@ -23,6 +24,9 @@ const en = {
     noReduction: 'no reduction',
   },
   once: (amount: string) => `and ${amount} once a day`,
+  returnedDaily: 'Given back once a day, outside the balance',
+  recycled: 'Forged recycled',
+  back: (amount: string) => `+${amount} back once a day`,
   training: 'Training',
   workshop: 'Forged workshop',
   garrison: (units: number) => `Garrison · ${units} ${units === 1 ? 'unit' : 'units'}`,
@@ -64,6 +68,9 @@ const fr: typeof en = {
     noReduction: 'sans effet',
   },
   once: (amount: string) => `et ${amount} une fois par jour`,
+  returnedDaily: 'Rendu une fois par jour, hors du solde',
+  recycled: 'Forgés recyclés',
+  back: (amount: string) => `+${amount} rendus une fois par jour`,
   workshop: 'Atelier des Forgés',
   garrison: (units: number) => `Garnison · ${units} ${units < 2 ? 'unité' : 'unités'}`,
   hoverFuel: 'Carburant de vos vaisseaux au-dessus de ce monde',

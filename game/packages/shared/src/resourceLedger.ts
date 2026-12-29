@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
@@ -33,7 +34,12 @@ export interface LedgerLine { source: FlowSource; tPerDay: number }
 /** What the fire of the garrison took over the last game day. It is a sum of
  * shots already fired, never a rate. */
 export interface GarrisonFire { tonnes: number; shots: number }
-export interface ResourceLedgerEntry { made: LedgerLine[]; used: LedgerLine[]; daily: DailyTake[]; fired?: GarrisonFire }
+export interface ResourceLedgerEntry {
+  made: LedgerLine[]; used: LedgerLine[]; daily: DailyTake[]; fired?: GarrisonFire;
+  /** Tonnes that the recycling of the Forged brings back today, at the daily
+   * count. They are not part of the rate (DAT §14.191). */
+  returned?: number;
+}
 export type ResourceLedger = Partial<Record<ResourceId, ResourceLedgerEntry>>;
 
 const keyOf = (s: FlowSource) =>

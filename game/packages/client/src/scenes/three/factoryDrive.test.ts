@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-44 | docs/DESIGN_SYSTEM_APP.md §14.193 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 import { BUILDINGS } from '@atg/shared';
@@ -60,6 +61,11 @@ describe('the fixture of the workshop', () => {
     expect(jobs({ machining: [], ...forged({ order: 3 }) })).toBe('frame');
     expect(jobs({ machining: [], ...forged({ overhauls: 1, hold: 'steel_l' }) })).toBe('frame');
     expect(jobs({ machining: [order('item')], ...forged({ order: 3 }) })).toBe('item');
+    // Forged taken apart are work on the fixture too.
+    const recycle = (worn: number, inService: number) => forged({ recycle: { order: 4, today: { worn, inService }, posts: 0 } });
+    expect(jobs({ machining: [], ...recycle(2, 0) })).toBe('frame');
+    expect(jobs({ machining: [], ...recycle(0, 1) })).toBe('frame');
+    expect(jobs({ machining: [], ...recycle(0, 0) })).toBe(null);
   });
   it('is empty, still and dark without an order, and says what it waits for', () => {
     const states: [object, string][] = [[{ machining: [] }, 'order'], [{ machining: [order('ship', { status: 'done' })] }, 'order'],

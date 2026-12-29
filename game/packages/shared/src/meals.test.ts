@@ -35,8 +35,8 @@ describe('one table of the value of each food', () => {
   it('is the only one in the game', () => {
     const second: string[] = [];
     for (const path of sources(PACKAGES)) {
-      // The tests write amounts of food by people, never a value the game reads.
-      if (path.endsWith('shared/src/meals.ts') || /\.test\.tsx?$/.test(path)) continue;
+      // The tests and their fixtures write amounts of food by people, never a value the game reads.
+      if (path.endsWith('shared/src/meals.ts') || /\.test\.tsx?$|\/testkit\//.test(path)) continue;
       const text = readFileSync(path, 'utf8');
       // A people with a share beside a food, or a constant named like a second table.
       if (/food_[123]['"]?\s*[:,]\s*\{\s*(human|vess)\s*:\s*[\d.]/.test(text)

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -8,13 +9,19 @@ import {
   emptyResidents, FORECAST_DAYS, hasFullMedicineSupply, hasResidents, headcount, illnessDeathsPerDay,
   illnessDeltaV2, isInColonyGrace, LIVING, normalizeDemographicCounters, overcapDeathsPerDay,
   populationLimit, residentTotals, serviceChassis, settleResidents, UNEMP_GRACE_DAYS, UNEMP_TOLERANCE,
-  unemploymentDeathsPerDay, unemploymentRate, chassisWearDay, workshopDay, type AgeForecast, type AgeMovements,
+  unemploymentDeathsPerDay, unemploymentRate, chassisWearDay, workshopDay, type AgeForecast, type AgeMovements, type WorkshopDay,
 } from '@atg/shared';
 import { gameDaysToRealMs } from './lazy.js';
 import { populationIndicators } from './population.js';
 import type { ProductionSnapshot } from './rebase.js';
 import { countDeaths } from './residents.js';
 import { isBreathless, isStarving } from './survival.js';
+
+/** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191. The chassis taken apart. */
+export const recycledCount = (shop: Pick<WorkshopDay, 'recycled'>) =>
+  (shop.recycled?.worn ?? 0) + (shop.recycled?.inService ?? 0);
+/** The workshop changed the census: it built, overhauled or took apart. */
+export const workshopWorked = (shop: WorkshopDay) => shop.overhauled + shop.built + recycledCount(shop) > 0;
 
 /** One census, before writing the bill, rolls and counters. No mutation of the input. */
 export function populationDay(snap: ProductionSnapshot, nowMs: number, timeScale: number, illnessDecay: number) {
@@ -106,13 +113,16 @@ export function populationDay(snap: ProductionSnapshot, nowMs: number, timeScale
     capacity: chassisCapacity(snap.buildings.filter((b) => b.key === 'workshop' && b.status === 'active')
       .map((b) => ({ level: b.level, workforce: b.workforce * snap.hands })), snap.population),
     room: cap - headcount(residentTotals(residents)),
+    recycle: { order: snap.chassisRecycle, inService: residents.forged.actives,
+      population: headcount(residentTotals(residents)) },
   });
-  if (shop.overhauled + shop.built > 0) residents = serviceChassis(residents, shop);
+  if (workshopWorked(shop)) residents = serviceChassis(residents, shop);
 
   const movements: AgeMovements = {
     human: { ...aged.flows.human, born: born.human },
     vess: { ...aged.flows.vess, born: born.vess },
-    forged: { worn, built: shop.built, overhauled: shop.overhauled },
+    forged: { worn, built: shop.built, overhauled: shop.overhauled,
+      ...(recycledCount(shop) > 0 && { recycled: recycledCount(shop) }) },
   };
   const last = residentTotals(residents);
   return { census: settleResidents(residents), extinct: !hasResidents(headcount(last)), last,
@@ -143,10 +153,11 @@ export function ageForecast(snap: ProductionSnapshot, nowMs: number, timeScale: 
         running = false;
         break;
       }
-      forgedTotal += result.shop.built;
+      forgedTotal += result.shop.built - recycledCount(result.shop);
       const { residents, pyramid } = result.census;
       world = { ...world, ...result.census, illness: result.newIllness, unempOverDays: result.unempOverDays,
         chassisOrder: Math.max(0, world.chassisOrder - result.shop.built),
+        chassisRecycle: result.shop.recycled?.left ?? 0,
         workforce: pyramid.actives - residents.forged.actives * (1 - world.rates.forgedAwake) };
     }
     points.push({ day: target, population: world.population, residents: world.residents,
@@ -172,7 +183,7 @@ export function readAgeForecast(snap: ProductionSnapshot, nowMs: number, timeSca
   const key = JSON.stringify([snap.ownerId, snap.popAsOfMs ?? nowMs, timeScale, illnessDecay, snap.sealedMs,
     snap.awaitingFounders, snap.size, snap.quality, snap.artificial, snap.population, snap.pyramid, snap.residents,
     indicators.employedActives, snap.workforce, snap.hands, snap.unempOverDays, snap.illness, snap.colonizedAtMs, snap.clockDeadlines,
-    snap.chassisOrder, materials, rates.forgedAwake, rates.maintained, indicators.localRhos,
+    snap.chassisOrder, snap.chassisRecycle, materials, rates.forgedAwake, rates.maintained, indicators.localRhos,
     rates.popNeeds, rates.popConsumption, isBreathless(snap), CLOCK_FAMILIES.map(f => isStarving(snap, f)),
     siteRate(snap.serviceRates, 'residential'), siteRate(snap.serviceRates, 'clinic'),
     buildings.map(b => [b.key, b.status, b.level, b.workforce])]);

@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
+
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 -->
@@ -52,6 +54,8 @@
 
 - L’équipe d’une construction, d’une amélioration ou d’un chantier en cours se règle avec le même curseur que celle des bâtiments, avec le repère de l’équipe complète.
 - Un bâtiment que l’ADN de son monde empêche de monter plus haut le dit dans son panneau. Une ferme ajoute qu’un niveau supérieur ferait plus de nourritures.
+- **L’atelier des Forgés peut les recycler.** Choisissez un nombre : la population baisse et une partie de l’acier léger et du silicium revient au magasin, avec une revue avant l’ordre, qui peut être arrêté (O5.44).
+
 - À la table d’échange, les deux offres et votre accord restent en vue pendant que vous choisissez vos biens, rangés par vaisseau sur toute la largeur.
 
 - Au rendez-vous, asseyez-vous à la table avec l’autre capitaine. Posez ressources, pièces, plans, véhicules, passagers ou personnages, lisez les deux offres et ce qui manque de place. Quand vous êtes tous deux d’accord, tout change de main d’un coup.
@@ -60,6 +64,7 @@
 - **Un onglet Industrie dans les statistiques de la planète (O1.108).** Une ligne par bâtiment : ce qu’il prend et donne en un jour, son équipe, son niveau de service et ce qui le freine. Un clic ouvre le bâtiment. L’onglet Travail ne parle plus que des habitants : ce que fait chaque adulte, où ils travaillent, et combien il en manquera ou il y en aura en trop dans les prochains jours. « Aux travaux » s’appelle maintenant « Équipes de chantier ».
 
 - **On cherche dans les technologies (O1.109).** Un champ de recherche, les quatre types en touches (bâtiments, unités, accessoires, études) et les états de la légende filtrent la carte, qui se resserre sur ce qui reste. La fiche n’écrit plus deux fois l’état d’une technologie.
+
 
 - **Un seul curseur pour les équipes.** Dans chaque bâtiment, glissez ou saisissez le nombre de personnes ; une marque montre la meilleure équipe et un bouton y place le curseur, sans donner l’ordre.
 
