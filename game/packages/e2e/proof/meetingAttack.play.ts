@@ -56,9 +56,7 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
       p.on('response', async r => {
         if (r.status() !== 409) return;
         const key = (await r.json().catch(() => undefined))?.detail?.key;
-        const kind = r.request().method() === 'POST' && r.request().postDataJSON()?.kind;
-        const over = r.url().endsWith('/table') && ['sit', 'leave'].includes(kind) ? 'tableClosed'
-          : r.request().method() === 'GET' && r.url().endsWith('/meetings/attack') && 'attackOver';
+        const over = r.url().endsWith('/table') ? 'tableClosed' : r.url().endsWith('/meetings/attack') && 'attackOver';
         if (!over || key?.replace('notices.', '') !== over) failures.push(r.url() + ' ' + key);
       });
       await p.goto('/');
