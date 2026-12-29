@@ -24,12 +24,10 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/farm-room-u/MISSION.md` | `farm-room` (O1.59, cinquième salle : la ferme) ; 3D et composition, donc Opus ; base f66b95a2 (panneau unique compris) | livrée le 29/12 à 16 h 12, à intégrer |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/career-repair-u/MISSION.md` | `career-repair` (O6.95, les mondes préparés arrivent au bout) ; pas de gratuit : base de données et longues préparations ; base du commit de cette ligne | en cours, reprise le 29/12 à 14 h 40 après deux coupures par manque de mémoire (14 h 25 et 14 h 33) ; même session de travail, même dossier |
 | `claude -p`, Sonnet, forfait Claude (gratuits écartés : Gemini invente sur les longues lectures, DeepSeek en limite) | `.tmp/claude/one-fact-ships-u/BRIEF.md` | `one-fact-ships` (O1.115, chaque information une seule fois sur les écrans de vaisseau, d’ordre et de rencontre ; DSA §14.204, MANUAL §10.182) ; base : intégration de phone-room | livrée le 29/12 à 16 h 25, à intégrer |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/smelter-room-u/MISSION.md` | `smelter-room` (O1.59, septième salle : la fonderie, ses deux aciers et le brûlage) ; 3D et composition, donc Opus ; base 29727501 (ferme et mine comprises) | en cours |
 | `scripts/opencode-sandbox`, Qwen 3.6, gratuit (DeepSeek refusé à 18 h 50) | `.tmp/claude/ds-ship-reading-u/MISSION.md` | `ds-ship-reading` (O1.116, derniers défauts de lecture du panneau de vaisseau, de la revue de route et du recrutement) ; tâche bornée, base 0b8b026f | en cours |
-| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-crew-words-u/MISSION.md` | `gm-crew-words` (O1.116, trois petits défauts de texte du bloc d’équipe et du Codex) ; retouches dictées, base 0b8b026f | en cours |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -344,6 +342,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 29/12 | `gm-trade-facts` (O1.59) | Gemini Flash Lite | OpenCode, gratuit | 9 min | 0 $ | refaite par extraction directe : niveau des enchères faux, recettes, accessoires et sons du laboratoire manqués ; quatre bâtiments à la fois, c’est trop pour lui |
 | 29/12 | `mine-room` (O1.59) | Opus 5.6 | forfait Claude | 90 min, deux coupures comprises | 0 $ | acceptée : aucune retouche d’image, seuls des essais joués à corriger |
 | 29/12 | `gm-works-facts` (O1.59) | Gemini Flash Lite | OpenCode, gratuit | 25 min (dont pauses de quota) | 0 $ | retouchée : recettes exactes, formes des modèles et objets de l’atelier incomplets ; complétée par extraction directe (SOURCE.md). Trois bâtiments de familles différentes, c’est trop pour une lecture |
+| 29/12 | `farm-room` (O1.59) | Opus 5.6 | forfait Claude | 150 min, coupures comprises | 0 $ | acceptée : aucune retouche d’image, un essai joué à corriger |
+| 29/12 | `gm-crew-words` (O1.116, points 5 et 6) | Gemini Flash Lite | OpenCode, gratuit | 12 min (dont pauses de quota) | 0 $ | retouchée : un mot français dans le texte anglais, trois contrôles d’un essai retirés puis remis |
 
 ## Preuves du coordinateur
 
