@@ -25,7 +25,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/career-repair-u/MISSION.md` | `career-repair` (O6.95, les mondes préparés arrivent au bout) ; pas de gratuit : base de données et longues préparations ; base du commit de cette ligne | en cours, reprise le 29/12 à 14 h 40 après deux coupures par manque de mémoire (14 h 25 et 14 h 33) ; même session de travail, même dossier |
-| `claude -p`, Sonnet, forfait Claude (gratuits écartés : Gemini invente sur les longues lectures, DeepSeek en limite) | `.tmp/claude/one-fact-ships-u/BRIEF.md` | `one-fact-ships` (O1.115, chaque information une seule fois sur les écrans de vaisseau, d’ordre et de rencontre ; DSA §14.204, MANUAL §10.182) ; base : intégration de phone-room | livrée le 29/12 à 16 h 25, à intégrer |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/smelter-room-u/MISSION.md` | `smelter-room` (O1.59, septième salle : la fonderie, ses deux aciers et le brûlage) ; 3D et composition, donc Opus ; base 29727501 (ferme et mine comprises) | en cours |
 | `scripts/opencode-sandbox`, Qwen 3.6, gratuit (DeepSeek refusé à 18 h 50) | `.tmp/claude/ds-ship-reading-u/MISSION.md` | `ds-ship-reading` (O1.116, derniers défauts de lecture du panneau de vaisseau, de la revue de route et du recrutement) ; tâche bornée, base 0b8b026f | en cours |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/refinery-room-u/MISSION.md` | `refinery-room` (O1.59, huitième salle : la raffinerie, ses quatre cristaux et son établi) ; 3D et composition, donc Opus ; base e4526a8b (ferme et mine comprises) | en cours |
@@ -346,6 +345,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 29/12 | `gm-works-facts` (O1.59) | Gemini Flash Lite | OpenCode, gratuit | 25 min (dont pauses de quota) | 0 $ | retouchée : recettes exactes, formes des modèles et objets de l’atelier incomplets ; complétée par extraction directe (SOURCE.md). Trois bâtiments de familles différentes, c’est trop pour une lecture |
 | 29/12 | `farm-room` (O1.59) | Opus 5.6 | forfait Claude | 150 min, coupures comprises | 0 $ | acceptée : aucune retouche d’image, un essai joué à corriger |
 | 29/12 | `gm-crew-words` (O1.116, points 5 et 6) | Gemini Flash Lite | OpenCode, gratuit | 12 min (dont pauses de quota) | 0 $ | retouchée : un mot français dans le texte anglais, trois contrôles d’un essai retirés puis remis |
+| 29/12 | `one-fact-ships` (O1.115) | Sonnet | forfait Claude | — | 0 $ | acceptée ; trois parcours périmés remis à jour à l’intégration |
 
 ## Preuves du coordinateur
 
