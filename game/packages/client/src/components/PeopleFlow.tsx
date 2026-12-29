@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /**
  * Who lives somewhere: one line for each people, all drawn alike. Boxes sized by
@@ -20,7 +21,10 @@ type Step = { age: keyof Pyramid } | { pass: Pass; back?: Pass };
 
 const LIVING: readonly Step[] = [{ pass: 'born' }, { age: 'children' }, { pass: 'toActives' }, { age: 'actives' },
   { pass: 'toSeniors' }, { age: 'seniors' }, { pass: 'seniorDeaths' }];
-const CHASSIS: readonly Step[] = [{ pass: 'built' }, { age: 'actives' }, { pass: 'worn', back: 'overhauled' }, { age: 'seniors' }];
+const CHASSIS: readonly Step[] = [{ pass: 'built' }, { age: 'actives' }, { pass: 'worn', back: 'overhauled' }, { age: 'seniors' }, { pass: 'recycled' }];
+/** A people without this movement today has no arrow for it. */
+const RARE: ReadonlySet<Pass> = new Set(['recycled']);
+const drawn = (moves: Moves, pass: Pass) => moves[pass] !== undefined && !(RARE.has(pass) && !moves[pass]);
 const stepsOf = (who: People) => (who === 'forged' ? CHASSIS : LIVING);
 
 export const dailyFigure = (lang: L, n: number) =>
@@ -59,8 +63,8 @@ export function flowLines(residents: Residents, moves?: AgeMovements, marks?: Pa
 export function PeopleFlow({ lines, lang, label }: { lines: readonly FlowLine[]; lang: L; label?: string }) {
   const words = flowLabels[lang], { names } = peopleLabels[lang];
   const arrow = (moves: Moves, pass: Pass, back = false) => {
-    const amount = moves[pass], Arrow = back ? ArrowLeft : ArrowRight;
-    if (amount === undefined) return null;
+    const amount = moves[pass] ?? 0, Arrow = back ? ArrowLeft : ArrowRight;
+    if (!drawn(moves, pass)) return null;
     return <span data-pass={pass}>
       <Arrow size={15} aria-hidden /> <b>{dailyFigure(lang, amount)}</b> <small>{words.pass[pass]}</small>
     </span>;
@@ -87,7 +91,7 @@ export function PeopleFlow({ lines, lang, label }: { lines: readonly FlowLine[];
                     <b>{formatPeople(lang, parts[step.age], 3)}</b> <span>{words[forged ? 'chassis' : 'ages'][step.age]}</span>
                   </li>
                 );
-                if (!moves || (moves[step.pass] === undefined && (!step.back || moves[step.back] === undefined))) return null;
+                if (!moves || (!drawn(moves, step.pass) && !(step.back && drawn(moves, step.back)))) return null;
                 return <li key={step.pass} className="people-flow__pass">
                   {arrow(moves, step.pass)}{step.back && arrow(moves, step.back, true)}
                 </li>;

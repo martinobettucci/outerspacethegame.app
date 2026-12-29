@@ -28,7 +28,8 @@ function desk(target?: TradeTargets) {
     peoples: {
       counts, needs, trades: { target }, next: null, forged: { awake: 0, standby: 0, maintained: 1 },
       table: { served: { human: 0, vess: 0 }, eaten: { human: {}, vess: {} } },
-      workshop: { capacity: 0, order: 0, overhauls: 0, hold: null, crew: { state: 'none', crew: 0, best: 0 } },
+      workshop: { capacity: 0, order: 0, overhauls: 0, hold: null, crew: { state: 'none', crew: 0, best: 0 },
+      recycle: { order: 0, today: { worn: 0, inService: 0 }, posts: 0 } },
     },
   } as unknown as PlanetDetail;
 }

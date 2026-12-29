@@ -23,7 +23,9 @@ const site = (key: string, level = 1): PlanetBuilding => ({
 }) as PlanetBuilding;
 const world = (unlocked: TechNodeKey[], maxLevel: Record<string, number>, buildings = [site('workshop')]) => ({
   id: 'home', name: 'Aube', climate: 'temperate', tiles: 8, buildings, deposits: [], hibernation: null,
-  peoples: { workshop: { capacity: 0, order: 0, overhauls: 0, hold: null, crew: { state: 'empty', crew: 0, best: 28 } } },
+  peoples: { counts: { forged: { children: 0, actives: 0, seniors: 0 } },
+    workshop: { capacity: 0, order: 0, overhauls: 0, hold: null, crew: { state: 'empty', crew: 0, best: 28 },
+      recycle: { order: 0, today: { worn: 0, inService: 0 }, posts: 0 } } },
   colony: { issued: false, stored: 0, port: false, researched: false, cost: { ore: 5 } },
   stock: Object.fromEntries(ALL_RESOURCE_IDS.map((k) => [k, { amount: 900, ratePerDay: 0 }])),
   tech: {

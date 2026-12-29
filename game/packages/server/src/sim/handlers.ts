@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
@@ -31,7 +32,7 @@ import { advanceSchool, censusTrades, splitTrades, type Trades } from '@atg/shar
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
-import {thinShifts} from './shifts.js';
+import {thinShifts, trimShifts} from './shifts.js';
 import {countDeaths,losePeoples} from './residents.js';
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -162,7 +163,7 @@ import { enqueue, type EventHandler, type GameEvent } from './events.js';
 import { crossingTime,gameDaysToRealMs, whenReaches } from './lazy.js';
 import { recomputePlanetRates } from './rebase.js';
 import { finishedHullExit, vaultBerthFree } from '../services/hullExit.js';
-import { populationDay } from './ageForecast.js';
+import { populationDay, workshopWorked } from './ageForecast.js';
 import { finishFarmLine } from '../services/farmLines.js';
 import { clockVictims, isBreathless } from './survival.js';
 import { extinguishPlanet } from './extinction.js';
@@ -170,7 +171,7 @@ import { evalStarFuel, releaseHarvest } from '../services/harvest.js';
 import { holdsRig, releaseClaim, releaseWreck } from './claimLinks.js';
 import { survivalOverdue } from './shipDrain.js';
 import { runAutoTrade, scheduleAutoTradeCheck } from '../services/hoverTrade.js';
-import { CommandError } from '../services/planets.js';
+import { CommandError, creditBundle } from '../services/planets.js';
 import { dispatchFlight, settleAnchorTransfer, shipPosition } from '../services/ships.js';
 import { maybeGrantFreeColonizer } from '../services/planets.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
@@ -799,13 +800,20 @@ export const popDaily: EventHandler = async (client, event) => {
     }
   }
   const { census, counters, retired, shop, newIllness, unempOverDays, extinct, last } = day;
-  if (shop.overhauled + shop.built > 0) {
+  if (workshopWorked(shop)) {
     for (const [resource, tons] of Object.entries(shop.bill)) {
       await client.query(
         'UPDATE planet_stock SET amount_t = greatest(0, amount_t - $3) WHERE body_id = $1 AND resource = $2',
         [bodyId, resource, tons]);
     }
     await client.query('UPDATE bodies SET chassis_order = chassis_order - $2 WHERE id = $1', [bodyId, shop.built]);
+  }
+  // @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191
+  // What comes back goes into the store whole, past its capacity if it is
+  // full, as after a demolition. An order with nothing left to take ends here.
+  if (shop.recycled) {
+    await client.query('UPDATE bodies SET chassis_recycle = $2 WHERE id = $1', [bodyId, shop.recycled.left]);
+    await creditBundle(client, bodyId, shop.recycled.returns, nowMs);
   }
 
   if (extinct) {
@@ -842,7 +850,11 @@ export const popDaily: EventHandler = async (client, event) => {
   );
   // Use the saved census, including its millesimal rounding. One loss
   // is apportioned once even if the colony has many separate worksites.
-  await thinShifts(client,bodyId,snap.pyramid.actives,census.pyramid.actives);
+  // A Forged taken apart leaves a free adult first: only the posts left with
+  // nobody are emptied. Every other loss thins the teams in proportion.
+  const takenApart = shop.recycled?.inService ?? 0;
+  await thinShifts(client,bodyId,snap.pyramid.actives,census.pyramid.actives + takenApart);
+  if (takenApart > 0) await trimShifts(client,bodyId,census.pyramid.actives);
   // La population a changé ⇒ consommation et optimums d'emploi aussi : rebase.
   await recomputePlanetRates(client, bodyId, nowMs);
   // pop_daily suivant (recomputePlanetRates ne le crée que s'il manque —

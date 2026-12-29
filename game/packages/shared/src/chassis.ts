@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §10/§12 | docs/BALANCE_LOG.md Round 39 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 | docs/DESIGN_GUIDE.md §3.2-v2 */
 /**
- * The Forged are built in a workshop, wear out and are overhauled. Pure rules.
+ * The Forged are built in a workshop, wear out, are overhauled and can be taken
+ * apart there. Pure rules.
  *
  * Fuel cells and coolant are the energy of a chassis in service: without them it
  * goes on standby and wakes when supplied. Silicon is its spare parts: without
@@ -11,7 +13,7 @@
  */
 import { industryEfficiency, EFFICIENCY_MU } from './formulas.js';
 import { jobsOptimal } from './popv2.js';
-import type { AgeMovements, Residents } from './residents.js';
+import { emptyResidents, type AgeMovements, type Residents } from './residents.js';
 import type { ResourceId } from './resources.js';
 
 /** Spare parts of a chassis in service, in tonnes of silicon a day. [TUNE] */
@@ -57,7 +59,9 @@ export const CHASSIS_COST = { steel_l: 0.12, silicon: 0.04, fuel_cells: 0.05 } a
 /** Tonnes for one overhaul. Two overhauls cost more than one with a hundred days of
  * parts, so that upkeep pays (Round 39). [TUNE] */
 export const OVERHAUL_COST = { steel_l: 0.04, silicon: 0.02 } as const;
-/** Chassis a workshop builds or overhauls in a day at its best crew, by level. [TUNE] */
+/** Share of the steel and silicon of a chassis that recycling gives back. [TUNE] */
+export const RECYCLE_SHARE = { inService: 0.5, worn: 0.25 } as const;
+/** Chassis a workshop builds, overhauls or takes apart in a day at its best crew, by level. [TUNE] */
 export const WORKSHOP_CHASSIS_PER_DAY = [4, 10, 20] as const;
 /** Longest standing order. */
 export const CHASSIS_ORDER_MAX = 10_000;
@@ -122,6 +126,15 @@ export function wearChassis(r: Residents, awake: number, maintained: number): Re
 }
 
 export type ChassisHold = ResourceId | 'workshop' | 'room';
+/** What a recycling order takes and leaves on one day. */
+export interface RecycleDay {
+  worn: number;
+  inService: number;
+  /** Still to take after the day. Zero when nothing more can be taken. */
+  left: number;
+  /** Goods that come back to the store. */
+  returns: Bill;
+}
 export interface WorkshopDay {
   overhauled: number;
   built: number;
@@ -129,6 +142,8 @@ export interface WorkshopDay {
   /** What stops the next chassis, once the day is over. Null when nothing waits
    * or when the day was simply full. */
   hold: ChassisHold | null;
+  /** Only with a recycling order. */
+  recycled?: RecycleDay;
 }
 const affordable = (cost: Bill, store: Bill, wanted: number) => {
   let count = wanted, hold: ResourceId | null = null;
@@ -139,11 +154,45 @@ const affordable = (cost: Bill, store: Bill, wanted: number) => {
   return { count, hold };
 };
 
-/** One day of a workshop: overhauls first, then the standing order. The work is
- * counted to the inhabitant and each part is paid in exact proportion on the day
- * it is done, never past the stock. */
+/** The chassis that can leave: all of them, but the world keeps its last
+ * inhabitant (`hasResidents`). */
+export function recycleLimit(forged: ChassisCounts, population: number): number {
+  return Math.max(0, toInhabitant(Math.min(forged.actives + forged.seniors, population - 1)));
+}
+
+/** Who a number takes: the worn ones first, then those in service. */
+export function recycleTake(count: number, forged: ChassisCounts, population: number) {
+  const all = toInhabitant(Math.min(Math.max(0, count), recycleLimit(forged, population)));
+  const worn = Math.min(all, toInhabitant(forged.seniors));
+  return { worn, inService: toInhabitant(Math.min(all - worn, forged.actives)) };
+}
+
+/** Half of the steel and silicon of a chassis in service, a quarter of a worn
+ * one. The fuel cells were its energy and never come back. */
+export function recycleReturns(taken: { worn: number; inService: number }): Bill {
+  const back: Bill = {};
+  const share = taken.inService * RECYCLE_SHARE.inService + taken.worn * RECYCLE_SHARE.worn;
+  if (share <= 0) return back;
+  for (const [good, tons] of Object.entries(CHASSIS_COST) as [ResourceId, number][])
+    if (good !== 'fuel_cells') back[good] = tons * share;
+  return back;
+}
+
+/** Posts that a recycling leaves empty. Free adults take them first: only what
+ * the adults left cannot hold is lost. */
+export function recycleWorkersLost({ adults, posts, inService }: { adults: number; posts: number; inService: number }): number {
+  const short = (hands: number) => Math.max(0, posts - Math.floor(hands + 1e-9));
+  return short(adults - inService) - short(adults);
+}
+
+/** One day of a workshop. A recycling order comes first, or the overhauls would
+ * repair the chassis that were to leave. Then the overhauls, then the standing
+ * building order. One amount of work a day. The work is counted to the
+ * inhabitant and each part is paid in exact proportion on the day it is done,
+ * never past the stock. What recycling gives back is not spent the same day. */
 export function workshopDay(day: {
   worn: number; order: number; capacity: number; stock: Store; room: number;
+  recycle?: { order: number; inService: number; population: number };
 }): WorkshopDay {
   const store: Bill = { ...day.stock };
   const held: Bill = { ...store };
@@ -158,21 +207,69 @@ export function workshopDay(day: {
     }
   };
   const worn = toInhabitant(day.worn), order = toInhabitant(day.order), capacity = toInhabitant(day.capacity);
-  if (capacity <= 0) return { overhauled: 0, built: 0, bill, hold: worn > 0 || order > 0 ? 'workshop' : null };
-  const fix = affordable(OVERHAUL_COST, store, Math.min(worn, capacity));
+  const asked = day.recycle && toInhabitant(day.recycle.order) > 0 ? day.recycle : undefined;
+  let recycled: RecycleDay | undefined, gone = 0, wornLeft = worn;
+  if (asked) {
+    const forged = { actives: asked.inService, seniors: worn };
+    const take = recycleTake(Math.min(toInhabitant(asked.order), Math.max(0, capacity)), forged, asked.population);
+    gone = toInhabitant(take.worn + take.inService);
+    wornLeft = toInhabitant(worn - take.worn);
+    const limit = recycleLimit({ actives: forged.actives - take.inService, seniors: wornLeft }, asked.population - gone);
+    recycled = { ...take, left: Math.min(toInhabitant(asked.order - gone), limit), returns: recycleReturns(take) };
+  }
+  const done = recycled ? { recycled } : {};
+  if (capacity <= 0)
+    return { overhauled: 0, built: 0, bill, hold: worn > 0 || order > 0 || (recycled?.left ?? 0) > 0 ? 'workshop' : null, ...done };
+  const free = toInhabitant(capacity - gone);
+  const fix = affordable(OVERHAUL_COST, store, Math.min(wornLeft, free));
   pay(OVERHAUL_COST, fix.count);
-  const left = toInhabitant(capacity - fix.count);
-  const room = Math.max(0, toInhabitant(day.room));
+  const left = toInhabitant(free - fix.count);
+  const room = Math.max(0, toInhabitant(day.room + gone));
   const make = affordable(CHASSIS_COST, store, Math.min(order, left, room));
   pay(CHASSIS_COST, make.count);
   // The bill of two jobs is a sum of floats: it stays within what was there.
   for (const key of Object.keys(bill) as ResourceId[]) bill[key] = Math.min(bill[key]!, held[key] ?? 0);
   const hold = fix.hold ?? make.hold ?? (order > room && left > room ? 'room' : null);
-  return { overhauled: fix.count, built: make.count, bill, hold };
+  return { overhauled: fix.count, built: make.count, bill, hold, ...done };
 }
 
 /** The census after the day of the workshop. */
-export function serviceChassis(r: Residents, day: Pick<WorkshopDay, 'overhauled' | 'built'>): Residents {
-  const back = Math.min(day.overhauled, r.forged.seniors);
-  return { ...r, forged: { children: 0, actives: r.forged.actives + back + day.built, seniors: r.forged.seniors - back } };
+export function serviceChassis(r: Residents, day: Pick<WorkshopDay, 'overhauled' | 'built' | 'recycled'>): Residents {
+  const seniors = Math.max(0, r.forged.seniors - (day.recycled?.worn ?? 0));
+  const back = Math.min(day.overhauled, seniors);
+  const actives = Math.max(0, r.forged.actives - (day.recycled?.inService ?? 0));
+  return { ...r, forged: { children: 0, actives: actives + back + day.built, seniors: seniors - back } };
+}
+
+/** Longest course the review counts day by day. */
+const FORECAST_LIMIT = 100_000;
+/** What an order would take today's world: who leaves, what comes back and the
+ * game days, with the wear of each day, as the daily count does it. No days
+ * without a crew: the numbers are then those of today. */
+export function recycleForecast(input: {
+  count: number; forged: ChassisCounts; population: number; capacity: number; awake: number; maintained: number;
+}) {
+  const today = recycleTake(input.count, input.forged, input.population);
+  const take = toInhabitant(today.worn + today.inService);
+  const capacity = toInhabitant(input.capacity);
+  if (capacity <= 0 || take <= 0)
+    return { take, ...today, returns: recycleReturns(today), days: take > 0 ? null : 0 };
+  let { actives, seniors } = input.forged, population = input.population, left = take, days = 0;
+  let worn = 0, inService = 0;
+  while (left > 0 && days < FORECAST_LIMIT) {
+    const aged = chassisWearDay({ ...emptyResidents(), forged: { children: 0, actives, seniors } }, input.awake, input.maintained);
+    ({ actives, seniors } = aged.residents.forged);
+    const gone = recycleTake(Math.min(left, capacity), { actives, seniors }, population);
+    const sum = gone.worn + gone.inService;
+    if (sum <= 0) break;
+    worn += gone.worn;
+    inService += gone.inService;
+    actives -= gone.inService;
+    seniors -= gone.worn;
+    population -= sum;
+    left = toInhabitant(left - sum);
+    days++;
+  }
+  const all = { worn: toInhabitant(worn), inService: toInhabitant(inService) };
+  return { take, ...all, returns: recycleReturns(all), days: days + Math.ceil(left / capacity) };
 }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
@@ -11,8 +12,8 @@ import { afterSchool, type SchoolReading, type TradeTargets, type Trades, tradeT
  * The peoples of a world and the orders for its workshop and trades.
  * The view reads the same rates as the simulation.
  */
-import { AGE_KEYS, apportionPeoples, chassisCapacity, CHASSIS_ORDER_MAX, emptyResidents, residentTotals, stockRunway,
-  wearChassis, workshopCrew, workshopDay, type ChassisHold, type Meals, type People, type Plates, type Pyramid, type ResidentNeeds, type Residents,
+import { AGE_KEYS, apportionPeoples, chassisCapacity, CHASSIS_ORDER_MAX, emptyResidents, recycleLimit,
+  residentsOf, residentTotals, stockRunway, wearChassis, workshopCrew, workshopDay, type ChassisHold, type Meals, type People, type Plates, type Pyramid, type ResidentNeeds, type Residents,
   type WorkshopCrew } from '@atg/shared';
 import type pg from 'pg';
 import { worldMode } from '../custody/worldAccess.js';
@@ -43,7 +44,9 @@ export interface ColonyPeoples {
   needs: ResidentNeeds;
   next: { supply: ColonySupply; at: string; now: boolean } | null;
   /** `overhauls` is the work of the day that the worn chassis take, in the unit of `capacity`. */
-  workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew };
+  workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew;
+    /** The recycling order, who it takes today and the whole posts of the world (DAT §14.191). */
+    recycle: { order: number; today: { worn: number; inService: number }; posts: number } };
 }
 
 /** The census in whole people. Each age class keeps the figure of the pyramid. The
@@ -67,10 +70,15 @@ export function workshopToday(snap: ProductionSnapshot, popCap: number) {
   const capacity = chassisCapacity(workshopsOf(snap).map((b) => ({ level: b.level, workforce: b.workforce * snap.hands })),
     snap.population);
   // The day wears the chassis before the workshop opens (the daily tick).
-  const worn = wearChassis(residents, rates.forgedAwake, rates.maintained).forged.seniors;
+  const { actives: inService, seniors: worn } = wearChassis(residents, rates.forgedAwake, rates.maintained).forged;
   return { capacity, ...workshopDay({ worn, order: snap.chassisOrder, stock: snap.stocks, capacity,
-    room: popCap - snap.population }) };
+    room: popCap - snap.population,
+    recycle: { order: snap.chassisRecycle, inService, population: snap.population } }) };
 }
+
+/** The whole posts of a world: its buildings and the crews of its works. */
+const posts = (snap: ProductionSnapshot) => (snap.shift?.assigned ?? 0)
+  + snap.works.works.reduce((sum, work) => sum + (work.workers ?? 0), 0);
 
 export function colonyPeoples(snap: ProductionSnapshot, survival: Record<SurvivalFamily, SurvivalForecast | null>,
   popCap: number, nowMs: number, school = schoolReading(snap, nowMs)): ColonyPeoples {
@@ -111,7 +119,9 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
     needs,
     next: first ? { supply: first.supply, at: new Date(first.atMs).toISOString(), now: first.atMs <= nowMs } : null,
     workshop: { capacity: shop.capacity, order: snap.chassisOrder, overhauls: shop.overhauled, hold: shop.hold,
-      crew: workshopCrew(workshopsOf(snap), snap.population, snap.hands) },
+      crew: workshopCrew(workshopsOf(snap), snap.population, snap.hands),
+      recycle: { order: snap.chassisRecycle, posts: posts(snap),
+        today: { worn: shop.recycled?.worn ?? 0, inService: shop.recycled?.inService ?? 0 } } },
   };
 }
 
@@ -135,15 +145,39 @@ async function order(pool: pg.Pool, playerId: string, bodyId: string, nowMs: num
   }, worlds.pending);
 }
 
+const workshopHere = async (client: pg.PoolClient, bodyId: string) => !!(await client.query(
+  `SELECT 1 FROM buildings WHERE body_id = $1 AND key = 'workshop' AND status = 'active' LIMIT 1`, [bodyId])).rowCount;
+
 /** Chassis still to build. Zero cancels the rest: nothing was paid in advance. */
 export function orderChassis(pool: pg.Pool, playerId: string, bodyId: string, count: number, nowMs = gameNow()) {
   return order(pool, playerId, bodyId, nowMs, async (client) => {
     if (!Number.isInteger(count) || count < 0 || count > CHASSIS_ORDER_MAX)
       throw new CommandError('workforce_invalid', notices.chassisCount(CHASSIS_ORDER_MAX));
-    if (count > 0 && !(await client.query(
-      `SELECT 1 FROM buildings WHERE body_id = $1 AND key = 'workshop' AND status = 'active' LIMIT 1`, [bodyId])).rowCount)
+    if (count > 0 && !await workshopHere(client, bodyId))
       throw new CommandError('not_available', notices.chassisWorkshop);
     await client.query('UPDATE bodies SET chassis_order = $2 WHERE id = $1', [bodyId, count]);
+  });
+}
+
+/** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191
+ * Forged to take apart, at most those who can leave now. Zero stops the rest:
+ * what is done stays done. */
+export function orderRecycle(pool: pg.Pool, playerId: string, bodyId: string, count: number, nowMs = gameNow()) {
+  return order(pool, playerId, bodyId, nowMs, async (client) => {
+    if (!Number.isInteger(count) || count < 0 || count > CHASSIS_ORDER_MAX)
+      throw new CommandError('workforce_invalid', notices.chassisCount(CHASSIS_ORDER_MAX));
+    let taken = 0;
+    if (count > 0) {
+      if (!await workshopHere(client, bodyId))
+        throw new CommandError('not_available', notices.chassisRecycleWorkshop);
+      const { rows: [body] } = await client.query(
+        'SELECT population, pop_children, pop_seniors, peoples FROM bodies WHERE id = $1 FOR UPDATE', [bodyId]);
+      const { forged } = residentsOf({ children: Number(body.pop_children), seniors: Number(body.pop_seniors),
+        actives: body.population - body.pop_children - body.pop_seniors }, body.peoples);
+      taken = Math.min(count, recycleLimit(forged, Number(body.population)));
+      if (taken <= 0) throw new CommandError('not_available', notices.chassisNoneToRecycle);
+    }
+    await client.query('UPDATE bodies SET chassis_recycle = $2 WHERE id = $1', [bodyId, taken]);
   });
 }
 

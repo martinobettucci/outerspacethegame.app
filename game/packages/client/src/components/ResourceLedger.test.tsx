@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-44 | docs/DESIGN_SYSTEM_APP.md §14.193 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
 /** @verifies docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
@@ -85,6 +86,18 @@ describe.each(['en', 'fr'] as const)('resource ledger in %s', (lang) => {
       expect(shown).toContain(lang === 'fr' ? '1,2 T' : '1.2 T');
     }
     expect(text(open('ore', { made: [], used: [], daily: [] }, 0, 'en'))).not.toContain('Fired by the garrison');
+  });
+
+  it('shows what recycling gives back once a day, apart from what is taken and from the balance', () => {
+    const steel: ResourceLedgerEntry = { made: [], used: [], daily: [], returned: 0.24 };
+    const html = text(open('steel_l', steel, 0, lang));
+    expect(html).toContain(words.returnedDaily);
+    expect(html).toContain(words.recycled);
+    expect(html).not.toContain(words.daily);
+    expect(html).not.toContain(words.other);
+    const row = text(show(<LanguageScope lang={lang}><ResourceLedger lang={lang}
+      world={{ stock: { steel_l: { amount: 1, ratePerDay: 0 } }, ledger: { steel_l: steel }, buildings: [] }} /></LanguageScope>, lang));
+    expect(row).toContain(words.back(lang === 'fr' ? '240 kg' : '240 kg'));
   });
 
   it('keeps the daily payments apart from the balance', () => {

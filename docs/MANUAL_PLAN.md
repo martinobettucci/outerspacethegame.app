@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 -->
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
@@ -1439,3 +1440,14 @@ shared rules (`i18n/tableGuide.ts`). The help key of the window opens this
 passage. The search finds the chapter by the name of the table. The passage
 on the fleet of a meeting says that passengers may come and a ground party
 may not. Name no attack.
+
+## 10.171 — Taking Forged apart (O5.44)
+
+Chapter on population, both languages, at the workshop. Say that recycling goes
+before overhauls and building, on the same work of the day; that worn Forged go
+first; what comes back, half for one in service and a quarter for a worn one,
+never the cells; that the population falls and posts empty only when no adult
+is left; that the last inhabitant stays and the order can be stopped. Shares
+come from `RECYCLE_SHARE`. The building guide names the three works of the
+workshop.
+

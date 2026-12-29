@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
@@ -96,7 +97,7 @@ export const BUILDING_CODEX: Record<string, CodexBuildingEntry> = {
     note: 'Docks of every active spaceport add up.',
   },
   workshop: {
-    role: 'Overhauls worn Forged before building new ones. Repairs your docked hulls automatically. A visitor orders hull points in Port services. The workshop uses light steel first, then heavy steel. It also makes accessories to fit in storage.',
+    role: 'Recycles Forged on order, then overhauls worn ones before building new ones. Repairs your docked hulls automatically. A visitor orders hull points in Port services. The workshop uses light steel first, then heavy steel. It also makes accessories to fit in storage.',
     instances: 'single',
     note: 'Repair uses your BEST workshop — a second adds nothing. Where the port itself wears hulls, the workshop holds your own full hull at full and bills only the steel that makes good that wear.',
   },

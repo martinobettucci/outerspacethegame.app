@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O2-53 | docs/DAT.md §14.160 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM.md §9 | docs/DESIGN_SYSTEM_APP.md §14.151 | docs/MANUAL_PLAN.md §10.141 */
@@ -85,7 +86,7 @@ export const buildingGuideFr: Record<string, CodexBuildingEntry> = {
     note: 'Les quais de tous les spatioports actifs s’additionnent.',
   },
   workshop: {
-    role: 'Révise les Forgés usés avant d’en construire de nouveaux. Répare automatiquement vos coques à quai. Les visiteurs commandent des points de coque dans Services du port. L’atelier utilise d’abord de l’acier léger, puis du lourd. Il fabrique aussi les accessoires des coques remisées.',
+    role: 'Recycle les Forgés sur commande, puis révise les usés avant d’en construire de nouveaux. Répare automatiquement vos coques à quai. Les visiteurs commandent des points de coque dans Services du port. L’atelier utilise d’abord de l’acier léger, puis du lourd. Il fabrique aussi les accessoires des coques remisées.',
     instances: 'single',
     note: 'Le meilleur atelier assure les réparations. Un second n’ajoute aucun effet. Si le port use les coques, l’atelier garde vos coques intactes en état et ne facture que l’acier de cette usure.',
   },

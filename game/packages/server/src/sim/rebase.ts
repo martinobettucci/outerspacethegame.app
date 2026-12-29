@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/SCHEMA.md §167 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
@@ -148,6 +149,8 @@ export interface ProductionSnapshot {
   hadSchool?: boolean;
   /** Chassis the owner still wants built. */
   chassisOrder: number;
+  /** Forged still to take apart (DAT §14.191). */
+  chassisRecycle: number;
   /** Échéances FIXES des horloges de mort en cours (ISO), par famille. */
   clockDeadlines: Partial<Record<ClockFamily, string>>;
   /** Compteurs cumulés morts/exodés par catégorie (intel, BD). */
@@ -284,7 +287,7 @@ export async function loadProductionSnapshot(
   const { rows: bodyRows } = await client.query(
     `SELECT id, owner_id, seed, size, quality, climate, tiles, population, awaiting_founders,
             pop_children, pop_seniors, peoples, trades, illness, pop_as_of, clock_deadlines,
-            demo_counters, unemp_over_days, colonized_at, config, chassis_order, service_rates
+            demo_counters, unemp_over_days, colonized_at, config, chassis_order, chassis_recycle, service_rates
      FROM bodies WHERE id = $1 AND body_type = 'planet'${lock}`,
     [bodyId],
   );
@@ -685,6 +688,7 @@ export async function loadProductionSnapshot(
     rateInput,
     trades,
     chassisOrder: Number(body.chassis_order ?? 0),
+    chassisRecycle: Number(body.chassis_recycle ?? 0),
     clockDeadlines: (body.clock_deadlines ?? {}) as Partial<Record<ClockFamily, string>>,
     demoCounters: body.demo_counters ?? {},
     unempOverDays: Number(body.unemp_over_days ?? 0),
