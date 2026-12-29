@@ -1735,9 +1735,13 @@ Stop-price buy-now, or sealed max-bid auction (24/48/72 h):
   effective governance mask** (§4.1).
 
 ### 11.4 Recruitment pods (loot boxes)
-- Main interface; pay in **any resource**; price recomputed 4×/day [TUNE] AND
-  **purchases count into supply immediately** (price impact within the
-  window):
+- Main interface; pay in **any resource**; price recomputed 4×/day [TUNE] and
+  **fixed between two counts** (O1.113, 2026-12-29): the price read is the price
+  paid. For one real minute after a count, an order that carries the price of
+  the count before is still honoured. The former immediate effect of a purchase
+  only lowered the price of the good just paid; it is dropped, because a price
+  that moves under the hand cannot be understood. Pods paid leave the stores, so
+  the next count sees them:
   `price_r = max(5, B × (S_r / S̄)^0.7)`, B = 40 [TUNE], S̄ = **trimmed
   supply-weighted mean** (not median) [TUNE].
 - Cap: **10 pods/day/account**; **no pods for accounts < 45 game days** (owner,

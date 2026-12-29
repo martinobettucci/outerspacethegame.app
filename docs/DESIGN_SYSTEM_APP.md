@@ -3871,3 +3871,19 @@ the arrows stay described for a screen reader.
 time, opened to gather input): the second window is a choice of destination that
 the owner asks for. The bench stays behind it, so Escape returns to the good
 being read.
+
+### 14.200 · Recruitment: what a pod costs, before the press (O1.113)
+
+The player knows, without a sentence, what a pod costs, whether this world can pay, and what may come out.
+
+**The board of goods.** The choice « Pay with » is a board of tiles, not a list. A tile shows the picture of the good, its price for one pod and a gauge of what the world holds against that price, with both figures (« 5 T · 15.8 T in store »). The goods that the world can pay come first, the lightest share of their store first; that first one is chosen when the screen opens. The others follow, dimmed, with the amount that is missing. A good that the world does not hold at all is folded under « Not in store ». Changing the world sorts the board again and keeps the good chosen if it can still be paid.
+
+**One price until the next count.** Above the board, one line: « Prices change in 3 min 20 s », with a thin bar. At zero the screen reads the new prices by itself; a tile whose price changed shows an arrow up or down until the next press. The price on the key is the price paid.
+
+**The key** says the whole deal: « Open a pod · 5 T of sulfur ». When the world cannot pay, the key is disabled and says why in its place: « 18 T of ore missing ». Same for the pods of the day used up and for a young account, with the time left. The server keeps every refusal.
+
+**What may come out.** Beside the key, a small drawing: the five rarities as one bar with their percentages, the six trades as icons with the same chance, and the pods left today (« 7 of 10 »). After the opening, the recruit takes this place, with what the pod cost.
+
+**Why this price.** One sentence under the help mark, nowhere else: « The more of a good the galaxy holds, the more of it a pod costs. Pay with what is rare. » The formula stays in the Codex, after an example with the figures of the moment.
+
+The introduction paragraph of the screen goes away: the board says it.
