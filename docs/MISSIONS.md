@@ -25,7 +25,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/career-repair-u/MISSION.md` | `career-repair` (O6.95, les mondes préparés arrivent au bout) ; pas de gratuit : base de données et longues préparations ; base du commit de cette ligne | en cours, reprise le 29/12 à 14 h 40 après deux coupures par manque de mémoire (14 h 25 et 14 h 33) ; même session de travail, même dossier |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/extractor-room-u/MISSION.md` | `extractor-room` (O1.59, neuvième salle : l’extracteur de cristaux) ; 3D et composition, donc Opus ; base 5f7542b4 | livrée le 29/12 à 20 h 41, à intégrer |
 | `scripts/opencode-sandbox`, DeepSeek, gratuit (Gemini épuisé jusqu’à 9 h) | `.tmp/claude/gm-civic-facts-u/MISSION.md` | `gm-civic-facts` (O1.59, relevé des faits du district diplomatique et du casino avant leurs intérieurs) ; lecture seule | en attente : DeepSeek refusé à 21 h 30, Gemini rouvre à 9 h le 30 décembre |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/unlock-words-u/BRIEF.md` | `unlock-words` (O1.118, un déblocage appartient à sa planète) ; dossier prêt, départ sur la base publiée après confirm-check | livrée à 22 h 46, en cours d'intégration |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/fuelcell-room-u/MISSION.md` | `fuelcell-room` (O1.59, dixième salle : l’usine de piles) ; 3D et composition, donc Opus ; base : la branche avec fonderie et extracteur | livrée à 23 h 47, en cours d'intégration |
@@ -355,6 +354,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 29/12 | `refinery-room` (O1.59) | Opus 5.6 | forfait Claude | 66 min | 0 $ | acceptée ; seul le parcours joué est corrigé à l’intégration (un stock n’a pas de repère permanent) |
 | 29/12 | `ds-ship-reading` (O1.116, points 1 à 4) | Qwen 3.6 | OpenCode, gratuit | 150 min | 0 $ | refaite à l’intégration : code d’espace affiché en toutes lettres, message placé du mauvais côté, aucun essai ; ne plus lui confier d’écran |
 | 29/12 | `smelter-room` (O1.59) | Opus 5.6 | forfait Claude | 110 min | 0 $ | acceptée ; parcours joué et essai de confidentialité corrigés à l’intégration |
+| 29/12 | `extractor-room` (O1.59) | Opus 5.6 | forfait Claude | 75 min | 0 $ | acceptée ; parcours retouché : le râtelier passait sous la console de caméra sur téléphone |
 
 ## Preuves du coordinateur
 
