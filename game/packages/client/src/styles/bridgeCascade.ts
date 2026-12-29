@@ -94,6 +94,8 @@ import '../combat/fleet/fleetScope.css';
 import '../combat/fleet/engagementWatch.css';
 import '../watch/expeditionDesk.css';
 import './operations.css';
+// @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200
+import '../recruit/recruit.css';
 import '../diplomacy/diplomacy.css';
 import '../watch/SupplyStrip.css';
 import '../watch/WatchMode.css';

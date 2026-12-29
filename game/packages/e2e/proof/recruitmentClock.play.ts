@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-113 | @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 | docs/MANUAL_PLAN.md §10.178 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/DESIGN_SYSTEM_APP.md §14.119 | docs/MANUAL_PLAN.md §10.100 */
 /** @verifies docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/DESIGN_SYSTEM_APP.md §14.119 | docs/MANUAL_PLAN.md §10.100 */
 /**
@@ -82,10 +83,12 @@ for (const [name, lang, use] of [
       await press(button(say('Market', 'Marché'), nav));
       await press(button(say('Recruitment', 'Recrutement')));
       const lock = page.getByTestId('recruit-age-lock');
+      // The key cannot be pressed: it says why, with what is left of the 45 game days.
       await expect(lock).toContainText(say(
-        /A new account waits 45 d in game · 11 d 6 h real time\. Recruitment unlocks on /,
-        /Un nouveau compte attend 45 j en jeu · 11 j 6 h en temps réel\. Le recrutement ouvrira le /,
+        /New accountPods open in 4[45] d.* in game · 11 d [\d h]*real time/,
+        /Compte trop récentLes capsules ouvrent dans 4[45] j.* en jeu · 11 j [\d h]*en temps réel/,
       ), { timeout: 45_000 });
+      await expect(lock).toBeDisabled();
       await reveal(page, lock);
       await shot('1-recruit-lock');
 
@@ -95,14 +98,11 @@ for (const [name, lang, use] of [
       }));
       const book = page.getByRole('dialog', { name: 'Codex', exact: true });
       const article = book.getByRole('article');
-      // The figures sit under the exact rule, which the reader opens.
-      const exact = article.locator('details').filter({ hasText: say('45 game days', '45 jours de jeu') });
-      const toggle = exact.locator('summary');
-      await reveal(page, toggle);
-      await press(toggle);
-      const row = exact.getByText(say('45 game days', '45 jours de jeu'), { exact: true });
-      await expect(row).toBeVisible({ timeout: 30_000 });
-      await reveal(page, row);
+      // The passage says the wait in game days, among the reasons of a closed key.
+      const rule = article.getByText(say('New account: the first pod opens after 45 days in game.',
+        'Nouveau compte : la première capsule s’ouvre après 45 jours de jeu.'));
+      await expect(rule).toBeVisible({ timeout: 30_000 });
+      await reveal(page, rule);
       await shot('2-codex-exchange');
 
       const chapters = book.getByRole('navigation', { name: say('Chapters', 'Chapitres') });

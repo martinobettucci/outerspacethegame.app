@@ -51,11 +51,14 @@
 
 ## [Non publié]
 
+- Recrutement : chaque marchandise montre son prix et votre réserve, la touche dit ce que vous allez payer ou pourquoi elle est fermée, et le prix ne bouge plus avant le recensement suivant (O1.113).
+
 - Tous les bâtiments ont maintenant le même panneau : une ligne par sujet, avec son chiffre, qui s’ouvre d’un appui et passe à l’ambre quand elle a besoin de vous. L’équipe et la production restent ouvertes, le reste est replié, fabrication d’équipement comprise. Chaque information n’y figure qu’une fois (O1.110).
 
 - Une fonderie peut brûler un stock en trop, contre du carburant d’étoile, depuis la fenêtre des stocks ; rien ne revient.
 
 - **Entrez dans les habitations.** La maison se visite en coupe : cuisine, cercle commun, logements, étage des enfants et coin des aînés, avec les habitants de ce monde par âge et par peuple. Elle vit à l’heure de la planète, de jour comme de nuit, et la cuisine montre ce qui va manquer (O1.59).
+
 
 - Ce que donne un bâtiment se lit maintenant dans un petit tableau, niveau par niveau, avec au plus une phrase pour sa limite. Les notes abrégées ont disparu (O1.106).
 

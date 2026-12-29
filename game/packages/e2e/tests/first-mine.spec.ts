@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
+/** @spec docs/BACKLOG.md#O1-113 | @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §§6.0, 17 | docs/DESIGN_SYSTEM_APP.md §14.79 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
@@ -15,6 +16,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { confirmSpend, confirmUnlock } from '../proof/confirmUnlock';
 import { BUILDINGS, probeBuildCost, TECH_NODES, term } from '@atg/shared';
 import { boardHelpers, openCard, pickEmailByDna, registerSovereign, revealCard, selectFleetShip, shot } from './lib.js';
+import { payWith } from '../proof/podBoard';
 import { openTab } from '../proof/shipTabs.js';
 import { openBlock } from './panelBlocks';
 
@@ -315,9 +317,9 @@ test('panels away from the surface name the world, and a cargo bound for it lift
   await expect(async () => {
     await page.getByRole('button', { name: 'Census', exact: true }).click();
     await page.getByRole('button', { name: 'Recruitment', exact: true }).click();
-    await expect(page.getByLabel(/Pay with/)).toBeVisible({ timeout: 3_000 });
+    await expect(page.getByRole('radiogroup', { name: 'Pay with' })).toBeVisible({ timeout: 3_000 });
   }).toPass({ timeout: 40_000 });
-  await page.getByLabel(/Pay with/).selectOption('ore');
+  await payWith(page, 'ore');
   const { prices } = (await page.request.get('/api/pods/prices').then((r) => r.json())) as {
     prices: Record<string, number>;
   };
@@ -325,7 +327,7 @@ test('panels away from the surface name the world, and a cargo bound for it lift
   const after = Math.max(depotT + 3, prices.ore!) + 3 - prices.ore!;
   if (after < MINE_T) {
     await expect(page.getByTestId(NOTES)).toContainText(`of ore on ${world.name}.`, { timeout: 15_000 });
-    await expect(page.getByRole('button', { name: /Open pod/ })).toBeEnabled();
+    await expect(page.getByRole('button', { name: /Open a pod/ })).toBeEnabled();
   }
   await shot(page, 'first-mine-08-pod');
 });

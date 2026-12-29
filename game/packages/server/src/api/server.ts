@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
+/** @spec docs/BACKLOG.md#O1-113 | docs/DAT.md §14.195 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
@@ -186,7 +187,7 @@ import {
   transferSettlers,
 } from '../services/colonization.js';
 import { latestCensus } from '../services/census.js';
-import { openPod, podEligibility, podPricing } from '../services/pods.js';
+import { openPod, podDay, podEligibility, podPricing } from '../services/pods.js';
 import {
   ammLiquidity,
   executeAmmRoute,
@@ -2142,15 +2143,20 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     }));
   });
 
-  // Pods de recrutement (GB §12/§13, DG §11.4) : barème dérivé du
-  // census (impact immédiat des achats), ouverture payée depuis un
-  // monde possédé — règles d'âge et de cap côté serveur.
+  // Pods de recrutement (GB §12/§13, DG §11.4) : barème du dernier
+  // recensement, ouverture payée depuis un monde possédé — règles d'âge
+  // et de cap côté serveur.
   app.get('/pods/prices', async (req, reply) => {
     const player = await requirePlayer(req);
-    return wrap(reply, async () => ({
-      ...(await podPricing(deps.pool)),
-      eligibility: await podEligibility(deps.pool, player.id),
-    }));
+    return wrap(reply, async () => {
+      const nowMs = gameNow();
+      return {
+        ...(await podPricing(deps.pool)),
+        serverNowMs: nowMs,
+        day: await podDay(deps.pool, player.id, nowMs),
+        eligibility: await podEligibility(deps.pool, player.id, nowMs),
+      };
+    });
   });
 
   app.post('/pods/open', async (req, reply) => {

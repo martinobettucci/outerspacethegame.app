@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-113 | docs/MANUAL_PLAN.md §10.178 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -10,6 +11,7 @@ import {
   MANUAL_OFFER_TTL_HOURS, MARKET_SLOTS_BY_LEVEL, MAX_AUTO_TRADE_RULES,
   POD_DAILY_CAP, POD_MIN_ACCOUNT_AGE_DAYS, POD_NPC_ACCOUNT_BIND_DAYS, POD_PRICE_BASE_T,
   POD_PRICE_EXPONENT, POD_PRICE_FLOOR_T, POD_TRIM_FRACTION, REPRICE_MIN_INTERVAL_MS,
+  POD_COUNT_GRACE_MS, POD_RARITY_TABLE,
   RARITY_BASELINE_BONUS, RARITY_TIER_INDEX, SETTLER_DRAW_DIVISOR, SETTLER_TRIP_RISK_BASE, SPECIALITY_HAILS_PER_ROLL,
   STAT_ROLL_RANGE, type Rarity,
 } from '@atg/shared';
@@ -48,6 +50,8 @@ export const EXCHANGE_FACTS = {
   podExponent: POD_PRICE_EXPONENT,
   podFloorT: POD_PRICE_FLOOR_T,
   podTrim: POD_TRIM_FRACTION,
+  podGraceMs: POD_COUNT_GRACE_MS,
+  podRarity: POD_RARITY_TABLE,
   priceIntervalMs: REPRICE_MIN_INTERVAL_MS,
   /** Worst and best figure that a pod can draw, by rarity. */
   draws: (Object.entries(RARITY_TIER_INDEX) as [Rarity, number][]).map(([rarity, tier]) => ({

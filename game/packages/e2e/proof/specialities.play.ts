@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-113 | @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @spec docs/BACKLOG.md#O6-83 | docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @verifies docs/BACKLOG.md#O1-68 | docs/DESIGN_SYSTEM_APP.md §14.120 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.1, 6, 11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §§6, 10.97 | docs/DAT.md §14.97 */
@@ -8,6 +9,7 @@
  * English run on a wide screen seats the weakest rare engineer, the French
  * run and the phone seat the strongest one of the same rarity. */
 import { expect, test, type Locator } from '@playwright/test';
+import { payWith } from './podBoard';
 import { BUILD_HOURS_BY_LEVEL, governancePrivileges, type Archetype } from '@atg/shared';
 import { confirmSpend } from './confirmUnlock';
 import { board, command, hauler, reach, screen, t } from './conquestBridge';
@@ -46,9 +48,9 @@ test('Read the cards, open a pod, seat an engineer and find the figure in the bu
   const cards = page.locator('.roster-card .speciality');
   await expect(cards.first()).toBeVisible({ timeout: 30_000 });
   const people = await cards.count();
-  await b.pick(page.getByLabel(t(/^Pay with/, /^Payer (avec|en)/)), /^lithium/i);
+  await payWith(page, 'lithium', b.press);
   await b.shot('1-recruitment');
-  await reach(b, b.button(t(/^Open pod/, /^Ouvrir la capsule/)));
+  await reach(b, b.button(t(/^Open a pod/, /^Ouvrir une capsule/)));
   const recruit = page.locator('.pod-reveal');
   await expect(recruit.locator('.speciality b').first()).toBeVisible({ timeout: 25_000 });
   const promised = await recruit.locator('.speciality b').first().innerText();

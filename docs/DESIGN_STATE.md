@@ -110,7 +110,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Pilot and settlers | Trip risk 5 % minus a sixth of the draws of the pilots aboard, never below 0 | 2026-12-26 | [DESIGN_GUIDE §3.2](DESIGN_GUIDE.md#32-population-capacity-and-settler-trips) | served, proof open | O2.40 |
 | Character running a building | One post for each building, only some roles accepted, bonus from the personal statistic, permanent assignment | 2026-12-27 | [DESIGN_GUIDE §4.3](DESIGN_GUIDE.md#43-a-character-runs-a-building-o251-tune) | served, campaign open | O2.51 |
 | Bond to a ship | A crew leaves a hull only in a warehouse or at a founding | 2026-07-12 | [GAME_BOOK §12](GAME_BOOK.md#12-npcs--characters) | served | – |
-| Recruitment | Paid in goods at a price from the census, with a daily limit and an age of account | 2026-07-13 | [DESIGN_GUIDE §11.4](DESIGN_GUIDE.md#114-recruitment-pods-loot-boxes) | served | – |
+| Recruitment | Paid in goods at a price from the census, fixed between two counts, with a daily limit and an age of account; the screen shows the price, the store and what may come out before the press | 2026-12-29 | [DESIGN_GUIDE §11.4](DESIGN_GUIDE.md#114-recruitment-pods-loot-boxes) | built, not published | O1.113 |
 
 ## Buildings, industry and technologies
 

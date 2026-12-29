@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-113 | @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 import { devices, expect, test, type Page } from '@playwright/test';
 import { decimal } from '@atg/shared';
 import { collectClipping } from './clipping';
 import { registerSovereign, shot } from './lib.js';
+import { overstateStore } from './overstateStore';
+import { payWith, podTile } from '../proof/podBoard';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const views = [
@@ -34,13 +37,15 @@ for (const view of views) {
       const french = (price: number) => new RegExp(`^Recrutement refusé — Stock insuffisant pour ouvrir une capsule \\(0\\/${decimal(price)}\\sT d’acier lourd\\)\\.$`, 'i');
       const refusal = page.locator('.ops-notice');
 
+      await overstateStore(page, 'steel_h');
       await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Market' }).click();
       const tab = (name: string) => page.getByRole('navigation', { name: 'Market' }).getByRole('button', { name });
       await expect(async () => {
         await tab('Census').click();
         await tab('Recruitment').click();
-        await page.getByLabel(/Pay with/).selectOption('steel_h', { timeout: 3_000 });
+        await expect(podTile(page, 'steel_h')).toBeVisible({ timeout: 3_000 });
       }).toPass({ timeout: 30_000 });
+      await payWith(page, 'steel_h');
       const clean = async (name: string) => {
         await refusal.scrollIntoViewIfNeeded();
         await shot(page, `refusal-${view.name}-${name}`);

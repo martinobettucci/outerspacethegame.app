@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-113 | docs/DAT.md §14.195 */
+/** @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.195 */
 /** @verifies docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 */
 /** @verifies docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Recruitment pods”; docs/GAME_BOOK.md §12/§13/§19; docs/DESIGN_GUIDE.md §11.4. */
 /**
  * Intégration : pods de recrutement (GB §12/§13, DG §11.4) sur vraie
- * base — barème dérivé du census, impact immédiat des achats sur S_r,
+ * base — barème dérivé du census, un seul prix entre deux recensements,
+ * prix d'avant payé une minute réelle,
  * âge de compte 45 j (refus direct), cap quotidien 10, paiement physique
  * depuis un monde possédé (refus monde d'autrui / stock insuffisant),
  * PNJ lié au compte 60 j, déterminisme du roll (seed = index d'achat).
@@ -19,6 +22,7 @@ import {
   POD_MIN_ACCOUNT_AGE_DAYS,
   POD_NPC_ACCOUNT_BIND_DAYS,
   POD_PRICE_FLOOR_T,
+  POD_COUNT_GRACE_MS,
   podPrices,
   podEligibleAtMs,
   rollPodNpc,
@@ -30,7 +34,7 @@ import { config } from '../../src/config.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers, censusRun } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
-import { openPod, podEligibility, podPricing } from '../../src/services/pods.js';
+import { openPod, podDay, podEligibility, podPricing } from '../../src/services/pods.js';
 import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
@@ -141,7 +145,7 @@ describe('pods de recrutement (DG §11.4)', () => {
     await born(0);
   });
 
-  it('ouverture : payé du stock, PNJ lié 60 j, roll DÉTERMINISTE, impact de prix', async () => {
+  it('ouverture : payé du stock, PNJ lié 60 j, roll DÉTERMINISTE, prix inchangé', async () => {
     await ageAccount(buyer, 46);
     expect((await podEligibility(pool, buyer)).eligible).toBe(true);
     const before = await podPricing(pool);
@@ -176,22 +180,8 @@ describe('pods de recrutement (DG §11.4)', () => {
       Number(stockBefore[0].amount_t) - opened.paid.tons,
       1,
     );
-    // Impact immédiat : le barème suivant est EXACTEMENT la formule
-    // partagée appliquée à S_census − tonnes payées depuis le snapshot
-    // (la direction du ratio n'est pas garantie : S̄ bouge aussi).
-    const after = await podPricing(pool);
-    const { rows: snap } = await pool.query(
-      `SELECT totals FROM census_snapshots ORDER BY taken_at DESC, id DESC LIMIT 1`,
-    );
-    const supplies: Partial<Record<ResourceId, number>> = {};
-    for (const r of ALL_RESOURCE_IDS) {
-      supplies[r] = Math.max(
-        0,
-        Number(snap[0].totals[r]?.totalT ?? 0) - (r === 'ore' ? opened.paid.tons : 0),
-      );
-    }
-    expect(after.prices.ore).toBeCloseTo(podPrices(supplies).ore, 6);
-    expect(after.prices.ore).not.toBeCloseTo(before.prices.ore, 6);
+    // Un seul prix entre deux recensements : le pod payé n'en bouge aucun.
+    expect((await podPricing(pool)).prices).toEqual(before.prices);
     // Le PNJ existe, possédé, non lié à un hôte.
     const { rows: npcs } = await pool.query(
       `SELECT owner_id, bound_host_type, account_bound_until FROM npcs WHERE id = $1`,
@@ -216,7 +206,8 @@ describe('pods de recrutement (DG §11.4)', () => {
     const price = (await podPricing(pool)).prices.ore;
     const stock = await oreAboard();
     const before = await opened();
-    await expect(order(price - 0.01)).rejects.toMatchObject({
+    // Below the floor, so below the price of every count.
+    await expect(order(1)).rejects.toMatchObject({
       code: 'not_available',
       message: expect.stringContaining(`${price} T`),
     });
@@ -255,13 +246,116 @@ describe('pods de recrutement (DG §11.4)', () => {
           payload: { planetId: row.world, resource: 'ore', expected } });
         return { status: reply.statusCode, body: reply.json() };
       };
-      expect(await send({ maxT: price - 1 })).toMatchObject({ status: 409, body: { error: 'not_available' } });
+      expect(await send({ maxT: 1 })).toMatchObject({ status: 409, body: { error: 'not_available' } });
       expect(await send({ maxT: 'ten' })).toMatchObject({ status: 400 });
       expect(await send({ maxT: price, minT: 1 })).toMatchObject({ status: 400 });
       expect(await send({ maxT: price })).toMatchObject({ status: 200, body: { paid: { tons: price } } });
     } finally {
       await app.close();
     }
+  });
+
+  /** A count of chosen tonnes, taken this many real seconds ago. */
+  async function count(totals: Partial<Record<ResourceId, number>>, agoS: number) {
+    await pool.query(
+      `INSERT INTO census_snapshots (taken_at, totals, meta)
+       VALUES (now() - make_interval(secs => $1), $2, '{}')`,
+      [agoS, JSON.stringify(Object.fromEntries(Object.entries(totals).map(([r, t]) => [r, { totalT: t }])))],
+    );
+    return podPrices(totals).ore;
+  }
+  const forgetCounts = () => pool.query(`DELETE FROM census_snapshots`);
+  const scarce = { ore: 100, sulfur: 100 };
+  const middle = { ore: 250, sulfur: 100 };
+  const plenty = { ore: 400, sulfur: 100 };
+  const graceS = POD_COUNT_GRACE_MS / 1000;
+
+  it('un prix lu juste avant un recensement est payé, une minute réelle durant', async () => {
+    await forgetCounts();
+    const seen = await count(scarce, 3600);
+    const now = await count(plenty, graceS / 2);
+    expect(now).toBeGreaterThan(seen);
+    expect((await podPricing(pool)).prices.ore).toBe(now);
+    expect((await order(seen)).paid.tons).toBe(seen);
+  });
+
+  it('passé la minute, le prix d’avant est refusé avec le nouveau, sans rien prendre', async () => {
+    await forgetCounts();
+    const seen = await count(scarce, 3600);
+    const now = await count(plenty, graceS + 5);
+    const [stock, before] = [await oreAboard(), await opened()];
+    await expect(order(seen)).rejects.toMatchObject({
+      code: 'not_available',
+      message: expect.stringContaining(`${now} T`),
+    });
+    expect(await oreAboard()).toBeGreaterThanOrEqual(stock - 0.1);
+    expect(await opened()).toBe(before);
+  });
+
+  it('seul le recensement d’avant compte : un prix plus ancien est refusé', async () => {
+    await forgetCounts();
+    const older = await count(scarce, 7200);
+    const before = await count(middle, 3600);
+    await count(plenty, 5);
+    expect(older).toBeLessThan(before);
+    await expect(order(older)).rejects.toMatchObject({ code: 'not_available' });
+    expect((await order(before)).paid.tons).toBe(before);
+  });
+
+  it('un prix tombé est payé tel quel', async () => {
+    await forgetCounts();
+    const seen = await count(plenty, 3600);
+    const now = await count(scarce, 5);
+    expect(now).toBeLessThan(seen);
+    expect((await order(seen)).paid.tons).toBe(now);
+  });
+
+  it('la liste sert l’heure du recensement suivant, les pods du jour et l’horloge', async () => {
+    await forgetCounts();
+    await takeCensus();
+    const { rows: [event] } = await pool.query(
+      `SELECT min(due_at) AS due FROM events WHERE kind = 'census_run' AND processed_at IS NULL`);
+    expect((await podPricing(pool)).nextCensusAt).toBe(new Date(event.due).toISOString());
+    const app: FastifyInstance = await buildServer({ pool, config: { ...config, UNIVERSE_SEED: UNIVERSE } });
+    try {
+      const email = `pods-list-${run}@test.local`;
+      const joined = await app.inject({ method: 'POST', url: '/auth/register',
+        payload: { displayName: 'Liste', email, password: 'testing-new-account-321', politics: 'industrialist' } });
+      expect(joined.statusCode, joined.body).toBe(201);
+      const header = joined.headers['set-cookie'];
+      const cookie = (Array.isArray(header) ? header[0] : header)!.split(';')[0]!;
+      const reply = await app.inject({ method: 'GET', url: '/pods/prices', headers: { cookie } });
+      expect(reply.statusCode, reply.body).toBe(200);
+      const body = reply.json();
+      expect(body.nextCensusAt).toBe(new Date(event.due).toISOString());
+      expect(Math.abs(body.serverNowMs - Date.now())).toBeLessThan(10_000);
+      expect(body.day).toEqual({ cap: POD_DAILY_CAP, left: POD_DAILY_CAP, freeInMs: null });
+      expect(body.eligibility).toMatchObject({ eligible: false });
+      expect((await app.inject({ method: 'GET', url: '/pods/prices' })).statusCode).toBe(401);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('deux ordres à la fois au dernier pod du jour : un seul passe', async () => {
+    const email = `pods-cap-${run}@test.local`;
+    const joined = await registerPlayer(pool, {
+      email, password: 'motdepasse-solide-3', displayName: 'Dernier', politics: 'industrialist',
+      universeSeed: UNIVERSE, luckPepper: LUCK_PEPPER,
+    });
+    const world = joined.spawn.starterPlanetId;
+    await ageAccount(joined.playerId, 46);
+    await pool.query(
+      `INSERT INTO planet_stock (body_id, resource, amount_t, as_of) VALUES ($1, 'ore', 1000000, now())
+       ON CONFLICT (body_id, resource) DO UPDATE SET amount_t = 1000000, as_of = now()`, [world]);
+    const open = () => openPod(pool, joined.playerId, { planetId: world, resource: 'ore' }, { universeSeed: UNIVERSE });
+    for (let i = 0; i < POD_DAILY_CAP - 1; i++) await open();
+    const both = await Promise.allSettled([open(), open()]);
+    expect(both.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+    const day = await podDay(pool, joined.playerId);
+    expect(day.left).toBe(0);
+    expect(day.freeInMs).toBeGreaterThan(86_400_000 - 120_000);
+    expect(day.freeInMs).toBeLessThanOrEqual(86_400_000);
   });
 
   it('cap quotidien : 10 pods/jour, le 11e est refusé', async () => {

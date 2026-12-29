@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-113 | @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
@@ -62,7 +63,7 @@ test('Reassign the original pilot, visit Recruitment and return to the same ship
   // The career's account is months old: no age lock. The list of prices shows
   // that the reading arrived. The lock itself is proved with a new account
   // (tests/pods.spec.ts, proof/recruitmentClock.play.ts).
-  await expect(page.getByLabel(/Pay with/)).toBeVisible();
+  await expect(page.getByRole('radiogroup', { name: 'Pay with' })).toBeVisible();
   await expect(page.getByTestId('recruit-age-lock')).toHaveCount(0);
   await shot('04-recruitment');
   await button('Return to ship').click();

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @verifies docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @verifies docs/BACKLOG.md#O6-72 | docs/DESIGN_SYSTEM_APP.md §14.109 */
 /** @verifies docs/BACKLOG.md#O6-71 | docs/DESIGN_SYSTEM_APP.md §5 */
@@ -38,6 +39,8 @@ import { useRegistry } from '../registry/useRegistry';
 import { withStore } from '../testkit/fixtures';
 import { mountScreen, type Found, type LiveScreen, type Request, type Service } from '../testkit/liveScreen';
 import { hull } from '../testkit/fixtures';
+import { podList } from '../testkit/pods';
+import { world } from '../stockUses/world.fixture';
 
 const bridge = vi.hoisted(() => ({ view: { kind: 'market' } as unknown }));
 const crew = vi.hoisted(() => ({
@@ -148,11 +151,16 @@ describe('recruitment', () => {
     (answer: { status?: number; body: unknown }): Service =>
     (r: Request) => {
       if (r.method !== 'GET') return answer;
-      if (r.path.includes('npcs')) return { body: { npcs: [] } };
-      if (/price/.test(r.path))
-        return { body: { prices: { ore: 12 }, eligibility: { eligible: true, minAccountAgeDays: 0, eligibleAt: '2026-01-01T00:00:00Z' } } };
-      return undefined;
+      return desk(12)(r);
     };
+  /** The readings of the recruitment desk, ore at this price. */
+  const desk = (price: number): Service => (r) => {
+    if (r.path === '/npcs') return { body: { npcs: [] } };
+    if (r.path === '/pods/prices') return { body: podList({ prices: { ore: price } }) };
+    if (r.path === '/planets/home') return { body: world({ planet: { id: 'home', serverNowMs: Date.now(),
+      stock: { ore: { amount: 100_000, ratePerDay: 0 } } } }) };
+    return undefined;
+  };
   const place = () => screen.all('.ops-notice span')[0]!;
   beforeEach(() => {
     bridge.view = { kind: 'market', tab: 'recruit' };
@@ -163,7 +171,7 @@ describe('recruitment', () => {
     await screen.press(screen.all('.recruit-open')[0]!);
     const reveal = () => words(screen.all('.pod-reveal')[0]!);
     expect(reveal()).toContain('1,234.5');
-    await follow(place, 'Pod opened — a recruit steps out.', 'La capsule s’ouvre. Une recrue en sort.');
+    await follow(() => screen.all('[role="status"]')[0]!, 'Pod opened — a recruit steps out.', 'La capsule s’ouvre. Une recrue en sort.');
     await screen.speak('fr');
     expect(reveal()).toContain('1 234,5');
   });
@@ -182,16 +190,13 @@ describe('recruitment', () => {
     const body = { error: 'not_available', message: rose.en, detail: { ...refusalDetail(rose), en: rose.en } };
     screen = await mountScreen(<MarketScreen />, (r) => {
       if (r.method !== 'GET') { price = 15.5; return { status: 409, body }; }
-      if (r.path.includes('npcs')) return { body: { npcs: [] } };
-      if (/price/.test(r.path))
-        return { body: { prices: { ore: price }, eligibility: { eligible: true, minAccountAgeDays: 0, eligibleAt: '2026-01-01T00:00:00Z' } } };
-      return undefined;
+      return desk(price)(r);
     });
     const button = () => screen.all('.recruit-open')[0]!;
-    expect(words(button())).toBe('Open pod — 12 T');
+    expect(words(button())).toBe('Open a pod · 12 T of ore');
     await screen.press(button());
     expect(screen.orders()[0]!.body).toEqual({ planetId: 'home', resource: 'ore', expected: { maxT: 12 } });
-    expect(words(button())).toBe('Open pod — 15.5 T');
+    expect(words(button())).toBe('Open a pod · 15.5 T of ore');
     await follow(
       place,
       'Recruitment refused — The pod price rose to 15.5 T of ore. Check the new price, then open the pod again.',
