@@ -4244,8 +4244,8 @@ proceeds stays closed until it is ticked, and closes again when it is cleared.
   the space bar. The focus ring surrounds the line.
 - The box is cleared when the subject or its terms change, and each time the
   window opens. It is disabled when the order is refused for another reason.
-- A closed key says why, as for any refusal: « Tick the box to confirm » /
-  « Cochez la case pour confirmer ».
+- An empty box beside a closed key needs no sentence. The key names the line of
+  the box as its description, for a screen reader.
 - The server checks stay as they are: the box only prevents a slip.
 
 Set aside: holding the key down, because it has no keyboard or screen reader
