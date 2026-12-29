@@ -49,7 +49,7 @@ for (const [i, [view, use]] of Object.entries(VIEWS).entries()) {
 
     test('each character is shown and named in agreement', async ({ page }) => {
       test.setTimeout(240_000);
-      const planetId = await registerSovereign(page, pickEmailByStarterSize(`e2e-face-${view}-${runId}`, 'm'), 'Portraitist');
+      await registerSovereign(page, pickEmailByStarterSize(`e2e-face-${view}-${runId}`, 'm'), 'Portraitist');
       for (const [face, gender] of GENDERS.entries()) {
         const made = await page.request.post('/api/test/grant-npc',
           { data: { role: 'engineer', rarity: 'rare', luck: 1 + face / 10, gender, face: face + 1 } });
@@ -91,8 +91,7 @@ for (const [i, [view, use]] of Object.entries(VIEWS).entries()) {
       expect(option).toBeDefined();
       await chooser.selectOption({ label: option! });
       await council.getByRole('button', { name: 'Aperçu des autorisations' }).click();
-      const { name } = (await (await page.request.get(`/api/planets/${planetId}`)).json()) as { name: string };
-      await council.getByRole('textbox').fill(name);
+      await council.getByRole('checkbox', { name: 'Je confirme ce choix' }).click();
       await council.getByRole('button', { name: 'Nommer à vie' }).click();
       await expect(page.locator('.planet-notice')).toHaveText(french[chosen].notice);
       const seated = council.getByTestId('governor');

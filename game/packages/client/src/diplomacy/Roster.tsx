@@ -57,7 +57,7 @@ function MemberRow({ group, person }: { group: FactionDossier; person: Member })
             ask: askCouncil('demote', person.name),
           })}
           {ban && action('ban', legends.ban, tellCouncil('excluded'), {
-            ask: askCouncil('ban', person.name), type: person.name, danger: true,
+            ask: askCouncil('ban', person.name), tick: true, danger: true,
           })}
         </div>
       )}

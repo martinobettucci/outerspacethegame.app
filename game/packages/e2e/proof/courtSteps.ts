@@ -46,7 +46,7 @@ export async function choose(select: Locator, label: string | RegExp) {
 export async function confirm(page: Page, label: string, words?: string) {
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  if (words) await write(dialog.getByRole('textbox'), words);
+  if (words) await dialog.getByRole('checkbox', { name: 'I confirm this choice' }).click();
   await button(dialog, label).click();
   await expect(dialog).toHaveCount(0);
 }

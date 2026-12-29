@@ -37,19 +37,7 @@
   white-space: nowrap;
 }
 .mine-yield p { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; }
-.mine-confirmation { display: grid; gap: 6px; overflow-wrap: anywhere; }
-.mine-confirmation input {
-  min-width: 0;
-  min-height: 44px;
-  padding: var(--space-2);
-  color: var(--text-primary);
-  background: var(--surface-input);
-  border: 1px solid var(--stroke-strong);
-  border-radius: 4px;
-  box-shadow: var(--well);
-  font-size: 16px;
-}
-.mine-confirmation input:focus-visible { outline: 2px solid var(--light-warm); outline-offset: 2px; }
+.mine-confirmation { grid-column: 1 / -1; display: grid; gap: 6px; overflow-wrap: anywhere; }
 .unlock-review:has(.mine-confirmation) .unlock-confirm[data-ready] {
   background: var(--danger-700);
   color: var(--text-primary);

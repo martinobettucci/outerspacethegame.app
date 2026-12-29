@@ -102,7 +102,8 @@ import { StillWorks, worksName } from '../components/WorksAccount';
 import { WorkRow, type SiteCommand } from '../components/ConstructionPace';
 import {ShiftReadings} from '../school/shipLog.ts';
 import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
-import { lazy,Suspense,useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy,Suspense,useCallback, useEffect, useMemo, useRef, useId, useState } from 'react';
+import { ConfirmCheck } from '../components/ConfirmCheck';
 const SpaceportPress=lazy(()=>import('../plans/SpaceportPress'))
 import { ColonyBoard } from './ColonyBoard';
 import { useCrewRequest, useSurfaceOpening } from './useSurfaceOpening';
@@ -334,7 +335,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const [govPreview, setGovPreview] = useState<Awaited<ReturnType<typeof api.previewGovernance>> | null>(
     null,
   );
-  const [govConfirm, setGovConfirm] = useState('');
+  const govConfirmId = useId();
+  const [govConfirm, setGovConfirm] = useState(false);
 
   // Canal manuel (GB §9) : boîte de réception du vendeur.
   const [manualInbox, setManualInbox] = useState<
@@ -889,7 +891,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 post={<BuildingPost world={planet} building={b} hand={hand} refresh={async () => {
                   setGovPick('');
                   setGovPreview(null);
-                  setGovConfirm('');
+                  setGovConfirm(false);
                   await Promise.all([refreshHand(), refresh()]);
                 }} />}
                 building={b}
@@ -1242,7 +1244,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                           const person = govCandidates.find((c) => c.id === e.target.value);
                           if (person) audio.hail(person);
                           setGovPreview(null);
-                          setGovConfirm('');
+                          setGovConfirm(false);
                         }}
                       >
                         <option value="">—</option>
@@ -1280,20 +1282,11 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                           → {govPreview.archetypes.map(key => term(lang,key)).join(' + ')} · G ×{routeValue(govPreview.g, lang)}
                         </span>
                         <GovernanceMask allowed={govPreview.maskAllowed.length} lost={govPreview.maskLost} />
-                        <label className="insp-field">
-                          <span className="insp-note" data-tone="warm">
-                            {t.planet.governanceConfirmHint}
-                          </span>
-                          <input
-                            aria-label={t.planet.governanceConfirmHint}
-                            value={govConfirm}
-                            onChange={(e) => setGovConfirm(e.target.value)}
-                            placeholder={planet.name}
-                          />
-                        </label>
+                        <ConfirmCheck id={govConfirmId} checked={govConfirm} onChange={setGovConfirm} />
                         <button
                           type="button"
-                          disabled={govConfirm !== planet.name}
+                          aria-describedby={govConfirmId}
+                          disabled={!govConfirm}
                           data-tone="grave"
                           onClick={() =>
                             api
@@ -1302,7 +1295,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                                 setNotice({ governor: govCandidates.find((c) => c.id === govPick)?.gender });
                                 setGovPick('');
                                 setGovPreview(null);
-                                setGovConfirm('');
+                                setGovConfirm(false);
                                 void refreshHand();
                                 void refresh();
                               })

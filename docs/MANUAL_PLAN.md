@@ -1629,6 +1629,12 @@ Spec: `DESIGN_SYSTEM_APP.md` §14.208. Every passage that told the player to typ
 a name to confirm now says to tick the box, in both languages: the post of a
 building, the generic mine and the sale of a world.
 
+## 10.187 — An unlock belongs to its planet (O1.118)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.209. The passage on the technology tree says that
+each planet learns for itself, that what it makes can be used elsewhere, and that
+a schema is the way to carry a building to another planet. No unseen name.
+
 ## 10.184 — Inside the refinery (O1.59)
 
 > @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206
@@ -1657,4 +1663,3 @@ says what a dark smelter means, how the burner looks while the smelter burns a
 stock and that nothing is cast meanwhile, and which object opens which control.
 The number of lines and the days of a glass come from `@atg/shared`. The passage
 names no good that the page of the smelter does not already name.
-

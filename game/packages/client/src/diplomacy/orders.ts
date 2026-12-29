@@ -32,8 +32,8 @@ type Watch = ReturnType<typeof whileOffered>;
 export interface Decision {
   /** The question as a key and raw arguments. The dialog words it in the active language. */
   ask: CouncilQuestion;
-  /** A permanent change requires the exact faction name or target label. */
-  type?: string;
+  /** A permanent change requires an explicit confirmation tick. */
+  tick?: boolean;
   danger?: boolean;
 }
 

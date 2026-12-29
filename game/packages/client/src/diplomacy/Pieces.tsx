@@ -9,7 +9,8 @@ import { Switch as FlightSwitch } from '../components/Hardware';
 import { SignalState } from '../components/SignalState';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useId, useState, type ReactNode } from 'react';
+import { ConfirmCheck } from '../components/ConfirmCheck';
 import { AlertTriangle, ArrowRight, CheckCircle2, Radio, RefreshCw, X, type LucideIcon } from 'lucide-react';
 import type { FactionBanner, FactionCrest, NamedSovereign } from '@atg/shared';
 import { wordCouncil } from './councilDecision.js';
@@ -20,7 +21,7 @@ export function DecisionDialog({ decision }: { decision: Decision & { finish: (o
   const legends = diplomacyLabels[lang];
   const question = wordCouncil(lang, decision.ask);
   const box = useRef<HTMLDialogElement>(null);
-  const [typed, setTyped] = useState('');
+  const [sure, setSure] = useState(false);
   useEffect(() => {
     const node = box.current!;
     const previous = document.activeElement;
@@ -31,7 +32,8 @@ export function DecisionDialog({ decision }: { decision: Decision & { finish: (o
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
     };
   }, []);
-  const ready = !decision.type || typed === decision.type;
+  const confirmId = useId();
+  const ready = !decision.tick || sure;
   return (
     <dialog className="dip-dialog" ref={box} aria-modal="true" aria-labelledby="dip-decision"
       aria-describedby="dip-consequence" data-danger={decision.danger || undefined}
@@ -48,17 +50,11 @@ export function DecisionDialog({ decision }: { decision: Decision & { finish: (o
           <h2 id="dip-decision">{question.title}</h2>
         </div>
         <p id="dip-consequence">{question.detail}</p>
-        {decision.type && (
-          <label className="dip-field">
-            <span>{legends.type} <strong>{decision.type}</strong> {legends.toConfirm}</span>
-            <input autoComplete="off" spellCheck={false} value={typed}
-              onChange={(e) => setTyped(e.target.value)} />
-          </label>
-        )}
+        {decision.tick && <ConfirmCheck id={confirmId} checked={sure} onChange={setSure} />}
         <div className="dip-actions dip-actions--end">
           <button type="button" className="dip-button" onClick={() => decision.finish(false)}>{legends.cancel}</button>
           <button type="submit" className="dip-button" data-tone={decision.danger ? 'danger' : 'gold'}
-            disabled={!ready}>{question.accept}</button>
+            aria-describedby={decision.tick ? confirmId : undefined} disabled={!ready}>{question.accept}</button>
         </div>
       </form>
     </dialog>

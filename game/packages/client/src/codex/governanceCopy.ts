@@ -15,7 +15,7 @@ export const governanceCopy = {
     grade: (step: string) =>
       `With every seat covered, the lowest grade among the appointed governors adds ${step} per grade, common counting as the first. Your ship gives no grade.`,
     appoint:
-      'Choose a free Rare, Epic or Legendary character. Preview mask shows the voices of the governors, the new G and the technologies that would close. Your landed ship counts in it. Then type the planet name and press Install forever.',
+      'Choose a free Rare, Epic or Legendary character. Preview mask shows the voices of the governors, the new G and the technologies that would close. Your landed ship counts in it. Then tick the box and press Install forever.',
     forever:
       'An appointment is for good. No order removes a governor or moves them. They stay with the world when it is sold or taken. If the world loses its people or its star destroys it, they die.',
     founding:
@@ -66,7 +66,7 @@ export const governanceCopy = {
     grade: (step: string) =>
       `Quand tous les sièges sont couverts, le moins gradé des gouverneurs nommés ajoute ${step} par rang de rareté, commun comptant pour le premier. Votre vaisseau n’apporte aucun rang.`,
     appoint:
-      'Choisissez un personnage libre Rare, Épique ou Légendaire. Aperçu des autorisations montre les voix des gouverneurs, le nouveau G et les technologies qui se fermeraient. Votre vaisseau posé y compte. Saisissez ensuite le nom de la planète et appuyez sur Nommer à vie.',
+      'Choisissez un personnage libre Rare, Épique ou Légendaire. Aperçu des autorisations montre les voix des gouverneurs, le nouveau G et les technologies qui se fermeraient. Votre vaisseau posé y compte. Cochez ensuite la case et appuyez sur Nommer à vie.',
     forever:
       'Une nomination est définitive. Aucun ordre ne retire ni ne déplace la personne nommée. Elle reste avec le monde vendu ou conquis. Si le monde perd ses habitants ou si son étoile le détruit, elle meurt.',
     founding:

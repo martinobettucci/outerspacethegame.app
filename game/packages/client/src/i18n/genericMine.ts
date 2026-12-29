@@ -33,14 +33,11 @@ const en = {
   daily: 'Each game day',
   rule: (crew: string) =>
     `The separator needs the same crew as a level ${GENERIC_MINE.level} mine. Aim for ${crew} workers here. Without a crew it stops. Too few or too many workers slow every outlet.`,
-  confirm: 'Confirm the permanent change',
-  type: (world: string) => `Type the name of the world exactly as shown, “${world}”.`,
-  mismatch: 'The name does not match.',
   cost: 'Materials for the work',
   separator: 'Rotary separator',
   guide: {
     where: (level: number, action: string) =>
-      `Open a level ${level} mine and choose “${action}”. Compare today’s output and the deposit left with what the new mine will give. Type the name of the world to confirm.`,
+      `Open a level ${level} mine and choose “${action}”. Compare today’s output and the deposit left with what the new mine will give. Tick the box to confirm.`,
     trade: (count: number, each: string, all: string, rich: string) =>
       `A good deposit can give ${rich} of the same material. On a dry seam, consider the rotary separator. It collects all ${count} basic materials together, up to ${each} each and ${all} in total. It takes nothing from deposits, even where one still produces or has run dry. It never gives crystals.`,
     limit: 'Limit per planet, including work in progress',
@@ -78,14 +75,11 @@ const fr: typeof en = {
   daily: 'Chaque jour de jeu',
   rule: crew =>
     `Le séparateur demande la même équipe qu’une mine de niveau ${GENERIC_MINE.level}. Visez ${crew} personnes au travail. Sans équipe, il s’arrête. Trop ou trop peu de personnel ralentit toutes les sorties.`,
-  confirm: 'Confirmer la transformation définitive',
-  type: world => `Recopiez le nom exact du monde « ${world} ».`,
-  mismatch: 'Le nom ne correspond pas.',
   cost: 'Matières pour les travaux',
   separator: 'Séparateur rotatif',
   guide: {
     where: (level, action) =>
-      `Ouvrez une mine de niveau ${level} et choisissez « ${action} ». Comparez le débit actuel et les réserves du gisement à la production prévue. Recopiez le nom du monde pour confirmer.`,
+      `Ouvrez une mine de niveau ${level} et choisissez « ${action} ». Comparez le débit actuel et les réserves du gisement à la production prévue. Cochez la case pour confirmer.`,
     trade: (count, each, all, rich) =>
       `Un bon filon peut fournir ${rich} de la même matière. Sur un filon épuisé, pensez au séparateur rotatif. Il recueille les ${count} matières de base à la fois, jusqu’à ${each} de chaque et ${all} au total. Il ne prélève rien sur les gisements, même là où un filon produit encore ou a déjà été épuisé. Il ne donne aucun cristal.`,
     limit: 'Limite par planète, travaux en cours compris',

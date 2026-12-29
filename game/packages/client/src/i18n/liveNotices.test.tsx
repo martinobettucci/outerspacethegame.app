@@ -38,6 +38,7 @@ import { useCustody } from '../custody/useCustody';
 import { useRegistry } from '../registry/useRegistry';
 import { withStore } from '../testkit/fixtures';
 import { mountScreen, type Found, type LiveScreen, type Request, type Service } from '../testkit/liveScreen';
+import { pressCheck } from '../testkit/pressCheck';
 import { hull } from '../testkit/fixtures';
 import { podList } from '../testkit/pods';
 import { world } from '../stockUses/world.fixture';
@@ -351,12 +352,17 @@ describe('orders that need a confirmation', () => {
   });
 });
 
-it('diplomacy: keeps the typed confirmation and the focus in the other language', async () => {
+it('diplomacy: keeps the confirmation tick and the focus in the other language', async () => {
   const finish = vi.fn();
-  const decision = { ask: askCouncil('declareWar', 'Kestrel'), type: 'Kestrel', danger: true, finish };
+  const decision = { ask: askCouncil('declareWar', 'Kestrel'), tick: true, danger: true, finish };
   screen = await mountScreen(<DecisionDialog decision={decision} />);
   const field = screen.all('dialog input')[0]!;
-  await screen.type(field, 'Kestrel');
+  const key = screen.all('dialog button[type=submit]')[0]!;
+  expect(key.disabled).toBe(true);
+  for (const closed of [false, true, false]) {
+    await pressCheck(screen, field);
+    expect(key.disabled).toBe(closed);
+  }
   const focus = screen.focused();
   await screen.speak('fr');
   expect(words(screen.all('dialog h2')[0]!)).toBe('Déclarer la guerre à Kestrel ?');
@@ -364,6 +370,7 @@ it('diplomacy: keeps the typed confirmation and the focus in the other language'
   expect(screen.focused()).toBe(focus);
   expect(finish).not.toHaveBeenCalled();
   await screen.submit(screen.all('dialog form')[0]!);
+  expect(finish).toHaveBeenCalledTimes(1);
   expect(finish).toHaveBeenCalledWith(true);
 });
 

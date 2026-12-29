@@ -4255,6 +4255,18 @@ proceeds stays closed until it is ticked, and closes again when it is cleared.
 Set aside: holding the key down, because it has no keyboard or screen reader
 equivalent; a second window, because it asks the same question twice.
 
+### 14.209 · An unlock belongs to its planet (O1.118)
+
+- The sentence under « What you get » already names the planet, once. It now says
+  « only »: « Only Kala learns to build …, for good. », the same for a unit and
+  an accessory. No second sentence is added.
+- The fitting line made the player believe in an unlock of the account. It now
+  says that a copy serves one ship: « Each copy is fitted on one ship, for 10 T
+  light steel. The ship must be stored in a warehouse or docked on your large
+  combat hull. » « One of your worlds » goes away.
+- A copy made on a planet can travel, be sold and be fitted elsewhere (GAME_BOOK
+  §18). The knowledge does not travel: only a schema carries a building.
+
 ### 14.206 · Inside the refinery (O1.59)
 
 A tall glass hall round two columns, seen from the side at the size of a person.

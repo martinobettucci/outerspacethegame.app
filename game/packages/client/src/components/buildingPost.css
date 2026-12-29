@@ -1,6 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.159 */
-.building-post, .building-post__person, .building-post__type {
+.building-post, .building-post__person {
   min-width: 0;
   display: grid;
   gap: 5px;
@@ -40,23 +40,9 @@
 .building-post summary { line-height: 24px; }
 .building-post__choice { display: grid; gap: 4px; margin-top: 6px; white-space: normal; }
 .building-post__choice > span:last-child { justify-self: end; color: var(--light-blue); }
-.building-post :is(button, summary):focus-visible, .building-post__type input:focus-visible {
+.building-post :is(button, summary):focus-visible {
   outline: 2px solid #ffc965;
   outline-offset: 2px;
-}
-.building-post__type { margin-top: 12px; }
-.building-post__type input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px;
-  border-radius: 4px;
-  border: 1px solid #efb75b;
-  box-shadow: var(--well);
-  background: var(--smoke);
-  font: 16px var(--font-mono);
-  color: var(--light-warm);
 }
 .unlock-block .building-post__warning { color: #ffcd8b; }
 .room-notes:has(.building-post__person) { pointer-events: none; }
