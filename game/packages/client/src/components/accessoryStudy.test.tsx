@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 | docs/MANUAL_PLAN.md §10.187 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
@@ -90,7 +91,7 @@ describe('the tree', () => {
     expect(words('.tech-dossier__header')).toContain('accessory');
     await screen.press(screen.all('.tech-dossier__unlock')[0]!);
     expect(onUnlock).not.toHaveBeenCalled();
-    expect(words('[data-part=grant]')).toContain('The right to make Hull patch kit on Aube, for good.');
+    expect(words('[data-part=grant]')).toContain('Only Aube learns to make Hull patch kit, for good.');
     expect(words('.unlock-confirm')).toBe('Unlock Hull patch kit · 40 T Light steel');
     await screen.press(screen.all('.unlock-confirm')[0]!);
     expect(onUnlock).toHaveBeenCalledWith('gear_hull_patch_kit');

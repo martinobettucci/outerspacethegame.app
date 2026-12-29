@@ -57,6 +57,7 @@
 
 ## [Non publié]
 
+- Un déblocage appartient à sa planète, et le jeu le dit : la fenêtre de déblocage nomme la seule planète qui apprend, la fiche d’un accessoire ne parle plus de « un de vos mondes », et le Codex explique ce qui reste sur la planète et ce qui voyage (O1.118).
 - **Une case à cocher suffit.** Plus aucun nom à taper pour confirmer un choix définitif : poste d’un bâtiment, mine générique, gouverneur, vente d’un monde, guerre, charte, exclusion ou table (O1.117).
 - **Entrez dans la fonderie.** Le haut fourneau au milieu, la benne qui monte la charge, une ligne de coulée par niveau : on reconnaît l’acier léger à ses barres fines, l’acier lourd à ses larges plaques, et l’on voit d’un coup d’œil quand la fonderie incinère un stock, attend un ingrédient ou s’arrête (O1.59).
 - La portée d’un radar, la durée d’une fondation, le nom d’un vaisseau sur son compte à rebours, la date d’un rendez-vous et la transformation d’une mine en mine générique ne se lisent plus deux fois sur le même écran (O1.116).

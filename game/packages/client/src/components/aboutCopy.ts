@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 | docs/MANUAL_PLAN.md §10.187 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 import type { BuildingKey } from '@atg/shared';
@@ -58,7 +59,7 @@ export const aboutCopy = {
     fits: (hulls: string) => `Fits: ${hulls}.`,
     everyHull: 'every hull',
     fitted: (cost: string) =>
-      `Fitted for ${cost}, on a ship stored in a warehouse of one of your worlds or docked on your large combat hull.`,
+      `Each copy is fitted on one ship, for ${cost}. The ship must be stored in a warehouse or docked on your large combat hull.`,
     freight: 'Carried in a hold as freight. It is never fitted on a hull.',
   },
   fr: {
@@ -71,7 +72,7 @@ export const aboutCopy = {
     fits: (hulls: string) => `Se monte sur : ${hulls}.`,
     everyHull: 'toutes les coques',
     fitted: (cost: string) =>
-      `La pose coûte ${cost}. Le vaisseau doit être rangé dans un entrepôt d’un de vos mondes ou amarré à votre grand vaisseau de combat.`,
+      `Chaque exemplaire se monte sur un seul vaisseau, pour ${cost}. Le vaisseau doit être rangé dans un entrepôt ou amarré à votre grand vaisseau de combat.`,
     freight: 'Voyage en soute comme fret. Ne se monte jamais sur une coque.',
   },
 } as const;

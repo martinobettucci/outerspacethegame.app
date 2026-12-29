@@ -13916,3 +13916,27 @@ one sees on the colony?
   corrected. The same pieces of the mine and of the other rooms are not followed.
 - *No accessory in the room.* The mission asks for those that are mounted. Gear is
   mounted on hulls only, so there is nothing true to show.
+
+## 2026-12-29 — An unlock belongs to its planet (O1.118)
+
+<!-- @spec docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 | docs/MANUAL_PLAN.md §10.187 -->
+
+**Problem.** After an unlock the player believed it held for the whole account.
+The rule was already one row of `tech_unlocks` per planet; only the words misled.
+
+**Decisions.**
+- *The review says « only ».* One sentence, the same for a building, a unit and
+  an accessory. A programme keeps its own. A study already names its planet once.
+  French keeps the name after a colon, because a name never follows an article.
+- *The card of an accessory speaks of one ship*, with the words of §14.209.
+- *The review of a fitting leaves that line out.* It already names the ship, says
+  that a copy leaves the store and shows the price: the line would repeat all
+  three (§14.190).
+- *The Codex adds two sentences under the technology tree*: each planet learns
+  for itself and what it makes serves elsewhere; only a printed plan carries a
+  design. The Plan press passage keeps how to print one.
+- *Left as they were.* The other sentences with « your worlds » or « everywhere »
+  speak of factions, politics, sight, flight or screens, not of an unlock.
+
+**Checked.** Unit tests red first, then green. No database, server or browser:
+the integration case, the played journeys and the pictures are not run.

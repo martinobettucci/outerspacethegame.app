@@ -2230,7 +2230,7 @@ Reference captures: `worldRegulator.play.ts`, at 1440 × 900, 1152 × 720 and th
 - **The chart draws them.** Each accessory is a smaller key that hangs under the building that makes it, in the column of that building (§14.141). The six columns of §14.95 keep their width; the chart grows downwards. The counts of the header and of the kind keys (§14.192) count the same keys.
 - **The file of the host lists them.** "Accessories made here" stands after the costs: one key of 44 px for each accessory, with the glyph of its state, its name and the word of that state, the same as on the chart. Those absent from the DNA close the list. A selected accessory opens in the same file, with the puzzle glyph, one copy and the site that makes it under "After Unlock", and its host as prerequisite, which leads back.
 - **The card of the workshop.** Unlock takes the place of Fabricate, with the open lock, until the world knows the accessory. One sentence says that it is paid once. An accessory that the DNA does not hold keeps its card, at the end of the catalogue, with its reason and a Fabricate key out of reach: the player learns that it exists and that another world may make it. The level asked by the site is only shown once the accessory is known, because it does not prevent the unlock. A level that the DNA of the world never reaches is followed by one sentence, « This world cannot raise it that far. »: on the card of the site, beside « Made at » in the file of the accessory, on the locked size of a shipyard, and at the end of the matching refusals of the server. The cap is the one the tree already shows as world depth.
-- **One review.** Both ways open the window of §14.94. It says "The right to make", the price of one copy, and the site and level that make it, active or not.
+- **One review.** Both ways open the window of §14.94. It says that only this planet learns to make it (§14.209), the price of one copy, and the site and level that make it, active or not.
 - **Same words everywhere.** Unlock, Débloquer, and the states of the chart. The screens never say "study", which is the word of the documents.
 
 Reference captures: `accessoryDiscovery.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.
@@ -4346,6 +4346,8 @@ tables above.
   combat hull. » « One of your worlds » goes away.
 - A copy made on a planet can travel, be sold and be fitted elsewhere (GAME_BOOK
   §18). The knowledge does not travel: only a schema carries a building.
+- In the review of a fitting the ship is chosen and the price has its own block.
+  The fitting line is left out there, so nothing is said twice (§14.190).
 
 ### 14.205 · Inside the smelter (O1.59)
 
