@@ -51,12 +51,14 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
       p.on('console', m => {
         if (m.type() === 'error' && !/401 \(Unauthorized\)|409 \(Conflict\)/.test(m.text())) failures.push(m.text());
       });
-      // The attack ends the meeting: a reading of the table or of the attack asked meanwhile is told so. Nothing else may be refused.
+      // The attack ends the meeting. The table that an open window keeps on its own, or a reading of the attack asked
+      // meanwhile, is told so. No order of the player may be refused.
       p.on('response', async r => {
         if (r.status() !== 409) return;
         const key = (await r.json().catch(() => undefined))?.detail?.key;
-        const over = r.request().method() === 'GET' && (r.url().endsWith('/table') ? 'tableClosed'
-          : r.url().endsWith('/meetings/attack') && 'attackOver');
+        const kind = r.request().method() === 'POST' && r.request().postDataJSON()?.kind;
+        const over = r.url().endsWith('/table') && ['sit', 'leave'].includes(kind) ? 'tableClosed'
+          : r.request().method() === 'GET' && r.url().endsWith('/meetings/attack') && 'attackOver';
         if (!over || key?.replace('notices.', '') !== over) failures.push(r.url() + ' ' + key);
       });
       await p.goto('/');
