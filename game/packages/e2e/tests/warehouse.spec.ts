@@ -100,7 +100,7 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
   expect(refused.status()).toBe(409);
   await ensurePort(page, planetId);
   await store.click();
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
     'Hull warehoused — crew released to your hand.',
   );
   await expect(haulerPanel.getByText('warehoused', { exact: true })).toBeVisible();
@@ -153,7 +153,7 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
   await openTab(haulerPanel, 'Berth');
   await expect(haulerPanel.getByText(/Zero upkeep in the vehicle warehouse/)).toBeVisible();
   await haulerPanel.getByRole('button', { name: 'Retrieve' }).click();
-  await expect(page.getByRole('status')).toContainText('Redeployment under way.');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Redeployment under way.');
   await expect
     .poll(
       async () => {

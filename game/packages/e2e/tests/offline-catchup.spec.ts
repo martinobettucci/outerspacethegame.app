@@ -73,7 +73,7 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
   await expect(async () => {
     await page.mouse.click(t0x, t0y);
     await confirmSpend(page);
-    await expect(page.getByRole('status')).toContainText('Construction started.', {
+    await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Construction started.', {
       timeout: 2_000,
     });
   }).toPass({ timeout: 40_000 });
@@ -99,7 +99,7 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
   await board.openPanel(board.tilePx(0), /mine · L1/);
   await board.panel.getByLabel(/Workforce/).fill('35');
   await board.panel.getByRole('button', { name: 'Apply' }).click();
-  await expect(page.getByRole('status')).toContainText('Settings applied');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Settings applied');
 
   // Quille + spaceport lancés MAINTENANT (ils s'achèveront hors-ligne).
   await board.openPanel(board.tilePx(1), /shipyard · L1/);
@@ -111,7 +111,7 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
   await expect(async () => {
     await yard.getByRole('button', { name: 'Lay the keel' }).click();
     await confirmSpend(page);
-    await expect(page.getByRole('status')).toContainText('Keel laid', {
+    await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Keel laid', {
       timeout: 2_000,
     });
   }).toPass({ timeout: 30_000 });

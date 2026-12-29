@@ -213,7 +213,7 @@ test('a port sets its fuel rates and a captain short of the asked good pays in f
   await crossing.scrollIntoViewIfNeeded();
   await guest.shot('07-gate-in-fuel');
   await crossing.click();
-  await expect(g.getByRole('status')).toContainText('Gate crossed');
+  await expect(g.getByRole('status').and(g.locator(':not(.radar-announcement)'))).toContainText('Gate crossed');
   const stock = (await host.get(root)).stock as Record<string, { amountT?: number } | number>;
   expect(JSON.stringify(stock)).toContain(fuel);
   expect(faults).toEqual([]);

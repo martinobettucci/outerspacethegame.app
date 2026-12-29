@@ -114,7 +114,7 @@ test('salvage : le cimetière est un marché — épave réclamée en 2 h', asyn
   await expect(async () => {
     await yard.getByRole('button', { name: 'Lay the keel' }).click();
     await confirmSpend(page);
-    await expect(page.getByRole('status')).toContainText('Keel laid', {
+    await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Keel laid', {
       timeout: 2_000,
     });
   }).toPass({ timeout: 30_000 });
@@ -247,7 +247,7 @@ test('salvage : le cimetière est un marché — épave réclamée en 2 h', asyn
   await haulerPanel
     .getByRole('button', { name: new RegExp(`Claim ${victimName} .*${victimId.slice(0,6)}`,'i') })
     .click();
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
     'Claim under way — hold position · 2 h',
   );
   await shot(page, 'cl-01-claim-under-way');

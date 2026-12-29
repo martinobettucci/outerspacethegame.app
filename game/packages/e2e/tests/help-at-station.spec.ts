@@ -66,7 +66,7 @@ test('production: every ? opens its part, before and during the stop', async ({ 
   await expect(recipes).toBeVisible();
   await recipes.getByRole('button', { name: /Extract carbon/ }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('production paused until the timer ends');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('production paused until the timer ends');
   await board.openPanel(board.tilePx(0), /mine · L1/);
   await expect(blockOf(panel, 'works').getByRole('timer')).toBeVisible();
   await mark('Change what a building makes').click();

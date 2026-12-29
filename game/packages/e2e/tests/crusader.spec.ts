@@ -53,7 +53,7 @@ test('Crusader : panneau de bord, fabrication, amarrage, installation, quille', 
     .selectOption('cargo_netting');
   await cruSection.getByRole('button', { name: 'Fabricate' }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Crusader order accepted');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Crusader order accepted');
   // Usinage d'office : 24 h-jeu @ ×7200 ≈ 12 s — l'item entre en balance.
   await expect
     .poll(
@@ -84,7 +84,7 @@ test('Crusader : panneau de bord, fabrication, amarrage, installation, quille', 
   }).toPass({ timeout: 30_000 });
   await openTab(haulerPanel, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Dock at Crusader' }).click();
-  await expect(page.getByRole('status')).toContainText('Crusader order accepted');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Crusader order accepted');
 
   // --- Installation depuis la balance de bord -----------------------------
   await expect(async () => {
@@ -100,7 +100,7 @@ test('Crusader : panneau de bord, fabrication, amarrage, installation, quille', 
     .selectOption('cargo_netting');
   await haulerPanel.getByRole('button', { name: 'Install aboard' }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Crusader order accepted');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Crusader order accepted');
   await expect
     .poll(
       async () => {
@@ -126,7 +126,7 @@ test('Crusader : panneau de bord, fabrication, amarrage, installation, quille', 
   await arkPanel.getByLabel('Ship name').fill('Dinghy');
   await arkPanel.getByRole('button', { name: 'Lay the keel' }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Crusader order accepted');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Crusader order accepted');
   await expect
     .poll(
       async () => {

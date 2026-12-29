@@ -80,7 +80,7 @@ test('AMM L2 : seed = prix initial, swap à quai, retrait libère', async ({
   await openBlock(board.panel, 'change');
   await board.panel.getByRole('button', { name: 'Level up → L2' }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Level-up');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Level-up');
   await expect
     .poll(
       async () => {
@@ -109,7 +109,7 @@ test('AMM L2 : seed = prix initial, swap à quai, retrait libère', async ({
   await shot(page, 'amm-01-seed-form');
   await amm.getByRole('button', { name: 'Seed pool' }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Pool seeded');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Pool seeded');
   await expect(amm.getByTestId('amm-pool-line').locator('dd')).toHaveText([/60.*ore.*30.*water/i, /0\.5/, /0\.5\s*%/]);
   await shot(page, 'amm-02-pool-live');
 
@@ -146,7 +146,7 @@ test('AMM L2 : seed = prix initial, swap à quai, retrait libère', async ({
   await offers.getByLabel('Swap ore water').fill('3');
   await offers.getByRole('button', { name: 'Swap' }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('spot');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('spot');
   await openTab(page, 'Hold');
   await expect(
     hold.getByText(new RegExp(`water · ${expected.outT.toFixed(1)} T`)),
@@ -179,7 +179,7 @@ test('AMM L2 : seed = prix initial, swap à quai, retrait libère', async ({
   await openBlock(board.panel, 'pool');
   await amm.getByLabel('Share to withdraw (%)').fill('100');
   await amm.getByRole('button', { name: 'Withdraw' }).click();
-  await expect(page.getByRole('status')).toContainText('liquidity updated');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('liquidity updated');
   await expect(amm.getByTestId('amm-pool-line')).not.toBeVisible();
   await expect
     .poll(async () => {

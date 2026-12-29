@@ -86,7 +86,7 @@ test('moteurs typés : outillage natal, retool moteur, quille au nouveau type', 
   await refit.getByLabel('Engine fitted here').selectOption(other);
   await refit.getByRole('button', { name: 'Retool' }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Yard retooling');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Yard retooling');
   await expect
     .poll(async () => {
       const d = (await page.request
@@ -126,7 +126,7 @@ test('moteurs typés : outillage natal, retool moteur, quille au nouveau type', 
   await expect(async () => {
     await yard.getByRole('button', { name: 'Lay the keel' }).click();
     await confirmSpend(page);
-    await expect(page.getByRole('status')).toContainText('Keel laid', {
+    await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Keel laid', {
       timeout: 2_000,
     });
   }).toPass({ timeout: 30_000 });
@@ -173,7 +173,7 @@ test('an all-Industrialist yard changes its engines at once and says so', async 
     await refit.getByLabel('Engine fitted here').selectOption(engine);
     await refit.getByRole('button', { name: 'Retool' }).click();
     await confirmSpend(page);
-    await expect(page.getByRole('status')).toContainText(notice);
+    await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(notice);
     expect((await site())?.recipe).toBe(`engine_${engine}`);
   }
 });

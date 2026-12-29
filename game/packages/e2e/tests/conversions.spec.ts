@@ -70,7 +70,7 @@ test('électrolyse : batch réglé dans l\'UI, sorties au bord', async ({ page }
   await expect(section.locator('.cmd-output-forecast')).toHaveAttribute('data-forecast', 'fits');
   await expect(section.locator('.cmd-output-forecast dd')).toHaveText(['+1 T', '+1 T']);
   await section.getByRole('button', { name: 'Engage' }).click();
-  await expect(page.getByRole('status')).toContainText('Active gear engaged');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Active gear engaged');
 
   // 4. Au bord : 1 O2 + 1 H en soute, batch clos.
   await expect
@@ -146,7 +146,7 @@ test('W9e batch UI : hull_patch_kit — débit progressif et arrêt au terme', a
     .getByRole('button', { name: 'Start process and hold the ship' })
     .click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Active gear engaged');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Active gear engaged');
   const batch = section.locator('.order-account[data-order="batch"]');
   await expect(batch).toBeVisible();
   await expect(batch.getByRole('button', { name: /Suspend/ })).toBeVisible();
@@ -216,7 +216,7 @@ test('W9e jump_primer UI : durée de charge choisie, boost armé au terme', asyn
     .getByRole('button', { name: 'Start process and hold the ship' })
     .click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Active gear engaged');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Active gear engaged');
   // Au terme de la charge : le BOOST est armé (72 h-jeu).
   await expect
     .poll(

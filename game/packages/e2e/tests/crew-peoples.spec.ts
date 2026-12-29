@@ -78,7 +78,7 @@ test('a Forged pilot without cells holds the hull in port until its reserve is f
   await expect(hull.row('cells')).toHaveAttribute('data-empty', 'true');
   await openTab(hull.panel, 'Berth');
   await hull.panel.getByRole('button', { name: 'Provision' }).click();
-  await expect(page.getByRole('status')).toContainText('Fuel cells 3.5 kg');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Fuel cells 3.5 kg');
   await openTab(hull.panel, 'Flight');
   await expect(hull.row('cells')).toContainText('3.5 kg', { timeout: 15_000 });
   await expect(hull.life).not.toContainText('Not ready to leave');

@@ -222,7 +222,7 @@ test('stargate : chantier au yard, traversée instantanée dispersée', async ({
     .selectOption({ label: wild.name });
   await gateSection.getByRole('button', { name: 'Build gate' }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
     'Gate under construction — the network grows.',
   );
   await expect(gateSection).toContainText('Assembling frame',{timeout:10000})
@@ -261,7 +261,7 @@ test('stargate : chantier au yard, traversée instantanée dispersée', async ({
   await haulerPanel
     .getByRole('button', { name: new RegExp(`Traverse gate → ${wild.name}`) })
     .click();
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
     'Gate crossed — scattered off the fixed point.',
   );
   const after = (await api.get('/api/fleet').then((r) => r.json())) as {

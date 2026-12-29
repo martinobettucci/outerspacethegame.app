@@ -133,7 +133,7 @@ test('récolte : rig, gradient, flare, supernova — la tragédie des communs', 
   await haulerPanel
     .getByRole('button', { name: new RegExp(`Harvest ${star.name}`) })
     .click();
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
     'Rig deployed — drinking starlight.',
   );
   await openTab(haulerPanel, 'Flight');
@@ -152,7 +152,7 @@ test('récolte : rig, gradient, flare, supernova — la tragédie des communs', 
   // 5. Arrêt : retour au drain idle.
   await openTab(haulerPanel, 'Systems');
   await haulerPanel.getByRole('button', { name: 'Stop harvest' }).click();
-  await expect(page.getByRole('status')).toContainText('Rig retracted.');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Rig retracted.');
 
   // 6. FLARE sous le seuil secret (instrumentation §15) : chip danger sur le panneau
   //    étoile — la seule jauge que l'univers donne (canon).

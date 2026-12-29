@@ -59,7 +59,7 @@ test('gouvernance : vaisseau-gouverneur, perte d’un quart, préview et install
   }).toPass({ timeout: 30_000 });
   await openTab(page, 'Berth');
   await anchorPanel.getByRole('button', { name: 'Undock' }).click();
-  await expect(page.getByRole('status')).toContainText('Airborne');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Airborne');
   await rail
     .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
@@ -116,7 +116,7 @@ test('gouvernance : vaisseau-gouverneur, perte d’un quart, préview et install
     .fill(planetName.name);
   await expect(installBtn).toBeEnabled();
   await installBtn.click();
-  await expect(page.getByRole('status')).toContainText('Governor installed');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Governor installed');
 
   // 7. Permanent : 1/1, G ×1.06 SANS le vaisseau ; masque intersecté.
   await expect(badge).toContainText('1/1 seats · G ×1.06');

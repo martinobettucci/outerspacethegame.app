@@ -52,7 +52,7 @@ test('retool : instantané Industrialist, puis fenêtre occupée → 24 h minut�
     await expect(page.getByTestId('spend-review')).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 40_000 });
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Construction started.');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Construction started.');
   await expect
     .poll(
       async () => {
@@ -74,7 +74,7 @@ test('retool : instantané Industrialist, puis fenêtre occupée → 24 h minut�
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: /Extract silicon/ }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('instant retool');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('instant retool');
   await board.openPanel(board.tilePx(0), /mine · L1/);
   await expect(board.panel.getByText(/Extracting silicon/)).toBeVisible();
   await shot(page, 'ret-01-instant');
@@ -86,7 +86,7 @@ test('retool : instantané Industrialist, puis fenêtre occupée → 24 h minut�
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: /Extract carbon/ }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('production paused');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('production paused');
   await expect
     .poll(async () => {
       const d = (await page.request

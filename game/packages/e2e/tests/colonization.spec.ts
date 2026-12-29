@@ -133,7 +133,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await openBlock(panel, 'change');
   await panel.getByRole('button', { name: /Level up/ }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Level-up construction started.');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Level-up construction started.');
   await openPanel(TILE.c, /workshop · L2/);
 
   // colony_program : un PROGRAMME (jamais masqué), déverrouillé depuis la
@@ -163,7 +163,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await expect(async () => {
     await yard.getByRole('button', { name: 'Lay the keel' }).click();
     await confirmSpend(page);
-    await expect(page.getByRole('status')).toContainText('Keel laid', {
+    await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Keel laid', {
       timeout: 2_000,
     });
   }).toPass({ timeout: 30_000 });

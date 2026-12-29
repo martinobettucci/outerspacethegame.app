@@ -126,7 +126,7 @@ test('Research, crew, embark and convert a transport into a surviving second col
     await payWith(page, what);
     await button(/^Open a pod/).click();
     await expect(people).toHaveCount(i + 2, { timeout: 8500 });
-    await expect(page.getByRole('status')).toContainText('Pod opened');
+    await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Pod opened');
     await shot('06-paid-' + String(i));
   }
   await button('Fleet', nav).click();

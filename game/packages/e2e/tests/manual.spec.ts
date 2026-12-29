@@ -134,7 +134,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
   }).toPass({ timeout: 30_000 });
   await openTab(page, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Land', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Touchdown');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Touchdown');
 
   // 4. Browse + offre. Le doublon (même ressource) est REFUSÉ visiblement.
   const wh = page.getByRole('region', { name: 'Public warehouse' });
@@ -148,10 +148,10 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
   await wh.getByLabel('Pay with', { exact: true }).selectOption('water');
   await wh.getByLabel('Pay with T', { exact: true }).fill('2');
   await wh.getByRole('button', { name: 'Send manual offer' }).click();
-  await expect(page.getByRole('status')).toContainText('Manual offer sent');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Manual offer sent');
   await expect(wh.getByText(/2 T ore ← 2 T water/)).toBeVisible();
   await wh.getByRole('button', { name: 'Send manual offer' }).click();
-  await expect(page.getByRole('status')).toContainText('already have an open offer for this resource');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('already have an open offer for this resource');
   await shot(page, 'man-03-offer-sent');
   await page.getByRole('button', { name: 'Log out' }).click();
 
@@ -174,7 +174,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
     .then((d: { stock: Record<string, { amount: number }> }) => Number(d.stock.water?.amount ?? 0));
   await inbox.getByRole('button', { name: /^Accept/ }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Offer accepted');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Offer accepted');
   await expect(inbox).not.toBeVisible();
   // Vérité backend côté vendeur : l'eau du paiement est au stock.
   await expect

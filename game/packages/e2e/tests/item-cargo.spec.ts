@@ -77,7 +77,7 @@ test('fret d\'items : charge à quai, conteneur occupé, décharge', async ({
   await openTab(page, 'Hold');
   await haulerPanel.getByRole('combobox', { name: 'Load item' }).selectOption('cargo_netting');
   await haulerPanel.getByRole('button', { name: 'Load item' }).click();
-  await expect(page.getByRole('status')).toContainText('Item loaded');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Item loaded');
   await expect(async () => {
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`);
     await expect(
@@ -91,7 +91,7 @@ test('fret d\'items : charge à quai, conteneur occupé, décharge', async ({
 
   // Décharge vers la balance du monde.
   await haulerPanel.getByRole('button', { name: 'Unload first item' }).click();
-  await expect(page.getByRole('status')).toContainText('Item unloaded');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Item unloaded');
   await expect
     .poll(async () => {
       const f = (await page.request.get('/api/fleet').then((r) => r.json())) as {

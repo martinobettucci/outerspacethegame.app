@@ -78,7 +78,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   await expect(async () => {
     await yard.getByRole('button', { name: 'Lay the keel' }).click();
     await confirmSpend(page);
-    await expect(page.getByRole('status')).toContainText('Keel laid', {
+    await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Keel laid', {
       timeout: 2_000,
     });
   }).toPass({ timeout: 30_000 });
@@ -135,7 +135,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   }).toPass({ timeout: 40_000 });
   await openTab(page, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Undock' }).click();
-  await expect(page.getByRole('status')).toContainText('Airborne');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Airborne');
   // La planète paie (GB §7) : le taux du stock fuel_x passe à −0.2 u/j.
   await expect
     .poll(async () => {
@@ -155,7 +155,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   // Re-atterrir (le vol vers le vide s'auto-charge À QUAI).
   await openTab(haulerPanel, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Land', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Touchdown');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Touchdown');
 
   // Target a fixed point with the keyboard. Review and approve it.
   const launch=async()=>page.getByRole('button',{name:'Launch',exact:true}).click()
@@ -222,7 +222,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   await tenderPanel.getByRole('button', { name: 'Send ship' }).click();
   await page.getByLabel('Choose destination').selectOption(`ship:${haulerId}`)
   await launch()
-  await expect(page.getByRole('status')).toContainText('Course plotted.', {
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Course plotted.', {
     timeout: 10_000,
   });
   await expect
@@ -246,7 +246,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   await transfer.getByLabel('To ship').selectOption({ label: 'First hauler' });
   await transfer.getByLabel('Units').fill('20');
   await transfer.getByRole('button', { name: 'Transfer', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Fuel transferred.');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Fuel transferred.');
   const rescued = (
     (await page.request.get('/api/fleet').then((r) => r.json())) as {
       ships: { id: string; status: string; fuel: Record<string, number>; fuelType: string }[];
@@ -269,7 +269,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   // mode ciblage, trace la route au clavier — chemin robuste et accessible.
   await page.getByLabel('Choose destination').selectOption(`body:${planetId}`);
   await launch()
-  await expect(page.getByRole('status')).toContainText('Course plotted.', {
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Course plotted.', {
     timeout: 10_000,
   });
   await expect
@@ -289,7 +289,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   }).toPass({ timeout: 20_000 });
   await openTab(page, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Land', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Touchdown');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Touchdown');
   // Les deux auto-chargements ont vidé le stock (2 × plein) : on regarnit
   // le monde pour que « Refuel » remplisse VRAIMENT le réservoir.
   const g2 = await page.request.post('/api/test/grant', {
@@ -297,7 +297,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   });
   expect(g2.ok()).toBe(true);
   await haulerPanel.getByRole('button', { name: 'Refuel', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Tank refueled.');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Tank refueled.');
   await expect
     .poll(async () => {
       const f = (await page.request.get('/api/fleet').then((r) => r.json())) as {

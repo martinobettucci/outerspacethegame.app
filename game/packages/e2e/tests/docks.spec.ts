@@ -149,7 +149,7 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
   }).toPass({ timeout: 40_000 });
   await openTab(page, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Undock' }).click();
-  await expect(page.getByRole('status')).toContainText('Airborne');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Airborne');
   await expect
     .poll(async () => {
       const f = (await page.request.get('/api/fleet').then((r) => r.json())) as {
@@ -183,7 +183,7 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
   // The chosen family follows the captain to the next hull.
   await openTab(haulerPanel, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Land', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
     'No free dock for a size S hull. Wait in orbit or try another port.',
   );
   await shot(page, 'dock-04-refus-sature');
@@ -222,7 +222,7 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
   }).toPass({ timeout: 40_000 });
   await openTab(page, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Land', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Touchdown');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Touchdown');
   await expect
     .poll(async () => {
       const f = (await page.request.get('/api/fleet').then((r) => r.json())) as {

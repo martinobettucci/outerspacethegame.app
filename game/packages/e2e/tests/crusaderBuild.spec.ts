@@ -66,7 +66,7 @@ test('Crusader: plans, ground vehicles and probes are built aboard', async ({ pa
   await shot(page, 'crb-01-plan-bill');
   await desk.getByRole('button', { name: 'Fabricate' }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Crusader order accepted');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Crusader order accepted');
   await expect.poll(async () => (await ark()).crusader!.items.plan_depot ?? 0, { timeout: 60_000 }).toBe(1);
 
   // --- One ground vehicle: its place is taken from the order on -----------

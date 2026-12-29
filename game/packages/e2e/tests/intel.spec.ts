@@ -141,7 +141,7 @@ test('intel : la lunette monte, le monde sauvage se révèle palier par palier',
       .getByRole('button', { name: new RegExp(`Level up → L${target}`) })
       .click();
       await confirmSpend(page);
-    await expect(page.getByRole('status')).toContainText(
+    await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
       'Level-up construction started.',
     );
     await expect.poll(telescopeLevel, { timeout: 60_000 }).toBe(target);

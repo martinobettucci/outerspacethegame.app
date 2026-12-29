@@ -129,7 +129,7 @@ test('consentement 50/50 : proposer, accepter, traverser co-payeur', async ({
     await select.selectOption({ value: bobPlanet });
   }).toPass({ timeout: 30_000 });
   await gateSection.getByRole('button', { name: 'Propose gate' }).click();
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
     'Proposal sent — both halves are paid on acceptance.',
   );
   await shot(page, 'gc-01-proposal-sent');
@@ -159,7 +159,7 @@ test('consentement 50/50 : proposer, accepter, traverser co-payeur', async ({
   const before = await bobStock();
   await inbox.getByRole('button', { name: 'Accept & pay half' }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
     'Gate accepted — both halves paid, construction begins.',
   );
   // La moitié de Bob est partie : 125 cells et 200 steelH (DG §9.3).
@@ -200,7 +200,7 @@ test('consentement 50/50 : proposer, accepter, traverser co-payeur', async ({
   await bobPanel
     .getByRole('button', { name: /Traverse gate → / })
     .click();
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
     'Gate crossed — scattered off the fixed point.',
   );
   const after = (await page.request.get('/api/fleet').then((r) => r.json())) as {

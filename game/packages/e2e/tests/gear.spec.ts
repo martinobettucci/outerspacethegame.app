@@ -88,7 +88,7 @@ test('items : fabriqué au workshop, entreposé, installé sur coque entreposée
   await gearSection.getByRole('button',{name:'Fabricate advanced refueling system',exact:true})
     .click();
     await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Fabrication started');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Fabrication started');
   await expect
     .poll(
       async () => {
@@ -143,7 +143,7 @@ test('items : fabriqué au workshop, entreposé, installé sur coque entreposée
   await shot(page, 'gr-02-install-menu');
   await haulerPanel.getByRole('button', { name: 'Install item' }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Installation started');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Installation started');
 
   // 4. Fin d'installation : accessoire monté, item consommé.
   await expect

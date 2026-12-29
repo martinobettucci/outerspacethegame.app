@@ -103,7 +103,7 @@ test('route ore→water via cells (double frais) + nudge triade', async ({
     await amm.getByLabel('Second deposit (T)').fill(dy);
     await amm.getByRole('button', { name: 'Seed pool' }).click();
     await confirmSpend(page);
-    await expect(page.getByRole('status')).toContainText('Pool seeded');
+    await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Pool seeded');
     await expect(
       amm.getByTestId('amm-pool-line').filter({
         hasText: new RegExp(`${term('en', x)}.*${term('en', y)}`, 'i'),
@@ -145,8 +145,8 @@ test('route ore→water via cells (double frais) + nudge triade', async ({
   await offers.getByLabel('Route T', { exact: true }).fill('3');
   await offers.getByRole('button', { name: 'Route', exact: true }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('via fuel cells');
-  await expect(page.getByRole('status')).toContainText('fee charged 2 times');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('via fuel cells');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('fee charged 2 times');
   await openTab(page, 'Hold');
   await expect(hold.getByText(/water · /)).toBeVisible();
   await shot(page, 'route-02-routed');
@@ -170,14 +170,14 @@ test('route ore→water via cells (double frais) + nudge triade', async ({
   const cellsWater = amm.locator('.panel-pool').filter({ hasText: /fuel cells.*water/i });
   await cellsWater.getByLabel('Share to withdraw (%)').fill('100');
   await cellsWater.getByRole('button', { name: 'Withdraw' }).click();
-  await expect(page.getByRole('status')).toContainText('liquidity updated');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('liquidity updated');
   await amm.getByLabel('First good').selectOption('food_1');
   await amm.getByLabel('Second good').selectOption('fuel_cells');
   await amm.getByLabel('First deposit (T)').fill('20');
   await amm.getByLabel('Second deposit (T)').fill('20');
   await amm.getByRole('button', { name: 'Seed pool' }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Pool seeded');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Pool seeded');
   await expect(amm.getByTestId('triad-nudge')).not.toBeVisible();
   await shot(page, 'route-03-triad-satisfied');
 });

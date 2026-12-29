@@ -72,7 +72,7 @@ test('avitaillement : Provision remplit la coque, le survol possédé nourrit', 
   }).toPass({ timeout: 20_000 });
   await openTab(page, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Provision' }).click();
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
     // 11 kg of real meals are 14.66 kg of staple rations.
     'Loaded · Staple rations 14.66 kg · Water 11 kg',
   );
@@ -93,11 +93,11 @@ test('avitaillement : Provision remplit la coque, le survol possédé nourrit', 
   // Plein : le refus canon remonte en notice (§10 visible).
   await openTab(haulerPanel, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Provision' }).click();
-  await expect(page.getByRole('status')).toContainText('Provisioning refused');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Provisioning refused');
 
   // Survol de SON monde : le stock d'en bas nourrit — horloge exempte.
   await haulerPanel.getByRole('button', { name: 'Undock' }).click();
-  await expect(page.getByRole('status')).toContainText('Airborne');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Airborne');
   await expect(async () => {
     await page
       .getByLabel('Galaxy contact index')

@@ -182,7 +182,7 @@ test('unlock depot → pose sur une tuile → chantier visible → persistance',
   const box = (await canvas.boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2 - 20);
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Construction started.');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Construction started.');
   await page.waitForTimeout(900); // sprite du chantier
   await shot(page, '07-building-constructing');
 
@@ -235,7 +235,7 @@ test('boucle colonie : mine + recette → production réelle → réglages du b�
   const box = (await canvas.boundingBox())!;
   await page.mouse.click(box.x + box.width / 2 + 74, box.y + box.height / 2 + 17);
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Construction started.');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Construction started.');
 
   // Chantier 3 s (TIME_SCALE) + tick worker 0,5 s + polling UI 4 s.
   const oreCell = page.locator('.cmd-resource-cell').filter({ has:page.getByText('Ore',{exact:true}) })
@@ -256,7 +256,7 @@ test('boucle colonie : mine + recette → production réelle → réglages du b�
   // Réglage : cadence 50 % → le débit affiché baisse.
   await panel.getByRole('slider',{name:'Run at'}).fill('50');
   await panel.getByRole('button', { name: 'Apply' }).click();
-  await expect(page.getByRole('status')).toContainText('Settings applied.');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Settings applied.');
   await page.keyboard.press('Escape')
   await expect.poll(async()=>parseFloat((await oreCell.locator('em').innerText()).slice(1)),{timeout:10000}).toBeCloseTo(fullOutput/2,0)
   await shot(page, '12-throttled-50pct');
@@ -297,7 +297,7 @@ test('niveaux & démolition : mine L1→L2, page stats, démolition remboursée'
   const tileY = box.y + box.height / 2 - 20;
   await page.mouse.click(tileX, tileY);
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText('Construction started.');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Construction started.');
 
   // Attend l'activation (3 s + tick 0,5 s + polling 4 s) via le panneau.
   const panel = page.getByRole('region', { name: 'Building settings' });
@@ -311,7 +311,7 @@ test('niveaux & démolition : mine L1→L2, page stats, démolition remboursée'
   await openBlock(panel, 'change');
   await panel.getByRole('button', { name: /Level up/ }).click();
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
     'Level-up construction started.',
   );
   // L2 : chantier 24 h / 7200 = 12 s ; on attend le retour à l'actif.
@@ -350,7 +350,7 @@ test('niveaux & démolition : mine L1→L2, page stats, démolition remboursée'
   await expect(demolition).toContainText('Comes back');
   await shot(page, '15-demolish-confirm');
   await confirmSpend(page);
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
     'Demolition started. Back in store:',
   );
   await shot(page, '16-demolition');
@@ -387,7 +387,7 @@ test('mouvement : envoi d\'un vaisseau depuis la carte galaxie', async ({
   } else {
     await probeBtn.click();
     await page.mouse.click(box.x + box.width / 2 + 180, box.y + box.height / 2 - 60);
-    await expect(page.getByRole('status')).toContainText(/Probe away|Course rejected/, {
+    await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(/Probe away|Course rejected/, {
       timeout: 10_000,
     });
   }
@@ -507,7 +507,7 @@ test('la Silence se brise : télescope → ping → ping-back → canal (GB §5)
   });
   await shot(pageB, '22-incoming-hail');
   await incoming.getByRole('button', { name: 'Ping back' }).first().click();
-  await expect(pageB.getByRole('status')).toContainText(
+  await expect(pageB.getByRole('status').and(pageB.locator(':not(.radar-announcement)'))).toContainText(
     'Channel open — the Silence breaks.',
   );
 
@@ -682,7 +682,7 @@ test('marché L1 taux fixe : poster une offre → échanger à quai (GB §9/§13
       }
       await page.mouse.click(tileX, tileY);
       await confirmSpend(page);
-      await expect(page.getByRole('status')).toContainText(
+      await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
         'Construction started.',
         { timeout: 2_500 },
       );
@@ -713,7 +713,7 @@ test('marché L1 taux fixe : poster une offre → échanger à quai (GB §9/§13
   await shot(page, '30-market-slot-form');
   await expect(async () => {
     await slotForm.getByRole('button', { name: 'Post offer' }).click();
-    await expect(page.getByRole('status')).toContainText(
+    await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
       'Offer posted on the open channel.',
       { timeout: 2_000 },
     );
@@ -789,7 +789,7 @@ test('hospitalité du monde marchand : publier → acheter sur place (GB §9)', 
   await hosp.getByLabel(/Price/).fill('2');
   await hosp.getByLabel(/Keep-for-self/).fill('10');
   await hosp.getByRole('button', { name: 'Publish offer' }).click();
-  await expect(page.getByRole('status')).toContainText('Hospitality posted');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Hospitality posted');
   await expect(hosp.getByText(/water @ 2 ore\/T · floor 10 T/)).toBeVisible();
   await shot(page, '33-hospitality-published');
 
@@ -942,7 +942,7 @@ test('chantier naval : poser la quille → le vaisseau rejoint la flotte (GB §1
       }
       await page.mouse.click(tileX, tileY);
       await confirmSpend(page);
-      await expect(page.getByRole('status')).toContainText(
+      await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
         'Construction started.',
         { timeout: 2_500 },
       );
@@ -986,7 +986,7 @@ test('chantier naval : poser la quille → le vaisseau rejoint la flotte (GB §1
   await expect(async () => {
     await yard.getByRole('button', { name: 'Lay the keel' }).click();
     await confirmSpend(page);
-    await expect(page.getByRole('status')).toContainText(
+    await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
       'Keel laid — the yard is at work.',
       { timeout: 2_000 },
     );

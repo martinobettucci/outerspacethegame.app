@@ -112,7 +112,7 @@ test('champ stellaire : péage sans adaptation, morphose sur place, plus rien ap
   //    la coque est immobilisée pendant la réécriture (moveShip refusé).
   await openTab(haulerPanel, 'Systems');
   await haulerPanel.getByRole('button', { name: morphLabel }).click();
-  await expect(page.getByRole('status')).toContainText('Molecular rewrite');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Molecular rewrite');
   const blocked = await page.request.post(`/api/ships/${haulerId}/move`, {
     data: { x: star.x + 60, y: star.y },
   });

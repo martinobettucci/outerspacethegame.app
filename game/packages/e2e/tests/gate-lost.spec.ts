@@ -240,7 +240,7 @@ test('A real nova leaves a working one-way gate to open space', async ({ page },
   const reply = await crossed;
   expect(reply.ok()).toBe(true);
   expect(reply.request().postDataJSON()).toEqual({ gateId });
-  await expect(page.getByRole('status')).toContainText('Gate crossed — scattered off the fixed point.');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Gate crossed — scattered off the fixed point.');
   const arrived = (await fleet()).find((s) => s.id === traveller.id)!;
   expect(arrived).toMatchObject({ status: 'idle', dockedBodyId: null, hoverBodyId: null });
   const scatter = distance(arrived, far);

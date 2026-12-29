@@ -143,7 +143,7 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   await expect(meter).toContainText('INTAKE', { timeout: 15_000 });
   await expect(button('Stop harvest', meter)).toBeEnabled();
   await shot('04-harvest');
-  await expect(page.getByRole('status')).toContainText(`Starfall · ${sunName}`, { timeout: 60_000 });
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(`Starfall · ${sunName}`, { timeout: 60_000 });
   await shot('05-starfall');
   await expect(star).toHaveCount(0);
   await expect(button(new RegExp(beyond), nav)).toHaveCount(0);
@@ -193,7 +193,7 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   await expect(screen).toBeHidden();
   await expect(exit).toBeEnabled();
   await exit.click();
-  await expect(page.getByRole('status')).toContainText('Gate crossed — scattered off the fixed point.');
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Gate crossed — scattered off the fixed point.');
   await expect(traveller.getByText('idle', { exact: true })).toBeVisible();
   await expect(traveller.getByText('Deep space', { exact: true })).toBeVisible();
   await expect(traveller.getByRole('region', { name: 'Available gates', includeHidden: true })).toHaveCount(0);

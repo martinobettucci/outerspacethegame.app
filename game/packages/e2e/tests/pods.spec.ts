@@ -72,7 +72,7 @@ test('pods : le puits de ressources produit un personnage', async ({ page }) => 
   await payWith(page, 'ore');
   await expect(page.getByRole('button', { name: /Open a pod/ })).toBeEnabled();
   await page.getByRole('button', { name: /Open a pod/ }).click();
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
     'Pod opened — a recruit steps out.',
     { timeout: 10_000 },
   );
