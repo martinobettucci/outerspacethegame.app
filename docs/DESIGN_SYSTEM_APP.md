@@ -4257,13 +4257,12 @@ equivalent; a second window, because it asks the same question twice.
 
 ### 14.209 · An unlock belongs to its planet (O1.118)
 
-- The unlock review says it once, first, with the name of the planet: « Only
-  Kala learns it. » / « Seule Kala l’apprend. » It holds for the four kinds:
-  building, unit, accessory and study.
-- For an accessory, the steps after the unlock follow in order: made in its
-  building on this planet, then fitted. « Kala makes it in its telescope. The
-  finished item can then travel and be fitted on any of your ships. »
-- The place where a ship is fitted (stored in a warehouse, or docked on a large
-  combat hull) stays on the card of the item, where the player fits it. The unlock
-  review does not repeat it: nothing is fitted at that moment.
-- A study with a lasting effect says « works on Kala », never « your works ».
+- The sentence under « What you get » already names the planet, once. It now says
+  « only »: « Only Kala learns to build …, for good. », the same for a unit and
+  an accessory. No second sentence is added.
+- The fitting line made the player believe in an unlock of the account. It now
+  says that a copy serves one ship: « Each copy is fitted on one ship, for 10 T
+  light steel. The ship must be stored in a warehouse or docked on your large
+  combat hull. » « One of your worlds » goes away.
+- A copy made on a planet can travel, be sold and be fitted elsewhere (GAME_BOOK
+  §18). The knowledge does not travel: only a schema carries a building.
