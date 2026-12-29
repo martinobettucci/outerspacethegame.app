@@ -24,7 +24,7 @@ const words = {
     grant: /Seule la planète .+ apprend à construire, pour toujours\s: .+\. Rien n’est encore bâti\./,
     fitted: /Chaque exemplaire se monte sur un seul vaisseau, pour .+\. Le vaisseau doit être rangé dans un entrepôt ou amarré à votre grand vaisseau de combat\./,
     old: /un de vos mondes/,
-    chapter: 'Bâtiments',
+    chapter: 'Chantier de construction',
     learned: 'Chaque planète apprend pour elle-même, et ce qu’elle fabrique peut servir ailleurs. Seul un plan imprimé porte le modèle d’un bâtiment sur une autre planète.',
   },
 };
