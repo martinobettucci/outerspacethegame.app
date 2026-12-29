@@ -144,7 +144,17 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await first();
       if (size === 'small') { await tabTo(store); await page.keyboard.press('Enter'); }
       else {
-        for (let i = 0; i < 20; i++) { const { way } = await placeOf(store); if (!way) break; await move(way); }
+        // On a phone the camera controls may lie over the rack: slide on until it is clear of them.
+        const covered = async () => {
+          const box = (await store.boundingBox())!, over = (await camera.boundingBox())!;
+          return box.x + box.width / 2 > over.x - 8 && box.y + box.height / 2 > over.y - 8;
+        };
+        for (let i = 0; i < 20; i++) {
+          const way = (await placeOf(store)).way ?? (await covered() ? right : null);
+          if (!way) break;
+          await move(way);
+        }
+        expect(await covered()).toBe(false);
         const { area } = await placeOf(store), box = (await store.boundingBox())!;
         const position = { x: box.x + box.width / 2 - area.x, y: box.y + box.height / 2 - area.y };
         if (size === 'phone') await canvas.tap({ position });
