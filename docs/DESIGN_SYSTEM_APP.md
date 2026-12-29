@@ -1730,7 +1730,7 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
 | Plan press and its review | Spaceport or workshop > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse, depot, water plant, homes and farm, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm and smelter, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
 | Where a stock can be spent | Stock monitor > Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
@@ -2017,7 +2017,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, farm, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, smelter, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
 - **Camera.** It faces the room, 34° wide, almost level. It slides along the room and comes closer. Closer, it also rises to the roof and comes back to the floor. It never turns. The first view is set on a person: at the back of the lane somebody measures at least 62 px, and a ninth of the height of the picture when the width allows five of them. The end of the zoom shows the whole height.
@@ -4202,4 +4202,87 @@ reduced motion the picture stands and still follows the readings.
 wall go past both edges at the smallest zoom, on a window of 1920 px and beyond.
 
 Check one, two and three foods at each level on 1440, 1152 and a phone held
+sideways, in both languages, against the tables above.
+
+### 14.205 · Inside the smelter (O1.59)
+
+A blast furnace stands in the middle of the first picture, as high as the hall.
+Its glow is the light of the room. Everything else reads from left to right, in
+the order the matter follows.
+
+1. **Charge.** Two vessels with their glasses. A belt runs at their feet into a
+   closed charging box, which fills the skip.
+2. **Hoist.** The skip climbs its slanted rails, tips over the throat, and the
+   bell lets the charge down. It is the outline seen from the colony.
+3. **Furnace.** Dark hearth, narrow bosh, pearl shell with brass rings, bustle
+   pipe and tuyeres, four gas uptakes. Somebody on the tapping deck holds a long
+   lance to the taphole.
+4. **Launder.** Molten metal runs along the back in a raised channel and leaves
+   it by one spout for each line.
+5. **Casting line.** Under the spout stands a ladle on its car. It rolls to the
+   tundish, tilts, goes back. The moulds move one step between two pours, pass
+   under the cooling hood and end in the closed knock-out box. A roller way at
+   the back takes the steel to the bundler.
+6. **Way out.** The racks of steel, the tug that takes each bundle through the
+   gate to the shed outside, and comes back empty.
+
+Stoves, their chimneys, the hot blast main and the blast fan stand behind.
+
+**The two steels at first sight**, never by colour alone:
+
+| | Light steel | Heavy steel |
+|---|---|---|
+| Second vessel | Carbon: tall silo, open belt | Uranium: pressure tank behind a thick shield with a window |
+| In a mould | Five slim bars | Two broad slabs |
+| On the racks | Many small square ends | A few wide, deep ones |
+| On the tug | A bound sheaf of bars | Three slabs |
+
+The shield is that of the mine, and both seams, containers and glasses keep the
+look of `mineLooks.ts`.
+
+**Burning is another job.** The burner stands in every smelter, low and round,
+in front of the hoist, with its shutter closed. While an order burns, the two
+vessels hold what burns and its star fuel, sealed drums ride the belt through the
+charging box into the burner, a blue pipe brings the fuel, and a white-blue flame
+fills its round window. The furnace is dark, the skip, the ladles, the moulds and
+the tug stand still, and nobody holds a lance or a pouring wheel. The burner
+gives nothing back: no ash, no smoke and no crate leaves it.
+
+**Levels.** One casting line, then two, then three, each with its stove, its
+chimney and one more rack. Level 2 adds the dust catcher, level 3 the gallery
+round the shell and the relief cap. Machines keep their size and place.
+
+**States at first sight.** Never by colour alone.
+
+| State | What is seen |
+|---|---|
+| Running | Glow, hoist, ladles and moulds at the pace of the day |
+| Paused | Dark, cold metal, everything where it stopped, a blue lamp, everybody under the nearest of the duty lamps: one on the furnace floor, one on the deck, one for each line |
+| Missing good | As paused, a red lamp at the top of the column and a red frame round the empty glass |
+| Full store | As paused, the racks are full, an amber lamp |
+| Nobody | Dark, still, silent, nobody |
+| Works | Scaffold and firebricks of the next stove behind a barrier |
+| Change of steel | A new mould on trestles behind a barrier, work lamps, a tool chest |
+| Damaged | A cracked cooling pipe and its pool behind a barrier; the rest works |
+| Repair | The same with a scaffold and work lamps; no glow |
+
+Works, change, damage and repair stand at one place, inside the first view of
+every screen. One short sentence names the cause, once, under the title.
+
+**Selecting.** The furnace opens what the smelter makes, a vessel or a rack its
+stock, the burner its order while it burns, the control desk the pace, the duty
+board the crew, the level plate the level. The picture gives no order. An idle
+burner is not a key: an order to burn is given from a stock.
+
+**Accessories.** No gear is mounted on a building in this game: the module bay
+belongs to hulls. The room shows none and says none.
+
+**Safety that one sees.** Under each stream of metal there is a ladle, a tundish
+or a mould. Nobody stands under a load, on the way of the ladle car or on the
+lane of the tug.
+
+**The widest screen.** The sky and the ground behind the window and the gate go
+past both edges at the smallest zoom, on a window of 1920 px and beyond.
+
+Check both steels and a burn at each level on 1440, 1152 and a phone held
 sideways, in both languages, against the tables above.

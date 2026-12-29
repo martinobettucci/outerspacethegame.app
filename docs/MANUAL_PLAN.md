@@ -1612,3 +1612,16 @@ Say which object opens the row of a line, a stock, the crew, the pace and the
 level, and that a click on the picture orders nothing. Take the days of a glass,
 the lines of each level and the crew from the shared rules. Name no food or good
 that the page of the farm does not already name.
+
+## 10.183 — Inside the smelter (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205
+
+In both languages extend the page of the interiors with two paragraphs. The
+first follows the matter: the two vessels, the hoist, the furnace, the ladles,
+the moulds, the racks and the gate. It says how to tell slim bars from broad
+slabs, that each level adds a casting line, and what a glass measures. The second
+says what a dark smelter means, how the burner looks while the smelter burns a
+stock and that nothing is cast meanwhile, and which object opens which control.
+The number of lines and the days of a glass come from `@atg/shared`. The passage
+names no good that the page of the smelter does not already name.

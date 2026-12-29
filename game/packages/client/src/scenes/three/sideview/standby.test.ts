@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
@@ -6,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
-import { sampleFarm, sampleMine, sampleRoom, sampleWater } from './sampleRoom';
+import { sampleFarm, sampleMine, sampleRoom, sampleSmelter, sampleWater } from './sampleRoom';
 import { galleriesOf, surfaceOf } from './minePlan';
 import { glide, lightOf, sourcesOf, standsBy } from './standby';
 
@@ -111,5 +112,19 @@ describe('the lamps of a mine that stands', () => {
   it('need a crew and an output of nothing', () => {
     expect(standsBy(sampleMine(1, 0))).toBe(true);
     for (const plan of [sampleMine(1, 0.02), sampleMine(1, 0, { workforce: 0 }), sampleMine(1, 0, { patch: { status: 'retooling' } })]) expect(standsBy(plan)).toBe(false);
+  });
+});
+
+describe('the lamps of a smelter that stands', () => {
+  it('burn over the furnace floor, over its deck and over each line, while it casts nothing and while it burns nothing', () => {
+    for (const job of ['steel_l', 'carbon'] as const) for (const level of [1, 2, 3]) {
+      const rest = sourcesOf(openRoom(rooms.smelter.build, sampleSmelter(level, 1, { job })), lightOf(rooms.smelter.mood, true, 0));
+      for (const list of [rest.pools, rest.shafts]) expect(list).toHaveLength(level + 2);
+      // As many as the finest pictures draw.
+      expect(rest.pools.length).toBeLessThanOrEqual(5);
+      expect(rest.openings).toEqual([]);
+      expect(standsBy(sampleSmelter(level, 0, { job }))).toBe(true);
+    }
+    for (const plan of [sampleSmelter(1, 0.02), sampleSmelter(1, 0, { workforce: 0 }), sampleSmelter(1, 0, { patch: { status: 'retooling' } })]) expect(standsBy(plan)).toBe(false);
   });
 });

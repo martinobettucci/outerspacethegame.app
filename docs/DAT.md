@@ -2190,10 +2190,10 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 |---|---|
 | `stage.ts` | One renderer and one canvas: lights, picking, signs, quality, loop, end of life |
 | `view.ts` | Pure camera: slide, zoom, rise, first view set on the height of a person |
-| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, with the motions of a line |
+| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, with the motions of a line |
 | `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
-| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts` | Pure work of each room: who does what, which machines, which loads |
-| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts` | Models of each room and the marks of its objects |
+| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts` | Pure work of each room: who does what, which machines, which loads |
+| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts` | Models of each room and the marks of its objects |
 | `tools.ts`, `homeTools.ts`, `mineTools.ts`, `farmTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks; drill; sickle |
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `gait.ts`, `limbs.ts`, `drive.ts` | Pure movement: feet that hold the ground, arms solved from the hand, wheels that follow their fixed axle (ANIMATION §18) |
@@ -5060,3 +5060,77 @@ slit between two walls.
 that the facts stay with the owner. `proof/mineRoom.play.ts` the visit on its own
 seeded world (`mineRoom.sql`).
 See DESIGN_SYSTEM_APP §14.203 and MANUAL_PLAN §10.181.
+
+## 14.199 — Inside the smelter (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+
+**Facts.** `smelterFacts()` in `interior/smelter.ts` is pure and gives
+`plan.smelter`:
+
+- `job`: `steel_l`, `steel_h` or `burn`. A smelter burns while the server gives
+  it a `burn` reading (§14.192): then its recipe is not read. An unknown recipe
+  reads as light steel.
+- `state`: one of `works`, `refit`, `repair`, `closed`, `unstaffed`, `paused`,
+  `missing`, `full`, `running`, read in that order. During a burn, `paused` is a
+  pace of 0 while the order waits for nothing, and `missing` is an order that
+  waits for its stock or its star fuel, with the good that `waitingFor` names.
+  Neither the run rate nor a full store holds a burn.
+- `pace`: the `load` of `readWorksite`, the same number as on the surface view,
+  0 without a crew.
+- `feeds`: the two goods that go in, in the order of the two vessels: ore, then
+  carbon or uranium; during a burn, what burns, then its star fuel. `share` is
+  the stock over `FEED_DAYS` days at the full rate of the level, `BURN_T_PER_DAY`
+  for a burn. `short` names what is missing.
+- `product`: the steel and the share of the free store that it fills, null
+  during a burn, which gives nothing.
+
+The burn is read from the `orders` of the world that the panel already lists.
+When the order itself is not in the list yet, the smelter is lit as a burn with
+no named good.
+
+**Live and rebuilt.** Level, job, works, damage, crew and service build the room
+again. Pace, amounts, a stop, a missing good and a full store go through
+`read()`: `contentSignature` leaves them out.
+
+**Standing by.** `paceOf()` reads `plan.smelter.pace`. People keep apart
+(`Shift.apart`), each with a way of their own to the lamp (`Walker.gather`), as
+in the mine. One lamp serves the furnace floor, one the tapping deck and one each
+casting line. The tug ends its run and waits at its stop, also when the room opens
+at rest: `Traffic.put` ends the run of every machine on its way (`park`).
+
+**Places in metres.** `smelterPlan.ts`. The room is 41.6 m long at level 1 and
+each level adds 11.2 m before the loading bay, for one more casting line, its
+stove and its chimney. The furnace, the hoist, the vessels and the burner never
+move and never grow. The roof stands at 11.2 m at every level.
+
+**Motions.** All are pure functions of one clock that runs at the pace of the
+day. `skipAt` gives the hoist, `ladleAt` the car of one line, `mouldsAt` its
+moulds. A ladle pours only between two moves of the moulds, so a mould is under
+the tundish whenever metal leaves it. `smelterPlan.test.ts` holds that rule for
+the whole cycle: under each stream a ladle, a tundish or a mould. The casts of every line share one roller
+way: a cast travels half the step between two lines during one cycle, so each
+comes out in a gap between those of the others.
+
+Moulds, casts, drums and bundles are drawn together, many in one draw. Under test
+each of them carries its volumes (`userData.each`), and `watchRoom` follows it as
+a body of its own. Loose lumps, sparks and molten metal are not measured.
+
+**Files.** `interior/smelter.ts` the facts. In `scenes/three/sideview/`:
+`smelterPlan.ts` the places and the pure motions, `smelterCrew.ts` the work,
+`smelterShell.ts` the openings, the ground outside and the shed,
+`smelterFurnace.ts` the furnace, its hoist, its vessels and its stoves,
+`smelterLines.ts` the ladles, the moulds, the racks and all that moves,
+`smelterBurner.ts` the burner and its feed, `smelterWorks.ts` the lamps and the
+props of each state, `smelter.ts` the room, its marks and its clock.
+
+**Checks.** `interior/smelter.test.tsx` the facts, the words and the way to each
+control. `smelterPlan.test.ts` the places, the motions and the ways of the crew.
+`roomCheck.smelter.test.ts` the volumes: each level with both steels and the
+burn, stops and starts, each state. `smelter.test.ts` the marks, the picture
+against the facts, the lamps and the sounds. `smelterSky.test.ts` the sky and the
+ground behind both openings on the widest screen. `codex/smelterInside.test.ts`
+the passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts`
+that the facts stay with the owner. `proof/smelterRoom.play.ts` the visit on its
+own seeded world (`smelterRoom.sql`).
+See DESIGN_SYSTEM_APP §14.205 and MANUAL_PLAN §10.183.

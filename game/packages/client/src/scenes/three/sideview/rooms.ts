@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
@@ -11,6 +12,7 @@ import { buildFarm, farmPlace } from './farm';
 import { buildHomes, homesPlace } from './homes';
 import { buildMine, minePlace } from './mine';
 import { buildPort, portPlace } from './port';
+import { buildSmelter, smelterPlace } from './smelter';
 import { buildStore, storePlace } from './store';
 import { buildWater, waterPlace } from './water';
 
@@ -23,6 +25,7 @@ export const rooms: Record<RoomKey, { place: (level: number) => Place; build: Bu
   warehouse: { place: storePlace, build: buildStore, mood: { key: 2.7, keyColor: 0xffe2b8, rim: 1.0, fill: 0.8, haze: 0.022, dust: 0.02, exposure: 1.0, low: 0x3a5468, high: 0x1c2b38 } },
   spaceport: { place: portPlace, build: buildPort, mood: { key: 2.5, keyColor: 0xffdcae, rim: 1.5, fill: 0.7, haze: 0.012, dust: 0.022, exposure: 1.0, low: 0x3f5a70, high: 0x20303e } },
   mine: { place: minePlace, build: buildMine, mood: { key: 2.5, keyColor: 0xffe0b4, rim: 1.35, fill: 0.85, haze: 0.011, dust: 0.02, exposure: 1.0, low: 0x4a4238, high: 0x2c3640 } },
+  smelter: { place: smelterPlace, build: buildSmelter, mood: { key: 2.35, keyColor: 0xffdcb4, rim: 1.4, fill: 0.76, haze: 0.018, dust: 0.022, exposure: 1.0, low: 0x5a4234, high: 0x2a2f38 } },
 };
 
 /** What a full room may weigh, at its highest level. `rooms.test.ts` weighs each room of the list.

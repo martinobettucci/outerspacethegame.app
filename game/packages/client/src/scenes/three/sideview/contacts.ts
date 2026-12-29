@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
@@ -81,6 +82,9 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['burning lens', 'silo *', 4, 'the red frame lies on the shell round its glass'],
   ['burning lens', 'tank *', 4, 'the red frame lies on the shell round its glass'],
   ['burning lens', 'control desk', 8, 'a lit lens closes round its lamp'],
+  ['burning lens', 'bin *', 4, 'the red frame lies on the shell round its glass'],
+  ['Tug', 'Wheels', 7, 'the wheels of a parked tug stand in their arches'],
+  ['Tug', 'steering wheel', 3.5, 'the wheel is held by its column'],
   ['mixing tanks', 'terraces', 6, 'each branch leaves its riser'],
   ['*handle', '*sickle blade', 4, 'one tool'],
   ['*press plate', 'line *', 11, 'the rod of the press slides in its cylinder'],

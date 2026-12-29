@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 | docs/ANIMATION.md §18 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import * as T from 'three';
@@ -78,6 +79,10 @@ export function watchRoom(build: Builder, plan: RoomPlan, { seconds, dt = 0.1, r
   const m = new T.Matrix4();
   const topOf = (o: T.Object3D) => { let t = o; while (t.parent && t.parent !== root) t = t.parent; return t; };
   let owners = 0;
+  // Pieces drawn together, each with a place of its own: one stand-in for each, where the picture has it.
+  // They begin and end inside something closed, so they may leave one end and come back at the other.
+  const swarm: { of: T.InstancedMesh; i: number; one: T.Object3D }[] = [], one = new T.Vector3();
+  const follow = () => { for (const s of swarm) { s.of.getMatrixAt(s.i, s.one.matrix); s.one.visible = one.setFromMatrixScale(s.one.matrix).x > 0.01; } root.updateMatrixWorld(true); };
   const people = new Map<T.Object3D, Thing>();
   root.traverse((o) => {
     if (o instanceof T.SkinnedMesh) {
@@ -93,18 +98,28 @@ export function watchRoom(build: Builder, plan: RoomPlan, { seconds, dt = 0.1, r
         pieces.push({ solid: place(body, v.part || o.name, -1), body, from: o });
       }
       loose.push({ g: o, pieces, top: topOf(o), seen: true });
+    } else if (o instanceof T.InstancedMesh && o.userData.each) {
+      for (let i = 0; i < o.count; i++) {
+        const g = new T.Object3D();
+        g.name = o.name; g.matrixAutoUpdate = false; g.userData.swarm = true;
+        swarm.push({ of: o, i, one: g });
+        loose.push({ g, pieces: (o.userData.each as Volume[]).flatMap((v) => bodiesOf(v).map((body) => ({ solid: place(body, v.part || o.name, -1), body, from: g }))), top: g, seen: true });
+      }
     } else if (o instanceof T.Mesh && !(o instanceof T.InstancedMesh) && !skipped.test(o.name) && !(o.material instanceof T.ShaderMaterial)) {
       const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry) as T.BufferGeometry, points = g.getAttribute('position').array as Float32Array, name = topOf(o).name || o.name;
       loose.push({ g: o, pieces: bodiesOf({ kind: 'skin', part: name, points }).map((body) => ({ solid: place(body, name, -1), body, from: o })), top: topOf(o), seen: true });
     }
   });
 
+  root.add(...swarm.map((s) => s.one));
+  follow();
+
   // A rehearsal tells what moves. The rest is put in a grid once. A machine with its driver is one
   // body, also in a room that opens with everything at rest.
   const shown = (o: T.Object3D) => { for (let p: T.Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; };
   const first = loose.map(({ g }) => [...g.matrixWorld.elements, shown(g) ? 1 : 0]), driven = new Set([...people.keys()].map(topOf).filter((o) => !people.has(o))), moves = loose.map(({ top }) => driven.has(top));
   for (let t = 0; t < rehearsal; t += 0.5) {
-    scene.tick(0.5, all); root.updateMatrixWorld(true);
+    scene.tick(0.5, all); follow();
     loose.forEach(({ g }, i) => { if (!moves[i]) moves[i] = g.matrixWorld.elements.some((v, k) => Math.abs(v - first[i]![k]!) > 1e-5) || (shown(g) ? 1 : 0) !== first[i]![16]; });
   }
   const riders = new Map<T.Object3D, Thing>();
@@ -141,11 +156,11 @@ export function watchRoom(build: Builder, plan: RoomPlan, { seconds, dt = 0.1, r
     during?.(scene, clock);
     // The room lives at the pace of a picture; it is measured now and then.
     for (let i = 0; i < beats; i++) scene.tick(dt / beats, all);
-    root.updateMatrixWorld(true);
+    follow();
     for (const t of things) {
       t.lo.fill(Infinity); t.hi.fill(-Infinity);
-      const visible = shown(t.root), v = t.pieces.some((p) => shown(p.from));
-      if (was.has(t) && was.get(t) !== v) note('pop', t.pieces[0]!.solid.name, v ? 'appears' : 'disappears', 0, t.pieces[0]!.solid);
+      const visible = shown(t.root), loops = !!t.root.userData.swarm, v = t.pieces.some((p) => shown(p.from));
+      if (!loops && was.has(t) && was.get(t) !== v) note('pop', t.pieces[0]!.solid.name, v ? 'appears' : 'disappears', 0, t.pieces[0]!.solid);
       was.set(t, v);
       if (!visible || !v) continue;
       for (const p of t.pieces) {
@@ -153,7 +168,7 @@ export function watchRoom(build: Builder, plan: RoomPlan, { seconds, dt = 0.1, r
         move(p.solid, p.body, p.from.matrixWorld.elements);
         const s = p.solid, old = before.get(s), far = old ? Math.hypot(s.points[0]! - old[0]!, s.points[1]! - old[1]!, s.points[2]! - old[2]!) / dt : 0;
         // The foot of somebody who walks fast swings at 6.6 m/s.
-        if (far > (t.person ? 7 : s.name.endsWith('Wheels') ? 9 : 6)) note('jump', s.name, `${far.toFixed(1)} m/s`, far, s, s.name);
+        if (!loops && far > (t.person ? 7 : s.name.endsWith('Wheels') ? 9 : 6)) note('jump', s.name, `${far.toFixed(1)} m/s`, far, s, s.name);
         before.set(s, Float64Array.of(s.points[0]!, s.points[1]!, s.points[2]!));
         for (let a = 0; a < 3; a++) { t.lo[a] = Math.min(t.lo[a]!, s.lo[a]!); t.hi[a] = Math.max(t.hi[a]!, s.hi[a]!); }
       }

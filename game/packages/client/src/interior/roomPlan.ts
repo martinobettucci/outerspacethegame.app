@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
@@ -32,20 +33,22 @@ import type { ColonyCraft } from '../scenes/colonyCraft';
 import { farmFacts, type FarmFacts, type FarmLineState } from './farm';
 import { homesFacts, type HomeFacts, type Vital } from './homes';
 import { isWell, mineFacts, type MineFacts } from './mine';
+import { smelterFacts, type SmelterFacts } from './smelter';
 
 const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential',
-  'mine', 'farm',
+  'mine', 'farm', 'smelter',
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
-  & Partial<Pick<PlanetBuilding, 'recipe' | 'limiting' | 'runPct' | 'lines'>>;
+  & Partial<Pick<PlanetBuilding, 'recipe' | 'limiting' | 'runPct' | 'lines' | 'burn'>>;
 /** A first construction site has no inside yet. */
 export const hasInterior = (b: Pick<Site, 'key' | 'status' | 'upgradeTo'>) =>
   roomKeys.some((key) => key === b.key) && isStanding(b);
 
 export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' | 'recipe' | 'pace'
   | 'seam' | 'well' | 'winder' | 'flow'
-  | 'control' | 'line' | 'add';
+  | 'control' | 'line' | 'add'
+  | 'furnace' | 'burner';
 /** What the selection of an object opens. Every one of these already exists. */
 export type Action =
   | { open: 'ship'; ship: ShipView }
@@ -87,7 +90,8 @@ export type RoomNote =
   | { say: 'homesWorks' | 'homesRepair' | 'homesDamaged' | 'homesUnserved' }
   | { say: 'mineWorks' | 'mineRefit' | 'mineRepair' | 'mineDamaged' | 'minePaused' | 'mineFull' | 'mineDry' }
   | { say: 'farmWorks' | 'farmRefit' | 'farmRepair' | 'farmPaused' | 'farmFull' | 'farmDamaged' }
-  | { say: 'farmMissing'; goods: ResourceId[] };
+  | { say: 'farmMissing' | 'smelterMissing' | 'smelterBurnMissing'; goods: ResourceId[] }
+  | { say: 'smelterWorks' | 'smelterRefit' | 'smelterRepair' | 'smelterDamaged' | 'smelterPaused' | 'smelterFull' | 'smelterHeld' };
 
 export type WaterRecipe = 'water' | 'heavy_water';
 export type WaterState = 'works' | 'refit' | 'repair' | 'closed' | 'unstaffed' | 'paused' | 'missing' | 'full' | 'running';
@@ -120,6 +124,7 @@ export interface RoomPlan {
   homes?: HomeFacts;
   mine?: MineFacts;
   farm?: FarmFacts;
+  smelter?: SmelterFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }
@@ -128,7 +133,7 @@ export interface RoomState {
   planet: Pick<PlanetDetail, 'buildings' | 'vehicles'> & Partial<Pick<PlanetDetail,
     'climate' | 'peoples' | 'population' | 'tech' | 'hibernation' | 'shift' | 'stock' | 'storageUsedT' | 'storagePooledT' | 'storageCapT'
     | 'demographics' | 'popCap' | 'survivalForecasts' | 'clockDeadlines'
-    | 'deposits'>>;
+    | 'deposits' | 'orders'>>;
   craft: ColonyCraft | null;
   gear: { items: { itemKey: string; count: number }[]; capacity: number; fabricating: ItemTicket[] } | null;
   /** Vehicles of the reserve. Null until the first reading. */
@@ -167,6 +172,7 @@ function eighths(at: number[]): [number, number, number] {
 const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'press', 'shift'], warehouse: ['store', 'shift'], depot: ['scale', 'shift', 'level'], waterworks: ['shift', 'recipe', 'pace', 'level'], residential: ['shift', 'level'],
   mine: ['shift', 'seam', 'well', 'winder', 'flow', 'level'],
   farm: ['shift', 'control', 'level'],
+  smelter: ['shift', 'furnace', 'burner', 'control', 'level'],
 };
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
@@ -378,10 +384,25 @@ function farmhouse(state: RoomState): Reading {
   return { farm, objects, notes, crew, active: open && crew > 0, folk };
 }
 
+const smelterNotes = { works: 'smelterWorks', refit: 'smelterRefit', repair: 'smelterRepair', closed: 'closed', unstaffed: 'unstaffed', paused: 'smelterPaused', full: 'smelterFull' } as const;
+/** A steel, or the stock that burns in its place. */
+function smelter(state: RoomState): Reading {
+  const { planet: w } = state, { open, crew, folk } = onDuty(state), facts = smelterFacts(state, open, crew), burns = facts.job === 'burn';
+  const notes: RoomNote[] = [];
+  if (facts.state === 'missing') notes.push({ say: burns ? 'smelterBurnMissing' : 'smelterMissing', goods: facts.feeds.filter((f) => f.short).map((f) => f.resource) });
+  else if (facts.state !== 'running') notes.push({ say: burns && facts.state === 'paused' ? 'smelterHeld' : smelterNotes[facts.state] });
+  if (facts.damaged) notes.push({ say: 'smelterDamaged' });
+  // The burner leads to its order: without one it opens nothing.
+  const objects = deskObjects('smelter', open).filter((o) => (o.id !== 'desk-level' || canRise(state)) && (o.id !== 'desk-burner' || burns));
+  for (const resource of [...facts.feeds.map((f) => f.resource), ...(facts.product ? [facts.product.resource] : [])])
+    objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: Math.max(0, w.stock?.[resource]?.amount ?? 0), action: { open: 'stock', resource } });
+  return { smelter: facts, objects, notes, crew, active: open && crew > 0, folk };
+}
+
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'farm'>>;
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'farm' | 'smelter'>>;
 const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential,
-  mine, farm: farmhouse,
+  mine, farm: farmhouse, smelter,
 };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,

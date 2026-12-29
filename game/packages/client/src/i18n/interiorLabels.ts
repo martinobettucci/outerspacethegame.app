@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/MANUAL_PLAN.md §10.179 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
@@ -16,7 +17,7 @@ const en = {
   openingStock: 'Opening stock inspection…',
   leave: 'Back to the colony',
   inside: { spaceport: 'Inside the spaceport', warehouse: 'Inside the warehouse', depot: 'Inside the depot', waterworks: 'Inside the water plant', residential: 'Inside the homes',
-    mine: 'Inside the mine', farm: 'Inside the farm' } as Record<RoomKey, string>,
+    mine: 'Inside the mine', farm: 'Inside the farm', smelter: 'Inside the smelter' } as Record<RoomKey, string>,
   fold: 'Fold the panel',
   unfold: 'Show the panel',
   objects: 'Objects in this room',
@@ -54,6 +55,8 @@ const en = {
     control: 'Control desk · production rate',
     line: 'Line of a food',
     add: 'Add a food',
+    furnace: 'Furnace · what the smelter makes',
+    burner: 'Burner · the order that burns',
   } as Record<Desk, string>,
   bank: (size: string, stored: number, capacity: number) => `Size ${size} bays: ${stored} stored, ${capacity} places`,
   itemBank: (stored: number, capacity: number) => `Articles: ${stored} stored, ${capacity} places`,
@@ -110,6 +113,16 @@ const en = {
   farmPaused: 'You have stopped production here.',
   farmFull: 'The colony storage has no room for more food.',
   farmMissing: (goods: string) => `Nothing can be made here without: ${goods}.`,
+  smelterBurning: (good: string) => (good ? `Burning ${good}` : 'Burning'),
+  smelterWorks: 'No metal is cast until the works are done.',
+  smelterRefit: 'No metal is cast until the new moulds are in place.',
+  smelterRepair: 'No metal is cast until the repair is done.',
+  smelterDamaged: 'A cooling pipe is cracked, behind the barrier.',
+  smelterPaused: 'You have stopped the furnace.',
+  smelterFull: 'The colony storage has no room for more metal.',
+  smelterHeld: 'The burning waits.',
+  smelterMissing: (goods: string) => `The furnace is out of: ${goods}.`,
+  smelterBurnMissing: (goods: string) => `The burner is out of: ${goods}.`,
 };
 const fr: typeof en = {
   enter: 'Entrer',
@@ -120,7 +133,7 @@ const fr: typeof en = {
   openingStock: 'Ouverture de l’inspection des stocks…',
   leave: 'Retour à la colonie',
   inside: { spaceport: 'Dans le spatioport', warehouse: 'Dans l’entrepôt', depot: 'Dans le dépôt', waterworks: 'Dans la station d’eau', residential: 'Dans les habitations',
-    mine: 'Dans la mine', farm: 'Dans la ferme' },
+    mine: 'Dans la mine', farm: 'Dans la ferme', smelter: 'Dans la fonderie' },
   fold: 'Replier le panneau',
   unfold: 'Afficher le panneau',
   objects: 'Objets de la pièce',
@@ -158,6 +171,8 @@ const fr: typeof en = {
     control: 'Pupitre de commande · rythme de production',
     line: 'Ligne d’une nourriture',
     add: 'Ajouter une nourriture',
+    furnace: 'Haut fourneau · ce que la fonderie produit',
+    burner: 'Brûleur · l’ordre d’incinération',
   },
   bank: (size, stored, capacity) => `Baies de taille ${size} : ${stored} en réserve, ${capacity} places`,
   itemBank: (stored, capacity) => `Articles : ${stored} en réserve, ${capacity} places`,
@@ -214,5 +229,15 @@ const fr: typeof en = {
   farmPaused: 'Vous avez arrêté la production ici.',
   farmFull: 'Le stockage de la colonie n’a plus de place pour la nourriture.',
   farmMissing: (goods) => `Rien ne peut être produit ici sans : ${goods}.`,
+  smelterBurning: (good) => (good ? `Incinération · ${good}` : 'Incinération'),
+  smelterWorks: 'Aucune coulée avant la fin des travaux.',
+  smelterRefit: 'Aucune coulée avant la pose des nouveaux moules.',
+  smelterRepair: 'Aucune coulée avant la fin de la réparation.',
+  smelterDamaged: 'Un tuyau de refroidissement est fendu, derrière la barrière.',
+  smelterPaused: 'Vous avez arrêté le haut fourneau.',
+  smelterFull: 'Le stockage de la colonie n’a plus de place pour le métal.',
+  smelterHeld: 'L’incinération attend.',
+  smelterMissing: (goods) => `Le haut fourneau manque de : ${goods}.`,
+  smelterBurnMissing: (goods) => `Le brûleur manque de : ${goods}.`,
 };
 export const interiorLabels = { en, fr };
