@@ -93,7 +93,9 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(review.getByTestId('works-short')).toContainText(resourceName(lang, 'steel_h'));
       await expect(review.getByTestId('works-short-soon')).toBeVisible();
       await expect(glass.locator('.unlock-bill')).toContainText(say('a day', 'par jour'));
-      await expect(glass).toContainText(say('real time', 'temps réel'));
+      // At the ordinary clock both times are the same: one figure says it.
+      await expect(glass).toContainText(say('2 d 6 h', '2 j 6 h'));
+      await expect(glass).not.toContainText(say('real time', 'temps réel'));
       await wheelIn(glass, glass.locator('.unlock-bill'));
       await photo('03-warning', glass);
       await page.keyboard.press('Escape');

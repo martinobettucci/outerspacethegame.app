@@ -155,7 +155,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       for (let n = 0; n < original; n++) await page.keyboard.press('ArrowRight');
       await expect(crew).toHaveValue(String(original));
       await save();
-      await expect(reason).not.toContainText(words.stop);
+      await expect(reason.filter({ hasText: words.stop })).toHaveCount(0);
       await readRates(true, true);
       await expect(surface).toHaveCount(0);
       expect(await inspect(true, '10-restarted')).toBe(id);
