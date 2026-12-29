@@ -272,7 +272,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       // 9. The plant of the second world has no silicon: its silo is empty inside a red frame, the line stands.
       await travel(SARN, 'hot');
       await plant(1);
-      await goIn(8);
+      // The DNA of Sarn, fixed by its seed, stops this plant at level 1: no level plate.
+      await goIn(7);
       await expect(notes).toHaveText(say(/^No fuel cell can be made without: silicon\.$/i, /^Aucune pile ne peut être produite sans : silicium\.$/iu));
       await fold();
       await first();
