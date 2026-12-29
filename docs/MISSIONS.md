@@ -24,10 +24,11 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/one-panel-u/MISSION.md` | `one-panel` (O1.110, un seul panneau de bâtiment, cohérent) ; pas de gratuit : refonte des 32 panneaux, base ba6d8c7b | livrée le 29/12, en intégration |
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/stock-burn-u/MISSION.md` | `stock-burn` (O5.45, brûler un surplus à la fonderie) ; pas de gratuit : serveur, migration et écrans ensemble, base bdea8b3a | livrée le 29/12, en intégration |
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/recruit-clear-u/MISSION.md` | `recruit-clear` (O1.113, recrutement compréhensible) ; pas de gratuit : serveur, écran et rendus à regarder, base 0c2f753f | livrée le 29/12 à 13 h 32, à intégrer |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/farm-room-u/MISSION.md` | `farm-room` (O1.59, cinquième salle : la ferme) ; 3D et composition, donc Opus ; base f66b95a2 (panneau unique compris) | en cours, lancée le 29/12 à 13 h 48 |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/farm-room-u/MISSION.md` | `farm-room` (O1.59, cinquième salle : la ferme) ; 3D et composition, donc Opus ; base f66b95a2 (panneau unique compris) | en cours, reprise le 29/12 à 14 h 40 après deux coupures par manque de mémoire (14 h 25 et 14 h 33) ; même session de travail, même dossier |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/career-repair-u/MISSION.md` | `career-repair` (O6.95, les mondes préparés arrivent au bout) ; pas de gratuit : base de données et longues préparations ; base du commit de cette ligne | en cours, reprise le 29/12 à 14 h 40 après deux coupures par manque de mémoire (14 h 25 et 14 h 33) ; même session de travail, même dossier |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/phone-room-u/MISSION.md` | `phone-room` (O1.114, de la place pour lire un panneau au téléphone) ; pas de gratuit : pièce partagée entre plusieurs écrans et rendus à regarder ; base du commit de cette ligne | en cours, reprise le 29/12 à 14 h 40 après deux coupures par manque de mémoire (14 h 25 et 14 h 33) ; même session de travail, même dossier |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/mine-room-u/MISSION.md` | `mine-room` (O1.59, sixième salle : la mine et ses cinq aspects) ; 3D et composition, donc Opus ; base du commit de cette ligne | en cours, reprise le 29/12 à 14 h 40 après deux coupures par manque de mémoire (14 h 25 et 14 h 33) ; même session de travail, même dossier |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-recruit-words-u/MISSION.md` | `oc-recruit-words` (O1.113, mots des fiches de personnages : six remplacements dictés) ; base du commit de cette ligne | livrée le 29/12, appliquée ; visite jouée du recrutement en file |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -330,6 +331,9 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 29/12 | `building-table` (O1.106) | Sonnet 5.6 | forfait | 37 min | 0 $ | retouchée : ce qu’ouvre chaque niveau rajouté, phrase de la mine raccourcie |
 | 29/12 | `oc-building-notes` (O1.106) | Gemini 3.5 Flash Lite | gratuit | 5 min | 0 $ | retouchée |
 | 29/12 | `homes-room` (O1.59) | Opus 5.6 | forfait Claude | 84 min | 0 $ | retouchée : ciel trop court sur grand écran, parcours corrigé |
+| 29/12 | `one-panel` (O1.110) | Opus 5.6 | forfait Claude | 77 min | 0 $ | retouchée : places libres dites deux fois, repère « 100 % » cassé, visites à relire |
+| 29/12 | `stock-burn` (O5.45) | Sonnet 5.6 | forfait Claude | 61 min | 0 $ | acceptée |
+| 29/12 | `recruit-clear` (O1.113) | Sonnet 5.6 | forfait Claude | 56 min | 0 $ | retouchée : horloge du compte de preuve, quantité manquante dite deux fois |
 
 ## Preuves du coordinateur
 
