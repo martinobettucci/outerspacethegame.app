@@ -51,11 +51,13 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
       p.on('console', m => {
         if (m.type() === 'error' && !/401 \(Unauthorized\)|409 \(Conflict\)/.test(m.text())) failures.push(m.text());
       });
-      // The attack closes the table: its next reading is told so, and nothing else may be refused.
+      // The attack ends the meeting: a reading of the table or of the attack asked meanwhile is told so. Nothing else may be refused.
       p.on('response', async r => {
         if (r.status() !== 409) return;
         const key = (await r.json().catch(() => undefined))?.detail?.key;
-        if (!r.url().endsWith('/table') || key !== 'tableClosed') failures.push(r.url() + ' ' + key);
+        const over = r.request().method() === 'GET' && (r.url().endsWith('/table') ? 'tableClosed'
+          : r.url().endsWith('/meetings/attack') && 'attackOver');
+        if (!over || key?.replace('notices.', '') !== over) failures.push(r.url() + ' ' + key);
       });
       await p.goto('/');
       await press(p.getByLabel('E-mail', { exact: true }));

@@ -76,8 +76,9 @@ export function AttackOrder({ path, viewer, card, back, done, busy, cancel }: {
   const [loading, pending] = useState(false);
   const [refused, refuse] = useState<{ reading: AttackReading; reason?: unknown }>();
   const first = useRef<HTMLButtonElement>(null), warning = useRef<HTMLParagraphElement>(null);
-  const reading = feed.error || feed.data === refused?.reading ? undefined : feed.data;
-  const fault = refused?.reason ? explain(refused.reason, lang, true) : feed.error;
+  const reading = (feed.error && !loading) || feed.data === refused?.reading ? undefined : feed.data;
+  // The meeting ends with the attack: a reading asked meanwhile is refused, and that is no news.
+  const fault = loading ? undefined : refused?.reason ? explain(refused.reason, lang, true) : feed.error;
 
   useEffect(() => {
     cancel.current = back;
