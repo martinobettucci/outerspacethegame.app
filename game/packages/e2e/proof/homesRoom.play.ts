@@ -167,7 +167,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(page.getByTestId('spend-review')).toHaveCount(0);
         await picture(tag);
       };
-      await shown(say(/^Duty board/, /^Tableau de service/), shift.locator('input').first(), '10-crew');
+      await shown(say(/^Duty board/, /^Tableau de service/), shift.locator('.crew-slider__field input'), '10-crew');
       await shown(say(/^Level plate/, /^Plaque de niveau/), button(panel, say(/→ L2$/, /→ N2$/)), '11-level');
 
       // 3. Night: beds taken, small lamps, and everything still readable.
