@@ -26,8 +26,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/farm-room-u/MISSION.md` | `farm-room` (O1.59, cinquième salle : la ferme) ; 3D et composition, donc Opus ; base f66b95a2 (panneau unique compris) | livrée le 29/12 à 16 h 12, à intégrer |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/career-repair-u/MISSION.md` | `career-repair` (O6.95, les mondes préparés arrivent au bout) ; pas de gratuit : base de données et longues préparations ; base du commit de cette ligne | en cours, reprise le 29/12 à 14 h 40 après deux coupures par manque de mémoire (14 h 25 et 14 h 33) ; même session de travail, même dossier |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/mine-room-u/MISSION.md` | `mine-room` (O1.59, sixième salle : la mine et ses cinq aspects) ; 3D et composition, donc Opus ; base du commit de cette ligne | livrée le 29/12 à 15 h 42, à intégrer |
 | `claude -p`, Sonnet, forfait Claude (gratuits écartés : Gemini invente sur les longues lectures, DeepSeek en limite) | `.tmp/claude/one-fact-ships-u/BRIEF.md` | `one-fact-ships` (O1.115, chaque information une seule fois sur les écrans de vaisseau, d’ordre et de rencontre ; DSA §14.204, MANUAL §10.182) ; base : intégration de phone-room | livrée le 29/12 à 16 h 25, à intégrer |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/smelter-room-u/MISSION.md` | `smelter-room` (O1.59, septième salle : la fonderie, ses deux aciers et le brûlage) ; 3D et composition, donc Opus ; base 29727501 (ferme et mine comprises) | en cours |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -340,6 +340,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 29/12 | `phone-room` (O1.114) | Sonnet | forfait Claude | 80 min | 0 $ | acceptée : un seul « ? » par bloc ajouté à la relecture |
 | 29/12 | `gm-smelter-facts` (O1.59) | Gemini Flash Lite | OpenCode, gratuit | 14 min (dont pauses de quota) | 0 $ | acceptée : sept recettes exactes, vérifiées dans la source ; liste des sons des scènes à recouper |
 | 29/12 | `gm-trade-facts` (O1.59) | Gemini Flash Lite | OpenCode, gratuit | 9 min | 0 $ | refaite par extraction directe : niveau des enchères faux, recettes, accessoires et sons du laboratoire manqués ; quatre bâtiments à la fois, c’est trop pour lui |
+| 29/12 | `mine-room` (O1.59) | Opus 5.6 | forfait Claude | 90 min, deux coupures comprises | 0 $ | acceptée : aucune retouche d’image, seuls des essais joués à corriger |
 
 ## Preuves du coordinateur
 
