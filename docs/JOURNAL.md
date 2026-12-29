@@ -13682,3 +13682,11 @@ the game's own database.
 **Seen, not changed.** In a phone held sideways the « ? » of an open block sits
 lower than its name. At 915 × 412 the hull panel of the chart keeps almost no
 room for its body, with or without the camera keys.
+
+## 2026-12-29 — Une échéance de chantier impossible (O5.29)
+
+- **Constat.** La préparation « orbital standing » s'arrête : PostgreSQL refuse la date `0NaN-NaN-NaN` écrite par `writeWorks`.
+- **Cause.** Quand un monde produit exactement ce qu'il consomme, un reste d'arrondi de 5e-17 T par jour passe pour un débit. Le chantier en attente calcule alors son prochain changement dans des millions d'années, au-delà de la dernière date.
+- **Décision.** Au-delà de 1e15 ms (environ trente mille ans), rien n'est attendu. Un débit lent mais réel garde son échéance.
+- **Effet.** Le même cas aurait bloqué un événement du monde d'un joueur. Aucune trace dans le journal du serveur local.
+- **Preuve.** `pacedWorks.test.ts`, rouge (1,5e24 ms) puis vert ; 3 398 essais de `shared` verts. Reste à rejouer la préparation.
