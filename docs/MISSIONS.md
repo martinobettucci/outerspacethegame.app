@@ -31,7 +31,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/training-words-u/MISSION.md` | `training-words` (O2.56, le panneau de formation montre une classe d’un jour) ; écran : gratuits fermés ou faibles en code | en cours, départ le 30/12 à 0 h 15 |
 | `scripts/opencode-sandbox`, Gemini, gratuit | `.tmp/claude/ds-gate-facts-u/MISSION.md` | `ds-gate-facts` (O1.59, lecture : siège de faction et chantier de portes) ; refusée par DeepSeek à 0 h 18 | prête, après `gm-civic-facts`, Gemini rouvre à 9 h |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/hail-wait-u/MISSION.md` | `hail-wait` (O1.119, un appel en attente remplace son bouton ; O1.120, un petit monde dit qu’il n’a pas besoin de gouverneur) ; quatre écrans et le serveur : gratuits fermés ou faibles en code | en cours, départ le 30/12 à 0 h 55, 90 min prévues |
-| `scripts/opencode-sandbox`, Qwen 3.6, gratuit | `.tmp/claude/qw-terra-facts-u/MISSION.md` | `qw-terra-facts` (O1.59, lecture : terraformeur et chantier de planètes artificielles avant leurs intérieurs) ; relevé de lignes, à vérifier dans la source | en cours, départ le 30/12 à 0 h 32, 40 min prévues |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -359,6 +358,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 29/12 | `extractor-room` (O1.59) | Opus 5.6 | forfait Claude | 75 min | 0 $ | acceptée ; parcours retouché : le râtelier passait sous la console de caméra sur téléphone |
 | 29/12 | `unlock-words` (O1.118) | Sonnet 5.6 | forfait Claude | 24 min | 0 $ | retouchée : prix dit deux fois, données d’un essai en base, nom d’un chapitre dans le parcours |
 | 30/12 | `fuelcell-room` (O1.59, dixième salle) | Opus 5.6 | forfait Claude | 85 min, dont un arrêt mémoire | 0 $ | acceptée : un compte faux dans le parcours corrigé, le second monde s’arrête au niveau 1 |
+| 30/12 | `qw-terra-facts` (O1.59) | Qwen 3.6 | OpenCode, gratuit | 22 min | 0 $ | acceptée, deux corrections (segments des pinces, heures de jeu) |
 
 ## Preuves du coordinateur
 
