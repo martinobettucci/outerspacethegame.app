@@ -261,7 +261,7 @@ test('A farm grows from one food to three, runs out of sulfur and feeds two peop
   // 3. The sulfur stops. Its line stands still and the other takes its share.
   await tune(TILES.sulfur, 0);
   await desk.open(FARM);
-  await expect(line('food_2')).toContainText(/Standing still · no sulfur/i, { timeout: 120_000 });
+  await expect(line('food_2')).toContainText(/Standing still[\s\S]*Sulfur · missing/i, { timeout: 120_000 });
   await expect(line('food_2')).toContainText('The other foods take its share.');
   await expect(line('food_3')).toHaveAttribute('data-tone', 'success');
   const made = async (food: string) => {

@@ -42,10 +42,10 @@ describe('the foods of a farm', () => {
 
   it('names the resource that a food lacks, and who takes its share', async () => {
     await show(farm(2, [line('food_1'), line('food_2', { effBatchesPerDay: 0, limiting: 'input:sulfur' })]));
-    expect(read('.farm-line')[1]).toMatch(/Standing still · no Sulfur.*The other foods take its share\. It resumes when the resource comes back\./);
-    expect(screen.all('.farm-line__good').filter((node) => node.getAttribute('data-lacks')).map((node) => node.textContent)).toEqual(['Sulfur']);
+    expect(read('.farm-line')[1]).toMatch(/Standing still ?The other foods take its share\. It resumes when the resource comes back\./);
+    expect(screen.all('.farm-line__good').filter((node) => node.getAttribute('data-lacks')).map((node) => node.textContent)).toEqual(['Sulfur · missing']);
     await screen.speak('fr');
-    expect(read('.farm-line')[1]).toMatch(/À l’arrêt · plus de Soufre.*Les autres nourritures prennent sa part/);
+    expect(read('.farm-line')[1]).toMatch(/À l’arrêt ?Les autres nourritures prennent sa part.*Soufre · manque/);
   });
 
   it('promises no help from a food that does not work either', async () => {

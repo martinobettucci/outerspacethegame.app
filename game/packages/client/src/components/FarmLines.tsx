@@ -35,9 +35,8 @@ export function lineState(line: FarmLineReading, others: boolean, lang: Language
   if (line.limiting === 'no_team') return { tone: 'warning', text: noTeam[lang].stop };
   const made = line.effBatchesPerDay ?? 0;
   if (line.limiting?.startsWith('input:')) {
-    const good = resourceName(lang, line.limiting.slice(6));
-    return made > 1e-6 ? { tone: 'warning', text: words.slowed(good) }
-      : { tone: 'warning', text: words.starved(good), note: others ? words.resumes : words.alone };
+    return made > 1e-6 ? { tone: 'warning', text: words.slowed }
+      : { tone: 'warning', text: words.starved, note: others ? words.resumes : words.alone };
   }
   return made > 1e-6 ? { tone: 'success', text: words.working } : { tone: 'idle', text: words.idle };
 }
@@ -71,7 +70,7 @@ export function FarmLines({ building, levelCap, lang, orders, timedAbove, known 
           const flow = (goods: object, named = true) => Object.entries(goods).map(([good, tonnes]) => (
             <span key={good} className="farm-line__good" data-lacks={good === lacks || undefined}>
               <ResourceIcon resource={good} size={20} />
-              {named && <span>{resourceName(lang, good)}</span>}{day > 1e-6 && <> <b>{words.perDay(weight(lang, tonnes * day))}</b></>}
+              {named && <span>{resourceName(lang, good)}{good === lacks && ` · ${day > 1e-6 ? words.short : words.missing}`}</span>}{day > 1e-6 && <> <b>{words.perDay(weight(lang, tonnes * day))}</b></>}
             </span>
           ));
           return (

@@ -2641,7 +2641,7 @@ The accounts show tonnes to at most three decimal places. They name a positive a
 **The lines of a farm.** The panel of a farm opens with « Foods of this farm » and the lines in use out of the lines of its level. Each line is a card with, from top to bottom:
 
 - its number and its food;
-- its state, a lamp and words: working, slowed and by what, standing still and without what, stopped by the player, retooling with its time, or idle with the farm;
+- its state, a lamp and words: working, slowed or standing still (the ingredient it lacks says « short » or « missing » in its own row), stopped by the player, retooling with its time, or idle with the farm;
 - when it stands still for a resource, one sentence: the others take its share and it resumes by itself;
 - what goes in and what comes out each day, the missing resource in amber;
 - whom it feeds best;

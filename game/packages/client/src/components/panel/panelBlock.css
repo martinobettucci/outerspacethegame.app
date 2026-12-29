@@ -100,6 +100,8 @@
 /* The head: the name, then the level beside the state. */
 .panel-state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; font: 600 13px/1.3 var(--font-mono); color: #dcebf2; }
 .panel-stop { display: grid; gap: 7px; }
+.panel-stop .cmd-limiting-resource { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; }
+.panel-stop .ls-limiting-line:has(.cmd-limiting-resource) { align-items: center; }
 
 @media (forced-colors: active) {
   .panel-block { border: 1px solid CanvasText; }
