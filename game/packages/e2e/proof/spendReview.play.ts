@@ -166,7 +166,7 @@ test('Every spending asks first, at a desk and on a phone', async ({ page, brows
   await built.press('Enter');
   await panel.getByRole('button', { name: 'Demolish', exact: true }).click();
   await pay.click();
-  await expect(page.getByRole('status')).toContainText('Back in store');
+  await expect(page.locator('.planet-notice')).toContainText('Back in store');
   await shot(page, `${tag}-en-5-demolished`);
   expect(errors).toEqual([]);
 });
