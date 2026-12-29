@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§5–8 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM_APP.md §14.95 */
@@ -70,7 +71,7 @@ html[data-picture="crt"] .ex-port__vessel::before {
 .market-screen .market-content { grid-template-columns:minmax(0,1fr); }
 .market-screen .market-content > * {min-width:0}
 .market-screen .ops-field select, .market-screen .ops-button {min-height:44px;border-radius:4px}
-.market-screen .census-header h2, .market-screen .recruit-intro h2 {
+.market-screen .census-header h2 {
   color:var(--ex-ink);font:570 20px/1.25 var(--font-display);
 }
 .market-screen .census-rule {color:var(--ex-cyan)}
@@ -78,7 +79,7 @@ html[data-picture="crt"] .ex-port__vessel::before {
 .market-screen .census-table tbody td:last-child {color:var(--ex-cyan);font-size:14px}
 .market-screen .ex-census-icon {display:inline-flex;vertical-align:middle;margin-right:13px}
 .market-screen :is(.roster-card__copy,.ops-field>span,.pod-reveal__binding,.census-rule,.tier-chip,
-  .census-table thead th,.rarity-badge,.recruit-age-lock span) {font-size:12px}
+  .census-table thead th,.rarity-badge) {font-size:12px}
 .market-screen .roster-card {padding:14px}
 .market-screen .roster-card__copy strong {color:var(--ex-ink);font-size:15px;text-transform:capitalize}
 .market-screen .pod-reveal__portrait .atg-portrait {border:1px solid var(--ex-gold)}

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-113 | docs/MANUAL_PLAN.md §10.178 */
 /** @verifies docs/BACKLOG.md#O2-40 | docs/MANUAL_PLAN.md §10.97 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/MANUAL_PLAN.md §10.100 */
@@ -42,9 +43,6 @@ describe('Market Codex', () => {
       [label.duration]: `${shared.AUCTION_HOURS.join(' / ')} game hours`,
       [label.bump]: pct(shared.AUCTION_SECOND_PRICE_BUMP),
       [label.relist]: `${shared.AUCTION_RELIST_HOURS} game hours`,
-      [label.pod]: `${shared.POD_MIN_ACCOUNT_AGE_DAYS} game days`,
-      [label.opens]: String(shared.POD_DAILY_CAP),
-      [label.lock]: `${shared.POD_NPC_ACCOUNT_BIND_DAYS} real days`,
       [label.trim]: pct(shared.POD_TRIM_FRACTION),
       [label.base]: `${shared.POD_PRICE_BASE_T} / ${shared.POD_PRICE_FLOOR_T} T`,
       [label.exponent]: String(shared.POD_PRICE_EXPONENT),

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -87,17 +88,29 @@ export const t = {
     tier: 'Tier',
     totalT: 'Total (T)',
     recruitTab: 'Recruitment',
-    recruitHint:
-      'Choose a colony and a resource to pay for a pod. The census sets the price. Each pod introduces one recruit with a role, rarity and personal skills.',
     recruitPayWith: 'Pay with',
-    recruitFrom: 'From world',
-    recruitOpen: 'Open pod',
+    recruitWorld: 'World',
+    recruitCount: (wait: string) => `Prices change in ${wait}`,
+    recruitCountDue: 'New prices on the way',
+    recruitInStore: (held: string) => `${held} in store`,
+    recruitMissing: (missing: string) => `${missing} missing`,
+    recruitAbsent: (count: number) => `Not in store (${count})`,
+    recruitTile: (good: string, price: string, held: string) => `${good}, ${price} a pod, ${held} in store`,
+    recruitPriceUp: 'price up',
+    recruitPriceDown: 'price down',
+    recruitKey: (price: string, ofGood: string) => `Open a pod · ${price} ${ofGood}`,
+    recruitKeyMissing: (missing: string, ofGood: string) => `${missing} ${ofGood} missing`,
+    recruitKeyDay: 'Pods of the day used up',
+    recruitKeyDayNext: (wait: string) => `Next one in ${wait}`,
+    recruitKeyAge: 'New account',
+    recruitKeyAgeWait: (wait: string) => `Pods open in ${wait}`,
+    recruitNoWorld: 'No world to pay from',
+    recruitChances: 'What may come out',
+    recruitTrades: (count: number) => `One of ${count} trades, equal chances`,
+    recruitPodsLeft: (left: number, cap: number) => `${left} of ${cap} pods left today`,
+    recruitPaid: (cost: string) => `Paid ${cost}`,
     recruitOpened: 'Pod opened — a recruit steps out.',
     recruitRefused: 'Recruitment refused',
-    recruitAgeLockTitle: 'New-account protection — recruitment locked',
-    recruitAgeLockHint: (wait: string, date: string) =>
-      `A new account waits ${wait}. Recruitment unlocks on ${date}.`,
-    recruitPriceLine: 'Current price',
     recruitRoster: 'Your characters',
     recruitRosterEmpty: 'No characters yet — open a pod.',
     recruitBoundUntil: 'account-bound until',

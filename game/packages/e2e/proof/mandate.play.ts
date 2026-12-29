@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-113 | @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @verifies docs/BACKLOG.md#O1-68 | docs/DESIGN_SYSTEM_APP.md §14.120 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @verifies docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 /** @verifies docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { expect, test } from '@playwright/test';
+import { podKey, podTile } from './podBoard';
 test.use({ viewport: { width: 1366, height: 840 } });
 test('Pay the census price, inspect a real recruit and witness a mandate on Relay', async ({
   page,
@@ -34,37 +36,22 @@ test('Pay the census price, inspect a real recruit and witness a mandate on Rela
   await key('m');
   await button('Recruitment').click();
   const roster = page.locator('.roster-card');
-  const pays = page.getByRole('combobox', { name: 'Pay with' });
-  const open = button(/^Open pod/);
+  const open = podKey(page);
   await expect(open).toBeEnabled();
   await shot('01-eligible');
   const rare = /rare|epic|legendary/i;
   let recruited = await roster.count();
   let eligible = (await roster.filter({ hasText: rare }).count()) > 0;
-  for (const name of [
-    'Ore',
-    'Ore',
-    'Ore',
-    'Carbon',
-    'Silicon',
-    'Light steel',
-    'Fuel cells',
-    'Hydrogen',
-    'Water',
-    'Ore',
-  ]) {
+  for (const good of ['ore', 'ore', 'ore', 'carbon', 'silicon', 'steel_l', 'fuel_cells', 'hydrogen', 'water', 'ore']) {
     if (eligible) break;
-    const lines = await pays.getByRole('option').allTextContents();
-    const i = lines.findIndex((t) => t.toLocaleLowerCase().startsWith(name.toLocaleLowerCase() + ' —'));
-    if (i < 0) continue;
-    await pays.click();
-    await key('Home');
-    for (let n = 0; n < i; n++) await key('ArrowDown');
-    await key('Enter');
-    await expect(pays.locator('option:checked')).toHaveText(lines[i]!);
+    // Only a good that this world can pay: the key of another one cannot be pressed.
+    const tile = podTile(page, good);
+    if (!(await tile.count()) || (await tile.getAttribute('data-short'))) continue;
+    await tile.click();
+    await expect(open).toBeEnabled();
     await open.click();
     await page.waitForTimeout(600);
-    const status = page.locator('.ops-notice');
+    const status = page.locator('.pod-order__deal > [role="status"]');
     await expect(status).toContainText(/Pod opened|Recruitment refused/);
     if ((await status.innerText()).includes('refused')) continue;
     await expect(roster).toHaveCount(recruited + 1);

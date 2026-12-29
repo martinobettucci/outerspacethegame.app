@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
+/** @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.195 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Recruitment pods”; docs/GAME_BOOK.md §12/§13/§19; docs/DESIGN_GUIDE.md §11.4. */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.97 */
 /**
@@ -6,8 +7,8 @@
  *
  * Canon : paiement dans N'IMPORTE quelle ressource ; prix par ressource
  * dérivé du census global (`price_r = max(5, B × (S_r/S̄)^0.7)`, B = 40
- * [TUNE]) ; les achats comptent dans l'offre IMMÉDIATEMENT (impact de
- * prix dans la fenêtre entre deux census) ; cap 10 pods/jour/compte
+ * [TUNE]) ; un seul prix entre deux recensements, honoré encore une minute
+ * réelle après le suivant ; cap 10 pods/jour/compte
  * [TUNE] ; comptes < 45 jours de JEU interdits [TUNE] ; 1 PNJ par pod, rareté
  * 62/24/10/3.4/0.6 %, rôle uniforme, peuple 60/30/10 [TUNE] ; rolls
  * individuels À L'OUVERTURE : baseline de rareté × U(0.5, 1.5) par stat
@@ -29,6 +30,8 @@ export const POD_PRICE_BASE_T = 40; // B [TUNE]
 export const POD_PRICE_FLOOR_T = 5;
 export const POD_PRICE_EXPONENT = 0.7; // [TUNE]
 export const POD_DAILY_CAP = 10; // [TUNE]
+/** Real time during which the price of the count before is still paid. */
+export const POD_COUNT_GRACE_MS = 60_000;
 export const POD_MIN_ACCOUNT_AGE_DAYS = 45; // [TUNE] game days
 export const POD_NPC_ACCOUNT_BIND_DAYS = 60; // [TUNE]
 /** Fraction écartée à CHAQUE extrême du tri des offres (trim). [TUNE] */

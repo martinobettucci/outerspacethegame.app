@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-113 | docs/DAT.md §14.195 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /**
@@ -32,7 +33,7 @@ import { trade } from './trade.js';
 import { validation } from './validation.js';
 import { worlds } from './worlds.js';
 
-export { beyondWorld, decimal, equipmentLevel, label as factLabel, type Description } from './facts.js';
+export { beyondWorld, decimal, equipmentLevel, label as factLabel, ofResource, type Description } from './facts.js';
 export type { Measured } from './flights.js';
 
 export interface RefusalDetail {

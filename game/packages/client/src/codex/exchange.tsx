@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-113 | docs/MANUAL_PLAN.md §10.178 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
@@ -21,6 +22,7 @@ import { ANNOUNCEMENT_DAYS, ANNOUNCEMENT_LIMIT, ANNOUNCEMENT_PAGE, KG_PER_TONNE,
 import { levelMark, term, titleTerm } from '../i18n/catalogue';
 import { useBook } from './language';
 import { fuelGuide } from '../i18n/fuelLimitLabels';
+import { RecruitGuide } from './recruitGuide';
 import { Passage } from './help';
 import { CODEX_FACTS } from './facts';
 import { codexEn as c } from './strings';
@@ -59,12 +61,6 @@ function marketRules({ c, pct, lang }: ReturnType<typeof useBook>) {
     [labels.duration, `${f.biddingHours.join(' / ')} ${u.duration}`],
     [labels.bump, pct(f.secondBump)],
     [labels.relist, `${f.relistHours} ${u.duration}`],
-    [labels.pod, `${f.podAgeDays} ${u.gameDays}`],
-    [labels.opens, f.podDaily],
-    [labels.lock, time(f.podBindDays)],
-    [labels.trim, pct(f.podTrim)],
-    [labels.base, `${routeValue(f.podBaseT, lang)} / ${routeValue(f.podFloorT, lang)} ${u.tonnes}`],
-    [labels.exponent, routeValue(f.podExponent, lang)],
   ];
 
   return { text, u, rules, labels };
@@ -187,7 +183,7 @@ function ExchangeBody() {
       <Passage topic="census" />
       <p>{text.census}</p>
       <Passage topic="recruit" />
-      <p>{text.recruit}</p>
+      <RecruitGuide />
       <Specialities />
       <Passage topic="pairs" />
       <p>{text.pairs}</p>
@@ -240,7 +236,6 @@ function ExchangeBody() {
         <div className="ls-codex-exact__body">
           <p>{labels.poolRule}</p>
           <p>{labels.appraisal}</p>
-          <p>{labels.podRule}</p>
           <ul className="ls-codex-facts">
             {rules.map(([label, value]) => (
               <li className="ls-codex-fact" key={label}>

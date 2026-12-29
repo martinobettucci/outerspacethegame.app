@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_SYSTEM_APP.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§5–8 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
@@ -254,7 +255,7 @@
   font-size:14px;
 }
 .ls-shell .market-screen .census-table tbody tr:nth-child(even) {background:#80bfc510}
-.ls-shell .market-screen :is(.recruit-intro,.roster-panel,.ex-port,.ex-info,.ex-card) {
+.ls-shell .market-screen :is(.recruit-desk,.roster-panel,.ex-port,.ex-info,.ex-card) {
   background:var(--housing);
   border-radius:6px;
   box-shadow:var(--plate-edge);

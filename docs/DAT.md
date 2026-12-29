@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.200 | docs/MANUAL_PLAN.md §10.178 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 -->
 <!-- @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/SCHEMA.md §170 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 -->
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
@@ -232,8 +233,7 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    deployment constant shared by API and worker, preserving the
    reader-independent determinism of DG §1. Staging and production run at 4 (§14.101).
 8. **Recruitment pods:** priced against the
-   latest census (S_r minus pod tons paid since the snapshot — immediate
-   impact), paid PHYSICALLY from an owned world's stock (co-location;
+   latest census, one price between two counts (§14.195), paid PHYSICALLY from an owned world's stock (co-location;
    the sink removes real tons and rebases rates). Account age ≥ 45 game days
    and 10/day cap enforced server-side; the NPC is rolled by seeded
    generation-moment RNG (universe:pod:player:purchase-index, serialized
@@ -244,8 +244,8 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    still locks and rechecks the player row; the projection grants no authority.
    Its body is `{ planetId, resource, expected?: { maxT } }`, the price read as
    a limit: a price of the moment above `maxT` answers `not_available` with that
-   price and nothing is paid; at or below it, the price of the moment is paid.
-   The client always sends it (O6.71).
+   price and nothing is paid, except within the grace of §14.195; at or below it,
+   the price of the moment is paid. The client always sends it (O6.71).
    When a bound host changes hands, it inherits the strictest account bind of
    its people (DG §11.4).
 8a. **Unique surface telescope (owner decision 2026-07-20):** the
@@ -2391,6 +2391,7 @@ What the first survey, read in the code, had wrong. It missed the departure, the
 | First holder of a sealed receipt, transfer lock of a receipt | 60 days |
 | Account age before a custody deposit | 45 days |
 | Recruitment quota | 10 per rolling 24 h |
+| Price of the count before, still honoured after a count | 1 min |
 | Manual offers: life, daily quota | 48 h; 20 per 24 h |
 | Hails and pings | 20 per 24 h |
 | Banner grace | 24 h |
@@ -4769,4 +4770,33 @@ ends, so a farm cannot refit two lines at once today. The engine treats
 each work on its own row. A suspended farm refit keeps its former
 `readyAt` until it resumes, a date that the screens do not show while the
 work account is open.
+
+## 14.195 — What a recruitment pod costs (O1.113)
+
+**One price between two counts.** `podPricing` returns the prices of the latest
+`census_snapshots` row; pods paid since that row do not move them. Their tonnes
+have left the stores, so the next count sees them.
+
+**Reading.** `GET /pods/prices` (authenticated) returns `censusTakenAt`,
+`nextCensusAt` (the pending `census_run` event, or null), `prices` for the whole
+catalogue, `serverNowMs`, `day` = `{ cap, left, freeInMs }` over the last 24
+real hours of the player, and `eligibility` = `{ eligible, minAccountAgeDays,
+eligibleAt }`. Before the first census it answers `not_available`. It carries no
+store: the screen reads the chosen world by `GET /planets/:id`. The client dates
+the reply on arrival and counts down from `nextCensusAt - serverNowMs`.
+
+**Grace.** An order whose `expected.maxT` is below the price of the moment is
+still honoured when less than `POD_COUNT_GRACE_MS` (one real minute) has passed
+since the real instant of the latest count and the price of the count just
+before is within `maxT`: that older price is paid. No older count is looked at.
+A price that fell is paid at its lower value. The two counts and the next date
+are read in one statement, so a count landing between them cannot mix them. No
+table or column is added: the price of the count before is the previous snapshot
+row.
+
+**Authority.** The age of the account, the daily limit (counted under the lock of
+the player row), the ownership of the world and the store are checked by
+`POST /pods/open` as before. The other readers of census prices (fair value,
+payment in fuel, hover trade, inventory and table of the Exchange) read the
+snapshot directly and are unchanged.
 

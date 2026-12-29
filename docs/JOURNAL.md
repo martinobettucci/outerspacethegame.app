@@ -13495,3 +13495,40 @@ at a level are left to their own list.
 languages and of each window; typecheck; shared and client suites. The played
 journeys `purpose`, `skyPower`, `spendReview` and `artificialLand` have not been
 run and the windows have not been looked at in a browser.
+
+## 2026-12-29 — What a pod costs (O1.113): points settled before the code
+
+**Server.** No migration. The previous price is the previous row of
+`census_snapshots`; the next count is the pending `census_run` event. The grace
+is one real minute from the real instant of the latest count, for the count just
+before and no older one, and the order then pays the price of that count, which
+is never above the price shown. The price list stops subtracting the tonnes paid
+since the count.
+
+**Store.** The screen reads the store of the chosen world from the ordinary world
+reading, every five seconds. The price list carries no store: one source for one
+figure.
+
+**Order of the board.** Payable first, then the goods held but too few, both by
+the share of the store a pod would take; goods not held at all are folded. The
+order holds until the screen opens again, the world changes or a pod is opened.
+
+**Chosen good.** After an opening it stays chosen, even when the world can no
+longer pay it: a second press must never pay with a good the player did not
+pick. A change of world keeps it only when the new world can pay it, else takes
+the first payable one. A good asked for from « Can be spent » is chosen as it is.
+
+**Words.** The sentence on why a good costs more stands behind the help mark, as
+rules and reasons do (§14.186), not on the screen. The tab already names the
+screen, so no heading repeats it and the help mark follows « Pay with ».
+
+**Times.** The count shows the real wait alone, the only one that matters on a
+price. The young account keeps the pair, game and real (§14.56). The limit of the
+day is a real day and shows a real wait.
+
+**Checked.** Type check of the four packages, build, unit suites of `shared`
+(3379), server (4177) and client (12943: 12940 in the full run, which lost the
+contact with one worker during a long 3D file, and the 3 tests of that file run
+alone), journey types and `test:config` (100). Not run, for want of a database
+and a browser: the integration tests of the pods and the played journeys. No
+picture of the screen was looked at.

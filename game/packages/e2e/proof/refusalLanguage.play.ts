@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-113 | @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** prepareCareer.ts damage. The patrol already hovers over a foreign world. No order changes the career. */
 import { devices, expect, test } from '@playwright/test';
+import { payWith, podKey } from './podBoard';
 import { aboard, button, key, shot } from './channelSteps';
 import { collectClipping } from '../tests/clipping';
 import { wheelTo } from './wheelTo';
@@ -57,19 +59,16 @@ test('The reason that holds an occupation and a refused recruitment are read in 
 
   await button(nav, 'Market').click();
   await button(page.getByRole('navigation', { name: 'Market', exact: true }), 'Recruitment').click();
-  const pay = page.getByLabel(/Pay with/);
-  // The colony has never extracted uranium. The list keeps it as a choice.
-  await pay.press('u');
-  await expect(pay).toHaveValue('uranium');
-  await page.locator('.recruit-open').click();
-  const refusal = page.locator('.ops-notice');
-  await expect(refusal).toContainText('Not enough stock to open a pod');
+  // The colony has never extracted uranium: the key cannot be pressed and says what is missing.
+  await payWith(page, 'uranium');
+  const deal = podKey(page);
+  await expect(deal).toBeDisabled();
+  await expect(deal).toHaveText(/^[\d.,]+ T of uranium missing$/);
   await read('03-recruitment-en');
-  const amounts = (await refusal.innerText()).match(/\(([\d.,]+)\/([\d.,]+)/)!.slice(1);
   sent = orders.length;
   await speak('fr');
-  await expect(refusal).toContainText('Stock insuffisant pour ouvrir une capsule');
-  await expect(refusal).toContainText('(' + amounts.map((n) => n.replace('.', ',')).join('/'));
+  await expect(deal).toBeDisabled();
+  await expect(deal).toHaveText(/^Il manque [\d\s,]+ T d’uranium$/);
   await read('04-recruitment-fr');
   expect(orders).toHaveLength(sent);
   expect(faults).toEqual([]);

@@ -413,22 +413,10 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   "Deep sight needs a scientific eye — or a probe on site") — UI shows
   the path, the rule lives server-side. Deposit presence chips carry no
   tonnage before deep sight; quality never appears below tier 4.
-- **Market screen: Recruitment tab** — the pod
-  flow: pay-with select shows the LIVE per-resource price in each option
-  (mono), from-world select, accent "Open pod — N T" button (accent =
-  the gamble gesture). Reveal card: role + RARITY in its color ramp
-  (common gray / uncommon success / rare primary / epic violet /
-  legendary accent) + people + rolled stat in mono + paid line with the
-  60-day account-bind date. Roster below lists every owned character
-  (role, rarity color, stats, host binding or "unassigned", bind date).
-  Refusals surface the server reason in the status line. For accounts
-  younger than 45 game days, the console additionally presents a persistent lock
-  explanation **before interaction**, including the server-derived unlock
-  date; the Open action is disabled with the same reason. The POST refusal
-  remains authoritative and is still tested directly. The order carries the
-  price on the button. A higher price refuses it, names the new price in the
-  notice and the button takes that price; a lower one is paid. The button
-  stays held until the next price is read (O6.71).
+- **Market screen: Recruitment tab** — the recruitment desk (§14.200): the
+  board of goods, the time to the next count, the key that says the deal, the
+  chances or the recruit just opened, then the roster of every owned character
+  (role, rarity colour, figures, host or « unassigned », bind date).
 - **Toasts & event feed** — combat, arrivals, flares, dry deposits; grouped,
   timestamped, deep-linked.
 - **Empty/loading/error states** — explicitly designed for every screen
@@ -1774,9 +1762,9 @@ None since 2026-12-26.
 | Login and refused login | Site home | screens/LoginScreen.tsx |
 | Credits (§14.131) | Login screen or Bridge settings > Credits | credits/CreditsKey.tsx |
 | Registration, politics cards, refused registration | Login > No account | screens/LoginScreen.tsx |
-| Market: Census, Recruitment, Trading, Auctions, Claims, Announcements | Rail > Market | screens/MarketScreen.tsx, exchange/* |
+| Market: Census, Recruitment, Trading, Auctions, Claims, Announcements | Rail > Market | screens/MarketScreen.tsx, recruit/*, exchange/* |
 | Fuel rates of a port, and the plate that pays the missing part in fuel | Market > Trading > Fuel rates; a price, gate, charter or report short of the asked good | exchange/FuelRates.tsx, payment/FuelTender.tsx |
-| Recruit pod reveal (seen with sample answers only) | Market > Recruitment > Open pod | screens/MarketScreen.tsx:316 |
+| Recruit pod reveal (seen with sample answers only) | Market > Recruitment > Open a pod | recruit/PodReveal.tsx |
 | Comms: Signals and conversation | Comms > Signals | diplomacy/Signals.tsx, Conversation.tsx |
 | Port-service dialogs: move cargo, post price, seed pool, inspect, move object, visitors, supplies | Market and Exchange actions | exchange/ExchangeDialog.tsx |
 | Exchange: Book and Depots | Exchange | bourse/Book.tsx, exchange/* |
@@ -3887,3 +3875,15 @@ The player knows, without a sentence, what a pod costs, whether this world can p
 **Why this price.** One sentence under the help mark, nowhere else: « The more of a good the galaxy holds, the more of it a pod costs. Pay with what is rare. » The formula stays in the Codex, after an example with the figures of the moment.
 
 The introduction paragraph of the screen goes away: the board says it.
+
+**Settled while building.**
+
+- *Order and choice.* The share of the store a pod would take sorts the payable goods, then the goods held but too few; equal shares keep the order of the catalogue. A store below a tenth of a tonne counts as not in store; those goods are sorted by price under the fold, which opens by itself when nothing else is held. The order is taken when the screen opens, when the world changes and after an opening. After an opening the good chosen stays chosen, even when the world can no longer pay it: a second press never pays with a good the player did not pick. A good asked for from « Can be spent » is chosen as it is.
+- *Gauge.* The fill is the store, the mark is the price, both on the scale of the larger of the two; the figures stand beside it.
+- *Closed key.* One reason, the one that lasts longest first: young account, pods of the day used up, no world, amount missing. The count of pods left stands under the key.
+- *Count.* The bar and the line show the real wait, or that the clock is stopped. At zero the screen reads again; if the new count is late it says « New prices on the way » and asks again. A failed reading is retried after ten seconds.
+- *Answers.* A refusal shows as a line above the key. A success is announced to a screen reader only, since the recruit card shows it. Choosing a tile, changing the world or pressing the key clears the card, the line and the arrows.
+- *Keyboard and reading.* The tiles are one radio group, moved with the arrows. A tile is read with its name, price, store, missing amount and the direction of its last change.
+- *Small screens.* The card or the drawing passes under the key, and the tiles narrow, down to 390 px; every target keeps 44 px.
+
+The desk lives in `client/src/recruit/`; `shared/src/podBoard.ts` holds the order, the default good and what is missing.

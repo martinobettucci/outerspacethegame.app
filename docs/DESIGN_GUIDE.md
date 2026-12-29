@@ -1738,7 +1738,8 @@ Stop-price buy-now, or sealed max-bid auction (24/48/72 h):
 - Main interface; pay in **any resource**; price recomputed 4×/day [TUNE] and
   **fixed between two counts** (O1.113, 2026-12-29): the price read is the price
   paid. For one real minute after a count, an order that carries the price of
-  the count before is still honoured. The former immediate effect of a purchase
+  the count before is still honoured. An order never pays more than the price it
+  carries, and pays less when the price has fallen. The former immediate effect of a purchase
   only lowered the price of the good just paid; it is dropped, because a price
   that moves under the hand cannot be understood. Pods paid leave the stores, so
   the next count sees them:

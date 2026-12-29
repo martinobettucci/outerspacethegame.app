@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-113 | docs/MANUAL_PLAN.md §10.178 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
@@ -14,7 +15,7 @@
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import type { TextFields } from '../i18n/en';
-import type { exchangeEn } from './exchangeStrings';
+import type { exchangeEn, PodSide } from './exchangeStrings';
 import { routeValue } from '../i18n/issuedNames';
 
 export const exchangeFr = {
@@ -81,8 +82,22 @@ export const exchangeFr = {
     'L’historique des ventes réunit vos propres ventes, vos achats et les ventes où vous avez enchéri. Les ventes ouvertes viennent en premier, puis les dernières clôtures.',
   census:
     'Le recensement publie les totaux de l’univers, y compris les fonds et les séquestres. Il ne dit pas qui détient quoi.',
-  recruit:
-    'Les totaux du recensement fixent le prix d’une capsule de recrutement. Choisissez la ressource et la colonie qui paiera. Le prix bouge avec le recensement et avec chaque capsule payée. La touche montre le prix que vous avez lu : s’il a monté quand votre ordre arrive, rien n’est payé et la touche affiche le nouveau prix. S’il a baissé, vous payez le plus bas. Les recrues restent temporairement liées à votre compte.',
+  recruit: {
+    what: 'Une capsule amène un nouveau personnage sur votre compte. Il a l’une des six spécialités ci-dessous, toutes avec la même chance, et une rareté tirée au sort.',
+    chances: (list: string) => `Chances par rareté : ${list}.`,
+    bound: (days: number) => `Une nouvelle recrue reste liée à votre compte pendant ${days} jours réels.`,
+    tiles: 'À l’écran, chaque case est une marchandise : son prix pour une capsule, et une jauge de ce que le monde choisi en détient face à ce prix. Les marchandises que ce monde peut payer viennent en premier ; celle qui prend la plus petite part de sa réserve ouvre la marche. Une case grisée dit combien il manque. Les marchandises que ce monde ne détient pas sont repliées sous « Absentes de la réserve ».',
+    why: 'Plus la galaxie détient d’une marchandise, plus une capsule en coûte. Payez avec ce qui est rare.',
+    example: (dear: PodSide, cheap: PodSide) => `En ce moment, une capsule coûte ${dear.price} ${dear.of} mais seulement ${cheap.price} ${cheap.of} : la galaxie compte plus ${dear.of} que ${cheap.of}.`,
+    same: (one: PodSide) => `En ce moment, une capsule coûte ${one.price} ${one.of}, autant qu’avec tout autre matériau de base.`,
+    counts: 'Les prix sont fixés au recensement de la galaxie et ne bougent plus jusqu’au suivant. Une capsule ouverte ne les change pas. L’écran montre le temps restant, puis lit seul les nouveaux prix. Une flèche signale un prix qui a changé.',
+    grace: (minutes: number) => `Un prix vu juste avant un recensement reste valable ${minutes} ${minutes > 1 ? 'minutes réelles' : 'minute réelle'}. Ensuite, si le prix a monté, rien n’est payé et le nouveau prix s’affiche. S’il a baissé, vous payez le plus bas.`,
+    cap: (pods: number) => `Vous pouvez ouvrir ${pods} capsules par jour réel. Chaque ouverture libère sa place un jour réel plus tard.`,
+    closed: 'Quand une capsule ne peut pas être ouverte, la touche dit pourquoi.',
+    short: 'Pas assez de la marchandise : la touche indique la quantité qui manque. Choisissez-en une autre, apportez-en sur ce monde, ou prenez un autre monde.',
+    spent: 'Toutes les capsules du jour sont ouvertes : attendez le temps indiqué sur la touche.',
+    young: (days: number) => `Nouveau compte : la première capsule s’ouvre après ${days} jours de jeu. La touche montre le temps restant.`,
+  },
   specialities: {
     look: 'Chaque personnage est féminin, masculin ou androgyne, et a son visage. Les deux sont tirés au recrutement et gardés à vie, même après une vente. Ils ne changent ni ses capacités ni son prix.',
     lead: 'Chaque fiche dit ce que fait la spécialité, avec le chiffre tiré pour cette personne. Ce chiffre ne change jamais. Deux personnages de même spécialité et de même rareté peuvent être très différents. Comparez les fiches avant toute affectation.',
@@ -132,9 +147,6 @@ export const exchangeFr = {
     duration: 'Durées de vente sous pli fermé',
     bump: 'Majoration sur le maximum du deuxième',
     relist: 'Délai de remise en vente après clôture',
-    pod: 'Ancienneté minimale pour recruter',
-    opens: 'Capsules par jour',
-    lock: 'Durée du lien à la recrue',
     trim: 'Part retranchée aux deux extrémités avant la moyenne pondérée',
     base: 'Base et prix minimal de la capsule',
     exponent: 'Exposant du rapport des stocks',

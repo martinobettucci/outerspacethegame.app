@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-113 | @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @verifies docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/MANUAL_PLAN.md §10.100 */
@@ -17,6 +18,7 @@ const purchaseKey = planTrade ? /^item\/plan_mine(_l[23])?$/ : 'item/hull_patch_
  * landing page and visible controls are used. Settlement follows real worker
  * time at the local demonstration speed of one game day per minute. */
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { payWith } from './podBoard';
 
 type Scope = Locator | Page;
 const button = (where: Scope, name: string | RegExp) =>
@@ -102,8 +104,8 @@ async function readRules(host: Page, proof: TestInfo) {
   await main(host, 'Census').press('ArrowRight');
   await expect(main(host, 'Recruitment')).toBeFocused();
   await expect(host.getByTestId('recruit-age-lock')).toHaveCount(0);
-  await expect(button(host, /^Open pod/)).toBeEnabled();
-  await choose(select(host, 'Pay with'), 'c', 'carbon');
+  await expect(button(host, /^Open a pod/)).toBeEnabled();
+  await payWith(host, 'carbon');
   await shot(host, proof, '01-age-and-prices');
   await click(host, 'Codex');
   const book = dialog(host);

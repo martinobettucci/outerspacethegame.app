@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-113 | @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -12,6 +13,7 @@
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { COLONY_SEED_STOCK } from '@atg/shared';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { payWith } from './podBoard';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { reveal } from './reach';
 import { openTab } from './shipTabs';
@@ -115,12 +117,11 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await button('Market', nav).click();
   await button('Recruitment').click();
   const people = page.getByRole('region', { name: 'Your characters' }).getByRole('article');
-  const credits = page.getByRole('combobox', { name: 'Pay with' });
-  await expect(credits).toBeVisible();
+  await expect(page.getByRole('radiogroup', { name: 'Pay with' })).toBeVisible();
   await expect(page.getByTestId('recruit-age-lock')).toHaveCount(0);
   for (const [i, what] of ['ore', 'ore', 'carbon'].entries()) {
-    await pick(credits, what);
-    await button(/^Open pod/).click();
+    await payWith(page, what);
+    await button(/^Open a pod/).click();
     await expect(people).toHaveCount(i + 2, { timeout: 8500 });
     await expect(page.getByRole('status')).toContainText('Pod opened');
     await shot('06-paid-' + String(i));

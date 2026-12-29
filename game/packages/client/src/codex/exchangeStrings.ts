@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-113 | docs/MANUAL_PLAN.md §10.178 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
@@ -16,6 +17,9 @@
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.5, §6, §11, §18 | docs/MANUAL_PLAN.md §1–§6 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7/§9 */
 /** Standalone namespace for the Market chapter. Balance values come from the simulation. */
+/** One side of the recruitment example: its price, its good, the good after « of ». */
+export interface PodSide { price: string; name: string; of: string }
+
 export const exchangeEn = {
   title: 'Market & claims',
   announcements: {
@@ -53,7 +57,22 @@ export const exchangeEn = {
   vehicles: 'A purchased vessel stays in storage. Assign a full crew before launching abroad. In Berth, choose Port services to buy provisions, air or fuel for that ship. Another ship of yours here can pay. Embark purchased ground units at the local garrison. Characters join your roster. Sale history keeps the receipt.',
   history: 'Sale history lists your own sales, your purchases and the sales you bid on. Open sales come first, then the latest closed ones.',
   census: 'Census publishes global totals, including pools and outstanding escrow. It does not say who holds what.',
-  recruit: 'Recruitment prices a pod against the census totals. Choose what to pay and which colony pays it. The price moves with the census and with every pod paid. The key shows the price you have read: if it has risen when your order arrives, nothing is paid and the key shows the new price. If it has fallen, you pay the lower one. Newly recruited characters remain bound to your account for a time.',
+  recruit: {
+    what: 'A pod brings one new character to your account. Each has one of the six specialities below, all with the same chance, and a rarity drawn by chance.',
+    chances: (list: string) => `Chances by rarity: ${list}.`,
+    bound: (days: number) => `A new recruit stays bound to your account for ${days} real days.`,
+    tiles: 'On the screen, each tile is one good: its price for one pod, and a gauge of what the chosen world holds against that price. The goods this world can pay come first; the one that takes the smallest share of its store leads. A dimmed tile says how much is missing. Goods this world does not hold are folded under “Not in store”.',
+    why: 'The more of a good the galaxy holds, the more of it a pod costs. Pay with what is rare.',
+    example: (dear: PodSide, cheap: PodSide) => `Right now a pod costs ${dear.price} ${dear.of} but only ${cheap.price} ${cheap.of}: the galaxy holds more ${dear.name} than ${cheap.name}.`,
+    same: (one: PodSide) => `Right now a pod costs ${one.price} ${one.of}, as much as in any other basic material.`,
+    counts: 'Prices are set when the galaxy is counted and stay fixed until the next count. A pod you open does not move them. The screen shows the time left, then reads the new prices by itself. An arrow marks a price that changed.',
+    grace: (minutes: number) => `A price seen just before a count still holds for ${minutes} real ${minutes > 1 ? 'minutes' : 'minute'}. After that, if the price has risen, nothing is paid and the new price shows. If it has fallen, you pay the lower one.`,
+    cap: (pods: number) => `You can open ${pods} pods per real day. Each opening frees its place one real day later.`,
+    closed: 'When a pod cannot be opened, the key says why.',
+    short: 'Too little of the good: the key shows the amount missing. Choose another good, bring some to this world, or pick another world.',
+    spent: 'All pods of the day used: wait for the time shown on the key.',
+    young: (days: number) => `New account: the first pod opens after ${days} days in game. The key shows the time left.`,
+  },
   specialities: {
     look: 'Every character is she, he or androgynous, and has a face. Both are drawn at recruitment and last for life, even after a sale. They change neither abilities nor price.',
     lead: 'Each card states what the speciality does and the figure drawn for this person. The figure drawn never changes. Two characters of one speciality and one rarity can be far apart, so compare the cards before you assign anyone.',
@@ -102,9 +121,6 @@ export const exchangeEn = {
     duration: 'Sealed sale lengths',
     bump: 'Increase over the runner-up’s maximum',
     relist: 'Delay before relisting a closed lot',
-    pod: 'Minimum account age for recruitment',
-    opens: 'Pods per day',
-    lock: 'New recruit binding',
     trim: 'Supply trim at each end before the weighted mean',
     base: 'Pod base and price floor',
     exponent: 'Supply ratio exponent',

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @verifies docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/MANUAL_PLAN.md §10.176 */
@@ -34,6 +35,8 @@ import { RecipePicker } from '../components/RecipePicker';
 import { MarketScreen } from '../screens/MarketScreen';
 import { PANEL_TOPICS } from '../exchange/ExchangeDeck';
 import { mountScreen, type LiveScreen, type Service } from '../testkit/liveScreen';
+import { podList } from '../testkit/pods';
+import { world } from '../stockUses/world.fixture';
 import { CODEX_FACTS } from './facts';
 import { HELP_TOPICS, HelpContext, HelpMark, type CodexTarget, type HelpTopic } from './help';
 import { BookLanguage, bookFor } from './language';
@@ -291,8 +294,8 @@ describe('the station names the tab in use', () => {
     if (r.path.startsWith('/exchange')) return { body: board };
     if (r.path.includes('npcs')) return { body: { npcs: [] } };
     if (r.path.includes('census')) return { body: { perDay: 4, census: { takenAt: '2026-01-01T00:00:00Z', totals: {} } } };
-    if (/price/.test(r.path))
-      return { body: { prices: { ore: 12 }, eligibility: { eligible: true, minAccountAgeDays: 0, eligibleAt: '2026-01-01T00:00:00Z' } } };
+    if (/price/.test(r.path)) return { body: podList() };
+    if (r.path === '/planets/home') return { body: world({ planet: { id: 'home', serverNowMs: Date.now() } }) };
     return undefined;
   };
 

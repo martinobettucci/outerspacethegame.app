@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-113 | @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_GUIDE.md §11.4 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §10.104
  * @verifies docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §10.104 */
 /**
  * What the player reads for three corrections, through the real screens, in
  * both languages and at three sizes:
- * - a pod whose price rose is refused with the new price, and the key follows;
- *   a price that fell is the one paid;
+ * - the key of a pod follows the price of the last count without a reload, and
+ *   a pod is never paid more than the price shown;
  * - a refused relisting names its date as a sentence, not as a raw instant;
  * - a combat unit bears one English name on the technology map.
  * The fixture (materials, research, two buildings, an older account) uses the
@@ -13,6 +14,7 @@
 import { RESOURCES, TECH_NODES } from '@atg/shared';
 import { devices, expect, test, type Page } from '@playwright/test';
 import { speak, type Lang } from './frenchTour';
+import { payWith } from '../proof/podBoard';
 import { pickEmailByDna, registerSovereign, shot } from './lib.js';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
@@ -24,18 +26,16 @@ const views = {
 
 const words = {
   en: {
-    market: 'Market', census: 'Census', recruit: 'Recruitment', pay: /^Pay with/, open: /^Open pod/,
-    opened: 'Pod opened — a recruit steps out.', rose: /The pod price rose to ([\d,.]+) T of carbon/,
-    refused: 'Recruitment refused', auctions: 'Auctions', sell: /^Sell an asset/, list: 'List an asset',
+    market: 'Market', census: 'Census', recruit: 'Recruitment', pay: 'Pay with',
+    opened: 'Pod opened — a recruit steps out.', auctions: 'Auctions', sell: /^Sell an asset/, list: 'List an asset',
     asking: 'Asking price (T)', review: 'Review listing', create: 'Create listing',
     listed: 'Listing published.', withdraw: 'Withdraw listing', reopens: 'Relisting opens at ',
     warehouse: /^Warehouse/, close: 'Close',
     unit: /Light turret/i, oldUnit: /Turret light/i, article: /Hull patch kit/i,
   },
   fr: {
-    market: 'Marché', census: 'Recensement', recruit: 'Recrutement', pay: /^Payer en/, open: /^Ouvrir la capsule/,
-    opened: 'La capsule s’ouvre. Une recrue en sort.', rose: /Le prix de la capsule est monté à ([\d\s,.]+) T de carbone/,
-    refused: 'Recrutement refusé', auctions: 'Enchères', sell: /^Mettre en vente/, list: 'Proposer à la vente',
+    market: 'Marché', census: 'Recensement', recruit: 'Recrutement', pay: 'Payer en',
+    opened: 'La capsule s’ouvre. Une recrue en sort.', auctions: 'Enchères', sell: /^Mettre en vente/, list: 'Proposer à la vente',
     asking: 'Prix demandé (T)', review: 'Vérifier l’annonce', create: 'Publier l’annonce',
     listed: 'Annonce publiée.', withdraw: 'Retirer l’annonce', reopens: 'Remise en vente possible à partir du ',
     warehouse: /^Entrepôt/, close: 'Fermer',
@@ -49,7 +49,7 @@ const amount = (text: string, lang: Lang) =>
 /** The price the key shows, as a number. */
 async function keyPrice(page: Page, lang: Lang) {
   const text = await page.locator('.recruit-open').innerText();
-  return amount(/—\s*([\d\s,.]+?)\s*T/i.exec(text)![1]!, lang);
+  return amount(/·\s*([\d\s,.]+?)\s*T/i.exec(text)![1]!, lang);
 }
 
 async function post(page: Page, path: string, data: object) {
@@ -90,12 +90,12 @@ async function recruitment(page: Page, lang: Lang) {
   await rail(page).getByRole('button', { name: t.market, exact: true }).click();
   await page.getByRole('button', { name: t.census, exact: true }).click();
   await page.getByRole('button', { name: t.recruit, exact: true }).click();
-  await expect(page.getByLabel(t.pay)).toBeVisible();
-  await page.getByLabel(t.pay).selectOption('carbon');
+  await expect(page.getByRole('radiogroup', { name: t.pay })).toBeVisible();
+  await payWith(page, 'carbon');
 }
 
-/** The screen keeps the price it read while the universe's stock moves. A pod
- * price follows the stock of the paying resource against all the others. */
+/** The universe's stock moves between two counts. A pod price follows the stock
+ * of the paying resource against all the others. */
 async function move(page: Page, planetId: string, resources: readonly string[], grants: number) {
   for (const resource of resources) {
     for (let i = 0; i < grants; i++) await post(page, '/test/grant', { planetId, resource, tons: 100_000 });
@@ -110,28 +110,26 @@ async function podPrice(page: Page, planetId: string, lang: Lang, frame: string)
   await shot(page, `${frame}-1-price-read`);
 
   await move(page, planetId, ['carbon'], lang === 'en' ? 1 : 3);
-  expect(await keyPrice(page, lang)).toBe(read);
-  await page.locator('.recruit-open').click();
-  const status = page.getByRole('status').filter({ hasText: t.refused });
-  await expect(status).toContainText(t.rose);
-  const named = amount(t.rose.exec(await status.innerText())![1]!, lang);
-  expect(named).toBeGreaterThan(read);
-  await expect.poll(() => keyPrice(page, lang)).toBe(named);
-  await expect(page.locator('.pod-reveal')).toHaveCount(0);
+  // The screen reads the new price at the count, without a reload.
+  await expect.poll(() => keyPrice(page, lang), { timeout: 30_000 }).toBeGreaterThan(read);
   await shot(page, `${frame}-2-price-rose`);
-
-  await page.locator('.recruit-open').click();
-  await expect(page.getByRole('status').filter({ hasText: t.opened })).toBeVisible();
-  await expect(page.locator('.pod-reveal')).toBeVisible();
-
-  // The price falls: the key keeps the higher one, the lower one is paid.
-  await recruitment(page, lang);
-  const shown = await keyPrice(page, lang);
-  await move(page, planetId, Object.keys(RESOURCES).filter((r) => r !== 'carbon'), lang === 'en' ? 2 : 6);
-  await page.locator('.recruit-open').click();
-  await expect(page.getByRole('status').filter({ hasText: t.opened })).toBeVisible();
   const paid = page.locator('.pod-reveal__binding');
-  await expect.poll(async () => amount(/^\s*([\d\s,.]+?)\s*T/.exec(await paid.innerText())![1]!, lang)).toBeLessThan(shown);
+  const cost = async () => amount(/^\s*(?:Paid|Payé)\s+([\d\s,.]+?)\s*T/.exec(await paid.innerText())![1]!, lang);
+
+  const high = await keyPrice(page, lang);
+  await page.locator('.recruit-open').click();
+  await expect(page.getByRole('status').filter({ hasText: t.opened })).toBeVisible();
+  expect(await cost()).toBeLessThanOrEqual(high);
+
+  // The price falls: the key follows it, and no more than it shows is paid.
+  await recruitment(page, lang);
+  const before = await keyPrice(page, lang);
+  await move(page, planetId, Object.keys(RESOURCES).filter((r) => r !== 'carbon'), lang === 'en' ? 2 : 6);
+  await expect.poll(() => keyPrice(page, lang), { timeout: 30_000 }).toBeLessThan(before);
+  const shown = await keyPrice(page, lang);
+  await page.locator('.recruit-open').click();
+  await expect(page.getByRole('status').filter({ hasText: t.opened })).toBeVisible();
+  await expect.poll(cost).toBeLessThanOrEqual(shown);
   await paid.scrollIntoViewIfNeeded();
   await shot(page, `${frame}-3-lower-price-paid`);
 }

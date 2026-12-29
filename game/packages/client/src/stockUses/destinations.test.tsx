@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @verifies docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** Each place of a use, on the real screen: the keyboard arrives on its order key. */
@@ -22,6 +23,7 @@ import { readWorksite } from '../scenes/three/worksite/site';
 import { mountScreen, type LiveScreen, type Request } from '../testkit/liveScreen';
 import { hull, pilot, sun } from '../testkit/fixtures';
 import { statsWorld } from '../testkit/statsWorld';
+import { podList } from '../testkit/pods';
 import type { View } from '../state';
 import { arriveAt } from './arrive';
 import { building, unlocked, world } from './world.fixture';
@@ -206,12 +208,12 @@ describe('the craft on the chart', () => {
 describe('the market', () => {
   it('the recruit pod, paid with the good asked for', async () => {
     bridge.view = { kind: 'market', tab: 'recruit', bodyId: 'w', pay: 'water' as ResourceId };
-    screen = await mountScreen(<MarketScreen />, (r) => r.path.includes('npcs/pods') || /price/.test(r.path)
-      ? { body: { prices: { water: 3, ore: 5 }, eligibility: { eligible: true, minAccountAgeDays: 0,
-        eligibleAt: '2026-01-01T00:00:00Z' } } }
-      : r.path.includes('npcs') ? { body: { npcs: [] } } : undefined);
+    screen = await mountScreen(<MarketScreen />, (r) => r.path === '/pods/prices'
+      ? { body: podList({ prices: { water: 3, ore: 5 } }) }
+      : r.path === '/npcs' ? { body: { npcs: [] } }
+      : r.path === '/planets/w' ? { body: world() } : undefined);
     const key = await onKey('recruit');
-    expect(key.textContent).toContain('3');
+    expect(key.textContent).toBe('Open a pod · 3 T of water');
   });
 });
 

@@ -1525,3 +1525,8 @@ with one example worked from the prices served now; that prices change at each
 count and stay fixed between two; how many pods a day; why a key may be closed
 (store, pods of the day, young account) and what to do in each case. The formula
 comes last, for the curious.
+
+The example compares the dearest and the cheapest basic material, so it names no
+good the player has not met; when the prices cannot be read, the rule stands
+without a figure. The formula and its three settings close the passage, folded,
+and the exact table of the chapter repeats none of them.

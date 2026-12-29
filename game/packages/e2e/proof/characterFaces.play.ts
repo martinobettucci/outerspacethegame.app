@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-113 | @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 | docs/BROADCAST.md §7.1 */
 /** @spec docs/BACKLOG.md#O6-83 */
 /** @verifies docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 | docs/BROADCAST.md §7.1 */
@@ -7,6 +8,7 @@
  * and in office, in both languages, then sees the appointment on the Relay.
  * The gender is read from the page's own reply, the words from the screen. */
 import { expect, test, type Locator } from '@playwright/test';
+import { payWith } from './podBoard';
 import { characterTerm, type Gender } from '@atg/shared';
 import { openTab } from './shipTabs';
 import { LANGUAGES, VIEWS, type Lang } from './views';
@@ -92,14 +94,10 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
     const cards = page.locator('.roster-card');
     await expect(cards.first()).toBeVisible({ timeout: 30_000 });
     const before = await cards.count();
-    const pays = page.getByLabel(/^Pay with/);
-    const names = await pays.locator('option').allInnerTexts();
-    await pays.press('Home');
     // The three views may share one base. Draxath holds uranium for three pods
     // in a row; its lithium pays for two only.
-    for (let i = 0; i < names.findIndex((n) => /^uranium/i.test(n)); i++) await pays.press('ArrowDown');
-    await pays.press('Enter');
-    await reach(button(/^Open pod/));
+    await payWith(page, 'uranium', press);
+    await reach(button(/^Open a pod/));
     await expect(cards).toHaveCount(before + 1, { timeout: 25_000 });
     await expect.poll(() => people.length).toBe(before + 1);
     const recruit = people.at(-1)!;
