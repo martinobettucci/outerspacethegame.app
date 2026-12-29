@@ -208,6 +208,8 @@ describe.each([1, 3600])('crews on retools at ×%i', timeScale => {
 
   it('changes at once under industrialists alone, with no crew and no works', async () => {
     await pool.query("UPDATE players SET politics='industrialist' WHERE id=$1", [owner]);
+    // The commander docked here is the whole government.
+    await site.ship(owner, 'Flag', { category: 'personal', dock: world });
     expect(await retool(mine, 'extract:silicon', 20)).toEqual({ instant: true, completesAt: null });
     expect(await works(mine)).toBeUndefined();
     expect(await onWorks(site.now)).toBe(0);
@@ -257,6 +259,8 @@ describe.each([1, 3600])('crews on retools at ×%i', timeScale => {
     const row = async () => (await c.query('SELECT * FROM works WHERE id=$1', [before.id])).rows[0];
     try {
       await c.query('BEGIN');
+      // The worlds of the other cases keep their crews: call them back here.
+      await c.query('UPDATE works SET workers=0,requested_workers=0 WHERE host_id<>$1 AND requested_workers>0', [mine]);
       await c.query(await sql('return/170_retool_crew.sql'));
       await c.query('SAVEPOINT former');
       await expect(c.query('UPDATE works SET workers=1,requested_workers=1 WHERE id=$1', [before.id]))
