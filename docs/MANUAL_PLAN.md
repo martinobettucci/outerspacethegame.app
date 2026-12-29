@@ -1515,3 +1515,13 @@ groups under the names on the screen, what an amber figure means, that only
 what this world can order now is listed, that a press goes to the place and
 orders nothing, and that Escape returns to the bench. Name no good, building or
 order that the captain has not met. No figure: the window gives the amounts.
+
+## 10.178 — What a recruitment pod costs (O1.113)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.200. In the recruitment passage, both languages,
+in this order: what a pod is and what may come out (chances from the rules); how
+to read a tile of the board; why a common good costs more and a rare one less,
+with one example worked from the prices served now; that prices change at each
+count and stay fixed between two; how many pods a day; why a key may be closed
+(store, pods of the day, young account) and what to do in each case. The formula
+comes last, for the curious.
