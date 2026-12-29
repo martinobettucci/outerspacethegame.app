@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §§14.187, 14.196 | docs/DESIGN_SYSTEM_APP.md §§14.187, 14.201 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import type { Chorus } from './chorus';
 import { Kit } from './kit';
@@ -36,7 +36,7 @@ export function ladle(m: Matter, root: T.Group, heard: Chorus, post: Post): Tool
       const h = low.clone().addScaledVector(way, 0.4);
       return {
         left: { at: [0.27, top + 0.055, 0.27], fingers: [-0.1, -0.1, 1], palm: [0, -1, 0] },
-        right: { at: [h.x - 0.05, h.y - 0.02, h.z - 0.075], fingers: [0.25, 0.1, 1], palm: [1, 0.25, -0.2] },
+        right: { at: [h.x - 0.053, h.y - 0.02, h.z - 0.077], fingers: [0.25, 0.1, 1], palm: [1, 0.25, -0.2] },
         hold: since > 0.3 && since < rest - 0.8 ? 1 : 0,
       };
     },

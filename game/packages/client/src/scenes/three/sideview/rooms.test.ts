@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ASSET_PIPELINE.md §10.15 */
@@ -13,7 +14,7 @@ import type { ShipView } from '../../../api';
 import { roomPlan, type RoomKey, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 import { budget, rooms } from './rooms';
-import { sampleHomes, sampleRoom, sampleWater } from './sampleRoom';
+import { sampleFarm, sampleHomes, sampleRoom, sampleWater } from './sampleRoom';
 
 const asked = new Set<string>();
 vi.mock('../decodedPicture', () => ({
@@ -36,6 +37,8 @@ function full(key: RoomKey, level: number) {
   if (key === 'residential') return sampleHomes(level, 'evening', { births: 9, patch: { condition: { hp: 50, maxHp: 100 } } });
   // Heavy water has one more machine, and a leak its barrier.
   if (key === 'waterworks') return sampleWater(level, 1, { recipe: 'heavy_water', patch: { condition: { hp: 50, maxHp: 100 } } });
+  // Three foods at once, each with its machine, and a leak its barrier.
+  if (key === 'farm') return sampleFarm(level, 1, { foods: ['food_1', 'food_2', 'food_3'].slice(0, level) as ('food_1' | 'food_2' | 'food_3')[], patch: { condition: { hp: 50, maxHp: 100 } } });
   const hull = (id: string, hullSize: HullSize, i: number) => ({ id, name: id, hullCategory: (['cargo', 'civil', 'combat'] as const)[i % 3], hullSize, upgrades: { engine: 2 }, accessories: [], engineType: 'cold', probeLevel: 0, status: 'docked' }) as unknown as ShipView;
   const building = { id: 'a', key, level, status: 'active', upgradeTo: null, workforce: 100, workforceOptimal: 100 } as RoomState['building'];
   const capacity = { s: WAREHOUSE_L1_CAPACITY.s * level, m: WAREHOUSE_L1_CAPACITY.m * level, l: WAREHOUSE_L1_CAPACITY.l * level };

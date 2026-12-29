@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
-import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, FEED_DAYS, residentNeeds, WAREHOUSE_L1_CAPACITY, type FreightVehicle, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
-import type { ShipView } from '../../../api';
+import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, FEED_DAYS, residentNeeds, WAREHOUSE_L1_CAPACITY, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
+import type { FarmLineReading, ShipView } from '../../../api';
 import type { DayPart } from '../../../interior/homes';
 import { roomPlan, type RoomKey, type RoomPlan, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
@@ -32,6 +33,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
     return roomPlan({ building, planet, craft: null, gear: null, vehicles: null });
   }
   if (key === 'waterworks') return sampleWater(level, fill, { id, active, workforce });
+  if (key === 'farm') return sampleFarm(level, fill, { id, active, workforce });
   if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
   const vehicles: FreightVehicle[] = [], stored: ShipView[] = [];
   for (const s of ['s', 'm', 'l'] as const) for (let i = 0; i < n(s); i++) {
@@ -69,6 +71,28 @@ export function sampleWater(level: number, pace: number, { id = 'a', active = tr
     recipe, limiting: pace ? 'ok' : 'paused', runPct: pace ? 100 : 0, ...patch,
   } as RoomState['building'];
   const held = { hydrogen: 60 * level, oxygen: 20 * level, water: 40 * level, deuterium: 15 * level, heavy_water: 200, ...stock };
+  const workers = (actives: number) => ({ children: 0, actives, seniors: 0 });
+  return roomPlan({
+    building, craft: null, gear: null, vehicles: null, load: pace,
+    planet: {
+      buildings: [building], stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 700, storagePooledT: 0,
+      peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,
+    } as unknown as RoomState['planet'],
+  });
+}
+
+const FOODS_IN_ORDER = ['food_1', 'food_2', 'food_3'] as const satisfies readonly FoodId[];
+/** A farm at a pace, its stores half full. `foods` are its lines, `lines` what the server says of one of them. */
+export function sampleFarm(level: number, pace: number, { id = 'a', active = true, workforce = 100, foods = FOODS_IN_ORDER.slice(0, level), lines = {}, stock = {}, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; foods?: readonly FoodId[]; lines?: Partial<Record<FoodId, Partial<FarmLineReading>>>; stock?: Partial<Record<ResourceId, number>>; patch?: object; planet?: object;
+} = {}): RoomPlan {
+  const rate = (10 * 2 ** (level - 1) * pace) / foods.length;
+  const building = {
+    id, key: 'farm', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: active ? workforce : 0, workforceOptimal: 100,
+    recipe: foods[0], limiting: pace ? 'ok' : 'paused', runPct: pace ? 100 : 0,
+    lines: foods.map((recipe) => ({ recipe, on: true, startedAt: null, readyAt: null, effBatchesPerDay: rate, limiting: pace ? 'ok' : 'paused', ...lines[recipe] })), ...patch,
+  } as RoomState['building'];
+  const held = { carbon: 30 * level, water: 40 * level, phosphor: 20 * level, sulfur: 25 * level, silicon: 15 * level, food_1: 200, food_2: 120, food_3: 60, ...stock };
   const workers = (actives: number) => ({ children: 0, actives, seniors: 0 });
   return roomPlan({
     building, craft: null, gear: null, vehicles: null, load: pace,

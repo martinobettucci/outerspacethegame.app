@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 import * as T from 'three';
@@ -42,12 +43,13 @@ export function scaffold(k: Kit, x: number, z: number, wide: number, deep: numbe
     for (const s of [-1, 1]) lamp(k, hue.warm, power, [x + s * wide * 0.36, top - 0.12, z + deep / 2 + 0.06], [0.34, 0.2, 0.06]);
   });
 }
-export function floodlight(k: Kit, x: number, z: number, power: number) {
+/** `stuff`: a site inside a hall that stands keeps its light, as a beacon does. */
+export function floodlight(k: Kit, x: number, z: number, power: number, stuff: 'lamp' | 'beacon' = 'lamp') {
   k.part('floodlight', () => {
     for (let i = 0; i < 3; i++) { const a = 0.5 + (i * Math.PI * 2) / 3; k.rod('steel', 0x7e8788, [x + Math.cos(a) * 0.42, 0.02, z + Math.sin(a) * 0.42], [x, 0.75, z], 0.02, 0.02, 6); }
     k.rod('steel', 0x7e8788, [x, 0.75, z], [x, 2.15, z], 0.025, 0.025, 8);
     k.box('paint', hue.hazard, [x, 2.3, z], [0.62, 0.34, 0.14]);
-    lamp(k, hue.white, power, [x, 2.3, z + 0.08], [0.54, 0.26, 0.02]);
+    lamp(k, hue.white, power, [x, 2.3, z + 0.08], [0.54, 0.26, 0.02], stuff);
   });
 }
 /** A length of the return pipe, out of its place. */
@@ -94,8 +96,8 @@ export function siteProps(k: Kit, facts: WaterFacts, level: number, lit: boolean
 }
 
 /** The lamp under which the crew waits while the line stands: a post beside the pump desk, an arm over the way. */
-export function serviceLamp(k: Kit) {
-  const { post: { x, z }, lamp: at } = SERVICE, top = at.y + 0.42;
+export function serviceLamp(k: Kit, place: { post: { x: number; z: number }; lamp: { x: number; y: number; z: number } } = SERVICE) {
+  const { post: { x, z }, lamp: at } = place, top = at.y + 0.42;
   k.part('service lamp', () => {
     k.box('steel', hue.dark, [x, 0.04, z], [0.38, 0.08, 0.38]);
     k.rod('paint', tone.iron, [x, 0.08, z], [x, top, z], 0.07, 0.05, 16);
@@ -110,19 +112,24 @@ export function serviceLamp(k: Kit) {
 
 /** The states of a line that has its crew: it is the same hall, with other lamps. From the top of the column down. */
 export const lineStates = ['missing', 'full', 'paused', 'running'] as const satisfies readonly WaterState[];
-const BURN = [0xff2f20, 0xffa21c, 0x49a8ff, 0x5cf1a0] as const;
+export const BURN = [0xff2f20, 0xffa21c, 0x49a8ff, 0x5cf1a0] as const;
+/** A lit lens, out until a reading shows it. */
+export function lens(m: Matter, root: T.Group, name: string, draw: (k: Kit) => void) { const k = new Kit(); k.part('burning lens', () => draw(k)); const o = m.mesh(k, name); o.visible = false; root.add(o); return o; }
+export const glow = (c: number) => new T.Color(c).multiplyScalar(8);
+/** One lens of the column of a desk, the first state on top. */
+export function stackLens(k: Kit, i: number, desk: { x: number; z: number } = DESK) {
+  const x = desk.x + STACK.x, z = desk.z + STACK.z, y = STACK.y + (3 - i) * STACK.step;
+  // The one that names the cause burns on when the hall goes dark.
+  k.rod('beacon', glow(BURN[i]!), [x, y + 0.02, z], [x, y + STACK.step - 0.02, z], 0.07, 0.07, 16);
+}
 /** The lenses that burn in each state. A change only shows some of them and hides others. */
 export function lineLamps(m: Matter, root: T.Group, level: number) {
-  const lens = (name: string, draw: (k: Kit) => void) => { const k = new Kit(); k.part('burning lens', () => draw(k)); const o = m.mesh(k, name); o.visible = false; root.add(o); return o; };
-  const glow = (c: number) => new T.Color(c).multiplyScalar(8);
-  const column = lineStates.map((state, i) => lens('Lamp ' + state, (k) => {
-    const x = DESK.x + STACK.x, z = DESK.z + STACK.z, y = STACK.y + (3 - i) * STACK.step;
-    // The one that names the cause burns on when the hall goes dark.
-    k.rod('beacon', glow(BURN[i]!), [x, y + 0.02, z], [x, y + STACK.step - 0.02, z], 0.07, 0.07, 16);
+  const column = lineStates.map((state, i) => lens(m, root, 'Lamp ' + state, (k) => {
+    stackLens(k, i);
     const { height: h } = TANK;
     if (state === 'full') for (const at of tanksAt(level)) k.rod('lamp', glow(BURN[i]!), [at, h + 0.17, TANK.z], [at, h + 0.41, TANK.z], 0.14, 0.11, 16);
   }));
-  const short = FEEDS.map((f, i) => lens('Lamp feed ' + (i + 1), (k) => {
+  const short = FEEDS.map((f, i) => lens(m, root, 'Lamp feed ' + (i + 1), (k) => {
     const x = f.x + FEED.width * 0.31, y = FEED.height * 0.79, z = f.z + FEED.width * 0.44;
     k.rod('lamp', glow(0xff2f20), [x, y, z + 0.065], [x, y, z + 0.13], 0.14, 0.12, 18);
   }));

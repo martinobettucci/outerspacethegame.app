@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -105,14 +106,19 @@ export interface StageEvents {
 
 /** Only facts that change a model. The sight glasses and scale update in place. */
 export const contentSignature = (plan: RoomPlan) =>
-  JSON.stringify([plan.id, plan.key, plan.level, plan.active, plan.crew, plan.folk, plan.climate, plan.objects, plan.water, plan.homes], (key, value) =>
+  JSON.stringify([plan.id, plan.key, plan.level, plan.active, plan.crew, plan.folk, plan.climate, plan.objects, plan.water, plan.homes,
+    // A farm that has its crew keeps its hall, whatever stops it. Its lines say which of them is being changed.
+    plan.farm && plan.active ? { ...plan.farm, state: 'running' } : plan.farm], (key, value) =>
     key === 'action'
     // Homes: the stores, the light and the counts of the signs move in place.
-    || (plan.homes && ['amount', 'count', 'food', 'water', 'short'].includes(key)) || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short'].includes(key)) ? undefined
+    || (plan.homes && ['amount', 'count', 'food', 'water', 'short'].includes(key)) || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short'].includes(key))
+    || (plan.farm && ['amount', 'share', 'pace', 'short'].includes(key)) ? undefined
     // Lamps are lit at dusk, once.
     : plan.homes && key === 'daylight' ? (value as number) < DARK
     // A line that stops keeps its hall: only its lamps change.
     : plan.water && key === 'state' && ['paused', 'missing', 'full'].includes(value as string) ? 'running'
+    // So does a farm, and each of its lines. Another food or a refit needs another machine.
+    : plan.farm && key === 'state' && ['paused', 'missing', 'full', 'slowed', 'stopped', 'idle'].includes(value as string) ? 'running'
     : key === 'ship' && value ? [value.id, hullSignature(value)] : value,
   );
 

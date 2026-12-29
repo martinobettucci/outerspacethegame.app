@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { useEffect, useMemo, useState } from 'react';
@@ -77,11 +78,14 @@ const places: Record<Exclude<Desk, 'store'>, string> = {
   level: '[data-room-desk=level]:enabled',
   recipe: '[data-room-desk=recipe]',
   pace: '[data-room-desk=pace]',
+  control: '[data-room-desk=pace]',
+  line: '[data-use-target^="line:"]',
+  add: '[data-use-target="line-add"]',
 };
 /** Unfolds the block that holds these controls, brings it under the eyes and
- * gives the keyboard to its first control. */
-export function showDesk(panel: HTMLElement | null, desk: Exclude<Desk, 'store'>) {
-  const section = panel?.querySelector<HTMLElement>(places[desk]);
+ * gives the keyboard to its first control. `item` tells one line of a farm from the others. */
+export function showDesk(panel: HTMLElement | null, desk: Exclude<Desk, 'store'>, item?: string) {
+  const section = panel?.querySelector<HTMLElement>(desk === 'line' && item ? `[data-use-target="line:${item}"]` : places[desk]);
   if (!section) return false;
   unfold(section);
   section.scrollIntoView({ block: 'start', behavior: 'instant' });

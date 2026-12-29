@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/MANUAL_PLAN.md §10.179 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -13,7 +14,7 @@ const en = {
   excess: (mass: string) => `${mass} over capacity`,
   openingStock: 'Opening stock inspection…',
   leave: 'Back to the colony',
-  inside: { spaceport: 'Inside the spaceport', warehouse: 'Inside the warehouse', depot: 'Inside the depot', waterworks: 'Inside the water plant', residential: 'Inside the homes' } as Record<RoomKey, string>,
+  inside: { spaceport: 'Inside the spaceport', warehouse: 'Inside the warehouse', depot: 'Inside the depot', waterworks: 'Inside the water plant', residential: 'Inside the homes', farm: 'Inside the farm' } as Record<RoomKey, string>,
   fold: 'Fold the panel',
   unfold: 'Show the panel',
   objects: 'Objects in this room',
@@ -44,6 +45,9 @@ const en = {
     level: 'Level plate · view upgrade',
     recipe: 'Valve board · recipe',
     pace: 'Pump desk · production rate',
+    control: 'Control desk · production rate',
+    line: 'Line of a food',
+    add: 'Add a food',
   } as Record<Desk, string>,
   bank: (size: string, stored: number, capacity: number) => `Size ${size} bays: ${stored} stored, ${capacity} places`,
   itemBank: (stored: number, capacity: number) => `Articles: ${stored} stored, ${capacity} places`,
@@ -83,6 +87,15 @@ const en = {
   homesRepair: 'The building is under repair. Its residents stay.',
   homesDamaged: 'The building is damaged. The cracked panel is behind the barrier.',
   homesUnserved: 'No one is on duty. The residents manage alone.',
+  freeLine: 'Free place · add a food',
+  farmLine: (lines: number, share: string) => `${lines} ${lines === 1 ? 'line' : 'lines'} at work · ${share} of full pace`,
+  farmWorks: 'Nothing is made until the works are done.',
+  farmRefit: 'Nothing is made until the line is changed.',
+  farmRepair: 'Nothing is made until the repair is done.',
+  farmDamaged: 'A water pipe is split, behind the barrier.',
+  farmPaused: 'You have stopped production here.',
+  farmFull: 'The colony storage has no room for more food.',
+  farmMissing: (goods: string) => `Nothing can be made here without: ${goods}.`,
 };
 const fr: typeof en = {
   enter: 'Entrer',
@@ -92,7 +105,7 @@ const fr: typeof en = {
   excess: (mass) => `${mass} en excédent`,
   openingStock: 'Ouverture de l’inspection des stocks…',
   leave: 'Retour à la colonie',
-  inside: { spaceport: 'Dans le spatioport', warehouse: 'Dans l’entrepôt', depot: 'Dans le dépôt', waterworks: 'Dans la station d’eau', residential: 'Dans les habitations' },
+  inside: { spaceport: 'Dans le spatioport', warehouse: 'Dans l’entrepôt', depot: 'Dans le dépôt', waterworks: 'Dans la station d’eau', residential: 'Dans les habitations', farm: 'Dans la ferme' },
   fold: 'Replier le panneau',
   unfold: 'Afficher le panneau',
   objects: 'Objets de la pièce',
@@ -123,6 +136,9 @@ const fr: typeof en = {
     level: 'Plaque de niveau · voir l’amélioration',
     recipe: 'Tableau de vannes · recette',
     pace: 'Pupitre des pompes · rythme de production',
+    control: 'Pupitre de commande · rythme de production',
+    line: 'Ligne d’une nourriture',
+    add: 'Ajouter une nourriture',
   },
   bank: (size, stored, capacity) => `Baies de taille ${size} : ${stored} en réserve, ${capacity} places`,
   itemBank: (stored, capacity) => `Articles : ${stored} en réserve, ${capacity} places`,
@@ -162,5 +178,14 @@ const fr: typeof en = {
   homesRepair: 'Le bâtiment est en réparation. Ses habitants restent.',
   homesDamaged: 'Le bâtiment est endommagé. Le panneau fendu est derrière la barrière.',
   homesUnserved: 'Personne n’est de service. Les habitants se débrouillent seuls.',
+  freeLine: 'Place libre · ajouter une nourriture',
+  farmLine: (lines, share) => `${lines} ${lines > 1 ? 'lignes' : 'ligne'} en service · ${share} du plein rythme`,
+  farmWorks: 'Rien n’est produit avant la fin des travaux.',
+  farmRefit: 'Rien n’est produit avant la fin du réoutillage.',
+  farmRepair: 'Rien n’est produit avant la fin de la réparation.',
+  farmDamaged: 'Une conduite d’eau est fendue, derrière la barrière.',
+  farmPaused: 'Vous avez arrêté la production ici.',
+  farmFull: 'Le stockage de la colonie n’a plus de place pour la nourriture.',
+  farmMissing: (goods) => `Rien ne peut être produit ici sans : ${goods}.`,
 };
 export const interiorLabels = { en, fr };

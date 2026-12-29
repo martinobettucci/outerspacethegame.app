@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -67,6 +68,15 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['burning lens', 'pump desk', 8, 'a lit lens closes round its lamp'],
   ['burning lens', 'feed lamp *', 14, 'a lit lens closes round its lamp'],
   ['burning lens', 'tank lamp *', 14, 'a lit lens closes round its lamp'],
+  ['burning lens', 'line *', 8, 'a lit lens closes round its lamp'],
+  ['burning lens', 'silo *', 4, 'the red frame lies on the shell round its glass'],
+  ['burning lens', 'tank *', 4, 'the red frame lies on the shell round its glass'],
+  ['burning lens', 'control desk', 8, 'a lit lens closes round its lamp'],
+  ['mixing tanks', 'terraces', 6, 'each branch leaves its riser'],
+  ['*handle', '*sickle blade', 4, 'one tool'],
+  ['*press plate', 'line *', 11, 'the rod of the press slides in its cylinder'],
+  ['*filler', 'line *', 6, 'the nozzle slides in its guide'],
+  ['*dosing arm', '*dosing trolley', 7, 'the arm slides in its trolley'],
   ['*/probe', 'bed water', 60, 'the probe goes down into the water'],
   ['person/hand *', 'Torch', 4, 'the fingers close round the grip'],
   ['person/hand *', 'Small case*', 3, 'the fingers hold the edges of the case'],

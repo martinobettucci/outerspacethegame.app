@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -20,22 +21,24 @@ import {
   type ItemTicket,
   type People,
   type Residents,
+  type FoodId,
   type UnitKey,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
 import { isStanding, portBerths } from '../scenes/berthPlan';
 import type { ColonyCraft } from '../scenes/colonyCraft';
+import { farmFacts, type FarmFacts, type FarmLineState } from './farm';
 import { homesFacts, type HomeFacts, type Vital } from './homes';
 
-const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'] as const;
+const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential', 'farm'] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
-  & Partial<Pick<PlanetBuilding, 'recipe' | 'limiting' | 'runPct'>>;
+  & Partial<Pick<PlanetBuilding, 'recipe' | 'limiting' | 'runPct' | 'lines'>>;
 /** A first construction site has no inside yet. */
 export const hasInterior = (b: Pick<Site, 'key' | 'status' | 'upgradeTo'>) =>
   roomKeys.some((key) => key === b.key) && isStanding(b);
 
-export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' | 'recipe' | 'pace';
+export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' | 'recipe' | 'pace' | 'control' | 'line' | 'add';
 /** What the selection of an object opens. Every one of these already exists. */
 export type Action =
   | { open: 'ship'; ship: ShipView }
@@ -53,7 +56,11 @@ export type Content =
   | { kind: 'item'; family: ItemSlot; itemKey: string; count: number }
   | { kind: 'arrivals'; waiting: string[] }
   /** A place of the homes, with the people of the whole world who live there. */
-  | { kind: 'place'; place: HomePlace; count: number };
+  | { kind: 'place'; place: HomePlace; count: number }
+  /** One food of a farm, under the number of its row in the panel. */
+  | { kind: 'line'; n: number; food: FoodId; state: FarmLineState }
+  /** Room for another food. */
+  | { kind: 'free' };
 export type HomePlace = 'homes' | 'circle' | 'children' | 'seniors';
 export type RoomObject = Content & { id: string; action: Action };
 
@@ -70,7 +77,9 @@ export type RoomNote =
   | { say: 'works' | 'refit' | 'repair' | 'paused' | 'full' | 'damaged' }
   | { say: 'missing'; goods: ResourceId[] }
   | { say: 'short'; goods: Vital[] }
-  | { say: 'homesWorks' | 'homesRepair' | 'homesDamaged' | 'homesUnserved' };
+  | { say: 'homesWorks' | 'homesRepair' | 'homesDamaged' | 'homesUnserved' }
+  | { say: 'farmWorks' | 'farmRefit' | 'farmRepair' | 'farmPaused' | 'farmFull' | 'farmDamaged' }
+  | { say: 'farmMissing'; goods: ResourceId[] };
 
 export type WaterRecipe = 'water' | 'heavy_water';
 export type WaterState = 'works' | 'refit' | 'repair' | 'closed' | 'unstaffed' | 'paused' | 'missing' | 'full' | 'running';
@@ -101,6 +110,7 @@ export interface RoomPlan {
   storage?: { used: number; cap: number; pooled: number; free: number };
   water?: WaterFacts;
   homes?: HomeFacts;
+  farm?: FarmFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }
@@ -144,7 +154,7 @@ function eighths(at: number[]): [number, number, number] {
   return out as [number, number, number];
 }
 
-const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'press', 'shift'], warehouse: ['store', 'shift'], depot: ['scale', 'shift', 'level'], waterworks: ['shift', 'recipe', 'pace', 'level'], residential: ['shift', 'level'] };
+const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'press', 'shift'], warehouse: ['store', 'shift'], depot: ['scale', 'shift', 'level'], waterworks: ['shift', 'recipe', 'pace', 'level'], residential: ['shift', 'level'], farm: ['shift', 'control', 'level'] };
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
   desksOf[key]
@@ -323,9 +333,27 @@ function residential(state: RoomState): Reading {
   return { homes, objects, notes, crew, active: lived, folk };
 }
 
+const farmNotes = { works: 'farmWorks', refit: 'farmRefit', repair: 'farmRepair', closed: 'closed', unstaffed: 'unstaffed', paused: 'farmPaused', full: 'farmFull' } as const;
+/** One line for each food. The page of a line is its row in the panel. */
+function farmhouse(state: RoomState): Reading {
+  const { building: b, planet: w } = state, { open, crew, folk } = onDuty(state), farm = farmFacts(state, open, crew), { lines, places } = farm;
+  const notes: RoomNote[] = [], held = (r: ResourceId) => Math.max(0, w.stock?.[r]?.amount ?? 0);
+  if (farm.state === 'missing') notes.push({ say: 'farmMissing', goods: [...new Set(lines.flatMap((l) => l.feeds.filter((f) => f.short).map((f) => f.resource)))] });
+  else if (farm.state !== 'running') notes.push({ say: farmNotes[farm.state] });
+  if (farm.damaged && farm.state !== 'closed') notes.push({ say: 'farmDamaged' });
+  const objects: RoomObject[] = deskObjects('farm', open).filter((o) => o.id !== 'desk-level' || canRise(state));
+  lines.forEach(({ food, state }, i) => objects.push({ id: 'line-' + food, kind: 'line', n: i + 1, food, state, action: { open: 'desk', desk: 'line', item: food } }));
+  // The key that adds a food is there as long as the panel can use it.
+  if (b.status === 'active' && b.condition?.repairDueAt == null)
+    for (let i = lines.length; i < places; i++) objects.push({ id: 'free-' + (i + 1), kind: 'free', action: { open: 'desk', desk: 'add' } });
+  for (const resource of new Set(lines.flatMap((l) => [...l.feeds.map((f) => f.resource), l.product.resource])))
+    objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: held(resource), action: { open: 'stock', resource } });
+  return { farm, objects, notes, crew, active: open && crew > 0, folk };
+}
+
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes'>>;
-const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential };
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'farm'>>;
+const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential, farm: farmhouse };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,
     key = building.key as RoomKey;

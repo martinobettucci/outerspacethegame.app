@@ -576,6 +576,14 @@ evening, night, morning and the work hours, opens every reading from the house,
 repairs it, sends the crew away, then lets the food run out. The film with its
 sound is in `homes-room/`. Look at the pictures against DESIGN_SYSTEM_APP §14.187.
 
+For the inside of the farm (O1.59), use `proof/farmRoom.sql` and
+`proof/farmRoom.play.ts` with `TIME_SCALE=1` and `ATG_DEV_CLOCK=1`, one title
+per database. Three farms stand on the seeded world: one food, two foods with a
+damaged structure, two foods with a free place. Each title stops and changes a
+line, fits a third food, then turns the shared dial until the sulfur is used up
+and its line stands still. The film with its sound is in `farm-room/`. Look at
+the pictures against the tables of DESIGN_SYSTEM_APP §14.201.
+
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`
 uses a fresh world at normal speed. Run wide, small and phone in both

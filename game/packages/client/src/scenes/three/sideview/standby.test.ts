@@ -1,9 +1,10 @@
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.181 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.181 */
 import { describe, expect, it } from 'vitest';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
-import { sampleRoom, sampleWater } from './sampleRoom';
+import { sampleFarm, sampleRoom, sampleWater } from './sampleRoom';
 import { glide, lightOf, sourcesOf, standsBy } from './standby';
 
 const mood = rooms.waterworks.mood;
@@ -14,6 +15,12 @@ describe('a room that stands by', () => {
   });
   it('keeps its lights as long as something is made, even short of an ingredient', () => {
     for (const patch of [{}, { limiting: 'input:hydrogen' }, { condition: { hp: 5, maxHp: 9 } }]) expect(standsBy(sampleWater(1, 0.02, { patch }))).toBe(false);
+  });
+  it('is a farm that makes nothing, not a farm with one line that lacks something', () => {
+    const dry = { effBatchesPerDay: 0, limiting: 'input:sulfur' };
+    expect(standsBy(sampleFarm(2, 0))).toBe(true);
+    expect(standsBy(sampleFarm(2, 1, { lines: { food_2: dry } }))).toBe(false);
+    for (const options of [{ workforce: 0 }, { active: false }, { patch: { condition: { hp: 5, maxHp: 9, repairDueAt: 1 } } }]) expect(standsBy(sampleFarm(2, 0, options))).toBe(false);
   });
   it('is not a room without hands, under works, in refit or in repair: these stay as they are', () => {
     for (const options of [{ workforce: 0 }, { active: false }, { patch: { status: 'constructing', upgradeTo: 2 } }, { patch: { status: 'retooling' } }, { patch: { condition: { hp: 5, maxHp: 9, repairDueAt: 1 } } }])

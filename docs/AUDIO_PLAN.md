@@ -804,7 +804,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/farm` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -815,6 +815,11 @@ it into what the player hears. All of it is machine sound: it follows the
 | Water plant | The probe enters the water, the arm comes down, seats, draws and lets go | `dip`, `slide`, `coupling`, `draw`, `release` |
 | Homes (§14.187 of DAT) | The ladle turns in the pot, water leaves the can, the fire glows in the circle | `tap`, `irrigation`, `vent` |
 | Homes | A block is set down, two residents talk: a murmur with no words | `room/case`, `room/talk` |
+| Farm (§14.196 of DAT) | The boom rolls and rains, the tanks are stirred, the drum turns, a tray climbs in its tower, the dispatch belt runs | `slide`, `irrigation`, `compressor`, `crusher`, `tray`, `belt` |
+| Farm, staple rations | The press comes down and strikes the slab | `tray`, `room/press` |
+| Farm, preserved food | The ring turns one step, the filler opens | `gate`, `dose` |
+| Farm, cultured meals | The paddles turn, the arm travels and dips | `separator`, `sampler`, `room/dip` |
+| Farm, sickle | The blade goes over the stubble | `machine/rake` |
 | Valve wheel, rake, lance | The wheel turns, the rake is drawn, the jet is open | `machine/wheel`, `machine/rake`, `machine/jet` (§16) |
 | Forklift, cart | They roll. Faster is louder and higher | `room/forklift`, `room/cart` |
 | Forks | They rise or come down with their load, and the pallet meets the floor | `room/forks`, `room/pallet` |
@@ -871,6 +876,12 @@ brings it back, about 12 dB apart, in the port and warehouse.
 It measures both channels on either side of the weighing gantry, checks the
 recordings of the building, hoist, roller bed and scale, and keeps the visit with its stereo sound.
 `waterRoom.play.ts` films each visit of the water plant with its sound, at work, paused, at rest and with nobody. `water.test.ts` ties each of its sounds to the part that moves.
+The farm has one voice for each food on the colony. Inside, the strongest of
+them is the voice of the building. `farmRoom.play.ts` films each visit with its
+sound: one, two and three foods, stopped, being changed and with nobody.
+`farm.test.ts` ties each sound to the part that moves and keeps a line that
+stands silent. Recordings of its own that the farm would gain: a rocking press,
+an oven, a jar filler, a steam vessel, a blade in straw and a long rain on leaves.
 At level three the water visit checks the wheel, rake and jet after panning.
 The depot scene test checks the side and height of each strike at the lock,
 landing, weighing and release.

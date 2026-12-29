@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
@@ -10,6 +11,7 @@ import { ownContacts, stageOf } from './roomCheck';
 import { letGo, type Deed } from './rounds';
 import type { Grip } from './limbs';
 import type { Matter } from './matter';
+import { cutting, sickle, SICKLE } from './farmTools';
 import { grasp, heave, lance, placeOf, rake, RAKE, raking, valveWheel, washing, type Post, type Tool } from './tools';
 
 const REST = 24, DT = 1 / 30;
@@ -25,6 +27,8 @@ describe('the time of a gesture', () => {
       expect(washing(t, REST)).toMatchObject({ on: 0 });
       expect(Math.abs(washing(t, REST).yaw)).toBe(0);
       expect(raking(t, REST).out).toBe(RAKE.near);
+      expect(cutting(t, REST).on).toBe(0);
+      expect(Math.abs(cutting(t, REST).yaw)).toBe(0);
     }
     expect(grasp(REST / 2, REST)).toBe(1);
   });
@@ -105,6 +109,23 @@ describe('both hands stay on the tool', () => {
     tool.move(0, REST);
     expect(wheel.rotation.y).toBeCloseTo(kept, 6);
   });
+  it('on the bar of the sickle, while its blade goes over the stubble in front of the bed', () => {
+    const { m, root, heard } = open(), tool = sickle(m, root, heard, post), bar = root.getObjectByName('Sickle')!, sides = new Set<string>();
+    for (let t = 0; t < REST; t += DT) {
+      const hands = tool.move(t, REST);
+      bar.updateMatrixWorld(true);
+      const back = bar.matrixWorld.clone().invert();
+      for (const grip of [hands.left!, hands.right!]) {
+        const p = inRoom(grip.at).applyMatrix4(back);
+        expect(Math.hypot(p.x, p.y)).toBeLessThan(0.07);
+        expect(p.z).toBeLessThan(0);
+        expect(p.z).toBeGreaterThan(-SICKLE.back);
+      }
+      sides.add(bar.rotation.y.toFixed(2));
+    }
+    expect(sides.size).toBeGreaterThan(15);
+    expect(bar.rotation.y).toBeCloseTo(post.face, 6);
+  });
   it('on the lance, which lets water out only in their hold, and is heard only then', () => {
     const { m, root, heard } = open(), tool = lance(m, root, heard, post);
     for (let t = 0; t < REST; t += DT) {
@@ -120,7 +141,7 @@ describe('both hands stay on the tool', () => {
 describe('the body of whoever works a tool', () => {
   const floor: Post = { x: 0, z: 0, face: 0 };
   // However long the gesture lasts, whole or cut short, the arms go round the body when the hands let go.
-  it.each([['valve', (m, root, heard) => valveWheel(m, root, heard, 'Wheel', floor)], ['rake', (m, root, heard) => rake(m, root, heard, floor)], ['hose', (m, root, heard) => lance(m, root, heard, floor)]] as [Deed, (m: Matter, root: T.Group, heard: Chorus) => Tool][])('%s: never goes through itself', (deed, make) => {
+  it.each([['valve', (m, root, heard) => valveWheel(m, root, heard, 'Wheel', floor)], ['rake', (m, root, heard) => rake(m, root, heard, floor)], ['hose', (m, root, heard) => lance(m, root, heard, floor)], ['sickle', (m, root, heard) => sickle(m, root, heard, floor)]] as [Deed, (m: Matter, root: T.Group, heard: Chorus) => Tool][])('%s: never goes through itself', (deed, make) => {
     const stage = stageOf(sampleWater(1, 1)), tool = make(stage.matter, new T.Group(), new Chorus()), found: string[] = [];
     for (const who of [0, 2, 3]) for (let rest = 5.5; rest < 14; rest += 0.62) {
       const p = stage.wardrobe.person('human', who);

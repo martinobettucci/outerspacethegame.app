@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -8,6 +9,7 @@ import { combatText } from '../combat/copy';
 import { titleTerm } from '../i18n/catalogue';
 import { routeValue } from '../i18n/issuedNames';
 import { formatPeople } from '../i18n/displayUnits';
+import { mealWords } from '../i18n/mealWords';
 import { interiorLabels } from '../i18n/interiorLabels';
 import type { RoomObject, RoomPlan } from './roomPlan';
 
@@ -36,6 +38,12 @@ export function objectName(o: RoomObject, lang: Language): string {
       return `${titleTerm(lang, o.itemKey)} × ${o.count}`;
     case 'place':
       return t.places[o.place](formatPeople(lang, o.count));
+    case 'line': {
+      const words = mealWords[lang].lines, said = { running: words.working, slowed: words.slowed, missing: words.starved, stopped: words.stopped, refit: words.refit, idle: words.idle };
+      return `${words.line(o.n, resourceName(lang, o.food))} · ${said[o.state]}`;
+    }
+    case 'free':
+      return t.freeLine;
     case 'arrivals':
       return t.arrivals(o.waiting.length);
   }
@@ -49,7 +57,8 @@ export function signText(o: RoomObject, lang: Language): string | null {
   // The number of residents of the world is in the heading: these two places keep their icon.
   if (o.kind === 'place') return o.place === 'children' || o.place === 'seniors' ? formatPeople(lang, o.count) : '';
   if (o.kind === 'arrivals') return o.waiting.length ? String(o.waiting.length) : null;
-  return o.kind === 'desk' ? '' : null;
+  if (o.kind === 'line') return String(o.n);
+  return o.kind === 'desk' || o.kind === 'free' ? '' : null;
 }
 
 /** One line under the name of the room. */
@@ -62,10 +71,12 @@ export function roomLine(plan: RoomPlan, lang: Language) {
   if (plan.homes) {
     return t.homesLine(formatPeople(lang, plan.homes.count), plan.homes.part);
   }
-  if (plan.water) {
-    const { pace } = plan.water;
+  const paced = plan.water ?? plan.farm;
+  if (paced) {
+    const { pace } = paced;
     const share = pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%');
-    return t.waterLine(resourceName(lang, plan.water.product.resource), share);
+    if (plan.farm) return t.farmLine(plan.farm.lines.filter((line) => line.pace > 0).length, share);
+    return t.waterLine(resourceName(lang, plan.water!.product.resource), share);
   }
   if (plan.storage) {
     const { used, cap, free } = plan.storage;

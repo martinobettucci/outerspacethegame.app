@@ -1567,3 +1567,16 @@ The example compares the dearest and the cheapest basic material, so it names no
 good the player has not met; when the prices cannot be read, the rule stands
 without a figure. The formula and its three settings close the passage, folded,
 and the exact table of the chapter repeats none of them.
+
+## 10.179 — Inside the farm (O1.59)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.201. In both languages extend the page of the
+interiors. Follow the food from the terraces to the store. Say how to tell the
+three foods apart by their machine and package, that each has its own line, and
+where its three containers stand. Explain what one line shows when it lacks
+something, is stopped or is being changed, and that the others go on. Say what a
+free place is. Say that a farm which makes nothing goes dark and its crew waits.
+Say which object opens the row of a line, a stock, the crew, the pace and the
+level, and that a click on the picture orders nothing. Take the days of a glass,
+the lines of each level and the crew from the shared rules. Name no food or good
+that the page of the farm does not already name.

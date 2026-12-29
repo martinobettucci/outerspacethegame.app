@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/ANIMATION.md §18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/ANIMATION.md §18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -12,6 +13,7 @@ import { depotShift } from './depotCrew';
 import { storeShift } from './storeCrew';
 import { Traffic, type Shift } from './traffic';
 import { waterShift } from './waterCrew';
+import { farmShift, type LinePlace } from './farmCrew';
 
 const DT = 1 / 15;
 /** Follows a room without a picture, and reports every contact. */
@@ -234,5 +236,40 @@ describe('rounds', () => {
       expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThanOrEqual(0.1 + 1e-6);
     }
     expect(round.at(3).x).toBeCloseTo(round.at(3 + round.lap).x);
+  });
+});
+
+describe('the crew of a farm', () => {
+  const farms = ([[1, ['line']], [1, ['refit']], [2, ['line', 'line']], [2, ['line', 'refit']], [2, ['line', 'free']], [3, ['line', 'line', 'line']], [3, ['refit', 'line', 'refit']], [3, ['line', 'free', 'free']]] as [number, LinePlace[]][])
+    .flatMap(([level, lines]) => ['a', 'b'].map((seed) => [level, seed, lines] as const));
+  it.each(farms)('level %i, building %s, places %j: everybody keeps their task without a collision', (level, seed, lines) => {
+    const hands = crewShown(6, level), { contacts, longest, travelled, yard } = watch(farmShift(level, seed, lines, seed === 'b'), hands, 12);
+    expect(yard.people.length + yard.machines.length).toBe(hands);
+    expect(contacts.slice(0, 5)).toEqual([]);
+    expect(longest).toBeLessThan(45);
+    expect(travelled.filter((d) => d > 20).length).toBeGreaterThan(hands / 2);
+  }, 60_000);
+  it.each(farms)('level %i, building %s, places %j: stops and starts at any moment, and the fitters stay at their line', (level, seed, lines) => {
+    const hands = crewShown(6, level), shift = farmShift(level, seed, lines, seed === 'b'), plan = [[20, true], [140, false], [200, true], [208, false], [216, true], [340, false], [400, true], [520, false]] as const;
+    let on = false, far = 0;
+    const { contacts, longest, yard } = watch(shift, hands, 12, (yard, t) => {
+      const next = !!plan.filter(([at]) => at <= t).at(-1)?.[1];
+      if (next === on) return;
+      if (on && ![208].includes(Math.floor(t))) for (const p of yard.people) if (!p.site && p.y < 0.05) far = Math.max(far, Math.hypot(p.x - p.place!.x, p.z - p.place!.z));
+      yard.rest(on = next);
+    });
+    expect(contacts.slice(0, 5)).toEqual([]);
+    expect(longest).toBeLessThan(45);
+    expect(far).toBeLessThan(0.1);
+    expect(yard.people.every((p) => !p.away)).toBe(true);
+    for (const [i, p] of yard.people.entries()) if (p.site) { const [post] = shift.walkers[i]!.stops; expect(Math.hypot(p.x - post!.x, p.z - post!.z)).toBeLessThan(0.01); }
+    expect(yard.people.filter((p) => p.site)).toHaveLength(2 * lines.filter((l) => l === 'refit').length);
+  }, 60_000);
+  it('leaves the fitters where they are when the picture may not move', () => {
+    const shift = farmShift(2, 'a', ['refit', 'line'], false), yard = new Traffic(shift, crewShown(6, 2)), at = () => yard.people.filter((p) => p.site).map((p) => [p.x, p.z]), before = at();
+    expect(yard.rest(true, true)).toBe(true);
+    expect(at()).toEqual(before);
+    expect(yard.rest(false, true)).toBe(true);
+    expect(at()).toEqual(before);
   });
 });
