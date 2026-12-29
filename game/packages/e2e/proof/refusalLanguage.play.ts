@@ -68,7 +68,7 @@ test('The reason that holds an occupation and a refused recruitment are read in 
   sent = orders.length;
   await speak('fr');
   await expect(deal).toBeDisabled();
-  await expect(deal).toHaveText(/^Il manque [\d\s,]+ T d’uranium$/);
+  await expect(deal).toHaveText(/^Il manque\s[\d\s,]+\sT\sd’uranium$/);
   await read('04-recruitment-fr');
   expect(orders).toHaveLength(sent);
   expect(faults).toEqual([]);
