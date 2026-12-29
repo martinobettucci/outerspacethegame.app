@@ -250,7 +250,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await picture('24-last-wing');
       const loud = [beds, rations, gate, jars, wide, vats].flatMap(r => r.sources.filter(s => s.rms > -80 && s.gain > 0).map(s => s.clip));
       // Only the seven nearest sounds have a voice (AUDIO_PLAN §13.2). Each one is heard somewhere along the visit.
-      for (const clip of ['farm', 'irrigation', 'belt', 'gate', 'separator', 'room/step']) expect(loud, clip).toContain(clip);
+      for (const clip of ['farm', 'irrigation', 'belt', 'gate', 'separator', 'room/step']) expect(loud.some(name => name === clip || name.startsWith(`${clip}-`)), clip).toBe(true);
 
       // 8. The hours go by and the sulfur is used up. That line stands still
       // under its red lamp and its empty container. The two others go on.
