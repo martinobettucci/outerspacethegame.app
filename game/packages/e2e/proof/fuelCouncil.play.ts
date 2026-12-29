@@ -9,7 +9,7 @@
  * captain with 3 T of ore buys a report of 4 T with the tank. Same settings and
  * same views as fuelPayment.play.ts. Each run needs a fresh copy of the database. */
 import { devices, expect, test, type Locator, type Page } from '@playwright/test';
-import { aboard, button, enter, key, shot } from './channelSteps';
+import { aboard, button, key, shot } from './channelSteps';
 import { collectClipping } from '../tests/clipping';
 import { wheelTo } from './wheelTo';
 import { acceptFuelException } from './fuelSteps';
@@ -81,7 +81,7 @@ test('A charter, the bond of a sale and a scan report are paid in fuel', async (
   await ratify.click();
   const dialog = host.getByRole('dialog');
   await expect(dialog).toContainText(cold);
-  await enter(dialog.getByRole('textbox'), 'Harbour League');
+  await dialog.getByRole('checkbox', { name: say('I confirm this choice', 'Je confirme ce choix') }).click();
   await read(host, '22-charter-decision');
   await button(dialog, say('Ratify charter', 'Ratifier la charte')).click();
   await expect(dialog).toHaveCount(0);

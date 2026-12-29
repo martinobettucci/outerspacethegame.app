@@ -108,12 +108,7 @@ test('gouvernance : vaisseau-gouverneur, perte d’un quart, préview et install
   // de la planète n'est pas saisi.
   const installBtn = gov.getByRole('button', { name: 'Install forever' });
   await expect(installBtn).toBeDisabled();
-  const planetName = (await page.request
-    .get(`/api/planets/${planetId}`)
-    .then((r) => r.json())) as { name: string };
-  await gov
-    .getByLabel('Type the planet name to confirm — this is irreversible')
-    .fill(planetName.name);
+  await gov.getByRole('checkbox', { name: 'I confirm this choice' }).click();
   await expect(installBtn).toBeEnabled();
   await installBtn.click();
   await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText('Governor installed');

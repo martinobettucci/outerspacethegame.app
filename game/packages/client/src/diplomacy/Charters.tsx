@@ -146,14 +146,14 @@ function Founding({ group, seat }: { group: FactionDossier; seat?: Seat }) {
           <button type="button" className="dip-button" data-tone="gold" data-use-key disabled={busy || !!reason}
             onClick={() => void issue({ kind: 'faction', id: group.id, action: 'ratify', ...(signature && { fuel: signature }) },
               tellCouncil('factionFounded', group.name), {
-                ask: askCouncil('ratify', group.seatName, signed, paidWith({ resource: 'fuel_cells', tons: tender.goodT }, signature)), type: group.name,
+                ask: askCouncil('ratify', group.seatName, signed, paidWith({ resource: 'fuel_cells', tons: tender.goodT }, signature)), tick: true,
               }).then((done) => { if (!done) tender.reload(); })}>
             <BadgeCheck size={16} aria-hidden /> {legends.ratifyCharter}
           </button>
           <button type="button" className="dip-button" data-tone="danger" disabled={busy}
             onClick={() => void issue({ kind: 'faction', id: group.id, action: 'cancel' },
               tellCouncil('draftCancelled'), {
-                ask: askCouncil('cancelDraft'), type: group.name, danger: true,
+                ask: askCouncil('cancelDraft'), tick: true, danger: true,
               })}>{legends.cancelDraft}</button>
         </div>
       </> : <p>{legends.yourSignatureCountsTowardThe}</p>}
@@ -245,7 +245,7 @@ function Dossier({ group, data }: { group: FactionDossier; data: Assembly }) {
               <button type="button" className="dip-button" data-tone="danger" disabled={busy}
                 onClick={() => void issue({ kind: 'faction', id: group.id, action: 'leave', phase: group.mintedAt ? 'active':'draft' },
                   tellCouncil(group.mintedAt ? 'factionLeft' : 'signatureWithdrawn'), {
-                    ask: askCouncil(group.mintedAt ? 'leaveFaction' : 'withdrawSignature'), type: group.name, danger: true,
+                    ask: askCouncil(group.mintedAt ? 'leaveFaction' : 'withdrawSignature'), tick: true, danger: true,
                   })}>{group.mintedAt ? legends.leaveFaction : legends.withdrawSignature}</button>
             </div>
           )}

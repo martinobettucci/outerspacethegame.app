@@ -207,7 +207,7 @@ function Hostilities({ wars }: { wars: Hostility[] }) {
           <button type="button" className="dip-button" data-tone="danger" disabled={!guest || busy}
             onClick={() => guest && void issue({ kind: 'hostility', peerId: guest.id, action: 'war' },
               tellCouncil('warDeclared', guest.name), {
-                ask: askCouncil('declareWar', guest.name), type: guest.name, danger: true,
+                ask: askCouncil('declareWar', guest.name), tick: true, danger: true,
               })}>
             <Swords size={15} aria-hidden /> {legends.declareWar}
           </button>

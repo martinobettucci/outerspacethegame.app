@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 import { useMemo, useState } from 'react';
+import { ConfirmCheck } from '../components/ConfirmCheck';
 import { Clock, Pickaxe, TriangleAlert } from 'lucide-react';
 import { BASIC_RESOURCES, GENERIC_MINE, gatherFlows, levelThreeMineCrew, percentSign, settleShift } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
@@ -26,7 +27,7 @@ export function GenericMineReview({ world, site, scale, pay, close }: {
   pay: (workers: number) => Promise<void>; close: () => void;
 }) {
   const lang = useLanguage(), words = mineWords[lang];
-  const [name, typeName] = useState('');
+  const [sure, setSure] = useState(false);
   const [workers, setDraft] = useCrewDraft(0, crewLimit(world, GENERIC_MINE.level));
   const ore = site.recipe?.startsWith('extract:') ? site.recipe.slice(8) : null;
   const seam = world.deposits.find(d => d.resource === ore);
@@ -52,7 +53,7 @@ export function GenericMineReview({ world, site, scale, pay, close }: {
   const works = forecastWorks(world, 'mine', 'generic', { raised: site.id, workers });
   return (
     <SpendReview where={world.name} title={words.title} icon={<Pickaxe size={22} aria-hidden />}
-      action={words.action} pay={() => pay(workers)} close={close} confirmed={name === world.name}
+      action={words.action} pay={() => pay(workers)} close={close} confirmed={sure}
       refusal={mineReason(world, site, lang)} works={works}
       before={<>
         <ReviewBlock title={words.compare} wide part="mine-change">
@@ -83,12 +84,7 @@ export function GenericMineReview({ world, site, scale, pay, close }: {
       <PaceHints world={world} building="generic" lang={lang} level={GENERIC_MINE.level} workers={workers}
         terms={world.tech.construction} />
       <ReviewBlock title={words.confirm} wide part="mine-confirmation">
-        <label className="mine-confirmation">
-          {words.type(world.name)}
-          <input type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} value={name}
-            onChange={event => typeName(event.currentTarget.value)} />
-        </label>
-        {name && name !== world.name && <p className="mine-refusal" role="status">{words.mismatch}</p>}
+        <div className="mine-confirmation"><ConfirmCheck checked={sure} onChange={setSure} /></div>
       </ReviewBlock>
     </SpendReview>
   );

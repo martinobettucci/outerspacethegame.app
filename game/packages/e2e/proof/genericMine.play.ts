@@ -186,14 +186,11 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     await page.keyboard.press('Escape');
     await expect(review).toHaveCount(0);
     await press(action);
-    const name = (await review.locator('header small').textContent())!.split(' · ').at(-1)!.trim();
-    const field = review.locator('.mine-confirmation input');
+    const field = review.getByRole('checkbox', { name: lang === 'fr' ? 'Je confirme ce choix' : 'I confirm this choice' });
     await expect(review.locator('.unlock-bill li')).toHaveCount(Object.keys(GENERIC_MINE.cost).length);
     await wheelIn(glass, field);
-    await press(field);
-    await page.keyboard.type(name + 'x');
     await expect(confirm).toHaveAttribute('aria-disabled', 'true');
-    await page.keyboard.press('Backspace');
+    await press(field);
     await expect(confirm).toHaveAttribute('aria-disabled', 'false');
     await shot('03-permanent');
     await press(confirm);

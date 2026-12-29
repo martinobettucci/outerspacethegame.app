@@ -66,14 +66,14 @@ const words = {
     market: 'Market', recruit: 'Recruitment', roster: 'Your characters', fleet: 'Fleet',
     command: 'Command ship', manifest: /Crew manifest/,
     seat: 'On the world they govern', idle: 'No effect in office', preview: 'Preview mask',
-    confirm: 'Type the planet name to confirm — this is irreversible', install: 'Install forever',
+    confirm: 'I confirm this choice', install: 'Install forever',
     chapter: 'Specialities', mark: 'Codex: Specialities', hauler: 'First hauler',
   },
   fr: {
     market: 'Marché', recruit: 'Recrutement', roster: 'Votre personnel', fleet: 'Flotte',
     command: 'Commander le vaisseau', manifest: /Registre de l’équipage/,
     seat: 'Sur le monde sous son gouvernement', idle: 'Aucun effet au gouvernement', preview: '',
-    confirm: '', install: '', chapter: 'Spécialités', mark: 'Codex : Spécialités', hauler: 'Premier cargo',
+    confirm: 'Je confirme ce choix', install: '', chapter: 'Spécialités', mark: 'Codex : Spécialités', hauler: 'Premier cargo',
   },
 };
 
@@ -114,7 +114,7 @@ for (const [view, use] of Object.entries(VIEWS)) {
 
     test('one figure per person on the roster, the manifest and the government', async ({ page }) => {
       test.setTimeout(300_000);
-      const planetId = await registerSovereign(page, pickEmailByStarterSize(`e2e-spec-${view}-${runId}`, 'm'), 'Assessor');
+      await registerSovereign(page, pickEmailByStarterSize(`e2e-spec-${view}-${runId}`, 'm'), 'Assessor');
       for (const role of ROLES) for (const luck of LUCK) {
         const made = await page.request.post('/api/test/grant-npc', { data: { role, rarity: 'rare', luck, gender: 'androgynous' } });
         expect(made.ok()).toBe(true);
@@ -190,8 +190,7 @@ for (const [view, use] of Object.entries(VIEWS)) {
       await whole(gov.locator('.speciality'));
       await shot(page, `specialities-${view}-en-04-candidate`);
       await button(gov, words.en.preview).click();
-      const { name } = (await (await page.request.get(`/api/planets/${planetId}`)).json()) as { name: string };
-      await gov.getByLabel(words.en.confirm).fill(name);
+      await gov.getByRole('checkbox', { name: words.en.confirm }).click();
       await button(gov, words.en.install).click();
       const seated = gov.getByTestId('governor');
       await expect(seated).toContainText(promise.engineer.en(1.5), { timeout: 20_000 });

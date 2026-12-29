@@ -59,8 +59,7 @@ test('Give an industrial colony one to four voices and compare the same building
     await reach(b, chooser);
     await b.pick(chooser, t<string | RegExp>('engineer', /ingénieur|spécialiste technique/));
     await reach(b, b.button(t('Preview mask', 'Aperçu des autorisations'), council));
-    await reach(b, council.getByRole('textbox'));
-    await page.keyboard.type('Rysh');
+    await reach(b, council.getByRole('checkbox', { name: t('I confirm this choice', 'Je confirme ce choix') }));
     if (seat === 1) await b.shot('1b-seal');
     await reach(b, b.button(t('Install forever', 'Nommer à vie'), council));
     await expect(seats).toContainText(new RegExp('^' + seat + '/'));

@@ -558,7 +558,7 @@ export const fr = {
     governanceInstallLabel: 'Nommer un gouverneur à vie',
     governancePreview: 'Aperçu des autorisations',
     governanceInstall: 'Nommer à vie',
-    governanceConfirmHint: 'Saisissez le nom de la planète pour confirmer cette décision irréversible.',
+    governanceConfirmHint: 'Ce choix est définitif.',
     governanceLost: 'perdus',
     governanceLostOne: 'perdu',
     governanceNoCandidates:

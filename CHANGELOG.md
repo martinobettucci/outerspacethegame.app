@@ -54,6 +54,7 @@
 
 ## [Non publié]
 
+- **Une case à cocher suffit.** Plus aucun nom à taper pour confirmer un choix définitif : poste d’un bâtiment, mine générique, gouverneur, vente d’un monde, guerre, charte, exclusion ou table (O1.117).
 - La portée d’un radar, la durée d’une fondation, le nom d’un vaisseau sur son compte à rebours, la date d’un rendez-vous et la transformation d’une mine en mine générique ne se lisent plus deux fois sur le même écran (O1.116).
 - Le treuil à cristaux affichait une limite de retour mille fois trop grande. Elle se lit maintenant dans les mêmes kilogrammes que la soute (O2.22).
 - Vaisseaux, ordres et rencontres : chaque information ne s’affiche plus qu’à un endroit, la revue de route met les vivres à prévoir à côté de l’autonomie, et un monde sous scellés apparaît indisponible au recrutement avant tout appui (O1.115).

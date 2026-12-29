@@ -4,6 +4,7 @@
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { ConfirmCheck } from '../components/ConfirmCheck';
 import { ArrowLeft, BadgeCheck, CircleAlert, LoaderCircle, X } from 'lucide-react';
 import { Details } from './controls';
 import { usePortText } from './portText';
@@ -34,16 +35,16 @@ export function ExchangeDialog({
   const title = useRef<HTMLHeadingElement>(null);
   const action = overlay.decision;
   const heading = useId();
-  const [signature, setSignature] = useState('');
+  const [sure, setSure] = useState(false);
   const [error, setError] = useState<{ reason: unknown } | null>(null);
   const [pending, setPending] = useState(false);
   const submitting = useRef(false);
   const canGoBack = !!action && !!overlay.body;
-  const valid = !action?.worldName || action.worldName === signature;
+  const valid = !action?.worldName || sure;
   const exit = () => {
     if (pending) return;
     if (canGoBack) {
-      setSignature('');
+      setSure(false);
       setError(null);
       back();
     } else close();
@@ -129,18 +130,7 @@ export function ExchangeDialog({
             </p>
           )}
           {action.worldName && (
-            <label className="ex-field">
-              <span>
-                {t.typeWorld} · <strong>{action.worldName}</strong>
-              </span>
-              <input
-                autoComplete="off"
-                disabled={pending}
-                value={signature}
-                required
-                onChange={(e) => setSignature(e.target.value)}
-              />
-            </label>
+            <ConfirmCheck checked={sure} onChange={setSure} disabled={pending} />
           )}
           {error && (
             <p className="ex-error" role="alert">

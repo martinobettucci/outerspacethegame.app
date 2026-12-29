@@ -79,12 +79,10 @@ test('Pay the census price, inspect a real recruit and witness a mandate on Rela
   await button('Preview mask').click();
   const preview = room.getByTestId('governance-preview');
   await expect(preview).toContainText('lost');
-  const confirm = room.getByRole('textbox', { name: /Type the planet name/ });
-  await confirm.click();
-  await page.keyboard.type('Orne');
+  const confirm = room.getByRole('checkbox', { name: 'I confirm this choice' });
   await expect(button('Install forever')).toBeDisabled();
   await shot('04-mask');
-  await page.keyboard.type('v');
+  await confirm.click();
   await expect(button('Install forever')).toBeEnabled();
   await key('Tab');
   await expect(button('Install forever')).toBeFocused();
