@@ -3624,3 +3624,28 @@ key. One line with the DNA icon takes its place: « The DNA of this world limits
 this building to level 1. » On a farm it adds « A farm of a higher level would
 make more foods. » At level 3 the key keeps « Max level ». The artificial land
 takes its limit from the size and climate of its world, and keeps its own words.
+
+### 14.199 Where a stock can be spent (O1.112)
+
+> @spec docs/BACKLOG.md#O1-112 | docs/MANUAL_PLAN.md §10.177
+
+The stock inspection window gets one block for the good on the bench: « Can be
+spent », with the number of uses, as one key. The key opens a second window over
+the first. Escape or the cross comes back to the bench.
+
+- **The second window is a board of icons**, grouped by what the player does:
+  Build, Level up, Make, Unlock, Use in production, Feed or train, Sell. A group
+  without a use is absent. Each icon is the picture of the thing, with its name
+  and the amount of this good that it takes. No sentence.
+- **Only what this world can order now.** The DNA, the requirements, the
+  government and the free plot allow it. What is not open is absent, so nothing
+  hidden is revealed. A short stock does not remove a use: orders are warned,
+  never refused. The amount is then in amber.
+- **A press goes to the place itself**: both windows close, the building, card or
+  technology opens, its block unfolds and its key takes the focus. The press
+  orders nothing.
+- The uses that take the most of this good stand first in their group.
+- Nothing takes it: « Nothing here takes it. », and no key.
+- Only this window has the block. The planet stats, the panel at the right of the
+  map and the building panels do not repeat it.
+- The burning of stock (O5.45), once built, is the last group.
