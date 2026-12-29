@@ -27,7 +27,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 2 | `spaceport` | Spaceport | O1.59 | served with all room recordings, listening and full campaign open |
 | 3 | `warehouse` | Warehouse | O1.59 | served with all room recordings, listening and full campaign open |
 | 4 | `residential` | Residential: homes and shared floors, by age group | O1.59 | served, volumes checked by day and by night at the three levels; played in both languages, wide, small and phone, filmed with its sound (2026-12-29); listening by the owner and full campaign open |
-| 5 | `farm` | Farm | O1.59 | in progress |
+| 5 | `farm` | Farm: planted steps, washing drum, one line for each food | O1.59 | served, volumes checked over ten game minutes at the three levels with one, two and three foods; played visit, look at the picture, listening and full campaign open |
 | 6 | `mine` | Mine: five looks: ore, dry extraction, and the wells of hydrogen, oxygen and deuterium | O1.59 | served, volumes checked over ten game minutes at the three levels in the five looks and for the generic mine; played visit, look at the picture, listening and full campaign open |
 | 7 | `smelter` | Smelter | O1.59 | to do |
 | 8 | `refinery` | Refinery | O1.59 | to do |
@@ -99,6 +99,6 @@ With the real crew, cargo, fuel, equipment and damage. In flight, at berth, and 
 
 ## Count
 
-56 interiors: 6 served, 50 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
+56 interiors: 7 served, 49 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.

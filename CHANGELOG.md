@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/MANUAL_PLAN.md §10.179 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
@@ -50,6 +51,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- **Entrez dans la ferme.** Des gradins plantés jusqu’à la porte du stockage, chaque nourriture a sa machine, ses trois récipients et ses paquets, et l’on voit d’un coup d’œil la ligne qui travaille, celle que vous avez arrêtée et celle à qui il manque un ingrédient (O1.59).
 
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 -->
 

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.181 | docs/ANIMATION.md §18 */
 import * as T from 'three';
@@ -9,7 +10,7 @@ import type { Mood, Scene } from './stage';
 /** What the line of a room makes, from 0 to 1. A room that makes nothing by
  * nature has none. Each industry room adds its own facts here. */
 export const paceOf = (plan: RoomPlan): number | undefined => plan.water?.pace
-  ?? plan.mine?.pace;
+  ?? plan.mine?.pace ?? plan.farm?.pace;
 
 /** The crew is there and the line makes nothing: the room goes dark and its
  * people wait. The pace alone decides, so the lamps never go out over a

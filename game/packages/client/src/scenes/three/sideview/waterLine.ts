@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/ANIMATION.md §18 */
 import * as T from 'three';
 import type { WaterRecipe } from '../../../interior/roomPlan';
@@ -227,8 +228,8 @@ export function pump(k: Kit, plates: Plates, x: number, n: number, on: number) {
 /** Lamp column of the pump desk, in its frame. */
 export const STACK = { x: 0.8, z: -0.27, y: 1.86, step: 0.17 } as const;
 /** Desk of the pumps, with one dial for each. */
-export function pumpDesk(k: Kit, on: number) {
-  k.part('pump desk', () => k.at([DESK.x, 0, DESK.z], 0, (a) => {
+export function pumpDesk(k: Kit, on: number, at: { x: number; z: number } = DESK, name = 'pump desk') {
+  k.part(name, () => k.at([at.x, 0, at.z], 0, (a) => {
     a.box('machine', 0x46565a, [0, 0.5, -0.03], [2.1, 1, 0.62], { bevel: 0.06 });
     a.box('paint', 0x24353a, [0, DESK.top - 0.035, 0.03], [2.3, 0.07, 0.86]);
     for (const x of [-0.45, 0.45]) screen(a, hue.cool, 1.4 * on, [x, 1.42, -0.2], 0.62, 0.42, x * 5);
@@ -242,8 +243,8 @@ export function pumpDesk(k: Kit, on: number) {
   }));
 }
 
-export function boards(k: Kit, plates: Plates, level: number, at: { x: number; z: number }, on: number, canUpgrade: boolean) {
-  for (const [post, roster] of [[ROSTER, true], [at, false]] as const) k.part(roster ? 'duty board' : 'level board', () => k.at([post.x, 0, post.z], 0, (a) => {
+export function boards(k: Kit, plates: Plates, level: number, at: { x: number; z: number }, on: number, canUpgrade: boolean, duty: { x: number; z: number } = ROSTER) {
+  for (const [post, roster] of [[duty, true], [at, false]] as const) k.part(roster ? 'duty board' : 'level board', () => k.at([post.x, 0, post.z], 0, (a) => {
     a.box('steel', hue.dark, [0, 0.06, 0], [0.86, 0.12, 0.6]);
     a.girder('paint', tone.iron, [0, 0.12, 0], [0, 1.3, 0], 0.2, 0.2);
     a.box('paint', 0x4b625f, [0, 1.56, 0], [1.08, 1.14, 0.22]);

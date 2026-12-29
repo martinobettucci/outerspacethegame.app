@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §§8, 18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -80,7 +81,7 @@ export function* crewOf(stage: Stage, root: T.Group, shift: Shift, hands: number
     if (w.talk && !s.away && (Math.sin(t * 0.42 + w.talk.seed) > 0) === !!w.talk.side) chorus.voice({ id: id + '.talk', clip: 'room/talk', at: at(s.deed === 'sit' ? 1.2 : 1.6), power: 0.4, rate: w.talk.side ? 0.93 : 1.05 });
     if (s.beat.moving) { chorus.passes(id + '.hands', 0, 1); return; }
     // The keys of a desk. At home flat hands lie on a counter or a bed.
-    if (stop.touch?.flat && !roles && s.since > 0.6 && s.since < (stop.rest ?? 0) - 0.8) chorus.voice({ id: id + '.keys', clip: 'room/keys', at: at(1.02), power: 0.35 });
+    if (stop.touch?.flat && !stop.touch.quiet && !roles && s.since > 0.6 && s.since < (stop.rest ?? 0) - 0.8) chorus.voice({ id: id + '.keys', clip: 'room/keys', at: at(1.02), power: 0.35 });
     const mark = stop.deed === 'lift' ? LIFT.up : stop.deed === 'drop' ? DROP.set : 0;
     if (mark && chorus.passes(id + '.hands', s.since / mark, 1)) chorus.strike(stop.deed === 'lift' ? 'lift' : 'case', at(1));
   }

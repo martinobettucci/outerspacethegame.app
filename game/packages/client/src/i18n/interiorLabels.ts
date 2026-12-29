@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/MANUAL_PLAN.md §10.179 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -15,7 +16,7 @@ const en = {
   openingStock: 'Opening stock inspection…',
   leave: 'Back to the colony',
   inside: { spaceport: 'Inside the spaceport', warehouse: 'Inside the warehouse', depot: 'Inside the depot', waterworks: 'Inside the water plant', residential: 'Inside the homes',
-    mine: 'Inside the mine' } as Record<RoomKey, string>,
+    mine: 'Inside the mine', farm: 'Inside the farm' } as Record<RoomKey, string>,
   fold: 'Fold the panel',
   unfold: 'Show the panel',
   objects: 'Objects in this room',
@@ -50,6 +51,9 @@ const en = {
     well: 'Valve trees · what the mine extracts',
     winder: 'Winder · production rate',
     flow: 'Compressor · production rate',
+    control: 'Control desk · production rate',
+    line: 'Line of a food',
+    add: 'Add a food',
   } as Record<Desk, string>,
   bank: (size: string, stored: number, capacity: number) => `Size ${size} bays: ${stored} stored, ${capacity} places`,
   itemBank: (stored: number, capacity: number) => `Articles: ${stored} stored, ${capacity} places`,
@@ -97,6 +101,15 @@ const en = {
   minePaused: 'The mine is paused. The production rate starts it again.',
   mineFull: 'The colony storage is full. Nothing more can come up.',
   mineDry: 'The deposit is used up. The mine can extract something else.',
+  freeLine: 'Free place · add a food',
+  farmLine: (lines: number, share: string) => `${lines} ${lines === 1 ? 'line' : 'lines'} at work · ${share} of full pace`,
+  farmWorks: 'Nothing is made until the works are done.',
+  farmRefit: 'Nothing is made until the line is changed.',
+  farmRepair: 'Nothing is made until the repair is done.',
+  farmDamaged: 'A water pipe is split, behind the barrier.',
+  farmPaused: 'You have stopped production here.',
+  farmFull: 'The colony storage has no room for more food.',
+  farmMissing: (goods: string) => `Nothing can be made here without: ${goods}.`,
 };
 const fr: typeof en = {
   enter: 'Entrer',
@@ -107,7 +120,7 @@ const fr: typeof en = {
   openingStock: 'Ouverture de l’inspection des stocks…',
   leave: 'Retour à la colonie',
   inside: { spaceport: 'Dans le spatioport', warehouse: 'Dans l’entrepôt', depot: 'Dans le dépôt', waterworks: 'Dans la station d’eau', residential: 'Dans les habitations',
-    mine: 'Dans la mine' },
+    mine: 'Dans la mine', farm: 'Dans la ferme' },
   fold: 'Replier le panneau',
   unfold: 'Afficher le panneau',
   objects: 'Objets de la pièce',
@@ -142,6 +155,9 @@ const fr: typeof en = {
     well: 'Têtes de puits · ce que la mine extrait',
     winder: 'Treuil · rythme de production',
     flow: 'Compresseur · rythme de production',
+    control: 'Pupitre de commande · rythme de production',
+    line: 'Ligne d’une nourriture',
+    add: 'Ajouter une nourriture',
   },
   bank: (size, stored, capacity) => `Baies de taille ${size} : ${stored} en réserve, ${capacity} places`,
   itemBank: (stored, capacity) => `Articles : ${stored} en réserve, ${capacity} places`,
@@ -189,5 +205,14 @@ const fr: typeof en = {
   minePaused: 'La mine est en pause. Le rythme de production la relance.',
   mineFull: 'Le stockage de la colonie est plein. Plus rien ne peut remonter.',
   mineDry: 'Le gisement est épuisé. La mine peut extraire autre chose.',
+  freeLine: 'Place libre · ajouter une nourriture',
+  farmLine: (lines, share) => `${lines} ${lines > 1 ? 'lignes' : 'ligne'} en service · ${share} du plein rythme`,
+  farmWorks: 'Rien n’est produit avant la fin des travaux.',
+  farmRefit: 'Rien n’est produit avant la fin du réoutillage.',
+  farmRepair: 'Rien n’est produit avant la fin de la réparation.',
+  farmDamaged: 'Une conduite d’eau est fendue, derrière la barrière.',
+  farmPaused: 'Vous avez arrêté la production ici.',
+  farmFull: 'Le stockage de la colonie n’a plus de place pour la nourriture.',
+  farmMissing: (goods) => `Rien ne peut être produit ici sans : ${goods}.`,
 };
 export const interiorLabels = { en, fr };

@@ -2190,11 +2190,11 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 |---|---|
 | `stage.ts` | One renderer and one canvas: lights, picking, signs, quality, loop, end of life |
 | `view.ts` | Pure camera: slide, zoom, rise, first view set on the height of a person |
-| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, with the motions of a line |
+| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, with the motions of a line |
 | `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
-| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts` | Pure work of each room: who does what, which machines, which loads |
-| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts` | Models of each room and the marks of its objects |
-| `tools.ts`, `homeTools.ts`, `mineTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks; drill |
+| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts` | Pure work of each room: who does what, which machines, which loads |
+| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts` | Models of each room and the marks of its objects |
+| `tools.ts`, `homeTools.ts`, `mineTools.ts`, `farmTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks; drill; sickle |
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `gait.ts`, `limbs.ts`, `drive.ts` | Pure movement: feet that hold the ground, arms solved from the hand, wheels that follow their fixed axle (ANIMATION §18) |
 | `chorus.ts`, `microphone.ts` | What sounds and where; what the camera hears of it |
@@ -4925,12 +4925,74 @@ payment in fuel, hover trade, inventory and table of the Exchange) read the
 snapshot directly and are unchanged.
 
 
-## 14.197 — Inside the mine (O1.59)
+## 14.196 — Inside the farm (O1.59)
 
-<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/MANUAL_PLAN.md §10.179 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
 
 Client only. No route, table or field is added. The room uses the owner's
 planet reading and the frame of §14.96.
+
+**Facts.** `farmFacts()` in `interior/farm.ts` is pure and gives `plan.farm`:
+
+- `lines`: one entry for each line that the server sends (`building.lines`), in
+  the same order as the rows of the panel. A farm that has none shows the one
+  line of its recipe. Each has its food, its state, its pace, its containers and
+  its food in store.
+- `places`: `farmLineLimit(level)`. A place without a line is free.
+- The state of a line is `refit` (it has a date), `stopped` (the player), then
+  from its own rate and limit: `missing` (an ingredient is short and nothing is
+  made), `slowed` (short, and still something is made), `running`, or `idle`
+  when the whole farm holds it. Same rule and same threshold as the row of the
+  panel (`lineState`, `delivered`).
+- The pace of a line is `foodDemand()`, the share that the surface view gives to
+  the same food, over the same `load` of `readWorksite`. The beds follow the
+  load itself. Both pictures move and stop together.
+- The state of the farm is one of the nine of §14.181, read in the same order.
+  It is `missing` only when nothing at all is made. A farm whose lines are all
+  stopped is `paused`. A farm that waits for its only refit is `refit`, with
+  its crew.
+- A container glass is full at `FEED_DAYS` of what the lines of this farm can
+  take of that good at the nominal pace, each with an equal share of the batches.
+  Water and carbon feed several lines: all their glasses show the same stock.
+
+**Live and rebuilt.** Level, foods, refit, works, damage, crew and service build
+the room again. Pace, amounts, a line that stops, starts, slows or lacks
+something go through `read()`. `contentSignature` leaves them out.
+
+**Standing by.** `paceOf()` reads `plan.farm.pace`. A farm that makes nothing
+goes dark and its crew waits, whatever the cause (§14.181). A line in refit has
+its own fitters: `Walker.site` in `traffic.ts` marks somebody whose work is not
+the production, so they stay at it, under beacons that do not go out. Everybody
+else walks to the lamp.
+
+**One clock for the beds, one for each line.** Each is a flywheel (`glide`) of
+its own, so a line stops while its neighbour turns, and no part jumps. What
+travels on a belt is one closed row that enters and leaves inside a housing.
+
+**Files.** `interior/farm.ts` the facts. In `scenes/three/sideview/`:
+`farmPlan.ts` the places in metres and the pure motions, `farmCrew.ts` the work,
+`farm.ts` the hall, its marks and its clocks, `farmBeds.ts` the terraces, the
+towers and the water, `farmLines.ts` the three machines, their containers and
+their packages, `farmWorks.ts` the props of each state and the lamps,
+`farmTools.ts` the sickle.
+
+**Way in the panel.** A line opens `line:<food>`, a free place opens `line-add`,
+two marks that the panel already has for the stock window. `showDesk()` unfolds
+the block that holds them (DESIGN_SYSTEM_APP §14.196).
+
+**Checks.** `interior/farm.test.tsx` the facts, the words and the way to each
+control. `farmPlan.test.ts` the places and the motions. `roomCheck.farm.test.ts` and `roomCheck.farmStates.test.ts`
+the volumes at each level with one, two and three foods, stopped, at half and at
+full pace, with stops and starts and in each state. `farm.test.ts` the marks on
+ten screens, the picture against the facts, the lamps, the sounds and the sky on
+the widest screen. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the
+facts stay with the owner. `proof/farmRoom.play.ts` the visit on its own seeded
+world (`farmRoom.sql`).
+See DESIGN_SYSTEM_APP §14.201 and MANUAL_PLAN §10.179.
+
+## 14.197 — Inside the mine (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
 
 **Facts.** `mineFacts()` in `interior/mine.ts` is pure and gives `plan.mine`:
 

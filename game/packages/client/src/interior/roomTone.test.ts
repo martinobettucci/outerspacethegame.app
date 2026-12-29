@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/AUDIO_PLAN.md §13 */
@@ -17,6 +18,17 @@ describe('the sound of the building itself', () => {
     expect(roomTone(site, true, 0)).toMatchObject({ id: own!.id, clip: key, rate: own!.rate });
     expect(roomTone(site, true, 0).power).toBeCloseTo(own!.power * LOW);
     expect(roomTone(site, false, 0).power).toBe(0);
+  });
+  it('is, in a farm, that of its strongest food, whatever its place in the list', () => {
+    const site = specimen('farm', 'temperate', null, 2, 1), base = site.building;
+    const line = (recipe: string, effBatchesPerDay: number) => ({ recipe, on: true, startedAt: null, readyAt: null, effBatchesPerDay, limiting: effBatchesPerDay ? 'ok' : 'input:sulfur' });
+    const farm = (...lines: ReturnType<typeof line>[]) => ({ ...site, building: { ...base, lines } }) as unknown as typeof site;
+    const tone = roomTone(farm(line('food_1', 0), line('food_2', 10)), true, 0);
+    expect(tone).toMatchObject({ id: base.id + '.food_2', clip: 'farm' });
+    expect(tone.power).toBeGreaterThan(0);
+    expect(roomTone(farm(line('food_2', 10), line('food_1', 0)), true, 0)).toEqual(tone);
+    // Every line stands: the hall is silent.
+    expect(roomTone(farm(line('food_1', 0), line('food_2', 0)), true, 0).power).toBe(0);
   });
   it('stops with the service and is softer after damage', () => {
     const site = specimen('spaceport', 'cold', null, 2, 1), normal = roomTone(site, true, 0).power;

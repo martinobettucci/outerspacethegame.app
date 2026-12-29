@@ -114,7 +114,7 @@ export function BuildingPanel(props: PanelProps) {
   useEffect(() => {
     if (!order) return;
     if (order.desk === 'store') setWarehouseOpen(true);
-    else showDesk(panel.current, order.desk);
+    else showDesk(panel.current, order.desk, order.item);
   }, [order]);
   const [choices] = useState(() => new Map<PanelBlockId, boolean>());
 

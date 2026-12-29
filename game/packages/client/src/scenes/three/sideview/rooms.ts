@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -6,6 +7,7 @@
 import type { RoomKey } from '../../../interior/roomPlan';
 import type { Builder, Mood, Place } from './stage';
 import { buildDepot, depotPlace } from './depot';
+import { buildFarm, farmPlace } from './farm';
 import { buildHomes, homesPlace } from './homes';
 import { buildMine, minePlace } from './mine';
 import { buildPort, portPlace } from './port';
@@ -17,6 +19,7 @@ export const rooms: Record<RoomKey, { place: (level: number) => Place; build: Bu
   depot: { place: depotPlace, build: buildDepot, mood: { key: 2.65, keyColor: 0xffe5bf, rim: 1.25, fill: 0.78, haze: 0.017, dust: 0.018, exposure: 1.0, low: 0x365364, high: 0x182b32 } },
   waterworks: { place: waterPlace, build: buildWater, mood: { key: 2.6, keyColor: 0xfff0d8, rim: 1.4, fill: 0.8, haze: 0.019, dust: 0.012, exposure: 1.0, low: 0x3a6472, high: 0x1a3038 } },
   residential: { place: homesPlace, build: buildHomes, mood: { key: 2.3, keyColor: 0xffecd2, rim: 1.1, fill: 0.95, haze: 0.008, dust: 0.01, exposure: 1.0, low: 0x5a5648, high: 0x3a4a56 } },
+  farm: { place: farmPlace, build: buildFarm, mood: { key: 2.6, keyColor: 0xfff2dc, rim: 1.3, fill: 0.86, haze: 0.016, dust: 0.012, exposure: 1.0, low: 0x46604a, high: 0x24362c } },
   warehouse: { place: storePlace, build: buildStore, mood: { key: 2.7, keyColor: 0xffe2b8, rim: 1.0, fill: 0.8, haze: 0.022, dust: 0.02, exposure: 1.0, low: 0x3a5468, high: 0x1c2b38 } },
   spaceport: { place: portPlace, build: buildPort, mood: { key: 2.5, keyColor: 0xffdcae, rim: 1.5, fill: 0.7, haze: 0.012, dust: 0.022, exposure: 1.0, low: 0x3f5a70, high: 0x20303e } },
   mine: { place: minePlace, build: buildMine, mood: { key: 2.5, keyColor: 0xffe0b4, rim: 1.35, fill: 0.85, haze: 0.011, dust: 0.02, exposure: 1.0, low: 0x4a4238, high: 0x2c3640 } },

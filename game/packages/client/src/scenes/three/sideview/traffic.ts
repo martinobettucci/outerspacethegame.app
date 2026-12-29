@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §§8, 18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -8,7 +9,7 @@ import { whole } from './pace';
 import { angle, letGo, Round, WALK, type Beat, type Deed, type Stop } from './rounds';
 
 /** Somebody of the crew. `talk` takes turns with the person who has the other side. `lift`: the way goes up and down in a cabin. */
-export interface Walker { stops: Stop[]; pace?: number; late?: number; slate?: boolean; /** Stairs on the way. */ stairs?: Stairs; talk?: { seed: number; side: 0 | 1 }; lift?: boolean;
+export interface Walker { stops: Stop[]; pace?: number; late?: number; slate?: boolean; /** Stairs on the way. */ stairs?: Stairs; talk?: { seed: number; side: 0 | 1 }; lift?: boolean; /** Their work does not depend on the line: they stay at it when the others wait. */ site?: boolean;
   /** With `apart`: their own way from the first stop of the round, hands free, to where they wait while the line stands. */ gather?: readonly Stop[] }
 /** Half width, then what stands in front of and behind the middle, in metres. */
 export interface Hold { half: number; front: number; back: number }
@@ -49,7 +50,7 @@ const AGES = 1e6;
 const FRONT = -2;
 const EASE = 0.92, SIDE = 2.4, LOOK = [0, 0.4, 0.8, 1.2, 1.6, 2, 2.4, 2.8, 3.2, 3.6, 4, 4.4, 4.8], SOON = 7, STEP = 1 / 15;
 interface Pose { x: number; z: number; yaw: number }
-interface Mind extends Somebody { round: Round; clock: number; pace: number; /** The round of their work, and the moment of it to come back to. */ work: Round; back: number; /** They are off to wait, waiting, or on their way back. */ away: boolean; /** On that way, or at its end. */ goes: boolean; /** When they are on the line, on their clock. */ joins: number; /** Seconds for which they let the others go first. */ gives: number; /** Seconds spent on the way without a step. */ stuck: number; place?: { x: number; z: number; face: number }; /** A gesture cut short ends here on their clock, `by` seconds early. */ cut?: { end: number; by: number }; ox: number; oz: number; waited: number; beat: Beat; /** They turn on the spot, and walk on when they are done. */ turns: boolean; /** Seconds the feet take to follow, after a turn. */ settle: number; /** They stepped out of the way of a machine, and wait until it has gone by. */ wary: boolean; /** Where they step aside, for a machine or for somebody (`of`), who goes by for `left` seconds. */ refuge?: { x: number; z: number; of?: Mind; left?: number }; slate: boolean; /** Their own way to where they wait. */ gather?: readonly Stop[] }
+interface Mind extends Somebody { round: Round; clock: number; pace: number; /** The round of their work, and the moment of it to come back to. */ work: Round; back: number; /** They are off to wait, waiting, or on their way back. */ away: boolean; /** On that way, or at its end. */ goes: boolean; /** When they are on the line, on their clock. */ joins: number; /** Seconds for which they let the others go first. */ gives: number; /** Seconds spent on the way without a step. */ stuck: number; place?: { x: number; z: number; face: number }; /** A gesture cut short ends here on their clock, `by` seconds early. */ cut?: { end: number; by: number }; ox: number; oz: number; waited: number; beat: Beat; /** They turn on the spot, and walk on when they are done. */ turns: boolean; /** Seconds the feet take to follow, after a turn. */ settle: number; /** They stepped out of the way of a machine, and wait until it has gone by. */ wary: boolean; /** Where they step aside, for a machine or for somebody (`of`), who goes by for `left` seconds. */ refuge?: { x: number; z: number; of?: Mind; left?: number }; slate: boolean; site: boolean; /** Their own way to where they wait. */ gather?: readonly Stop[] }
 interface Wheel extends Wheels { way: Way; clock: number; body: Hold; speed: number; path: Pose[]; /** Every place of its round. */ lap: Pose[] }
 
 /** How far a point is inside the room that a machine keeps around itself, 0 outside. */
@@ -89,7 +90,7 @@ export class Traffic {
     });
     this.people = shift.walkers.slice(0, hands - drivers.length).map((w) => {
       const round = new Round(w.stops, w.pace ?? WALK), clock = w.late ?? 0, beat = round.at(clock);
-      return { ...beat, round, clock, beat, pace: w.pace ?? WALK, work: round, back: 0, away: false, goes: false, joins: 0, gives: 0, stuck: 0, ox: 0, oz: 0, waited: 0, gone: 0, turns: false, settle: 0, wary: false, slate: !!w.slate, gather: w.gather };
+      return { ...beat, round, clock, beat, pace: w.pace ?? WALK, work: round, back: 0, away: false, goes: false, joins: 0, gives: 0, stuck: 0, ox: 0, oz: 0, waited: 0, gone: 0, turns: false, settle: 0, wary: false, slate: !!w.slate, site: !!w.site, gather: w.gather };
     });
     if (ready) whole(this.warm());
   }
@@ -121,6 +122,7 @@ export class Traffic {
     if (!this.shift.wait) return false;
     this.resting = on;
     if (turned) for (const p of this.people) {
+      if (p.site) continue;
       if (p.away) this.stay(p);
       else if (on) p.back = this.leaves(p);
     }
@@ -131,7 +133,7 @@ export class Traffic {
   private share() {
     const { places } = this.shift.wait!, front = (z: number) => z > FRONT;
     for (const ahead of [true, false]) {
-      const who = this.people.filter((p) => p.y < 0.05 && front(this.home(p).z) === ahead).sort((a, b) => this.home(a).x - this.home(b).x);
+      const who = this.people.filter((p) => !p.site && p.y < 0.05 && front(this.home(p).z) === ahead).sort((a, b) => this.home(a).x - this.home(b).x);
       const where = places.filter((s) => front(s.z) === ahead).slice(0, who.length).sort((a, b) => a.x - b.x);
       who.forEach((p, i) => { p.place = where[i]; });
     }
@@ -194,7 +196,7 @@ export class Traffic {
   private may(p: Mind) {
     // The way by the posts is clear of the machines, the one at the front is not.
     if (this.home(p).z > FRONT && this.machines.some((m) => !this.held(m))) return false;
-    const home = this.home(p), front = home.z > FRONT, team = this.people.filter((q) => q !== p && q.y < 0.05 && (this.home(q).z > FRONT) === front);
+    const home = this.home(p), front = home.z > FRONT, team = this.people.filter((q) => q !== p && !q.site && q.y < 0.05 && (this.home(q).z > FRONT) === front);
     // Two who move off side by side would close the way to each other, and so would two who come from both ends to neighbouring places.
     const near = (q: Mind) => q.goes && !this.there(q) && ((this.resting ? Math.hypot(q.x - p.x, q.z - p.z) : Math.abs(q.x - p.x)) < (this.resting ? 1.4 : 1.1) || (this.resting && Math.abs(q.place!.x - p.place!.x) < 1.3 && (q.place!.x - q.x) * (p.place!.x - p.x) < 0));
     // Of two side by side, the one who stands on the way goes first.
@@ -284,6 +286,7 @@ export class Traffic {
     }
     const at = (p: Mind) => { Object.assign(p, p.beat, { ox: 0, oz: 0, deed: p.beat.moving ? 'walk' : p.beat.deed }); moved = true; };
     for (const p of this.people) {
+      if (p.site) continue;
       const home = this.home(p), up = home.y > 0.05, { x, z, face } = !up && p.place ? p.place : { x: home.x, z: home.z, face: home.yaw };
       if (on && !(p.away && Math.hypot(p.x - x, p.z - z) < 1e-6 && !p.beat.moving)) { this.follow(p, [{ x, z, y: home.y, face, rest: AGES }], true); p.goes = !up; at(p); }
       else if (!on && p.away) { this.follow(p, null, false); at(p); }
@@ -309,7 +312,7 @@ export class Traffic {
 
     this.people.forEach((p, i) => {
       if (this.shift.apart) { this.alone(p, dt); return; }
-      if (this.shift.wait && this.turn(p)) { this.walk(p, dt); return; }
+      if (this.shift.wait && !p.site && this.turn(p)) { this.walk(p, dt); return; }
       const was = { x: p.x, z: p.z }, next = p.round.at(p.clock + dt), stands = p.round.at(p.clock), floor = next.y < 0.05, laden = full(p), gap = laden ? LADEN : GAP;
       const caught = floor && p.y < 0.05 && hot(p.x, p.z, gap), aside = Math.hypot(p.ox, p.oz);
       // Nobody walks off before they look where they go. One look for all steps: a long and a short one, taken in turn at a corner, would have them look both ways for ever.

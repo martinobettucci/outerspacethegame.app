@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
@@ -20,7 +21,7 @@ let pool: pg.Pool;
 beforeAll(async () => { pool = await createTestPool(); });
 afterAll(async () => { await pool.end(); });
 
-it('sends the inside of a port, a private warehouse, two depots, a water plant, the homes and a mine to their owner alone', async () => {
+it('sends the inside of a port, a private warehouse, two depots, a water plant, the homes, a mine and a farm to their owner alone', async () => {
   const app = await buildServer({ pool, config: { ...config, UNIVERSE_SEED: randomUUID() } });
   try {
     const join = async (displayName: string) => {
@@ -36,6 +37,10 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     const small = await s.building(world, 'depot', 1), large = await s.building(world, 'depot', 2);
     const plant = await s.building(world, 'waterworks', 1);
     const homes = await s.building(world, 'residential', 1);
+    // One food at work and one that the owner has stopped. Both wait for a crew, so no clock moves a reading.
+    const farm = await s.building(world, 'farm', 2);
+    await pool.query('UPDATE buildings SET recipe=$2,lines=$3::jsonb,workforce=0 WHERE id=$1',
+      [farm, 'food_1', JSON.stringify([{ recipe: 'food_1', on: true }, { recipe: 'food_2', on: false }])]);
     await pool.query("UPDATE buildings SET recipe='water',run_pct=0,workforce=0 WHERE id=$1", [plant]);
     // A mine that waits for its crew: neither its deposit nor its store moves during the visit.
     const mine = await s.building(world, 'mine', 2);
@@ -63,6 +68,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     const readings = ['', '/items', '/vehicles'].map((part) => '/planets/' + world + part);
     const secrets = [small, large, plant, homes,
       mine, 'extract:aluminium', 'deposits', 'remainingT', '321.75',
+      farm, 'lines', 'effBatchesPerDay', 'food_2',
       'runPct', 'birthsPerDay', 'employmentRate', 'popCap', 'survivalForecasts', 'clockDeadlines', 'limiting', 'storageUsedT', 'storagePooledT', 'storageCapT', '123.5',
       berthed, kept, unit, port, store, 'Quiet Berth', 'Hidden Hull', 'tank_ground', 'armor_l3', 'visibility', 'privateFree'];
     const own = await Promise.all(readings.map((url) => app.inject({ method: 'GET', url, headers: owner.headers })));
@@ -77,6 +83,11 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     // What the faces of a mine are drawn from.
     expect(detail.buildings.find((b: { id: string }) => b.id === mine)).toMatchObject({ key: 'mine', level: 2, recipe: 'extract:aluminium', limiting: expect.any(String) });
     expect(detail.deposits.find((d: { resource: string }) => d.resource === 'aluminium')).toMatchObject({ initialT: 800.25, remainingT: 321.75 });
+    // What the lines of a farm are drawn from, in the order of the rows of its panel.
+    expect(detail.buildings.find((b: { id: string }) => b.id === farm)).toMatchObject({ key: 'farm', level: 2, lines: [
+      { recipe: 'food_1', on: true, readyAt: null, effBatchesPerDay: 0, limiting: expect.any(String) },
+      { recipe: 'food_2', on: false, readyAt: null, effBatchesPerDay: 0, limiting: expect.any(String) },
+    ] });
     // What the homes are drawn from: residents by people and by age, what they eat, their births and their work.
     for (const people of ['human', 'forged', 'vess'] as const) expect(detail.peoples.counts[people]).toEqual({ children: expect.any(Number), actives: expect.any(Number), seniors: expect.any(Number) });
     expect(detail.peoples).toMatchObject({ needs: { water: expect.any(Number), meals: expect.any(Object) }, table: { served: expect.any(Object) } });
@@ -90,7 +101,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     expect(crew.present).toBeGreaterThan(0);
     expect(detail.storageCapT).toBeCloseTo(BASE_STORAGE_ALLOWANCE_T.m + (depotStorageT(1) + depotStorageT(2)) * crew.rate);
     const seen = own.map((r) => r.body).join();
-    for (const word of [kept, unit, port, store, 'Hidden Hull', 'tank_ground', 'armor_l3', 'visibility', 'privateFree', homes, 'birthsPerDay', 'employmentRate', 'popCap', 'survivalForecasts', 'clockDeadlines'])
+    for (const word of [kept, unit, port, store, 'Hidden Hull', 'tank_ground', 'armor_l3', 'visibility', 'privateFree', homes, farm, 'lines', 'effBatchesPerDay', 'birthsPerDay', 'employmentRate', 'popCap', 'survivalForecasts', 'clockDeadlines'])
       expect(seen, word).toContain(word);
 
     for (const word of [mine, 'extract:aluminium', 'deposits', 'remainingT', '321.75']) expect(seen, word).toContain(word);

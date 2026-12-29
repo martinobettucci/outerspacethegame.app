@@ -13741,3 +13741,46 @@ test, the played visit, the true picture and the sound are still to be seen.
 - **Cause.** `driveDemand` multipliait l'allure des machines par la part de PV. Le serveur ne retire rien à la production tant que le site n'est pas détruit.
 - **Décision.** Les machines, les sons et la plaque suivent la production réelle. Un site détruit, abandonné ou en réparation reste arrêté. Baisser la production avec les dégâts serait une nouvelle règle de jeu, que personne n'a demandée. La phrase du Codex de la station d'eau qui annonçait un ralentissement est corrigée.
 - **Preuve.** `buildingDrive.test.ts`, rouge (0,125 au lieu de 1) puis vert ; 559 essais des salles et des sons verts. Reste la visite jouée de la mine.
+
+## 2026-12-29 — Inside the farm (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/MANUAL_PLAN.md §10.179 -->
+
+**Problem.** Sixth interior, and the first with several lines that live apart. The
+water plant has one line and one cause of stop. A farm makes one, two or three
+foods, and each can work, lack something, be stopped or be changed alone.
+
+**Decisions.**
+
+- *Each food has its machine, its gesture and its package*: a press and an oven, a
+  ring of jars and a steam vessel, three lit vats and a dosing arm. Colour alone
+  would not tell them apart.
+- *Carbon and water stand first and second at every line.* Only the third container
+  changes, so the good that makes the difference is always at the same place.
+- *One flywheel for the beds, one for each line.* The pace of a line is the one the
+  surface already gives to the same food. No threshold is invented.
+- *A line that stops alone gets no sentence in the heading.* Its row in the panel
+  says it and the picture shows it (§14.190). The heading speaks for the farm.
+- *Fitters stay when the hall goes dark.* Their work is not the production. The
+  shared rule gains one mark, `site`, that the next industry rooms can use.
+- *A stop does not build the room again.* Only a level, a food, works, damage or a
+  crew does.
+- *The voice of the building is that of its strongest food.* The colony gives one to
+  each food. Taking the first one left a hall silent when its first line stood.
+- *The demo farm runs out of sulfur during the visit*, by the shared dial. Three
+  foods need all five ingredients, so a good missing from the start would never
+  show three machines at work. The player also sees the moment of the stop.
+- *The level plate stays in the demo world*: a standing farm of level three raises
+  the limit of that world.
+
+**Observations.** The checks found two people who talked in front of a post and
+closed the way after a stop, a nozzle that went on sounding above a line at rest,
+a press without its strike, and fields that ended inside a low and very wide
+window. Each was corrected in the room. Ten game minutes of each case found one
+more: the hand of the cook was a little too deep in the handle of the ladle. The
+grip moved, for the homes too.
+
+**Verified.** The volumes over ten minutes: 27 cases of level, foods and pace,
+nine of stops and starts, six of a line alone, nothing found; six states of the
+farm over 24 seconds. **Not verified here:** the database test, the played visit,
+the true picture and the sound: no database, server or browser.
