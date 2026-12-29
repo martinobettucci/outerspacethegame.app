@@ -79,7 +79,7 @@ describe('PlanetSpends', () => {
     await screen.speak('fr');
     expect(quote()).toContain('Durée normale');
     expect(dial.getAttribute('aria-valuetext')).toBe('10k');
-    expect(words('.unlock-bill')).toContain('par jour');
+    expect(words('.unlock-bill')).toContain('par heure');
     if (kind === 'levelUp') expect(words('.unlock-review')).toContain('reste fermé');
     await screen.press(confirm());
     expect(screen.orders()).toMatchObject([{ method: 'POST', path: kind === 'build'
