@@ -83,6 +83,13 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(key).toHaveAttribute('data-shown', 'true');
         return key;
       };
+      /** A stock carries no sign of its own: the camera goes to its place. */
+      const bring = async (name: RegExp) => {
+        const key = button(room, name);
+        for (let i = 0; i < 20; i++) { const { way } = await placeOf(key); if (!way) break; await move(way); }
+        expect((await placeOf(key)).way).toBeNull();
+        return key;
+      };
       const review = page.getByTestId('spend-review');
       const pressLine = async (row: Locator) => { await wheelTo(row); await press(row); };
       /** From the picture to a control of the panel, which only shows it. */
@@ -123,7 +130,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await fold();
       await first();
       const bath = await hear('04-bath-and-columns', 26_000);
-      await seek(stockOf('fuel_cells'));
+      await bring(stockOf('fuel_cells'));
       const filling = await hear('05-filling-line', 20_000);
       await toTheEnd();
       await picture('06-bench-and-gate');
@@ -245,7 +252,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const wide = await hear('24-three-bulbs', 24_000);
       for (let i = 0; i < 3; i++) await move(right);
       await picture('25-flare');
-      await seek(stockOf('fuel_cells'));
+      await bring(stockOf('fuel_cells'));
       const four = await hear('26-four-cells', 16_000);
       const loud = [bath, filling, bench, cooled, wide, four].flatMap(r => r.sources.filter(s => s.rms > -80 && s.gain > 0).map(s => s.clip));
       // Only the seven nearest sounds have a voice (AUDIO_PLAN §13.2). Each one is heard somewhere along the visit.
@@ -271,7 +278,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const starved = clips(await hear('27-no-silicon', 9000));
       for (const clip of machines) expect(starved, clip).not.toContain(clip);
       await page.waitForTimeout(45_000);
-      await seek(stockOf('silicon'));
+      await bring(stockOf('silicon'));
       await picture('28-empty-silo');
 
       // 10. Nobody serves: dark, still, silent and empty.
