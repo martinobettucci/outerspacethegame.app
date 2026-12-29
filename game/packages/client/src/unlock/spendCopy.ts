@@ -60,7 +60,7 @@ const en = {
   } satisfies Record<LevelRowId, string>,
   gain: {
     makes: (names: string) => 'You can make: ' + names + '.',
-    machiningLine: 'This factory adds a production line. Its hulls and equipment are made in turn.',
+    machiningLine: 'Makes hulls and equipment too, one at a time.',
     pools: 'Trade pools open.',
     auctions: 'Auctions and timed sales open.',
     bulkM: `Medium hulls cost ${bulk}% less here.`,
@@ -137,7 +137,7 @@ const fr: typeof en = {
   },
   gain: {
     makes: (names) => 'Vous pouvez fabriquer\u00a0: ' + names + '.',
-    machiningLine: 'Cette usine ajoute une ligne de production. Elle fabrique ses coques et ses équipements à tour de rôle.',
+    machiningLine: 'Fabrique aussi des coques et des équipements, un à la fois.',
     pools: 'Les réserves d’échange ouvrent.',
     auctions: 'Les enchères et les ventes à durée ouvrent.',
     bulkM: `Les coques moyennes coûtent ${bulk} % de moins ici.`,
