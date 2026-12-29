@@ -695,10 +695,10 @@ export function TechTree({
                   <dt>{legends.protocolTitle}</dt>
                   <dd>{selectedNode.politics ? titleTerm(noticeLang, selectedNode.politics) : legends.common}</dd>
                 </div>
-                {selectedNode.kind === 'building' && (
+                {selectedNode.kind === 'building' && !!planet.tech.maxLevel[selectedKey] && (
                   <div>
                     <dt>{legends.worldDepth}</dt>
-                    <dd>{levelMark(noticeLang, planet.tech.maxLevel[selectedKey] ?? 0)}</dd>
+                    <dd>{levelMark(noticeLang, planet.tech.maxLevel[selectedKey]!)}</dd>
                   </div>
                 )}
               </dl>
