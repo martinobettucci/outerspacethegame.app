@@ -17,7 +17,7 @@
   left:calc((100% - 32px) * var(--at) + 16px - 1.5px);
 }
 /* A finger that starts beside the grip still scrolls the panel. */
-.crew-slider .hw-range,.ls-shell .crew-slider .hw-range>input[type=range]{touch-action:pan-y}
+.crew-slider .hw-range,:root .crew-slider .hw-range>input[type=range]{touch-action:pan-y}
 .crew-slider__ends{display:flex;justify-content:space-between;gap:8px;padding:0 12px;font:11px/1.2 var(--font-mono);color:#a6c4d6}
 .crew-slider__left{font:12px/1.35 var(--font-mono);color:#bcdae7}
 .crew-slider__left strong{color:var(--light-blue)}

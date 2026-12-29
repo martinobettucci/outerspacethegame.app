@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 import { ARTIFICIAL_LAND, BUILDINGS, emptyResidents, isGenerator, type BuildingKey, jobsOptimal, recipesForBuilding, recommendedCrew, settleShift, type ShiftInput } from '@atg/shared';
+import { readFileSync } from 'node:fs';
 import { act, useState, type ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { specimen } from '../../studies/yard/specimen';
@@ -360,5 +361,14 @@ describe('every building of the catalogue', () => {
     await screen.close();
     screen = await show('farm', 1, 2);
     expect(said('[data-world-limit]')).toBe('');
+  });
+});
+
+describe('the handle of every slider', () => {
+  it('hides the one of the browser in any window, reviews included', () => {
+    const css = readFileSync(new URL('../styles/bridge.css', import.meta.url), 'utf8');
+    const native = css.split('\n').filter((line) => /\.hw-(range|switch|horizontal|vertical|rotary)>input\[type=/.test(line));
+    expect(native.length).toBeGreaterThan(3);
+    for (const line of native) expect(line).toMatch(/^:root \.hw-/);
   });
 });
