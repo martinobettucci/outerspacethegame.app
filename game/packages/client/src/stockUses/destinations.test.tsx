@@ -267,7 +267,7 @@ describe('the garrison', () => {
   } as unknown as GroundWorld;
   const board: CombatBoard = { nowMs: 100, timeScale: 1, shieldUntil: 0, shieldVoided: false, primary: null,
     receivedToday: 0, militaryAuthority: false, ships: [], contacts: [], worlds: [ground], targets: [],
-    operations: [], dumping: [], harvesting: [] };
+    operations: [], harvesting: [] };
   const open = (view: View) => {
     bridge.view = view;
     return mountScreen(<CombatScreen />, (r) => r.path === '/combat' ? { body: board }
