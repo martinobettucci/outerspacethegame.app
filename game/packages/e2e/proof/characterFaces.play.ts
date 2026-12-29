@@ -162,8 +162,7 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
           await shot('6-candidate');
           const seats = await seated.count();
           await reach(button(say('Preview mask', 'Aperçu des autorisations'), council));
-          await reach(council.getByRole('textbox'));
-          await page.keyboard.type('Rysh');
+          await reach(council.getByRole('checkbox', { name: say('I confirm this choice', 'Je confirme ce choix') }));
           await reach(button(say('Install forever', 'Nommer à vie'), council));
           await expect(page.locator('.planet-notice')).toHaveText(say(/^Governor installed/,
             /^(Gouverneure nommée à vie|Gouverneur nommé à vie|Nomination à vie enregistrée)\.$/), { timeout: 25_000 });

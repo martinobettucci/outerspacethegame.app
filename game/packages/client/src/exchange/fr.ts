@@ -331,7 +331,6 @@ export const marketFr = {
   deposits: 'Gisements prospectés',
   inherited:
     'L’acheteur hérite des gouverneurs en poste, des stocks, des bâtiments et des personnes qui les dirigent, des réserves terrestres et de la population. Les vaisseaux personnels et visiteurs gardent leur propriétaire.',
-  typeWorld: 'Saisissez le nom du monde pour confirmer',
   foreignCrew:
     'L’équipage reste au vendeur. Pour lancer un vaisseau acheté à l’étranger, affectez un équipage complet et attendez un quai libre.',
   unitPickup: 'L’unité reste dans ce port. Depuis la garnison, embarquez-la sur un transporteur à quai.',

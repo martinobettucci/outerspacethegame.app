@@ -143,8 +143,7 @@ test('Read the cards, open a pod, seat an engineer and find the figure in the bu
   await b.shot('7-candidate');
   const seats = await seated.count();
   await reach(b, b.button(t('Preview mask', 'Aperçu des autorisations'), council));
-  await reach(b, council.getByRole('textbox'));
-  await page.keyboard.type('Rysh');
+  await reach(b, council.getByRole('checkbox', { name: t('I confirm this choice', 'Je confirme ce choix') }));
   await reach(b, b.button(t('Install forever', 'Nommer à vie'), council));
   await expect(seated).toHaveCount(seats + 1, { timeout: 25_000 });
   await roll(seated.last());

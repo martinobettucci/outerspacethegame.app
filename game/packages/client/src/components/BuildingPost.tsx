@@ -10,6 +10,7 @@ import {
   type BuildingHolder, type Language,
 } from '@atg/shared';
 import { useState } from 'react';
+import { ConfirmCheck } from './ConfirmCheck';
 import { UserRound } from 'lucide-react';
 import { api, type PlanetBuilding, type PlanetDetail } from '../api';
 import { characterName, postEffect, postPercent, postRoles, postWords } from '../i18n/buildingPosts';
@@ -122,12 +123,12 @@ export function PostFigure({ building, person, world }: Reading) {
 
 function PostReview({ building, world, person, refresh, close }: Reading & { refresh: () => Promise<void>; close: () => void }) {
   const lang = useLanguage(), t = postWords[lang];
-  const [typed, write] = useState('');
+  const [sure, setSure] = useState(false);
   const name = characterName(person.id);
   const [stale, mark] = useState(false);
   const changed = stale || !available(building) || !!building.holder || world.hibernation?.mode === 'sealed';
   return <SpendReview where={world.name} title={t.appoint(name, term(lang, building.key))} action={t.confirm}
-    refusal={changed ? t.changed : typed !== name ? t.type(name) : null}
+    refusal={changed ? t.changed : null} confirmed={sure && !changed}
     pay={async () => {
       try {
         await api.assignBuildingPost(world.id, building.id, person.id);
@@ -143,10 +144,7 @@ function PostReview({ building, world, person, refresh, close }: Reading & { ref
     </ReviewBlock>
     <ReviewBlock wide title={t.duty}>
       <p className="building-post__warning">{t.fate(name)}</p>
-      <label className="building-post__type">{t.type(name)}
-        <input type="text" value={typed} onChange={(e) => write(e.target.value)}
-          disabled={changed} autoComplete="off" autoCapitalize="off" spellCheck={false} />
-      </label>
+      <ConfirmCheck checked={sure} onChange={setSure} disabled={changed} />
     </ReviewBlock>
   </SpendReview>;
 }

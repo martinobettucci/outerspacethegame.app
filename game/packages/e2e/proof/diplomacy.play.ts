@@ -57,7 +57,7 @@ async function login(page: Page, address: string) {
 async function confirm(page: Page, label: string, match?: string) {
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  if (match) await type(dialog.getByRole('textbox'), match);
+  if (match) await dialog.getByRole('checkbox', { name: 'I confirm this choice' }).click();
   await button(dialog, label).click();
   await expect(dialog).not.toBeVisible();
 }
@@ -365,7 +365,7 @@ async function found(host: Page, north: Page, south: Page, proof: TestInfo) {
   await expect(read(host, '3/3 signatures')).toBeVisible();
   await button(host, 'Ratify charter').click();
   const dialog = host.getByRole('dialog');
-  await type(dialog.getByRole('textbox'), 'ARK');
+  await expect(dialog.getByRole('checkbox', { name: 'I confirm this choice' })).not.toBeChecked();
   await expect(button(dialog, 'Ratify charter')).toBeDisabled();
   await frame(host, proof, '19-payment-protection');
   await host.keyboard.press('Escape');

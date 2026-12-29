@@ -19,6 +19,7 @@ import { formatPeople } from '../i18n/displayUnits';
 import { PlanetSpends } from '../scenes/PlanetSpends';
 import { withStore } from '../testkit/fixtures';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
+import { pressCheck } from '../testkit/pressCheck';
 import { LanguageScope } from '../i18n/session';
 import { noTeam } from '../i18n/noTeam';
 import { mineWords } from '../i18n/genericMine';
@@ -53,6 +54,14 @@ const world = (recipe = 'extract:ore', runPct = 100, left = 0, stock = 0, workfo
 let screen: LiveScreen | undefined;
 afterEach(async () => { await screen?.close(); screen = undefined; });
 const text = (selector: string) => screen!.all(selector).map(e => e.textContent).join(' ').replace(/\s/gu, ' ');
+async function confirmConversion() {
+  const field = screen!.all('[data-part="mine-confirmation"] input')[0]!;
+  expect(confirm().getAttribute('aria-disabled')).toBe('true');
+  for (const closed of ['false', 'true', 'false']) {
+    await pressCheck(screen!, field);
+    expect(confirm().getAttribute('aria-disabled')).toBe(closed);
+  }
+}
 const confirm = () => screen!.all('.unlock-confirm')[0]!;
 async function open(planet: PlanetDetail, lang: Language) {
   const accepted = vi.fn();
@@ -244,11 +253,7 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     expect(screen!.all('.unlock-bill li')).toHaveLength(3);
     await screen!.press(confirm());
     expect(screen!.orders()).toHaveLength(0);
-    const field = screen!.all('[data-part="mine-confirmation"] input')[0]!;
-    await screen!.type(field, 'Etoile');
-    expect(confirm().getAttribute('aria-disabled')).toBe('true');
-    await screen!.type(field, 'Étoile');
-    expect(confirm().getAttribute('aria-disabled')).toBe('false');
+    await confirmConversion();
     await screen!.press(confirm());
     await screen!.press(confirm());
     expect(screen!.orders()).toMatchObject([{ method: 'POST', path: '/planets/world/buildings/site/generic-mine' }]);
@@ -267,7 +272,7 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     const terms = { industry: 0.75, engineer: 0, trade: 0, rank: 0, agreed: true };
     expect(text('[data-testid=construction-pace]'))
       .toContain(time(constructionPace(3, terms, 100, undefined, 'generic').hours));
-    await screen!.type(screen!.all('[data-part="mine-confirmation"] input')[0]!, 'Étoile');
+    await confirmConversion();
     await screen!.press(confirm());
     expect(screen!.orders()).toMatchObject([{ path: '/planets/world/buildings/site/generic-mine', body: { workers: 100 } }]);
   });
@@ -278,7 +283,8 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     await open(planet, lang);
     expect(text('[data-part="mine-change"]')).toContain('0 T');
     expect(text('.unlock-answer')).toContain(refusals.notices.genericMineTaken[lang]);
-    await screen!.type(screen!.all('[data-part="mine-confirmation"] input')[0]!, 'Étoile');
+    await pressCheck(screen!, screen!.all('[data-part="mine-confirmation"] input')[0]!);
+    expect(confirm().getAttribute('aria-disabled')).toBe('true');
     await screen!.press(confirm());
     expect(screen!.orders()).toHaveLength(0);
   });

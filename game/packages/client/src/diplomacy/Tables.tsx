@@ -69,7 +69,7 @@ function Participants({ room }: { room: DiplomaticTable }) {
             <button type="button" className="dip-button" data-tone="danger" disabled={busy}
               onClick={() => void issue({ kind: 'table', id: room.id, action: host ? 'close' : 'exit' },
                 tellCouncil(host ? 'tableClosed' : 'tableLeft'), {
-                  ask: askCouncil(host ? 'closeTable' : 'leaveTable'), type: host ? room.name : undefined, danger: true,
+                  ask: askCouncil(host ? 'closeTable' : 'leaveTable'), tick: host, danger: true,
                 })}>
               <LogOut size={15} aria-hidden /> {host ? legends.closeTable : legends.leaveTable}
             </button>

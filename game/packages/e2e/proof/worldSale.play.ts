@@ -51,7 +51,7 @@ test('Sell a governed world to another player with its governor aboard', async (
       await shot(host, '02-terms');
       await button(form(host), 'Review listing').click();
       await expect(button(form(host), 'Create listing')).toBeDisabled();
-      await write(form(host).getByRole('textbox'), 'Umliv');
+      await form(host).getByRole('checkbox', { name: 'I confirm this choice' }).click();
       await shot(host, '03-signature');
       await button(form(host), 'Create listing').click();
       await told(host, 'Listing published.');

@@ -302,7 +302,6 @@ export const exchangeText = {
   tiles: 'Tiles',
   deposits: 'Surveyed deposits',
   inherited: 'The buyer inherits the installed governors, local stock, buildings and the people running them, ground reserves and population. Personal and visiting vessels keep their owners.',
-  typeWorld: 'Type the world name to confirm',
   foreignCrew: 'Crew stay with the seller. Assign a full crew and wait for a free dock before launching a purchased vessel abroad.',
   unitPickup: 'The unit stays at this port. Embark it on a docked carrier from the garrison.',
   releaseCrew: 'Listing this hull releases all eligible crew back to you immediately.',

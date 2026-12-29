@@ -97,8 +97,7 @@ test('A permanent post changes the output by the amount in the review', async ({
   await close(review);
   expect(await output()).toBe(before);
   await b.press(choice);
-  await b.press(review.getByRole('textbox'));
-  await page.keyboard.type(person);
+  await b.press(review.getByRole('checkbox', { name: t('I confirm this choice', 'Je confirme ce choix') }));
   await expect(confirm).toHaveAttribute('aria-disabled', 'false');
   await b.shot('4-review');
   await b.press(confirm);

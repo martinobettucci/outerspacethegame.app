@@ -10,6 +10,7 @@ import { ALL_BUILDING_KEYS, BUILDING_POSTS, emptyResidents, runsAlone, type Buil
 import type { PlanetBuilding, PlanetDetail } from '../api';
 import { addressOf, characterName, postEffect, postRoles, postWords } from '../i18n/buildingPosts';
 import { mountScreen } from '../testkit/liveScreen';
+import { pressCheck } from '../testkit/pressCheck';
 import { LanguageScope } from '../i18n/session';
 import { BuildingPost, PostFigure, type PostPerson } from './BuildingPost';
 
@@ -97,11 +98,14 @@ describe.each(['fr', 'en'] as const)('the building post · %s', (lang) => {
       expect(screen.all('.unlock-review')).toHaveLength(0);
       await screen.press(choice);
       const field = screen.find('input'), confirm = screen.find('.unlock-confirm');
-      await screen.type(field, name.slice(1));
       await screen.press(confirm);
       expect(screen.orders()).toEqual([]);
       expect(confirm.getAttribute('aria-disabled')).toBe('true');
-      await screen.type(field, name);
+      await pressCheck(screen, field);
+      expect(confirm.getAttribute('aria-disabled')).toBe('false');
+      await pressCheck(screen, field);
+      expect(confirm.getAttribute('aria-disabled')).toBe('true');
+      await pressCheck(screen, field);
       expect(confirm.getAttribute('aria-disabled')).toBe('false');
       await screen.press(confirm);
       expect(screen.orders()).toEqual([{ method: 'POST', path: '/planets/w/buildings/site/post', body: { npcId: pilot.id } }]);
