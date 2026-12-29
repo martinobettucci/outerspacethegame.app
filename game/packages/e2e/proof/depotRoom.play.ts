@@ -89,10 +89,11 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
   const depots = tiles.getByRole('button', { name: /depot|dépôt/i });
   await expect(depots).toHaveCount(3);
   await open(depots.first());
+  // The door is at the top of the panel; the next block can scroll it away on a phone.
+  await expect(enter).toBeInViewport();
   await openBlock(panel, 'post', useKey);
   await expect(panel.getByTestId('building-post')).toContainText(t('In charge', 'En poste'));
   await expect(panel.locator('.room-unavailable')).toHaveCount(0);
-  await expect(enter).toBeInViewport();
   await b.shot('02-door');
   // The mayor can leave this depot idle when the world's basic allowance
   // covers the harvest. See it at rest, then give it the available crew
