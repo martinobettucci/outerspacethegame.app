@@ -36,10 +36,11 @@ describe.each([pit, well, separator, farm])('Production at $recipe', site => {
     if (b.status === 'active') expect(siteActivity(b, planet).load).toBe(load);
     return load;
   };
-  it('uses the actual rate, excludes other jobs and applies damage only once', () => {
+  it('uses the actual rate, excludes other jobs and never slows with damage alone', () => {
     expect(reading()).toBe(1);
-    expect(reading({ condition })).toBe(.5);
-    expect(reading({ condition, effBatchesPerDay: site.effBatchesPerDay / 4 })).toBe(.25);
+    // The output of a damaged site is whole until it is destroyed: what moves shows that output.
+    expect(reading({ condition })).toBe(1);
+    expect(reading({ condition, effBatchesPerDay: site.effBatchesPerDay / 4 })).toBe(.5);
     for (const patch of [{ runPct: 0 }, { limiting: 'paused' }, { limiting: 'storage_full' },
       { effBatchesPerDay: 0 }, { effBatchesPerDay: null }, { effBatchesPerDay: NaN },
       { condition: { ...condition, hp: 0 } }, { condition: { ...condition, repairDueAt: 0 } },
