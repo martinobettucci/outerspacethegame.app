@@ -157,6 +157,8 @@ describe('the key', () => {
     await screen.wait(0);
     expect(screen.all('.pod-odds')).toHaveLength(0);
     expect(words(screen.all('.pod-reveal')[0]!)).toContain('Paid 5 T of sulfur');
+    // The date of sale stands once, on the card of the character below.
+    expect(words(screen.all('.pod-reveal')[0]!)).not.toContain('cannot be sold');
     expect(words(screen.all('[role="status"]')[0]!)).toBe('Pod opened — a recruit steps out.');
     expect(words(screen.all('.pod-left')[0]!)).toBe('9 of 10 pods left today');
     // Sorted again after an opening: the payable first. The choice does not move.

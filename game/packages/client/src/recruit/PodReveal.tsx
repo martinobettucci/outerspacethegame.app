@@ -5,7 +5,6 @@
 import { characterTerm, type Gender, type NpcRole, type People, type Rarity, type ResourceId } from '@atg/shared';
 import { CrewPortrait } from '../components/CrewPortrait';
 import { SpecialityLines } from '../components/SpecialityLines';
-import { formatWatch } from '../i18n/displayUnits';
 import { useText } from '../i18n/language';
 import { ofGood, RARITY_COLOR, tonnes } from './figures';
 
@@ -38,8 +37,7 @@ export function PodReveal({ lang, recruit }: { lang: 'en' | 'fr'; recruit: Recru
         </div>
         <SpecialityLines person={recruit} />
         <span className="pod-reveal__binding">
-          {t.market.recruitPaid(tonnes(lang, recruit.paid.tons) + ' ' + ofGood(lang, recruit.paid.resource))} ·{' '}
-          {t.market.recruitBoundUntil} {formatWatch(lang, Date.parse(recruit.accountBoundUntil), false)}
+          {t.market.recruitPaid(tonnes(lang, recruit.paid.tons) + ' ' + ofGood(lang, recruit.paid.resource))}
         </span>
       </div>
     </article>
