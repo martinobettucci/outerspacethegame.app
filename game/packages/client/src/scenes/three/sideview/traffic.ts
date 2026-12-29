@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §§8, 18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import type { Way, Wheels } from './drive';
@@ -5,8 +6,8 @@ import type { Stairs } from './gait';
 import { whole } from './pace';
 import { angle, letGo, Round, WALK, type Beat, type Deed, type Stop } from './rounds';
 
-/** Somebody of the crew. `talk` takes turns with the person who has the other side. */
-export interface Walker { stops: Stop[]; pace?: number; late?: number; slate?: boolean; /** Stairs on the way. */ stairs?: Stairs; talk?: { seed: number; side: 0 | 1 } }
+/** Somebody of the crew. `talk` takes turns with the person who has the other side. `lift`: the way goes up and down in a cabin. */
+export interface Walker { stops: Stop[]; pace?: number; late?: number; slate?: boolean; /** Stairs on the way. */ stairs?: Stairs; talk?: { seed: number; side: 0 | 1 }; lift?: boolean }
 /** Half width, then what stands in front of and behind the middle, in metres. */
 export interface Hold { half: number; front: number; back: number }
 /** `body` is measured from the fixed axle, which the way follows. */
@@ -17,6 +18,10 @@ export interface Block { x: number; z: number; hx: number; hz: number }
 export interface Shift {
   drivers: Driver[];
   walkers: Walker[];
+  /** Each one has ways of their own, drawn clear of everybody else's: nobody gives way. */
+  apart?: boolean;
+  /** Heights of the floors, in a building with several. Between two of them somebody is on stairs. */
+  floors?: readonly number[];
   /** Loads left on the floor, and those that come down: null while they hang. */
   blocks?: Block[];
   falling?: (seconds: number) => Block | null;
@@ -282,6 +287,7 @@ export class Traffic {
     const solid = (x: number, z: number, gap: number) => (this.shift.blocks ?? []).some((b) => inside(b, x, z, gap));
 
     this.people.forEach((p, i) => {
+      if (this.shift.apart) { this.alone(p, dt); return; }
       if (this.shift.wait && this.turn(p)) { this.walk(p, dt); return; }
       const was = { x: p.x, z: p.z }, next = p.round.at(p.clock + dt), stands = p.round.at(p.clock), floor = next.y < 0.05, laden = full(p), gap = laden ? LADEN : GAP;
       const caught = floor && p.y < 0.05 && hot(p.x, p.z, gap), aside = Math.hypot(p.ox, p.oz);
@@ -401,6 +407,15 @@ export class Traffic {
       m.clock += dt * m.speed;
       Object.assign(m, m.way.at(m.clock));
     }
+  }
+  /** Somebody on a way of their own: a turn on the spot before a new direction, then the way. */
+  private alone(p: Mind, dt: number) {
+    const stands = p.round.at(p.clock), look = p.round.at(p.clock + STEP), away = look.moving ? Math.abs(angle(p.yaw, look.yaw)) : 0;
+    p.settle = away > (p.turns || !stands.moving ? 0.22 : 0.8) ? 0.3 : Math.max(0, p.settle - dt);
+    p.turns = look.moving && p.settle > 0;
+    if (!p.turns) p.clock += dt;
+    const next = p.turns ? stands : p.round.at(p.clock);
+    this.show(p, next, next.x, next.z, dt, p.turns ? look.yaw : undefined);
   }
   /** A machine ends its run, then waits where it stops until everybody has left the floor to it. */
   private held(m: Wheel) { return !m.moving && (this.resting || this.people.some((p) => p.away)); }

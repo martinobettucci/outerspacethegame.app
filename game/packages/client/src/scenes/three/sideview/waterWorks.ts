@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 import * as T from 'three';
 import type { WaterFacts, WaterState } from '../../../interior/roomPlan';
@@ -11,7 +12,7 @@ import { DESK, FEED, FEEDS, SERVICE, TANK, tanksAt, TROUBLE } from './waterPlan'
  * most of it away from every lamp of a room without service. */
 const NIGHT = 34;
 
-function barrier(k: Kit, x: number, z: number, hx: number, hz: number, power: number) {
+export function barrier(k: Kit, x: number, z: number, hx: number, hz: number, power: number) {
   k.part('barrier', () => {
     for (const s of [-1, 1]) for (const d of [-1, 1]) {
       k.box('steel', hue.dark, [x + s * hx, 0.03, z + d * hz], [0.34, 0.06, 0.34]);
@@ -27,7 +28,7 @@ function barrier(k: Kit, x: number, z: number, hx: number, hz: number, power: nu
     }
   });
 }
-function scaffold(k: Kit, x: number, z: number, wide: number, deep: number, decks: readonly number[], power: number) {
+export function scaffold(k: Kit, x: number, z: number, wide: number, deep: number, decks: readonly number[], power: number) {
   const top = decks.at(-1)! + 1.05;
   k.part('scaffold', () => {
     for (const s of [-1, 1]) for (const d of [-1, 1]) { k.rod('steel', 0xa6adad, [x + (s * wide) / 2, 0.02, z + (d * deep) / 2], [x + (s * wide) / 2, top, z + (d * deep) / 2], 0.03, 0.03, 8); k.box('steel', hue.dark, [x + (s * wide) / 2, 0.02, z + (d * deep) / 2], [0.2, 0.04, 0.2]); }
@@ -41,7 +42,7 @@ function scaffold(k: Kit, x: number, z: number, wide: number, deep: number, deck
     for (const s of [-1, 1]) lamp(k, hue.warm, power, [x + s * wide * 0.36, top - 0.12, z + deep / 2 + 0.06], [0.34, 0.2, 0.06]);
   });
 }
-function floodlight(k: Kit, x: number, z: number, power: number) {
+export function floodlight(k: Kit, x: number, z: number, power: number) {
   k.part('floodlight', () => {
     for (let i = 0; i < 3; i++) { const a = 0.5 + (i * Math.PI * 2) / 3; k.rod('steel', 0x7e8788, [x + Math.cos(a) * 0.42, 0.02, z + Math.sin(a) * 0.42], [x, 0.75, z], 0.02, 0.02, 6); }
     k.rod('steel', 0x7e8788, [x, 0.75, z], [x, 2.15, z], 0.025, 0.025, 8);

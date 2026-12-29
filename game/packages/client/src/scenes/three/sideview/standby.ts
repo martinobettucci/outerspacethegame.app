@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.181 | docs/ANIMATION.md §18 */
 import * as T from 'three';
 import type { RoomPlan } from '../../../interior/roomPlan';
@@ -12,6 +13,9 @@ export const paceOf = (plan: RoomPlan): number | undefined => plan.water?.pace;
  * people wait. The pace alone decides, so the lamps never go out over a
  * machine that turns, and never burn over one that stands. */
 export const standsBy = (plan: RoomPlan) => plan.active && plan.crew > 0 && (paceOf(plan) ?? 1) <= 0;
+
+/** Somebody is there to move, at work or at home: the picture goes on. */
+export const peopled = (plan: RoomPlan) => plan.crew > 0 || !!plan.homes?.residents.length;
 
 /** Share of the way done in a second, for the machines, the lights and their sound. */
 const RATE = 1.3;
@@ -36,6 +40,8 @@ export interface Light {
   key: number; rim: number; side: number; fill: number; dust: number;
   /** Reflections, and the haze at the floor and at the roof. */
   around: number; low: number; high: number;
+  /** Colour of the sun, or of the moon, for a room that knows the hour. */
+  tint?: number;
 }
 /** The light of a room, from rest (0) to work (1). A room out of service has its own, and keeps it. */
 export function lightOf(mood: Mood, on: boolean, level: number): Light {
@@ -47,12 +53,23 @@ export function lightOf(mood: Mood, on: boolean, level: number): Light {
     around: mix(AROUND.rest, AROUND.work), low: tint(NIGHT.low, mood.low), high: tint(NIGHT.high, mood.high),
   };
 }
+/** What the night leaves of each light: enough to tell every person, bed and stair. [TUNE] */
+const MOON = { key: 0.2, rim: 0.4, fill: 0.62, around: 0.4 } as const;
+/** The same light at the height of the sun, from 0 to 1. A room that does not know the hour keeps its own. */
+export function byDay(l: Light, sun: number, day?: number): Light {
+  if (day === undefined) return l;
+  const mix = (night: number) => night + (1 - night) * day, lerp = (a: number, b: number, t: number) => new T.Color(a).lerp(new T.Color(b), t).getHex();
+  return {
+    ...l, key: l.key * mix(MOON.key), rim: l.rim * mix(MOON.rim), fill: l.fill * mix(MOON.fill), around: l.around * mix(MOON.around), dust: l.dust * day,
+    low: lerp(NIGHT.low, l.low, day), high: lerp(NIGHT.high, l.high, day), tint: day < 0.4 ? lerp(0x8fb4e8, 0xffa765, day / 0.4) : lerp(0xffa765, sun, (day - 0.4) / 0.6),
+  };
+}
 /** What each glowing matter keeps of its colour. Beacons keep all of it. */
 export const glowOf = ({ hall, wait }: Pick<Light, 'hall' | 'wait'>) => ({ lamp: EMBER + (1 - EMBER) * hall, gauge: GLASS + (1 - GLASS) * hall, standby: wait });
 
 export interface Source { at: T.Vector3; power: number; color?: T.Color }
 /** The places where real light comes from, at this moment of the fade. */
-export function sourcesOf(made: Pick<Scene, 'pools' | 'glows' | 'shafts' | 'openings' | 'service'>, { hall, wait }: Pick<Light, 'hall' | 'wait'>): { pools: Source[]; glows: Source[]; shafts: Shaft[]; openings: Opening[] } {
+export function sourcesOf(made: Pick<Scene, 'pools' | 'glows' | 'shafts' | 'openings' | 'service' | 'lamps'>, { hall, wait }: Pick<Light, 'hall' | 'wait'>): { pools: Source[]; glows: Source[]; shafts: Shaft[]; openings: Opening[] } {
   const s = made.service;
   if (wait > 0 && s) {
     const color = new T.Color(s.color);
@@ -64,9 +81,10 @@ export function sourcesOf(made: Pick<Scene, 'pools' | 'glows' | 'shafts' | 'open
     };
   }
   const colour = (p: T.Vector3) => made.shafts.find((o) => Math.abs(o.at.x - p.x) < 0.01 && Math.abs(o.at.z - p.z) < 0.01)?.color;
+  const own = (list: readonly Source[] = []) => list.map((l) => ({ ...l, power: l.power * hall }));
   return {
-    pools: made.pools.map((at) => ({ at, color: colour(at), power: 88 * hall })),
-    glows: made.glows.map(({ at, color, power }) => ({ at, color: new T.Color(color), power: power * hall })),
+    pools: [...made.pools.map((at) => ({ at, color: colour(at), power: 88 * hall })), ...own(made.lamps?.pools)],
+    glows: [...made.glows.map(({ at, color, power }) => ({ at, color: new T.Color(color), power: power * hall })), ...own(made.lamps?.glows)],
     shafts: made.shafts.map((l) => ({ ...l, power: l.power * hall })), openings: hall > 0 ? made.openings.map((o) => ({ ...o, power: o.power * hall })) : [],
   };
 }

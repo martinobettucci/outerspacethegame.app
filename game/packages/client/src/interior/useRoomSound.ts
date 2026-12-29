@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { useEffect, useRef } from 'react';
@@ -36,9 +37,11 @@ export function useRoomSound(site: SiteReading, served: boolean) {
   }, [manager, site.building.id]);
   const { load, works, staffed, building } = site;
   useEffect(() => {
-    if (served && staffed && !site.frozenAt) {
+    // People walk at home whether or not somebody serves there.
+    if (served && (staffed || building.key === 'residential') && !site.frozenAt) {
       manager.prepareHits(building.key === 'waterworks'
         ? ['step', 'tread', 'lift', 'case', 'dip', 'coupling', 'rest', 'release']
+        : building.key === 'residential' ? ['step', 'tread', 'case']
         : building.key === 'depot' ? ['step', 'tread', 'scale', 'hook', 'rest', 'release']
         : ['step', 'tread', 'lift', 'case', 'pallet', 'hook', 'rest', 'release']);
     }

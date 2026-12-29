@@ -50,6 +50,8 @@
 
 ## [Non publié]
 
+- **Entrez dans les habitations.** La maison se visite en coupe : cuisine, cercle commun, logements, étage des enfants et coin des aînés, avec les habitants de ce monde par âge et par peuple. Elle vit à l’heure de la planète, de jour comme de nuit, et la cuisine montre ce qui va manquer (O1.59).
+
 - Ce que donne un bâtiment se lit maintenant dans un petit tableau, niveau par niveau, avec au plus une phrase pour sa limite. Les notes abrégées ont disparu (O1.106).
 
 - Dans la fenêtre d’un stock, la touche « Peut être dépensé » montre en images ce que ce monde peut commander avec cette marchandise. Un appui mène à l’endroit voulu, sans rien commander.

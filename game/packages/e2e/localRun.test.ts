@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @verifies docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @verifies docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
@@ -144,6 +146,17 @@ it('starts the four dial visits on their own migrated worlds at the live base', 
   assert.deepEqual(entry.env, { ATG_DEV_CLOCK: '1' });
   assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
     ['phone en', 'phone fr', 'wide en', 'wide fr']);
+});
+
+it('starts each visit of the homes on its own seeded world with the shared dial', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['homesRoom.play.ts'];
+  assert.deepEqual(entry?.prepare, { database: 'migrated', seed: true });
+  assert.equal(entry.timeScale, 1);
+  assert.deepEqual(entry.env, { ATG_DEV_CLOCK: '1' });
+  assert.deepEqual(entry.sql, ['proof/homesRoom.sql']);
+  assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
+    ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
 });
 
 it('prepares daylight ground weather on both screens at the ordinary clock', () => {

@@ -13495,3 +13495,50 @@ at a level are left to their own list.
 languages and of each window; typecheck; shared and client suites. The played
 journeys `purpose`, `skyPower`, `spendReview` and `artificialLand` have not been
 run and the windows have not been looked at in a browser.
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 -->
+
+## 2026-12-29 — Inside the homes (O1.59)
+
+**Problem.** Fourth interior, the first place to live. The three others are
+workplaces: people there are the crew, and a stop empties them of light.
+
+**Decisions.**
+
+- *A sample, with the real count written.* Drawing one person for so many
+  thousands would leave a small world empty and fill a large one. The sample is
+  bounded by the level, gives one place to each age that exists, then keeps the
+  proportions. The heading carries the true number.
+- *Residents and crew are two groups.* The crew keeps the rule of services: short
+  of hands, tidy work is undone, and nothing stops.
+- *Four parts of the day, not a continuous plan of life.* People change place
+  when the part changes. The daylight itself is continuous. A person followed
+  over a whole day would need paths between every pair of rooms without gain for
+  the player.
+- *Few people walk, each on their own way.* One stair, one gallery, one lift.
+  Those who eat, rest or sleep keep their place. Two people never need to pass
+  each other on a floor above.
+- *Forged neither eat nor lie down.* The rules of the world give them no meal.
+- *Shortages come from the survival clocks and the last table*, already served to
+  the owner. No threshold is invented.
+- *Residents open the statistics of the world*, which stay over the room, so that
+  looking at people does not lead out of the house.
+- *Each person has ways of their own.* Giving way on a stair or a gallery makes
+  people turn back in a narrow place. Ways that never meet are drawn once and
+  proved over ten minutes. The price: at most one person on each flight and in
+  the lift.
+- *Eating, playing and cooking are no new poses.* They are sitting or working
+  with a thing in hand. Two poses only are new, sitting and lying.
+- *The dial of the time window shows the hours in the played visit.* No date is
+  written by the preparation, and a captain could do the same.
+
+**Observations.** The runs of ten game minutes found what the short ones did
+not: hands under the common table, feet that crossed at the foot of a stair,
+children who climbed too fast for their legs, and a pack volume counted on
+people who carry none. Each was corrected in the room. The software pictures
+showed a gap under the ridge, a blank wall at the end of the wing and full
+plates in a house without food, corrected too.
+
+**Verified.** The volumes over ten minutes: twelve cases of level and part of
+the day, ten of states and mixes, nothing found. **Not verified here:** the
+database test, the played visit, the true picture and the sound.

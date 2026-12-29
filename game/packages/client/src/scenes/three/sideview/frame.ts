@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ASSET_PIPELINE.md §10.1 */
 import * as T from 'three';
 import { Kit, type V3 } from './kit';
@@ -122,8 +123,9 @@ function rock(k: Kit, x0: number, x1: number, y0: number, y1: number, z: number,
   k.add('rock', 0x2a2b2e, g);
 }
 
-/** The section of the building, cut in front of the viewer. */
-export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, depth: D }: Room, bays: readonly number[], lit: boolean, seed = 1, waits = false) {
+/** The section of the building, cut in front of the viewer. `open`: a house in the open air, on
+ * its own ground, with no neighbour over it or beside it. */
+export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, depth: D }: Room, bays: readonly number[], lit: boolean, seed = 1, waits = false, open = false) {
   const root = new T.Group();
   root.name = 'Cut frame';
   home.add(root);
@@ -133,11 +135,14 @@ export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, dept
   k.box('shade', dark, [L / 2, -2.02, -0.3], [L + 1.6, 0.36, 0.7], { bevel: 0.04 });
   k.box('shade', 0x0b0d10, [L / 2, -1.1, -1.5], [L + 1.6, 1.6, 0.1], { bevel: 0 });
   // Roof slab and its trusses.
-  k.box('shade', 0x1d2228, [L / 2, H + 0.22, -0.24], [L + 1.6, 0.44, 0.5], { bevel: 0.035 });
-  k.box('shade', dark, [L / 2, H + 2.3, -0.3], [L + 1.6, 0.4, 0.7], { bevel: 0.04 });
-  k.box('shade', 0x0b0d10, [L / 2, H + 1.3, -1.5], [L + 1.6, 1.8, 0.1], { bevel: 0 });
+  if (!open) {
+    k.box('shade', 0x1d2228, [L / 2, H + 0.22, -0.24], [L + 1.6, 0.44, 0.5], { bevel: 0.035 });
+    k.box('shade', dark, [L / 2, H + 2.3, -0.3], [L + 1.6, 0.4, 0.7], { bevel: 0.04 });
+    k.box('shade', 0x0b0d10, [L / 2, H + 1.3, -1.5], [L + 1.6, 1.8, 0.1], { bevel: 0 });
+  }
   for (let x = 0; x <= L; x += 3.1) {
     k.girder('shade', dark, [x, -1.84, -0.35], [x, -0.4, -0.35], 0.3, 0.3);
+    if (open) continue;
     k.girder('shade', dark, [x, H + 0.44, -0.35], [x, H + 2.1, -0.35], 0.24, 0.24);
     if (x + 3.1 <= L) { k.rod('shade', dark, [x, H + 0.5, -0.35], [x + 1.55, H + 2.05, -0.35], 0.07, 0.07, 6); k.rod('shade', dark, [x + 1.55, H + 2.05, -0.35], [x + 3.1, H + 0.5, -0.35], 0.07, 0.07, 6); }
   }
@@ -148,8 +153,8 @@ export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, dept
     k.rod('shade', c, [-1, y, z], [L + 1, y, z], r, r, 9);
     for (let x = 0.7; x < L; x += 3.1) k.rod('shade', dark, [x, y, z], [x + 0.12, y, z], r * 1.45, r * 1.45, 9);
   }
-  k.rod('shade', 0x2a3138, [-1, H + 1.25, -0.8], [L + 1, H + 1.25, -0.8], 0.5, 0.5, 16);
-  for (let i = 0; i < 4; i++) {
+  if (!open) k.rod('shade', 0x2a3138, [-1, H + 1.25, -0.8], [L + 1, H + 1.25, -0.8], 0.5, 0.5, 16);
+  for (let i = 0; i < 4 && !open; i++) {
     let x = -1;
     while (x < L) { const l = 5 + rnd(i * 31 + Math.round(x)) * 5; k.sag('shade', i % 2 ? 0x3a1d12 : dark, [x, H + 0.9 - i * 0.07, -0.18 - i * 0.05], [Math.min(L + 1, x + l), H + 0.9 - i * 0.07, -0.18 - i * 0.05], 0.12 + rnd(i, x) * 0.22, 0.028); x += l; }
   }
@@ -157,11 +162,11 @@ export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, dept
   for (let x = 4; x < L; x += 11.5) {
     const on = lit ? 1 : 0.05;
     lamp(k, hue.warm, 5 * on, [x, -0.47, -0.42], [0.5, 0.05, 0.06]);
-    lamp(k, 0x57c7ff, 3 * on, [x + 5.2, H + 0.52, -0.42], [0.34, 0.05, 0.05]);
+    if (!open) lamp(k, 0x57c7ff, 3 * on, [x + 5.2, H + 0.52, -0.42], [0.34, 0.05, 0.05]);
   }
   // Service crawlways: a lit recess behind the pipes gives the section its depth.
   for (let x = 7.5, i = 0; x < L - 3; x += 9 + rnd(i, seed) * 9, i++) {
-    const w = 2.4 + rnd(i, seed + 1) * 2.6, low = i % 3 !== 1, y = low ? -1.1 : H + 1.3;
+    const w = 2.4 + rnd(i, seed + 1) * 2.6, low = open || i % 3 !== 1, y = low ? -1.1 : H + 1.3;
     // The niche stands in front of the pipes: a lit room, its frame and what is kept there.
     k.box('shade', 0x20262c, [x, y, -0.2], [w + 0.3, 1.36, 0.2], { bevel: 0.03 });
     lamp(k, i % 2 ? 0xffc98a : 0x9fb4bd, lit ? 0.17 : 0.01, [x, y - 0.08, -0.09], [w, 0.92, 0.02]);
@@ -172,7 +177,7 @@ export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, dept
     k.rod('shade', dark, [x + w * 0.38, y - 0.55, -0.07], [x + w * 0.38, y + 0.4, -0.07], 0.05, 0.05, 8);
   }
   // End walls, cut.
-  for (const x of [-0.45, L + 0.45]) {
+  for (const x of open ? [] : [-0.45, L + 0.45]) {
     k.box('shade', 0x1d2228, [x, H / 2, -0.24], [0.9, H, 0.5], { bevel: 0.035 });
     k.box('concrete', 0x4a5157, [x, H / 2, -D / 2 - 0.25], [0.9, H, D - 0.5]);
   }
@@ -188,11 +193,11 @@ export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, dept
   }
   yield;
   rock(k, -out, L + out, -16, -2.2, -0.6, seed);
-  rock(k, -out, L + out, H + 2.5, H + 18, -0.6, seed + 3);
-  rock(k, -out, -0.9, -2.3, H + 2.6, -0.6, seed + 5);
-  rock(k, L + 0.9, L + out, -2.3, H + 2.6, -0.6, seed + 7);
+  if (!open) rock(k, -out, L + out, H + 2.5, H + 18, -0.6, seed + 3);
+  rock(k, -out, -0.9, -2.3, open ? -0.07 : H + 2.6, -0.6, seed + 5);
+  rock(k, L + 0.9, L + out, -2.3, open ? -0.07 : H + 2.6, -0.6, seed + 7);
   // Galleries of the neighbours, seen through the rock.
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
+  for (const s of open ? [] : [-1, 1]) for (let i = 0; i < 3; i++) {
     const x = s < 0 ? -7 - i * 13 : L + 7 + i * 13, y = H * (0.18 + 0.5 * rnd(i + seed, s + 2));
     k.box('shade', 0x1d2228, [x, y, 0.9], [5.4, 3.4, 0.9]);
     k.box('shade', 0x080a0d, [x, y, 1.33], [4.6, 2.6, 0.08], { bevel: 0 });
@@ -209,7 +214,7 @@ export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, dept
   // Very near, out of the light: they slide faster than the room.
   const near = new Kit(), ink = 0x0a0c0f;
   for (let x = 5, i = 0; x < L; x += 15 + rnd(i, 4) * 6, i++) {
-    const z = 3.4 + rnd(i, 5) * 1.6, kind = (i + seed) % 3;
+    const z = 3.4 + rnd(i, 5) * 1.6, kind = (i + seed) % (open ? 2 : 3);
     if (kind === 0) {
       // A main and its valve: the wheel stands up into the picture.
       near.rod('shade', ink, [x - 5, -1.35, z], [x + 5, -1.35, z], 0.34, 0.34, 16);

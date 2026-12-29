@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
@@ -22,7 +23,7 @@ export const grasp = (since: number, rest: number) => ease(since, TAKE, TAKE + 0
 const held = (since: number, rest: number) => (since > 0.3 && since < rest - 0.8 ? 1 : 0);
 
 /** Both hands along a bar, the right one behind. */
-function barGrip(rear: T.Vector3, front: T.Vector3): Pick<Hands, 'left' | 'right'> {
+export function barGrip(rear: T.Vector3, front: T.Vector3): Pick<Hands, 'left' | 'right'> {
   const along = front.clone().sub(rear).normalize();
   const hand = (p: T.Vector3, s: number): Grip => {
     const at = p.clone().addScaledVector(along, -0.08);

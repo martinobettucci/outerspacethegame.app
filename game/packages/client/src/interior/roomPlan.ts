@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
@@ -5,6 +6,7 @@ import {
   ALL_RESOURCE_IDS,
   BUILDINGS,
   FEED_DAYS,
+  FOODS,
   GEAR,
   RECIPES,
   ROOM_CREW_STEPS,
@@ -23,8 +25,9 @@ import {
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
 import { isStanding, portBerths } from '../scenes/berthPlan';
 import type { ColonyCraft } from '../scenes/colonyCraft';
+import { homesFacts, type HomeFacts, type Vital } from './homes';
 
-const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks'] as const;
+const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
   & Partial<Pick<PlanetBuilding, 'recipe' | 'limiting' | 'runPct'>>;
@@ -37,6 +40,8 @@ export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' |
 export type Action =
   | { open: 'ship'; ship: ShipView }
   | { open: 'stock'; resource: ResourceId }
+  /** The statistics of the world, on its people. */
+  | { open: 'people' }
   | { open: 'desk'; desk: Desk; item?: string; vehicle?: string };
 
 export type Content =
@@ -46,7 +51,10 @@ export type Content =
   | { kind: 'bank'; size: HullSize | 'items'; stored: number; capacity: number }
   | { kind: 'vehicle'; size: HullSize; ship?: ShipView; unit?: { key: UnitKey; level: number; id: string }; covered?: true }
   | { kind: 'item'; family: ItemSlot; itemKey: string; count: number }
-  | { kind: 'arrivals'; waiting: string[] };
+  | { kind: 'arrivals'; waiting: string[] }
+  /** A place of the homes, with the people of the whole world who live there. */
+  | { kind: 'place'; place: HomePlace; count: number };
+export type HomePlace = 'homes' | 'circle' | 'children' | 'seniors';
 export type RoomObject = Content & { id: string; action: Action };
 
 /** Facts that the picture cannot hold. They are always said in words. */
@@ -60,7 +68,9 @@ export type RoomNote =
   | { say: 'beyond'; vehicles: number; articles: number }
   | { say: 'sale'; count: number }
   | { say: 'works' | 'refit' | 'repair' | 'paused' | 'full' | 'damaged' }
-  | { say: 'missing'; goods: ResourceId[] };
+  | { say: 'missing'; goods: ResourceId[] }
+  | { say: 'short'; goods: Vital[] }
+  | { say: 'homesWorks' | 'homesRepair' | 'homesDamaged' | 'homesUnserved' };
 
 export type WaterRecipe = 'water' | 'heavy_water';
 export type WaterState = 'works' | 'refit' | 'repair' | 'closed' | 'unstaffed' | 'paused' | 'missing' | 'full' | 'running';
@@ -90,13 +100,15 @@ export interface RoomPlan {
   /** The scale reads the whole world, in tonnes, including market pools. */
   storage?: { used: number; cap: number; pooled: number; free: number };
   water?: WaterFacts;
+  homes?: HomeFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }
 export interface RoomState {
   building: Site;
   planet: Pick<PlanetDetail, 'buildings' | 'vehicles'> & Partial<Pick<PlanetDetail,
-    'climate' | 'peoples' | 'population' | 'tech' | 'hibernation' | 'shift' | 'stock' | 'storageUsedT' | 'storagePooledT' | 'storageCapT'>>;
+    'climate' | 'peoples' | 'population' | 'tech' | 'hibernation' | 'shift' | 'stock' | 'storageUsedT' | 'storagePooledT' | 'storageCapT'
+    | 'demographics' | 'popCap' | 'survivalForecasts' | 'clockDeadlines'>>;
   craft: ColonyCraft | null;
   gear: { items: { itemKey: string; count: number }[]; capacity: number; fabricating: ItemTicket[] } | null;
   /** Vehicles of the reserve. Null until the first reading. */
@@ -105,6 +117,8 @@ export interface RoomState {
   unread?: boolean;
   /** How fast the building works on the surface view, from 0 to 1. */
   load?: number;
+  /** Local hour of the world and height of its sun, as the colony shows them. */
+  sky?: { hour: number; height: number };
 }
 
 export const crewShown = roomCrewSize;
@@ -130,7 +144,7 @@ function eighths(at: number[]): [number, number, number] {
   return out as [number, number, number];
 }
 
-const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'press', 'shift'], warehouse: ['store', 'shift'], depot: ['scale', 'shift', 'level'], waterworks: ['shift', 'recipe', 'pace', 'level'] };
+const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'press', 'shift'], warehouse: ['store', 'shift'], depot: ['scale', 'shift', 'level'], waterworks: ['shift', 'recipe', 'pace', 'level'], residential: ['shift', 'level'] };
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
   desksOf[key]
@@ -290,9 +304,28 @@ function waterworks(state: RoomState): Reading {
   };
 }
 
+/** A place to live: its residents stay whatever becomes of its crew. */
+function residential(state: RoomState): Reading {
+  const { planet: w } = state, { open, crew, folk } = onDuty(state), homes = homesFacts(state, crew), lived = homes.state !== 'closed';
+  const counts = w.peoples?.counts, of = (age: 'children' | 'seniors') => (counts ? Object.values(counts).reduce((n, p) => n + p[age], 0) : 0);
+  const notes: RoomNote[] = [];
+  if (homes.short.length) notes.push({ say: 'short', goods: homes.short });
+  if (!lived) notes.push({ say: 'closed' });
+  else if (homes.state === 'works') notes.push({ say: 'homesWorks' });
+  else if (homes.state === 'repair') notes.push({ say: 'homesRepair' });
+  else if (!crew) notes.push({ say: 'homesUnserved' });
+  if (homes.damaged) notes.push({ say: 'homesDamaged' });
+  const objects: RoomObject[] = deskObjects('residential', open).filter((o) => o.id !== 'desk-level' || canRise(state));
+  const places: [HomePlace, number][] = [['homes', w.popCap ?? 0], ['circle', homes.count], ['children', of('children')], ['seniors', of('seniors')]];
+  for (const [place, count] of places) objects.push({ id: 'place-' + place, kind: 'place', place, count, action: { open: 'people' } });
+  for (const resource of [...FOODS, 'water'] as ResourceId[])
+    objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: Math.max(0, w.stock?.[resource]?.amount ?? 0), action: { open: 'stock', resource } });
+  return { homes, objects, notes, crew, active: lived, folk };
+}
+
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water'>>;
-const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks };
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes'>>;
+const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,
     key = building.key as RoomKey;

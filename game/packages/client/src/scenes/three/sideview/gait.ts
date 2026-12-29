@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { angle } from './rounds';
 
-/** Stairs in the room: the middle of their lowest edge, the way up, and their treads. */
-export interface Stairs { x: number; z: number; yaw: number; count: number; run: number; rise: number }
+/** Stairs in the room: the middle of their lowest edge, the way up, their treads, and the floor they start from. */
+export interface Stairs { x: number; z: number; yaw: number; count: number; run: number; rise: number; y?: number }
 /** Where a body is, and how it moves. */
 export interface Body { x: number; y: number; z: number; yaw: number }
 /** Where a foot rests beside a body that stands, in the frame of the body. `tip` lifts the heel. */
@@ -59,6 +60,11 @@ export class Gait {
   reset(at: Body, rest: Feet = STAND) {
     this.feet[0] = this.put(at, rest[0]); this.feet[1] = this.put(at, rest[1]);
     this.was = { ...at }; this.vx = this.vz = this.turn = this.speed = this.swing = 0; this.since = 1; this.landed.length = 0;
+  }
+  /** The floor itself goes up or down under both feet, as in a lift. */
+  ride(dy: number) {
+    this.was.y += dy;
+    for (const f of this.feet) { f.y += dy; if (f.from) f.from.y += dy; }
   }
   /** `room` is the way left to a place where the body stops: no foot lands beyond it. */
   step(b: Body, dt: number, rest: Feet = STAND, stairs?: Stairs, room = Infinity) {
@@ -168,16 +174,16 @@ export class Gait {
   }
   /** On stairs the ground is a row of treads: −1 and `count` are the floors below and above. */
   private tread(b: Body, s: Stairs) {
-    const ux = Math.sin(s.yaw), uz = Math.cos(s.yaw), up = this.vx * ux + this.vz * uz >= 0 ? 1 : -1, size = this.size;
+    const base = s.y ?? 0, ux = Math.sin(s.yaw), uz = Math.cos(s.yaw), up = this.vx * ux + this.vz * uz >= 0 ? 1 : -1, size = this.size;
     const along = (p: { x: number; z: number }) => ((p.x - s.x) * ux + (p.z - s.z) * uz) / s.run - 0.5;
     const inside = along(b), off = Math.abs((b.x - s.x) * uz - (b.z - s.z) * ux), beside = off > 0.6;
     const last = up > 0 ? -1 : -s.count, near = !beside && (up > 0 ? inside > -1.7 && inside < s.count + 0.6 : inside > -1.6 && inside < s.count + 0.7);
     // Counted in the way of the walk: the next tread is always one more.
     const spot = (n: number, i: number) => {
       const t = up > 0 ? n : -n, side = (i ? -0.1 : 0.1) * up * size, u = (t + 0.5) * s.run + (up > 0 ? 0.02 : -0.1);
-      return { x: s.x + ux * u + uz * side, y: clamp(t + 1, 0, s.count) * s.rise, z: s.z + uz * u - ux * side };
+      return { x: s.x + ux * u + uz * side, y: base + clamp(t + 1, 0, s.count) * s.rise, z: s.z + uz * u - ux * side };
     };
-    const facing = Math.cos(angle(b.yaw, s.yaw)) * up > 0.5, floor = inside > s.count - 0.6 ? s.count * s.rise : inside < 0.2 || beside ? 0 : undefined;
+    const facing = Math.cos(angle(b.yaw, s.yaw)) * up > 0.5, floor = inside > s.count - 0.6 ? base + s.count * s.rise : inside < 0.2 || beside ? base : undefined;
     /** Whoever walks towards the stairs stops short of them, and of the edge above. */
     const short = facing && !beside ? (p: { x: number; z: number }) => {
       const over = up > 0 ? (inside < 0 ? along(p) + 1 : 0) : inside > s.count - 0.5 ? s.count - along(p) : 0;
