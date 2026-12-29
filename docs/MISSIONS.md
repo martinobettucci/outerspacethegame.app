@@ -28,7 +28,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/career-repair-u/MISSION.md` | `career-repair` (O6.95, les mondes préparés arrivent au bout) ; pas de gratuit : base de données et longues préparations ; base du commit de cette ligne | en cours, reprise le 29/12 à 14 h 40 après deux coupures par manque de mémoire (14 h 25 et 14 h 33) ; même session de travail, même dossier |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/phone-room-u/MISSION.md` | `phone-room` (O1.114, de la place pour lire un panneau au téléphone) ; pas de gratuit : pièce partagée entre plusieurs écrans et rendus à regarder ; base du commit de cette ligne | en cours, reprise le 29/12 à 14 h 40 après deux coupures par manque de mémoire (14 h 25 et 14 h 33) ; même session de travail, même dossier |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/mine-room-u/MISSION.md` | `mine-room` (O1.59, sixième salle : la mine et ses cinq aspects) ; 3D et composition, donc Opus ; base du commit de cette ligne | en cours, reprise le 29/12 à 14 h 40 après deux coupures par manque de mémoire (14 h 25 et 14 h 33) ; même session de travail, même dossier |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-recruit-words-u/MISSION.md` | `oc-recruit-words` (O1.113, mots des fiches de personnages : six remplacements dictés) ; base du commit de cette ligne | livrée le 29/12, appliquée ; visite jouée du recrutement en file |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-bound-words-u/MISSION.md` | `oc-bound-words` (O1.113, « lié au compte » dit simplement dans les refus de vente : huit phrases dictées) ; base du commit de cette ligne | en cours, lancée le 29/12 à 15 h 05 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -334,6 +334,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 29/12 | `one-panel` (O1.110) | Opus 5.6 | forfait Claude | 77 min | 0 $ | retouchée : places libres dites deux fois, repère « 100 % » cassé, visites à relire |
 | 29/12 | `stock-burn` (O5.45) | Sonnet 5.6 | forfait Claude | 61 min | 0 $ | acceptée |
 | 29/12 | `recruit-clear` (O1.113) | Sonnet 5.6 | forfait Claude | 56 min | 0 $ | retouchée : horloge du compte de preuve, quantité manquante dite deux fois |
+| 29/12 | `oc-recruit-words` (O1.113) | Gemini 3.5 Flash Lite | OpenCode | 4 min | gratuit | acceptée telle quelle ; six remplacements dictés exacts. Une répétition voisine retirée à la relecture |
 
 ## Preuves du coordinateur
 
