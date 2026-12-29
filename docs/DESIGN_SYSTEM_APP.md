@@ -3986,6 +3986,8 @@ The player knows, without a sentence, what a pod costs, whether this world can p
 
 **The key** says the whole deal: « Open a pod · 5 T of sulfur ». When the world cannot pay, the key is disabled and says why in its place: « 18 T of ore missing ». Same for the pods of the day used up and for a young account, with the time left. The server keeps every refusal.
 
+**The missing amount, once.** Every tile that this world cannot pay says how much is missing. On the chosen tile this line goes blank, because the key says it.
+
 **What may come out.** Beside the key, a small drawing: the five rarities as one bar with their percentages, the six trades as icons with the same chance, and the pods left today (« 7 of 10 »). After the opening, the recruit takes this place, with what the pod cost.
 
 **Why this price.** One sentence under the help mark, nowhere else: « The more of a good the galaxy holds, the more of it a pod costs. Pay with what is rare. » The formula stays in the Codex, after an example with the figures of the moment.

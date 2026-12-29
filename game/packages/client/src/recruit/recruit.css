@@ -31,6 +31,8 @@
 .pod-tile__gauge b { position: absolute; top: -2px; width: 3px; height: 10px; margin-left: -2px; background: #f1f6f4; box-shadow: 0 0 0 1px #000a; }
 .pod-tile__store { color: var(--text-secondary); font-size: 11px; line-height: 1.3; }
 .pod-tile__missing { color: #ffbe60; font-size: 11px; font-weight: 700; line-height: 1.3; }
+/* The key under the board says what the chosen good lacks: once is enough. The line keeps its place. */
+.pod-tile input:checked ~ .pod-tile__face .pod-tile__missing { visibility: hidden; }
 .pod-tile[data-short] .cmd-resource-icon { filter: grayscale(.7); opacity: .6; }
 .pod-tile[data-short] :is(.pod-tile__name, .pod-tile__price) { color: var(--text-secondary); }
 .pod-tile[data-short] .pod-tile__gauge i { background: #6f8792; }

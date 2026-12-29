@@ -114,6 +114,8 @@ for (const view of views) {
       await expect(short.getByRole('radio')).toBeChecked();
       await expect(key).toBeDisabled();
       await expect(key).toHaveText(say(/^[\d.,]+ T of .+ missing$/, /^Il manque [\d\s,]+ T d/));
+      // The chosen tile leaves the missing amount to the key.
+      await expect(page.locator('.pod-tile:has(input:checked) .pod-tile__missing')).toBeHidden();
       await expect(recruit).toHaveCount(0);
       await reveal(page, key);
       await shot('4-cannot-pay');
