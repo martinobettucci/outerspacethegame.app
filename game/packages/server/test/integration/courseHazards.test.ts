@@ -563,16 +563,16 @@ it('settles a real player turn once for the ship and its escort, impact included
   expect(await s.count("SELECT 1 FROM combat_reports WHERE incident_id=$1 AND kind='hazard'", [escort])).toBe(1);
 });
 
-it('turns over an impact that is due and pays it once', async () => {
+it('refuses a turn over an impact that is due and leaves the leg, hull and plans as they were', async () => {
   const { s, owner, id, fly } = await site(-12, 4);
   await deposit(s, 0, 30);
   await fly();
-  const stale = await s.edge('combat_crossing', { ship: id }, false);
-  await moveShip(pool, owner, id, { x: s.x, y: s.y + 12 }, { nowMs: s.now + day * 0.75, timeScale: config.TIME_SCALE });
-  const paid = 4 - junkHitHp(30 * Math.sqrt(keep));
-  expect((await hull(id)).hull_hp).toBeCloseTo(paid, 8);
-  await s.apply(stale);
-  expect((await hull(id)).hull_hp).toBeCloseTo(paid, 8);
+  const before = await hull(id);
+  await expect(moveShip(pool, owner, id, { x: s.x, y: s.y + 12 }, { nowMs: s.now + day * 0.75, timeScale: config.TIME_SCALE }))
+    .rejects.toMatchObject({ code: 'not_available' });
+  expect(await hull(id)).toEqual(before);
+  await s.edge('combat_crossing', { ship: id });
+  expect((await hull(id)).hull_hp).toBeCloseTo(4 - junkHitHp(30 * Math.sqrt(keep)), 8);
   expect(await s.count("SELECT 1 FROM combat_reports WHERE incident_id=$1 AND kind='hazard'", [id])).toBe(1);
 });
 

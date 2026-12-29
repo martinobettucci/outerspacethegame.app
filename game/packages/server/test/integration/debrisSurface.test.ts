@@ -5,7 +5,7 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import {
+import { LANDING_WEAR_FRACTION,
   COLONIZER_ITEM_KEY, HULLS, JUNK_DECAY_KEEP_PER_DAY, JUNK_HIT_MAX_HP, junkHitHp,
 } from '@atg/shared';
 import { config } from '../../src/config.js';
@@ -57,20 +57,22 @@ describe('a hull that lands or takes off under a debris field', () => {
   it('pays each order once, and nothing on the ground', async () => {
     const { s, owner, hull } = await port();
     const id = await hull('Gull', 'hover');
+    // Every landing also rubs one per cent off the hull (GB §22).
+    const down = small * (1 - LANDING_WEAR_FRACTION) - HIT;
     await cover(s);
     const land = () => landShip(pool, owner, id, { nowMs: s.now, timeScale: config.TIME_SCALE });
     await land();
-    expect(await hp(id)).toBeCloseTo(small - HIT, 6);
+    expect(await hp(id)).toBeCloseTo(down, 6);
     await expect(land()).rejects.toMatchObject({ code: 'not_available' });
     expect(await letters(owner)).toEqual(['landing · Gull 3.0 HP lost.']);
     expect(await row(id)).toMatchObject({ status: 'docked', hull_kinetic_hp_per_day: 0, hull_wear_hp_per_day: 0 });
     expect((await fleet(pool, owner, s.now + 30 * day)).find((v) => v.id === id)!.hull)
-      .toMatchObject({ hp: small - HIT, wearPerDay: 0 });
+      .toMatchObject({ hp: down, wearPerDay: 0 });
 
     // Two orders at once: one ship leaves, one hit.
     const both = await Promise.allSettled([undockShip(pool, owner, id), undockShip(pool, owner, id)]);
     expect(both.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
-    expect(await hp(id)).toBeCloseTo(small - 2 * HIT, 2);
+    expect(await hp(id)).toBeCloseTo(down - HIT, 2);
     expect(await letters(owner)).toEqual(['landing · Gull 3.0 HP lost.', 'take-off · Gull 3.0 HP lost.']);
     expect(Number((await row(id)).hull_kinetic_hp_per_day)).toBeGreaterThan(0);
   });

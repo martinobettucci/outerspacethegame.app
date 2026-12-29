@@ -48,7 +48,7 @@ export async function createTestPool(): Promise<pg.Pool> {
       const current = await pool.query<{ name: string }>('SELECT current_database() AS name');
       if (current.rows[0]?.name !== 'atg_test') throw new Error('Unexpected fixture database.');
       await runMigrations(pool);
-      await pool.query('TRUNCATE economic_observations, observation_intervals, events, npcs, ships, bodies, players CASCADE');
+      await pool.query('TRUNCATE economic_observations, observation_intervals, events, npcs, ships, bodies, players, junk_fields CASCADE');
       return pool;
     } catch (error) {
       await pool.end();
