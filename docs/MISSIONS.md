@@ -24,11 +24,10 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-building-notes-u/MISSION.md` | `oc-building-notes` (O1.106, la seule limite utile de chaque bâtiment, sans chiffre répété) | livrée le 28/12 à 23 h 02, à intégrer avec la table des bâtiments (O1.106) |
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/building-table-u/MISSION.md` | `building-table` (O1.106, ce qu’un bâtiment donne, en chiffres) ; pas de gratuit : plusieurs écrans et rendus à regarder, base 1c3c535a | livrée le 29/12 à 03:48, en intégration (réunie dans repo2) |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/homes-room-u/MISSION.md` | `homes-room` (O1.59, entrer dans les logements) ; 3D, base 1c3c535a | lancée le 29/12 à 03:13 |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/one-panel-u/MISSION.md` | `one-panel` (O1.110, un seul panneau de bâtiment, cohérent) ; pas de gratuit : refonte des 32 panneaux, base ba6d8c7b | lancée le 29/12 à 04:03 |
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/stock-burn-u/MISSION.md` | `stock-burn` (O5.45, brûler un surplus à la fonderie) ; pas de gratuit : serveur, migration et écrans ensemble, base bdea8b3a | lancée le 29/12 à 04:07 |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/homes-room-u/MISSION.md` | `homes-room` (O1.59, entrer dans les logements) ; 3D, base 1c3c535a | livrée le 29/12 à 04:35, en intégration |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/one-panel-u/MISSION.md` | `one-panel` (O1.110, un seul panneau de bâtiment, cohérent) ; pas de gratuit : refonte des 32 panneaux, base ba6d8c7b | livrée le 29/12, en intégration |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/stock-burn-u/MISSION.md` | `stock-burn` (O5.45, brûler un surplus à la fonderie) ; pas de gratuit : serveur, migration et écrans ensemble, base bdea8b3a | livrée le 29/12, en intégration |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/recruit-clear-u/MISSION.md` | `recruit-clear` (O1.113, recrutement compréhensible) ; pas de gratuit : serveur, écran et rendus à regarder, base 0c2f753f | lancée le 29/12 à 12:35 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -328,6 +327,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 29/12 | `retool-crew` (O5.46) | Sonnet 5.6 | forfait Claude | 44 min | 0 $ | retouchée : moteur d’origine nommé, parcours refaits avec assez d’adultes libres |
 | 29/12 | `stock-uses` (O1.112) | Sonnet 5.6 | forfait Claude | 70 min | 0 $ | retouchée : plans rangés à part, deux images absentes, choix de la langue au clavier |
 | 28/12 | `oc-plain-effects` (O1.106) | Gemini 3.5 Flash Lite | OpenCode gratuit | arrêtée au quota | 0 $ | refaite : phrases trop longues, chiffres en double |
+| 29/12 | `building-table` (O1.106) | Sonnet 5.6 | forfait | 37 min | 0 $ | retouchée : ce qu’ouvre chaque niveau rajouté, phrase de la mine raccourcie |
+| 29/12 | `oc-building-notes` (O1.106) | Gemini 3.5 Flash Lite | gratuit | 5 min | 0 $ | retouchée |
 
 ## Preuves du coordinateur
 
