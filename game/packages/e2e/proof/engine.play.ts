@@ -120,6 +120,7 @@ test('Compare engines at the yard, retool it, lay a keel and read the effect bef
   await chantier.waitFor();
   for (let i = 0; i < 90 && !(await chantier.and(page.locator(':focus')).count()); i++) await key('Tab');
   await key('Enter');
+  await openBlock(page, 'hulls');
   const comparaison = page.getByRole('table', { name: 'Comparaison des moteurs pour cette coque' });
   await expect(comparaison).toContainText('monté par ce chantier');
   await wheelTo(comparaison);

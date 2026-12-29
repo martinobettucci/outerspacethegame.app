@@ -10,7 +10,7 @@ import {
 } from './courtSteps';
 import { openTab } from './shipTabs';
 import { confirmSpend } from './confirmUnlock';
-import { openBlock } from '../tests/panelBlocks';
+import { openBlock, worksOver } from '../tests/panelBlocks';
 
 test.use({ viewport: screen });
 const PRICE = 1.25;
@@ -101,7 +101,7 @@ test('Buy a dated scan from the hold and reopen the same copy later', async ({ p
       await button(station, 'Level up → L2').click();
       await confirmSpend(host);
       await expect(button(host, /^Tile \d+ — mine L2/i)).toHaveCount(2, { timeout: 120_000 });
-      await expect(station.locator('.ls-status-pill').first()).toHaveText('active', { timeout: 60_000 });
+      await worksOver(station, 60_000);
       await shot(host, '07-mine-raised');
     });
 

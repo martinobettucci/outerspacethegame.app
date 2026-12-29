@@ -5,6 +5,7 @@
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
+import { worksOver } from '../tests/panelBlocks.js';
 import { printMine } from './printMine';
 const printed = process.env.ATG_PRINT_PLAN === '1';
 /** @verifies docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
@@ -371,7 +372,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     await pressTile();
     await shot('15-inspection');
     const inspector = page.locator('.ls-building-panel');
-    await expect(inspector.locator('.ls-status-pill').first()).toHaveText('active', { timeout: 34000 });
+    await worksOver(inspector, 34000);
     await expect(inspector).toContainText(/Extracting ore/i);
     await shot('16-active');
   }

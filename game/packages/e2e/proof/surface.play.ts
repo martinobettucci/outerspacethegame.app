@@ -10,7 +10,7 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { tabTo } from './tabTo';
-import { blockOf, openBlock } from '../tests/panelBlocks';
+import { blockOf, openBlock, worksOver } from '../tests/panelBlocks';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -215,7 +215,7 @@ test('Level, retool, cancel a demolition, confirm and settle on the vacated parc
       blockOf(station, 'works'),
     ).toBeVisible({ timeout: 4200 });
     await shot('upgrade');
-    await expect(station.locator('.ls-status-pill').first()).toHaveText('active', { timeout: 44000 });
+    await worksOver(station, 44000);
     await expect(tag(i)).toHaveAccessibleName(/ L2/);
     await key('Escape');
     await wait(800);

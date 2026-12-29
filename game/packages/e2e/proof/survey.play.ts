@@ -17,7 +17,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openTab } from './shipTabs';
 import { confirmSpend } from './confirmUnlock';
-import { blockOf, openBlock } from '../tests/panelBlocks';
+import { blockOf, openBlock, worksOver } from '../tests/panelBlocks';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -85,7 +85,7 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
     await button('Level up → L' + n, station).click();
     await confirmSpend(page);
     await expect(pad).toHaveAccessibleName(new RegExp(' L' + n), { timeout: 85000 });
-    await expect(station.locator('.ls-status-pill').first()).toHaveText('active', { timeout: 126000 });
+    await worksOver(station, 126000);
     await shot('02-level-' + n);
   }
   // A pad starts what its level and its crew allow: give it the team it asks for.

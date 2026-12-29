@@ -13,6 +13,7 @@
 /** @verifies docs/BACKLOG.md#O1-36 | docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Stats planète” | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §10/18 | docs/DESIGN_SYSTEM_APP.md §5/8/14.50 | docs/MANUAL_PLAN.md §2–7/10.28 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
+import { worksOver } from '../tests/panelBlocks.js';
 import { expect, test, type Locator } from '@playwright/test';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
 
@@ -173,7 +174,7 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
   const workers = station.getByRole('spinbutton', { name: /Workforce/ });
   const rate = station.getByRole('slider', { name: 'Run at' });
   const apply = button('Apply', station);
-  await expect(station.locator('.ls-status-pill').first()).toHaveText('active', { timeout: 12000 });
+  await worksOver(station, 12000);
   await input(workers, '9999');
   await expect(workers).toHaveAttribute('aria-invalid', 'true');
   await expect(station.getByRole('alert')).toHaveText(/Choose a whole number up to (0|\d[\d,]*k)\./);
