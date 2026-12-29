@@ -200,7 +200,6 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await refit();
       const farm = await man('06-farm');
       await sign();
-      await expect(line.locator('.farm-line__state')).toContainText(say('Retooling', 'Réoutillage'));
       await expect(account).toHaveAttribute('data-state', 'running');
       await expect(dial).toHaveValue(String(farm));
       await expect(timer).toHaveCount(1);

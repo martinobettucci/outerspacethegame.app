@@ -133,7 +133,8 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
         const [taken, back] = (await row.locator('td').allTextContents())
           .map(t => Math.round(Number.parseFloat(t.replace(/\s/g, '').replace(',', '.')) * 1e6));
         expect(taken).toBeGreaterThan(0);
-        expect(back).toBe(Math.floor(taken! / 2));
+        // The two figures are written to the kilogram: half of a rounded one is right to within one.
+        expect(Math.abs(back! - taken! / 2)).toBeLessThanOrEqual(1000);
       }
       await photo('06-return', glass);
       await confirm();
