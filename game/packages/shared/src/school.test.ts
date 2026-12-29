@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_GUIDE.md §4.4 | docs/DESIGN_SYSTEM_APP.md §14.213 */
+/** @verifies docs/BACKLOG.md#O2-56 | docs/DESIGN_GUIDE.md §4.4 | docs/DESIGN_SYSTEM_APP.md §14.213 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 import { describe, expect, it } from 'vitest';
 import { advanceWorks, keptForPeople, newWork, serveWorks, toGrams, usedGrams, workDone, type WorkStore } from './pacedWorks.js';
 import { emptyResidents, residentNeeds } from './residents.js';
-import { advanceSchool, schoolPlan, schoolRation, schoolWork } from './school.js';
-import { tradeTotal } from './trades.js';
+import { advanceSchool, classEndMs, schoolPlan, schoolRation, schoolStage, schoolWork, type CourseState } from './school.js';
+import { censusTrades, tradeTotal, type Trades } from './trades.js';
 
 const adult = (actives: number) => ({ children: 0, actives, seniors: 0 });
 const human = { ...emptyResidents(), human: adult(100) };
@@ -213,5 +215,105 @@ describe.each([1, 3600])('a day at ×%i', (speed) => {
     expect(lost.days).toBe(0.25);
     expect(lost.total.food_2).toBeCloseTo(0.00125, 10);
     expect(lost.charged).toEqual(lost.total);
+  });
+});
+
+describe('what the class under way is for', () => {
+  const half = { civilian: 50, engineer: 50, medic: 0, official: 0, soldier: 0 };
+  const stage = (active: number, training: number, adults = 200, course: CourseState | null = 'running', housed = true) =>
+    schoolStage({ target: half, active: { engineer: active }, training: { engineer: training } }, adults, course, housed);
+
+  it('is the daily renewal up to one class, held by the class, and catching up one seat above', () => {
+    // 200 adults: 100 wanted, classes of 10.
+    expect(stage(91, 9)).toBe('renewal');
+    expect(stage(90, 10)).toBe('renewal');
+    expect(stage(89, 10)).toBe('catching-up');
+  });
+
+  it('is catching up while the class under way leaves a missing seat out', () => {
+    expect(stage(90, 9)).toBe('catching-up');
+    const two = { civilian: 0, engineer: 50, medic: 50, official: 0, soldier: 0 };
+    const roll = { target: two, active: { engineer: 95, medic: 95 }, training: { engineer: 10 } };
+    // Ten are missing and ten study, but none of them will be a medic.
+    expect(schoolStage(roll, 200, 'running', true)).toBe('catching-up');
+  });
+
+  it('counts one class over every trade when no share is left to civilians', () => {
+    const none = { civilian: 0, engineer: 50, medic: 50, official: 0, soldier: 0 };
+    const roll = (engineer: number, training: number) =>
+      ({ target: none, active: { engineer, medic: 95 }, training: { engineer: training, medic: 5 } });
+    expect(schoolStage(roll(95, 5), 200, 'running', true)).toBe('renewal');
+    expect(schoolStage(roll(94, 6), 200, 'running', true)).toBe('catching-up');
+  });
+
+  it('gives a small world its smallest class', () => {
+    const all = { civilian: 0, engineer: 100, medic: 0, official: 0, soldier: 0 };
+    const read = (active: number) =>
+      schoolStage({ target: all, active: { engineer: active }, training: { engineer: 1 } }, 10, 'running', true);
+    expect(read(9)).toBe('renewal');
+    expect(read(8)).toBe('catching-up');
+  });
+
+  it('never calls the first class of an order a renewal, however small its shares', () => {
+    const few = { civilian: 95, engineer: 5, medic: 0, official: 0, soldier: 0 };
+    const read = (active: number, training: number) =>
+      schoolStage({ target: few, active: { engineer: active }, training: { engineer: training } }, 2000, 'running', true);
+    // 100 wanted, classes of 100: the whole order fits in the first one.
+    expect(read(0, 100)).toBe('catching-up');
+    expect(read(89, 11)).toBe('catching-up');
+    expect(read(90, 10)).toBe('renewal');
+  });
+
+  it('follows a population that falls or grows before the next count', () => {
+    expect(stage(90, 10, 190)).toBe('renewal');
+    // Nothing is missing any more: the pupils will be released at the count.
+    expect(stage(90, 10, 180)).toBe('idle');
+    expect(stage(90, 10, 220)).toBe('catching-up');
+  });
+
+  it.each([90, 40])('is one state without housing, on hold, waiting, finished or with no class (%i trained)', (active) => {
+    expect(stage(active, 10, 200, 'running', false)).toBe('idle');
+    expect(stage(active, 10, 200, 'held')).toBe('idle');
+    expect(stage(active, 10, 200, 'waiting')).toBe('idle');
+    expect(stage(active, 10, 200, 'done')).toBe('idle');
+    expect(stage(active, 0, 200, null)).toBe('idle');
+  });
+
+  it('is idle without an order or with nothing to train', () => {
+    expect(schoolStage({ training: { engineer: 5 } }, 200, 'running', true)).toBe('idle');
+    const civilians = { civilian: 100, engineer: 0, medic: 0, official: 0, soldier: 0 };
+    expect(schoolStage({ target: civilians, training: { engineer: 5 } }, 200, 'running', true)).toBe('idle');
+  });
+
+  it('turns from catching up into the renewal through the daily counts', () => {
+    let roll: Trades = { target: half };
+    const steady = { children: 0, actives: 200, seniors: 0 };
+    const count = (ages = steady, retired = 0) => {
+      const census = censusTrades(roll, steady, ages, retired);
+      const next = advanceSchool(census, { ...emptyResidents(), human: ages }, true, day,
+        { ...schoolWork(human, 10, day), doneMs: day });
+      roll = next.trades;
+      return schoolStage(roll, ages.actives, next.work ? 'running' : null, true);
+    };
+    const read = Array.from({ length: 10 }, () => count());
+    expect(read.slice(0, 9).every(stage => stage === 'catching-up')).toBe(true);
+    // The tenth class holds the last ten seats, then a count replaces who retires.
+    expect(read[9]).toBe('renewal');
+    expect(count({ children: 0, actives: 200, seniors: 8 }, 8)).toBe('renewal');
+  });
+});
+
+describe.each([1, 3600])('when a class ends at ×%i', (speed) => {
+  const ms = day / speed, at = Date.UTC(2035, 1, 3);
+  const end = (doneMs: number, untilCount: number) =>
+    classEndMs({ doneMs, totalMs: ms }, at, at + untilCount, ms) - at;
+
+  it('is the next count for a class on time, and the count after for a late one', () => {
+    expect(end(0, ms)).toBe(ms);
+    expect(end(ms / 2, ms / 2)).toBe(ms / 2);
+    // Stamps are read to the millisecond: that is not a late class.
+    expect(end(ms / 2, ms / 2 - 1)).toBe(ms / 2 - 1);
+    expect(end(ms / 4, ms / 2)).toBe(ms / 2 + ms);
+    expect(end(ms, ms / 2)).toBe(ms / 2);
   });
 });

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_SYSTEM_APP.md §14.213 */
+/** @verifies docs/BACKLOG.md#O2-56 | docs/DESIGN_SYSTEM_APP.md §14.213 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -277,10 +279,14 @@ describe('the trades of a world', () => {
     expect(plain(html.replace(/<[^>]*>/g, ' '))).toMatch(/Set shares.*No change to send.*Reset/);
   });
 
-  it('names the pupils and the retired specialists only when there are some', () => {
-    expect(plain(school('en', mixed).replace(/<[^>]*>/g, ' '))).toContain('Engineers: 3k retired');
-    expect(plain(school('fr', mixed).replace(/<[^>]*>/g, ' '))).toContain('En formation 2k');
-    expect(school('en')).not.toMatch(/in training|retired/);
+  it('names the class once and the retired specialists only when there are some', () => {
+    const en = plain(school('en', mixed).replace(/<[^>]*>/g, ' ')), fr = plain(school('fr', mixed).replace(/<[^>]*>/g, ' '));
+    expect(en).toContain('Engineers: 3k retired');
+    // Lessons over, before the count: no other line counts these pupils.
+    expect(en).toContain('In class: 2k Medics');
+    expect(en.match(/2k/g)).toHaveLength(1);
+    expect(fr).toContain('En classe : 2k Médecins');
+    expect(school('en')).not.toMatch(/In class|retired/);
     expect(school('en')).toContain('an extra ration');
   });
 

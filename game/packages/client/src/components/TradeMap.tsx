@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
+/** @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_GUIDE.md §4.4 | docs/DESIGN_SYSTEM_APP.md §14.213 | docs/MANUAL_PLAN.md §10.191 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
@@ -239,11 +240,13 @@ export function TradeMap({ planet, busy, send }: Props) {
     : words.plan(formatPeople(lang, draft.people), durationPair(draft.days * GAME_DAY_SECONDS * 1000, scale, lang));
   const later = (trade: Trade) => gainText(trade, tradeGoal(adults, wanted[trade]));
   const rows = SPECIALISTS.flatMap((trade) => {
-    const pupils = roll.training?.[trade] ?? 0, retired = roll.senior?.[trade] ?? 0;
-    const facts = [...(pupils > 0 ? [words.pupils(formatPeople(lang, pupils))] : []),
-      ...(retired > 0 ? [words.retired(formatPeople(lang, retired))] : [])];
-    return facts.length ? [<li key={trade}>{words.line(words.names[trade], facts)}</li>] : [];
+    const retired = roll.senior?.[trade] ?? 0;
+    return retired > 0
+      ? [<li key={trade}>{words.line(words.names[trade], words.retired(formatPeople(lang, retired)))}</li>] : [];
   });
+  // A corner says “Once trained” only where it differs from today.
+  const moves = (trade: Trade) => percentText(lang, wanted[trade]) !== today(trade)
+    || later(trade) !== gainText(trade, counts[trade]);
 
   return (
     <article className="hw-block trade-school" data-testid="trade-school" data-use-target="training">
@@ -276,7 +279,7 @@ export function TradeMap({ planet, busy, send }: Props) {
                 <b data-fine={today(trade).length > 5 || undefined}>{today(trade)}</b>
                 <span>{words.today} · {formatPeople(lang, counts[trade])}</span>
                 <span className="trade-map__gain">{gainText(trade, counts[trade])}</span>
-                {(accepted || draft) && <span className="trade-map__future">
+                {(accepted || draft) && moves(trade) && <span className="trade-map__future">
                   {words.once} {percentText(lang, wanted[trade])}
                   {trade !== 'civilian' && <span>{later(trade)}</span>}
                 </span>}

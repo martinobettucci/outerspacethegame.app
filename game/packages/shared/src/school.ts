@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
+/** @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_GUIDE.md §4.4 | docs/DESIGN_SYSTEM_APP.md §14.213 */
 /**
  * One class, served at the table of the world after the residents.
  * Time and payments belong to pacedWorks, seats and gains to trades.
@@ -12,7 +13,7 @@ import {
 import { apportionPeoples, residentNeeds, residentTotals, type Residents } from './residents.js';
 import type { ResourceBundle, ResourceId } from './resources.js';
 import { settleShift, type ShiftInput } from './shiftRule.js';
-import { advanceTrades, SCHOOL, SPECIALISTS, tradeGoal, tradeSeats, tradeTotal, type Trades, type TradeTargets } from './trades.js';
+import { advanceTrades, classSeats, SCHOOL, SPECIALISTS, tradeGoal, tradeSeats, tradeTotal, type Trades, type TradeTargets } from './trades.js';
 
 /** One school per world, beside works identified by their distinct site orders. */
 export const SCHOOL_WORK = 'training';
@@ -53,6 +54,40 @@ export function advanceSchool(roll: Trades, residents: Residents, housed: boolea
   const pupils = tradeTotal(trades.training);
   const work = pupils ? schoolWork(residents, pupils, dayMs, continuing ? current : undefined) : undefined;
   return { trades, work, continuing };
+}
+
+/** Where the class under way stands at the reading. */
+export type CourseState = 'running' | 'waiting' | 'held' | 'done';
+export type SchoolStage = 'catching-up' | 'renewal' | 'idle';
+
+/** What the class under way is for. It is the daily renewal when what is
+ * missing from the shares is no more than one class can take and this class
+ * holds every missing seat. The first class of an order is not a renewal: no
+ * more than a tenth of the specialists wanted may be missing. Without a class that studies towards a missing
+ * seat, in a school in service, there is one state. */
+export function schoolStage(roll: Trades, adults: number, course: CourseState | null, housed: boolean): SchoolStage {
+  const { target, active, training } = roll;
+  if (!target || !housed || course !== 'running' || !tradeTotal(training)) return 'idle';
+  let missing = 0, goal = 0, held = true;
+  for (const k of SPECIALISTS) {
+    const wanted = tradeGoal(tradeSeats(adults), target[k]);
+    const seats = Math.max(0, wanted - (active?.[k] ?? 0));
+    goal += wanted;
+    missing += seats;
+    if ((training?.[k] ?? 0) < seats) held = false;
+  }
+  if (!missing) return 'idle';
+  return held && missing <= classSeats(adults) && missing * 10 <= goal ? 'renewal' : 'catching-up';
+}
+
+/** The daily count at which the lessons left will have given the trade. */
+export function classEndMs(
+  work: Pick<PacedWork, 'doneMs' | 'totalMs'>, asOfMs: number, nextCountMs: number, dayMs: number,
+): number {
+  const left = Math.max(0, work.totalMs - work.doneMs);
+  // Saved stamps may differ by a millisecond.
+  const late = left ? asOfMs + left - nextCountMs - 2 : 0;
+  return nextCountMs + Math.max(0, Math.ceil(late / dayMs)) * dayMs;
 }
 
 export interface SchoolStore extends WorkStore { queue: PacedWork[]; dayMs: number }
