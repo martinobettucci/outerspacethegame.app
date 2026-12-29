@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-111 | docs/DESIGN_SYSTEM_APP.md §14.197 | docs/MANUAL_PLAN.md §10.175 */
 /** @verifies docs/BACKLOG.md#O1-111 | docs/DESIGN_SYSTEM_APP.md §14.197 | docs/MANUAL_PLAN.md §10.175 */
 /**
@@ -10,6 +11,7 @@ import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { tabTo } from './tabTo';
 import { awaken, LANGUAGES, VIEWS } from './views';
 import { wheelTo } from './wheelTo';
+import { openBlock } from '../tests/panelBlocks';
 
 const expect = check.configure({ timeout: 30_000 });
 const FARM = 5;
@@ -77,7 +79,7 @@ test('A farm stopped by the DNA of its world says so', async ({ page, browser },
     await tabTo(tile(p));
     await p.keyboard.press('Enter');
     const panel = p.getByRole('region', { name: /^(Building settings|Réglages du bâtiment)$/ });
-    const line = panel.locator('[data-world-limit]');
+    const line = (await openBlock(panel, 'change')).locator('[data-world-limit]');
     await wheelTo(line);
     await expect(line).toHaveText(lang === 'fr'
       ? 'L’ADN de ce monde limite ce bâtiment au niveau 1. Une ferme de niveau supérieur ferait plus de nourritures.'

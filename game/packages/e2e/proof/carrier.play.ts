@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
@@ -9,6 +10,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openTab } from './shipTabs';
 import { confirmSpend } from './confirmUnlock';
+import { openBlock } from '../tests/panelBlocks';
 
 test.use({ viewport: { width: 1500, height: 900 } });
 
@@ -106,7 +108,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await shot('01-planet');
   await focus(button(/Tile \d+ — shipyard L3/i));
   await key('Enter');
-  const yard = page.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const yard = await openBlock(page, 'hulls');
   for (const [field, value] of [
     ['Category', 'combat'],
     ['Size', 'l'],

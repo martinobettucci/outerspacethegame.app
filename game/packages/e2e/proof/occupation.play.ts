@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§4–5, 9 | docs/EXCHANGE.md §5 | docs/GAME_BOOK.md §§9, 11 | docs/DESIGN_GUIDE.md §§4.1, 10.3 | docs/OVERHAUL.md §O6.1 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§4–5, 9 | docs/EXCHANGE.md §5 | docs/GAME_BOOK.md §§9, 11 | docs/DESIGN_GUIDE.md §§4.1, 10.3 | docs/OVERHAUL.md §O6.1 | docs/MANUAL_PLAN.md §6 */
 /** Career `conquest occupation`, TIME_SCALE=600: 24 game hours last 144 s.
@@ -6,6 +7,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { COMBAT } from '@atg/shared';
 import { board, hauler, order, reach, roster, screen, secondBridge, sight, t } from './conquestBridge';
+import { openBlock } from '../tests/panelBlocks';
 
 test.use(screen);
 
@@ -68,6 +70,7 @@ test('Force a landing, hold a day, open the captured reserve and collect what re
     .getByRole('button', { name: t(/warehouse/i, /entrepôt/i) }).first();
   await expect(tile).toBeVisible({ timeout: 45_000 });
   await tile.press('Enter');
+  await openBlock(winner.page, 'store', winner.press);
   await reach(winner, winner.button(t('Open warehouse', 'Ouvrir l’entrepôt')));
   const vault = winner.page.getByRole('dialog', { name: t('Warehouse command deck', 'Commandes de l’entrepôt') });
   const prize = winner.button(/Daybreak/, vault);

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -83,12 +84,7 @@ describe.each(['fr', 'en'] as const)('the building post · %s', (lang) => {
     const screen = await mountScreen(<BuildingPost building={site('spaceport')} world={world}
       hand={[pilot, reject]} refresh={refresh} />, () => ({ body: { ok: true } }), lang);
     try {
-      const list = screen.find('details');
-      // The small test document has no native disclosure widget.
-      await act(async () => {
-        list.open = true;
-        list.dispatchEvent({ type: 'toggle', target: list, bubbles: false, defaultPrevented: false });
-      });
+      await screen.press(screen.all('.building-post summary')[0]!);
       const candidates = screen.all('.building-post__choice');
       expect(candidates).toHaveLength(1);
       const choice = candidates[0]!, name = characterName(pilot.id);
@@ -114,12 +110,12 @@ describe.each(['fr', 'en'] as const)('the building post · %s', (lang) => {
     } finally { await screen.close(); }
   });
 
-  it('can name each post and explains the headquarters', () => {
+  it('names each post, and leaves no block where there is none', () => {
     for (const key of ALL_BUILDING_KEYS) {
       const rule = BUILDING_POSTS[key];
       const text = show(lang, site(key));
-      if (runsAlone(key)) expect(text).toBe('');
-      else if (!rule) expect(text).toContain(postWords[lang].noPost);
+      // Without a post there is nothing to fold: the block is absent.
+      if (runsAlone(key) || !rule) expect(text).toBe('');
       else {
         expect(text).toContain(postRoles(lang, key));
         expect(text).toContain(postEffect(lang, rule.effect));

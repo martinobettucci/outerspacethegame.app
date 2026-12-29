@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @verifies docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -14,9 +15,9 @@ import { bridgeOrders } from './bridgeOrders';
 import { confirmUnlock } from './confirmUnlock';
 import { tabTo } from './tabTo';
 import { wheelTo } from './wheelTo';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 const NAV = /^(Main|Navigation principale)$/;
-const SHOP = /^(Gear fabrication|Fabrication d’équipement)$/;
 const HAND = /^(Construction cards|Cartes de construction)$/;
 const WATER = /waterworks|station de pompage/i;
 
@@ -116,13 +117,14 @@ test('What a thing is for is read before it is paid', async ({ page, browser }, 
     small ? { width: 1152, height: 720 } : { width: 1440, height: 900 });
   await login('flight-2628@atg.local', 'OrbitStage-47');
   const review = page.getByTestId('spend-review');
-  const shop = page.getByRole('region', { name: SHOP });
+  const shop = blockOf(page, 'gear');
   const about = review.locator('[data-part="about"]');
   const openWaterworks = async () => {
     const tile = page.getByRole('button', { name: WATER }).first();
     await tabTo(tile);
     await page.keyboard.press('Enter');
     await expect(shop).toBeVisible({ timeout: 30_000 });
+    await openBlock(page, 'gear');
   };
   const recipe = shop.locator('.cmd-fabrication-recipe').filter({ hasText: /bilge purifier|purificateur de cale/i }).first();
 
@@ -196,6 +198,7 @@ test('What a thing is for is read before it is paid', async ({ page, browser }, 
   await hand.keyboard.press('Escape');
   await colony(hand);
   await hand.getByRole('button', { name: WATER }).first().press('Enter');
+  await openBlock(hand, 'gear', (line) => line.tap());
   const line = hand.locator('.cmd-fabrication-recipe').filter({ hasText: /purificateur de cale/i }).first();
   await line.locator('summary').tap();
   await expect(line.locator('.about')).toContainText(gearEffect('bilge_purifier', 'fr')!);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -17,7 +18,6 @@ import {useReducedMotion} from '../access/useReducedMotion';
 import { useState, useMemo, type ReactNode } from 'react';
 import { conditionAt, EMERGENCY_HOURS, type StructureCondition, type SchoolStore } from '@atg/shared';
 import { canRepair } from './orderRules';
-import { formatPeople } from '../i18n/displayUnits';
 import { panelHealth } from '../scenes/three/panelHealth';
 import { durationPair, remainingPair } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
@@ -25,7 +25,7 @@ import { OperationTimer } from './OperationTimer';
 import type { PlanetBuilding } from '../api';
 import { routeValue } from '../i18n/issuedNames';
 
-type Props = {
+export type ConditionProps = {
   site: StructureCondition;
   building: PlanetBuilding;
   scale: number;
@@ -52,7 +52,7 @@ function TimeStrip({ site, scale }: { site: StructureCondition; scale: number })
   return <span>{site.hp < site.maxHp ? legends.scorched : legends.intact}</span>;
 }
 
-export function BuildingCondition({ building, site, scale, ore, store, paced, blocked, onLocate, onRepair, notice }: Props) {
+export function BuildingCondition({ building, site, scale, ore, store, paced, blocked, onLocate, onRepair, notice }: ConditionProps) {
   const lang = usePanelLanguage();
   const legends = colonyLabels[lang];
   const [armed, setArmed] = useState(false);
@@ -74,10 +74,8 @@ export function BuildingCondition({ building, site, scale, ore, store, paced, bl
       aria-label={legends.siteCondition}
       data-worn={needsWork}
       data-work={restoring}
-      data-use-target="repair"
     >
       <header>
-        <span>{legends.integrity}</span>
         <strong>
           {site.hp.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US', { maximumFractionDigits: 2 })} /{' '}
           {site.maxHp.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US')} {legends.hp}
@@ -93,10 +91,6 @@ export function BuildingCondition({ building, site, scale, ore, store, paced, bl
           <button type="button" className="ls-button site-zoom" onClick={onLocate}>
             {legends.inspectDamageUpClose}
           </button>
-          <div className="condition-signal">
-            <span>{legends.crewAssigned}</span>
-            <strong>{formatPeople(lang, building.workforce)}</strong>
-          </div>
           {!restoring && (
             <>
               <div className="condition-signal">

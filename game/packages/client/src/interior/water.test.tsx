@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 */
@@ -117,16 +118,14 @@ describe('the words of the water hall', () => {
 
 describe('a control of the hall', () => {
   it.each(['shift', 'recipe', 'pace', 'level'] as const)('leads to the %s control that the panel already holds', (desk) => {
-    const control = { focus: vi.fn() }, asked: string[] = [];
-    const section = { scrollIntoView: vi.fn(), matches: () => false, querySelector: () => control };
-    vi.stubGlobal('HTMLDetailsElement', class {});
-    try {
-      expect(showDesk({ querySelector: (s: string) => { asked.push(s); return section; } } as unknown as HTMLElement, desk)).toBe(true);
-      expect(showDesk({ querySelector: () => null } as unknown as HTMLElement, desk)).toBe(false);
-    } finally { vi.unstubAllGlobals(); }
+    const control = { focus: vi.fn(), matches: () => false }, asked: string[] = [];
+    const section = { scrollIntoView: vi.fn(), matches: () => false, querySelectorAll: () => [control], closest: () => null };
+    expect(showDesk({ querySelector: (s: string) => { asked.push(s); return section; } } as unknown as HTMLElement, desk)).toBe(true);
+    expect(showDesk({ querySelector: () => null } as unknown as HTMLElement, desk)).toBe(false);
     expect(control.focus).toHaveBeenCalledWith({ preventScroll: true });
     // The panel really marks this control; the crew is marked through its slider.
-    const panel = readFileSync(new URL('../components/BuildingPanel.tsx', import.meta.url), 'utf8');
+    const panel = ['panel/ProductionBlock', 'panel/TransformationBlock', 'ServiceShift']
+      .map((file) => readFileSync(new URL(`../components/${file}.tsx`, import.meta.url), 'utf8')).join('');
     expect(asked[0]).toContain(`[data-room-desk=${desk}]`);
     expect(panel).toContain(desk === 'shift' ? 'room="shift"' : `data-room-desk="${desk}"`);
   });

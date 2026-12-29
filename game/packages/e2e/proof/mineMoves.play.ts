@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
@@ -152,7 +153,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
             const alert = page.locator('.site-alarm[data-state="no-team"]').filter({ hasText: mineWords[lang].name });
             await expect(alert).toHaveCount(active ? 0 : 1);
             if (!active) {
-              await expect(panel.locator('.ls-limiting-line')).toContainText(noTeam[lang].stop);
+              await expect(panel.getByTestId('panel-stop')).toContainText(noTeam[lang].stop);
               await wheelTo(panel.locator('.mine-yield > strong'));
               await picture(tag + '-empty-bins');
             }

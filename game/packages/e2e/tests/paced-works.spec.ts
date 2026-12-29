@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
 /** A level of a depot takes its goods as it goes. A quarter of its steel starts
@@ -8,6 +9,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { BUILDINGS } from '@atg/shared';
 import { confirmSpend } from '../proof/confirmUnlock';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openBlock } from './panelBlocks';
 
 const run = Date.now().toString(36);
 const PRICE = BUILDINGS.depot.levelUpCost[0]!;
@@ -41,8 +43,9 @@ test('a level waits for its steel, is given up for half, then ends when the stee
   await steel(quarter);
 
   // 1. A quarter of the steel is enough to start, and the review says it runs short.
-  await board.openPanel(board.tilePx(0), /^depot$/i);
+  await board.openPanel(board.tilePx(0), /^depot · L1$/i);
   const raise = board.panel.getByRole('button', { name: 'Level up → L2' });
+  await openBlock(board.panel, 'change');
   await raise.click();
   const review = page.getByTestId('spend-review');
   await expect(review).toContainText('Nothing is paid now.');
@@ -88,6 +91,7 @@ test('a level waits for its steel, is given up for half, then ends when the stee
   expect(await stock('steel_l')).toBeCloseTo(kept, 3);
 
   // 4. Ordered again, it starts by itself when the steel arrives, and takes its price once.
+  await openBlock(board.panel, 'change');
   await raise.click();
   await confirmSpend(page);
   await expect(plate).toHaveAttribute('data-state', 'waiting', { timeout: 60_000 });

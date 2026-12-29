@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @verifies docs/DESIGN_SYSTEM_APP.md §14.159 | docs/MANUAL_PLAN.md §10.136
@@ -7,6 +8,7 @@ import { expect, test, type Locator } from '@playwright/test';
 import { board, reach, screen, t } from './conquestBridge';
 import { tabTo } from './tabTo';
 import { wheelTo } from './wheelTo';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 test.use(screen);
 const touch = process.env.ATG_PHONE === '1';
@@ -53,18 +55,20 @@ test('A permanent post changes the output by the amount in the review', async ({
   await expect(tiles).toBeAttached({ timeout: 45_000 });
 
   await open(/depot|dépôt/i);
+  await openBlock(panel, 'post', b.press);
   await expect(post).toContainText(t('In charge', 'En poste'));
   await read(post.locator('.atg-portrait'));
   await expect(post.locator('b')).toContainText('%');
   await b.shot('1-depot');
   await close(panel);
 
-  // The number comes from the production route in the panel, not from the card.
+  // The number comes from the forecast in the panel, not from the card.
   await open(/mine [LN]3/i);
-  const production = panel.locator('.ls-production-route strong');
-  const output = async () => number((await production.innerText()).match(/—\s*([\d.,]+)/)![1]!);
+  const production = blockOf(panel, 'make').locator('.shift-forecast tr[data-made=true] td').first();
+  const output = async () => number(await production.innerText());
   const before = await output();
   expect(before).toBeGreaterThan(0);
+  await openBlock(panel, 'post', b.press);
   await expect(post).toContainText(t('Open post', 'Poste libre'));
   await expect(post.locator('h4')).toContainText(t(/engineer or scientist/i, /ingénieur ou scientifique/i));
   await read(post.locator('h4'));
@@ -108,6 +112,7 @@ test('A permanent post changes the output by the amount in the review', async ({
   await read(post.locator('strong'));
   await b.shot('5b-holder');
 
+  await openBlock(panel, 'change', b.press);
   await reach(b, b.button(t('Demolish', 'Démolir'), panel));
   const loss = review.getByText(t('You will lose ' + person + ' for good', 'vous perdez définitivement ' + person));
   await read(loss);
@@ -119,6 +124,7 @@ test('A permanent post changes the output by the amount in the review', async ({
 
   // The level review still has its own cost and no appointment field.
   await open(/mine [LN]1/i);
+  await openBlock(panel, 'change', b.press);
   await reach(b, b.button(t(/^Level up/, /^Améliorer/), panel));
   await expect(review).toBeVisible();
   await expect(review.getByRole('textbox')).toHaveCount(0);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @verifies docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -177,7 +178,6 @@ class Element extends Station {
   scrollLeft = 0;
   clientWidth = 0;
   clientHeight = 0;
-  open = false;
   options: Element[] = [];
   selected = false;
   defaultSelected = false;
@@ -231,6 +231,14 @@ class Element extends Station {
   get disabled() {
     return this.hasAttribute('disabled');
   }
+  /** As in a browser: the attribute holds the state, and a fold says that it moved. */
+  get open() {
+    return this.hasAttribute('open');
+  }
+  set open(on: boolean) {
+    if (on) this.setAttribute('open', '');
+    else this.removeAttribute('open');
+  }
   get children() {
     return this.childNodes.filter((n): n is Element => n instanceof Element);
   }
@@ -238,13 +246,29 @@ class Element extends Station {
     this.textContent = '';
   }
   setAttribute(name: string, value: string) {
+    const moved = name === 'open' && !this.hasAttribute('open');
     this.attributes.set(name, String(value));
+    if (moved) this.#moved();
   }
   setAttributeNS(_: string, name: string, value: string) {
     this.setAttribute(name, value);
   }
   removeAttribute(name: string) {
+    const moved = name === 'open' && this.hasAttribute('open');
     this.attributes.delete(name);
+    if (moved) this.#moved();
+  }
+  /** A fold tells its change in a later task, once however often it moved. */
+  #telling = false;
+  #moved() {
+    if (this.localName !== 'details' || this.#telling) return;
+    this.#telling = true;
+    setTimeout(() => {
+      this.#telling = false;
+      act(() => {
+        this.dispatchEvent({ type: 'toggle', target: this, bubbles: false, defaultPrevented: false });
+      });
+    }, 0);
   }
   getAttribute(name: string) {
     return this.attributes.get(name) ?? null;
@@ -287,11 +311,9 @@ class Element extends Station {
   detachEvent() {}
   showModal() {
     this.open = true;
-    this.setAttribute('open', '');
   }
   close() {
     this.open = false;
-    this.removeAttribute('open');
   }
 }
 
@@ -478,6 +500,12 @@ export async function mountScreen(
       if (target.disabled) throw new Error('This control is disabled: ' + target.textContent);
       target.focus();
       await send(target, 'click', { button: 0, detail: 1 });
+      // The line of a fold opens and closes it.
+      const fold = target.localName === 'summary' ? target.parentElement : null;
+      if (fold?.localName === 'details') {
+        fold.open = !fold.open;
+        await settle();
+      }
     },
     async type(target, value) {
       // React was loaded without a window, so it reads text fields on focus and key events.

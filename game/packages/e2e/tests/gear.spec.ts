@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
@@ -14,6 +15,7 @@ import { expect, test } from '@playwright/test';
 import { boardHelpers, ensurePort, pickEmailByDna, raiseWorkshop, registerSovereign, shot } from './lib.js';
 import { confirmSpend, confirmUnlock } from '../proof/confirmUnlock';
 import { openTab } from '../proof/shipTabs.js';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -78,10 +80,7 @@ test('items : fabriqué au workshop, entreposé, installé sur coque entreposée
 
   // 2. Fabrication depuis le panneau du workshop (§16).
   await board.openPanel(board.tilePx(0), /workshop · L2/);
-  const gearSection = board.panel.getByRole('region', {
-    name: 'Gear fabrication',
-  });
-  await expect(gearSection).toBeVisible();
+  const gearSection = await openBlock(board.panel, 'gear');
   await shot(page, 'gr-01-fabrication');
   // The world studies the accessory once, from the same card.
   await gearSection.getByRole('button', { name: 'Unlock advanced refueling system', exact: true }).click();

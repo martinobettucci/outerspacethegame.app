@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Hovering”; docs/GAME_BOOK.md §7/§13; docs/DESIGN_GUIDE.md §3.5. */
@@ -20,6 +21,7 @@ import {
 } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -68,7 +70,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   await placeCard('spaceport', tilePx(0));
   await placeCard('shipyard', tilePx(1));
   await openPanel(tilePx(1), /shipyard · L1/);
-  const yard = panel.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const yard = await openBlock(panel, 'hulls');
   await yard.getByLabel('Category').selectOption('cargo');
   await yard.getByLabel('Size').selectOption('s');
   const tenderName = `Tender ${runId}`;

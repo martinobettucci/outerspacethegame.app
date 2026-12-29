@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
@@ -16,6 +17,7 @@ import { boardHelpers, E2E_PASSWORD, pickEmailByDna, registerSovereign, shot } f
 import { helpMark, visit } from './helpMark.js';
 import { openTab } from '../proof/shipTabs.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -65,14 +67,12 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
   // sans quoi l'éviction de dock du chunk S — 24 h-jeu = 12 s — renverrait
   // l'acheteur au survol avant l'acceptation) + warehouse PUBLIC.
   await seller.openPanel(seller.tilePx(0), /spaceport · L1/);
-  const landingSection = seller.panel.getByRole('region', {
-    name: 'Landing policy',
-  });
+  const landingSection = await openBlock(seller.panel, 'landing');
   await landingSection.getByRole('combobox').first().selectOption('everyone');
   await expect(page.getByRole('status').and(page.locator('.planet-notice'))).toContainText(
     'Settings applied',
   );
-  await landingSection.getByLabel('Visitor ground stay (game hours, 1–720)').fill('720');
+  await landingSection.getByLabel('Longest stay of a visitor (game hours, 1–720)').fill('720');
   await landingSection.getByRole('button', { name: 'Apply' }).click();
   await expect
     .poll(async () => {
@@ -83,15 +83,14 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
     })
     .toBe(720);
   await seller.openPanel(seller.tilePx(1), /warehouse · L1/);
-  const visSection = seller.panel.getByRole('region', {
-    name: 'Warehouse visibility',
-  });
+  const visSection = await openBlock(seller.panel, 'store');
   await visit(page, helpMark(visSection, 'Warehouse'), 'Warehouse');
   await visSection.getByRole('combobox').selectOption('public');
   await expect(page.getByRole('status').and(page.locator('.planet-notice'))).toContainText(
     'Settings applied',
   );
   await seller.openPanel(seller.tilePx(1), /warehouse · L1/);
+  await openBlock(seller.panel, 'store');
   await expect(visSection.getByRole('combobox')).toHaveValue('public');
   await shot(page, 'man-01-warehouse-public');
   await page.getByRole('button', { name: 'Log out' }).click();

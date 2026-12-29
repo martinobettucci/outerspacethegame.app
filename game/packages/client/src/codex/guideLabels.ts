@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-20 | docs/GAME_BOOK.md §19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DESIGN_GUIDE.md §16 | docs/DESIGN_SYSTEM.md §§1.5 bis, 6.14 | docs/DESIGN_SYSTEM_APP.md §14.126 | docs/MANUAL_PLAN.md §10.108 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/MANUAL_PLAN.md §10.102 */
@@ -102,7 +103,7 @@ const en = {
   depositSummary:
     'A finite deposit drains to zero and stops; the trace floor is a much lower, constant trickle.',
   onSite: 'On the surface',
-  sweetSpot: 'Sweet spot',
+  bestCrew: 'Best crew',
   hull: 'Hull · heavy steel / cells / local crystal in tonnes',
   cores: 'Whole colonizers',
   time: 'Assembly time in game days',
@@ -212,7 +213,7 @@ const fr: typeof en = {
   depositSummary:
     'Un gisement fini s’épuise puis la production cesse. En l’absence de gisement naturel, les traces donnent un débit constant bien plus faible.',
   onSite: 'À la surface',
-  sweetSpot: 'Optimum',
+  bestCrew: 'Meilleure équipe',
   hull: 'Coque · acier lourd / piles / cristal local en tonnes',
   cores: 'Colonisateurs entiers',
   time: 'Durée d’assemblage en jours de jeu',

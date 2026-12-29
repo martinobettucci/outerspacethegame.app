@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -30,10 +31,11 @@ describe('the reading of a building without a recipe', () => {
     const titles = new Set<string>();
     for (const key of KEYS) {
       const none = SERVICE_EFFECTS[key] === 'none';
-      const html = read(site(key, none ? null : 0.5), lang);
+      const html = read(site(key, 0.5), lang);
+      // The setting says that the crew of such a house changes nothing.
+      if (none) { expect(html, key).toBe(''); continue; }
       expect(html, key).not.toBe('');
       expect(html, key).not.toContain('undefined');
-      if (none) { expect(html).toContain('data-idle'); continue; }
       expect(html, key).toMatch(/50 ?%/);
       // The crew stands once, on the staff setting; sleepers add what it cannot tell.
       expect(html, key).not.toMatch(/11[^<]*\/ 22/);

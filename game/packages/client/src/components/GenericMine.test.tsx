@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -21,7 +22,8 @@ import { LanguageScope } from '../i18n/session';
 import { noTeam } from '../i18n/noTeam';
 import { mineWords } from '../i18n/genericMine';
 import { readWorksite } from '../scenes/three/worksite/site';
-import { BuildingPanel, routeResources } from './BuildingPanel';
+import { BuildingPanel } from './BuildingPanel';
+import { routeResources } from './route';
 import { ResourceLedger } from './ResourceLedger';
 import { ShiftForecast } from './ShiftForecast';
 import { shiftScope } from './shiftScope';
@@ -148,8 +150,8 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
   it('shows a stopped separator on the curve, with the direct route to its crew', async () => {
     await panel(world(GENERIC_MINE.recipe, 100, 0, 0, 0), lang);
     expect(text('.ls-limiting-line')).toContain(noTeam[lang].stop);
-    expect(text('.production-tuning')).toContain(formatPeople(lang, 175));
-    expect(text('.ls-efficiency')).toContain('E = 0');
+    expect(text('.crew-slider')).toContain(formatPeople(lang, 175));
+    expect(text('.ls-efficiency')).toMatch(/(Output|Rendement) ?0/);
     expect(text('.mine-yield li b')).toMatch(lang === 'fr' ? /^(0,00 T ?)+$/ : /^(0\.00 T ?)+$/);
     const edit = screen!.all('[data-action="assign-crew"]')[0]!;
     await screen!.press(edit);
@@ -198,8 +200,8 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
 
   it('names all the goods with their own rates, with no level, conversion or retool key left', async () => {
     await panel(world(GENERIC_MINE.recipe, 50), lang);
-    expect(screen!.all('.mine-order, .production-tuning .ls-help-row, .cmd-level-cost')).toHaveLength(0);
-    expect(screen!.all('.ls-building-actions button')).toHaveLength(1);
+    expect(screen!.all('[data-block=generic], [data-use-target=level], [data-use-target=recipe]')).toHaveLength(0);
+    expect(screen!.all('[data-block=change] button')).toHaveLength(1);
     expect(text('.cmd-building-title')).toContain(mineWords[lang].name);
     expect(screen!.all('.mine-yield li')).toHaveLength(BASIC_RESOURCES.length);
     for (const good of BASIC_RESOURCES) expect(text('.mine-yield')).toContain(resourceName(lang, good));

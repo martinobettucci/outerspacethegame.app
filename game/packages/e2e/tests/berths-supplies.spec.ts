@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O6-72 | docs/GAME_BOOK.md §19 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O6-49 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O6-49 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
@@ -7,6 +8,7 @@ import { COLONY_SEED_STOCK, DOCK_DWELL_HOURS_MAX, FREE_GROUND_BUFFER, HOME_RESER
 import { boardHelpers, pickEmailByDna, registerSovereign, selectFleetShip, takeColonizer, transportCrew } from './lib';
 import { confirmSpend } from '../proof/confirmUnlock';
 import { openTab } from '../proof/shipTabs';
+import { openBlock, panelTitle } from './panelBlocks';
 
 test.use({ actionTimeout: 60_000, contextOptions: { reducedMotion: 'reduce' } });
 
@@ -79,7 +81,7 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   await main(page).getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
   const { tilePx, panel, openPanel } = await boardHelpers(page, home);
   await openPanel(tilePx(1), /shipyard · L1/);
-  const yard = panel.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const yard = await openBlock(panel, 'hulls');
   const exit = yard.locator('.yard-exit');
   const keel = yard.getByRole('button', { name: 'Lay the keel' });
   await yard.getByLabel('Category').selectOption('cargo');
@@ -210,7 +212,7 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   if ((colony.tech.maxLevel.spaceport ?? 3) >= 2) {
     await expect(next).toContainText('Spaceport level 2');
     await next.getByRole('button', { name: 'Open the spaceport' }).click();
-    await expect(page.getByRole('region', { name: 'Building settings' })).toContainText(/spaceport · L1/i);
+    expect(await panelTitle(page.getByRole('region', { name: 'Building settings' }))).toMatch(/^spaceport · L1$/i);
   } else await expect(next).toHaveCount(0);
   await page.screenshot({ path: info.outputPath('06-colony.png') });
   expect(errors).toEqual([]);

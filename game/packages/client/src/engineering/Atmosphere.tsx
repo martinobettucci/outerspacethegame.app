@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -20,6 +21,7 @@ import { api, type PlanetDetail, type PlanetBuilding } from '../api';
 import { OperationTimer } from '../components/OperationTimer';
 import { realWait } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
+import { PanelBlock } from '../components/panel/PanelBlock';
 import { useDialogFocus } from '../components/useDialogFocus';
 import { QualityMeter, CapacityMeter, ConsentKey } from './Gauges';
 
@@ -138,13 +140,14 @@ export function Atmosphere(props: Controls) {
   const progress = cycle ? climateProgress(cycle, now) : completedAt ? 1 : 0;
   const reason = ineligible(world, site);
   return (
-    <section className="terra-monitor" aria-label={legends.terraformerControl}>
+    <PanelBlock id="climate" icon={Wind} figure={cycle ? Math.floor(progress * 100) + percentSign(lang) : legends.grade + ' ' + world.quality}>
+      <div className="terra-monitor">
       <div>
         <strong>
           {legends.grade} {world.quality}
           {next && ' → ' + next}
         </strong>
-        <button type="button" className="project-btn" ref={sight} onClick={locate}>
+        <button type="button" className="ls-button" ref={sight} onClick={locate}>
           <Crosshair size={13} />
           {legends.locate}
         </button>
@@ -165,7 +168,7 @@ export function Atmosphere(props: Controls) {
       ) : reason ? (
         <p role="status">{readProject(lang, reason)}</p>
       ) : (
-        <button type="button" className="project-btn" onClick={() => toggle(true)}>
+        <button type="button" className="ls-button" onClick={() => toggle(true)}>
           {legends.reviewCycle}
         </button>
       )}
@@ -181,6 +184,7 @@ export function Atmosphere(props: Controls) {
           }}
         />
       )}
-    </section>
+      </div>
+    </PanelBlock>
   );
 }

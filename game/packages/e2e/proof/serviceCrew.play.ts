@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
@@ -13,6 +14,7 @@ import { expect as check, test, type Locator, type Page } from '@playwright/test
 import { collectClipping } from '../tests/clipping';
 import { reveal } from './reach';
 import { openTab } from './shipTabs';
+import { blockOf } from '../tests/panelBlocks';
 
 // The first scene is long to draw on a busy machine.
 const expect = check.configure({ timeout: 45_000 });
@@ -79,14 +81,10 @@ for (const [name, lang, use] of [
         await tile.press('Enter');
         await expect(reading).toBeVisible();
       };
-      const shift = panel.locator('.service-shift');
+      const shift = blockOf(panel, 'shift');
       const staff = async (people: number | null) => {
-        const apply = button(say('Apply shift', 'Affecter l’équipe'), shift);
-        if (!(await apply.isVisible())) {
-          await reveal(page, shift.locator('summary'));
-          await press(shift.locator('summary'));
-        }
-        if (people === null) await press(button(say(/^(Best crew|Fit)/, /^(Meilleure équipe|Ajuster)/), shift));
+        const apply = button(say('Apply', 'Appliquer'), shift);
+        if (people === null) await press(button(say(/^(Best crew|Take everyone)/, /^(Meilleure équipe|Prendre tout)/), shift));
         else {
           const field = shift.getByRole('spinbutton');
           await reveal(page, field);

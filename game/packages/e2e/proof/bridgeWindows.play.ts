@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.110–14.113 | docs/MANUAL_PLAN.md §§5, 10.95 */
 /** @verifies docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§5–8 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.110–14.113 | docs/MANUAL_PLAN.md §§5, 10.95 */
 /**
@@ -7,6 +8,7 @@
  */
 import { devices, expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { wheelTo } from './wheelTo';
+import { openBlock } from '../tests/panelBlocks';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 
@@ -82,6 +84,7 @@ async function visit(page: Page, info: TestInfo, hand: 'mouse' | 'keyboard' | 'p
     await store.press('Enter');
     await expect(building).toBeVisible();
     await shot(tag + '-03-warehouse');
+    await openBlock(building, 'store', press);
     await press(building.getByRole('button', { name: fr ? 'Ouvrir l’entrepôt' : 'Open warehouse', exact: true }));
     const deck = page.getByRole('dialog', { name: fr ? /entrepôt/i : /warehouse/i });
     await expect(deck).toBeVisible();

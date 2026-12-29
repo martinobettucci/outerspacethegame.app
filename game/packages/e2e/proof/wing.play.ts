@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
@@ -5,6 +6,7 @@ import { expect, test, type Locator } from '@playwright/test';
 import { bridgeOrders } from './bridgeOrders';
 import { openTab } from './shipTabs';
 import { confirmSpend } from './confirmUnlock';
+import { openBlock } from '../tests/panelBlocks';
 const compact = process.env.ATG_SMALL_VIEW === '1';
 test.use({
   viewport: compact ? { width: 1152, height: 720 } : { width: 1366, height: 840 },
@@ -33,7 +35,7 @@ test('Launch Warden, staff and provision her, transfer fuel and protect a mercha
   await wait(1800);
   await focus(button(/Tile \d+ — shipyard L3/i));
   await key('Enter');
-  const yard = page.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const yard = await openBlock(page, 'hulls');
   for (const [field, seek, value] of [
     ['Category', 'End', 'combat'],
     ['Size', 'Home', 's'],

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §10.129 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -16,6 +17,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openTab } from './shipTabs';
 import { confirmSpend } from './confirmUnlock';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -59,7 +61,7 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
     await expect(pad).toHaveCount(1, { timeout: 16000 });
     const pier = (await pad.boundingBox())!;
     await page.mouse.click(pier.x + pier.width / 2, pier.y + pier.height / 2);
-    await expect(station).toContainText('Rolling probe quota');
+    await expect(blockOf(station, 'probes')).toBeVisible();
   };
   const roster = async (n: number) => {
     await button(new RegExp('Survey probe ' + n), fleet).click();
@@ -79,6 +81,7 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
   await activate();
   await shot('01-pier');
   for (const n of [2, 3]) {
+    await openBlock(station, 'change');
     await button('Level up → L' + n, station).click();
     await confirmSpend(page);
     await expect(pad).toHaveAccessibleName(new RegExp(' L' + n), { timeout: 85000 });
@@ -86,28 +89,29 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
     await shot('02-level-' + n);
   }
   // A pad starts what its level and its crew allow: give it the team it asks for.
+  await openBlock(station, 'probes');
   await expect(station).toContainText('Level 3: 15 starts a game day, full staff.');
   // Every adult of this world is at work: the workshop stands its team down first.
-  const shift = station.locator('.service-shift');
+  const shift = blockOf(station, 'shift');
   await key('Escape');
   await expect(station).toHaveCount(0);
   const workshop = (await button(/Tile \d+ — workshop L2/i).boundingBox())!;
   await page.mouse.click(workshop.x + workshop.width / 2, workshop.y + workshop.height / 2);
   await expect(station).toContainText(/workshop/i);
-  await shift.locator('summary').click();
   await shift.getByRole('slider', { name: /^Crew/ }).click();
   await key('Home');
-  await button('Apply shift', shift).click();
-  await expect(shift.locator('summary')).toContainText('0 crew');
+  await button('Apply', shift).click();
+  await expect(button('Apply', shift)).toHaveAttribute('data-preview', 'false');
+  await expect(shift.getByRole('spinbutton')).toHaveValue('0');
   await key('Escape');
   await expect(station).toHaveCount(0);
   await activate();
-  await shift.locator('summary').click();
-  await button(/^(Best crew|Fit)/, shift).click();
-  await button('Apply shift', shift).click();
+  await button(/^(Best crew|Take everyone)/, shift).click();
+  await button('Apply', shift).click();
   // The starts of a day, in full: a team on its first day still gives them all.
   await expect(station.locator('.service-reading dd').last()).toHaveText('15');
   await shot('02b-crew');
+  await openBlock(station, 'probes');
   await button('Open orbital chart').click();
   await expect(rack).toContainText('15 / 15 slots');
 

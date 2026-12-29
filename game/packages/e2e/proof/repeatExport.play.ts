@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/GAME_BOOK.md §16 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §7.7 | docs/DAT.md §14.103 | docs/DESIGN_SYSTEM_APP.md §14.121 | docs/MANUAL_PLAN.md §10.102 */
 /** @verifies docs/BACKLOG.md#O5-24 | docs/GAME_BOOK.md §16 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §7.7 | docs/DAT.md §14.103 | docs/DESIGN_SYSTEM_APP.md §14.121 | docs/MANUAL_PLAN.md §10.102 */
@@ -8,6 +9,7 @@ import { devices, expect, test, type Locator, type Page } from '@playwright/test
 import { speak, type Lang } from '../tests/frenchTour';
 import { tabTo } from './tabTo';
 import { wheelTo } from './wheelTo';
+import { openBlock } from '../tests/panelBlocks';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const words = {
@@ -43,6 +45,7 @@ async function printPlan(page: Page) {
   await expect(port).toBeAttached({ timeout: 90_000 });
   await tabTo(port);
   await page.keyboard.press('Enter');
+  await openBlock(page, 'gear');
   const press = page.locator('.design-press');
   const plan = press.getByRole('combobox', { name: 'Building plan' });
   await plan.click();

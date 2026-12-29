@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.95, 14.151 | docs/MANUAL_PLAN.md §10.125 */
 /** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §10.125 */
 import { describe, expect, it } from 'vitest';
@@ -65,7 +66,8 @@ describe('reading the light and time in a bulletin', () => {
     const render = (scale: number, elapsedMs: number) => plain(renderToStaticMarkup(
       <BulletinReading bulletin={bulletin} lang="en" scale={scale} elapsedMs={elapsedMs} />,
     ));
-    expect(render(1, 0)).toContain('11 h real time');
+    expect(render(1, 0)).toContain('11 h');
+    expect(render(1, 0)).not.toContain('real time');
     expect(render(4, 0)).toContain('2 h 45 min real time');
     expect(render(4, 15 * 60_000)).toContain('2 h 30 min real time');
     expect(render(3600, 0)).toContain('11 s real time');

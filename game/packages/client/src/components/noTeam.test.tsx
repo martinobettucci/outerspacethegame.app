@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
@@ -37,8 +38,7 @@ describe.each(['en', 'fr'] as const)('Missing team in %s', lang => {
   const words = noTeam[lang];
   it('distinguishes a job held by an absent worker from the hands on the curve', () => {
     const off = renderToStaticMarkup(<LanguageScope lang={lang}><EfficiencyCurve u={0} label="A" /></LanguageScope>);
-    expect(off).toContain('E = 0');
-    expect(off).not.toContain('E = 13');
+    expect(off).toMatch(/<strong[^>]*>0/);
     const scope = shiftScope({ buildings: [water, farm], workforceAssignable: 5, planetEfficiency: .7 }, lang);
     expect(scope.assigned).toBe(2);
     expect(scope.markers).toHaveLength(0);

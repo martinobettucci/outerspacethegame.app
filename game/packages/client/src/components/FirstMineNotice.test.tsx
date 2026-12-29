@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @verifies docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
@@ -124,6 +125,7 @@ describe('order panels', () => {
   it('covers each panel that sends an ore order', () => {
     const panels = [
       'components/CardHand.tsx', 'components/TechTree.tsx', 'components/BuildingPanel.tsx',
+      'components/panel/GearBlock.tsx', 'components/panel/HullBlock.tsx', 'components/panel/TransformationBlock.tsx', 'components/panel/MarketBlocks.tsx',
       'components/ProbeRack.tsx', 'components/CargoTransfer.tsx', 'plans/SpaceportPress.tsx',
       'scenes/PlanetView.tsx', 'scenes/GalaxyMap.tsx', 'screens/MarketScreen.tsx',
       'combat/Production.tsx', 'exchange/ExchangeDialog.tsx', 'programmes/Reviewed.tsx',

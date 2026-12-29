@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { useEffect, useMemo, useState } from 'react';
+import { firstControl, unfold } from '../components/panel/unfold';
 import type { Desk } from './roomPlan';
 
 /** An order to the building panel, sent by an object of the room. The number
@@ -70,20 +72,19 @@ export function useInterior(selected: string | null) {
 const places: Record<Exclude<Desk, 'store'>, string> = {
   landing: '[data-room-desk=landing]',
   press: '[data-room-desk=press]',
-  shift: '.service-shift, [data-room-desk=shift]',
+  shift: '[data-room-desk=shift]',
   scale: '.storage-curve',
   level: '[data-room-desk=level]:enabled',
   recipe: '[data-room-desk=recipe]',
   pace: '[data-room-desk=pace]',
 };
-/** Brings the section that already holds these controls under the eyes. */
+/** Unfolds the block that holds these controls, brings it under the eyes and
+ * gives the keyboard to its first control. */
 export function showDesk(panel: HTMLElement | null, desk: Exclude<Desk, 'store'>) {
   const section = panel?.querySelector<HTMLElement>(places[desk]);
   if (!section) return false;
-  if (section instanceof HTMLDetailsElement) section.open = true;
+  unfold(section);
   section.scrollIntoView({ block: 'start', behavior: 'instant' });
-  const control = section.matches('button, [tabindex]') ? section
-    : section.querySelector<HTMLElement>('summary, select, input:not(:disabled), button:not(:disabled)');
-  control?.focus({ preventScroll: true });
+  firstControl(section)?.focus({ preventScroll: true });
   return true;
 }

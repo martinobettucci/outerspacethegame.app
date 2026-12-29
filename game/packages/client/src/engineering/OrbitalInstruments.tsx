@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -19,6 +20,8 @@ import { census } from './census';
 import type { Pyramid } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import { useEffect, useRef, useState } from 'react';
+import { Orbit } from 'lucide-react';
+import { PanelBlock } from '../components/panel/PanelBlock';
 import { HABITAT, CIVIL_LINES, type HabitatProject } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { foodDays } from '../components/FoodValue';
@@ -180,7 +183,9 @@ export function YardDesk({
           : null;
   const help = hint ? readProject(lang, hint) : cabinIssue(world, lang);
   return (
-    <section className="orbital-works" aria-label={legends.orbitalYard} data-use-target="habitat">
+    <PanelBlock id="world" icon={Orbit} target="habitat"
+      figure={wait === null ? legends.funding : wait > 0 ? remainingTime(wait, lang) : legends.ready}>
+      <div className="orbital-works">
       <div className="orbital-stamp">
         <span data-lit={!!hull.id} />
         {legends.hullAssembly} <b>{wait === null ? legends.funding : wait > 0 ? remainingTime(wait, lang) : legends.ready}</b>
@@ -221,7 +226,7 @@ export function YardDesk({
           <p>{formatMetric(lang, HABITAT.buildingDays / (yard?.service?.effective ?? 1), '', 2)} {legends.gameDaysOfAssemblyAfter}</p>
           <button
             type="button"
-            className="project-btn"
+            className="ls-button ls-button--block"
             data-use-key
             disabled={!live || !permit || blocked}
             onClick={deliver}
@@ -232,7 +237,7 @@ export function YardDesk({
       ) : (
         <button
           type="button"
-          className="project-btn"
+          className="ls-button ls-button--block"
           data-use-key
           disabled={!live || !permit || wait > 0}
           onClick={open}
@@ -240,6 +245,7 @@ export function YardDesk({
           {legends.prepareDeployment}
         </button>
       )}
-    </section>
+      </div>
+    </PanelBlock>
   );
 }

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @verifies docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** Each place of a use, on the real screen: the keyboard arrives on its order key. */
@@ -302,7 +303,7 @@ describe('every mark is written somewhere', () => {
   it.each(['level', 'recipe', 'pace', 'press', 'hull', 'gate', 'gate-guest', 'market', 'pool', 'repair', 'generic',
     'habitat', 'workshop', 'line-add', 'line-change', 'training', 'course', 'hospitality', 'refuel', 'provision',
     'fit', 'probe', 'production', 'garrison', 'auction', 'recruit', 'bourse', 'charter'])('%s', (mark) => {
-    expect(all).toMatch(new RegExp('data-use-target=(\\{[^}]*)?["\']' + mark + '["\']'));
+    expect(all).toMatch(new RegExp('(?:data-use-)?target=(\\{[^}]*)?["\']' + mark + '["\']'));
   });
 
   it.each(['card:', 'make:', 'tech:', 'line:', 'proposal:', 'offer:'])('%s…', (mark) => {

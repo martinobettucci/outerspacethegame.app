@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.112 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -105,12 +106,6 @@ font-family: var(--font-mono);
   font-size: 12px;
 }
 
-.ls-production-route__icons {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
 .cmd-recipe-flow {
   display: inline-flex;
   align-items: center;
@@ -118,7 +113,7 @@ font-family: var(--font-mono);
   color: var(--primary-300);
 }
 
-.cmd-fabrication-balance, .cmd-level-cost {
+.cmd-fabrication-balance {
   display: grid;
   gap: 7px;
   padding: 8px;
@@ -128,7 +123,7 @@ font-family: var(--font-mono);
   box-shadow: var(--well);
 }
 
-.cmd-fabrication-balance > header, .cmd-level-cost > span {
+.cmd-fabrication-balance > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -211,10 +206,6 @@ font: 12px/1.4 var(--font-mono);
 .cmd-fabrication-recipe .ls-button {
   font-size: 14px;
   min-height: 44px;
-}
-
-.cmd-level-cost {
-  margin-top: 3px;
 }
 
 .cmd-building-title {

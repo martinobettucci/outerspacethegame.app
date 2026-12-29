@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
@@ -17,6 +18,7 @@ import { expect, test } from '@playwright/test';
 import { boardHelpers, installRigViaPipeline, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -71,6 +73,7 @@ test('jettisoned ore leaves nothing, and the collector clears a field', async ({
     )
     .toBe('active');
   await board.openPanel(board.tilePx(0), /workshop · L1/);
+  await openBlock(board.panel, 'change');
   await board.panel.getByRole('button', { name: /Level up → L2/ }).click();
   await confirmSpend(page);
   await expect

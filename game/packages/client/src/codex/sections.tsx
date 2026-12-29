@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
@@ -77,6 +78,7 @@
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { panelWords } from '../i18n/panelBlocks';
 import { landCopy } from './landCopy';
 import { cradleCapacity } from '@atg/shared';
 import { DINERS, FOODS, NEED_KEYS, PEOPLES, peopleNames, type Needs } from '@atg/shared';
@@ -380,7 +382,7 @@ function EfficiencyBody() {
       <p>{c.efficiency.example}</p>
       <p>{c.efficiency.drift}</p>
       <p className="ls-codex-warn">{c.efficiency.unemployment}</p>
-      <EfficiencyCurve u={f.efficiencyPeakU} label={extra.sweetSpot} />
+      <EfficiencyCurve u={f.efficiencyPeakU} label={extra.bestCrew} />
       <p className="ls-codex-caption">{c.efficiency.diagramCaption}</p>
       {c.efficiency.ledger(massOf(f.unitUpkeep, lang)).map((text) => <p key={text}>{text}</p>)}
       <p>{c.efficiency.storage}</p>
@@ -392,7 +394,6 @@ function EfficiencyBody() {
       <ExactRule>
         <p>{c.efficiency.exactIntro}</p>
         <ul className="ls-codex-facts">
-          <Fact label={c.efficiency.exactPeak} value={pct(f.efficiencyPeakU)} />
           <Fact label={c.efficiency.exactEmpty} value={pct(f.emptyIndustry)} />
           <Fact label={c.efficiency.exactFloor} value={pct(f.efficiencyFloor)} />
           <Fact label={c.efficiency.exactService} value={pct(f.serviceFloor)} />
@@ -564,6 +565,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
   return (
     <>
       <p>{c.buildings.placement}</p>
+      <p>{c.buildings.panel(panelWords[lang].block)}</p>
       <p>{c.buildings.tree}</p>
       <p>{c.buildings.treeLimit}</p>
       <p>{c.buildings.unlock}</p>

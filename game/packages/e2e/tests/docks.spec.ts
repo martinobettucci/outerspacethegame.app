@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14 | docs/DESIGN_SYSTEM_APP.md §14.104 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
@@ -15,6 +16,7 @@ import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -72,29 +74,29 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
   // 4. Panneau spaceport : usage des docks (First hauler à quai = S 1/2),
   // réglage dwell 48 h + 1 dock réservé.
   await openPanel(tilePx(0), /spaceport · L1/);
+  const landing = await openBlock(panel, 'landing');
   const usage = panel.getByTestId('docks-usage');
+  const stay = panel.getByLabel('Longest stay of a visitor (game hours, 1–720)');
+  const kept = panel.getByLabel('Docks kept for my fleet (0–2)');
   await expect(usage).toContainText('S 1/2');
   await expect(usage).toContainText('0 visitors aground');
-  await expect(usage).toContainText('max stay 24 game h');
+  await expect(stay).toHaveValue('24');
   await shot(page, 'dock-01-usage-l1');
 
-  await panel.getByLabel('Visitor ground stay (game hours, 1–720)').fill('48');
-  await panel.getByLabel('Docks reserved for own fleet (0–2)').selectOption('1');
-  await panel
-    .getByRole('region', { name: 'Landing policy' })
-    .getByRole('button', { name: 'Apply' })
-    .click();
+  await stay.fill('48');
+  await kept.selectOption('1');
+  await landing.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByRole('status').and(page.locator('.planet-notice'))).toContainText(
     'Settings applied',
   );
-  await expect(usage).toContainText('1 reserved for own fleet');
-  await expect(usage).toContainText('max stay 48 game h');
+  await expect(kept).toHaveValue('1');
+  await expect(stay).toHaveValue('48');
   await shot(page, 'dock-02-settings');
 
   // 5. Chantier : 2 coques cargo S. La première prend le dernier quai, la
   // seconde attend au sol sur une place privée.
   await openPanel(tilePx(1), /shipyard · L1/);
-  const yard = panel.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const yard = await openBlock(panel, 'hulls');
   for (const [name, exit, stand] of [
     [`Wedge A ${runId}`, 'berth', 'docked'], [`Wedge B ${runId}`, 'vault', 'warehoused'],
   ] as const) {
@@ -194,6 +196,7 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
   // 7. Spaceport → L2 (+2 docks M) : le S déborde en dock M et se pose.
   await rail.getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
   await openPanel(tilePx(0), /spaceport · L1/);
+  await openBlock(panel, 'change');
   await panel.getByRole('button', { name: 'Level up → L2' }).click();
   await confirmSpend(page);
   await expect(page.getByRole('status').and(page.locator('.planet-notice'))).toContainText('Level-up');

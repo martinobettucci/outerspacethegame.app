@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
@@ -16,6 +17,7 @@ import { tabTo } from './tabTo';
 import { people } from '@atg/shared';
 import { openTab } from './shipTabs';
 import { confirmSpend } from './confirmUnlock';
+import { blockOf, lineOf, openBlock } from '../tests/panelBlocks';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -66,15 +68,13 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   };
   const scope = page.getByRole('region', { name: 'Gate inspection' });
   const yard = button(/Tile \d+ — stargate yard L1/i);
-  const routes = page.getByRole('region', { name: 'Stargates', exact: true });
+  const routes = blockOf(page, 'gates');
   await wait(3000);
   await shot('01-ormir');
   await pressTile(button(/Tile \d+ — shipyard L3/i));
-  await expect(page.getByText('Configure a hull', { exact: false })).toBeVisible();
+  await expect(blockOf(page, 'hulls')).toBeVisible();
   await shot('02-shipyard');
-  const shift = page.locator('.service-shift');
-  const openShift = shift.locator('summary');
-  await openShift.click();
+  const shift = blockOf(page, 'shift');
   const allocation = shift.getByRole('slider', { name: /^Crew/ });
   const assigned = Number(await allocation.inputValue());
   const revised = Math.max(0, assigned - 3);
@@ -85,10 +85,12 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   await expect(shift.getByRole('spinbutton', { name: 'Workforce' })).toHaveValue(String(revised));
   await shot('02a-shift');
   if (revised !== assigned) {
-    await button('Apply shift', shift).click();
-    await expect(openShift).toContainText(people(revised, 'en') + ' crew');
+    await button('Apply', shift).click();
+    await expect(button('Apply', shift)).toHaveAttribute('data-preview', 'false');
   }
-  await openShift.click();
+  // A closed line keeps the figure of its block.
+  await lineOf(shift).click();
+  await expect(shift.locator('.panel-block__figure')).toHaveText(people(revised, 'en'));
   await key('Escape');
   const card = page.getByRole('article', { name: /^stargate yard · placeable/i });
   await card.hover({ position: { x: 16, y: 70 } });
@@ -99,6 +101,7 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   await pressTile(free);
   await confirmSpend(page);
   await button('Inspect stargate yard constructing').click();
+  await openBlock(page, 'gates');
   await expect(routes).toContainText('Routing controls come online when this yard is active.');
   await expect(page.getByRole('progressbar', { name: 'Payments made' }).first()).toBeVisible();
   await expect(page.getByRole('progressbar', { name: 'Payments made' }).first()).toHaveAttribute(
@@ -218,6 +221,6 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   await button('Close TV', tv).click();
   await key('Escape');
   await pressTile(button(/Tile \d+ — shipyard L3/i));
-  await expect(openShift).toContainText(people(revised, 'en') + ' crew');
+  await expect(shift.getByRole('spinbutton', { name: 'Workforce' })).toHaveValue(String(revised));
   await expect(failures).toEqual([]);
 });

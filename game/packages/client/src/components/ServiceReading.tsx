@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -28,8 +29,8 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
   if (building.status !== 'active' || !isService(building.key)) return null;
   const effect = SERVICE_EFFECTS[building.key];
   const { service } = building;
-  if (!service) return effect === 'none'
-    ? <p className="service-reading" data-idle="true">{legends.serviceFree}</p> : null;
+  // The setting says that a crew changes nothing here.
+  if (!service || effect === 'none') return null;
   const { rate, present, needed } = service;
   const effective = service.effective ?? rate;
   // One reading per line: the game, then the wall clock.

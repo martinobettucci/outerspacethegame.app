@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -15,6 +16,7 @@ import { places } from './earGauge';
 import { plantFilm } from './plantFilm';
 import { LANGUAGES, VIEWS } from './views';
 import { wheelTo } from './wheelTo';
+import { blockOf } from '../tests/panelBlocks';
 
 const expect = assertion.configure({ timeout: 20_000 });
 const stations = async (page: Page) => (await places(page)).filter(p => p.clip === 'waterworks');
@@ -30,16 +32,17 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const crew = panel.getByRole('slider', { name: new RegExp('^' + crewSliderWords[lang].name) });
       const apply = button(panel, fr ? 'Appliquer' : 'Apply');
       const forecast = panel.locator('.shift-forecast');
-      const curve = panel.locator('.production-tuning .ls-efficiency__readout');
-      const reason = panel.locator('.ls-limiting-line');
+      const curve = blockOf(panel, 'make').locator('.ls-efficiency__readout');
+      const reason = panel.getByTestId('panel-stop');
       const surface = page.locator('.site-alarm[data-state="no-team"]');
       const readRates = async (today: boolean, after: boolean) => {
         await expect(forecast.locator('tbody tr[data-made=true]')).toHaveCount(1);
         await expect(forecast.locator('tbody tr[data-made=false]')).toHaveCount(2);
         for (const row of await forecast.locator('tbody tr').all()) {
           const values = (await row.locator('td').allTextContents()).map(s => Number(s.replace(',', '.').replace('−', '-')));
-          expect(values).toHaveLength(3);
-          for (const [i, running] of [today, after].entries()) {
+          // Before and after an order without effect, one figure is enough.
+          expect(values).toHaveLength(today === after ? 1 : 3);
+          for (const [i, running] of [today, after].slice(0, values.length).entries()) {
             if (running) expect(values[i]).toBeGreaterThan(0);
             else expect(values[i]).toBe(0);
           }
@@ -80,7 +83,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await press(crew);
       await page.keyboard.press('Home');
       await expect(crew).toHaveValue('0');
-      await expect(curve).toContainText(/E = 0\s*%/);
+      await expect(curve).toContainText(/(Output|Rendement)\s*0\s*%/);
       await expect(forecast).toContainText(words.stop);
       await expect(forecast).toContainText(words.assign);
       await readRates(true, false);

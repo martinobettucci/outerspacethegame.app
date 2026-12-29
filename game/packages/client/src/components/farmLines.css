@@ -1,5 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /* @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM.md §§4–9 | docs/DESIGN_SYSTEM_APP.md §§14.112, 14.150 */
-.farm-lines .ls-section-heading>span{color:#b9cfd4;font:600 12px/1.4 var(--font-mono)}
+.farm-lines>.ls-help-row span{color:#b9cfd4;font:600 12px/1.4 var(--font-mono)}
 .farm-lines>ol{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .farm-line{--lamp:#7f929b;container-type:inline-size;display:grid;gap:7px;padding:10px 12px;background:var(--smoke);border-radius:4px;box-shadow:var(--well),inset 3px 0 var(--lamp)}
 .farm-line[data-tone=success]{--lamp:#63d67c}

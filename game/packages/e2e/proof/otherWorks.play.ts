@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** Fresh otherWorks career, ×1 for each screen and language. The captain
@@ -8,6 +9,7 @@ import { aboard, button } from './channelSteps';
 import { LANGUAGES, VIEWS, wheelIn } from './views';
 import { tabTo } from './tabTo';
 import { wheelTo } from './wheelTo';
+import { openBlock } from '../tests/panelBlocks';
 
 const expect = assertion.configure({ timeout: 25_000 });
 for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
@@ -82,7 +84,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       const yard = tiles.getByRole('button', { name: new RegExp(term(lang, 'shipyard') + '|shipyard', 'i') }).first();
       await tabTo(yard);
       await page.keyboard.press('Enter');
-      const shop = panel.getByRole('region', { name: /^(Gear fabrication|Fabrication d’équipement)$/ });
+      const shop = await openBlock(panel, 'gear', press);
       const make = button(shop, say('Fabricate ', 'Fabriquer ') + term(lang, 'armor_l3'));
       await expect(make).toBeEnabled();
       await wheelTo(make);
@@ -104,7 +106,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(armour).toContainText(resourceName(lang, 'steel_h'));
       await wheelTo(armour.getByTestId('work-toggle'));
       await photo('04-awaiting-steel', panel);
-      await press(button(panel, say('Cancel', 'Annuler')));
+      await press(button(panel, say('Close', 'Fermer')));
       await expect(panel).toHaveCount(0);
       const waiting = list.locator('.work-row').filter({ has: page.locator('[data-order="item"]') });
       await expect(waiting).toContainText(resourceName(lang, 'steel_h'));

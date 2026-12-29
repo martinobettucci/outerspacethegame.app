@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O1-89 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/SCHEMA.md §078/078.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14.2 | docs/DESIGN_SYSTEM_APP.md §14.33.2 | docs/MANUAL_PLAN.md §10.11.2 */
@@ -6,6 +7,7 @@ import { expect, test, type Locator } from '@playwright/test';
 import { bridgeOrders } from './bridgeOrders';
 import { openTab } from './shipTabs';
 import { confirmSpend } from './confirmUnlock';
+import { openBlock } from '../tests/panelBlocks';
 const compact = process.env.ATG_SMALL_VIEW === '1';
 test.use({
   viewport: compact ? { width: 1152, height: 720 } : { width: 1366, height: 840 },
@@ -35,7 +37,7 @@ test('Staff a medium combat hull and complete the two-leg patrol with people and
   await wait(1800);
   await focus(button(/Tile \d+ — shipyard L3/i));
   await key('Enter');
-  const yard = page.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const yard = await openBlock(page, 'hulls');
   for (const [field, seek, value] of [
     ['Category', 'End', 'combat'],
     ['Size', 'm', 'm'],
@@ -84,6 +86,7 @@ test('Staff a medium combat hull and complete the two-leg patrol with people and
   await wait(1800);
   await focus(button(/Tile \d+ — spaceport L1/i));
   await key('Enter');
+  await openBlock(page, 'change');
   await button(/^Level up → L2/).click();
   await confirmSpend(page);
   await key('Escape');

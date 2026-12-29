@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Telescope intel”; docs/GAME_BOOK.md §4/§20; docs/DESIGN_GUIDE.md §4.1. */
@@ -13,6 +14,7 @@
 import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -98,7 +100,6 @@ test('intel : la lunette monte, le monde sauvage se révèle palier par palier',
 
   // Palier 2 : télescope L1 + oeil scientifique (personnel à quai).
   await board.openPanel(telescopeTile, /telescope · L1/i);
-  await expect(board.panel).toContainText('Surface unit / telescope');
   await expect(
     page.getByRole('region', { name: 'Infrastructure' }).getByText(/telescope L1/),
   ).toHaveCount(0);
@@ -135,6 +136,7 @@ test('intel : la lunette monte, le monde sauvage se révèle palier par palier',
       (building) => building.key === 'telescope',
     )!.tileIndex!;
     await surface.openPanel(surface.tilePx(tileIndex), new RegExp('telescope · L'+(target-1),'i'));
+    await openBlock(surface.panel, 'change');
     await surface.panel
       .getByRole('button', { name: new RegExp(`Level up → L${target}`) })
       .click();

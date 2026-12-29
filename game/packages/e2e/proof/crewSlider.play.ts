@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM.md §6.9 bis | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /**
@@ -11,6 +12,7 @@ import { bridgeOrders } from './bridgeOrders';
 import { tabTo } from './tabTo';
 import { VIEWS } from './views';
 import { wheelTo } from './wheelTo';
+import { blockOf } from '../tests/panelBlocks';
 
 const NAV = /^(Main|Navigation principale)$/;
 const PANEL = /^(Building settings|Réglages du bâtiment)$/;
@@ -49,7 +51,7 @@ test('One slider sets the crew, and only Apply orders it', async ({ page, browse
   await login('exchange-176@atg.local', 'OrbitStage-47');
   await openSmelter(page);
   const panel = page.getByRole('region', { name: PANEL });
-  const desk = panel.locator('.production-tuning');
+  const desk = blockOf(panel, 'make');
   const slider = desk.getByRole('slider', { name: /^(Crew|Équipe) / });
   const field = desk.locator('.production-workforce input');
   const best = desk.locator('.crew-slider__best');
@@ -60,7 +62,7 @@ test('One slider sets the crew, and only Apply orders it', async ({ page, browse
   const limit = Number(await slider.getAttribute('max'));
   const marked = count((await desk.locator('.crew-slider__mark').textContent())!);
   expect(marked).toBeGreaterThan(0);
-  await expect(best).toHaveText(marked > limit ? /^Fit / : 'Best crew');
+  await expect(best).toHaveText(marked > limit ? 'Take everyone free' : 'Best crew');
   await clearMark(desk);
   await shot(`${tag}-en-1-desk`);
 
@@ -116,7 +118,7 @@ test('One slider sets the crew, and only Apply orders it', async ({ page, browse
   await openSmelter(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await wheelTo(best, 700);
-  await expect(best).toHaveText(/^(Meilleure équipe$|Ajuster à )/);
+  await expect(best).toHaveText(/^(Meilleure équipe|Prendre tout le personnel libre)$/);
   await clearMark(desk);
   await shot('390-fr-4-desk');
   if (small) return;
@@ -137,7 +139,7 @@ test('One slider sets the crew, and only Apply orders it', async ({ page, browse
   await hand.getByRole('radio', { name: 'Français', exact: true }).tap();
   await hand.keyboard.press('Escape');
   await openSmelter(hand);
-  const sheet = hand.getByRole('region', { name: PANEL }).locator('.production-tuning');
+  const sheet = hand.getByRole('region', { name: PANEL }).locator('.panel-block[data-block="make"]');
   const track = sheet.getByRole('slider', { name: /^Équipe / });
   const hands = sheet.locator('.production-workforce input');
   await wheelTo(track);

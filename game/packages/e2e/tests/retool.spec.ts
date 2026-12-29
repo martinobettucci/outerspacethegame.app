@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Industry”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §3.3/§5.1/§6. */
 /**
@@ -12,6 +13,7 @@
 import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, revealCard, shot } from './lib.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { blockOf, openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -67,6 +69,7 @@ test('retool : instantané Industrialist, puis fenêtre occupée → 24 h minut�
 
   // 1er retool : INSTANTANÉ (gouvernance toute Industrialist).
   await board.openPanel(board.tilePx(0), /mine · L1/);
+  await openBlock(board.panel, 'change');
   await board.panel.getByRole('button', { name: 'Retool', exact: true }).click();
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: /Extract silicon/ }).click();
@@ -78,6 +81,7 @@ test('retool : instantané Industrialist, puis fenêtre occupée → 24 h minut�
 
   // 2e retool dans la fenêtre : STANDARD — retooling + minuteur, recette
   // déjà écrite, production en pause.
+  await openBlock(board.panel, 'change');
   await board.panel.getByRole('button', { name: 'Retool', exact: true }).click();
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: /Extract carbon/ }).click();
@@ -95,7 +99,7 @@ test('retool : instantané Industrialist, puis fenêtre occupée → 24 h minut�
     })
     .toBe('retooling:extract:carbon');
   await board.openPanel(board.tilePx(0), /mine · L1/);
-  await expect(board.panel.getByRole('timer', { name: /^Retool · carbon/i })).toBeVisible();
+  await expect(blockOf(board.panel, 'works').getByRole('timer', { name: /carbon/i })).toBeVisible();
   await shot(page, 'ret-02-retooling');
 
   // Éveil : 24 h-jeu ÷ 7200 = 12 s réelles.

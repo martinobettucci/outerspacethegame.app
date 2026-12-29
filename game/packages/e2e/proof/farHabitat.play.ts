@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2 | docs/GAME_BOOK.md §25 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/MANUAL_PLAN.md §10.103 */
 /** @verifies docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2 | docs/GAME_BOOK.md §25 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/MANUAL_PLAN.md §10.103 */
 /** Prepared `orbital standing` career with `farHabitat.sql`, from the home page. The hauler flies
@@ -10,10 +11,11 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { LANGUAGES, VIEWS, type Lang } from './views';
 import { openTab } from './shipTabs';
 import { wheelTo } from './wheelTo';
+import { openBlock } from '../tests/panelBlocks';
 
 const words = {
   en: {
-    yard: /^Tile \d+ — artificial planet yard L1/i, works: 'Orbital yard', prepare: 'Prepare deployment', desk: 'Commission habitat',
+    yard: /^Tile \d+ — artificial planet yard L1/i, prepare: 'Prepare deployment', desk: 'Commission habitat',
     all: 'Show everything I see', closer: 'Zoom in', name: 'Habitat name', survey: 'Survey this place first.', crowded: /at least 1 pc/,
     review: 'Review deployment', launch: 'Commission world', back: 'Back', cancel: 'Cancel', from: 'From Rysh', supplies: 'Supplies by people', peoples: ['Humans', 'Forged', 'Vess'], days: /(Lasts|:) \d+ d in game/,
     drive: /Drive fuel cells\s*[\d.,]+ T/, borrow: 'the Forged use the cells of the drive',
@@ -53,7 +55,7 @@ async function openNavigator(page: Page, lang: Lang, hand: Hand) {
   await expect(tile).toBeAttached({ timeout: 45_000 });
   for (let i = 0; i < 140 && !(await tile.and(page.locator(':focus')).count()); i++) await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
-  const works = page.getByRole('region', { name: w.works, exact: true });
+  const works = await openBlock(page, 'world', (line) => line[hand]());
   await expect(button(w.prepare, works)).toBeEnabled({ timeout: 30_000 });
   await button(w.prepare, works)[hand]();
   const desk = page.getByRole('dialog', { name: w.desk, exact: true });

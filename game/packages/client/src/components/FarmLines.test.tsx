@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3/§5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §§5/10.128 */
@@ -31,10 +32,11 @@ describe('the foods of a farm', () => {
   it('says for each food what goes in, what comes out and whom it feeds best', async () => {
     await show(farm(2, [line('food_1'), line('food_3')]));
     const [first, second] = read('.farm-line');
-    expect(first).toMatch(/Food 1 · Staple rations.*Working.*Goes in.*Carbon 5\.0 T\/day.*Water 5\.0 T\/day.*Phosphor 5\.0 T\/day.*Comes out.*Staple rations 5\.0 T\/day/);
-    expect(first).toMatch(/Feeds both peoples alike.*Humans 75%.*Vess 75%/);
+    expect(first).toMatch(/Food 1 · Staple rations.*Working.*Goes in.*Carbon 5\.0 T\/day.*Water 5\.0 T\/day.*Phosphor 5\.0 T\/day.*Comes out ?5\.0 T\/day/);
+    expect(first).toMatch(/Feeds both peoples alike ?75%/);
+    expect(first).not.toMatch(/Humans|Vess/);
     expect(second).toMatch(/Food 2 · Cultured meals.*Silicon 5\.0 T\/day.*Feeds the Vess best.*Humans 50%.*Vess 100%/);
-    expect(read('.ls-section-heading')[0]).toContain('2 of 2');
+    expect(read('.farm-lines > .ls-help-row')[0]).toContain('2 of 2');
     expect(read('.farm-line__locked')).toEqual(['Opens at level 3']);
   });
 
@@ -106,8 +108,9 @@ describe('the choice of a food', () => {
       expect(options).toHaveLength(FOODS.length);
       FOODS.forEach((food, i) => {
         expect(options[i]).toContain(resourceName(lang, food).toLowerCase());
-        for (const diner of DINERS) expect(options[i]).toMatch(new RegExp(`${peopleLabels[lang].names[diner]} ${FOOD_VALUE[food][diner] * 100}\\s?%`));
         const people = bestFed(food);
+        // One figure when both peoples get the same.
+        for (const diner of DINERS) expect(options[i]).toMatch(new RegExp(`${people ? peopleLabels[lang].names[diner] + ' ' : ''}${FOOD_VALUE[food][diner] * 100}\\s?%`));
         if (people) expect(options[i]).toContain(lang === 'en' ? 'Feeds' : 'Nourrit le mieux');
       });
     }

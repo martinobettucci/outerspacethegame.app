@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** Normal speed, one new storeMoves.sql seed for each visit. The owner's
@@ -16,6 +17,7 @@ import { places } from './earGauge';
 import { approach, plantFilm } from './plantFilm';
 import { LANGUAGES, VIEWS } from './views';
 import { wheelTo } from './wheelTo';
+import { blockOf } from '../tests/panelBlocks';
 
 const expect = assertion.configure({ timeout: 20_000 });
 for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
@@ -33,9 +35,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       };
       const shift = async (plot: number, next: string) => {
         await open(plot);
-        const team = panel.locator('.service-shift');
-        await wheelTo(team.locator('summary'));
-        await press(team.locator('summary'));
+        const team = blockOf(panel, 'shift');
         const box = team.locator('input[type="number"]');
         const before = await box.inputValue();
         await wheelTo(box);
@@ -43,7 +43,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await page.keyboard.press('Control+a');
         await page.keyboard.type(next);
         await expect(box).toHaveValue(next);
-        const apply = button(team, labels.applyShift);
+        const apply = button(team, fr ? 'Appliquer' : 'Apply');
         await wheelTo(apply);
         await press(apply);
         await expect(apply).toBeDisabled();

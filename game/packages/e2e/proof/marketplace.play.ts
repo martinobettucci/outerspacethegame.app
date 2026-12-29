@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
@@ -6,6 +7,7 @@ import { expect, test, type Locator } from '@playwright/test';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { bridgeOrders } from './bridgeOrders';
 import { openTab } from './shipTabs';
+import { openBlock } from '../tests/panelBlocks';
 const compact = process.env.ATG_SMALL_VIEW === '1';
 test.use({
   viewport: compact ? { width: 1152, height: 720 } : { width: 1366, height: 840 },
@@ -61,6 +63,7 @@ test('Make room at Rysh, build two markets, quote both trades and land at Kepler
     await focus(tile);
     await key('Enter');
     await expect(station).toBeVisible();
+    await openBlock(station, 'change');
     await button('Demolish', station).click();
     await shot('05-return-' + n);
     await confirmSpend(page);

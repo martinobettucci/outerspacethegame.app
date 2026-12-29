@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
@@ -17,6 +18,7 @@
 import { expect, test } from '@playwright/test';
 import { boardHelpers, E2E_PASSWORD, pickEmailByDna, registerSovereign, openCard, shot } from './lib.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { openBlock } from './panelBlocks';
 
 const runId = Date.now().toString(36);
 
@@ -101,7 +103,7 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
 
   // Quille + spaceport lancés MAINTENANT (ils s'achèveront hors-ligne).
   await board.openPanel(board.tilePx(1), /shipyard · L1/);
-  const yard = board.panel.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const yard = await openBlock(board.panel, 'hulls');
   await yard.getByLabel('Category').selectOption('cargo');
   await yard.getByLabel('Size').selectOption('s');
   const keelName = `Sleepwalker ${runId}`;

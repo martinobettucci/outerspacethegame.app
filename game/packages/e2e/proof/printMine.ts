@@ -1,9 +1,11 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import { expect, type Page, type TestInfo } from '@playwright/test';
 import { tabTo } from './tabTo';
+import { openBlock } from '../tests/panelBlocks';
 export async function printMine(page: Page, info: TestInfo, twins = false) {
   await page.keyboard.press('p');
   const board = page.getByRole('group', { name: 'Planet surface tiles' });
@@ -12,6 +14,7 @@ export async function printMine(page: Page, info: TestInfo, twins = false) {
   // From the keyboard: the mark of the ships in the warehouse can lie over the middle of the port.
   await tabTo(port);
   await page.keyboard.press('Enter');
+  await openBlock(page, 'gear');
   const press = page.locator('.design-press');
   const select = press.getByRole('combobox', { name: 'Building plan' });
   await expect(select).toBeVisible({ timeout: 12000 });

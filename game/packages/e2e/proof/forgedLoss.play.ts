@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -12,6 +13,7 @@ import { confirmSpend } from './confirmUnlock';
 import { pickSite } from './phoneReadings';
 import { readTabs } from './statsTabs';
 import { wheelTo } from './wheelTo';
+import { openBlock } from '../tests/panelBlocks';
 
 const expect = assertion.configure({ timeout: 20_000 });
 const views = [
@@ -193,6 +195,7 @@ for (const [view, viewport] of views) test.describe(view, () => {
     await page.keyboard.press('Escape');
     await expect(stats).toHaveCount(0);
     await pickSite(page, plot, finger);
+    await openBlock(page, 'forged', press);
     const desk = page.getByTestId('workshop-desk');
     await expect(desk).toHaveCount(1);
     await expect(desk).toContainText(words.buildCost);

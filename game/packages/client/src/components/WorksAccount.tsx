@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -76,7 +77,11 @@ function waitLabel(w: WorkReading, lang: Language) {
 }
 
 /** The goods of a work under way: taken, still to take, waited for, its end. */
-export function WorksAccount({ works: w, lang }: { works: WorkReading; lang: Language }) {
+export function WorksAccount({ works: w, lang, crewBeside }: {
+  works: WorkReading; lang: Language;
+  /** The slider under this account already gives the crew. */
+  crewBeside?: boolean;
+}) {
   const now = useGameClock(), basis = useTimeBasis(), words = accountLabels[lang];
   const face = faceOf(w), Icon = ICONS[face], doneMs = builtMs(w, now);
   const dayMs = basis ? 86_400_000 / basis : 86_400_000;
@@ -101,7 +106,7 @@ export function WorksAccount({ works: w, lang }: { works: WorkReading; lang: Lan
           {face === 'suspended' && <small>{crew.paused(wanted ? formatPeople(lang, wanted) : '')} {w.kind === 'level' && crew.level}</small>}
           {loss ? (
             <small className="crew-dial__limit">{loss}</small>
-          ) : posted > 0 && <small>{crew.posted(formatPeople(lang, posted))}</small>}
+          ) : posted > 0 && !crewBeside && <small>{crew.posted(formatPeople(lang, posted))}</small>}
           {face === 'waiting' && posted > 0 && <small>{crew.waiting}</small>}
           {face === 'waiting' && !w.waitingFor.length && !w.subject?.parts?.waiting && !w.subject?.missingLine && w.doneMs < w.totalMs &&
             <small>{orderWords[lang].queueHint} {w.endsAt && words.end(time(w.endsAt))}</small>}

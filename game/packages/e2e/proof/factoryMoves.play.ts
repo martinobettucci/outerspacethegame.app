@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
@@ -20,6 +21,7 @@ import { approach, plantFilm } from './plantFilm';
 import { sectionPictures, selectPart } from './sectionPictures';
 import { LANGUAGES, VIEWS, wheelIn } from './views';
 import { wheelTo } from './wheelTo';
+import { openBlock } from '../tests/panelBlocks';
 
 const expect = assertion.configure({ timeout: 20_000 });
 const label = { smelter: 'smelter', refinery: 'refinery', crystal_extractor: 'extractor', fuelcell_plant: 'cells', workshop: 'workshop' } as const;
@@ -116,6 +118,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
           await machinery(one, '05-no-order', false);
           await expect(monitor.locator('.work-duty')).toContainText(words.noOrder);
           await back();
+          await openBlock(panel, 'gear', press);
           const make = button(panel, bridge.gearFabricate + ' ' + term(lang, 'harvest_rig'));
           await wheelTo(make);
           await press(make);
@@ -128,6 +131,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await back();
         if (plot === 0) {
           // Raise the smelter now. It is dark and silent while the works last.
+          await openBlock(panel, 'change', press);
           const raise = button(panel, bridge.levelUp + ' → ' + marker(2));
           await wheelTo(raise);
           await press(raise);

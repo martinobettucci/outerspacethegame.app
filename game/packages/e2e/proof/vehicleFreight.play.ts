@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
@@ -5,6 +6,7 @@ import { localRun } from '../localRun';
 import { bridgeOrders } from './bridgeOrders';
 import { gatePlayer, LOCAL_CAREER_PASSWORD } from '../../server/src/db/proofIndustry';
 import { openTab } from './shipTabs';
+import { openBlock } from '../tests/panelBlocks';
 
 // Use a fresh gate freight demonstration, with test endpoints off.
 // Only the local demonstration identity is shared with preparation.
@@ -46,6 +48,7 @@ test('carry Kestrel from the home warehouse to the colony in First hauler', asyn
     const rect = (await tile.boundingBox())!;
     await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
   }
+  await openBlock(page, 'store');
   await button('Open warehouse').click();
   const depot = page.getByRole('dialog', { name: 'Warehouse command deck' });
   const reserve = button(/Stored · Kestrel/, depot);

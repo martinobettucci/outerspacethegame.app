@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @verifies docs/BACKLOG.md#O5-44 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -46,7 +47,7 @@ describe('the recycling order in the workshop', () => {
     expect(panel('en')).not.toContain('Still to recycle');
     expect(panel('en')).not.toContain('Stop recycling');
     // The key that takes residents apart is marked as destroying (§14.112).
-    expect(panel('en')).toMatch(/<button[^>]*data-destroys="true"[^>]*>Recycle<\/button>/);
+    expect(panel('en')).toMatch(/<button[^>]*ls-button--danger[^>]*>Recycle<\/button>/);
   });
 
   it('says what is still to recycle and offers to stop it', () => {

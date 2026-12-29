@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §9 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
@@ -7,6 +8,7 @@ import { bridgeOrders } from './bridgeOrders';
 import { wheelTo } from './wheelTo';
 import { openTab } from './shipTabs';
 import { confirmSpend } from './confirmUnlock';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -23,12 +25,13 @@ test('Read the lost output, enlarge the hold and run the same order without loss
   const nav = page.getByRole('navigation', { name: 'Main' });
   await nav.getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().press('Enter');
   const tiles = page.getByRole('group', { name: 'Planet surface tiles' });
-  const shop = page.getByRole('region', { name: 'Building settings' }).getByRole('region', { name: 'Gear fabrication' });
+  const shop = blockOf(page, 'gear');
   for (const [host, item] of [[/Tile .*workshop/i, 'electrolyzer'], [/Tile .*shipyard/i, 'cargo L2']] as const) {
     const tile = button(host, tiles).first();
     // The projected tile buttons appear when the surface has finished loading.
     await expect(tile).toBeVisible({ timeout: 45_000 });
     await tile.press('Enter');
+    await openBlock(page, 'gear');
     await button('Fabricate ' + item, shop).click();
     await confirmSpend(page);
     await expect(shop).toContainText('Fabricating here');

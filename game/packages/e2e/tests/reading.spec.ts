@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -215,10 +216,6 @@ for (const size of SIZES) {
       await page.getByRole('button', { name: fr ? /^Case 1 —/ : /^Tile 1 —/ }).press('Enter');
       const panel = page.getByRole('region', { name: fr ? 'Réglages du bâtiment' : 'Building settings' });
       await expect(panel).toBeVisible();
-      const clean = panel.locator('.ls-limiting-line[data-tone=success]');
-      if (await clean.count()) {
-        await expect.soft(clean.locator('.lucide-triangle-alert, .lucide-alert-triangle'), at('clean run')).toHaveCount(0);
-      }
       const crew = panel.getByRole('spinbutton', { name: fr ? /Effectif/ : /Workforce/ });
       // Digit by digit, as a player types: refused at 99, then the longer
       // staffing reading of 999 wraps and pushes the key down again.

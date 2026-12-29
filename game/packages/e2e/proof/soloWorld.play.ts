@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
@@ -15,6 +16,7 @@
 import { expect as check, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { confirmUnlock } from './confirmUnlock';
 import { readTabs } from './statsTabs';
+import { openBlock } from '../tests/panelBlocks';
 
 /**
  * One career in an empty universe, from the registration form to the day
@@ -168,7 +170,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   }
   const leave = async () => {
     await key('Escape');
-    if (await station.isVisible()) await hand.press(button('Cancel', station));
+    if (await station.isVisible()) await hand.press(button('Close', station));
     await expect(station).toHaveCount(0);
   };
   async function setRun(percent: number) {
@@ -308,14 +310,14 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await expect(apply).toBeDisabled();
   // Field, reason and key read together, on the small window too (O1.50).
   await expect(apply).toBeInViewport({ ratio: 1 });
-  // Gold announces an order ready to send. This one cannot be sent.
+  // A lit key announces an order ready to send. This one cannot be sent.
   await expect(apply).toHaveAttribute('data-preview', 'true');
-  const ready = /rgb\(255, 223, 148\)/;
+  const ready = /rgb\(201, 239, 255\)/;
   await expect(apply).not.toHaveCSS('background-image', ready);
   await shot('shift-refused');
   await hand.type(crew, '15');
   await expect(station.getByRole('alert')).toHaveCount(0);
-  await expect(station).toContainText('Preview');
+  await expect(station.locator('.shift-forecast')).toBeVisible();
   await expect(apply).toHaveCSS('background-image', ready);
   await station.locator('.ls-efficiency').click();
   await hand.press(apply);
@@ -339,7 +341,8 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   // 3. A scout for the nearest wild world, assembled at the active pad.
   const pier = button(/^Service pier 1/);
   await plot(pier);
-  await expect(station).toContainText('Rolling probe quota');
+  await openBlock(station, 'probes', hand.press);
+  await expect(station).toContainText('Started in the last game day');
   await hand.press(button('Open orbital chart', station));
   const rack = page.getByRole('region', { name: 'Survey operations' });
   await expect(rack).toContainText('5 / 5 slots');

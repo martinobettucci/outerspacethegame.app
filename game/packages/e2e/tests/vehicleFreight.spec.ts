@@ -1,9 +1,11 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
 import { localRun } from '../localRun';
 import type { FreightDeck } from '@atg/shared';
 import { pickEmailByDna, registerSovereign, selectFleetShip } from './lib';
+import { openBlock } from './panelBlocks';
 
 const radar = process.env.ATG_VIEW_OFF === '1';
 test.use({
@@ -80,6 +82,7 @@ test('a stored hull can travel in a hold and return to the same size balance', a
   const tile = tiles.getByRole('button', { name: /Tile 1 .*warehouse/i });
   await expect(tile).toBeAttached({ timeout: 60_000 });
   await tile.press('Enter');
+  await openBlock(page, 'store', (line) => line.press('Enter'));
   await page.getByRole('button', { name: 'Open warehouse', exact: true }).press('Enter');
   const store = page.getByRole('dialog', { name: 'Warehouse command deck' });
   const candidate = store.getByRole('button', { name: /Stored · Kestrel/ });

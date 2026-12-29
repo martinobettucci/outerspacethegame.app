@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -40,6 +41,9 @@ describe('the crew of an open work', () => {
     const order = vi.fn(async () => {});
     const site = atSite(5, 15, level);
     screen = await mountScreen(lang => <CrewEditor {...site} lang={lang} scale={3600} onOrder={order} />);
+    // The account above gives the present pace: only a change shows a new one.
+    expect(screen.all('.crew-editor__rate')).toHaveLength(0);
+    await screen.type(dial(), '10');
     const before = rate();
     expect(before).toMatch(/a day.*an hour/);
     expect(screen.all('.crew-editor')[0]!.textContent).toMatch(/ore/i);
@@ -125,9 +129,6 @@ describe.each(['retool', 'generic'] as const)('the crew of a running %s', kind =
     const pace = () => screen.all('[data-testid=construction-pace]')[0]!.textContent!.replace(/\s/gu, ' ');
     const normal = durationPair(FIXED_WORK_HOURS[kind as FixedWork] * 3_600_000, 1, 'en').replace(/\s/gu, ' ');
     expect(pace()).toContain(crewWords.en.normal + normal);
-    const editor = () => screen.all('.crew-editor')[0]!.textContent!;
-    // A work without a price has nothing paid to keep.
-    expect(editor()).toContain(kind === 'retool' ? crewWords.en.keptWork : crewWords.en.kept);
     const before = pace();
     await screen.type(dial(), String(level === 3 ? 100 : 20));
     expect(pace()).not.toBe(before);

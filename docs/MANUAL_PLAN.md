@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 -->
@@ -742,7 +743,7 @@ In both languages the Buildings chapter explains how to change what a running bu
 
 | `?` beside | Part |
 |---|---|
-| Production tuning, service shift | Efficiency and employment: crew and output |
+| Production, Service crew | Efficiency and employment: crew and output |
 | Retool, recipe list for a change, the stop line, yard engine tooling | Buildings: change what a building makes |
 | Plan press | Buildings: building plans |
 | Keel form | Flight: new hull |
@@ -756,8 +757,8 @@ In both languages the Buildings chapter explains how to change what a running bu
 | Crusader workshops | Flying colony: workshops |
 | Ground vehicles and survey rack of a Crusader | Flying colony: plans, vehicles and probes on board |
 | Garrison production queue | Defense: production and deployment |
-| Market slots, automated pool, Pairs, market offers of a ship | Market: pairs |
-| Warehouse visibility | Market: warehouse |
+| Market offer, Trading pool, Pairs, market offers of a ship | Market: pairs |
+| Stored goods | Market: warehouse |
 | Public warehouse offers of a ship, direct offers of a world | Market: proposals |
 | Census, Recruitment, Warehouse, Proposals, Auctions, Claims, Pool shares, Announcements | Market: part of the same name |
 | Hospitality tab, hospitality form of a world, hospitality offers of a ship | Market: hospitality |
@@ -1396,7 +1397,7 @@ Explain in the inspection chapter how to follow the smelter, the refinery, the c
 
 ## 10.169 — One slider for the workforce (O5.43)
 
-Spec: `DESIGN_SYSTEM_APP.md` §14.191. Chapter on output, both languages, opened by the help key of a staff setting. Say what the slider runs from and to, that the number beside it can be typed, what the mark is, that Best crew (or Fit when too few are free) only moves the slider and that Apply gives the order. A service and a military line have the same control; a house that does not follow its crew has no mark. No figure: the track and the key give the numbers live.
+Spec: `DESIGN_SYSTEM_APP.md` §14.191. Chapter on output, both languages, opened by the help key of a staff setting. Say what the slider runs from and to, that the number beside it can be typed, what the mark is, that Best crew (or Take everyone free when too few are) only moves the slider and that Apply gives the order. A service and a military line have the same control; a house that does not follow its crew has no mark. No figure: the track and the key give the numbers live.
 
 ## 10.170 — Finding a technology (O1.109)
 
@@ -1487,6 +1488,18 @@ on the field card names its two costs. The cargo chapter says that jettisoned
 cargo scatters and is lost, and that a review comes first. The combat chapter
 says that a wreck costs a few hull points to whoever passes. Nowhere does the
 book suggest laying debris.
+
+## 10.174 — One building panel (O1.110)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.196. Construction chapter, after the placement,
+both languages, once for every building: the top gives the state and the reason
+of a stop, each line below is a block, its figure is the one that matters, a
+press opens it, amber means that it needs the captain, the crew and the
+production stand open, the orders to build higher, retool or take down are in
+« Transformation ». The names of the blocks are read from the same texts as the
+panel. The other chapters name the block and explain only what is inside. Name
+no block that only some buildings have before the chapter of that building. No
+figure.
 
 ## 10.175 — A building at the limit of its world (O1.111)
 

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @verifies docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** Fresh migrated world, development dial enabled, base ×60. A waterworks
@@ -7,6 +8,7 @@ import { planetTechAvailability } from '@atg/shared';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { pickSite, plan } from './phoneReadings';
 import { awaken, LANGUAGES, VIEWS } from './views';
+import { blockOf } from '../tests/panelBlocks';
 
 const expect = check.configure({ timeout: 25_000 });
 
@@ -107,7 +109,7 @@ for (const phone of [false, true]) test.describe(phone ? 'Touch' : 'Mouse and ke
       await press(panel.getByRole('button', { name: fr ? 'Fermer les durées' : 'Close durations' }));
       await expect(panel).toHaveCount(0);
       await expect(stage).toHaveCount(0, { timeout: 40_000 });
-      await expect(sheet.getByRole('button', { name: fr ? /^Améliorer → / : /^Level up → / })).toBeVisible();
+      await expect(blockOf(sheet, 'change')).toBeVisible();
       await expect(plot).toHaveAttribute('data-occupied', 'true');
       expect(Date.now() - start).toBeLessThan(60_000);
       await shot('05-delivered');

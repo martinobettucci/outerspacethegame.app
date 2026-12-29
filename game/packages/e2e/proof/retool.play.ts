@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @verifies docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** prepareCareer.ts retool, ×900. One fresh world per language and view.
@@ -6,6 +7,7 @@ import { expect as check, test, type Locator } from '@playwright/test';
 import { aboard, button } from './channelSteps';
 import { VIEWS, LANGUAGES, wheelIn } from './views';
 import { wheelTo } from './wheelTo';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 const expect = check.configure({ timeout: 25_000 });
 for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
@@ -25,8 +27,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     const retool = button(panel, say('Retool', 'Changer d’outillage'));
     const review = page.getByTestId('spend-review');
     const notice = page.locator('.planet-notice');
-    const timer = panel.getByRole('timer').filter({ hasText: /^(Retool|Rééquipement) · / });
-    const route = panel.locator('.ls-production-route');
+    const timer = blockOf(panel, 'works').getByRole('timer');
+    const route = panel.locator('.panel-product');
     const open = async (tile: number) => {
       const plot = page.locator('.planet-tile-keyboard-target').and(button(page, new RegExp('^\\S+ ' + tile + ' —')));
       await expect(plot).toHaveAttribute('data-occupied', 'true');
@@ -37,6 +39,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(panel).toBeVisible();
     };
     const choose = async (good: RegExp) => {
+      await openBlock(panel, 'change', press);
       await wheelTo(retool);
       await press(retool);
       const list = page.locator('.ls-recipe-list');
@@ -90,7 +93,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await wheelTo(route);
       await shot('02-changed');
       await page.keyboard.press('Escape');
-      if (await panel.isVisible()) await press(button(panel, say('Cancel', 'Annuler')));
+      if (await panel.isVisible()) await press(button(panel, say('Close', 'Fermer')));
       await expect(panel).toHaveCount(0);
       await open(5);
       await choose(/lithium/i);
@@ -105,7 +108,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(timer).toHaveAttribute('data-state', 'active');
       await expect(timer).toContainText(/lithium/i);
       await expect(timer).toContainText(say('in game', 'en jeu'));
-      await expect(panel.locator('.ls-retool-pause')).toBeVisible();
+      // What it made waits, closed, until the timer ends.
+      await expect(blockOf(panel, 'make')).not.toHaveAttribute('open', '');
       await expect(panel.locator('.shift-forecast')).toHaveCount(0);
       await expect(route).toHaveCount(0);
       await expect(retool).toHaveCount(0);

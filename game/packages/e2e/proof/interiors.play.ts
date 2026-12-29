@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
@@ -14,19 +15,20 @@ import { readFileSync } from 'node:fs';
 import { skyTracks } from './earGauge';
 import { studio } from './studio';
 import { wheelTo } from './wheelTo';
+import { blockOf } from '../tests/panelBlocks';
 
 const great = process.env.ATG_PROOF_ROOMS === '1', captain = great ? 'exchange-428@atg.local' : 'exchange-176@atg.local', level = great ? 3 : 1;
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const words = {
   en: {
     port: /^Tile \d+ — spaceport/i, store: /^Tile \d+ — warehouse/i, enter: 'Go inside', leave: 'Back to the colony',
-    inPort: 'Inside the spaceport', inStore: 'Inside the warehouse', berth: /^Berth \d · S · visiting hull S/, landing: 'Landing policy',
+    inPort: 'Inside the spaceport', inStore: 'Inside the warehouse', berth: /^Berth \d · S · visiting hull S/,
     articles: /^Articles: [1-9]\d* stored/, right: 'Slide right', left: 'Slide left', closer: 'Zoom in', first: 'First view', item: /^Hull patch kit × 1$/i, reserve: 'Warehouse command deck', close: 'Close warehouse',
     fold: 'Fold the panel', unfold: 'Show the panel', desk: /^Duty board/, bays: /^Size S bays: 0 stored/,
   },
   fr: {
     port: /^Case \d+ — spatioport/i, store: /^Case \d+ — entrepôt/i, enter: 'Entrer', leave: 'Retour à la colonie',
-    inPort: 'Dans le spatioport', inStore: 'Dans l’entrepôt', berth: /^Quai \d · S · coque S en visite/, landing: 'Autorisations d’atterrissage',
+    inPort: 'Dans le spatioport', inStore: 'Dans l’entrepôt', berth: /^Quai \d · S · coque S en visite/,
     articles: /^Articles : [1-9]\d* en réserve/, right: 'Aller à droite', left: 'Aller à gauche', closer: 'Agrandir', first: 'Première vue', item: /× 1$/, reserve: /entrepôt/i, close: /Fermer l’entrepôt/,
     fold: 'Replier le panneau', unfold: 'Afficher le panneau', desk: /^Tableau de service/, bays: /^Baies de taille S : 0 en réserve/,
   },
@@ -165,7 +167,7 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
   await expect(place).toHaveText(start!);
   // The visiting hull leads to the landing rules, in the panel beside it.
   await press(room(w.inPort).getByRole('button', { name: w.berth }));
-  const rules = panel.getByRole('region', { name: w.landing });
+  const rules = blockOf(panel, 'landing');
   await expect(rules).toBeVisible();
   await expect(rules.getByRole('combobox').first()).toBeFocused();
   await shot('3-landing-rules');
@@ -205,7 +207,7 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
   await expect(reserve).toHaveCount(0);
   await expect(room(w.inStore)).toBeVisible();
   await press(room(w.inStore).getByRole('button', { name: w.desk }));
-  await expect(panel.locator('.service-shift')).toHaveAttribute('open', '');
+  await expect(blockOf(panel, 'shift')).toHaveAttribute('open', '');
   await shot('9-service');
   await press(room(w.inStore).getByRole('button', { name: w.leave }));
   await expect(button(w.enter)).toBeFocused();

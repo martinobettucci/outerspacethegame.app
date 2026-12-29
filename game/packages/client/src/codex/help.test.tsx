@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @verifies docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/MANUAL_PLAN.md §10.176 */
@@ -260,7 +261,7 @@ describe('the ? button', () => {
   it('stands beside hull orders, engine tooling and gear', () => {
     expect(
       panel({ key: 'shipyard', recipe: null, workforceU: null }, { onBuildShip: nothing, onRetoolRecipe: nothing, onFabricate: nothing }),
-    ).toEqual(['shift', 'hull', 'retool', 'gear']);
+    ).toEqual(['shift', 'hull', 'gear', 'retool']);
   });
   it('stands beside the pairs of a market', () => {
     const slots = [null, null];

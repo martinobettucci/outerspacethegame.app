@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @verifies docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** A fresh seeded world with forgedRecycle.sql at ×1200 for each visit.
@@ -9,6 +10,7 @@ import { ledgerLabels } from '../../client/src/i18n/ledgerLabels';
 import { peopleLabels } from '../../client/src/i18n/peopleLabels';
 import { pickSite } from './phoneReadings';
 import { wheelTo } from './wheelTo';
+import { openBlock } from '../tests/panelBlocks';
 
 const expect = assertion.configure({ timeout: 20_000 });
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
@@ -82,6 +84,7 @@ for (const [view, device] of views) test.describe(view, () => {
     const workshop = page.getByTestId('workshop-desk'), row = workshop.getByTestId('recycle-order');
     const open = async () => {
       await pickSite(page, page.getByRole('button', { name: /^\S+ 7 —/ }), finger);
+      await openBlock(page, 'forged', press);
       await expect(workshop).toBeVisible();
     };
     const panel = page.getByRole('region', { name: /^(Building settings|Réglages du bâtiment)$/ });

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -207,7 +208,7 @@
 .ls-building-panel .ls-inspector-heading{min-width:0}
 .ls-building-panel .ls-inspector-heading .ls-panel-kicker{font-size:11px;color:#bed3e4;letter-spacing:.04em}
 .ls-building-panel .ls-inspector-heading .ls-panel-title{color:var(--light-warm);text-shadow:var(--phosphor-amber);font-size:14px}
-.ls-building-panel :is(.ls-section,.ls-operation-timer,.cmd-level-cost),.colony-grant{
+.ls-building-panel .ls-operation-timer,.colony-grant{
   min-width:0;padding:10px;border:none;border-radius:4px;background:var(--smoke);box-shadow:var(--well);
 }
 .planet-scene .ls-building-panel .ls-button,.planet-inspector button:where(:not(.ls-help-mark)){
@@ -221,10 +222,9 @@
 .planet-scene .ls-building-panel .ls-button--danger{color:#ffa984!important}
 .planet-scene .ls-building-panel .ls-button--danger[data-confirm=true]{background:linear-gradient(#8e3017,#5a1110)!important;color:#ffdec4!important}
 .planet-scene .ls-building-panel :is(.ls-input,select),.planet-inspector :is(input,select){
-  border-radius:3px;background-color:#07121d;color:#b9ffef;box-shadow:var(--well);min-height:40px;
+  border-radius:3px;background-color:#07121d;color:#b9ffef;box-shadow:var(--well);min-height:44px;
   font:12px var(--font-mono)
 }
-.planet-scene .ls-building-panel .ls-section-heading{font-size:11px;color:var(--light-blue);text-shadow:var(--phosphor);letter-spacing:.07em}
 .ls-building-panel :is(.ls-field,.cmd-fabrication-catalog,.cmd-fabrication-recipe,.cmd-fabrication-recipe__copy){min-width:0}
 .planet-scene .ls-building-panel .cmd-fabrication-recipe{display:grid;grid-template-columns:70px minmax(0,1fr)}
 .planet-scene .ls-building-panel .cmd-fabrication-recipe .ls-button{grid-column:1/-1}
@@ -263,30 +263,21 @@
 /* Pair the curve with its readings. Keep the two actions within reach
    without covering active timers when the viewport is 1280 × 800. */
 .planet-scene .ls-building-panel{gap:7px;scrollbar-color:#456d7d #0b1521}
-.planet-scene .ls-production-route{grid-template-columns:1fr auto;align-items:center;padding:5px 10px;gap:3px}
-.planet-scene .ls-production-route strong{grid-column:1/-1}
-.planet-scene .ls-production-route__icons{justify-self:end}
 .planet-scene .ls-limiting-line{padding:5px 9px;border-radius:4px}
-.planet-scene .production-tuning{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.production-tuning>:not(button){grid-column:1/-1}
-/** @spec docs/BACKLOG.md#O1-53 | docs/DESIGN_SYSTEM_APP.md §14.6/§14.93 */
-/* The recipe key and its help stay beside Apply. */
-.production-tuning>.ls-help-row{grid-column:auto;gap:5px}
-.production-tuning .ls-section-heading span{margin-left:auto;color:var(--light-warm);font:11px var(--font-mono)}
 /* The side column holds « EFFICIENCY » on one line (O1.86). */
-.production-tuning .ls-efficiency{grid-template-columns:minmax(0,1fr) 84px;gap:5px}
-.production-tuning .ls-efficiency__header{grid-column:1/-1}
-.production-tuning .ls-efficiency__readout{grid-template-columns:1fr;gap:4px}
-.production-tuning .ls-efficiency__metric{padding:5px 6px;border-radius:3px}
-.production-tuning .ls-efficiency__metric span{color:#abc5d4}
-.production-tuning .ls-efficiency__metric strong{color:var(--light-blue);text-shadow:var(--phosphor)}
-.production-tuning .ls-efficiency__plot{align-self:center;min-height:0;border-radius:3px}
-/** @spec docs/BACKLOG.md §P0.4 | docs/MVP.md §6 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7
-   An order that cannot be sent keeps the look of a disabled key. */
-.planet-scene .ls-building-panel .production-tuning button[data-preview=true]:enabled{
-  background:linear-gradient(#ffdf94,#f4a949)!important;color:#1c1c18!important;text-shadow:none;
+.panel-block .ls-efficiency{grid-template-columns:minmax(0,1fr) 84px;gap:5px}
+.panel-block .ls-efficiency__header{grid-column:1/-1}
+.panel-block .ls-efficiency__readout{grid-template-columns:1fr;gap:4px}
+.panel-block .ls-efficiency__metric{padding:5px 6px;border-radius:3px}
+.panel-block .ls-efficiency__metric span{color:#abc5d4}
+.panel-block .ls-efficiency__metric strong{color:var(--light-blue);text-shadow:var(--phosphor)}
+.panel-block .ls-efficiency__plot{align-self:center;min-height:0;border-radius:3px}
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196
+   A key that has something to send is filled. One that cannot be sent looks disabled. */
+.planet-scene .ls-building-panel .ls-button[data-preview=true]:enabled:not([aria-disabled=true]){
+  background:linear-gradient(#c9efff,#7fc4e4)!important;color:#0d1a24!important;text-shadow:none;
 }
-.planet-scene .ls-building-panel .production-tuning button[data-preview=true]:enabled:hover{color:#151c20!important}
+.planet-scene .ls-building-panel .ls-button[data-preview=true]:enabled:not([aria-disabled=true]):hover{color:#0d1a24!important}
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 .work-rate,.work-meter{
   color:var(--light-blue);font:600 11px/1.35 "JetBrains Mono",monospace;text-shadow:var(--phosphor);
@@ -309,48 +300,7 @@
 .cmd-item-tile .work-meter{font-size:10px;padding:4px;gap:2px}
 .cmd-item-tile .work-meter__panel{flex-wrap:wrap;gap:2px}
 .ls-queue-item:has(.work-meter){display:grid;grid-template-columns:100%;gap:5px}
-.ls-building-panel .yard-network{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;box-shadow:var(--well);
-  background:var(--smoke);padding:10px;border-radius:4px;color:#c3d6df;font-size:12px}
-.ls-building-panel .yard-network select{width:100%;min-width:0}
-.ls-building-panel .yard-network .cmd-cost{display:flex;flex-wrap:wrap}
-.ls-building-panel .yard-network .ls-button{min-height:44px}
 .planet-active-works__list>button:has(.work-meter){width:100%;display:flex;align-items:center;min-height:47px}
-/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
-.service-shift {
-  background:var(--smoke);
-  box-shadow:var(--well);
-  border-radius:4px;
-  margin-bottom:4px;
-}
-.service-shift>summary{
-  display:flex;
-  align-items:center;
-  gap:7px;
-  background:var(--cap);
-  box-shadow:var(--raised);
-  padding:0 10px;
-  min-height:38px;
-  color:var(--light-blue);
-  font:600 12px var(--font-mono);
-  text-shadow:var(--phosphor);
-  cursor:pointer;
-  border-radius:4px;
-}
-.service-shift summary::-webkit-details-marker{display:none}
-.service-shift summary:after{content:'+';font-size:16px}
-.service-shift[open] summary:after{content:'−'}
-.service-shift summary b{margin-left:auto;color:#e5f4f7}
-.service-shift[data-warn=true] summary{
-  color:var(--light-warm);text-shadow:var(--phosphor-amber)
-}
-.service-shift>div{display:grid;gap:7px;padding:10px;min-width:0}
-.service-shift small{font:12px/1.45 var(--font-body);color:#abccdb}
-.service-shift footer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px}
-.service-shift footer .ls-button{font-size:12px;min-height:38px}
-.service-shift footer .ls-button:enabled{color:var(--light-warm)}
-/** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
-/* Open, the number of the crew stands once, beside its slider. */
-.service-shift[open]>summary b{display:none}
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /* The auxiliary terminal reserves room for the live queue and its
    status strip. A stale analog control must never compete for focus. */
@@ -396,16 +346,11 @@
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 .building-condition {
   display:grid; gap:4px;
-  padding:7px 10px 6px;
-  background:var(--smoke);
-  box-shadow:var(--well);
-  border-radius:5px;
-  border:1px solid #263d43;
   font:500 11px/1.35 var(--font-mono);
   color:#c8dfdb;
   font-variant-numeric:tabular-nums;
 }
-.building-condition header,.condition-signal,.condition-actions{
+.building-condition header,.condition-signal{
   display:flex;
   align-items:baseline;
   justify-content:space-between;
@@ -415,21 +360,16 @@
 .building-condition header {
   color:var(--light-blue);
   text-shadow:var(--phosphor);
-  font-size:11px;
-  text-transform:uppercase;
-  letter-spacing:.06em;
+  font-size:13px;
 }
 .building-condition[data-worn=true] header {color:var(--light-warm);text-shadow:var(--phosphor-amber)}
 .building-condition[data-work=true] header {color:#dae8ff}
 .building-condition [data-heat=hot] {color:#ffb087}
 .building-condition img {display:block;width:100%;height:auto;max-height:34px;object-fit:fill}
 .building-condition[data-worn=false] {gap:0;grid-template-columns:1fr minmax(72px,31%);align-items:center}
-.building-condition[data-worn=false] header {justify-content:start;gap:7px;letter-spacing:0;font-size:11px}
+.building-condition[data-worn=false] header {justify-content:start;gap:7px}
 .building-condition[data-worn=false] img {max-height:19px;min-height:14px}
 .building-condition p {margin:3px 0 5px;color:var(--light-warm);font:500 12px/1.4 var(--font-mono)}
-.condition-actions button{flex:1}
-.building-condition .ls-button {font:600 11px/1.3 var(--font-mono);padding:6px;min-height:44px}
-.condition-actions button:last-child{flex:1.55;color:var(--light-warm)}
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 .planet-active-works__list>button.site-alarm {
   display:flex;
@@ -450,7 +390,6 @@
 .planet-active-works__list button.site-alarm[data-state=Fire] {color:#ffa370;text-shadow:var(--phosphor-amber)}
 .planet-active-works__list button.site-alarm[data-state=Repair] {color:var(--light-blue)}
 .planet-active-works__list button.site-alarm:hover {box-shadow:inset 0 0 0 1px currentColor}
-.building-condition .site-zoom {background:var(--cap);color:var(--light-blue)}
 /* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 :where(:root[data-motion='full']){
  .planet-active-works__list button.site-alarm[data-state=Fire]>svg:first-child{
@@ -649,13 +588,13 @@
 }
 .planet-scene .ls-building-panel .ls-input[aria-invalid=true]{outline:1px solid #ffc464;outline-offset:1px}
 /* A refused order brings its key back whole, clear of the panel edge. */
-.planet-scene .ls-building-panel :is(.production-tuning,.service-shift) .ls-button{scroll-margin-block:8px}
-.planet-scene .ls-building-panel :is(.production-tuning,.service-shift) .ls-button:disabled{
+.planet-scene .ls-building-panel .panel-block .ls-button{scroll-margin-block:8px}
+.planet-scene .ls-building-panel .panel-block .ls-button:is(:disabled,[aria-disabled=true]){
  opacity:1;cursor:not-allowed;color:#b8c5cb;background:var(--well-color,#142029);
  box-shadow:inset 0 0 6px #000b;border:1px dashed #7b8c96;text-shadow:none;
 }
 @media (forced-colors:active){
- .planet-scene .ls-building-panel :is(.production-tuning,.service-shift) .ls-button:disabled{color:GrayText;border-color:GrayText}
+ .planet-scene .ls-building-panel .panel-block .ls-button:is(:disabled,[aria-disabled=true]){color:GrayText;border-color:GrayText}
 }
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/DESIGN_SYSTEM_APP.md §§14.10–14.12/14.54 | docs/MANUAL_PLAN.md §5 */
 .engine-comparison{display:grid;gap:6px;min-width:0;padding:7px 8px;border:1px solid #2e5056;border-radius:5px;background:var(--smoke);box-shadow:var(--well);color:#cbe1df}
@@ -746,8 +685,7 @@
 .ruin-key{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px}
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_SYSTEM_APP.md §14.125 */
 .service-reading{
-  display:grid;gap:6px;min-width:0;margin:0 0 4px;padding:8px 10px;border-radius:4px;
-  background:var(--smoke);box-shadow:var(--well);color:#bcdae7;font:12px/1.4 var(--font-mono)
+  display:grid;gap:6px;min-width:0;color:#bcdae7;font:12px/1.4 var(--font-mono)
 }
 .service-reading strong{color:var(--light-blue);font-weight:600}
 .service-reading dl{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:4px 12px;margin:0}

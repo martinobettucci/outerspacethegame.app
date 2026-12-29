@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -11,9 +12,8 @@ const en = {
   normal: 'Normal duration',
   result: 'With this crew',
   minimum: (limit: string) => `Minimum reached. Works take at least ${limit} of the normal time.`,
-  crew: 'Construction crew',
-  crewRule: 'Workers take no other job. They are free when the works end.',
-  noHands: 'All adults are occupied. Free some from a building or another site first.',
+  crew: 'Crew on site',
+  noHands: 'Nobody is free.',
   lines: {
     agreed: 'Agreed when work began', industry: 'Industrial government', engineer: 'Engineer at this post',
     workers: 'Construction crew', trade: 'Engineers by trade', study: 'Prefabrication',
@@ -32,15 +32,14 @@ const en = {
   posted: (count: string) => `${count} adults on site.`,
   fewer: (actual: string, wanted: string) => `Only ${actual} of the ${wanted} adults you sent are still here. The work can continue, but it may take longer.`,
   waitNotice: 'Waiting for goods',
-  waiting: 'The workers stay on site while they wait. Set the crew to zero to call them back.',
+  waiting: 'The crew stays on site.',
   remaining: 'Work left at this pace',
   apply: 'Change the crew',
   recall: 'Call the workers back',
-  kept: 'What is built and paid stays.',
-  keptWork: 'Work already done stays.',
   suspend: 'Suspend works',
   resume: 'Resume works',
   suspended: 'Suspended by you',
+  pausedShort: 'Suspended',
   paused: (back: string) => 'No workers or goods are used.' + (back && ` ${back} workers return when you resume.`),
   level: 'The building stays closed.',
 };
@@ -48,9 +47,8 @@ const fr: typeof en = {
   normal: 'Durée normale',
   result: 'Avec cette équipe',
   minimum: limit => `Minimum atteint. Les travaux durent au moins ${limit} du temps normal.`,
-  crew: 'Équipe de chantier',
-  crewRule: 'Les ouvriers n’occupent aucun autre poste. Ils sont libres à la fin des travaux.',
-  noHands: 'Tous les adultes sont occupés. Libérez des postes dans un bâtiment ou sur un autre chantier.',
+  crew: 'Équipe sur place',
+  noHands: 'Personne n’est libre.',
   lines: {
     agreed: 'Durée convenue au départ', industry: 'Gouvernement industriel', engineer: 'Spécialiste technique en poste',
     workers: 'Équipe de chantier', trade: 'Ingénieurs de métier', study: 'Préfabrication',
@@ -69,15 +67,14 @@ const fr: typeof en = {
   posted: count => `${count} adultes sur place.`,
   fewer: (actual, wanted) => `Il reste ${actual} des ${wanted} adultes envoyés. Les travaux peuvent continuer et prendre plus de temps.`,
   waitNotice: 'En attente de matières',
-  waiting: 'Les ouvriers restent sur le chantier en attendant les matières. Ramenez l’effectif à zéro pour les rappeler.',
+  waiting: 'L’équipe reste sur place.',
   remaining: 'Travail restant à ce rythme',
   apply: 'Changer l’équipe',
   recall: 'Rappeler les ouvriers',
-  kept: 'Les travaux réalisés et les matières déjà payées sont conservés.',
-  keptWork: 'Le travail déjà fait est conservé.',
   suspend: 'Suspendre les travaux',
   resume: 'Reprendre les travaux',
   suspended: 'Suspendu par vous',
+  pausedShort: 'Suspendu',
   paused: back => 'Aucun ouvrier mobilisé, aucune matière prise.' + (back && ` ${back} ouvriers reviennent à la reprise.`),
   level: 'Le bâtiment reste fermé.',
 };

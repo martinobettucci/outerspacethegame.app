@@ -141,8 +141,8 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   and exposes the unchanged action. Reduced-motion removes the transition,
   not the state change. Click-to-place + keyboard flow.
 - **Efficiency curve widget** — the signature component (GAMEBOOK §10): the
-  tilted bell rendered with the live position dot; green zone at sweet spot,
-  red past it; used per-unit and in the colony overview.
+  curve with the live position dot; green zone at the best crew, red past it.
+  In a building panel its axis reads 100 % at the best crew (§14.196).
 - **Colony storage** (DESIGN_GUIDE §3.3b/§3.4) — use the same compact
   instrument in the colony overview, Planet stats, depot and market. Plot
   the one-sided storage brake with the current fill and output multiplier.
@@ -194,20 +194,17 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   (mono manifest `res · X.X T`, `used/total containers` count), success-green
   `Land` when hovering over a world, neutral `Undock` when docked; the
   load/unload mini-form (resource select + tons + Load primary / Unload
-  neutral) appears only when docked at an owned world. Spaceport building
-  panel gains the landing-policy select (Self only / Everyone).
-- **Spaceport docks** — the spaceport panel's
-  Landing policy section opens with a mono usage line
-  (`data-testid="docks-usage"`): `Docks S x/2 · M y/2 · L z/2 ·
-  N visitors aground · R reserved for own fleet · max stay H game h`
+  neutral) appears only when docked at an owned world.
+- **Spaceport docks** — the block « Landing » of the spaceport panel. Its
+  closed line says who may land. Open, it gives the docks
+  (`data-testid="docks-usage"`): `S x/2 · M y/2 · L z/2 · N visitors aground`
   (sizes with zero docks are omitted; occupied counts are HULLS of that
-  size, so a shipyard overfill honestly reads `S 3/2`). Below it, an
-  inline field pair — numeric `Visitor ground stay (game hours, 1–720)`
-  and a 0/1/2 select `Docks reserved for own fleet` — applied by the
-  standard block `Apply` button. A landing refusal is shown in the bridge
+  size, so a shipyard overfill honestly reads `S 3/2`), then three fields —
+  `Who may land` (Self only / Everyone), `Longest stay of a visitor
+  (game hours, 1–720)` and `Docks kept for my fleet (0–2)` — and one
+  `Apply` key. A landing refusal is shown in the bridge
   language (§14.55) and tells a missing dock size from docks that are full.
-- **AMM pools** — market panel L2+: "AMM pool
-  (L2+)" section with the canon hint; live pools as mono lines
+- **AMM pools** — market panel L2+: the block « Trading pool »; live pools as mono lines
   (`#i · x ⇄ y · rx/ry T · spot s · lp+house bp`,
   `data-testid="amm-pool-line"`) each with an Add-liquidity field pair
   and a danger `Withdraw` (%) control; the seed form (Leg X/Y selects,
@@ -334,18 +331,16 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   redeploying takes 1/3/6 h by size and needs a free dock") above a
   success-green `Retrieve` button, replaced by an amber mono
   `Redeploying — HH:MM:SS` line once the redeploy event is pending.
-  The warehouse building panel opens with a mono balance line
-  (`data-testid="vehicles-usage"`): `Vehicles S 1/8 · M 0/6 · L 0/2`
-  plus the separate-balances hint, above the visibility select.
-- **Retool** — the industry tuning section ends
-  with a violet `Retool` button (active buildings only) that reopens the
-  same RecipePicker used at placement; during the swap the panel shows a
-  warning `Retooling · <recipe>` OperationTimer and the status pill
+  The block « Stored goods » of the warehouse panel holds the table of
+  vehicles by size (`data-testid="vehicles-usage"`), above the way in and
+  the visibility select.
+- **Retool** — the block « Transformation » of an active industry holds the
+  `Retool` key, which reopens the same RecipePicker used at placement;
+  during the swap the block « Works » counts down and the status pill
   reads `retooling`. The review and notices follow §14.161.
 - **Manual channel** — three surfaces. Warehouse
-  building panel: "Warehouse visibility" select (Private — hidden
-  reserve / Public — browsable dockside) with an explanatory subtitle
-  (public = advertisement AND leak). Docked ship panel on a foreign
+  building panel, block « Stored goods »: "Who may look" select (Private /
+  Public) with one line on what visitors see. Docked ship panel on a foreign
   world with a public warehouse: "Public warehouse" section — scrollable
   mono stock list (`res · X T`, max-height 120), offer form (Ask
   for/Pay with selects + tons inputs, accent `Send manual offer`
@@ -359,14 +354,14 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   mono `sell @ price want/T · floor N T · X T on offer`, sells/for selects +
   price + floor + accent `Publish offer`); visitor side: "Hospitality"
   cards in the ship panel, served while docked OR hovering.
-- **Market slot & offers** — owner side: "Trade slot"
-  form in the market building panel (buys/pays selects, rate, daily limit,
-  accent `Post offer` button — accent = the merchant gesture); visitor side:
+- **Market slot & offers** — owner side: the block « Market offer »
+  of the market building panel (buys/pays selects, rate, daily limit,
+  `Post offer` key); visitor side:
   "Market offers" cards in the docked ship panel (`give → get @ rate ·
   "Market offers" cards in the docked ship panel (`give → get @ rate ·
   stock T` in mono, tons input + accent `Trade`), refusals surface the
   server's reason in the notice bar, in the bridge language (§14.55).
-- **Shipyard panel** — "lay a keel" section in the
+- **Shipyard panel** — the block « Hulls » of the
   shipyard building panel: category/size selects (locked sizes disabled
   WITH the reason — L hulls need a level 3 yard), live cost line in mono,
   name input, primary `Lay the keel`; the under-construction queue lists
@@ -1517,7 +1512,7 @@ O1.50. When an entry is refused, bring the locked button back into the panel aft
 
 ### 14.56. Durations on board
 
-Pair simulated waiting time and the real wait directly on the instrument. A compact pair of labelled columns or a single line works. Keep unit labels legible, with a nonzero reading for a pending fraction of a second. A bridge duration reference may use paired game and real columns. Exclude the operator setting from every player surface, including hover, accessible names, help, subtitles and empty states. Use a single real label for human deadlines. Apply to both languages at every conversion, including parity.
+Pair simulated waiting time and the real wait directly on the instrument. When both are equal, write the duration once. A compact pair of labelled columns or a single line works. Keep unit labels legible, with a nonzero reading for a pending fraction of a second. A bridge duration reference may use paired game and real columns. Exclude the operator setting from every player surface, including hover, accessible names, help, subtitles and empty states. Use a single real label for human deadlines. Apply to both languages at every conversion, including parity.
 
 ### 14.57. Fleet action layout study
 
@@ -1742,11 +1737,11 @@ None since 2026-12-26.
 | Galaxy chart without any contact | Galaxy, nothing charted | scenes/GalaxyMap.tsx |
 | First-mine notice | Any order that takes the ore kept for the first mine | components/FirstMineNotice.tsx |
 | Local diplomacy card, Hail ship key | Galaxy > another player's world; Defense > contact | diplomacy/EntryPoints.tsx |
-| Building panels: shell, route, status, queue, costs, fabrication, stores, 26 building types | Planet > click a building | components/BuildingPanel.tsx |
+| Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
 | Plan press and its review | Spaceport or workshop > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
 | Inside the spaceport, warehouse, depot and water plant, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
-| Service shift, site inspection, stock monitor | Building panel; stock cell | components/BuildingPanel.tsx, StockMonitor.tsx |
+| Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
 | Where a stock can be spent | Stock monitor > Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
 | Atmospheric cycle review | Terraformer > Review cycle | engineering/Atmosphere.tsx |
@@ -2128,7 +2123,7 @@ A picture comes from `recipes` in `matter.ts`, with the size of its tile. The re
 - **The shared classes are the bridge.** `styles/planet-panels.css` and `styles/command-deck.css` draw keys, wells, fields, status lamps, timers, queues, cost chips, stock and gear cells with the hardware tokens (`--cap`, `--smoke`, `--bezel`, `--well`, `--raised`). A station changes size or place, never the material.
 - **Status.** A lamp and a word: blue when it works, amber when it waits, salmon when it is broken.
 - **What limits the output.** One dark strip with a lit left edge: blue at full rate, amber when an input or the crew is short, salmon when stopped.
-- **Keys.** Metal cap, 40 px at least, 44 px in the panels. The amber key commits. Salmon text marks what destroys; its confirmation is a red key.
+- **Keys.** Metal cap, 40 px at least, 44 px in the panels. In a building panel an order is light blue (§14.196); elsewhere the amber key commits. Salmon text marks what destroys; its confirmation is a red key.
 - **Selected cell.** An amber bar under the cell and a warmer glass, never a colour alone.
 - **Text.** 11 px is the smallest size of these panels.
 - **Plan press.** Same plates and wells as the building around it; it has no palette of its own.
@@ -2272,8 +2267,8 @@ Reference captures: `fuelPayment.play.ts` and `fuelCouncil.play.ts`, at 1440 × 
 
 ## 14.125 — The service of a building (O5.23)
 
-- **One reading, the same on every panel.** `ServiceReading` stands just above the staff control of each active building without a recipe. Its title names the effect in words (Watch range, Quay work, Births…). The first line is the service in percent, rounded down so that 99.8 % never reads 100. The second is the crew at work out of the crew needed. The next lines are the figures that this service changes, in their own unit, read with the rules of `@atg/shared`.
-- **Amber only when short.** At full service the reading is quiet. Under it, the edge and the percentage take the amber of a warning, and the percentage always stands beside the crew figures: color is never the only sign. Red is not used, because a service never stops.
+- **One reading, the same on every panel.** `ServiceReading` opens the block « Service crew » (§14.196), above the slider, in each active building without a recipe. Its title names the effect in words (Watch range, Quay work, Births…). The first line is the service in percent, rounded down so that 99.8 % never reads 100. The next lines are the figures that this service changes, in their own unit, read with the rules of `@atg/shared`.
+- **Amber only when short.** At full service the reading is quiet. Under it, the edge and the percentage take the amber of a warning, and the percentage is always written: color is never the only sign. Red is not used, because a service never stops.
 - **A complete team on its first day is never flagged.** It can read 99 %. The reading stays quiet, gives the crew with one decimal and says why in one sentence.
 - **Forged on standby are named.** When some of the building's crew are on standby, one sentence says how many and whether they lack fuel cells, water or both. A service under 100 % then takes the amber, a complete team included.
 - **Buildings that do not depend on their crew say so** in one sentence, without a percentage.
@@ -2709,14 +2704,14 @@ Reference captures: `garrisonAmmo.play.ts` at 1440 × 900, 1152 × 720 and on a 
 In the staff setting of a building without a recipe, the mark of the slider
 (§14.191) gives the best crew. One note adds only what the drawing cannot say:
 
-- **A service**: « Past the mark, more people add nothing. » Above the mark, in
+- **A service**: « People past the mark add nothing. » Above the mark, in
   the amber of a warning that stops nothing, the note gives instead the number of
-  people who add nothing there and can be used elsewhere. That count is left out
+  people: « 5k add nothing here. » That count is left out
   while Forged of the building are on standby or when another building shares the
   service: one setting alone does not give it.
 - **A military line**: « Past the mark, the work slows down. »
 - **A house with no delay, range or quantity**: no mark and no key. Once somebody
-  works there, « These people are more useful elsewhere. »
+  works there, « A crew changes nothing here. »
 
 An industry needs no note: its output curve shows the fall on each side of the
 mark.
@@ -3595,8 +3590,9 @@ Owner request, 2026-12-28 22:47. Every building with a crew uses one control,
 service or of a military line. The crew of a construction, of a level-up and of a
 running site uses the same control, named « Construction crew »: its track ends
 at the full crew of the level, or at the free workers when they are fewer, and
-its mark is that full crew. The staff setting of a service or a military line
-stays folded, with its crew on the closed line (owner, 2026-12-29).
+its mark is that full crew. The staff setting of a service or a military line is
+the block « Service crew », open like the block « Production » of an industry
+(§14.196).
 
 - **The track** runs from 0 to the workers the building has plus those free on
   the world, in whole people. A population that has fallen still lets the
@@ -3607,17 +3603,17 @@ stays folded, with its crew on the closed line (owner, 2026-12-29).
 - **The mark** is a tick on the track, with its number, at the best crew: the one
   of the recipe for an industry (the level 3 mine included), the one of the
   service as the server counts it for a service or a military line. When the best
-  crew is beyond the end of the track, the mark stands at the end. A mark on the
-  end writes that number once.
-- **One key**, « Best crew », whose number is on the mark, or « Fit 40 of 70 » when too few people are free.
+  crew is beyond the end of the track, the mark stands at the end and points
+  outwards: « 20k → ». A mark on the end writes that number once.
+- **One key**, « Best crew », whose number is on the mark, or « Take everyone
+  free » when too few people are free.
   It moves the slider and orders nothing: the order key of the panel applies it.
-  When too few are free, « Free people elsewhere to reach it. » stands above the
-  key. An industry with no free adult at all already says so in its first reason
+  An industry with no free adult at all already says so in its first reason
   (§14.174). The forecast repeats that reason only when
   the draft, not the present crew, is what empties the building.
 - **Past the mark** stays allowed. The curve and the forecast show what it does.
 - **A building whose crew changes nothing** has no mark and no key.
-- **One line** reads « Free after change N », or « Overbooked N » in words. A refused number shows only its limit.
+- **One line** reads « Free after change N » once the draft differs from the crew in place, or « Overbooked N » in words. A refused number shows only its limit.
 - **Only what the drawing cannot say** is written: the notes of §14.153, once the
   crew is past the mark, and
   « Without a crew it stops. » on a mine that sorts several goods and on a
@@ -3629,8 +3625,8 @@ stays folded, with its crew on the closed line (owner, 2026-12-29).
 - **Names.** The slider is « Crew (thousands) » / « Équipe (milliers) », the field
   « Workforce (thousands) » (§14.98).
 
-An open staff setting writes the crew once: its closed summary number is hidden.
-The reading of a service (§14.125) names the crew only when some of it sleeps or
+The crew is written once: the closed line of its block gives it, the open block
+has the field. The reading of a service (§14.125) names the crew only when some of it sleeps or
 when several buildings share the service, which one setting cannot tell.
 Reference captures: `crewSlider.play.ts`, at 1440 × 900, 1152 × 720 and the
 phone view, and in French in a 390 px desktop window.
@@ -3689,7 +3685,7 @@ building only, since nothing else has levels.
 
 > @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.171
 
-The workshop block (§14.117) holds one more order under the building order, in
+The block « Forged » of the workshop (§14.117, §14.196) holds one more order under the building order, in
 the same shape: a number in thousands, then the key « Recycle » / « Recycler ».
 The key takes salmon text, because what it starts destroys (§14.112). « Stop
 recycling » and the line « Still to recycle » exist only while an order runs. A
@@ -3745,40 +3741,56 @@ reads as zero. French writes a decimal comma.
 > @spec docs/BACKLOG.md#O1-110 | docs/MANUAL_PLAN.md §10.174
 
 Every building panel is built the same way, for the 32 buildings, at work,
-stopped, retooling and under construction.
+stopped, retooling, under construction and at the limit of its world.
 
-**The head** never folds: picture, name, level, state, and the reason of a stop.
-Nothing below repeats it.
+**The head** never folds: picture, name, level, state, and the reason of a stop
+with the key that leads to its remedy. It holds the way into the room. Nothing
+below repeats it.
 
 **The order of the blocks**, the same everywhere. An absent block leaves no gap.
 
-1. The works under way, with their crew.
-2. What it makes: product, workforce, pace, forecast. For a service, its service
-   shift. This is the block that the player comes for: it is open.
-3. Its own orders: Forged, land, yard, port, gate, market, warehouse, probe pad.
-4. Gear fabrication.
-5. Storage.
-6. Its character and its garrison.
-7. What it changes, integrity.
-8. The keys: level up or the limit of the world, retool, demolish.
+| Rank | Block | Key figure of its closed line | Amber when |
+|---|---|---|---|
+| 1 | Works | time left, or their state, or their number | a work waits, runs short or is suspended |
+| 2 | Production, Service crew or Power | main output a day, crew at work, cells a day | the head gives a stop, the crew is short, more people are posted than the world has |
+| 3 | Its own orders, one block each: Generic mine, Forged, Plots, Hulls, Landing, Gates, Stored goods, Probes, Climate, New world, Market offer, Trading pool | the state that the orders act on | the workshop waits for a material or a room, the cells of the land are cut, no food pair is in range |
+| 4 | Gear fabrication | free places | no place is free |
+| 5 | Storage | share filled | the output brakes or stops |
+| 6 | Character, Garrison | name of the holder or « Free » ; none | never |
+| 7 | Effects, Integrity | none ; hit points | the building is damaged |
+| 8 | Transformation | next level, or the limit | never |
 
-**One block, one component**, on the model of the service shift. Closed, one line:
-icon, name, the one key figure at the right, the sign « + ». Open, the same line
-with « − » and the content. All are closed by default except block 2 and works
-under way. A closed line turns amber when the block needs the captain, and only
-then. The player's choice is kept while the panel is open, never stored.
+**One block, one component**, `PanelBlock`, on the model of the service shift.
+Closed, one line: icon, name, the one key figure at the right, the sign « + ».
+Open, the same line with « − », and the help mark takes the place of the figure.
+All are closed by default except blocks 1 and 2. While the building is being
+built, taken down or retooled, block 2 is closed too: the works come first. A closed line turns amber when
+the block needs the captain, and only then. The player's choice is kept while the
+panel is open, never stored. A block that folds while it holds the focus gives it
+to its line. Whatever leads to a control, a room, a stock, an alert or a lamp,
+unfolds its block and focuses its first control.
 
 **One vocabulary.** A block name is a noun of one to three words. The words
-« u = », « E = », « the tilted bell » go: a gauge says « Crew 44 % of the best »
-and « Output 76 % ». A key is a verb. One height of field and key, 44 px. One
-colour for an order, one for a destruction, one for a warning.
+« u = », « E = », « the tilted bell », « utilization », « sweet spot » are out: a
+gauge says « Crew 63 % of the best » and « Output 76 % ». The best crew is the
+mark of the slider: it reads 100 % on the gauge and on its axis. A mark beyond the
+end of a slider points outwards: « 20k → ». A key is a verb.
 
-**Once only.** A figure on a closed line is not written again inside it. The head,
-a line and a neighbour block never give the same fact.
+**One set of controls.** `CrewSlider` for people (§14.191), `ls-field` with
+`ls-select` or `ls-input` for a choice or a number, `ls-button` for an order,
+`ls-button--danger` for a destruction. Fields and keys are 44 px high. An order is
+light blue, filled once it has something to send; a destruction is red; amber is
+kept for a warning. The plan press gives its duration to the tenth of an hour.
 
-**Guard.** A test reads the whole catalogue in both languages and in the four
-states. It refuses a block made otherwise, another order, a fact written twice and
-a word of the forbidden list.
+**Once only.** A figure on a closed line leaves it when the block opens. The head,
+a line and a neighbour block never give the same fact. The forecast has one column
+as long as nothing would change. A duration reads once when game time and real
+time are equal.
+
+**Guard.** `buildingPanel.test.tsx` renders the whole catalogue in both languages
+and in the five states, as it opens and with every block unfolded. It refuses a
+block made otherwise, another order, a fact written twice and a forbidden word.
+The page `/studies/panel/` of the client shows the same renders.
 
 ### 14.197 A building at the limit of its world (O1.111)
 
@@ -3788,7 +3800,7 @@ Owner decision, 2026-12-29 01:45. The DNA of a world limits the level of most
 buildings. A building that stands at such a limit, below level 3, has no level-up
 key. One line with the DNA icon takes its place: « The DNA of this world limits
 this building to level 1. » On a farm it adds « A farm of a higher level would
-make more foods. » At level 3 the key keeps « Max level ». The artificial land
+make more foods. » At level 3 the block « Transformation » says « This is the highest level. » The artificial land
 takes its limit from the size and climate of its world, and keeps its own words.
 
 ### 14.198 A crew on a retool (O5.46)

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -38,7 +39,7 @@ describe('the goods of a work under way', () => {
   it('names the reduced crew and says where waiting workers remain', () => {
     const short = work({ state: 'waiting', waitingFor: ['ore'], workers: 4, requestedWorkers: 12 });
     expect(show(short)).toMatch(/4k.*12k/);
-    expect(show(short, 'fr')).toContain('restent sur le chantier');
+    expect(show(short, 'fr')).toContain('L’équipe reste sur place.');
   });
   it.each(['en', 'fr'] as const)('announces the lost hands and the longer wait once in %s, without a clock', lang => {
     const html = show(work({ workers: 4, requestedWorkers: 12 }), lang);

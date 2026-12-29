@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** One owner builds a plot off the shore, reads a plan that the DNA of the
@@ -11,6 +12,7 @@ import { plan } from './phoneReadings';
 import { LANGUAGES, VIEWS, wheelIn } from './views';
 import { tabTo } from './tabTo';
 import { wheelTo } from './wheelTo';
+import { openBlock } from '../tests/panelBlocks';
 
 const expect = assertion.configure({ timeout: 25_000 });
 const FOREIGN = 'obs_station';
@@ -155,17 +157,18 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       const alarm = page.getByTestId('land-alarm');
       await expect(alarm).toBeVisible({ timeout: 200_000 });
       await press(alarm);
+      await openBlock(panel, 'land', press);
       await expect(desk).toHaveAttribute('data-power', 'off');
       await expect(desk).toContainText(say('No fuel cells: the plots are dark.', 'les parcelles sont éteintes'));
       await photo('09-dark-land', panel);
-      await press(button(panel, say('Cancel', 'Annuler')));
+      await press(button(panel, say('Close', 'Fermer')));
       await tabTo(station);
       await page.keyboard.press('Enter');
       await expect(panel).toContainText(say('This plot has no power.', 'Cette parcelle n’a pas d’énergie.'));
       await expect(panel).toContainText(new RegExp(term(lang, 'unpowered'), 'i'));
       await photo('10-dark-station', panel);
       await press(button(panel, say('Show the artificial land', 'Montrer la terre artificielle')));
-      await expect(desk).toBeVisible();
+      await openBlock(panel, 'land', press);
       await press(desk.locator('[data-help="land"]'));
       await expect(page.locator('[data-passage="land"]')).toBeVisible();
       await photo('11-guide');

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -159,8 +160,9 @@ const SILENT: PressNotice = { status: '', alert: '' };
 
 export function formatHours(hours: number, locale: PressLocale): string {
   const copy = COPY[locale];
-  const unit = PLURALS[locale].select(hours) === 'one' ? copy.hour : copy.hours;
-  return `${NUMBERS[locale].format(hours)}\u00a0${unit}`;
+  const tenths = Math.round(hours * 10) / 10;
+  const unit = PLURALS[locale].select(tenths) === 'one' ? copy.hour : copy.hours;
+  return `${NUMBERS[locale].format(tenths)}\u00a0${unit}`;
 }
 
 export function formatTons(tons: number, locale: PressLocale): string {
@@ -304,13 +306,13 @@ export function ReviewPanel({
         {/* One element for both labels: focus survives a refresh that makes the review stale. */}
         <button
           type="button"
-          className="design-press__button design-press__button--primary"
+          className="ls-button" data-preview={true}
           aria-disabled={sending || (stale && !findDesign(designs, order.design.key))}
           onClick={stale ? onReviewAgain : onConfirm}
         >
           {stale ? copy.reviewAgain : recipe ? `${copy.print} · ${recipe}` : copy.print}
         </button>
-        <button type="button" className="design-press__button" aria-disabled={sending} onClick={onCancel}>
+        <button type="button" className="ls-button" aria-disabled={sending} onClick={onCancel}>
           {copy.cancel}
         </button>
       </div>
@@ -390,7 +392,7 @@ export function DesignPress({ locale, designs, onPrint, outlook, stage, about, i
         <label htmlFor={`${id}-select`}>{copy.select}</label>
         <select
           id={`${id}-select`}
-          className="design-press__select"
+          className="ls-select design-press__select"
           value={design?.key ?? ''}
           disabled={sending || designs.length === 0}
           onChange={(event) => select(event.currentTarget.value)}
@@ -480,7 +482,7 @@ export function DesignPress({ locale, designs, onPrint, outlook, stage, about, i
           ref={triggerRef}
           type="button"
           data-use-key
-          className="design-press__button design-press__button--primary"
+          className="ls-button" data-preview={true}
           aria-disabled={!design}
           onClick={review}
         >

@@ -81,9 +81,15 @@ const renderReview = (offered: readonly PressDesign[], isSending = false) =>
   );
 
 describe('formatting', () => {
-  it('keeps exact decimals and localises them', () => {
+  it('gives a duration to the tenth of an hour', () => {
     expect(plain(formatHours(12.5, 'en'))).toBe('12.5 game hours');
-    expect(plain(formatHours(1234.125, 'fr'))).toBe('1 234,125 heures de jeu');
+    expect(plain(formatHours(1234.125, 'fr'))).toBe('1 234,1 heures de jeu');
+    // 6 hours of work with a crew that gives 86 %.
+    expect(plain(formatHours(6 / 0.86, 'en'))).toBe('7 game hours');
+    expect(plain(formatHours(1.04, 'en'))).toBe('1 game hour');
+  });
+
+  it('keeps exact amounts and localises them', () => {
     expect(plain(formatTons(0.005, 'en'))).toBe('0.005 T');
   });
 

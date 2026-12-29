@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
@@ -8,6 +9,7 @@
  * finger, in French.
  */
 import { devices, expect, test, type Locator, type Page } from '@playwright/test';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 const NAV = /^(Main|Navigation principale)$/;
 const HAND = /^(Construction cards|Cartes de construction)$/;
@@ -111,7 +113,8 @@ test('Every spending asks first, at a desk and on a phone', async ({ page, brows
   await expect(built).toBeVisible({ timeout: 60_000 });
   const panel = page.getByRole('region', { name: 'Building settings' });
   await built.press('Enter');
-  await expect(panel.getByRole('button', { name: 'Level up → L2' })).toBeVisible({ timeout: 60_000 });
+  await expect(blockOf(panel, 'change')).toBeVisible({ timeout: 60_000 });
+  await openBlock(panel, 'change');
   await panel.getByRole('button', { name: 'Level up → L2' }).click();
   await expect(review.locator('.level-table')).toBeVisible();
   await shot(page, `${tag}-en-3-level-panel`);
@@ -145,6 +148,7 @@ test('Every spending asks first, at a desk and on a phone', async ({ page, brows
   await depotTile.press('Enter');
   const settings = small5.locator('.ls-building-panel');
   const demolish = settings.getByRole('button', { name: 'Démolir', exact: true });
+  await openBlock(settings, 'change', (line) => line.tap());
   await demolish.tap();
   await expect(order).toContainText('Ce qui revient');
   await shot(small5, 'phone-fr-4-demolish');
@@ -164,6 +168,7 @@ test('Every spending asks first, at a desk and on a phone', async ({ page, brows
 
   // 6. Back at the desk, the demolition is confirmed and its goods are listed.
   await built.press('Enter');
+  await openBlock(panel, 'change');
   await panel.getByRole('button', { name: 'Demolish', exact: true }).click();
   await pay.click();
   await expect(page.locator('.planet-notice')).toContainText('Back in store');

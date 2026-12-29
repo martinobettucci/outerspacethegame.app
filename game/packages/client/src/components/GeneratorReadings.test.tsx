@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -46,7 +47,7 @@ describe('From a card to the next day of wind', () => {
         expect(panel).toContain(lang === 'fr' ? 'Arrêter' : 'Stop');
         expect(card).toContain(lang === 'fr' ? 'par jour' : 'a day');
         if (site.key === 'solar_field')
-          expect(panel).toContain(lang === 'fr' ? 'de jour comme de nuit' : 'day and night');
+          expect(panel).toContain(lang === 'fr' ? 'par jour, complet dès' : 'a day, full from');
         expect(panel).not.toMatch(/workforce|staff|Équipe conseillée|undefined|NaN/);
       }
     });

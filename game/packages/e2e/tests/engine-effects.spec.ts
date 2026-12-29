@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /**
  * The yard compares the three engines before the keel is laid, follows its own
@@ -7,6 +8,7 @@ import { expect, test } from '@playwright/test';
 import { ENGINE_TRAVEL, ENGINE_TYPES, HULLS, type EngineType } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, selectFleetShip } from './lib.js';
 import { confirmSpend } from '../proof/confirmUnlock';
+import { openBlock } from './panelBlocks';
 
 interface ShipReading { id: string; name: string; x: number; y: number; status: string; engineType: EngineType; hullCategory: string }
 
@@ -40,7 +42,7 @@ test('Yard and course review show the engine effects the server applies', async 
   };
   await expect.poll(state, { timeout: 90_000 }).toBe('active:null');
   await board.openPanel(board.tilePx(0), /shipyard · L1/);
-  const yard = board.panel.getByRole('region', { name: 'Shipyard — lay a keel' });
+  const yard = await openBlock(board.panel, 'hulls');
   const table = yard.getByRole('table', { name: 'Engine comparison for this hull' });
   const row = (type: EngineType) => table.getByRole('row').filter({ has: page.getByRole('rowheader', { name: type }) });
   await yard.getByLabel('Category').selectOption('cargo');
@@ -52,17 +54,19 @@ test('Yard and course review show the engine effects the server applies', async 
   await expect(row(natal)).toHaveAttribute('aria-current', 'true');
   await expect(row(natal)).toContainText('fitted by this yard');
   // Asking for the engine already fitted would only stop the yard for a day.
-  await expect(yard.getByLabel('Retool engines')).toHaveValue(natal);
-  await expect(yard.getByRole('button', { name: 'Retool engines' })).toBeDisabled();
+  const refit = await openBlock(board.panel, 'change');
+  await expect(refit.getByLabel('Engine fitted here')).toHaveValue(natal);
+  await expect(refit.getByRole('button', { name: 'Retool' })).toBeDisabled();
   await table.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('yard-natal.png') });
 
   const other = ENGINE_TYPES.find((type) => type !== natal)!;
-  await yard.getByLabel('Retool engines').selectOption(other);
-  await yard.getByRole('button', { name: 'Retool engines' }).click();
+  await refit.getByLabel('Engine fitted here').selectOption(other);
+  await refit.getByRole('button', { name: 'Retool' }).click();
   await confirmSpend(page);
   await expect.poll(state, { timeout: 60_000 }).toBe(`active:engine_${other}`);
   await board.openPanel(board.tilePx(0), /shipyard · L1/);
+  await openBlock(board.panel, 'hulls');
   await expect(row(other)).toHaveAttribute('aria-current', 'true');
   await expect(row(natal)).not.toHaveAttribute('aria-current', 'true');
 

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -89,6 +90,13 @@ function limitLine(lang: Language, key: BuildingKey, said: Said = {}): string {
   const known = (['one', 'plot', 'cores'] as const).filter((fact) => said[fact] && limit[fact] !== undefined);
   // A line of two facts keeps nothing once both are said.
   return known.length > 1 ? '' : known.length ? limit[known[0]!]! : limit.full;
+}
+
+/** A building of which the figures, the openings or the limit say something. */
+export function buildingSays(key: BuildingKey, world: World | undefined, recipe: string | null | undefined, lang: Language) {
+  return levelLines(key, world && worldContext(world, recipe)).length > 0
+    || ([2, 3] as const).some((level) => levelGains(key, level).some((gain) => gain.id !== 'makes' && gain.id !== 'sanctuary'))
+    || !!limitLine(lang, key, { one: true });
 }
 
 /** One line for each figure of a building and one column for each level. A figure

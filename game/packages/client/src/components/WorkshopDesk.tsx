@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
@@ -13,6 +14,7 @@ import { peopleLabels } from '../i18n/peopleLabels';
 import { problemText } from '../i18n/problems';
 import { percentText } from '../i18n/tradeLabels';
 import { censusOf } from './colonyCensus';
+import { PanelBlock } from './panel/PanelBlock';
 import { RecycleReview } from './RecycleReview';
 import { useWorldOrder } from './useWorldOrder';
 import '../styles/station-windows.css';
@@ -56,14 +58,12 @@ export function WorkshopDesk({ planet, lang, onOrdered }: {
   const [asked, setAsked] = useState<number | null>(null);
   const leaving = wholeOrder(parting), forged = censusOf(planet).forged;
   // Who does the work and what it waits for are two sentences: both can be true.
-  const best = formatPeople(lang, crew.best);
-  const staffing = crew.state === 'best' || crew.state === 'none' ? null
-    : crew.state === 'empty' ? words.crew.empty(best) : words.crew[crew.state](formatPeople(lang, crew.crew), best);
+  const staffing = crew.state === 'best' || crew.state === 'none' ? null : words.crew[crew.state];
   const waiting = capacity === 0 || hold === null || hold === 'workshop' ? null
     : hold === 'room' ? words.hold.room : words.hold.stock(words.goods[hold as 'silicon']);
   return (
-    <section className="ls-section workshop-desk" aria-label={words.workshop} data-testid="workshop-desk" data-use-target="workshop">
-      <div className="ls-section-heading"><Wrench size={14} aria-hidden /> {words.workshop}</div>
+    <PanelBlock id="forged" icon={Wrench} target="workshop" warn={!!waiting} figure={order > 0 && formatPeople(lang, order, 3)}>
+      <div className="workshop-desk" data-testid="workshop-desk">
       <p className="ls-window-note">{words.workshopHint}</p>
       <dl className="ls-factor-list">
         <div><dt>{words.capacity}</dt><dd>{formatPeople(lang, capacity, 3)}</dd></div>
@@ -78,21 +78,22 @@ export function WorkshopDesk({ planet, lang, onOrdered }: {
       {waiting && <p className="ls-window-note workshop-desk__hold"><Hourglass size={14} aria-hidden /> {waiting}</p>}
       <div className="workshop-desk__order">
         <ForgedCount name={words.toBuild} lang={lang} value={entry} onValue={setEntry} />
-        <button type="button" className="hw-key" data-use-key disabled={busy || count === null || capacity === 0}
+        <button type="button" className="ls-button" data-use-key disabled={busy || count === null || capacity === 0}
           onClick={() => count !== null && send(() => api.orderChassis(planet.id, count))}>{words.order}</button>
-        {order > 0 && <button type="button" className="hw-key" disabled={busy}
+        {order > 0 && <button type="button" className="ls-button" disabled={busy}
           onClick={() => send(() => api.orderChassis(planet.id, 0))}>{words.stopOrder}</button>}
       </div>
       {(forged.actives + forged.seniors > 0 || recycle.order > 0) && <div className="workshop-desk__order" data-testid="recycle-order">
         <ForgedCount name={words.toRecycle} lang={lang} value={parting} onValue={setParting} />
-        <button type="button" className="hw-key" data-destroys="true"
+        <button type="button" className="ls-button ls-button--danger"
           disabled={busy || leaving === null || capacity === 0 || recycleLimit(forged, planet.population) <= 0}
           onClick={() => setAsked(leaving)}>{words.recycle}</button>
-        {recycle.order > 0 && <button type="button" className="hw-key" disabled={busy}
+        {recycle.order > 0 && <button type="button" className="ls-button" disabled={busy}
           onClick={() => send(() => api.orderRecycle(planet.id, 0))}>{words.stopRecycle}</button>}
       </div>}
       {asked !== null && <RecycleReview planet={planet} count={asked} onOrdered={onOrdered} close={() => setAsked(null)} />}
       {problem !== null && <p role="alert" className="order-problem">{problemText(problem, lang)}</p>}
-    </section>
+      </div>
+    </PanelBlock>
   );
 }
