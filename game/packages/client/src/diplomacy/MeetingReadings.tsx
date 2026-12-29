@@ -67,8 +67,6 @@ export function Presence({ card }: { card: MeetingCard }) {
     <article key={String(side.mine)} className="hw-block">
       <h3>{side.mine ? t.you : card.partner} · {t.present} {side.count} / {card.terms.limit}</h3>
       <strong>{t.commander} · {localHull(side.commander, lang).name}</strong>
-      <span>{t.since} {formatWatch(lang, side.since, true)}</span>
-      <span>{t.until} {formatWatch(lang, side.until, true)}</span>
     </article>)}</>;
 }
 

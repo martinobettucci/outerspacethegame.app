@@ -137,6 +137,19 @@ describe('the confirmation', () => {
 });
 
 describe('the captain attacked', () => {
+  it('reads the plate alone, without the terms of a meeting that is over', async () => {
+    const { service, state, struck } = world();
+    screen = await open(service);
+    expect(text()).toContain(meetingWords.en.closes);
+    expect(text().split(meetingWords.en.closes).length).toBe(2);
+    state.card = struck(false);
+    await screen.wait(2600);
+    expect(text()).toContain(en.by('Bob'));
+    for (const word of [meetingWords.en.point, meetingWords.en.date, meetingWords.en.closes, meetingWords.en.intro]) {
+      expect(text()).not.toContain(word);
+    }
+  });
+
   it.each(['window', 'confirmation', 'table'])('reads at once who struck and that its commander is safe, from the %s', async from => {
     const { tableWords } = await import('../i18n/exchangeTable');
     const { service, state, struck } = world();

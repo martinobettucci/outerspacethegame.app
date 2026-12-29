@@ -49,7 +49,13 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
     async function login(p: Page, name: 'horizon' | 'meridian', number = '') {
       p.on('pageerror', e => failures.push(e.message));
       p.on('console', m => {
-        if (m.type() === 'error' && !/401 \(Unauthorized\)/.test(m.text())) failures.push(m.text());
+        if (m.type() === 'error' && !/401 \(Unauthorized\)|409 \(Conflict\)/.test(m.text())) failures.push(m.text());
+      });
+      // The attack closes the table: its next reading is told so, and nothing else may be refused.
+      p.on('response', async r => {
+        if (r.status() !== 409) return;
+        const key = (await r.json().catch(() => undefined))?.detail?.key;
+        if (!r.url().endsWith('/table') || key !== 'tableClosed') failures.push(r.url() + ' ' + key);
       });
       await p.goto('/');
       await press(p.getByLabel('E-mail', { exact: true }));
@@ -168,6 +174,7 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
           'Votre commandant est à l’abri et sur le chemin du retour.'));
         await expect(strike(p)).toHaveCount(0);
       }
+      for (const p of [page, guest]) await expect(panel(p).locator('.meet-terms')).toHaveCount(0);
       await read(guest, '07-attacked');
 
       // One key leads to the ordinary monitor.

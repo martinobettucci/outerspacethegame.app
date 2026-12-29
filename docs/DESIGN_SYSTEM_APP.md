@@ -3416,6 +3416,9 @@ attacked, « Your commander is safe » and its landing in game and real time,
 then the amber key « Open the battle ». It is an alert, said once. The
 attacker reads the same plate in its own words. When none of the captain's
 ships is left in the battle, the key opens the reports instead.
+Under the plate nothing of the meeting is left: no introduction, point, date or
+countdown (§14.190). While the fleets are docked, the closing time is written once,
+in the terms, and a side only gives its commander and its count.
 
 **The battle.** The ordinary monitor, in open space as in orbit. Nothing in
 it recalls the meeting.

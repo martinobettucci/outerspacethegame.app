@@ -136,10 +136,10 @@ function MeetingWindow({ data, error, retry, close, sit, channel, path, partner,
           step && step.action !== 'attack' ? <MeetingOrderForm {...step} action={step.action} scale={scale} viewer={viewer} path={path} cancel={cancel} busy={busy}
             back={() => set(undefined)} done={() => { setSent(version(card)); set(undefined); retry(); }} /> : <>
             <h3 role="status">{card ? meetingStatus(card, lang) : t.propose}</h3>
-            {(!card || card.phase === 'ended') && <p>{t.intro}</p>}
+            {!card && <p>{t.intro}</p>}
             {card?.attack && <AttackPlate attack={card.attack} partner={partner} scale={scale} />}
             {card && <>
-              <Terms terms={card.terms} window={card} scale={scale} />
+              {card.phase !== 'ended' && <Terms terms={card.terms} window={card} scale={scale} />}
               <Presence card={card} />
               {card.unshielded && !card.presence.some(p => p.mine) && <ShieldStrip />}
               {card.tableCall && <p className="meet-warning" role="status">{tableWords[lang].call}</p>}
