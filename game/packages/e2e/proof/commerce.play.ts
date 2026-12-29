@@ -118,7 +118,8 @@ async function readRules(host: Page, proof: TestInfo) {
   await shot(host, proof, '02-live-rule');
   await enter(number(book, 'Later bid (T)'), '4');
   await expect(text(book, 'Earlier bidder wins')).toBeVisible();
-  await text(book, 'Exact rule & formula').click();
+  // Recruitment has its own formula above: open the one of the market.
+  await book.getByRole('group').filter({ hasText: 'Original starter binding' }).locator('summary').click();
   await expect(text(book, 'Original starter binding')).toBeVisible();
   await host.keyboard.press('Escape');
   await expect(book).not.toBeVisible();

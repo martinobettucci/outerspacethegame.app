@@ -15,7 +15,7 @@ export async function reveal(page: Page, target: Locator) {
     // Stop when it stands in the middle, or when the panel is at its end:
     // on a busy machine one turn of the wheel may arrive late.
     still = box.y === before ? still + 1 : 0;
-    if (Math.abs(offset) < height * 0.12 || still === 3) break;
+    if (Math.abs(offset) < height * 0.05 || still === 3) break;
     before = box.y;
     await page.mouse.move(box.x + box.width / 2, height * 0.5);
     await page.mouse.wheel(0, Math.min(260, Math.max(-260, offset)));
