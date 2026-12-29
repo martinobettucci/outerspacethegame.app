@@ -77,7 +77,7 @@ describe('Local fabrication orders', () => {
 
   it('never announces an unbuilt recipe as an item in storage', () => {
     const empty = panel('shipyard');
-    expect(empty).toContain('No completed items.');
+    expect(empty).toContain('0/50');
     expect(empty).not.toMatch(/aria-label="Cargo L1, stored"/i);
     expect(empty).not.toMatch(/aria-label="Cargo L2, stored"/i);
   });
@@ -109,6 +109,10 @@ describe('Local fabrication orders', () => {
 });
 
 describe('A full private room', () => {
+  it('counts the private places only when they differ from the free places of the store', () => {
+    expect(panel('shipyard')).not.toContain('Private places free');
+    expect(panel('shipyard', 3, 'active', [], 'en', 20)).toMatch(/Private places free <b>20</);
+  });
   it('keeps every order of the host visible but out of reach', () => {
     const html = panel('shipyard', 3, 'active', [], 'en', 0);
     const orders = [...html.matchAll(/<button[^>]*aria-label="Fabricate [^"]+"[^>]*>/g)];

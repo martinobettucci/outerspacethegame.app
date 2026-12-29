@@ -33,7 +33,7 @@ export function StoreBlock({ building, vehicles, lang, onApply, onOpen }: {
           <tbody>
             <tr><th scope="row">{colonyLabels[lang].storedHull}</th>
               {SIZES.map((size) => <td key={size}>{vehicles.stored[size]} / {vehicles.capacity[size]}</td>)}</tr>
-            {vehicles.privateFree && <tr><th scope="row">{words.privateFree}</th>
+            {vehicles.privateFree && SIZES.some((size) => vehicles.privateFree![size] !== vehicles.capacity[size] - vehicles.stored[size]) && <tr><th scope="row">{words.privateFree}</th>
               {SIZES.map((size) => <td key={size}>{vehicles.privateFree![size]}</td>)}</tr>}
           </tbody>
         </table>

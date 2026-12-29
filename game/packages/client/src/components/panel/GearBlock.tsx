@@ -34,6 +34,9 @@ export function GearBlock({ building, world, colony, printDesk, gearInventory, m
     .sort((a, b) => Number(a.study?.learnable === false) - Number(b.study?.learnable === false));
   const localOrders = gearInventory?.fabricating.filter((item) => item.hostId === building.id && (!item.order || !world?.orders)) ?? [];
   const full = gearInventory?.privateFree === 0;
+  const stored = gearInventory?.items.reduce((s, i) => s + i.count, 0) ?? 0;
+  // Rooms open to visitors or places already promised: only then do the private places say something new.
+  const apart = gearInventory && !full && gearInventory.privateFree !== gearInventory.capacity - stored;
   return (
     <PanelBlock id="gear" icon={Wrench} help="gear" warn={full}
       figure={gearInventory && panelWords[lang].free(String(gearInventory.privateFree))}>
@@ -41,26 +44,21 @@ export function GearBlock({ building, world, colony, printDesk, gearInventory, m
         <div className="cmd-fabrication-balance">
           <header>
             <span>{words.gearInventory}</span>
-            <strong>
-              {gearInventory.items.reduce((s, i) => s + i.count, 0)}/
-              {gearInventory.capacity}
-            </strong>
+            <strong>{stored}/{gearInventory.capacity}</strong>
           </header>
-          <p className="panel-reading">{words.privateFree} <b>{gearInventory.privateFree}</b></p>
+          {apart && <p className="panel-reading">{words.privateFree} <b>{gearInventory.privateFree}</b></p>}
           {full && <p className="ls-limiting-line" data-tone="warning" role="status">
             {words.itemFull} {words.itemWait}
           </p>}
-          <div className="cmd-cell-grid">
-            {gearInventory.items.length === 0 ? (
-              <span className="ls-muted-copy">{legends.noCompletedItems}</span>
-            ) : gearInventory.items.map((item) => (
+          {gearInventory.items.length > 0 && <div className="cmd-cell-grid">
+            {gearInventory.items.map((item) => (
               <ItemTile
                 key={item.itemKey}
                 itemKey={item.itemKey}
                 count={item.count}
               />
             ))}
-          </div>
+          </div>}
         </div>
       )}
       {localOrders.length > 0 && (

@@ -73,7 +73,7 @@ test('a public-only warehouse cannot take a paid delivery, reopening private spa
   await page.screenshot({ path: proof.outputPath('full-buffer.png') });
   await makePrivate();
   await workshop();
-  await expect(gear).toContainText(`Private places free · ${WAREHOUSE_L1_CAPACITY.items}`, { timeout: 12_000 });
+  await expect(gear).not.toContainText('Private storage', { timeout: 12_000 });
   await expect(button).toBeEnabled();
   await button.click();
   await confirmSpend(page);
@@ -86,8 +86,8 @@ test('a public-only warehouse cannot take a paid delivery, reopening private spa
   await expect.poll(async () => (await goods()).filter(a => a.key === 'hull_patch_kit'), { timeout: 15_000 })
     .toMatchObject([{ public: false, warehouseId: store.id }]);
   await workshop();
-  await expect(gear).toContainText(`Private places free · ${WAREHOUSE_L1_CAPACITY.items - 1}`, { timeout: 12_000 });
+  await expect(gear).toContainText(`1/${WAREHOUSE_L1_CAPACITY.items}`, { timeout: 12_000 });
   await expect(gear).not.toContainText('Waiting for private space');
-  await gear.getByText('Private places free', { exact: false }).scrollIntoViewIfNeeded();
+  await gear.getByText(`1/${WAREHOUSE_L1_CAPACITY.items}`).scrollIntoViewIfNeeded();
   await page.screenshot({ path: proof.outputPath('released.png') });
 });

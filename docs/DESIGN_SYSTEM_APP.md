@@ -3876,6 +3876,8 @@ kept for a warning. The plan press gives its duration to the tenth of an hour.
 a line and a neighbour block never give the same fact. The forecast has one column
 as long as nothing would change. A duration reads once when game time and real
 time are equal.
+The private places of a store have their own line only when they differ from the
+free places that the count already gives (rooms open to visitors, places promised).
 
 **Guard.** `buildingPanel.test.tsx` renders the whole catalogue in both languages
 and in the five states, as it opens and with every block unfolded. It refuses a
