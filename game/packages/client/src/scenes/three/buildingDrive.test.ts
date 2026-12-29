@@ -23,7 +23,7 @@ const world = { id: 'W', buildings: [plant], tiles: 1, population: 1000, climate
 const condition = { revision: 1, hp: 4, maxHp: 8, incidentAt: null, abandoned: false, repairDueAt: null, repairOre: 2 };
 
 describe('Water on the colony and the inspection table', () => {
-  it('uses the actual line and remaining integrity once, even when a host job runs', () => {
+  it('uses the actual line, whole under damage as its output is, even when a host job runs', () => {
     const load = (b: Partial<PlanetBuilding> = {}, p: Partial<PlanetDetail> = {}) => {
       const reading = { ...world, ...p }, site = { ...plant, ...b };
       const a = siteActivity(site, reading).load;
@@ -32,8 +32,11 @@ describe('Water on the colony and the inspection table', () => {
     };
     expect(load()).toBe(1);
     expect(load({ effBatchesPerDay: 2.5 })).toBe(.5);
-    expect(load({ condition })).toBe(.5);
-    expect(load({ level: 2, condition, effBatchesPerDay: 5 })).toBe(.25);
+    // Damage takes nothing from the output until the site is lost: the machines tell the same.
+    for (const hp of [1, 4]) {
+      expect(load({ condition: { ...condition, hp } })).toBe(1);
+      expect(load({ level: 2, condition: { ...condition, hp }, effBatchesPerDay: 5 })).toBe(.5);
+    }
     for (const patch of [{ hp: 0 }, { abandoned: true }, { repairDueAt: 0 }])
       expect(load({ condition: { ...condition, ...patch } })).toBe(0);
     // A confirmed absence must override even a stale positive reading of production.

@@ -13734,3 +13734,10 @@ place inside the desk) each turned a test red.
 
 **Verified and not verified.** The figures are in the unit O1.59. The database
 test, the played visit, the true picture and the sound are still to be seen.
+
+## 2026-12-29 — Une industrie abîmée tourne comme elle produit (O1.59, O1.91)
+
+- **Constat.** Dans la salle d'une mine à 1 PV sur 3 000, la plaque dit « moins de 1 % du plein rythme ». Le panneau dit 42 % et le stock monte de 9 T par jour.
+- **Cause.** `driveDemand` multipliait l'allure des machines par la part de PV. Le serveur ne retire rien à la production tant que le site n'est pas détruit.
+- **Décision.** Les machines, les sons et la plaque suivent la production réelle. Un site détruit, abandonné ou en réparation reste arrêté. Baisser la production avec les dégâts serait une nouvelle règle de jeu, que personne n'a demandée. La phrase du Codex de la station d'eau qui annonçait un ralentissement est corrigée.
+- **Preuve.** `buildingDrive.test.ts`, rouge (0,125 au lieu de 1) puis vert ; 559 essais des salles et des sons verts. Reste la visite jouée de la mine.

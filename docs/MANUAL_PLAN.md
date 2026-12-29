@@ -1253,8 +1253,9 @@ In both languages explain how to follow the channel, the sample and the
 outlet. Identify the heavy water return, the additional pump and the meter
 by their shapes. Distinguish the moving sight tubes from the world's stock.
 Explain the crew slider and Apply, how to restore a shift and how to ask
-what each part does. Tell the player why damage or missing inputs slow or
-stop the plant and how to recognise work in a still picture.
+what each part does. Tell the player that missing inputs slow or stop
+the plant, that damage takes nothing from the output before the plant is
+destroyed, and how to recognise work in a still picture.
 
 ## 10.148 — Follow the material (O1.91, O1.94)
 

@@ -87,8 +87,9 @@ export function driveDemand(b: PlanetBuilding, staffing: number, inhabited = tru
   const recipe = b.key !== 'residential' && !b.burn;
   if (!inhabited || b.status !== 'active' || b.works || (recipe && !(b.runPct > 0)) ||
       (recipe && (b.limiting === 'paused' || b.limiting === 'storage_full' || b.limiting === 'stopped')) ||
-      health?.abandoned || health?.repairDueAt != null) return 0;
-  return unit(reading(b, staffing, occupancy, shift, job)) * (health ? unit(health.hp / health.maxHp) : 1);
+      health?.abandoned || health?.repairDueAt != null || health?.hp === 0) return 0;
+  // Damage takes nothing from the output before the site is lost, so nothing turns slower.
+  return unit(reading(b, staffing, occupancy, shift, job));
 }
 
 /** Sky bearings and powered machinery use the same visible seconds. Two
