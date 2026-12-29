@@ -29,6 +29,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/debris-rules-u/MISSION.md` | `debris-rules` (O4.26, débris qui durent et gênent sans punir ; ronde d’équilibrage d’abord), base c86a1a6b | livrée, à intégrer |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/stock-uses-u/MISSION.md` | `stock-uses` (O1.112, où dépenser un stock) ; pas de gratuit : chemins vers tous les panneaux, base 4cdf1a82 | lancée le 29/12 à 2 h 18, prévue 45 min |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/retool-crew-u/MISSION.md` | `retool-crew` (O5.46, équipe et ingénieurs au rééquipement) ; pas de gratuit : serveur, migration et écran ensemble, base 39f0ee27 | lancée le 29/12 à 2 h 08, prévue 45 min |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-room-line-u/MISSION.md` | `oc-room-line` (O1.106, retirer la phrase des bâtiments sans salle), base 8eb7c3af | lancée le 29/12 à 02:45 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
