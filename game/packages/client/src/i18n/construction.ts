@@ -11,7 +11,6 @@ const en = {
   result: 'With this crew',
   minimum: (limit: string) => `Minimum reached. Works take at least ${limit} of the normal time.`,
   crew: 'Construction crew',
-  available: (free: string, full: string) => `${free} free on this world · ${full} for a full crew`,
   crewRule: 'Workers take no other job. They are free when the works end.',
   noHands: 'All adults are occupied. Free some from a building or another site first.',
   lines: {
@@ -47,7 +46,6 @@ const fr: typeof en = {
   result: 'Avec cette équipe',
   minimum: limit => `Minimum atteint. Les travaux durent au moins ${limit} du temps normal.`,
   crew: 'Équipe de chantier',
-  available: (free, full) => `${free} disponibles sur ce monde · ${full} pour une équipe complète`,
   crewRule: 'Les ouvriers n’occupent aucun autre poste. Ils sont libres à la fin des travaux.',
   noHands: 'Tous les adultes sont occupés. Libérez des postes dans un bâtiment ou sur un autre chantier.',
   lines: {

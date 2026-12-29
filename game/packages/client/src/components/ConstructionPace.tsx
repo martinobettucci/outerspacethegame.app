@@ -1,8 +1,8 @@
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
-import { useEffect, useId, useState, type ReactElement } from 'react';
-import { Ban, Pause, Play, Users } from 'lucide-react';
+import { useEffect, useState, type ReactElement } from 'react';
+import { Ban, Pause, Play } from 'lucide-react';
 import {
   constructionPace, governancePrivileges, PREFABRICATION, SCHOOL, SPECIALITY_MAX_ROLL, WORK_CREWS, WORK_MIN_DURATION,
   type ConstructionTerms, type ResourceId, type WorkLevel,
@@ -13,8 +13,9 @@ import { useGameClock } from '../hooks/useGameClock';
 import { accountLabels } from '../i18n/accountLabels';
 import { titleTerm } from '../i18n/catalogue';
 import { crewWords, savingText, studySaving } from '../i18n/construction';
-import { formatPeople, peopleFieldName } from '../i18n/displayUnits';
+import { formatPeople } from '../i18n/displayUnits';
 import { resourceName, type Language } from '../i18n/terms';
+import { CrewSlider } from './CrewSlider';
 import { forecastCrew, visibleStudies } from '../unlock/worksForecast';
 import { goodsList, takeAtPace } from '../unlock/WorksPrice';
 import '../styles/construction-pace.css';
@@ -37,14 +38,13 @@ export function useCrewDraft(present: number, limit: number) {
   return [workers, (amount: number) => setDraft({ present, amount })] as const;
 }
 
-/** A range always edits a draft. Only the order button commits it. */
+/** The slider of every other crew (§14.191). It edits a draft. Only the order button commits it. */
 export function CrewDial({ world, level, pace, workers, present = 0, onChange, scale, lang, remaining }: {
   world: World; level: WorkLevel; pace: Pace; workers: number; present?: number;
   onChange: (workers: number) => void; scale: number; lang: Language; remaining?: number;
 }) {
-  const id = useId(), copy = crewWords[lang];
-  const limit = crewLimit(world, level, present);
-  const number = (n: number) => formatPeople(lang, n);
+  const copy = crewWords[lang];
+  const full = WORK_CREWS[level - 1]!, limit = crewLimit(world, level, present);
   const time = (hours: number) => durationPair(Math.round(hours * 3_600_000), scale, lang);
   const result = remainingPair(remaining ?? pace.totalMs, scale, lang);
   return (
@@ -63,19 +63,9 @@ export function CrewDial({ world, level, pace, workers, present = 0, onChange, s
         <span>{remaining == null ? copy.result : copy.remaining}</span>
         <strong aria-live={remaining == null ? 'polite' : 'off'} aria-atomic="true">{result}</strong>
       </div>
-      <label htmlFor={id}>
-        <Users size={15} aria-hidden /> {copy.crew}
-        <output htmlFor={id}>{number(workers)}</output>
-      </label>
-      <div className="crew-dial__scale">
-        <span aria-hidden>{number(0)}</span>
-        <input type="range" min="0" max={limit} step="1" value={workers} id={id} disabled={!limit}
-          aria-label={peopleFieldName(lang, copy.crew)} aria-valuetext={number(workers)}
-          aria-describedby={id + '-limits'} data-testid="work-crew"
-          onChange={event => onChange(Number(event.currentTarget.value))} />
-        <span aria-hidden>{number(limit)}</span>
-      </div>
-      <small id={id + '-limits'}>{copy.available(number(world.worksStore.freeWorkers ?? 0), number(WORK_CREWS[level - 1]!))}</small>
+      <CrewSlider value={workers} edit={amount => onChange(Math.min(limit, Math.max(0, Math.floor(amount))))}
+        current={present} assigned={present} adults={(world.worksStore.freeWorkers ?? 0) + present}
+        best={full} cap={full} title={copy.crew} testId="work-crew" remedy={limit > 0} />
       <small>{limit ? copy.crewRule : copy.noHands}</small>
     </div>
   );
