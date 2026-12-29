@@ -33,7 +33,6 @@ const en = {
   daily: 'Each game day',
   rule: (crew: string) =>
     `The separator needs the same crew as a level ${GENERIC_MINE.level} mine. Aim for ${crew} workers here. Without a crew it stops. Too few or too many workers slow every outlet.`,
-  confirm: 'Confirm the permanent change',
   cost: 'Materials for the work',
   separator: 'Rotary separator',
   guide: {
@@ -76,7 +75,6 @@ const fr: typeof en = {
   daily: 'Chaque jour de jeu',
   rule: crew =>
     `Le séparateur demande la même équipe qu’une mine de niveau ${GENERIC_MINE.level}. Visez ${crew} personnes au travail. Sans équipe, il s’arrête. Trop ou trop peu de personnel ralentit toutes les sorties.`,
-  confirm: 'Confirmer la transformation définitive',
   cost: 'Matières pour les travaux',
   separator: 'Séparateur rotatif',
   guide: {

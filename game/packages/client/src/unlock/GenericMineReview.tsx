@@ -83,9 +83,7 @@ export function GenericMineReview({ world, site, scale, pay, close }: {
     >
       <PaceHints world={world} building="generic" lang={lang} level={GENERIC_MINE.level} workers={workers}
         terms={world.tech.construction} />
-      <ReviewBlock title={words.confirm} wide part="mine-confirmation">
-        <div className="mine-confirmation"><ConfirmCheck checked={sure} onChange={setSure} /></div>
-      </ReviewBlock>
+      <div className="mine-confirmation" data-part="mine-confirmation"><ConfirmCheck checked={sure} onChange={setSure} /></div>
     </SpendReview>
   );
 }

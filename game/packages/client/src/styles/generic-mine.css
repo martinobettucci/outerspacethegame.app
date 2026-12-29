@@ -37,7 +37,7 @@
   white-space: nowrap;
 }
 .mine-yield p { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; }
-.mine-confirmation { display: grid; gap: 6px; overflow-wrap: anywhere; }
+.mine-confirmation { grid-column: 1 / -1; display: grid; gap: 6px; overflow-wrap: anywhere; }
 .unlock-review:has(.mine-confirmation) .unlock-confirm[data-ready] {
   background: var(--danger-700);
   color: var(--text-primary);
